@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useMessages, useTranslations } from "next-intl";
 import ServicesPopup from "./ServicesPopup";
 import GlobeLocations from "./globe/GlobeLocations";
+import { RandomPhoto } from "../../shared/photos/RandomBackground";
 
 /* eslint-disable-next-line */
 export interface BentoGridHeroProps {}
@@ -67,12 +68,11 @@ export const BentoGridHero = (props: BentoGridHeroProps) => {
                 aria-hidden="true"
               />
               <div className="relative z-10 h-48 m-1 overflow-hidden rounded-t-xl">
-                {/* Echtes Projektfoto (Freiflächenanlage) */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/brand/projekte/startseite-leistungen.webp"
+                {/* Echtes Projektfoto – wechselt bei jedem Seitenaufruf */}
+                <RandomPhoto
+                  pool="homeServices"
                   alt={t("servicesCard.imageAlt")}
-                  className="absolute inset-0 w-full h-48 object-cover object-[50%_20%]"
+                  className="absolute inset-0 w-full h-48 object-cover"
                 />
               </div>
               <div className="relative z-10 p-6 flex flex-col flex-1">

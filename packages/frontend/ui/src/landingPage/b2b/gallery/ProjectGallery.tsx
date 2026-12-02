@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { useMessages, useTranslations } from "next-intl";
 
 /* eslint-disable-next-line */
@@ -14,6 +17,18 @@ export const ProjectGallery = (props: ProjectGalleryProps) => {
   const items: { src: string; caption: string }[] =
     messages?.LandingPage?.B2B?.Projects?.items || [];
 
+  // Reihenfolge bei jedem Seitenaufruf neu mischen (W-13)
+  const [order, setOrder] = useState(items);
+  useEffect(() => {
+    const shuffled = [...items];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    setOrder(shuffled);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (items.length === 0) return null;
 
   return (
@@ -29,7 +44,7 @@ export const ProjectGallery = (props: ProjectGalleryProps) => {
           <div className="mx-auto mt-4 h-1 w-16 bg-synergy-light-blue" />
         </div>
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-          {items.map((item) => (
+          {order.map((item) => (
             <li key={item.src}>
               <a
                 href={item.src}

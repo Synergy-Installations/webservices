@@ -154,6 +154,9 @@ export default async function RootLayout({
                 description:
                   "Montagepartner für Photovoltaik-Projekte: Beratung & Engineering, Umsetzung (Projektmanagement, Bauaufsicht, Montage, Materialbeschaffung, Generalunternehmer) und Anlagenservice für EPC-Unternehmen, Haustechnik- und Elektrobetriebe, Betreiber, Planungsbüros, Hausverwaltungen und Immobilienentwickler. Sitz in Großau, Projekte in Österreich, Europa und Afrika. Ein fixer Ansprechpartner mit Handschlagqualität.",
                 areaServed: [
+                  { "@type": "State", name: "Wien" },
+                  { "@type": "State", name: "Niederösterreich" },
+                  { "@type": "State", name: "Burgenland" },
                   { "@type": "Country", name: "Österreich" },
                   { "@type": "Place", name: "Europa" },
                   { "@type": "Place", name: "Afrika" },

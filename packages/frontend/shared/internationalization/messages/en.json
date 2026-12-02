@@ -81,7 +81,15 @@
           "src": "/frontend/landingPage/about/synergiemontagen_stamp.png",
           "alt": "Synergie Montagen stamp"
         },
-        "photoAlt": "Michael Riegler, Managing Director, at a PV construction site"
+        "photoAlt": "Michael Riegler, Managing Director, at a PV construction site",
+        "expertiseTitle": "Michael Riegler – managing director",
+        "expertise": [
+          "Bachelor's degree in Energy and Environmental Management (FH Burgenland)",
+          "Energy consultant (ENU Lower Austria) and energy efficiency officer",
+          "Senior process manager, IPMA Level D, ISO 9001",
+          "Values: reliability you can shake hands on, transparency, four-eyes principle",
+          "Personally involved in development work in Zambia"
+        ]
       },
       "Team": {
         "title": "Meet our team",
@@ -928,8 +936,8 @@
         },
         "blueBoxes": {
           "1": {
-            "title": "Material, planning, installation and project management",
-            "description": "from a single source",
+            "title": "Material, planning, installation & project management from a single source",
+            "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/design_services_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
               "alt": "Single source",
@@ -938,8 +946,8 @@
             }
           },
           "2": {
-            "title": "Flexible & fast:",
-            "description": "Network of 30 suppliers and service providers",
+            "title": "Flexible & fast: network of 30 suppliers",
+            "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/concierge_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
               "alt": "Network",
@@ -948,8 +956,8 @@
             }
           },
           "3": {
-            "title": "Special solutions:",
-            "description": "PV façade on listed buildings, flood areas, hillsides",
+            "title": "Special solutions: listed buildings, flood zones, slopes",
+            "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/verified_user_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
               "alt": "Special solutions",
@@ -958,8 +966,8 @@
             }
           },
           "4": {
-            "title": "Working to internationally certified methods",
-            "description": "such as IPMA and ISO standards",
+            "title": "Certified methods: IPMA & ISO",
+            "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/license_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
               "alt": "Certified methods",
@@ -9888,6 +9896,10 @@
               "anlagenservice": {
                 "text": "System service",
                 "href": "/leistungen#anlagenservice"
+              },
+              "referenzen": {
+                "text": "References",
+                "href": "/referenzen"
               }
             }
           },
@@ -9961,6 +9973,11 @@
           "B2B": {
             "text": "Services",
             "href": "/services",
+            "children": ""
+          },
+          "referenzen": {
+            "text": "References",
+            "href": "/referenzen",
             "children": ""
           },
           "changelog": {
@@ -10091,16 +10108,32 @@
             "a": "SYNERGIE Montagen Riegler GmbH is an installation partner for photovoltaic projects. We provide consulting & engineering, on-site implementation and system service – as a complete package or as individual services."
           },
           {
+            "q": "Will you become a competitor with our customers?",
+            "a": "No. We work as an installation and project partner for contractors. Your customer remains your customer – we support you in the background with planning, material, installation and project management."
+          },
+          {
             "q": "Who do you work for?",
             "a": "For building services engineers, electricians and installers, EPC companies, plant operators, consulting and planning firms as well as property managers, real estate developers and architects."
           },
           {
             "q": "Where do you work?",
-            "a": "We are based in Großau, Lower Austria. We deliver projects throughout Austria, in Europe and in Africa – for example in Zambia."
+            "a": "Our focus is Vienna, Lower Austria and Burgenland. We are based in Großau, Lower Austria. Beyond that we deliver projects throughout Austria, in Europe and in Africa – for example in Zambia."
           },
           {
             "q": "Which photovoltaic systems do you install?",
             "a": "Rooftop systems, PV façades, PV canopies and ground-mounted systems – from the mounting structure and DC and AC installation to measurement, test report and acceptance."
+          },
+          {
+            "q": "Which roofs and mounting structures do you work on?",
+            "a": "Among others on metal roofs, corrugated fibre-cement, fibre-cement shingles and tiled roofs, on façades, carports and patio roofs as well as on open land – each with the right mounting structure, such as roof hooks or hanger bolts."
+          },
+          {
+            "q": "How is construction work invoiced?",
+            "a": "If you provide construction services yourself, the reverse charge procedure under Section 19 (1a) of the Austrian VAT Act usually applies in Austria: we invoice net and you pay the VAT."
+          },
+          {
+            "q": "How do you document the installation?",
+            "a": "Every system is measured and tested. You receive test reports as well as installation and photo documentation as proof."
           },
           {
             "q": "Do you take on the entire project?",
@@ -10135,6 +10168,12 @@
           "home": "To the homepage",
           "services": "Our services"
         }
+      },
+      "References": {
+        "eyebrow": "References",
+        "title": "Projects, partners & reviews",
+        "text": "A selection of our photovoltaic projects – from rooftops and façades to ground-mounted systems.",
+        "videoLabel": "Video: installation of a 60 kWp system"
       }
     },
     "Legal": {

@@ -8,6 +8,7 @@ type Lang = "de" | "en";
 type PageKey =
   | "home"
   | "leistungen"
+  | "referenzen"
   | "ueberUns"
   | "kontakt"
   | "montageBuchen"
@@ -30,6 +31,12 @@ const SITE = {
       "Freiflächenanlage Montage",
       "PV Engineering",
       "Anlagenservice Photovoltaik",
+      "PV Montage Partner Wien",
+      "Photovoltaik Montagefirma Niederösterreich",
+      "PV Subunternehmer Burgenland",
+      "PV Subunternehmer",
+      "Großanlagen Montage",
+      "PV Montage für Elektriker",
       "Photovoltaik Österreich",
       "Photovoltaik Niederösterreich",
       "SYNERGIE Montagen Riegler",
@@ -48,6 +55,9 @@ const SITE = {
       "ground-mounted PV installation",
       "PV engineering",
       "PV operation and maintenance",
+      "PV installation partner Vienna",
+      "PV subcontractor Austria",
+      "large-scale PV installation",
       "photovoltaics Austria",
       "SYNERGIE Montagen Riegler",
     ],
@@ -73,6 +83,18 @@ const PAGES: Record<
       title: "Services: PV Engineering, Installation & System Service",
       description:
         "Consulting & engineering, implementation and system service for photovoltaic projects: feasibility study, planning, permits, project management, installation and maintenance – all from a single source.",
+    },
+  },
+  referenzen: {
+    de: {
+      title: "Referenzen: PV-Projekte, Partner & Bewertungen",
+      description:
+        "Photovoltaik-Projekte von SYNERGIE: Dachanlagen, PV-Fassaden, Carports und Freiflächenanlagen in Wien, Niederösterreich, Burgenland und darüber hinaus – mit Partnerbetrieben und Kundenstimmen.",
+    },
+    en: {
+      title: "References: PV projects, partners & reviews",
+      description:
+        "Photovoltaic projects by SYNERGIE: rooftop systems, PV façades, carports and ground-mounted systems in Vienna, Lower Austria, Burgenland and beyond – with partner companies and customer reviews.",
     },
   },
   ueberUns: {
@@ -274,6 +296,9 @@ export const servicesJsonLd = (locale?: string) => {
     url: `https://synergie.cc/${en ? "en" : "at-AT"}/leistungen`,
     provider: { "@id": "https://synergie.cc/#organization" },
     areaServed: [
+      { "@type": "State", name: en ? "Vienna" : "Wien" },
+      { "@type": "State", name: en ? "Lower Austria" : "Niederösterreich" },
+      { "@type": "State", name: "Burgenland" },
       { "@type": "Country", name: en ? "Austria" : "Österreich" },
       { "@type": "Place", name: en ? "Europe" : "Europa" },
       { "@type": "Place", name: en ? "Africa" : "Afrika" },

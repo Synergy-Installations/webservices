@@ -1,0 +1,76 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+/**
+ * Echte Montage- und Projektfotos, die bei jedem Seitenaufruf zufällig
+ * wechseln (wie die Heldenbilder). Neue Fotos: unter /brand/projekte/
+ * ablegen und hier in die passende Liste eintragen.
+ */
+export const PHOTO_POOLS = {
+  /** Breite Fotos für große Hintergründe (z. B. Leistungs-Seite oben). */
+  hero: [
+    { src: "/brand/projekte/leistungen-hero.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/umsetzung.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/ueber-uns-hero.webp", pos: "50% 35%" },
+    { src: "/brand/projekte/galerie-03.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/galerie-04.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/galerie-07.webp", pos: "50% 50%" },
+  ],
+  /** Fotos für die Box „Leistungen“ auf der Startseite. */
+  homeServices: [
+    { src: "/brand/projekte/startseite-leistungen.webp", pos: "50% 20%" },
+    { src: "/brand/projekte/galerie-05.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/galerie-06.webp", pos: "50% 40%" },
+    { src: "/brand/projekte/galerie-09.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/galerie-10.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/umsetzung.webp", pos: "50% 50%" },
+  ],
+} as const;
+
+export type PhotoPool = keyof typeof PHOTO_POOLS;
+
+/** Wählt nach dem Laden zufällig ein Foto aus der Liste. */
+const useRandomPhoto = (pool: PhotoPool) => {
+  const [index, setIndex] = useState<number | null>(null);
+  useEffect(() => {
+    setIndex(Math.floor(Math.random() * PHOTO_POOLS[pool].length));
+  }, [pool]);
+  return index === null ? null : PHOTO_POOLS[pool][index];
+};
+
+/** Einzelnes Foto, das je Seitenaufruf wechselt (blendet weich ein). */
+export const RandomPhoto = ({
+  pool,
+  alt,
+  className = "",
+}: {
+  pool: PhotoPool;
+  alt: string;
+  className?: string;
+}) => {
+  const photo = useRandomPhoto(pool);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={photo?.src ?? PHOTO_POOLS[pool][0].src}
+      alt={alt}
+      style={{ objectPosition: photo?.pos }}
+      className={`transition-opacity duration-500 ${photo ? "opacity-100" : "opacity-0"} ${className}`}
+    />
+  );
+};
+
+/** Hintergrundfoto mit dunkler Abdunkelung für Bereiche mit weißer Schrift. */
+export const RandomBackground = ({ pool }: { pool: PhotoPool }) => (
+  <div className="absolute inset-0 bg-synergy-dark-grey" aria-hidden="true">
+    <RandomPhoto
+      pool={pool}
+      alt=""
+      className="absolute inset-0 h-full w-full object-cover"
+    />
+    <div className="absolute inset-0 bg-black/60" />
+  </div>
+);
+
+export default RandomBackground;

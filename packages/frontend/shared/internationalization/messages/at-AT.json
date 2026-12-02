@@ -81,7 +81,15 @@
           "src": "/frontend/landingPage/about/synergiemontagen_stamp.png",
           "alt": "Synergie Montagen Stempel"
         },
-        "photoAlt": "Michael Riegler, Geschäftsführer, auf einer PV-Baustelle"
+        "photoAlt": "Michael Riegler, Geschäftsführer, auf einer PV-Baustelle",
+        "expertiseTitle": "Michael Riegler – Geschäftsführer",
+        "expertise": [
+          "Bachelor Energie- und Umweltmanagement (FH Burgenland)",
+          "Energieberater (ENU NÖ) und Energieeffizienzbeauftragter",
+          "Senior Process Manager, IPMA Level D, ISO 9001",
+          "Werte: Handschlagqualität, Transparenz, Vier-Augen-Prinzip",
+          "Persönliches Engagement in der Entwicklungsarbeit in Sambia"
+        ]
       },
       "Team": {
         "title": "Unser Team stellt sich vor",
@@ -926,8 +934,8 @@
         },
         "blueBoxes": {
           "1": {
-            "title": "Material, Planung, Montage und Projektmanagement",
-            "description": "aus einer Hand",
+            "title": "Material, Planung, Montage & Projektmanagement aus einer Hand",
+            "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/design_services_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
               "alt": "Aus einer Hand",
@@ -936,8 +944,8 @@
             }
           },
           "2": {
-            "title": "Flexibel & Schnell:",
-            "description": "Netzwerk mit 30 Händler:innen und Dienstleister:innen",
+            "title": "Flexibel & schnell: Netzwerk mit 30 Händler:innen",
+            "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/concierge_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
               "alt": "Netzwerk",
@@ -946,8 +954,8 @@
             }
           },
           "3": {
-            "title": "Sonderlösungen:",
-            "description": "PV-Fassade am Denkmal, Hochwassergebiet, Hanglage",
+            "title": "Sonderlösungen: Denkmal, Hochwassergebiet, Hanglage",
+            "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/verified_user_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
               "alt": "Sonderlösungen",
@@ -956,8 +964,8 @@
             }
           },
           "4": {
-            "title": "Arbeit nach international zertifizierten Methoden",
-            "description": "wie IPMA und ISO Standards",
+            "title": "Zertifizierte Methoden: IPMA & ISO",
+            "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/license_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
               "alt": "Zertifizierte Methoden",
@@ -8388,6 +8396,10 @@
               "anlagenservice": {
                 "text": "Anlagenservice",
                 "href": "/leistungen#anlagenservice"
+              },
+              "referenzen": {
+                "text": "Referenzen",
+                "href": "/referenzen"
               }
             }
           },
@@ -8461,6 +8473,11 @@
           "B2B": {
             "text": "Leistungen",
             "href": "/leistungen",
+            "children": ""
+          },
+          "referenzen": {
+            "text": "Referenzen",
+            "href": "/referenzen",
             "children": ""
           },
           "changelog": {
@@ -8591,16 +8608,32 @@
             "a": "SYNERGIE Montagen Riegler GmbH ist Montagepartner für Photovoltaik-Projekte. Wir übernehmen Beratung & Engineering, die Umsetzung auf der Baustelle und den Anlagenservice – als Komplettpaket oder als einzelne Leistung."
           },
           {
+            "q": "Werden Sie bei unseren Kunden zum Mitbewerber?",
+            "a": "Nein. Wir arbeiten als Montage- und Projektpartner für Fachbetriebe. Ihr Kunde bleibt Ihr Kunde – wir unterstützen Sie im Hintergrund bei Planung, Material, Montage und Projektmanagement."
+          },
+          {
             "q": "Für wen arbeiten Sie?",
             "a": "Für Haustechniker, Elektriker und Installateure, EPC-Unternehmen, Anlagenbetreiber, beratende und planende Betriebe sowie Hausverwaltungen, Immobilienentwickler und Architekten."
           },
           {
             "q": "Wo sind Sie tätig?",
-            "a": "Unser Sitz ist in Großau in Niederösterreich. Wir setzen Projekte in ganz Österreich, in Europa und in Afrika um – zum Beispiel in Sambia."
+            "a": "Unser Schwerpunkt liegt in Wien, Niederösterreich und dem Burgenland. Unser Sitz ist in Großau in Niederösterreich. Darüber hinaus setzen wir Projekte in ganz Österreich, in Europa und in Afrika um – zum Beispiel in Sambia."
           },
           {
             "q": "Welche Photovoltaik-Anlagen montieren Sie?",
             "a": "Dachanlagen, PV-Fassaden, PV-Überdachungen und Freiflächenanlagen – von der Unterkonstruktion über die DC- und AC-Installation bis zu Messung, Prüfprotokoll und Abnahme."
+          },
+          {
+            "q": "Auf welchen Dächern und Unterkonstruktionen montieren Sie?",
+            "a": "Unter anderem auf Blechdächern, Welleternit, Eternitschindeln und Ziegeldächern, an Fassaden, auf Carports und Terrassenüberdachungen sowie auf Freiflächen – jeweils mit der passenden Unterkonstruktion, zum Beispiel Dachhaken oder Stockschrauben."
+          },
+          {
+            "q": "Wie wird bei Bauleistungen abgerechnet?",
+            "a": "Erbringen Sie selbst Bauleistungen, gilt in Österreich in der Regel das Reverse-Charge-Verfahren nach § 19 Abs. 1a UStG: Wir stellen netto in Rechnung, die Umsatzsteuer wird von Ihnen abgeführt."
+          },
+          {
+            "q": "Wie dokumentieren Sie die Montage?",
+            "a": "Jede Anlage wird gemessen und geprüft. Sie erhalten Prüfprotokolle sowie eine Montage- und Fotodokumentation als Nachweis."
           },
           {
             "q": "Übernehmen Sie auch das ganze Projekt?",
@@ -8635,6 +8668,12 @@
           "home": "Zur Startseite",
           "services": "Unsere Leistungen"
         }
+      },
+      "References": {
+        "eyebrow": "Referenzen",
+        "title": "Projekte, Partner & Bewertungen",
+        "text": "Eine Auswahl unserer Photovoltaik-Projekte – vom Dach über die Fassade bis zur Freifläche.",
+        "videoLabel": "Video: Montage einer 60-kWp-Anlage"
       }
     },
     "Legal": {

@@ -80,10 +80,10 @@ Die Aktion läuft von Anfang Dezember bis Jahresende. Die Mail geht 10.–15.12.
 
 | ID | Status | Notiz |
 |---|---|---|
-| A-01 | wartet auf Michael | Rückfragen R-01 bis R-07 am 02.12.2026 gestellt |
-| A-02 | offen | |
-| A-03 | offen | Ziel ca. 8.12.2026 |
-| A-04 | offen | |
+| A-01 | fast erledigt (02.12.) | Fakten aus Vereinsordner `09_Zambia\Synergie Entwicklungs Arbeit` (context.md, Registerauszug). Offen: Online-Spendenlink, Hosting, MaMwaRi auf Startseite |
+| A-02 | Vorschlag (02.12.) | 13 Motive als WebP in `ADMIN SYNERGIE\claude\Arbeitspakete Marketing\Spendenseite_Fotoauswahl\web`; Freigabe offen. Hinweis: Fotos im Hauptordner 08_29.12 sind nur online (OneDrive), nur Unterordner „Menschen in Begegnung…“ lesbar |
+| A-03 | Entwurf 1 (02.12.) | Vorschau https://claude.ai/artifact/QpBvvA7PHWE4GBsMMgRuH8, Quelle `/mnt/project-files/marketing/spendenseite/`. Fokus Kampagne „Strom für Bildung“ (Nkwazi). EPC-QR mit zxing geprüft; Banking-App-Test, Textfreigabe offen |
+| A-04 | vorbereitet (02.12.) | Website: Platz für Startseiten-Teaser (W-15) und Unterseite /sambia im Website-Branch möglich, sobald Entwurf A-03 freigegeben ist |
 | A-05 | on hold | bis Michaels Infos |
 | A-06 | offen | Jänner 2027 |
 
@@ -101,11 +101,11 @@ Die Aktion läuft von Anfang Dezember bis Jahresende. Die Mail geht 10.–15.12.
 
 ## 9. Faktenblatt (von Claude nach Bestätigung auszufüllen)
 
-- Vereinsname: 
-- ZVR: 
-- Sitz: 
-- Obmann/Obfrau, Kassier: 
-- Vereinskonto (IBAN/BIC/Inhaber): 
-- Spendenbegünstigt: ja/nein, Nr.: 
-- Kontakt: 
-- Spendenseite-URL: 
+- Vereinsname: Synergie Entwicklungs Arbeit
+- ZVR: 1219751740 (BH Baden), gegründet 17.06.2026
+- Sitz: Großau (Bad Vöslau), Anton Krenn Straße 23/2, 2540 Großau
+- Obmann/Obfrau, Kassier: Registerauszug nennt Gründer Michael und Gerta Riegler (Funktionen OFFEN)
+- Vereinskonto (IBAN/BIC/Inhaber): AT90 2020 5010 0011 3082, Inhaber Synergie Entwicklungs Arbeit (BIC nicht nötig für EPC-QR)
+- Spendenbegünstigt: nein (frühestens ab Juni 2027) – nie „absetzbar“ schreiben
+- Kontakt: office@synergie.cc
+- Spendenseite-URL: Vorschau https://claude.ai/artifact/QpBvvA7PHWE4GBsMMgRuH8 (noch nicht öffentlich)

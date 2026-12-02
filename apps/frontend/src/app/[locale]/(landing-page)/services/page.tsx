@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
 import { pageMetadata, servicesJsonLd } from "../seo";
 import B2bHero from "@com.synergy/frontend-ui/B2bHero";
-import B2bProcessSection from "@com.synergy/frontend-ui/B2bProcessSection";
-import B2bTestimonialSection from "@com.synergy/frontend-ui/B2bTestimonialSection";
-import B2bPartnersSection from "@com.synergy/frontend-ui/B2bPartnersSection";
 import B2bCompetenciesSection from "@com.synergy/frontend-ui/B2bCompetenciesSection";
-import B2bCtaSection from "@com.synergy/frontend-ui/B2bCtaSection";
 import HeroLogoCta from "@com.synergy/frontend-ui/HeroLogoCta";
 import QualityChecklist from "@com.synergy/frontend-ui/QualityChecklist";
-import ProjectGallery from "@com.synergy/frontend-ui/ProjectGallery";
 import ServiceWrapper from "@com.synergy/frontend-ui/ServiceWrapper";
 
 export async function generateMetadata({
@@ -36,13 +31,11 @@ export default function Page({
         <B2bHero />
         <B2bCompetenciesSection />
         <ServiceWrapper />
-        <ProjectGallery />
+        {/* Projektfotos, Partner und Bewertungen: jetzt auf /referenzen */}
         <QualityChecklist section="leistungen" hero="synergie-held" />
-        <B2bProcessSection />
-        <B2bTestimonialSection />
-        <B2bPartnersSection />
+        {/* Digiversum vorerst ausgeblendet (W-12) */}
         <HeroLogoCta hero="logo-heldin-rot" className="pt-12" />
-        <B2bCtaSection />
+        {/* Nur ein Call-to-Action am Ende (W-03) */}
       </main>
     </>
   );

@@ -19,7 +19,11 @@ Haustechniker, Elektriker und Installateure; EPC-Unternehmen; Anlagenbetreiber; 
 
 ## Einsatzgebiet
 
-Österreich, Europa und Afrika (z. B. Sambia).
+Schwerpunkt Wien, Niederösterreich und Burgenland; Projekte in ganz Österreich, Europa und Afrika (z. B. Sambia).
+
+## Zusammenarbeit
+
+SYNERGIE arbeitet als Montage- und Projektpartner für Fachbetriebe: Ihr Kunde bleibt Ihr Kunde.
 
 ## Kontakt
 
@@ -34,6 +38,7 @@ Haustechniker, Elektriker und Installateure; EPC-Unternehmen; Anlagenbetreiber; 
 
 - [Startseite](https://synergie.cc/at-AT): Überblick, Ablauf in drei Schritten, Vorteile, häufige Fragen
 - [Leistungen](https://synergie.cc/at-AT/leistungen): alle Leistungen im Detail, Projektfotos, Partner
+- [Referenzen](https://synergie.cc/at-AT/referenzen): Projektfotos, Partner und Kundenstimmen
 - [PV Montage buchen](https://synergie.cc/at-AT/contact-us-funnel): Projektunterlagen hochladen und Angebot anfragen
 - [Über uns](https://synergie.cc/at-AT/about-us): Firma und Geschäftsführer
 - [Kontakt](https://synergie.cc/at-AT/kontakt)

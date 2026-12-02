@@ -3829,7 +3829,7 @@
         },
         "Powerful-search": {
           "title": "Oder kommen Sie vorbei und lassen Sie sich beraten",
-          "description": "Anton Krenn Straße 23/2, 2540 Bad Vöslau · <lager>Lager: Industriestraße 2c Tor 6-7, 2540 Bad Vöslau</lager>",
+          "description": "Anton Krenn Straße 23/2, 2540 Großau · <lager>Lager: Industriestraße 2c Tor 6-7, 2540 Bad Vöslau</lager>",
           "href": "https://g.co/kgs/zvtKtWc",
           "icon": {
             "src": "/frontend/landingPage/icons/storefront_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg",
@@ -8596,7 +8596,7 @@
           },
           {
             "q": "Wo sind Sie tätig?",
-            "a": "Unser Sitz ist in Bad Vöslau in Niederösterreich. Wir setzen Projekte in ganz Österreich, in Europa und in Afrika um – zum Beispiel in Sambia."
+            "a": "Unser Sitz ist in Großau in Niederösterreich. Wir setzen Projekte in ganz Österreich, in Europa und in Afrika um – zum Beispiel in Sambia."
           },
           {
             "q": "Welche Photovoltaik-Anlagen montieren Sie?",
@@ -8623,6 +8623,18 @@
             "a": "Wir melden uns innerhalb von 24 Stunden. Am schnellsten geht es über „PV Montage buchen“: Projektunterlagen hochladen, Angaben prüfen, absenden."
           }
         ]
+      },
+      "Thanks": {
+        "eyebrow": "Nachricht gesendet",
+        "title": "Ja, hat geklappt!",
+        "text": "Vielen Dank für Ihre Nachricht. Wir melden uns innerhalb von 24 Stunden bei Ihnen.",
+        "note": "Sie erhalten in Kürze eine Bestätigung per E-Mail. Falls nicht, schauen Sie bitte auch im Spam-Ordner nach oder schreiben Sie uns an office@synergie.cc.",
+        "skip": "Überspringen",
+        "imageAlt": "SYNERGIE-Held mit „You are the hero“ auf der Brust",
+        "buttons": {
+          "home": "Zur Startseite",
+          "services": "Unsere Leistungen"
+        }
       }
     },
     "Legal": {
@@ -8641,7 +8653,7 @@
             "blocks": {
               "block01": {
                 "type": "paragraph",
-                "text": "<b>Synergie Montagen Riegler GmbH</b><br></br>Anton Krenn Straße 23/2, 2540 Bad Vöslau, Österreich<br></br>Lager: Industriestraße 2c, Tor 6–7, 2540 Bad Vöslau, Österreich"
+                "text": "<b>Synergie Montagen Riegler GmbH</b><br></br>Anton Krenn Straße 23/2, 2540 Großau, Österreich<br></br>Lager: Industriestraße 2c, Tor 6–7, 2540 Bad Vöslau, Österreich"
               },
               "block02": {
                 "type": "paragraph",
@@ -8736,7 +8748,7 @@
               },
               "block02": {
                 "type": "paragraph",
-                "text": "<b>Synergie Montagen Riegler GmbH</b><br></br>Anton Krenn Straße 23/2, 2540 Bad Vöslau, Österreich<br></br>FN 593978 y, Landesgericht Wiener Neustadt – UID-Nummer: ATU78880338<br></br>Geschäftsführer: Michael Riegler<br></br>E-Mail: office@synergie.cc<br></br>Tel.: +43 664 244 87 42"
+                "text": "<b>Synergie Montagen Riegler GmbH</b><br></br>Anton Krenn Straße 23/2, 2540 Großau, Österreich<br></br>FN 593978 y, Landesgericht Wiener Neustadt – UID-Nummer: ATU78880338<br></br>Geschäftsführer: Michael Riegler<br></br>E-Mail: office@synergie.cc<br></br>Tel.: +43 664 244 87 42"
               }
             }
           },
@@ -9020,7 +9032,7 @@
               },
               "block02": {
                 "type": "paragraph",
-                "text": "<b>Synergie Montagen Riegler GmbH</b><br></br>Anton Krenn Straße 23/2, 2540 Bad Vöslau, Österreich<br></br>FN 593978 y, Landesgericht Wiener Neustadt – UID-Nummer: ATU78880338<br></br>E-Mail: office@synergie.cc"
+                "text": "<b>Synergie Montagen Riegler GmbH</b><br></br>Anton Krenn Straße 23/2, 2540 Großau, Österreich<br></br>FN 593978 y, Landesgericht Wiener Neustadt – UID-Nummer: ATU78880338<br></br>E-Mail: office@synergie.cc"
               },
               "block03": {
                 "type": "paragraph",

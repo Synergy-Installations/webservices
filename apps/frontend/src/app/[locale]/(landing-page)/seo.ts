@@ -79,24 +79,24 @@ const PAGES: Record<
     de: {
       title: "Über uns – Ihr Montagepartner für Photovoltaik",
       description:
-        "SYNERGIE Montagen Riegler GmbH aus Bad Vöslau: ein fixer Ansprechpartner mit Handschlagqualität für Photovoltaik-Projekte in Europa und Afrika.",
+        "SYNERGIE Montagen Riegler GmbH aus Großau: ein fixer Ansprechpartner mit Handschlagqualität für Photovoltaik-Projekte in Europa und Afrika.",
     },
     en: {
       title: "About us – Your installation partner for photovoltaics",
       description:
-        "SYNERGIE Montagen Riegler GmbH from Bad Vöslau, Austria: one fixed contact person you can rely on for photovoltaic projects in Europe and Africa.",
+        "SYNERGIE Montagen Riegler GmbH from Großau, Austria: one fixed contact person you can rely on for photovoltaic projects in Europe and Africa.",
     },
   },
   kontakt: {
     de: {
       title: "Kontakt – Ihr PV-Projekt anfragen",
       description:
-        "Jetzt Photovoltaik-Projekt anfragen – wir melden uns innerhalb von 24 Stunden. SYNERGIE Montagen Riegler GmbH, Bad Vöslau, Telefon +43 664 244 87 42, office@synergie.cc.",
+        "Jetzt Photovoltaik-Projekt anfragen – wir melden uns innerhalb von 24 Stunden. SYNERGIE Montagen Riegler GmbH, Großau, Telefon +43 664 244 87 42, office@synergie.cc.",
     },
     en: {
       title: "Contact – Request your PV project",
       description:
-        "Request your photovoltaic project now – we will get back to you within 24 hours. SYNERGIE Montagen Riegler GmbH, Bad Vöslau, phone +43 664 244 87 42, office@synergie.cc.",
+        "Request your photovoltaic project now – we will get back to you within 24 hours. SYNERGIE Montagen Riegler GmbH, Großau, phone +43 664 244 87 42, office@synergie.cc.",
     },
   },
   montageBuchen: {
@@ -114,12 +114,12 @@ const PAGES: Record<
   impressum: {
     de: {
       title: "Impressum",
-      description: "Impressum der SYNERGIE Montagen Riegler GmbH, Bad Vöslau.",
+      description: "Impressum der SYNERGIE Montagen Riegler GmbH, Großau.",
     },
     en: {
       title: "Imprint",
       description:
-        "Imprint of SYNERGIE Montagen Riegler GmbH, Bad Vöslau, Austria.",
+        "Imprint of SYNERGIE Montagen Riegler GmbH, Großau, Austria.",
     },
   },
   datenschutz: {

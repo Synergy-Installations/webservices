@@ -2,7 +2,10 @@
 
 import { useMessages, useTranslations } from "next-intl";
 import { useState, useCallback } from "react";
-import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import {
+  Link,
+  useRouter,
+} from "@com.synergy/frontend-shared-internationalization/routing";
 
 /* eslint-disable-next-line */
 export interface FormProps {
@@ -13,6 +16,7 @@ export const Form = (props: FormProps) => {
   const { STORAGE_ZONE_ACCESS_KEY } = props;
 
   const t = useTranslations("LandingPage.ContactUs.Form");
+  const router = useRouter();
 
   const [buttonStatusText, setButtonStatusText] = useState<{
     fatal: boolean;
@@ -40,7 +44,7 @@ export const Form = (props: FormProps) => {
                 };
                 return optionsAcc;
               },
-              {}
+              {},
             ),
             value: element.options[Object.keys(element.options)[0]].text,
             required: element.required === "true",
@@ -56,7 +60,7 @@ export const Form = (props: FormProps) => {
                 };
                 return optionsAcc;
               },
-              {}
+              {},
             ),
             value: [], // Multiple selection starts with empty array
             required: element.required === "true",
@@ -90,8 +94,8 @@ export const Form = (props: FormProps) => {
         }
         return acc;
       },
-      {}
-    )
+      {},
+    ),
   );
   const sectionTitle = t("copy.section.title");
   const sectionDescription = t("copy.section.description");
@@ -108,31 +112,22 @@ export const Form = (props: FormProps) => {
 
   // let orientationRight = t(`${productKey}.orientation`) === "right";
 
-  let debounceTimeout: NodeJS.Timeout;
+  // Jeder Tastendruck / jedes automatische Ausfüllen wird sofort übernommen.
+  // (Früher verzögert – dabei haben sich Felder gegenseitig überschrieben und
+  // das Formular meldete „Bitte füllen Sie alle erforderlichen Felder aus“.)
   const handleChange = (
     e: React.ChangeEvent<
       HTMLTextAreaElement | HTMLInputElement | HTMLSelectElement
     >,
     elementKey: any,
-    element: any,
-    timeout: number = 300
+    _element?: any,
+    _timeout?: number,
   ) => {
-    if (timeout === 0) {
-      console.log("Immediate update for", elementKey, e.target.value);
-      setFormElements({
-        ...formElements,
-        [elementKey]: { ...element, value: e.target.value },
-      });
-      return;
-    }
-    // Clear the previous timeout if it exists
-    clearTimeout(debounceTimeout);
-    debounceTimeout = setTimeout(() => {
-      setFormElements({
-        ...formElements,
-        [elementKey]: { ...element, value: e.target.value },
-      });
-    }, timeout);
+    const value = e.target.value;
+    setFormElements((prev: any) => ({
+      ...prev,
+      [elementKey]: { ...prev[elementKey], value },
+    }));
   };
 
   // New handler for multiple selection checkboxes
@@ -140,24 +135,19 @@ export const Form = (props: FormProps) => {
     elementKey: string,
     element: any,
     optionValue: string,
-    isChecked: boolean
+    isChecked: boolean,
   ) => {
-    const currentValues = element.value || [];
-    let newValues;
-
-    if (isChecked) {
-      // Add the option if it's not already in the array
-      newValues = currentValues.includes(optionValue)
-        ? currentValues
-        : [...currentValues, optionValue];
-    } else {
-      // Remove the option from the array
-      newValues = currentValues.filter((val: string) => val !== optionValue);
-    }
-
-    setFormElements({
-      ...formElements,
-      [elementKey]: { ...element, value: newValues },
+    setFormElements((prev: any) => {
+      const currentValues: string[] = prev[elementKey].value || [];
+      const newValues = isChecked
+        ? currentValues.includes(optionValue)
+          ? currentValues
+          : [...currentValues, optionValue]
+        : currentValues.filter((val: string) => val !== optionValue);
+      return {
+        ...prev,
+        [elementKey]: { ...prev[elementKey], value: newValues },
+      };
     });
   };
 
@@ -211,7 +201,7 @@ export const Form = (props: FormProps) => {
                   "Content-Type": "application/octet-stream",
                 },
                 body: binaryStr,
-              }
+              },
             );
 
             setFormElements((prev: any) => {
@@ -219,7 +209,7 @@ export const Form = (props: FormProps) => {
               const formElement = updatedElements[elementKey];
 
               const fileIndex = formElement.value.findIndex(
-                (f: any) => f.uid === fileName
+                (f: any) => f.uid === fileName,
               );
 
               if (fileIndex !== -1) {
@@ -236,7 +226,7 @@ export const Form = (props: FormProps) => {
               const formElement = updatedElements[elementKey];
 
               const fileIndex = formElement.value.findIndex(
-                (f: any) => f.uid === fileName
+                (f: any) => f.uid === fileName,
               );
 
               if (fileIndex !== -1) {
@@ -257,7 +247,7 @@ export const Form = (props: FormProps) => {
       const updatedElements = { ...prev };
       const formElement = updatedElements[elementKey];
       formElement.value = formElement.value.filter(
-        (file: any) => file.uid !== fileUid
+        (file: any) => file.uid !== fileUid,
       );
       return updatedElements;
     });
@@ -286,7 +276,7 @@ export const Form = (props: FormProps) => {
       }
 
       // For other fields, check if value is empty string
-      return element.value === "";
+      return String(element.value ?? "").trim() === "";
     });
     // console.log("missingFields", missingFields);
 
@@ -327,6 +317,8 @@ export const Form = (props: FormProps) => {
             disabled: true,
             text: t("copy.messages.success"),
           });
+          // Weiter zur Bestätigungsseite „Ja, hat geklappt!“
+          router.push("/danke");
         } else {
           setButtonStatusText({
             fatal: true,
@@ -454,7 +446,7 @@ export const Form = (props: FormProps) => {
                                     elementKey,
                                     element,
                                     optionValue,
-                                    e.target.checked
+                                    e.target.checked,
                                   )
                                 }
                               />
@@ -487,7 +479,7 @@ export const Form = (props: FormProps) => {
                             </span>
                           </label>
                         );
-                      }
+                      },
                     )}
                   </div>
                 </div>
@@ -528,7 +520,7 @@ export const Form = (props: FormProps) => {
                         if (e.target.files) {
                           handleFileUpload(
                             elementKey,
-                            element
+                            element,
                           )(Array.from(e.target.files));
                         }
                       };
@@ -559,9 +551,8 @@ export const Form = (props: FormProps) => {
                       <p className="text-xs text-gray-500">
                         {element.uploadConfig.allowedTypes.length > 0
                           ? t("copy.upload.allowedTypes", {
-                              types: element.uploadConfig.allowedTypes.join(
-                                ", "
-                              ),
+                              types:
+                                element.uploadConfig.allowedTypes.join(", "),
                             })
                           : t("copy.upload.allowedTypesAll")}
                       </p>

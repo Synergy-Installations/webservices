@@ -140,7 +140,7 @@ export default async function RootLayout({
                 address: {
                   "@type": "PostalAddress",
                   streetAddress: "Anton Krenn Straße 23/2",
-                  addressLocality: "Bad Vöslau",
+                  addressLocality: "Großau",
                   postalCode: "2540",
                   addressRegion: "Niederösterreich",
                   addressCountry: "AT",
@@ -152,7 +152,7 @@ export default async function RootLayout({
                 ],
                 serviceArea,
                 description:
-                  "Montagepartner für Photovoltaik-Projekte: Beratung & Engineering, Umsetzung (Projektmanagement, Bauaufsicht, Montage, Materialbeschaffung, Generalunternehmer) und Anlagenservice für EPC-Unternehmen, Haustechnik- und Elektrobetriebe, Betreiber, Planungsbüros, Hausverwaltungen und Immobilienentwickler. Sitz in Bad Vöslau, Projekte in Österreich, Europa und Afrika. Ein fixer Ansprechpartner mit Handschlagqualität.",
+                  "Montagepartner für Photovoltaik-Projekte: Beratung & Engineering, Umsetzung (Projektmanagement, Bauaufsicht, Montage, Materialbeschaffung, Generalunternehmer) und Anlagenservice für EPC-Unternehmen, Haustechnik- und Elektrobetriebe, Betreiber, Planungsbüros, Hausverwaltungen und Immobilienentwickler. Sitz in Großau, Projekte in Österreich, Europa und Afrika. Ein fixer Ansprechpartner mit Handschlagqualität.",
                 areaServed: [
                   { "@type": "Country", name: "Österreich" },
                   { "@type": "Place", name: "Europa" },

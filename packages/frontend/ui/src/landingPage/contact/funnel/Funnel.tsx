@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages, useTranslations } from "next-intl";
+import { useLocale, useMessages, useTranslations } from "next-intl";
 import {
   useState,
   useEffect,
@@ -127,6 +127,7 @@ export const Funnel = (props: FunnelProps) => {
     setActive: setActiveSignIn,
   } = useSignIn();
   const router = useRouter();
+  const locale = useLocale();
   const pendingVerificationRef = useRef<PendingVerification | null>(null);
   // A ref (not state) so the verification handler always sees the id, even if
   // the user verifies before a re-render happened
@@ -833,6 +834,8 @@ export const Funnel = (props: FunnelProps) => {
         }
 
         setSubmitProgressStage("success");
+        // Weiter zur Bestätigungsseite „Ja, hat geklappt!“
+        window.setTimeout(() => router.push(`/${locale}/danke`), 1500);
       } catch (error) {
         console.error("Error submitting funnel", error);
         updateSubmitButtonMessage(

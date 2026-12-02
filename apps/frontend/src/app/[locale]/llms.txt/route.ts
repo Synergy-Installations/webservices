@@ -5,7 +5,7 @@
  */
 const TEXT = `# SYNERGIE Montagen Riegler GmbH
 
-> Montagepartner für Photovoltaik-Projekte mit Sitz in Bad Vöslau (Niederösterreich, Österreich). SYNERGIE übernimmt Beratung & Engineering, Umsetzung und Anlagenservice für Photovoltaik-Anlagen – für Fachbetriebe und Projektentwickler in Österreich, Europa und Afrika. Ein fixer Ansprechpartner mit Handschlagqualität.
+> Montagepartner für Photovoltaik-Projekte mit Sitz in Großau (Niederösterreich, Österreich). SYNERGIE übernimmt Beratung & Engineering, Umsetzung und Anlagenservice für Photovoltaik-Anlagen – für Fachbetriebe und Projektentwickler in Österreich, Europa und Afrika. Ein fixer Ansprechpartner mit Handschlagqualität.
 
 ## Leistungen
 
@@ -23,7 +23,7 @@ Haustechniker, Elektriker und Installateure; EPC-Unternehmen; Anlagenbetreiber; 
 
 ## Kontakt
 
-- Firma: SYNERGIE Montagen Riegler GmbH, Anton Krenn Straße 23/2, 2540 Bad Vöslau, Österreich
+- Firma: SYNERGIE Montagen Riegler GmbH, Anton Krenn Straße 23/2, 2540 Großau, Österreich
 - Geschäftsführer: Michael Riegler
 - Telefon: +43 664 244 87 42
 - E-Mail: office@synergie.cc

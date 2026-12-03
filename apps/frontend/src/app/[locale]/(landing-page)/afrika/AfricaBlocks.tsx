@@ -25,10 +25,10 @@ type Project = {
 
 /** Farben aus dem MaMwaRi-Logo: Grün, Rot, Sonnengelb, Erdbraun. */
 const MAMWARI_TILES = [
-  "bg-gradient-to-br from-green-600 to-green-800 text-white",
-  "bg-gradient-to-br from-red-500 to-red-700 text-white",
-  "bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-900",
-  "bg-gradient-to-br from-amber-700 to-amber-900 text-white",
+  "bg-green-700 text-white",
+  "bg-red-600 text-white",
+  "bg-yellow-400 text-slate-900",
+  "bg-amber-800 text-white",
 ];
 const MAMWARI_PILLS = [
   "bg-green-100 text-green-900",
@@ -303,7 +303,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
         {photos.map((p) => (
           <figure
             key={p.src}
-            className="overflow-hidden rounded-2xl bg-white shadow-sm"
+            className="overflow-hidden rounded-2xl border border-synergy-light-grey bg-white"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -358,7 +358,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
                 </div>
                 <div className="mt-1 h-3 rounded-full bg-slate-100">
                   <div
-                    className="h-3 rounded-full bg-gradient-to-r from-green-600 via-yellow-400 to-red-500"
+                    className="h-3 rounded-full bg-green-700"
                     style={{ width: `${Math.max((z.ha / max) * 100, 3)}%` }}
                   />
                 </div>

@@ -85,7 +85,7 @@ export default function Page({
       {/* Verein */}
       <section
         id="verein"
-        className="relative scroll-mt-24 bg-[#f7f8f2] px-4 py-16 sm:px-6"
+        className="relative scroll-mt-24 bg-[#0f4a2e] px-4 text-white py-16 sm:px-6"
       >
         {/* Farbband in den Farben Sambias (wie im Spenden-Folder) */}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-2">
@@ -105,22 +105,22 @@ export default function Page({
               className="h-28 w-28 shrink-0 rounded-full bg-white p-1 shadow"
             />
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#3b7054]">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-400">
                 {t("association.badge")}
               </p>
-              <h2 className="mt-1 text-3xl font-black text-[#0f4a2e] md:text-4xl">
+              <h2 className="mt-1 text-3xl font-black text-white md:text-4xl">
                 {t("association.name")}
               </h2>
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-white/70">
                 {t("association.meta")}
               </p>
             </div>
           </div>
-          <p className="mt-6 max-w-3xl text-lg text-synergy-dark-grey">
+          <p className="mt-6 max-w-3xl text-lg text-white/90">
             {t("association.text")}
           </p>
 
-          <h3 className="mt-10 text-xl font-bold text-[#0f4a2e]">
+          <h3 className="mt-10 text-xl font-bold text-white">
             {t("association.pillarsTitle")}
           </h3>
           <div className="mt-4 grid gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(5,minmax(0,1fr))]">
@@ -138,15 +138,13 @@ export default function Page({
           {/* Aktuelles Projekt */}
           <div className="mt-16 grid items-center gap-10 md:grid-cols-[repeat(2,minmax(0,1fr))]">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#3b7054]">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-400">
                 {t("project.eyebrow")}
               </p>
-              <h3 className="mt-1 text-3xl font-black text-[#0f4a2e]">
+              <h3 className="mt-1 text-3xl font-black text-white">
                 {t("project.title")}
               </h3>
-              <p className="mt-4 text-lg text-synergy-dark-grey">
-                {t("project.text")}
-              </p>
+              <p className="mt-4 text-lg text-white/90">{t("project.text")}</p>
               <div className="mt-5 flex flex-wrap gap-2">
                 {specs.map((s) => (
                   <span
@@ -170,14 +168,14 @@ export default function Page({
                 height={459}
                 className="w-full rounded-3xl object-cover shadow-lg"
               />
-              <figcaption className="mt-2 text-sm text-slate-500">
+              <figcaption className="mt-2 text-sm text-white/70">
                 {t("project.caption")}
               </figcaption>
             </figure>
           </div>
 
           {/* Spendenkonto – nur Verein */}
-          <div className="mt-16 grid items-center gap-8 rounded-3xl bg-[#0f4a2e] p-8 text-white md:grid-cols-[1fr_auto] md:p-10">
+          <div className="mt-16 grid items-center gap-8 rounded-3xl border border-white/15 bg-[#0a3a23] p-8 text-white md:grid-cols-[1fr_auto] md:p-10">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-400">
                 {t("donate.eyebrow")}
@@ -228,7 +226,7 @@ export default function Page({
       {/* MaMwaRi – klar getrennt, keine Spenden */}
       <section
         id="mamwari"
-        className="scroll-mt-24 bg-slate-100 px-4 py-16 sm:px-6"
+        className="scroll-mt-24 bg-white px-4 py-16 sm:px-6"
       >
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">

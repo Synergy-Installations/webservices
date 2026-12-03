@@ -24,14 +24,17 @@ export interface DefaultLayoutProps {
 }
 
 export const DefaultLayout = (props: DefaultLayoutProps) => {
+  // Einblend-Effekte nur EINMAL starten (vorher bei jedem Neuzeichnen) und
+  // kürzer, damit Inhalte schneller sichtbar sind. Neue Inhalte nach einem
+  // Seitenwechsel erkennt AOS selbst.
   useEffect(() => {
     AOS.init({
       once: true,
-      // disable: "mobile",
-      duration: 700,
+      duration: 400,
+      offset: 40,
       easing: "ease-out-cubic",
     });
-  });
+  }, []);
 
   return (
     <div

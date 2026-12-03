@@ -1,0 +1,420 @@
+import Link from "next/link";
+import { useMessages, useTranslations } from "next-intl";
+
+/*
+ * Bausteine der Afrika-Seite: Zeitleiste, MaMwaRi-Farm (Einzugsgebiet,
+ * Arealplan) und Solarprojekte für Investoren.
+ * Texte: LandingPage.Shared.Africa (mamwariPlus, mamwariTimeline, projects).
+ * Regeln: keine Renditezahlen, keine Spendenaufrufe für MaMwaRi,
+ * Partner nur mit Rolle (Namen erst nach Freigabe).
+ */
+
+type Step = { when: string; title: string; status: "done" | "now" | "next" };
+type Fact = { value: string; label: string };
+type Zone = { name: string; ha: number };
+type Project = {
+  name: string;
+  region: string;
+  mw: number;
+  facts: string[];
+  steps: Step[];
+  partners: string[];
+  missing: string[];
+};
+
+const useAfrica = () =>
+  ((useMessages() as any)?.LandingPage?.Shared?.Africa || {}) as any;
+
+/** Zeitleiste: erledigt (Haken), aktuell (pulsierend), geplant (leer). */
+export const Timeline = ({
+  steps,
+  partners,
+  missing,
+}: {
+  steps: Step[];
+  partners: string[];
+  missing: string[];
+}) => {
+  const t = useTranslations("LandingPage.Shared.Africa.timeline");
+  return (
+    <div className="mt-8">
+      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+        {t("title")}
+      </p>
+      <ol className="mt-4 grid gap-4 md:grid-flow-col md:auto-cols-fr">
+        {steps.map((s, i) => (
+          <li key={`${s.title}-${i}`} className="relative md:pt-8">
+            {/* Linie zwischen den Punkten (breite Bildschirme) */}
+            {i < steps.length - 1 ? (
+              <span
+                aria-hidden="true"
+                className={`absolute left-4 top-3 hidden h-1 w-full rounded-full md:block ${s.status === "done" ? "bg-synergy-light-blue" : "bg-synergy-light-grey"}`}
+              />
+            ) : null}
+            <span
+              aria-hidden="true"
+              className={`absolute left-0 top-0 hidden h-7 w-7 items-center justify-center rounded-full text-xs font-bold md:flex ${
+                s.status === "done"
+                  ? "bg-synergy-light-blue text-white"
+                  : s.status === "now"
+                    ? "bg-amber-400 text-slate-900 ring-4 ring-amber-200 animate-pulse"
+                    : "border-2 border-synergy-light-grey bg-white text-slate-400"
+              }`}
+            >
+              {s.status === "done" ? "✓" : i + 1}
+            </span>
+            <div
+              className={`rounded-xl border p-3 md:mr-3 ${s.status === "now" ? "border-amber-300 bg-amber-50" : "border-synergy-light-grey bg-white"}`}
+            >
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {s.when} ·{" "}
+                <span
+                  className={
+                    s.status === "done"
+                      ? "text-synergy-light-blue"
+                      : s.status === "now"
+                        ? "text-amber-700"
+                        : "text-slate-400"
+                  }
+                >
+                  {t(s.status)}
+                </span>
+              </p>
+              <p className="mt-1 font-bold text-slate-800">{s.title}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-4 grid gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))]">
+        <div className="rounded-xl bg-slate-50 p-4">
+          <p className="text-sm font-bold text-slate-800">
+            {t("partnersTitle")}
+          </p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {partners.map((p) => (
+              <li
+                key={p}
+                className="rounded-full bg-white px-3 py-1 text-sm text-slate-700 shadow-sm"
+              >
+                {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-xl bg-amber-50 p-4">
+          <p className="text-sm font-bold text-amber-900">
+            {t("missingTitle")}
+          </p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {missing.map((p) => (
+              <li
+                key={p}
+                className="rounded-full bg-white px-3 py-1 text-sm text-amber-900 shadow-sm"
+              >
+                {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** Schema-Karte des Einzugsgebiets (eigene Grafik, kein Kartenbild). */
+const CatchmentMap = ({ label }: { label: string }) => (
+  <svg
+    viewBox="0 0 400 400"
+    role="img"
+    aria-label={label}
+    className="h-auto w-full"
+  >
+    <rect width="400" height="400" rx="24" fill="#eef6ee" />
+    {/* Grenze zur DR Kongo (schematisch) */}
+    <path
+      d="M300 0 C 330 90, 360 130, 330 220 S 370 330, 400 360"
+      fill="none"
+      stroke="#94a3b8"
+      strokeWidth="2"
+      strokeDasharray="6 6"
+    />
+    <text x="372" y="60" textAnchor="end" fontSize="13" fill="#64748b">
+      DR Kongo
+    </text>
+    <text x="250" y="390" textAnchor="middle" fontSize="13" fill="#64748b">
+      Sambia
+    </text>
+    {/* Einzugsgebiet */}
+    <circle
+      cx="200"
+      cy="200"
+      r="140"
+      fill="#38bdf8"
+      fillOpacity="0.15"
+      stroke="#f5c518"
+      strokeWidth="4"
+      strokeDasharray="2 8"
+      strokeLinecap="round"
+    />
+    <line
+      x1="200"
+      y1="200"
+      x2="340"
+      y2="200"
+      stroke="#0f172a"
+      strokeWidth="1.5"
+      strokeDasharray="4 4"
+    />
+    <text x="270" y="192" textAnchor="middle" fontSize="13" fill="#0f172a">
+      18,6 km
+    </text>
+    {/* Orte */}
+    {[
+      { n: "Mufulira", x: 193, y: 135 },
+      { n: "Garneton", x: 143, y: 295 },
+      { n: "Chambishi", x: 41, y: 210 },
+      { n: "Kitwe", x: 168, y: 362 },
+    ].map((p) => (
+      <g key={p.n}>
+        <circle cx={p.x} cy={p.y} r="5" fill="#334155" />
+        <text x={p.x + 9} y={p.y + 4} fontSize="14" fill="#334155">
+          {p.n}
+        </text>
+      </g>
+    ))}
+    {/* Farm */}
+    <rect x="190" y="190" width="20" height="20" rx="4" fill="#f59e0b" />
+    <text
+      x="200"
+      y="232"
+      textAnchor="middle"
+      fontSize="14"
+      fontWeight="700"
+      fill="#92400e"
+    >
+      MaMwaRi
+    </text>
+  </svg>
+);
+
+/** MaMwaRi: Kennzahlen, Einzugsgebiet, Arealplan, Zeitleiste. */
+export const MamwariDetails = ({ locale }: { locale: string }) => {
+  const t = useTranslations("LandingPage.Shared.Africa.mamwariPlus");
+  const a = useAfrica();
+  const m = a.mamwariPlus || {};
+  const facts: Fact[] = m.facts || [];
+  const zones: Zone[] = m.zones || [];
+  const max = Math.max(...zones.map((z) => z.ha), 1);
+  const tl = a.mamwariTimeline || {};
+
+  return (
+    <div className="mt-10">
+      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+        {t("eyebrow")}
+      </p>
+      <h3 className="mt-1 text-2xl font-black text-synergy-dark-grey md:text-3xl">
+        {t("title")}
+      </h3>
+      <p className="mt-3 max-w-3xl text-lg text-synergy-dark-grey">
+        {t("lead")}
+      </p>
+
+      <div className="mt-6 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
+        {facts.map((f) => (
+          <div
+            key={f.label}
+            className="rounded-2xl bg-gradient-to-br from-synergy-light-blue to-sky-600 p-5 text-white shadow"
+          >
+            <p className="text-2xl font-black md:text-3xl">{f.value}</p>
+            <p className="mt-1 text-sm text-white/90">{f.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8 grid gap-6 md:grid-cols-[repeat(2,minmax(0,1fr))]">
+        <figure className="rounded-2xl border border-synergy-light-grey bg-white p-5">
+          <p className="font-bold text-slate-800">{t("catchmentTitle")}</p>
+          <p className="mt-1 text-sm text-synergy-dark-grey">
+            {t("catchmentText")}
+          </p>
+          <div className="mx-auto mt-4 max-w-sm">
+            <CatchmentMap label={t("catchmentText")} />
+          </div>
+          <figcaption className="mt-2 text-xs text-slate-500">
+            {t("mapCredit")}
+          </figcaption>
+        </figure>
+
+        <div className="rounded-2xl border border-synergy-light-grey bg-white p-5">
+          <p className="font-bold text-slate-800">{t("areaTitle")}</p>
+          <p className="mt-1 text-sm text-synergy-dark-grey">{t("areaText")}</p>
+          <ul className="mt-4 space-y-3">
+            {zones.map((z) => (
+              <li key={z.name}>
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-700">{z.name}</span>
+                  <span className="font-bold text-slate-800">
+                    {z.ha.toLocaleString(locale === "en" ? "en" : "de-AT")} ha
+                  </span>
+                </div>
+                <div className="mt-1 h-3 rounded-full bg-slate-100">
+                  <div
+                    className="h-3 rounded-full bg-gradient-to-r from-emerald-500 to-synergy-light-blue"
+                    style={{ width: `${Math.max((z.ha / max) * 100, 3)}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm text-slate-600">💧 {t("boreholes")}</p>
+          <p className="mt-1 text-sm text-slate-600">🏠 {t("hqNote")}</p>
+        </div>
+      </div>
+
+      <div className="mt-6 grid gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))]">
+        <div>
+          <p className="font-bold text-slate-800">{t("productsTitle")}</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {(m.products || []).map((p: string) => (
+              <li
+                key={p}
+                className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800"
+              >
+                {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="font-bold text-slate-800">{t("energyTitle")}</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {(m.energy || []).map((p: string) => (
+              <li
+                key={p}
+                className="rounded-full bg-synergy-light-blue/10 px-3 py-1 text-sm font-semibold text-slate-700"
+              >
+                {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <Timeline
+        steps={tl.steps || []}
+        partners={tl.partners || []}
+        missing={tl.missing || []}
+      />
+
+      <Link
+        href={`/${locale}/kontakt`}
+        className="btn mt-8 !rounded-[10px] bg-synergy-light-blue text-white hover:bg-synergy-light-blue/90"
+      >
+        {t("cta")} →
+      </Link>
+    </div>
+  );
+};
+
+/** Solarkraftwerke in Sambia – kompakt für Investoren. */
+export const SolarProjects = ({ locale }: { locale: string }) => {
+  const t = useTranslations("LandingPage.Shared.Africa.projects");
+  const p = useAfrica().projects || {};
+  const totals: Fact[] = p.totals || [];
+  const items: Project[] = p.items || [];
+  const max = Math.max(...items.map((i) => i.mw), 1);
+
+  return (
+    <section
+      id="solarprojekte"
+      className="scroll-mt-24 bg-slate-900 px-4 py-16 text-white sm:px-6"
+    >
+      <div className="mx-auto max-w-6xl">
+        <p className="inline-block rounded-full bg-amber-400 px-3 py-1 text-sm font-bold text-slate-900">
+          {t("eyebrow")}
+        </p>
+        <h2 className="mt-3 text-3xl font-black md:text-4xl">{t("title")}</h2>
+        <p className="mt-3 max-w-3xl text-lg text-white/85">{t("lead")}</p>
+
+        <div className="mt-8 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
+          {totals.map((f) => (
+            <div key={f.label} className="rounded-2xl bg-white/10 p-5">
+              <p className="text-2xl font-black text-amber-300 md:text-3xl">
+                {f.value}
+              </p>
+              <p className="mt-1 text-sm text-white/80">{f.label}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Balkengrafik Leistung */}
+        <div className="mt-8 rounded-2xl bg-white/5 p-5">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/70">
+            {t("chartTitle")}
+          </p>
+          <ul className="mt-4 space-y-3">
+            {items.map((i) => (
+              <li
+                key={i.name}
+                className="grid grid-cols-[6.5rem_1fr] items-center gap-3"
+              >
+                <span className="font-bold">{i.name}</span>
+                <div className="flex items-center gap-3">
+                  <div
+                    className="h-6 rounded-full bg-gradient-to-r from-amber-300 to-amber-500"
+                    style={{ width: `${Math.max((i.mw / max) * 100, 6)}%` }}
+                  />
+                  <span className="shrink-0 font-bold text-amber-300">
+                    {i.mw}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Projektkarten mit Zeitleiste */}
+        <div className="mt-8 space-y-6">
+          {items.map((i) => (
+            <article
+              key={i.name}
+              className="rounded-3xl bg-white p-6 text-synergy-dark-grey md:p-8"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-2xl font-black text-slate-900">
+                  {i.name} · {i.mw} MWac
+                </h3>
+                <p className="text-sm font-semibold text-slate-500">
+                  📍 {i.region}
+                </p>
+              </div>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {i.facts.map((f) => (
+                  <li
+                    key={f}
+                    className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900"
+                  >
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <Timeline
+                steps={i.steps}
+                partners={i.partners}
+                missing={i.missing}
+              />
+            </article>
+          ))}
+        </div>
+
+        <p className="mt-6 text-xs text-white/60">{t("disclaimer")}</p>
+        <Link
+          href={`/${locale}/kontakt`}
+          className="btn mt-6 !rounded-[10px] bg-amber-400 font-bold text-slate-900 hover:bg-amber-300"
+        >
+          {t("cta")} →
+        </Link>
+      </div>
+    </section>
+  );
+};

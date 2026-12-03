@@ -8,6 +8,7 @@ import HeroLogoCta from "@com.synergy/frontend-ui/HeroLogoCta";
 import CtaLoose from "@com.synergy/frontend-ui/CtaLoose";
 import FaqSection from "@com.synergy/frontend-ui/FaqSection";
 import BentoGridHero from "@com.synergy/frontend-ui/BentoGridHero";
+import PartnerProgram from "./PartnerProgram";
 
 export async function generateMetadata({
   params: { locale },
@@ -31,8 +32,9 @@ export default async function Page({
       <FeatureSteps />
       <FeatureAdvantages />
       <TestimonialsCarousel googleReviews={googleReviews} />
+      <PartnerProgram />
       <FaqSection />
-      <HeroLogoCta hero="logo-held-gruen" className="pt-12 md:pt-16" />
+      <HeroLogoCta hero="logo-held-gruen" />
       <CtaLoose />
     </>
   );

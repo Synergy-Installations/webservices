@@ -41,7 +41,7 @@ export default function Page() {
       <ProjectGallery />
       <B2bPartnersSection />
       <B2bTestimonialSection />
-      <HeroLogoCta hero="logo-held-rot" className="pt-12 pb-16" />
+      <HeroLogoCta hero="logo-held-rot" />
     </main>
   );
 }

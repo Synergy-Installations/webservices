@@ -20,7 +20,7 @@ export default function Page() {
       <AboutHero />
       <AboutStory />
       <QualityChecklist section="about" hero="synergie-held" />
-      <HeroLogoCta hero="logo-heldin-lila" className="pb-12" />
+      <HeroLogoCta hero="logo-heldin-lila" />
       <AboutCta />
     </>
   );

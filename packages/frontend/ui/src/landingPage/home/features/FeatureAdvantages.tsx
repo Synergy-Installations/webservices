@@ -29,7 +29,7 @@ export const FeatureAdvantages = (props: FeatureAdvantagesProps) => {
 
   return (
     <section className="relative rounded-t-[100px] bg-synergy-light-grey after:absolute after:top-0 after:right-0 after:h-full after:w-96 after:pointer-events-none after:bg-gradient-to-l after:from-synergy-light-grey/0 max-lg:after:hidden">
-      <div className="py-12 md:py-16">
+      <div className="pt-12 pb-2 md:pt-16 md:pb-4">
         {/* Carousel */}
         {/* Clarified container max width: max-w-6xl, centered */}
         <div className="max-w-7xl mx-auto px-2 sm:px-6">

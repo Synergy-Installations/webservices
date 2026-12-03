@@ -39,16 +39,26 @@ export const PHOTO_POOLS = {
 
 export type PhotoPool = keyof typeof PHOTO_POOLS;
 
-/** Wählt nach dem Laden zufällig ein Foto aus der Liste. */
+/**
+ * Wählt nach dem Laden zufällig ein Foto aus der Liste und meldet es erst,
+ * wenn es fertig geladen ist (so entsteht kein leeres Feld).
+ */
 const useRandomPhoto = (pool: PhotoPool) => {
   const [index, setIndex] = useState<number | null>(null);
   useEffect(() => {
-    setIndex(Math.floor(Math.random() * PHOTO_POOLS[pool].length));
+    const i = Math.floor(Math.random() * PHOTO_POOLS[pool].length);
+    if (i === 0) return; // erstes Foto ist schon sichtbar
+    const img = new window.Image();
+    img.onload = () => setIndex(i);
+    img.src = PHOTO_POOLS[pool][i].src;
   }, [pool]);
   return index === null ? null : PHOTO_POOLS[pool][index];
 };
 
-/** Einzelnes Foto, das je Seitenaufruf wechselt (blendet weich ein). */
+/**
+ * Einzelnes Foto, das je Seitenaufruf wechselt. Das erste Foto der Liste ist
+ * sofort sichtbar; ein zufällig gewähltes anderes blendet darüber weich ein.
+ */
 export const RandomPhoto = ({
   pool,
   alt,
@@ -58,15 +68,34 @@ export const RandomPhoto = ({
   alt: string;
   className?: string;
 }) => {
+  const first = PHOTO_POOLS[pool][0];
   const photo = useRandomPhoto(pool);
+  // Neues Foto erst unsichtbar einsetzen, dann im nächsten Bild einblenden
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!photo) return;
+    const id = window.requestAnimationFrame(() => setShown(true));
+    return () => window.cancelAnimationFrame(id);
+  }, [photo]);
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={photo?.src ?? PHOTO_POOLS[pool][0].src}
-      alt={alt}
-      style={{ objectPosition: photo?.pos }}
-      className={`transition-opacity duration-500 ${photo ? "opacity-100" : "opacity-0"} ${className}`}
-    />
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={first.src}
+        alt={photo ? "" : alt}
+        style={{ objectPosition: first.pos }}
+        className={className}
+      />
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photo.src}
+          alt={alt}
+          style={{ objectPosition: photo.pos }}
+          className={`transition-opacity duration-500 ${shown ? "opacity-100" : "opacity-0"} ${className}`}
+        />
+      ) : null}
+    </>
   );
 };
 

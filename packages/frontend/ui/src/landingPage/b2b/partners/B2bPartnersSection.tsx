@@ -38,6 +38,8 @@ const LogoRow = ({
       <Marquee
         pauseOnHoverProp={isTrueSet("true")}
         reverse={reverse}
+        // 2 Kopien reichen für eine lückenlose Schleife (weniger Bilder laden)
+        repeat={2}
         // Tempo: ca. 4 Sekunden pro Logo, damit es bei vielen Logos nicht zu schnell wird
         style={
           {
@@ -100,7 +102,7 @@ export const B2bPartnersSection = (props: B2bPartnersSectionProps) => {
   const clientLogos = toLogos(messages?.LandingPage?.B2B?.Clients?.logos);
 
   return (
-    <section className="bg-white py-20 w-full">
+    <section className="bg-white py-12 md:py-16 w-full">
       <div
         className="container mx-auto px-6 lg:px-0 text-center mb-8"
         data-aos="fade-up"

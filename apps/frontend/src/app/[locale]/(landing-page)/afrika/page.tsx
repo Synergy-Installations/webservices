@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { useMessages, useTranslations } from "next-intl";
 import { pageMetadata } from "../seo";
+import { MamwariDetails, SolarProjects } from "./AfricaBlocks";
 
 export async function generateMetadata({
   params: { locale },
@@ -61,6 +62,12 @@ export default function Page({
               className="btn !rounded-[10px] border border-white/70 bg-white/10 text-white backdrop-blur hover:bg-white/20"
             >
               {t("toCompany")} ↓
+            </a>
+            <a
+              href="#solarprojekte"
+              className="btn !rounded-[10px] border border-amber-300 bg-amber-400 font-bold text-slate-900 hover:bg-amber-300"
+            >
+              {t("toProjects")} ↓
             </a>
           </div>
         </div>
@@ -214,14 +221,12 @@ export default function Page({
           <p className="mt-4 max-w-3xl text-synergy-dark-grey">
             {t("company.note")}
           </p>
-          <Link
-            href={`/${locale}/kontakt`}
-            className="btn mt-6 !rounded-[10px] bg-synergy-light-blue text-white hover:bg-synergy-light-blue/90"
-          >
-            {t("company.button")}
-          </Link>
+          <MamwariDetails locale={locale} />
         </div>
       </section>
+
+      {/* Solarkraftwerke in Sambia – Investoren gesucht */}
+      <SolarProjects locale={locale} />
 
       {/* Photovoltaik in Sambia (SYNERGIE GmbH) */}
       <section className="px-4 py-16 sm:px-6">

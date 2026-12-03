@@ -9142,7 +9142,286 @@
           "title": "Photovoltaik in Sambia",
           "text": "Die SYNERGIE Montagen Riegler GmbH plant und montiert auch in Sambia Photovoltaik-Anlagen und Stromspeicher – für Betriebe, Farmen und Gemeinden.",
           "button": "Projekt anfragen"
-        }
+        },
+        "mamwariPlus": {
+          "eyebrow": "Investieren in Kreislauf-Landwirtschaft",
+          "title": "MaMwaRi Farm bei Mufulira – Copperbelt",
+          "lead": "Aus Ernteresten werden Pellets, Dünger und Futter – mit Sonnenstrom, eigenen Brunnen und lokalen Arbeitsplätzen. „Africa needs trade, not aid.“",
+          "facts": [
+            {
+              "value": "37,85 ha",
+              "label": "Farmgelände"
+            },
+            {
+              "value": "18,6 km",
+              "label": "Radius Einzugsgebiet"
+            },
+            {
+              "value": "≈ 108.000 ha",
+              "label": "Fläche Einzugsgebiet"
+            },
+            {
+              "value": "> 11,5 Mio.",
+              "label": "Menschen im Absatzmarkt Copperbelt (Sambia + DR Kongo)"
+            }
+          ],
+          "products": [
+            "Energiepellets",
+            "Düngerpellets",
+            "Futtermittel",
+            "Biokohle",
+            "Obst & Gewürze",
+            "Avocado"
+          ],
+          "productsTitle": "Produkte",
+          "energyTitle": "Energie (Planung)",
+          "energy": [
+            "100 kWp Photovoltaik",
+            "150 kWh Speicher",
+            "≈ 35 % Sonnenstrom im Betrieb",
+            "Ziel: −30 % Diesel bis 2028",
+            "ISO 50001 Energiemanagement"
+          ],
+          "catchmentTitle": "Einzugsgebiet",
+          "catchmentText": "Reststoffe aus einem Umkreis von rund 18,6 km – von Mufulira bis Garneton, Chambishi und Kitwe.",
+          "areaTitle": "Arealplan",
+          "areaText": "Rund 37,85 ha, aufgeteilt in klare Zonen – mit drei geplanten Brunnen für die Bewässerung.",
+          "zones": [
+            {
+              "name": "Agrarfläche (Agri-PV)",
+              "ha": 10.5
+            },
+            {
+              "name": "Waldschutzzone",
+              "ha": 7.63
+            },
+            {
+              "name": "Tierhaltung (Agri-PV)",
+              "ha": 6.5
+            },
+            {
+              "name": "Freifläche & Biodiversität",
+              "ha": 4.51
+            },
+            {
+              "name": "Obst- & Gewürzgärten",
+              "ha": 4.39
+            },
+            {
+              "name": "Produktion (Dach-PV)",
+              "ha": 3.99
+            },
+            {
+              "name": "Wohnbereich Team (PV + Speicher)",
+              "ha": 0.33
+            }
+          ],
+          "hqNote": "Zusätzlich ≈ 4 ha Standort für Zentrale und Forschung",
+          "boreholes": "3 Brunnen geplant · je 1–5 ha Bewässerung",
+          "mapCredit": "Schematische Darstellung, nicht maßstabsgetreu",
+          "cta": "Als Investor oder Partner anfragen"
+        },
+        "timeline": {
+          "title": "Wo wir stehen",
+          "done": "erledigt",
+          "now": "aktuell",
+          "next": "geplant",
+          "partnersTitle": "Partner",
+          "missingTitle": "Was noch fehlt"
+        },
+        "mamwariTimeline": {
+          "steps": [
+            {
+              "when": "Dez. 2025",
+              "title": "Farmgelände gesichert",
+              "status": "done"
+            },
+            {
+              "when": "2026",
+              "title": "Arealplan, Brunnen & Energiekonzept",
+              "status": "done"
+            },
+            {
+              "when": "2026 – 2028",
+              "title": "Aufbau Pellet-Produktion & 100 kWp PV",
+              "status": "now"
+            },
+            {
+              "when": "2029 – 2031",
+              "title": "Ausbau: Automatisierung, Pyrolyse, −90 % Diesel",
+              "status": "next"
+            }
+          ],
+          "partners": [
+            "MaMwaRi Circular Farming Ltd. (Betreiber)",
+            "SYNERGIE Montagen Riegler GmbH (PV & Technik)",
+            "Lokales Team in Mufulira"
+          ],
+          "missing": [
+            "Investoren für den Aufbau (Budgetrahmen 150.000 €)",
+            "Abnehmer für Pellets und Dünger",
+            "Brunnenbohrungen"
+          ]
+        },
+        "projects": {
+          "eyebrow": "Investoren gesucht",
+          "title": "Solarkraftwerke in Sambia",
+          "lead": "Sambia braucht Strom: Wasserkraft dominiert, Dürren verschärfen die Lücke, die Nachfrage wächst jährlich. Drei baureife Solarprojekte suchen Kapital und Partner.",
+          "totals": [
+            {
+              "value": "105 MWac",
+              "label": "in Entwicklung"
+            },
+            {
+              "value": "≈ 120 GWh",
+              "label": "Sonnenstrom pro Jahr (Chitoshi + Magetsi)"
+            },
+            {
+              "value": "≈ 100.000 t",
+              "label": "CO₂ weniger pro Jahr (Chitoshi)"
+            },
+            {
+              "value": "25 Jahre",
+              "label": "Laufzeit Stromabnahme"
+            }
+          ],
+          "chartTitle": "Leistung je Projekt (MWac)",
+          "items": [
+            {
+              "name": "Chitoshi",
+              "region": "Lunte, Northern Province",
+              "mw": 50,
+              "facts": [
+                "50 MWac / 55 MWdc",
+                "108 GWh pro Jahr",
+                "≈ USD 40 Mio. Investition",
+                "25 Jahre Stromabnahme ZESCO",
+                "Netzstudie bestätigt"
+              ],
+              "steps": [
+                {
+                  "when": "2026",
+                  "title": "Machbarkeit & Netzstudie",
+                  "status": "done"
+                },
+                {
+                  "when": "Q4 2026 – Q1 2027",
+                  "title": "Genehmigungen, PPA & Finanzierung",
+                  "status": "now"
+                },
+                {
+                  "when": "Q1 – Q3 2027",
+                  "title": "Bau & Inbetriebnahme",
+                  "status": "next"
+                },
+                {
+                  "when": "ab Q3 2027",
+                  "title": "Betrieb – 25 Jahre",
+                  "status": "next"
+                }
+              ],
+              "partners": [
+                "Projektentwickler vor Ort",
+                "Ingenieurbüro in Lusaka",
+                "Finanzierungspartner in Gesprächen"
+              ],
+              "missing": [
+                "Eigen- und Fremdkapital",
+                "Unterzeichnung Stromabnahmevertrag",
+                "Umwelt- und Erzeugungslizenz"
+              ]
+            },
+            {
+              "name": "Chirundu",
+              "region": "Chirundu, Southern Province",
+              "mw": 50,
+              "facts": [
+                "50 MWac / 59,8 MWp",
+                "≈ 193 ha Fläche verfügbar",
+                "16 km zum Umspannwerk",
+                "Machbarkeitsstudie Nov. 2026"
+              ],
+              "steps": [
+                {
+                  "when": "Nov. 2026",
+                  "title": "Machbarkeitsstudie",
+                  "status": "done"
+                },
+                {
+                  "when": "2027",
+                  "title": "Netzstudie, Genehmigungen & Finanzierung",
+                  "status": "now"
+                },
+                {
+                  "when": "danach",
+                  "title": "Bau & Betrieb",
+                  "status": "next"
+                }
+              ],
+              "partners": [
+                "Projektentwickler vor Ort",
+                "Ingenieurbüro in Lusaka",
+                "Finanzierungspartner in Gesprächen"
+              ],
+              "missing": [
+                "Investoren",
+                "Netzanschlussstudie",
+                "Stromabnahmevertrag"
+              ]
+            },
+            {
+              "name": "Magetsi",
+              "region": "Nampundwe, westlich von Lusaka",
+              "mw": 5,
+              "facts": [
+                "5 MWac / 6 MWp",
+                "11,6 GWh pro Jahr",
+                "≈ USD 4,5 Mio. Investition",
+                "2 km zum Netz",
+                "Inbetriebnahme Ziel 2028"
+              ],
+              "steps": [
+                {
+                  "when": "2026",
+                  "title": "Ertrag, Kosten & Finanzmodell",
+                  "status": "done"
+                },
+                {
+                  "when": "2027",
+                  "title": "Netzstudie, PPA & Lizenzen",
+                  "status": "now"
+                },
+                {
+                  "when": "2027",
+                  "title": "Finanzierung",
+                  "status": "next"
+                },
+                {
+                  "when": "≈ 14 Monate",
+                  "title": "Planung, Beschaffung & Bau",
+                  "status": "next"
+                },
+                {
+                  "when": "2028",
+                  "title": "Betrieb",
+                  "status": "next"
+                }
+              ],
+              "partners": [
+                "Ingenieurbüro in Lusaka",
+                "Abnehmer: ZESCO oder Direktkunde"
+              ],
+              "missing": [
+                "Eigenkapital ≈ USD 1,4 Mio.",
+                "Fremdkapital ≈ USD 3,2 Mio.",
+                "Stromabnahmevertrag"
+              ]
+            }
+          ],
+          "disclaimer": "Angaben aus Machbarkeitsstudien und Präsentationen der Projektpartner (Stand Nov. 2026). Keine Anlageberatung und kein Angebot zum Erwerb von Anteilen.",
+          "cta": "Unterlagen als Investor anfragen"
+        },
+        "toProjects": "Solarprojekte"
       },
       "Workflow": {
         "eyebrow": "So arbeiten wir",
@@ -9166,6 +9445,44 @@
             "items": ["Fotos", "Projektbericht", "E-Befund", "Datenblätter"]
           }
         ]
+      },
+      "PartnerProgram": {
+        "eyebrow": "Partnerprogramm 2026/27",
+        "title": "Mehr Aufträge. Mehr Ertrag. Gemeinsam.",
+        "lead": "Sie bringen das Projekt – wir setzen es um. Und je mehr Anlagen wir gemeinsam bauen, desto mehr lohnt es sich für Sie.",
+        "stats": [
+          {
+            "value": "9",
+            "label": "Monteure in 2–3 Wochen einsatzbereit"
+          },
+          {
+            "value": "1 MW",
+            "label": "in rund 26 Werktagen"
+          },
+          {
+            "value": "30",
+            "label": "Händler & Dienstleister im Netzwerk"
+          },
+          {
+            "value": "6+ Jahre",
+            "label": "Praxis unserer Vorarbeiter"
+          }
+        ],
+        "perks": [
+          {
+            "title": "Umsatzbeteiligung",
+            "text": "Quartalsweise – jeder Auftrag zählt."
+          },
+          {
+            "title": "Rabattaktionen",
+            "text": "Ab einer vereinbarten Zahl an Anlagen."
+          },
+          {
+            "title": "Fixpreis vorab",
+            "text": "Fair, passend zu Größe und Art Ihrer Anlagen."
+          }
+        ],
+        "cta": "Jetzt Partner werden"
       }
     },
     "Legal": {

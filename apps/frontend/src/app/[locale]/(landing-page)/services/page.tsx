@@ -7,6 +7,7 @@ import QualityChecklist from "@com.synergy/frontend-ui/QualityChecklist";
 import ServiceWrapper from "@com.synergy/frontend-ui/ServiceWrapper";
 import Workflow from "../Workflow";
 import ServiceAreas from "../ServiceAreas";
+import PartnerProgram from "../PartnerProgram";
 
 export async function generateMetadata({
   params: { locale },
@@ -35,9 +36,10 @@ export default function Page({
         <ServiceWrapper />
         {/* Projektfotos, Partner und Bewertungen: jetzt auf /referenzen */}
         <QualityChecklist section="leistungen" hero="synergie-held" />
+        <PartnerProgram />
         <Workflow />
         <ServiceAreas />
-        <HeroLogoCta hero="logo-heldin-rot" className="pt-12" />
+        <HeroLogoCta hero="logo-heldin-rot" />
         {/* Nur ein Call-to-Action am Ende (W-03) */}
       </main>
     </>

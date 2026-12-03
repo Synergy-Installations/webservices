@@ -11,21 +11,30 @@ export const PHOTO_POOLS = {
   /** Breite Fotos für große Hintergründe (z. B. Leistungs-Seite oben). */
   hero: [
     { src: "/brand/projekte/leistungen-hero.webp", pos: "50% 50%" },
-    { src: "/brand/projekte/umsetzung.webp", pos: "50% 50%" },
-    { src: "/brand/projekte/ueber-uns-hero.webp", pos: "50% 35%" },
-    { src: "/brand/projekte/galerie-03.webp", pos: "50% 50%" },
-    { src: "/brand/projekte/galerie-04.webp", pos: "50% 50%" },
-    { src: "/brand/projekte/galerie-07.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/hero-02.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/hero-03.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/hero-04.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/hero-05.webp", pos: "50% 50%" },
   ],
   /** Fotos für die Box „Leistungen“ auf der Startseite. */
   homeServices: [
     { src: "/brand/projekte/startseite-leistungen.webp", pos: "50% 20%" },
-    { src: "/brand/projekte/galerie-05.webp", pos: "50% 50%" },
-    { src: "/brand/projekte/galerie-06.webp", pos: "50% 40%" },
-    { src: "/brand/projekte/galerie-09.webp", pos: "50% 50%" },
-    { src: "/brand/projekte/galerie-10.webp", pos: "50% 50%" },
-    { src: "/brand/projekte/umsetzung.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/box-01.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/box-02.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/box-03.webp", pos: "50% 50%" },
+    { src: "/brand/projekte/box-04.webp", pos: "50% 50%" },
   ],
+  /** Fotos für die Box „Für wen wir arbeiten“ auf der Startseite. */
+  homeAudience: [
+    { src: "/brand/projekte/startseite-zielgruppen.webp", pos: "50% 45%" },
+    { src: "/brand/projekte/zielgruppen-01.webp", pos: "50% 55%" },
+    { src: "/brand/projekte/zielgruppen-02.webp", pos: "50% 40%" },
+    { src: "/brand/projekte/zielgruppen-04.webp", pos: "50% 50%" },
+  ],
+  /*
+   * Jedes Foto nur EINMAL auf der Website verwenden: Galerie-Bilder
+   * (galerie-*.webp) und Titelbilder einzelner Seiten hier nicht eintragen.
+   */
 } as const;
 
 export type PhotoPool = keyof typeof PHOTO_POOLS;

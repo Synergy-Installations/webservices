@@ -115,12 +115,11 @@ export const BentoGridHero = (props: BentoGridHeroProps) => {
                 aria-hidden="true"
               />
               <div className="relative z-10 h-48 m-1 overflow-hidden rounded-t-xl">
-                {/* Echtes Foto: PV-Terrassenüberdachung mit Glas-Glas-Modulen */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/brand/projekte/startseite-zielgruppen.webp"
+                {/* Echtes Projektfoto – wechselt bei jedem Seitenaufruf */}
+                <RandomPhoto
+                  pool="homeAudience"
                   alt={t("productsCard.imageAlt")}
-                  className="absolute inset-0 w-full h-48 object-cover object-[50%_45%]"
+                  className="absolute inset-0 w-full h-48 object-cover"
                 />
               </div>
               <div className="relative z-10 p-6 flex flex-col flex-1">

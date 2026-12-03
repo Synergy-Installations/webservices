@@ -3075,8 +3075,8 @@
               "Diamond": {
                 "title": "Projektmanagement",
                 "backgroundImage": {
-                  "src": "/brand/projekte/umsetzung.webp",
-                  "alt": "Freiflächenanlage neben einem Bauernhaus"
+                  "src": "/brand/projekte/projektmanagement.webp",
+                  "alt": "Montageschienen auf einem Ziegeldach"
                 }
               },
               "Components": {
@@ -3860,6 +3860,26 @@
           {
             "src": "/brand/projekte/galerie-12.webp",
             "caption": "Wechselrichter & Speicher im Technikraum"
+          },
+          {
+            "src": "/brand/projekte/galerie-13.webp",
+            "caption": "Ziegeldach im Grünen"
+          },
+          {
+            "src": "/brand/projekte/galerie-14.webp",
+            "caption": "Ziegeldach mit mehreren Modulfeldern"
+          },
+          {
+            "src": "/brand/projekte/galerie-15.webp",
+            "caption": "Flachdach in der Stadt"
+          },
+          {
+            "src": "/brand/projekte/galerie-16.webp",
+            "caption": "Ziegeldach, volle Belegung"
+          },
+          {
+            "src": "/brand/projekte/galerie-17.webp",
+            "caption": "Steildach mit schwarzen Modulen"
           }
         ]
       },

@@ -57,6 +57,8 @@ export const Timeline = ({
   accent?: "blue" | "green" | "mamwari";
 }) => {
   const mw = accent === "mamwari";
+  // Solar: gelbe Karte → Blöcke in Grün und Schwarz (schwarz mit gelber Schrift)
+  const sol = accent === "green";
   const bg =
     accent === "green"
       ? "bg-emerald-600"
@@ -86,7 +88,7 @@ export const Timeline = ({
             {i < steps.length - 1 ? (
               <span
                 aria-hidden="true"
-                className={`absolute left-4 top-3 hidden h-1 w-full rounded-full md:block ${s.status === "done" ? bg : mw ? "bg-white/40" : "bg-synergy-light-grey"}`}
+                className={`absolute left-4 top-3 hidden h-1 w-full rounded-full md:block ${s.status === "done" ? bg : mw ? "bg-white/40" : sol ? "bg-neutral-950/30" : "bg-synergy-light-grey"}`}
               />
             ) : null}
             <span
@@ -96,39 +98,49 @@ export const Timeline = ({
                   ? `${bg} text-white`
                   : s.status === "now"
                     ? "bg-amber-400 text-slate-900 ring-4 ring-amber-200 animate-pulse"
-                    : "border-2 border-synergy-light-grey bg-white text-slate-400"
+                    : sol
+                      ? "bg-neutral-950 text-amber-300"
+                      : "border-2 border-synergy-light-grey bg-white text-slate-400"
               }`}
             >
               {s.status === "done" ? "✓" : i + 1}
             </span>
             <div
-              className={`rounded-xl border p-3 md:mr-3 ${s.status === "now" ? "border-amber-300 bg-amber-50" : "border-synergy-light-grey bg-white"}`}
+              className={`rounded-xl p-3 md:mr-3 ${sol ? (s.status === "done" ? "bg-emerald-700" : "bg-neutral-950") : `border ${s.status === "now" ? "border-amber-300 bg-amber-50" : "border-synergy-light-grey bg-white"}`}`}
             >
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <p
+                className={`text-xs font-semibold uppercase tracking-wide ${sol ? "text-white/80" : "text-slate-500"}`}
+              >
                 {s.when} ·{" "}
                 <span
                   className={
-                    s.status === "done"
-                      ? tx
-                      : s.status === "now"
-                        ? "text-amber-700"
-                        : "text-slate-400"
+                    sol
+                      ? "text-amber-300"
+                      : s.status === "done"
+                        ? tx
+                        : s.status === "now"
+                          ? "text-amber-700"
+                          : "text-slate-400"
                   }
                 >
                   {t(s.status)}
                 </span>
               </p>
-              <p className="mt-1 font-bold text-slate-800">{s.title}</p>
+              <p
+                className={`mt-1 font-bold ${sol ? (s.status === "done" ? "text-white" : "text-amber-300") : "text-slate-800"}`}
+              >
+                {s.title}
+              </p>
             </div>
           </li>
         ))}
       </ol>
       <div className="mt-4 grid gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))]">
         <div
-          className={`rounded-xl p-4 ${mw ? "bg-amber-800 text-white" : "bg-slate-50"}`}
+          className={`rounded-xl p-4 ${mw ? "bg-amber-800 text-white" : sol ? "bg-emerald-700 text-white" : "bg-slate-50"}`}
         >
           <p
-            className={`text-sm font-bold ${mw ? "text-yellow-300" : "text-slate-800"}`}
+            className={`text-sm font-bold ${mw || sol ? "text-yellow-300" : "text-slate-800"}`}
           >
             {t("partnersTitle")}
           </p>
@@ -136,23 +148,23 @@ export const Timeline = ({
             {partners.map((p) => (
               <li
                 key={p}
-                className={`rounded-full px-3 py-1 text-sm ${mw ? "bg-white/15 font-semibold text-white" : "bg-white text-slate-700 shadow-sm"}`}
+                className={`rounded-full px-3 py-1 text-sm ${mw ? "bg-white/15 font-semibold text-white" : sol ? "bg-emerald-600 font-semibold text-white" : "bg-white text-slate-700 shadow-sm"}`}
               >
                 {p}
               </li>
             ))}
           </ul>
           <p
-            className={`mt-3 text-xs ${mw ? "text-white/80" : "text-slate-500"}`}
+            className={`mt-3 text-xs ${mw || sol ? "text-white/80" : "text-slate-500"}`}
           >
             {t("partnersNote")}
           </p>
         </div>
         <div
-          className={`rounded-xl p-4 ${mw ? "bg-yellow-400" : "bg-amber-50"}`}
+          className={`rounded-xl p-4 ${mw ? "bg-yellow-400" : sol ? "bg-neutral-950" : "bg-amber-50"}`}
         >
           <p
-            className={`text-sm font-bold ${mw ? "text-green-800" : "text-amber-900"}`}
+            className={`text-sm font-bold ${mw ? "text-green-800" : sol ? "text-amber-300" : "text-amber-900"}`}
           >
             {t("missingTitle")}
           </p>
@@ -160,7 +172,7 @@ export const Timeline = ({
             {missing.map((p) => (
               <li
                 key={p}
-                className={`rounded-full px-3 py-1 text-sm ${mw ? "bg-yellow-300 font-semibold text-slate-900" : "bg-white text-amber-900 shadow-sm"}`}
+                className={`rounded-full px-3 py-1 text-sm ${mw ? "bg-yellow-300 font-semibold text-slate-900" : sol ? "bg-neutral-800 font-semibold text-amber-300" : "bg-white text-amber-900 shadow-sm"}`}
               >
                 {p}
               </li>
@@ -552,7 +564,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
                 <h3 className="text-2xl font-black text-slate-900">
                   {i.name} · {i.mw} MWac
                 </h3>
-                <p className="text-sm font-semibold text-slate-500">
+                <p className="text-sm font-semibold text-slate-800">
                   📍 {i.region}
                 </p>
               </div>

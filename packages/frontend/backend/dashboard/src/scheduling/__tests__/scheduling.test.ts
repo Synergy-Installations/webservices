@@ -54,12 +54,12 @@ describe("submitFields kWp parsing", () => {
   });
 
   it("parses de-AT and en formatted numbers", () => {
-    expect(extractSubmitFields(mkSubmit({ selectedValue: "1.234,5" })).kWp).toBe(
-      1234.5
-    );
-    expect(extractSubmitFields(mkSubmit({ selectedValue: "1,234.5" })).kWp).toBe(
-      1234.5
-    );
+    expect(
+      extractSubmitFields(mkSubmit({ selectedValue: "1.234,5" })).kWp
+    ).toBe(1234.5);
+    expect(
+      extractSubmitFields(mkSubmit({ selectedValue: "1,234.5" })).kWp
+    ).toBe(1234.5);
     expect(extractSubmitFields(mkSubmit({ selectedValue: 42 })).kWp).toBe(42);
   });
 });

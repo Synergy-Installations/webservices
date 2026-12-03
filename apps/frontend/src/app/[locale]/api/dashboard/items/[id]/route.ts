@@ -1,11 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin, requireUser } from "../../_auth";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Item from "@com.synergy/frontend-backend-dashboard/item";
 
 export async function GET(
-  req: Request,
+  req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const gate = await requireUser(req);
+  if ("error" in gate) return gate.error;
   const { id } = params;
   await dbConnect();
 
@@ -28,9 +31,11 @@ export async function GET(
 }
 
 export async function PUT(
-  req: Request,
+  req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const gate = await requireAdmin(req);
+  if ("error" in gate) return gate.error;
   const { id } = params;
 
   await dbConnect();
@@ -53,9 +58,11 @@ export async function PUT(
 }
 
 export async function DELETE(
-  req: Request,
+  req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const gate = await requireAdmin(req);
+  if ("error" in gate) return gate.error;
   const { id } = params;
 
   await dbConnect();

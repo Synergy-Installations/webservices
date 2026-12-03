@@ -63,6 +63,27 @@ export async function POST(req: Request) {
       // Handle user created event
       let user = await User.findOne({ createdUserAuthId: evt.data.id });
 
+      // Adopt the document the funnel pre-created for this (verified) e-mail
+      // instead of creating a second user for the same person.
+      const primary =
+        evt.data.email_addresses.find(
+          (e) => e.id === evt.data.primary_email_address_id
+        ) ?? evt.data.email_addresses[0];
+      if (!user && primary?.verification?.status === "verified") {
+        const escaped = primary.email_address.replace(
+          /[.*+?^${}()|[\]\\]/g,
+          "\\$&"
+        );
+        user = await User.findOneAndUpdate(
+          {
+            emailAddress: { $regex: `^${escaped}$`, $options: "i" },
+            createdUserAuthId: null,
+          },
+          { $set: { createdUserAuthId: evt.data.id } },
+          { new: true, sort: { createdAt: -1 } }
+        );
+      }
+
       if (user) {
         console.log("User already exists, updating user...");
         // User already exists (got created using user.update?) which means the verification status of the req user might be outdated

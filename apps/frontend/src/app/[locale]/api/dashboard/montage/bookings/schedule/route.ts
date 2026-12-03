@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { scheduleSubmit } from "@com.synergy/frontend-backend-dashboard/montageBooking";
+import { parseTeamIds } from "@com.synergy/frontend-backend-dashboard/montageAvailability";
 import { requireMontageAdmin, json } from "../../_auth";
 
 /**
@@ -14,14 +15,19 @@ export async function POST(req: NextRequest) {
   await dbConnect();
 
   try {
-    const { submitId, startDate, teamCount } = await req.json();
+    const { submitId, startDate, teamCount, teamIds } = await req.json();
     if (!submitId || !startDate) {
-      return json({ success: false, error: "submitId and startDate required" }, 400);
+      return json(
+        { success: false, error: "submitId and startDate required" },
+        400
+      );
     }
     const result = await scheduleSubmit({
       submitId,
       startDate,
       teamCount: teamCount ?? 1,
+      // Optional explicit Montagefirma(s); otherwise teams are picked automatically.
+      teamIds: parseTeamIds(teamIds),
       createdBy: gate.admin.userId,
     });
     return json({ success: true, data: { bookingId: result.bookingId } }, 201);
@@ -29,6 +35,9 @@ export async function POST(req: NextRequest) {
     if (error?.name === "ConflictError") {
       return json({ success: false, error: error.code }, 409);
     }
-    return json({ success: false, error: String(error?.message ?? error) }, 400);
+    return json(
+      { success: false, error: String(error?.message ?? error) },
+      400
+    );
   }
 }

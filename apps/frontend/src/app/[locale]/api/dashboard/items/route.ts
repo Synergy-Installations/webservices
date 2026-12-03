@@ -1,8 +1,11 @@
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Item from "@com.synergy/frontend-backend-dashboard/item";
 import { NextRequest } from "next/server";
+import { requireAdmin, requireUser } from "../_auth";
 
 export async function GET(req: NextRequest) {
+  const gate = await requireUser(req);
+  if ("error" in gate) return gate.error;
   await dbConnect();
 
   try {
@@ -24,6 +27,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const gate = await requireAdmin(req);
+  if ("error" in gate) return gate.error;
   await dbConnect();
 
   try {

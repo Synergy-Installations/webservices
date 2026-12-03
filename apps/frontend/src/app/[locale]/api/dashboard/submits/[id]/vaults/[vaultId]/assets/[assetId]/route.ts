@@ -6,6 +6,7 @@ import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/asset";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import Asset from "@com.synergy/frontend-backend-dashboard/asset";
 import Vault from "@com.synergy/frontend-backend-dashboard/vault";
+import { getAccessContextForUserId } from "../../../../../../_auth";
 
 export async function DELETE(
   req: NextRequest,
@@ -32,9 +33,8 @@ export async function DELETE(
   await dbConnect();
 
   try {
-    const accessRights = user.privateMetadata?.accessRights as
-      | string[]
-      | undefined;
+    const accessRights = (await getAccessContextForUserId(user.id))
+      .accessRights;
 
     const dbUser = await User.findOne({ createdUserAuthId: userId || user.id });
 

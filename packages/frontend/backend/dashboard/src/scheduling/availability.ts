@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Team from "../db/models/team";
 import TeamDayOccupancy from "../db/models/teamDayOccupancy";
 import { getConfig, MontageConfig } from "./config";
@@ -20,6 +21,53 @@ export interface AvailabilityInput {
   kWp: number;
   components?: string[];
   teamCount?: number;
+  /**
+   * Admin's explicit choice of Montagefirma(s). When set, only these teams are
+   * considered (all of them must be free) and `teamCount` = teamIds.length.
+   * Without it, every *active* team is a candidate (customer funnel).
+   */
+  teamIds?: string[];
+}
+
+/**
+ * Validate an explicit team choice from a request: 1–2 distinct ObjectIds.
+ * Returns undefined for "automatic" and throws "INVALID_TEAMS" otherwise.
+ */
+export function parseTeamIds(value: unknown): string[] | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  const list = (Array.isArray(value) ? value : String(value).split(","))
+    .map((v) => String(v).trim())
+    .filter(Boolean);
+  if (list.length === 0) return undefined;
+  const unique = Array.from(new Set(list));
+  if (
+    unique.length !== list.length ||
+    unique.length > 2 ||
+    unique.some((id) => !mongoose.isValidObjectId(id))
+  ) {
+    throw new Error("INVALID_TEAMS");
+  }
+  return unique;
+}
+
+/**
+ * Teams a placement may use: the explicitly chosen ones (active or not — the
+ * admin decided) or, by default, all active teams. Throws "TEAM_NOT_FOUND"
+ * when a chosen team does not exist.
+ */
+export async function loadCandidateTeams(
+  teamIds?: string[],
+  session?: mongoose.ClientSession
+): Promise<{ _id: unknown }[]> {
+  const query = Team.find(
+    teamIds?.length ? { _id: { $in: teamIds } } : { active: true }
+  );
+  if (session) query.session(session);
+  const teams = await query.lean<{ _id: unknown }[]>();
+  if (teamIds?.length && teams.length !== teamIds.length) {
+    throw new Error("TEAM_NOT_FOUND");
+  }
+  return teams;
 }
 
 /** Earliest bookable start = today + lead time, rolled to the next working day. */
@@ -68,7 +116,11 @@ export function placementsForStart(
       (d) => !busy.has(`${id}|${d}`)
     );
     if (days.length === span) {
-      out.push({ teamId: id, workingDays: days, endDate: days[days.length - 1] });
+      out.push({
+        teamId: id,
+        workingDays: days,
+        endDate: days[days.length - 1],
+      });
     }
   }
   out.sort((a, b) =>
@@ -91,10 +143,12 @@ export async function findAvailableStartDates({
   kWp,
   components = [],
   teamCount = 1,
+  teamIds,
 }: AvailabilityInput): Promise<AvailableSlot[]> {
+  if (teamIds?.length) teamCount = teamIds.length;
   const cfg = await getConfig();
   const span = calendarDays(kWp, teamCount, cfg);
-  const teams = await Team.find({ active: true }).lean();
+  const teams = await loadCandidateTeams(teamIds);
   if (teams.length < teamCount) return [];
 
   const out: AvailableSlot[] = [];

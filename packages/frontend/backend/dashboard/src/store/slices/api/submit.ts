@@ -63,6 +63,8 @@ export const submitApi = api.injectEndpoints({
       invalidatesTags: (post) => [{ type: "Submits", id: post?._id }],
     }),
     deleteSubmit: build.mutation<GetSubmitInterface, string>({
+      // A 403/404 is an answer, not flakiness — never retry a delete.
+      extraOptions: { maxRetries: 0 },
       query(submitId) {
         return {
           url: `dashboard/submits/${submitId}/`,
@@ -72,6 +74,9 @@ export const submitApi = api.injectEndpoints({
       invalidatesTags: (post, _, submitId) => [
         { type: "Submits", id: submitId },
         { type: "Submits" as const, id: "LIST" },
+        // Deleting a Submit also removes its Montagetermin.
+        { type: "Calendar" as const, id: "LIST" },
+        { type: "Bookings" as const, id: "LIST" },
       ],
     }),
     //     deleteItem: build.mutation<{ success: boolean; id: number }, number>({

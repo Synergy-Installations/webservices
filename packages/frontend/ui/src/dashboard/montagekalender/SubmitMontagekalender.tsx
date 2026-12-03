@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useUser } from "@clerk/nextjs";
+import { useState } from "react";
 import { CalendarPlus, MapPin } from "lucide-react";
 import { SubmitSingle } from "@com.synergy/frontend-ui/SubmitSingle";
 import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
 import {
-  useLazyGetAvailabilityQuery,
+  useGetSubmitBookingQuery,
   useCancelBookingMutation,
 } from "@com.synergy/frontend-backend-dashboard/bookingApi";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { PlanModal } from "@com.synergy/frontend-ui/Montagekalender";
 
 /* eslint-disable-next-line */
@@ -25,22 +25,20 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
   const { params } = props;
   const submitId = params.id;
 
-  const { user } = useUser();
-  const accessRights = user?.publicMetadata?.accessRights;
-  const isAdmin =
-    Array.isArray(accessRights) &&
-    (accessRights.includes("all:*") || accessRights.includes("montage:*"));
+  // Planning is reserved for Montage-admins; everyone else who may read the
+  // Submit (customer, members) gets the read-only summary.
+  const { isMontageAdmin: isAdmin } = useAccess();
 
-  const [fetchAvailability, { data: availRes, isFetching }] =
-    useLazyGetAvailabilityQuery();
+  const {
+    data: bookingRes,
+    isFetching,
+    isError,
+    refetch,
+  } = useGetSubmitBookingQuery(submitId);
   const [cancelBooking, { isLoading: cancelling }] = useCancelBookingMutation();
   const [planOpen, setPlanOpen] = useState(false);
 
-  useEffect(() => {
-    fetchAvailability({ submitId });
-  }, [fetchAvailability, submitId]);
-
-  const booking = availRes?.data?.existingBooking;
+  const booking = bookingRes?.data ?? null;
   const mapsUrl = booking?.address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
         booking.address
@@ -75,7 +73,13 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
             <p className="text-sm text-gray-400">Termin wird geladen…</p>
           )}
 
-          {!isFetching && !booking && (
+          {!isFetching && isError && (
+            <p className="text-sm text-red-500">
+              Der Montagetermin konnte nicht geladen werden.
+            </p>
+          )}
+
+          {!isFetching && !isError && !booking && (
             <p className="text-sm text-gray-500">
               Für diese Anfrage ist noch kein Montagetermin geplant.
             </p>
@@ -83,7 +87,10 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
 
           {booking && (
             <div className="rounded-xl border border-synergy-light-grey bg-white p-4">
-              <Row label="Zeitraum" value={`${booking.startDate} – ${booking.endDate}`} />
+              <Row
+                label="Zeitraum"
+                value={`${formatDateKey(booking.startDate)} – ${formatDateKey(booking.endDate)}`}
+              />
               <Row
                 label="Arbeitstage"
                 value={String(booking.workingDays?.length ?? "")}
@@ -92,7 +99,10 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                 <Row label="Leistung" value={`${booking.kWp} kWp`} />
               )}
               {booking.components && booking.components.length > 0 && (
-                <Row label="Komponenten" value={booking.components.join(", ")} />
+                <Row
+                  label="Komponenten"
+                  value={booking.components.join(", ")}
+                />
               )}
               {booking.address && (
                 <div className="flex items-start gap-1 py-1 text-sm">
@@ -112,15 +122,22 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                 </div>
               )}
               <Row label="Teams" value={String(booking.teamCount ?? 1)} />
-              <Row label="Status" value={booking.status} />
+              <Row
+                label="Status"
+                value={
+                  booking.status === "confirmed" ? "Bestätigt" : booking.status
+                }
+              />
 
               {isAdmin && (
                 <button
                   type="button"
                   disabled={cancelling}
                   onClick={async () => {
+                    if (!window.confirm("Montagetermin wirklich stornieren?"))
+                      return;
                     await cancelBooking(String(booking._id));
-                    fetchAvailability({ submitId });
+                    refetch();
                   }}
                   className="mt-3 w-full rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
                 >
@@ -137,13 +154,19 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
           lockedSubmitId={submitId}
           onClose={() => {
             setPlanOpen(false);
-            fetchAvailability({ submitId });
+            refetch();
           }}
         />
       )}
     </>
   );
 };
+
+/** "2026-12-03" → "03.12.2026" */
+function formatDateKey(key: string): string {
+  const [y, m, d] = key.split("-");
+  return y && m && d ? `${d}.${m}.${y}` : key;
+}
 
 function Row({ label, value }: { label: string; value: string }) {
   return (

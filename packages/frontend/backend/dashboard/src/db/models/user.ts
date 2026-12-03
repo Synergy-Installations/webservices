@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { defineModel } from "../utils/defineModel";
 
 export interface GetUsers {
   success: boolean;
@@ -6,7 +7,7 @@ export interface GetUsers {
 }
 
 export interface UserInterface extends Document<string> {
-  status: "missing_requirements" | "complete" | "abandoned";
+  status: "missing_requirements" | "complete" | "incomplete" | "abandoned";
   firstName: string | null;
   lastName: string | null;
   createdAt: Date;
@@ -17,12 +18,21 @@ export interface UserInterface extends Document<string> {
     phoneNumber: boolean;
   };
   createdUserAuthId: string | null;
+  /**
+   * Authorization (source of truth — Clerk metadata is only read once, see
+   * `accessRightsSyncedAt`). Same vocabulary as before: "all:*", "montage:*" …
+   */
+  accessRights: string[];
+  /** Set when the user's rights were first copied over from Clerk. */
+  accessRightsSyncedAt: Date | null;
+  /** Montageteam the user belongs to as Monteur (set by an admin). */
+  montageTeamId: mongoose.Types.ObjectId | null;
 }
 
 const UserSchema = new Schema<UserInterface>({
   status: {
     type: String,
-    enum: ["missing_requirements", "complete", "abandoned"],
+    enum: ["missing_requirements", "complete", "incomplete", "abandoned"],
     required: true,
   },
   firstName: { type: String, required: false, default: null },
@@ -35,6 +45,17 @@ const UserSchema = new Schema<UserInterface>({
     phoneNumber: { type: Boolean, default: false },
   },
   createdUserAuthId: { type: String, required: false },
+  accessRights: { type: [String], required: true, default: [] },
+  accessRightsSyncedAt: { type: Date, required: false, default: null },
+  montageTeamId: {
+    type: Schema.Types.ObjectId,
+    ref: "Team",
+    required: false,
+    default: null,
+  },
 });
 
-export default mongoose.models.User || mongoose.model("User", UserSchema);
+UserSchema.index({ createdUserAuthId: 1 });
+UserSchema.index({ montageTeamId: 1 });
+
+export default defineModel<UserInterface>("User", UserSchema);

@@ -5,7 +5,7 @@ import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
 import { useUpdateSubmitMutation } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { div } from "framer-motion/client";
 import { useEffect, useRef, useState } from "react";
-import { useUser } from "@clerk/nextjs";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { set } from "mongoose";
 import { SubmitInterface } from "@com.synergy/frontend-backend-dashboard/submit";
 
@@ -40,7 +40,9 @@ export const TopBarSubmitSingle = ({
 }) => {
   const [updateSubmit, { status }] = useUpdateSubmitMutation();
 
-  const { user } = useUser();
+  // Rights come from MongoDB (/api/dashboard/me), not from Clerk metadata.
+  const { hasRight } = useAccess();
+  const canEditStatus = hasRight("all:status", "all:*");
 
   const [editingStatus, setEditingStatus] = useState(false);
   const [statusInput, setStatusInput] = useState<{
@@ -144,41 +146,30 @@ export const TopBarSubmitSingle = ({
                 <div className="truncate">
                   Projekt: {submit?.title ? submit.title : `#${submit?._id}`}
                 </div>
-                {Array.isArray(
-                  (user?.publicMetadata as { accessRights?: string[] })
-                    ?.accessRights
-                ) &&
-                  ((
-                    (user?.publicMetadata as { accessRights?: string[] })
-                      ?.accessRights ?? []
-                  ).includes("all:status") ||
-                    (
-                      (user?.publicMetadata as { accessRights?: string[] })
-                        ?.accessRights ?? []
-                    ).includes("all:*")) && (
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => setIsTitleEditing(true)}
-                        className="flex items-center gap-1 text-synergy-light-blue"
+                {canEditStatus && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setIsTitleEditing(true)}
+                      className="flex items-center gap-1 text-synergy-light-blue"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth={1.5}
+                        stroke="currentColor"
+                        className="w-4 h-4"
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          strokeWidth={1.5}
-                          stroke="currentColor"
-                          className="w-4 h-4"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M16.862 3.487a2.25 2.25 0 113.182 3.182L7.5 19.213l-4.5 1.125 1.125-4.5L16.862 3.487z"
-                          />
-                        </svg>
-                        <span>Bearbeiten</span>
-                      </button>
-                    </div>
-                  )}
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M16.862 3.487a2.25 2.25 0 113.182 3.182L7.5 19.213l-4.5 1.125 1.125-4.5L16.862 3.487z"
+                        />
+                      </svg>
+                      <span>Bearbeiten</span>
+                    </button>
+                  </div>
+                )}
               </div>
             )}
             {submit?.status &&
@@ -263,41 +254,30 @@ export const TopBarSubmitSingle = ({
                   <p className="text-sm font-medium truncate">
                     {submit.status?.message}
                   </p>
-                  {Array.isArray(
-                    (user?.publicMetadata as { accessRights?: string[] })
-                      ?.accessRights
-                  ) &&
-                    ((
-                      (user?.publicMetadata as { accessRights?: string[] })
-                        ?.accessRights ?? []
-                    ).includes("all:status") ||
-                      (
-                        (user?.publicMetadata as { accessRights?: string[] })
-                          ?.accessRights ?? []
-                      ).includes("all:*")) && (
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => setEditingStatus(true)}
-                          className="flex items-center gap-1 text-synergy-light-blue"
+                  {canEditStatus && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setEditingStatus(true)}
+                        className="flex items-center gap-1 text-synergy-light-blue"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          strokeWidth={1.5}
+                          stroke="currentColor"
+                          className="w-4 h-4"
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            strokeWidth={1.5}
-                            stroke="currentColor"
-                            className="w-4 h-4"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M16.862 3.487a2.25 2.25 0 113.182 3.182L7.5 19.213l-4.5 1.125 1.125-4.5L16.862 3.487z"
-                            />
-                          </svg>
-                          <span>Bearbeiten</span>
-                        </button>
-                      </div>
-                    )}
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M16.862 3.487a2.25 2.25 0 113.182 3.182L7.5 19.213l-4.5 1.125 1.125-4.5L16.862 3.487z"
+                          />
+                        </svg>
+                        <span>Bearbeiten</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
           </div>

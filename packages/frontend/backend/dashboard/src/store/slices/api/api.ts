@@ -51,6 +51,10 @@ export const api = createApi({
     "Teams",
     "Bookings",
     "Calendar",
+    "Me",
+    "TeamApplications",
+    "MontageUsers",
+    "CalendarSync",
   ],
   /**
    * This api has endpoints injected in adjacent files,

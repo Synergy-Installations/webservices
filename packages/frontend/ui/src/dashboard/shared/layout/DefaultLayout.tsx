@@ -4,7 +4,10 @@ import Image from "next/image";
 import { ImageLoader } from "@com.synergy/frontend-ui/ImageLoader";
 import { useEffect, useRef, useState } from "react";
 import { set } from "mongoose";
-import { ClerkLoading, SignedIn, SignOutButton, useUser } from "@clerk/nextjs";
+import { ClerkLoading, SignedIn, SignOutButton } from "@clerk/nextjs";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { useGetApplicationsQuery } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
+import { Users } from "lucide-react";
 import dynamic from "next/dynamic";
 
 const UserButton = dynamic(
@@ -21,11 +24,14 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [userNavOpen, setUserNavOpen] = useState<boolean>(false);
 
-  const { user } = useUser();
-  const accessRights = user?.publicMetadata?.accessRights;
-  const isMontageAdmin =
-    Array.isArray(accessRights) &&
-    (accessRights.includes("all:*") || accessRights.includes("montage:*"));
+  // Role comes from MongoDB (/api/dashboard/me), not from Clerk metadata.
+  const { canViewMontageCalendar, isMontageAdmin, me } = useAccess();
+  const { data: pendingRes } = useGetApplicationsQuery(
+    { status: "pending" },
+    { skip: !isMontageAdmin }
+  );
+  const pendingCount = pendingRes?.data?.length ?? 0;
+  const showTeamSignup = !!me && !canViewMontageCalendar;
 
   const mobileNavTrigger = useRef<HTMLButtonElement>(null);
   const mobileNav = useRef<HTMLDivElement>(null);
@@ -181,7 +187,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                 </span> */}
                   </Link>
                 </li>
-                {isMontageAdmin && (
+                {canViewMontageCalendar && (
                   <li>
                     <Link
                       href="/dashboard/montagekalender"
@@ -197,6 +203,44 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                         <path d="M5 0a1 1 0 0 0-1 1v1H3a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-1V1a1 1 0 1 0-2 0v1H6V1a1 1 0 0 0-1-1Zm12 7H3v10h14V7Z" />
                       </svg>
                       Montagekalender
+                    </Link>
+                  </li>
+                )}
+                {isMontageAdmin && (
+                  <li>
+                    <Link
+                      href="/dashboard/montagekalender/verwaltung"
+                      className="inline-flex items-center px-4 py-2 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 w-full dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
+                    >
+                      <Users
+                        className="w-4 h-4 me-2 text-gray-500 dark:text-gray-400"
+                        aria-hidden="true"
+                      />
+                      Teams &amp; Anträge
+                      {pendingCount > 0 && (
+                        <span className="ms-2 rounded-full bg-red-500 px-1.5 text-xs text-white">
+                          {pendingCount}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                )}
+                {showTeamSignup && (
+                  <li>
+                    <Link
+                      href="/dashboard/montageteam"
+                      className="inline-flex items-center px-4 py-2 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 w-full dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
+                    >
+                      <svg
+                        className="w-4 h-4 me-2 text-gray-500 dark:text-gray-400"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M5 0a1 1 0 0 0-1 1v1H3a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-1V1a1 1 0 1 0-2 0v1H6V1a1 1 0 0 0-1-1Zm12 7H3v10h14V7Z" />
+                      </svg>
+                      Als Montageteam registrieren
                     </Link>
                   </li>
                 )}
@@ -332,7 +376,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                 </span> */}
               </Link>
             </li>
-            {isMontageAdmin && (
+            {canViewMontageCalendar && (
               <li>
                 <Link
                   href="/dashboard/montagekalender"
@@ -349,6 +393,48 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                   </svg>
                   <span className="flex-1 ms-3 whitespace-nowrap">
                     Montagekalender
+                  </span>
+                </Link>
+              </li>
+            )}
+            {isMontageAdmin && (
+              <li>
+                <Link
+                  href="/dashboard/montagekalender/verwaltung"
+                  className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
+                >
+                  <Users
+                    className="shrink-0 w-5 h-5 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1 ms-3 whitespace-nowrap">
+                    Teams &amp; Anträge
+                  </span>
+                  {pendingCount > 0 && (
+                    <span className="ms-2 rounded-full bg-red-500 px-1.5 text-xs text-white">
+                      {pendingCount}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            )}
+            {showTeamSignup && (
+              <li>
+                <Link
+                  href="/dashboard/montageteam"
+                  className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
+                >
+                  <svg
+                    className="shrink-0 w-5 h-5 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M5 0a1 1 0 0 0-1 1v1H3a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-1V1a1 1 0 1 0-2 0v1H6V1a1 1 0 0 0-1-1Zm12 7H3v10h14V7Z" />
+                  </svg>
+                  <span className="flex-1 ms-3 whitespace-nowrap">
+                    Als Montageteam registrieren
                   </span>
                 </Link>
               </li>

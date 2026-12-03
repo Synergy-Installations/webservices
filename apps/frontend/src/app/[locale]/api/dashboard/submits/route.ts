@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { clerkClient } from "@clerk/nextjs/server";
 import { getAuth } from "@clerk/nextjs/server"; // Ensure you have this package installed
+import { getAccessContextForUserId } from "../_auth";
 
 export async function GET(req: NextRequest) {
   const { userId } = getAuth(req); // Get the authenticated user's ID from the session
@@ -26,10 +27,9 @@ export async function GET(req: NextRequest) {
   await dbConnect();
 
   try {
-    const accessRights = user.privateMetadata?.accessRights as
-      | string[]
-      | undefined;
-    if (accessRights?.includes("all:*")) {
+    const ctx = await getAccessContextForUserId(user.id);
+    // Montage-admins need every inquiry to plan Montagetermine.
+    if (ctx.isMontageAdmin || ctx.accessRights.includes("all:submits")) {
       const items = await Submit.find({});
       return new Response(JSON.stringify({ success: true, data: items }), {
         status: 200,
@@ -38,12 +38,17 @@ export async function GET(req: NextRequest) {
         },
       });
     } else {
-      const emailAddresses = user.emailAddresses.map(
-        (email) => email.emailAddress
-      );
+      // Only *verified* addresses may claim an inquiry by e-mail.
+      const emailAddresses = user.emailAddresses
+        .filter((email) => email.verification?.status === "verified")
+        .map((email) => email.emailAddress);
       const items = await Submit.find({
         $or: [
-          { "members.userUid": userId },
+          // Members are stored with the Clerk id (userAuthId) and the Mongo
+          // user id (userUid) — the old query compared userUid to the Clerk
+          // id and therefore never matched.
+          { "members.userAuthId": userId },
+          { "members.userUid": ctx.dbUserId },
           { emailAddress: { $in: emailAddresses } },
         ],
       });
@@ -65,11 +70,37 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * Create an inquiry. Unauthenticated on purpose (the website funnel), so only
+ * the inquiry's own content is accepted — never `members`, ids or timestamps,
+ * which previously let anyone create a Submit with themselves as member.
+ * `visibility` may only be set by users who may create projects.
+ */
 export async function POST(req: NextRequest) {
   await dbConnect();
 
   try {
-    const data = await req.json();
+    const body = await req.json();
+    const data: Record<string, unknown> = {
+      data: body?.data,
+      emailAddress: body?.emailAddress,
+      ...(typeof body?.title === "string" ? { title: body.title } : {}),
+      ...(body?.status && typeof body.status === "object"
+        ? { status: body.status }
+        : {}),
+    };
+
+    const { userId } = getAuth(req);
+    if (userId && body?.visibility !== undefined) {
+      const ctx = await getAccessContextForUserId(userId);
+      if (
+        ctx.accessRights.includes("all:*") ||
+        ctx.accessRights.includes("submit:*")
+      ) {
+        data.visibility = body.visibility === "public" ? "public" : "private";
+      }
+    }
+
     const item = await Submit.create(data);
     return new Response(JSON.stringify({ success: true, data: item }), {
       status: 201,

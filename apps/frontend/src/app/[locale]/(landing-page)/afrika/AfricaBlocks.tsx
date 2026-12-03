@@ -321,7 +321,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
       </div>
 
       {/* Permakultur – Herzstück der Farm */}
-      <div className="mt-6 flex flex-col gap-2 rounded-2xl bg-green-700 p-5 text-white md:flex-row md:items-center md:gap-6">
+      <div className="mt-6 flex flex-col gap-2 rounded-2xl bg-sky-700 p-5 text-white md:flex-row md:items-center md:gap-6">
         <p className="shrink-0 text-xl font-black text-yellow-300">
           🌱 {t("permaTitle")}
         </p>

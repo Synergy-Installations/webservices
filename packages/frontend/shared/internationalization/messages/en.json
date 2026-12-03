@@ -3920,6 +3920,10 @@
           {
             "name": "Vollstrom",
             "src": "/brand/kunden/vollstrom.webp"
+          },
+          {
+            "name": "Fürnsin",
+            "src": "/brand/kunden/fuernsin.webp"
           }
         ],
         "seoText": "Electrical, building-services and PV companies that rely on SYNERGIE for PV installation:"

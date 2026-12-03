@@ -65,7 +65,7 @@ export default function Page({
             </a>
             <a
               href="#solarprojekte"
-              className="btn !rounded-[10px] bg-emerald-500 font-bold text-white hover:bg-emerald-600"
+              className="btn !rounded-[10px] border border-amber-300 bg-amber-400 font-bold text-slate-900 hover:bg-amber-300"
             >
               {t("toProjects")} ↓
             </a>

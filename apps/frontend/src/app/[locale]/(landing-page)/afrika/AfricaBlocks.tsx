@@ -358,7 +358,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
             {(m.products || []).map((p: string) => (
               <li
                 key={p}
-                className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800"
+                className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900"
               >
                 {p}
               </li>
@@ -407,8 +407,13 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
   return (
     <section
       id="solarprojekte"
-      className="scroll-mt-24 border-t border-synergy-light-grey bg-gradient-to-b from-emerald-50/60 to-white px-4 py-16 sm:px-6"
+      className="relative scroll-mt-24 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 px-4 py-16 text-white sm:px-6"
     >
+      {/* SYNERGIE-Farbband oben */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-synergy-light-blue via-emerald-400 to-amber-400"
+      />
       <div className="mx-auto max-w-6xl">
         {/* Titelbild (Visualisierung) mit Überschrift */}
         <div className="relative overflow-hidden rounded-3xl shadow-lg">
@@ -421,7 +426,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-6 text-white md:p-10">
-            <p className="inline-block rounded-full bg-emerald-500 px-3 py-1 text-sm font-bold">
+            <p className="inline-block rounded-full bg-amber-400 px-3 py-1 text-sm font-bold text-slate-900">
               {t("eyebrow")}
             </p>
             <h2 className="mt-3 text-3xl font-black md:text-5xl">
@@ -432,26 +437,26 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
             {t("imageNote")}
           </p>
         </div>
-        <p className="mt-6 max-w-3xl text-lg text-synergy-dark-grey">
-          {t("lead")}
-        </p>
+        <p className="mt-6 max-w-3xl text-lg text-white/85">{t("lead")}</p>
 
         <div className="mt-8 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
           {totals.map((f) => (
             <div
               key={f.label}
-              className="rounded-2xl bg-gradient-to-br from-emerald-500 to-synergy-light-blue p-5 text-white shadow"
+              className="rounded-2xl border-t-4 border-emerald-400 bg-white/10 p-5"
             >
-              <p className="text-2xl font-black md:text-3xl">{f.value}</p>
-              <p className="mt-1 text-sm text-white/90">{f.label}</p>
+              <p className="text-2xl font-black text-amber-300 md:text-3xl">
+                {f.value}
+              </p>
+              <p className="mt-1 text-sm text-white/80">{f.label}</p>
             </div>
           ))}
         </div>
 
         {/* Balkengrafik Leistung */}
         <div className="mt-8 grid items-center gap-6 md:grid-cols-[2fr_1fr]">
-          <div className="rounded-2xl border border-synergy-light-grey bg-white p-5">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+          <div className="rounded-2xl bg-white/5 p-5">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300">
               {t("chartTitle")}
             </p>
             <ul className="mt-4 space-y-3">
@@ -460,13 +465,13 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
                   key={i.name}
                   className="grid grid-cols-[6.5rem_1fr] items-center gap-3"
                 >
-                  <span className="font-bold text-slate-800">{i.name}</span>
+                  <span className="font-bold">{i.name}</span>
                   <div className="flex items-center gap-3">
                     <div
-                      className="h-6 rounded-full bg-gradient-to-r from-emerald-500 to-synergy-light-blue"
+                      className="h-6 rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-amber-400"
                       style={{ width: `${Math.max((i.mw / max) * 100, 6)}%` }}
                     />
-                    <span className="shrink-0 font-bold text-emerald-700">
+                    <span className="shrink-0 font-bold text-amber-300">
                       {i.mw}
                     </span>
                   </div>
@@ -488,7 +493,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
           {items.map((i) => (
             <article
               key={i.name}
-              className="rounded-3xl border border-synergy-light-grey bg-white p-6 text-synergy-dark-grey shadow-sm md:p-8"
+              className="rounded-3xl border-l-8 border-emerald-500 bg-white p-6 text-synergy-dark-grey md:p-8"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-2xl font-black text-slate-900">
@@ -517,10 +522,10 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
           ))}
         </div>
 
-        <p className="mt-6 text-xs text-slate-500">{t("disclaimer")}</p>
+        <p className="mt-6 text-xs text-white/60">{t("disclaimer")}</p>
         <Link
           href={`/${locale}/kontakt`}
-          className="btn mt-6 !rounded-[10px] bg-synergy-light-blue font-bold text-white hover:bg-synergy-light-blue/90"
+          className="btn mt-6 !rounded-[10px] bg-amber-400 font-bold text-slate-900 hover:bg-amber-300"
         >
           {t("cta")} →
         </Link>

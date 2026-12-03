@@ -177,7 +177,7 @@ export default function Page({
           {/* Spendenkonto – nur Verein */}
           <div className="mt-16 grid items-center gap-8 rounded-3xl border-t-8 border-amber-400 bg-white p-8 text-synergy-dark-grey shadow-lg md:grid-cols-[1fr_auto] md:p-10">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-600">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700">
                 {t("donate.eyebrow")}
               </p>
               <h3 className="mt-1 text-3xl font-black text-[#0f4a2e]">

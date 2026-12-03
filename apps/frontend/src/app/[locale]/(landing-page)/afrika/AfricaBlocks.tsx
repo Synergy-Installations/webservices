@@ -30,13 +30,6 @@ const MAMWARI_TILES = [
   "bg-yellow-400 text-slate-900",
   "bg-amber-800 text-white",
 ];
-const MAMWARI_PILLS = [
-  "bg-green-100 text-green-900",
-  "bg-red-100 text-red-900",
-  "bg-yellow-100 text-yellow-900",
-  "bg-orange-100 text-orange-900",
-];
-
 const useAfrica = () =>
   ((useMessages() as any)?.LandingPage?.Shared?.Africa || {}) as any;
 
@@ -50,11 +43,21 @@ export const Timeline = ({
   steps: Step[];
   partners: string[];
   missing: string[];
-  accent?: "blue" | "green";
+  accent?: "blue" | "green" | "mamwari";
 }) => {
-  const bg = accent === "green" ? "bg-emerald-600" : "bg-synergy-light-blue";
+  const mw = accent === "mamwari";
+  const bg =
+    accent === "green"
+      ? "bg-emerald-600"
+      : mw
+        ? "bg-green-700"
+        : "bg-synergy-light-blue";
   const tx =
-    accent === "green" ? "text-emerald-700" : "text-synergy-light-blue";
+    accent === "green"
+      ? "text-emerald-700"
+      : mw
+        ? "text-green-700"
+        : "text-synergy-light-blue";
   const t = useTranslations("LandingPage.Shared.Africa.timeline");
   return (
     <div className="mt-8">
@@ -106,8 +109,12 @@ export const Timeline = ({
         ))}
       </ol>
       <div className="mt-4 grid gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))]">
-        <div className="rounded-xl bg-slate-50 p-4">
-          <p className="text-sm font-bold text-slate-800">
+        <div
+          className={`rounded-xl p-4 ${mw ? "bg-green-700 text-white" : "bg-slate-50"}`}
+        >
+          <p
+            className={`text-sm font-bold ${mw ? "text-yellow-300" : "text-slate-800"}`}
+          >
             {t("partnersTitle")}
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
@@ -120,17 +127,23 @@ export const Timeline = ({
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-slate-500">{t("partnersNote")}</p>
+          <p
+            className={`mt-3 text-xs ${mw ? "text-white/80" : "text-slate-500"}`}
+          >
+            {t("partnersNote")}
+          </p>
         </div>
-        <div className="rounded-xl bg-amber-50 p-4">
-          <p className="text-sm font-bold text-amber-900">
+        <div className={`rounded-xl p-4 ${mw ? "bg-red-600" : "bg-amber-50"}`}>
+          <p
+            className={`text-sm font-bold ${mw ? "text-yellow-300" : "text-amber-900"}`}
+          >
             {t("missingTitle")}
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {missing.map((p) => (
               <li
                 key={p}
-                className="rounded-full bg-white px-3 py-1 text-sm text-amber-900 shadow-sm"
+                className={`rounded-full bg-white px-3 py-1 text-sm shadow-sm ${mw ? "text-red-900" : "text-amber-900"}`}
               >
                 {p}
               </li>
@@ -291,16 +304,16 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
       </div>
 
       {/* Permakultur – Herzstück der Farm */}
-      <div className="mt-6 flex flex-col gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 md:flex-row md:items-center md:gap-6">
-        <p className="shrink-0 text-xl font-black text-emerald-800">
+      <div className="mt-6 flex flex-col gap-2 rounded-2xl bg-green-700 p-5 text-white md:flex-row md:items-center md:gap-6">
+        <p className="shrink-0 text-xl font-black text-yellow-300">
           🌱 {t("permaTitle")}
         </p>
-        <p className="text-emerald-900">{t("permaText")}</p>
+        <p>{t("permaText")}</p>
       </div>
 
       {/* Fotos von Farm und Region */}
       <div className="mt-6 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] md:grid-cols-[repeat(3,minmax(0,1fr))]">
-        {photos.map((p) => (
+        {photos.map((p, idx) => (
           <figure
             key={p.src}
             className="overflow-hidden rounded-2xl border border-synergy-light-grey bg-white"
@@ -312,7 +325,9 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
               loading="lazy"
               className="aspect-[4/3] w-full object-cover"
             />
-            <figcaption className="px-3 py-2 text-sm text-slate-700">
+            <figcaption
+              className={`px-3 py-2 text-sm font-semibold ${MAMWARI_TILES[idx % MAMWARI_TILES.length]}`}
+            >
               {p.caption}
             </figcaption>
           </figure>
@@ -320,11 +335,11 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
       </div>
 
       <div className="mt-8 grid gap-6 md:grid-cols-[repeat(2,minmax(0,1fr))]">
-        <figure className="rounded-2xl border border-synergy-light-grey bg-white p-5">
-          <p className="font-bold text-slate-800">{t("catchmentTitle")}</p>
-          <p className="mt-1 text-sm text-synergy-dark-grey">
-            {t("catchmentText")}
+        <figure className="rounded-2xl bg-green-700 p-5 text-white">
+          <p className="text-lg font-black text-yellow-300">
+            {t("catchmentTitle")}
           </p>
+          <p className="mt-1 text-sm text-white/90">{t("catchmentText")}</p>
           <div className="mx-auto mt-4 max-w-sm">
             <CatchmentMap
               label={t("catchmentText")}
@@ -332,14 +347,14 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
               outer={t("legendOuter")}
             />
           </div>
-          <figcaption className="mt-2 text-xs text-slate-500">
+          <figcaption className="mt-2 text-xs text-white/70">
             {t("mapCredit")}
           </figcaption>
         </figure>
 
-        <div className="rounded-2xl border border-synergy-light-grey bg-white p-5">
-          <p className="font-bold text-slate-800">{t("areaTitle")}</p>
-          <p className="mt-1 text-sm text-synergy-dark-grey">{t("areaText")}</p>
+        <div className="rounded-2xl bg-red-600 p-5 text-white">
+          <p className="text-lg font-black text-yellow-300">{t("areaTitle")}</p>
+          <p className="mt-1 text-sm text-white/90">{t("areaText")}</p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/afrika/mamwari/arealplan.webp"
@@ -351,46 +366,50 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
             {zones.map((z) => (
               <li key={z.name}>
                 <div className="flex justify-between text-sm">
-                  <span className="text-slate-700">{z.name}</span>
-                  <span className="font-bold text-slate-800">
+                  <span>{z.name}</span>
+                  <span className="font-bold">
                     {z.ha.toLocaleString(locale === "en" ? "en" : "de-AT")} ha
                   </span>
                 </div>
-                <div className="mt-1 h-3 rounded-full bg-slate-100">
+                <div className="mt-1 h-3 rounded-full bg-red-800">
                   <div
-                    className="h-3 rounded-full bg-green-700"
+                    className="h-3 rounded-full bg-yellow-300"
                     style={{ width: `${Math.max((z.ha / max) * 100, 3)}%` }}
                   />
                 </div>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm text-slate-600">💧 {t("boreholes")}</p>
-          <p className="mt-1 text-sm text-slate-600">🏠 {t("hqNote")}</p>
+          <p className="mt-4 text-sm text-white/90">💧 {t("boreholes")}</p>
+          <p className="mt-1 text-sm text-white/90">🏠 {t("hqNote")}</p>
         </div>
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))]">
-        <div>
-          <p className="font-bold text-slate-800">{t("productsTitle")}</p>
+        <div className="rounded-2xl bg-yellow-400 p-5 text-slate-900">
+          <p className="text-lg font-black text-green-800">
+            {t("productsTitle")}
+          </p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {(m.products || []).map((p: string, idx: number) => (
               <li
                 key={p}
-                className={`rounded-full px-3 py-1 text-sm font-semibold ${MAMWARI_PILLS[idx % MAMWARI_PILLS.length]}`}
+                className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-slate-900"
               >
                 {p}
               </li>
             ))}
           </ul>
         </div>
-        <div>
-          <p className="font-bold text-slate-800">{t("energyTitle")}</p>
+        <div className="rounded-2xl bg-amber-800 p-5 text-white">
+          <p className="text-lg font-black text-yellow-300">
+            {t("energyTitle")}
+          </p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {(m.energy || []).map((p: string) => (
               <li
                 key={p}
-                className="rounded-full bg-synergy-light-blue/10 px-3 py-1 text-sm font-semibold text-slate-700"
+                className="rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white"
               >
                 {p}
               </li>
@@ -400,6 +419,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
       </div>
 
       <Timeline
+        accent="mamwari"
         steps={tl.steps || []}
         partners={tl.partners || []}
         missing={tl.missing || []}

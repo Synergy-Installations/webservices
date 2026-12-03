@@ -3912,8 +3912,16 @@
             "src": "/brand/kunden/vollstrom.webp"
           },
           {
-            "name": "Fürnsin",
+            "name": "Fürnsin Ges.m.b.H.",
             "src": "/brand/kunden/fuernsin.webp"
+          },
+          {
+            "name": "Mur Elektrik",
+            "src": "/brand/kunden/mur-elektrik.webp"
+          },
+          {
+            "name": "Utner Ges.m.b.H. – Elektro-, Steuerungs-, Regeltechnik",
+            "src": "/brand/kunden/utner.webp"
           }
         ],
         "seoText": "Elektro-, Haustechnik- und PV-Betriebe, die bei der PV-Montage auf SYNERGIE setzen:"

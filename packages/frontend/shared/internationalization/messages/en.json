@@ -3922,8 +3922,16 @@
             "src": "/brand/kunden/vollstrom.webp"
           },
           {
-            "name": "Fürnsin",
+            "name": "Fürnsin Ges.m.b.H.",
             "src": "/brand/kunden/fuernsin.webp"
+          },
+          {
+            "name": "Mur Elektrik",
+            "src": "/brand/kunden/mur-elektrik.webp"
+          },
+          {
+            "name": "Utner Ges.m.b.H. – Elektro-, Steuerungs-, Regeltechnik",
+            "src": "/brand/kunden/utner.webp"
           }
         ],
         "seoText": "Electrical, building-services and PV companies that rely on SYNERGIE for PV installation:"

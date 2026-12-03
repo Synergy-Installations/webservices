@@ -23,6 +23,20 @@ type Project = {
   missing: string[];
 };
 
+/** Farben aus dem MaMwaRi-Logo: Grün, Rot, Sonnengelb, Erdbraun. */
+const MAMWARI_TILES = [
+  "bg-green-700 text-white",
+  "bg-red-600 text-white",
+  "bg-yellow-400 text-slate-900",
+  "bg-amber-800 text-white",
+];
+const MAMWARI_PILLS = [
+  "bg-green-700 text-white",
+  "bg-red-600 text-white",
+  "bg-yellow-400 text-slate-900",
+  "bg-amber-800 text-white",
+];
+
 const useAfrica = () =>
   ((useMessages() as any)?.LandingPage?.Shared?.Africa || {}) as any;
 
@@ -260,13 +274,13 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
       </p>
 
       <div className="mt-6 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
-        {facts.map((f) => (
+        {facts.map((f, idx) => (
           <div
             key={f.label}
-            className="rounded-2xl bg-gradient-to-br from-synergy-light-blue to-sky-600 p-5 text-white shadow"
+            className={`rounded-2xl p-5 shadow ${MAMWARI_TILES[idx % MAMWARI_TILES.length]}`}
           >
             <p className="text-2xl font-black md:text-3xl">{f.value}</p>
-            <p className="mt-1 text-sm text-white/90">{f.label}</p>
+            <p className="mt-1 text-sm opacity-90">{f.label}</p>
           </div>
         ))}
       </div>
@@ -339,7 +353,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
                 </div>
                 <div className="mt-1 h-3 rounded-full bg-slate-100">
                   <div
-                    className="h-3 rounded-full bg-gradient-to-r from-emerald-500 to-synergy-light-blue"
+                    className="h-3 rounded-full bg-green-700"
                     style={{ width: `${Math.max((z.ha / max) * 100, 3)}%` }}
                   />
                 </div>
@@ -355,10 +369,10 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
         <div>
           <p className="font-bold text-slate-800">{t("productsTitle")}</p>
           <ul className="mt-2 flex flex-wrap gap-2">
-            {(m.products || []).map((p: string) => (
+            {(m.products || []).map((p: string, idx: number) => (
               <li
                 key={p}
-                className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900"
+                className={`rounded-full px-3 py-1 text-sm font-semibold ${MAMWARI_PILLS[idx % MAMWARI_PILLS.length]}`}
               >
                 {p}
               </li>
@@ -388,7 +402,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
 
       <Link
         href={`/${locale}/kontakt`}
-        className="btn mt-8 !rounded-[10px] bg-synergy-light-blue text-white hover:bg-synergy-light-blue/90"
+        className="btn mt-8 !rounded-[10px] bg-green-700 text-white hover:bg-green-800"
       >
         {t("cta")} →
       </Link>
@@ -407,13 +421,14 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
   return (
     <section
       id="solarprojekte"
-      className="relative scroll-mt-24 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 px-4 py-16 text-white sm:px-6"
+      className="relative scroll-mt-24 bg-slate-900 px-4 py-16 text-white sm:px-6"
     >
       {/* SYNERGIE-Farbband oben */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-synergy-light-blue via-emerald-400 to-amber-400"
-      />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-2">
+        <span className="flex-1 bg-synergy-light-blue" />
+        <span className="flex-1 bg-emerald-500" />
+        <span className="flex-1 bg-amber-400" />
+      </div>
       <div className="mx-auto max-w-6xl">
         {/* Titelbild (Visualisierung) mit Überschrift */}
         <div className="relative overflow-hidden rounded-3xl shadow-lg">
@@ -468,7 +483,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
                   <span className="font-bold">{i.name}</span>
                   <div className="flex items-center gap-3">
                     <div
-                      className="h-6 rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-amber-400"
+                      className="h-6 rounded-full bg-amber-400"
                       style={{ width: `${Math.max((i.mw / max) * 100, 6)}%` }}
                     />
                     <span className="shrink-0 font-bold text-amber-300">
@@ -493,7 +508,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
           {items.map((i) => (
             <article
               key={i.name}
-              className="rounded-3xl border-l-8 border-emerald-500 bg-white p-6 text-synergy-dark-grey md:p-8"
+              className="rounded-3xl border-l-8 border-emerald-500 bg-amber-200 p-6 text-synergy-dark-grey md:p-8"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-2xl font-black text-slate-900">
@@ -507,7 +522,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
                 {i.facts.map((f) => (
                   <li
                     key={f}
-                    className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800"
+                    className="rounded-full bg-amber-300 px-3 py-1 text-sm font-semibold text-slate-900"
                   >
                     {f}
                   </li>

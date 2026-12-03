@@ -14,6 +14,15 @@ export async function generateMetadata({
 
 type Item = { title: string; text: string };
 
+/** Farben aus dem Vereinslogo: Sonne, Wasser, Natur, Erde, Herz. */
+const VEREIN_COLORS = [
+  "border-yellow-400 text-yellow-700",
+  "border-sky-500 text-sky-700",
+  "border-green-600 text-green-800",
+  "border-orange-500 text-orange-700",
+  "border-red-500 text-red-700",
+];
+
 /**
  * Afrika-Seite: Verein „Synergie Entwicklungs Arbeit“ (Spenden NUR an den
  * Verein) und – klar getrennt, ohne Spendenaufruf – das Unternehmen
@@ -74,7 +83,10 @@ export default function Page({
       </section>
 
       {/* Verein */}
-      <section id="verein" className="scroll-mt-24 px-4 py-16 sm:px-6">
+      <section
+        id="verein"
+        className="scroll-mt-24 bg-green-100 px-4 py-16 sm:px-6"
+      >
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -105,12 +117,12 @@ export default function Page({
             {t("association.pillarsTitle")}
           </h3>
           <div className="mt-4 grid gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(5,minmax(0,1fr))]">
-            {pillars.map((p) => (
+            {pillars.map((p, idx) => (
               <div
                 key={p.title}
-                className="rounded-2xl border border-synergy-light-grey bg-white p-5"
+                className={`rounded-2xl border-t-4 bg-white p-5 shadow-sm ${VEREIN_COLORS[idx % VEREIN_COLORS.length]}`}
               >
-                <p className="font-bold text-slate-800">{p.title}</p>
+                <p className="font-bold">{p.title}</p>
                 <p className="mt-1 text-sm text-synergy-dark-grey">{p.text}</p>
               </div>
             ))}
@@ -206,7 +218,7 @@ export default function Page({
       {/* MaMwaRi – klar getrennt, keine Spenden */}
       <section
         id="mamwari"
-        className="scroll-mt-24 border-t border-synergy-light-grey bg-white px-4 py-16 sm:px-6"
+        className="scroll-mt-24 bg-amber-100 px-4 py-16 sm:px-6"
       >
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">

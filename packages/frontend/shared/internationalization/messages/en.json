@@ -10762,7 +10762,8 @@
             "University of applied sciences in Austria (Living Lab in preparation)",
             "Potential universities in Zambia",
             "International financing institutions (in talks)",
-            "Local NGOs & agricultural businesses"
+            "Local associations",
+            "Agricultural and trading businesses"
           ],
           "missing": [
             "Investors for the build-up (budget € 150,000)",
@@ -10831,7 +10832,8 @@
               "partners": [
                 "Local project developer",
                 "Engineering firm in Lusaka",
-                "International financing institutions (in talks)"
+                "International financing institutions (in talks)",
+                "European partners"
               ],
               "missing": [
                 "Equity and debt",
@@ -10869,7 +10871,8 @@
               "partners": [
                 "Local project developer",
                 "Engineering firm in Lusaka",
-                "International financing institutions (in talks)"
+                "International financing institutions (in talks)",
+                "European partners"
               ],
               "missing": [
                 "Investors",
@@ -10884,9 +10887,10 @@
               "facts": [
                 "5 MWac / 6 MWp",
                 "11.6 GWh per year",
-                "≈ USD 4.5 m investment",
-                "2 km to the grid",
-                "Target COD 2028"
+                "≈ 274 GWh over 25 years",
+                "USD 4.7 m investment",
+                "33 kV, 2 km to substation",
+                "Ownership model for women"
               ],
               "steps": [
                 {
@@ -10917,12 +10921,13 @@
               ],
               "partners": [
                 "Engineering firm in Lusaka",
-                "Offtaker: ZESCO or direct customer"
+                "Offtaker: ZESCO or direct customer",
+                "European partners"
               ],
               "missing": [
-                "Equity ≈ USD 1.4 m",
-                "Debt ≈ USD 3.2 m",
-                "Power purchase agreement"
+                "Equity USD 1.41 m (30 %, women-led ownership)",
+                "Debt USD 3.29 m (70 %)",
+                "Power purchase agreement (target USD 0.075/kWh)"
               ]
             }
           ],

@@ -9262,7 +9262,8 @@
             "Fachhochschule in Österreich (Living Lab in Vorbereitung)",
             "Potenzielle Universitäten in Sambia",
             "Internationale Finanzierungsinstitutionen (in Gesprächen)",
-            "Hilfsorganisationen & Agrarbetriebe vor Ort"
+            "Vereine vor Ort",
+            "Betriebe aus Landwirtschaft und Handel"
           ],
           "missing": [
             "Investoren für den Aufbau (Budgetrahmen 150.000 €)",
@@ -9331,7 +9332,8 @@
               "partners": [
                 "Projektentwickler vor Ort",
                 "Ingenieurbüro in Lusaka",
-                "Internationale Finanzierungsinstitutionen (in Gesprächen)"
+                "Internationale Finanzierungsinstitutionen (in Gesprächen)",
+                "Europäische Partner"
               ],
               "missing": [
                 "Eigen- und Fremdkapital",
@@ -9369,7 +9371,8 @@
               "partners": [
                 "Projektentwickler vor Ort",
                 "Ingenieurbüro in Lusaka",
-                "Internationale Finanzierungsinstitutionen (in Gesprächen)"
+                "Internationale Finanzierungsinstitutionen (in Gesprächen)",
+                "Europäische Partner"
               ],
               "missing": [
                 "Investoren",
@@ -9384,9 +9387,10 @@
               "facts": [
                 "5 MWac / 6 MWp",
                 "11,6 GWh pro Jahr",
-                "≈ USD 4,5 Mio. Investition",
-                "2 km zum Netz",
-                "Inbetriebnahme Ziel 2028"
+                "≈ 274 GWh in 25 Jahren",
+                "USD 4,7 Mio. Investition",
+                "33 kV, 2 km zum Umspannwerk",
+                "Beteiligungsmodell für Frauen"
               ],
               "steps": [
                 {
@@ -9417,12 +9421,13 @@
               ],
               "partners": [
                 "Ingenieurbüro in Lusaka",
-                "Abnehmer: ZESCO oder Direktkunde"
+                "Abnehmer: ZESCO oder Direktkunde",
+                "Europäische Partner"
               ],
               "missing": [
-                "Eigenkapital ≈ USD 1,4 Mio.",
-                "Fremdkapital ≈ USD 3,2 Mio.",
-                "Stromabnahmevertrag"
+                "Eigenkapital USD 1,41 Mio. (30 %, Frauen-Beteiligung)",
+                "Fremdkapital USD 3,29 Mio. (70 %)",
+                "Stromabnahmevertrag (Ziel 0,075 USD/kWh)"
               ]
             }
           ],

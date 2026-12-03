@@ -136,7 +136,7 @@ export const Timeline = ({
             {partners.map((p) => (
               <li
                 key={p}
-                className="rounded-full bg-white px-3 py-1 text-sm text-slate-700 shadow-sm"
+                className={`rounded-full px-3 py-1 text-sm ${mw ? "bg-white/15 font-semibold text-white" : "bg-white text-slate-700 shadow-sm"}`}
               >
                 {p}
               </li>
@@ -160,7 +160,7 @@ export const Timeline = ({
             {missing.map((p) => (
               <li
                 key={p}
-                className={`rounded-full bg-white px-3 py-1 text-sm shadow-sm ${mw ? "text-slate-900" : "text-amber-900"}`}
+                className={`rounded-full px-3 py-1 text-sm ${mw ? "bg-yellow-300 font-semibold text-slate-900" : "bg-white text-amber-900 shadow-sm"}`}
               >
                 {p}
               </li>
@@ -411,7 +411,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
             {(m.products || []).map((p: string, idx: number) => (
               <li
                 key={p}
-                className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-slate-900"
+                className="rounded-full bg-yellow-300 px-3 py-1 text-sm font-semibold text-slate-900"
               >
                 {p}
               </li>

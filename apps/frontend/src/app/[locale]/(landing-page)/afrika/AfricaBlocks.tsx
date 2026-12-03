@@ -34,12 +34,12 @@ const MW = {
 const MAMWARI_TILES = [MW.green, MW.brown, MW.orange, MW.red];
 /** Bildtexte unter den 6 Fotos */
 const MAMWARI_CAPTIONS = [
-  MW.brown,
-  MW.orange,
-  MW.red,
   MW.green,
   MW.red,
   MW.brown,
+  MW.brown,
+  MW.orange,
+  MW.red,
 ];
 const useAfrica = () =>
   ((useMessages() as any)?.LandingPage?.Shared?.Africa || {}) as any;
@@ -333,7 +333,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
         {photos.map((p, idx) => (
           <figure
             key={p.src}
-            className="overflow-hidden rounded-2xl border border-synergy-light-grey bg-white"
+            className="flex flex-col overflow-hidden rounded-2xl border border-synergy-light-grey bg-white"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -343,7 +343,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
               className="aspect-[4/3] w-full object-cover"
             />
             <figcaption
-              className={`px-3 py-2 text-sm font-semibold ${MAMWARI_CAPTIONS[idx % MAMWARI_CAPTIONS.length]}`}
+              className={`flex-1 px-3 py-2 text-sm font-semibold ${MAMWARI_CAPTIONS[idx % MAMWARI_CAPTIONS.length]}`}
             >
               {p.caption}
             </figcaption>

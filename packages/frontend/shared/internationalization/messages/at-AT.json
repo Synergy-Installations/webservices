@@ -9153,12 +9153,12 @@
               "label": "Farmgelände"
             },
             {
-              "value": "18,6 km",
-              "label": "Radius Einzugsgebiet"
+              "value": "8.000 ha",
+              "label": "Unmittelbares Einzugsgebiet"
             },
             {
               "value": "≈ 108.000 ha",
-              "label": "Fläche Einzugsgebiet"
+              "label": "Gesamtes Einzugsgebiet (Radius 18,6 km)"
             },
             {
               "value": "> 11,5 Mio.",
@@ -9183,7 +9183,7 @@
             "ISO 50001 Energiemanagement"
           ],
           "catchmentTitle": "Einzugsgebiet",
-          "catchmentText": "Reststoffe aus einem Umkreis von rund 18,6 km – von Mufulira bis Garneton, Chambishi und Kitwe.",
+          "catchmentText": "Rund 8.000 ha liefern direkt Reststoffe. Realistisch erreichbar sind rund 108.000 ha im Umkreis von 18,6 km – von Mufulira bis Garneton, Chambishi und Kitwe.",
           "areaTitle": "Arealplan",
           "areaText": "Rund 37,85 ha, aufgeteilt in klare Zonen – mit drei geplanten Brunnen für die Bewässerung.",
           "zones": [
@@ -9219,7 +9219,9 @@
           "hqNote": "Zusätzlich ≈ 4 ha Standort für Zentrale und Forschung",
           "boreholes": "3 Brunnen geplant · je 1–5 ha Bewässerung",
           "mapCredit": "Schematische Darstellung, nicht maßstabsgetreu",
-          "cta": "Als Investor oder Partner anfragen"
+          "cta": "Als Investor oder Partner anfragen",
+          "legendInner": "Unmittelbar: 8.000 ha",
+          "legendOuter": "Gesamt: ≈ 108.000 ha"
         },
         "timeline": {
           "title": "Wo wir stehen",
@@ -9227,7 +9229,8 @@
           "now": "aktuell",
           "next": "geplant",
           "partnersTitle": "Partner",
-          "missingTitle": "Was noch fehlt"
+          "missingTitle": "Was noch fehlt",
+          "partnersNote": "Partner nennen wir vorerst nur nach ihrer Rolle. Sie möchten mitwirken? Für nähere Details nehmen Sie gerne Kontakt mit uns auf."
         },
         "mamwariTimeline": {
           "steps": [
@@ -9255,12 +9258,17 @@
           "partners": [
             "MaMwaRi Circular Farming Ltd. (Betreiber)",
             "SYNERGIE Montagen Riegler GmbH (PV & Technik)",
-            "Lokales Team in Mufulira"
+            "Lokales Team in Mufulira",
+            "Fachhochschule in Österreich (Living Lab in Vorbereitung)",
+            "Potenzielle Universitäten in Sambia",
+            "Internationale Finanzierungsinstitutionen (in Gesprächen)",
+            "Hilfsorganisationen & Agrarbetriebe vor Ort"
           ],
           "missing": [
             "Investoren für den Aufbau (Budgetrahmen 150.000 €)",
             "Abnehmer für Pellets und Dünger",
-            "Brunnenbohrungen"
+            "Brunnenbohrungen",
+            "Förderung für die Konzeptphase des Living Labs"
           ]
         },
         "projects": {
@@ -9323,7 +9331,7 @@
               "partners": [
                 "Projektentwickler vor Ort",
                 "Ingenieurbüro in Lusaka",
-                "Finanzierungspartner in Gesprächen"
+                "Internationale Finanzierungsinstitutionen (in Gesprächen)"
               ],
               "missing": [
                 "Eigen- und Fremdkapital",
@@ -9361,7 +9369,7 @@
               "partners": [
                 "Projektentwickler vor Ort",
                 "Ingenieurbüro in Lusaka",
-                "Finanzierungspartner in Gesprächen"
+                "Internationale Finanzierungsinstitutionen (in Gesprächen)"
               ],
               "missing": [
                 "Investoren",

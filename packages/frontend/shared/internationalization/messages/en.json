@@ -10650,19 +10650,19 @@
           "facts": [
             {
               "value": "37.85 ha",
-              "label": "farm site"
+              "label": "Farm site"
             },
             {
-              "value": "18.6 km",
-              "label": "catchment radius"
+              "value": "8,000 ha",
+              "label": "Immediate catchment area"
             },
             {
               "value": "≈ 108,000 ha",
-              "label": "catchment area"
+              "label": "Total catchment area (18.6 km radius)"
             },
             {
               "value": "> 11.5 m",
-              "label": "people in the Copperbelt market (Zambia + DR Congo)"
+              "label": "People in the Copperbelt market (Zambia + DR Congo)"
             }
           ],
           "products": [
@@ -10683,7 +10683,7 @@
             "ISO 50001 energy management"
           ],
           "catchmentTitle": "Catchment area",
-          "catchmentText": "Residues from a radius of about 18.6 km – from Mufulira to Garneton, Chambishi and Kitwe.",
+          "catchmentText": "About 8,000 ha supply residues directly. Realistically, around 108,000 ha within an 18.6 km radius can be reached – from Mufulira to Garneton, Chambishi and Kitwe.",
           "areaTitle": "Site plan",
           "areaText": "About 37.85 ha in clear zones – with three planned boreholes for irrigation.",
           "zones": [
@@ -10719,7 +10719,9 @@
           "hqNote": "Plus ≈ 4 ha site for headquarters and research",
           "boreholes": "3 boreholes planned · 1–5 ha irrigation each",
           "mapCredit": "Schematic illustration, not to scale",
-          "cta": "Enquire as investor or partner"
+          "cta": "Enquire as investor or partner",
+          "legendInner": "Immediate: 8,000 ha",
+          "legendOuter": "Total: ≈ 108,000 ha"
         },
         "timeline": {
           "title": "Where we stand",
@@ -10727,7 +10729,8 @@
           "now": "current",
           "next": "planned",
           "partnersTitle": "Partners",
-          "missingTitle": "Still needed"
+          "missingTitle": "Still needed",
+          "partnersNote": "For now we describe partners by their role only. Interested in getting involved? Contact us for further details."
         },
         "mamwariTimeline": {
           "steps": [
@@ -10755,12 +10758,17 @@
           "partners": [
             "MaMwaRi Circular Farming Ltd. (operator)",
             "SYNERGIE Montagen Riegler GmbH (PV & engineering)",
-            "Local team in Mufulira"
+            "Local team in Mufulira",
+            "University of applied sciences in Austria (Living Lab in preparation)",
+            "Potential universities in Zambia",
+            "International financing institutions (in talks)",
+            "Local NGOs & agricultural businesses"
           ],
           "missing": [
             "Investors for the build-up (budget € 150,000)",
             "Buyers for pellets and fertiliser",
-            "Borehole drilling"
+            "Borehole drilling",
+            "Funding for the Living Lab concept phase"
           ]
         },
         "projects": {
@@ -10822,8 +10830,8 @@
               ],
               "partners": [
                 "Local project developer",
-                "Engineering consultant in Lusaka",
-                "Financing partners in talks"
+                "Engineering firm in Lusaka",
+                "International financing institutions (in talks)"
               ],
               "missing": [
                 "Equity and debt",
@@ -10860,8 +10868,8 @@
               ],
               "partners": [
                 "Local project developer",
-                "Engineering consultant in Lusaka",
-                "Financing partners in talks"
+                "Engineering firm in Lusaka",
+                "International financing institutions (in talks)"
               ],
               "missing": [
                 "Investors",
@@ -10908,7 +10916,7 @@
                 }
               ],
               "partners": [
-                "Engineering consultant in Lusaka",
+                "Engineering firm in Lusaka",
                 "Offtaker: ZESCO or direct customer"
               ],
               "missing": [

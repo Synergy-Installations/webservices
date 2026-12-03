@@ -100,6 +100,7 @@ export const Timeline = ({
               </li>
             ))}
           </ul>
+          <p className="mt-3 text-xs text-slate-500">{t("partnersNote")}</p>
         </div>
         <div className="rounded-xl bg-amber-50 p-4">
           <p className="text-sm font-bold text-amber-900">
@@ -122,7 +123,15 @@ export const Timeline = ({
 };
 
 /** Schema-Karte des Einzugsgebiets (eigene Grafik, kein Kartenbild). */
-const CatchmentMap = ({ label }: { label: string }) => (
+const CatchmentMap = ({
+  label,
+  inner,
+  outer,
+}: {
+  label: string;
+  inner: string;
+  outer: string;
+}) => (
   <svg
     viewBox="0 0 400 400"
     role="img"
@@ -155,6 +164,16 @@ const CatchmentMap = ({ label }: { label: string }) => (
       strokeWidth="4"
       strokeDasharray="2 8"
       strokeLinecap="round"
+    />
+    {/* Unmittelbares Einzugsgebiet (8.000 ha, flächentreu zum Umkreis) */}
+    <circle
+      cx="200"
+      cy="200"
+      r="38"
+      fill="#22c55e"
+      fillOpacity="0.35"
+      stroke="#16a34a"
+      strokeWidth="2"
     />
     <line
       x1="200"
@@ -194,6 +213,25 @@ const CatchmentMap = ({ label }: { label: string }) => (
     >
       MaMwaRi
     </text>
+    {/* Legende */}
+    <g fontSize="12" fill="#334155">
+      <circle cx="24" cy="24" r="7" fill="#22c55e" fillOpacity="0.5" />
+      <text x="38" y="28">
+        {inner}
+      </text>
+      <circle
+        cx="24"
+        cy="46"
+        r="7"
+        fill="#38bdf8"
+        fillOpacity="0.25"
+        stroke="#f5c518"
+        strokeWidth="2"
+      />
+      <text x="38" y="50">
+        {outer}
+      </text>
+    </g>
   </svg>
 );
 
@@ -238,7 +276,11 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
             {t("catchmentText")}
           </p>
           <div className="mx-auto mt-4 max-w-sm">
-            <CatchmentMap label={t("catchmentText")} />
+            <CatchmentMap
+              label={t("catchmentText")}
+              inner={t("legendInner")}
+              outer={t("legendOuter")}
+            />
           </div>
           <figcaption className="mt-2 text-xs text-slate-500">
             {t("mapCredit")}

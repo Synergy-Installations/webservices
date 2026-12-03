@@ -106,20 +106,22 @@ export const Timeline = ({
               {s.status === "done" ? "✓" : i + 1}
             </span>
             <div
-              className={`rounded-xl p-3 md:mr-3 ${sol ? (s.status === "done" ? "bg-emerald-700" : "bg-neutral-950") : `border ${s.status === "now" ? "border-amber-300 bg-amber-50" : "border-synergy-light-grey bg-white"}`}`}
+              className={`rounded-xl p-3 md:mr-3 ${sol ? "bg-yellow-100" : `border ${s.status === "now" ? "border-amber-300 bg-amber-50" : "border-synergy-light-grey bg-white"}`}`}
             >
               <p
-                className={`text-xs font-semibold uppercase tracking-wide ${sol ? "text-white/80" : "text-slate-500"}`}
+                className={`text-xs font-semibold uppercase tracking-wide ${sol ? "text-slate-600" : "text-slate-500"}`}
               >
                 {s.when} ·{" "}
                 <span
                   className={
-                    sol
-                      ? "text-amber-300"
-                      : s.status === "done"
-                        ? tx
-                        : s.status === "now"
-                          ? "text-amber-700"
+                    s.status === "done"
+                      ? tx
+                      : s.status === "now"
+                        ? sol
+                          ? "text-amber-800"
+                          : "text-amber-700"
+                        : sol
+                          ? "text-slate-600"
                           : "text-slate-400"
                   }
                 >
@@ -127,7 +129,7 @@ export const Timeline = ({
                 </span>
               </p>
               <p
-                className={`mt-1 font-bold ${sol ? (s.status === "done" ? "text-white" : "text-amber-300") : "text-slate-800"}`}
+                className={`mt-1 font-bold ${sol ? "text-slate-900" : "text-slate-800"}`}
               >
                 {s.title}
               </p>
@@ -161,10 +163,10 @@ export const Timeline = ({
           </p>
         </div>
         <div
-          className={`rounded-xl p-4 ${mw ? "bg-yellow-400" : sol ? "bg-neutral-950" : "bg-amber-50"}`}
+          className={`rounded-xl p-4 ${mw ? "bg-yellow-400" : sol ? "bg-emerald-700 text-white" : "bg-amber-50"}`}
         >
           <p
-            className={`text-sm font-bold ${mw ? "text-green-800" : sol ? "text-amber-300" : "text-amber-900"}`}
+            className={`text-sm font-bold ${mw ? "text-green-800" : sol ? "text-yellow-300" : "text-amber-900"}`}
           >
             {t("missingTitle")}
           </p>
@@ -172,7 +174,7 @@ export const Timeline = ({
             {missing.map((p) => (
               <li
                 key={p}
-                className={`rounded-full px-3 py-1 text-sm ${mw ? "bg-yellow-300 font-semibold text-slate-900" : sol ? "bg-neutral-800 font-semibold text-amber-300" : "bg-white text-amber-900 shadow-sm"}`}
+                className={`rounded-full px-3 py-1 text-sm ${mw ? "bg-yellow-300 font-semibold text-slate-900" : sol ? "bg-emerald-600 font-semibold text-white" : "bg-white text-amber-900 shadow-sm"}`}
               >
                 {p}
               </li>

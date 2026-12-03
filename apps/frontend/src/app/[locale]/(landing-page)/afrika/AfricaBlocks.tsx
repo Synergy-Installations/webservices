@@ -133,9 +133,11 @@ export const Timeline = ({
             {t("partnersNote")}
           </p>
         </div>
-        <div className={`rounded-xl p-4 ${mw ? "bg-red-600" : "bg-amber-50"}`}>
+        <div
+          className={`rounded-xl p-4 ${mw ? "bg-yellow-400" : "bg-amber-50"}`}
+        >
           <p
-            className={`text-sm font-bold ${mw ? "text-yellow-300" : "text-amber-900"}`}
+            className={`text-sm font-bold ${mw ? "text-green-800" : "text-amber-900"}`}
           >
             {t("missingTitle")}
           </p>
@@ -143,7 +145,7 @@ export const Timeline = ({
             {missing.map((p) => (
               <li
                 key={p}
-                className={`rounded-full bg-white px-3 py-1 text-sm shadow-sm ${mw ? "text-red-900" : "text-amber-900"}`}
+                className={`rounded-full bg-white px-3 py-1 text-sm shadow-sm ${mw ? "text-slate-900" : "text-amber-900"}`}
               >
                 {p}
               </li>
@@ -352,7 +354,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
           </figcaption>
         </figure>
 
-        <div className="rounded-2xl bg-red-600 p-5 text-white">
+        <div className="rounded-2xl bg-amber-800 p-5 text-white">
           <p className="text-lg font-black text-yellow-300">{t("areaTitle")}</p>
           <p className="mt-1 text-sm text-white/90">{t("areaText")}</p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -371,7 +373,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
                     {z.ha.toLocaleString(locale === "en" ? "en" : "de-AT")} ha
                   </span>
                 </div>
-                <div className="mt-1 h-3 rounded-full bg-red-800">
+                <div className="mt-1 h-3 rounded-full bg-amber-950/60">
                   <div
                     className="h-3 rounded-full bg-yellow-300"
                     style={{ width: `${Math.max((z.ha / max) * 100, 3)}%` }}
@@ -401,7 +403,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
             ))}
           </ul>
         </div>
-        <div className="rounded-2xl bg-amber-800 p-5 text-white">
+        <div className="rounded-2xl bg-green-700 p-5 text-white">
           <p className="text-lg font-black text-yellow-300">
             {t("energyTitle")}
           </p>

@@ -149,7 +149,7 @@ export default function Page({
                 {specs.map((s) => (
                   <span
                     key={s}
-                    className="rounded-full bg-[#e5f1e7] px-3 py-1 text-sm font-semibold text-[#0f4a2e]"
+                    className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-[#0f4a2e]"
                   >
                     {s}
                   </span>
@@ -175,26 +175,28 @@ export default function Page({
           </div>
 
           {/* Spendenkonto – nur Verein */}
-          <div className="mt-16 grid items-center gap-8 rounded-3xl border border-white/15 bg-[#0a3a23] p-8 text-white md:grid-cols-[1fr_auto] md:p-10">
+          <div className="mt-16 grid items-center gap-8 rounded-3xl border-t-8 border-amber-400 bg-white p-8 text-synergy-dark-grey shadow-lg md:grid-cols-[1fr_auto] md:p-10">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-400">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-600">
                 {t("donate.eyebrow")}
               </p>
-              <h3 className="mt-1 text-3xl font-black">{t("donate.title")}</h3>
-              <p className="mt-6 break-words text-2xl font-black tracking-wide text-amber-400 md:text-4xl">
+              <h3 className="mt-1 text-3xl font-black text-[#0f4a2e]">
+                {t("donate.title")}
+              </h3>
+              <p className="mt-6 inline-block break-words rounded-xl bg-[#0f4a2e] px-4 py-2 text-2xl font-black tracking-wide text-amber-400 md:text-4xl">
                 {t("donate.iban")}
               </p>
               <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
-                <dt className="text-white/70">{t("donate.recipientLabel")}</dt>
+                <dt className="text-slate-500">{t("donate.recipientLabel")}</dt>
                 <dd className="font-bold">{t("donate.recipient")}</dd>
-                <dt className="text-white/70">{t("donate.referenceLabel")}</dt>
+                <dt className="text-slate-500">{t("donate.referenceLabel")}</dt>
                 <dd className="font-bold">{t("donate.reference")}</dd>
               </dl>
-              <p className="mt-6 max-w-2xl text-sm text-white/80">
+              <p className="mt-6 max-w-2xl text-sm text-slate-600">
                 {t("donate.note")}
               </p>
             </div>
-            <figure className="w-52 rounded-2xl bg-white p-3 text-center text-sm font-semibold text-slate-800">
+            <figure className="w-52 rounded-2xl border-2 border-[#0f4a2e] bg-white p-3 text-center text-sm font-semibold text-slate-800">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/brand/afrika/spenden-qr.svg"
@@ -208,10 +210,10 @@ export default function Page({
           </div>
 
           <div className="mt-10 grid gap-6 md:grid-cols-[repeat(3,minmax(0,1fr))]">
-            {trust.map((item) => (
+            {trust.map((item, idx) => (
               <div
                 key={item.title}
-                className="rounded-2xl border-l-4 border-amber-400 bg-[#e5f1e7] p-5"
+                className={`rounded-2xl border-l-8 bg-white p-5 ${["border-green-600", "border-sky-500", "border-amber-400"][idx % 3]}`}
               >
                 <h4 className="text-lg font-bold text-[#0f4a2e]">
                   {item.title}

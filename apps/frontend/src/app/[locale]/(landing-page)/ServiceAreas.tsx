@@ -37,10 +37,12 @@ export default function ServiceAreas() {
               <h3 className="mb-3 text-xl font-bold text-slate-800">
                 {group.title}
               </h3>
-              <ul className="space-y-2 text-base text-synergy-dark-grey">
+              <ul className="flex flex-wrap gap-2">
                 {group.items.map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <span className="text-synergy-light-blue">✓</span>
+                  <li
+                    key={item}
+                    className="rounded-full bg-synergy-light-blue/10 px-3 py-1 text-sm font-semibold text-slate-700"
+                  >
                     {item}
                   </li>
                 ))}

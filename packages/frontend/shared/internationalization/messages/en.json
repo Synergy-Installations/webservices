@@ -84,6 +84,7 @@
         "photoAlt": "Michael Riegler, Managing Director, at a PV construction site",
         "expertiseTitle": "Michael Riegler – managing director",
         "expertise": [
+          "Working in the energy sector since 2016",
           "Bachelor's degree in Energy and Environmental Management (FH Burgenland)",
           "Energy consultant (ENU Lower Austria) and energy efficiency officer",
           "Senior Project Manager, Junior Process Manager, IPMA Level D, ISO 9001",
@@ -374,7 +375,8 @@
           "lists": [
             [
               "Austria – all federal states",
-              "Germany and Europe",
+              "Germany",
+              "Europe",
               "Africa – focus on Zambia"
             ]
           ],
@@ -854,7 +856,7 @@
         "buttons": {
           "Button1": {
             "text": "Client Priorities",
-            "description": "Clarity is our first priority. We understand what is important to you so that you are satisfied in the long term and offer you the best offerer guarantee.",
+            "description": "Clarity · Understanding · Long-term satisfaction · Best-bidder guarantee",
             "buttonIcon": {
               "src": "/frontend/landingPage/icons/double_arrows.svg",
               "alt": "Double Arrows",
@@ -877,7 +879,7 @@
           },
           "Button2": {
             "text": "Process-Oriented",
-            "description": "Digital processes ensure smooth handling – continuous improvement drives our management forward. We focus on durable, precise and value-oriented implementation.",
+            "description": "Digital processes · Smooth handling · Continuous improvement · Durable & precise",
             "buttonIcon": {
               "src": "/frontend/landingPage/icons/double_arrows.svg",
               "alt": "Double Arrows",
@@ -900,7 +902,7 @@
           },
           "Button3": {
             "text": "Elevated Standards",
-            "description": "We take time for consistently high quality – through strict compliance with specifications and standards, attention to detail, and protection against weather as well as for the safety of people.",
+            "description": "Standards & specifications · Attention to detail · Weather protection · Safety",
             "buttonIcon": {
               "src": "/frontend/landingPage/icons/double_arrows.svg",
               "alt": "Double Arrows",
@@ -946,7 +948,7 @@
         },
         "blueBoxes": {
           "1": {
-            "title": "Material, planning, installation & project management from a single source",
+            "title": "All from a single source",
             "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/design_services_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
@@ -956,7 +958,7 @@
             }
           },
           "2": {
-            "title": "Flexible & fast: network of 30 suppliers",
+            "title": "Flexible & fast",
             "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/concierge_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
@@ -966,7 +968,7 @@
             }
           },
           "3": {
-            "title": "Special solutions: listed buildings, flood zones, slopes",
+            "title": "Special solutions",
             "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/verified_user_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
@@ -976,7 +978,7 @@
             }
           },
           "4": {
-            "title": "Certified methods: IPMA & ISO",
+            "title": "Certified methods",
             "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/license_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
@@ -2412,7 +2414,7 @@
         }
       },
       "Partners": {
-        "title": "Some of our partners",
+        "title": "Strong partners need strong brands",
         "logoAlt": "Partner logo",
         "logos": [
           "/frontend/landingPage/clients/aerocompact%20logo.png",
@@ -3706,6 +3708,11 @@
             "caption": "Inverter & battery storage in the plant room"
           }
         ]
+      },
+      "Clients": {
+        "title": "Some of our business customers",
+        "logoAlt": "Customer logo",
+        "logos": []
       }
     },
     "ContactUs": {
@@ -10242,44 +10249,66 @@
             "title": "Services",
             "items": [
               "Material procurement",
-              "Installation and dismantling",
-              "Maintenance & service",
+              "Installation",
+              "Dismantling",
+              "Reinstallation",
+              "Maintenance",
+              "Service",
               "Project management",
-              "Planning & engineering",
+              "Planning",
+              "Engineering",
               "General contractor"
             ]
           },
           {
             "title": "Systems",
             "items": [
-              "PV systems of all sizes",
-              "Battery storage of all sizes",
-              "Single-family homes to MW parks",
-              "Commercial and industrial rooftops",
-              "Ground-mounted, fixed or tracking",
-              "Carports, façades and canopies"
+              "Photovoltaics",
+              "Battery storage",
+              "Single-family homes",
+              "Commercial rooftops",
+              "Industrial rooftops",
+              "Ground-mounted",
+              "Tracking systems",
+              "MW parks",
+              "Carports",
+              "Façades",
+              "Canopies"
             ]
           },
           {
             "title": "Surfaces",
             "items": [
-              "Tiled roofs",
-              "Prefa and metal roofs",
-              "Eternit and fibre-cement",
-              "Flat roofs and green roofs",
-              "Façades and canopies",
-              "Open land, slopes, flood zones"
+              "Tiled roof",
+              "Prefa",
+              "Metal roof",
+              "Eternit",
+              "Corrugated fibre-cement",
+              "Flat roof",
+              "Green roof",
+              "Façade",
+              "Open land",
+              "Slopes",
+              "Flood zones",
+              "Listed buildings"
             ]
           },
           {
             "title": "Regions",
             "items": [
-              "All Austrian federal states",
-              "Vienna, Lower Austria, Burgenland",
-              "Styria, Upper Austria, Salzburg",
-              "Carinthia, Tyrol, Vorarlberg",
-              "Germany and other EU countries",
-              "Africa – focus on Zambia"
+              "Vienna",
+              "Lower Austria",
+              "Burgenland",
+              "Styria",
+              "Upper Austria",
+              "Salzburg",
+              "Carinthia",
+              "Tyrol",
+              "Vorarlberg",
+              "Germany",
+              "Europe",
+              "Africa",
+              "Zambia"
             ]
           }
         ]
@@ -10372,6 +10401,29 @@
           "text": "SYNERGIE Montagen Riegler GmbH also plans and installs PV systems and battery storage in Zambia – for businesses, farms and communities.",
           "button": "Request a project"
         }
+      },
+      "Workflow": {
+        "eyebrow": "How we work",
+        "title": "Clear process. Digital. Documented.",
+        "columns": [
+          {
+            "title": "Process",
+            "items": ["Request", "Planning", "Installation", "Handover"]
+          },
+          {
+            "title": "Digital",
+            "items": [
+              "Online booking",
+              "Upload documents",
+              "Project dashboard",
+              "Live status"
+            ]
+          },
+          {
+            "title": "Documentation",
+            "items": ["Photos", "Project report", "E-Befund", "Data sheets"]
+          }
+        ]
       }
     },
     "Legal": {

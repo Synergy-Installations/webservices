@@ -5,7 +5,7 @@ import B2bCompetenciesSection from "@com.synergy/frontend-ui/B2bCompetenciesSect
 import HeroLogoCta from "@com.synergy/frontend-ui/HeroLogoCta";
 import QualityChecklist from "@com.synergy/frontend-ui/QualityChecklist";
 import ServiceWrapper from "@com.synergy/frontend-ui/ServiceWrapper";
-import B2bProcessSection from "@com.synergy/frontend-ui/B2bProcessSection";
+import Workflow from "../Workflow";
 import ServiceAreas from "../ServiceAreas";
 
 export async function generateMetadata({
@@ -35,7 +35,7 @@ export default function Page({
         <ServiceWrapper />
         {/* Projektfotos, Partner und Bewertungen: jetzt auf /referenzen */}
         <QualityChecklist section="leistungen" hero="synergie-held" />
-        <B2bProcessSection />
+        <Workflow />
         <ServiceAreas />
         <HeroLogoCta hero="logo-heldin-rot" className="pt-12" />
         {/* Nur ein Call-to-Action am Ende (W-03) */}

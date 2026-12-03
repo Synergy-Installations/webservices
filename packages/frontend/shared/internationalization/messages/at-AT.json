@@ -84,6 +84,7 @@
         "photoAlt": "Michael Riegler, Geschäftsführer, auf einer PV-Baustelle",
         "expertiseTitle": "Michael Riegler – Geschäftsführer",
         "expertise": [
+          "Seit 2016 in der Energiebranche tätig",
           "Bachelor Energie- und Umweltmanagement (FH Burgenland)",
           "Energieberater (ENU NÖ) und Energieeffizienzbeauftragter",
           "Senior Project Manager, Junior Process Manager, IPMA Level D, ISO 9001",
@@ -372,7 +373,8 @@
           "lists": [
             [
               "Österreich – alle Bundesländer",
-              "Deutschland und Europa",
+              "Deutschland",
+              "Europa",
               "Afrika – Schwerpunkt Sambia"
             ]
           ],
@@ -852,7 +854,7 @@
         "buttons": {
           "Button1": {
             "text": "Kundenbedürfnisse",
-            "description": "Klarheit steht bei uns an erster Stelle. Wir verstehen was Ihnen wichtig ist, damit Sie langfristig zufrieden sind und bieten Ihnen Bestbietergarantie an.",
+            "description": "Klarheit · Verständnis · Langfristige Zufriedenheit · Bestbietergarantie",
             "buttonIcon": {
               "src": "/frontend/landingPage/icons/double_arrows.svg",
               "alt": "Double Arrows",
@@ -875,7 +877,7 @@
           },
           "Button2": {
             "text": "Prozessorientiert",
-            "description": "Digitale Prozesse sorgen für eine reibungslose Abwicklung – ständige Verbesserungen treiben uns im Management voran. Wir achten auf langlebige, präzise und wertorientierte Umsetzung.",
+            "description": "Digitale Prozesse · Reibungslose Abwicklung · Ständige Verbesserung · Langlebig & präzise",
             "buttonIcon": {
               "src": "/frontend/landingPage/icons/double_arrows.svg",
               "alt": "Double Arrows",
@@ -898,7 +900,7 @@
           },
           "Button3": {
             "text": "Hohe Standards",
-            "description": "Wir nehmen uns Zeit für konstant hohe Qualität – durch strenge Berücksichtigung von Spezifikationen und Normen, durch Detailgenauigkeit sowie Schutz gegen Witterungseinflüsse als auch zur Sicherheit der Menschen.",
+            "description": "Normen & Spezifikationen · Detailgenauigkeit · Witterungsschutz · Sicherheit",
             "buttonIcon": {
               "src": "/frontend/landingPage/icons/double_arrows.svg",
               "alt": "Double Arrows",
@@ -944,7 +946,7 @@
         },
         "blueBoxes": {
           "1": {
-            "title": "Material, Planung, Montage & Projektmanagement aus einer Hand",
+            "title": "Alles aus einer Hand",
             "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/design_services_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
@@ -954,7 +956,7 @@
             }
           },
           "2": {
-            "title": "Flexibel & schnell: Netzwerk mit 30 Händler:innen",
+            "title": "Flexibel & schnell",
             "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/concierge_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
@@ -964,7 +966,7 @@
             }
           },
           "3": {
-            "title": "Sonderlösungen: Denkmal, Hochwassergebiet, Hanglage",
+            "title": "Sonderlösungen",
             "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/verified_user_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
@@ -974,7 +976,7 @@
             }
           },
           "4": {
-            "title": "Zertifizierte Methoden: IPMA & ISO",
+            "title": "Zertifizierte Methoden",
             "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/license_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
@@ -2410,7 +2412,7 @@
         }
       },
       "Partners": {
-        "title": "Einige unserer Partner",
+        "title": "Starke Partner brauchen starke Marken",
         "logoAlt": "Partnerlogo",
         "logos": [
           "/frontend/landingPage/clients/aerocompact%20logo.png",
@@ -3696,6 +3698,11 @@
             "caption": "Wechselrichter & Speicher im Technikraum"
           }
         ]
+      },
+      "Clients": {
+        "title": "Einige unserer Firmenkunden",
+        "logoAlt": "Kundenlogo",
+        "logos": []
       }
     },
     "ContactUs": {
@@ -8742,44 +8749,66 @@
             "title": "Leistungen",
             "items": [
               "Materialbeschaffung",
-              "Montage und Demontage",
-              "Wartung & Service",
+              "Montage",
+              "Demontage",
+              "Wiedermontage",
+              "Wartung",
+              "Service",
               "Projektmanagement",
-              "Planung & Engineering",
+              "Planung",
+              "Engineering",
               "Generalunternehmer"
             ]
           },
           {
             "title": "Anlagen",
             "items": [
-              "Photovoltaik aller Größen",
-              "Stromspeicher aller Größen",
-              "Einfamilienhaus bis MW-Park",
-              "Gewerbe- und Industriedächer",
-              "Freifläche, fix oder nachgeführt",
-              "Carports, Fassaden, Überdachungen"
+              "Photovoltaik",
+              "Stromspeicher",
+              "Einfamilienhaus",
+              "Gewerbedach",
+              "Industriedach",
+              "Freifläche",
+              "Nachgeführt",
+              "MW-Park",
+              "Carport",
+              "Fassade",
+              "Überdachung"
             ]
           },
           {
             "title": "Untergründe",
             "items": [
               "Ziegeldach",
-              "Prefa- und Blechdach",
-              "Eternit und Welleternit",
-              "Flachdach und Gründach",
-              "Fassade und Überdachung",
-              "Freifläche, Hanglage, Hochwassergebiet"
+              "Prefa",
+              "Blechdach",
+              "Eternit",
+              "Welleternit",
+              "Flachdach",
+              "Gründach",
+              "Fassade",
+              "Freifläche",
+              "Hanglage",
+              "Hochwassergebiet",
+              "Denkmalschutz"
             ]
           },
           {
             "title": "Regionen",
             "items": [
-              "Alle Bundesländer Österreichs",
-              "Wien, Niederösterreich, Burgenland",
-              "Steiermark, Oberösterreich, Salzburg",
-              "Kärnten, Tirol, Vorarlberg",
-              "Deutschland und weitere EU-Länder",
-              "Afrika – Schwerpunkt Sambia"
+              "Wien",
+              "Niederösterreich",
+              "Burgenland",
+              "Steiermark",
+              "Oberösterreich",
+              "Salzburg",
+              "Kärnten",
+              "Tirol",
+              "Vorarlberg",
+              "Deutschland",
+              "Europa",
+              "Afrika",
+              "Sambia"
             ]
           }
         ]
@@ -8872,6 +8901,29 @@
           "text": "Die SYNERGIE Montagen Riegler GmbH plant und montiert auch in Sambia Photovoltaik-Anlagen und Stromspeicher – für Betriebe, Farmen und Gemeinden.",
           "button": "Projekt anfragen"
         }
+      },
+      "Workflow": {
+        "eyebrow": "So arbeiten wir",
+        "title": "Klarer Ablauf. Digital. Dokumentiert.",
+        "columns": [
+          {
+            "title": "Prozess",
+            "items": ["Anfrage", "Planung", "Montage", "Übergabe"]
+          },
+          {
+            "title": "Digital",
+            "items": [
+              "Online buchen",
+              "Unterlagen hochladen",
+              "Projekt-Dashboard",
+              "Status live"
+            ]
+          },
+          {
+            "title": "Dokumentation",
+            "items": ["Fotos", "Projektbericht", "E-Befund", "Datenblätter"]
+          }
+        ]
       }
     },
     "Legal": {

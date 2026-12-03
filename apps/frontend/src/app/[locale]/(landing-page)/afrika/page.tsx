@@ -83,10 +83,7 @@ export default function Page({
       </section>
 
       {/* Verein */}
-      <section
-        id="verein"
-        className="scroll-mt-24 bg-green-100 px-4 py-16 sm:px-6"
-      >
+      <section id="verein" className="scroll-mt-24 bg-white px-4 py-16 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -218,7 +215,7 @@ export default function Page({
       {/* MaMwaRi – klar getrennt, keine Spenden */}
       <section
         id="mamwari"
-        className="scroll-mt-24 bg-amber-100 px-4 py-16 sm:px-6"
+        className="scroll-mt-24 border-t border-synergy-light-grey bg-white px-4 py-16 sm:px-6"
       >
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">

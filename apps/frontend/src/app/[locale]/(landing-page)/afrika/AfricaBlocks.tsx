@@ -25,16 +25,16 @@ type Project = {
 
 /** Farben aus dem MaMwaRi-Logo: Grün, Rot, Sonnengelb, Erdbraun. */
 const MAMWARI_TILES = [
-  "bg-green-700 text-white",
-  "bg-red-600 text-white",
-  "bg-yellow-400 text-slate-900",
-  "bg-amber-800 text-white",
+  "bg-gradient-to-br from-green-600 to-green-800 text-white",
+  "bg-gradient-to-br from-red-500 to-red-700 text-white",
+  "bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-900",
+  "bg-gradient-to-br from-amber-700 to-amber-900 text-white",
 ];
 const MAMWARI_PILLS = [
-  "bg-green-700 text-white",
-  "bg-red-600 text-white",
-  "bg-yellow-400 text-slate-900",
-  "bg-amber-800 text-white",
+  "bg-green-100 text-green-900",
+  "bg-red-100 text-red-900",
+  "bg-yellow-100 text-yellow-900",
+  "bg-orange-100 text-orange-900",
 ];
 
 const useAfrica = () =>
@@ -45,15 +45,20 @@ export const Timeline = ({
   steps,
   partners,
   missing,
+  accent = "blue",
 }: {
   steps: Step[];
   partners: string[];
   missing: string[];
+  accent?: "blue" | "green";
 }) => {
+  const bg = accent === "green" ? "bg-emerald-600" : "bg-synergy-light-blue";
+  const tx =
+    accent === "green" ? "text-emerald-700" : "text-synergy-light-blue";
   const t = useTranslations("LandingPage.Shared.Africa.timeline");
   return (
     <div className="mt-8">
-      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+      <p className={`text-sm font-semibold uppercase tracking-[0.2em] ${tx}`}>
         {t("title")}
       </p>
       <ol className="mt-4 grid gap-4 md:grid-flow-col md:auto-cols-fr">
@@ -63,14 +68,14 @@ export const Timeline = ({
             {i < steps.length - 1 ? (
               <span
                 aria-hidden="true"
-                className={`absolute left-4 top-3 hidden h-1 w-full rounded-full md:block ${s.status === "done" ? "bg-synergy-light-blue" : "bg-synergy-light-grey"}`}
+                className={`absolute left-4 top-3 hidden h-1 w-full rounded-full md:block ${s.status === "done" ? bg : "bg-synergy-light-grey"}`}
               />
             ) : null}
             <span
               aria-hidden="true"
               className={`absolute left-0 top-0 hidden h-7 w-7 items-center justify-center rounded-full text-xs font-bold md:flex ${
                 s.status === "done"
-                  ? "bg-synergy-light-blue text-white"
+                  ? `${bg} text-white`
                   : s.status === "now"
                     ? "bg-amber-400 text-slate-900 ring-4 ring-amber-200 animate-pulse"
                     : "border-2 border-synergy-light-grey bg-white text-slate-400"
@@ -86,7 +91,7 @@ export const Timeline = ({
                 <span
                   className={
                     s.status === "done"
-                      ? "text-synergy-light-blue"
+                      ? tx
                       : s.status === "now"
                         ? "text-amber-700"
                         : "text-slate-400"
@@ -353,7 +358,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
                 </div>
                 <div className="mt-1 h-3 rounded-full bg-slate-100">
                   <div
-                    className="h-3 rounded-full bg-green-700"
+                    className="h-3 rounded-full bg-gradient-to-r from-green-600 via-yellow-400 to-red-500"
                     style={{ width: `${Math.max((z.ha / max) * 100, 3)}%` }}
                   />
                 </div>
@@ -421,11 +426,10 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
   return (
     <section
       id="solarprojekte"
-      className="relative scroll-mt-24 bg-slate-900 px-4 py-16 text-white sm:px-6"
+      className="relative scroll-mt-24 bg-neutral-950 px-4 py-16 text-white sm:px-6"
     >
       {/* SYNERGIE-Farbband oben */}
       <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-2">
-        <span className="flex-1 bg-synergy-light-blue" />
         <span className="flex-1 bg-emerald-500" />
         <span className="flex-1 bg-amber-400" />
       </div>
@@ -456,10 +460,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
 
         <div className="mt-8 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
           {totals.map((f) => (
-            <div
-              key={f.label}
-              className="rounded-2xl border-t-4 border-emerald-400 bg-white/10 p-5"
-            >
+            <div key={f.label} className="rounded-2xl bg-emerald-600 p-5">
               <p className="text-2xl font-black text-amber-300 md:text-3xl">
                 {f.value}
               </p>
@@ -470,7 +471,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
 
         {/* Balkengrafik Leistung */}
         <div className="mt-8 grid items-center gap-6 md:grid-cols-[2fr_1fr]">
-          <div className="rounded-2xl bg-white/5 p-5">
+          <div className="rounded-2xl bg-neutral-800 p-5">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300">
               {t("chartTitle")}
             </p>
@@ -508,7 +509,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
           {items.map((i) => (
             <article
               key={i.name}
-              className="rounded-3xl border-l-8 border-emerald-500 bg-amber-200 p-6 text-synergy-dark-grey md:p-8"
+              className="rounded-3xl border-l-8 border-emerald-600 bg-amber-400 p-6 text-synergy-dark-grey md:p-8"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-2xl font-black text-slate-900">
@@ -522,13 +523,14 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
                 {i.facts.map((f) => (
                   <li
                     key={f}
-                    className="rounded-full bg-amber-300 px-3 py-1 text-sm font-semibold text-slate-900"
+                    className="rounded-full bg-neutral-950 px-3 py-1 text-sm font-semibold text-amber-300"
                   >
                     {f}
                   </li>
                 ))}
               </ul>
               <Timeline
+                accent="green"
                 steps={i.steps}
                 partners={i.partners}
                 missing={i.missing}

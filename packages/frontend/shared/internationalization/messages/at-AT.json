@@ -2413,23 +2413,187 @@
       },
       "Partners": {
         "title": "Starke Partner brauchen starke Marken",
-        "logoAlt": "Partnerlogo",
+        "logoAlt": "Logo – Marke, die wir montieren und verbauen",
         "logos": [
-          "/frontend/landingPage/clients/aerocompact%20logo.png",
-          "/frontend/landingPage/clients/energy3000%20CMYK%20transparent.png",
-          "/frontend/landingPage/clients/Logo%20Wu%CC%88rth.svg",
-          "/frontend/landingPage/clients/logo_eb.png",
-          "/frontend/landingPage/clients/LOGO_Fronius_RGB_high_300dpi.jpg",
-          "/frontend/landingPage/clients/SHT_logo_4C.png",
-          "/frontend/landingPage/clients/Sonepar%20logo%20RGB_Tagline.svg",
-          "/frontend/landingPage/clients/00-Sigenergy-Logo.png.webp",
-          "/frontend/landingPage/clients/0x0.png",
-          "/frontend/landingPage/clients/989_Category.png",
-          "/frontend/landingPage/clients/Altamira_2_color_stacked_large.png",
-          "/frontend/landingPage/clients/BYD_Company%2C_Ltd._-_Logo.svg",
-          "/frontend/landingPage/clients/FE_S_Blau_Horiz_RGB-1.png",
-          "/frontend/landingPage/clients/Logo_SMA.svg"
-        ]
+          {
+            "name": "Huawei",
+            "src": "/brand/partner/huawei.webp"
+          },
+          {
+            "name": "Fronius",
+            "src": "/frontend/landingPage/clients/LOGO_Fronius_RGB_high_300dpi.jpg"
+          },
+          {
+            "name": "SMA",
+            "src": "/frontend/landingPage/clients/Logo_SMA.svg"
+          },
+          {
+            "name": "Sungrow",
+            "src": "/brand/partner/sungrow.webp"
+          },
+          {
+            "name": "SolarEdge",
+            "src": "/brand/partner/solaredge.webp"
+          },
+          {
+            "name": "Enphase",
+            "src": "/brand/partner/enphase.webp"
+          },
+          {
+            "name": "Kostal",
+            "src": "/brand/partner/kostal.webp"
+          },
+          {
+            "name": "Hoymiles",
+            "src": "/brand/partner/hoymiles.webp"
+          },
+          {
+            "name": "Tigo",
+            "src": "/brand/partner/tigo.webp"
+          },
+          {
+            "name": "Deye",
+            "src": "/brand/partner/deye.webp"
+          },
+          {
+            "name": "FoxESS",
+            "src": "/brand/partner/foxess.webp"
+          },
+          {
+            "name": "ZCS Azzurro",
+            "src": "/brand/partner/zcs-azzurro.webp"
+          },
+          {
+            "name": "Growatt",
+            "src": "/frontend/landingPage/clients/0x0.png"
+          },
+          {
+            "name": "SolaX Power",
+            "src": "/frontend/landingPage/clients/989_Category.png"
+          },
+          {
+            "name": "Sigenergy",
+            "src": "/frontend/landingPage/clients/00-Sigenergy-Logo.png.webp"
+          },
+          {
+            "name": "BYD",
+            "src": "/frontend/landingPage/clients/BYD_Company%2C_Ltd._-_Logo.svg"
+          },
+          {
+            "name": "LONGi",
+            "src": "/brand/partner/longi.webp"
+          },
+          {
+            "name": "Trina Solar",
+            "src": "/brand/partner/trina-solar.webp"
+          },
+          {
+            "name": "JA Solar",
+            "src": "/brand/partner/ja-solar.webp"
+          },
+          {
+            "name": "Jinko Solar",
+            "src": "/brand/partner/jinko-solar.webp"
+          },
+          {
+            "name": "Canadian Solar",
+            "src": "/brand/partner/canadian-solar.webp"
+          },
+          {
+            "name": "Aiko",
+            "src": "/brand/partner/aiko.webp"
+          },
+          {
+            "name": "Astronergy",
+            "src": "/brand/partner/astronergy.webp"
+          },
+          {
+            "name": "Jolywood",
+            "src": "/brand/partner/jolywood.webp"
+          },
+          {
+            "name": "Sunpro Power",
+            "src": "/brand/partner/sunpro.webp"
+          },
+          {
+            "name": "SoliTek",
+            "src": "/brand/partner/solitek.webp"
+          },
+          {
+            "name": "Solar Fabrik",
+            "src": "/brand/partner/solar-fabrik.webp"
+          },
+          {
+            "name": "Sonnenkraft",
+            "src": "/brand/partner/sonnenkraft.webp"
+          },
+          {
+            "name": "Schletter",
+            "src": "/brand/partner/schletter.webp"
+          },
+          {
+            "name": "SL Rack",
+            "src": "/brand/partner/sl-rack.webp"
+          },
+          {
+            "name": "K2 Systems",
+            "src": "/brand/partner/k2-systems.webp"
+          },
+          {
+            "name": "S:FLEX",
+            "src": "/brand/partner/s-flex.webp"
+          },
+          {
+            "name": "Profiness",
+            "src": "/brand/partner/profiness.webp"
+          },
+          {
+            "name": "Varista",
+            "src": "/brand/partner/varista.webp"
+          },
+          {
+            "name": "Aerocompact",
+            "src": "/frontend/landingPage/clients/aerocompact%20logo.png"
+          },
+          {
+            "name": "Altamira",
+            "src": "/frontend/landingPage/clients/Altamira_2_color_stacked_large.png"
+          },
+          {
+            "name": "Memodo",
+            "src": "/brand/partner/memodo.webp"
+          },
+          {
+            "name": "Tepto",
+            "src": "/brand/partner/tepto.webp"
+          },
+          {
+            "name": "Solarvie",
+            "src": "/brand/partner/solarvie.webp"
+          },
+          {
+            "name": "Energy3000 solar",
+            "src": "/frontend/landingPage/clients/energy3000%20CMYK%20transparent.png"
+          },
+          {
+            "name": "Sonepar",
+            "src": "/frontend/landingPage/clients/Sonepar%20logo%20RGB_Tagline.svg"
+          },
+          {
+            "name": "Würth",
+            "src": "/frontend/landingPage/clients/Logo%20Wu%CC%88rth.svg"
+          },
+          {
+            "name": "SHT",
+            "src": "/frontend/landingPage/clients/SHT_logo_4C.png"
+          },
+          {
+            "name": "E&B Kantteile",
+            "src": "/frontend/landingPage/clients/logo_eb.png"
+          }
+        ],
+        "seoText": "SYNERGIE montiert Photovoltaik-Module, Wechselrichter, Stromspeicher und Unterkonstruktionen aller führenden Hersteller und arbeitet mit den großen PV-Großhändlern zusammen. Marken und Partner:",
+        "moreNames": ["DAH Solar", "Tongwei"]
       },
       "FAQ": {
         "title": "Häufige Fragen",
@@ -3701,19 +3865,54 @@
       },
       "Clients": {
         "title": "Einige unserer Firmenkunden",
-        "logoAlt": "Kundenlogo",
+        "logoAlt": "Logo – Firmenkunde von SYNERGIE",
         "logos": [
-          "/brand/kunden/sumetzberger.webp",
-          "/brand/kunden/reichel-haustechnik.webp",
-          "/brand/kunden/slovak.webp",
-          "/brand/kunden/smobi.webp",
-          "/brand/kunden/fluid-energy.webp",
-          "/brand/kunden/klimart.webp",
-          "/brand/kunden/pasterer.webp",
-          "/brand/kunden/n-gen.webp",
-          "/brand/kunden/p-r2.webp",
-          "/brand/kunden/elektro-goettinger.webp"
-        ]
+          {
+            "name": "Sumetzberger",
+            "src": "/brand/kunden/sumetzberger.webp"
+          },
+          {
+            "name": "Reichel Haustechnik",
+            "src": "/brand/kunden/reichel-haustechnik.webp"
+          },
+          {
+            "name": "Slovak – power of strom",
+            "src": "/brand/kunden/slovak.webp"
+          },
+          {
+            "name": "smobi",
+            "src": "/brand/kunden/smobi.webp"
+          },
+          {
+            "name": "Fluid Energy",
+            "src": "/brand/kunden/fluid-energy.webp"
+          },
+          {
+            "name": "KlimArt",
+            "src": "/brand/kunden/klimart.webp"
+          },
+          {
+            "name": "Elektro Pasterer",
+            "src": "/brand/kunden/pasterer.webp"
+          },
+          {
+            "name": "n-gen",
+            "src": "/brand/kunden/n-gen.webp"
+          },
+          {
+            "name": "P&R² GmbH",
+            "src": "/brand/kunden/p-r2.webp"
+          },
+          {
+            "name": "Elektro Göttinger",
+            "src": "/brand/kunden/elektro-goettinger.webp"
+          },
+          {
+            "name": "Vollstrom",
+            "src": "/brand/kunden/vollstrom.webp"
+          }
+        ],
+        "seoText": "Elektro-, Haustechnik- und PV-Betriebe, die bei der PV-Montage auf SYNERGIE setzen:"
       }
     },
     "ContactUs": {

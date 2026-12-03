@@ -144,12 +144,12 @@ const PAGES: Record<
     de: {
       title: "Referenzen: PV-Projekte, Partner & Bewertungen",
       description:
-        "Photovoltaik-Projekte von SYNERGIE: Dachanlagen, PV-Fassaden, Carports und Freiflächenanlagen in Wien, Niederösterreich, Burgenland und darüber hinaus – mit Partnerbetrieben und Kundenstimmen.",
+        "Photovoltaik-Projekte von SYNERGIE: Dachanlagen, PV-Fassaden, Carports und Freiflächenanlagen in Wien, Niederösterreich, Burgenland und darüber hinaus – mit Partnerbetrieben und Kundenstimmen. Wir montieren Module, Wechselrichter, Speicher und Unterkonstruktionen von Huawei, Fronius, SMA, Sungrow, SolarEdge, LONGi, Trina, JA Solar, Jinko, Schletter, K2 und vielen mehr.",
     },
     en: {
       title: "References: PV projects, partners & reviews",
       description:
-        "Photovoltaic projects by SYNERGIE: rooftop systems, PV façades, carports and ground-mounted systems in Vienna, Lower Austria, Burgenland and beyond – with partner companies and customer reviews.",
+        "Photovoltaic projects by SYNERGIE: rooftop systems, PV façades, carports and ground-mounted systems in Vienna, Lower Austria, Burgenland and beyond – with partner companies and customer reviews. We install modules, inverters, storage and mounting systems from Huawei, Fronius, SMA, Sungrow, SolarEdge, LONGi, Trina, JA Solar, Jinko, Schletter, K2 and many more.",
     },
   },
   afrika: {

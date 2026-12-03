@@ -22,6 +22,13 @@ const TEXT = `# SYNERGIE Montagen Riegler GmbH
 
 Photovoltaik und Speicher aller Größen: Einfamilienhaus, Gewerbe- und Industriedach, Freifläche (fix oder nachgeführt), Fassade, Carport, Überdachung. Untergründe: Ziegel, Prefa und Blech, Eternit und Welleternit, Flachdach und Gründach, Freifläche; Sonderlösungen für Denkmalschutz, Hanglage und Hochwassergebiet.
 
+## Marken, die wir montieren
+
+Wechselrichter und Speicher: Huawei, Fronius, SMA, Sungrow, SolarEdge, Enphase, Kostal, Hoymiles, Tigo, Deye, FoxESS, ZCS Azzurro, Growatt, SolaX Power, Sigenergy, BYD.
+PV-Module: LONGi, Trina Solar, JA Solar, Jinko Solar, Canadian Solar, Aiko, Astronergy, DAH Solar, Tongwei, Jolywood, Sunpro Power, SoliTek, Solar Fabrik, Sonnenkraft.
+Unterkonstruktionen: Schletter, SL Rack, K2 Systems, S:FLEX, Profiness, Varista, Aerocompact, Altamira.
+Großhandel und Partner: Memodo, Tepto, Solarvie, Energy3000 solar, Sonepar, Würth, SHT, E&B Kantteile.
+
 ## Für wen
 
 Haustechniker, Elektriker und Installateure; EPC-Unternehmen; Anlagenbetreiber; beratende und planende Betriebe; Hausverwaltungen, Immobilienentwickler und Architekten.

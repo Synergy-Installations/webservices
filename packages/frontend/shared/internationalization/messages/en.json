@@ -3712,7 +3712,18 @@
       "Clients": {
         "title": "Some of our business customers",
         "logoAlt": "Customer logo",
-        "logos": []
+        "logos": [
+          "/brand/kunden/sumetzberger.webp",
+          "/brand/kunden/reichel-haustechnik.webp",
+          "/brand/kunden/slovak.webp",
+          "/brand/kunden/smobi.webp",
+          "/brand/kunden/fluid-energy.webp",
+          "/brand/kunden/klimart.webp",
+          "/brand/kunden/pasterer.webp",
+          "/brand/kunden/n-gen.webp",
+          "/brand/kunden/p-r2.webp",
+          "/brand/kunden/elektro-goettinger.webp"
+        ]
       }
     },
     "ContactUs": {

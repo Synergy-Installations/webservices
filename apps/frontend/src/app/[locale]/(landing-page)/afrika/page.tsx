@@ -85,8 +85,15 @@ export default function Page({
       {/* Verein */}
       <section
         id="verein"
-        className="scroll-mt-24 bg-green-200 px-4 py-16 sm:px-6"
+        className="relative scroll-mt-24 bg-[#f7f8f2] px-4 py-16 sm:px-6"
       >
+        {/* Farbband in den Farben Sambias (wie im Spenden-Folder) */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-2">
+          <span className="flex-[3] bg-[#198901]" />
+          <span className="flex-1 bg-[#e01e12]" />
+          <span className="flex-1 bg-black" />
+          <span className="flex-1 bg-[#ef7e00]" />
+        </div>
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -98,10 +105,10 @@ export default function Page({
               className="h-28 w-28 shrink-0 rounded-full bg-white p-1 shadow"
             />
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#3b7054]">
                 {t("association.badge")}
               </p>
-              <h2 className="mt-1 text-3xl font-black text-synergy-dark-grey md:text-4xl">
+              <h2 className="mt-1 text-3xl font-black text-[#0f4a2e] md:text-4xl">
                 {t("association.name")}
               </h2>
               <p className="mt-2 text-sm text-slate-500">
@@ -113,7 +120,7 @@ export default function Page({
             {t("association.text")}
           </p>
 
-          <h3 className="mt-10 text-xl font-bold text-slate-800">
+          <h3 className="mt-10 text-xl font-bold text-[#0f4a2e]">
             {t("association.pillarsTitle")}
           </h3>
           <div className="mt-4 grid gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(5,minmax(0,1fr))]">
@@ -131,10 +138,10 @@ export default function Page({
           {/* Aktuelles Projekt */}
           <div className="mt-16 grid items-center gap-10 md:grid-cols-[repeat(2,minmax(0,1fr))]">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#3b7054]">
                 {t("project.eyebrow")}
               </p>
-              <h3 className="mt-1 text-3xl font-black text-synergy-dark-grey">
+              <h3 className="mt-1 text-3xl font-black text-[#0f4a2e]">
                 {t("project.title")}
               </h3>
               <p className="mt-4 text-lg text-synergy-dark-grey">
@@ -144,13 +151,13 @@ export default function Page({
                 {specs.map((s) => (
                   <span
                     key={s}
-                    className="rounded-full bg-synergy-light-blue/10 px-3 py-1 text-sm font-semibold text-slate-800"
+                    className="rounded-full bg-[#e5f1e7] px-3 py-1 text-sm font-semibold text-[#0f4a2e]"
                   >
                     {s}
                   </span>
                 ))}
               </div>
-              <p className="mt-5 text-lg font-bold text-slate-800">
+              <p className="mt-5 inline-block rounded-xl bg-amber-400 px-4 py-2 text-lg font-black text-[#0f4a2e]">
                 {t("project.goal")}
               </p>
             </div>
@@ -170,13 +177,13 @@ export default function Page({
           </div>
 
           {/* Spendenkonto – nur Verein */}
-          <div className="mt-16 grid items-center gap-8 rounded-3xl bg-slate-900 p-8 text-white md:grid-cols-[1fr_auto] md:p-10">
+          <div className="mt-16 grid items-center gap-8 rounded-3xl bg-[#0f4a2e] p-8 text-white md:grid-cols-[1fr_auto] md:p-10">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-400">
                 {t("donate.eyebrow")}
               </p>
               <h3 className="mt-1 text-3xl font-black">{t("donate.title")}</h3>
-              <p className="mt-6 break-words text-2xl font-black tracking-wide md:text-4xl">
+              <p className="mt-6 break-words text-2xl font-black tracking-wide text-amber-400 md:text-4xl">
                 {t("donate.iban")}
               </p>
               <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
@@ -204,8 +211,11 @@ export default function Page({
 
           <div className="mt-10 grid gap-6 md:grid-cols-[repeat(3,minmax(0,1fr))]">
             {trust.map((item) => (
-              <div key={item.title}>
-                <h4 className="text-lg font-bold text-slate-800">
+              <div
+                key={item.title}
+                className="rounded-2xl border-l-4 border-amber-400 bg-[#e5f1e7] p-5"
+              >
+                <h4 className="text-lg font-bold text-[#0f4a2e]">
                   {item.title}
                 </h4>
                 <p className="mt-1 text-synergy-dark-grey">{item.text}</p>

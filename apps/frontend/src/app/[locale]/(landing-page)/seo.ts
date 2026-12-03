@@ -9,6 +9,7 @@ type PageKey =
   | "home"
   | "leistungen"
   | "referenzen"
+  | "afrika"
   | "ueberUns"
   | "kontakt"
   | "montageBuchen"
@@ -21,24 +22,64 @@ const SITE = {
     title:
       "Photovoltaik Projektumsetzung & PV-Montage für Fachbetriebe | SYNERGIE",
     description:
-      "Ihr Montagepartner für Photovoltaik: Beratung & Engineering, Umsetzung und Anlagenservice für EPC, Haustechnik- und Elektrobetriebe, Betreiber, Hausverwaltungen und Immobilienentwickler – flexibel, schnell, unkompliziert.",
+      "Ihr Montagepartner für Photovoltaik und Stromspeicher aller Größen: Materialbeschaffung, Montage und Demontage, Wartung & Service und Projektmanagement für EPC, Elektro- und Haustechnikbetriebe – in ganz Österreich, Deutschland, Europa und Sambia.",
     keywords: [
       "Photovoltaik Montage",
       "PV-Montage",
       "PV Montagepartner",
+      "PV Montagefirma",
+      "PV Subunternehmer",
+      "Photovoltaik Subunternehmer",
       "Photovoltaik Projektumsetzung",
+      "Photovoltaik Projektmanagement",
+      "PV Materialbeschaffung",
+      "PV Großhandel Montage",
+      "PV Demontage",
+      "PV Demontage und Wiedermontage Dachsanierung",
+      "Photovoltaik Wartung",
+      "PV Service und Wartung",
+      "Stromspeicher Montage",
+      "Batteriespeicher Installation",
+      "Speicher nachrüsten",
+      "Gewerbespeicher Montage",
+      "Großspeicher Montage",
       "EPC Photovoltaik",
+      "PV Generalunternehmer",
       "Freiflächenanlage Montage",
+      "PV Freifläche nachgeführt",
+      "PV Großanlage Montage",
+      "PV Gewerbedach Montage",
+      "PV Industriedach",
+      "PV Flachdach Montage",
+      "PV Ziegeldach Montage",
+      "PV Prefa Dach Montage",
+      "PV Eternit Dach Montage",
+      "PV Blechdach Montage",
+      "PV Fassade Montage",
+      "PV Carport Montage",
       "PV Engineering",
       "Anlagenservice Photovoltaik",
-      "PV Montage Partner Wien",
-      "Photovoltaik Montagefirma Niederösterreich",
-      "PV Subunternehmer Burgenland",
-      "PV Subunternehmer",
-      "Großanlagen Montage",
       "PV Montage für Elektriker",
+      "PV Montage für Installateure",
+      "Montagekapazität Photovoltaik",
       "Photovoltaik Österreich",
-      "Photovoltaik Niederösterreich",
+      "PV Montage Wien",
+      "PV Montage Niederösterreich",
+      "PV Montage Burgenland",
+      "PV Montage Steiermark",
+      "PV Montage Oberösterreich",
+      "PV Montage Salzburg",
+      "PV Montage Kärnten",
+      "PV Montage Tirol",
+      "PV Montage Vorarlberg",
+      "PV Montage Innsbruck",
+      "PV Montage Graz",
+      "PV Montage Linz",
+      "PV Montage Deutschland",
+      "PV Montage Bayern",
+      "Photovoltaik Montage Europa",
+      "Photovoltaik Sambia",
+      "Solar Zambia",
       "SYNERGIE Montagen Riegler",
     ],
     ogLocale: "de_AT",
@@ -47,18 +88,32 @@ const SITE = {
     title:
       "Photovoltaic Project Delivery & PV Installation for Contractors | SYNERGIE",
     description:
-      "Your installation partner for photovoltaics: consulting & engineering, implementation and system service for EPCs, building services and electrical contractors, operators, property managers and developers – flexible, fast, uncomplicated.",
+      "Your installation partner for PV and battery storage of all sizes: material procurement, installation and dismantling, maintenance & service and project management for EPCs and electrical contractors – throughout Austria, Germany, Europe and Zambia.",
     keywords: [
       "PV installation",
       "photovoltaic installation partner",
+      "solar installation subcontractor",
       "solar EPC subcontractor",
-      "ground-mounted PV installation",
-      "PV engineering",
+      "PV project management",
+      "PV material procurement",
+      "PV dismantling and reinstallation",
       "PV operation and maintenance",
-      "PV installation partner Vienna",
-      "PV subcontractor Austria",
-      "large-scale PV installation",
-      "photovoltaics Austria",
+      "solar maintenance and service",
+      "battery storage installation",
+      "commercial battery storage installation",
+      "ground-mounted PV installation",
+      "single-axis tracker installation",
+      "commercial rooftop PV installation",
+      "PV engineering",
+      "PV installation Austria",
+      "PV installation Vienna",
+      "PV installation Tyrol",
+      "PV installation Salzburg",
+      "PV installation Germany",
+      "solar installation Europe",
+      "solar installation Zambia",
+      "solar EPC Zambia",
+      "photovoltaics Africa",
       "SYNERGIE Montagen Riegler",
     ],
     ogLocale: "en_GB",
@@ -77,12 +132,12 @@ const PAGES: Record<
     de: {
       title: "Leistungen: PV-Engineering, Montage & Anlagenservice",
       description:
-        "Beratung & Engineering, Umsetzung und Anlagenservice für Photovoltaik-Projekte: Machbarkeitsstudie, Planung, Behördenverfahren, Projektmanagement, Montage und Wartung – alles aus einer Hand.",
+        "Photovoltaik und Stromspeicher aller Größen auf jedem Untergrund: Materialbeschaffung, Planung, Montage und Demontage, Projektmanagement, Wartung & Service – in allen Bundesländern, Deutschland, Europa und Sambia.",
     },
     en: {
       title: "Services: PV Engineering, Installation & System Service",
       description:
-        "Consulting & engineering, implementation and system service for photovoltaic projects: feasibility study, planning, permits, project management, installation and maintenance – all from a single source.",
+        "PV and battery storage of all sizes on any surface: material procurement, planning, installation and dismantling, project management, maintenance & service – throughout Austria, Germany, Europe and Zambia.",
     },
   },
   referenzen: {
@@ -95,6 +150,18 @@ const PAGES: Record<
       title: "References: PV projects, partners & reviews",
       description:
         "Photovoltaic projects by SYNERGIE: rooftop systems, PV façades, carports and ground-mounted systems in Vienna, Lower Austria, Burgenland and beyond – with partner companies and customer reviews.",
+    },
+  },
+  afrika: {
+    de: {
+      title: "Afrika: Verein Synergie Entwicklungs Arbeit & MaMwaRi",
+      description:
+        "Unser Engagement in Sambia: der gemeinnützige Verein Synergie Entwicklungs Arbeit (Strom für Bildung, Spendenkonto) und – getrennt davon – MaMwaRi Circular Farming Limited. Photovoltaik und Speicher in Sambia.",
+    },
+    en: {
+      title: "Africa: Synergie Entwicklungs Arbeit & MaMwaRi",
+      description:
+        "Our commitment in Zambia: the non-profit association Synergie Entwicklungs Arbeit (power for education, donation account) and – separately – MaMwaRi Circular Farming Limited. Photovoltaics and storage in Zambia.",
     },
   },
   ueberUns: {
@@ -231,6 +298,39 @@ export const pageMetadata = (
   };
 };
 
+/** Einsatzgebiet für Strukturdaten: alle Bundesländer, DACH, Europa, Sambia. */
+export const areaServed = (en: boolean) => [
+  ...(en
+    ? [
+        "Vienna",
+        "Lower Austria",
+        "Burgenland",
+        "Styria",
+        "Upper Austria",
+        "Salzburg",
+        "Carinthia",
+        "Tyrol",
+        "Vorarlberg",
+      ]
+    : [
+        "Wien",
+        "Niederösterreich",
+        "Burgenland",
+        "Steiermark",
+        "Oberösterreich",
+        "Salzburg",
+        "Kärnten",
+        "Tirol",
+        "Vorarlberg",
+      ]
+  ).map((name) => ({ "@type": "State", name })),
+  { "@type": "Country", name: en ? "Austria" : "Österreich" },
+  { "@type": "Country", name: en ? "Germany" : "Deutschland" },
+  { "@type": "Place", name: en ? "Europe" : "Europa" },
+  { "@type": "Country", name: en ? "Zambia" : "Sambia" },
+  { "@type": "Place", name: en ? "Africa" : "Afrika" },
+];
+
 /**
  * Strukturdaten für die Leistungs-Seite: sagt Google und KI-Suchen klar,
  * welche Leistungen SYNERGIE anbietet, für wen und wo.
@@ -257,9 +357,15 @@ export const servicesJsonLd = (locale?: string) => {
             "Construction and installation",
             "Material procurement",
             "General contractor",
+            "PV installation of all sizes",
+            "Battery storage installation",
+            "Dismantling and reinstallation",
           ],
         ],
-        ["System service", ["Maintenance", "Troubleshooting", "Cleaning"]],
+        [
+          "System service",
+          ["Maintenance", "Troubleshooting", "Cleaning", "Storage retrofit"],
+        ],
       ]
     : [
         [
@@ -280,9 +386,15 @@ export const servicesJsonLd = (locale?: string) => {
             "Bauausführung",
             "Materialbeschaffung",
             "Generalunternehmer",
+            "PV-Montage aller Größen",
+            "Stromspeicher-Montage",
+            "Demontage und Wiedermontage",
           ],
         ],
-        ["Anlagenservice", ["Wartung", "Fehlerbehebung", "Reinigung"]],
+        [
+          "Anlagenservice",
+          ["Wartung", "Fehlerbehebung", "Reinigung", "Speicher nachrüsten"],
+        ],
       ];
   return {
     "@context": "https://schema.org",
@@ -295,14 +407,7 @@ export const servicesJsonLd = (locale?: string) => {
       : "PV-Engineering, Montage & Anlagenservice",
     url: `https://synergie.cc/${en ? "en" : "at-AT"}/leistungen`,
     provider: { "@id": "https://synergie.cc/#organization" },
-    areaServed: [
-      { "@type": "State", name: en ? "Vienna" : "Wien" },
-      { "@type": "State", name: en ? "Lower Austria" : "Niederösterreich" },
-      { "@type": "State", name: "Burgenland" },
-      { "@type": "Country", name: en ? "Austria" : "Österreich" },
-      { "@type": "Place", name: en ? "Europe" : "Europa" },
-      { "@type": "Place", name: en ? "Africa" : "Afrika" },
-    ],
+    areaServed: areaServed(en),
     audience: {
       "@type": "BusinessAudience",
       audienceType: en

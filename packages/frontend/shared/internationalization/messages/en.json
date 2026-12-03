@@ -86,7 +86,7 @@
         "expertise": [
           "Bachelor's degree in Energy and Environmental Management (FH Burgenland)",
           "Energy consultant (ENU Lower Austria) and energy efficiency officer",
-          "Senior process manager, IPMA Level D, ISO 9001",
+          "Senior Project Manager, Junior Process Manager, IPMA Level D, ISO 9001",
           "Values: reliability you can shake hands on, transparency, four-eyes principle",
           "Personally involved in development work in Zambia"
         ]
@@ -371,10 +371,20 @@
         },
         "locationsCard": {
           "title": "Where we work",
-          "lists": [["Europe", "Africa"]],
+          "lists": [
+            [
+              "Austria – all federal states",
+              "Germany and Europe",
+              "Africa – focus on Zambia"
+            ]
+          ],
           "pins": {
             "austria": "Austria",
             "zambia": "Zambia"
+          },
+          "button": {
+            "text": "Africa projects",
+            "href": "/afrika"
           }
         }
       },
@@ -9900,6 +9910,10 @@
               "referenzen": {
                 "text": "References",
                 "href": "/referenzen"
+              },
+              "afrika": {
+                "text": "Africa",
+                "href": "/afrika"
               }
             }
           },
@@ -9983,6 +9997,11 @@
           "changelog": {
             "text": "About us",
             "href": "/about-us",
+            "children": ""
+          },
+          "afrika": {
+            "text": "Africa",
+            "href": "/afrika",
             "children": ""
           },
           "montage": {
@@ -10117,11 +10136,11 @@
           },
           {
             "q": "Where do you work?",
-            "a": "Our focus is Vienna, Lower Austria and Burgenland. We are based in Großau, Lower Austria. Beyond that we deliver projects throughout Austria, in Europe and in Africa – for example in Zambia."
+            "a": "Throughout Austria – in all nine federal states, from Vienna, Lower Austria and Burgenland to Styria, Upper Austria, Salzburg, Carinthia, Tyrol and Vorarlberg. We are based in Großau, Lower Austria. We also work in Germany and other European countries as well as in Africa, with a focus on Zambia."
           },
           {
             "q": "Which photovoltaic systems do you install?",
-            "a": "Rooftop systems, PV façades, PV canopies and ground-mounted systems – from the mounting structure and DC and AC installation to measurement, test report and acceptance."
+            "a": "PV systems and battery storage of all sizes – from single-family homes to commercial rooftops and ground-mounted systems, fixed or tracking: rooftop systems, PV façades, carports and canopies. From the mounting structure and DC/AC installation to measurement, test report and acceptance. A 1 MW system takes us around 26 working days."
           },
           {
             "q": "Which roofs and mounting structures do you work on?",
@@ -10133,7 +10152,7 @@
           },
           {
             "q": "How do you document the installation?",
-            "a": "Every system is measured and tested. You receive test reports as well as installation and photo documentation as proof."
+            "a": "Every project ends with a handover folder: photo documentation, technical project report, electrical inspection report (E-Befund) and all data sheets – ready to hand over to you and your customer. Strings and inverters are clearly labelled."
           },
           {
             "q": "Do you take on the entire project?",
@@ -10154,6 +10173,46 @@
           {
             "q": "How quickly will I get a quote?",
             "a": "We will get back to you within 24 hours. The fastest way is “Book PV installation”: upload your project documents, check the details, send."
+          },
+          {
+            "q": "How quickly can you provide installers?",
+            "a": "Up to 9 installers are ready within 2 to 3 weeks. In addition we have a network of up to 30 suppliers and service providers."
+          },
+          {
+            "q": "Do you also install battery storage and dismantle systems?",
+            "a": "Yes. We install battery storage of all sizes, retrofit storage to existing systems and take care of dismantling and reinstallation – for example for roof renovations, conversions or repowering."
+          },
+          {
+            "q": "Do your installers work cleanly and tidily?",
+            "a": "Yes. We clean up after ourselves and take the waste with us. We work to standards, with specialist tools and a well-rehearsed team, and label strings and inverters clearly."
+          },
+          {
+            "q": "Do you know our rules and standards?",
+            "a": "We work to standards as well as to the manufacturer's and your own specifications – every company has its own. Our foremen have more than 6 years of practice. We work according to ISO 9001 and IPMA project management."
+          },
+          {
+            "q": "How do you appear in front of our customers?",
+            "a": "As part of your team: well-groomed, reliable and in German or English. Many well-known companies have worked with us continuously since we were founded in 2022."
+          },
+          {
+            "q": "How do you make sure nothing is forgotten?",
+            "a": "With the four-eyes principle, a construction diary and a project report. At the end you receive the complete handover folder."
+          },
+          {
+            "q": "Isn't that too expensive?",
+            "a": "We adapt the price to the effort and the requirements – fair and agreed as a fixed price in advance. Just as you negotiate with your customers, we look for a solution together so that we win orders together."
+          },
+          {
+            "q": "How does the cooperation work?",
+            "a": "In four steps: 1. request & documents, 2. site visit & planning, 3. installation & project management, 4. handover & documentation. You always know where your project stands."
+          },
+          {
+            "q": "Is there a partner programme?",
+            "a": "Yes. Partners receive a quarterly share of our joint revenue and, from an individually agreed number of systems, discounts on our services. We agree the exact conditions together – depending on the size and type of your systems."
+          },
+          {
+            "q": "Do you also find solutions for difficult sites?",
+            "a": "Yes – for listed buildings, slopes or flood zones as well. And when things get tight at short notice: we never give up and find a solution."
           }
         ]
       },
@@ -10174,6 +10233,145 @@
         "title": "Projects, partners & reviews",
         "text": "A selection of our photovoltaic projects – from rooftops and façades to ground-mounted systems.",
         "videoLabel": "Video: installation of a 60 kWp system"
+      },
+      "ServiceAreas": {
+        "eyebrow": "At a glance",
+        "title": "What we do – and where",
+        "groups": [
+          {
+            "title": "Services",
+            "items": [
+              "Material procurement",
+              "Installation and dismantling",
+              "Maintenance & service",
+              "Project management",
+              "Planning & engineering",
+              "General contractor"
+            ]
+          },
+          {
+            "title": "Systems",
+            "items": [
+              "PV systems of all sizes",
+              "Battery storage of all sizes",
+              "Single-family homes to MW parks",
+              "Commercial and industrial rooftops",
+              "Ground-mounted, fixed or tracking",
+              "Carports, façades and canopies"
+            ]
+          },
+          {
+            "title": "Surfaces",
+            "items": [
+              "Tiled roofs",
+              "Prefa and metal roofs",
+              "Eternit and fibre-cement",
+              "Flat roofs and green roofs",
+              "Façades and canopies",
+              "Open land, slopes, flood zones"
+            ]
+          },
+          {
+            "title": "Regions",
+            "items": [
+              "All Austrian federal states",
+              "Vienna, Lower Austria, Burgenland",
+              "Styria, Upper Austria, Salzburg",
+              "Carinthia, Tyrol, Vorarlberg",
+              "Germany and other EU countries",
+              "Africa – focus on Zambia"
+            ]
+          }
+        ]
+      },
+      "Africa": {
+        "eyebrow": "Africa · Zambia",
+        "title": "Our commitment in Africa",
+        "lead": "From Austria to Zambia: a non-profit association for education and energy – and a separate company for circular farming. Both are personally supported by Michael Riegler.",
+        "toAssociation": "The association",
+        "toCompany": "MaMwaRi",
+        "association": {
+          "badge": "Non-profit association",
+          "name": "Synergie Entwicklungs Arbeit",
+          "meta": "Association · ZVR 1219751740 (BH Baden) · founded on 17 June 2026 by Michael and Gerta Riegler",
+          "text": "The association is run entirely on a voluntary basis. It supports people in Zambia where help arrives directly – together with our partner on site, Father Dr. Gabriel Mapulanga.",
+          "pillarsTitle": "Five areas of work",
+          "pillars": [
+            {
+              "title": "Electricity",
+              "text": "Solar power for schools, families and small farms."
+            },
+            {
+              "title": "Clean water",
+              "text": "Water supply for families and small farms."
+            },
+            {
+              "title": "Education",
+              "text": "Training and jobs for young people, equipment for schools."
+            },
+            {
+              "title": "Safe buildings",
+              "text": "Roofs, doors and windows for families and community schools."
+            },
+            {
+              "title": "Health & nutrition",
+              "text": "Better living conditions where help arrives directly."
+            }
+          ]
+        },
+        "project": {
+          "eyebrow": "Current project",
+          "title": "Power for education",
+          "text": "The Nkwazi Community School in Ndola (Copperbelt) teaches more than 250 children from pre-school to grade 7, including orphans and vulnerable children. What is missing is reliable electricity – for light, safety, administration and digital learning, even during power cuts.",
+          "specs": [
+            "4.5 kWp photovoltaics",
+            "6 kW hybrid inverter",
+            "12 kWh lithium storage",
+            "Backup power"
+          ],
+          "goal": "Donation target: €4,500",
+          "photoAlt": "Michael Riegler with teachers and children in front of the Nkwazi Community School",
+          "caption": "Visit to the Nkwazi Community School, December 2025"
+        },
+        "donate": {
+          "eyebrow": "How you can help",
+          "title": "Donation account of the association",
+          "recipientLabel": "Recipient",
+          "recipient": "Synergie Entwicklungs Arbeit",
+          "ibanLabel": "IBAN",
+          "iban": "AT90 2020 5010 0011 3082",
+          "referenceLabel": "Reference",
+          "reference": "Nkwazi Community School",
+          "qrAlt": "QR code for a bank transfer to Synergie Entwicklungs Arbeit",
+          "qrHint": "Scan with your banking app. You choose the amount.",
+          "note": "Donations go exclusively to the association – not to SYNERGIE Montagen Riegler GmbH and not to MaMwaRi."
+        },
+        "trust": [
+          {
+            "title": "Earmarked",
+            "text": "Every euro with the reference “Nkwazi Community School” goes into this project."
+          },
+          {
+            "title": "Personally on site",
+            "text": "Michael accompanies the purchase and installation in Zambia himself."
+          },
+          {
+            "title": "Report",
+            "text": "After the installation we report here with photos on what has been done."
+          }
+        ],
+        "company": {
+          "badge": "Independent company – no donations",
+          "name": "MaMwaRi Circular Farming Limited",
+          "text": "A company in Zambia for circular agriculture in the Copperbelt region: crop residues and agricultural waste are turned into pellets, oils, fertiliser, animal feed and biochar – supplemented by photovoltaics and irrigation.",
+          "note": "MaMwaRi is a commercial company and does not accept donations. For partnerships, cooperation or investment, please contact us.",
+          "button": "Get in touch"
+        },
+        "pv": {
+          "title": "Photovoltaics in Zambia",
+          "text": "SYNERGIE Montagen Riegler GmbH also plans and installs PV systems and battery storage in Zambia – for businesses, farms and communities.",
+          "button": "Request a project"
+        }
       }
     },
     "Legal": {

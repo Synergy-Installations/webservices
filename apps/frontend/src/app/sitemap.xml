@@ -162,4 +162,22 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://synergie.cc/en/referenzen"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://synergie.cc/at-AT/referenzen"/>
   </url>
+  <url>
+    <loc>https://synergie.cc/at-AT/afrika</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="de-AT" href="https://synergie.cc/at-AT/afrika"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synergie.cc/en/afrika"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synergie.cc/at-AT/afrika"/>
+  </url>
+  <url>
+    <loc>https://synergie.cc/en/afrika</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="de-AT" href="https://synergie.cc/at-AT/afrika"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synergie.cc/en/afrika"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synergie.cc/at-AT/afrika"/>
+  </url>
 </urlset>

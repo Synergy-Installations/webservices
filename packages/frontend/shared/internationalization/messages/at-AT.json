@@ -86,7 +86,7 @@
         "expertise": [
           "Bachelor Energie- und Umweltmanagement (FH Burgenland)",
           "Energieberater (ENU NÖ) und Energieeffizienzbeauftragter",
-          "Senior Process Manager, IPMA Level D, ISO 9001",
+          "Senior Project Manager, Junior Process Manager, IPMA Level D, ISO 9001",
           "Werte: Handschlagqualität, Transparenz, Vier-Augen-Prinzip",
           "Persönliches Engagement in der Entwicklungsarbeit in Sambia"
         ]
@@ -369,10 +369,20 @@
         },
         "locationsCard": {
           "title": "Wo sind wir tätig",
-          "lists": [["Europa", "Afrika"]],
+          "lists": [
+            [
+              "Österreich – alle Bundesländer",
+              "Deutschland und Europa",
+              "Afrika – Schwerpunkt Sambia"
+            ]
+          ],
           "pins": {
             "austria": "Österreich",
             "zambia": "Sambia"
+          },
+          "button": {
+            "text": "Afrika-Projekte ansehen",
+            "href": "/afrika"
           }
         }
       },
@@ -8400,6 +8410,10 @@
               "referenzen": {
                 "text": "Referenzen",
                 "href": "/referenzen"
+              },
+              "afrika": {
+                "text": "Afrika",
+                "href": "/afrika"
               }
             }
           },
@@ -8483,6 +8497,11 @@
           "changelog": {
             "text": "Über uns",
             "href": "/about-us",
+            "children": ""
+          },
+          "afrika": {
+            "text": "Afrika",
+            "href": "/afrika",
             "children": ""
           },
           "montage": {
@@ -8617,11 +8636,11 @@
           },
           {
             "q": "Wo sind Sie tätig?",
-            "a": "Unser Schwerpunkt liegt in Wien, Niederösterreich und dem Burgenland. Unser Sitz ist in Großau in Niederösterreich. Darüber hinaus setzen wir Projekte in ganz Österreich, in Europa und in Afrika um – zum Beispiel in Sambia."
+            "a": "In ganz Österreich – in allen neun Bundesländern, von Wien, Niederösterreich und dem Burgenland über die Steiermark, Oberösterreich und Salzburg bis Kärnten, Tirol und Vorarlberg. Unser Sitz ist in Großau in Niederösterreich. Außerdem arbeiten wir in Deutschland und weiteren europäischen Ländern sowie in Afrika mit Schwerpunkt Sambia."
           },
           {
             "q": "Welche Photovoltaik-Anlagen montieren Sie?",
-            "a": "Dachanlagen, PV-Fassaden, PV-Überdachungen und Freiflächenanlagen – von der Unterkonstruktion über die DC- und AC-Installation bis zu Messung, Prüfprotokoll und Abnahme."
+            "a": "Photovoltaik-Anlagen und Stromspeicher aller Größen – vom Einfamilienhaus über Gewerbedächer bis zur Freiflächenanlage, fix oder nachgeführt: Dachanlagen, PV-Fassaden, Carports und Überdachungen. Von der Unterkonstruktion über die DC- und AC-Installation bis zu Messung, Prüfprotokoll und Abnahme. 1 MW setzen wir in rund 26 Werktagen um."
           },
           {
             "q": "Auf welchen Dächern und Unterkonstruktionen montieren Sie?",
@@ -8633,7 +8652,7 @@
           },
           {
             "q": "Wie dokumentieren Sie die Montage?",
-            "a": "Jede Anlage wird gemessen und geprüft. Sie erhalten Prüfprotokolle sowie eine Montage- und Fotodokumentation als Nachweis."
+            "a": "Jedes Projekt endet mit einer Abschlussmappe: Fotodokumentation, technischer Projektbericht, E-Befund und alle Datenblätter – übergabefertig für Sie und Ihren Kunden. Strings und Wechselrichter beschriften wir eindeutig."
           },
           {
             "q": "Übernehmen Sie auch das ganze Projekt?",
@@ -8654,6 +8673,46 @@
           {
             "q": "Wie schnell bekomme ich ein Angebot?",
             "a": "Wir melden uns innerhalb von 24 Stunden. Am schnellsten geht es über „PV Montage buchen“: Projektunterlagen hochladen, Angaben prüfen, absenden."
+          },
+          {
+            "q": "Wie schnell können Sie Monteure stellen?",
+            "a": "Bis zu 9 Monteure sind in 2 bis 3 Wochen einsatzbereit. Dazu kommt ein Netzwerk aus bis zu 30 Händlern und Dienstleistern."
+          },
+          {
+            "q": "Montieren Sie auch Stromspeicher und übernehmen Sie Demontagen?",
+            "a": "Ja. Wir montieren Batteriespeicher aller Größen, rüsten Speicher bei bestehenden Anlagen nach und übernehmen Demontage und Wiedermontage – etwa bei Dachsanierung, Umbau oder Repowering."
+          },
+          {
+            "q": "Arbeiten Ihre Monteure sauber und ordentlich?",
+            "a": "Ja. Wir räumen auf und nehmen den Abfall mit. Wir arbeiten nach Norm, mit Fachwerkzeug und einem eingespielten Team und beschriften Strings und Wechselrichter eindeutig."
+          },
+          {
+            "q": "Kennen Sie unsere Regeln und Normen?",
+            "a": "Wir arbeiten nach Norm sowie nach Hersteller- und Ihren eigenen Vorgaben – jeder Betrieb hat seine eigenen. Unsere Vorarbeiter haben über 6 Jahre Praxis. Wir arbeiten nach ISO 9001 und IPMA-Projektmanagement."
+          },
+          {
+            "q": "Wie treten Sie bei meinem Kunden auf?",
+            "a": "Als Teil Ihres Teams: gepflegt, verlässlich und auf Deutsch oder Englisch. Viele namhafte Betriebe arbeiten seit unserer Gründung 2022 durchgehend mit uns."
+          },
+          {
+            "q": "Wie stellen Sie sicher, dass nichts vergessen wird?",
+            "a": "Mit Vier-Augen-Prinzip, Bautagebuch und Projektbericht. Am Ende erhalten Sie die vollständige Abschlussmappe."
+          },
+          {
+            "q": "Ist das nicht zu teuer?",
+            "a": "Wir passen den Preis dem Aufwand und den Anforderungen an – fair und vorab als Fixpreis vereinbart. So wie Sie mit Ihren Kunden verhandeln, suchen wir gemeinsam eine Lösung, damit wir zusammen Aufträge gewinnen."
+          },
+          {
+            "q": "Wie läuft die Zusammenarbeit ab?",
+            "a": "In vier Schritten: 1. Anfrage & Unterlagen, 2. Besichtigung & Planung, 3. Montage & Projektleitung, 4. Übergabe & Dokumentation. Sie wissen jederzeit, wo Ihr Projekt steht."
+          },
+          {
+            "q": "Gibt es ein Partnerprogramm?",
+            "a": "Ja. Partner werden quartalsweise an unserem gemeinsamen Umsatz beteiligt und erhalten ab einer individuell vereinbarten Zahl an Anlagen Rabatte auf unsere Leistungen. Die genauen Konditionen legen wir gemeinsam fest – abgestimmt auf Größe und Art Ihrer Anlagen."
+          },
+          {
+            "q": "Finden Sie auch für schwierige Standorte eine Lösung?",
+            "a": "Ja – auch für Denkmalschutz, Hanglage oder Hochwassergebiet. Und wenn es einmal kurzfristig wird: Wir geben niemals auf und finden eine Lösung."
           }
         ]
       },
@@ -8674,6 +8733,145 @@
         "title": "Projekte, Partner & Bewertungen",
         "text": "Eine Auswahl unserer Photovoltaik-Projekte – vom Dach über die Fassade bis zur Freifläche.",
         "videoLabel": "Video: Montage einer 60-kWp-Anlage"
+      },
+      "ServiceAreas": {
+        "eyebrow": "Auf einen Blick",
+        "title": "Was wir machen – und wo",
+        "groups": [
+          {
+            "title": "Leistungen",
+            "items": [
+              "Materialbeschaffung",
+              "Montage und Demontage",
+              "Wartung & Service",
+              "Projektmanagement",
+              "Planung & Engineering",
+              "Generalunternehmer"
+            ]
+          },
+          {
+            "title": "Anlagen",
+            "items": [
+              "Photovoltaik aller Größen",
+              "Stromspeicher aller Größen",
+              "Einfamilienhaus bis MW-Park",
+              "Gewerbe- und Industriedächer",
+              "Freifläche, fix oder nachgeführt",
+              "Carports, Fassaden, Überdachungen"
+            ]
+          },
+          {
+            "title": "Untergründe",
+            "items": [
+              "Ziegeldach",
+              "Prefa- und Blechdach",
+              "Eternit und Welleternit",
+              "Flachdach und Gründach",
+              "Fassade und Überdachung",
+              "Freifläche, Hanglage, Hochwassergebiet"
+            ]
+          },
+          {
+            "title": "Regionen",
+            "items": [
+              "Alle Bundesländer Österreichs",
+              "Wien, Niederösterreich, Burgenland",
+              "Steiermark, Oberösterreich, Salzburg",
+              "Kärnten, Tirol, Vorarlberg",
+              "Deutschland und weitere EU-Länder",
+              "Afrika – Schwerpunkt Sambia"
+            ]
+          }
+        ]
+      },
+      "Africa": {
+        "eyebrow": "Afrika · Sambia",
+        "title": "Unser Engagement in Afrika",
+        "lead": "Von Österreich nach Sambia: ein gemeinnütziger Verein für Bildung und Energie – und ein eigenes Unternehmen für Kreislauf-Landwirtschaft. Beides begleitet Michael Riegler persönlich.",
+        "toAssociation": "Zum Verein",
+        "toCompany": "Zu MaMwaRi",
+        "association": {
+          "badge": "Gemeinnütziger Verein",
+          "name": "Synergie Entwicklungs Arbeit",
+          "meta": "Verein · ZVR 1219751740 (BH Baden) · gegründet am 17.06.2026 von Michael und Gerta Riegler",
+          "text": "Der Verein arbeitet zu 100 % ehrenamtlich. Er unterstützt Menschen in Sambia dort, wo Hilfe direkt ankommt – gemeinsam mit unserem Partner vor Ort, Pfarrer Dr. Gabriel Mapulanga.",
+          "pillarsTitle": "Fünf Bereiche",
+          "pillars": [
+            {
+              "title": "Strom",
+              "text": "Solarenergie für Schulen, Familien und kleine Bauernhöfe."
+            },
+            {
+              "title": "Sauberes Wasser",
+              "text": "Wasserversorgung für Familien und landwirtschaftliche Kleinbetriebe."
+            },
+            {
+              "title": "Bildung",
+              "text": "Ausbildung und Jobfindung für Jugendliche, Ausstattung für Schulen."
+            },
+            {
+              "title": "Sichere Gebäude",
+              "text": "Dächer, Türen und Fenster für Familien und Community Schools."
+            },
+            {
+              "title": "Gesundheit & Ernährung",
+              "text": "Bessere Lebensbedingungen dort, wo Hilfe direkt ankommt."
+            }
+          ]
+        },
+        "project": {
+          "eyebrow": "Aktuelles Projekt",
+          "title": "Strom für Bildung",
+          "text": "Die Nkwazi Community School in Ndola (Copperbelt) unterrichtet über 250 Kinder von der Vorschule bis zur 7. Schulstufe, darunter Waisen und benachteiligte Kinder. Was fehlt, ist verlässlicher Strom: für Licht, Sicherheit, Verwaltung und digitales Lernen – auch bei Stromausfall.",
+          "specs": [
+            "4,5 kWp Photovoltaik",
+            "6 kW Hybrid-Wechselrichter",
+            "12 kWh Lithium-Speicher",
+            "notstromfähig"
+          ],
+          "goal": "Spendenziel: 4.500 €",
+          "photoAlt": "Michael Riegler mit Lehrkräften und Kindern vor der Nkwazi Community School",
+          "caption": "Besuch an der Nkwazi Community School, Dezember 2025"
+        },
+        "donate": {
+          "eyebrow": "So können Sie helfen",
+          "title": "Spendenkonto des Vereins",
+          "recipientLabel": "Empfänger",
+          "recipient": "Synergie Entwicklungs Arbeit",
+          "ibanLabel": "IBAN",
+          "iban": "AT90 2020 5010 0011 3082",
+          "referenceLabel": "Verwendungszweck",
+          "reference": "Nkwazi Community School",
+          "qrAlt": "QR-Code für die Überweisung an Synergie Entwicklungs Arbeit",
+          "qrHint": "Mit der Banking-App scannen. Den Betrag wählen Sie selbst.",
+          "note": "Spenden gehen ausschließlich an den Verein – nicht an die SYNERGIE Montagen Riegler GmbH und nicht an MaMwaRi."
+        },
+        "trust": [
+          {
+            "title": "Zweckgebunden",
+            "text": "Jeder Euro mit dem Verwendungszweck „Nkwazi Community School“ geht in dieses Projekt."
+          },
+          {
+            "title": "Persönlich vor Ort",
+            "text": "Michael begleitet Kauf und Installation in Sambia selbst."
+          },
+          {
+            "title": "Bericht",
+            "text": "Nach der Installation zeigen wir hier mit Fotos, was umgesetzt wurde."
+          }
+        ],
+        "company": {
+          "badge": "Eigenständiges Unternehmen – keine Spenden",
+          "name": "MaMwaRi Circular Farming Limited",
+          "text": "Ein Unternehmen in Sambia für Kreislauf-Landwirtschaft in der Copperbelt-Region: Erntereste und landwirtschaftliche Abfälle werden zu Pellets, Ölen, Dünger, Futtermitteln und Biokohle verwertet – ergänzt durch Photovoltaik und Bewässerung.",
+          "note": "MaMwaRi ist ein kommerzielles Unternehmen und nimmt keine Spenden an. Für Partnerschaften, Zusammenarbeit oder Investitionen melden Sie sich gerne.",
+          "button": "Kontakt aufnehmen"
+        },
+        "pv": {
+          "title": "Photovoltaik in Sambia",
+          "text": "Die SYNERGIE Montagen Riegler GmbH plant und montiert auch in Sambia Photovoltaik-Anlagen und Stromspeicher – für Betriebe, Farmen und Gemeinden.",
+          "button": "Projekt anfragen"
+        }
       }
     },
     "Legal": {

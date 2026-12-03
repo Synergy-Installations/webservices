@@ -9,7 +9,7 @@ import DefaultFooter from "@com.synergy/frontend-ui/DefaultFooter";
 import { useMessages, useTranslations } from "next-intl";
 import WhatsappButton from "../whatsapp/WhatsappButton";
 import PageTransitionHero from "../heroes/PageTransitionHero";
-// import SunConfigurator from "./SunConfigurator";
+import SunConfigurator from "./SunConfigurator";
 import Head from "next/head";
 
 // Ersatz für die Markenschrift Avenir (Avenir selbst ist lizenzpflichtig)
@@ -39,8 +39,8 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
       className={`${brandFont.variable} bg-gray-50 font-brand text-synergy-dark-grey antialiased`}
     >
       <div className="flex min-h-screen flex-col overflow-hidden supports-[overflow:clip]:overflow-clip">
-        {/* PV-Konfigurator für Privatkunden vorerst ausgeblendet (W-02) */}
-        {/* <SunConfigurator /> */}
+        {/* PV-Konfigurator (Sonne links unten), kleiner als früher */}
+        <SunConfigurator />
         <DefaultHeader />
         {/* WhatsApp-Chat, bewusst ohne Benachrichtigungston */}
         <WhatsappButton />

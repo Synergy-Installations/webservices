@@ -82,8 +82,8 @@ Die Aktion läuft von Anfang Dezember bis Jahresende. Die Mail geht 10.–15.12.
 |---|---|---|
 | A-01 | fast erledigt (02.12.) | Fakten aus Vereinsordner `09_Zambia\Synergie Entwicklungs Arbeit` (context.md, Registerauszug). Offen: Online-Spendenlink, Hosting, MaMwaRi auf Startseite |
 | A-02 | Vorschlag (02.12.) | 13 Motive als WebP in `ADMIN SYNERGIE\claude\Arbeitspakete Marketing\Spendenseite_Fotoauswahl\web`; Freigabe offen. Hinweis: Fotos im Hauptordner 08_29.12 sind nur online (OneDrive), nur Unterordner „Menschen in Begegnung…“ lesbar |
-| A-03 | Entwurf 1 (02.12.) | Vorschau https://claude.ai/artifact/QpBvvA7PHWE4GBsMMgRuH8, Quelle `/mnt/project-files/marketing/spendenseite/`. Fokus Kampagne „Strom für Bildung“ (Nkwazi). EPC-QR mit zxing geprüft; Banking-App-Test, Textfreigabe offen |
-| A-04 | vorbereitet (02.12.) | Website: Platz für Startseiten-Teaser (W-15) und Unterseite /sambia im Website-Branch möglich, sobald Entwurf A-03 freigegeben ist |
+| A-03 | auf Website (03.12.) | Unterseite /afrika im Branch michael/aenderungen-2026-11-08: Verein (5 Bereiche, Projekt „Strom für Bildung“ Nkwazi, Spendenkonto + EPC-QR aus Entwurf, ohne Spendenstand/Frist, kein Steuerhinweis), MaMwaRi klar getrennt ohne Spendenaufruf, PV in Sambia (GmbH). Fotos: Schule ohne Personen, Michael mit Team (aus Entwurf). OFFEN: Textfreigabe, Banking-App-Test QR, „Limited“ beim Vereinsnamen klären |
+| A-04 | teilweise (03.12.) | Startseite: blauer Knopf im Feld „Wo sind wir tätig“ + Menüpunkt „Afrika“; URL nach Livegang: https://synergie.cc/at-AT/afrika – an Newsletter/Social Media weitergeben |
 | A-05 | on hold | bis Michaels Infos |
 | A-06 | offen | Jänner 2027 |
 

@@ -48,16 +48,16 @@ export const SunConfigurator = () => {
       <style>{`
         /* Anchor the whole widget to the bottom-left corner and shrink it on
            smaller screens so the text stays readable without covering content. */
-        .sun-root { transform-origin: bottom left; }
-        @media (max-width: 1024px) { .sun-root { transform: scale(0.8); } }
-        @media (max-width: 640px) { .sun-root { transform: scale(0.7); } }
+        .sun-root { transform-origin: bottom left; transform: scale(0.6); }
+        @media (max-width: 1024px) { .sun-root { transform: scale(0.52); } }
+        @media (max-width: 640px) { .sun-root { transform: scale(0.45); } }
         @keyframes sun-rays-spin { to { transform: rotate(360deg); } }
         @keyframes sun-rays-spin-slow { to { transform: rotate(-360deg); } }
         @keyframes sun-glow-pulse {
           0%, 100% { opacity: .55; }
           50% { opacity: .9; }
         }
-        /* Gentle resting "bob" that hints the sun is interactive. */
+        /* Gentle resting bob that hints the sun is interactive. */
         @keyframes sun-attention {
           0%, 100% { transform: scale(1); }
           50% { transform: scale(1.04); }
@@ -76,7 +76,7 @@ export const SunConfigurator = () => {
           .sun-spin, .sun-spin-slow, .sun-shoot, .sun-glow, .sun-link { animation: none; }
         }
         /* Clickability affordances: pointer cursor, resting bob, hover lift,
-           focus ring and a tooltip (native <title>). */
+           focus ring and a native tooltip. */
         .sun-link {
           pointer-events: auto;
           cursor: pointer;
@@ -256,8 +256,24 @@ export const SunConfigurator = () => {
                 strokeWidth={3}
               />
               {/* lens shine */}
-              <rect x={CX - 30} y={CY - 5} width={9} height={6} rx={3} fill="#ffffff" opacity={0.55} />
-              <rect x={CX + 10} y={CY - 5} width={9} height={6} rx={3} fill="#ffffff" opacity={0.55} />
+              <rect
+                x={CX - 30}
+                y={CY - 5}
+                width={9}
+                height={6}
+                rx={3}
+                fill="#ffffff"
+                opacity={0.55}
+              />
+              <rect
+                x={CX + 10}
+                y={CY - 5}
+                width={9}
+                height={6}
+                rx={3}
+                fill="#ffffff"
+                opacity={0.55}
+              />
             </g>
 
             {/* Smile */}

@@ -158,20 +158,20 @@ Zusätzlich erledigt (02.12.2026): Fehler im Kontaktformular behoben („Bitte f
 | ID | Status | Branch/PR | Notiz |
 |---|---|---|---|
 | W-01 | zur Freigabe | michael/aenderungen-2026-11-08 | Entwurf `docs/entwuerfe/w-01-sitemap.md`; Bedenkenliste nicht lesbar (R-01) |
-| W-02 | zur Freigabe | michael/aenderungen-2026-11-08 | Privatkunden-Seiten /focus, /produkte, /products leiten auf /leistungen um (307, für 301 → Elias); PV-Konfigurator-Sonne ausgeblendet (Code bleibt); OFFEN: /funnel/photovoltaik |
+| W-02 | zur Freigabe | michael/aenderungen-2026-11-08 | Privatkunden-Seiten /focus, /produkte, /products leiten auf /leistungen um (307, für 301 → Elias); PV-Konfigurator-Sonne bleibt laut Michael (03.12.), jetzt kleiner (Skalierung 0,6/0,52/0,45); OFFEN: /funnel/photovoltaik |
 | W-03 | zur Freigabe | michael/aenderungen-2026-11-08 | Überblick-Kacheln direkt unter dem Titelbild, abwechselndes Design, aufklappbare Details (war schon „neu“); jetzt nur noch 1 Call-to-Action am Ende; Referenzen/Partner/Bewertungen nach /referenzen verschoben |
 | W-04 | teilweise | michael/aenderungen-2026-11-08 | Untertitel der blauen Felder entfernt (in Titel zusammengefasst). Weitere Kürzung: Vorher/Nachher-Entwurf folgt |
 | W-05 | zur Freigabe | michael/aenderungen-2026-11-08 | Neue Seite /referenzen im Menü + Footer: Video, Projektfotos (zufällige Reihenfolge), Partnerlogos, Kundenstimmen – nur bereits freigegebene Inhalte; R-03 für weitere |
-| W-06 | zur Freigabe | michael/aenderungen-2026-11-08 | Mehr Abstand nach dem Titelbild, großes Foto von Michael rechts, Expertise-Kasten (Fakten aus dieser Anweisung) |
+| W-06 | zur Freigabe | michael/aenderungen-2026-11-08 | Mehr Abstand nach dem Titelbild, großes Foto von Michael rechts, Expertise-Kasten; Qualifikation laut Michael (03.12.): Senior Project Manager, Junior Process Manager, IPMA Level D, ISO 9001 |
 | W-07 | zur Freigabe | michael/aenderungen-2026-11-08 | Pop-up bei Seitenwechsel entfernt; Ladebild nur beim ersten Besuch (localStorage, 1,8 s, Überspringen, reduced-motion); Danke-Seite /danke „Ja, hat geklappt!“ mit Held „You are the hero“ nach Kontaktformular und PV-Montage-Buchung (Buchung mit neuem Kundenkonto führt weiter ins Kundenportal – Elias) |
 | W-08 | wartet auf Michael | michael/aenderungen-2026-11-08 | Variante A ist schon eingebaut; Ursache: Schlüssel fehlen in Vercel. Anleitung `docs/entwuerfe/w-08-google-bewertungen.md` |
 | W-09 | wartet auf Michael | | Inventur `docs/entwuerfe/w-09-domains.md`: synergie.cc → www (307), synergiemontagen.eco → 301 nur Startseite, synergie.at 404 + Mail bei vim.at |
-| W-10 | zur Freigabe | michael/aenderungen-2026-11-08 | Sitemap (DE/EN, hreflang, Referenzen), robots.txt, Canonical/hreflang, LocalBusiness + Service JSON-LD (areaServed Wien/NÖ/Burgenland + Österreich/Europa/Afrika), llms.txt (Name korrekt; /llms.txt → /at-AT/llms.txt), B2B-Keywords. OFFEN: R-05, Hauptdomain/www (W-09) |
-| W-11 | zur Freigabe | michael/aenderungen-2026-11-08 | 13 Fragen + FAQPage-Schema auf der Startseite, B2B-Fragen ergänzt; offene Fragen in `docs/entwuerfe/w-11-faq-b2b.md` |
-| W-12 | zur Freigabe | michael/aenderungen-2026-11-08 | Digiversum ausgeblendet (Standard), R-04 |
-| W-13 | teilweise | michael/aenderungen-2026-11-08 | Fotorotation aktiv (Leistungs-Titelbild, Startseiten-Box, Galerie-Reihenfolge); 1 Video (Kottulinsky, 4,9 MB, stumm) auf /referenzen – spielt erst nach Middleware-Ausnahme für .mp4 (Elias), bis dahin Standbild. OFFEN: Stockfotos (Drive-Ordner nicht zugänglich), Lighthouse |
+| W-10 | zur Freigabe | michael/aenderungen-2026-11-08 | Sitemap (DE/EN, hreflang, Referenzen, Afrika), robots.txt, Canonical/hreflang, LocalBusiness + Service JSON-LD (areaServed: alle 9 Bundesländer, Österreich, Deutschland, Europa, Sambia, Afrika), llms.txt erweitert (Speicher, Demontage, Wartung, Materialbeschaffung, Untergründe, Kapazität), ~55 DE- und 25 EN-Keywords; sichtbare Übersicht „Was wir machen – und wo“ auf der Leistungs-Seite. OFFEN: R-05, Hauptdomain/www (W-09) |
+| W-11 | zur Freigabe | michael/aenderungen-2026-11-08 | 23 Fragen + FAQPage-Schema auf der Startseite; 03.12. ergänzt aus Partnerbroschüre und Informationsformular (Kapazität, Sauberkeit, Normen, Auftritt, Vier-Augen-Prinzip, Preis, Ablauf, Partnerprogramm, Speicher/Demontage, Sonderlösungen); Entwurf `docs/entwuerfe/w-11-faq-b2b.md` |
+| W-12 | zur Freigabe | michael/aenderungen-2026-11-08 | Digiversum bleibt laut Michael (03.12.) – wieder eingeblendet auf der Leistungs-Seite |
+| W-13 | teilweise | michael/aenderungen-2026-11-08 | Fotorotation aktiv (Leistungs-Titelbild, Startseiten-Box, Galerie-Reihenfolge); 1 Video (Kottulinsky) auf /referenzen – spielt erst nach Middleware-Ausnahme für .mp4 (Elias), bis dahin Standbild. Weitere Videos folgen laut Michael demnächst. OFFEN: Stockfotos, Lighthouse |
 | W-14 | offen | | |
-| W-15 | wartet | | Spendenseite-Entwurf existiert (Arbeitspaket Afrika, A-03); Teaser nach Freigabe |
+| W-15 | zur Freigabe | michael/aenderungen-2026-11-08 | Afrika-Seite /afrika (Verein + MaMwaRi getrennt); blauer Knopf „Afrika-Projekte ansehen“ in der Startseiten-Box „Wo sind wir tätig“, Menüpunkt „Afrika“ oben und im Footer |
 
 Statuswerte: offen · in Arbeit · wartet auf Michael · zur Freigabe · erledigt (Datum).
 

@@ -206,6 +206,15 @@ export const BentoGridHero = (props: BentoGridHeroProps) => {
                     ))}
                   </ul>
                 ))}
+                {/* Blauer Knopf zur Afrika-Seite (wie bei den anderen Boxen) */}
+                <Link
+                  href={t("locationsCard.button.href")}
+                  className="btn mt-6 md:mt-auto !rounded-[10px] backdrop-blur-md bg-gradient-to-t from-synergy-light-blue/70 via-synergy-light-blue to-synergy-light-blue/70 hover:from-synergy-light-blue hover:to-synergy-light-blue text-white group"
+                >
+                  <span className="relative inline-flex items-center ml-1 tracking-normal text-white transition-transform group-hover:translate-x-0.5">
+                    {t("locationsCard.button.text")}
+                  </span>
+                </Link>
               </div>
             </div>
           </div>

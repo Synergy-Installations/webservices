@@ -8,7 +8,6 @@ import "aos/dist/aos.css";
 import DefaultFooter from "@com.synergy/frontend-ui/DefaultFooter";
 import { useMessages, useTranslations } from "next-intl";
 import WhatsappButton from "../whatsapp/WhatsappButton";
-import PageTransitionHero from "../heroes/PageTransitionHero";
 import SunConfigurator from "./SunConfigurator";
 import Head from "next/head";
 
@@ -39,12 +38,12 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
       className={`${brandFont.variable} bg-gray-50 font-brand text-synergy-dark-grey antialiased`}
     >
       <div className="flex min-h-screen flex-col overflow-hidden supports-[overflow:clip]:overflow-clip">
+        {/* PV-Konfigurator (Sonne links unten), kleiner als früher */}
         <SunConfigurator />
         <DefaultHeader />
         {/* WhatsApp-Chat, bewusst ohne Benachrichtigungston */}
         <WhatsappButton />
-        {/* Kurzer Helden-Zoom beim Öffnen der Website und bei jedem zweiten Seitenwechsel */}
-        <PageTransitionHero />
+        {/* Heldenbild erscheint nur noch auf der Danke-Seite (nach Formular/Buchung) */}
         <main className="grow">{props.children}</main>
         <DefaultFooter border={true} />
       </div>

@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import RandomBackground from "../../shared/photos/RandomBackground";
 
 /* eslint-disable-next-line */
 export interface B2bHeroProps {}
@@ -8,14 +9,8 @@ export const B2bHero = (props: B2bHeroProps) => {
   const t = useTranslations("LandingPage.B2B");
 
   return (
-    <section
-      className="relative min-h-[70svh] pt-40 pb-16 bg-cover bg-center flex items-end"
-      style={{
-        backgroundImage:
-          "url('/brand/projekte/leistungen-hero.webp')",
-      }}
-    >
-      <div className="absolute inset-0 bg-black bg-opacity-60" />
+    <section className="relative min-h-[70svh] pt-40 pb-16 flex items-end overflow-hidden">
+      <RandomBackground pool="hero" />
       <div className="relative container mx-auto px-6 lg:px-8 flex flex-col justify-end items-start h-full text-white space-y-4">
         <p className="uppercase tracking-widest font-semibold text-sm lg:text-base">
           {t("Hero.eyebrow")}
@@ -32,11 +27,11 @@ export const B2bHero = (props: B2bHeroProps) => {
         <div className="pt-4">
           <Link
             className="btn group mb-0 !py-4 !px-5 !text-lg before:opacity-100 before:absolute before:inset-0 before:rounded-xl before:backdrop-blur-md before:bg-gradient-to-t before:from-synergy-light-blue/70 before:via-synergy-light-blue before:to-synergy-light-blue/70 hover:before:from-synergy-light-blue hover:before:to-synergy-light-blue before:shadow-xl text-white shadow relative"
-            href={t("Hero.buttons.primary.href")}
+            href="#ueberblick"
           >
             <span className="relative inline-flex items-center ml-1 tracking-normal text-white transition-transform group-hover:translate-x-0.5">
               {t("Hero.buttons.primary.text")}
-              <span className="ml-2 whitespace-nowrap">{"->"}</span>
+              <span className="ml-2 whitespace-nowrap">↓</span>
             </span>
           </Link>
         </div>

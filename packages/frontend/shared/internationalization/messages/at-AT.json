@@ -81,7 +81,16 @@
           "src": "/frontend/landingPage/about/synergiemontagen_stamp.png",
           "alt": "Synergie Montagen Stempel"
         },
-        "photoAlt": "Michael Riegler, Geschäftsführer, auf einer PV-Baustelle"
+        "photoAlt": "Michael Riegler, Geschäftsführer, auf einer PV-Baustelle",
+        "expertiseTitle": "Michael Riegler – Geschäftsführer",
+        "expertise": [
+          "Seit 2016 in der Energiebranche tätig",
+          "Bachelor Energie- und Umweltmanagement (FH Burgenland)",
+          "Energieberater (ENU NÖ) und Energieeffizienzbeauftragter",
+          "Senior Project Manager, Junior Process Manager, IPMA Level D, ISO 9001",
+          "Werte: Handschlagqualität, Transparenz, Vier-Augen-Prinzip",
+          "Persönliches Engagement in der Entwicklungsarbeit in Sambia"
+        ]
       },
       "Team": {
         "title": "Unser Team stellt sich vor",
@@ -249,7 +258,7 @@
           }
         },
         "productsCard": {
-          "imageAlt": "SYNERGIE-Monteur beim Anschluss von Wechselrichter und Speicher",
+          "imageAlt": "PV-Terrassenüberdachung mit Glas-Glas-Modulen",
           "title": "Für wen wir arbeiten",
           "lists": [
             [
@@ -361,10 +370,21 @@
         },
         "locationsCard": {
           "title": "Wo sind wir tätig",
-          "lists": [["Europa", "Afrika"]],
+          "lists": [
+            [
+              "Österreich – alle Bundesländer",
+              "Deutschland",
+              "Europa",
+              "Afrika – Schwerpunkt Sambia"
+            ]
+          ],
           "pins": {
             "austria": "Österreich",
             "zambia": "Sambia"
+          },
+          "button": {
+            "text": "Afrika-Projekte ansehen",
+            "href": "/afrika"
           }
         }
       },
@@ -834,7 +854,7 @@
         "buttons": {
           "Button1": {
             "text": "Kundenbedürfnisse",
-            "description": "Klarheit steht bei uns an erster Stelle. Wir verstehen was Ihnen wichtig ist, damit Sie langfristig zufrieden sind und bieten Ihnen Bestbietergarantie an.",
+            "description": "Klarheit · Verständnis · Langfristige Zufriedenheit · Bestbietergarantie",
             "buttonIcon": {
               "src": "/frontend/landingPage/icons/double_arrows.svg",
               "alt": "Double Arrows",
@@ -857,7 +877,7 @@
           },
           "Button2": {
             "text": "Prozessorientiert",
-            "description": "Digitale Prozesse sorgen für eine reibungslose Abwicklung – ständige Verbesserungen treiben uns im Management voran. Wir achten auf langlebige, präzise und wertorientierte Umsetzung.",
+            "description": "Digitale Prozesse · Reibungslose Abwicklung · Ständige Verbesserung · Langlebig & präzise",
             "buttonIcon": {
               "src": "/frontend/landingPage/icons/double_arrows.svg",
               "alt": "Double Arrows",
@@ -880,7 +900,7 @@
           },
           "Button3": {
             "text": "Hohe Standards",
-            "description": "Wir nehmen uns Zeit für konstant hohe Qualität – durch strenge Berücksichtigung von Spezifikationen und Normen, durch Detailgenauigkeit sowie Schutz gegen Witterungseinflüsse als auch zur Sicherheit der Menschen.",
+            "description": "Normen & Spezifikationen · Detailgenauigkeit · Witterungsschutz · Sicherheit",
             "buttonIcon": {
               "src": "/frontend/landingPage/icons/double_arrows.svg",
               "alt": "Double Arrows",
@@ -926,8 +946,8 @@
         },
         "blueBoxes": {
           "1": {
-            "title": "Material, Planung, Montage und Projektmanagement",
-            "description": "aus einer Hand",
+            "title": "Alles aus einer Hand",
+            "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/design_services_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
               "alt": "Aus einer Hand",
@@ -936,8 +956,8 @@
             }
           },
           "2": {
-            "title": "Flexibel & Schnell:",
-            "description": "Netzwerk mit 30 Händler:innen und Dienstleister:innen",
+            "title": "Flexibel & schnell",
+            "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/concierge_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
               "alt": "Netzwerk",
@@ -946,8 +966,8 @@
             }
           },
           "3": {
-            "title": "Sonderlösungen:",
-            "description": "PV-Fassade am Denkmal, Hochwassergebiet, Hanglage",
+            "title": "Sonderlösungen",
+            "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/verified_user_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
               "alt": "Sonderlösungen",
@@ -956,8 +976,8 @@
             }
           },
           "4": {
-            "title": "Arbeit nach international zertifizierten Methoden",
-            "description": "wie IPMA und ISO Standards",
+            "title": "Zertifizierte Methoden",
+            "description": "",
             "icon": {
               "src": "/frontend/landingPage/icons/license_24dp_EFEFEF_FILL0_wght400_GRAD0_opsz24.svg",
               "alt": "Zertifizierte Methoden",
@@ -2392,24 +2412,188 @@
         }
       },
       "Partners": {
-        "title": "Einige unserer Partner",
-        "logoAlt": "Partnerlogo",
+        "title": "Starke Partner brauchen starke Marken",
+        "logoAlt": "Logo – Marke, die wir montieren und verbauen",
         "logos": [
-          "/frontend/landingPage/clients/aerocompact%20logo.png",
-          "/frontend/landingPage/clients/energy3000%20CMYK%20transparent.png",
-          "/frontend/landingPage/clients/Logo%20Wu%CC%88rth.svg",
-          "/frontend/landingPage/clients/logo_eb.png",
-          "/frontend/landingPage/clients/LOGO_Fronius_RGB_high_300dpi.jpg",
-          "/frontend/landingPage/clients/SHT_logo_4C.png",
-          "/frontend/landingPage/clients/Sonepar%20logo%20RGB_Tagline.svg",
-          "/frontend/landingPage/clients/00-Sigenergy-Logo.png.webp",
-          "/frontend/landingPage/clients/0x0.png",
-          "/frontend/landingPage/clients/989_Category.png",
-          "/frontend/landingPage/clients/Altamira_2_color_stacked_large.png",
-          "/frontend/landingPage/clients/BYD_Company%2C_Ltd._-_Logo.svg",
-          "/frontend/landingPage/clients/FE_S_Blau_Horiz_RGB-1.png",
-          "/frontend/landingPage/clients/Logo_SMA.svg"
-        ]
+          {
+            "name": "Huawei",
+            "src": "/brand/partner/huawei.webp"
+          },
+          {
+            "name": "Fronius",
+            "src": "/frontend/landingPage/clients/LOGO_Fronius_RGB_high_300dpi.jpg"
+          },
+          {
+            "name": "SMA",
+            "src": "/frontend/landingPage/clients/Logo_SMA.svg"
+          },
+          {
+            "name": "Sungrow",
+            "src": "/brand/partner/sungrow.webp"
+          },
+          {
+            "name": "SolarEdge",
+            "src": "/brand/partner/solaredge.webp"
+          },
+          {
+            "name": "Enphase",
+            "src": "/brand/partner/enphase.webp"
+          },
+          {
+            "name": "Kostal",
+            "src": "/brand/partner/kostal.webp"
+          },
+          {
+            "name": "Hoymiles",
+            "src": "/brand/partner/hoymiles.webp"
+          },
+          {
+            "name": "Tigo",
+            "src": "/brand/partner/tigo.webp"
+          },
+          {
+            "name": "Deye",
+            "src": "/brand/partner/deye.webp"
+          },
+          {
+            "name": "FoxESS",
+            "src": "/brand/partner/foxess.webp"
+          },
+          {
+            "name": "ZCS Azzurro",
+            "src": "/brand/partner/zcs-azzurro.webp"
+          },
+          {
+            "name": "Growatt",
+            "src": "/frontend/landingPage/clients/0x0.png"
+          },
+          {
+            "name": "SolaX Power",
+            "src": "/frontend/landingPage/clients/989_Category.png"
+          },
+          {
+            "name": "Sigenergy",
+            "src": "/frontend/landingPage/clients/00-Sigenergy-Logo.png.webp"
+          },
+          {
+            "name": "BYD",
+            "src": "/frontend/landingPage/clients/BYD_Company%2C_Ltd._-_Logo.svg"
+          },
+          {
+            "name": "LONGi",
+            "src": "/brand/partner/longi.webp"
+          },
+          {
+            "name": "Trina Solar",
+            "src": "/brand/partner/trina-solar.webp"
+          },
+          {
+            "name": "JA Solar",
+            "src": "/brand/partner/ja-solar.webp"
+          },
+          {
+            "name": "Jinko Solar",
+            "src": "/brand/partner/jinko-solar.webp"
+          },
+          {
+            "name": "Canadian Solar",
+            "src": "/brand/partner/canadian-solar.webp"
+          },
+          {
+            "name": "Aiko",
+            "src": "/brand/partner/aiko.webp"
+          },
+          {
+            "name": "Astronergy",
+            "src": "/brand/partner/astronergy.webp"
+          },
+          {
+            "name": "Jolywood",
+            "src": "/brand/partner/jolywood.webp"
+          },
+          {
+            "name": "Sunpro Power",
+            "src": "/brand/partner/sunpro.webp"
+          },
+          {
+            "name": "SoliTek",
+            "src": "/brand/partner/solitek.webp"
+          },
+          {
+            "name": "Solar Fabrik",
+            "src": "/brand/partner/solar-fabrik.webp"
+          },
+          {
+            "name": "Sonnenkraft",
+            "src": "/brand/partner/sonnenkraft.webp"
+          },
+          {
+            "name": "Schletter",
+            "src": "/brand/partner/schletter.webp"
+          },
+          {
+            "name": "SL Rack",
+            "src": "/brand/partner/sl-rack.webp"
+          },
+          {
+            "name": "K2 Systems",
+            "src": "/brand/partner/k2-systems.webp"
+          },
+          {
+            "name": "S:FLEX",
+            "src": "/brand/partner/s-flex.webp"
+          },
+          {
+            "name": "Profiness",
+            "src": "/brand/partner/profiness.webp"
+          },
+          {
+            "name": "Varista",
+            "src": "/brand/partner/varista.webp"
+          },
+          {
+            "name": "Aerocompact",
+            "src": "/frontend/landingPage/clients/aerocompact%20logo.png"
+          },
+          {
+            "name": "Altamira",
+            "src": "/frontend/landingPage/clients/Altamira_2_color_stacked_large.png"
+          },
+          {
+            "name": "Memodo",
+            "src": "/brand/partner/memodo.webp"
+          },
+          {
+            "name": "Tepto",
+            "src": "/brand/partner/tepto.webp"
+          },
+          {
+            "name": "Solarvie",
+            "src": "/brand/partner/solarvie.webp"
+          },
+          {
+            "name": "Energy3000 solar",
+            "src": "/frontend/landingPage/clients/energy3000%20CMYK%20transparent.png"
+          },
+          {
+            "name": "Sonepar",
+            "src": "/frontend/landingPage/clients/Sonepar%20logo%20RGB_Tagline.svg"
+          },
+          {
+            "name": "Würth",
+            "src": "/frontend/landingPage/clients/Logo%20Wu%CC%88rth.svg"
+          },
+          {
+            "name": "SHT",
+            "src": "/frontend/landingPage/clients/SHT_logo_4C.png"
+          },
+          {
+            "name": "E&B Kantteile",
+            "src": "/frontend/landingPage/clients/logo_eb.png"
+          }
+        ],
+        "seoText": "SYNERGIE montiert Photovoltaik-Module, Wechselrichter, Stromspeicher und Unterkonstruktionen aller führenden Hersteller und arbeitet mit den großen PV-Großhändlern zusammen. Marken und Partner:",
+        "moreNames": ["DAH Solar", "Tongwei"]
       },
       "FAQ": {
         "title": "Häufige Fragen",
@@ -2891,8 +3075,8 @@
               "Diamond": {
                 "title": "Projektmanagement",
                 "backgroundImage": {
-                  "src": "/brand/projekte/umsetzung.webp",
-                  "alt": "Freiflächenanlage neben einem Bauernhaus"
+                  "src": "/brand/projekte/projektmanagement.webp",
+                  "alt": "Montageschienen auf einem Ziegeldach"
                 }
               },
               "Components": {
@@ -3676,8 +3860,91 @@
           {
             "src": "/brand/projekte/galerie-12.webp",
             "caption": "Wechselrichter & Speicher im Technikraum"
+          },
+          {
+            "src": "/brand/projekte/galerie-13.webp",
+            "caption": "Ziegeldach im Grünen"
+          },
+          {
+            "src": "/brand/projekte/galerie-14.webp",
+            "caption": "Ziegeldach mit mehreren Modulfeldern"
+          },
+          {
+            "src": "/brand/projekte/galerie-15.webp",
+            "caption": "Flachdach in der Stadt"
+          },
+          {
+            "src": "/brand/projekte/galerie-16.webp",
+            "caption": "Ziegeldach, volle Belegung"
+          },
+          {
+            "src": "/brand/projekte/galerie-17.webp",
+            "caption": "Steildach mit schwarzen Modulen"
           }
         ]
+      },
+      "Clients": {
+        "title": "Einige unserer Firmenkunden",
+        "logoAlt": "Logo – Firmenkunde von SYNERGIE",
+        "logos": [
+          {
+            "name": "Sumetzberger",
+            "src": "/brand/kunden/sumetzberger.webp"
+          },
+          {
+            "name": "Reichel Haustechnik",
+            "src": "/brand/kunden/reichel-haustechnik.webp"
+          },
+          {
+            "name": "Slovak – power of strom",
+            "src": "/brand/kunden/slovak.webp"
+          },
+          {
+            "name": "smobi",
+            "src": "/brand/kunden/smobi.webp"
+          },
+          {
+            "name": "Fluid Energy",
+            "src": "/brand/kunden/fluid-energy.webp"
+          },
+          {
+            "name": "KlimArt",
+            "src": "/brand/kunden/klimart.webp"
+          },
+          {
+            "name": "Elektro Pasterer",
+            "src": "/brand/kunden/pasterer.webp"
+          },
+          {
+            "name": "n-gen",
+            "src": "/brand/kunden/n-gen.webp"
+          },
+          {
+            "name": "P&R² GmbH",
+            "src": "/brand/kunden/p-r2.webp"
+          },
+          {
+            "name": "Elektro Göttinger",
+            "src": "/brand/kunden/elektro-goettinger.webp"
+          },
+          {
+            "name": "Vollstrom",
+            "src": "/brand/kunden/vollstrom.webp"
+          },
+          {
+            "name": "Fürnsin Ges.m.b.H.",
+            "src": "/brand/kunden/fuernsin.webp"
+          },
+          {
+            "name": "Mur Elektrik",
+            "src": "/brand/kunden/mur-elektrik.webp"
+          },
+          {
+            "name": "Utner Ges.m.b.H. – Elektro-, Steuerungs-, Regeltechnik",
+            "src": "/brand/kunden/utner.webp"
+          }
+        ],
+        "seoText": "Elektro-, Haustechnik- und PV-Betriebe, die bei der PV-Montage auf SYNERGIE setzen:"
       }
     },
     "ContactUs": {
@@ -3829,7 +4096,7 @@
         },
         "Powerful-search": {
           "title": "Oder kommen Sie vorbei und lassen Sie sich beraten",
-          "description": "Anton Krenn Straße 23/2, 2540 Bad Vöslau · <lager>Lager: Industriestraße 2c Tor 6-7, 2540 Bad Vöslau</lager>",
+          "description": "Anton Krenn Straße 23/2, 2540 Großau · <lager>Lager: Industriestraße 2c Tor 6-7, 2540 Bad Vöslau</lager>",
           "href": "https://g.co/kgs/zvtKtWc",
           "icon": {
             "src": "/frontend/landingPage/icons/storefront_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg",
@@ -8388,6 +8655,14 @@
               "anlagenservice": {
                 "text": "Anlagenservice",
                 "href": "/leistungen#anlagenservice"
+              },
+              "referenzen": {
+                "text": "Referenzen",
+                "href": "/referenzen"
+              },
+              "afrika": {
+                "text": "Afrika",
+                "href": "/afrika"
               }
             }
           },
@@ -8463,9 +8738,19 @@
             "href": "/leistungen",
             "children": ""
           },
+          "referenzen": {
+            "text": "Referenzen",
+            "href": "/referenzen",
+            "children": ""
+          },
           "changelog": {
             "text": "Über uns",
             "href": "/about-us",
+            "children": ""
+          },
+          "afrika": {
+            "text": "Afrika",
+            "href": "/afrika",
             "children": ""
           },
           "montage": {
@@ -8581,6 +8866,306 @@
             }
           ]
         }
+      },
+      "Faq": {
+        "eyebrow": "Häufige Fragen",
+        "title": "Gut zu wissen",
+        "items": [
+          {
+            "q": "Was macht SYNERGIE?",
+            "a": "SYNERGIE Montagen Riegler GmbH ist Montagepartner für Photovoltaik-Projekte. Wir übernehmen Beratung & Engineering, die Umsetzung auf der Baustelle und den Anlagenservice – als Komplettpaket oder als einzelne Leistung."
+          },
+          {
+            "q": "Werden Sie bei unseren Kunden zum Mitbewerber?",
+            "a": "Nein. Wir arbeiten als Montage- und Projektpartner für Fachbetriebe. Ihr Kunde bleibt Ihr Kunde – wir unterstützen Sie im Hintergrund bei Planung, Material, Montage und Projektmanagement."
+          },
+          {
+            "q": "Für wen arbeiten Sie?",
+            "a": "Für Haustechniker, Elektriker und Installateure, EPC-Unternehmen, Anlagenbetreiber, beratende und planende Betriebe sowie Hausverwaltungen, Immobilienentwickler und Architekten."
+          },
+          {
+            "q": "Wo sind Sie tätig?",
+            "a": "In ganz Österreich – in allen neun Bundesländern, von Wien, Niederösterreich und dem Burgenland über die Steiermark, Oberösterreich und Salzburg bis Kärnten, Tirol und Vorarlberg. Unser Sitz ist in Großau in Niederösterreich. Außerdem arbeiten wir in Deutschland und weiteren europäischen Ländern sowie in Afrika mit Schwerpunkt Sambia."
+          },
+          {
+            "q": "Welche Photovoltaik-Anlagen montieren Sie?",
+            "a": "Photovoltaik-Anlagen und Stromspeicher aller Größen – vom Einfamilienhaus über Gewerbedächer bis zur Freiflächenanlage, fix oder nachgeführt: Dachanlagen, PV-Fassaden, Carports und Überdachungen. Von der Unterkonstruktion über die DC- und AC-Installation bis zu Messung, Prüfprotokoll und Abnahme. 1 MW setzen wir in rund 26 Werktagen um."
+          },
+          {
+            "q": "Auf welchen Dächern und Unterkonstruktionen montieren Sie?",
+            "a": "Unter anderem auf Blechdächern, Welleternit, Eternitschindeln und Ziegeldächern, an Fassaden, auf Carports und Terrassenüberdachungen sowie auf Freiflächen – jeweils mit der passenden Unterkonstruktion, zum Beispiel Dachhaken oder Stockschrauben."
+          },
+          {
+            "q": "Wie wird bei Bauleistungen abgerechnet?",
+            "a": "Erbringen Sie selbst Bauleistungen, gilt in Österreich in der Regel das Reverse-Charge-Verfahren nach § 19 Abs. 1a UStG: Wir stellen netto in Rechnung, die Umsatzsteuer wird von Ihnen abgeführt."
+          },
+          {
+            "q": "Wie dokumentieren Sie die Montage?",
+            "a": "Jedes Projekt endet mit einer Abschlussmappe: Fotodokumentation, technischer Projektbericht, E-Befund und alle Datenblätter – übergabefertig für Sie und Ihren Kunden. Strings und Wechselrichter beschriften wir eindeutig."
+          },
+          {
+            "q": "Übernehmen Sie auch das ganze Projekt?",
+            "a": "Ja. Als Generalunternehmer übernehmen wir Planung, Material, Montage und Projektmanagement aus einer Hand – bis zur schlüsselfertigen Übergabe. Sie haben einen Vertrag und einen fixen Ansprechpartner."
+          },
+          {
+            "q": "Können Sie unser Team bei Engpässen unterstützen?",
+            "a": "Ja. Wir unterstützen bei Kapazitätsspitzen mit Montageteams, Engineering-Support oder einer Zweitmeinung zu Ihren Unterlagen. Sie bleiben dabei Ansprechpartner Ihrer Kunden."
+          },
+          {
+            "q": "Kümmern Sie sich auch um Material und Genehmigungen?",
+            "a": "Ja. Über unser Netzwerk mit rund 30 Händlern und Dienstleistern beschaffen wir das passende Material. Behördenverfahren und die Abstimmung mit dem Netzbetreiber übernehmen wir ebenfalls."
+          },
+          {
+            "q": "Bieten Sie Wartung und Service für bestehende Anlagen?",
+            "a": "Ja. Wir warten, reinigen und reparieren Photovoltaik-Anlagen – mit Prüfung, Messung und einem Bericht mit Empfehlungen."
+          },
+          {
+            "q": "Wie schnell bekomme ich ein Angebot?",
+            "a": "Wir melden uns innerhalb von 24 Stunden. Am schnellsten geht es über „PV Montage buchen“: Projektunterlagen hochladen, Angaben prüfen, absenden."
+          },
+          {
+            "q": "Wie schnell können Sie Monteure stellen?",
+            "a": "Bis zu 9 Monteure sind in 2 bis 3 Wochen einsatzbereit. Dazu kommt ein Netzwerk aus bis zu 30 Händlern und Dienstleistern."
+          },
+          {
+            "q": "Montieren Sie auch Stromspeicher und übernehmen Sie Demontagen?",
+            "a": "Ja. Wir montieren Batteriespeicher aller Größen, rüsten Speicher bei bestehenden Anlagen nach und übernehmen Demontage und Wiedermontage – etwa bei Dachsanierung, Umbau oder Repowering."
+          },
+          {
+            "q": "Arbeiten Ihre Monteure sauber und ordentlich?",
+            "a": "Ja. Wir räumen auf und nehmen den Abfall mit. Wir arbeiten nach Norm, mit Fachwerkzeug und einem eingespielten Team und beschriften Strings und Wechselrichter eindeutig."
+          },
+          {
+            "q": "Kennen Sie unsere Regeln und Normen?",
+            "a": "Wir arbeiten nach Norm sowie nach Hersteller- und Ihren eigenen Vorgaben – jeder Betrieb hat seine eigenen. Unsere Vorarbeiter haben über 6 Jahre Praxis. Wir arbeiten nach ISO 9001 und IPMA-Projektmanagement."
+          },
+          {
+            "q": "Wie treten Sie bei meinem Kunden auf?",
+            "a": "Als Teil Ihres Teams: gepflegt, verlässlich und auf Deutsch oder Englisch. Viele namhafte Betriebe arbeiten seit unserer Gründung 2022 durchgehend mit uns."
+          },
+          {
+            "q": "Wie stellen Sie sicher, dass nichts vergessen wird?",
+            "a": "Mit Vier-Augen-Prinzip, Bautagebuch und Projektbericht. Am Ende erhalten Sie die vollständige Abschlussmappe."
+          },
+          {
+            "q": "Ist das nicht zu teuer?",
+            "a": "Wir passen den Preis dem Aufwand und den Anforderungen an – fair und vorab als Fixpreis vereinbart. So wie Sie mit Ihren Kunden verhandeln, suchen wir gemeinsam eine Lösung, damit wir zusammen Aufträge gewinnen."
+          },
+          {
+            "q": "Wie läuft die Zusammenarbeit ab?",
+            "a": "In vier Schritten: 1. Anfrage & Unterlagen, 2. Besichtigung & Planung, 3. Montage & Projektleitung, 4. Übergabe & Dokumentation. Sie wissen jederzeit, wo Ihr Projekt steht."
+          },
+          {
+            "q": "Gibt es ein Partnerprogramm?",
+            "a": "Ja. Partner werden quartalsweise an unserem gemeinsamen Umsatz beteiligt und erhalten ab einer individuell vereinbarten Zahl an Anlagen Rabatte auf unsere Leistungen. Die genauen Konditionen legen wir gemeinsam fest – abgestimmt auf Größe und Art Ihrer Anlagen."
+          },
+          {
+            "q": "Finden Sie auch für schwierige Standorte eine Lösung?",
+            "a": "Ja – auch für Denkmalschutz, Hanglage oder Hochwassergebiet. Und wenn es einmal kurzfristig wird: Wir geben niemals auf und finden eine Lösung."
+          }
+        ]
+      },
+      "Thanks": {
+        "eyebrow": "Nachricht gesendet",
+        "title": "Ja, hat geklappt!",
+        "text": "Vielen Dank für Ihre Nachricht. Wir melden uns innerhalb von 24 Stunden bei Ihnen.",
+        "note": "Sie erhalten in Kürze eine Bestätigung per E-Mail. Falls nicht, schauen Sie bitte auch im Spam-Ordner nach oder schreiben Sie uns an office@synergie.cc.",
+        "skip": "Überspringen",
+        "imageAlt": "SYNERGIE-Held mit „You are the hero“ auf der Brust",
+        "buttons": {
+          "home": "Zur Startseite",
+          "services": "Unsere Leistungen"
+        }
+      },
+      "References": {
+        "eyebrow": "Referenzen",
+        "title": "Projekte, Partner & Bewertungen",
+        "text": "Eine Auswahl unserer Photovoltaik-Projekte – vom Dach über die Fassade bis zur Freifläche.",
+        "videoLabel": "Video: Montage einer 60-kWp-Anlage"
+      },
+      "ServiceAreas": {
+        "eyebrow": "Auf einen Blick",
+        "title": "Was wir machen – und wo",
+        "groups": [
+          {
+            "title": "Leistungen",
+            "items": [
+              "Materialbeschaffung",
+              "Montage",
+              "Demontage",
+              "Wiedermontage",
+              "Wartung",
+              "Service",
+              "Projektmanagement",
+              "Planung",
+              "Engineering",
+              "Generalunternehmer"
+            ]
+          },
+          {
+            "title": "Anlagen",
+            "items": [
+              "Photovoltaik",
+              "Stromspeicher",
+              "Einfamilienhaus",
+              "Gewerbedach",
+              "Industriedach",
+              "Freifläche",
+              "Nachgeführt",
+              "MW-Park",
+              "Carport",
+              "Fassade",
+              "Überdachung"
+            ]
+          },
+          {
+            "title": "Untergründe",
+            "items": [
+              "Ziegeldach",
+              "Prefa",
+              "Blechdach",
+              "Eternit",
+              "Welleternit",
+              "Flachdach",
+              "Gründach",
+              "Fassade",
+              "Freifläche",
+              "Hanglage",
+              "Hochwassergebiet",
+              "Denkmalschutz"
+            ]
+          },
+          {
+            "title": "Regionen",
+            "items": [
+              "Wien",
+              "Niederösterreich",
+              "Burgenland",
+              "Steiermark",
+              "Oberösterreich",
+              "Salzburg",
+              "Kärnten",
+              "Tirol",
+              "Vorarlberg",
+              "Deutschland",
+              "Europa",
+              "Afrika",
+              "Sambia"
+            ]
+          }
+        ]
+      },
+      "Africa": {
+        "eyebrow": "Afrika · Sambia",
+        "title": "Unser Engagement in Afrika",
+        "lead": "Von Österreich nach Sambia: ein gemeinnütziger Verein für Bildung und Energie – und ein eigenes Unternehmen für Kreislauf-Landwirtschaft. Beides begleitet Michael Riegler persönlich.",
+        "toAssociation": "Zum Verein",
+        "toCompany": "Zu MaMwaRi",
+        "association": {
+          "badge": "Gemeinnütziger Verein",
+          "name": "Synergie Entwicklungs Arbeit",
+          "meta": "Verein · ZVR 1219751740 (BH Baden) · gegründet am 17.06.2026 von Michael und Gerta Riegler",
+          "text": "Der Verein arbeitet zu 100 % ehrenamtlich. Er unterstützt Menschen in Sambia dort, wo Hilfe direkt ankommt – gemeinsam mit unserem Partner vor Ort, Pfarrer Dr. Gabriel Mapulanga.",
+          "pillarsTitle": "Fünf Bereiche",
+          "pillars": [
+            {
+              "title": "Strom",
+              "text": "Solarenergie für Schulen, Familien und kleine Bauernhöfe."
+            },
+            {
+              "title": "Sauberes Wasser",
+              "text": "Wasserversorgung für Familien und landwirtschaftliche Kleinbetriebe."
+            },
+            {
+              "title": "Bildung",
+              "text": "Ausbildung und Jobfindung für Jugendliche, Ausstattung für Schulen."
+            },
+            {
+              "title": "Sichere Gebäude",
+              "text": "Dächer, Türen und Fenster für Familien und Community Schools."
+            },
+            {
+              "title": "Gesundheit & Ernährung",
+              "text": "Bessere Lebensbedingungen dort, wo Hilfe direkt ankommt."
+            }
+          ]
+        },
+        "project": {
+          "eyebrow": "Aktuelles Projekt",
+          "title": "Strom für Bildung",
+          "text": "Die Nkwazi Community School in Ndola (Copperbelt) unterrichtet über 250 Kinder von der Vorschule bis zur 7. Schulstufe, darunter Waisen und benachteiligte Kinder. Was fehlt, ist verlässlicher Strom: für Licht, Sicherheit, Verwaltung und digitales Lernen – auch bei Stromausfall.",
+          "specs": [
+            "4,5 kWp Photovoltaik",
+            "6 kW Hybrid-Wechselrichter",
+            "12 kWh Lithium-Speicher",
+            "notstromfähig"
+          ],
+          "goal": "Spendenziel: 4.500 €",
+          "photoAlt": "Michael Riegler mit Lehrkräften und Kindern vor der Nkwazi Community School",
+          "caption": "Besuch an der Nkwazi Community School, Dezember 2025"
+        },
+        "donate": {
+          "eyebrow": "So können Sie helfen",
+          "title": "Spendenkonto des Vereins",
+          "recipientLabel": "Empfänger",
+          "recipient": "Synergie Entwicklungs Arbeit",
+          "ibanLabel": "IBAN",
+          "iban": "AT90 2020 5010 0011 3082",
+          "referenceLabel": "Verwendungszweck",
+          "reference": "Nkwazi Community School",
+          "qrAlt": "QR-Code für die Überweisung an Synergie Entwicklungs Arbeit",
+          "qrHint": "Mit der Banking-App scannen. Den Betrag wählen Sie selbst.",
+          "note": "Spenden gehen ausschließlich an den Verein – nicht an die SYNERGIE Montagen Riegler GmbH und nicht an MaMwaRi."
+        },
+        "trust": [
+          {
+            "title": "Zweckgebunden",
+            "text": "Jeder Euro mit dem Verwendungszweck „Nkwazi Community School“ geht in dieses Projekt."
+          },
+          {
+            "title": "Persönlich vor Ort",
+            "text": "Michael begleitet Kauf und Installation in Sambia selbst."
+          },
+          {
+            "title": "Bericht",
+            "text": "Nach der Installation zeigen wir hier mit Fotos, was umgesetzt wurde."
+          }
+        ],
+        "company": {
+          "badge": "Eigenständiges Unternehmen – keine Spenden",
+          "name": "MaMwaRi Circular Farming Limited",
+          "text": "Ein Unternehmen in Sambia für Kreislauf-Landwirtschaft in der Copperbelt-Region: Erntereste und landwirtschaftliche Abfälle werden zu Pellets, Ölen, Dünger, Futtermitteln und Biokohle verwertet – ergänzt durch Photovoltaik und Bewässerung.",
+          "note": "MaMwaRi ist ein kommerzielles Unternehmen und nimmt keine Spenden an. Für Partnerschaften, Zusammenarbeit oder Investitionen melden Sie sich gerne.",
+          "button": "Kontakt aufnehmen"
+        },
+        "pv": {
+          "title": "Photovoltaik in Sambia",
+          "text": "Die SYNERGIE Montagen Riegler GmbH plant und montiert auch in Sambia Photovoltaik-Anlagen und Stromspeicher – für Betriebe, Farmen und Gemeinden.",
+          "button": "Projekt anfragen"
+        }
+      },
+      "Workflow": {
+        "eyebrow": "So arbeiten wir",
+        "title": "Klarer Ablauf. Digital. Dokumentiert.",
+        "columns": [
+          {
+            "title": "Prozess",
+            "items": ["Anfrage", "Planung", "Montage", "Übergabe"]
+          },
+          {
+            "title": "Digital",
+            "items": [
+              "Online buchen",
+              "Unterlagen hochladen",
+              "Projekt-Dashboard",
+              "Status live"
+            ]
+          },
+          {
+            "title": "Dokumentation",
+            "items": ["Fotos", "Projektbericht", "E-Befund", "Datenblätter"]
+          }
+        ]
       }
     },
     "Legal": {
@@ -8599,7 +9184,7 @@
             "blocks": {
               "block01": {
                 "type": "paragraph",
-                "text": "<b>Synergie Montagen Riegler GmbH</b><br></br>Anton Krenn Straße 23/2, 2540 Bad Vöslau, Österreich<br></br>Lager: Industriestraße 2c, Tor 6–7, 2540 Bad Vöslau, Österreich"
+                "text": "<b>Synergie Montagen Riegler GmbH</b><br></br>Anton Krenn Straße 23/2, 2540 Großau, Österreich<br></br>Lager: Industriestraße 2c, Tor 6–7, 2540 Bad Vöslau, Österreich"
               },
               "block02": {
                 "type": "paragraph",
@@ -8694,7 +9279,7 @@
               },
               "block02": {
                 "type": "paragraph",
-                "text": "<b>Synergie Montagen Riegler GmbH</b><br></br>Anton Krenn Straße 23/2, 2540 Bad Vöslau, Österreich<br></br>FN 593978 y, Landesgericht Wiener Neustadt – UID-Nummer: ATU78880338<br></br>Geschäftsführer: Michael Riegler<br></br>E-Mail: office@synergie.cc<br></br>Tel.: +43 664 244 87 42"
+                "text": "<b>Synergie Montagen Riegler GmbH</b><br></br>Anton Krenn Straße 23/2, 2540 Großau, Österreich<br></br>FN 593978 y, Landesgericht Wiener Neustadt – UID-Nummer: ATU78880338<br></br>Geschäftsführer: Michael Riegler<br></br>E-Mail: office@synergie.cc<br></br>Tel.: +43 664 244 87 42"
               }
             }
           },
@@ -8978,7 +9563,7 @@
               },
               "block02": {
                 "type": "paragraph",
-                "text": "<b>Synergie Montagen Riegler GmbH</b><br></br>Anton Krenn Straße 23/2, 2540 Bad Vöslau, Österreich<br></br>FN 593978 y, Landesgericht Wiener Neustadt – UID-Nummer: ATU78880338<br></br>E-Mail: office@synergie.cc"
+                "text": "<b>Synergie Montagen Riegler GmbH</b><br></br>Anton Krenn Straße 23/2, 2540 Großau, Österreich<br></br>FN 593978 y, Landesgericht Wiener Neustadt – UID-Nummer: ATU78880338<br></br>E-Mail: office@synergie.cc"
               },
               "block03": {
                 "type": "paragraph",

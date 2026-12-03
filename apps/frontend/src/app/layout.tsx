@@ -123,6 +123,11 @@ export default async function RootLayout({
                 ],
                 knowsAbout: [
                   "Photovoltaik-Montage",
+                  "Photovoltaik Projektumsetzung",
+                  "PV-Fassaden",
+                  "PV-Überdachungen",
+                  "Freiflächenanlagen",
+                  "Behördenverfahren Photovoltaik",
                   "PV-Großanlagen",
                   "Stromspeicher",
                   "Projektmanagement",
@@ -135,7 +140,7 @@ export default async function RootLayout({
                 address: {
                   "@type": "PostalAddress",
                   streetAddress: "Anton Krenn Straße 23/2",
-                  addressLocality: "Bad Vöslau",
+                  addressLocality: "Großau",
                   postalCode: "2540",
                   addressRegion: "Niederösterreich",
                   addressCountry: "AT",
@@ -147,7 +152,23 @@ export default async function RootLayout({
                 ],
                 serviceArea,
                 description:
-                  "B2B-Dienstleister für Photovoltaik: Planung, Materialbeschaffung, Montage, Projektmanagement und Anlagenservice für EPC-Firmen, Haustechnik- und Elektrotechnikbetriebe, Installateure, Hausverwaltungen und Immobilienentwickler in Wien und Niederösterreich. Ein fixer Ansprechpartner mit Handschlagqualität.",
+                  "Montagepartner für Photovoltaik-Projekte: Beratung & Engineering, Umsetzung (Projektmanagement, Bauaufsicht, Montage, Materialbeschaffung, Generalunternehmer) und Anlagenservice für EPC-Unternehmen, Haustechnik- und Elektrobetriebe, Betreiber, Planungsbüros, Hausverwaltungen und Immobilienentwickler. Sitz in Großau, Projekte in Österreich, Europa und Afrika. Ein fixer Ansprechpartner mit Handschlagqualität.",
+                areaServed: [
+                  { "@type": "State", name: "Wien" },
+                  { "@type": "State", name: "Niederösterreich" },
+                  { "@type": "State", name: "Burgenland" },
+                  { "@type": "State", name: "Steiermark" },
+                  { "@type": "State", name: "Oberösterreich" },
+                  { "@type": "State", name: "Salzburg" },
+                  { "@type": "State", name: "Kärnten" },
+                  { "@type": "State", name: "Tirol" },
+                  { "@type": "State", name: "Vorarlberg" },
+                  { "@type": "Country", name: "Österreich" },
+                  { "@type": "Country", name: "Deutschland" },
+                  { "@type": "Place", name: "Europa" },
+                  { "@type": "Country", name: "Sambia" },
+                  { "@type": "Place", name: "Afrika" },
+                ],
                 openingHours: ["Mo-Fr 08:00-17:00", "Sa 08:00-12:00"],
                 openingHoursSpecification: [
                   {
@@ -176,9 +197,9 @@ export default async function RootLayout({
                   },
                 ],
                 image: [
-                  "https://synergy-webservices-assets.b-cdn.net/frontend/landingPage/Hero/house-technical-illustration-3.jpeg",
-                  "https://synergy-webservices-assets.b-cdn.net/frontend/landingPage/AboutUsCard/Familie.jpeg",
-                  "https://synergy-webservices-assets.b-cdn.net/frontend/landingPage/FeatureAdvantages/Together_future_buildings.jpg",
+                  "https://synergie.cc/brand/og-synergie.jpg",
+                  "https://synergie.cc/brand/projekte/leistungen-hero.webp",
+                  "https://synergie.cc/brand/projekte/ueber-uns-hero.webp",
                 ],
                 logo: "https://synergie.cc/brand/synergie-logo-farbe.png",
                 priceRange: "€€",

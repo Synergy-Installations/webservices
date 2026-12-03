@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useMessages, useTranslations } from "next-intl";
 import ServicesPopup from "./ServicesPopup";
 import GlobeLocations from "./globe/GlobeLocations";
+import { RandomPhoto } from "../../shared/photos/RandomBackground";
 
 /* eslint-disable-next-line */
 export interface BentoGridHeroProps {}
@@ -67,10 +68,9 @@ export const BentoGridHero = (props: BentoGridHeroProps) => {
                 aria-hidden="true"
               />
               <div className="relative z-10 h-48 m-1 overflow-hidden rounded-t-xl">
-                {/* Echtes Projektfoto (Freiflächenanlage) */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/brand/projekte/startseite-leistungen.webp"
+                {/* Echtes Projektfoto – wechselt bei jedem Seitenaufruf */}
+                <RandomPhoto
+                  pool="homeServices"
                   alt={t("servicesCard.imageAlt")}
                   className="absolute inset-0 w-full h-48 object-cover"
                 />
@@ -115,12 +115,11 @@ export const BentoGridHero = (props: BentoGridHeroProps) => {
                 aria-hidden="true"
               />
               <div className="relative z-10 h-48 m-1 overflow-hidden rounded-t-xl">
-                {/* Echtes Foto: SYNERGIE-Monteur im Technikraum */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/brand/projekte/startseite-zielgruppen.webp"
+                {/* Echtes Projektfoto – wechselt bei jedem Seitenaufruf */}
+                <RandomPhoto
+                  pool="homeAudience"
                   alt={t("productsCard.imageAlt")}
-                  className="absolute inset-0 w-full h-48 object-cover object-[50%_60%]"
+                  className="absolute inset-0 w-full h-48 object-cover"
                 />
               </div>
               <div className="relative z-10 p-6 flex flex-col flex-1">
@@ -206,6 +205,15 @@ export const BentoGridHero = (props: BentoGridHeroProps) => {
                     ))}
                   </ul>
                 ))}
+                {/* Blauer Knopf zur Afrika-Seite (wie bei den anderen Boxen) */}
+                <Link
+                  href={t("locationsCard.button.href")}
+                  className="btn mt-6 md:mt-auto !rounded-[10px] backdrop-blur-md bg-gradient-to-t from-synergy-light-blue/70 via-synergy-light-blue to-synergy-light-blue/70 hover:from-synergy-light-blue hover:to-synergy-light-blue text-white group"
+                >
+                  <span className="relative inline-flex items-center ml-1 tracking-normal text-white transition-transform group-hover:translate-x-0.5">
+                    {t("locationsCard.button.text")}
+                  </span>
+                </Link>
               </div>
             </div>
           </div>

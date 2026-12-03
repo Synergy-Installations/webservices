@@ -70,7 +70,7 @@ export const DefaultHeader = (props: DefaultHeaderProps) => {
                 width={180}
                 height={27}
                 alt="SYNERGIE"
-                className="h-6 w-auto sm:h-7"
+                className="h-6 w-auto sm:h-7 md:h-6 xl:h-7"
               />
             </Link>
           </div>
@@ -78,15 +78,15 @@ export const DefaultHeader = (props: DefaultHeaderProps) => {
           {/* Desktop navigation */}
           <nav className="hidden md:flex md:grow !mb-0">
             {/* Desktop menu links */}
-            <ul className="flex grow items-center justify-center gap-1 text-sm lg:text-base lg:gap-8">
+            <ul className="flex grow items-center justify-center gap-0 text-sm lg:gap-1 xl:gap-4 xl:text-base">
               {NavKeys.map((navKey, index) =>
                 t(`nav.${navKey}.children`) === "" ? (
-                  <li className="px-1 lg:px-3 py-1 whitespace-nowrap" key={index}>
+                  <li className="px-1 lg:px-2 xl:px-3 py-1 whitespace-nowrap" key={index}>
                     <Link
                       href={t(`nav.${navKey}.href`)}
                       className={
                         navKey === "montage"
-                          ? "flex items-center rounded-lg border-2 border-synergy-light-blue px-3 py-1 font-semibold text-synergy-light-blue transition hover:bg-synergy-light-blue hover:text-white"
+                          ? "flex items-center rounded-lg border-2 border-synergy-light-blue px-2 py-0.5 xl:px-3 xl:py-1 font-semibold text-synergy-light-blue transition hover:bg-synergy-light-blue hover:text-white"
                           : "flex items-center text-synergy-dark-grey transition hover:text-gray-900"
                       }
                     >
@@ -186,7 +186,7 @@ export const DefaultHeader = (props: DefaultHeaderProps) => {
           </nav>
 
           {/* Desktop sign in links */}
-          <ul className="flex flex-1 items-center justify-end gap-3">
+          <ul className="flex flex-1 items-center justify-end gap-2 xl:gap-3">
             {/* <li>
               <Link
                 href="#"
@@ -196,17 +196,17 @@ export const DefaultHeader = (props: DefaultHeaderProps) => {
               </Link>
             </li> */}
 
-            <div className="hidden min-[360px]:block sm:mr-2 text-synergy-dark-grey">
+            <div className="hidden min-[360px]:block xl:mr-2 text-synergy-dark-grey">
               <LocaleSwitcher />
             </div>
-            <li className="hidden sm:block">
+            <li className="hidden sm:block md:hidden lg:block">
               <Link
                 href={t("button.href")}
                 className="btn !rounded-[10px] backdrop-blur-md bg-gradient-to-t from-synergy-light-blue/70 via-synergy-light-blue to-synergy-light-blue/70 hover:from-synergy-light-blue hover:to-synergy-light-blue text-white group"
               >
                 <span className="relative inline-flex items-center ml-1 tracking-normal text-white transition-transform group-hover:translate-x-0.5">
                   {t("button.text")}
-                  <span className="hidden lg:inline tracking-normal text-white group-hover:translate-x-0.5 transition-transform duration-150 ease-in-out ml-2">
+                  <span className="hidden xl:inline tracking-normal text-white group-hover:translate-x-0.5 transition-transform duration-150 ease-in-out ml-2">
                     {"->"}
                   </span>
                 </span>

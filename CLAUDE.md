@@ -118,3 +118,7 @@ Pure text changes inside dashboard pages are OK; logic changes are not.
   Summarize the problem in plain German and recommend contacting Elias.
 - Never use `git reset --hard`, force pushes, or delete branches that are not
   fully merged `michael/*` branches (the hooks block most of this anyway).
+
+## Offene Aufgaben
+
+Offene Aufgaben stehen in `TASKS_WEBSITE.md` und `TASKS_AFRIKA.md`. Arbeite sie nach den dortigen Regeln ab und pflege den Status – die Regeln in dieser CLAUDE.md (ein Arbeits-Branch, Veröffentlichung nur über Elias) haben Vorrang.

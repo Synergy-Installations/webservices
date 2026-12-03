@@ -38,10 +38,10 @@ const LogoRow = ({
       <Marquee
         pauseOnHoverProp={isTrueSet("true")}
         reverse={reverse}
-        // Tempo: ca. 8 Sekunden pro Logo, damit es bei vielen Logos nicht zu schnell wird
+        // Tempo: ca. 6,5 Sekunden pro Logo, damit es bei vielen Logos nicht zu schnell wird
         style={
           {
-            "--duration": `${Math.max(logos.length, 8) * 8}s`,
+            "--duration": `${Math.max(logos.length, 8) * 6.5}s`,
           } as React.CSSProperties
         }
       >

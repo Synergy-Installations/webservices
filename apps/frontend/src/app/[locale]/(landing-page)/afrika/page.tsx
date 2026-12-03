@@ -65,7 +65,7 @@ export default function Page({
             </a>
             <a
               href="#solarprojekte"
-              className="btn !rounded-[10px] border border-amber-300 bg-amber-400 font-bold text-slate-900 hover:bg-amber-300"
+              className="btn !rounded-[10px] bg-emerald-500 font-bold text-white hover:bg-emerald-600"
             >
               {t("toProjects")} ↓
             </a>
@@ -209,12 +209,24 @@ export default function Page({
         className="scroll-mt-24 border-t border-synergy-light-grey bg-white px-4 py-16 sm:px-6"
       >
         <div className="mx-auto max-w-6xl">
-          <p className="inline-block rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">
-            {t("company.badge")}
-          </p>
-          <h2 className="mt-3 text-3xl font-black text-synergy-dark-grey md:text-4xl">
-            {t("company.name")}
-          </h2>
+          <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/afrika/mamwari/logo-mamwari.webp"
+              alt={`Logo ${t("company.name")}`}
+              width={128}
+              height={128}
+              className="h-32 w-32 shrink-0 rounded-full bg-white shadow"
+            />
+            <div>
+              <p className="inline-block rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">
+                {t("company.badge")}
+              </p>
+              <h2 className="mt-3 text-3xl font-black text-synergy-dark-grey md:text-4xl">
+                {t("company.name")}
+              </h2>
+            </div>
+          </div>
           <p className="mt-4 max-w-3xl text-lg text-synergy-dark-grey">
             {t("company.text")}
           </p>

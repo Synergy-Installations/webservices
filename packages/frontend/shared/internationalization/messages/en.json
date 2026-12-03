@@ -10558,7 +10558,7 @@
       "Africa": {
         "eyebrow": "Africa · Zambia",
         "title": "Our commitment in Africa",
-        "lead": "From Austria to Zambia: a non-profit association for education and energy – and a separate company for circular farming. Both are personally supported by Michael Riegler.",
+        "lead": "From Austria to Zambia: a non-profit association for education and energy – and dedicated companies for circular farming and solar power plants. Both are personally supported by Michael Riegler.",
         "toAssociation": "The association",
         "toCompany": "MaMwaRi",
         "association": {
@@ -10644,7 +10644,7 @@
           "button": "Request a project"
         },
         "mamwariPlus": {
-          "eyebrow": "Invest in circular farming",
+          "eyebrow": "Permaculture · Circular farming · Invest",
           "title": "MaMwaRi Farm near Mufulira – Copperbelt",
           "lead": "Crop residues become pellets, fertiliser and feed – powered by solar, own boreholes and local jobs. “Africa needs trade, not aid.”",
           "facts": [
@@ -10670,8 +10670,11 @@
             "Fertiliser pellets",
             "Animal feed",
             "Biochar",
-            "Fruit & spices",
-            "Avocado"
+            "Vegetables",
+            "Citrus fruit",
+            "Avocados",
+            "Guavas",
+            "Fruit & spices"
           ],
           "productsTitle": "Products",
           "energyTitle": "Energy (planned)",
@@ -10689,19 +10692,11 @@
           "zones": [
             {
               "name": "Farmland (agri-PV)",
-              "ha": 10.5
+              "ha": 17
             },
             {
-              "name": "Forest protection zone",
-              "ha": 7.63
-            },
-            {
-              "name": "Livestock (agri-PV)",
-              "ha": 6.5
-            },
-            {
-              "name": "Open land & biodiversity",
-              "ha": 4.51
+              "name": "Biodiversity zone with mobile grazing",
+              "ha": 12.14
             },
             {
               "name": "Fruit & spice gardens",
@@ -10712,7 +10707,7 @@
               "ha": 3.99
             },
             {
-              "name": "Staff housing (PV + storage)",
+              "name": "Team housing (PV + storage)",
               "ha": 0.33
             }
           ],
@@ -10721,7 +10716,36 @@
           "mapCredit": "Schematic illustration, not to scale",
           "cta": "Enquire as investor or partner",
           "legendInner": "Immediate: 8,000 ha",
-          "legendOuter": "Total: ≈ 108,000 ha"
+          "legendOuter": "Total: ≈ 108,000 ha",
+          "permaTitle": "Permaculture",
+          "permaText": "The farm follows nature's example: mixed crops, trees, animals and soil work together. Residues become fertiliser, feed and energy – nothing is wasted.",
+          "areaImageAlt": "Site plan of the MaMwaRi farm with zones and boreholes",
+          "photos": [
+            {
+              "src": "/brand/afrika/mamwari/holz.webp",
+              "caption": "Today: firewood and charcoal cost forest"
+            },
+            {
+              "src": "/brand/afrika/mamwari/reststoffe.webp",
+              "caption": "Crop residues – our raw material"
+            },
+            {
+              "src": "/brand/afrika/mamwari/pellets.webp",
+              "caption": "…turned into pellets"
+            },
+            {
+              "src": "/brand/afrika/mamwari/zitrus.webp",
+              "caption": "Citrus fruit from the orchard"
+            },
+            {
+              "src": "/brand/afrika/mamwari/ziegen.webp",
+              "caption": "Animals on the farm – mobile grazing"
+            },
+            {
+              "src": "/brand/afrika/mamwari/markt.webp",
+              "caption": "Local products for markets and trade"
+            }
+          ]
         },
         "timeline": {
           "title": "Where we stand",
@@ -10767,7 +10791,7 @@
           ],
           "missing": [
             "Investors for the build-up (budget € 150,000)",
-            "Buyers for pellets and fertiliser",
+            "Sales & marketing: retailers, suppliers and end customers for pellets and fertiliser",
             "Borehole drilling",
             "Funding for the Living Lab concept phase"
           ]
@@ -10932,7 +10956,9 @@
             }
           ],
           "disclaimer": "Figures from feasibility studies and presentations by the project partners (as of Nov 2026). Not investment advice and not an offer to acquire shares.",
-          "cta": "Request investor documents"
+          "cta": "Request investor documents",
+          "imageAlt": "Visualisation of a solar power plant in Zambia at sunset",
+          "imageNote": "Visualisation (AI)"
         },
         "toProjects": "Solar projects"
       },

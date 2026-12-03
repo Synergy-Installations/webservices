@@ -12,6 +12,7 @@ import { useMessages, useTranslations } from "next-intl";
 type Step = { when: string; title: string; status: "done" | "now" | "next" };
 type Fact = { value: string; label: string };
 type Zone = { name: string; ha: number };
+type Photo = { src: string; caption: string };
 type Project = {
   name: string;
   region: string;
@@ -244,6 +245,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
   const zones: Zone[] = m.zones || [];
   const max = Math.max(...zones.map((z) => z.ha), 1);
   const tl = a.mamwariTimeline || {};
+  const photos: Photo[] = m.photos || [];
 
   return (
     <div className="mt-10">
@@ -269,6 +271,35 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
         ))}
       </div>
 
+      {/* Permakultur – Herzstück der Farm */}
+      <div className="mt-6 flex flex-col gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 md:flex-row md:items-center md:gap-6">
+        <p className="shrink-0 text-xl font-black text-emerald-800">
+          🌱 {t("permaTitle")}
+        </p>
+        <p className="text-emerald-900">{t("permaText")}</p>
+      </div>
+
+      {/* Fotos von Farm und Region */}
+      <div className="mt-6 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] md:grid-cols-[repeat(3,minmax(0,1fr))]">
+        {photos.map((p) => (
+          <figure
+            key={p.src}
+            className="overflow-hidden rounded-2xl bg-white shadow-sm"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={p.src}
+              alt={p.caption}
+              loading="lazy"
+              className="aspect-[4/3] w-full object-cover"
+            />
+            <figcaption className="px-3 py-2 text-sm text-slate-700">
+              {p.caption}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+
       <div className="mt-8 grid gap-6 md:grid-cols-[repeat(2,minmax(0,1fr))]">
         <figure className="rounded-2xl border border-synergy-light-grey bg-white p-5">
           <p className="font-bold text-slate-800">{t("catchmentTitle")}</p>
@@ -290,6 +321,13 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
         <div className="rounded-2xl border border-synergy-light-grey bg-white p-5">
           <p className="font-bold text-slate-800">{t("areaTitle")}</p>
           <p className="mt-1 text-sm text-synergy-dark-grey">{t("areaText")}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/afrika/mamwari/arealplan.webp"
+            alt={t("areaImageAlt")}
+            loading="lazy"
+            className="mt-4 w-full rounded-xl"
+          />
           <ul className="mt-4 space-y-3">
             {zones.map((z) => (
               <li key={z.name}>
@@ -369,50 +407,80 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
   return (
     <section
       id="solarprojekte"
-      className="scroll-mt-24 bg-slate-900 px-4 py-16 text-white sm:px-6"
+      className="scroll-mt-24 border-t border-synergy-light-grey bg-gradient-to-b from-emerald-50/60 to-white px-4 py-16 sm:px-6"
     >
       <div className="mx-auto max-w-6xl">
-        <p className="inline-block rounded-full bg-amber-400 px-3 py-1 text-sm font-bold text-slate-900">
-          {t("eyebrow")}
+        {/* Titelbild (Visualisierung) mit Überschrift */}
+        <div className="relative overflow-hidden rounded-3xl shadow-lg">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/afrika/mamwari/solar-sambia-1.webp"
+            alt={t("imageAlt")}
+            loading="lazy"
+            className="h-72 w-full object-cover md:h-96"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-6 text-white md:p-10">
+            <p className="inline-block rounded-full bg-emerald-500 px-3 py-1 text-sm font-bold">
+              {t("eyebrow")}
+            </p>
+            <h2 className="mt-3 text-3xl font-black md:text-5xl">
+              {t("title")}
+            </h2>
+          </div>
+          <p className="absolute right-3 top-3 rounded bg-black/40 px-2 py-0.5 text-[10px] text-white/80">
+            {t("imageNote")}
+          </p>
+        </div>
+        <p className="mt-6 max-w-3xl text-lg text-synergy-dark-grey">
+          {t("lead")}
         </p>
-        <h2 className="mt-3 text-3xl font-black md:text-4xl">{t("title")}</h2>
-        <p className="mt-3 max-w-3xl text-lg text-white/85">{t("lead")}</p>
 
         <div className="mt-8 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
           {totals.map((f) => (
-            <div key={f.label} className="rounded-2xl bg-white/10 p-5">
-              <p className="text-2xl font-black text-amber-300 md:text-3xl">
-                {f.value}
-              </p>
-              <p className="mt-1 text-sm text-white/80">{f.label}</p>
+            <div
+              key={f.label}
+              className="rounded-2xl bg-gradient-to-br from-emerald-500 to-synergy-light-blue p-5 text-white shadow"
+            >
+              <p className="text-2xl font-black md:text-3xl">{f.value}</p>
+              <p className="mt-1 text-sm text-white/90">{f.label}</p>
             </div>
           ))}
         </div>
 
         {/* Balkengrafik Leistung */}
-        <div className="mt-8 rounded-2xl bg-white/5 p-5">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/70">
-            {t("chartTitle")}
-          </p>
-          <ul className="mt-4 space-y-3">
-            {items.map((i) => (
-              <li
-                key={i.name}
-                className="grid grid-cols-[6.5rem_1fr] items-center gap-3"
-              >
-                <span className="font-bold">{i.name}</span>
-                <div className="flex items-center gap-3">
-                  <div
-                    className="h-6 rounded-full bg-gradient-to-r from-amber-300 to-amber-500"
-                    style={{ width: `${Math.max((i.mw / max) * 100, 6)}%` }}
-                  />
-                  <span className="shrink-0 font-bold text-amber-300">
-                    {i.mw}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
+        <div className="mt-8 grid items-center gap-6 md:grid-cols-[2fr_1fr]">
+          <div className="rounded-2xl border border-synergy-light-grey bg-white p-5">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+              {t("chartTitle")}
+            </p>
+            <ul className="mt-4 space-y-3">
+              {items.map((i) => (
+                <li
+                  key={i.name}
+                  className="grid grid-cols-[6.5rem_1fr] items-center gap-3"
+                >
+                  <span className="font-bold text-slate-800">{i.name}</span>
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="h-6 rounded-full bg-gradient-to-r from-emerald-500 to-synergy-light-blue"
+                      style={{ width: `${Math.max((i.mw / max) * 100, 6)}%` }}
+                    />
+                    <span className="shrink-0 font-bold text-emerald-700">
+                      {i.mw}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/afrika/mamwari/solar-sambia-2.webp"
+            alt={t("imageAlt")}
+            loading="lazy"
+            className="hidden h-full max-h-64 w-full rounded-2xl object-cover shadow md:block"
+          />
         </div>
 
         {/* Projektkarten mit Zeitleiste */}
@@ -420,7 +488,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
           {items.map((i) => (
             <article
               key={i.name}
-              className="rounded-3xl bg-white p-6 text-synergy-dark-grey md:p-8"
+              className="rounded-3xl border border-synergy-light-grey bg-white p-6 text-synergy-dark-grey shadow-sm md:p-8"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-2xl font-black text-slate-900">
@@ -434,7 +502,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
                 {i.facts.map((f) => (
                   <li
                     key={f}
-                    className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900"
+                    className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800"
                   >
                     {f}
                   </li>
@@ -449,10 +517,10 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
           ))}
         </div>
 
-        <p className="mt-6 text-xs text-white/60">{t("disclaimer")}</p>
+        <p className="mt-6 text-xs text-slate-500">{t("disclaimer")}</p>
         <Link
           href={`/${locale}/kontakt`}
-          className="btn mt-6 !rounded-[10px] bg-amber-400 font-bold text-slate-900 hover:bg-amber-300"
+          className="btn mt-6 !rounded-[10px] bg-synergy-light-blue font-bold text-white hover:bg-synergy-light-blue/90"
         >
           {t("cta")} →
         </Link>

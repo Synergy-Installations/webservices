@@ -9058,7 +9058,7 @@
       "Africa": {
         "eyebrow": "Afrika · Sambia",
         "title": "Unser Engagement in Afrika",
-        "lead": "Von Österreich nach Sambia: ein gemeinnütziger Verein für Bildung und Energie – und ein eigenes Unternehmen für Kreislauf-Landwirtschaft. Beides begleitet Michael Riegler persönlich.",
+        "lead": "Von Österreich nach Sambia: ein gemeinnütziger Verein für Bildung und Energie – und eigene Unternehmen für Kreislauf-Landwirtschaft und Solarkraftwerke. Beides begleitet Michael Riegler persönlich.",
         "toAssociation": "Zum Verein",
         "toCompany": "Zu MaMwaRi",
         "association": {
@@ -9144,7 +9144,7 @@
           "button": "Projekt anfragen"
         },
         "mamwariPlus": {
-          "eyebrow": "Investieren in Kreislauf-Landwirtschaft",
+          "eyebrow": "Permakultur · Kreislauf-Landwirtschaft · Investieren",
           "title": "MaMwaRi Farm bei Mufulira – Copperbelt",
           "lead": "Aus Ernteresten werden Pellets, Dünger und Futter – mit Sonnenstrom, eigenen Brunnen und lokalen Arbeitsplätzen. „Africa needs trade, not aid.“",
           "facts": [
@@ -9170,8 +9170,11 @@
             "Düngerpellets",
             "Futtermittel",
             "Biokohle",
-            "Obst & Gewürze",
-            "Avocado"
+            "Gemüse",
+            "Zitrusfrüchte",
+            "Avocados",
+            "Guaven",
+            "Obst & Gewürze"
           ],
           "productsTitle": "Produkte",
           "energyTitle": "Energie (Planung)",
@@ -9189,19 +9192,11 @@
           "zones": [
             {
               "name": "Agrarfläche (Agri-PV)",
-              "ha": 10.5
+              "ha": 17
             },
             {
-              "name": "Waldschutzzone",
-              "ha": 7.63
-            },
-            {
-              "name": "Tierhaltung (Agri-PV)",
-              "ha": 6.5
-            },
-            {
-              "name": "Freifläche & Biodiversität",
-              "ha": 4.51
+              "name": "Biodiversitätszone mit mobiler Weidehaltung",
+              "ha": 12.14
             },
             {
               "name": "Obst- & Gewürzgärten",
@@ -9221,7 +9216,36 @@
           "mapCredit": "Schematische Darstellung, nicht maßstabsgetreu",
           "cta": "Als Investor oder Partner anfragen",
           "legendInner": "Unmittelbar: 8.000 ha",
-          "legendOuter": "Gesamt: ≈ 108.000 ha"
+          "legendOuter": "Gesamt: ≈ 108.000 ha",
+          "permaTitle": "Permakultur",
+          "permaText": "Die Farm folgt dem Vorbild der Natur: Mischkulturen, Bäume, Tiere und Böden arbeiten zusammen. Reststoffe werden zu Dünger, Futter und Energie – nichts geht verloren.",
+          "areaImageAlt": "Arealplan der MaMwaRi Farm mit Zonen und Brunnen",
+          "photos": [
+            {
+              "src": "/brand/afrika/mamwari/holz.webp",
+              "caption": "Heute: Brennholz und Holzkohle kosten Wald"
+            },
+            {
+              "src": "/brand/afrika/mamwari/reststoffe.webp",
+              "caption": "Erntereste – unser Rohstoff"
+            },
+            {
+              "src": "/brand/afrika/mamwari/pellets.webp",
+              "caption": "Daraus werden Pellets"
+            },
+            {
+              "src": "/brand/afrika/mamwari/zitrus.webp",
+              "caption": "Zitrusfrüchte aus dem Fruchtgarten"
+            },
+            {
+              "src": "/brand/afrika/mamwari/ziegen.webp",
+              "caption": "Tiere auf der Farm – mobile Weidehaltung"
+            },
+            {
+              "src": "/brand/afrika/mamwari/markt.webp",
+              "caption": "Lokale Produkte für Markt und Handel"
+            }
+          ]
         },
         "timeline": {
           "title": "Wo wir stehen",
@@ -9267,7 +9291,7 @@
           ],
           "missing": [
             "Investoren für den Aufbau (Budgetrahmen 150.000 €)",
-            "Abnehmer für Pellets und Dünger",
+            "Vertrieb & Marketing: Handel, Lieferanten und Endkunden für Pellets und Dünger",
             "Brunnenbohrungen",
             "Förderung für die Konzeptphase des Living Labs"
           ]
@@ -9432,7 +9456,9 @@
             }
           ],
           "disclaimer": "Angaben aus Machbarkeitsstudien und Präsentationen der Projektpartner (Stand Nov. 2026). Keine Anlageberatung und kein Angebot zum Erwerb von Anteilen.",
-          "cta": "Unterlagen als Investor anfragen"
+          "cta": "Unterlagen als Investor anfragen",
+          "imageAlt": "Visualisierung eines Solarkraftwerks in Sambia bei Sonnenuntergang",
+          "imageNote": "Visualisierung (KI)"
         },
         "toProjects": "Solarprojekte"
       },

@@ -14,7 +14,7 @@ export const FeatureTabs = (props: FeatureTabsProps) => {
 
   return (
     <section className="relative bg-slate-800 after:absolute after:top-0 after:right-0 after:h-full after:w-96 after:pointer-events-none after:bg-gradient-to-l after:from-slate-800 max-lg:after:hidden">
-      <div className="py-12 md:py-20">
+      <div className="py-12 md:py-16">
         {/* Carousel */}
         <div className="max-w-xl lg:max-w-6xl mx-auto px-4 sm:px-6">
           <div className="lg:flex space-y-12 lg:space-y-0 lg:space-x-12 xl:space-x-24">

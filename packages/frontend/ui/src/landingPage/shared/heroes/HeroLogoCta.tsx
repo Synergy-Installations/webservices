@@ -19,7 +19,7 @@ export const HeroLogoCta = ({
   const t = useTranslations("LandingPage.Shared.Heroes");
 
   return (
-    <section className={`px-4 sm:px-6 ${className}`}>
+    <section className={`px-4 py-12 sm:px-6 md:py-16 ${className}`}>
       <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 rounded-3xl border border-synergy-light-grey bg-white p-6 shadow-sm sm:flex-row sm:gap-10 sm:p-8">
         <HeroImage
           name={hero}

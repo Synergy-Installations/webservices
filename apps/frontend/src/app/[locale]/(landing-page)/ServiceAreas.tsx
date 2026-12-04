@@ -17,7 +17,7 @@ export default function ServiceAreas() {
   if (groups.length === 0) return null;
 
   return (
-    <section className="px-4 py-16 sm:px-6">
+    <section className="px-4 py-12 sm:px-6 md:py-16">
       <div className="mx-auto max-w-6xl">
         <div className="mb-10 text-center">
           <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">

@@ -17,7 +17,7 @@ export const ContactCommunity = (props: ContactCommunityProps) => {
 
   return (
     <section className="relative before:absolute before:inset-0 before:h-80 before:pointer-events-none before:bg-gradient-to-b before:from-slate-50 before:-z-10">
-      <div className="py-12 md:py-20">
+      <div className="py-12 md:py-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="relative max-w-3xl mx-auto text-center pb-12">
             <h2 className="font-inter-tight text-3xl font-bold text-slate-900">

@@ -26,7 +26,7 @@ export const B2bCompetenciesSection = (props: B2bCompetenciesSectionProps) => {
   return (
     <section
       id="ueberblick"
-      className="container mx-auto px-6 lg:px-0 pb-16 pt-12 max-w-6xl"
+      className="container mx-auto px-6 lg:px-0 py-12 md:py-16 max-w-6xl"
     >
       <div className="text-center mb-10">
         <p className="text-synergy-light-blue font-semibold uppercase">

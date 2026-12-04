@@ -9058,7 +9058,7 @@
       "Africa": {
         "eyebrow": "Afrika · Sambia",
         "title": "Unser Engagement in Afrika",
-        "lead": "Von Österreich nach Sambia: ein gemeinnütziger Verein für Bildung und Energie – und ein eigenes Unternehmen für Kreislauf-Landwirtschaft. Beides begleitet Michael Riegler persönlich.",
+        "lead": "Von Österreich nach Sambia: ein gemeinnütziger Verein für Bildung und Energie – und eigene Unternehmen für Kreislauf-Landwirtschaft und Solarkraftwerke. Beides begleitet Michael Riegler persönlich.",
         "toAssociation": "Zum Verein",
         "toCompany": "Zu MaMwaRi",
         "association": {
@@ -9142,7 +9142,332 @@
           "title": "Photovoltaik in Sambia",
           "text": "Die SYNERGIE Montagen Riegler GmbH plant und montiert auch in Sambia Photovoltaik-Anlagen und Stromspeicher – für Betriebe, Farmen und Gemeinden.",
           "button": "Projekt anfragen"
-        }
+        },
+        "mamwariPlus": {
+          "eyebrow": "Permakultur · Kreislauf-Landwirtschaft · Investieren",
+          "title": "MaMwaRi Farm bei Mufulira – Copperbelt",
+          "lead": "Aus Ernteresten werden Pellets, Dünger und Futter – mit Sonnenstrom, eigenen Brunnen und lokalen Arbeitsplätzen. „Africa needs trade, not aid.“",
+          "facts": [
+            {
+              "value": "37,85 ha",
+              "label": "Farmgelände"
+            },
+            {
+              "value": "8.000 ha",
+              "label": "Unmittelbares Einzugsgebiet"
+            },
+            {
+              "value": "≈ 108.000 ha",
+              "label": "Gesamtes Einzugsgebiet"
+            },
+            {
+              "value": "> 11,5 Mio.",
+              "label": "Menschen im Absatzmarkt Copperbelt"
+            }
+          ],
+          "products": [
+            "Energiepellets",
+            "Düngerpellets",
+            "Futtermittel",
+            "Biokohle",
+            "Gemüse",
+            "Zitrusfrüchte",
+            "Avocados",
+            "Guaven",
+            "Obst & Gewürze"
+          ],
+          "productsTitle": "Produkte",
+          "energyTitle": "Energie (Planung)",
+          "energy": [
+            "100 kWp Photovoltaik",
+            "150 kWh Speicher",
+            "Ziel 2031: 100 % Sonnenstrom",
+            "Agri-PV-Überschuss für Minen & Kommunen",
+            "ISO 50001 Energiemanagement"
+          ],
+          "catchmentTitle": "Einzugsgebiet",
+          "catchmentText": "Rund 8.000 ha liefern direkt Reststoffe. Realistisch erreichbar sind rund 108.000 ha im Umkreis von 18,6 km – von Mufulira bis Garneton, Chambishi und Kitwe.",
+          "areaTitle": "Arealplan",
+          "areaText": "Rund 37,85 ha, aufgeteilt in klare Zonen – mit drei geplanten Brunnen für die Bewässerung.",
+          "zones": [
+            {
+              "name": "Agrarfläche (Agri-PV)",
+              "ha": 17.75
+            },
+            {
+              "name": "Biodiversitätszone mit mobiler Weidehaltung",
+              "ha": 12.68
+            },
+            {
+              "name": "Obst- & Gewürzgärten",
+              "ha": 4.59
+            },
+            {
+              "name": "Produktion (Dach-PV)",
+              "ha": 2.5
+            },
+            {
+              "name": "Wohnbereich Team (PV + Speicher)",
+              "ha": 0.33
+            }
+          ],
+          "hqNote": "Zusätzlich ≈ 4 ha Standort für Zentrale und Forschung",
+          "boreholes": "3 Brunnen geplant · je 1–5 ha Bewässerung",
+          "mapCredit": "Schematische Darstellung, nicht maßstabsgetreu",
+          "cta": "Als Investor oder Partner anfragen",
+          "legendInner": "Unmittelbar: 8.000 ha",
+          "legendOuter": "Gesamt: ≈ 108.000 ha",
+          "permaTitle": "Permakultur",
+          "permaText": "Die Farm folgt dem Vorbild der Natur: Mischkulturen, Bäume, Tiere und Böden arbeiten zusammen. Reststoffe werden zu Dünger, Futter und Energie – nichts geht verloren.",
+          "areaImageAlt": "Arealplan der MaMwaRi Farm mit Zonen und Brunnen",
+          "photos": [
+            {
+              "src": "/brand/afrika/mamwari/holz.webp",
+              "caption": "Brennholz und Holzkohle kosten Wald"
+            },
+            {
+              "src": "/brand/afrika/mamwari/reststoffe.webp",
+              "caption": "Erntereste – unser Rohstoff"
+            },
+            {
+              "src": "/brand/afrika/mamwari/pellets.webp",
+              "caption": "Daraus werden Pellets"
+            },
+            {
+              "src": "/brand/afrika/mamwari/zitrus.webp",
+              "caption": "Zitrusfrüchte aus dem Fruchtgarten"
+            },
+            {
+              "src": "/brand/afrika/mamwari/ziegen.webp",
+              "caption": "Farmtiere – mobile Weidehaltung"
+            },
+            {
+              "src": "/brand/afrika/mamwari/markt.webp",
+              "caption": "Lokale Produkte für Markt und Handel"
+            }
+          ]
+        },
+        "timeline": {
+          "title": "Wo wir stehen",
+          "done": "erledigt",
+          "now": "aktuell",
+          "next": "geplant",
+          "partnersTitle": "Partner",
+          "missingTitle": "Was noch fehlt",
+          "partnersNote": "Partner nennen wir vorerst nur nach ihrer Rolle. Sie möchten mitwirken? Für nähere Details nehmen Sie gerne Kontakt mit uns auf."
+        },
+        "mamwariTimeline": {
+          "steps": [
+            {
+              "when": "Dez. 2025",
+              "title": "Farmgelände gesichert",
+              "status": "done"
+            },
+            {
+              "when": "2026",
+              "title": "Arealplan, Brunnen & Energiekonzept",
+              "status": "done"
+            },
+            {
+              "when": "2026 – 2028",
+              "title": "Aufbau Pellet-Produktion & 100 kWp PV",
+              "status": "now"
+            },
+            {
+              "when": "2029 – 2031",
+              "title": "Ausbau: 8 Produktionslinien & 100 % Sonnenstrom (≈ 1,5 Mio. € Investition)",
+              "status": "next"
+            }
+          ],
+          "partners": [
+            "MaMwaRi Circular Farming Ltd. (Betreiber)",
+            "SYNERGIE Montagen Riegler GmbH (PV & Technik)",
+            "Lokales Team in Mufulira",
+            "Fachhochschule in Österreich (Living Lab in Vorbereitung)",
+            "Potenzielle Universitäten in Sambia",
+            "Internationale Finanzierungsinstitutionen (in Gesprächen)",
+            "Vereine vor Ort",
+            "Betriebe aus Landwirtschaft und Handel"
+          ],
+          "missing": [
+            "Investoren für den Aufbau (Budgetrahmen 150.000 €)",
+            "Vertrieb & Marketing: Handel, Lieferanten und Endkunden für Pellets und Dünger",
+            "Brunnenbohrungen",
+            "Förderung für die Konzeptphase des Living Labs",
+            "Maschinen: Häcksler, Trockner, Pelletpresse",
+            "Finanzierung PV 100 kWp + Speicher 150 kWh",
+            "Produktionshalle & Lager",
+            "Logistik für die Sammlung der Reststoffe",
+            "Fachkräfte & Schulungen vor Ort",
+            "Hochschulpartner in Sambia",
+            "Labor-Tests zur Pelletqualität"
+          ]
+        },
+        "projects": {
+          "eyebrow": "Investoren gesucht",
+          "title": "Solarkraftwerke in Sambia",
+          "lead": "Sambia braucht Strom: Wasserkraft dominiert, Dürren verschärfen die Lücke, die Nachfrage wächst jährlich. Drei baureife Solarprojekte suchen Kapital und Partner.",
+          "totals": [
+            {
+              "value": "105 MWac",
+              "label": "in Entwicklung"
+            },
+            {
+              "value": "≈ 120 GWh",
+              "label": "Sonnenstrom pro Jahr (Chitoshi + Magetsi)"
+            },
+            {
+              "value": "≈ 100.000 t",
+              "label": "CO₂ weniger pro Jahr (Chitoshi)"
+            },
+            {
+              "value": "25 Jahre",
+              "label": "Laufzeit Stromabnahme"
+            }
+          ],
+          "chartTitle": "Leistung je Projekt (MWac)",
+          "items": [
+            {
+              "name": "Chitoshi",
+              "region": "Lunte, Northern Province",
+              "mw": 50,
+              "facts": [
+                "50 MWac / 55 MWdc",
+                "108 GWh pro Jahr",
+                "≈ USD 40 Mio. Investition",
+                "25 Jahre Stromabnahme ZESCO",
+                "Netzstudie bestätigt"
+              ],
+              "steps": [
+                {
+                  "when": "2026",
+                  "title": "Machbarkeit & Netzstudie",
+                  "status": "done"
+                },
+                {
+                  "when": "Q4 2026 – Q1 2027",
+                  "title": "Genehmigungen, PPA & Finanzierung",
+                  "status": "now"
+                },
+                {
+                  "when": "Q1 – Q3 2027",
+                  "title": "Bau & Inbetriebnahme",
+                  "status": "next"
+                },
+                {
+                  "when": "ab Q3 2027",
+                  "title": "Betrieb – 25 Jahre",
+                  "status": "next"
+                }
+              ],
+              "partners": [
+                "Projektentwickler vor Ort",
+                "Ingenieurbüro in Lusaka",
+                "Internationale Finanzierungsinstitutionen (in Gesprächen)",
+                "Europäische Partner"
+              ],
+              "missing": [
+                "Eigen- und Fremdkapital",
+                "Unterzeichnung Stromabnahmevertrag",
+                "Umwelt- und Erzeugungslizenz"
+              ]
+            },
+            {
+              "name": "Chirundu",
+              "region": "Chirundu, Southern Province",
+              "mw": 50,
+              "facts": [
+                "50 MWac / 59,8 MWp",
+                "≈ 193 ha Fläche verfügbar",
+                "16 km zum Umspannwerk",
+                "Machbarkeitsstudie Nov. 2026"
+              ],
+              "steps": [
+                {
+                  "when": "Nov. 2026",
+                  "title": "Machbarkeitsstudie",
+                  "status": "done"
+                },
+                {
+                  "when": "2027",
+                  "title": "Netzstudie, Genehmigungen & Finanzierung",
+                  "status": "now"
+                },
+                {
+                  "when": "danach",
+                  "title": "Bau & Betrieb",
+                  "status": "next"
+                }
+              ],
+              "partners": [
+                "Projektentwickler vor Ort",
+                "Ingenieurbüro in Lusaka",
+                "Internationale Finanzierungsinstitutionen (in Gesprächen)",
+                "Europäische Partner"
+              ],
+              "missing": [
+                "Investoren",
+                "Netzanschlussstudie",
+                "Stromabnahmevertrag"
+              ]
+            },
+            {
+              "name": "Magetsi",
+              "region": "Nampundwe, westlich von Lusaka",
+              "mw": 5,
+              "facts": [
+                "5 MWac / 6 MWp",
+                "11,6 GWh pro Jahr",
+                "≈ 274 GWh in 25 Jahren",
+                "USD 4,7 Mio. Investition",
+                "33 kV, 2 km zum Umspannwerk",
+                "Beteiligungsmodell für Frauen"
+              ],
+              "steps": [
+                {
+                  "when": "2026",
+                  "title": "Ertrag, Kosten & Finanzmodell",
+                  "status": "done"
+                },
+                {
+                  "when": "2027",
+                  "title": "Netzstudie, PPA & Lizenzen",
+                  "status": "now"
+                },
+                {
+                  "when": "2027",
+                  "title": "Finanzierung",
+                  "status": "next"
+                },
+                {
+                  "when": "≈ 14 Monate",
+                  "title": "Planung, Beschaffung & Bau",
+                  "status": "next"
+                },
+                {
+                  "when": "2028",
+                  "title": "Betrieb",
+                  "status": "next"
+                }
+              ],
+              "partners": [
+                "Ingenieurbüro in Lusaka",
+                "Abnehmer: ZESCO oder Direktkunde",
+                "Europäische Partner"
+              ],
+              "missing": [
+                "Eigenkapital USD 1,41 Mio. (30 %, Frauen-Beteiligung)",
+                "Fremdkapital USD 3,29 Mio. (70 %)",
+                "Stromabnahmevertrag (Ziel 0,075 USD/kWh)"
+              ]
+            }
+          ],
+          "disclaimer": "Angaben aus Machbarkeitsstudien und Präsentationen der Projektpartner (Stand Nov. 2026). Keine Anlageberatung und kein Angebot zum Erwerb von Anteilen.",
+          "cta": "Unterlagen als Investor anfragen",
+          "imageAlt": "Visualisierung eines Solarkraftwerks in Sambia bei Sonnenuntergang",
+          "imageNote": "Visualisierung (KI)"
+        },
+        "toProjects": "Solarprojekte"
       },
       "Workflow": {
         "eyebrow": "So arbeiten wir",
@@ -9166,6 +9491,44 @@
             "items": ["Fotos", "Projektbericht", "E-Befund", "Datenblätter"]
           }
         ]
+      },
+      "PartnerProgram": {
+        "eyebrow": "Partnerprogramm 2026/27",
+        "title": "Mehr Aufträge. Mehr Ertrag. Gemeinsam.",
+        "lead": "Sie bringen das Projekt – wir setzen es um. Und je mehr Anlagen wir gemeinsam bauen, desto mehr lohnt es sich für Sie.",
+        "stats": [
+          {
+            "value": "9+",
+            "label": "Monteure in 2–3 Wochen einsatzbereit"
+          },
+          {
+            "value": "1 MW",
+            "label": "in rund 26 Werktagen"
+          },
+          {
+            "value": "30+",
+            "label": "Händler & Dienstleister im Netzwerk"
+          },
+          {
+            "value": "6+ Jahre",
+            "label": "Praxis unserer Vorarbeiter"
+          }
+        ],
+        "perks": [
+          {
+            "title": "Umsatzbeteiligung",
+            "text": "Quartalsweise – jeder Auftrag zählt."
+          },
+          {
+            "title": "Rabattaktionen",
+            "text": "Ab einer vereinbarten Zahl an Anlagen."
+          },
+          {
+            "title": "Fixpreis vorab",
+            "text": "Fair, passend zu Größe und Art Ihrer Anlagen."
+          }
+        ],
+        "cta": "Jetzt Partner werden"
       }
     },
     "Legal": {

@@ -10558,7 +10558,7 @@
       "Africa": {
         "eyebrow": "Africa · Zambia",
         "title": "Our commitment in Africa",
-        "lead": "From Austria to Zambia: a non-profit association for education and energy – and a separate company for circular farming. Both are personally supported by Michael Riegler.",
+        "lead": "From Austria to Zambia: a non-profit association for education and energy – and dedicated companies for circular farming and solar power plants. Both are personally supported by Michael Riegler.",
         "toAssociation": "The association",
         "toCompany": "MaMwaRi",
         "association": {
@@ -10642,7 +10642,332 @@
           "title": "Photovoltaics in Zambia",
           "text": "SYNERGIE Montagen Riegler GmbH also plans and installs PV systems and battery storage in Zambia – for businesses, farms and communities.",
           "button": "Request a project"
-        }
+        },
+        "mamwariPlus": {
+          "eyebrow": "Permaculture · Circular farming · Invest",
+          "title": "MaMwaRi Farm near Mufulira – Copperbelt",
+          "lead": "Crop residues become pellets, fertiliser and feed – powered by solar, own boreholes and local jobs. “Africa needs trade, not aid.”",
+          "facts": [
+            {
+              "value": "37.85 ha",
+              "label": "Farm site"
+            },
+            {
+              "value": "8,000 ha",
+              "label": "Immediate catchment area"
+            },
+            {
+              "value": "≈ 108,000 ha",
+              "label": "Total catchment area"
+            },
+            {
+              "value": "> 11.5 m",
+              "label": "People in the Copperbelt market"
+            }
+          ],
+          "products": [
+            "Energy pellets",
+            "Fertiliser pellets",
+            "Animal feed",
+            "Biochar",
+            "Vegetables",
+            "Citrus fruit",
+            "Avocados",
+            "Guavas",
+            "Fruit & spices"
+          ],
+          "productsTitle": "Products",
+          "energyTitle": "Energy (planned)",
+          "energy": [
+            "100 kWp photovoltaics",
+            "150 kWh storage",
+            "Goal 2031: 100% solar power",
+            "Agri-PV surplus for mines & communities",
+            "ISO 50001 energy management"
+          ],
+          "catchmentTitle": "Catchment area",
+          "catchmentText": "About 8,000 ha supply residues directly. Realistically, around 108,000 ha within an 18.6 km radius can be reached – from Mufulira to Garneton, Chambishi and Kitwe.",
+          "areaTitle": "Site plan",
+          "areaText": "About 37.85 ha in clear zones – with three planned boreholes for irrigation.",
+          "zones": [
+            {
+              "name": "Farmland (agri-PV)",
+              "ha": 17.75
+            },
+            {
+              "name": "Biodiversity zone with mobile grazing",
+              "ha": 12.68
+            },
+            {
+              "name": "Fruit & spice gardens",
+              "ha": 4.59
+            },
+            {
+              "name": "Production (rooftop PV)",
+              "ha": 2.5
+            },
+            {
+              "name": "Team housing (PV + storage)",
+              "ha": 0.33
+            }
+          ],
+          "hqNote": "Plus ≈ 4 ha site for headquarters and research",
+          "boreholes": "3 boreholes planned · 1–5 ha irrigation each",
+          "mapCredit": "Schematic illustration, not to scale",
+          "cta": "Enquire as investor or partner",
+          "legendInner": "Immediate: 8,000 ha",
+          "legendOuter": "Total: ≈ 108,000 ha",
+          "permaTitle": "Permaculture",
+          "permaText": "The farm follows nature's example: mixed crops, trees, animals and soil work together. Residues become fertiliser, feed and energy – nothing is wasted.",
+          "areaImageAlt": "Site plan of the MaMwaRi farm with zones and boreholes",
+          "photos": [
+            {
+              "src": "/brand/afrika/mamwari/holz.webp",
+              "caption": "Firewood and charcoal cost forest"
+            },
+            {
+              "src": "/brand/afrika/mamwari/reststoffe.webp",
+              "caption": "Crop residues – our raw material"
+            },
+            {
+              "src": "/brand/afrika/mamwari/pellets.webp",
+              "caption": "…turned into pellets"
+            },
+            {
+              "src": "/brand/afrika/mamwari/zitrus.webp",
+              "caption": "Citrus fruit from the orchard"
+            },
+            {
+              "src": "/brand/afrika/mamwari/ziegen.webp",
+              "caption": "Farm animals – mobile grazing"
+            },
+            {
+              "src": "/brand/afrika/mamwari/markt.webp",
+              "caption": "Local products for markets and trade"
+            }
+          ]
+        },
+        "timeline": {
+          "title": "Where we stand",
+          "done": "done",
+          "now": "current",
+          "next": "planned",
+          "partnersTitle": "Partners",
+          "missingTitle": "Still needed",
+          "partnersNote": "For now we describe partners by their role only. Interested in getting involved? Contact us for further details."
+        },
+        "mamwariTimeline": {
+          "steps": [
+            {
+              "when": "Dec 2025",
+              "title": "Farm site secured",
+              "status": "done"
+            },
+            {
+              "when": "2026",
+              "title": "Site plan, boreholes & energy concept",
+              "status": "done"
+            },
+            {
+              "when": "2026 – 2028",
+              "title": "Build pellet production & 100 kWp PV",
+              "status": "now"
+            },
+            {
+              "when": "2029 – 2031",
+              "title": "Expansion: 8 production lines & 100% solar power (≈ €1.5 m investment)",
+              "status": "next"
+            }
+          ],
+          "partners": [
+            "MaMwaRi Circular Farming Ltd. (operator)",
+            "SYNERGIE Montagen Riegler GmbH (PV & engineering)",
+            "Local team in Mufulira",
+            "University of applied sciences in Austria (Living Lab in preparation)",
+            "Potential universities in Zambia",
+            "International financing institutions (in talks)",
+            "Local associations",
+            "Agricultural and trading businesses"
+          ],
+          "missing": [
+            "Investors for the build-up (budget € 150,000)",
+            "Sales & marketing: retailers, suppliers and end customers for pellets and fertiliser",
+            "Borehole drilling",
+            "Funding for the Living Lab concept phase",
+            "Machinery: shredder, dryer, pellet press",
+            "Financing 100 kWp PV + 150 kWh storage",
+            "Production hall & storage",
+            "Logistics for collecting residues",
+            "Skilled staff & local training",
+            "University partners in Zambia",
+            "Lab tests for pellet quality"
+          ]
+        },
+        "projects": {
+          "eyebrow": "Investors wanted",
+          "title": "Solar power plants in Zambia",
+          "lead": "Zambia needs power: hydro dominates, droughts widen the gap and demand grows every year. Three shovel-ready solar projects are looking for capital and partners.",
+          "totals": [
+            {
+              "value": "105 MWac",
+              "label": "in development"
+            },
+            {
+              "value": "≈ 120 GWh",
+              "label": "solar power per year (Chitoshi + Magetsi)"
+            },
+            {
+              "value": "≈ 100,000 t",
+              "label": "less CO₂ per year (Chitoshi)"
+            },
+            {
+              "value": "25 years",
+              "label": "power purchase term"
+            }
+          ],
+          "chartTitle": "Capacity per project (MWac)",
+          "items": [
+            {
+              "name": "Chitoshi",
+              "region": "Lunte, Northern Province",
+              "mw": 50,
+              "facts": [
+                "50 MWac / 55 MWdc",
+                "108 GWh per year",
+                "≈ USD 40 m investment",
+                "25-year PPA with ZESCO",
+                "Grid study approved"
+              ],
+              "steps": [
+                {
+                  "when": "2026",
+                  "title": "Feasibility & grid study",
+                  "status": "done"
+                },
+                {
+                  "when": "Q4 2026 – Q1 2027",
+                  "title": "Permits, PPA & financing",
+                  "status": "now"
+                },
+                {
+                  "when": "Q1 – Q3 2027",
+                  "title": "Construction & commissioning",
+                  "status": "next"
+                },
+                {
+                  "when": "from Q3 2027",
+                  "title": "Operation – 25 years",
+                  "status": "next"
+                }
+              ],
+              "partners": [
+                "Local project developer",
+                "Engineering firm in Lusaka",
+                "International financing institutions (in talks)",
+                "European partners"
+              ],
+              "missing": [
+                "Equity and debt",
+                "Signed power purchase agreement",
+                "Environmental and generation licence"
+              ]
+            },
+            {
+              "name": "Chirundu",
+              "region": "Chirundu, Southern Province",
+              "mw": 50,
+              "facts": [
+                "50 MWac / 59.8 MWp",
+                "≈ 193 ha land available",
+                "16 km to substation",
+                "Feasibility study Nov 2026"
+              ],
+              "steps": [
+                {
+                  "when": "Nov 2026",
+                  "title": "Feasibility study",
+                  "status": "done"
+                },
+                {
+                  "when": "2027",
+                  "title": "Grid study, permits & financing",
+                  "status": "now"
+                },
+                {
+                  "when": "then",
+                  "title": "Construction & operation",
+                  "status": "next"
+                }
+              ],
+              "partners": [
+                "Local project developer",
+                "Engineering firm in Lusaka",
+                "International financing institutions (in talks)",
+                "European partners"
+              ],
+              "missing": [
+                "Investors",
+                "Grid connection study",
+                "Power purchase agreement"
+              ]
+            },
+            {
+              "name": "Magetsi",
+              "region": "Nampundwe, west of Lusaka",
+              "mw": 5,
+              "facts": [
+                "5 MWac / 6 MWp",
+                "11.6 GWh per year",
+                "≈ 274 GWh over 25 years",
+                "USD 4.7 m investment",
+                "33 kV, 2 km to substation",
+                "Ownership model for women"
+              ],
+              "steps": [
+                {
+                  "when": "2026",
+                  "title": "Yield, cost & financial model",
+                  "status": "done"
+                },
+                {
+                  "when": "2027",
+                  "title": "Grid study, PPA & licences",
+                  "status": "now"
+                },
+                {
+                  "when": "2027",
+                  "title": "Financing",
+                  "status": "next"
+                },
+                {
+                  "when": "≈ 14 months",
+                  "title": "Engineering, procurement & construction",
+                  "status": "next"
+                },
+                {
+                  "when": "2028",
+                  "title": "Operation",
+                  "status": "next"
+                }
+              ],
+              "partners": [
+                "Engineering firm in Lusaka",
+                "Offtaker: ZESCO or direct customer",
+                "European partners"
+              ],
+              "missing": [
+                "Equity USD 1.41 m (30 %, women-led ownership)",
+                "Debt USD 3.29 m (70 %)",
+                "Power purchase agreement (target USD 0.075/kWh)"
+              ]
+            }
+          ],
+          "disclaimer": "Figures from feasibility studies and presentations by the project partners (as of Nov 2026). Not investment advice and not an offer to acquire shares.",
+          "cta": "Request investor documents",
+          "imageAlt": "Visualisation of a solar power plant in Zambia at sunset",
+          "imageNote": "Visualisation (AI)"
+        },
+        "toProjects": "Solar projects"
       },
       "Workflow": {
         "eyebrow": "How we work",
@@ -10666,6 +10991,44 @@
             "items": ["Photos", "Project report", "E-Befund", "Data sheets"]
           }
         ]
+      },
+      "PartnerProgram": {
+        "eyebrow": "Partner programme 2026/27",
+        "title": "More jobs. More revenue. Together.",
+        "lead": "You bring the project – we deliver it. And the more systems we build together, the more it pays off for you.",
+        "stats": [
+          {
+            "value": "9+",
+            "label": "installers ready in 2–3 weeks"
+          },
+          {
+            "value": "1 MW",
+            "label": "in about 26 working days"
+          },
+          {
+            "value": "30+",
+            "label": "wholesalers & service providers in our network"
+          },
+          {
+            "value": "6+ years",
+            "label": "experience of our foremen"
+          }
+        ],
+        "perks": [
+          {
+            "title": "Revenue share",
+            "text": "Quarterly – every job counts."
+          },
+          {
+            "title": "Discount campaigns",
+            "text": "From an agreed number of systems."
+          },
+          {
+            "title": "Fixed price upfront",
+            "text": "Fair, matched to the size and type of your systems."
+          }
+        ],
+        "cta": "Become a partner now"
       }
     },
     "Legal": {

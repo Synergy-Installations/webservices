@@ -136,6 +136,11 @@ Format je Aufgabe: Ziel · Vorgehen · Akzeptanzkriterien · Abhängigkeiten.
 - **Vorgehen:** Kleine Section auf der Startseite, die auf die Sambia-/Spendenseite verlinkt und 1–2 Projekte zeigt (Verein „Synergie Entwicklungsarbeit“ und Circular Farming). Die Spendenseite selbst gehört zum Arbeitspaket AFRIKA PROJEKT (eigene Datei). Spenden immer dem **Verein** zuordnen, nie der GmbH oder MaMwaRi Circular Farming Ltd.
 - **Abhängig von:** URL der Spendenseite.
 
+### W-16 Barrierefreiheit der ganzen Website prüfen (für Elias)
+- **Vorgehen:** Vollständige Prüfung nach WCAG 2.1 AA (in Österreich relevant u. a. durch das Barrierefreiheitsgesetz): Bedienung nur mit Tastatur, Vorleseprogramm (Screenreader), Formulare und Fehlermeldungen, Fokus-Rahmen, Alternativtexte, Überschriften-Reihenfolge, Sprache je Seite, Farbkontraste auf allen Seiten.
+- **Bekannt:** Link in einem Link in der Fußzeile (Hydration-Fehler) beheben. Afrika-Seite: Farbkontraste am 03.12. gemessen und verbessert.
+- **Wer:** Elias (Technik), Michael gibt Ergebnis frei.
+
 ## 6. Rückfragen an Michael (offen halten, bis beantwortet)
 
 | ID | Frage | Für |
@@ -169,9 +174,10 @@ Zusätzlich erledigt (02.12.2026): Fehler im Kontaktformular behoben („Bitte f
 | W-10 | zur Freigabe | michael/aenderungen-2026-11-08 | Sitemap (DE/EN, hreflang, Referenzen, Afrika), robots.txt, Canonical/hreflang, LocalBusiness + Service JSON-LD (areaServed: alle 9 Bundesländer, Österreich, Deutschland, Europa, Sambia, Afrika), llms.txt erweitert (Speicher, Demontage, Wartung, Materialbeschaffung, Untergründe, Kapazität), ~55 DE- und 25 EN-Keywords; sichtbare Übersicht „Was wir machen – und wo“ auf der Leistungs-Seite. OFFEN: R-05, Hauptdomain/www (W-09) |
 | W-11 | zur Freigabe | michael/aenderungen-2026-11-08 | 23 Fragen + FAQPage-Schema auf der Startseite; 03.12. ergänzt aus Partnerbroschüre und Informationsformular (Kapazität, Sauberkeit, Normen, Auftritt, Vier-Augen-Prinzip, Preis, Ablauf, Partnerprogramm, Speicher/Demontage, Sonderlösungen); Entwurf `docs/entwuerfe/w-11-faq-b2b.md` |
 | W-12 | zur Freigabe | michael/aenderungen-2026-11-08 | Digiversum laut Michael (03.12.) weg; stattdessen Grafik „So arbeiten wir“ (Prozess · Digital · Dokumentation, wenige Worte) auf der Leistungs-Seite |
-| W-13 | teilweise | michael/aenderungen-2026-11-08 | Fotorotation aktiv (Leistungs-Titelbild, Startseiten-Box, Galerie-Reihenfolge); 1 Video (Kottulinsky) auf /referenzen – spielt erst nach Middleware-Ausnahme für .mp4 (Elias), bis dahin Standbild. Weitere Videos folgen laut Michael demnächst. OFFEN: Stockfotos, Lighthouse · 03.12.: 17 neue Fotos aus „07_Showcase zum Herzeigen“ und „02_Ausfuehrung“ (Titelbilder, Startseiten-Boxen, Galerie jetzt 17 Bilder); „Für wen wir arbeiten“ wechselt jetzt auch; jedes Foto nur einmal; Partner-Luftbilder (PV-Grossprojekte) weiter ausgeschlossen |
+| W-13 | teilweise | michael/aenderungen-2026-11-08 | Fotorotation aktiv (Leistungs-Titelbild, Startseiten-Box, Galerie-Reihenfolge); 1 Video (Kottulinsky) auf /referenzen – spielt erst nach Middleware-Ausnahme für .mp4 (Elias), bis dahin Standbild. Weitere Videos folgen laut Michael demnächst. OFFEN: Stockfotos, Lighthouse · 03.12.: 17 neue Fotos aus „07_Showcase zum Herzeigen“ und „02_Ausfuehrung“ (Titelbilder, Startseiten-Boxen, Galerie jetzt 17 Bilder); „Für wen wir arbeiten“ wechselt jetzt auch; jedes Foto nur einmal; Partner-Luftbilder (PV-Grossprojekte) weiter ausgeschlossen · 03.12. (Branch michael/aenderungen-2026-12-03): Fotos verkleinert, Einblenden schneller, Abstände vereinheitlicht, Partnerprogramm-Block mit Rabattaktionen auf Startseite und Leistungsseiten. FÜR ELIAS: Clerk auf öffentlichen Seiten, Texte-Paket zu groß, kein Caching, Umleitung synergie.cc→www, Link-in-Link in Fußzeile (Hydration-Fehler) |
 | W-14 | offen | | |
 | W-15 | zur Freigabe | michael/aenderungen-2026-11-08 | Afrika-Seite /afrika (Verein + MaMwaRi getrennt); blauer Knopf „Afrika-Projekte ansehen“ in der Startseiten-Box „Wo sind wir tätig“, Menüpunkt „Afrika“ oben und im Footer |
+| W-16 | offen | | Barrierefreiheit gesamte Website prüfen (Tastatur, Screenreader, Formulare, Kontraste) – für Elias; Afrika-Kontraste 03.12. bereits verbessert |
 
 Statuswerte: offen · in Arbeit · wartet auf Michael · zur Freigabe · erledigt (Datum).
 

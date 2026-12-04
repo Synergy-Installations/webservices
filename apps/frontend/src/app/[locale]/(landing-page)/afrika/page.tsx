@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { useMessages, useTranslations } from "next-intl";
 import { pageMetadata } from "../seo";
+import { MamwariDetails, SolarProjects } from "./AfricaBlocks";
 
 export async function generateMetadata({
   params: { locale },
@@ -12,6 +13,15 @@ export async function generateMetadata({
 }
 
 type Item = { title: string; text: string };
+
+/** Farben aus dem Vereinslogo: Sonne, Wasser, Natur, Erde, Herz. */
+const VEREIN_COLORS = [
+  "border-yellow-400 text-yellow-700",
+  "border-sky-500 text-sky-700",
+  "border-green-600 text-green-800",
+  "border-orange-500 text-orange-700",
+  "border-red-500 text-red-700",
+];
 
 /**
  * Afrika-Seite: Verein „Synergie Entwicklungs Arbeit“ (Spenden NUR an den
@@ -42,7 +52,7 @@ export default function Page({
         />
         <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
         <div className="relative mx-auto w-full max-w-6xl px-4 text-white sm:px-6">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-amber-300">
             {t("eyebrow")}
           </p>
           <h1 className="text-4xl font-black uppercase tracking-wide md:text-6xl">
@@ -52,22 +62,38 @@ export default function Page({
           <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="#verein"
-              className="btn !rounded-[10px] bg-synergy-light-blue text-white hover:bg-synergy-light-blue/90"
+              className="btn !rounded-[10px] bg-green-700 font-bold text-white hover:bg-green-600"
             >
               {t("toAssociation")} ↓
             </a>
             <a
               href="#mamwari"
-              className="btn !rounded-[10px] border border-white/70 bg-white/10 text-white backdrop-blur hover:bg-white/20"
+              className="btn !rounded-[10px] bg-orange-500 font-bold text-slate-900 hover:bg-orange-400"
             >
               {t("toCompany")} ↓
+            </a>
+            <a
+              href="#solarprojekte"
+              className="btn !rounded-[10px] bg-yellow-400 font-bold text-slate-900 hover:bg-yellow-300"
+            >
+              {t("toProjects")} ↓
             </a>
           </div>
         </div>
       </section>
 
       {/* Verein */}
-      <section id="verein" className="scroll-mt-24 px-4 py-16 sm:px-6">
+      <section
+        id="verein"
+        className="relative scroll-mt-24 bg-[#0f4a2e] px-4 py-12 text-white sm:px-6 md:py-16"
+      >
+        {/* Farbband in den Farben Sambias (wie im Spenden-Folder) */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-2">
+          <span className="flex-[3] bg-[#198901]" />
+          <span className="flex-1 bg-[#e01e12]" />
+          <span className="flex-1 bg-black" />
+          <span className="flex-1 bg-[#ef7e00]" />
+        </div>
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -79,31 +105,31 @@ export default function Page({
               className="h-28 w-28 shrink-0 rounded-full bg-white p-1 shadow"
             />
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-400">
                 {t("association.badge")}
               </p>
-              <h2 className="mt-1 text-3xl font-black text-synergy-dark-grey md:text-4xl">
+              <h2 className="mt-1 text-3xl font-black text-white md:text-4xl">
                 {t("association.name")}
               </h2>
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-white/70">
                 {t("association.meta")}
               </p>
             </div>
           </div>
-          <p className="mt-6 max-w-3xl text-lg text-synergy-dark-grey">
+          <p className="mt-6 max-w-3xl text-lg text-white/90">
             {t("association.text")}
           </p>
 
-          <h3 className="mt-10 text-xl font-bold text-slate-800">
+          <h3 className="mt-10 text-xl font-bold text-white">
             {t("association.pillarsTitle")}
           </h3>
           <div className="mt-4 grid gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(5,minmax(0,1fr))]">
-            {pillars.map((p) => (
+            {pillars.map((p, idx) => (
               <div
                 key={p.title}
-                className="rounded-2xl border border-synergy-light-grey bg-white p-5"
+                className={`rounded-2xl border-t-4 bg-white p-5 shadow-sm ${VEREIN_COLORS[idx % VEREIN_COLORS.length]}`}
               >
-                <p className="font-bold text-slate-800">{p.title}</p>
+                <p className="font-bold">{p.title}</p>
                 <p className="mt-1 text-sm text-synergy-dark-grey">{p.text}</p>
               </div>
             ))}
@@ -112,26 +138,24 @@ export default function Page({
           {/* Aktuelles Projekt */}
           <div className="mt-16 grid items-center gap-10 md:grid-cols-[repeat(2,minmax(0,1fr))]">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-400">
                 {t("project.eyebrow")}
               </p>
-              <h3 className="mt-1 text-3xl font-black text-synergy-dark-grey">
+              <h3 className="mt-1 text-3xl font-black text-white">
                 {t("project.title")}
               </h3>
-              <p className="mt-4 text-lg text-synergy-dark-grey">
-                {t("project.text")}
-              </p>
+              <p className="mt-4 text-lg text-white/90">{t("project.text")}</p>
               <div className="mt-5 flex flex-wrap gap-2">
                 {specs.map((s) => (
                   <span
                     key={s}
-                    className="rounded-full bg-synergy-light-blue/10 px-3 py-1 text-sm font-semibold text-slate-800"
+                    className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-[#0f4a2e]"
                   >
                     {s}
                   </span>
                 ))}
               </div>
-              <p className="mt-5 text-lg font-bold text-slate-800">
+              <p className="mt-5 inline-block rounded-xl bg-amber-400 px-4 py-2 text-lg font-black text-[#0f4a2e]">
                 {t("project.goal")}
               </p>
             </div>
@@ -144,33 +168,35 @@ export default function Page({
                 height={459}
                 className="w-full rounded-3xl object-cover shadow-lg"
               />
-              <figcaption className="mt-2 text-sm text-slate-500">
+              <figcaption className="mt-2 text-sm text-white/70">
                 {t("project.caption")}
               </figcaption>
             </figure>
           </div>
 
           {/* Spendenkonto – nur Verein */}
-          <div className="mt-16 grid items-center gap-8 rounded-3xl bg-slate-900 p-8 text-white md:grid-cols-[1fr_auto] md:p-10">
+          <div className="mt-16 grid items-center gap-8 rounded-3xl border-t-8 border-amber-400 bg-white p-8 text-synergy-dark-grey shadow-lg md:grid-cols-[1fr_auto] md:p-10">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700">
                 {t("donate.eyebrow")}
               </p>
-              <h3 className="mt-1 text-3xl font-black">{t("donate.title")}</h3>
-              <p className="mt-6 break-words text-2xl font-black tracking-wide md:text-4xl">
+              <h3 className="mt-1 text-3xl font-black text-[#0f4a2e]">
+                {t("donate.title")}
+              </h3>
+              <p className="mt-6 inline-block break-words rounded-xl bg-[#0f4a2e] px-4 py-2 text-2xl font-black tracking-wide text-amber-400 md:text-4xl">
                 {t("donate.iban")}
               </p>
               <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
-                <dt className="text-white/70">{t("donate.recipientLabel")}</dt>
+                <dt className="text-slate-500">{t("donate.recipientLabel")}</dt>
                 <dd className="font-bold">{t("donate.recipient")}</dd>
-                <dt className="text-white/70">{t("donate.referenceLabel")}</dt>
+                <dt className="text-slate-500">{t("donate.referenceLabel")}</dt>
                 <dd className="font-bold">{t("donate.reference")}</dd>
               </dl>
-              <p className="mt-6 max-w-2xl text-sm text-white/80">
+              <p className="mt-6 max-w-2xl text-sm text-slate-600">
                 {t("donate.note")}
               </p>
             </div>
-            <figure className="w-52 rounded-2xl bg-white p-3 text-center text-sm font-semibold text-slate-800">
+            <figure className="w-52 rounded-2xl border-2 border-[#0f4a2e] bg-white p-3 text-center text-sm font-semibold text-slate-800">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/brand/afrika/spenden-qr.svg"
@@ -184,9 +210,12 @@ export default function Page({
           </div>
 
           <div className="mt-10 grid gap-6 md:grid-cols-[repeat(3,minmax(0,1fr))]">
-            {trust.map((item) => (
-              <div key={item.title}>
-                <h4 className="text-lg font-bold text-slate-800">
+            {trust.map((item, idx) => (
+              <div
+                key={item.title}
+                className={`rounded-2xl border-l-8 bg-white p-5 ${["border-green-600", "border-sky-500", "border-amber-400"][idx % 3]}`}
+              >
+                <h4 className="text-lg font-bold text-[#0f4a2e]">
                   {item.title}
                 </h4>
                 <p className="mt-1 text-synergy-dark-grey">{item.text}</p>
@@ -199,32 +228,42 @@ export default function Page({
       {/* MaMwaRi – klar getrennt, keine Spenden */}
       <section
         id="mamwari"
-        className="scroll-mt-24 border-t border-synergy-light-grey bg-white px-4 py-16 sm:px-6"
+        className="scroll-mt-24 bg-white px-4 py-12 sm:px-6 md:py-16"
       >
         <div className="mx-auto max-w-6xl">
-          <p className="inline-block rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">
-            {t("company.badge")}
-          </p>
-          <h2 className="mt-3 text-3xl font-black text-synergy-dark-grey md:text-4xl">
-            {t("company.name")}
-          </h2>
+          <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/afrika/mamwari/logo-mamwari.webp"
+              alt={`Logo ${t("company.name")}`}
+              width={128}
+              height={128}
+              className="h-32 w-32 shrink-0 rounded-full bg-white shadow"
+            />
+            <div>
+              <p className="inline-block rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">
+                {t("company.badge")}
+              </p>
+              <h2 className="mt-3 text-3xl font-black text-synergy-dark-grey md:text-4xl">
+                {t("company.name")}
+              </h2>
+            </div>
+          </div>
           <p className="mt-4 max-w-3xl text-lg text-synergy-dark-grey">
             {t("company.text")}
           </p>
           <p className="mt-4 max-w-3xl text-synergy-dark-grey">
             {t("company.note")}
           </p>
-          <Link
-            href={`/${locale}/kontakt`}
-            className="btn mt-6 !rounded-[10px] bg-synergy-light-blue text-white hover:bg-synergy-light-blue/90"
-          >
-            {t("company.button")}
-          </Link>
+          <MamwariDetails locale={locale} />
         </div>
       </section>
 
+      {/* Solarkraftwerke in Sambia – Investoren gesucht */}
+      <SolarProjects locale={locale} />
+
       {/* Photovoltaik in Sambia (SYNERGIE GmbH) */}
-      <section className="px-4 py-16 sm:px-6">
+      <section className="px-4 py-12 sm:px-6 md:py-16">
         <div className="mx-auto max-w-6xl rounded-3xl border border-synergy-light-grey bg-white p-8 md:p-10">
           <h2 className="text-2xl font-black text-synergy-dark-grey md:text-3xl">
             {t("pv.title")}
@@ -234,7 +273,7 @@ export default function Page({
           </p>
           <Link
             href={`/${locale}/contact-us`}
-            className="btn mt-6 !rounded-[10px] bg-synergy-light-blue text-white hover:bg-synergy-light-blue/90"
+            className="btn mt-6 !rounded-[10px] bg-green-700 font-bold text-white hover:bg-green-600"
           >
             {t("pv.button")}
           </Link>

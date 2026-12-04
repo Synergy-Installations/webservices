@@ -78,7 +78,7 @@ export const TestimonialsCarousel = ({
 
   return (
     <section className="relative bg-synergy-light-grey before:pointer-events-none before:absolute before:inset-0 before:z-10 before:h-[120%] before:bg-gradient-to-b before:from-synergy-light-grey">
-      <div className="pt-12 md:pt-20">
+      <div className="pt-12 md:pt-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="text-2xl md:text-3xl font-bold relative z-10">
@@ -87,7 +87,7 @@ export const TestimonialsCarousel = ({
           </div>
         </div>
         <div className="relative mx-auto flex max-w-[94rem] justify-center">
-          <div className="group relative z-20 inline-flex w-full flex-nowrap py-12 [mask-image:_linear-gradient(to_right,transparent_0,_black_10%,_black_90%,transparent_100%)] md:py-20">
+          <div className="group relative z-20 inline-flex w-full flex-nowrap py-12 [mask-image:_linear-gradient(to_right,transparent_0,_black_10%,_black_90%,transparent_100%)] md:py-14">
             <div className="flex items-start justify-center md:justify-start [&>*]:mx-3">
               {renderRow("![--duration:60s]", false)}
             </div>

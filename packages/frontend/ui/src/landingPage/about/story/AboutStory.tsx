@@ -17,7 +17,7 @@ export const AboutStory = (props: AboutStoryProps) => {
     (messages as any)?.LandingPage?.About?.Story?.signature || {};
 
   return (
-    <section className="pt-16 md:pt-24">
+    <section className="py-12 md:py-16">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid items-start gap-10 md:grid-cols-[1fr_22rem] lg:grid-cols-[1fr_26rem]">
           <div>

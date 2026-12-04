@@ -8,7 +8,7 @@ export const LargeTestimonial = (props: LargeTestimonialProps) => {
   return (
     <section>
       <div className="mx-auto max-w-2xl px-4 sm:px-6">
-        <div className="py-12 md:py-20">
+        <div className="py-12 md:py-16">
           <div className="space-y-3 text-center">
             <div className="relative inline-flex">
               <svg

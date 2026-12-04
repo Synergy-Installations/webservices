@@ -9158,11 +9158,11 @@
             },
             {
               "value": "≈ 108.000 ha",
-              "label": "Gesamtes Einzugsgebiet (Radius 18,6 km)"
+              "label": "Gesamtes Einzugsgebiet"
             },
             {
               "value": "> 11,5 Mio.",
-              "label": "Menschen im Absatzmarkt Copperbelt (Sambia + DR Kongo)"
+              "label": "Menschen im Absatzmarkt Copperbelt"
             }
           ],
           "products": [
@@ -9181,8 +9181,8 @@
           "energy": [
             "100 kWp Photovoltaik",
             "150 kWh Speicher",
-            "≈ 35 % Sonnenstrom im Betrieb",
-            "Ziel: −30 % Diesel bis 2028",
+            "Ziel 2031: 100 % Sonnenstrom",
+            "Agri-PV-Überschuss für Minen & Kommunen",
             "ISO 50001 Energiemanagement"
           ],
           "catchmentTitle": "Einzugsgebiet",
@@ -9192,19 +9192,19 @@
           "zones": [
             {
               "name": "Agrarfläche (Agri-PV)",
-              "ha": 17
+              "ha": 17.75
             },
             {
               "name": "Biodiversitätszone mit mobiler Weidehaltung",
-              "ha": 12.14
+              "ha": 12.68
             },
             {
               "name": "Obst- & Gewürzgärten",
-              "ha": 4.39
+              "ha": 4.59
             },
             {
               "name": "Produktion (Dach-PV)",
-              "ha": 3.99
+              "ha": 2.5
             },
             {
               "name": "Wohnbereich Team (PV + Speicher)",
@@ -9223,7 +9223,7 @@
           "photos": [
             {
               "src": "/brand/afrika/mamwari/holz.webp",
-              "caption": "Heute: Brennholz und Holzkohle kosten Wald"
+              "caption": "Brennholz und Holzkohle kosten Wald"
             },
             {
               "src": "/brand/afrika/mamwari/reststoffe.webp",
@@ -9239,7 +9239,7 @@
             },
             {
               "src": "/brand/afrika/mamwari/ziegen.webp",
-              "caption": "Tiere auf der Farm – mobile Weidehaltung"
+              "caption": "Farmtiere – mobile Weidehaltung"
             },
             {
               "src": "/brand/afrika/mamwari/markt.webp",
@@ -9275,7 +9275,7 @@
             },
             {
               "when": "2029 – 2031",
-              "title": "Ausbau: Automatisierung, Pyrolyse, −90 % Diesel",
+              "title": "Ausbau: 8 Produktionslinien & 100 % Sonnenstrom (≈ 1,5 Mio. Investition)",
               "status": "next"
             }
           ],

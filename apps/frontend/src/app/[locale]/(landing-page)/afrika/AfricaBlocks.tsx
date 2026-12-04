@@ -63,6 +63,33 @@ const Taper = ({ color, thick }: { color: string; thick?: boolean }) => (
   />
 );
 
+/**
+ * MaMwaRi-Rahmen: Farbe oben (gleich stark) und links/rechts,
+ * die Seiten werden von oben nach unten schmäler.
+ */
+const Frame = ({ color, thick }: { color: string; thick?: boolean }) => (
+  <>
+    <span
+      aria-hidden="true"
+      className={`absolute inset-x-0 top-0 ${thick ? "h-2" : "h-1.5"}`}
+      style={{ background: color }}
+    />
+    <span
+      aria-hidden="true"
+      className={`absolute inset-y-0 left-0 ${thick ? "w-2" : "w-1.5"}`}
+      style={{ background: color, clipPath: "polygon(0 0, 100% 0, 0 100%)" }}
+    />
+    <span
+      aria-hidden="true"
+      className={`absolute inset-y-0 right-0 ${thick ? "w-2" : "w-1.5"}`}
+      style={{
+        background: color,
+        clipPath: "polygon(0 0, 100% 0, 100% 100%)",
+      }}
+    />
+  </>
+);
+
 /** Heller, offener Kasten (MaMwaRi) mit zulaufendem Farbbalken. */
 const Card = ({
   accent,
@@ -76,9 +103,9 @@ const Card = ({
   thick?: boolean;
 }) => (
   <div
-    className={`relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-5 pt-6 ${className}`}
+    className={`relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 px-5 pb-4 pt-5 ${className}`}
   >
-    <Taper color={accent.bar} thick={thick} />
+    <Frame color={accent.bar} thick={thick} />
     {children}
   </div>
 );
@@ -181,9 +208,9 @@ export const Timeline = ({
       </ol>
       <div className="mt-4 grid gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))]">
         <div
-          className={`relative overflow-hidden rounded-xl border p-4 pt-5 ${box}`}
+          className={`relative overflow-hidden rounded-xl border px-4 pb-3 pt-4 ${box}`}
         >
-          <Taper color={sol ? SOL_GREEN : MW.brown.bar} />
+          {sol ? <Taper color={SOL_GREEN} /> : <Frame color={MW.brown.bar} />}
           <p
             className={`text-sm font-bold ${sol ? "text-emerald-400" : MW.brown.text}`}
           >
@@ -197,9 +224,9 @@ export const Timeline = ({
           </p>
         </div>
         <div
-          className={`relative overflow-hidden rounded-xl border p-4 pt-5 ${box}`}
+          className={`relative overflow-hidden rounded-xl border px-4 pb-3 pt-4 ${box}`}
         >
-          <Taper color={sol ? SOL_YELLOW : MW.orange.bar} />
+          {sol ? <Taper color={SOL_YELLOW} /> : <Frame color={MW.orange.bar} />}
           <p
             className={`text-sm font-bold ${sol ? "text-amber-300" : MW.orange.text}`}
           >
@@ -215,7 +242,7 @@ export const Timeline = ({
   return sol ? (
     <div className="mt-8">{inner}</div>
   ) : (
-    <Card accent={MW.blue} thick className="mt-8 md:p-6 md:pt-7">
+    <Card accent={MW.blue} thick className="mt-8">
       {inner}
     </Card>
   );
@@ -364,7 +391,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
           const c = MAMWARI_TILES[idx % MAMWARI_TILES.length];
           return (
             <Card key={f.label} accent={c}>
-              <p className={`text-2xl font-bold md:text-3xl ${c.text}`}>
+              <p className={`text-xl font-bold md:text-2xl ${c.text}`}>
                 {f.value}
               </p>
               <p className="mt-1 text-sm text-slate-600">{f.label}</p>
@@ -389,7 +416,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
         {photos.map((p, idx) => (
           <figure
             key={p.src}
-            className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-50"
+            className="relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-50"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -398,10 +425,10 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
               loading="lazy"
               className="aspect-[4/3] w-full object-cover"
             />
-            <figcaption className="relative flex-1 px-3 pb-2 pt-3 text-sm text-slate-700">
-              <Taper
-                color={MAMWARI_CAPTIONS[idx % MAMWARI_CAPTIONS.length].bar}
-              />
+            <Frame
+              color={MAMWARI_CAPTIONS[idx % MAMWARI_CAPTIONS.length].bar}
+            />
+            <figcaption className="flex-1 px-4 py-2 text-sm text-slate-700">
               {p.caption}
             </figcaption>
           </figure>
@@ -554,9 +581,9 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
 
         <div className="mt-8 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
           {totals.map((f, idx) => (
-            <div key={f.label} className={`${panel} p-5 pt-6`}>
+            <div key={f.label} className={`${panel} px-5 pb-4 pt-5`}>
               <Taper color={idx % 2 ? SOL_YELLOW : SOL_GREEN} />
-              <p className="text-2xl font-bold text-amber-300 md:text-3xl">
+              <p className="text-xl font-bold text-amber-300 md:text-2xl">
                 {f.value}
               </p>
               <p className="mt-1 text-sm text-white/70">{f.label}</p>
@@ -566,7 +593,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
 
         {/* Balkengrafik Leistung */}
         <div className="mt-8 grid items-center gap-6 md:grid-cols-[2fr_1fr]">
-          <div className={`${panel} p-5 pt-6`}>
+          <div className={`${panel} px-5 pb-4 pt-5`}>
             <Taper color={SOL_GREEN} />
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-400">
               {t("chartTitle")}
@@ -605,7 +632,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
           {items.map((i, idx) => (
             <article
               key={i.name}
-              className={`${panel} rounded-3xl p-6 pt-7 md:p-8 md:pt-9`}
+              className={`${panel} rounded-3xl px-5 pb-5 pt-6 md:px-6 md:pt-7`}
             >
               <Taper color={idx % 2 ? SOL_YELLOW : SOL_GREEN} thick />
               <div className="flex flex-wrap items-baseline justify-between gap-2">

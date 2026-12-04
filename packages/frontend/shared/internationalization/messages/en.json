@@ -10658,11 +10658,11 @@
             },
             {
               "value": "≈ 108,000 ha",
-              "label": "Total catchment area (18.6 km radius)"
+              "label": "Total catchment area"
             },
             {
               "value": "> 11.5 m",
-              "label": "People in the Copperbelt market (Zambia + DR Congo)"
+              "label": "People in the Copperbelt market"
             }
           ],
           "products": [
@@ -10681,8 +10681,8 @@
           "energy": [
             "100 kWp photovoltaics",
             "150 kWh storage",
-            "≈ 35% solar power in operation",
-            "Goal: −30% diesel by 2028",
+            "Goal 2031: 100% solar power",
+            "Agri-PV surplus for mines & communities",
             "ISO 50001 energy management"
           ],
           "catchmentTitle": "Catchment area",
@@ -10692,19 +10692,19 @@
           "zones": [
             {
               "name": "Farmland (agri-PV)",
-              "ha": 17
+              "ha": 17.75
             },
             {
               "name": "Biodiversity zone with mobile grazing",
-              "ha": 12.14
+              "ha": 12.68
             },
             {
               "name": "Fruit & spice gardens",
-              "ha": 4.39
+              "ha": 4.59
             },
             {
               "name": "Production (rooftop PV)",
-              "ha": 3.99
+              "ha": 2.5
             },
             {
               "name": "Team housing (PV + storage)",
@@ -10723,7 +10723,7 @@
           "photos": [
             {
               "src": "/brand/afrika/mamwari/holz.webp",
-              "caption": "Today: firewood and charcoal cost forest"
+              "caption": "Firewood and charcoal cost forest"
             },
             {
               "src": "/brand/afrika/mamwari/reststoffe.webp",
@@ -10739,7 +10739,7 @@
             },
             {
               "src": "/brand/afrika/mamwari/ziegen.webp",
-              "caption": "Animals on the farm – mobile grazing"
+              "caption": "Farm animals – mobile grazing"
             },
             {
               "src": "/brand/afrika/mamwari/markt.webp",
@@ -10775,7 +10775,7 @@
             },
             {
               "when": "2029 – 2031",
-              "title": "Expansion: automation, pyrolysis, −90% diesel",
+              "title": "Expansion: 8 production lines & 100% solar power (≈ 1.5 m investment)",
               "status": "next"
             }
           ],

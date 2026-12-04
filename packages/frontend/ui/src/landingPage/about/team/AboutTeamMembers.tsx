@@ -18,7 +18,7 @@ export const AboutTeamMembers = (props: AboutTeamMembersProps) => {
   return (
     <section>
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="py-12 md:py-20">
+        <div className="py-12 md:py-16">
           {/* Section header */}
           <div className="max-w-3xl mx-auto text-center pb-12 md:pb-20">
             <h2 className="h2 text-4xl font-bold -tracking-[0.01em] font-inter text-slate-800">

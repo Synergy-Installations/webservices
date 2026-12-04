@@ -13,7 +13,7 @@ export const AboutCta = (props: AboutCtaProps) => {
   return (
     <section className="bg-slate-100">
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="py-12 md:py-20">
+        <div className="py-12 md:py-16">
           <div className="relative max-w-3xl mx-auto text-center">
             <div
               className="absolute right-0 -mt-4 -mr-1 fill-slate-300 hidden lg:block"

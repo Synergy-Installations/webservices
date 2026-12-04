@@ -52,7 +52,7 @@ export default function Page({
         />
         <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
         <div className="relative mx-auto w-full max-w-6xl px-4 text-white sm:px-6">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-amber-300">
             {t("eyebrow")}
           </p>
           <h1 className="text-4xl font-black uppercase tracking-wide md:text-6xl">
@@ -85,7 +85,7 @@ export default function Page({
       {/* Verein */}
       <section
         id="verein"
-        className="relative scroll-mt-24 bg-[#0f4a2e] px-4 text-white py-16 sm:px-6"
+        className="relative scroll-mt-24 bg-[#0f4a2e] px-4 py-12 text-white sm:px-6 md:py-16"
       >
         {/* Farbband in den Farben Sambias (wie im Spenden-Folder) */}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-2">
@@ -228,7 +228,7 @@ export default function Page({
       {/* MaMwaRi – klar getrennt, keine Spenden */}
       <section
         id="mamwari"
-        className="scroll-mt-24 bg-white px-4 py-16 sm:px-6"
+        className="scroll-mt-24 bg-white px-4 py-12 sm:px-6 md:py-16"
       >
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">
@@ -263,7 +263,7 @@ export default function Page({
       <SolarProjects locale={locale} />
 
       {/* Photovoltaik in Sambia (SYNERGIE GmbH) */}
-      <section className="px-4 py-16 sm:px-6">
+      <section className="px-4 py-12 sm:px-6 md:py-16">
         <div className="mx-auto max-w-6xl rounded-3xl border border-synergy-light-grey bg-white p-8 md:p-10">
           <h2 className="text-2xl font-black text-synergy-dark-grey md:text-3xl">
             {t("pv.title")}
@@ -273,7 +273,7 @@ export default function Page({
           </p>
           <Link
             href={`/${locale}/contact-us`}
-            className="btn mt-6 !rounded-[10px] bg-synergy-light-blue text-white hover:bg-synergy-light-blue/90"
+            className="btn mt-6 !rounded-[10px] bg-green-700 font-bold text-white hover:bg-green-600"
           >
             {t("pv.button")}
           </Link>

@@ -409,7 +409,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
 
   return (
     <div className="mt-10">
-      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
+      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-green-700">
         {t("eyebrow")}
       </p>
       <h3 className="mt-1 text-2xl font-bold text-synergy-dark-grey md:text-3xl">
@@ -580,7 +580,7 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
   return (
     <section
       id="solarprojekte"
-      className="relative scroll-mt-24 bg-neutral-950 px-4 py-16 text-white sm:px-6"
+      className="relative scroll-mt-24 bg-neutral-950 px-4 py-12 text-white sm:px-6 md:py-16"
     >
       {/* Farbband oben */}
       <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-1.5">

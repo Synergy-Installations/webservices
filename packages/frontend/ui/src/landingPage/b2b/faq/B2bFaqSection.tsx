@@ -38,7 +38,7 @@ export const B2bFaqSection = (props: B2bFaqSectionProps) => {
   }));
 
   return (
-    <section className="container mx-auto px-6 lg:px-0 py-20">
+    <section className="container mx-auto px-6 lg:px-0 py-12 md:py-16">
       <div className="text-center mb-12" data-aos="fade-up">
         <h2 className="text-3xl md:text-4xl font-bold">{t("title")}</h2>
       </div>

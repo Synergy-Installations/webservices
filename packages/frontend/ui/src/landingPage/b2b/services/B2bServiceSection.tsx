@@ -29,7 +29,7 @@ const services = [
 
 export const B2bServiceSection = (props: B2bServiceSectionProps) => {
   return (
-    <section id="services" className="container mx-auto px-6 lg:px-0 py-20">
+    <section id="services" className="container mx-auto px-6 lg:px-0 py-12 md:py-16">
       <div className="text-center mb-12" data-aos="fade-up">
         <p className="text-green-600 font-semibold uppercase">Leistungen</p>
         <h2 className="text-3xl md:text-4xl font-bold">Unser B2B Portfolio</h2>

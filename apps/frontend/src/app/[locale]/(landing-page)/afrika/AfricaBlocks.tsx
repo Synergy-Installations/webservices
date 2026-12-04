@@ -64,8 +64,8 @@ const Taper = ({ color, thick }: { color: string; thick?: boolean }) => (
 );
 
 /**
- * MaMwaRi-Rahmen: Farbe nur oben und links (Stärke wie bei Solar) –
- * oben von links nach rechts, links von oben nach unten schmäler werdend.
+ * MaMwaRi-Rahmen: Farbe unten und rechts – unten von links nach rechts,
+ * rechts von oben nach unten stärker werdend. Inhalt mit runden Ecken.
  */
 const Framed = ({
   color,
@@ -81,29 +81,39 @@ const Framed = ({
   className?: string;
   inner?: string;
   children: React.ReactNode;
-}) => (
-  <div
-    className={`relative overflow-hidden border border-slate-200 bg-slate-50 ${small ? "rounded-xl" : "rounded-2xl"} ${className}`}
-  >
-    <span
-      aria-hidden="true"
-      className={`absolute inset-x-0 top-0 z-10 ${thick ? "h-3" : "h-2"}`}
-      style={{
-        background: color,
-        clipPath: "polygon(0 0, 100% 0, 100% 25%, 0 100%)",
-      }}
-    />
-    <span
-      aria-hidden="true"
-      className={`absolute inset-y-0 left-0 z-10 ${thick ? "w-3" : "w-2"}`}
-      style={{
-        background: color,
-        clipPath: "polygon(0 0, 100% 0, 25% 100%, 0 100%)",
-      }}
-    />
-    <div className={`h-full ${inner}`}>{children}</div>
-  </div>
-);
+}) => {
+  const w = thick ? 12 : 8;
+  return (
+    <div
+      className={`relative overflow-hidden ${small ? "rounded-xl" : "rounded-2xl"} ${className}`}
+      style={{ paddingRight: w, paddingBottom: w }}
+    >
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0"
+        style={{
+          height: w,
+          background: color,
+          clipPath: "polygon(0 80%, 100% 0, 100% 100%, 0 100%)",
+        }}
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 right-0"
+        style={{
+          width: w,
+          background: color,
+          clipPath: "polygon(80% 0, 100% 0, 100% 100%, 0 100%)",
+        }}
+      />
+      <div
+        className={`relative h-full overflow-hidden border border-slate-200 bg-slate-50 ${small ? "rounded-xl" : "rounded-2xl"} ${inner}`}
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
 
 /** Heller Kasten (MaMwaRi) im farbigen Rahmen. */
 const Card = ({
@@ -123,7 +133,7 @@ const Card = ({
     color={accent.bar}
     thick={thick}
     className={className}
-    inner={`pb-4 pl-6 pr-5 pt-5 ${inner}`}
+    inner={`px-5 pb-4 pt-4 ${inner}`}
   >
     {children}
   </Framed>
@@ -181,7 +191,7 @@ export const Timeline = ({
         {children}
       </div>
     ) : (
-      <Framed color={color} small inner="pb-3 pl-5 pr-4 pt-4">
+      <Framed color={color} small inner="px-4 pb-3 pt-3">
         {children}
       </Framed>
     );
@@ -460,7 +470,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
                 loading="lazy"
                 className="aspect-[4/3] w-full object-cover"
               />
-              <figcaption className="flex-1 py-2 pl-5 pr-3 text-sm text-slate-700">
+              <figcaption className="flex-1 px-4 py-2 text-sm text-slate-700">
                 {p.caption}
               </figcaption>
             </figure>

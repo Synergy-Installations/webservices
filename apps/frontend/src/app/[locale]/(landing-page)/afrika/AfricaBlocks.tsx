@@ -64,50 +64,61 @@ const Taper = ({ color, thick }: { color: string; thick?: boolean }) => (
 );
 
 /**
- * MaMwaRi-Rahmen: Farbe oben (gleich stark) und links/rechts,
- * die Seiten werden von oben nach unten schmäler.
+ * MaMwaRi-Rahmen: rundum farbig, mit runden Ecken – oben am stärksten,
+ * nach unten hin schmäler.
  */
-const Frame = ({ color, thick }: { color: string; thick?: boolean }) => (
-  <>
-    <span
-      aria-hidden="true"
-      className={`absolute inset-x-0 top-0 ${thick ? "h-2" : "h-1.5"}`}
-      style={{ background: color }}
-    />
-    <span
-      aria-hidden="true"
-      className={`absolute inset-y-0 left-0 ${thick ? "w-2" : "w-1.5"}`}
-      style={{ background: color, clipPath: "polygon(0 0, 100% 0, 0 100%)" }}
-    />
-    <span
-      aria-hidden="true"
-      className={`absolute inset-y-0 right-0 ${thick ? "w-2" : "w-1.5"}`}
-      style={{
-        background: color,
-        clipPath: "polygon(0 0, 100% 0, 100% 100%)",
-      }}
-    />
-  </>
+const Framed = ({
+  color,
+  thick,
+  small,
+  className = "",
+  inner = "",
+  children,
+}: {
+  color: string;
+  thick?: boolean;
+  small?: boolean;
+  className?: string;
+  inner?: string;
+  children: React.ReactNode;
+}) => (
+  <div
+    className={`${small ? "rounded-xl" : "rounded-2xl"} ${className}`}
+    style={{
+      background: color,
+      padding: thick ? "10px 5px 2px" : "7px 4px 2px",
+    }}
+  >
+    <div
+      className={`h-full overflow-hidden bg-slate-50 ${small ? "rounded-[9px]" : "rounded-[13px]"} ${inner}`}
+    >
+      {children}
+    </div>
+  </div>
 );
 
-/** Heller, offener Kasten (MaMwaRi) mit zulaufendem Farbbalken. */
+/** Heller Kasten (MaMwaRi) im farbigen Rahmen. */
 const Card = ({
   accent,
   className = "",
+  inner = "",
   children,
   thick,
 }: {
   accent: Accent;
   className?: string;
+  inner?: string;
   children: React.ReactNode;
   thick?: boolean;
 }) => (
-  <div
-    className={`relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 px-5 pb-4 pt-5 ${className}`}
+  <Framed
+    color={accent.bar}
+    thick={thick}
+    className={className}
+    inner={`px-5 pb-4 pt-4 ${inner}`}
   >
-    <Frame color={accent.bar} thick={thick} />
     {children}
-  </div>
+  </Framed>
 );
 
 const useAfrica = () =>
@@ -146,6 +157,26 @@ export const Timeline = ({
       ))}
     </ul>
   );
+
+  const SideBox = ({
+    color,
+    children,
+  }: {
+    color: string;
+    children: React.ReactNode;
+  }) =>
+    sol ? (
+      <div
+        className={`relative overflow-hidden rounded-xl border px-4 pb-3 pt-4 ${box}`}
+      >
+        <Taper color={color} />
+        {children}
+      </div>
+    ) : (
+      <Framed color={color} small inner="px-4 pb-3 pt-3">
+        {children}
+      </Framed>
+    );
 
   const inner = (
     <>
@@ -207,10 +238,7 @@ export const Timeline = ({
         ))}
       </ol>
       <div className="mt-4 grid gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))]">
-        <div
-          className={`relative overflow-hidden rounded-xl border px-4 pb-3 pt-4 ${box}`}
-        >
-          {sol ? <Taper color={SOL_GREEN} /> : <Frame color={MW.brown.bar} />}
+        <SideBox color={sol ? SOL_GREEN : MW.brown.bar}>
           <p
             className={`text-sm font-bold ${sol ? "text-emerald-400" : MW.brown.text}`}
           >
@@ -222,18 +250,15 @@ export const Timeline = ({
           >
             {t("partnersNote")}
           </p>
-        </div>
-        <div
-          className={`relative overflow-hidden rounded-xl border px-4 pb-3 pt-4 ${box}`}
-        >
-          {sol ? <Taper color={SOL_YELLOW} /> : <Frame color={MW.orange.bar} />}
+        </SideBox>
+        <SideBox color={sol ? SOL_YELLOW : MW.orange.bar}>
           <p
             className={`text-sm font-bold ${sol ? "text-amber-300" : MW.orange.text}`}
           >
             {t("missingTitle")}
           </p>
           {list(missing)}
-        </div>
+        </SideBox>
       </div>
     </>
   );
@@ -403,7 +428,8 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
       {/* Permakultur – Herzstück der Farm */}
       <Card
         accent={MW.blue}
-        className="mt-6 flex flex-col gap-2 md:flex-row md:items-center md:gap-6"
+        className="mt-6"
+        inner="flex flex-col gap-2 md:flex-row md:items-center md:gap-6"
       >
         <p className={`shrink-0 text-lg font-bold ${MW.blue.text}`}>
           🌱 {t("permaTitle")}
@@ -414,24 +440,23 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
       {/* Fotos von Farm und Region */}
       <div className="mt-6 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] md:grid-cols-[repeat(3,minmax(0,1fr))]">
         {photos.map((p, idx) => (
-          <figure
+          <Framed
             key={p.src}
-            className="relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-50"
+            color={MAMWARI_CAPTIONS[idx % MAMWARI_CAPTIONS.length].bar}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={p.src}
-              alt={p.caption}
-              loading="lazy"
-              className="aspect-[4/3] w-full object-cover"
-            />
-            <Frame
-              color={MAMWARI_CAPTIONS[idx % MAMWARI_CAPTIONS.length].bar}
-            />
-            <figcaption className="flex-1 px-4 py-2 text-sm text-slate-700">
-              {p.caption}
-            </figcaption>
-          </figure>
+            <figure className="flex h-full flex-col">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={p.src}
+                alt={p.caption}
+                loading="lazy"
+                className="aspect-[4/3] w-full object-cover"
+              />
+              <figcaption className="flex-1 px-4 py-2 text-sm text-slate-700">
+                {p.caption}
+              </figcaption>
+            </figure>
+          </Framed>
         ))}
       </div>
 

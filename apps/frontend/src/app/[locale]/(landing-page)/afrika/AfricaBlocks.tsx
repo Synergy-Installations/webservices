@@ -64,8 +64,8 @@ const Taper = ({ color, thick }: { color: string; thick?: boolean }) => (
 );
 
 /**
- * MaMwaRi-Rahmen: rundum farbig, mit runden Ecken – oben am stärksten,
- * nach unten hin schmäler.
+ * MaMwaRi-Rahmen: Farbe nur oben und links (Stärke wie bei Solar) –
+ * oben von links nach rechts, links von oben nach unten schmäler werdend.
  */
 const Framed = ({
   color,
@@ -83,17 +83,25 @@ const Framed = ({
   children: React.ReactNode;
 }) => (
   <div
-    className={`${small ? "rounded-xl" : "rounded-2xl"} ${className}`}
-    style={{
-      background: color,
-      padding: thick ? "10px 5px 2px" : "7px 4px 2px",
-    }}
+    className={`relative overflow-hidden border border-slate-200 bg-slate-50 ${small ? "rounded-xl" : "rounded-2xl"} ${className}`}
   >
-    <div
-      className={`h-full overflow-hidden bg-slate-50 ${small ? "rounded-[9px]" : "rounded-[13px]"} ${inner}`}
-    >
-      {children}
-    </div>
+    <span
+      aria-hidden="true"
+      className={`absolute inset-x-0 top-0 z-10 ${thick ? "h-3" : "h-2"}`}
+      style={{
+        background: color,
+        clipPath: "polygon(0 0, 100% 0, 100% 25%, 0 100%)",
+      }}
+    />
+    <span
+      aria-hidden="true"
+      className={`absolute inset-y-0 left-0 z-10 ${thick ? "w-3" : "w-2"}`}
+      style={{
+        background: color,
+        clipPath: "polygon(0 0, 100% 0, 25% 100%, 0 100%)",
+      }}
+    />
+    <div className={`h-full ${inner}`}>{children}</div>
   </div>
 );
 
@@ -115,7 +123,7 @@ const Card = ({
     color={accent.bar}
     thick={thick}
     className={className}
-    inner={`px-5 pb-4 pt-4 ${inner}`}
+    inner={`pb-4 pl-6 pr-5 pt-5 ${inner}`}
   >
     {children}
   </Framed>
@@ -173,7 +181,7 @@ export const Timeline = ({
         {children}
       </div>
     ) : (
-      <Framed color={color} small inner="px-4 pb-3 pt-3">
+      <Framed color={color} small inner="pb-3 pl-5 pr-4 pt-4">
         {children}
       </Framed>
     );
@@ -452,7 +460,7 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
                 loading="lazy"
                 className="aspect-[4/3] w-full object-cover"
               />
-              <figcaption className="flex-1 px-4 py-2 text-sm text-slate-700">
+              <figcaption className="flex-1 py-2 pl-5 pr-3 text-sm text-slate-700">
                 {p.caption}
               </figcaption>
             </figure>

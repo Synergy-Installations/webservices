@@ -65,8 +65,8 @@ const Taper = ({ color, thick }: { color: string; thick?: boolean }) => (
 );
 
 /**
- * MaMwaRi-Rahmen: Farbe liegt direkt am (runden) Block an – unten von links
- * nach rechts, rechts von oben nach unten stärker werdend.
+ * MaMwaRi-Rahmen innerhalb des runden Blocks: rechts unten am stärksten,
+ * läuft nach rechts oben und links unten bis in die Ecken aus.
  */
 const Framed = ({
   color,
@@ -87,16 +87,11 @@ const Framed = ({
   const r = small ? 12 : 16;
   return (
     <div
-      className={`relative ${className}`}
-      style={{ paddingRight: w, paddingBottom: w }}
+      className={`relative h-full overflow-hidden border border-slate-200 bg-slate-50 ${className}`}
+      style={{ borderRadius: r }}
     >
-      <SkewFrame color={color} w={w} r={r} />
-      <div
-        className={`relative h-full overflow-hidden border border-slate-200 bg-slate-50 ${inner}`}
-        style={{ borderRadius: r }}
-      >
-        {children}
-      </div>
+      <div className={`h-full ${inner}`}>{children}</div>
+      <SkewFrame color={color} w={w} r={r - 1} />
     </div>
   );
 };

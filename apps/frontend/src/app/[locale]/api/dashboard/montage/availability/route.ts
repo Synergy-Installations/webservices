@@ -5,6 +5,7 @@ import { extractSubmitFields } from "@com.synergy/frontend-backend-dashboard/mon
 import {
   findAvailableStartDates,
   earliestStart,
+  parseTeamIds,
 } from "@com.synergy/frontend-backend-dashboard/montageAvailability";
 import { leadTimeWeeks } from "@com.synergy/frontend-backend-dashboard/montageRules";
 import { getConfig } from "@com.synergy/frontend-backend-dashboard/montageConfig";
@@ -22,7 +23,14 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const submitId = searchParams.get("submitId");
-  const teamCount = Number(searchParams.get("teamCount")) || 1;
+  let teamIds: string[] | undefined;
+  try {
+    teamIds = parseTeamIds(searchParams.get("teamIds"));
+  } catch {
+    return json({ success: false, error: "INVALID_TEAMS" }, 400);
+  }
+  const teamCount =
+    teamIds?.length ?? (Number(searchParams.get("teamCount")) || 1);
   if (!submitId) {
     return json({ success: false, error: "submitId required" }, 400);
   }
@@ -37,9 +45,16 @@ export async function GET(req: NextRequest) {
       kWp: fields.kWp,
       components: fields.components,
       teamCount,
+      teamIds,
+    }).catch((e) => {
+      if (e?.message === "TEAM_NOT_FOUND") return null;
+      throw e;
     }),
     getSubmitBooking(submitId),
   ]);
+  if (slots === null) {
+    return json({ success: false, error: "TEAM_NOT_FOUND" }, 404);
+  }
 
   return json({
     success: true,

@@ -7,6 +7,7 @@ import User from "@com.synergy/frontend-backend-dashboard/user";
 import Asset from "@com.synergy/frontend-backend-dashboard/asset";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Vault from "@com.synergy/frontend-backend-dashboard/vault";
+import { getAccessContextForUserId } from "../../../../_auth";
 
 export async function GET(
   req: NextRequest,
@@ -48,9 +49,8 @@ export async function GET(
       const client = await clerkClient();
       const user = await client.users.getUser(userId);
 
-      const accessRights = user.privateMetadata?.accessRights as
-        | string[]
-        | undefined;
+      const accessRights = (await getAccessContextForUserId(user.id))
+        .accessRights;
 
       if (
         accessRights?.includes("all:*") ||
@@ -195,9 +195,8 @@ export async function PUT(
 
   try {
     const body = await req.json();
-    const accessRights = user.privateMetadata?.accessRights as
-      | string[]
-      | undefined;
+    const accessRights = (await getAccessContextForUserId(user.id))
+      .accessRights;
 
     // User has all access rights
     if (
@@ -221,7 +220,10 @@ export async function PUT(
       return NextResponse.json({ success: true, data: vault }, { status: 200 });
     }
 
-    const dbSubmit = await Submit.findById(submitId, "emailAddress visibility members").exec();
+    const dbSubmit = await Submit.findById(
+      submitId,
+      "emailAddress visibility members"
+    ).exec();
     console.log("dbSubmit", dbSubmit);
 
     // Otherwise, check if the user requesting the update is the same as the one who created the submit

@@ -1,39 +1,47 @@
+import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { clerkClient, getAuth } from "@clerk/nextjs/server";
 import User from "@com.synergy/frontend-backend-dashboard/user";
+import { getAccessContextForUserId } from "../../_auth";
+import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
   const { id } = params;
+  if (!isValidObjectId(id)) {
+    return NextResponse.json(
+      { success: false, error: "Not found" },
+      { status: 404 }
+    );
+  }
   await dbConnect();
 
   try {
     const submit = await Submit.findById(id);
+    if (!submit) {
+      return NextResponse.json(
+        { success: false, error: "Not found" },
+        { status: 404 }
+      );
+    }
 
-    // Discriminate rights based on the user
-    const { userId } = getAuth(req); // Get the authenticated user's ID from the session
-    // if (!userId) {
-    //   return new Response(
-    //     JSON.stringify({ success: false, error: "Unauthorized" }),
-    //     {
-    //       status: 401,
-    //       headers: {
-    //         "Content-Type": "application/json",
-    //       },
-    //     }
-    //   );
-    // }
+    // Discriminate rights based on the user. Public submits are readable
+    // without a session; everything else needs a login.
+    const { userId } = getAuth(req);
 
-    // Check if sumbit is public or if the user is a member with read rights
+    // Check if submit is public or if the user is a member with read rights.
+    // `userId &&` matters: without it a logged-out request would match any
+    // member entry that has no `userAuthId`.
     if (
       submit.visibility === "public" ||
-      submit.members
-        .find((right: any) => right.userAuthId === userId)
-        ?.rights?.includes("read")
+      (userId &&
+        (submit.members ?? [])
+          .find((right: any) => right.userAuthId === userId)
+          ?.rights?.includes("read"))
     ) {
       console.log("public or a member");
       return new Response(JSON.stringify({ success: true, data: submit }), {
@@ -45,9 +53,8 @@ export async function GET(
     } else if (userId) {
       const client = await clerkClient();
       const user = await client.users.getUser(userId);
-      const accessRights = user.privateMetadata?.accessRights as
-        | string[]
-        | undefined;
+      const accessRights = (await getAccessContextForUserId(user.id))
+        .accessRights;
 
       console.log("accessRights", accessRights);
 
@@ -78,6 +85,12 @@ export async function GET(
         );
       }
     }
+
+    // Not public, not a member, not logged in.
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
   } catch (error) {
     console.error("Error fetching submit:", error);
     return new Response(JSON.stringify({ success: false, error: error }), {
@@ -116,9 +129,8 @@ export async function PUT(
 
   try {
     const body = await req.json();
-    const accessRights = user.privateMetadata?.accessRights as
-      | string[]
-      | undefined;
+    const accessRights = (await getAccessContextForUserId(user.id))
+      .accessRights;
 
     const submitFormElements: any = Object.values(
       body?.data?.submit?.form || {}
@@ -201,66 +213,41 @@ export async function DELETE(
     );
   }
 
-  const client = await clerkClient();
-  const user = await client.users.getUser(userId);
+  if (!isValidObjectId(submitId)) {
+    return NextResponse.json(
+      { success: false, error: "Not found" },
+      { status: 404 }
+    );
+  }
 
   await dbConnect();
 
   try {
-    const accessRights = user.privateMetadata?.accessRights as
-      | string[]
-      | undefined;
+    const { accessRights } = await getAccessContextForUserId(userId);
 
-    // const dbUser = await User.findOne({ createdUserAuthId: userId || user.id });
-
-    // User has all access or asset rights
+    // Deleting an inquiry also deletes its Montagetermin and customer data,
+    // so it is reserved for admins. (Previously any logged-in user could
+    // delete "public" submits, and members with the file-upload right
+    // "write:vaults" could delete the whole inquiry.)
     if (
-      accessRights?.includes("all:*") ||
-      accessRights?.includes("all:submits")
+      !accessRights.includes("all:*") &&
+      !accessRights.includes("all:submits")
     ) {
-      const submit = await Submit.deleteOne({
-        _id: submitId,
-      });
-      return new Response(JSON.stringify({ success: true, data: submit }), {
-        status: 201,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      return NextResponse.json(
+        { success: false, error: "Unauthorized or not enough rights" },
+        { status: 403 }
+      );
     }
 
-    const dbSubmit = await Submit.findById(submitId);
-
-    // Check if user has created the submit
-    if (
-      dbSubmit.visibility === "public" ||
-      dbSubmit.members
-        ?.find((right: any) => right.userAuthId === userId)
-        ?.rights?.includes("write:vaults")
-    ) {
-      const submit = await Submit.deleteOne({
-        _id: submitId,
-      });
-      return new Response(JSON.stringify({ success: true, data: submit }), {
-        status: 201,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+    // Also frees the Montagekalender: bookings + occupied team-days.
+    const submit = await deleteSubmitWithBookings(submitId);
+    if (submit.deletedSubmit === 0) {
+      return NextResponse.json(
+        { success: false, error: "Not found" },
+        { status: 404 }
+      );
     }
-
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: "Unauthorized or not enough rights",
-      }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
+    return NextResponse.json({ success: true, data: submit }, { status: 201 });
   } catch (error) {
     console.error(error);
     return new Response(JSON.stringify({ success: false, data: error }), {

@@ -429,3 +429,42 @@ Send **one** notification on a **new confirmed booking** (to office; optionally 
 1. Phase 1 collections + indexes → 2. Phase 2 config + holidays → 3. Phase 3 pure functions + their unit tests → 4. Phase 4 roles/auth gate → 5. Phase 5 nav menu → 6. Phase 6 hold/confirm/cancel + concurrency test → 7. Phase 7 API → 8. Phase 8 admin/monteur calendar → 9. Phase 9 customer picker + disclaimer → 10. Phase 10 notifications → 11. Phase 11 full test pass.
 
 Ship Phases 1–9 as the core deliverable (this is the 660 € scope in KV-2026-04); Phase 10 maps to the optional external-calendar/notification work; LS-8 (PWA) and Assessment 3's live availability feed are separate.
+
+---
+
+## Umsetzung Rollen, Montageteams & externe Kalender (Nov 2026)
+
+**Rollen (MongoDB statt Clerk-Metadata).** Clerk = nur Login. Rechte liegen am
+`User`-Dokument: `accessRights` (gleiches Vokabular wie bisher: `all:*`,
+`montage:*`, `all:submits`, `all:status`, `submit:*`) und `montageTeamId`.
+Server: `getCurrentUser()` / `requireUser()` / `requireAdmin()` in
+`apps/frontend/src/app/[locale]/api/dashboard/_auth.ts`, reine Logik in
+`packages/frontend/backend/dashboard/src/auth/access.ts`. Client: `useAccess()`
+(`/api/dashboard/me`). Beim ersten Request eines Users werden seine alten
+Clerk-`privateMetadata.accessRights` **einmalig** nach Mongo kopiert
+(`accessRightsSyncedAt`) — danach wirken Änderungen im Clerk-Dashboard nicht
+mehr; Rechte werden unter *Montagekalender → Teams & Anträge → Benutzer &
+Rechte* gepflegt.
+
+**Montageteam-Registrierung.** `/dashboard/montageteam`: eingeloggter User
+stellt Antrag (`MontageTeamApplication`). Admin gibt unter
+`/dashboard/montagekalender/verwaltung` frei (neues Team oder bestehendem
+zuordnen) oder lehnt ab. Mitgliedschaft (`User.montageTeamId`) gibt Zugang zum
+Kalender; `Team.active` steuert nur, ob das Team Kundentermine bekommt (neue
+Teams standardmäßig inaktiv). Monteure sehen nur ihr Team und dürfen nur eigene
+Tage blockieren; Planen/Verschieben/Stornieren bleibt Admin.
+
+**Kundenansicht.** `/dashboard/submits/[id]/montagekalender` liest über
+`GET /api/dashboard/submits/[id]/booking` (Leserecht = Admin, Mitglied oder
+verifizierte E-Mail der Anfrage).
+
+**Externe Kalender (Pos. 8).** Abhängigkeitsfrei über iCalendar
+(`scheduling/ics.ts`, `scheduling/externalCalendar.ts`):
+- Export: geheimer Feed pro Team `/{locale}/api/montage/ics/{token}.ics`
+  (Token rotierbar).
+- Import: geheime iCal-Adresse des Team-Kalenders → belegte Tage werden als
+  Blocks mit `source: "external"` gespiegelt (nur ganztägige Termine, falls
+  gewünscht). Trigger.dev-Schedule `montage-external-calendar-sync` alle 15 Min.;
+  zusätzlich „Jetzt synchronisieren“ im Dashboard.
+- **Deploy-Voraussetzung:** `MONGODB_URI` im Trigger.dev-Environment setzen und
+  `pnpm --filter frontend trigger:deploy` ausführen.

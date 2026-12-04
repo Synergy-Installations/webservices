@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { defineModel } from "../utils/defineModel";
 
 /**
  * The heart of the scheduling system. Exactly one document exists per
@@ -17,6 +18,8 @@ export interface TeamDayOccupancyInterface extends Document<string> {
   holdId?: mongoose.Types.ObjectId; // groups a hold's day-docs
   expiresAt?: Date; // ONLY on type "hold" → drives the TTL
   reason?: string; // for block (e.g. "Urlaub")
+  /** For blocks: entered in the dashboard, or synced from the team's calendar. */
+  source?: "manual" | "external";
 }
 
 const TeamDayOccupancySchema = new Schema<TeamDayOccupancyInterface>({
@@ -36,6 +39,11 @@ const TeamDayOccupancySchema = new Schema<TeamDayOccupancyInterface>({
   holdId: { type: Schema.Types.ObjectId, required: false },
   expiresAt: { type: Date, required: false },
   reason: { type: String, required: false },
+  source: {
+    type: String,
+    enum: ["manual", "external"],
+    required: false,
+  },
 });
 
 // Correctness backbone: a team-day can be claimed at most once.
@@ -52,5 +60,7 @@ TeamDayOccupancySchema.index({ holdId: 1 });
 TeamDayOccupancySchema.index({ bookingId: 1 });
 TeamDayOccupancySchema.index({ inquiryId: 1 });
 
-export default mongoose.models.TeamDayOccupancy ||
-  mongoose.model("TeamDayOccupancy", TeamDayOccupancySchema);
+export default defineModel<TeamDayOccupancyInterface>(
+  "TeamDayOccupancy",
+  TeamDayOccupancySchema
+);

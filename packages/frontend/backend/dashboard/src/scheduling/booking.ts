@@ -1,12 +1,16 @@
 import mongoose from "mongoose";
-import Team from "../db/models/team";
 import TeamDayOccupancy from "../db/models/teamDayOccupancy";
 import Booking from "../db/models/booking";
 import Submit from "../db/models/submit";
 import { getConfig } from "./config";
 import { calendarDays, leadTimeWeeks } from "./rules";
-import { addDays, isWorkingDay, nextWorkingDay } from "./dates";
-import { placementsForStart } from "./availability";
+import { addDays, isWorkingDay, nextWorkingDay, todayKey } from "./dates";
+import {
+  earliestStart,
+  loadCandidateTeams,
+  placementsForStart,
+} from "./availability";
+import Team from "../db/models/team";
 import { extractSubmitFields } from "./submitFields";
 
 const { ObjectId } = mongoose.Types;
@@ -15,7 +19,8 @@ export type ConflictCode =
   | "SLOT_TAKEN"
   | "HOLD_EXPIRED"
   | "TARGET_TEAM_BUSY"
-  | "ALREADY_BOOKED";
+  | "ALREADY_BOOKED"
+  | "OUTSIDE_WINDOW";
 
 /** Raised on a scheduling conflict; API routes map this to HTTP 409. */
 export class ConflictError extends Error {
@@ -60,13 +65,17 @@ export async function createHold({
   teamCount = 1,
   kWp,
   components = [],
+  teamIds,
 }: {
   inquiryId: string;
   startDate: string;
   teamCount?: number;
   kWp: number;
   components?: string[];
+  /** Explicit Montagefirma(s) chosen by an admin; see AvailabilityInput. */
+  teamIds?: string[];
 }): Promise<HoldResult> {
+  if (teamIds?.length) teamCount = teamIds.length;
   const cfg = await getConfig();
   const span = calendarDays(kWp, teamCount, cfg);
   const s0 = nextWorkingDay(startDate, cfg);
@@ -77,7 +86,7 @@ export async function createHold({
     let assigned: mongoose.Types.ObjectId[] = [];
     let allDays: string[] = [];
     await withTransaction(async (session) => {
-      const teams = await Team.find({ active: true }).session(session).lean();
+      const teams = await loadCandidateTeams(teamIds, session);
       // Load each candidate team's occupancy over a generous window so the
       // gap-aware placement can skip busy days. Days past the window read as free;
       // the unique {teamId,dateKey} index is the final guard on any real overlap.
@@ -92,7 +101,9 @@ export async function createHold({
       if (placements.length < teamCount) throw new ConflictError("SLOT_TAKEN");
       const chosen = placements.slice(0, teamCount);
       assigned = chosen.map((p) => new ObjectId(p.teamId));
-      allDays = Array.from(new Set(chosen.flatMap((p) => p.workingDays))).sort();
+      allDays = Array.from(
+        new Set(chosen.flatMap((p) => p.workingDays))
+      ).sort();
 
       const docs = chosen.flatMap((p) =>
         p.workingDays.map((dateKey) => ({
@@ -139,57 +150,60 @@ export async function confirmBooking({
 }): Promise<{ bookingId: mongoose.Types.ObjectId }> {
   try {
     return await withTransaction(async (session) => {
-    const occ = await TeamDayOccupancy.find({
-      holdId: new ObjectId(holdId),
-      type: "hold",
-    })
-      .session(session)
-      .lean();
-    if (occ.length === 0) throw new ConflictError("HOLD_EXPIRED");
+      const occ = await TeamDayOccupancy.find({
+        holdId: new ObjectId(holdId),
+        type: "hold",
+      })
+        .session(session)
+        .lean();
+      if (occ.length === 0) throw new ConflictError("HOLD_EXPIRED");
 
-    const bookingId = new ObjectId();
-    const teamIds = Array.from(
-      new Set(occ.map((o: any) => String(o.teamId)))
-    ).map((id) => new ObjectId(id));
-    const days = Array.from(
-      new Set(occ.map((o: any) => o.dateKey as string))
-    ).sort();
+      const bookingId = new ObjectId();
+      const teamIds = Array.from(
+        new Set(occ.map((o: any) => String(o.teamId)))
+      ).map((id) => new ObjectId(id));
+      const days = Array.from(
+        new Set(occ.map((o: any) => o.dateKey as string))
+      ).sort();
 
-    await TeamDayOccupancy.updateMany(
-      { holdId: new ObjectId(holdId) },
-      { $set: { type: "booking", bookingId }, $unset: { expiresAt: "", holdId: "" } },
-      { session }
-    );
-
-    await Booking.create(
-      [
+      await TeamDayOccupancy.updateMany(
+        { holdId: new ObjectId(holdId) },
         {
-          _id: bookingId,
-          inquiryId: occ[0].inquiryId,
-          teamIds,
-          startDate: days[0],
-          endDate: days[days.length - 1],
-          workingDays: days,
-          durationDays: days.length,
-          teamCount: snapshot.teamCount,
-          leadTimeWeeks: snapshot.leadTimeWeeks,
-          status: "confirmed",
-          customerName: snapshot.customerName,
-          phone: snapshot.phone,
-          email: snapshot.email,
-          address: snapshot.address,
-          kWp: snapshot.kWp,
-          components: snapshot.components,
-          documentsUrl: snapshot.documentsUrl,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          createdBy: snapshot.createdBy,
+          $set: { type: "booking", bookingId },
+          $unset: { expiresAt: "", holdId: "" },
         },
-      ],
-      { session }
-    );
+        { session }
+      );
 
-    return { bookingId };
+      await Booking.create(
+        [
+          {
+            _id: bookingId,
+            inquiryId: occ[0].inquiryId,
+            teamIds,
+            startDate: days[0],
+            endDate: days[days.length - 1],
+            workingDays: days,
+            durationDays: days.length,
+            teamCount: snapshot.teamCount,
+            leadTimeWeeks: snapshot.leadTimeWeeks,
+            status: "confirmed",
+            customerName: snapshot.customerName,
+            phone: snapshot.phone,
+            email: snapshot.email,
+            address: snapshot.address,
+            kWp: snapshot.kWp,
+            components: snapshot.components,
+            documentsUrl: snapshot.documentsUrl,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            createdBy: snapshot.createdBy,
+          },
+        ],
+        { session }
+      );
+
+      return { bookingId };
     });
   } catch (e: any) {
     // Partial-unique {inquiryId} where status:"confirmed" — this Submit already
@@ -209,18 +223,34 @@ export async function scheduleSubmit({
   submitId,
   startDate,
   teamCount = 1,
+  teamIds,
   createdBy,
+  enforceBookingWindow = false,
 }: {
   submitId: string;
   startDate: string;
   teamCount?: number;
+  teamIds?: string[];
   createdBy?: string;
+  /** Public funnel: enforce lead time / horizon / working day server-side. */
+  enforceBookingWindow?: boolean;
 }): Promise<{ bookingId: mongoose.Types.ObjectId }> {
+  if (teamIds?.length) teamCount = teamIds.length;
   const submit = await Submit.findById(submitId).lean();
   if (!submit) throw new Error("SUBMIT_NOT_FOUND");
 
   const fields = extractSubmitFields(submit);
   const cfg = await getConfig();
+
+  if (enforceBookingWindow) {
+    assertInBookingWindow(startDate, fields.components, cfg);
+  }
+
+  // Fail fast — otherwise the hold below would be created and then linger
+  // (blocking the days for holdTtlMinutes) when confirm hits ALREADY_BOOKED.
+  if (await Booking.exists({ inquiryId: submitId, status: "confirmed" })) {
+    throw new ConflictError("ALREADY_BOOKED");
+  }
 
   const hold = await createHold({
     inquiryId: submitId,
@@ -228,22 +258,61 @@ export async function scheduleSubmit({
     teamCount,
     kWp: fields.kWp,
     components: fields.components,
+    teamIds,
   });
 
-  return confirmBooking({
-    holdId: String(hold.holdId),
-    snapshot: {
-      teamCount,
-      leadTimeWeeks: leadTimeWeeks(fields.components, cfg),
-      customerName: fields.customerName,
-      phone: fields.phone,
-      email: fields.email,
-      address: fields.address,
-      kWp: fields.kWp,
-      components: fields.components,
-      createdBy,
-    },
+  try {
+    return await confirmBooking({
+      holdId: String(hold.holdId),
+      snapshot: {
+        teamCount,
+        leadTimeWeeks: leadTimeWeeks(fields.components, cfg),
+        customerName: fields.customerName,
+        phone: fields.phone,
+        email: fields.email,
+        address: fields.address,
+        kWp: fields.kWp,
+        components: fields.components,
+        createdBy,
+      },
+    });
+  } catch (e) {
+    // Free the days right away instead of waiting for the TTL to expire.
+    await releaseHold(String(hold.holdId)).catch(() => undefined);
+    throw e;
+  }
+}
+
+/** Delete the (still unconfirmed) day-docs of a hold. */
+export async function releaseHold(holdId: string): Promise<void> {
+  await TeamDayOccupancy.deleteMany({
+    holdId: new ObjectId(holdId),
+    type: "hold",
   });
+}
+
+/**
+ * Customer bookings must respect the Regelwerk: a real date-key, a working
+ * day, not before the lead time and not beyond the horizon. (The picker only
+ * offers such days, but the public endpoint must not trust the client.)
+ */
+export function assertInBookingWindow(
+  startDate: string,
+  components: string[],
+  cfg: Awaited<ReturnType<typeof getConfig>>
+): void {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
+    throw new ConflictError("OUTSIDE_WINDOW");
+  }
+  const earliest = nextWorkingDay(earliestStart(components, cfg), cfg);
+  const latest = addDays(todayKey(), cfg.horizonDays);
+  if (
+    !isWorkingDay(startDate, cfg) ||
+    startDate < earliest ||
+    startDate > latest
+  ) {
+    throw new ConflictError("OUTSIDE_WINDOW");
+  }
 }
 
 /** The current confirmed booking for an inquiry, or null. */
@@ -263,13 +332,16 @@ export async function rescheduleSubmit({
   submitId,
   startDate,
   teamCount = 1,
+  teamIds,
   createdBy,
 }: {
   submitId: string;
   startDate: string;
   teamCount?: number;
+  teamIds?: string[];
   createdBy?: string;
 }): Promise<{ bookingId: mongoose.Types.ObjectId }> {
+  if (teamIds?.length) teamCount = teamIds.length;
   const submit = await Submit.findById(submitId).lean();
   if (!submit) throw new Error("SUBMIT_NOT_FOUND");
 
@@ -300,7 +372,7 @@ export async function rescheduleSubmit({
       // 2) Recompute the gap-aware placement for the new span and book it. The
       // existing booking's days were just freed above, so re-booking onto
       // overlapping days works. Teams fill the gaps around any other bookings.
-      const teams = await Team.find({ active: true }).session(session).lean();
+      const teams = await loadCandidateTeams(teamIds, session);
       const occ = await TeamDayOccupancy.find({
         dateKey: { $gte: s0, $lte: addDays(s0, span * 4 + 60) },
       })
@@ -362,9 +434,7 @@ export async function rescheduleSubmit({
 }
 
 /** Cancel a booking and free its team-days (delete the occupancy docs). */
-export async function cancelBooking(
-  bookingId: string
-): Promise<{ ok: true }> {
+export async function cancelBooking(bookingId: string): Promise<{ ok: true }> {
   return withTransaction(async (session) => {
     const booking = await Booking.findById(bookingId).session(session);
     if (!booking) throw new Error("BOOKING_NOT_FOUND");
@@ -376,6 +446,46 @@ export async function cancelBooking(
       { session }
     );
     return { ok: true };
+  });
+}
+
+/**
+ * Delete a Submit together with everything it occupies in the
+ * Montagekalender: its bookings (confirmed and cancelled — they carry the
+ * customer's contact data) and all team-day docs (booking days and open
+ * holds), so the days become bookable again. One transaction, so a failure
+ * never leaves orphaned slots or a half-deleted inquiry.
+ */
+export async function deleteSubmitWithBookings(submitId: string): Promise<{
+  deletedSubmit: number;
+  deletedBookings: number;
+  freedDays: number;
+}> {
+  return withTransaction(async (session) => {
+    const inquiryId = new ObjectId(submitId);
+    const bookings = await Booking.find({ inquiryId })
+      .select({ _id: 1 })
+      .session(session)
+      .lean();
+    const bookingIds = bookings.map((b: any) => b._id);
+
+    const occ = await TeamDayOccupancy.deleteMany(
+      {
+        $or: [
+          { inquiryId },
+          ...(bookingIds.length ? [{ bookingId: { $in: bookingIds } }] : []),
+        ],
+      },
+      { session }
+    );
+    const bk = await Booking.deleteMany({ inquiryId }, { session });
+    const sub = await Submit.deleteOne({ _id: inquiryId }, { session });
+
+    return {
+      deletedSubmit: sub.deletedCount ?? 0,
+      deletedBookings: bk.deletedCount ?? 0,
+      freedDays: occ.deletedCount ?? 0,
+    };
   });
 }
 
@@ -395,10 +505,27 @@ export async function reassignBooking({
   try {
     return await withTransaction(async (session) => {
       const booking = await Booking.findById(bookingId).session(session);
-      if (!booking) throw new Error("BOOKING_NOT_FOUND");
+      if (!booking || booking.status !== "confirmed") {
+        throw new Error("BOOKING_NOT_FOUND");
+      }
+      const teamIdsNow = booking.teamIds.map(String);
+      if (!teamIdsNow.includes(String(fromTeamId))) {
+        throw new Error("FROM_TEAM_NOT_IN_BOOKING");
+      }
+      if (fromTeamId === toTeamId) return { ok: true as const };
+      // Two-team job: moving onto the other team would merge both onto one.
+      if (teamIdsNow.includes(String(toTeamId))) {
+        throw new ConflictError("TARGET_TEAM_BUSY");
+      }
+      if (!(await Team.exists({ _id: toTeamId }).session(session))) {
+        throw new Error("TEAM_NOT_FOUND");
+      }
 
       await TeamDayOccupancy.updateMany(
-        { bookingId: new ObjectId(bookingId), teamId: new ObjectId(fromTeamId) },
+        {
+          bookingId: new ObjectId(bookingId),
+          teamId: new ObjectId(fromTeamId),
+        },
         { $set: { teamId: new ObjectId(toTeamId) } },
         { session }
       );
@@ -438,9 +565,17 @@ export async function createBlock({
       dateKey,
       type: "block" as const,
       reason,
+      source: "manual" as const,
     }));
-    const res = await TeamDayOccupancy.insertMany(docs, { ordered: true });
-    return { created: res.length };
+    // All-or-nothing: a single taken day must not leave half the range blocked.
+    const created = await withTransaction(async (session) => {
+      const res = await TeamDayOccupancy.insertMany(docs, {
+        ordered: true,
+        session,
+      });
+      return res.length;
+    });
+    return { created };
   } catch (e: any) {
     if (e?.code === 11000) throw new ConflictError("SLOT_TAKEN");
     throw e;
@@ -448,9 +583,7 @@ export async function createBlock({
 }
 
 /** Remove a single block occupancy doc by its id. */
-export async function deleteBlock(
-  occupancyId: string
-): Promise<{ ok: true }> {
+export async function deleteBlock(occupancyId: string): Promise<{ ok: true }> {
   await TeamDayOccupancy.deleteOne({
     _id: new ObjectId(occupancyId),
     type: "block",

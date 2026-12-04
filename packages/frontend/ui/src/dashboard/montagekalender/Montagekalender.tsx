@@ -1,12 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Calendar,
-  dateFnsLocalizer,
-  Views,
-  View,
-} from "react-big-calendar";
+import { Calendar, dateFnsLocalizer, Views, View } from "react-big-calendar";
 import {
   format,
   parse,
@@ -17,7 +12,18 @@ import {
   endOfMonth,
 } from "date-fns";
 import { de } from "date-fns/locale";
-import { X, CalendarPlus, Ban, MapPin, FileText, Info } from "lucide-react";
+import {
+  X,
+  CalendarPlus,
+  Ban,
+  MapPin,
+  FileText,
+  Info,
+  Link2,
+} from "lucide-react";
+import { CalendarSyncModal } from "./CalendarSyncModal";
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetSubmitsQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { extractSubmitFields } from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
 import {
@@ -70,12 +76,54 @@ interface CalEvent {
 export interface MontagekalenderProps {}
 
 export const Montagekalender = (props: MontagekalenderProps) => {
+  const access = useAccess();
+  if (access.isLoading) {
+    return <p className="mt-16 p-4 text-sm text-gray-400">Wird geladen…</p>;
+  }
+  if (!access.canViewMontageCalendar) {
+    return (
+      <div className="mx-auto mt-16 max-w-lg p-4 text-sm text-gray-600">
+        <h1 className="mb-2 text-2xl font-bold text-gray-900">
+          Montagekalender
+        </h1>
+        Der Montagekalender ist nur für Administratoren und freigegebene
+        Montageteams sichtbar.{" "}
+        <Link
+          href="/dashboard/montageteam"
+          className="text-synergy-light-blue hover:underline"
+        >
+          Als Montageteam registrieren
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <MontagekalenderView
+      isAdmin={access.isMontageAdmin}
+      ownTeamName={access.me?.montageTeam?.name}
+      ownTeamInactive={
+        !access.isMontageAdmin && access.me?.montageTeam?.active === false
+      }
+    />
+  );
+};
+
+function MontagekalenderView({
+  isAdmin,
+  ownTeamName,
+  ownTeamInactive,
+}: {
+  isAdmin: boolean;
+  ownTeamName?: string;
+  ownTeamInactive?: boolean;
+}) {
   const [view, setView] = useState<View>(Views.MONTH);
   const [date, setDate] = useState<Date>(new Date());
   const [teamFilter, setTeamFilter] = useState<string>("all");
   const [selected, setSelected] = useState<CalEvent | null>(null);
   const [planOpen, setPlanOpen] = useState(false);
   const [blockOpen, setBlockOpen] = useState(false);
+  const [syncOpen, setSyncOpen] = useState(false);
 
   // Visible range (from/to as date-keys) for the calendar query — derived from
   // the current date + view so it is correct on first render (react-big-calendar
@@ -133,7 +181,12 @@ export const Montagekalender = (props: MontagekalenderProps) => {
     for (const bl of data.blocks as any[]) {
       out.push({
         id: `block-${bl._id}`,
-        title: bl.reason ? `Blockiert: ${bl.reason}` : "Blockiert",
+        title:
+          bl.source === "external"
+            ? "Blockiert (eigener Kalender)"
+            : bl.reason
+              ? `Blockiert: ${bl.reason}`
+              : "Blockiert",
         start: keyToDate(bl.dateKey, 8),
         end: keyToDate(bl.dateKey, 16),
         resourceId: String(bl.teamId),
@@ -163,20 +216,37 @@ export const Montagekalender = (props: MontagekalenderProps) => {
   return (
     <div className="flex flex-col gap-3 p-4 mt-12">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Montagekalender</h1>
+        <h1 className="text-2xl font-bold">
+          Montagekalender
+          {!isAdmin && ownTeamName && (
+            <span className="ml-2 text-base font-normal text-gray-500">
+              · {ownTeamName}
+            </span>
+          )}
+        </h1>
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={teamFilter}
-            onChange={(e) => setTeamFilter(e.target.value)}
-            className="rounded-lg border border-synergy-light-grey px-3 py-2 text-sm"
+          {isAdmin && (
+            <select
+              value={teamFilter}
+              onChange={(e) => setTeamFilter(e.target.value)}
+              className="rounded-lg border border-synergy-light-grey px-3 py-2 text-sm"
+            >
+              <option value="all">Alle Teams</option>
+              {teams.map((t: any) => (
+                <option key={t._id} value={String(t._id)}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <button
+            type="button"
+            onClick={() => setSyncOpen(true)}
+            disabled={teams.length === 0}
+            className="inline-flex items-center gap-1 rounded-lg border border-synergy-light-grey px-3 py-2 text-sm font-medium text-gray-700 hover:bg-synergy-light-grey disabled:opacity-50"
           >
-            <option value="all">Alle Teams</option>
-            {teams.map((t: any) => (
-              <option key={t._id} value={String(t._id)}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+            <Link2 className="h-4 w-4" /> Kalender verbinden
+          </button>
           <button
             type="button"
             onClick={() => setBlockOpen(true)}
@@ -184,20 +254,30 @@ export const Montagekalender = (props: MontagekalenderProps) => {
           >
             <Ban className="h-4 w-4" /> Blockieren
           </button>
-          <button
-            type="button"
-            onClick={() => setPlanOpen(true)}
-            className="inline-flex items-center gap-1 rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white hover:bg-synergy-light-blue/90"
-          >
-            <CalendarPlus className="h-4 w-4" /> Termin planen
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setPlanOpen(true)}
+              className="inline-flex items-center gap-1 rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white hover:bg-synergy-light-blue/90"
+            >
+              <CalendarPlus className="h-4 w-4" /> Termin planen
+            </button>
+          )}
         </div>
       </div>
 
       {!teamsLoaded && (
         <p className="text-xs text-gray-400">Teams werden geladen…</p>
       )}
-      {teamsLoaded && teams.length === 0 && <TeamBootstrap />}
+      {isAdmin && teamsLoaded && teams.length === 0 && <TeamBootstrap />}
+
+      {ownTeamInactive && (
+        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+          Ihr Team ist noch nicht für Kundenbuchungen freigeschaltet. Tragen Sie
+          bitte zuerst Ihre Abwesenheiten ein („Blockieren“ oder „Kalender
+          verbinden“) – das Büro schaltet Sie danach frei.
+        </p>
+      )}
 
       {teams.length > 0 && <Legend teams={teams} />}
 
@@ -246,15 +326,23 @@ export const Montagekalender = (props: MontagekalenderProps) => {
       )}
 
       {selected && (
-        <JobCard event={selected} teams={teams} onClose={() => setSelected(null)} />
+        <JobCard
+          event={selected}
+          teams={teams}
+          isAdmin={isAdmin}
+          onClose={() => setSelected(null)}
+        />
       )}
-      {planOpen && <PlanModal onClose={() => setPlanOpen(false)} />}
+      {isAdmin && planOpen && <PlanModal onClose={() => setPlanOpen(false)} />}
+      {syncOpen && (
+        <CalendarSyncModal teams={teams} onClose={() => setSyncOpen(false)} />
+      )}
       {blockOpen && (
         <BlockModal teams={teams} onClose={() => setBlockOpen(false)} />
       )}
     </div>
   );
-};
+}
 
 /* ---------- Colour legend ---------- */
 function Legend({ teams }: { teams: any[] }) {
@@ -288,7 +376,13 @@ const RICHTWERT_NOTE =
   "Vorlaufzeit nach Materialumfang) bemessen. Abweichungen sind in beide " +
   "Richtungen möglich (z. B. Wetter, unvorhergesehene Einflüsse).";
 
-function WhyInfo({ earliestStart, leadTimeWeeks }: { earliestStart?: string; leadTimeWeeks?: number }) {
+function WhyInfo({
+  earliestStart,
+  leadTimeWeeks,
+}: {
+  earliestStart?: string;
+  leadTimeWeeks?: number;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <span className="relative inline-flex">
@@ -360,10 +454,12 @@ function TeamBootstrap() {
 function JobCard({
   event,
   teams,
+  isAdmin,
   onClose,
 }: {
   event: CalEvent;
   teams: any[];
+  isAdmin: boolean;
   onClose: () => void;
 }) {
   const [cancelBooking, { isLoading: cancelling }] = useCancelBookingMutation();
@@ -378,17 +474,25 @@ function JobCard({
         <Row label="Team" value={teamName(teams, bl.teamId)} />
         <Row label="Tag" value={bl.dateKey} />
         {bl.reason && <Row label="Grund" value={bl.reason} />}
-        <button
-          type="button"
-          disabled={deletingBlock}
-          onClick={async () => {
-            await deleteBlock(String(bl._id));
-            onClose();
-          }}
-          className="mt-3 w-full rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
-        >
-          Blockierung aufheben
-        </button>
+        {bl.source === "external" ? (
+          <p className="mt-3 text-xs text-gray-500">
+            Dieser Tag kommt aus dem verbundenen Kalender des Teams. Zum
+            Freigeben den Termin dort löschen – die Änderung wird automatisch
+            übernommen.
+          </p>
+        ) : (
+          <button
+            type="button"
+            disabled={deletingBlock}
+            onClick={async () => {
+              await deleteBlock(String(bl._id));
+              onClose();
+            }}
+            className="mt-3 w-full rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+          >
+            Blockierung aufheben
+          </button>
+        )}
       </Panel>
     );
   }
@@ -435,7 +539,7 @@ function JobCard({
       )}
       <Row label="Team" value={teamName(teams, currentTeamId)} />
 
-      {otherTeams.length > 0 && (
+      {isAdmin && otherTeams.length > 0 && (
         <div className="mt-3">
           <label className="text-xs font-medium text-gray-500">
             Team neu zuweisen
@@ -477,17 +581,20 @@ function JobCard({
         </div>
       )}
 
-      <button
-        type="button"
-        disabled={cancelling}
-        onClick={async () => {
-          await cancelBooking(String(b._id));
-          onClose();
-        }}
-        className="mt-3 w-full rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
-      >
-        Termin stornieren
-      </button>
+      {isAdmin && (
+        <button
+          type="button"
+          disabled={cancelling}
+          onClick={async () => {
+            if (!window.confirm("Montagetermin wirklich stornieren?")) return;
+            await cancelBooking(String(b._id));
+            onClose();
+          }}
+          className="mt-3 w-full rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+        >
+          Termin stornieren
+        </button>
+      )}
     </Panel>
   );
 }
@@ -507,8 +614,18 @@ export function PlanModal({
   const submits = Array.isArray(submitsRes?.data) ? submitsRes.data : [];
   const [submitId, setSubmitId] = useState(lockedSubmitId ?? "");
   const [teamCount, setTeamCount] = useState(1);
+  // Montagefirma: "" = automatic (first free active team), else a team id.
+  const [teamA, setTeamA] = useState("");
+  const [teamB, setTeamB] = useState("");
+  const { data: teamsRes } = useGetTeamsQuery();
+  const allTeams: any[] = teamsRes?.data ?? [];
   const [fetchAvailability, { data: availRes, isFetching }] =
     useLazyGetAvailabilityQuery();
+
+  // Explicit choice only when every needed team is picked; mixed = invalid.
+  const picked = (teamCount === 2 ? [teamA, teamB] : [teamA]).filter(Boolean);
+  const teamChoiceIncomplete = picked.length > 0 && picked.length < teamCount;
+  const teamIds = picked.length === teamCount ? picked : undefined;
   const [schedule, { isLoading: scheduling }] = useScheduleBookingMutation();
   const [reschedule, { isLoading: rescheduling }] =
     useRescheduleBookingMutation();
@@ -537,11 +654,20 @@ export function PlanModal({
   );
 
   const runCheck = (id: string) => {
+    if (teamChoiceIncomplete) return;
     setError(null);
     setChangeMode(false);
     setVisibleCount(6);
-    fetchAvailability({ submitId: id, teamCount });
+    fetchAvailability({ submitId: id, teamCount, teamIds });
   };
+
+  // Re-check automatically when the team choice changes after a first check,
+  // so the listed days always belong to the selected Montagefirma.
+  const teamKey = `${teamCount}|${teamIds?.join(",") ?? ""}`;
+  useEffect(() => {
+    if (submitId && availRes) runCheck(submitId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [teamKey]);
 
   // Locked to a single submit (per-submit tab) → check on mount.
   useEffect(() => {
@@ -552,8 +678,8 @@ export function PlanModal({
   const pickSlot = async (startDate: string) => {
     setError(null);
     const res: any = existingBooking
-      ? await reschedule({ submitId, startDate, teamCount })
-      : await schedule({ submitId, startDate, teamCount });
+      ? await reschedule({ submitId, startDate, teamCount, teamIds })
+      : await schedule({ submitId, startDate, teamCount, teamIds });
     if (res?.error) {
       const code = res.error?.data?.error;
       setError(
@@ -561,9 +687,11 @@ export function PlanModal({
           ? "Dieser Termin wurde soeben vergeben. Bitte neu prüfen."
           : code === "ALREADY_BOOKED"
             ? "Diese Anfrage hat bereits einen Termin. Bitte neu laden."
-            : "Planung fehlgeschlagen."
+            : code === "TEAM_NOT_FOUND" || code === "INVALID_TEAMS"
+              ? "Die gewählte Montagefirma gibt es nicht mehr. Bitte neu wählen."
+              : "Planung fehlgeschlagen."
       );
-      fetchAvailability({ submitId, teamCount });
+      fetchAvailability({ submitId, teamCount, teamIds });
     } else {
       onClose();
     }
@@ -597,25 +725,50 @@ export function PlanModal({
         </>
       )}
 
-      <div className="mb-3 flex items-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         <label className="text-xs font-medium text-gray-500">Teams</label>
         <select
           value={teamCount}
-          onChange={(e) => setTeamCount(Number(e.target.value))}
+          onChange={(e) => {
+            setTeamCount(Number(e.target.value));
+            setTeamB("");
+          }}
           className="rounded-lg border border-synergy-light-grey px-2 py-1 text-sm"
         >
           <option value={1}>1 Team</option>
           <option value={2}>2 Teams (halbe Dauer)</option>
         </select>
+        <TeamSelect
+          teams={allTeams}
+          value={teamA}
+          exclude={teamB}
+          onChange={setTeamA}
+          label={teamCount === 2 ? "Montagefirma 1" : "Montagefirma"}
+        />
+        {teamCount === 2 && (
+          <TeamSelect
+            teams={allTeams}
+            value={teamB}
+            exclude={teamA}
+            onChange={setTeamB}
+            label="Montagefirma 2"
+          />
+        )}
         <button
           type="button"
-          disabled={!submitId || isFetching}
+          disabled={!submitId || isFetching || teamChoiceIncomplete}
           onClick={() => runCheck(submitId)}
           className="ml-auto rounded-lg border border-synergy-light-grey px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-synergy-light-grey disabled:opacity-50"
         >
           Verfügbarkeit prüfen
         </button>
       </div>
+
+      {teamChoiceIncomplete && (
+        <p className="mb-2 text-xs text-amber-700">
+          Bitte beide Montagefirmen wählen oder beide auf „Automatisch“ lassen.
+        </p>
+      )}
 
       {fields && (
         <div className="mb-2 flex items-center justify-between">
@@ -718,15 +871,45 @@ export function PlanModal({
   );
 }
 
-/* ---------- Block creation modal ---------- */
-function BlockModal({
+/* ---------- Montagefirma picker for the plan modal ---------- */
+function TeamSelect({
   teams,
-  onClose,
+  value,
+  exclude,
+  onChange,
+  label,
 }: {
   teams: any[];
-  onClose: () => void;
+  value: string;
+  exclude?: string;
+  onChange: (teamId: string) => void;
+  label: string;
 }) {
-  const [teamId, setTeamId] = useState("");
+  return (
+    <select
+      value={value}
+      aria-label={label}
+      onChange={(e) => onChange(e.target.value)}
+      className="rounded-lg border border-synergy-light-grey px-2 py-1 text-sm"
+    >
+      <option value="">{label}: Automatisch</option>
+      {teams
+        .filter((t) => !exclude || String(t._id) !== exclude)
+        .map((t) => (
+          <option key={t._id} value={String(t._id)}>
+            {t.name}
+            {t.active === false ? " (nicht aktiv)" : ""}
+          </option>
+        ))}
+    </select>
+  );
+}
+
+/* ---------- Block creation modal ---------- */
+function BlockModal({ teams, onClose }: { teams: any[]; onClose: () => void }) {
+  const [teamId, setTeamId] = useState(
+    teams.length === 1 ? String(teams[0]._id) : ""
+  );
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [reason, setReason] = useState("");
@@ -784,7 +967,9 @@ function BlockModal({
             setError(
               res.error?.data?.error === "SLOT_TAKEN"
                 ? "Ein Tag im Zeitraum ist bereits belegt."
-                : "Blockieren fehlgeschlagen."
+                : res.error?.data?.error === "range too long"
+                  ? "Maximal ein Jahr auf einmal blockieren."
+                  : "Blockieren fehlgeschlagen."
             );
           } else {
             onClose();

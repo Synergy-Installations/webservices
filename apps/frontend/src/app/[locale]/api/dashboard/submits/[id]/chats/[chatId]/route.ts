@@ -7,6 +7,7 @@ import User from "@com.synergy/frontend-backend-dashboard/user";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Chat from "@com.synergy/frontend-backend-dashboard/chat";
+import { getAccessContextForUserId } from "../../../../_auth";
 
 export async function GET(
   req: NextRequest,
@@ -52,9 +53,8 @@ export async function GET(
     } else if (userId) {
       const client = await clerkClient();
       const user = await client.users.getUser(userId);
-      const accessRights = user.privateMetadata?.accessRights as
-        | string[]
-        | undefined;
+      const accessRights = (await getAccessContextForUserId(user.id))
+        .accessRights;
 
       if (
         accessRights?.includes("all:*") ||
@@ -199,9 +199,8 @@ export async function PUT(
 
   try {
     const body = await req.json();
-    const accessRights = user.privateMetadata?.accessRights as
-      | string[]
-      | undefined;
+    const accessRights = (await getAccessContextForUserId(user.id))
+      .accessRights;
 
     // User has all access rights
     if (

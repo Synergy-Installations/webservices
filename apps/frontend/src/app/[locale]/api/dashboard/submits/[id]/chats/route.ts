@@ -10,6 +10,7 @@ import Chat, {
   ChatInterface,
 } from "@com.synergy/frontend-backend-dashboard/chat";
 import { GetChatsInterface } from "@com.synergy/frontend-backend-dashboard/chat";
+import { getAccessContextForUserId } from "../../../_auth";
 
 export async function GET(
   req: NextRequest,
@@ -73,9 +74,8 @@ export async function GET(
     } else if (userId) {
       const client = await clerkClient();
       const user = await client.users.getUser(userId);
-      const accessRights = user.privateMetadata?.accessRights as
-        | string[]
-        | undefined;
+      const accessRights = (await getAccessContextForUserId(user.id))
+        .accessRights;
 
       if (
         accessRights?.includes("all:*") ||
@@ -141,9 +141,8 @@ export async function POST(
 
   const body: Partial<ChatInterface> = await req.json();
   try {
-    const accessRights = user.privateMetadata?.accessRights as
-      | string[]
-      | undefined;
+    const accessRights = (await getAccessContextForUserId(user.id))
+      .accessRights;
 
     // User has all access or message rights
     if (

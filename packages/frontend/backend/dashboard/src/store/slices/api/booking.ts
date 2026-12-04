@@ -35,18 +35,40 @@ type AvailabilityResponse = {
 
 export const bookingApi = api.injectEndpoints({
   endpoints: (build) => ({
+    /** Read-only booking of one Submit — for customers, members and admins. */
+    getSubmitBooking: build.query<
+      { success: boolean; data: ExistingBooking | null },
+      string
+    >({
+      query: (submitId) => ({ url: `dashboard/submits/${submitId}/booking` }),
+      extraOptions: { maxRetries: 0 },
+      providesTags: (_r, _e, submitId) => [
+        { type: "Bookings", id: "LIST" },
+        { type: "Bookings", id: `submit-${submitId}` },
+      ],
+    }),
     getAvailability: build.query<
       AvailabilityResponse,
-      { submitId: string; teamCount?: number }
+      { submitId: string; teamCount?: number; teamIds?: string[] }
     >({
-      query: ({ submitId, teamCount }) => ({
+      query: ({ submitId, teamCount, teamIds }) => ({
         url: "dashboard/montage/availability",
-        params: teamCount ? { submitId, teamCount } : { submitId },
+        params: {
+          submitId,
+          ...(teamCount ? { teamCount } : {}),
+          // Explicit Montagefirma(s); omitted = automatic choice.
+          ...(teamIds?.length ? { teamIds: teamIds.join(",") } : {}),
+        },
       }),
     }),
     scheduleBooking: build.mutation<
       any,
-      { submitId: string; startDate: string; teamCount?: number }
+      {
+        submitId: string;
+        startDate: string;
+        teamCount?: number;
+        teamIds?: string[];
+      }
     >({
       query: (body) => ({
         url: "dashboard/montage/bookings/schedule",
@@ -60,7 +82,12 @@ export const bookingApi = api.injectEndpoints({
     }),
     rescheduleBooking: build.mutation<
       any,
-      { submitId: string; startDate: string; teamCount?: number }
+      {
+        submitId: string;
+        startDate: string;
+        teamCount?: number;
+        teamIds?: string[];
+      }
     >({
       query: (body) => ({
         url: "dashboard/montage/bookings/reschedule",
@@ -115,6 +142,7 @@ export const bookingApi = api.injectEndpoints({
 });
 
 export const {
+  useGetSubmitBookingQuery,
   useGetAvailabilityQuery,
   useLazyGetAvailabilityQuery,
   useScheduleBookingMutation,

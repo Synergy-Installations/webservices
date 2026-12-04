@@ -1,41 +1,43 @@
 import { NextRequest } from "next/server";
-import { getAuth, clerkClient } from "@clerk/nextjs/server";
-import { isMontageAdmin } from "@com.synergy/frontend-backend-dashboard/montageAuth";
+import { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
+import { getCurrentUser, json } from "../_auth";
+
+export { json };
 
 export interface MontageAdmin {
   userId: string;
 }
 
 /**
- * Fine-grained authorization gate for the Montagekalender admin API. Mirrors
- * the check in the submits route: reads the Clerk user's `privateMetadata.
- * accessRights` server-side. Returns the admin's userId, or a ready-to-return
- * error Response when the caller is unauthenticated / not an admin.
+ * Montagekalender admin gate (planning, rescheduling, team management).
+ * Rights come from MongoDB ("all:*" or "montage:*"), see ../_auth.ts.
  */
 export async function requireMontageAdmin(
   req: NextRequest
-): Promise<{ admin: MontageAdmin } | { error: Response }> {
-  const { userId } = getAuth(req);
-  if (!userId) {
+): Promise<{ admin: MontageAdmin; ctx: AccessContext } | { error: Response }> {
+  const ctx = await getCurrentUser(req);
+  if (!ctx) {
     return { error: json({ success: false, error: "Unauthorized" }, 401) };
   }
-
-  const client = await clerkClient();
-  const user = await client.users.getUser(userId);
-  const accessRights = user.privateMetadata?.accessRights as
-    | string[]
-    | undefined;
-
-  if (!isMontageAdmin(accessRights)) {
+  if (!ctx.isMontageAdmin) {
     return { error: json({ success: false, error: "Forbidden" }, 403) };
   }
-
-  return { admin: { userId } };
+  return { admin: { userId: ctx.userId }, ctx };
 }
 
-export function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
+/**
+ * Gate for everything an approved Monteur may also do (view the calendar of
+ * their own team, block / unblock own days). Admins always pass.
+ */
+export async function requireMontageViewer(
+  req: NextRequest
+): Promise<{ ctx: AccessContext } | { error: Response }> {
+  const ctx = await getCurrentUser(req);
+  if (!ctx) {
+    return { error: json({ success: false, error: "Unauthorized" }, 401) };
+  }
+  if (!ctx.isMontageAdmin && !ctx.montageTeamId) {
+    return { error: json({ success: false, error: "Forbidden" }, 403) };
+  }
+  return { ctx };
 }

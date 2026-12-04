@@ -1,6 +1,11 @@
 import { NextRequest } from "next/server";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import { isValidObjectId } from "mongoose";
 import { scheduleSubmit } from "@com.synergy/frontend-backend-dashboard/montageBooking";
+import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+
+/** The funnel books right after creating the Submit; allow some slack. */
+const FUNNEL_BOOKING_WINDOW_MS = 2 * 60 * 60 * 1000;
 
 export const runtime = "nodejs";
 
@@ -21,18 +26,42 @@ export async function POST(req: NextRequest) {
   await dbConnect();
   try {
     const { submitId, startDate } = await req.json();
-    if (!submitId || !startDate) {
+    if (
+      typeof submitId !== "string" ||
+      typeof startDate !== "string" ||
+      !isValidObjectId(submitId)
+    ) {
       return json(
         { success: false, error: "submitId and startDate required" },
         400
       );
     }
-    const result = await scheduleSubmit({ submitId, startDate, teamCount: 1 });
+    // Unauthenticated endpoint: only the funnel that *just* created the Submit
+    // may book for it — not anyone who learns an older inquiry id.
+    const submit = await Submit.findById(submitId)
+      .select({ createdAt: 1 })
+      .lean<any>();
+    if (
+      !submit ||
+      Date.now() - new Date(submit.createdAt).getTime() >
+        FUNNEL_BOOKING_WINDOW_MS
+    ) {
+      return json({ success: false, error: "NOT_BOOKABLE" }, 403);
+    }
+    const result = await scheduleSubmit({
+      submitId,
+      startDate,
+      teamCount: 1,
+      enforceBookingWindow: true,
+    });
     return json({ success: true, data: { bookingId: result.bookingId } }, 201);
   } catch (error: any) {
     if (error?.name === "ConflictError") {
       return json({ success: false, error: error.code }, 409);
     }
-    return json({ success: false, error: String(error?.message ?? error) }, 400);
+    return json(
+      { success: false, error: String(error?.message ?? error) },
+      400
+    );
   }
 }

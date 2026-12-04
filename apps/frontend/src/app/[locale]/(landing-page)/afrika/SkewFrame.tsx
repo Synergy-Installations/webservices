@@ -49,14 +49,14 @@ export const SkewFrame = ({
       const H = el.offsetHeight;
       if (!W || !H) return;
       const outer = `M-6,-6 L${W + 6},-6 L${W + 6},${H + 6} L-6,${H + 6} Z`;
-      // Innenfläche ragt oben/links etwas über den Rand hinaus, damit dort
-      // keine Farbe durchschimmert; nur die Ecke rechts unten ist rund.
+      // Innenfläche ragt oben/links über den Rand hinaus (dort keine Farbe);
+      // Farbe beginnt genau in den Ecken links unten und rechts oben.
       const inner = roundedPath(
         [
           [-3, -3],
-          [W + 0.5, -1],
+          [W, -3],
           [W - w, H - w],
-          [-3, H + 0.5],
+          [-3, H],
         ],
         r,
         2,

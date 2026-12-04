@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 type Pt = [number, number];
 
-/** Pfad eines Vielecks mit runden Ecken (Radius r). */
-const roundedPath = (pts: Pt[], r: number) => {
+/** Pfad eines Vielecks mit runden Ecken (Radius r; optional nur Ecke „only“). */
+const roundedPath = (pts: Pt[], r: number, only?: number) => {
   const n = pts.length;
   const seg = (a: Pt, b: Pt, d: number): Pt => {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
@@ -16,8 +16,9 @@ const roundedPath = (pts: Pt[], r: number) => {
   pts.forEach((c, i) => {
     const prev = pts[(i - 1 + n) % n];
     const next = pts[(i + 1) % n];
-    const a = seg(c, prev, r);
-    const b = seg(c, next, r);
+    const rr = only === undefined || only === i ? r : 0;
+    const a = seg(c, prev, rr);
+    const b = seg(c, next, rr);
     d += `${i ? "L" : "M"}${a[0]},${a[1]} Q${c[0]},${c[1]} ${b[0]},${b[1]} `;
   });
   return `${d}Z`;
@@ -47,15 +48,18 @@ export const SkewFrame = ({
       const W = el.offsetWidth;
       const H = el.offsetHeight;
       if (!W || !H) return;
-      const outer = `M-2,-2 L${W + 2},-2 L${W + 2},${H + 2} L-2,${H + 2} Z`;
+      const outer = `M-6,-6 L${W + 6},-6 L${W + 6},${H + 6} L-6,${H + 6} Z`;
+      // Innenfläche ragt oben/links etwas über den Rand hinaus, damit dort
+      // keine Farbe durchschimmert; nur die Ecke rechts unten ist rund.
       const inner = roundedPath(
         [
-          [0, 0],
-          [W, 0],
+          [-3, -3],
+          [W + 0.5, -1],
           [W - w, H - w],
-          [0, H],
+          [-3, H + 0.5],
         ],
         r,
+        2,
       );
       setClip(`path(evenodd, "${outer} ${inner}")`);
     };

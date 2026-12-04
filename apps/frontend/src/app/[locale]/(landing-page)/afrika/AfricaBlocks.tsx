@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useMessages, useTranslations } from "next-intl";
+import { SkewFrame } from "./SkewFrame";
 
 /*
  * Bausteine der Afrika-Seite: Zeitleiste, MaMwaRi-Farm (Einzugsgebiet,
@@ -89,16 +90,7 @@ const Framed = ({
       className={`relative ${className}`}
       style={{ paddingRight: w, paddingBottom: w }}
     >
-      {/* Farbfläche hinter dem Block, schräg zugeschnitten */}
-      <span
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{
-          background: color,
-          borderRadius: `${r}px ${r + w}px ${r + w}px ${r}px`,
-          clipPath: `polygon(0 0, calc(100% - ${w}px) 0, 100% 100%, 0 calc(100% - ${w}px))`,
-        }}
-      />
+      <SkewFrame color={color} w={w} r={r} />
       <div
         className={`relative h-full overflow-hidden border border-slate-200 bg-slate-50 ${inner}`}
         style={{ borderRadius: r }}

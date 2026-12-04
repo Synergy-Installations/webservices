@@ -7,6 +7,9 @@ import { useMessages, useTranslations } from "next-intl";
  * Texte: LandingPage.Shared.Africa (mamwariPlus, mamwariTimeline, projects).
  * Regeln: keine Renditezahlen, keine Spendenaufrufe für MaMwaRi,
  * Partner nur mit Rolle (Namen erst nach Freigabe).
+ *
+ * Design: ruhige, helle (MaMwaRi) bzw. dunkle (Solar) Kästen; Farbe nur als
+ * schmal zulaufender Balken oben und in den Überschriften.
  */
 
 type Step = { when: string; title: string; status: "done" | "now" | "next" };
@@ -23,13 +26,19 @@ type Project = {
   missing: string[];
 };
 
-/** Farben aus dem MaMwaRi-Logo – abwechselnd verteilt (Rot dezent). */
-const MW = {
-  green: "bg-green-700 text-white",
-  brown: "bg-amber-800 text-white",
-  orange: "bg-yellow-400 text-slate-900",
-  red: "bg-red-600 text-white",
+/** Farben aus dem MaMwaRi-Logo (+ Blau): Balkenfarbe und Überschrift. */
+type Accent = { bar: string; text: string };
+const MW: Record<string, Accent> = {
+  green: { bar: "#15803d", text: "text-green-700" },
+  brown: { bar: "#92400e", text: "text-amber-800" },
+  orange: { bar: "#f59e0b", text: "text-amber-700" },
+  red: { bar: "#dc2626", text: "text-red-700" },
+  blue: { bar: "#0369a1", text: "text-sky-700" },
 };
+/** Solar: nur Grün und Gelb auf Schwarz. */
+const SOL_GREEN = "#10b981";
+const SOL_YELLOW = "#fbbf24";
+
 /** Kennzahlen-Kacheln */
 const MAMWARI_TILES = [MW.green, MW.brown, MW.orange, MW.red];
 /** Bildtexte unter den 6 Fotos */
@@ -37,10 +46,43 @@ const MAMWARI_CAPTIONS = [
   MW.green,
   MW.red,
   MW.brown,
-  MW.brown,
   MW.orange,
-  MW.red,
+  MW.blue,
+  MW.green,
 ];
+
+/** Farbiger Balken oben, links kräftig und nach rechts schmäler werdend. */
+const Taper = ({ color, thick }: { color: string; thick?: boolean }) => (
+  <span
+    aria-hidden="true"
+    className={`absolute inset-x-0 top-0 ${thick ? "h-3" : "h-2"}`}
+    style={{
+      background: color,
+      clipPath: "polygon(0 0, 100% 0, 100% 25%, 0 100%)",
+    }}
+  />
+);
+
+/** Heller, offener Kasten (MaMwaRi) mit zulaufendem Farbbalken. */
+const Card = ({
+  accent,
+  className = "",
+  children,
+  thick,
+}: {
+  accent: Accent;
+  className?: string;
+  children: React.ReactNode;
+  thick?: boolean;
+}) => (
+  <div
+    className={`relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-5 pt-6 ${className}`}
+  >
+    <Taper color={accent.bar} thick={thick} />
+    {children}
+  </div>
+);
+
 const useAfrica = () =>
   ((useMessages() as any)?.LandingPage?.Shared?.Africa || {}) as any;
 
@@ -49,87 +91,87 @@ export const Timeline = ({
   steps,
   partners,
   missing,
-  accent = "blue",
+  accent,
 }: {
   steps: Step[];
   partners: string[];
   missing: string[];
-  accent?: "blue" | "green" | "mamwari";
+  accent: "solar" | "mamwari";
 }) => {
-  const mw = accent === "mamwari";
-  // Solar: gelbe Karte → Blöcke in Grün und Schwarz (schwarz mit gelber Schrift)
-  const sol = accent === "green";
-  const bg =
-    accent === "green"
-      ? "bg-emerald-600"
-      : mw
-        ? "bg-green-700"
-        : "bg-synergy-light-blue";
-  const tx =
-    accent === "green"
-      ? "text-emerald-700"
-      : mw
-        ? "text-green-700"
-        : "text-synergy-light-blue";
+  const sol = accent === "solar";
   const t = useTranslations("LandingPage.Shared.Africa.timeline");
-  return (
-    <div
-      className={`mt-8 ${mw ? "rounded-2xl bg-sky-700 p-5 text-white md:p-6" : ""}`}
-    >
+
+  const done = sol ? "bg-emerald-500" : "bg-green-700";
+  const doneText = sol ? "text-emerald-400" : "text-green-700";
+  const box = sol
+    ? "border-white/10 bg-neutral-800"
+    : "border-slate-200 bg-white";
+  const pill = sol
+    ? "border border-white/10 bg-white/5 text-white/85"
+    : "border border-slate-200 bg-white text-slate-700";
+
+  const list = (items: string[]) => (
+    <ul className="mt-2 flex flex-wrap gap-2">
+      {items.map((p) => (
+        <li key={p} className={`rounded-full px-3 py-1 text-sm ${pill}`}>
+          {p}
+        </li>
+      ))}
+    </ul>
+  );
+
+  const inner = (
+    <>
       <p
-        className={`text-xl font-black uppercase tracking-[0.15em] md:text-2xl ${mw ? "text-white" : tx}`}
+        className={`text-lg font-bold uppercase tracking-[0.15em] md:text-xl ${sol ? "text-emerald-400" : "text-sky-700"}`}
       >
         📍 {t("title")}
       </p>
-      <ol className="mt-4 grid gap-4 md:grid-flow-col md:auto-cols-fr">
+      <ol className="mt-4 grid gap-3 md:grid-flow-col md:auto-cols-fr">
         {steps.map((s, i) => (
           <li key={`${s.title}-${i}`} className="relative md:pt-8">
             {/* Linie zwischen den Punkten (breite Bildschirme) */}
             {i < steps.length - 1 ? (
               <span
                 aria-hidden="true"
-                className={`absolute left-4 top-3 hidden h-1 w-full rounded-full md:block ${s.status === "done" ? bg : mw ? "bg-white/40" : sol ? "bg-neutral-950/30" : "bg-synergy-light-grey"}`}
+                className={`absolute left-4 top-3 hidden h-0.5 w-full md:block ${s.status === "done" ? done : sol ? "bg-white/15" : "bg-slate-300"}`}
               />
             ) : null}
             <span
               aria-hidden="true"
               className={`absolute left-0 top-0 hidden h-7 w-7 items-center justify-center rounded-full text-xs font-bold md:flex ${
                 s.status === "done"
-                  ? `${bg} text-white`
+                  ? `${done} text-white`
                   : s.status === "now"
-                    ? "bg-amber-400 text-slate-900 ring-4 ring-amber-200 animate-pulse"
+                    ? "bg-amber-400 text-slate-900 ring-4 ring-amber-200/60 animate-pulse"
                     : sol
-                      ? "bg-neutral-950 text-amber-300"
-                      : "border-2 border-synergy-light-grey bg-white text-slate-400"
+                      ? "border border-white/30 bg-neutral-900 text-white/60"
+                      : "border border-slate-300 bg-white text-slate-500"
               }`}
             >
               {s.status === "done" ? "✓" : i + 1}
             </span>
-            <div
-              className={`rounded-xl p-3 md:mr-3 ${sol ? "bg-yellow-100" : `border ${s.status === "now" ? "border-amber-300 bg-amber-50" : "border-synergy-light-grey bg-white"}`}`}
-            >
+            <div className={`rounded-xl border p-3 md:mr-3 ${box}`}>
               <p
-                className={`text-xs font-semibold uppercase tracking-wide ${sol ? "text-slate-600" : "text-slate-500"}`}
+                className={`text-xs font-medium uppercase tracking-wide ${sol ? "text-white/60" : "text-slate-500"}`}
               >
                 {s.when} ·{" "}
                 <span
                   className={
                     s.status === "done"
-                      ? tx
+                      ? doneText
                       : s.status === "now"
                         ? sol
-                          ? "text-amber-800"
+                          ? "text-amber-300"
                           : "text-amber-700"
-                        : sol
-                          ? "text-slate-600"
-                          : "text-slate-400"
+                        : ""
                   }
                 >
                   {t(s.status)}
                 </span>
               </p>
               <p
-                className={`mt-1 font-bold ${sol ? "text-slate-900" : "text-slate-800"}`}
+                className={`mt-1 font-semibold ${sol ? "text-white" : "text-slate-800"}`}
               >
                 {s.title}
               </p>
@@ -139,50 +181,43 @@ export const Timeline = ({
       </ol>
       <div className="mt-4 grid gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))]">
         <div
-          className={`rounded-xl p-4 ${mw ? "bg-amber-800 text-white" : sol ? "bg-emerald-700 text-white" : "bg-slate-50"}`}
+          className={`relative overflow-hidden rounded-xl border p-4 pt-5 ${box}`}
         >
+          <Taper color={sol ? SOL_GREEN : MW.brown.bar} />
           <p
-            className={`text-sm font-bold ${mw || sol ? "text-yellow-300" : "text-slate-800"}`}
+            className={`text-sm font-bold ${sol ? "text-emerald-400" : MW.brown.text}`}
           >
             {t("partnersTitle")}
           </p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {partners.map((p) => (
-              <li
-                key={p}
-                className={`rounded-full px-3 py-1 text-sm ${mw ? "bg-white/15 font-semibold text-white" : sol ? "bg-emerald-600 font-semibold text-white" : "bg-white text-slate-700 shadow-sm"}`}
-              >
-                {p}
-              </li>
-            ))}
-          </ul>
+          {list(partners)}
           <p
-            className={`mt-3 text-xs ${mw || sol ? "text-white/80" : "text-slate-500"}`}
+            className={`mt-3 text-xs ${sol ? "text-white/60" : "text-slate-500"}`}
           >
             {t("partnersNote")}
           </p>
         </div>
         <div
-          className={`rounded-xl p-4 ${mw ? "bg-yellow-400" : sol ? "bg-emerald-700 text-white" : "bg-amber-50"}`}
+          className={`relative overflow-hidden rounded-xl border p-4 pt-5 ${box}`}
         >
+          <Taper color={sol ? SOL_YELLOW : MW.orange.bar} />
           <p
-            className={`text-sm font-bold ${mw ? "text-green-800" : sol ? "text-yellow-300" : "text-amber-900"}`}
+            className={`text-sm font-bold ${sol ? "text-amber-300" : MW.orange.text}`}
           >
             {t("missingTitle")}
           </p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {missing.map((p) => (
-              <li
-                key={p}
-                className={`rounded-full px-3 py-1 text-sm ${mw ? "bg-yellow-300 font-semibold text-slate-900" : sol ? "bg-emerald-600 font-semibold text-white" : "bg-white text-amber-900 shadow-sm"}`}
-              >
-                {p}
-              </li>
-            ))}
-          </ul>
+          {list(missing)}
         </div>
       </div>
-    </div>
+    </>
+  );
+
+  // MaMwaRi: „Wo wir stehen“ als eigener Kasten mit kräftigem blauen Balken
+  return sol ? (
+    <div className="mt-8">{inner}</div>
+  ) : (
+    <Card accent={MW.blue} thick className="mt-8 md:p-6 md:pt-7">
+      {inner}
+    </Card>
   );
 };
 
@@ -309,13 +344,15 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
   const max = Math.max(...zones.map((z) => z.ha), 1);
   const tl = a.mamwariTimeline || {};
   const photos: Photo[] = m.photos || [];
+  const pill =
+    "rounded-full border border-slate-200 bg-white px-3 py-1 text-sm text-slate-700";
 
   return (
     <div className="mt-10">
       <p className="text-sm font-semibold uppercase tracking-[0.2em] text-synergy-light-blue">
         {t("eyebrow")}
       </p>
-      <h3 className="mt-1 text-2xl font-black text-synergy-dark-grey md:text-3xl">
+      <h3 className="mt-1 text-2xl font-bold text-synergy-dark-grey md:text-3xl">
         {t("title")}
       </h3>
       <p className="mt-3 max-w-3xl text-lg text-synergy-dark-grey">
@@ -323,31 +360,36 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
       </p>
 
       <div className="mt-6 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
-        {facts.map((f, idx) => (
-          <div
-            key={f.label}
-            className={`rounded-2xl p-5 shadow ${MAMWARI_TILES[idx % MAMWARI_TILES.length]}`}
-          >
-            <p className="text-2xl font-black md:text-3xl">{f.value}</p>
-            <p className="mt-1 text-sm opacity-90">{f.label}</p>
-          </div>
-        ))}
+        {facts.map((f, idx) => {
+          const c = MAMWARI_TILES[idx % MAMWARI_TILES.length];
+          return (
+            <Card key={f.label} accent={c}>
+              <p className={`text-2xl font-bold md:text-3xl ${c.text}`}>
+                {f.value}
+              </p>
+              <p className="mt-1 text-sm text-slate-600">{f.label}</p>
+            </Card>
+          );
+        })}
       </div>
 
       {/* Permakultur – Herzstück der Farm */}
-      <div className="mt-6 flex flex-col gap-2 rounded-2xl bg-sky-700 p-5 text-white md:flex-row md:items-center md:gap-6">
-        <p className="shrink-0 text-xl font-black text-yellow-300">
+      <Card
+        accent={MW.blue}
+        className="mt-6 flex flex-col gap-2 md:flex-row md:items-center md:gap-6"
+      >
+        <p className={`shrink-0 text-lg font-bold ${MW.blue.text}`}>
           🌱 {t("permaTitle")}
         </p>
-        <p>{t("permaText")}</p>
-      </div>
+        <p className="text-slate-700">{t("permaText")}</p>
+      </Card>
 
       {/* Fotos von Farm und Region */}
       <div className="mt-6 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] md:grid-cols-[repeat(3,minmax(0,1fr))]">
         {photos.map((p, idx) => (
           <figure
             key={p.src}
-            className="flex flex-col overflow-hidden rounded-2xl border border-synergy-light-grey bg-white"
+            className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-50"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -356,9 +398,10 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
               loading="lazy"
               className="aspect-[4/3] w-full object-cover"
             />
-            <figcaption
-              className={`flex-1 px-3 py-2 text-sm font-semibold ${MAMWARI_CAPTIONS[idx % MAMWARI_CAPTIONS.length]}`}
-            >
+            <figcaption className="relative flex-1 px-3 pb-2 pt-3 text-sm text-slate-700">
+              <Taper
+                color={MAMWARI_CAPTIONS[idx % MAMWARI_CAPTIONS.length].bar}
+              />
               {p.caption}
             </figcaption>
           </figure>
@@ -366,26 +409,30 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
       </div>
 
       <div className="mt-8 grid gap-6 md:grid-cols-[repeat(2,minmax(0,1fr))]">
-        <figure className="rounded-2xl bg-green-700 p-5 text-white">
-          <p className="text-xl font-black text-yellow-300">
-            {t("catchmentTitle")}
-          </p>
-          <p className="mt-1 text-sm text-white/90">{t("catchmentText")}</p>
-          <div className="mx-auto mt-4 max-w-sm">
-            <CatchmentMap
-              label={t("catchmentText")}
-              inner={t("legendInner")}
-              outer={t("legendOuter")}
-            />
-          </div>
-          <figcaption className="mt-2 text-xs text-white/70">
-            {t("mapCredit")}
-          </figcaption>
-        </figure>
+        <Card accent={MW.green}>
+          <figure>
+            <p className={`text-lg font-bold ${MW.green.text}`}>
+              {t("catchmentTitle")}
+            </p>
+            <p className="mt-1 text-sm text-slate-600">{t("catchmentText")}</p>
+            <div className="mx-auto mt-4 max-w-sm">
+              <CatchmentMap
+                label={t("catchmentText")}
+                inner={t("legendInner")}
+                outer={t("legendOuter")}
+              />
+            </div>
+            <figcaption className="mt-2 text-xs text-slate-500">
+              {t("mapCredit")}
+            </figcaption>
+          </figure>
+        </Card>
 
-        <div className="rounded-2xl bg-amber-800 p-5 text-white">
-          <p className="text-xl font-black text-yellow-300">{t("areaTitle")}</p>
-          <p className="mt-1 text-sm text-white/90">{t("areaText")}</p>
+        <Card accent={MW.brown}>
+          <p className={`text-lg font-bold ${MW.brown.text}`}>
+            {t("areaTitle")}
+          </p>
+          <p className="mt-1 text-sm text-slate-600">{t("areaText")}</p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/afrika/mamwari/arealplan.webp"
@@ -396,57 +443,51 @@ export const MamwariDetails = ({ locale }: { locale: string }) => {
           <ul className="mt-4 space-y-3">
             {zones.map((z) => (
               <li key={z.name}>
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-sm text-slate-700">
                   <span>{z.name}</span>
-                  <span className="font-bold">
+                  <span className="font-semibold">
                     {z.ha.toLocaleString(locale === "en" ? "en" : "de-AT")} ha
                   </span>
                 </div>
-                <div className="mt-1 h-3 rounded-full bg-amber-950/60">
+                <div className="mt-1 h-1.5 rounded-full bg-slate-200">
                   <div
-                    className="h-3 rounded-full bg-yellow-300"
+                    className="h-1.5 rounded-full bg-amber-700"
                     style={{ width: `${Math.max((z.ha / max) * 100, 3)}%` }}
                   />
                 </div>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm text-white/90">💧 {t("boreholes")}</p>
-          <p className="mt-1 text-sm text-white/90">🏠 {t("hqNote")}</p>
-        </div>
+          <p className="mt-4 text-sm text-slate-600">💧 {t("boreholes")}</p>
+          <p className="mt-1 text-sm text-slate-600">🏠 {t("hqNote")}</p>
+        </Card>
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))]">
-        <div className="rounded-2xl bg-yellow-400 p-5 text-slate-900">
-          <p className="text-xl font-black text-green-800">
+        <Card accent={MW.orange}>
+          <p className={`text-lg font-bold ${MW.orange.text}`}>
             {t("productsTitle")}
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
-            {(m.products || []).map((p: string, idx: number) => (
-              <li
-                key={p}
-                className="rounded-full bg-yellow-300 px-3 py-1 text-sm font-semibold text-slate-900"
-              >
+            {(m.products || []).map((p: string) => (
+              <li key={p} className={pill}>
                 {p}
               </li>
             ))}
           </ul>
-        </div>
-        <div className="rounded-2xl bg-green-700 p-5 text-white">
-          <p className="text-xl font-black text-yellow-300">
+        </Card>
+        <Card accent={MW.green}>
+          <p className={`text-lg font-bold ${MW.green.text}`}>
             {t("energyTitle")}
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {(m.energy || []).map((p: string) => (
-              <li
-                key={p}
-                className="rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white"
-              >
+              <li key={p} className={pill}>
                 {p}
               </li>
             ))}
           </ul>
-        </div>
+        </Card>
       </div>
 
       <Timeline
@@ -473,14 +514,16 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
   const totals: Fact[] = p.totals || [];
   const items: Project[] = p.items || [];
   const max = Math.max(...items.map((i) => i.mw), 1);
+  const panel =
+    "relative overflow-hidden rounded-2xl border border-white/10 bg-neutral-900";
 
   return (
     <section
       id="solarprojekte"
       className="relative scroll-mt-24 bg-neutral-950 px-4 py-16 text-white sm:px-6"
     >
-      {/* SYNERGIE-Farbband oben */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-2">
+      {/* Farbband oben */}
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-1.5">
         <span className="flex-1 bg-emerald-500" />
         <span className="flex-1 bg-amber-400" />
       </div>
@@ -496,10 +539,10 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-6 text-white md:p-10">
-            <p className="inline-block rounded-full bg-amber-400 px-3 py-1 text-sm font-bold text-slate-900">
+            <p className="inline-block rounded-full border border-amber-400/60 bg-black/40 px-3 py-1 text-sm font-semibold text-amber-300">
               {t("eyebrow")}
             </p>
-            <h2 className="mt-3 text-3xl font-black md:text-5xl">
+            <h2 className="mt-3 text-3xl font-bold md:text-5xl">
               {t("title")}
             </h2>
           </div>
@@ -510,35 +553,37 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
         <p className="mt-6 max-w-3xl text-lg text-white/85">{t("lead")}</p>
 
         <div className="mt-8 grid gap-4 grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
-          {totals.map((f) => (
-            <div key={f.label} className="rounded-2xl bg-emerald-700 p-5">
-              <p className="text-2xl font-black text-amber-300 md:text-3xl">
+          {totals.map((f, idx) => (
+            <div key={f.label} className={`${panel} p-5 pt-6`}>
+              <Taper color={idx % 2 ? SOL_YELLOW : SOL_GREEN} />
+              <p className="text-2xl font-bold text-amber-300 md:text-3xl">
                 {f.value}
               </p>
-              <p className="mt-1 text-sm text-white/80">{f.label}</p>
+              <p className="mt-1 text-sm text-white/70">{f.label}</p>
             </div>
           ))}
         </div>
 
         {/* Balkengrafik Leistung */}
         <div className="mt-8 grid items-center gap-6 md:grid-cols-[2fr_1fr]">
-          <div className="rounded-2xl bg-neutral-800 p-5">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300">
+          <div className={`${panel} p-5 pt-6`}>
+            <Taper color={SOL_GREEN} />
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-400">
               {t("chartTitle")}
             </p>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-4 space-y-4">
               {items.map((i) => (
                 <li
                   key={i.name}
                   className="grid grid-cols-[6.5rem_1fr] items-center gap-3"
                 >
-                  <span className="font-bold">{i.name}</span>
+                  <span className="font-semibold">{i.name}</span>
                   <div className="flex items-center gap-3">
                     <div
-                      className="h-6 rounded-full bg-amber-400"
+                      className="h-2 rounded-full bg-amber-400"
                       style={{ width: `${Math.max((i.mw / max) * 100, 6)}%` }}
                     />
-                    <span className="shrink-0 font-bold text-amber-300">
+                    <span className="shrink-0 font-semibold text-amber-300">
                       {i.mw}
                     </span>
                   </div>
@@ -557,31 +602,30 @@ export const SolarProjects = ({ locale }: { locale: string }) => {
 
         {/* Projektkarten mit Zeitleiste */}
         <div className="mt-8 space-y-6">
-          {items.map((i) => (
+          {items.map((i, idx) => (
             <article
               key={i.name}
-              className="rounded-3xl border-l-8 border-emerald-600 bg-amber-400 p-6 text-synergy-dark-grey md:p-8"
+              className={`${panel} rounded-3xl p-6 pt-7 md:p-8 md:pt-9`}
             >
+              <Taper color={idx % 2 ? SOL_YELLOW : SOL_GREEN} thick />
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-2xl font-black text-slate-900">
-                  {i.name} · {i.mw} MWac
+                <h3 className="text-2xl font-bold text-white">
+                  {i.name} · <span className="text-amber-300">{i.mw} MWac</span>
                 </h3>
-                <p className="text-sm font-semibold text-slate-800">
-                  📍 {i.region}
-                </p>
+                <p className="text-sm text-white/60">📍 {i.region}</p>
               </div>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {i.facts.map((f) => (
                   <li
                     key={f}
-                    className="rounded-full bg-neutral-950 px-3 py-1 text-sm font-semibold text-amber-300"
+                    className="rounded-full border border-amber-400/40 px-3 py-1 text-sm text-amber-200"
                   >
                     {f}
                   </li>
                 ))}
               </ul>
               <Timeline
-                accent="green"
+                accent="solar"
                 steps={i.steps}
                 partners={i.partners}
                 missing={i.missing}

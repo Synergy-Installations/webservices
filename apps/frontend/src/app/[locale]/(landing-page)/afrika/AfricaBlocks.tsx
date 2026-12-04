@@ -64,8 +64,8 @@ const Taper = ({ color, thick }: { color: string; thick?: boolean }) => (
 );
 
 /**
- * MaMwaRi-Rahmen: Farbe unten und rechts – unten von links nach rechts,
- * rechts von oben nach unten stärker werdend. Inhalt mit runden Ecken.
+ * MaMwaRi-Rahmen: Farbe liegt direkt am (runden) Block an – unten von links
+ * nach rechts, rechts von oben nach unten stärker werdend.
  */
 const Framed = ({
   color,
@@ -82,32 +82,26 @@ const Framed = ({
   inner?: string;
   children: React.ReactNode;
 }) => {
-  const w = thick ? 12 : 8;
+  const w = thick ? 10 : 7;
+  const r = small ? 12 : 16;
   return (
     <div
-      className={`relative overflow-hidden ${small ? "rounded-xl" : "rounded-2xl"} ${className}`}
+      className={`relative ${className}`}
       style={{ paddingRight: w, paddingBottom: w }}
     >
+      {/* Farbfläche hinter dem Block, schräg zugeschnitten */}
       <span
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0"
+        className="absolute inset-0"
         style={{
-          height: w,
           background: color,
-          clipPath: "polygon(0 80%, 100% 0, 100% 100%, 0 100%)",
-        }}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute inset-y-0 right-0"
-        style={{
-          width: w,
-          background: color,
-          clipPath: "polygon(80% 0, 100% 0, 100% 100%, 0 100%)",
+          borderRadius: `${r}px ${r + w}px ${r + w}px ${r}px`,
+          clipPath: `polygon(0 0, calc(100% - ${w}px) 0, 100% 100%, 0 calc(100% - ${w}px))`,
         }}
       />
       <div
-        className={`relative h-full overflow-hidden border border-slate-200 bg-slate-50 ${small ? "rounded-xl" : "rounded-2xl"} ${inner}`}
+        className={`relative h-full overflow-hidden border border-slate-200 bg-slate-50 ${inner}`}
+        style={{ borderRadius: r }}
       >
         {children}
       </div>

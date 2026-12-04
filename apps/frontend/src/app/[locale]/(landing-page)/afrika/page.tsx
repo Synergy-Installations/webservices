@@ -62,19 +62,19 @@ export default function Page({
           <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="#verein"
-              className="btn !rounded-[10px] bg-synergy-light-blue text-white hover:bg-synergy-light-blue/90"
+              className="btn !rounded-[10px] bg-green-700 font-bold text-white hover:bg-green-600"
             >
               {t("toAssociation")} ↓
             </a>
             <a
               href="#mamwari"
-              className="btn !rounded-[10px] border border-white/70 bg-white/10 text-white backdrop-blur hover:bg-white/20"
+              className="btn !rounded-[10px] bg-orange-500 font-bold text-slate-900 hover:bg-orange-400"
             >
               {t("toCompany")} ↓
             </a>
             <a
               href="#solarprojekte"
-              className="btn !rounded-[10px] border border-amber-300 bg-amber-400 font-bold text-slate-900 hover:bg-amber-300"
+              className="btn !rounded-[10px] bg-yellow-400 font-bold text-slate-900 hover:bg-yellow-300"
             >
               {t("toProjects")} ↓
             </a>

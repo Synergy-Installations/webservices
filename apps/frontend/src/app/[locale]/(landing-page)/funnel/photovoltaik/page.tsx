@@ -29,7 +29,7 @@ export default function Page(): JSX.Element {
 
   return (
     <FunnelLayout>
-      <Funnel STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY} />
+      <Funnel />
     </FunnelLayout>
   );
 }

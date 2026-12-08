@@ -13,7 +13,6 @@ export async function generateMetadata({
 export default function Page(): JSX.Element {
   return (
     <PageContainer
-      storageZoneAccessKey={process.env.STORAGE_ZONE_ACCESS_KEY}
     />
   );
 }

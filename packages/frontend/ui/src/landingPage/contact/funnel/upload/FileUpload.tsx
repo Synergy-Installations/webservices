@@ -3,6 +3,11 @@ import { useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import { useParams } from "next/navigation";
 import { Download, FileText, UploadCloud, X } from "lucide-react";
+import {
+  buildDownloadUrl,
+  putFileWithGrant,
+  requestUploadGrant,
+} from "../../../../shared/upload/tokenUpload";
 
 /* eslint-disable-next-line */
 export interface FileUploadProps {
@@ -10,77 +15,42 @@ export interface FileUploadProps {
   formKey: string;
   questionElements: any;
   setQuestionElements: any;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
-// const STORAGE_ZONE_ACCESS_KEY = process.env.STORAGE_ZONE_ACCESS_KEY;
-
 export const FileUpload = (props: FileUploadProps) => {
-  const {
-    questionKey,
-    formKey,
-    questionElements,
-    setQuestionElements,
-    STORAGE_ZONE_ACCESS_KEY,
-  } = props;
+  const { questionKey, formKey, questionElements, setQuestionElements } =
+    props;
 
   const params = useParams();
   const locale = params.locale;
 
-  const REGION =
-    questionElements[questionKey].form[formKey].options.upload.region; // If German region, set this to an empty string: ''
-  const BASE_HOSTNAME =
-    questionElements[questionKey].form[formKey].options.upload.hostname;
-  const HOSTNAME = REGION !== "" ? `${REGION}.${BASE_HOSTNAME}` : BASE_HOSTNAME;
-  const STORAGE_ZONE_NAME =
-    questionElements[questionKey].form[formKey].options.upload.storageZoneName;
-  // const FILENAME_TO_UPLOAD = "filenameyouwishtouse.txt";
-  // const FILE_PATH = "/path/to/your/file/upload.txt";
-  // const ACCESS_KEY = "YOUR_BUNNY_STORAGE_API_KEY";
+  const onDrop = useCallback(
+    (acceptedFiles: File[]) => {
+      const pullHostName: string =
+        questionElements[questionKey].form[formKey].options.download
+          .pullHostName;
 
-  // const uploadFile = async () => {
-  //   const readStream = fs.createReadStream(FILE_PATH);
+      const updateFile = (uid: string, patch: Record<string, unknown>) =>
+        setQuestionElements((prev: any) => {
+          /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
+          const updatedElements = { ...prev };
+          const form = updatedElements[questionKey].form[formKey];
+          const fileIndex = form.selected.selectedFiles.findIndex(
+            (file: any) => file.uid === uid,
+          );
+          if (fileIndex !== -1) {
+            form.selected.selectedFiles[fileIndex] = {
+              ...form.selected.selectedFiles[fileIndex],
+              ...patch,
+            };
+          }
+          return updatedElements;
+        });
 
-  //   const options = {
-  //     method: "PUT",
-  //     host: HOSTNAME,
-  //     path: `/${STORAGE_ZONE_NAME}/${FILENAME_TO_UPLOAD}`,
-  //     headers: {
-  //       AccessKey: ACCESS_KEY,
-  //       "Content-Type": "application/octet-stream",
-  //     },
-  //   };
+      acceptedFiles.forEach(async (file) => {
+        // Placeholder until the API has assigned the storage path.
+        let uid = `pending-${Math.random().toString(36).substring(2, 9)}`;
 
-  //   const req = https.request(options, (res) => {
-  //     res.on("data", (chunk) => {
-  //       console.log(chunk.toString("utf8"));
-  //     });
-  //   });
-
-  //   req.on("error", (error) => {
-  //     console.error(error);
-  //   });
-
-  //   readStream.pipe(req);
-  // };
-
-  // const main = async () => {
-  //   await uploadFile();
-  // };
-
-  // main();
-
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    acceptedFiles.forEach((file) => {
-      const reader = new FileReader();
-
-      reader.onabort = () => console.log("file reading was aborted");
-      reader.onerror = () => console.log("file reading has failed");
-      reader.onload = async () => {
-        const binaryStr = reader.result;
-        console.log(binaryStr);
-
-        const fileName = `/user-upload/funnel/${questionKey}-${formKey}/synergy-upload-${Math.random().toString(36).substring(2, 7)}-${file.name}`;
         setQuestionElements((prev: any) => {
           /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
           const updatedElements = { ...prev };
@@ -89,103 +59,45 @@ export const FileUpload = (props: FileUploadProps) => {
           form.selected.selectedFiles = [
             ...form.selected.selectedFiles,
             {
-              uid: fileName,
+              uid,
               name: file.name,
               size: file.size,
               type: file.type,
               localUrl: URL.createObjectURL(file),
               status: "uploading",
-              downloadUrl: encodeURI(
-                questionElements[questionKey].form[formKey].options.download
-                  .pullHostName + fileName,
-              ),
+              downloadUrl: "",
             },
           ];
-          /** Used for when mulptiple = false */
-          //  else if (
-          //   questionElements[questionKey].form[formKey].type === "radio"
-          // ) {
-          //   /** Radio - only one option can be selected */
-          //   form.selected.selectedOptions = [
-          //     questionElements[questionKey].form[formKey].options[optionKey]
-          //       .title,
-          //   ];
-          //   form.selected.selectedOptionsUid = [optionKey];
-          // }
-          /** Used when removing files */
-          // else {
-          //   /** Remove selectedOptions which only works for checkbox (radio cannot detect deselection) */
-          //   form.selected.selectedOptions =
-          //     form.selected.selectedOptions.filter(
-          //       (option: string) =>
-          //         option !==
-          //         questionElements[questionKey].form[formKey].options[optionKey]
-          //           .title
-          //     );
-          //   form.selected.selectedOptionsUid =
-          //     form.selected.selectedOptionsUid.filter(
-          //       (option: string) => option !== optionKey
-          //     );
-          //   // if (
-          //   //   form.selected[selectedOptionIndex]
-          //   //     .selectedOptions.length === 0
-          //   // ) {
-          //   //   form.selected.splice(
-          //   //     selectedOptionIndex,
-          //   //     1
-          //   //   );
-          //   // }
-          // }
           return updatedElements;
         });
-        // console.log(questionElements);
 
-        const response = await fetch(
-          `https://${HOSTNAME}/${STORAGE_ZONE_NAME}/${fileName}`,
-          {
-            method: "PUT",
-            headers: {
-              AccessKey: STORAGE_ZONE_ACCESS_KEY || "",
-              "Content-Type": "application/octet-stream",
-            },
-            body: binaryStr,
-          },
-        );
-
-        if (response.ok) {
-          setQuestionElements((prev: any) => {
-            /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
-            const updatedElements = { ...prev };
-            const form = updatedElements[questionKey].form[formKey];
-
-            const fileIndex = form.selected.selectedFiles.findIndex(
-              (file: any) => file.uid === fileName,
-            );
-            if (fileIndex !== -1) {
-              form.selected.selectedFiles[fileIndex].status = "uploaded";
-            }
-            return updatedElements;
+        try {
+          // Short-lived upload token from our API; the Bunny storage key
+          // stays in the Bunny Edge Script and never reaches the browser.
+          const grant = await requestUploadGrant("/api/storage/upload-token", {
+            filename: file.name,
+            contentType: file.type,
+            size: file.size,
+            area: "funnel",
+            scopeKey: `${questionKey}-${formKey}`,
           });
-        } else {
-          setQuestionElements((prev: any) => {
-            /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
-            const updatedElements = { ...prev };
-            const form = updatedElements[questionKey].form[formKey];
-
-            const fileIndex = form.selected.selectedFiles.findIndex(
-              (file: any) => file.uid === fileName,
-            );
-            if (fileIndex !== -1) {
-              form.selected.selectedFiles[fileIndex].status = "error";
-            }
-            return updatedElements;
+          const placeholder = uid;
+          uid = `/${grant.path}`;
+          updateFile(placeholder, {
+            uid,
+            downloadUrl: buildDownloadUrl(pullHostName, grant.path),
           });
-          console.error("File upload failed");
+
+          await putFileWithGrant(grant, file);
+          updateFile(uid, { status: "uploaded" });
+        } catch (error) {
+          updateFile(uid, { status: "error" });
+          console.error("File upload failed", error);
         }
-      };
-      reader.readAsArrayBuffer(file);
-    });
-  }, []);
+      });
+    },
+    [formKey, questionElements, questionKey, setQuestionElements],
+  );
 
   const { getRootProps, getInputProps } = useDropzone({ onDrop });
 

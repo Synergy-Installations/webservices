@@ -9,11 +9,9 @@ import QualityChecklist from "../../shared/quality/QualityChecklist";
 
 /* eslint-disable-next-line */
 export interface PageContainerProps {
-  storageZoneAccessKey?: string;
 }
 
 export const PageContainer = (props: PageContainerProps) => {
-  const { storageZoneAccessKey } = props;
   const t = useTranslations("LandingPage.ContactUs.Header");
 
   const title = t.rich("title", {
@@ -40,7 +38,7 @@ export const PageContainer = (props: PageContainerProps) => {
               </header>
             </div>
 
-            <Form STORAGE_ZONE_ACCESS_KEY={storageZoneAccessKey} />
+            <Form />
           </div>
         </div>
       </section>

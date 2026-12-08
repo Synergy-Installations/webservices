@@ -143,7 +143,6 @@ export interface LLMFileExtractionProps {
   formKey: string;
   questionElements: any;
   setQuestionElements: any;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
   applyFunnelPrefill?(
     prefill: Record<string, FunnelPrefillEntry>,
     context: {

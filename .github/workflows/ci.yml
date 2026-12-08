@@ -1,0 +1,44 @@
+# Prüf-Pipeline: Lint, Typprüfung und Tests bei jedem Pull Request und jedem
+# Push auf main. Braucht keine Secrets (kein Build, keine Datenbank) — Vercel
+# baut die Vorschau ohnehin selbst.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, Typprüfung, Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # Version kommt aus "packageManager" in package.json (pnpm@8.15.6).
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Abhängigkeiten installieren
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typprüfung
+        run: pnpm type-check
+
+      - name: Tests
+        run: pnpm test

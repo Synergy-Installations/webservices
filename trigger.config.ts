@@ -1,7 +1,10 @@
 import { defineConfig } from "@trigger.dev/sdk/v3";
 
+// The only Trigger.dev config of the repo (apps/frontend had an older copy
+// without the @napi-rs/canvas fix). Run from the repo root:
+// `pnpm trigger:dev`, `pnpm trigger:deploy`.
 export default defineConfig({
-  project: process.env.TRIGGER_PROJECT_REF! || "proj_lhpldvpiqdnqtlssnzgm", // e.g. "proj_abc123"
+  project: process.env.TRIGGER_PROJECT_REF || "proj_lhpldvpiqdnqtlssnzgm",
   runtime: "node",
   logLevel: "info",
   // Default duration for tasks; overridable per-task

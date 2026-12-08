@@ -2,16 +2,24 @@ import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { clerkClient, getAuth } from "@clerk/nextjs/server";
-import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/asset";
-import User from "@com.synergy/frontend-backend-dashboard/user";
+import { getAuth } from "@clerk/nextjs/server";
 import Asset from "@com.synergy/frontend-backend-dashboard/asset";
 import Vault from "@com.synergy/frontend-backend-dashboard/vault";
-import { isReadableContent } from "@com.synergy/frontend-backend-dashboard/access";
 import {
-  getAccessContextForUserId,
-  userCanReadAllSubmitContent,
-} from "../../../../../_auth";
+  ContentAccessShape,
+  isReadableContent,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import { pickAssetInput } from "@com.synergy/frontend-backend-dashboard/submitInput";
+import { json, userCanReadAllSubmitContent } from "../../../../../_auth";
+import {
+  badRequest,
+  failed,
+  forbidden,
+  mayWriteContent,
+  notFound,
+  openSubmitForWrite,
+  readJsonBody,
+} from "../../../../../_submitWrite";
 
 export async function GET(
   req: NextRequest,
@@ -80,93 +88,35 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string; vaultId: string } }
 ) {
-  const { id } = params; // Extract the ID from the request parameters
-  const { userId } = getAuth(req); // Get the authenticated user's ID from the session
+  const { id: submitId, vaultId } = params;
+  const gate = await openSubmitForWrite(req, submitId, [vaultId]);
+  if ("error" in gate) return gate.error;
 
-  if (!userId) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  }
-
-  const client = await clerkClient();
-  const user = await client.users.getUser(userId);
-
-  await dbConnect();
-
-  const body: Partial<AssetInterface> = await req.json();
   try {
-    const accessRights = (await getAccessContextForUserId(user.id))
-      .accessRights;
+    // The vault must belong to the Submit of the URL.
+    const vault = await Vault.findOne(
+      { _id: vaultId, submitId },
+      "visibility members stepId"
+    ).lean<ContentAccessShape & { stepId?: unknown }>();
+    if (!vault) return notFound();
+    if (!(await mayWriteContent(gate, vault, "assets"))) return forbidden();
 
-    const dbUser = await User.findOne({ createdUserAuthId: userId || user.id });
+    const input = pickAssetInput(await readJsonBody(req));
+    if (!input) return badRequest("File is missing");
 
-    // User has all access or asset rights
-    if (
-      accessRights?.includes("all:*") ||
-      accessRights?.includes("all:assets")
-    ) {
-      const asset = await Asset.create({
-        createdByUserId: dbUser._id,
-        ...body,
-      });
-      return new Response(JSON.stringify({ success: true, data: asset }), {
-        status: 201,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-    }
-
-    const dbSubmit = await Submit.findById(body.submitId);
-
-    // Check if user has created the submit
-    if (
-      dbSubmit.visibility === "public" ||
-      dbSubmit.members
-        .find((right: any) => right.userAuthId === userId)
-        .rights.includes("write:vaults")
-    ) {
-      const asset = await Asset.create({
-        createdByUserId: dbUser._id,
-        ...body,
-      });
-      return new Response(JSON.stringify({ success: true, data: asset }), {
-        status: 201,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-    }
-
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: "Unauthorized or not enough rights",
-      }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  } catch (error) {
-    console.error(error);
-    return new Response(JSON.stringify({ success: false, data: error }), {
-      status: 400,
-      headers: {
-        "Content-Type": "application/json",
-      },
+    // Uploader, Submit, vault and step come from the login and the URL.
+    const asset = await Asset.create({
+      ...input,
+      createdByUserId: gate.ctx.dbUserId,
+      submitId,
+      vaultId,
+      ...(vault.stepId ? { stepId: vault.stepId } : {}),
     });
+    return json({ success: true, data: asset }, 201);
+  } catch (error) {
+    return failed(error);
   }
 }
 

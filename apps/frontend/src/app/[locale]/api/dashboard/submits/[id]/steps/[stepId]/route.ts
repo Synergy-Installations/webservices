@@ -1,17 +1,11 @@
 import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
-import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { clerkClient, getAuth } from "@clerk/nextjs/server";
-import { MessageInterface } from "@com.synergy/frontend-backend-dashboard/message";
-import User from "@com.synergy/frontend-backend-dashboard/user";
-import Message from "@com.synergy/frontend-backend-dashboard/message";
+import { getAuth } from "@clerk/nextjs/server";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { isReadableContent } from "@com.synergy/frontend-backend-dashboard/access";
-import {
-  getAccessContextForUserId,
-  userCanReadAllSubmitContent,
-} from "../../../../_auth";
+import { userCanReadAllSubmitContent } from "../../../../_auth";
+import { updateSubmitContent } from "../../../../_submitWrite";
 
 export async function GET(
   req: NextRequest,
@@ -162,79 +156,9 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: { id: string; stepId: string } }
 ) {
-  const { id: submitId, stepId } = params;
-
-  const { userId } = getAuth(req); // Get the authenticated user's ID from the session
-
-  if (!userId) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  }
-
-  const client = await clerkClient();
-  const user = await client.users.getUser(userId);
-
-  await dbConnect();
-
-  try {
-    const body = await req.json();
-    const accessRights = (await getAccessContextForUserId(user.id))
-      .accessRights;
-
-    // User has all access rights
-    if (
-      accessRights?.includes("all:*") ||
-      accessRights?.includes("all:steps")
-    ) {
-      const step = await Step.findByIdAndUpdate(
-        stepId,
-        { ...body },
-        {
-          runValidators: true,
-        }
-      );
-
-      if (!step) {
-        return NextResponse.json(
-          { success: false, data: step },
-          { status: 400 }
-        );
-      }
-      return NextResponse.json({ success: true, data: step }, { status: 200 });
-    }
-
-    const dbSubmit = await Submit.findById(submitId, "emailAddress").exec();
-
-    // Otherwise, check if the user requesting the update is the same as the one who created the submit
-    if (
-      user.emailAddresses.some((e) => e.emailAddress === dbSubmit.emailAddress)
-    ) {
-      const step = await Step.findByIdAndUpdate(
-        stepId,
-        { ...body },
-        {
-          runValidators: true,
-        }
-      );
-
-      if (!step) {
-        return NextResponse.json(
-          { success: false, data: step },
-          { status: 400 }
-        );
-      }
-      return NextResponse.json({ success: true, data: step }, { status: 200 });
-    }
-  } catch (error) {
-    return NextResponse.json({ success: false, error: error }, { status: 400 });
-  }
+  // Bound to the Submit of the URL; only the fields this user may change
+  // (see updateSubmitContent).
+  return updateSubmitContent(req, params.id, params.stepId, Step, "steps");
 }
 
 // export async function DELETE(

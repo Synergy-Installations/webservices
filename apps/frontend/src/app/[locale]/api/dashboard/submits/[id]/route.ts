@@ -2,13 +2,30 @@ import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { clerkClient, getAuth } from "@clerk/nextjs/server";
-import User from "@com.synergy/frontend-backend-dashboard/user";
-import { canReadSubmit } from "@com.synergy/frontend-backend-dashboard/access";
+import { getAuth } from "@clerk/nextjs/server";
+import {
+  canReadSubmit,
+  getSubmitUpdateRights,
+  isSubmitOwner,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  pickSubmitUpdate,
+  StoredMember,
+} from "@com.synergy/frontend-backend-dashboard/submitInput";
 import {
   getAccessContextForUserId,
   getClerkEmailAddresses,
+  json,
+  requireAdmin,
 } from "../../_auth";
+import {
+  attachAccountIds,
+  failed,
+  forbidden,
+  notFound,
+  openSubmitForWrite,
+  readJsonBody,
+} from "../../_submitWrite";
 import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 
 export async function GET(
@@ -78,171 +95,88 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const { id } = params;
-
-  const { userId } = getAuth(req); // Get the authenticated user's ID from the session
-
-  if (!userId) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  }
-
-  const client = await clerkClient();
-  const user = await client.users.getUser(userId);
-
-  await dbConnect();
+  const gate = await openSubmitForWrite(req, params.id);
+  if ("error" in gate) return gate.error;
 
   try {
-    const body = await req.json();
-    const accessRights = (await getAccessContextForUserId(user.id))
-      .accessRights;
+    const body = await readJsonBody(req);
+    // Admins need no e-mail lookup (Clerk API call).
+    const isOwner =
+      !gate.ctx.isAdmin &&
+      (await isSubmitOwner(gate.submit, gate.getEmailAddresses));
+    const rights = getSubmitUpdateRights(gate.ctx, gate.submit, isOwner);
+    if (!Object.values(rights).some(Boolean)) return forbidden();
 
-    const submitFormElements: any = Object.values(
-      body?.data?.submit?.form || {}
-    );
-    const updateEmailAddress =
-      body?.emailAddress ||
-      submitFormElements?.find((form: any) => form.uid === "submit-form-email")
-        ?.selected?.inputValue;
-
-    // User has all access rights
-    if (accessRights?.includes("all:*")) {
-      const submit = await Submit.findByIdAndUpdate(
-        id,
-        {
-          ...body,
-          ...(updateEmailAddress !== undefined && {
-            emailAddress: updateEmailAddress,
-          }),
-        },
-        {
-          runValidators: true,
-        }
-      );
-
-      if (!submit) {
-        return NextResponse.json({ success: false }, { status: 400 });
-      }
-      return NextResponse.json(
-        { success: true, data: submit },
-        { status: 200 }
+    // Only the fields this user may change (see pickSubmitUpdate). Before,
+    // the customer could also change members, visibility, status and the
+    // e-mail address that decides who owns the Submit.
+    const update = pickSubmitUpdate(body, rights);
+    if (rights.all) {
+      const emailAddress = emailAddressFromBody(body);
+      if (emailAddress !== undefined) update.emailAddress = emailAddress;
+    }
+    if (Array.isArray(update.members)) {
+      update.members = await attachAccountIds(
+        update.members as StoredMember[]
       );
     }
-    // Otherwise, check if the user requesting the update is the same as the one who created the submit
-    else {
-      const submit = await Submit.findOneAndUpdate(
-        { _id: id, emailAddress: user.emailAddresses[0].emailAddress },
-        {
-          ...body,
-          ...(updateEmailAddress !== undefined && {
-            emailAddress: updateEmailAddress,
-          }),
-        },
-        {
-          runValidators: true,
-        }
-      );
 
-      if (!submit) {
-        return NextResponse.json(
-          { success: false, data: submit },
-          { status: 400 }
-        );
-      }
-      return NextResponse.json(
-        { success: true, data: submit },
-        { status: 200 }
-      );
-    }
+    const filter = { _id: gate.submitId };
+    const submit = Object.keys(update).length
+      ? await Submit.findOneAndUpdate(
+          filter,
+          { $set: update },
+          { new: true, runValidators: true }
+        )
+      : await Submit.findOne(filter);
+    if (!submit) return notFound();
+    return json({ success: true, data: submit });
   } catch (error) {
-    return NextResponse.json({ success: false, error: error }, { status: 400 });
+    return failed(error);
   }
+}
+
+/**
+ * The customer's e-mail address as an admin saves it: `emailAddress`, else
+ * the e-mail answer of the form (as before).
+ */
+function emailAddressFromBody(body: unknown): string | undefined {
+  const input = body as {
+    emailAddress?: unknown;
+    data?: { submit?: { form?: Record<string, unknown> } };
+  } | null;
+  if (typeof input?.emailAddress === "string" && input.emailAddress) {
+    return input.emailAddress;
+  }
+  const formElements = Object.values(input?.data?.submit?.form ?? {}) as {
+    uid?: unknown;
+    selected?: { inputValue?: unknown };
+  }[];
+  const answer = formElements.find(
+    (element) => element?.uid === "submit-form-email"
+  )?.selected?.inputValue;
+  return typeof answer === "string" ? answer : undefined;
 }
 
 export async function DELETE(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const { id: submitId } = params; // Extract the ID from the request parameters
-  const { userId } = getAuth(req); // Get the authenticated user's ID from the session
+  // Deleting an inquiry also deletes its Montagetermin and customer data,
+  // so it is reserved for full admins ("Alle Anfragen lesen" is a read
+  // right and could delete inquiries before).
+  const gate = await requireAdmin(req);
+  if ("error" in gate) return gate.error;
 
-  if (!userId) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  }
-
-  if (!isValidObjectId(submitId)) {
-    return NextResponse.json(
-      { success: false, error: "Not found" },
-      { status: 404 }
-    );
-  }
-
-  await dbConnect();
+  const { id: submitId } = params;
+  if (!isValidObjectId(submitId)) return notFound();
 
   try {
-    const { accessRights } = await getAccessContextForUserId(userId);
-
-    // Deleting an inquiry also deletes its Montagetermin and customer data,
-    // so it is reserved for admins. (Previously any logged-in user could
-    // delete "public" submits, and members with the file-upload right
-    // "write:vaults" could delete the whole inquiry.)
-    if (
-      !accessRights.includes("all:*") &&
-      !accessRights.includes("all:submits")
-    ) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized or not enough rights" },
-        { status: 403 }
-      );
-    }
-
     // Also frees the Montagekalender: bookings + occupied team-days.
     const submit = await deleteSubmitWithBookings(submitId);
-    if (submit.deletedSubmit === 0) {
-      return NextResponse.json(
-        { success: false, error: "Not found" },
-        { status: 404 }
-      );
-    }
-    return NextResponse.json({ success: true, data: submit }, { status: 201 });
+    if (submit.deletedSubmit === 0) return notFound();
+    return json({ success: true, data: submit });
   } catch (error) {
-    console.error(error);
-    return new Response(JSON.stringify({ success: false, data: error }), {
-      status: 400,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
+    return failed(error);
   }
-
-  //   const { id } = params;
-
-  //   await dbConnect();
-
-  //   try {
-  //     const deletedItem = await Submit.deleteOne({ _id: id });
-
-  //     if (!deletedItem) {
-  //       return NextResponse.json({ success: false }, { status: 400 });
-  //     }
-
-  //     return NextResponse.json({ success: true, data: {} }, { status: 200 });
-  //   } catch (error) {
-  //     return NextResponse.json({ success: false }, { status: 400 });
-  //   }
 }

@@ -8,6 +8,13 @@ import {
   isReadableContent,
   normalizeAccessRights,
   readableContentFilter,
+  memberRightsFor,
+  canWriteAllSubmitContent,
+  isSubmitOwner,
+  canWriteSubmit,
+  canWriteContent,
+  canManageContentAccess,
+  getSubmitUpdateRights,
 } from "../access";
 
 const ctx = (over: Partial<Parameters<typeof deriveAccess>[0]> = {}) =>
@@ -222,5 +229,156 @@ describe("readableContentFilter", () => {
         },
       ],
     });
+  });
+});
+
+const never = async (): Promise<boolean> => {
+  throw new Error("should not be called");
+};
+
+describe("memberRightsFor", () => {
+  it("matches by Clerk id or by Mongo user id and merges entries", () => {
+    const members = [
+      { userAuthId: "user_1", rights: ["read"] },
+      { userUid: { toString: () => "db1" }, rights: ["write"] },
+      { userAuthId: "user_2", rights: ["assignRights"] },
+    ];
+    expect(memberRightsFor(members, ctx()).sort()).toEqual(["read", "write"]);
+  });
+
+  it("an entry without ids never matches", () => {
+    const members = [{ rights: ["write"] }, { userAuthId: "", rights: ["x"] }];
+    expect(memberRightsFor(members, ctx())).toEqual([]);
+    expect(memberRightsFor(undefined, ctx())).toEqual([]);
+  });
+});
+
+describe("canWriteAllSubmitContent", () => {
+  it("admins and the old per-kind rights, not all:submits", () => {
+    expect(canWriteAllSubmitContent(ctx({ accessRights: ["all:*"] }), "chats")).toBe(true);
+    const legacy = ctx({ accessRights: ["all:chats"] });
+    expect(canWriteAllSubmitContent(legacy, "chats")).toBe(true);
+    expect(canWriteAllSubmitContent(legacy, "vaults")).toBe(false);
+    expect(
+      canWriteAllSubmitContent(ctx({ accessRights: ["all:submits"] }), "chats")
+    ).toBe(false);
+  });
+});
+
+describe("isSubmitOwner", () => {
+  it("only via a matching verified e-mail address", async () => {
+    const submit = { emailAddress: "Kunde@Example.at" };
+    expect(await isSubmitOwner(submit, async () => ["kunde@example.at"])).toBe(true);
+    expect(await isSubmitOwner(submit, async () => ["x@example.at"])).toBe(false);
+    expect(await isSubmitOwner({}, noEmails)).toBe(false);
+  });
+});
+
+describe("canWriteSubmit", () => {
+  it("admins and the old per-kind rights without e-mail lookup", async () => {
+    expect(await canWriteSubmit(ctx({ accessRights: ["all:*"] }), {}, "chats", noEmails)).toBe(true);
+    expect(
+      await canWriteSubmit(ctx({ accessRights: ["all:messages"] }), {}, "messages", noEmails)
+    ).toBe(true);
+  });
+
+  it("members with write, or the old write:chats / write:vaults for their kind", async () => {
+    const writer = { members: [{ userAuthId: "user_1", rights: ["read", "write"] }] };
+    expect(await canWriteSubmit(ctx(), writer, "steps", noEmails)).toBe(true);
+
+    const legacy = { members: [{ userAuthId: "user_1", rights: ["write:chats"] }] };
+    expect(await canWriteSubmit(ctx(), legacy, "messages", noEmails)).toBe(true);
+    expect(await canWriteSubmit(ctx(), legacy, "vaults", async () => [])).toBe(false);
+  });
+
+  it("the customer via verified e-mail", async () => {
+    const submit = { emailAddress: "kunde@example.at" };
+    expect(await canWriteSubmit(ctx(), submit, "chats", async () => ["KUNDE@example.at"])).toBe(true);
+  });
+
+  it("not for public Submits, readers or all:submits", async () => {
+    const pub = { visibility: "public", emailAddress: "kunde@example.at" };
+    expect(await canWriteSubmit(ctx(), pub, "chats", async () => [])).toBe(false);
+    const reader = { members: [{ userAuthId: "user_1", rights: ["read"] }] };
+    expect(await canWriteSubmit(ctx(), reader, "chats", async () => [])).toBe(false);
+    expect(
+      await canWriteSubmit(ctx({ accessRights: ["all:submits"] }), {}, "chats", async () => [])
+    ).toBe(false);
+  });
+});
+
+describe("canWriteContent", () => {
+  it("admins always, missing parts never", async () => {
+    expect(await canWriteContent(ctx({ accessRights: ["all:*"] }), null, "chats", never)).toBe(true);
+    expect(await canWriteContent(ctx(), null, "chats", never)).toBe(false);
+  });
+
+  it("members of the part with write, without the Submit check", async () => {
+    const chat = { visibility: "private", members: [{ userAuthId: "user_1", rights: ["write"] }] };
+    expect(await canWriteContent(ctx(), chat, "messages", never)).toBe(true);
+    const legacy = { visibility: "private", members: [{ userAuthId: "user_1", rights: ["write:vaults"] }] };
+    expect(await canWriteContent(ctx(), legacy, "assets", never)).toBe(true);
+    expect(await canWriteContent(ctx(), legacy, "messages", never)).toBe(false);
+  });
+
+  it("public parts only for those who may write in the Submit", async () => {
+    const chat = { visibility: "public", members: [] };
+    expect(await canWriteContent(ctx(), chat, "messages", async () => true)).toBe(true);
+    expect(await canWriteContent(ctx(), chat, "messages", async () => false)).toBe(false);
+  });
+
+  it("private parts without membership stay closed", async () => {
+    const chat = { visibility: "private", members: [{ userAuthId: "user_1", rights: ["read"] }] };
+    expect(await canWriteContent(ctx(), chat, "messages", never)).toBe(false);
+  });
+});
+
+describe("canManageContentAccess", () => {
+  it("admins and members with assignRights", () => {
+    const vault = { members: [{ userAuthId: "user_1", rights: ["assignRights"] }] };
+    expect(canManageContentAccess(ctx(), vault, "vaults")).toBe(true);
+    expect(canManageContentAccess(ctx({ accessRights: ["all:*"] }), {}, "vaults")).toBe(true);
+    const writer = { members: [{ userAuthId: "user_1", rights: ["read", "write"] }] };
+    expect(canManageContentAccess(ctx(), writer, "vaults")).toBe(false);
+    expect(canManageContentAccess(ctx(), null, "vaults")).toBe(false);
+  });
+});
+
+describe("getSubmitUpdateRights", () => {
+  const none = { all: false, status: false, visibility: false, members: false, content: false };
+
+  it("admins may change everything", () => {
+    expect(getSubmitUpdateRights(ctx({ accessRights: ["all:*"] }), {}, false)).toEqual({
+      all: true, status: true, visibility: true, members: true, content: true,
+    });
+  });
+
+  it("status and visibility follow their dashboard rights", () => {
+    expect(getSubmitUpdateRights(ctx({ accessRights: ["all:status"] }), {}, false)).toEqual({
+      ...none, status: true,
+    });
+    expect(getSubmitUpdateRights(ctx({ accessRights: ["submit:*"] }), {}, false)).toEqual({
+      ...none, visibility: true,
+    });
+  });
+
+  it("the customer may change answers and members, not status or visibility", () => {
+    expect(getSubmitUpdateRights(ctx(), {}, true)).toEqual({
+      ...none, members: true, content: true,
+    });
+  });
+
+  it("members by their rights; all:submits reads only", () => {
+    const submit = {
+      members: [
+        { userAuthId: "user_1", rights: ["write"] },
+        { userAuthId: "user_2", rights: ["assignRights"] },
+      ],
+    };
+    expect(getSubmitUpdateRights(ctx(), submit, false)).toEqual({ ...none, content: true });
+    expect(getSubmitUpdateRights(ctx({ userId: "user_2", dbUserId: "db2" }), submit, false)).toEqual({
+      ...none, members: true,
+    });
+    expect(getSubmitUpdateRights(ctx({ accessRights: ["all:submits"] }), {}, false)).toEqual(none);
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import {
   useState,
   useReducer,
@@ -2023,12 +2024,12 @@ function LegalAiTransparencyNotice() {
           <p className="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300">
             {LEGAL_AI_TRANSPARENCY_NOTICE.body} Weitere Informationen finden Sie
             in unserer{" "}
-            <a
+            <Link
               href="/datenschutz"
               className="font-medium text-synergy-light-blue underline-offset-4 hover:underline focus:outline-none focus:ring-2 focus:ring-synergy-light-blue focus:ring-offset-2"
             >
               Datenschutzerklärung
-            </a>
+            </Link>
             .
           </p>
         </div>

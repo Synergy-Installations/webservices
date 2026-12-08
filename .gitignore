@@ -40,3 +40,5 @@ dist/
 
 # Claude Code (personal settings stay local; settings.json/hooks/skills are shared)
 .claude/settings.local.json
+# TypeScript-Build-Cache (wird bei jeder Typprüfung neu geschrieben)
+*.tsbuildinfo

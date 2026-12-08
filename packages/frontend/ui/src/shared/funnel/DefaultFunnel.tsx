@@ -15,7 +15,6 @@ import { debounce } from "@com.synergy/frontend-ui/Debounce";
 import FileUpload from "@com.synergy/frontend-ui/FileUpload";
 import LlmFileExtraction from "@com.synergy/frontend-ui/llmFileExtraction";
 import Confetti from "react-dom-confetti";
-import Calendly from "@com.synergy/frontend-ui/Calendly";
 import Range from "@com.synergy/frontend-ui/Range";
 import { formatLocaleNumberToUniNumber } from "@com.synergy/frontend-ui/LocaleNumber";
 import {
@@ -1781,18 +1780,6 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                     disabled={!legalConsentTextHashReady}
                                     onChange={handleLegalConsentChange}
                                   />
-                                }
-                              />
-                            );
-                          case "calendly":
-                            return (
-                              <Calendly
-                                questionKey={questionKey}
-                                formKey={formKey}
-                                questionElements={questionElements}
-                                setQuestionElements={setQuestionElements}
-                                debouncedCountFormsAndSet={
-                                  debouncedCountQuestionsAndSet
                                 }
                               />
                             );

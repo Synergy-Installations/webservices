@@ -1,3 +1,4 @@
+import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
@@ -7,72 +8,58 @@ import User from "@com.synergy/frontend-backend-dashboard/user";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Chat from "@com.synergy/frontend-backend-dashboard/chat";
-import { getAccessContextForUserId } from "../../../../_auth";
+import { isReadableContent } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  getAccessContextForUserId,
+  userCanReadAllSubmitContent,
+} from "../../../../_auth";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string; chatId: string } }
 ) {
   const { id: submitId, chatId } = params;
+  if (!isValidObjectId(submitId) || !isValidObjectId(chatId)) {
+    return NextResponse.json(
+      { success: false, error: "Not found" },
+      { status: 404 }
+    );
+  }
   const { userId } = getAuth(req);
-
-  // if (!userId) {
-  //   return NextResponse.json(
-  //     { success: false, error: "Unauthorized" },
-  //     { status: 401 }
-  //   );
-  // }
 
   await dbConnect();
 
   try {
-    // const dbSubmit = await Submit.findById(
-    //   submitId,
-    //   "emailAddress members visibility"
-    // ).exec();
-
     const chat = await Chat.findOne({
       _id: chatId,
       submitId,
     }).exec();
+    if (!chat) {
+      return NextResponse.json(
+        { success: false, error: "Not found" },
+        { status: 404 }
+      );
+    }
 
+    // Public chats and chats the user is a member of. Admins and
+    // "all:submits" see every one of them in the list, so they may open each
+    // (before, "all:submits" got "Unauthorized" here).
     if (
-      chat?.visibility === "public" ||
-      chat?.members?.some(
-        (right: any) =>
-          right.userAuthId === userId && right.rights.includes("read")
-      )
+      !isReadableContent(chat, userId) &&
+      !(await userCanReadAllSubmitContent(userId, "chats"))
     ) {
       return NextResponse.json(
-        {
-          success: true,
-          data: { chat },
-        },
-        { status: 200 }
+        { success: false, error: "Unauthorized or not enough rights" },
+        { status: 401 }
       );
-    } else if (userId) {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const accessRights = (await getAccessContextForUserId(user.id))
-        .accessRights;
-
-      if (
-        accessRights?.includes("all:*") ||
-        accessRights?.includes("all:chats")
-      ) {
-        return NextResponse.json(
-          {
-            success: true,
-            data: { chat },
-          },
-          { status: 200 }
-        );
-      }
     }
 
     return NextResponse.json(
-      { success: false, error: "Unauthorized or not enough rights" },
-      { status: 401 }
+      {
+        success: true,
+        data: { chat },
+      },
+      { status: 200 }
     );
   } catch (error) {
     console.error(error);

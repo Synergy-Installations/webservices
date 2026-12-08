@@ -123,6 +123,89 @@ export function canManageTeamBlocks(
   return ctx.montageTeamId !== null && ctx.montageTeamId === String(teamId);
 }
 
+/**
+ * Parts of a Submit that have their own visibility and members (steps, chats,
+ * vaults), and what hangs below them (messages, assets).
+ */
+export type SubmitContentKind =
+  | "steps"
+  | "chats"
+  | "vaults"
+  | "messages"
+  | "assets";
+
+/**
+ * May see *every* part of this kind in a Submit, including private parts the
+ * user is not a member of: admins and "Alle Anfragen lesen" ("all:submits").
+ * Everyone else who may read the Submit (`canReadSubmit`) only sees public
+ * parts and parts they are a member of (`readableContentFilter`,
+ * `isReadableContent`).
+ *
+ * The per-kind rights ("all:steps", "all:chats", "all:vaults",
+ * "all:messages", "all:assets") are kept for old user documents. They cannot
+ * be granted in the dashboard (not in KNOWN_ACCESS_RIGHTS), which is why
+ * "all:submits" counts here too — otherwise users who see every inquiry in
+ * the list got "Unauthorized" as soon as they opened one.
+ */
+export function canReadAllSubmitContent(
+  ctx: AccessContext,
+  kind: SubmitContentKind
+): boolean {
+  return hasAnyRight(ctx.accessRights, ["all:*", "all:submits", `all:${kind}`]);
+}
+
+/** Visibility and members of a step, chat or vault. */
+export interface ContentAccessShape {
+  visibility?: string;
+  members?: { userAuthId?: string; rights?: string[] }[];
+}
+
+/**
+ * Read check for one step, chat or vault for users without
+ * `canReadAllSubmitContent`: public parts and parts the user is a member of
+ * with read right — the same rule as `readableContentFilter`. Logged-out
+ * visitors only get public parts (a member without userAuthId must never
+ * match a missing user id).
+ */
+export function isReadableContent(
+  content: ContentAccessShape | null | undefined,
+  userId: string | null | undefined
+): boolean {
+  if (!content) return false;
+  if (content.visibility === "public") return true;
+  if (!userId) return false;
+  return (content.members ?? []).some(
+    (m) => m.userAuthId === userId && (m.rights ?? []).includes("read")
+  );
+}
+
+/**
+ * Mongo filter for the steps, chats or vaults of a readable Submit when
+ * `canReadAllSubmitContent` is false: public parts plus parts the user is a
+ * member of with read right. Logged-out visitors (public Submit) only get
+ * public parts — the member clause must never be built with an undefined user
+ * id, because `{ userAuthId: undefined }` would match members that have no
+ * userAuthId.
+ */
+export function readableContentFilter(userId: string | null | undefined): {
+  $or: Record<string, unknown>[];
+} {
+  return {
+    $or: [
+      { visibility: "public" },
+      ...(userId
+        ? [
+            {
+              members: {
+                $elemMatch: { userAuthId: userId, rights: { $in: ["read"] } },
+              },
+            },
+          ]
+        : []),
+    ],
+  };
+}
+
 /** Minimal Submit shape needed for read checks. */
 export interface SubmitAccessShape {
   visibility?: string;

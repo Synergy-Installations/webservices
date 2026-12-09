@@ -7,11 +7,11 @@ import Vault from "@com.synergy/frontend-backend-dashboard/vault";
 import {
   canReadAllSubmitContent,
   canReadSubmit,
-  readableContentFilter,
 } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   getAccessContextForUserId,
   getClerkEmailAddresses,
+  readableContentFilterFor,
 } from "../../../_auth";
 import { createSubmitContent } from "../../../_submitWrite";
 
@@ -81,7 +81,7 @@ export async function GET(
     const vaults = await Vault.find({
       submitId,
       stepId,
-      ...readableContentFilter(userId),
+      ...(await readableContentFilterFor(userId)),
     })
       .sort({ order: 1 })
       .exec();

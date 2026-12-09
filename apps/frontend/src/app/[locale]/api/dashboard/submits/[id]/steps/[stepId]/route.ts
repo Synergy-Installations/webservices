@@ -3,8 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { getAuth } from "@clerk/nextjs/server";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
-import { isReadableContent } from "@com.synergy/frontend-backend-dashboard/access";
-import { userCanReadAllSubmitContent } from "../../../../_auth";
+import {
+  userCanReadAllSubmitContent,
+  userCanReadContent,
+} from "../../../../_auth";
 import { updateSubmitContent } from "../../../../_submitWrite";
 
 export async function GET(
@@ -38,7 +40,7 @@ export async function GET(
     // "all:submits" see every one of them in the list, so they may open each
     // (before, "all:submits" got "Unauthorized" here).
     if (
-      !isReadableContent(step, userId) &&
+      !(await userCanReadContent(step, userId)) &&
       !(await userCanReadAllSubmitContent(userId, "steps"))
     ) {
       return NextResponse.json(

@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import { Webhook } from "svix";
 import { headers } from "next/headers";
 import { WebhookEvent } from "@clerk/nextjs/server";
+import { linkMemberEntries } from "../../_memberAccounts";
 
 export async function POST(req: Request) {
   try {
@@ -82,6 +83,15 @@ export async function POST(req: Request) {
           { $set: { createdUserAuthId: evt.data.id } },
           { new: true, sort: { createdAt: -1 } }
         );
+        // Memberships stored with the Mongo user id (invitations) get the
+        // Clerk id too.
+        if (user) {
+          await linkMemberEntries(
+            String(user._id),
+            evt.data.id,
+            primary.email_address
+          );
+        }
       }
 
       if (user) {

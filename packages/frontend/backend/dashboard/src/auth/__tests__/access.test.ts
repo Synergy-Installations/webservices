@@ -209,6 +209,37 @@ describe("isReadableContent", () => {
     expect(isReadableContent(null, "user_1")).toBe(false);
     expect(isReadableContent(undefined, "user_1")).toBe(false);
   });
+
+  it("invited members are found by their Mongo user id", () => {
+    const item = {
+      visibility: "private",
+      members: [{ userUid: "db9", rights: ["read"] }],
+    };
+    // Plain Clerk id (old callers): no Mongo id to compare.
+    expect(isReadableContent(item, "user_9")).toBe(false);
+    expect(isReadableContent(item, { userId: "user_9", dbUserId: "db9" })).toBe(
+      true
+    );
+    expect(isReadableContent(item, { userId: "user_8", dbUserId: "db8" })).toBe(
+      false
+    );
+    // Stored as ObjectId: compared as string.
+    const asObjectId = {
+      visibility: "private",
+      members: [{ userUid: { toString: () => "db9" }, rights: ["read"] }],
+    };
+    expect(isReadableContent(asObjectId, { dbUserId: "db9" })).toBe(true);
+  });
+
+  it("a member by Mongo id still needs the read right", () => {
+    const item = {
+      visibility: "private",
+      members: [{ userUid: "db9", rights: ["write"] }],
+    };
+    expect(isReadableContent(item, { userId: "user_9", dbUserId: "db9" })).toBe(
+      false
+    );
+  });
 });
 
 describe("readableContentFilter", () => {
@@ -228,6 +259,49 @@ describe("readableContentFilter", () => {
         {
           members: {
             $elemMatch: { userAuthId: "user_1", rights: { $in: ["read"] } },
+          },
+        },
+      ],
+    });
+  });
+
+  it("also finds members by Mongo user id, as string and as ObjectId", () => {
+    const toObjectId = (id: string) => ({ oid: id });
+    expect(
+      readableContentFilter({ userId: "user_1", dbUserId: "db1" }, toObjectId)
+    ).toEqual({
+      $or: [
+        { visibility: "public" },
+        {
+          members: {
+            $elemMatch: { userAuthId: "user_1", rights: { $in: ["read"] } },
+          },
+        },
+        {
+          members: {
+            $elemMatch: {
+              userUid: { $in: ["db1", { oid: "db1" }] },
+              rights: { $in: ["read"] },
+            },
+          },
+        },
+      ],
+    });
+  });
+
+  it("never builds a member clause for a missing id", () => {
+    expect(readableContentFilter({ userId: null, dbUserId: null })).toEqual({
+      $or: [{ visibility: "public" }],
+    });
+    expect(readableContentFilter({ dbUserId: "db1" })).toEqual({
+      $or: [
+        { visibility: "public" },
+        {
+          members: {
+            $elemMatch: {
+              userUid: { $in: ["db1"] },
+              rights: { $in: ["read"] },
+            },
           },
         },
       ],

@@ -186,43 +186,78 @@ export interface ContentAccessShape {
 }
 
 /**
+ * Who is asking, for member checks: the Clerk id and/or the Mongo user id.
+ * Members are recognised by either (people invited before they had an
+ * account are stored with their Mongo user id only). A plain string is a
+ * Clerk id, as before.
+ */
+export type MemberIdentity =
+  | string
+  | { userId?: string | null; dbUserId?: string | null }
+  | null
+  | undefined;
+
+function identityOf(who: MemberIdentity): {
+  userId: string;
+  dbUserId: string;
+} {
+  if (typeof who === "string") return { userId: who, dbUserId: "" };
+  return { userId: who?.userId ?? "", dbUserId: who?.dbUserId ?? "" };
+}
+
+/**
  * Read check for one step, chat or vault for users without
  * `canReadAllSubmitContent`: public parts and parts the user is a member of
  * with read right — the same rule as `readableContentFilter`. Logged-out
- * visitors only get public parts (a member without userAuthId must never
- * match a missing user id).
+ * visitors only get public parts (a member without ids never matches).
  */
 export function isReadableContent(
   content: ContentAccessShape | null | undefined,
-  userId: string | null | undefined
+  who: MemberIdentity
 ): boolean {
   if (!content) return false;
   if (content.visibility === "public") return true;
-  if (!userId) return false;
-  return (content.members ?? []).some(
-    (m) => m.userAuthId === userId && (m.rights ?? []).includes("read")
-  );
+  return memberRightsFor(content.members, identityOf(who)).includes("read");
 }
 
 /**
  * Mongo filter for the steps, chats or vaults of a readable Submit when
  * `canReadAllSubmitContent` is false: public parts plus parts the user is a
- * member of with read right. Logged-out visitors (public Submit) only get
- * public parts — the member clause must never be built with an undefined user
- * id, because `{ userAuthId: undefined }` would match members that have no
- * userAuthId.
+ * member of with read right, by Clerk id or by Mongo user id. Logged-out
+ * visitors (public Submit) only get public parts — a member clause is never
+ * built for a missing id, because `{ userAuthId: undefined }` would match
+ * members that have no userAuthId.
+ *
+ * Members are stored in a free-form array, so a Mongo user id may be a
+ * string or an ObjectId: pass `toObjectId` (the routes use mongoose's
+ * `Types.ObjectId`) to match both.
  */
-export function readableContentFilter(userId: string | null | undefined): {
+export function readableContentFilter(
+  who: MemberIdentity,
+  toObjectId?: (id: string) => unknown
+): {
   $or: Record<string, unknown>[];
 } {
+  const { userId, dbUserId } = identityOf(who);
+  const read = { $in: ["read"] };
   return {
     $or: [
       { visibility: "public" },
       ...(userId
+        ? [{ members: { $elemMatch: { userAuthId: userId, rights: read } } }]
+        : []),
+      ...(dbUserId
         ? [
             {
               members: {
-                $elemMatch: { userAuthId: userId, rights: { $in: ["read"] } },
+                $elemMatch: {
+                  userUid: {
+                    $in: toObjectId
+                      ? [dbUserId, toObjectId(dbUserId)]
+                      : [dbUserId],
+                  },
+                  rights: read,
+                },
               },
             },
           ]

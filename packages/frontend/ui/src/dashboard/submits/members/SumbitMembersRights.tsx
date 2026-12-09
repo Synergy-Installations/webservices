@@ -17,6 +17,13 @@ import { li } from "framer-motion/client";
 import { MembersRights } from "@com.synergy/frontend-backend-dashboard/membersTypes";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import type { SubmitContentKind } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  invitationErrorMessage,
+  useGetSubmitMembersQuery,
+  useRemoveInvitationMutation,
+  useResendInvitationMutation,
+} from "@com.synergy/frontend-backend-dashboard/membersApi";
+import SubmitInvite from "./SubmitInvite";
 
 /* eslint-disable-next-line */
 export interface SumbitMembersRightsProps {
@@ -97,14 +104,32 @@ const colourStyles: StylesConfig<any, true> = {
   }),
 };
 
-const RenderUser = ({ userUid }: { userUid: string }): JSX.Element => {
+/**
+ * Name and e-mail of a member, from the member list of the project
+ * (…/submits/[id]/members). Someone just picked in the search is not saved
+ * yet: only the office can search, so only the office looks them up.
+ */
+const RenderUser = ({
+  userUid,
+  submitId,
+}: {
+  userUid: string;
+  submitId: string;
+}): JSX.Element => {
+  const access = useAccess();
+  const { data: members, isLoading: isMembersLoading } =
+    useGetSubmitMembersQuery(submitId, { skip: !submitId });
+  const member = members?.data?.users.find(
+    (entry) => entry._id === String(userUid)
+  );
   const { data, isLoading: isUserLoading } = useGetUserQuery(userUid, {
-    skip: userUid === "",
+    skip:
+      userUid === "" || isMembersLoading || !!member || !access.canSearchUsers,
   });
 
-  const user = data?.data[0];
+  const user = member ?? data?.data?.[0];
 
-  if (isUserLoading) {
+  if (isMembersLoading || isUserLoading) {
     return (
       <div className="animate-pulse">
         <div className="h-5 bg-gray-300 dark:bg-gray-600 rounded w-40"></div>
@@ -120,18 +145,28 @@ const RenderUser = ({ userUid }: { userUid: string }): JSX.Element => {
     );
   }
 
+  const lastSentAt = member?.invitation?.lastSentAt;
+
   return (
     <span className="text-gray-900 dark:text-gray-300">
       <span className="">
         {user.firstName == null && user.lastName == null ? (
           <span className="italic">Unbekannter Name</span>
         ) : (
-          `${user.firstName !== null ? `${user.firstName}` : ""}${user.lastName !== null ? ` + ${user.lastName}` : ""}`
+          `${user.firstName != null ? `${user.firstName}` : ""}${user.lastName != null ? ` + ${user.lastName}` : ""}`
         )}
       </span>{" "}
       <span className="text-sm text-gray-500 dark:text-gray-400 truncate">
         {user.emailAddress}
       </span>
+      {member && !member.hasAccount && (
+        <span className="block text-xs text-amber-700 dark:text-amber-400">
+          Eingeladen, noch nicht angemeldet
+          {lastSentAt
+            ? ` (E-Mail vom ${new Date(lastSentAt).toLocaleDateString("de-AT")})`
+            : ""}
+        </span>
+      )}
     </span>
   );
 };
@@ -174,6 +209,56 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     : access.canChangeSubmitVisibility;
   const editMembers = editSubmitToggle && mayManageMembers;
   const editVisibility = editSubmitToggle && mayChangeVisibility;
+
+  // Invitations belong to the project: who has not signed up yet gets
+  // "Erneut senden" and "Entfernen" (outside of "Bearbeiten", they act at
+  // once).
+  const showInvitations = kind === null && mayManageMembers;
+  const { data: membersData } = useGetSubmitMembersQuery(submitId, {
+    skip: !submitId,
+  });
+  const isPending = (userUid: unknown) =>
+    membersData?.data?.users.some(
+      (user) => user._id === String(userUid) && !user.hasAccount
+    ) ?? false;
+  const [resendInvitation, { isLoading: isResending }] =
+    useResendInvitationMutation();
+  const [removeInvitation, { isLoading: isRemoving }] =
+    useRemoveInvitationMutation();
+  const [invitationNotice, setInvitationNotice] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
+
+  const onResendInvitation = async (userUid: string) => {
+    setInvitationNotice(null);
+    const result = await resendInvitation({ submitId, userUid });
+    setInvitationNotice(
+      "error" in result
+        ? { ok: false, text: invitationErrorMessage(result.error) }
+        : { ok: true, text: result.data?.data?.message ?? "Gesendet." }
+    );
+  };
+
+  const onRemoveInvitation = async (userUid: string) => {
+    const user = membersData?.data?.users.find(
+      (entry) => entry._id === userUid
+    );
+    if (
+      !window.confirm(
+        `Einladung an ${user?.emailAddress ?? "diese Person"} zurückziehen? Die Person ist dann kein Mitglied mehr.`
+      )
+    ) {
+      return;
+    }
+    setInvitationNotice(null);
+    const result = await removeInvitation({ submitId, userUid });
+    setInvitationNotice(
+      "error" in result
+        ? { ok: false, text: invitationErrorMessage(result.error) }
+        : { ok: true, text: result.data?.data?.message ?? "Entfernt." }
+    );
+  };
 
   const [searchUsersInput, setSearchUsersInput] = useState<string>("");
   const {
@@ -539,7 +624,10 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                         {member.userUid === "default" ? (
                           "Mitglied hinzufügen"
                         ) : (
-                          <RenderUser userUid={member.userUid} />
+                          <RenderUser
+                            userUid={member.userUid}
+                            submitId={submitId}
+                          />
                         )}
                       </button>
                     </div>
@@ -549,7 +637,10 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                     {member.userUid === "default" ? (
                       "Mitglied hinzufügen"
                     ) : (
-                      <RenderUser userUid={member.userUid} />
+                      <RenderUser
+                        userUid={member.userUid}
+                        submitId={submitId}
+                      />
                     )}
                   </div>
                 )}
@@ -620,6 +711,28 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
               </Tooltip>
             </label> */}
               </div>
+              {!editSubmitToggle &&
+                showInvitations &&
+                isPending(member.userUid) && (
+                  <div className="flex gap-1 w-full xs:w-auto">
+                    <button
+                      type="button"
+                      disabled={isResending || isRemoving}
+                      onClick={() => onResendInvitation(String(member.userUid))}
+                      className="whitespace-nowrap px-3 py-2 text-sm rounded-lg bg-gray-200 hover:bg-gray-300 text-black disabled:opacity-50"
+                    >
+                      Erneut senden
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isResending || isRemoving}
+                      onClick={() => onRemoveInvitation(String(member.userUid))}
+                      className="whitespace-nowrap px-3 py-2 text-sm rounded-lg bg-gray-200 hover:bg-red-600 hover:text-white text-black disabled:opacity-50"
+                    >
+                      Entfernen
+                    </button>
+                  </div>
+                )}
               {editMembers && (
                 <div className="w-full xs:w-auto">
                   <button
@@ -665,7 +778,21 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
               Weiters Mitglied hinzufügen
             </button>
           )}
+        {invitationNotice && (
+          <p
+            className={`text-sm ps-1 ${
+              invitationNotice.ok
+                ? "text-green-700 dark:text-green-400"
+                : "text-red-600 dark:text-red-400"
+            }`}
+          >
+            {invitationNotice.text}
+          </p>
+        )}
       </div>
+      {showInvitations && (
+        <SubmitInvite submitId={submitId} disabled={editSubmitToggle} />
+      )}
     </div>
   );
 };

@@ -22,6 +22,7 @@ const Circle = forwardRef<
     </div>
   );
 });
+Circle.displayName = "Circle";
 
 export const AnimatedBeamMultipleOutputs = (
   props: AnimatedBeamMultipleOutputsProps

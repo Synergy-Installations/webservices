@@ -8,7 +8,7 @@
 export type SubmitListFilters = {
   /** Free text: project title, customer name, e-mail, phone, address, id. */
   query: string;
-  /** "all" or a key from getSubmitStatusFilterKey. */
+  /** "all" or a key from getSubmitStatusFilterKey (the status as shown). */
   status: string;
   /** "all" or a key from getSubmitServices. */
   service: string;
@@ -61,11 +61,58 @@ export const getSubmitFormInputValueByUid = (
   return "";
 };
 
+/** Shown when an Anfrage has neither a current step nor an old status. */
+export const NO_CURRENT_STEP_LABEL = "Kein Schritt aktiv";
+const STEP_STATUS_COLOR = "CornflowerBlue";
+const NO_STATUS_COLOR = "#9CA3AF";
+
+export type SubmitStatusView = {
+  /** Shown as the status of the Anfrage. */
+  label: string;
+  color: string;
+  /** "step": the current step; "status": the older free text; "none". */
+  source: "step" | "status" | "none";
+};
+
+/**
+ * The status of an Anfrage as "Alle Anfragen" and the project page show it:
+ * the title of its current step (colour from the step's own status, if
+ * set), else the older free-text status, else "Kein Schritt aktiv". The
+ * server adds the current step as `currentStep` (only a step of this very
+ * Anfrage that still exists).
+ */
+export const getSubmitStatusView = (item: any): SubmitStatusView => {
+  const step = item?.currentStep;
+  const title = typeof step?.title === "string" ? step.title.trim() : "";
+  if (title) {
+    return {
+      label: title,
+      color: step?.status?.color || STEP_STATUS_COLOR,
+      source: "step",
+    };
+  }
+  const message =
+    typeof item?.status?.message === "string" ? item.status.message.trim() : "";
+  if (message) {
+    return {
+      label: message,
+      color: item?.status?.color || NO_STATUS_COLOR,
+      source: "status",
+    };
+  }
+  return {
+    label: NO_CURRENT_STEP_LABEL,
+    color: NO_STATUS_COLOR,
+    source: "none",
+  };
+};
+
+/**
+ * Filter key of the status as shown: Anfragen whose current steps have the
+ * same title (or the same old status text) are one entry in the filter.
+ */
 export const getSubmitStatusFilterKey = (item: any): string =>
-  JSON.stringify([
-    item?.status?.code || "without-status",
-    item?.status?.message || "Ohne Status",
-  ]);
+  JSON.stringify(["status", getSubmitStatusView(item).label]);
 
 /** Lower case, without accents and with "ß" as "ss", so "muller" finds "Müller". */
 export const normalizeSearchText = (value: unknown): string =>

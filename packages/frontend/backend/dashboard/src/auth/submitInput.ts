@@ -242,7 +242,16 @@ export function pickContentAccess(body: unknown): {
 }
 
 /** Fields that never come from a request body. */
-const SUBMIT_FIXED_FIELDS = ["_id", "__v", "createdAt"];
+const SUBMIT_FIXED_FIELDS = ["_id", "__v", "createdAt", "currentStep"];
+
+/**
+ * `currentStepId` of a Submit PUT body: a step id, or null / "" to clear it.
+ * Anything else (or no value) is ignored (undefined).
+ */
+export function parseCurrentStepId(value: unknown): string | null | undefined {
+  if (value === null || value === "") return null;
+  return toObjectIdString(value) ?? undefined;
+}
 
 /**
  * The part of a Submit PUT body this user may apply. Fields the user may not
@@ -263,6 +272,11 @@ export function pickSubmitUpdate(
   if (flags.all) {
     for (const [key, value] of Object.entries(input)) {
       if (SUBMIT_FIXED_FIELDS.includes(key)) continue;
+      if (key === "currentStepId") {
+        const stepId = parseCurrentStepId(value);
+        if (stepId !== undefined) update.currentStepId = stepId;
+        continue;
+      }
       update[key] = key === "members" ? sanitizeMembers(value) : value;
     }
     return update;
@@ -283,6 +297,10 @@ export function pickSubmitUpdate(
       }
       update.status = badge;
     }
+    // The current step is the status of the Anfrage: same right. The route
+    // checks that the step belongs to this Anfrage.
+    const stepId = parseCurrentStepId(input.currentStepId);
+    if (stepId !== undefined) update.currentStepId = stepId;
   }
   if (
     flags.visibility &&

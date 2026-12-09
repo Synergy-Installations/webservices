@@ -5,6 +5,8 @@ import {
   useGetStepsQuery,
 } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
+import CurrentStepControl from "./CurrentStepControl";
 import { Types } from "mongoose";
 import { useEffect, useState } from "react";
 
@@ -29,6 +31,17 @@ export const StepsList = (props: StepsListProps) => {
     refetchOnReconnect: true,
     refetchOnMountOrArgChange: true,
   });
+
+  // The current step of the Anfrage (its status).
+  const { data: submit } = useGetSubmitQuery(submitId);
+  const currentStepId = submit?.data?.currentStepId
+    ? String(submit.data.currentStepId)
+    : null;
+  const currentIndex = currentStepId
+    ? (submits?.data?.steps ?? []).findIndex(
+        (step: any) => String(step._id) === currentStepId
+      )
+    : -1;
 
   const [addStep, { isLoading: isAddStepLoading, error: addStepError }] =
     useAddStepMutation();
@@ -104,27 +117,50 @@ export const StepsList = (props: StepsListProps) => {
           ))}
         </div>
       ) : (
-        submits?.data?.steps.map((step: any, index: number) => (
-          <Link
-            href={`/dashboard/submits/${submitId}/steps/${step._id}/general`}
-            key={step._id}
-            className="group border border-synergy-light-grey p-2 rounded-xl hover:bg-synergy-light-grey transition-colors duration-200"
-          >
-            <p className="text-lg font-bold group-hover:underline">
-              {step.title}
-            </p>
-            {step?.status && (
-              <div className="flex items-center gap-2 mt-2">
-                <div
-                  className="w-4 h-4 rounded-full"
-                  style={{ backgroundColor: step.status?.color }}
-                ></div>
-                <p className="text-sm font-medium">
-                  Status: {step?.status?.message}
+        submits?.data?.steps.map((step: any, index: number) => {
+          // Steps before the current one are done, the ones after it open.
+          const progress =
+            currentIndex === -1
+              ? null
+              : index < currentIndex
+                ? "done"
+                : index === currentIndex
+                  ? "current"
+                  : "open";
+          return (
+            <div
+              key={step._id}
+              className={`group p-2 rounded-xl hover:bg-synergy-light-grey transition-colors duration-200 ${
+                progress === "current"
+                  ? "border-2 border-synergy-light-blue"
+                  : "border border-synergy-light-grey"
+              } ${progress === "done" ? "opacity-70" : ""}`}
+            >
+              <Link
+                href={`/dashboard/submits/${submitId}/steps/${step._id}/general`}
+                className="block"
+              >
+                <p className="text-lg font-bold group-hover:underline">
+                  {step.title}
                 </p>
-              </div>
-            )}
-            {/* {Object.values(submits.data[0].data[questionKey].form).map(
+                {step?.status && (
+                  <div className="flex items-center gap-2 mt-2">
+                    <div
+                      className="w-4 h-4 rounded-full"
+                      style={{ backgroundColor: step.status?.color }}
+                    ></div>
+                    <p className="text-sm font-medium">
+                      Status: {step?.status?.message}
+                    </p>
+                  </div>
+                )}
+                {progress === "done" && (
+                  <p className="text-xs text-gray-500 mt-1">Erledigt</p>
+                )}
+                {progress === "open" && (
+                  <p className="text-xs text-gray-500 mt-1">Offen</p>
+                )}
+                {/* {Object.values(submits.data[0].data[questionKey].form).map(
             (form: any) => {
               return (
                 <div key={form.uid} className="mb-2">
@@ -138,8 +174,14 @@ export const StepsList = (props: StepsListProps) => {
               );
             }
           )} */}
-          </Link>
-        ))
+              </Link>
+              <CurrentStepControl
+                submitId={submitId}
+                stepId={String(step._id)}
+              />
+            </div>
+          );
+        })
       )}
       <form className="flex justify-between items-center gap-2 group border-2 border-dashed border-synergy-light-grey p-2 rounded-xl hover:bg-synergy-light-grey transition-colors duration-200">
         <div className="w-full">

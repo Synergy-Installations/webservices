@@ -23,6 +23,7 @@ interface AuditPage {
   nextCursor?: string | null;
   users?: AuditRefs["users"];
   teams?: AuditRefs["teams"];
+  steps?: AuditRefs["steps"];
   error?: string;
 }
 
@@ -38,7 +39,11 @@ export const AuditLogList = () => {
   const [submitId, setSubmitId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [entries, setEntries] = useState<AuditEntryView[]>([]);
-  const [refs, setRefs] = useState<AuditRefs>({ users: {}, teams: {} });
+  const [refs, setRefs] = useState<AuditRefs>({
+    users: {},
+    teams: {},
+    steps: {},
+  });
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +75,7 @@ export const AuditLogList = () => {
         setRefs((previous) => ({
           users: { ...(cursor ? previous.users : {}), ...body.users },
           teams: { ...(cursor ? previous.teams : {}), ...body.teams },
+          steps: { ...(cursor ? previous.steps : {}), ...body.steps },
         }));
         setNextCursor(body.hasMore ? (body.nextCursor ?? null) : null);
       } catch {

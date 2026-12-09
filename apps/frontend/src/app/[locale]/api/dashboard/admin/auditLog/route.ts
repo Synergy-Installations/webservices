@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import AuditLog from "@com.synergy/frontend-backend-dashboard/auditLog";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
+import Step from "@com.synergy/frontend-backend-dashboard/step";
 import {
   AuditEntryIds,
   collectAuditRefs,
@@ -16,8 +17,8 @@ import { json, requireAdmin } from "../../_auth";
  * Query params (all optional, see `parseAuditQuery`): entityType, entityId,
  * submitId, actorId, field, cursor, limit. Answer: `data` (entries),
  * `hasMore`, `nextCursor` (pass as `cursor` for the next page) and the
- * names of the users and Montageteams the entries mention (`users`,
- * `teams`, keyed by id), so the list can show names instead of ids.
+ * names of the users, Montageteams and steps the entries mention (`users`,
+ * `teams`, `steps`, keyed by id), so the list can show names instead of ids.
  */
 export async function GET(req: NextRequest) {
   const gate = await requireAdmin(req);
@@ -36,8 +37,8 @@ export async function GET(req: NextRequest) {
     const hasMore = entries.length > query.limit;
     const page = entries.slice(0, query.limit);
 
-    const { userIds, teamIds } = collectAuditRefs(page);
-    const [users, teams] = await Promise.all([
+    const { userIds, teamIds, stepIds } = collectAuditRefs(page);
+    const [users, teams, steps] = await Promise.all([
       userIds.length
         ? User.find({ _id: { $in: userIds } })
             .select({ firstName: 1, lastName: 1, emailAddress: 1 })
@@ -47,6 +48,11 @@ export async function GET(req: NextRequest) {
         ? Team.find({ _id: { $in: teamIds } })
             .select({ name: 1 })
             .lean<NamedTeam[]>()
+        : [],
+      stepIds.length
+        ? Step.find({ _id: { $in: stepIds } })
+            .select({ title: 1 })
+            .lean<NamedStep[]>()
         : [],
     ]);
 
@@ -68,6 +74,9 @@ export async function GET(req: NextRequest) {
       teams: Object.fromEntries(
         teams.map((team) => [String(team._id), { name: team.name ?? null }])
       ),
+      steps: Object.fromEntries(
+        steps.map((step) => [String(step._id), { title: step.title ?? null }])
+      ),
     });
   } catch (error) {
     console.error(error);
@@ -85,4 +94,9 @@ interface NamedUser {
 interface NamedTeam {
   _id: unknown;
   name?: string | null;
+}
+
+interface NamedStep {
+  _id: unknown;
+  title?: string | null;
 }

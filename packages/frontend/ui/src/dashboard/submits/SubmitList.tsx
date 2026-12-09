@@ -16,6 +16,7 @@ import {
   filterSubmits,
   getSubmitFormInputValueByUid,
   getSubmitStatusFilterKey,
+  getSubmitStatusView,
   hasActiveSubmitFilters,
   parseStoredSubmitFilters,
   type SubmitListFilters,
@@ -145,10 +146,11 @@ export const SubmitList = (props: SubmitListProps) => {
         return;
       }
 
+      const view = getSubmitStatusView(item);
       statusMap.set(key, {
         key,
-        message: item?.status?.message || "Ohne Status",
-        color: item?.status?.color || "#9CA3AF",
+        message: view.label,
+        color: view.color,
         count: 1,
       });
     });
@@ -173,6 +175,19 @@ export const SubmitList = (props: SubmitListProps) => {
   const activeStatusFilter = statusFilters.find(
     (statusFilter) => statusFilter.key === selectedStatusFilter
   );
+
+  // A status filter kept from before may no longer exist (the status is now
+  // the current step, or nobody has this status any more): show everything
+  // instead of an empty list.
+  const isUnknownStatusFilter =
+    submitItems.length > 0 &&
+    selectedStatusFilter !== "all" &&
+    !activeStatusFilter;
+  useEffect(() => {
+    if (isUnknownStatusFilter) {
+      setFilters((previous) => ({ ...previous, status: "all" }));
+    }
+  }, [isUnknownStatusFilter]);
 
   const getSubmitFallbackLabel = (item: any, fallbackIndex: number) =>
     submitItems.findIndex((submitItem: any) => submitItem._id === item._id) +
@@ -516,17 +531,15 @@ export const SubmitList = (props: SubmitListProps) => {
                     )}
                   </p>
                 </div>
-                {data?.status && (
-                  <div className="flex items-center gap-2 mt-2">
-                    <div
-                      className="w-4 h-4 rounded-full"
-                      style={{ backgroundColor: data.status?.color }}
-                    ></div>
-                    <p className="text-sm font-medium">
-                      Status: {data?.status?.message}
-                    </p>
-                  </div>
-                )}
+                <div className="flex items-center gap-2 mt-2">
+                  <div
+                    className="w-4 h-4 rounded-full"
+                    style={{ backgroundColor: getSubmitStatusView(data).color }}
+                  ></div>
+                  <p className="text-sm font-medium">
+                    Status: {getSubmitStatusView(data).label}
+                  </p>
+                </div>
                 {/* {Object.values(submits.data[0].data[questionKey].form).map(
             (form: any) => {
               return (

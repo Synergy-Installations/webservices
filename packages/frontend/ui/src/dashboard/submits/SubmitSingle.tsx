@@ -3,6 +3,7 @@
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
 import { getSubmitHeading, SubmitLoadError } from "./submitDisplay";
+import { getSubmitStatusView } from "./submitFilters";
 import { useUpdateSubmitMutation } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { div } from "framer-motion/client";
 import { useEffect, useRef, useState } from "react";
@@ -44,6 +45,8 @@ export const TopBarSubmitSingle = ({
   // Rights come from MongoDB (/api/dashboard/me), not from Clerk metadata.
   const { hasRight } = useAccess();
   const canEditStatus = hasRight("all:status", "all:*");
+  // The status of the Anfrage: its current step, else the old free text.
+  const statusView = getSubmitStatusView(submit);
 
   const [editingStatus, setEditingStatus] = useState(false);
   const [statusInput, setStatusInput] = useState<{
@@ -172,8 +175,26 @@ export const TopBarSubmitSingle = ({
                 )}
               </div>
             )}
-            {submit?.status &&
-              (editingStatus ? (
+            {statusView.source === "step" ? (
+              // The current step is the status: it is changed by marking
+              // another step, not here.
+              <div className="flex items-start gap-2 mt-2">
+                <div className="flex items-center gap-2">
+                  <div
+                    className="w-4 h-4 rounded-full"
+                    style={{ backgroundColor: statusView.color }}
+                  ></div>
+                  <p className="text-sm font-medium">Status:</p>
+                </div>
+                <p className="text-sm font-medium truncate">
+                  {statusView.label}
+                </p>
+                <span className="text-xs text-gray-500 whitespace-nowrap">
+                  (aktueller Schritt)
+                </span>
+              </div>
+            ) : submit?.status ? (
+              editingStatus ? (
                 <div className="grid gap-1 mt-1">
                   {Object.keys(statusInput).map((key) => (
                     <div key={key} className="flex items-center gap-2">
@@ -279,7 +300,18 @@ export const TopBarSubmitSingle = ({
                     </div>
                   )}
                 </div>
-              ))}
+              )
+            ) : (
+              <div className="flex items-center gap-2 mt-2">
+                <div
+                  className="w-4 h-4 rounded-full"
+                  style={{ backgroundColor: statusView.color }}
+                ></div>
+                <p className="text-sm font-medium">
+                  Status: {statusView.label}
+                </p>
+              </div>
+            )}
           </div>
         )}
 

@@ -27,6 +27,7 @@ export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
 export const AUDIT_FIELDS = [
   "status",
+  "currentStepId",
   "visibility",
   "members",
   "emailAddress",
@@ -38,7 +39,7 @@ export type AuditField = (typeof AUDIT_FIELDS)[number];
 /** Fields that are logged, per entity. Other fields are never logged. */
 export const AUDITED_FIELDS: Record<AuditEntityType, readonly AuditField[]> =
   {
-    submit: ["status", "visibility", "members", "emailAddress"],
+    submit: ["status", "currentStepId", "visibility", "members", "emailAddress"],
     step: ["visibility", "members"],
     chat: ["visibility", "members"],
     vault: ["visibility", "members"],
@@ -134,6 +135,7 @@ function normalizeField(field: Exclude<AuditField, "members">, value: unknown) {
     case "accessRights":
       return normalizeAccessRights(value).sort();
     case "montageTeamId":
+    case "currentStepId":
       return toObjectIdString(value);
   }
 }
@@ -185,7 +187,8 @@ export function diffAudited(
 
 /**
  * Entries that stay whatever the retention: the status history of an
- * Anfrage (it belongs to the Anfrage, not to the technical logs).
+ * Anfrage, with its current step (it belongs to the Anfrage, not to the
+ * technical logs).
  */
 export function isKeptForever(
   entityType: AuditEntityType,
@@ -193,7 +196,9 @@ export function isKeptForever(
 ): boolean {
   return (
     entityType === "submit" &&
-    changes.some((change) => change.field === "status")
+    changes.some(
+      (change) => change.field === "status" || change.field === "currentStepId"
+    )
   );
 }
 
@@ -298,15 +303,18 @@ export interface AuditEntryIds {
 }
 
 /**
- * User and team ids named in entries — actors, changed users, members and
- * Montageteams — so the list can show names instead of ids.
+ * User, team and step ids named in entries — actors, changed users,
+ * members, Montageteams and current steps — so the list can show names
+ * instead of ids.
  */
 export function collectAuditRefs(entries: AuditEntryIds[]): {
   userIds: string[];
   teamIds: string[];
+  stepIds: string[];
 } {
   const userIds = new Set<string>();
   const teamIds = new Set<string>();
+  const stepIds = new Set<string>();
   for (const entry of entries) {
     const actor = toObjectIdString(entry.actor?.dbUserId);
     if (actor) userIds.add(actor);
@@ -325,7 +333,17 @@ export function collectAuditRefs(entries: AuditEntryIds[]): {
           if (team) teamIds.add(team);
         }
       }
+      if (change.field === "currentStepId") {
+        for (const value of [change.before, change.after]) {
+          const step = toObjectIdString(value);
+          if (step) stepIds.add(step);
+        }
+      }
     }
   }
-  return { userIds: Array.from(userIds), teamIds: Array.from(teamIds) };
+  return {
+    userIds: Array.from(userIds),
+    teamIds: Array.from(teamIds),
+    stepIds: Array.from(stepIds),
+  };
 }

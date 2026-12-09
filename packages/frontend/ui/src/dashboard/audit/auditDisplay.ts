@@ -32,6 +32,8 @@ export interface AuditPerson {
 export interface AuditRefs {
   users: Record<string, AuditPerson>;
   teams: Record<string, { name: string | null }>;
+  /** Titles of the steps named as current step. */
+  steps?: Record<string, { title: string | null }>;
 }
 
 export const ENTITY_LABELS: Record<string, string> = {
@@ -44,6 +46,7 @@ export const ENTITY_LABELS: Record<string, string> = {
 
 export const FIELD_LABELS: Record<string, string> = {
   status: "Status",
+  currentStepId: "Aktueller Schritt",
   visibility: "Sichtbarkeit",
   members: "Mitglieder",
   emailAddress: "E-Mail-Adresse",
@@ -102,6 +105,7 @@ export function formatAuditValue(
     if (field === "members") return "kein Mitglied";
     if (field === "montageTeamId") return "kein Team";
     if (field === "status") return "kein Status";
+    if (field === "currentStepId") return "kein Schritt";
     return EMPTY;
   }
   switch (field) {
@@ -125,6 +129,10 @@ export function formatAuditValue(
     case "montageTeamId": {
       const id = String(value);
       return refs.teams[id]?.name ?? `Team …${id.slice(-6)}`;
+    }
+    case "currentStepId": {
+      const id = String(value);
+      return refs.steps?.[id]?.title ?? `Schritt …${id.slice(-6)}`;
     }
     default:
       return typeof value === "string" ? value : JSON.stringify(value);

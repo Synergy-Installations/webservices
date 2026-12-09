@@ -107,7 +107,8 @@ export const extensions = [
     types: ["heading", "paragraph"],
   }),
   Image,
-  YouTube,
+  // youtube-nocookie.com: no YouTube cookies until a video is played.
+  YouTube.configure({ nocookie: true }),
 ];
 
 const content = `

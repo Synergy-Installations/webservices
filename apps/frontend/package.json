@@ -8,8 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "trigger:dev": "trigger dev",
-    "trigger:deploy": "trigger deploy"
+    "trigger:dev": "pnpm -w trigger:dev",
+    "trigger:deploy": "pnpm -w trigger:deploy"
   },
   "dependencies": {
     "@c15t/react": "^1.2.1",

@@ -3,6 +3,7 @@ import { isValidObjectId } from "mongoose";
 import { getAuth } from "@clerk/nextjs/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import User from "@com.synergy/frontend-backend-dashboard/user";
+import { canSearchUsers } from "@com.synergy/frontend-backend-dashboard/access";
 import { getAccessContextForUserId, getClerkEmailAddresses } from "../../_auth";
 
 /** Fields any logged-in user may see about another user (member lists). */
@@ -12,6 +13,10 @@ const PUBLIC_FIELDS = { firstName: 1, lastName: 1, emailAddress: 1 } as const;
  * Look up users by Mongo id (default), `?query=emailAddress` or
  * `?query=authId`. Requires a login and only returns name + e-mail — never
  * rights, team, phone or verification state.
+ *
+ * Looking someone up by e-mail address or Clerk id is a search: only the
+ * office may do it (`canSearchUsers`), everyone else only for their own
+ * Clerk id. The member lists resolve their members by Mongo id.
  */
 export async function GET(
   req: NextRequest,
@@ -29,6 +34,19 @@ export async function GET(
 
   await dbConnect();
   try {
+    const isSearch = query === "emailAddress" || query === "authId";
+    const isOwnAccount = query === "authId" && id === userId;
+    if (
+      isSearch &&
+      !isOwnAccount &&
+      !canSearchUsers(await getAccessContextForUserId(userId))
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Forbidden" },
+        { status: 403 }
+      );
+    }
+
     let filter: Record<string, unknown>;
     if (query === "emailAddress") filter = { emailAddress: id };
     else if (query === "authId") filter = { createdUserAuthId: id };

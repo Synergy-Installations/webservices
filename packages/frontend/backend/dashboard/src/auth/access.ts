@@ -19,6 +19,13 @@ export const ADMIN_RIGHTS = ["all:*"];
 /** Rights that grant full control over the Montagekalender. */
 export const MONTAGE_ADMIN_RIGHTS = ["all:*", "montage:*"];
 
+/**
+ * Rights of the office (SYNERGIE staff): full admins, "Alle Anfragen lesen"
+ * and "Projekte anlegen". Only they may look up other users by name or
+ * e-mail (`canSearchUsers`).
+ */
+export const STAFF_RIGHTS = ["all:*", "all:submits", "submit:*"] as const;
+
 /** Every right an admin may hand out in the dashboard user management. */
 export const KNOWN_ACCESS_RIGHTS = [
   "all:*",
@@ -107,6 +114,17 @@ export function deriveAccess(input: {
     isAdmin,
     isMontageAdmin,
   };
+}
+
+/**
+ * May search other users by name or e-mail (member picker): the office only.
+ * Customers, Monteure and guests must not find other people's names and
+ * e-mail addresses — they get a 403.
+ */
+export function canSearchUsers(
+  ctx: Pick<AccessContext, "accessRights">
+): boolean {
+  return hasAnyRight(ctx.accessRights, STAFF_RIGHTS);
 }
 
 /** May see /dashboard/montagekalender at all (admin or Monteur). */
@@ -352,10 +370,42 @@ export interface SubmitUpdateRights {
   status: boolean;
   /** Public / private — "Projekte anlegen" ("submit:*"). */
   visibility: boolean;
-  /** Members and their rights — the customer, members with "assignRights". */
+  /**
+   * Members and their rights — full admins and members with "assignRights"
+   * (`canManageSubmitMembers`). The customer no longer: only the project's
+   * admin hands out rights.
+   */
   members: boolean;
   /** Answers and title — the customer, members with "write". */
   content: boolean;
+}
+
+/**
+ * May change who takes part in this Submit and with which rights: full
+ * admins, and members the admin gave "Rechte zuteilen" ("assignRights").
+ * Being the customer who sent the Submit is not enough.
+ */
+export function canManageSubmitMembers(
+  ctx: Pick<AccessContext, "userId" | "dbUserId" | "isAdmin">,
+  submit: Pick<SubmitAccessShape, "members">
+): boolean {
+  if (ctx.isAdmin) return true;
+  return memberRightsFor(submit.members, ctx).includes("assignRights");
+}
+
+/**
+ * Rights the creator of a new step, chat or vault gets on it (for users who
+ * do not write every part anyway). Only who may hand out rights in the
+ * Submit also gets "assignRights"; everyone else may read and write what they
+ * created, but not share it — that stays with the project's admin.
+ */
+export function creatorContentRights(
+  ctx: Pick<AccessContext, "userId" | "dbUserId" | "isAdmin">,
+  submit: Pick<SubmitAccessShape, "members">
+): string[] {
+  return canManageSubmitMembers(ctx, submit)
+    ? ["read", "write", "assignRights"]
+    : ["read", "write"];
 }
 
 export function getSubmitUpdateRights(
@@ -369,7 +419,7 @@ export function getSubmitUpdateRights(
     all,
     status: all || hasAnyRight(ctx.accessRights, ["all:status"]),
     visibility: all || hasAnyRight(ctx.accessRights, ["submit:*"]),
-    members: all || isOwner || rights.includes("assignRights"),
+    members: canManageSubmitMembers(ctx, submit),
     content: all || isOwner || rights.includes("write"),
   };
 }

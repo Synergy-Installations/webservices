@@ -15,6 +15,9 @@ import {
   canWriteContent,
   canManageContentAccess,
   getSubmitUpdateRights,
+  canSearchUsers,
+  canManageSubmitMembers,
+  creatorContentRights,
 } from "../access";
 
 const ctx = (over: Partial<Parameters<typeof deriveAccess>[0]> = {}) =>
@@ -362,9 +365,9 @@ describe("getSubmitUpdateRights", () => {
     });
   });
 
-  it("the customer may change answers and members, not status or visibility", () => {
+  it("the customer may change answers only, not members, status or visibility", () => {
     expect(getSubmitUpdateRights(ctx(), {}, true)).toEqual({
-      ...none, members: true, content: true,
+      ...none, content: true,
     });
   });
 
@@ -380,5 +383,56 @@ describe("getSubmitUpdateRights", () => {
       ...none, members: true,
     });
     expect(getSubmitUpdateRights(ctx({ accessRights: ["all:submits"] }), {}, false)).toEqual(none);
+  });
+});
+
+describe("canSearchUsers", () => {
+  it("lets the office search: admins, all:submits and submit:*", () => {
+    expect(canSearchUsers(ctx({ accessRights: ["all:*"] }))).toBe(true);
+    expect(canSearchUsers(ctx({ accessRights: ["all:submits"] }))).toBe(true);
+    expect(canSearchUsers(ctx({ accessRights: ["submit:*"] }))).toBe(true);
+  });
+
+  it("keeps customers, Monteure and other rights out", () => {
+    expect(canSearchUsers(ctx())).toBe(false);
+    expect(canSearchUsers(ctx({ montageTeamId: "team1" }))).toBe(false);
+    expect(canSearchUsers(ctx({ accessRights: ["montage:*"] }))).toBe(false);
+    expect(canSearchUsers(ctx({ accessRights: ["all:status"] }))).toBe(false);
+  });
+});
+
+describe("canManageSubmitMembers", () => {
+  const submit = {
+    members: [
+      { userAuthId: "user_1", rights: ["read", "write"] },
+      { userUid: "db2", rights: ["read", "assignRights"] },
+    ],
+  };
+
+  it("admins and members with assignRights (by Clerk or Mongo id)", () => {
+    expect(canManageSubmitMembers(ctx({ accessRights: ["all:*"] }), {})).toBe(true);
+    expect(canManageSubmitMembers(ctx({ userId: "user_2", dbUserId: "db2" }), submit)).toBe(true);
+  });
+
+  it("not writers, readers or the customer by e-mail", () => {
+    expect(canManageSubmitMembers(ctx(), submit)).toBe(false);
+    expect(canManageSubmitMembers(ctx({ accessRights: ["submit:*"] }), {})).toBe(false);
+    expect(canManageSubmitMembers(ctx({ accessRights: ["all:submits"] }), {})).toBe(false);
+  });
+});
+
+describe("creatorContentRights", () => {
+  it("only who may hand out rights may share what they create", () => {
+    const submit = { members: [{ userAuthId: "user_2", rights: ["assignRights"] }] };
+    expect(creatorContentRights(ctx({ userId: "user_2", dbUserId: "db2" }), submit)).toEqual([
+      "read", "write", "assignRights",
+    ]);
+    expect(creatorContentRights(ctx({ accessRights: ["all:*"] }), {})).toEqual([
+      "read", "write", "assignRights",
+    ]);
+  });
+
+  it("the customer may read and write what they create, not share it", () => {
+    expect(creatorContentRights(ctx(), {})).toEqual(["read", "write"]);
   });
 });

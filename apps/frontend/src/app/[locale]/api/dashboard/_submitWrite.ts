@@ -22,11 +22,13 @@ import {
   SubmitContentPart,
   toObjectIdString,
 } from "@com.synergy/frontend-backend-dashboard/submitInput";
+import type { AuditEntityType } from "@com.synergy/frontend-backend-dashboard/audit";
 import {
   getAccessContextForUserId,
   getClerkEmailAddresses,
   json,
 } from "./_auth";
+import { recordAudit, setWithAudit } from "./_audit";
 
 /**
  * Shared checks for every route that writes into a Submit (the Submit
@@ -212,6 +214,13 @@ export async function buildContentUpdate(
   return { update };
 }
 
+/** Change-log entity of each part of a Submit. */
+const CONTENT_ENTITY: Record<SubmitContentPart, AuditEntityType> = {
+  steps: "step",
+  chats: "chat",
+  vaults: "vault",
+};
+
 /**
  * POST for a new step, chat or vault: needs `canWriteSubmit`; only title,
  * text, position (and a step's status and files) come from the body.
@@ -236,12 +245,25 @@ export async function createSubmitContent(
         : await resolveStepId(req, body, gate.submitId);
     if ("error" in step) return step.error;
 
+    const access = await initialContentAccess(gate, body, part);
     const content = await model.create({
       ...pickContentFields(body, part),
-      ...(await initialContentAccess(gate, body, part)),
+      ...access,
       submitId: gate.submitId,
       ...(step.stepId ? { stepId: step.stepId } : {}),
     });
+    // Who was given access to the new step, chat or vault (Freigaben).
+    await recordAudit(
+      gate.ctx,
+      {
+        entityType: CONTENT_ENTITY[part],
+        entityId: String(content._id),
+        submitId: gate.submitId,
+      },
+      "create",
+      null,
+      access
+    );
     return json({ success: true, data: content }, 201);
   } catch (error) {
     return failed(error);
@@ -279,13 +301,18 @@ export async function updateSubmitContent(
     );
     if ("error" in result) return result.error;
 
-    const updated = Object.keys(result.update).length
-      ? await model.findOneAndUpdate(
-          filter,
-          { $set: result.update },
-          { new: true, runValidators: true }
-        )
-      : await model.findOne(filter);
+    // Visibility and members go into the change log.
+    if (
+      Object.keys(result.update).length &&
+      !(await setWithAudit(model, filter, result.update, gate.ctx, {
+        entityType: CONTENT_ENTITY[part],
+        entityId: contentId,
+        submitId: gate.submitId,
+      }))
+    ) {
+      return notFound();
+    }
+    const updated = await model.findOne(filter);
     if (!updated) return notFound();
     return json({ success: true, data: updated });
   } catch (error) {

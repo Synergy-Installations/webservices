@@ -1,0 +1,171 @@
+/**
+ * Texts for the Änderungsprotokoll page (/dashboard/protokoll): turns the
+ * entries of GET /api/dashboard/admin/auditLog into German labels.
+ */
+
+export interface AuditChangeView {
+  field: string;
+  key?: string;
+  before: unknown;
+  after: unknown;
+}
+
+export interface AuditEntryView {
+  _id: string;
+  actor: { userId: string; dbUserId: string };
+  entityType: string;
+  entityId: string;
+  submitId: string | null;
+  action: string;
+  changes: AuditChangeView[];
+  createdAt: string;
+  expiresAt: string | null;
+}
+
+export interface AuditPerson {
+  firstName: string | null;
+  lastName: string | null;
+  emailAddress: string | null;
+}
+
+/** Names for the ids in the entries, as the list route sends them. */
+export interface AuditRefs {
+  users: Record<string, AuditPerson>;
+  teams: Record<string, { name: string | null }>;
+}
+
+export const ENTITY_LABELS: Record<string, string> = {
+  submit: "Anfrage",
+  step: "Schritt",
+  chat: "Chat",
+  vault: "Ablage",
+  user: "Benutzer",
+};
+
+export const FIELD_LABELS: Record<string, string> = {
+  status: "Status",
+  visibility: "Sichtbarkeit",
+  members: "Mitglieder",
+  emailAddress: "E-Mail-Adresse",
+  accessRights: "Rechte",
+  montageTeamId: "Montageteam",
+};
+
+/** Same wording as the user management (Teams & Anträge). */
+const ACCESS_RIGHT_LABELS: Record<string, string> = {
+  "all:*": "Administrator (alles)",
+  "montage:*": "Montagekalender verwalten",
+  "all:submits": "Alle Anfragen lesen",
+  "all:status": "Anfrage-Status ändern",
+  "submit:*": "Projekte anlegen",
+};
+
+/** Same wording as "Mitglieder & Rechte". */
+const MEMBER_RIGHT_LABELS: Record<string, string> = {
+  read: "Lesen",
+  write: "Schreiben",
+  assignRights: "Rechte zuteilen",
+  "write:chats": "Schreiben (Chats)",
+  "write:vaults": "Schreiben (Ablagen)",
+};
+
+const EMPTY = "—";
+
+/** "Vorname Nachname", else the e-mail address, else a short id. */
+export function personName(id: string | null | undefined, refs: AuditRefs) {
+  if (!id) return "Unbekannt";
+  const person = refs.users[id];
+  const name = [person?.firstName, person?.lastName]
+    .filter((part) => part && part.trim())
+    .join(" ");
+  if (name) return name;
+  if (person?.emailAddress) return person.emailAddress;
+  if (id.startsWith("auth:")) return `Konto ${id.slice(5)}`;
+  return `Unbekannt (…${id.slice(-6)})`;
+}
+
+function labelList(values: unknown, labels: Record<string, string>) {
+  if (!Array.isArray(values)) return EMPTY;
+  if (!values.length) return "keine Rechte";
+  return values
+    .map((value) => labels[String(value)] ?? String(value))
+    .join(", ");
+}
+
+/** One value of a change, as text. */
+export function formatAuditValue(
+  field: string,
+  value: unknown,
+  refs: AuditRefs
+): string {
+  if (value === null || value === undefined) {
+    if (field === "members") return "kein Mitglied";
+    if (field === "montageTeamId") return "kein Team";
+    if (field === "status") return "kein Status";
+    return EMPTY;
+  }
+  switch (field) {
+    case "status": {
+      const status = value as { code?: string; message?: string };
+      if (status.message && status.code && status.message !== status.code) {
+        return `${status.message} (${status.code})`;
+      }
+      return status.message || status.code || EMPTY;
+    }
+    case "visibility":
+      return value === "public"
+        ? "öffentlich"
+        : value === "private"
+          ? "privat"
+          : String(value);
+    case "members":
+      return labelList(value, MEMBER_RIGHT_LABELS);
+    case "accessRights":
+      return labelList(value, ACCESS_RIGHT_LABELS);
+    case "montageTeamId": {
+      const id = String(value);
+      return refs.teams[id]?.name ?? `Team …${id.slice(-6)}`;
+    }
+    default:
+      return typeof value === "string" ? value : JSON.stringify(value);
+  }
+}
+
+/** Row of the change table: what changed, value before and after. */
+export function describeChange(change: AuditChangeView, refs: AuditRefs) {
+  const field = FIELD_LABELS[change.field] ?? change.field;
+  return {
+    label:
+      change.field === "members" && change.key
+        ? `Mitglied ${personName(change.key, refs)}`
+        : field,
+    before: formatAuditValue(change.field, change.before, refs),
+    after: formatAuditValue(change.field, change.after, refs),
+  };
+}
+
+/** What happened, e.g. "Anfrage geändert" or "Ablage angelegt". */
+export function describeEntry(entry: AuditEntryView, refs: AuditRefs) {
+  const entity = ENTITY_LABELS[entry.entityType] ?? entry.entityType;
+  const verb = entry.action === "create" ? "angelegt" : "geändert";
+  if (entry.entityType === "user") {
+    return `${entity} ${personName(entry.entityId, refs)} ${verb}`;
+  }
+  return `${entity} ${verb}`;
+}
+
+const DATE_FORMAT = new Intl.DateTimeFormat("de-AT", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Europe/Vienna",
+});
+
+export function formatAuditDate(value: string | Date): string {
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? EMPTY : DATE_FORMAT.format(date);
+}
+
+/** Dashboard link to the Anfrage an entry is about; null for users. */
+export function auditEntryHref(entry: AuditEntryView): string | null {
+  return entry.submitId ? `/dashboard/submits/${entry.submitId}` : null;
+}

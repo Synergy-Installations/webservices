@@ -54,6 +54,13 @@ Stand: 09.12.2026, Branch `feat/audit-log`.
 3. **Transaktion.** Soll eine Änderung scheitern, wenn ihr Eintrag nicht geschrieben werden kann? Atlas kann Transaktionen. Heute: Änderung bleibt, Eintrag geht ins Server-Log.
 4. **Schutz gegen direkten Datenbankzugriff.** Möglich wäre ein eigener Datenbank-Benutzer, der in `auditlogs` nur einfügen und lesen darf. Vorerst nicht nötig.
 
+## Ansicht für Administratoren
+
+- Seite `/dashboard/protokoll`, im Menü „Änderungsprotokoll" (nur für volle Admins sichtbar).
+- Filter nach Bereich und Feld, „Ältere Einträge laden", Link zur Anfrage.
+- `/dashboard/protokoll?submitId=<id>` zeigt nur eine Anfrage. Ein Link aus der Anfrage dorthin fehlt noch (gehört zur Detailansicht, Pos. 3).
+- Texte in `packages/frontend/ui/src/dashboard/audit/auditDisplay.ts` (mit Tests).
+
 ## Abfrage für Administratoren
 
 `GET /api/dashboard/admin/auditLog`, nur für volle Admins (`all:*`). Neueste zuerst.

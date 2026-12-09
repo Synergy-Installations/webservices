@@ -65,14 +65,15 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
     }
   }, [messages]);
 
+  // Only set chatId on chat pages: `new Types.ObjectId(undefined)` is a
+  // random id, which sent step messages to a chat that does not exist.
   const [newMessage, setNewMessage] = useState<Partial<MessageInterface>>({
     submitId: new Types.ObjectId(submitId),
-    chatId: new Types.ObjectId(chatId),
+    ...(chatId && { chatId: new Types.ObjectId(chatId) }),
     ...(stepId && { stepId: new Types.ObjectId(stepId) }),
     message: "",
     assets: [],
   });
-  console.log(newMessage);
 
   const createNewMessage = () => {
     addMessage({
@@ -80,7 +81,9 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
       ...(stepId && {
         stepId: newMessage.stepId || new Types.ObjectId(stepId),
       }),
-      chatId: newMessage.chatId || new Types.ObjectId(chatId),
+      ...(chatId && {
+        chatId: newMessage.chatId || new Types.ObjectId(chatId),
+      }),
       message: newMessage.message,
       assets: newMessage.assets,
     });

@@ -15,6 +15,15 @@ import Select, { StylesConfig } from "react-select";
 import makeAnimated from "react-select/animated";
 import { li } from "framer-motion/client";
 import { MembersRights } from "@com.synergy/frontend-backend-dashboard/membersTypes";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import type { SubmitContentKind } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  invitationErrorMessage,
+  useGetSubmitMembersQuery,
+  useRemoveInvitationMutation,
+  useResendInvitationMutation,
+} from "@com.synergy/frontend-backend-dashboard/membersApi";
+import SubmitInvite from "./SubmitInvite";
 
 /* eslint-disable-next-line */
 export interface SumbitMembersRightsProps {
@@ -95,14 +104,32 @@ const colourStyles: StylesConfig<any, true> = {
   }),
 };
 
-const RenderUser = ({ userUid }: { userUid: string }): JSX.Element => {
+/**
+ * Name and e-mail of a member, from the member list of the project
+ * (…/submits/[id]/members). Someone just picked in the search is not saved
+ * yet: only the office can search, so only the office looks them up.
+ */
+const RenderUser = ({
+  userUid,
+  submitId,
+}: {
+  userUid: string;
+  submitId: string;
+}): JSX.Element => {
+  const access = useAccess();
+  const { data: members, isLoading: isMembersLoading } =
+    useGetSubmitMembersQuery(submitId, { skip: !submitId });
+  const member = members?.data?.users.find(
+    (entry) => entry._id === String(userUid)
+  );
   const { data, isLoading: isUserLoading } = useGetUserQuery(userUid, {
-    skip: userUid === "",
+    skip:
+      userUid === "" || isMembersLoading || !!member || !access.canSearchUsers,
   });
 
-  const user = data?.data[0];
+  const user = member ?? data?.data?.[0];
 
-  if (isUserLoading) {
+  if (isMembersLoading || isUserLoading) {
     return (
       <div className="animate-pulse">
         <div className="h-5 bg-gray-300 dark:bg-gray-600 rounded w-40"></div>
@@ -118,18 +145,28 @@ const RenderUser = ({ userUid }: { userUid: string }): JSX.Element => {
     );
   }
 
+  const lastSentAt = member?.invitation?.lastSentAt;
+
   return (
     <span className="text-gray-900 dark:text-gray-300">
       <span className="">
         {user.firstName == null && user.lastName == null ? (
           <span className="italic">Unbekannter Name</span>
         ) : (
-          `${user.firstName !== null ? `${user.firstName}` : ""}${user.lastName !== null ? ` + ${user.lastName}` : ""}`
+          `${user.firstName != null ? `${user.firstName}` : ""}${user.lastName != null ? ` + ${user.lastName}` : ""}`
         )}
       </span>{" "}
       <span className="text-sm text-gray-500 dark:text-gray-400 truncate">
         {user.emailAddress}
       </span>
+      {member && !member.hasAccount && (
+        <span className="block text-xs text-amber-700 dark:text-amber-400">
+          Eingeladen, noch nicht angemeldet
+          {lastSentAt
+            ? ` (E-Mail vom ${new Date(lastSentAt).toLocaleDateString("de-AT")})`
+            : ""}
+        </span>
+      )}
     </span>
   );
 };
@@ -152,6 +189,76 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
   } = props;
 
   const animatedComponents = makeAnimated();
+
+  // Who may change what — the same rules as the API (purely cosmetic, the
+  // server decides). Only the project's admin, or who got "Rechte zuteilen",
+  // manages members; the customer only sees them.
+  const access = useAccess();
+  const kind: SubmitContentKind | null = stepId
+    ? "steps"
+    : vaultId
+      ? "vaults"
+      : chatId
+        ? "chats"
+        : null;
+  const mayManageMembers = kind
+    ? access.canManageContentAccess(submit, kind)
+    : access.canManageSubmitMembers(submit);
+  const mayChangeVisibility = kind
+    ? mayManageMembers
+    : access.canChangeSubmitVisibility;
+  const editMembers = editSubmitToggle && mayManageMembers;
+  const editVisibility = editSubmitToggle && mayChangeVisibility;
+
+  // Invitations belong to the project: who has not signed up yet gets
+  // "Erneut senden" and "Entfernen" (outside of "Bearbeiten", they act at
+  // once).
+  const showInvitations = kind === null && mayManageMembers;
+  const { data: membersData } = useGetSubmitMembersQuery(submitId, {
+    skip: !submitId,
+  });
+  const isPending = (userUid: unknown) =>
+    membersData?.data?.users.some(
+      (user) => user._id === String(userUid) && !user.hasAccount
+    ) ?? false;
+  const [resendInvitation, { isLoading: isResending }] =
+    useResendInvitationMutation();
+  const [removeInvitation, { isLoading: isRemoving }] =
+    useRemoveInvitationMutation();
+  const [invitationNotice, setInvitationNotice] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
+
+  const onResendInvitation = async (userUid: string) => {
+    setInvitationNotice(null);
+    const result = await resendInvitation({ submitId, userUid });
+    setInvitationNotice(
+      "error" in result
+        ? { ok: false, text: invitationErrorMessage(result.error) }
+        : { ok: true, text: result.data?.data?.message ?? "Gesendet." }
+    );
+  };
+
+  const onRemoveInvitation = async (userUid: string) => {
+    const user = membersData?.data?.users.find(
+      (entry) => entry._id === userUid
+    );
+    if (
+      !window.confirm(
+        `Einladung an ${user?.emailAddress ?? "diese Person"} zurückziehen? Die Person ist dann kein Mitglied mehr.`
+      )
+    ) {
+      return;
+    }
+    setInvitationNotice(null);
+    const result = await removeInvitation({ submitId, userUid });
+    setInvitationNotice(
+      "error" in result
+        ? { ok: false, text: invitationErrorMessage(result.error) }
+        : { ok: true, text: result.data?.data?.message ?? "Entfernt." }
+    );
+  };
 
   const [searchUsersInput, setSearchUsersInput] = useState<string>("");
   const {
@@ -179,47 +286,45 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     members: submit?.members,
   });
 
+  // Same id as above: the step, vault or chat being edited, else the Submit.
+  // (This used to reset it to the Submit id, so saving members of a step,
+  // chat or vault went to an id that does not exist.)
   useEffect(() => {
-    console.log("editSubmitEffect", editSubmit);
-    setEditSubmit({
-      ...editSubmit,
-      _id: new Types.ObjectId(submitId),
-    });
-  }, [submitId]);
+    setEditSubmit((prev) => ({
+      ...prev,
+      _id: new Types.ObjectId(stepId || vaultId || chatId || submitId),
+    }));
+  }, [submitId, stepId, vaultId, chatId]);
 
   useEffect(() => {
-    setEditSubmit({
-      ...editSubmit,
+    setEditSubmit((prev) => ({
+      ...prev,
       visibility: submit?.visibility,
       members: submit?.members,
-    });
+    }));
   }, [submit]);
-
-  console.log(
-    "editSubmit",
-    submit,
-    editSubmit,
-    "loading?",
-    isUpdateSubmitMutationLoading,
-    isUpdateSubmitLoading
-  );
 
   useEffect(() => {
     const handleSaveSubmitToggle = async () => {
-      console.log("saveSubmitToggleBeforeIf", saveSubmitToggle);
-      if (saveSubmitToggle) {
-        console.log("saveSubmitToggle", editSubmit);
+      if (saveSubmitToggle && (mayManageMembers || mayChangeVisibility)) {
         // Set the loading state at the beginning in order to make sure we are handling the loading state
         // correctly in SubmitSingle in case other loading states from isUpdateSubmitLoading are false (due to no change)
         setIsUpdateSubmitLoading({
           ...isUpdateSubmitLoading,
           membersRights: true,
         });
+        // Only send what this user may change; the rest stays as it is.
         await updateSubmit({
-          ...editSubmit,
-          members: editSubmit.members?.filter(
-            (member: any) => member.userUid !== ("default" as unknown)
-          ),
+          _id: editSubmit._id,
+          submitId: editSubmit.submitId,
+          ...(mayChangeVisibility ? { visibility: editSubmit.visibility } : {}),
+          ...(mayManageMembers
+            ? {
+                members: editSubmit.members?.filter(
+                  (member: any) => member.userUid !== ("default" as unknown)
+                ),
+              }
+            : {}),
         });
         setIsUpdateSubmitLoading({
           ...isUpdateSubmitLoading,
@@ -269,7 +374,6 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
 
   const addDefaultMember = () => {
     setEditSubmit((prev) => {
-      console.log("prev", prev);
       if (
         !prev.members?.some(
           (m: MembersRights) => m.userUid.toString() === "default"
@@ -318,7 +422,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                 value="public"
                 name="visibility-radio"
                 checked={editSubmit.visibility === "public"}
-                disabled={!editSubmitToggle}
+                disabled={!editVisibility}
                 onChange={(e) => {
                   setEditSubmit({
                     ...editSubmit,
@@ -343,7 +447,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                 value="private"
                 name="visibility-radio"
                 checked={editSubmit.visibility === "private"}
-                disabled={!editSubmitToggle}
+                disabled={!editVisibility}
                 onChange={(e) => {
                   setEditSubmit({
                     ...editSubmit,
@@ -366,6 +470,11 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
       </div>
       <div className="mt-4 flex flex-col gap-2 xs:gap-1">
         <h4 className="text-lg font-semibold mb-0 xs:mb-1">Mitglieder</h4>
+        {!access.isLoading && !isGetSubmitLoading && !mayManageMembers && (
+          <p className="text-sm text-gray-500 dark:text-gray-400 ps-1">
+            Teilnehmer und Rechte ändert der Admin des Projekts.
+          </p>
+        )}
         {isGetSubmitLoading ? (
           Array.from({ length: 3 }).map((_, index) => (
             <div
@@ -388,132 +497,160 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
               key={member.userUid}
             >
               <div className="w-full h-full">
-                <Tooltip
-                  trigger="click"
-                  style="auto"
-                  content={
-                    <div className="relative z-[9000]">
-                      <div className="flex justify-between items-center mb-2">
-                        <h4 className="text-lg font-semibold">
-                          Mitglied suchen
-                        </h4>
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Namen eingeben..."
-                        className="w-full text-sm mb-2 px-3 py-2 border border-gray-300 rounded-lg dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300 focus:outline-none"
-                        onChange={(e) =>
-                          debouncedSetSearchUsersInput(e.target.value)
-                        }
-                      />
-                      <ul className="max-h-40 overflow-y-auto">
-                        {isSearchUsersFetching ? (
-                          Array.from({ length: 3 }).map((_, index) => (
-                            <li key={index} className="animate-pulse">
-                              <div className="py-2 flex gap-2 w-full rounded-lg justify-between">
-                                <div className="h-5 bg-gray-300 dark:bg-gray-600 rounded w-full"></div>
-                                <div className="h-5 bg-gray-300 dark:bg-gray-600 rounded w-1/2"></div>
-                              </div>
-                            </li>
-                          ))
-                        ) : users?.data.filter(
-                            (user) =>
-                              !editSubmit.members?.some(
-                                (member: any) => member.userUid === user._id
-                              )
-                          ).length == 0 ? (
-                          <div className="text-synergy-dark-grey">
-                            Keine User gefunden{" "}
-                            {editSubmit.members?.filter(
-                              (member: any) =>
-                                member.userUid !== ("default" as unknown)
-                            ).length > 0 && "oder User ist bereits ein Member"}
-                          </div>
-                        ) : (
-                          users?.data
-                            .filter(
-                              (user) =>
-                                !editSubmit.members?.some(
-                                  (member: any) => member.userUid === user._id
-                                )
-                            )
-                            .map((user) => (
-                              <li key={user._id}>
-                                <button
-                                  className="px-3 py-2 flex gap-1 w-full rounded-lg justify-between hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer disabled:cursor-not-allowed"
-                                  disabled={editSubmit.members?.some(
-                                    (memberMap: any) =>
-                                      memberMap.userUid === user._id
-                                  )}
-                                  onClick={() => {
-                                    // Check if the user is already in the members array
-                                    if (
-                                      editSubmit.members?.some(
-                                        (memberMap: any) =>
-                                          memberMap.userUid === user._id
+                {editMembers ? (
+                  <Tooltip
+                    trigger="click"
+                    style="auto"
+                    content={
+                      <div className="relative z-[9000]">
+                        <div className="flex justify-between items-center mb-2">
+                          <h4 className="text-lg font-semibold">
+                            Mitglied suchen
+                          </h4>
+                        </div>
+                        {access.canSearchUsers ? (
+                          <>
+                            <input
+                              type="text"
+                              placeholder="Namen eingeben..."
+                              className="w-full text-sm mb-2 px-3 py-2 border border-gray-300 rounded-lg dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300 focus:outline-none"
+                              onChange={(e) =>
+                                debouncedSetSearchUsersInput(e.target.value)
+                              }
+                            />
+                            <ul className="max-h-40 overflow-y-auto">
+                              {isSearchUsersFetching ? (
+                                Array.from({ length: 3 }).map((_, index) => (
+                                  <li key={index} className="animate-pulse">
+                                    <div className="py-2 flex gap-2 w-full rounded-lg justify-between">
+                                      <div className="h-5 bg-gray-300 dark:bg-gray-600 rounded w-full"></div>
+                                      <div className="h-5 bg-gray-300 dark:bg-gray-600 rounded w-1/2"></div>
+                                    </div>
+                                  </li>
+                                ))
+                              ) : users?.data.filter(
+                                  (user) =>
+                                    !editSubmit.members?.some(
+                                      (member: any) =>
+                                        member.userUid === user._id
+                                    )
+                                ).length == 0 ? (
+                                <div className="text-synergy-dark-grey">
+                                  Keine User gefunden{" "}
+                                  {editSubmit.members?.filter(
+                                    (member: any) =>
+                                      member.userUid !== ("default" as unknown)
+                                  ).length > 0 &&
+                                    "oder User ist bereits ein Member"}
+                                </div>
+                              ) : (
+                                users?.data
+                                  .filter(
+                                    (user) =>
+                                      !editSubmit.members?.some(
+                                        (member: any) =>
+                                          member.userUid === user._id
                                       )
-                                    ) {
-                                      return;
-                                    }
+                                  )
+                                  .map((user) => (
+                                    <li key={user._id}>
+                                      <button
+                                        className="px-3 py-2 flex gap-1 w-full rounded-lg justify-between hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer disabled:cursor-not-allowed"
+                                        disabled={editSubmit.members?.some(
+                                          (memberMap: any) =>
+                                            memberMap.userUid === user._id
+                                        )}
+                                        onClick={() => {
+                                          // Check if the user is already in the members array
+                                          if (
+                                            editSubmit.members?.some(
+                                              (memberMap: any) =>
+                                                memberMap.userUid === user._id
+                                            )
+                                          ) {
+                                            return;
+                                          }
 
-                                    setEditSubmit({
-                                      ...editSubmit,
-                                      members: editSubmit.members?.map(
-                                        (memberMap: any) =>
-                                          memberMap.userUid === member.userUid
-                                            ? {
-                                                ...member,
-                                                userUid: user._id,
-                                                userAuthId:
-                                                  user.createdUserAuthId,
-                                                modifiedAt: new Date(),
-                                              }
-                                            : memberMap
-                                      ),
-                                    });
-                                  }}
-                                >
-                                  <span className=" whitespace-nowrap">
-                                    {user.firstName == null &&
-                                    user.lastName == null ? (
-                                      <span className="italic">
-                                        Unbekannter Name
-                                      </span>
-                                    ) : (
-                                      `${user.firstName !== null ? `${user.firstName}` : ""}${user.lastName !== null ? ` + ${user.lastName}` : ""}`
-                                    )}
-                                  </span>
-                                  <span className="text-sm w-min text-gray-500 dark:text-gray-400 truncate">
-                                    {user.emailAddress}
-                                  </span>
-                                </button>
-                              </li>
-                            ))
+                                          setEditSubmit({
+                                            ...editSubmit,
+                                            members: editSubmit.members?.map(
+                                              (memberMap: any) =>
+                                                memberMap.userUid ===
+                                                member.userUid
+                                                  ? {
+                                                      ...member,
+                                                      userUid: user._id,
+                                                      userAuthId:
+                                                        user.createdUserAuthId,
+                                                      modifiedAt: new Date(),
+                                                    }
+                                                  : memberMap
+                                            ),
+                                          });
+                                        }}
+                                      >
+                                        <span className=" whitespace-nowrap">
+                                          {user.firstName == null &&
+                                          user.lastName == null ? (
+                                            <span className="italic">
+                                              Unbekannter Name
+                                            </span>
+                                          ) : (
+                                            `${user.firstName !== null ? `${user.firstName}` : ""}${user.lastName !== null ? ` + ${user.lastName}` : ""}`
+                                          )}
+                                        </span>
+                                        <span className="text-sm w-min text-gray-500 dark:text-gray-400 truncate">
+                                          {user.emailAddress}
+                                        </span>
+                                      </button>
+                                    </li>
+                                  ))
+                              )}
+                            </ul>
+                          </>
+                        ) : (
+                          <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xs">
+                            Benutzer suchen kann nur das Büro.
+                          </p>
                         )}
-                      </ul>
+                      </div>
+                    }
+                  >
+                    <div className="w-full h-full border border-gray-200 rounded-lg dark:border-gray-700 relative group">
+                      <button
+                        disabled={!editSubmitToggle}
+                        className="flex items-center w-full py-2 px-3 border-none focus:outline-none dark:bg-gray-700 text-sm text-gray-900 dark:text-gray-300 text-left"
+                      >
+                        {member.userUid === "default" ? (
+                          "Mitglied hinzufügen"
+                        ) : (
+                          <RenderUser
+                            userUid={member.userUid}
+                            submitId={submitId}
+                          />
+                        )}
+                      </button>
                     </div>
-                  }
-                >
-                  <div className="w-full h-full border border-gray-200 rounded-lg dark:border-gray-700 relative group">
-                    <button
-                      disabled={!editSubmitToggle}
-                      className="flex items-center w-full py-2 px-3 border-none focus:outline-none dark:bg-gray-700 text-sm text-gray-900 dark:text-gray-300 text-left"
-                    >
-                      {member.userUid === "default" ? (
-                        "Mitglied hinzufügen"
-                      ) : (
-                        <RenderUser userUid={member.userUid} />
-                      )}
-                    </button>
+                  </Tooltip>
+                ) : (
+                  <div className="w-full h-full border border-gray-200 rounded-lg dark:border-gray-700 flex items-center py-2 px-3 text-sm text-left">
+                    {member.userUid === "default" ? (
+                      "Mitglied hinzufügen"
+                    ) : (
+                      <RenderUser
+                        userUid={member.userUid}
+                        submitId={submitId}
+                      />
+                    )}
                   </div>
-                </Tooltip>
+                )}
               </div>
               <div className="flex items-center w-full h-full">
                 <Select
                   closeMenuOnSelect={false}
                   components={animatedComponents}
                   isMulti
-                  isDisabled={!editSubmitToggle}
+                  isDisabled={!editMembers}
                   value={editSubmit.members
                     ?.find(
                       (memberMap: any) => memberMap.userUid === member.userUid
@@ -574,7 +711,29 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
               </Tooltip>
             </label> */}
               </div>
-              {editSubmitToggle && (
+              {!editSubmitToggle &&
+                showInvitations &&
+                isPending(member.userUid) && (
+                  <div className="flex gap-1 w-full xs:w-auto">
+                    <button
+                      type="button"
+                      disabled={isResending || isRemoving}
+                      onClick={() => onResendInvitation(String(member.userUid))}
+                      className="whitespace-nowrap px-3 py-2 text-sm rounded-lg bg-gray-200 hover:bg-gray-300 text-black disabled:opacity-50"
+                    >
+                      Erneut senden
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isResending || isRemoving}
+                      onClick={() => onRemoveInvitation(String(member.userUid))}
+                      className="whitespace-nowrap px-3 py-2 text-sm rounded-lg bg-gray-200 hover:bg-red-600 hover:text-white text-black disabled:opacity-50"
+                    >
+                      Entfernen
+                    </button>
+                  </div>
+                )}
+              {editMembers && (
                 <div className="w-full xs:w-auto">
                   <button
                     className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-200 hover:bg-red-600 text-black hover:text-white"
@@ -608,7 +767,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
             </div>
           ))
         )}
-        {editSubmitToggle &&
+        {editMembers &&
           !editSubmit.members?.some(
             (member: any) => member.userUid === "default"
           ) && (
@@ -619,7 +778,21 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
               Weiters Mitglied hinzufügen
             </button>
           )}
+        {invitationNotice && (
+          <p
+            className={`text-sm ps-1 ${
+              invitationNotice.ok
+                ? "text-green-700 dark:text-green-400"
+                : "text-red-600 dark:text-red-400"
+            }`}
+          >
+            {invitationNotice.text}
+          </p>
+        )}
       </div>
+      {showInvitations && (
+        <SubmitInvite submitId={submitId} disabled={editSubmitToggle} />
+      )}
     </div>
   );
 };

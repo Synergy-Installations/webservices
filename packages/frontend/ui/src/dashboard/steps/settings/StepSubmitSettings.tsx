@@ -5,6 +5,8 @@ import { debounce } from "../../../shared/utils/debounce/Debounce";
 import StepsListSidecar from "../layout/StepsListSidecar";
 import SingleStepTabs from "../tabs/SingleStepTabs";
 import StepSettings from "./StepSettings";
+import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 
 /* eslint-disable-next-line */
 export interface StepSubmitSettingsProps {
@@ -22,11 +24,17 @@ export const StepSubmitSettings = (props: StepSubmitSettingsProps) => {
       membersRights: false,
     });
 
-  console.log("saveStepToggle", saveStepToggle);
+  // This page only edits who sees the step: "Edit" only for who may change
+  // that (the project's admin or "Rechte zuteilen" on the step).
+  const access = useAccess();
+  const { data: step } = useGetStepQuery({
+    submitId: params.id,
+    stepId: params.stepId,
+  });
+  const mayEdit = access.canManageContentAccess(step?.data?.step, "steps");
 
   const debouncedResetSaveEditStepToggle = debounce(() => {
     if (saveStepToggle && !isUpdateStepLoading.membersRights) {
-      console.log("debouncedResetSaveEditStepToggle");
       setSaveStepToggle(false);
       setEditStepToggle(false);
     } else {
@@ -48,14 +56,18 @@ export const StepSubmitSettings = (props: StepSubmitSettingsProps) => {
         <div className="w-full border-l border-gray-200">
           <SingleStepTabs
             params={params}
-            SingleStepTabsEdit={{
-              saveStepToggle: saveStepToggle,
-              setSaveStepToggle: setSaveStepToggle,
-              editStepToggle: editStepToggle,
-              setEditStepToggle: setEditStepToggle,
-              isUpdateStepLoading: isUpdateStepLoading,
-              setIsUpdateStepLoading: setIsUpdateStepLoading,
-            }}
+            SingleStepTabsEdit={
+              mayEdit
+                ? {
+                    saveStepToggle: saveStepToggle,
+                    setSaveStepToggle: setSaveStepToggle,
+                    editStepToggle: editStepToggle,
+                    setEditStepToggle: setEditStepToggle,
+                    isUpdateStepLoading: isUpdateStepLoading,
+                    setIsUpdateStepLoading: setIsUpdateStepLoading,
+                  }
+                : undefined
+            }
           />
           <StepSettings
             params={params}

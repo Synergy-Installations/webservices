@@ -1,8 +1,33 @@
 import { api } from "./api";
-import type { DashboardRole } from "../../../auth/access";
-import { hasAnyRight } from "../../../auth/access";
+import type {
+  ContentAccessShape,
+  ContentCapabilities,
+  DashboardRole,
+  SubmitAccessShape,
+  SubmitContentKind,
+} from "../../../auth/access";
+import {
+  canManageContentAccess,
+  canManageSubmitMembers,
+  canSearchUsers,
+  contentCapabilitiesFor,
+  deriveAccess,
+  hasAnyRight,
+  LEGACY_MEMBER_WRITE_RIGHTS,
+  memberRightsFor,
+} from "../../../auth/access";
+
+const NO_CAPABILITIES: ContentCapabilities = {
+  read: false,
+  messages: false,
+  documents: false,
+  edit: false,
+  assignRights: false,
+};
 
 export interface MeData {
+  /** Clerk user id. */
+  userId: string;
   dbUserId: string;
   role: DashboardRole;
   isAdmin: boolean;
@@ -47,6 +72,15 @@ export function useAccess() {
   const { data, isLoading, isFetching, refetch } = useGetMeQuery();
   const me = data?.data;
   const rights = me?.accessRights ?? [];
+  // Same context the API routes build, so the UI can ask the same rules.
+  const ctx = me
+    ? deriveAccess({
+        userId: me.userId,
+        dbUserId: me.dbUserId,
+        accessRights: me.accessRights,
+        montageTeamId: me.montageTeam?._id ?? null,
+      })
+    : null;
   return {
     me,
     isLoading,
@@ -58,5 +92,39 @@ export function useAccess() {
     isMonteur: me?.role === "monteur",
     canViewMontageCalendar: me?.role === "admin" || me?.role === "monteur",
     hasRight: (...wanted: string[]) => hasAnyRight(rights, wanted),
+    /** May look up other users by name or e-mail (the office). */
+    canSearchUsers: !!ctx && canSearchUsers(ctx),
+    /** May change the members of this Submit and their rights. */
+    canManageSubmitMembers: (
+      submit: Pick<SubmitAccessShape, "members"> | null | undefined
+    ) => !!ctx && !!submit && canManageSubmitMembers(ctx, submit),
+    /** May switch this Submit between public and private. */
+    canChangeSubmitVisibility: hasAnyRight(rights, ["all:*", "submit:*"]),
+    /** May change visibility and members of a step, chat or vault. */
+    canManageContentAccess: (
+      content: ContentAccessShape | null | undefined,
+      kind: SubmitContentKind
+    ) => !!ctx && canManageContentAccess(ctx, content, kind),
+    /**
+     * What the user may do in a step, chat or vault: write, upload, edit
+     * (see contentCapabilitiesFor). For public parts the dashboard assumes
+     * the user may write in the Anfrage, unless they are a member of it
+     * without "Schreiben" — the server decides.
+     */
+    contentCapabilities: (
+      content: ContentAccessShape | null | undefined,
+      kind: SubmitContentKind,
+      submit?: Pick<SubmitAccessShape, "members"> | null
+    ): ContentCapabilities => {
+      if (!ctx) return NO_CAPABILITIES;
+      const submitRights = memberRightsFor(submit?.members, ctx);
+      const mayWriteSubmit = submitRights.length
+        ? submitRights.includes("write") ||
+          LEGACY_MEMBER_WRITE_RIGHTS[kind].some((right) =>
+            submitRights.includes(right)
+          )
+        : true;
+      return contentCapabilitiesFor(ctx, content, kind, mayWriteSubmit);
+    },
   };
 }

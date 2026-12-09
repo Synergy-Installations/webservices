@@ -1,0 +1,130 @@
+import { describe, it, expect } from "vitest";
+import {
+  auditEntryHref,
+  AuditEntryView,
+  AuditRefs,
+  describeChange,
+  describeEntry,
+  formatAuditDate,
+  formatAuditValue,
+  personName,
+} from "../auditDisplay";
+
+const USER = "64b7f0c2a1b2c3d4e5f60718";
+const UNKNOWN = "64b7f0c2a1b2c3d4e5f60719";
+const TEAM = "64b7f0c2a1b2c3d4e5f6071b";
+
+const refs: AuditRefs = {
+  users: {
+    [USER]: { firstName: "Maria", lastName: "Muster", emailAddress: "maria@example.com" },
+    mailOnly: { firstName: null, lastName: " ", emailAddress: "nur@mail.at" },
+  },
+  teams: { [TEAM]: { name: "Team Süd" } },
+};
+
+const entry = (overrides: Partial<AuditEntryView> = {}): AuditEntryView => ({
+  _id: "1",
+  actor: { userId: "user_1", dbUserId: USER },
+  entityType: "submit",
+  entityId: UNKNOWN,
+  submitId: UNKNOWN,
+  action: "update",
+  changes: [],
+  createdAt: "2026-12-09T10:00:00.000Z",
+  expiresAt: null,
+  ...overrides,
+});
+
+describe("personName", () => {
+  it("prefers the name, then the e-mail address, then a short id", () => {
+    expect(personName(USER, refs)).toBe("Maria Muster");
+    expect(personName("mailOnly", refs)).toBe("nur@mail.at");
+    expect(personName(UNKNOWN, refs)).toBe("Unbekannt (…f60719)");
+    expect(personName("auth:user_old", refs)).toBe("Konto user_old");
+    expect(personName(null, refs)).toBe("Unbekannt");
+  });
+});
+
+describe("formatAuditValue", () => {
+  it("shows status, visibility and e-mail address", () => {
+    expect(formatAuditValue("status", { code: "new", message: "Eingegangen" }, refs)).toBe(
+      "Eingegangen (new)"
+    );
+    expect(formatAuditValue("status", { code: "new", message: "new" }, refs)).toBe("new");
+    expect(formatAuditValue("status", null, refs)).toBe("kein Status");
+    expect(formatAuditValue("visibility", "public", refs)).toBe("öffentlich");
+    expect(formatAuditValue("visibility", "private", refs)).toBe("privat");
+    expect(formatAuditValue("emailAddress", "a@b.at", refs)).toBe("a@b.at");
+    expect(formatAuditValue("emailAddress", null, refs)).toBe("—");
+  });
+
+  it("names rights in the words of the dashboard", () => {
+    expect(formatAuditValue("members", ["assignRights", "read"], refs)).toBe(
+      "Rechte zuteilen, Lesen"
+    );
+    expect(formatAuditValue("members", [], refs)).toBe("keine Rechte");
+    expect(formatAuditValue("members", null, refs)).toBe("kein Mitglied");
+    const contentRights = ["read", "messages", "documents", "edit"];
+    expect(formatAuditValue("members", contentRights, refs)).toBe(
+      "Lesen, Schreiben, Dokumente, Bearbeiten"
+    );
+    expect(formatAuditValue("accessRights", ["all:status", "x:y"], refs)).toBe(
+      "Anfrage-Status ändern, x:y"
+    );
+  });
+
+  it("names Montageteams", () => {
+    expect(formatAuditValue("montageTeamId", TEAM, refs)).toBe("Team Süd");
+    expect(formatAuditValue("montageTeamId", UNKNOWN, refs)).toBe("Team …f60719");
+    expect(formatAuditValue("montageTeamId", null, refs)).toBe("kein Team");
+  });
+
+  it("names the current step by its title", () => {
+    const withSteps: AuditRefs = {
+      ...refs,
+      steps: { [TEAM]: { title: "Montage" } },
+    };
+    expect(formatAuditValue("currentStepId", TEAM, withSteps)).toBe("Montage");
+    expect(formatAuditValue("currentStepId", UNKNOWN, withSteps)).toBe(
+      "Schritt …f60719"
+    );
+    // Older answers without step names still show something.
+    expect(formatAuditValue("currentStepId", TEAM, refs)).toBe(
+      "Schritt …f6071b"
+    );
+    expect(formatAuditValue("currentStepId", null, refs)).toBe("kein Schritt");
+  });
+});
+
+describe("describeChange and describeEntry", () => {
+  it("names the member a change is about", () => {
+    expect(
+      describeChange({ field: "members", key: USER, before: null, after: ["read"] }, refs)
+    ).toEqual({ label: "Mitglied Maria Muster", before: "kein Mitglied", after: "Lesen" });
+    expect(
+      describeChange({ field: "visibility", before: "private", after: "public" }, refs)
+    ).toEqual({ label: "Sichtbarkeit", before: "privat", after: "öffentlich" });
+  });
+
+  it("says what happened to what", () => {
+    expect(describeEntry(entry(), refs)).toBe("Anfrage geändert");
+    expect(describeEntry(entry({ entityType: "vault", action: "create" }), refs)).toBe(
+      "Ablage angelegt"
+    );
+    expect(describeEntry(entry({ entityType: "user", entityId: USER, submitId: null }), refs)).toBe(
+      "Benutzer Maria Muster geändert"
+    );
+  });
+
+  it("links to the Anfrage, not for users", () => {
+    expect(auditEntryHref(entry())).toBe(`/dashboard/submits/${UNKNOWN}`);
+    expect(auditEntryHref(entry({ entityType: "user", submitId: null }))).toBeNull();
+  });
+});
+
+describe("formatAuditDate", () => {
+  it("shows Vienna time", () => {
+    expect(formatAuditDate("2026-12-09T10:00:00.000Z")).toContain("11:00");
+    expect(formatAuditDate("not a date")).toBe("—");
+  });
+});

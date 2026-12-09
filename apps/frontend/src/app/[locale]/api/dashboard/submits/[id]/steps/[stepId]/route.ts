@@ -1,82 +1,60 @@
+import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
-import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { clerkClient, getAuth } from "@clerk/nextjs/server";
-import { MessageInterface } from "@com.synergy/frontend-backend-dashboard/message";
-import User from "@com.synergy/frontend-backend-dashboard/user";
-import Message from "@com.synergy/frontend-backend-dashboard/message";
+import { getAuth } from "@clerk/nextjs/server";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
-import { getAccessContextForUserId } from "../../../../_auth";
+import {
+  userCanReadAllSubmitContent,
+  userCanReadContent,
+} from "../../../../_auth";
+import { updateSubmitContent } from "../../../../_submitWrite";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string; stepId: string } }
 ) {
   const { id: submitId, stepId } = params;
+  if (!isValidObjectId(submitId) || !isValidObjectId(stepId)) {
+    return NextResponse.json(
+      { success: false, error: "Not found" },
+      { status: 404 }
+    );
+  }
   const { userId } = getAuth(req);
-
-  // if (!userId) {
-  //   return NextResponse.json(
-  //     { success: false, error: "Unauthorized" },
-  //     { status: 401 }
-  //   );
-  // }
 
   await dbConnect();
 
   try {
-    const dbSubmit = await Submit.findById(
-      submitId,
-      "emailAddress members visibility"
-    ).exec();
-
     const step = await Step.findOne({
       _id: stepId,
-      submitId: submitId,
+      submitId,
     }).exec();
+    if (!step) {
+      return NextResponse.json(
+        { success: false, error: "Not found" },
+        { status: 404 }
+      );
+    }
 
+    // Public steps and steps the user is a member of. Admins and
+    // "all:submits" see every one of them in the list, so they may open each
+    // (before, "all:submits" got "Unauthorized" here).
     if (
-      step.visibility === "public" ||
-      step.members?.some(
-        (right: any) =>
-          right.userAuthId === userId && right.rights.includes("read")
-      )
+      !(await userCanReadContent(step, userId)) &&
+      !(await userCanReadAllSubmitContent(userId, "steps"))
     ) {
       return NextResponse.json(
-        {
-          success: true,
-          data: { step },
-        },
-        { status: 200 }
+        { success: false, error: "Unauthorized or not enough rights" },
+        { status: 401 }
       );
-    } else if (userId) {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const accessRights = (await getAccessContextForUserId(user.id))
-        .accessRights;
-
-      if (
-        accessRights?.includes("all:*") ||
-        accessRights?.includes("all:steps")
-      ) {
-        const step = await Step.findOne({
-          _id: stepId,
-          submitId: submitId,
-        }).exec();
-
-        return NextResponse.json(
-          {
-            success: true,
-            data: { step },
-          },
-          { status: 200 }
-        );
-      }
     }
 
     return NextResponse.json(
-      { success: false, error: "Unauthorized or not enough rights" },
-      { status: 401 }
+      {
+        success: true,
+        data: { step },
+      },
+      { status: 200 }
     );
   } catch (error) {
     console.error(error);
@@ -178,81 +156,19 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string; stepId: string } }
+  { params }: { params: { id: string; stepId: string; locale?: string } }
 ) {
-  const { id: submitId, stepId } = params;
-
-  const { userId } = getAuth(req); // Get the authenticated user's ID from the session
-
-  if (!userId) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  }
-
-  const client = await clerkClient();
-  const user = await client.users.getUser(userId);
-
-  await dbConnect();
-
-  try {
-    const body = await req.json();
-    const accessRights = (await getAccessContextForUserId(user.id))
-      .accessRights;
-
-    // User has all access rights
-    if (
-      accessRights?.includes("all:*") ||
-      accessRights?.includes("all:steps")
-    ) {
-      const step = await Step.findByIdAndUpdate(
-        stepId,
-        { ...body },
-        {
-          runValidators: true,
-        }
-      );
-
-      if (!step) {
-        return NextResponse.json(
-          { success: false, data: step },
-          { status: 400 }
-        );
-      }
-      return NextResponse.json({ success: true, data: step }, { status: 200 });
-    }
-
-    const dbSubmit = await Submit.findById(submitId, "emailAddress").exec();
-
-    // Otherwise, check if the user requesting the update is the same as the one who created the submit
-    if (
-      user.emailAddresses.some((e) => e.emailAddress === dbSubmit.emailAddress)
-    ) {
-      const step = await Step.findByIdAndUpdate(
-        stepId,
-        { ...body },
-        {
-          runValidators: true,
-        }
-      );
-
-      if (!step) {
-        return NextResponse.json(
-          { success: false, data: step },
-          { status: 400 }
-        );
-      }
-      return NextResponse.json({ success: true, data: step }, { status: 200 });
-    }
-  } catch (error) {
-    return NextResponse.json({ success: false, error: error }, { status: 400 });
-  }
+  // Bound to the Submit of the URL; only the fields this user may change
+  // (see updateSubmitContent). New members get a mail with a link to the
+  // step, in this language.
+  return updateSubmitContent(
+    req,
+    params.id,
+    params.stepId,
+    Step,
+    "steps",
+    params.locale
+  );
 }
 
 // export async function DELETE(

@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
+import { defineModel } from "../utils/defineModel";
 import { MembersRights } from "@com.synergy/frontend-backend-dashboard/membersTypes";
 
 interface Option {
@@ -112,6 +113,12 @@ export interface SubmitInterface extends Document<string> {
   createdAt: Date;
   assets?: AssetInterface[];
   status: SubmitStatusInterface;
+  /**
+   * The step the Anfrage is at right now; its title is the status of the
+   * Anfrage (see getSubmitStatusView in the dashboard UI). `status` above is
+   * the older free-text status, kept for Anfragen without a current step.
+   */
+  currentStepId?: mongoose.Types.ObjectId | null;
   visibility: string;
   members?: MembersRights[];
 }
@@ -194,10 +201,16 @@ const SubmitSchema = new Schema<SubmitInterface>({
   data: { type: Map, of: Schema.Types.Mixed, required: true },
   emailAddress: { type: String, required: true },
   status: { type: SubmitStatusSchema, required: false },
+  currentStepId: {
+    type: Schema.Types.ObjectId,
+    ref: "Step",
+    required: false,
+    default: null,
+  },
   assets: { type: Array<AssetInterface>, required: false },
   createdAt: { type: Date, default: Date.now, required: true },
   visibility: { type: String, required: false, default: "private" },
   members: { type: Array<MembersRights>, required: false },
 });
 
-export default mongoose.models.Submit || mongoose.model("Submit", SubmitSchema);
+export default defineModel<SubmitInterface>("Submit", SubmitSchema);

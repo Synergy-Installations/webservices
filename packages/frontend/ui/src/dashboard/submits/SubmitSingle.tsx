@@ -12,7 +12,6 @@ import { SubmitInterface } from "@com.synergy/frontend-backend-dashboard/submit"
 /* eslint-disable-next-line */
 export interface SubmitSingleProps {
   params: { id: string };
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
   stepsListOpen?: boolean;
   setStepsListOpen?: (open: boolean) => void;
 }
@@ -357,7 +356,7 @@ export const TopBarSubmitSingle = ({
 };
 
 export const SubmitSingle = (props: SubmitSingleProps) => {
-  const { STORAGE_ZONE_ACCESS_KEY, stepsListOpen, setStepsListOpen } = props;
+  const { stepsListOpen, setStepsListOpen } = props;
 
   const submitAside = useRef<HTMLDivElement>(null);
   const [submitOpen, setSubmitOpen] = useState(false);
@@ -431,7 +430,6 @@ export const SubmitSingle = (props: SubmitSingleProps) => {
               submit?.data && (
                 <DefaultFunnel
                   questionElementsRaw={submit?.data.data || {}}
-                  STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
                   config={{
                     format: {
                       useKey: true,

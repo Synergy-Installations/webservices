@@ -64,7 +64,7 @@ export const chatApi = api.injectEndpoints({
     addChat: build.mutation<ChatInterface, Partial<ChatInterface>>({
       query: (body) => ({
         url: body.stepId
-          ? `dashboard/sumbits/${body.submitId}/chats?stepId=${body.stepId}`
+          ? `dashboard/submits/${body.submitId}/chats?stepId=${body.stepId}`
           : `dashboard/submits/${body.submitId}/chats`,
         method: "POST",
         body,

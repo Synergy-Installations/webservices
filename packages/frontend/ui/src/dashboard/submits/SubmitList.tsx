@@ -10,6 +10,7 @@ import { useUser } from "@clerk/nextjs";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useMessages } from "next-intl";
 import { createQuestionElement } from "../../shared/funnel/utils/CreateElements";
+import { getSubmitFormInputValueByUid } from "./submitDisplay";
 /* eslint-disable-next-line */
 export interface SubmitListProps {}
 
@@ -135,34 +136,6 @@ export const SubmitList = (props: SubmitListProps) => {
   const getSubmitFallbackLabel = (item: any, fallbackIndex: number) =>
     submitItems.findIndex((submitItem: any) => submitItem._id === item._id) +
       1 || fallbackIndex + 1;
-
-  /**
-   * Look up a form's input value by its form uid across all questions of a
-   * submit. The address form (`submit-form-textarea-address`) used to live under
-   * the `interested-products` question but was moved to its own
-   * `project-address` question. Searching by form uid (which is unchanged) makes
-   * both the old and the new submit configs resolve correctly.
-   */
-  const getSubmitFormInputValueByUid = (item: any, formUid: string): string => {
-    const questions = Object.values(
-      (item?.data ?? {}) as Record<string, { form?: Record<string, any> }>
-    );
-
-    for (const question of questions) {
-      const form = Object.values(
-        (question?.form ?? {}) as Record<
-          string,
-          { uid?: string; selected?: { inputValue?: string } }
-        >
-      ).find((formEntry) => formEntry?.uid === formUid);
-
-      if (form?.selected?.inputValue) {
-        return form.selected.inputValue;
-      }
-    }
-
-    return "";
-  };
 
   if (error) {
     return (

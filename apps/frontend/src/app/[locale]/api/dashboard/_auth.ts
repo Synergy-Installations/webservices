@@ -5,8 +5,10 @@ import User from "@com.synergy/frontend-backend-dashboard/user";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import {
   AccessContext,
+  canReadAllSubmitContent,
   deriveAccess,
   normalizeAccessRights,
+  SubmitContentKind,
 } from "@com.synergy/frontend-backend-dashboard/access";
 
 /**
@@ -128,6 +130,19 @@ export async function getClerkEmailAddresses(
   return clerkUser.emailAddresses
     .filter((e) => e.verification?.status === "verified")
     .map((e) => e.emailAddress);
+}
+
+/**
+ * `canReadAllSubmitContent` for a Clerk user id (admins and "all:submits");
+ * logged-out visitors never have it. Loads the user's rights from MongoDB, so
+ * call it only after the cheaper public / member check failed.
+ */
+export async function userCanReadAllSubmitContent(
+  userId: string | null | undefined,
+  kind: SubmitContentKind
+): Promise<boolean> {
+  if (!userId) return false;
+  return canReadAllSubmitContent(await getAccessContextForUserId(userId), kind);
 }
 
 /**

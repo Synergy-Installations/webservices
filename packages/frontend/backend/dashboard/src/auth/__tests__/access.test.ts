@@ -4,7 +4,10 @@ import {
   canManageTeamBlocks,
   canViewMontageCalendar,
   canReadSubmit,
+  canReadAllSubmitContent,
+  isReadableContent,
   normalizeAccessRights,
+  readableContentFilter,
 } from "../access";
 
 const ctx = (over: Partial<Parameters<typeof deriveAccess>[0]> = {}) =>
@@ -122,5 +125,102 @@ describe("canReadSubmit", () => {
     expect(
       await canReadSubmit(monteur, { emailAddress: "x@y.at" }, async () => [])
     ).toBe(false);
+  });
+});
+
+describe("canReadAllSubmitContent", () => {
+  const kinds = ["steps", "chats", "vaults", "messages", "assets"] as const;
+
+  it("admins and all:submits see every part of an inquiry", () => {
+    for (const kind of kinds) {
+      expect(
+        canReadAllSubmitContent(ctx({ accessRights: ["all:*"] }), kind)
+      ).toBe(true);
+      expect(
+        canReadAllSubmitContent(ctx({ accessRights: ["all:submits"] }), kind)
+      ).toBe(true);
+    }
+  });
+
+  it("the old per-kind rights only count for their own kind", () => {
+    const steps = ctx({ accessRights: ["all:steps"] });
+    expect(canReadAllSubmitContent(steps, "steps")).toBe(true);
+    expect(canReadAllSubmitContent(steps, "chats")).toBe(false);
+    const chats = ctx({ accessRights: ["all:chats"] });
+    expect(canReadAllSubmitContent(chats, "chats")).toBe(true);
+    expect(canReadAllSubmitContent(chats, "vaults")).toBe(false);
+  });
+
+  it("customers, members, Monteure and montage admins do not", () => {
+    for (const kind of kinds) {
+      expect(canReadAllSubmitContent(ctx(), kind)).toBe(false);
+      expect(
+        canReadAllSubmitContent(ctx({ accessRights: ["submit:*"] }), kind)
+      ).toBe(false);
+      expect(
+        canReadAllSubmitContent(ctx({ accessRights: ["montage:*"] }), kind)
+      ).toBe(false);
+      expect(
+        canReadAllSubmitContent(
+          ctx({ montageTeamId: "t1", montageTeamExists: true }),
+          kind
+        )
+      ).toBe(false);
+    }
+  });
+});
+
+describe("isReadableContent", () => {
+  it("public parts are readable for everyone, even logged out", () => {
+    expect(isReadableContent({ visibility: "public" }, undefined)).toBe(true);
+    expect(isReadableContent({ visibility: "public" }, "user_1")).toBe(true);
+  });
+
+  it("private parts only for members with read right", () => {
+    const item = {
+      visibility: "private",
+      members: [
+        { userAuthId: "user_1", rights: ["read"] },
+        { userAuthId: "user_2", rights: ["write:chats"] },
+      ],
+    };
+    expect(isReadableContent(item, "user_1")).toBe(true);
+    expect(isReadableContent(item, "user_2")).toBe(false);
+    expect(isReadableContent(item, "user_3")).toBe(false);
+  });
+
+  it("a member without userAuthId never matches a logged-out visitor", () => {
+    const item = { visibility: "private", members: [{ rights: ["read"] }] };
+    expect(isReadableContent(item, undefined)).toBe(false);
+    expect(isReadableContent(item, null)).toBe(false);
+  });
+
+  it("missing parts are not readable", () => {
+    expect(isReadableContent(null, "user_1")).toBe(false);
+    expect(isReadableContent(undefined, "user_1")).toBe(false);
+  });
+});
+
+describe("readableContentFilter", () => {
+  it("logged-out visitors only get public parts", () => {
+    expect(readableContentFilter(undefined)).toEqual({
+      $or: [{ visibility: "public" }],
+    });
+    expect(readableContentFilter(null)).toEqual({
+      $or: [{ visibility: "public" }],
+    });
+  });
+
+  it("logged-in users also get the parts they are a member of", () => {
+    expect(readableContentFilter("user_1")).toEqual({
+      $or: [
+        { visibility: "public" },
+        {
+          members: {
+            $elemMatch: { userAuthId: "user_1", rights: { $in: ["read"] } },
+          },
+        },
+      ],
+    });
   });
 });

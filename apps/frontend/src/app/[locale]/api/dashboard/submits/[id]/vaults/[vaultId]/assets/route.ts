@@ -1,3 +1,4 @@
+import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
@@ -6,21 +7,24 @@ import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/asset";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import Asset from "@com.synergy/frontend-backend-dashboard/asset";
 import Vault from "@com.synergy/frontend-backend-dashboard/vault";
-import { getAccessContextForUserId } from "../../../../../_auth";
+import { isReadableContent } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  getAccessContextForUserId,
+  userCanReadAllSubmitContent,
+} from "../../../../../_auth";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string; vaultId: string } }
 ) {
   const { id: submitId, vaultId } = params;
+  if (!isValidObjectId(submitId) || !isValidObjectId(vaultId)) {
+    return NextResponse.json(
+      { success: false, error: "Not found" },
+      { status: 404 }
+    );
+  }
   const { userId } = getAuth(req);
-
-  // if (!userId) {
-  //   return NextResponse.json(
-  //     { success: false, error: "Unauthorized" },
-  //     { status: 401 }
-  //   );
-  // }
 
   await dbConnect();
 
@@ -30,58 +34,38 @@ export async function GET(
       _id: vaultId,
       submitId,
     }).exec();
-
-    if (
-      vault?.visibility === "public" ||
-      vault?.members?.some(
-        (right: any) =>
-          right.userAuthId === userId && right.rights.includes("read")
-      )
-    ) {
-      const assets = await Asset.find({
-        vaultId,
-      })
-        .populate("createdByUserId", "firstName lastName emailAddress")
-        .sort({ createdAt: 1 })
-        .exec();
-
+    if (!dbSubmit || !vault) {
       return NextResponse.json(
-        {
-          success: true,
-          data: { submit: { emailAddress: dbSubmit.emailAddress }, assets },
-        },
-        { status: 200 }
+        { success: false, error: "Not found" },
+        { status: 404 }
       );
-    } else if (userId) {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const accessRights = (await getAccessContextForUserId(user.id))
-        .accessRights;
-
-      if (
-        accessRights?.includes("all:*") ||
-        accessRights?.includes("all:assets")
-      ) {
-        const assets = await Asset.find({
-          vaultId,
-        })
-          .populate("createdByUserId", "firstName lastName emailAddress")
-          .sort({ createdAt: 1 })
-          .exec();
-
-        return NextResponse.json(
-          {
-            success: true,
-            data: { submit: { emailAddress: dbSubmit.emailAddress }, assets },
-          },
-          { status: 200 }
-        );
-      }
     }
 
+    // Same rule as for the document folder itself: public, member with read right, or
+    // admins and "all:submits" (before, "all:submits" got "Unauthorized").
+    if (
+      !isReadableContent(vault, userId) &&
+      !(await userCanReadAllSubmitContent(userId, "assets"))
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized or not enough rights" },
+        { status: 401 }
+      );
+    }
+
+    const assets = await Asset.find({
+      vaultId,
+    })
+      .populate("createdByUserId", "firstName lastName emailAddress")
+      .sort({ createdAt: 1 })
+      .exec();
+
     return NextResponse.json(
-      { success: false, error: "Unauthorized or not enough rights" },
-      { status: 401 }
+      {
+        success: true,
+        data: { submit: { emailAddress: dbSubmit.emailAddress }, assets },
+      },
+      { status: 200 }
     );
   } catch (error) {
     console.error(error);

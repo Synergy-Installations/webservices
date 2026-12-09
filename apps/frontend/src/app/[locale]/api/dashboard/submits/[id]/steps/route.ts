@@ -1,3 +1,4 @@
+import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
@@ -6,21 +7,28 @@ import { MessageInterface } from "@com.synergy/frontend-backend-dashboard/messag
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
-import { getAccessContextForUserId } from "../../../_auth";
+import {
+  canReadAllSubmitContent,
+  canReadSubmit,
+  readableContentFilter,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  getAccessContextForUserId,
+  getClerkEmailAddresses,
+} from "../../../_auth";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
   const { id } = params;
+  if (!isValidObjectId(id)) {
+    return NextResponse.json(
+      { success: false, error: "Not found" },
+      { status: 404 }
+    );
+  }
   const { userId } = getAuth(req);
-
-  // if (!userId) {
-  //   return NextResponse.json(
-  //     { success: false, error: "Unauthorized" },
-  //     { status: 401 }
-  //   );
-  // }
 
   await dbConnect();
 
@@ -29,70 +37,53 @@ export async function GET(
       id,
       "emailAddress members visibility"
     ).exec();
+    if (!dbSubmit) {
+      return NextResponse.json(
+        { success: false, error: "Not found" },
+        { status: 404 }
+      );
+    }
 
+    // Same rule as the inquiry list and the detail route. Before, only
+    // "all:*" and the non-grantable "all:steps" saw steps besides public
+    // submits and members by Clerk id — users with "all:submits", montage
+    // admins and customers got "Unauthorized" for projects they could see in
+    // the list.
+    let allowed = dbSubmit.visibility === "public";
     if (userId) {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const accessRights = (await getAccessContextForUserId(user.id))
-        .accessRights;
-
-      // Otherwise, check if the user is an admin, has specific access rights
-      if (
-        accessRights?.includes("all:*") ||
-        accessRights?.includes("all:steps")
-      ) {
+      const ctx = await getAccessContextForUserId(userId);
+      if (canReadAllSubmitContent(ctx, "steps")) {
         const steps = await Step.find({ submitId: id })
           .sort({ order: 1 })
           .exec();
-
         return NextResponse.json(
-          {
-            success: true,
-            data: { steps },
-          },
+          { success: true, data: { steps } },
           { status: 200 }
         );
       }
-    }
-
-    // Check if the submit is public or if the user is a member with read rights
-    if (
-      dbSubmit.visibility === "public" ||
-      dbSubmit.members?.some(
-        (right: any) =>
-          right.userAuthId === userId && right.rights.includes("read")
-      )
-    ) {
-      // Filter the step based on the visiblity and member rights
-      const steps = await Step.find({
-        submitId: id,
-        $or: [
-          { visibility: "public" },
-          {
-            members: {
-              $elemMatch: {
-                userAuthId: userId,
-                rights: { $in: ["read"] },
-              },
-            },
-          },
-        ],
-      })
-        .sort({ order: 1 })
-        .exec();
-
-      return NextResponse.json(
-        {
-          success: true,
-          data: { steps },
-        },
-        { status: 200 }
+      allowed = await canReadSubmit(ctx, dbSubmit, () =>
+        getClerkEmailAddresses(userId)
       );
     }
-    // If the user is not authorized, return an error
+
+    if (!allowed) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized or not enough rights" },
+        { status: 401 }
+      );
+    }
+
+    // Public steps plus the steps the user is a member of.
+    const steps = await Step.find({
+      submitId: id,
+      ...readableContentFilter(userId),
+    })
+      .sort({ order: 1 })
+      .exec();
+
     return NextResponse.json(
-      { success: false, error: "Unauthorized or not enough rights" },
-      { status: 401 }
+      { success: true, data: { steps } },
+      { status: 200 }
     );
   } catch (error) {
     console.error(error);

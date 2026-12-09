@@ -21,11 +21,11 @@
       },
       "functionality": {
         "title": "Functional",
-        "description": "Enable enhanced features such as online appointment booking via Calendly."
+        "description": "Enable enhanced website features. We currently do not use any services for this."
       },
       "measurement": {
         "title": "Statistics & analytics",
-        "description": "Help us understand how the website is used – via Google Analytics, Google Tag Manager and Yandex Metrica."
+        "description": "Help us understand how the website is used – via Google Analytics and Google Tag Manager."
       },
       "experience": {
         "title": "Experience",
@@ -7943,38 +7943,6 @@
                   "label": "",
                   "placeholder": "",
                   "rows": "2"
-                }
-              },
-              "submit-form-calendly": {
-                "order": "1",
-                "type": "calendly",
-                "required": "false",
-                "defaultVisible": "false",
-                "title": "",
-                "description": "",
-                "span": "2",
-                "message": {
-                  "text": "Only book an appointment if you already know the date and time",
-                  "type": "info",
-                  "successMessage": "Thanks for your input",
-                  "requiredMessage": "This input is mandatory",
-                  "checkPreviousFormsMessage": "Please fix all errors in the previous forms"
-                },
-                "options": {
-                  "embed": {
-                    "url": "https://calendly.com/office-synergiemontagen/pv-montage"
-                  },
-                  "prefill": {
-                    "email": {
-                      "formKey": "submit-form-email"
-                    },
-                    "name": {
-                      "formKey": "Sub-form name"
-                    },
-                    "phone": {
-                      "formKey": "Sub-form-telephone"
-                    }
-                  }
                 }
               },
               "submit-form-button": {

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   addedMemberIds,
   dashboardLinks,
+  idsOutsideProject,
   messageRecipientIds,
 } from "../participants";
 
@@ -70,6 +71,26 @@ describe("addedMemberIds", () => {
     ];
     expect(addedMemberIds(before, after, GUEST)).toEqual([SUB]);
     expect(addedMemberIds(undefined, after, null)).toEqual([ADMIN, SUB, GUEST]);
+  });
+});
+
+describe("idsOutsideProject", () => {
+  const CUSTOMER = "64b7f0c2a1b2c3d4e5f60705";
+  const project = {
+    submitMembers: [member(PROJECT, ["read"]), member(SUB, ["read", "write"])],
+    customerId: CUSTOMER,
+    assignedByDbUserId: ADMIN,
+  };
+
+  it("members of the Anfrage, the customer and who assigns are fine", () => {
+    expect(idsOutsideProject([PROJECT, SUB, CUSTOMER, ADMIN], project)).toEqual(
+      []
+    );
+  });
+
+  it("everyone else is outside", () => {
+    expect(idsOutsideProject([SUB, GUEST], project)).toEqual([GUEST]);
+    expect(idsOutsideProject([GUEST], {})).toEqual([GUEST]);
   });
 });
 

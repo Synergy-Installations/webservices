@@ -5,6 +5,7 @@ import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { clerkClient } from "@clerk/nextjs/server";
 import { getAuth } from "@clerk/nextjs/server"; // Ensure you have this package installed
 import { getAccessContextForUserId } from "../_auth";
+import { toObjectId } from "../_memberAccounts";
 
 export async function GET(req: NextRequest) {
   const { userId } = getAuth(req); // Get the authenticated user's ID from the session
@@ -46,9 +47,14 @@ export async function GET(req: NextRequest) {
         $or: [
           // Members are stored with the Clerk id (userAuthId) and the Mongo
           // user id (userUid) — the old query compared userUid to the Clerk
-          // id and therefore never matched.
+          // id and therefore never matched. People invited before they had
+          // an account only have the user id, stored as string or ObjectId.
           { "members.userAuthId": userId },
-          { "members.userUid": ctx.dbUserId },
+          {
+            "members.userUid": {
+              $in: [ctx.dbUserId, toObjectId(ctx.dbUserId)],
+            },
+          },
           { emailAddress: { $in: emailAddresses } },
         ],
       });

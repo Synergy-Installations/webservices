@@ -21,11 +21,11 @@
       },
       "functionality": {
         "title": "Funktional",
-        "description": "Ermöglichen erweiterte Funktionen wie die Online-Terminbuchung über Calendly."
+        "description": "Ermöglichen erweiterte Funktionen der Website. Derzeit setzen wir dafür keine Dienste ein."
       },
       "measurement": {
         "title": "Statistik & Analyse",
-        "description": "Helfen uns zu verstehen, wie die Website genutzt wird – über Google Analytics, den Google Tag Manager und Yandex Metrica."
+        "description": "Helfen uns zu verstehen, wie die Website genutzt wird – über Google Analytics und den Google Tag Manager."
       },
       "experience": {
         "title": "Erlebnis",
@@ -6443,38 +6443,6 @@
                   "label": "",
                   "placeholder": "",
                   "rows": "2"
-                }
-              },
-              "submit-form-calendly": {
-                "order": "1",
-                "type": "calendly",
-                "required": "false",
-                "defaultVisible": "false",
-                "title": "",
-                "description": "",
-                "span": "2",
-                "message": {
-                  "text": "Buchen Sie nur dann einen Termin, wenn Sie Datum und Uhrzeit bereits kennen",
-                  "type": "info",
-                  "successMessage": "Danke für Ihre Eingabe",
-                  "requiredMessage": "Diese Eingabe ist verpflichtend",
-                  "checkPreviousFormsMessage": "Bitte beheben Sie alle Fehler in den vorherigen Formularen"
-                },
-                "options": {
-                  "embed": {
-                    "url": "https://calendly.com/office-synergiemontagen/pv-montage"
-                  },
-                  "prefill": {
-                    "email": {
-                      "formKey": "submit-form-email"
-                    },
-                    "name": {
-                      "formKey": "submit-form-name"
-                    },
-                    "phone": {
-                      "formKey": "submit-form-telephone"
-                    }
-                  }
                 }
               },
               "submit-form-button": {

@@ -16,7 +16,7 @@ import {
   badRequest,
   failed,
   forbidden,
-  mayWriteContent,
+  mayDoInContent,
   notFound,
   openSubmitForWrite,
   readJsonBody,
@@ -102,7 +102,10 @@ export async function POST(
       "visibility members stepId"
     ).lean<ContentAccessShape & { stepId?: unknown }>();
     if (!vault) return notFound();
-    if (!(await mayWriteContent(gate, vault, "assets"))) return forbidden();
+    // Uploading needs "Dokumente".
+    if (!(await mayDoInContent(gate, vault, "documents", "assets"))) {
+      return forbidden();
+    }
 
     const input = pickAssetInput(await readJsonBody(req));
     if (!input) return badRequest("File is missing");

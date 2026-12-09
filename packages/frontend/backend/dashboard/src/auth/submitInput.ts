@@ -9,8 +9,10 @@
  */
 
 import {
+  CONTENT_MEMBER_RIGHTS,
   LEGACY_MEMBER_WRITE_RIGHTS,
   MEMBER_RIGHTS,
+  normalizeContentRights,
   SubmitUpdateRights,
 } from "./access";
 
@@ -128,9 +130,9 @@ export function pickAssetInput(
 export type SubmitContentPart = "steps" | "chats" | "vaults";
 
 /**
- * Title, text and position of a step, chat or vault — what every writer may
- * change. Steps also carry a status badge and their files. Visibility and
- * members are separate (`pickContentAccess`).
+ * Title, text and position of a step, chat or vault. Steps also carry a
+ * status badge and their files. Who may change what: `splitContentFields`.
+ * Visibility and members are separate (`pickContentAccess`).
  */
 export function pickContentFields(
   body: unknown,
@@ -166,11 +168,32 @@ export function pickContentFields(
   return fields;
 }
 
+/**
+ * The fields of `pickContentFields` by the right they need: files need
+ * "documents" (Dokumente), everything else "edit" (Bearbeiten).
+ */
+export function splitContentFields(fields: Record<string, unknown>): {
+  edit: Record<string, unknown>;
+  documents: Record<string, unknown>;
+} {
+  const { assets, ...edit } = fields;
+  return { edit, documents: assets === undefined ? {} : { assets } };
+}
+
+const LEGACY_RIGHTS = Object.values(LEGACY_MEMBER_WRITE_RIGHTS).flat();
+
+/** Rights a member of the Anfrage itself can carry. */
 const KNOWN_MEMBER_RIGHTS: readonly string[] = Array.from(
-  new Set<string>([
-    ...MEMBER_RIGHTS,
-    ...Object.values(LEGACY_MEMBER_WRITE_RIGHTS).flat(),
-  ])
+  new Set<string>([...MEMBER_RIGHTS, ...LEGACY_RIGHTS])
+);
+
+/**
+ * Rights a member of a step, chat or vault can carry: the new ones and the
+ * old "write" rights of existing entries (still read, see
+ * contentCapabilities).
+ */
+const KNOWN_CONTENT_MEMBER_RIGHTS: readonly string[] = Array.from(
+  new Set<string>([...CONTENT_MEMBER_RIGHTS, "write", ...LEGACY_RIGHTS])
 );
 
 export interface StoredMember {
@@ -186,8 +209,15 @@ export const MAX_MEMBERS = 200;
  * Members as the dashboard sends them (`userUid` may be populated): only
  * entries with a valid user id, only known rights. `userAuthId` is taken
  * as sent; routes for non-admins replace it with the account of `userUid`.
+ * Members of a step, chat or vault ("content") have their own rights, stored
+ * with the rights they include (`normalizeContentRights`).
  */
-export function sanitizeMembers(value: unknown): StoredMember[] {
+export function sanitizeMembers(
+  value: unknown,
+  level: "submit" | "content" = "submit"
+): StoredMember[] {
+  const known =
+    level === "content" ? KNOWN_CONTENT_MEMBER_RIGHTS : KNOWN_MEMBER_RIGHTS;
   if (!Array.isArray(value)) return [];
   const members: StoredMember[] = [];
   const seen = new Set<string>();
@@ -197,16 +227,17 @@ export function sanitizeMembers(value: unknown): StoredMember[] {
     const userUid = toObjectIdString(input.userUid);
     if (!userUid || seen.has(userUid)) continue;
     seen.add(userUid);
-    const rights = Array.isArray(input.rights)
+    const sent = Array.isArray(input.rights)
       ? Array.from(
           new Set(
             input.rights.filter(
               (right): right is string =>
-                typeof right === "string" && KNOWN_MEMBER_RIGHTS.includes(right)
+                typeof right === "string" && known.includes(right)
             )
           )
         )
       : [];
+    const rights = level === "content" ? normalizeContentRights(sent) : sent;
     const member: StoredMember = {
       userUid,
       rights,
@@ -236,7 +267,7 @@ export function pickContentAccess(body: unknown): {
     access.visibility = input.visibility;
   }
   if (Array.isArray(input.members)) {
-    access.members = sanitizeMembers(input.members);
+    access.members = sanitizeMembers(input.members, "content");
   }
   return access;
 }

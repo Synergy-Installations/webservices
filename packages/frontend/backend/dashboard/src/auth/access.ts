@@ -288,6 +288,119 @@ export const LEGACY_MEMBER_WRITE_RIGHTS: Record<
 };
 
 /**
+ * Rights a member entry can carry on a step, chat or vault:
+ * - "read": Lesen — see it;
+ * - "messages": Schreiben — post messages in its chat;
+ * - "documents": Dokumente — upload files;
+ * - "edit": Bearbeiten — title, description, status and order;
+ * - "assignRights": Rechte zuteilen — visibility and members.
+ * Nested: "edit" includes messages, documents and read; messages and
+ * documents include read (`normalizeContentRights`). The Anfrage itself
+ * keeps MEMBER_RIGHTS.
+ */
+export const CONTENT_MEMBER_RIGHTS = [
+  "read",
+  "messages",
+  "documents",
+  "edit",
+  "assignRights",
+] as const;
+export type ContentMemberRight = (typeof CONTENT_MEMBER_RIGHTS)[number];
+
+/** Names of the rights in the dashboard and in mails. */
+export const CONTENT_RIGHT_LABELS: Record<ContentMemberRight, string> = {
+  read: "Lesen",
+  messages: "Schreiben",
+  documents: "Dokumente",
+  edit: "Bearbeiten",
+  assignRights: "Rechte zuteilen",
+};
+
+const IMPLIED_CONTENT_RIGHTS: Partial<Record<string, readonly string[]>> = {
+  edit: ["messages", "documents", "read"],
+  messages: ["read"],
+  documents: ["read"],
+};
+
+/**
+ * Rights of a step, chat or vault member as they are stored: each right
+ * with the rights it includes (see CONTENT_MEMBER_RIGHTS), in a fixed
+ * order. Old rights ("write", "write:chats", "write:vaults") are kept as
+ * they are; `contentCapabilities` reads them.
+ */
+export function normalizeContentRights(rights: readonly string[]): string[] {
+  const all = new Set(rights);
+  for (const right of rights) {
+    for (const implied of IMPLIED_CONTENT_RIGHTS[right] ?? []) all.add(implied);
+  }
+  const ordered = CONTENT_MEMBER_RIGHTS.filter((right) => all.has(right));
+  const rest = Array.from(all).filter(
+    (right) => !(CONTENT_MEMBER_RIGHTS as readonly string[]).includes(right)
+  );
+  return [...ordered, ...rest];
+}
+
+/**
+ * Rights after ticking (`on`) or unticking one right in the dashboard, with
+ * the nesting: ticking includes what the right includes, unticking also
+ * takes away the rights that include it (no "edit" without "messages").
+ * Old "write" entries are turned into the new rights on the way.
+ */
+export function setContentRight(
+  rights: readonly string[],
+  right: ContentMemberRight,
+  on: boolean,
+  kind: SubmitContentKind
+): string[] {
+  const current = contentCapabilities(rights, kind);
+  const next = new Set<string>(
+    CONTENT_MEMBER_RIGHTS.filter((name) => current[name])
+  );
+  if (on) {
+    next.add(right);
+  } else {
+    next.delete(right);
+    for (const [wider, included] of Object.entries(IMPLIED_CONTENT_RIGHTS)) {
+      if (included?.includes(right)) next.delete(wider);
+    }
+  }
+  return normalizeContentRights(Array.from(next));
+}
+
+/** What a member may do in a step, chat or vault. */
+export interface ContentCapabilities {
+  read: boolean;
+  messages: boolean;
+  documents: boolean;
+  edit: boolean;
+  assignRights: boolean;
+}
+
+/**
+ * What these member rights allow in a step, chat or vault. Old entries:
+ * "write" (and "write:chats" / "write:vaults" for their kind) counts as
+ * messages and documents, but not as edit — no data migration needed.
+ * Reading still needs "read" itself, as before.
+ */
+export function contentCapabilities(
+  rights: readonly string[],
+  kind: SubmitContentKind
+): ContentCapabilities {
+  const has = (right: string) => rights.includes(right);
+  const oldWrite =
+    has("write") ||
+    LEGACY_MEMBER_WRITE_RIGHTS[kind].some((right) => has(right));
+  const edit = has("edit");
+  return {
+    read: has("read"),
+    messages: edit || oldWrite || has("messages"),
+    documents: edit || oldWrite || has("documents"),
+    edit,
+    assignRights: has("assignRights"),
+  };
+}
+
+/**
  * Every right the user holds through a `members` list, matched by Clerk id
  * or by Mongo user id (like `canReadSubmit`). An entry without ids never
  * matches.
@@ -309,13 +422,6 @@ export function memberRightsFor(
   return Array.from(rights);
 }
 
-function grantsWrite(rights: string[], kind: SubmitContentKind): boolean {
-  return (
-    rights.includes("write") ||
-    LEGACY_MEMBER_WRITE_RIGHTS[kind].some((right) => rights.includes(right))
-  );
-}
-
 /**
  * May write every part of this kind in every Submit: full admins and the old
  * per-kind rights ("all:steps", "all:chats", "all:vaults", "all:messages",
@@ -323,7 +429,7 @@ function grantsWrite(rights: string[], kind: SubmitContentKind): boolean {
  * ("all:submits") is a read right and does not count.
  */
 export function canWriteAllSubmitContent(
-  ctx: AccessContext,
+  ctx: Pick<AccessContext, "accessRights">,
   kind: SubmitContentKind
 ): boolean {
   return hasAnyRight(ctx.accessRights, ["all:*", `all:${kind}`]);
@@ -358,28 +464,71 @@ export async function canWriteSubmit(
   getEmailAddresses: () => Promise<string[]>
 ): Promise<boolean> {
   if (canWriteAllSubmitContent(ctx, kind)) return true;
-  if (grantsWrite(memberRightsFor(submit.members, ctx), kind)) return true;
+  const rights = memberRightsFor(submit.members, ctx);
+  if (
+    rights.includes("write") ||
+    LEGACY_MEMBER_WRITE_RIGHTS[kind].some((right) => rights.includes(right))
+  ) {
+    return true;
+  }
   return isSubmitOwner(submit, getEmailAddresses);
 }
 
+/** What a user does in a step, chat or vault (see contentCapabilities). */
+export type ContentAction = "messages" | "documents" | "edit";
+
 /**
- * May the user write into this step, chat or vault — post messages, upload
- * files, change title and text? Admins and the old per-kind rights always,
- * members of that part with "write" (someone handed them that right).
- * Public parts additionally for everyone who may write in the Submit
- * (`canWriteSubmit`, passed as a lazy getter so the e-mail lookup only runs
- * when it matters) — no longer for every logged-in account.
+ * What the user may do in this step, chat or vault, for the UI and the
+ * routes. Admins and the old per-kind rights may do everything. Members do
+ * what their rights allow. Public parts: everyone who may write in the
+ * Anfrage (`mayWriteSubmit`, see canWriteSubmit) also posts messages and
+ * uploads files there, but never edits — title, description, status and
+ * order change only with "edit".
  */
-export async function canWriteContent(
+export function contentCapabilitiesFor(
+  ctx: Pick<AccessContext, "userId" | "dbUserId" | "accessRights">,
+  content: ContentAccessShape | null | undefined,
+  kind: SubmitContentKind,
+  mayWriteSubmit: boolean
+): ContentCapabilities {
+  if (canWriteAllSubmitContent(ctx, kind)) {
+    return {
+      read: true,
+      messages: true,
+      documents: true,
+      edit: true,
+      assignRights: true,
+    };
+  }
+  const own = contentCapabilities(memberRightsFor(content?.members, ctx), kind);
+  const publicWriter =
+    !!content && content.visibility === "public" && mayWriteSubmit;
+  return {
+    ...own,
+    read: own.read || (!!content && content.visibility === "public"),
+    messages: own.messages || publicWriter,
+    documents: own.documents || publicWriter,
+  };
+}
+
+/**
+ * Server check for one action in a step, chat or vault — post messages
+ * ("messages"), upload files ("documents"), change title, description,
+ * status and order ("edit"). Same rules as contentCapabilitiesFor;
+ * `mayWriteSubmit` is a lazy getter, so the e-mail lookup only runs for
+ * public parts.
+ */
+export async function canDoInContent(
   ctx: AccessContext,
   content: ContentAccessShape | null | undefined,
+  action: ContentAction,
   kind: SubmitContentKind,
   mayWriteSubmit: () => Promise<boolean>
 ): Promise<boolean> {
-  if (canWriteAllSubmitContent(ctx, kind)) return true;
-  if (!content) return false;
-  if (grantsWrite(memberRightsFor(content.members, ctx), kind)) return true;
-  return content.visibility === "public" && (await mayWriteSubmit());
+  if (!content && !canWriteAllSubmitContent(ctx, kind)) return false;
+  if (contentCapabilitiesFor(ctx, content, kind, false)[action]) return true;
+  if (action === "edit" || content?.visibility !== "public") return false;
+  return mayWriteSubmit();
 }
 
 /**
@@ -429,18 +578,19 @@ export function canManageSubmitMembers(
 }
 
 /**
- * Rights the creator of a new step, chat or vault gets on it (for users who
- * do not write every part anyway). Only who may hand out rights in the
- * Submit also gets "assignRights"; everyone else may read and write what they
- * created, but not share it — that stays with the project's admin.
+ * Rights the creator of a new step, chat or vault gets on it. The creator
+ * takes part in it (and gets the mails of its chat) and may edit it. Only who
+ * may hand out rights in the Submit also gets "assignRights"; everyone else
+ * may not share it — that stays with the project's admin.
  */
 export function creatorContentRights(
   ctx: Pick<AccessContext, "userId" | "dbUserId" | "isAdmin">,
   submit: Pick<SubmitAccessShape, "members">
 ): string[] {
+  const rights = ["read", "messages", "documents", "edit"];
   return canManageSubmitMembers(ctx, submit)
-    ? ["read", "write", "assignRights"]
-    : ["read", "write"];
+    ? [...rights, "assignRights"]
+    : rights;
 }
 
 export function getSubmitUpdateRights(

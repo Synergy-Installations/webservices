@@ -13,6 +13,11 @@ import { useUser } from "@clerk/nextjs";
 import { Tooltip } from "flowbite-react";
 import FileUpload from "../shared/file-upload/FileUpload";
 import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
+import { useGetChatQuery } from "@com.synergy/frontend-backend-dashboard/chatApi";
+import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
+import type { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
 import SubmitSingle from "../submits/SubmitSingle";
 import SingleSubmitTabs from "../submits/tabs/SingleSubmitTabs";
 
@@ -55,6 +60,29 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
   );
 
   const user = useUser();
+
+  // Writing needs "Schreiben", attaching files also "Dokumente" — the
+  // server checks the same. While the rights load, the form stays.
+  const access = useAccess();
+  // Same order as the API: a chat id wins over a step id.
+  const { data: step } = useGetStepQuery(
+    { submitId, stepId: stepId ?? "" },
+    { skip: !stepId || !!chatId }
+  );
+  const { data: chat } = useGetChatQuery(
+    { submitId, chatId: chatId ?? "" },
+    { skip: !chatId }
+  );
+  const { data: submit } = useGetSubmitQuery(submitId);
+  const place = chatId ? chat?.data?.chat : step?.data?.step;
+  const capabilities = access.contentCapabilities(
+    place as ContentAccessShape | undefined,
+    "messages",
+    submit?.data
+  );
+  const isRightsLoading = access.isLoading || !place;
+  const mayWrite = isRightsLoading || capabilities.messages;
+  const mayUpload = isRightsLoading || capabilities.documents;
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -336,8 +364,15 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
         </div>
       </div>
 
+      {!mayWrite && (
+        <p
+          className={`text-sm text-gray-500 dark:text-gray-400 text-center p-4 pt-1 ${style?.addMessageFormClassName}`}
+        >
+          Hier schreiben nur Teilnehmer mit dem Recht „Schreiben“.
+        </p>
+      )}
       <form
-        className={`flex flex-col items-center gap-2 p-4 pt-1 ${style?.addMessageFormClassName}`}
+        className={`flex flex-col items-center gap-2 p-4 pt-1 ${style?.addMessageFormClassName} ${mayWrite ? "" : "hidden"}`}
       >
         {addMessageError && (
           <span className="text-red-500 max-w-xl w-full text-left">
@@ -461,7 +496,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
             >
               <button
                 type="button"
-                className="absolute inset-y-0 start-0 flex items-center ps-3"
+                className={`absolute inset-y-0 start-0 items-center ps-3 ${mayUpload ? "flex" : "hidden"}`}
               >
                 <svg
                   className="w-5 h-5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"

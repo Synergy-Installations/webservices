@@ -11,17 +11,26 @@ import {
   useGetSubmitQuery,
   useUpdateSubmitMutation,
 } from "@com.synergy/frontend-backend-dashboard/submitApi";
-import Select, { StylesConfig } from "react-select";
+import Select, { ActionMeta, StylesConfig } from "react-select";
 import makeAnimated from "react-select/animated";
 import { li } from "framer-motion/client";
 import { MembersRights } from "@com.synergy/frontend-backend-dashboard/membersTypes";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
-import type { SubmitContentKind } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  CONTENT_MEMBER_RIGHTS,
+  CONTENT_RIGHT_LABELS,
+  contentCapabilities,
+  setContentRight,
+  type ContentMemberRight,
+  type SubmitContentKind,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import {
   invitationErrorMessage,
   useGetSubmitMembersQuery,
   useRemoveInvitationMutation,
   useResendInvitationMutation,
+  type SubmitMemberUser,
 } from "@com.synergy/frontend-backend-dashboard/membersApi";
 import SubmitInvite from "./SubmitInvite";
 
@@ -50,6 +59,19 @@ const rulesOption = [
   { value: "write", label: "Schreiben" },
   { value: "assignRights", label: "Rechte Zuteilen" },
 ];
+
+/**
+ * Rights of a step, chat or vault (nested, see setContentRight). Vaults
+ * have no chat, so no "Schreiben" there.
+ */
+const contentRightOptions = (kind: SubmitContentKind) =>
+  CONTENT_MEMBER_RIGHTS.filter(
+    (right) => !(kind === "vaults" && right === "messages")
+  ).map((right) => ({ value: right, label: CONTENT_RIGHT_LABELS[right] }));
+
+/** What a new member of a step, chat or vault may do at first. */
+const defaultContentRights = (kind: SubmitContentKind): string[] =>
+  kind === "vaults" ? ["read", "documents"] : ["read", "messages", "documents"];
 
 const colourStyles: StylesConfig<any, true> = {
   control: (styles) => ({ ...styles, backgroundColor: "white" }),
@@ -221,6 +243,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     membersData?.data?.users.some(
       (user) => user._id === String(userUid) && !user.hasAccount
     ) ?? false;
+
   const [resendInvitation, { isLoading: isResending }] =
     useResendInvitationMutation();
   const [removeInvitation, { isLoading: isRemoving }] =
@@ -387,7 +410,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
               userUid: "default" as unknown,
               userAuthId: "",
               modifiedAt: new Date(),
-              rights: [],
+              rights: kind ? defaultContentRights(kind) : [],
             } as MembersRights,
           ],
         };
@@ -398,6 +421,84 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
   };
 
   const debouncedAddDefaultMember = debounce(addDefaultMember, 100);
+
+  // Steps, chats and vaults are given to people of the project only: its
+  // members and the customer (and oneself, e.g. the admin for the mails).
+  // The server checks the same; who is missing is invited at "Mitglieder".
+  const myId = access.me?.dbUserId ?? "";
+  const projectPeople: SubmitMemberUser[] = (
+    membersData?.data?.users ?? []
+  ).filter(
+    (user) => user.isProjectMember || user.isCustomer || user._id === myId
+  );
+  if (myId && !projectPeople.some((user) => user._id === myId)) {
+    projectPeople.push({
+      _id: myId,
+      firstName: null,
+      lastName: null,
+      hasAccount: true,
+    });
+  }
+  const pickablePeople = projectPeople.filter(
+    (user) =>
+      !editSubmit.members?.some(
+        (member: any) => String(member.userUid) === user._id
+      )
+  );
+  const personName = (user: SubmitMemberUser) => {
+    const name = [user.firstName, user.lastName]
+      .filter((part) => part && part.trim())
+      .join(" ");
+    if (user._id === myId) return name ? `${name} (ich)` : "Ich selbst";
+    return name || user.emailAddress || "Unbekannter Name";
+  };
+  const personNote = (user: SubmitMemberUser) =>
+    user.isCustomer ? "Kunde" : !user.hasAccount ? "noch nicht angemeldet" : "";
+
+  // Rights of a step, chat or vault are nested: "Bearbeiten" ticks
+  // "Schreiben", "Dokumente" and "Lesen"; old "write" shows as "Schreiben"
+  // and "Dokumente". The Anfrage itself keeps read / write / assignRights.
+  const rightsOptions = kind ? contentRightOptions(kind) : rulesOption;
+  const rightsValue = (rights: string[] | undefined) => {
+    if (!kind) {
+      return (rights ?? []).map((right) => ({
+        value: right,
+        label: rulesOption.find((option) => option.value === right)?.label,
+      }));
+    }
+    const capabilities = contentCapabilities(rights ?? [], kind);
+    return rightsOptions.filter(
+      (option) => capabilities[option.value as ContentMemberRight]
+    );
+  };
+  const nextRights = (
+    rights: string[] | undefined,
+    value: readonly { value: string }[],
+    meta: ActionMeta<{ value: string }>
+  ): string[] => {
+    if (!kind) return value.map((option) => option.value);
+    if (meta.action === "select-option" && meta.option) {
+      return setContentRight(
+        rights ?? [],
+        meta.option.value as ContentMemberRight,
+        true,
+        kind
+      );
+    }
+    if (
+      (meta.action === "remove-value" || meta.action === "pop-value") &&
+      meta.removedValue
+    ) {
+      return setContentRight(
+        rights ?? [],
+        meta.removedValue.value as ContentMemberRight,
+        false,
+        kind
+      );
+    }
+    if (meta.action === "clear") return [];
+    return rights ?? [];
+  };
 
   return (
     <div className={`${containerClassName}`}>
@@ -505,10 +606,59 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                       <div className="relative z-[9000]">
                         <div className="flex justify-between items-center mb-2">
                           <h4 className="text-lg font-semibold">
-                            Mitglied suchen
+                            {kind ? "Teilnehmer wählen" : "Mitglied suchen"}
                           </h4>
                         </div>
-                        {access.canSearchUsers ? (
+                        {kind ? (
+                          <div className="max-w-xs">
+                            <ul className="max-h-40 overflow-y-auto">
+                              {pickablePeople.length === 0 ? (
+                                <li className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">
+                                  Alle Teilnehmer des Projekts sind schon dabei.
+                                </li>
+                              ) : (
+                                pickablePeople.map((user) => (
+                                  <li key={user._id}>
+                                    <button
+                                      type="button"
+                                      className="px-3 py-2 flex gap-2 w-full rounded-lg justify-between text-left hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                                      onClick={() => {
+                                        setEditSubmit({
+                                          ...editSubmit,
+                                          members: editSubmit.members?.map(
+                                            (memberMap: any) =>
+                                              memberMap.userUid ===
+                                              member.userUid
+                                                ? {
+                                                    ...memberMap,
+                                                    userUid: user._id,
+                                                    userAuthId: undefined,
+                                                    modifiedAt: new Date(),
+                                                  }
+                                                : memberMap
+                                          ),
+                                        });
+                                      }}
+                                    >
+                                      <span className="whitespace-nowrap">
+                                        {personName(user)}
+                                      </span>
+                                      <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                                        {personNote(user)}
+                                      </span>
+                                    </button>
+                                  </li>
+                                ))
+                              )}
+                            </ul>
+                            <Link
+                              href={`/dashboard/submits/${submitId}/members`}
+                              className="block mt-2 px-3 text-sm text-synergy-light-blue hover:underline"
+                            >
+                              Fehlt jemand? Zuerst bei „Mitglieder“ einladen
+                            </Link>
+                          </div>
+                        ) : access.canSearchUsers ? (
                           <>
                             <input
                               type="text"
@@ -651,16 +801,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                   components={animatedComponents}
                   isMulti
                   isDisabled={!editMembers}
-                  value={editSubmit.members
-                    ?.find(
-                      (memberMap: any) => memberMap.userUid === member.userUid
-                    )
-                    ?.rights.map((right: any) => ({
-                      value: right,
-                      label: rulesOption.find(
-                        (option) => option.value === right
-                      )?.label,
-                    }))}
+                  value={rightsValue(member.rights)}
                   // defaultValue={editSubmit.members
                   // ?.find((memberMap: any) => memberMap.userUid === member)
                   // ?.rights.map((right: any) => ({
@@ -669,7 +810,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                   //     (option) => option.value === right
                   //   )?.label,
                   // }))}
-                  options={rulesOption}
+                  options={rightsOptions}
                   className="w-full !border-gray-200 !rounded-lg h-full"
                   classNames={{
                     control: () =>
@@ -680,14 +821,14 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                     multiValue: () =>
                       "rounded-lg !bg-gray-100 dark:!bg-gray-600",
                   }}
-                  onChange={(value) => {
+                  onChange={(value, meta) => {
                     setEditSubmit({
                       ...editSubmit,
                       members: editSubmit.members?.map((memberMap: any) =>
                         memberMap.userUid === member.userUid
                           ? {
                               ...memberMap,
-                              rights: value.map((option: any) => option.value),
+                              rights: nextRights(memberMap.rights, value, meta),
                               modifiedAt: new Date(),
                             }
                           : memberMap

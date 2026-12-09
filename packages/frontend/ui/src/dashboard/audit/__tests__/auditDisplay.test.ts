@@ -64,6 +64,10 @@ describe("formatAuditValue", () => {
     );
     expect(formatAuditValue("members", [], refs)).toBe("keine Rechte");
     expect(formatAuditValue("members", null, refs)).toBe("kein Mitglied");
+    const contentRights = ["read", "messages", "documents", "edit"];
+    expect(formatAuditValue("members", contentRights, refs)).toBe(
+      "Lesen, Schreiben, Dokumente, Bearbeiten"
+    );
     expect(formatAuditValue("accessRights", ["all:status", "x:y"], refs)).toBe(
       "Anfrage-Status ändern, x:y"
     );

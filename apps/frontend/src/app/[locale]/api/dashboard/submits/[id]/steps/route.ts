@@ -96,11 +96,11 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string; locale?: string } }
 ) {
   // Needs write access to the Submit; Submit and creator come from the URL
   // and the login (see createSubmitContent).
-  return createSubmitContent(req, params.id, Step, "steps");
+  return createSubmitContent(req, params.id, Step, "steps", params.locale);
 }
 
 // export async function PUT(

@@ -9,17 +9,17 @@ import { json } from "../../../../../../_auth";
 import {
   failed,
   forbidden,
-  mayWriteContent,
+  mayDoInContent,
   notFound,
   openSubmitForWrite,
 } from "../../../../../../_submitWrite";
 
 /**
- * Removes one file entry from a vault. Own files: whoever may still write
- * into the vault. Files of other people: admins and members who manage the
- * vault ("Rechte zuteilen"). Before, every logged-in account could delete
- * any file of a public vault, and the file was not checked against vault and
- * Submit.
+ * Removes one file entry from a vault. Own files: whoever may upload into
+ * the vault ("Dokumente"). Files of other people: admins and members who may
+ * edit the vault ("Bearbeiten") or manage it ("Rechte zuteilen"). Before,
+ * every logged-in account could delete any file of a public vault, and the
+ * file was not checked against vault and Submit.
  */
 export async function DELETE(
   req: NextRequest,
@@ -46,8 +46,9 @@ export async function DELETE(
       asset.createdByUserId != null &&
       String(asset.createdByUserId) === gate.ctx.dbUserId;
     const allowed = ownFile
-      ? await mayWriteContent(gate, vault, "assets")
-      : canManageContentAccess(gate.ctx, vault, "assets");
+      ? await mayDoInContent(gate, vault, "documents", "assets")
+      : canManageContentAccess(gate.ctx, vault, "assets") ||
+        (await mayDoInContent(gate, vault, "edit", "assets"));
     if (!allowed) return forbidden();
 
     const result = await Asset.deleteOne(filter);

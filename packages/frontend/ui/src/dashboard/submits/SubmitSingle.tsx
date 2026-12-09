@@ -2,6 +2,7 @@
 
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
+import { getSubmitHeading, SubmitLoadError } from "./submitDisplay";
 import { useUpdateSubmitMutation } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { div } from "framer-motion/client";
 import { useEffect, useRef, useState } from "react";
@@ -95,8 +96,7 @@ export const TopBarSubmitSingle = ({
         >
           Don't panic
         </p>{" "} */}
-        Ein Fehler ist aufgetreten. Bitte laden Sie die Seite neu oder versuchen
-        Sie es später erneut.
+        <SubmitLoadError error={isGetSubmitError} />
       </div>
     );
   }
@@ -144,7 +144,7 @@ export const TopBarSubmitSingle = ({
             ) : (
               <div className="flex items-center gap-2">
                 <div className="truncate">
-                  Projekt: {submit?.title ? submit.title : `#${submit?._id}`}
+                  Projekt: {getSubmitHeading(submit)}
                 </div>
                 {canEditStatus && (
                   <div className="flex items-center gap-2">
@@ -424,8 +424,7 @@ export const SubmitSingle = (props: SubmitSingleProps) => {
                   >
                     Don't panic
                   </p>{" "} */}
-                Ein Fehler ist aufgetreten. Bitte laden Sie die Seite neu oder
-                versuchen Sie es später erneut.
+                <SubmitLoadError error={isGetSubmitError} />
               </div>
             ) : (
               submit?.data && (

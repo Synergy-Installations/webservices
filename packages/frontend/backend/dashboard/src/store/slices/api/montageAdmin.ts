@@ -9,6 +9,8 @@ export interface TeamApplication {
   phone: string;
   memberCount?: number;
   note?: string;
+  /** Components the team can install (funnel option uids). */
+  capabilities?: string[];
   status: "pending" | "approved" | "rejected";
   teamId?: string | null;
   reviewedAt?: string | null;
@@ -69,6 +71,7 @@ export const montageAdminApi = api.injectEndpoints({
         phone: string;
         memberCount?: number;
         note?: string;
+        capabilities: string[];
       }
     >({
       // Errors here are answers (403/409…), not flakiness — never retry.

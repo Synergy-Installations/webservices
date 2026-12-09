@@ -2,13 +2,23 @@ import { NextRequest } from "next/server";
 import { isValidObjectId } from "mongoose";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
-import { canReadSubmit } from "@com.synergy/frontend-backend-dashboard/access";
+import Team from "@com.synergy/frontend-backend-dashboard/team";
+import {
+  canBookSubmit,
+  canReadSubmit,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  rescheduleSubmit,
+  scheduleSubmit,
+} from "@com.synergy/frontend-backend-dashboard/montageBooking";
+import { parseTeamId } from "@com.synergy/frontend-backend-dashboard/montageAvailability";
 import { requireUser, getClerkEmailAddresses, json } from "../../../_auth";
+import { sendMontageBookingEmails } from "../../../../_email/montageBookingEmail";
 
 /**
  * The confirmed Montagetermin of one Submit, readable by everyone who may read
- * the Submit (customer, members, admins). Read-only — planning stays with the
- * admin endpoints under /api/dashboard/montage.
+ * the Submit (customer, members, admins). `canBook` tells the UI whether the
+ * current user may book / re-book it themselves (see POST).
  */
 export async function GET(
   req: NextRequest,
@@ -26,9 +36,8 @@ export async function GET(
     .lean<any>();
   if (!submit) return json({ success: false, error: "Not found" }, 404);
 
-  const allowed = await canReadSubmit(ctx, submit, () =>
-    getClerkEmailAddresses(ctx.userId)
-  );
+  const getEmails = () => getClerkEmailAddresses(ctx.userId);
+  const allowed = await canReadSubmit(ctx, submit, getEmails);
   if (!allowed) return json({ success: false, error: "Forbidden" }, 403);
 
   const booking = await Booking.findOne({
@@ -47,8 +56,105 @@ export async function GET(
       address: 1,
       kWp: 1,
       components: 1,
+      assignments: 1,
+      uncovered: 1,
+      bookedBy: 1,
     })
-    .lean();
+    .lean<any>();
 
-  return json({ success: true, data: booking ?? null });
+  // Team name + colour for "wer macht was" (customers have no team list).
+  const teams = booking
+    ? await Team.find({ _id: { $in: booking.teamIds ?? [] } })
+        .select({ name: 1, color: 1 })
+        .lean<any[]>()
+    : [];
+
+  const mayBook = await canBookSubmit(ctx, submit, getEmails);
+  const canBook =
+    ctx.isMontageAdmin ||
+    (mayBook && (!booking || booking.bookedBy === "customer"));
+
+  return json({
+    success: true,
+    data: booking ? { ...booking, teams } : null,
+    canBook,
+  });
+}
+
+/**
+ * Customer self-booking from the dashboard: book (or move their own) Montage-
+ * termin for this Submit. kWp / components are re-derived from the Submit;
+ * teams are matched by capability, `teamId` is an optional preferred team.
+ * Bookings made or changed by an admin can only be changed by an admin.
+ */
+export async function POST(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const gate = await requireUser(req);
+  if ("error" in gate) return gate.error;
+  const { ctx } = gate;
+  if (!isValidObjectId(params.id)) {
+    return json({ success: false, error: "Not found" }, 404);
+  }
+
+  const submit = await Submit.findById(params.id)
+    .select({ visibility: 1, emailAddress: 1, members: 1 })
+    .lean<any>();
+  if (!submit) return json({ success: false, error: "Not found" }, 404);
+
+  const allowed = await canBookSubmit(ctx, submit, () =>
+    getClerkEmailAddresses(ctx.userId)
+  );
+  if (!allowed) return json({ success: false, error: "Forbidden" }, 403);
+
+  let body: any;
+  try {
+    body = await req.json();
+  } catch {
+    return json({ success: false, error: "invalid body" }, 400);
+  }
+  const startDate = typeof body?.startDate === "string" ? body.startDate : "";
+  if (!startDate) {
+    return json({ success: false, error: "startDate required" }, 400);
+  }
+  const preferredTeamId = parseTeamId(body?.teamId);
+
+  const existing = await Booking.findOne({
+    inquiryId: params.id,
+    status: "confirmed",
+  })
+    .select({ bookedBy: 1 })
+    .lean<any>();
+  if (existing && existing.bookedBy !== "customer" && !ctx.isMontageAdmin) {
+    return json({ success: false, error: "BOOKED_BY_ADMIN" }, 409);
+  }
+
+  try {
+    const input = {
+      submitId: params.id,
+      startDate,
+      preferredTeamId,
+      createdBy: ctx.userId,
+      bookedBy: "customer" as const,
+      // Customers must respect lead time / horizon / working days.
+      enforceBookingWindow: true,
+    };
+    const result = existing
+      ? await rescheduleSubmit(input)
+      : await scheduleSubmit(input);
+    await sendMontageBookingEmails(
+      String(result.bookingId),
+      existing ? "rescheduled" : "booked"
+    );
+    return json({ success: true, data: { bookingId: result.bookingId } }, 201);
+  } catch (error: any) {
+    if (error?.name === "ConflictError") {
+      return json({ success: false, error: error.code }, 409);
+    }
+    return json(
+      { success: false, error: String(error?.message ?? error) },
+      400
+    );
+  }
 }

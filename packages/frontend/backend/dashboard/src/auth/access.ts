@@ -160,3 +160,32 @@ export async function canReadSubmit(
   }
   return false;
 }
+
+/**
+ * May the user book / re-book the Montagetermin of this Submit themselves?
+ * Montage-admins always; otherwise the customer who sent the Submit (verified
+ * e-mail) or a member with write rights. Public visibility alone is not enough.
+ * Whether an *existing* booking may be changed is decided by the caller
+ * (customers may only move bookings that were made by a customer).
+ */
+export async function canBookSubmit(
+  ctx: AccessContext,
+  submit: SubmitAccessShape,
+  getEmailAddresses: () => Promise<string[]>
+): Promise<boolean> {
+  if (ctx.isMontageAdmin) return true;
+
+  const isWriter = (submit.members ?? []).some(
+    (m) =>
+      (m.userAuthId === ctx.userId ||
+        (m.userUid != null && String(m.userUid) === ctx.dbUserId)) &&
+      (m.rights ?? []).includes("write")
+  );
+  if (isWriter) return true;
+
+  if (submit.emailAddress) {
+    const emails = (await getEmailAddresses()).map((e) => e.toLowerCase());
+    if (emails.includes(submit.emailAddress.toLowerCase())) return true;
+  }
+  return false;
+}

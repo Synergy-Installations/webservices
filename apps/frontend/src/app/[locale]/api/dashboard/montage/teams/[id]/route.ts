@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
+import { parseCapabilities } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import { requireMontageAdmin, json } from "../../_auth";
 
 export async function PATCH(
@@ -17,6 +18,13 @@ export async function PATCH(
     if (body.name !== undefined) update.name = body.name;
     if (body.color !== undefined) update.color = body.color;
     if (body.active !== undefined) update.active = body.active;
+    if (body.capabilities !== undefined) {
+      try {
+        update.capabilities = parseCapabilities(body.capabilities);
+      } catch {
+        return json({ success: false, error: "INVALID_CAPABILITIES" }, 400);
+      }
+    }
 
     const team = await Team.findByIdAndUpdate(params.id, update, {
       new: true,

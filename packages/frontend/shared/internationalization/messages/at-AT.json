@@ -5429,6 +5429,7 @@
               "interested-products-schnittstelle": {
                 "order": "1",
                 "type": "card-popup",
+                "montageCapability": "dienstleistungen",
                 "multiple": "false",
                 "required": "true",
                 "defaultVisible": "true",
@@ -5578,6 +5579,7 @@
               "interested-products-komponenten-cards": {
                 "order": "1",
                 "type": "card-popup",
+                "montageCapability": "komponenten",
                 "multiple": "true",
                 "required": "false",
                 "defaultVisible": "true",

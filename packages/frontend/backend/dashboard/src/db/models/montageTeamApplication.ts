@@ -17,6 +17,8 @@ export interface MontageTeamApplicationInterface extends Document<string> {
   phone: string;
   memberCount?: number;
   note?: string;
+  /** Components the team can install (funnel option uids). */
+  capabilities: string[];
   status: MontageTeamApplicationStatus;
   teamId?: mongoose.Types.ObjectId | null; // set on approval
   reviewedBy?: string | null; // Clerk user id of the admin
@@ -35,6 +37,7 @@ const MontageTeamApplicationSchema =
     phone: { type: String, required: true, trim: true, maxlength: 50 },
     memberCount: { type: Number, required: false, min: 1, max: 100 },
     note: { type: String, required: false, trim: true, maxlength: 2000 },
+    capabilities: { type: [String], required: true, default: [] },
     status: {
       type: String,
       enum: ["pending", "approved", "rejected"],

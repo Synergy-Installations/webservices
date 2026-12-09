@@ -94,16 +94,36 @@ const submitProgressSteps: SubmitProgressStep[] = [
   "redirecting",
 ];
 
-/** Find the Montagekalender-picker start day the customer chose, if any. */
-function getMontageStartDate(questionElements: any): string | null {
+/**
+ * The Montagekalender-picker choice, if any: start day and the optionally
+ * preferred Montageteam.
+ */
+function getMontageChoice(
+  questionElements: any,
+): { startDate: string; teamId: string | null } | null {
   for (const question of Object.values(questionElements ?? {}) as any[]) {
     for (const form of Object.values(question?.form ?? {}) as any[]) {
       if (form?.type === "montage-datepicker" && form?.selected?.montageStartDate) {
-        return form.selected.montageStartDate as string;
+        return {
+          startDate: form.selected.montageStartDate as string,
+          teamId: (form.selected.montageTeamId as string | null) ?? null,
+        };
       }
     }
   }
   return null;
+}
+
+/** "Team A: Paneele, Speicher; Team B: Wallbox" for the confirmation e-mail. */
+function describeMontageAssignments(selected: any): string {
+  const list: { team: string; components: string[] }[] =
+    selected?.montageAssignments ?? [];
+  return list
+    .filter((a) => a.team)
+    .map((a) =>
+      a.components.length ? `${a.team}: ${a.components.join(", ")}` : a.team,
+    )
+    .join("; ");
 }
 
 export const Funnel = (props: FunnelProps) => {
@@ -629,7 +649,11 @@ export const Funnel = (props: FunnelProps) => {
                                 ? `event: ${form.selected.scheduledEvent.event.uri}, invitee: ${form.selected.scheduledEvent.invitee.uri}`
                                 : form.type === "montage-datepicker"
                                   ? form.selected?.montageStartDate
-                                    ? `Wunschtermin: ${form.selected.montageStartDate} (voraussichtlich ${form.selected.montageWorkingDays ?? "?"} Arbeitstage, bis ${form.selected.montageEndDate ?? "?"})`
+                                    ? `Wunschtermin: ${form.selected.montageStartDate} (voraussichtlich ${form.selected.montageWorkingDays ?? "?"} Arbeitstage, bis ${form.selected.montageEndDate ?? "?"})${
+                                        describeMontageAssignments(form.selected)
+                                          ? ` – Montageteams: ${describeMontageAssignments(form.selected)}`
+                                          : ""
+                                      }`
                                     : "Kein Wunschtermin gewählt"
                                   : "N/A",
                   };
@@ -744,12 +768,16 @@ export const Funnel = (props: FunnelProps) => {
         // Confirm-on-submit for the Montagekalender picker: if the customer chose
         // a Wunschtermin, book it now that the Submit (inquiry) exists. Best-effort
         // — a conflict/failure never blocks the funnel submission.
-        const montageStartDate = getMontageStartDate(questionElements);
-        if (montageStartDate) {
+        const montageChoice = getMontageChoice(questionElements);
+        if (montageChoice) {
           try {
             const bookRes = await fetch("/api/funnel/montage/book", {
               method: "POST",
-              body: JSON.stringify({ submitId, startDate: montageStartDate }),
+              body: JSON.stringify({
+                submitId,
+                startDate: montageChoice.startDate,
+                teamId: montageChoice.teamId,
+              }),
             });
             if (!bookRes.ok) {
               console.warn(

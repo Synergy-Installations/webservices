@@ -2,11 +2,27 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { extractSubmitFields } from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
+import {
+  extractRequirements,
+  PublicTeam,
+  TeamAssignment,
+} from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
+import {
+  MontageSlotCalendar,
+  formatDateKey,
+} from "../../montage/MontageSlotCalendar";
+import {
+  TeamAssignmentList,
+  TeamPreferenceSelect,
+  useCapabilityLabel,
+} from "../../montage/TeamAssignmentList";
 
 interface Slot {
   startDate: string;
   endDate: string;
   workingDays: string[];
+  assignments?: TeamAssignment[];
+  uncovered?: string[];
 }
 
 interface DurationRule {
@@ -31,20 +47,13 @@ const RICHTWERT_NOTE =
   "Vorlaufzeit nach Materialumfang) bemessen. Abweichungen sind in beide " +
   "Richtungen möglich (z. B. Wetter, unvorhergesehene Einflüsse).";
 
-const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-const MONTHS = [
-  "Januar", "Februar", "März", "April", "Mai", "Juni",
-  "Juli", "August", "September", "Oktober", "November", "Dezember",
-];
-
-const ymd = (y: number, m: number, d: number) =>
-  `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-
 /**
  * Funnel form: lets the customer pick a buildable installation start day from
- * live availability. The value is stored on `form.selected.montageStartDate` and
- * booked (confirm-on-submit) after the Submit is created. Optional form — never
- * blocks funnel completion. Mirrors the wiring of the `calendly` form type.
+ * live availability and — optionally — a preferred Montageteam. Teams are
+ * matched to the chosen components (one team that can do everything, or a
+ * combination). The value is stored on `form.selected.montageStartDate` /
+ * `montageTeamId` and booked (confirm-on-submit) after the Submit is created.
+ * Optional form — never blocks funnel completion.
  */
 export function MontageDatePickerForm({
   questionElements,
@@ -61,20 +70,38 @@ export function MontageDatePickerForm({
 }) {
   const form = questionElements[questionKey].form[formKey];
   const selected = form.selected ?? {};
+  const capLabel = useCapabilityLabel();
 
   // kWp + components from the customer's own funnel answers (advisory; the
   // booking re-derives them server-side from the saved Submit).
-  const { kWp, components } = useMemo(() => {
+  const { kWp, components, requirements } = useMemo(() => {
     const f = extractSubmitFields({ data: questionElements });
-    return { kWp: f.kWp, components: f.components };
+    return {
+      kWp: f.kWp,
+      components: f.components,
+      requirements: extractRequirements(questionElements).keys,
+    };
   }, [questionElements]);
 
+  const teamId: string = selected.montageTeamId ?? "";
   const [slots, setSlots] = useState<Slot[]>([]);
+  const [teams, setTeams] = useState<PublicTeam[]>([]);
+  const [uncoverable, setUncoverable] = useState<string[]>([]);
   const [leadTimeWeeks, setLeadTimeWeeks] = useState<number | null>(null);
   const [explain, setExplain] = useState<Explain | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [month, setMonth] = useState<{ y: number; m: number } | null>(null);
+
+  const update = (patch: Record<string, unknown>) => {
+    setQuestionElements((prev) => {
+      prev[questionKey].form[formKey].selected = {
+        ...prev[questionKey].form[formKey].selected,
+        ...patch,
+      };
+      return prev;
+    });
+    debouncedCountFormsAndSet?.();
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -83,6 +110,8 @@ export function MontageDatePickerForm({
     const params = new URLSearchParams({
       kWp: String(kWp),
       components: components.join(","),
+      requirements: requirements.join(","),
+      ...(teamId ? { teamId } : {}),
     });
     fetch(`/api/funnel/montage/availability?${params.toString()}`)
       .then((r) => r.json())
@@ -90,12 +119,10 @@ export function MontageDatePickerForm({
         if (cancelled) return;
         const s: Slot[] = body?.data?.slots ?? [];
         setSlots(s);
+        setTeams(body?.data?.teams ?? []);
+        setUncoverable(body?.data?.uncoverable ?? []);
         setLeadTimeWeeks(body?.data?.leadTimeWeeks ?? null);
         setExplain(body?.data?.explain ?? null);
-        if (s.length > 0 && !month) {
-          const [y, m] = s[0].startDate.split("-").map(Number);
-          setMonth({ y, m: m - 1 });
-        }
       })
       .catch(() => {
         if (!cancelled) setError("Verfügbarkeit konnte nicht geladen werden.");
@@ -107,53 +134,58 @@ export function MontageDatePickerForm({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kWp, components.join(",")]);
-
-  const slotByStart = useMemo(() => {
-    const map = new Map<string, Slot>();
-    slots.forEach((s) => map.set(s.startDate, s));
-    return map;
-  }, [slots]);
-
-  const pick = (startDate: string) => {
-    const slot = slotByStart.get(startDate);
-    if (!slot) return;
-    setQuestionElements((prev) => {
-      prev[questionKey].form[formKey].selected = {
-        ...prev[questionKey].form[formKey].selected,
-        montageStartDate: slot.startDate,
-        montageEndDate: slot.endDate,
-        montageWorkingDays: slot.workingDays.length,
-      };
-      return prev;
-    });
-    debouncedCountFormsAndSet?.();
-  };
+  }, [kWp, components.join(","), requirements.join(","), teamId]);
 
   const chosen = selected.montageStartDate as string | undefined;
-  const chosenSlot = chosen ? slotByStart.get(chosen) : undefined;
+  const chosenSlot = chosen
+    ? slots.find((s) => s.startDate === chosen)
+    : undefined;
 
-  // All working days of the chosen job — highlighted together so the customer
-  // sees the full span (not just the start day).
-  const chosenDays = useMemo(
-    () => new Set(chosenSlot?.workingDays ?? []),
-    [chosenSlot]
-  );
+  // A previously picked day that is no longer offered (e.g. after switching
+  // the team) must not be booked silently.
+  useEffect(() => {
+    if (!loading && chosen && !chosenSlot && slots.length > 0) {
+      update({
+        montageStartDate: null,
+        montageEndDate: null,
+        montageWorkingDays: null,
+        montageAssignments: null,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, chosen, chosenSlot, slots.length]);
 
-  // Month grid (Mon-first).
-  const grid = useMemo(() => {
-    if (!month) return [];
-    const first = new Date(month.y, month.m, 1);
-    const lead = (first.getDay() + 6) % 7; // Mon=0
-    const daysInMonth = new Date(month.y, month.m + 1, 0).getDate();
-    const cells: (string | null)[] = [];
-    for (let i = 0; i < lead; i++) cells.push(null);
-    for (let d = 1; d <= daysInMonth; d++) cells.push(ymd(month.y, month.m, d));
-    return cells;
-  }, [month]);
+  const pick = (slot: Slot) =>
+    update({
+      montageStartDate: slot.startDate,
+      montageEndDate: slot.endDate,
+      montageWorkingDays: slot.workingDays.length,
+      // Human-readable "wer macht was" for the confirmation e-mail.
+      montageAssignments: (slot.assignments ?? []).map((a) => ({
+        team: teams.find((t) => t._id === a.teamId)?.name ?? "",
+        components: a.capabilities.map(capLabel),
+      })),
+    });
+
+  const chooseTeam = (id: string) =>
+    update({
+      montageTeamId: id || null,
+      montageTeamName: teams.find((t) => t._id === id)?.name ?? null,
+    });
 
   return (
     <div className="col-span-2">
+      {teams.length > 0 && (
+        <div className="mx-auto mb-4 max-w-sm">
+          <TeamPreferenceSelect
+            teams={teams}
+            value={teamId}
+            onChange={chooseTeam}
+            requirements={requirements}
+          />
+        </div>
+      )}
+
       {loading && (
         <p className="text-sm text-gray-400">Verfügbare Termine werden geladen…</p>
       )}
@@ -161,117 +193,38 @@ export function MontageDatePickerForm({
 
       {!loading && !error && slots.length === 0 && (
         <p className="text-sm text-gray-500">
-          Derzeit sind keine Montagetermine verfügbar. Ihre Anfrage wird trotzdem
-          entgegengenommen — wir melden uns mit einem Terminvorschlag.
+          {uncoverable.length > 0
+            ? `Für ${uncoverable.map(capLabel).join(", ")} ist derzeit kein Montageteam online buchbar. `
+            : teamId
+              ? "Mit dem gewählten Montageteam ist derzeit kein Termin frei – wählen Sie „Automatisch“ für mehr Termine. "
+              : "Derzeit sind keine Montagetermine verfügbar. "}
+          Ihre Anfrage wird trotzdem entgegengenommen — wir melden uns mit einem
+          Terminvorschlag.
         </p>
-      )}
-
-      {month && slots.length > 0 && (
-        <div className="mx-auto max-w-sm rounded-xl border border-gray-200 p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() =>
-                setMonth((mo) =>
-                  mo
-                    ? mo.m === 0
-                      ? { y: mo.y - 1, m: 11 }
-                      : { y: mo.y, m: mo.m - 1 }
-                    : mo
-                )
-              }
-              className="rounded px-2 py-1 text-gray-500 hover:bg-gray-100"
-              aria-label="Vorheriger Monat"
-            >
-              ‹
-            </button>
-            <span className="text-sm font-medium">
-              {MONTHS[month.m]} {month.y}
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setMonth((mo) =>
-                  mo
-                    ? mo.m === 11
-                      ? { y: mo.y + 1, m: 0 }
-                      : { y: mo.y, m: mo.m + 1 }
-                    : mo
-                )
-              }
-              className="rounded px-2 py-1 text-gray-500 hover:bg-gray-100"
-              aria-label="Nächster Monat"
-            >
-              ›
-            </button>
-          </div>
-
-          <div className="grid grid-cols-7 gap-1 text-center text-xs text-gray-400">
-            {WEEKDAYS.map((w) => (
-              <div key={w}>{w}</div>
-            ))}
-          </div>
-          <div className="mt-1 grid grid-cols-7 gap-1">
-            {grid.map((key, i) => {
-              if (!key) return <div key={`e${i}`} />;
-              const buildable = slotByStart.has(key);
-              const isStart = key === chosen;
-              const inRange = chosenDays.has(key);
-              const day = Number(key.split("-")[2]);
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  disabled={!buildable}
-                  onClick={() => pick(key)}
-                  title={
-                    inRange
-                      ? isStart
-                        ? "Montagebeginn"
-                        : "Teil der Montagedauer"
-                      : undefined
-                  }
-                  className={`aspect-square rounded text-sm transition-colors ${
-                    isStart
-                      ? "bg-synergy-light-blue font-semibold text-white ring-2 ring-synergy-light-blue ring-offset-1"
-                      : inRange
-                        ? "bg-synergy-light-blue/60 font-medium text-white"
-                        : buildable
-                          ? "bg-synergy-light-blue/10 text-gray-800 hover:bg-synergy-light-blue/25"
-                          : "text-gray-300"
-                  }`}
-                >
-                  {day}
-                </button>
-              );
-            })}
-          </div>
-        </div>
       )}
 
       {slots.length > 0 && (
-        <div className="mx-auto mt-2 max-w-sm">
-          <div className="flex items-center justify-center gap-4 text-xs text-gray-500">
-            <span className="inline-flex items-center gap-1">
-              <span className="inline-block h-3 w-3 rounded bg-synergy-light-blue ring-2 ring-synergy-light-blue ring-offset-1" />
-              Montagebeginn
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="inline-block h-3 w-3 rounded bg-synergy-light-blue/60" />
-              Montagedauer
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="inline-block h-3 w-3 rounded bg-synergy-light-blue/10" />
-              verfügbar
-            </span>
-          </div>
-        </div>
+        <MontageSlotCalendar
+          slots={slots}
+          chosen={chosen}
+          onPick={(slot) => pick(slot as Slot)}
+        />
       )}
 
       {chosenSlot && (
-        <p className="mt-3 text-center text-base font-semibold text-gray-800">
-          Gewählter Termin: {chosenSlot.startDate} – {chosenSlot.endDate}
-        </p>
+        <div className="mx-auto mt-3 max-w-sm">
+          <p className="text-center text-base font-semibold text-gray-800">
+            Gewählter Termin: {formatDateKey(chosenSlot.startDate)} –{" "}
+            {formatDateKey(chosenSlot.endDate)}
+          </p>
+          <div className="mt-3 rounded-xl border border-gray-200 p-3">
+            <TeamAssignmentList
+              assignments={chosenSlot.assignments ?? []}
+              teams={teams}
+              uncovered={chosenSlot.uncovered}
+            />
+          </div>
+        </div>
       )}
 
       {explain && slots.length > 0 && (
@@ -295,7 +248,7 @@ export function MontageDatePickerForm({
               ? ` – wegen ${explain.heavyComponents.join(", ")} (mehr Materialvorlauf)`
               : ""}
             . Der früheste wählbare Tag ist daher der{" "}
-            <strong>{slots[0].startDate}</strong>.
+            <strong>{formatDateKey(slots[0].startDate)}</strong>.
           </p>
         </div>
       )}

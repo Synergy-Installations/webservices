@@ -43,6 +43,12 @@ import {
   ExistingBooking,
 } from "@com.synergy/frontend-backend-dashboard/bookingApi";
 
+import {
+  CapabilityChips,
+  TeamAssignmentList,
+  useCapabilityLabel,
+} from "../../shared/montage/TeamAssignmentList";
+
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
 const localizer = dateFnsLocalizer({
@@ -538,6 +544,16 @@ function JobCard({
         </a>
       )}
       <Row label="Team" value={teamName(teams, currentTeamId)} />
+      {(b.assignments ?? []).length > 0 && (
+        <div className="mt-2 border-t border-synergy-light-grey pt-2">
+          <TeamAssignmentList
+            assignments={b.assignments}
+            teams={teams}
+            uncovered={b.uncovered}
+            highlightTeamId={isAdmin ? null : currentTeamId}
+          />
+        </div>
+      )}
 
       {isAdmin && otherTeams.length > 0 && (
         <div className="mt-3">
@@ -613,19 +629,26 @@ export function PlanModal({
   );
   const submits = Array.isArray(submitsRes?.data) ? submitsRes.data : [];
   const [submitId, setSubmitId] = useState(lockedSubmitId ?? "");
-  const [teamCount, setTeamCount] = useState(1);
-  // Montagefirma: "" = automatic (first free active team), else a team id.
+  // "auto" = match teams to the Submit's components (optional preferred
+  // team); "1"/"2" = Montagefirma(s) picked by hand (2 = halbe Dauer).
+  const [mode, setMode] = useState<"auto" | "1" | "2">("auto");
+  const teamCount = mode === "2" ? 2 : 1;
   const [teamA, setTeamA] = useState("");
   const [teamB, setTeamB] = useState("");
   const { data: teamsRes } = useGetTeamsQuery();
   const allTeams: any[] = teamsRes?.data ?? [];
+  const capLabel = useCapabilityLabel();
   const [fetchAvailability, { data: availRes, isFetching }] =
     useLazyGetAvailabilityQuery();
 
-  // Explicit choice only when every needed team is picked; mixed = invalid.
-  const picked = (teamCount === 2 ? [teamA, teamB] : [teamA]).filter(Boolean);
-  const teamChoiceIncomplete = picked.length > 0 && picked.length < teamCount;
-  const teamIds = picked.length === teamCount ? picked : undefined;
+  // Manual choice only when every needed team is picked.
+  const picked =
+    mode === "auto"
+      ? []
+      : (mode === "2" ? [teamA, teamB] : [teamA]).filter(Boolean);
+  const teamChoiceIncomplete = mode !== "auto" && picked.length < teamCount;
+  const teamIds = mode !== "auto" && !teamChoiceIncomplete ? picked : undefined;
+  const preferredTeamId = mode === "auto" && teamA ? teamA : null;
   const [schedule, { isLoading: scheduling }] = useScheduleBookingMutation();
   const [reschedule, { isLoading: rescheduling }] =
     useRescheduleBookingMutation();
@@ -658,12 +681,12 @@ export function PlanModal({
     setError(null);
     setChangeMode(false);
     setVisibleCount(6);
-    fetchAvailability({ submitId: id, teamCount, teamIds });
+    fetchAvailability({ submitId: id, teamIds, preferredTeamId });
   };
 
   // Re-check automatically when the team choice changes after a first check,
   // so the listed days always belong to the selected Montagefirma.
-  const teamKey = `${teamCount}|${teamIds?.join(",") ?? ""}`;
+  const teamKey = `${mode}|${teamIds?.join(",") ?? ""}|${preferredTeamId ?? ""}`;
   useEffect(() => {
     if (submitId && availRes) runCheck(submitId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -678,8 +701,8 @@ export function PlanModal({
   const pickSlot = async (startDate: string) => {
     setError(null);
     const res: any = existingBooking
-      ? await reschedule({ submitId, startDate, teamCount, teamIds })
-      : await schedule({ submitId, startDate, teamCount, teamIds });
+      ? await reschedule({ submitId, startDate, teamIds, preferredTeamId })
+      : await schedule({ submitId, startDate, teamIds, preferredTeamId });
     if (res?.error) {
       const code = res.error?.data?.error;
       setError(
@@ -691,7 +714,7 @@ export function PlanModal({
               ? "Die gewählte Montagefirma gibt es nicht mehr. Bitte neu wählen."
               : "Planung fehlgeschlagen."
       );
-      fetchAvailability({ submitId, teamCount, teamIds });
+      fetchAvailability({ submitId, teamIds, preferredTeamId });
     } else {
       onClose();
     }
@@ -728,30 +751,46 @@ export function PlanModal({
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <label className="text-xs font-medium text-gray-500">Teams</label>
         <select
-          value={teamCount}
+          value={mode}
           onChange={(e) => {
-            setTeamCount(Number(e.target.value));
+            setMode(e.target.value as "auto" | "1" | "2");
+            setTeamA("");
             setTeamB("");
           }}
           className="rounded-lg border border-synergy-light-grey px-2 py-1 text-sm"
         >
-          <option value={1}>1 Team</option>
-          <option value={2}>2 Teams (halbe Dauer)</option>
+          <option value="auto">Automatisch nach Fähigkeiten</option>
+          <option value="1">1 Team manuell</option>
+          <option value="2">2 Teams manuell (halbe Dauer)</option>
         </select>
         <TeamSelect
-          teams={allTeams}
+          teams={
+            mode === "auto"
+              ? allTeams.filter(
+                  (t) => t.active !== false && (t.capabilities ?? []).length
+                )
+              : allTeams
+          }
           value={teamA}
           exclude={teamB}
           onChange={setTeamA}
-          label={teamCount === 2 ? "Montagefirma 1" : "Montagefirma"}
+          label={
+            mode === "auto"
+              ? "Wunschteam"
+              : mode === "2"
+                ? "Montagefirma 1"
+                : "Montagefirma"
+          }
+          emptyLabel={mode === "auto" ? "keines" : "bitte wählen"}
         />
-        {teamCount === 2 && (
+        {mode === "2" && (
           <TeamSelect
             teams={allTeams}
             value={teamB}
             exclude={teamA}
             onChange={setTeamB}
             label="Montagefirma 2"
+            emptyLabel="bitte wählen"
           />
         )}
         <button
@@ -766,7 +805,25 @@ export function PlanModal({
 
       {teamChoiceIncomplete && (
         <p className="mb-2 text-xs text-amber-700">
-          Bitte beide Montagefirmen wählen oder beide auf „Automatisch“ lassen.
+          Bitte {mode === "2" ? "beide Montagefirmen" : "eine Montagefirma"}{" "}
+          wählen oder „Automatisch nach Fähigkeiten“ verwenden.
+        </p>
+      )}
+
+      {availRes?.data?.requirements && (
+        <div className="mb-2 flex flex-wrap items-center gap-1 text-xs text-gray-500">
+          <span>Benötigt:</span>
+          <CapabilityChips
+            labels={availRes.data.requirements.keys.map(capLabel)}
+            empty="keine Komponenten angegeben"
+          />
+        </div>
+      )}
+      {mode === "auto" && (availRes?.data?.uncoverable ?? []).length > 0 && (
+        <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          Kein aktives Team kann:{" "}
+          {availRes!.data.uncoverable.map(capLabel).join(", ")}. Fähigkeiten
+          unter „Teams &amp; Anträge“ pflegen oder Teams manuell wählen.
         </p>
       )}
 
@@ -835,12 +892,28 @@ export function PlanModal({
               type="button"
               disabled={busy}
               onClick={() => pickSlot(slot.startDate)}
-              className="flex items-center justify-between rounded-lg border border-synergy-light-grey px-3 py-2 text-sm hover:bg-synergy-light-grey disabled:opacity-50"
+              className="flex flex-col gap-1 rounded-lg border border-synergy-light-grey px-3 py-2 text-left text-sm hover:bg-synergy-light-grey disabled:opacity-50"
             >
-              <span className="font-medium">{slot.startDate}</span>
-              <span className="text-gray-500">
-                → {slot.endDate} ({slot.workingDays.length} AT)
+              <span className="flex w-full items-center justify-between">
+                <span className="font-medium">{slot.startDate}</span>
+                <span className="text-gray-500">
+                  → {slot.endDate} ({slot.workingDays.length} AT)
+                </span>
               </span>
+              {(slot.assignments ?? []).length > 0 && (
+                <span className="text-xs text-gray-500">
+                  {(slot.assignments ?? [])
+                    .map((a) => {
+                      const name = teamName(allTeams, a.teamId);
+                      return a.capabilities.length
+                        ? `${name}: ${a.capabilities.map(capLabel).join(", ")}`
+                        : name;
+                    })
+                    .join(" · ")}
+                  {(slot.uncovered ?? []).length > 0 &&
+                    ` · offen: ${(slot.uncovered ?? []).map(capLabel).join(", ")}`}
+                </span>
+              )}
             </button>
           ))}
           <div className="mt-1 flex gap-2">
@@ -878,12 +951,14 @@ function TeamSelect({
   exclude,
   onChange,
   label,
+  emptyLabel = "Automatisch",
 }: {
   teams: any[];
   value: string;
   exclude?: string;
   onChange: (teamId: string) => void;
   label: string;
+  emptyLabel?: string;
 }) {
   return (
     <select
@@ -892,7 +967,9 @@ function TeamSelect({
       onChange={(e) => onChange(e.target.value)}
       className="rounded-lg border border-synergy-light-grey px-2 py-1 text-sm"
     >
-      <option value="">{label}: Automatisch</option>
+      <option value="">
+        {label}: {emptyLabel}
+      </option>
       {teams
         .filter((t) => !exclude || String(t._id) !== exclude)
         .map((t) => (

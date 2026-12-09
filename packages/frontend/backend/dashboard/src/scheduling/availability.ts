@@ -10,23 +10,138 @@ import {
   nextWorkingDay,
   todayKey,
 } from "./dates";
+import {
+  assignRequirements,
+  findTeamCover,
+  TeamAssignment,
+} from "./capabilities";
 
 export interface AvailableSlot {
   startDate: string;
   endDate: string;
   workingDays: string[];
+  /** Teams that would do the job and what each of them does. */
+  teamIds: string[];
+  assignments: TeamAssignment[];
+  uncovered: string[];
 }
 
-export interface AvailabilityInput {
+/**
+ * How teams are chosen for a job:
+ *  - `teamIds` set      → explicit admin choice (all must be free; 2 teams
+ *                         halve the span — they share the same work).
+ *  - `requirements` set → capability matching: the smallest set of active
+ *                         teams with capabilities that together cover every
+ *                         requirement; each team works the full single-team
+ *                         span in parallel (no halving). `preferredTeamId`
+ *                         forces that team into the set.
+ *  - neither            → legacy: the first `teamCount` free active teams.
+ */
+export interface TeamMatch {
+  teamIds?: string[];
+  requirements?: string[];
+  preferredTeamId?: string | null;
+  teamCount?: number;
+}
+
+export interface AvailabilityInput extends TeamMatch {
   kWp: number;
   components?: string[];
-  teamCount?: number;
-  /**
-   * Admin's explicit choice of Montagefirma(s). When set, only these teams are
-   * considered (all of them must be free) and `teamCount` = teamIds.length.
-   * Without it, every *active* team is a candidate (customer funnel).
-   */
-  teamIds?: string[];
+}
+
+export type MatchMode = "explicit" | "capability" | "legacy";
+
+export const matchMode = (m: TeamMatch): MatchMode =>
+  m.teamIds?.length
+    ? "explicit"
+    : m.requirements !== undefined
+      ? "capability"
+      : "legacy";
+
+/** Number of teams the span is divided by (only same-work teams halve). */
+export const spanTeamCount = (m: TeamMatch): number => {
+  const mode = matchMode(m);
+  if (mode === "explicit") return m.teamIds!.length;
+  if (mode === "capability") return 1;
+  return Math.max(1, m.teamCount ?? 1);
+};
+
+export interface CandidateTeam {
+  _id: unknown;
+  name?: string;
+  color?: string;
+  capabilities?: string[];
+}
+
+export interface TeamPlan {
+  placements: TeamPlacement[];
+  teamIds: string[];
+  workingDays: string[];
+  assignments: TeamAssignment[];
+  uncovered: string[];
+}
+
+/**
+ * Choose the teams for a job starting on `start` (see TeamMatch). Returns null
+ * when no valid team combination is free. Shared by the availability scan and
+ * the booking writes so both always agree on the teams.
+ */
+export function planForStart(
+  start: string,
+  span: number,
+  teams: CandidateTeam[],
+  busy: Set<string>,
+  cfg: MontageConfig,
+  match: TeamMatch
+): TeamPlan | null {
+  const placements = placementsForStart(start, span, teams, busy, cfg);
+  const requirements = match.requirements ?? [];
+  const mode = matchMode(match);
+  let chosen: TeamPlacement[];
+  let assignments: TeamAssignment[];
+  let uncovered: string[];
+
+  if (mode === "capability") {
+    const byId = new Map(teams.map((t) => [String(t._id), t]));
+    const placed = placements.map((p) => ({
+      ...byId.get(p.teamId)!,
+      _id: p.teamId,
+      placement: p,
+    }));
+    const cover = findTeamCover({
+      requirements,
+      teams: placed,
+      preferredTeamId: match.preferredTeamId,
+      // Prefer the combination that finishes earliest.
+      rank: (set) =>
+        set.map((t) => t.placement.endDate).sort().reverse()[0] ?? "",
+    });
+    if (!cover) return null;
+    chosen = cover.teams.map((t) => t.placement);
+    ({ assignments, uncovered } = cover);
+  } else {
+    const teamCount = spanTeamCount(match);
+    if (placements.length < teamCount) return null;
+    chosen = placements.slice(0, teamCount);
+    const chosenTeams = chosen.map(
+      (p) => teams.find((t) => String(t._id) === p.teamId) ?? { _id: p.teamId }
+    );
+    ({ assignments, uncovered } = assignRequirements(
+      requirements,
+      chosenTeams,
+      match.preferredTeamId
+    ));
+  }
+
+  return {
+    placements: chosen,
+    teamIds: chosen.map((p) => p.teamId),
+    workingDays: Array.from(
+      new Set(chosen.flatMap((p) => p.workingDays))
+    ).sort(),
+    assignments,
+    uncovered,
+  };
 }
 
 /**
@@ -50,24 +165,43 @@ export function parseTeamIds(value: unknown): string[] | undefined {
   return unique;
 }
 
+/** A single optional team id from a request (preferred team), else null. */
+export function parseTeamId(value: unknown): string | null {
+  return typeof value === "string" && mongoose.isValidObjectId(value)
+    ? value
+    : null;
+}
+
 /**
  * Teams a placement may use: the explicitly chosen ones (active or not — the
- * admin decided) or, by default, all active teams. Throws "TEAM_NOT_FOUND"
- * when a chosen team does not exist.
+ * admin decided); in capability mode all active teams that declared at least
+ * one capability; otherwise all active teams. Throws "TEAM_NOT_FOUND" when a
+ * chosen team does not exist.
  */
 export async function loadCandidateTeams(
   teamIds?: string[],
-  session?: mongoose.ClientSession
-): Promise<{ _id: unknown }[]> {
-  const query = Team.find(
-    teamIds?.length ? { _id: { $in: teamIds } } : { active: true }
-  );
+  session?: mongoose.ClientSession,
+  mode: MatchMode = teamIds?.length ? "explicit" : "legacy"
+): Promise<CandidateTeam[]> {
+  const filter =
+    mode === "explicit" && teamIds?.length
+      ? { _id: { $in: teamIds } }
+      : mode === "capability"
+        ? { active: true, "capabilities.0": { $exists: true } }
+        : { active: true };
+  const query = Team.find(filter).select({
+    _id: 1,
+    name: 1,
+    color: 1,
+    capabilities: 1,
+  });
   if (session) query.session(session);
-  const teams = await query.lean<{ _id: unknown }[]>();
-  if (teamIds?.length && teams.length !== teamIds.length) {
+  const teams = await query.lean<CandidateTeam[]>();
+  if (mode === "explicit" && teamIds?.length && teams.length !== teamIds.length) {
     throw new Error("TEAM_NOT_FOUND");
   }
-  return teams;
+  // Stable order (by id) so scan and write prefer the same combination.
+  return teams.sort((a, b) => String(a._id).localeCompare(String(b._id)));
 }
 
 /** Earliest bookable start = today + lead time, rolled to the next working day. */
@@ -139,17 +273,15 @@ export function placementsForStart(
  * return it when at least `teamCount` active teams are free for all of them.
  * Correctness is enforced at write time (the unique index); this is advisory.
  */
-export async function findAvailableStartDates({
-  kWp,
-  components = [],
-  teamCount = 1,
-  teamIds,
-}: AvailabilityInput): Promise<AvailableSlot[]> {
-  if (teamIds?.length) teamCount = teamIds.length;
+export async function findAvailableStartDates(
+  input: AvailabilityInput
+): Promise<AvailableSlot[]> {
+  const { kWp, components = [], teamIds } = input;
+  const mode = matchMode(input);
   const cfg = await getConfig();
-  const span = calendarDays(kWp, teamCount, cfg);
-  const teams = await loadCandidateTeams(teamIds);
-  if (teams.length < teamCount) return [];
+  const span = calendarDays(kWp, spanTeamCount(input), cfg);
+  const teams = await loadCandidateTeams(teamIds, undefined, mode);
+  if (teams.length === 0) return [];
 
   const out: AvailableSlot[] = [];
   const limit = addDays(todayKey(), cfg.horizonDays);
@@ -170,19 +302,18 @@ export async function findAvailableStartDates({
   while (start <= limit) {
     if (isWorkingDay(start, cfg)) {
       // Gap-aware: each team fills the next `span` free working days from `start`,
-      // skipping days it is already busy. A start is offered when at least
-      // `teamCount` teams can host it; the shown span uses the tightest-packing
+      // skipping days it is already busy. A start is offered when a valid team
+      // combination can host it; the shown span uses the tightest-packing
       // teams so the customer sees the actual work days (day 1 & day 4, not 1–4).
-      const placements = placementsForStart(start, span, teams, busy, cfg);
-      if (placements.length >= teamCount) {
-        const chosen = placements.slice(0, teamCount);
-        const union = Array.from(
-          new Set(chosen.flatMap((p) => p.workingDays))
-        ).sort();
+      const plan = planForStart(start, span, teams, busy, cfg, input);
+      if (plan) {
         out.push({
           startDate: start,
-          endDate: union[union.length - 1],
-          workingDays: union,
+          endDate: plan.workingDays[plan.workingDays.length - 1],
+          workingDays: plan.workingDays,
+          teamIds: plan.teamIds,
+          assignments: plan.assignments,
+          uncovered: plan.uncovered,
         });
       }
     }

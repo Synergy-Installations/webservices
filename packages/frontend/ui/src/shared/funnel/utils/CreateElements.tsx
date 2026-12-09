@@ -82,6 +82,9 @@ export const createQuestionElement = (
             title: element.form[formKey].title,
             description: element.form[formKey].description,
             aiExtraction: element.form[formKey].aiExtraction ?? null,
+            /** Capability group ("komponenten", "dienstleistungen") a Montageteam
+             * declares with this question — see scheduling/capabilities.ts. */
+            montageCapability: element.form[formKey].montageCapability ?? null,
             extraction: createExtractionState(element.form[formKey]),
             from: useKey ? element.form[formKey].from : from || [],
             localStorage: useStrings
@@ -163,6 +166,9 @@ export const createQuestionElement = (
             title: element.form[formKey].title,
             description: element.form[formKey].description,
             aiExtraction: element.form[formKey].aiExtraction ?? null,
+            /** Capability group ("komponenten", "dienstleistungen") a Montageteam
+             * declares with this question — see scheduling/capabilities.ts. */
+            montageCapability: element.form[formKey].montageCapability ?? null,
             extraction: createExtractionState(element.form[formKey]),
             localStorage: useStrings
               ? element.form[formKey].localStorage === "true"
@@ -754,6 +760,9 @@ export const createQuestionElement = (
             title: element.form[formKey].title,
             description: element.form[formKey].description,
             aiExtraction: element.form[formKey].aiExtraction ?? null,
+            /** Capability group ("komponenten", "dienstleistungen") a Montageteam
+             * declares with this question — see scheduling/capabilities.ts. */
+            montageCapability: element.form[formKey].montageCapability ?? null,
             extraction: createExtractionState(element.form[formKey]),
             from: useKey ? element.form[formKey].from : from || [],
             localStorage: useStrings

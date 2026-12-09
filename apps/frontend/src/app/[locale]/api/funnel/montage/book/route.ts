@@ -3,6 +3,7 @@ import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { isValidObjectId } from "mongoose";
 import { scheduleSubmit } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { sendMontageBookingEmails } from "../../../_email/montageBookingEmail";
 
 /** The funnel books right after creating the Submit; allow some slack. */
 const FUNNEL_BOOKING_WINDOW_MS = 2 * 60 * 60 * 1000;
@@ -25,7 +26,7 @@ const json = (body: unknown, status = 200) =>
 export async function POST(req: NextRequest) {
   await dbConnect();
   try {
-    const { submitId, startDate } = await req.json();
+    const { submitId, startDate, teamId } = await req.json();
     if (
       typeof submitId !== "string" ||
       typeof startDate !== "string" ||
@@ -51,9 +52,14 @@ export async function POST(req: NextRequest) {
     const result = await scheduleSubmit({
       submitId,
       startDate,
-      teamCount: 1,
+      // Optional Montageteam the customer would like; teams are otherwise
+      // matched to the Submit's components automatically.
+      preferredTeamId:
+        typeof teamId === "string" && isValidObjectId(teamId) ? teamId : null,
+      bookedBy: "customer",
       enforceBookingWindow: true,
     });
+    await sendMontageBookingEmails(String(result.bookingId), "booked");
     return json({ success: true, data: { bookingId: result.bookingId } }, 201);
   } catch (error: any) {
     if (error?.name === "ConflictError") {

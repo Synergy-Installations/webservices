@@ -29,7 +29,14 @@ export async function GET(
   const { searchParams } = new URL(req.url);
   const stepId = searchParams.get("stepId");
 
+  // Nothing without a login.
   const { userId } = getAuth(req);
+  if (!userId) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
 
   await dbConnect();
 
@@ -52,24 +59,21 @@ export async function GET(
     // customers, montage admins and "all:submits" got "Unauthorized" for
     // inquiries they could see in the list, and admins who were members of the
     // inquiry only saw their own chats.
-    let allowed = dbSubmit.visibility === "public";
-    if (userId) {
-      const ctx = await getAccessContextForUserId(userId);
-      if (canReadAllSubmitContent(ctx, "chats")) {
-        // Get the chats for the submitId without a specific step or
-        // get the chats for the specific step
-        const chats = await Chat.find({ submitId, stepId })
-          .sort({ order: 1 })
-          .exec();
-        return NextResponse.json(
-          { success: true, data: { chats } },
-          { status: 200 }
-        );
-      }
-      allowed = await canReadSubmit(ctx, dbSubmit, () =>
-        getClerkEmailAddresses(userId)
+    const ctx = await getAccessContextForUserId(userId);
+    if (canReadAllSubmitContent(ctx, "chats")) {
+      // Get the chats for the submitId without a specific step or
+      // get the chats for the specific step
+      const chats = await Chat.find({ submitId, stepId })
+        .sort({ order: 1 })
+        .exec();
+      return NextResponse.json(
+        { success: true, data: { chats } },
+        { status: 200 }
       );
     }
+    const allowed = await canReadSubmit(ctx, dbSubmit, () =>
+      getClerkEmailAddresses(userId)
+    );
 
     if (!allowed) {
       return NextResponse.json(

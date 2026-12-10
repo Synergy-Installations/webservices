@@ -76,6 +76,20 @@ const MEMBER_RIGHT_LABELS: Record<string, string> = {
   "write:vaults": "Schreiben (Ablagen)",
 };
 
+/** Steps, chats and vaults: the words of their settings. */
+const PART_VISIBILITY_LABELS: Record<string, string> = {
+  public: "alle im Projekt",
+  private: "nur Mitglieder",
+};
+
+/** An Anfrage is never public any more: old entries keep their words. */
+const SUBMIT_VISIBILITY_LABELS: Record<string, string> = {
+  public: "öffentlich",
+  private: "privat",
+};
+
+const PART_ENTITY_TYPES = ["step", "chat", "vault"];
+
 const EMPTY = "—";
 
 /** "Vorname Nachname", else the e-mail address, else a short id. */
@@ -99,11 +113,15 @@ function labelList(values: unknown, labels: Record<string, string>) {
     .join(", ");
 }
 
-/** One value of a change, as text. */
+/**
+ * One value of a change, as text. `entityType` picks the words for the
+ * visibility: steps, chats and vaults use those of their settings.
+ */
 export function formatAuditValue(
   field: string,
   value: unknown,
-  refs: AuditRefs
+  refs: AuditRefs,
+  entityType?: string
 ): string {
   if (value === null || value === undefined) {
     if (field === "members") return "kein Mitglied";
@@ -120,12 +138,12 @@ export function formatAuditValue(
       }
       return status.message || status.code || EMPTY;
     }
-    case "visibility":
-      return value === "public"
-        ? "öffentlich"
-        : value === "private"
-          ? "privat"
-          : String(value);
+    case "visibility": {
+      const labels = PART_ENTITY_TYPES.includes(entityType ?? "")
+        ? PART_VISIBILITY_LABELS
+        : SUBMIT_VISIBILITY_LABELS;
+      return labels[String(value)] ?? String(value);
+    }
     case "members":
       return labelList(value, MEMBER_RIGHT_LABELS);
     case "accessRights":
@@ -144,15 +162,19 @@ export function formatAuditValue(
 }
 
 /** Row of the change table: what changed, value before and after. */
-export function describeChange(change: AuditChangeView, refs: AuditRefs) {
+export function describeChange(
+  change: AuditChangeView,
+  refs: AuditRefs,
+  entityType?: string
+) {
   const field = FIELD_LABELS[change.field] ?? change.field;
   return {
     label:
       change.field === "members" && change.key
         ? `Mitglied ${personName(change.key, refs)}`
         : field,
-    before: formatAuditValue(change.field, change.before, refs),
-    after: formatAuditValue(change.field, change.after, refs),
+    before: formatAuditValue(change.field, change.before, refs, entityType),
+    after: formatAuditValue(change.field, change.after, refs, entityType),
   };
 }
 

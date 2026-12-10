@@ -52,12 +52,11 @@ export const SubmitMembers = (props: SubmitMembersProps) => {
     },
   ] = useUpdateSubmitMutation();
 
-  // "Edit" only for who may change something here (members: the project's
-  // admin or "Rechte zuteilen"; visibility: "Projekte anlegen").
+  // "Edit" only for who may change the members: the project's admin or
+  // "Rechte zuteilen". An Anfrage is never public, so there is no
+  // visibility to change.
   const access = useAccess();
-  const mayEdit =
-    access.canManageSubmitMembers(submit?.data) ||
-    access.canChangeSubmitVisibility;
+  const mayEdit = access.canManageSubmitMembers(submit?.data);
 
   const debouncedResetSaveEditSubmitToggle = debounce(() => {
     if (saveSubmitToggle && !isUpdateSubmitLoading.membersRights) {

@@ -274,7 +274,9 @@ export function pickContentAccess(body: unknown): {
 
 /**
  * Fields that never come from a request body. An Anfrage is never public
- * (see canReadSubmit), so nobody sets its visibility — not even admins.
+ * (see canReadSubmit), so nobody sets its visibility — not even admins. The
+ * old free-text `status` is gone: the status of an Anfrage is its current
+ * step (`currentStepId`), so nobody writes `status` any more either.
  */
 const SUBMIT_FIXED_FIELDS = [
   "_id",
@@ -282,6 +284,7 @@ const SUBMIT_FIXED_FIELDS = [
   "createdAt",
   "currentStep",
   "visibility",
+  "status",
 ];
 
 /**
@@ -328,17 +331,8 @@ export function pickSubmitUpdate(
     if (title !== undefined) update.title = title;
   }
   if (flags.status) {
-    const status = asRecord(input.status);
-    if (status) {
-      const badge: Record<string, string> = {};
-      for (const key of ["message", "code", "color"] as const) {
-        const value = text(status[key], 200);
-        if (value !== undefined) badge[key] = value;
-      }
-      update.status = badge;
-    }
-    // The current step is the status of the Anfrage: same right. The route
-    // checks that the step belongs to this Anfrage.
+    // The current step is the status of the Anfrage ("all:status"). The
+    // route checks that the step belongs to this Anfrage.
     const stepId = parseCurrentStepId(input.currentStepId);
     if (stepId !== undefined) update.currentStepId = stepId;
   }

@@ -84,6 +84,8 @@ export async function GET(req: NextRequest) {
  * the inquiry's own content is accepted — never `members`, ids or timestamps,
  * which previously let anyone create a Submit with themselves as member.
  * Never `visibility` either: an Anfrage is never public (see canReadSubmit).
+ * Nor the old free-text `status`: the status of an Anfrage is its current
+ * step (`currentStepId`, set in the dashboard), so a new one has none.
  */
 export async function POST(req: NextRequest) {
   await dbConnect();
@@ -94,9 +96,6 @@ export async function POST(req: NextRequest) {
       data: body?.data,
       emailAddress: body?.emailAddress,
       ...(typeof body?.title === "string" ? { title: body.title } : {}),
-      ...(body?.status && typeof body.status === "object"
-        ? { status: body.status }
-        : {}),
     };
 
     const item = await Submit.create(data);

@@ -1,8 +1,12 @@
 import nodemailer from "nodemailer";
 import type { MailContent } from "./invitationMail";
 
-/** Sender of dashboard mails (same mailbox as the chat notifications). */
-const MAIL_FROM = '"Synergie" <office@synergie.cc>';
+/**
+ * Sender of every dashboard mail (invitations, step assignments, chat
+ * notifications, access requests): the company's brand name, as on the
+ * website, and its office mailbox, so replies reach the office.
+ */
+const MAIL_FROM = '"Synergie Montagen" <office@synergie.cc>';
 
 /**
  * Send one mail through the dashboard's SMTP account (the same settings as

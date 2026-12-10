@@ -719,11 +719,6 @@ export const Funnel = (props: FunnelProps) => {
           body: JSON.stringify({
             data: questionElements,
             emailAddress: body.to,
-            status: {
-              code: "waiting-for-approval",
-              message: "Anfrage eingegangen, warten auf Genehmigung",
-              color: "LimeGreen",
-            },
           }),
         });
 

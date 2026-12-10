@@ -17,6 +17,8 @@ export interface AuditEntryView {
   entityId: string;
   submitId: string | null;
   action: string;
+  /** Name kept with the entry, e.g. the title of a deleted step. */
+  label?: string | null;
   changes: AuditChangeView[];
   createdAt: string;
   expiresAt: string | null;
@@ -32,8 +34,11 @@ export interface AuditPerson {
 export interface AuditRefs {
   users: Record<string, AuditPerson>;
   teams: Record<string, { name: string | null }>;
-  /** Titles of the steps named as current step. */
-  steps?: Record<string, { title: string | null }>;
+  /**
+   * Titles of the steps named as current step; `deleted` for steps that are
+   * gone (title from their deletion entry).
+   */
+  steps?: Record<string, { title: string | null; deleted?: boolean }>;
 }
 
 export const ENTITY_LABELS: Record<string, string> = {
@@ -154,7 +159,9 @@ export function formatAuditValue(
     }
     case "currentStepId": {
       const id = String(value);
-      return refs.steps?.[id]?.title ?? `Schritt …${id.slice(-6)}`;
+      const step = refs.steps?.[id];
+      const title = step?.title ?? `Schritt …${id.slice(-6)}`;
+      return step?.deleted ? `${title} (gelöscht)` : title;
     }
     default:
       return typeof value === "string" ? value : JSON.stringify(value);
@@ -178,14 +185,25 @@ export function describeChange(
   };
 }
 
-/** What happened, e.g. "Anfrage geändert" or "Ablage angelegt". */
+const ACTION_VERBS: Record<string, string> = {
+  create: "angelegt",
+  update: "geändert",
+  delete: "gelöscht",
+};
+
+/**
+ * What happened, e.g. "Anfrage geändert", "Ablage angelegt" or
+ * "Schritt „Montage“ gelöscht".
+ */
 export function describeEntry(entry: AuditEntryView, refs: AuditRefs) {
   const entity = ENTITY_LABELS[entry.entityType] ?? entry.entityType;
-  const verb = entry.action === "create" ? "angelegt" : "geändert";
+  const verb = ACTION_VERBS[entry.action] ?? "geändert";
   if (entry.entityType === "user") {
     return `${entity} ${personName(entry.entityId, refs)} ${verb}`;
   }
-  return `${entity} ${verb}`;
+  return entry.label
+    ? `${entity} „${entry.label}“ ${verb}`
+    : `${entity} ${verb}`;
 }
 
 const DATE_FORMAT = new Intl.DateTimeFormat("de-AT", {

@@ -284,7 +284,12 @@ describe("filterSubmits", () => {
   const fertig = makeSubmit({
     _id: "000000000000000000000002",
     createdAt: at(10, 23, 59),
-    status: { code: "done", message: "Abgeschlossen", color: "green" },
+    currentStepId: "64b7f0c2a1b2c3d4e5f60799",
+    currentStep: {
+      _id: "64b7f0c2a1b2c3d4e5f60799",
+      title: "Abgeschlossen",
+      status: { color: "green" },
+    },
   });
   const ohneDatum = { _id: "kein-datum", title: "Altbestand" };
   const lateMarch = makeSubmit({
@@ -303,11 +308,13 @@ describe("filterSubmits", () => {
     expect(
       ids(filterSubmits(all, filters({ status: getSubmitStatusFilterKey(fertig) })))
     ).toEqual([fertig._id]);
+    // Without a current step they are all "Kein Schritt aktiv" (the old
+    // status of `offen` no longer counts).
     expect(
       ids(
         filterSubmits(all, filters({ status: getSubmitStatusFilterKey(ohneDatum) }))
       )
-    ).toEqual([ohneDatum._id]);
+    ).toEqual([offen._id, ohneDatum._id, lateMarch._id]);
   });
 
   it("filters by service", () => {
@@ -414,17 +421,17 @@ describe("status = current step", () => {
     );
   });
 
-  it("without a current step: the old status, else Kein Schritt aktiv", () => {
-    expect(getSubmitStatusView(makeSubmit())).toEqual({
-      label: "In Bearbeitung",
-      color: "CornflowerBlue",
-      source: "status",
-    });
-    expect(getSubmitStatusView(makeSubmit({ status: undefined }))).toEqual({
+  it("without a current step: Kein Schritt aktiv, the old status is ignored", () => {
+    const none = {
       label: NO_CURRENT_STEP_LABEL,
       color: "#9CA3AF",
       source: "none",
-    });
+    };
+    // makeSubmit carries an old free-text status ("In Bearbeitung").
+    expect(getSubmitStatusView(makeSubmit())).toEqual(none);
+    expect(getSubmitStatusView(makeSubmit({ status: undefined }))).toEqual(
+      none
+    );
     // The server sends no currentStep if the step is gone.
     expect(
       getSubmitStatusView(
@@ -432,8 +439,8 @@ describe("status = current step", () => {
           currentStepId: "64b7f0c2a1b2c3d4e5f60711",
           currentStep: null,
         })
-      ).source
-    ).toBe("status");
+      )
+    ).toEqual(none);
   });
 
   it("filters by the status as shown", () => {
@@ -457,14 +464,8 @@ describe("status = current step", () => {
         })
       )
     ).toEqual(["a1", "a2"]);
-    expect(
-      ids(
-        filterSubmits(all, {
-          ...DEFAULT_SUBMIT_LIST_FILTERS,
-          status: getSubmitStatusFilterKey(alt),
-        })
-      )
-    ).toEqual(["a4"]);
+    // An old free-text status counts as no current step.
+    expect(getSubmitStatusFilterKey(alt)).toBe(getSubmitStatusFilterKey(ohne));
     expect(
       ids(
         filterSubmits(all, {
@@ -472,6 +473,6 @@ describe("status = current step", () => {
           status: getSubmitStatusFilterKey(ohne),
         })
       )
-    ).toEqual(["a5"]);
+    ).toEqual(["a4", "a5"]);
   });
 });

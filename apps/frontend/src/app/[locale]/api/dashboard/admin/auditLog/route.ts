@@ -19,6 +19,7 @@ import { json, requireAdmin } from "../../_auth";
  * `hasMore`, `nextCursor` (pass as `cursor` for the next page) and the
  * names of the users, Montageteams and steps the entries mention (`users`,
  * `teams`, `steps`, keyed by id), so the list can show names instead of ids.
+ * A deleted step keeps the title its deletion entry saved (`label`).
  */
 export async function GET(req: NextRequest) {
   const gate = await requireAdmin(req);
@@ -56,6 +57,19 @@ export async function GET(req: NextRequest) {
         : [],
     ]);
 
+    // Steps that were deleted since: the title their deletion entry kept.
+    const foundSteps = new Set(steps.map((step) => String(step._id)));
+    const goneSteps = stepIds.filter((id) => !foundSteps.has(id));
+    const deletedSteps = goneSteps.length
+      ? await AuditLog.find({
+          entityType: "step",
+          action: "delete",
+          entityId: { $in: goneSteps },
+        })
+          .select({ entityId: 1, label: 1 })
+          .lean<{ entityId: unknown; label?: string | null }[]>()
+      : [];
+
     return json({
       success: true,
       data: page,
@@ -74,9 +88,16 @@ export async function GET(req: NextRequest) {
       teams: Object.fromEntries(
         teams.map((team) => [String(team._id), { name: team.name ?? null }])
       ),
-      steps: Object.fromEntries(
-        steps.map((step) => [String(step._id), { title: step.title ?? null }])
-      ),
+      steps: Object.fromEntries([
+        ...deletedSteps.map((entry) => [
+          String(entry.entityId),
+          { title: entry.label ?? null, deleted: true },
+        ]),
+        ...steps.map((step) => [
+          String(step._id),
+          { title: step.title ?? null },
+        ]),
+      ]),
     });
   } catch (error) {
     console.error(error);

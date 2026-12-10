@@ -574,7 +574,10 @@ export function canManageContentAccess(
 export interface SubmitUpdateRights {
   /** Full admin: every field, including the customer's e-mail address. */
   all: boolean;
-  /** Status — "Anfrage-Status ändern" ("all:status"). */
+  /**
+   * Status, i.e. which step is the current one — "Anfrage-Status ändern"
+   * ("all:status"). The old free-text status is no longer written.
+   */
   status: boolean;
   /**
    * Members and their rights — full admins and members with "assignRights"

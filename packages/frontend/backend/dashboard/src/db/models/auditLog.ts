@@ -35,6 +35,11 @@ export interface AuditLogInterface extends Document<mongoose.Types.ObjectId> {
   /** The Anfrage the entity belongs to; null for users. */
   submitId: mongoose.Types.ObjectId | null;
   action: AuditAction;
+  /**
+   * Name of the entity at the time of the entry, for entities that are gone
+   * afterwards (the title of a deleted step); null otherwise.
+   */
+  label?: string | null;
   changes: {
     field: AuditField;
     key?: string;
@@ -71,6 +76,7 @@ const AuditLogSchema = new Schema<AuditLogInterface>(
       default: null,
     },
     action: { type: String, enum: AUDIT_ACTIONS, required: true },
+    label: { type: String, required: false, default: null },
     changes: {
       type: [AuditChangeSchema],
       required: true,

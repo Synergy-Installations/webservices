@@ -110,6 +110,19 @@ describe("parseInvitationInput", () => {
       rights: ["read", "write", "assignRights"],
     });
   });
+
+  it("without rights: read and write", () => {
+    expect(parseInvitationInput({ emailAddress: "anna@example.at" })).toEqual({
+      emailAddress: "anna@example.at",
+      firstName: null,
+      lastName: null,
+      rights: ["read", "write"],
+    });
+    // Chosen on purpose: read only stays possible.
+    expect(
+      parseInvitationInput({ emailAddress: "anna@example.at", rights: [] })
+    ).toHaveProperty("rights", ["read"]);
+  });
 });
 
 describe("normalizeInvitationRights", () => {

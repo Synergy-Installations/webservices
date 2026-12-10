@@ -17,6 +17,13 @@ const RIGHT_OPTIONS = [
 ];
 
 /**
+ * New people may read and write at first (read alone confused people), the
+ * same default as the server's DEFAULT_MEMBER_RIGHTS. "Schreiben" can be
+ * unticked for read-only access.
+ */
+const DEFAULT_RIGHTS = ["write"];
+
+/**
  * "Per E-Mail einladen": anyone, with or without an account. Shown to the
  * admin of the project and to members with "Rechte zuteilen" (the server
  * checks it again).
@@ -24,7 +31,7 @@ const RIGHT_OPTIONS = [
 export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
   const [emailAddress, setEmailAddress] = useState("");
   const [name, setName] = useState("");
-  const [rights, setRights] = useState<string[]>([]);
+  const [rights, setRights] = useState<string[]>(DEFAULT_RIGHTS);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(
     null
   );
@@ -51,7 +58,7 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
     });
     setEmailAddress("");
     setName("");
-    setRights([]);
+    setRights(DEFAULT_RIGHTS);
   };
 
   return (

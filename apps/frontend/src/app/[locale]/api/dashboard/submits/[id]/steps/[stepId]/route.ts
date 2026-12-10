@@ -4,9 +4,27 @@ import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { getAuth } from "@clerk/nextjs/server";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { SubmitAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
-import { userCanReadContent } from "../../../../_auth";
-import { updateSubmitContent } from "../../../../_submitWrite";
+import Message from "@com.synergy/frontend-backend-dashboard/message";
+import Asset from "@com.synergy/frontend-backend-dashboard/asset";
+import {
+  canManageContentAccess,
+  ContentAccessShape,
+  SubmitAccessShape,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import { json, userCanReadContent } from "../../../../_auth";
+import {
+  failed,
+  forbidden,
+  notFound,
+  openSubmitForWrite,
+  updateSubmitContent,
+} from "../../../../_submitWrite";
+import { recordDeletion } from "../../../../_audit";
+import { clearDeletedCurrentStep } from "../../../../_currentStep";
+
+/** 403 text for someone who may not delete this step. */
+const NO_DELETE_RIGHT =
+  "Löschen dürfen nur der Admin und wer bei diesem Schritt „Rechte zuteilen“ hat.";
 
 export async function GET(
   req: NextRequest,
@@ -178,23 +196,53 @@ export async function PUT(
   );
 }
 
-// export async function DELETE(
-//   req: Request,
-//   { params }: { params: { id: string } }
-// ) {
-//   const { id } = params;
+/**
+ * Deletes a step with its chat messages and files (the database entries;
+ * files in the storage stay, like when a single file is deleted). Only who
+ * may manage who sees the step: the project's admin and members of the step
+ * with "Rechte zuteilen" — editing ("Bearbeiten") is not enough. If it was
+ * the current step, the Anfrage has no current step afterwards. Both go into
+ * the Änderungsprotokoll; the deletion entry keeps the step's title.
+ */
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string; stepId: string } }
+) {
+  const { id: submitId, stepId } = params;
+  const gate = await openSubmitForWrite(req, submitId, [stepId]);
+  if ("error" in gate) return gate.error;
+  const { ctx } = gate;
 
-//   await dbConnect();
+  try {
+    const step = await Step.findOne(
+      { _id: stepId, submitId },
+      "title visibility members"
+    ).lean<ContentAccessShape & { title?: string }>();
+    if (!step) return notFound();
+    if (!canManageContentAccess(ctx, step, "steps")) {
+      return forbidden(NO_DELETE_RIGHT);
+    }
 
-//   try {
-//     const deletedItem = await Submit.deleteOne({ _id: id });
+    const removed = await Step.deleteOne({ _id: stepId, submitId });
+    if (!removed.deletedCount) return notFound();
+    const [messages] = await Promise.all([
+      Message.deleteMany({ submitId, stepId }),
+      Asset.deleteMany({ submitId, stepId }),
+    ]);
 
-//     if (!deletedItem) {
-//       return NextResponse.json({ success: false }, { status: 400 });
-//     }
+    await recordDeletion(
+      ctx,
+      { entityType: "step", entityId: stepId, submitId },
+      step as Record<string, unknown>,
+      step.title
+    );
+    await clearDeletedCurrentStep(submitId, stepId, ctx);
 
-//     return NextResponse.json({ success: true, data: {} }, { status: 200 });
-//   } catch (error) {
-//     return NextResponse.json({ success: false }, { status: 400 });
-//   }
-// }
+    return json({
+      success: true,
+      data: { _id: stepId, deletedMessages: messages.deletedCount ?? 0 },
+    });
+  } catch (error) {
+    return failed(error);
+  }
+}

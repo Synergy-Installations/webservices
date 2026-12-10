@@ -34,11 +34,24 @@ describe("AuditLog model", () => {
     expect(entry.expiresAt).toBeNull();
   });
 
+  it("accepts the deletion of a step with the title it keeps", () => {
+    const entry = new AuditLog({
+      ...validEntry(),
+      entityType: "step",
+      action: "delete",
+      label: "Montage",
+      changes: [{ field: "visibility", before: "private", after: null }],
+    });
+    expect(entry.validateSync()).toBeUndefined();
+    expect(entry.label).toBe("Montage");
+    expect(new AuditLog(validEntry()).label).toBeNull();
+  });
+
   it("rejects entries without changes, with unknown types, fields or actions", () => {
     const invalid = [
       { ...validEntry(), changes: [] },
       { ...validEntry(), entityType: "booking" },
-      { ...validEntry(), action: "delete" },
+      { ...validEntry(), action: "remove" },
       { ...validEntry(), changes: [{ field: "title", before: "a", after: "b" }] },
       { ...validEntry(), actor: { userId: "user_123" } },
     ];

@@ -4,20 +4,43 @@ import {
   useDeleteSubmitMutation,
 } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import { Filter, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Filter, Search, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useMessages } from "next-intl";
 import { createQuestionElement } from "../../shared/funnel/utils/CreateElements";
+import { AccessRequestsCard } from "../accessRequests/AccessRequestsCard";
+import {
+  DEFAULT_SUBMIT_LIST_FILTERS,
+  buildServiceFacets,
+  filterSubmits,
+  getSubmitFormInputValueByUid,
+  getSubmitStatusFilterKey,
+  getSubmitStatusView,
+  hasActiveSubmitFilters,
+  parseStoredSubmitFilters,
+  type SubmitListFilters,
+} from "./submitFilters";
 /* eslint-disable-next-line */
 export interface SubmitListProps {}
 
-const getSubmitStatusFilterKey = (item: any) =>
-  JSON.stringify([
-    item?.status?.code || "without-status",
-    item?.status?.message || "Ohne Status",
-  ]);
+/** Filters live in the browser tab, so they survive opening an inquiry. */
+const FILTER_STORAGE_KEY = "synergie.dashboard.submitListFilters.v1";
+
+const readStoredFilters = (): SubmitListFilters => {
+  if (typeof window === "undefined") return DEFAULT_SUBMIT_LIST_FILTERS;
+  try {
+    return parseStoredSubmitFilters(
+      window.sessionStorage.getItem(FILTER_STORAGE_KEY)
+    );
+  } catch {
+    return DEFAULT_SUBMIT_LIST_FILTERS;
+  }
+};
+
+const inputClassName =
+  "h-10 rounded-lg border border-synergy-light-grey bg-white text-sm text-gray-700 shadow-sm focus:border-synergy-light-blue focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30";
 
 export const SubmitList = (props: SubmitListProps) => {
   const user = useUser();
@@ -36,9 +59,30 @@ export const SubmitList = (props: SubmitListProps) => {
     useDeleteSubmitMutation();
 
   const [deletedAssetId, setDeletedAssetId] = useState<string | null>(null);
-  const [selectedStatusFilter, setSelectedStatusFilter] =
-    useState<string>("all");
+  const [filters, setFilters] =
+    useState<SubmitListFilters>(readStoredFilters);
   const [isStatusFilterOpen, setIsStatusFilterOpen] = useState(false);
+  const selectedStatusFilter = filters.status;
+
+  const setFilter = (key: keyof SubmitListFilters, value: string) =>
+    setFilters((previous) => ({ ...previous, [key]: value }));
+  const setSelectedStatusFilter = (status: string) =>
+    setFilter("status", status);
+  const resetFilters = () => {
+    setFilters(DEFAULT_SUBMIT_LIST_FILTERS);
+    setIsStatusFilterOpen(false);
+  };
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(
+        FILTER_STORAGE_KEY,
+        JSON.stringify(filters)
+      );
+    } catch {
+      // Storage can be unavailable (private mode); filters then reset on reload.
+    }
+  }, [filters]);
 
   const questionElementsRaw = messages.LandingPage.ContactUs.Funnel.questions;
   const questionElementKeys = Object.keys(questionElementsRaw);
@@ -64,13 +108,8 @@ export const SubmitList = (props: SubmitListProps) => {
       },
       {}
     ),
-    status: {
-      code: "default_status",
-      message: "In Bearbeitung",
-      color: "CornflowerBlue",
-    },
-    // Admin-created projects are private: visible to admins and members only.
-    visibility: "private",
+    // No status and no visibility: the status is the current step (none
+    // yet), and an Anfrage is only ever seen by its participants.
     emailAddress:
       user?.user?.primaryEmailAddress?.emailAddress || "office@synergie.cc",
   });
@@ -82,8 +121,6 @@ export const SubmitList = (props: SubmitListProps) => {
       title: "",
     });
   };
-
-  console.log("submits", submits);
 
   const submitItems = useMemo(
     () => (Array.isArray(submits.data) ? submits.data : []),
@@ -105,10 +142,11 @@ export const SubmitList = (props: SubmitListProps) => {
         return;
       }
 
+      const view = getSubmitStatusView(item);
       statusMap.set(key, {
         key,
-        message: item?.status?.message || "Ohne Status",
-        color: item?.status?.color || "#9CA3AF",
+        message: view.label,
+        color: view.color,
         count: 1,
       });
     });
@@ -118,51 +156,38 @@ export const SubmitList = (props: SubmitListProps) => {
     );
   }, [submitItems]);
 
-  const filteredSubmits = useMemo(() => {
-    if (selectedStatusFilter === "all") {
-      return submitItems;
-    }
+  const serviceFacets = useMemo(
+    () => buildServiceFacets(submitItems),
+    [submitItems]
+  );
 
-    return submitItems.filter(
-      (item: any) => getSubmitStatusFilterKey(item) === selectedStatusFilter
-    );
-  }, [selectedStatusFilter, submitItems]);
+  const filteredSubmits = useMemo(
+    () => filterSubmits(submitItems, filters),
+    [filters, submitItems]
+  );
+
+  const isFiltered = hasActiveSubmitFilters(filters);
 
   const activeStatusFilter = statusFilters.find(
     (statusFilter) => statusFilter.key === selectedStatusFilter
   );
 
+  // A status filter kept from before may no longer exist (the status is now
+  // the current step, or nobody has this status any more): show everything
+  // instead of an empty list.
+  const isUnknownStatusFilter =
+    submitItems.length > 0 &&
+    selectedStatusFilter !== "all" &&
+    !activeStatusFilter;
+  useEffect(() => {
+    if (isUnknownStatusFilter) {
+      setFilters((previous) => ({ ...previous, status: "all" }));
+    }
+  }, [isUnknownStatusFilter]);
+
   const getSubmitFallbackLabel = (item: any, fallbackIndex: number) =>
     submitItems.findIndex((submitItem: any) => submitItem._id === item._id) +
       1 || fallbackIndex + 1;
-
-  /**
-   * Look up a form's input value by its form uid across all questions of a
-   * submit. The address form (`submit-form-textarea-address`) used to live under
-   * the `interested-products` question but was moved to its own
-   * `project-address` question. Searching by form uid (which is unchanged) makes
-   * both the old and the new submit configs resolve correctly.
-   */
-  const getSubmitFormInputValueByUid = (item: any, formUid: string): string => {
-    const questions = Object.values(
-      (item?.data ?? {}) as Record<string, { form?: Record<string, any> }>
-    );
-
-    for (const question of questions) {
-      const form = Object.values(
-        (question?.form ?? {}) as Record<
-          string,
-          { uid?: string; selected?: { inputValue?: string } }
-        >
-      ).find((formEntry) => formEntry?.uid === formUid);
-
-      if (form?.selected?.inputValue) {
-        return form.selected.inputValue;
-      }
-    }
-
-    return "";
-  };
 
   if (error) {
     return (
@@ -195,8 +220,25 @@ export const SubmitList = (props: SubmitListProps) => {
 
   return (
     <div className="flex flex-col gap-2 p-4 mt-12">
+      {/* Anträge auf Zugriff, for whoever may decide them. */}
+      <AccessRequestsCard className="mb-2" />
       <div className="relative mb-2 flex flex-col items-start gap-2">
-        <div className="flex max-w-full flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2">
+          <label className="relative flex min-w-[16rem] flex-1 items-center">
+            <span className="sr-only">Anfragen durchsuchen</span>
+            <Search
+              className="pointer-events-none absolute left-3 h-4 w-4 text-gray-400"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={filters.query}
+              onChange={(event) => setFilter("query", event.target.value)}
+              placeholder="Suchen: Name, E-Mail, Telefon, Adresse, Projekt"
+              maxLength={200}
+              className={`${inputClassName} w-full pl-9 pr-3`}
+            />
+          </label>
           <div
             className={`inline-flex max-w-full overflow-hidden rounded-lg border shadow-sm transition-colors ${
               selectedStatusFilter === "all"
@@ -255,7 +297,83 @@ export const SubmitList = (props: SubmitListProps) => {
               </button>
             )}
           </div>
+
+          {(serviceFacets.length > 0 || filters.service !== "all") && (
+            <label className="flex min-w-0 max-w-full items-center">
+              <span className="sr-only">Nach Leistung filtern</span>
+              <select
+                value={filters.service}
+                onChange={(event) => setFilter("service", event.target.value)}
+                className={`${inputClassName} max-w-full py-0 pl-3 pr-8 ${
+                  filters.service === "all"
+                    ? ""
+                    : "border-synergy-light-blue ring-1 ring-synergy-light-blue"
+                }`}
+              >
+                <option value="all">Alle Leistungen</option>
+                {filters.service !== "all" &&
+                  !serviceFacets.some((group) =>
+                    group.options.some(
+                      (option) => option.key === filters.service
+                    )
+                  ) && (
+                    <option value={filters.service}>
+                      Gewählte Leistung (kommt nicht mehr vor)
+                    </option>
+                  )}
+                {serviceFacets.map((group) => (
+                  <optgroup key={group.group} label={group.group}>
+                    {group.options.map((option) => (
+                      <option key={option.key} value={option.key}>
+                        {option.label} ({option.count})
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
+            <label className="flex items-center gap-1">
+              <span>Eingang von</span>
+              <input
+                type="date"
+                value={filters.from}
+                max={filters.to || undefined}
+                onChange={(event) => setFilter("from", event.target.value)}
+                className={`${inputClassName} px-2`}
+              />
+            </label>
+            <label className="flex items-center gap-1">
+              <span>bis</span>
+              <input
+                type="date"
+                value={filters.to}
+                min={filters.from || undefined}
+                onChange={(event) => setFilter("to", event.target.value)}
+                className={`${inputClassName} px-2`}
+              />
+            </label>
+          </div>
+
+          {isFiltered && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm font-medium text-synergy-light-blue transition-colors hover:bg-synergy-light-grey focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+              Alle Filter zurücksetzen
+            </button>
+          )}
         </div>
+
+        {isFiltered && (
+          <p className="text-xs text-gray-500" aria-live="polite">
+            {filteredSubmits.length} von {submitItems.length} Anfragen
+          </p>
+        )}
 
         {isStatusFilterOpen && (
           <div
@@ -362,22 +480,20 @@ export const SubmitList = (props: SubmitListProps) => {
           </div>
           <div>
             <p className="font-semibold text-gray-900">
-              {selectedStatusFilter === "all"
+              {!isFiltered || submitItems.length === 0
                 ? "Noch keine Anfragen vorhanden."
-                : "Keine Anfragen mit diesem Status."}
+                : "Keine Anfragen passen zu den gewählten Filtern."}
             </p>
-            {selectedStatusFilter !== "all" && (
+            {isFiltered && submitItems.length > 0 && (
               <p className="mt-1 text-sm text-gray-500">
-                {activeStatusFilter
-                  ? `${activeStatusFilter.message} ist aktuell nicht in der Liste sichtbar.`
-                  : "Der ausgewählte Status ist aktuell nicht in der Liste sichtbar."}
+                Ändern Sie die Suche oder setzen Sie die Filter zurück.
               </p>
             )}
           </div>
-          {selectedStatusFilter !== "all" && (
+          {isFiltered && (
             <button
               type="button"
-              onClick={() => setSelectedStatusFilter("all")}
+              onClick={resetFilters}
               className="inline-flex items-center gap-1 rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-synergy-light-blue/90 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -413,17 +529,15 @@ export const SubmitList = (props: SubmitListProps) => {
                     )}
                   </p>
                 </div>
-                {data?.status && (
-                  <div className="flex items-center gap-2 mt-2">
-                    <div
-                      className="w-4 h-4 rounded-full"
-                      style={{ backgroundColor: data.status?.color }}
-                    ></div>
-                    <p className="text-sm font-medium">
-                      Status: {data?.status?.message}
-                    </p>
-                  </div>
-                )}
+                <div className="flex items-center gap-2 mt-2">
+                  <div
+                    className="w-4 h-4 rounded-full"
+                    style={{ backgroundColor: getSubmitStatusView(data).color }}
+                  ></div>
+                  <p className="text-sm font-medium">
+                    Status: {getSubmitStatusView(data).label}
+                  </p>
+                </div>
                 {/* {Object.values(submits.data[0].data[questionKey].form).map(
             (form: any) => {
               return (

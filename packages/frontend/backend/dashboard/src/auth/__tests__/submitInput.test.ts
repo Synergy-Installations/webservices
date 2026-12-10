@@ -1,0 +1,327 @@
+import { describe, it, expect } from "vitest";
+import {
+  MAX_FILES_PER_ITEM,
+  MAX_MESSAGE_LENGTH,
+  pickAssetInput,
+  pickContentAccess,
+  pickContentFields,
+  pickMessageInput,
+  pickSubmitUpdate,
+  sanitizeMembers,
+  sanitizeStoredFile,
+  sanitizeStoredFiles,
+  splitContentFields,
+  toObjectIdString,
+} from "../submitInput";
+
+const ID = "64b7f0c2a1b2c3d4e5f60718";
+const OTHER_ID = "64b7f0c2a1b2c3d4e5f60719";
+
+describe("toObjectIdString", () => {
+  it("accepts ids, ObjectId-like values and populated documents", () => {
+    expect(toObjectIdString(ID)).toBe(ID);
+    expect(toObjectIdString(ID.toUpperCase())).toBe(ID);
+    expect(toObjectIdString({ toString: () => ID })).toBe(ID);
+    expect(toObjectIdString({ _id: ID, firstName: "Max" })).toBe(ID);
+  });
+
+  it("handles objects whose _id points at themselves (mongoose ObjectId)", () => {
+    const objectId: { _id?: unknown; toString: () => string } = {
+      toString: () => ID,
+    };
+    objectId._id = objectId;
+    expect(toObjectIdString(objectId)).toBe(ID);
+  });
+
+  it("rejects everything else", () => {
+    for (const value of [null, undefined, "", "default", 42, {}, [], "x".repeat(24)]) {
+      expect(toObjectIdString(value)).toBeNull();
+    }
+    let nested: unknown = ID;
+    for (let i = 0; i < 10; i++) nested = { _id: nested };
+    expect(toObjectIdString(nested)).toBeNull();
+  });
+});
+
+describe("sanitizeStoredFile", () => {
+  it("keeps the known file fields", () => {
+    const file = sanitizeStoredFile({
+      name: "plan.pdf",
+      filePath: "user-upload/dashboard/plan.pdf",
+      size: 1234,
+      type: "application/pdf",
+      status: "uploaded",
+      createdAt: "2026-12-08T10:00:00.000Z",
+      evil: { $where: "1" },
+    });
+    expect(file).toEqual({
+      name: "plan.pdf",
+      filePath: "user-upload/dashboard/plan.pdf",
+      size: 1234,
+      type: "application/pdf",
+      status: "uploaded",
+      createdAt: new Date("2026-12-08T10:00:00.000Z"),
+    });
+  });
+
+  it("drops files without name or path and bad values", () => {
+    expect(sanitizeStoredFile({ name: "a" })).toBeNull();
+    expect(sanitizeStoredFile("plan.pdf")).toBeNull();
+    expect(
+      sanitizeStoredFile({ name: "a", filePath: "b", size: -1, createdAt: "nope" })
+    ).toEqual({ name: "a", filePath: "b" });
+  });
+
+  it("caps the number of files", () => {
+    const many = Array.from({ length: MAX_FILES_PER_ITEM + 5 }, (_, i) => ({
+      name: `f${i}`,
+      filePath: `p${i}`,
+    }));
+    expect(sanitizeStoredFiles(many)).toHaveLength(MAX_FILES_PER_ITEM);
+    expect(sanitizeStoredFiles("nope")).toEqual([]);
+  });
+});
+
+describe("pickMessageInput", () => {
+  it("takes text and files, never sender or ids", () => {
+    expect(
+      pickMessageInput({
+        message: "Hallo",
+        assets: [{ name: "a", filePath: "b" }],
+        sentByUserId: OTHER_ID,
+        submitId: OTHER_ID,
+        chatId: OTHER_ID,
+      })
+    ).toEqual({ message: "Hallo", assets: [{ name: "a", filePath: "b" }] });
+  });
+
+  it("needs text and caps its length", () => {
+    expect(pickMessageInput({ message: "   " })).toBeNull();
+    expect(pickMessageInput({ assets: [] })).toBeNull();
+    expect(pickMessageInput(null)).toBeNull();
+    const long = pickMessageInput({ message: "x".repeat(MAX_MESSAGE_LENGTH + 10) });
+    expect(long?.message).toHaveLength(MAX_MESSAGE_LENGTH);
+  });
+});
+
+describe("pickAssetInput", () => {
+  it("takes the file and an optional description", () => {
+    expect(
+      pickAssetInput({
+        asset: { name: "a", filePath: "b" },
+        description: "Foto",
+        createdByUserId: OTHER_ID,
+        vaultId: OTHER_ID,
+      })
+    ).toEqual({ asset: { name: "a", filePath: "b" }, description: "Foto" });
+    expect(pickAssetInput({ asset: { name: "a" } })).toBeNull();
+  });
+});
+
+describe("pickContentFields", () => {
+  it("chats and vaults: title, text and position only", () => {
+    expect(
+      pickContentFields(
+        {
+          title: "Fragen",
+          description: "Text",
+          order: 2,
+          submitId: OTHER_ID,
+          visibility: "public",
+          members: [],
+          _id: OTHER_ID,
+        },
+        "chats"
+      )
+    ).toEqual({ title: "Fragen", description: "Text", order: 2 });
+    expect(pickContentFields({ description: { rich: true } }, "vaults")).toEqual({});
+  });
+
+  it("steps also keep rich text, status badge and files", () => {
+    expect(
+      pickContentFields(
+        {
+          title: "Montage",
+          description: { type: "doc" },
+          status: { message: "Offen", code: "open", color: "red", extra: 1 },
+          assets: [{ name: "a", filePath: "b" }, { name: "x" }],
+          submitId: OTHER_ID,
+        },
+        "steps"
+      )
+    ).toEqual({
+      title: "Montage",
+      description: { type: "doc" },
+      status: { message: "Offen", code: "open", color: "red" },
+      assets: [{ name: "a", filePath: "b" }],
+    });
+  });
+});
+
+describe("sanitizeMembers", () => {
+  it("keeps valid users with known rights, once each", () => {
+    const members = sanitizeMembers([
+      { userUid: ID, userAuthId: "user_1", rights: ["read", "write", "admin", "read"] },
+      { userUid: { _id: ID }, rights: ["assignRights"] },
+      { userUid: "default", rights: ["read"] },
+      { userUid: OTHER_ID, rights: ["write:chats"], modifiedAt: "2026-12-01" },
+      "nope",
+    ]);
+    expect(members).toHaveLength(2);
+    expect(members[0]).toMatchObject({
+      userUid: ID,
+      userAuthId: "user_1",
+      rights: ["read", "write"],
+    });
+    expect(members[0].modifiedAt).toBeInstanceOf(Date);
+    expect(members[1]).toMatchObject({
+      userUid: OTHER_ID,
+      rights: ["write:chats"],
+      modifiedAt: new Date("2026-12-01"),
+    });
+  });
+});
+
+describe("pickContentAccess", () => {
+  it("only public / private and cleaned members", () => {
+    expect(pickContentAccess({ visibility: "everyone" })).toEqual({});
+    expect(
+      pickContentAccess({
+        visibility: "public",
+        members: [{ userUid: ID, rights: ["read"] }],
+      })
+    ).toMatchObject({
+      visibility: "public",
+      members: [{ userUid: ID, rights: ["read"] }],
+    });
+  });
+
+  it("step rights: nested, old write kept, unknown dropped", () => {
+    const access = pickContentAccess({
+      members: [
+        { userUid: ID, rights: ["edit", "bogus"] },
+        { userUid: OTHER_ID, rights: ["read", "write"] },
+      ],
+    });
+    expect(access.members?.map((member) => member.rights)).toEqual([
+      ["read", "messages", "documents", "edit"],
+      ["read", "write"],
+    ]);
+  });
+
+  it("the Anfrage itself keeps its own rights", () => {
+    expect(
+      sanitizeMembers([{ userUid: ID, rights: ["read", "edit", "write"] }])[0]
+        .rights
+    ).toEqual(["read", "write"]);
+  });
+});
+
+describe("splitContentFields", () => {
+  it("files need Dokumente, the rest Bearbeiten", () => {
+    expect(
+      splitContentFields({ title: "Elektro", order: 2, assets: [] })
+    ).toEqual({
+      edit: { title: "Elektro", order: 2 },
+      documents: { assets: [] },
+    });
+    expect(splitContentFields({ title: "x" })).toEqual({
+      edit: { title: "x" },
+      documents: {},
+    });
+  });
+});
+
+describe("pickSubmitUpdate", () => {
+  const none = { all: false, status: false, members: false, content: false };
+  const body = {
+    _id: OTHER_ID,
+    createdAt: "2020-01-01",
+    title: "Neu",
+    data: { submit: { form: {} } },
+    status: { message: "Fertig", code: "done", color: "green" },
+    visibility: "public",
+    members: [{ userUid: ID, rights: ["read", "write", "bogus"] }],
+    emailAddress: "fremd@example.at",
+  };
+
+  it("admins: everything except fixed fields, members cleaned", () => {
+    const update = pickSubmitUpdate(body, { ...none, all: true });
+    expect(update).not.toHaveProperty("_id");
+    expect(update).not.toHaveProperty("createdAt");
+    expect(update).toMatchObject({
+      title: "Neu",
+      emailAddress: "fremd@example.at",
+      members: [{ userUid: ID, rights: ["read", "write"] }],
+    });
+  });
+
+  it("nobody makes an Anfrage public, not even an admin", () => {
+    expect(pickSubmitUpdate(body, { ...none, all: true })).not.toHaveProperty(
+      "visibility"
+    );
+    expect(
+      pickSubmitUpdate(body, {
+        all: false,
+        status: true,
+        members: true,
+        content: true,
+      })
+    ).not.toHaveProperty("visibility");
+  });
+
+  it("the customer: answers, title and members — never e-mail, status or visibility", () => {
+    const update = pickSubmitUpdate(body, { ...none, content: true, members: true });
+    expect(Object.keys(update).sort()).toEqual(["data", "members", "title"]);
+  });
+
+  it("each right only unlocks its own fields", () => {
+    expect(
+      pickSubmitUpdate(
+        { ...body, currentStepId: OTHER_ID },
+        { ...none, status: true }
+      )
+    ).toEqual({ currentStepId: OTHER_ID });
+    expect(pickSubmitUpdate(body, none)).toEqual({});
+  });
+
+  it("the old free-text status is gone: nobody writes it, not even an admin", () => {
+    expect(pickSubmitUpdate(body, { ...none, status: true })).toEqual({});
+    expect(pickSubmitUpdate(body, { ...none, all: true })).not.toHaveProperty(
+      "status"
+    );
+  });
+
+  it("current step: same right as the status, null clears it", () => {
+    expect(
+      pickSubmitUpdate({ currentStepId: OTHER_ID }, { ...none, status: true })
+    ).toEqual({ currentStepId: OTHER_ID });
+    expect(
+      pickSubmitUpdate({ currentStepId: null }, { ...none, status: true })
+    ).toEqual({ currentStepId: null });
+    expect(
+      pickSubmitUpdate({ currentStepId: OTHER_ID }, { ...none, all: true })
+    ).toEqual({ currentStepId: OTHER_ID });
+    // The customer (content, members) cannot set it.
+    expect(
+      pickSubmitUpdate(
+        { currentStepId: OTHER_ID },
+        { ...none, content: true, members: true }
+      )
+    ).toEqual({});
+  });
+
+  it("current step: anything but an id or null is ignored, also for admins", () => {
+    for (const currentStepId of ["nope", 42, { $gt: "" }, undefined]) {
+      expect(
+        pickSubmitUpdate({ currentStepId }, { ...none, status: true })
+      ).toEqual({});
+      expect(
+        pickSubmitUpdate({ currentStepId }, { ...none, all: true })
+      ).toEqual({});
+    }
+    expect(
+      pickSubmitUpdate({ currentStep: { title: "x" } }, { ...none, all: true })
+    ).toEqual({});
+  });
+});

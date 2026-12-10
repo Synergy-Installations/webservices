@@ -1,279 +1,146 @@
-import { MessageInterface } from "@com.synergy/frontend-backend-dashboard/message";
-import mongoose from "mongoose";
 import Chat from "../../../db/models/chat";
-import { MembersRightsPopulatedUserOrigin } from "../../../db/utils/types/members";
 import Submit from "../../../db/models/submit";
 import Step from "../../../db/models/step";
 import Message from "../../../db/models/message";
-import nodemailer from "nodemailer";
+import User from "../../../db/models/user";
+import type { MemberAccessShape } from "../../../auth/access";
+import { personLabel, submitHeading } from "../../../auth/invitations";
+import {
+  dashboardLinks,
+  messageRecipientIds,
+} from "../../../auth/participants";
+import { toObjectIdString } from "../../../auth/submitInput";
+import { buildMessageMail } from "./messageMail";
+import { sendDashboardMailEach } from "./sendDashboardMail";
 
-interface SendMessageNotificationParams {
-  params: {
-    submitId?: mongoose.Types.ObjectId;
-    stepId?: mongoose.Types.ObjectId;
-    chatId?: mongoose.Types.ObjectId;
+/** How many earlier messages the mail shows. */
+const EARLIER_MESSAGES = 5;
+
+export interface SendMessageNotificationInput {
+  /** Where the request came from (`req.nextUrl.origin`), for the link. */
+  origin: string;
+  locale: string;
+  submitId: string;
+  /** The step or the chat the message was posted in (one of them). */
+  stepId?: string;
+  chatId?: string;
+  message: {
+    _id?: unknown;
+    message: string;
+    sentByUserId?: unknown;
   };
-  newMessage: MessageInterface;
 }
 
+interface NamedUser {
+  _id: unknown;
+  firstName?: string | null;
+  lastName?: string | null;
+  emailAddress?: string | null;
+  createdUserAuthId?: string | null;
+}
+
+/**
+ * Mails the participants of a step or chat about a new message: its members
+ * who may read it and, for public ones, the members of the Anfrage who may
+ * read it (`messageRecipientIds`) — never the sender. Only people with an
+ * account: who has not signed up yet gets the invitation first. One mail
+ * per person, so nobody sees the others' addresses. "Jetzt antworten"
+ * opens the chat of the step or the chat group on the site the message was
+ * sent from.
+ */
 export const sendMessageNotification = async (
-  props: SendMessageNotificationParams
-) => {
-  const {
-    params: { submitId, stepId, chatId },
-    newMessage,
-  } = props;
+  input: SendMessageNotificationInput
+): Promise<{ sent: number; failed: number }> => {
+  const nothing = { sent: 0, failed: 0 };
+  const isStep = !!input.stepId;
+  const placeId = input.stepId ?? input.chatId;
+  if (!placeId) return nothing;
 
-  let sendToUsers: MembersRightsPopulatedUserOrigin[] = [];
-  let emailTitle: string = "";
-  let emailDescription: string = "";
+  const placeModel = isStep ? Step : Chat;
+  const [place, submit] = await Promise.all([
+    placeModel
+      .findOne(
+        { _id: placeId, submitId: input.submitId },
+        "title visibility members"
+      )
+      .lean<{
+        title?: string | null;
+        visibility?: string;
+        members?: MemberAccessShape[];
+      }>(),
+    Submit.findById(input.submitId, "title data members").lean<{
+      title?: string | null;
+      data?: unknown;
+      members?: MemberAccessShape[];
+    }>(),
+  ]);
+  if (!place || !submit) return nothing;
 
-  if (chatId !== undefined) {
-    const chat = await Chat.findById(chatId)
-      .populate({
-        path: "members",
-        populate: {
-          path: "userUid",
-          model: "User",
-          select: "firstName lastName emailAddress",
-        },
-      })
-      .sort({ createdAt: 1 })
-      .exec();
+  const senderId = toObjectIdString(input.message.sentByUserId);
+  const recipientIds = messageRecipientIds({
+    content: place,
+    submitMembers: submit.members,
+    senderDbUserId: senderId,
+  });
+  if (!recipientIds.length) return nothing;
 
-    emailTitle = chat?.title;
-    emailDescription = `Sie haben eine neue Nachricht in der Chatgruppe "${chat?.title}" erhalten, weil Sie Mitglied dieser Gruppe oder Projekt sind.`;
-
-    if (chat?.members) {
-      chat.members.forEach((member: any) => {
-        const user = member.userUid;
-        if (
-          !sendToUsers.some(
-            (existingUser) =>
-              existingUser._id.toString() === user._id.toString()
-          )
-        ) {
-          sendToUsers.push({
-            _id: user._id,
-            firstName: user.firstName as string,
-            lastName: user.lastName as string,
-            emailAddress: user.emailAddress as string,
-            from: "Chat",
-          } as MembersRightsPopulatedUserOrigin);
-        }
-      });
-    }
-
-    console.log("chat visibility", chat?.visibility);
-    if (chat?.visibility === "public") {
-      const submit = await Submit.findById(submitId)
-        .select(["_id", "members", "status", "visibility"])
-        .populate({
-          path: "members",
-          populate: {
-            path: "userUid",
-            model: "User",
-            select: "firstName lastName emailAddress",
-          },
-        })
-        .sort({ createdAt: 1 })
-        .exec();
-
-      if (submit?.members) {
-        submit.members.forEach((member: any) => {
-          const user = member.userUid;
-          if (
-            !sendToUsers.some(
-              (existingUser) =>
-                existingUser._id.toString() === user._id.toString()
-            )
-          ) {
-            sendToUsers.push({
-              _id: user._id,
-              firstName: user.firstName as string,
-              lastName: user.lastName as string,
-              emailAddress: user.emailAddress as string,
-              from: "Submit",
-            } as MembersRightsPopulatedUserOrigin);
-          }
-        });
-      }
-    }
-  } else if (stepId !== undefined) {
-    const step = await Step.findById(chatId)
-      .populate({
-        path: "members",
-        populate: {
-          path: "userUid",
-          model: "User",
-          select: "firstName lastName emailAddress",
-        },
-      })
-      .sort({ createdAt: 1 })
-      .exec();
-
-    emailTitle = step?.title;
-    emailDescription = `Sie haben eine neue Nachricht in dem Schritt ${step?.title} erhalten, weil Sie ein Mitglied des Schrittes oder dem Projekt sind.`;
-
-    if (step?.members) {
-      step.members.forEach((member: any) => {
-        const user = member.userUid;
-        if (
-          !sendToUsers.some(
-            (existingUser) =>
-              existingUser._id.toString() === user._id.toString()
-          )
-        ) {
-          sendToUsers.push({
-            _id: user._id,
-            firstName: user.firstName as string,
-            lastName: user.lastName as string,
-            emailAddress: user.emailAddress as string,
-            from: "Step",
-          } as MembersRightsPopulatedUserOrigin);
-        }
-      });
-    }
-
-    if (step?.visibility === "public") {
-      const submit = await Submit.findById(submitId)
-        .select(["_id", "members", "status", "visibility"])
-        .populate({
-          path: "members",
-          populate: {
-            path: "userUid",
-            model: "User",
-            select: "firstName lastName emailAddress",
-          },
-        })
-        .sort({ createdAt: 1 })
-        .exec();
-
-      if (submit?.members) {
-        submit.members.forEach((member: any) => {
-          const user = member.userUid;
-          if (
-            !sendToUsers.some(
-              (existingUser) =>
-                existingUser._id.toString() === user._id.toString()
-            )
-          ) {
-            sendToUsers.push({
-              _id: user._id,
-              firstName: user.firstName as string,
-              lastName: user.lastName as string,
-              emailAddress: user.emailAddress as string,
-              from: "Submit",
-            } as MembersRightsPopulatedUserOrigin);
-          }
-        });
-      }
-    }
-  }
-
-  if (sendToUsers.length !== 0) {
-    const messages = await Message.find({
-      [chatId ? "chatId" : "stepId"]: chatId ? chatId : stepId,
+  const [recipients, sender, earlier] = await Promise.all([
+    User.find(
+      { _id: { $in: recipientIds } },
+      "emailAddress createdUserAuthId"
+    ).lean<NamedUser[]>(),
+    senderId
+      ? User.findById(
+          senderId,
+          "firstName lastName emailAddress"
+        ).lean<NamedUser>()
+      : null,
+    Message.find({
+      [isStep ? "stepId" : "chatId"]: placeId,
+      ...(input.message._id ? { _id: { $ne: input.message._id } } : {}),
     })
-      .populate("sentByUserId", "firstName lastName emailAddress")
       .sort({ createdAt: -1 })
-      .limit(10)
-      .exec();
+      .limit(EARLIER_MESSAGES)
+      .populate("sentByUserId", "firstName lastName emailAddress")
+      .lean<
+        {
+          message?: string;
+          createdAt?: Date;
+          sentByUserId?: NamedUser | null;
+        }[]
+      >(),
+  ]);
 
-    // console.log("messages", messages, "newMessage", newMessage);
+  const addresses = Array.from(
+    new Set(
+      recipients
+        .filter((user) => !!user.createdUserAuthId && !!user.emailAddress)
+        .map((user) => String(user.emailAddress).trim().toLowerCase())
+    )
+  );
+  if (!addresses.length) return nothing;
 
-    // console.log(
-    //   "process.env.SMTP_HOST",
-    //   process.env.SMTP_HOST,
-    //   process.env.SMTP_PORT,
-    //   parseInt(process.env.SMTP_PORT || "587", 10),
-    //   process.env.SMTP_REQUIRE_TLS === "true",
-    //   process.env.SMTP_USER
-    // );
+  const links = dashboardLinks({
+    origin: input.origin,
+    locale: input.locale,
+    submitId: input.submitId,
+  });
+  const mail = buildMessageMail({
+    place: isStep ? "step" : "chat",
+    placeTitle: place.title ?? "",
+    projectName: submitHeading(submit),
+    senderName: personLabel(sender),
+    message: input.message.message,
+    earlier: earlier.map((entry) => ({
+      senderName: personLabel(entry.sentByUserId),
+      createdAt: entry.createdAt ?? "",
+      message: entry.message ?? "",
+    })),
+    replyUrl: isStep ? links.stepChatUrl(placeId) : links.chatUrl(placeId),
+  });
 
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || "smtp.office365.com",
-      port: parseInt(process.env.SMTP_PORT || "587", 10),
-      // secureConnection: false,
-      secure: process.env.SMTP_SECURE === "true", // true for 465, false for other ports
-      requireTLS: process.env.SMTP_REQUIRE_TLS === "true",
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASSWORD,
-      },
-      tls: {
-        rejectUnauthorized: process.env.SMTP_TLS_REJECT_UNAUTHORIZED === "true",
-      },
-    });
-
-    // Wrap in an async IIFE so we can use await.
-    await (async () => {
-      const info = await transporter.sendMail({
-        from: '"Michael Riegler" <office@synergie.cc>',
-        to: sendToUsers.map((user) => user.emailAddress).join(", "),
-        subject: "Neue Nachricht auf Synergiemontagen erhalten",
-        text: `"${messages[0].message}" von ${
-          messages[0].sentByUserId?.firstName ||
-          messages[0].sentByUserId?.lastName
-            ? `${messages[0].sentByUserId?.firstName || ""} ${messages[0].sentByUserId?.lastName || ""}`.trim()
-            : "Unbekannter Benutzer"
-        } gesendet.`, // plain‑text body
-        html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
-      <div style="text-align: center; margin-bottom: 20px;">
-      <img src="https://synergy-webservices-assets.b-cdn.net/frontend/landingPage/icons/Flyer%20Synergie%20B2C%20v1.svg" alt="Projekt-Logo" style="max-width: 300px; margin-bottom: 10px;" />
-      <h1 style="font-size: 24px; font-weight: bold; margin: 0;">${emailTitle}</h1>
-      <p style="font-size: 14px; color: #555;">${emailDescription}</p>
-      </div>
-      <div style="margin-bottom: 20px;">
-      <h2 style="font-size: 20px; font-weight: bold; color: #333;">Hallo, Sie haben eine neue Nachricht erhalten.</h2>
-      <div style="background-color: #e6f7ff; padding: 15px; border-radius: 8px; border: 1px solid #91d5ff; margin-top: 10px;">
-      <span style="font-size: 14px; font-weight: bold; color: #1890ff;">${
-        messages[0].sentByUserId?.firstName ||
-        messages[0].sentByUserId?.lastName
-          ? `${messages[0].sentByUserId?.firstName || ""} ${messages[0].sentByUserId?.lastName || ""}`.trim()
-          : "Unbekannter Benutzer"
-      }<span style="background-color: #1890ff; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-left: 5px;">NEU</span></span>
-      <p style="font-size: 14px; color: #333; margin: 10px 0;">${messages[0].message}</p>
-      </div>
-      </div>
-      <div style="text-align: center; margin-bottom: 20px;">
-      <a href="${chatId !== undefined ? `https://synergiemontagen.eco/dashboard/submit/${submitId}/chats/${chatId}/messages` : `https://synergiemontagen.eco/dashboard/submit/${submitId}/steps/${stepId}/chat`}" style="display: inline-block; background-color: #1890ff; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-size: 16px;">Jetzt antworten</a>
-      </div>
-      <div style="margin-bottom: 20px;">
-      <h3 style="font-size: 18px; font-weight: bold; color: #333;">Ältere Nachrichten</h3>
-      <ul style="list-style: none; padding: 0; margin: 0;">
-      ${messages
-        .slice(1) // Exclude the first message
-        .map(
-          (msg) => `
-      <li style="margin-bottom: 10px; padding: 10px; border-bottom: 1px solid #ddd;">
-      <span style="font-weight: bold; color: #333;">${
-        msg.sentByUserId?.firstName || msg.sentByUserId?.lastName
-          ? `${msg.sentByUserId?.firstName || ""} ${msg.sentByUserId?.lastName || ""}`.trim()
-          : "Unbekannter Benutzer"
-      }</span>
-      <span style="font-size: 12px; color: #999; margin-left: 10px;">${new Date(msg.createdAt).toLocaleString("de-DE")}</span>
-      <p style="font-size: 14px; color: #555; margin: 5px 0;">${msg.message}</p>
-      </li>
-      `
-        )
-        .join("")}
-      </ul>
-      </div>
-      <div style="text-align: center; font-size: 12px; color: #999; margin-top: 20px;">
-      <p>Bitte antworten Sie nicht auf diese E-Mail, nutzen Sie den Button oben.</p>
-      <p>&copy; ${new Date().getFullYear()} Synergie.cc - Alle Rechte vorbehalten.</p>
-      </div>
-      </div>
-      `,
-      });
-
-      console.log("Message sent:", info.messageId);
-    })();
-  }
-
-  // console.log("sendToUsers", sendToUsers);
+  const result = await sendDashboardMailEach(addresses, mail);
+  return { sent: result.sent.length, failed: result.failed.length };
 };
 
 export default sendMessageNotification;

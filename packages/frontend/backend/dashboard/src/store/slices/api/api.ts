@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery, retry } from "@reduxjs/toolkit/query/react";
 import { RootState } from "@com.synergy/frontend-backend-dashboard/store";
+import { maxRetriesFrom, shouldRetryRequest } from "./retryPolicy";
 
 // Create our baseQuery instance
 const baseQuery = fetchBaseQuery({
@@ -14,7 +15,12 @@ const baseQuery = fetchBaseQuery({
   },
 });
 
-const baseQueryWithRetry = retry(baseQuery, { maxRetries: 6 });
+// Network and server errors are repeated, "no access" or "not found" are not
+// (see retryPolicy.ts). `extraOptions: { maxRetries }` still works.
+const baseQueryWithRetry = retry(baseQuery, {
+  retryCondition: (error, _args, { attempt, extraOptions }) =>
+    shouldRetryRequest(error, attempt, maxRetriesFrom(extraOptions)),
+});
 
 /**
  * Create a base API to inject endpoints into elsewhere.
@@ -55,6 +61,7 @@ export const api = createApi({
     "TeamApplications",
     "MontageUsers",
     "CalendarSync",
+    "AccessRequests",
   ],
   /**
    * This api has endpoints injected in adjacent files,

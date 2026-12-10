@@ -29,7 +29,7 @@ export async function GET(
   const { searchParams } = new URL(req.url);
   const stepId = searchParams.get("stepId");
 
-  // Nothing without a login, not even from a public Anfrage.
+  // Nothing without a login.
   const { userId } = getAuth(req);
   if (!userId) {
     return NextResponse.json(

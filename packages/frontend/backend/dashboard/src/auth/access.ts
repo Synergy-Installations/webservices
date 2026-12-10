@@ -247,10 +247,10 @@ export async function canReadContent(
 /**
  * Mongo filter for the steps, chats or vaults of a readable Submit when
  * `canReadAllSubmitContent` is false: public parts plus parts the user is a
- * member of with read right, by Clerk id or by Mongo user id. Logged-out
- * visitors (public Submit) only get public parts — a member clause is never
- * built for a missing id, because `{ userAuthId: undefined }` would match
- * members that have no userAuthId.
+ * member of with read right, by Clerk id or by Mongo user id. Without an id
+ * only public parts — a member clause is never built for a missing id,
+ * because `{ userAuthId: undefined }` would match members that have no
+ * userAuthId.
  *
  * Members are stored in a free-form array, so a Mongo user id may be a
  * string or an ObjectId: pass `toObjectId` (the routes use mongoose's
@@ -576,8 +576,6 @@ export interface SubmitUpdateRights {
   all: boolean;
   /** Status — "Anfrage-Status ändern" ("all:status"). */
   status: boolean;
-  /** Public / private — "Projekte anlegen" ("submit:*"). */
-  visibility: boolean;
   /**
    * Members and their rights — full admins and members with "assignRights"
    * (`canManageSubmitMembers`). The customer no longer: only the project's
@@ -627,7 +625,6 @@ export function getSubmitUpdateRights(
   return {
     all,
     status: all || hasAnyRight(ctx.accessRights, ["all:status"]),
-    visibility: all || hasAnyRight(ctx.accessRights, ["submit:*"]),
     members: canManageSubmitMembers(ctx, submit),
     content: all || isOwner || rights.includes("write"),
   };
@@ -635,6 +632,7 @@ export function getSubmitUpdateRights(
 
 /** Minimal Submit shape needed for read checks. */
 export interface SubmitAccessShape {
+  /** Stored on old Anfragen; grants nothing (see canReadSubmit). */
   visibility?: string;
   emailAddress?: string;
   members?: { userAuthId?: string; userUid?: unknown; rights?: string[] }[];
@@ -642,8 +640,9 @@ export interface SubmitAccessShape {
 
 /**
  * May the user read this Submit (and therefore see its Montagetermin)?
- * Admins / "all:submits" / Montage-admins, public submits, members with read
- * rights, and the customer whose e-mail address the Submit was sent from.
+ * Admins / "all:submits" / Montage-admins, members with read rights, and the
+ * customer whose e-mail address the Submit was sent from. An Anfrage is
+ * never public: a stored `visibility: "public"` opens it to nobody else.
  * `emailAddresses` is only consulted as a last resort (pass a lazy getter so
  * the Clerk lookup is skipped for admins and members).
  */
@@ -654,7 +653,6 @@ export async function canReadSubmit(
 ): Promise<boolean> {
   if (ctx.isMontageAdmin) return true;
   if (hasAnyRight(ctx.accessRights, ["all:*", "all:submits"])) return true;
-  if (submit.visibility === "public") return true;
 
   const isMember = (submit.members ?? []).some(
     (m) =>

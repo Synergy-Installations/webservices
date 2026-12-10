@@ -141,6 +141,20 @@ describe("canReadSubmit", () => {
       await canReadSubmit(monteur, { emailAddress: "x@y.at" }, async () => [])
     ).toBe(false);
   });
+
+  it("an Anfrage is never public: a stored public visibility opens nothing", async () => {
+    const old = { visibility: "public", emailAddress: "x@y.at" };
+    expect(await canReadSubmit(ctx(), old, async () => [])).toBe(false);
+    const monteur = ctx({ montageTeamId: "t1", montageTeamExists: true });
+    expect(await canReadSubmit(monteur, old, async () => [])).toBe(false);
+    // Members and the customer still read it.
+    const withMember = {
+      ...old,
+      members: [{ userAuthId: "user_1", rights: ["read"] }],
+    };
+    expect(await canReadSubmit(ctx(), withMember, noEmails)).toBe(true);
+    expect(await canReadSubmit(ctx(), old, async () => ["x@y.at"])).toBe(true);
+  });
 });
 
 describe("canReadAllSubmitContent", () => {
@@ -622,7 +636,7 @@ describe("canReadContent", () => {
   const no = async () => false;
 
   it("logged-out visitors read nothing, not even public parts", async () => {
-    // Even if the Anfrage itself is public.
+    // Even if the Anfrage were readable.
     expect(await canReadContent(null, part("public"), "steps", yes)).toBe(
       false
     );
@@ -713,21 +727,20 @@ describe("canManageContentAccess", () => {
 });
 
 describe("getSubmitUpdateRights", () => {
-  const none = { all: false, status: false, visibility: false, members: false, content: false };
+  const none = { all: false, status: false, members: false, content: false };
 
   it("admins may change everything", () => {
     expect(getSubmitUpdateRights(ctx({ accessRights: ["all:*"] }), {}, false)).toEqual({
-      all: true, status: true, visibility: true, members: true, content: true,
+      all: true, status: true, members: true, content: true,
     });
   });
 
-  it("status and visibility follow their dashboard rights", () => {
+  it("status follows its dashboard right; nobody changes the visibility", () => {
     expect(getSubmitUpdateRights(ctx({ accessRights: ["all:status"] }), {}, false)).toEqual({
       ...none, status: true,
     });
-    expect(getSubmitUpdateRights(ctx({ accessRights: ["submit:*"] }), {}, false)).toEqual({
-      ...none, visibility: true,
-    });
+    // "Projekte anlegen" used to switch an Anfrage to public; that is gone.
+    expect(getSubmitUpdateRights(ctx({ accessRights: ["submit:*"] }), {}, false)).toEqual(none);
   });
 
   it("the customer may change answers only, not members, status or visibility", () => {

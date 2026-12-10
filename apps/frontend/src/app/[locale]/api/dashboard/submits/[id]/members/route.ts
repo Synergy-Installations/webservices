@@ -11,10 +11,8 @@ import {
   canManageSubmitMembers,
   canReadAllSubmitContent,
   canReadSubmit,
-  canSearchUsers,
   ContentAccessShape,
   isReadableContent,
-  memberRightsFor,
   SubmitAccessShape,
   SubmitContentKind,
 } from "@com.synergy/frontend-backend-dashboard/access";
@@ -30,8 +28,9 @@ type Params = { params: { id: string } };
  * is a member of the Anfrage itself (`isProjectMember`) or its customer
  * (`isCustomer`): only they can be given steps. Says who has not signed up
  * yet ("Eingeladen, noch nicht angemeldet") and, for those who manage the
- * members, when the last invitation went out. E-mail addresses only for
- * the office and the participants, not for visitors of a public project.
+ * members, when the last invitation went out. Only participants, the
+ * customer and the office read an Anfrage (it is never public), so all of
+ * them see the e-mail addresses.
  */
 export async function GET(req: NextRequest, { params }: Params) {
   const { id: submitId } = params;
@@ -82,18 +81,11 @@ export async function GET(req: NextRequest, { params }: Params) {
       }
     }
 
-    const showEmails =
-      submit.visibility !== "public" ||
-      canSearchUsers(ctx) ||
-      memberRightsFor(submit.members, ctx).length > 0;
     const showInvitations = canManageSubmitMembers(ctx, submit);
 
     // The customer takes part too: the user with the e-mail address of the
     // Anfrage (from the form, or their account). Steps can be given to them.
-    // Not for visitors of a public project.
-    const customerId = showEmails
-      ? await findCustomerId(submit.emailAddress)
-      : null;
+    const customerId = await findCustomerId(submit.emailAddress);
     if (customerId) ids.add(customerId);
 
     const users = await User.find(
@@ -130,7 +122,7 @@ export async function GET(req: NextRequest, { params }: Params) {
             _id: id,
             firstName: user.firstName ?? null,
             lastName: user.lastName ?? null,
-            ...(showEmails ? { emailAddress: user.emailAddress ?? null } : {}),
+            emailAddress: user.emailAddress ?? null,
             hasAccount,
             /** Member of the Anfrage itself (can be given steps). */
             isProjectMember: projectMemberIds.has(id),

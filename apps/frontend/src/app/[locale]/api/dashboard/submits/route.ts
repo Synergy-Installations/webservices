@@ -83,7 +83,7 @@ export async function GET(req: NextRequest) {
  * Create an inquiry. Unauthenticated on purpose (the website funnel), so only
  * the inquiry's own content is accepted — never `members`, ids or timestamps,
  * which previously let anyone create a Submit with themselves as member.
- * `visibility` may only be set by users who may create projects.
+ * Never `visibility` either: an Anfrage is never public (see canReadSubmit).
  */
 export async function POST(req: NextRequest) {
   await dbConnect();
@@ -98,17 +98,6 @@ export async function POST(req: NextRequest) {
         ? { status: body.status }
         : {}),
     };
-
-    const { userId } = getAuth(req);
-    if (userId && body?.visibility !== undefined) {
-      const ctx = await getAccessContextForUserId(userId);
-      if (
-        ctx.accessRights.includes("all:*") ||
-        ctx.accessRights.includes("submit:*")
-      ) {
-        data.visibility = body.visibility === "public" ? "public" : "private";
-      }
-    }
 
     const item = await Submit.create(data);
     return new Response(JSON.stringify({ success: true, data: item }), {

@@ -87,6 +87,8 @@
     "./MontageteamAntrag": "./src/dashboard/montagekalender/MontageteamAntrag.tsx",
     "./MontageVerwaltung": "./src/dashboard/montagekalender/MontageVerwaltung.tsx",
     "./AuditLogList": "./src/dashboard/audit/AuditLogList.tsx",
+    "./SubmitAccessGate": "./src/dashboard/accessRequests/SubmitAccessGate.tsx",
+    "./AccessRequestsCard": "./src/dashboard/accessRequests/AccessRequestsCard.tsx",
     "./CreateElements": "./src/shared/funnel/utils/CreateElements.tsx",
     "./DefaultFunnel": "./src/shared/funnel/DefaultFunnel.tsx",
     "./DashboardDefaultLayout": "./src/dashboard/shared/layout/DefaultLayout.tsx",

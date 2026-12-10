@@ -10,6 +10,7 @@ import { useUser } from "@clerk/nextjs";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useMessages } from "next-intl";
 import { createQuestionElement } from "../../shared/funnel/utils/CreateElements";
+import { AccessRequestsCard } from "../accessRequests/AccessRequestsCard";
 import {
   DEFAULT_SUBMIT_LIST_FILTERS,
   buildServiceFacets,
@@ -219,6 +220,8 @@ export const SubmitList = (props: SubmitListProps) => {
 
   return (
     <div className="flex flex-col gap-2 p-4 mt-12">
+      {/* Anträge auf Zugriff, for whoever may decide them. */}
+      <AccessRequestsCard className="mb-2" />
       <div className="relative mb-2 flex flex-col items-start gap-2">
         <div className="flex w-full flex-wrap items-center gap-2">
           <label className="relative flex min-w-[16rem] flex-1 items-center">

@@ -1,78 +1,67 @@
+import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
-import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { clerkClient, getAuth } from "@clerk/nextjs/server";
-import { MessageInterface } from "@com.synergy/frontend-backend-dashboard/message";
-import User from "@com.synergy/frontend-backend-dashboard/user";
-import Message from "@com.synergy/frontend-backend-dashboard/message";
-import Step from "@com.synergy/frontend-backend-dashboard/step";
+import { getAuth } from "@clerk/nextjs/server";
 import Chat from "@com.synergy/frontend-backend-dashboard/chat";
-import { getAccessContextForUserId } from "../../../../_auth";
+import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { SubmitAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
+import { userCanReadContent } from "../../../../_auth";
+import { updateSubmitContent } from "../../../../_submitWrite";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string; chatId: string } }
 ) {
   const { id: submitId, chatId } = params;
+  if (!isValidObjectId(submitId) || !isValidObjectId(chatId)) {
+    return NextResponse.json(
+      { success: false, error: "Not found" },
+      { status: 404 }
+    );
+  }
+  // Nothing without a login.
   const { userId } = getAuth(req);
-
-  // if (!userId) {
-  //   return NextResponse.json(
-  //     { success: false, error: "Unauthorized" },
-  //     { status: 401 }
-  //   );
-  // }
+  if (!userId) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
 
   await dbConnect();
 
   try {
-    // const dbSubmit = await Submit.findById(
-    //   submitId,
-    //   "emailAddress members visibility"
-    // ).exec();
-
+    const submit = await Submit.findById(
+      submitId,
+      "emailAddress members visibility"
+    ).lean<SubmitAccessShape>();
     const chat = await Chat.findOne({
       _id: chatId,
       submitId,
     }).exec();
-
-    if (
-      chat?.visibility === "public" ||
-      chat?.members?.some(
-        (right: any) =>
-          right.userAuthId === userId && right.rights.includes("read")
-      )
-    ) {
+    if (!submit || !chat) {
       return NextResponse.json(
-        {
-          success: true,
-          data: { chat },
-        },
-        { status: 200 }
+        { success: false, error: "Not found" },
+        { status: 404 }
       );
-    } else if (userId) {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const accessRights = (await getAccessContextForUserId(user.id))
-        .accessRights;
+    }
 
-      if (
-        accessRights?.includes("all:*") ||
-        accessRights?.includes("all:chats")
-      ) {
-        return NextResponse.json(
-          {
-            success: true,
-            data: { chat },
-          },
-          { status: 200 }
-        );
-      }
+    // Members of the chat, admins and "all:submits" (they see every chat in
+    // the list, so they may open each); a public chat only for those who may
+    // read the Anfrage.
+    if (!(await userCanReadContent(userId, submit, chat, "chats"))) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized or not enough rights" },
+        { status: 401 }
+      );
     }
 
     return NextResponse.json(
-      { success: false, error: "Unauthorized or not enough rights" },
-      { status: 401 }
+      {
+        success: true,
+        data: { chat },
+      },
+      { status: 200 }
     );
   } catch (error) {
     console.error(error);
@@ -176,82 +165,9 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: { id: string; chatId: string } }
 ) {
-  const { id: submitId, chatId } = params;
-
-  const { userId } = getAuth(req); // Get the authenticated user's ID from the session
-
-  if (!userId) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  }
-
-  const client = await clerkClient();
-  const user = await client.users.getUser(userId);
-
-  await dbConnect();
-
-  try {
-    const body = await req.json();
-    const accessRights = (await getAccessContextForUserId(user.id))
-      .accessRights;
-
-    // User has all access rights
-    if (
-      accessRights?.includes("all:*") ||
-      accessRights?.includes("all:chats")
-    ) {
-      const chat = await Chat.findByIdAndUpdate(
-        chatId,
-        { ...body },
-        {
-          runValidators: true,
-        }
-      );
-
-      if (!chat) {
-        return NextResponse.json(
-          { success: false, data: chat },
-          { status: 400 }
-        );
-      }
-      return NextResponse.json({ success: true, data: chat }, { status: 200 });
-    }
-
-    const dbSubmit = await Submit.findById(submitId, "emailAddress").exec();
-
-    // Otherwise, check if the user requesting the update is the same as the one who created the submit
-    if (
-      dbSubmit.visibility === "public" ||
-      dbSubmit.members
-        .find((right: any) => right.userAuthId === userId)
-        .rights.includes("write:chats")
-    ) {
-      const chat = await Chat.findByIdAndUpdate(
-        chatId,
-        { ...body },
-        {
-          runValidators: true,
-        }
-      );
-
-      if (!chat) {
-        return NextResponse.json(
-          { success: false, data: chat },
-          { status: 400 }
-        );
-      }
-      return NextResponse.json({ success: true, data: chat }, { status: 200 });
-    }
-  } catch (error) {
-    return NextResponse.json({ success: false, error: error }, { status: 400 });
-  }
+  // Bound to the Submit of the URL; only the fields this user may change
+  // (see updateSubmitContent).
+  return updateSubmitContent(req, params.id, params.chatId, Chat, "chats");
 }
 
 // export async function DELETE(

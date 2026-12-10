@@ -1,0 +1,455 @@
+import type { Model } from "mongoose";
+import { NextRequest } from "next/server";
+import { getAuth } from "@clerk/nextjs/server";
+import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import Step from "@com.synergy/frontend-backend-dashboard/step";
+import User from "@com.synergy/frontend-backend-dashboard/user";
+import {
+  AccessContext,
+  canDoInContent,
+  canManageContentAccess,
+  canWriteAllSubmitContent,
+  canWriteSubmit,
+  ContentAccessShape,
+  ContentAction,
+  creatorContentRights,
+  MemberAccessShape,
+  SubmitAccessShape,
+  SubmitContentKind,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  addedMemberIds,
+  idsOutsideProject,
+} from "@com.synergy/frontend-backend-dashboard/participants";
+import {
+  pickContentAccess,
+  pickContentFields,
+  splitContentFields,
+  StoredMember,
+  SubmitContentPart,
+  toObjectIdString,
+} from "@com.synergy/frontend-backend-dashboard/submitInput";
+import type { AuditEntityType } from "@com.synergy/frontend-backend-dashboard/audit";
+import {
+  getAccessContextForUserId,
+  getClerkEmailAddresses,
+  json,
+} from "./_auth";
+import { recordAudit, setWithAudit } from "./_audit";
+import { linkLocale } from "./_invitations";
+import { findCustomerId } from "./_memberAccounts";
+import { sendStepAssignmentMails } from "./_stepAssignments";
+
+/**
+ * Shared checks for every route that writes into a Submit (the Submit
+ * itself, steps, chats, vaults, messages, files). The rules live in
+ * `@com.synergy/frontend-backend-dashboard/access` and are unit-tested there.
+ *
+ * Every write is bound to the ids in the URL: the step, chat, vault or file
+ * must belong to the Submit of the URL, and Submit, sender and parent ids
+ * are set here, never taken from the request body.
+ */
+
+export const unauthorized = () =>
+  json({ success: false, error: "Unauthorized" }, 401);
+export const forbidden = (error = "Unauthorized or not enough rights") =>
+  json({ success: false, error }, 403);
+export const notFound = () => json({ success: false, error: "Not found" }, 404);
+/** 403 text when a message with files lacks "Dokumente". */
+export const NO_DOCUMENTS_RIGHT =
+  "Zum Anhängen von Dateien fehlt das Recht „Dokumente“.";
+export const badRequest = (error = "Invalid request") =>
+  json({ success: false, error }, 400);
+
+/**
+ * Logs the error and answers without its details (before, routes sent the
+ * raw error object, including database internals, to the browser).
+ */
+export function failed(error: unknown): Response {
+  console.error(error);
+  const name = (error as { name?: unknown } | null)?.name;
+  return name === "ValidationError" || name === "CastError"
+    ? badRequest()
+    : json({ success: false, error: "Server error" }, 500);
+}
+
+export async function readJsonBody(req: NextRequest): Promise<unknown> {
+  try {
+    return await req.json();
+  } catch {
+    return null;
+  }
+}
+
+export interface SubmitWriteGate {
+  ctx: AccessContext;
+  submitId: string;
+  submit: SubmitAccessShape;
+  /** Verified e-mail addresses of the user (Clerk), loaded once on demand. */
+  getEmailAddresses: () => Promise<string[]>;
+  /** `canWriteSubmit` for this user and Submit, computed once per kind. */
+  mayWriteSubmit: (kind: SubmitContentKind) => Promise<boolean>;
+}
+
+/**
+ * Logged in, every id a valid ObjectId, and the Submit from the URL exists.
+ * Anything else ends the request with 401 or 404.
+ */
+export async function openSubmitForWrite(
+  req: NextRequest,
+  submitId: string,
+  otherIds: string[] = []
+): Promise<SubmitWriteGate | { error: Response }> {
+  const { userId } = getAuth(req);
+  if (!userId) return { error: unauthorized() };
+  if (![submitId, ...otherIds].every((id) => toObjectIdString(id) !== null)) {
+    return { error: notFound() };
+  }
+
+  await dbConnect();
+  const submit = await Submit.findById(
+    submitId,
+    "emailAddress visibility members"
+  ).lean<SubmitAccessShape>();
+  if (!submit) return { error: notFound() };
+
+  const ctx = await getAccessContextForUserId(userId);
+  let emailAddresses: Promise<string[]> | null = null;
+  const getEmailAddresses = () => {
+    if (!emailAddresses) emailAddresses = getClerkEmailAddresses(userId);
+    return emailAddresses;
+  };
+  const writeChecks = new Map<SubmitContentKind, Promise<boolean>>();
+  const mayWriteSubmit = (kind: SubmitContentKind) => {
+    let check = writeChecks.get(kind);
+    if (!check) {
+      check = canWriteSubmit(ctx, submit, kind, getEmailAddresses);
+      writeChecks.set(kind, check);
+    }
+    return check;
+  };
+
+  return { ctx, submitId, submit, getEmailAddresses, mayWriteSubmit };
+}
+
+/**
+ * `canDoInContent` with this request's lazy Submit check: post messages,
+ * upload files or edit a step, chat or vault.
+ */
+export function mayDoInContent(
+  gate: SubmitWriteGate,
+  content: ContentAccessShape | null | undefined,
+  action: ContentAction,
+  kind: SubmitContentKind
+): Promise<boolean> {
+  return canDoInContent(gate.ctx, content, action, kind, () =>
+    gate.mayWriteSubmit(kind)
+  );
+}
+
+/**
+ * Sets each member's `userAuthId` from the account of its `userUid` and drops
+ * members whose user does not exist, so no entry can pair one user's id with
+ * another user's login.
+ */
+export async function attachAccountIds(
+  members: StoredMember[]
+): Promise<StoredMember[]> {
+  if (!members.length) return members;
+  const users = await User.find(
+    { _id: { $in: members.map((member) => member.userUid) } },
+    "createdUserAuthId"
+  ).lean<{ _id: unknown; createdUserAuthId?: string | null }[]>();
+  const accountByUser = new Map(
+    users.map((user) => [String(user._id), user.createdUserAuthId ?? null])
+  );
+  return members
+    .filter((member) => accountByUser.has(member.userUid))
+    .map(({ userUid, rights, modifiedAt }) => {
+      const account = accountByUser.get(userUid);
+      return account
+        ? { userUid, userAuthId: account, rights, modifiedAt }
+        : { userUid, rights, modifiedAt };
+    });
+}
+
+/**
+ * Visibility and members for a new step, chat or vault. The creator always
+ * takes part (and so gets the mails of its chat), with the rights of
+ * `creatorContentRights`. Admins (and the old per-kind rights) may add
+ * further members right away. Everyone else may choose public or private and
+ * is the only member; "Rechte zuteilen" only for who may hand out rights in
+ * the Submit, so the customer cannot share it with others.
+ */
+export async function initialContentAccess(
+  gate: SubmitWriteGate,
+  body: unknown,
+  kind: SubmitContentKind
+): Promise<
+  | { visibility: "public" | "private"; members: StoredMember[] }
+  | { error: Response }
+> {
+  const sent = pickContentAccess(body);
+  const visibility = sent.visibility ?? "private";
+  const creator: StoredMember[] = gate.ctx.dbUserId
+    ? [
+        {
+          userUid: gate.ctx.dbUserId,
+          userAuthId: gate.ctx.userId,
+          rights: creatorContentRights(gate.ctx, gate.submit),
+          modifiedAt: new Date(),
+        },
+      ]
+    : [];
+  if (canWriteAllSubmitContent(gate.ctx, kind)) {
+    const members = (await attachAccountIds(sent.members ?? [])).filter(
+      (member) => member.userUid !== gate.ctx.dbUserId
+    );
+    if (await addsOutsiders(gate, [], members)) {
+      return { error: badRequest(NOT_IN_PROJECT) };
+    }
+    return { visibility, members: [...creator, ...members] };
+  }
+  return { visibility, members: creator };
+}
+
+/**
+ * The changes a user may make to an existing step, chat or vault: title,
+ * description, status and order with "Bearbeiten" (edit), the files of a
+ * step with "Dokumente", visibility and members for those who manage
+ * access. Fields the user may not change are dropped (the step page sends
+ * the title along when files are saved). Ends with 403 if the user may do
+ * none of it.
+ */
+export async function buildContentUpdate(
+  gate: SubmitWriteGate,
+  content: ContentAccessShape,
+  body: unknown,
+  kind: SubmitContentKind,
+  part: SubmitContentPart
+): Promise<{ update: Record<string, unknown> } | { error: Response }> {
+  const mayEdit = await mayDoInContent(gate, content, "edit", kind);
+  const mayUpload =
+    part === "steps" &&
+    (mayEdit || (await mayDoInContent(gate, content, "documents", kind)));
+  const mayManage = canManageContentAccess(gate.ctx, content, kind);
+  if (!mayEdit && !mayUpload && !mayManage) return { error: forbidden() };
+
+  const fields = splitContentFields(pickContentFields(body, part));
+  const update: Record<string, unknown> = {
+    ...(mayEdit ? fields.edit : {}),
+    ...(mayUpload ? fields.documents : {}),
+  };
+  if (mayManage) {
+    const access = pickContentAccess(body);
+    if (access.visibility) update.visibility = access.visibility;
+    if (access.members) {
+      const members = await attachAccountIds(access.members);
+      if (await addsOutsiders(gate, content.members, members)) {
+        return { error: badRequest(NOT_IN_PROJECT) };
+      }
+      update.members = members;
+    }
+  }
+  // Only title, text, status or order sent, without "Bearbeiten": say so
+  // instead of answering "saved" for a change that did not happen.
+  if (!Object.keys(update).length && Object.keys(fields.edit).length) {
+    return { error: forbidden(NO_EDIT_RIGHT) };
+  }
+  return { update };
+}
+
+/** 403 text when title, text, status or order change without the right. */
+export const NO_EDIT_RIGHT =
+  "Zum Ändern von Titel, Beschreibung, Status und Reihenfolge fehlt das Recht „Bearbeiten“.";
+
+/** 400 text when someone outside the project gets a step, chat or vault. */
+export const NOT_IN_PROJECT =
+  "Nur Teilnehmer des Projekts können zugewiesen werden. Wer fehlt, wird zuerst bei „Mitglieder“ eingeladen.";
+
+/**
+ * Does the new member list add someone who is not part of the project (see
+ * idsOutsideProject)? Members already listed stay. Looks up the customer
+ * only when someone was added.
+ */
+async function addsOutsiders(
+  gate: SubmitWriteGate,
+  before: MemberAccessShape[] | null | undefined,
+  after: StoredMember[]
+): Promise<boolean> {
+  const added = addedMemberIds(before, after);
+  if (!added.length) return false;
+  const outside = idsOutsideProject(added, {
+    submitMembers: gate.submit.members,
+    customerId: await findCustomerId(gate.submit.emailAddress),
+    assignedByDbUserId: gate.ctx.dbUserId,
+  });
+  return outside.length > 0;
+}
+
+/** Change-log entity of each part of a Submit. */
+const CONTENT_ENTITY: Record<SubmitContentPart, AuditEntityType> = {
+  steps: "step",
+  chats: "chat",
+  vaults: "vault",
+};
+
+/**
+ * POST for a new step, chat or vault: needs `canWriteSubmit`; only title,
+ * text, position (and a step's status and files) come from the body.
+ */
+export async function createSubmitContent(
+  req: NextRequest,
+  submitId: string,
+  model: Model<any>,
+  part: SubmitContentPart,
+  locale?: string
+): Promise<Response> {
+  const gate = await openSubmitForWrite(req, submitId);
+  if ("error" in gate) return gate.error;
+
+  try {
+    if (!(await gate.mayWriteSubmit(part))) return forbidden();
+
+    const body = await readJsonBody(req);
+    // Chats and vaults may hang below a step of this Submit; steps may not.
+    const step =
+      part === "steps"
+        ? { stepId: null }
+        : await resolveStepId(req, body, gate.submitId);
+    if ("error" in step) return step.error;
+
+    const access = await initialContentAccess(gate, body, part);
+    if ("error" in access) return access.error;
+    const content = await model.create({
+      ...pickContentFields(body, part),
+      ...access,
+      submitId: gate.submitId,
+      ...(step.stepId ? { stepId: step.stepId } : {}),
+    });
+    // Who was given access to the new step, chat or vault (Freigaben).
+    await recordAudit(
+      gate.ctx,
+      {
+        entityType: CONTENT_ENTITY[part],
+        entityId: String(content._id),
+        submitId: gate.submitId,
+      },
+      "create",
+      null,
+      access
+    );
+    // Who is given the new step right away gets a mail (not its creator).
+    if (part === "steps") {
+      await sendStepAssignmentMails({
+        origin: req.nextUrl.origin,
+        locale: linkLocale(locale),
+        submitId: gate.submitId,
+        stepId: String(content._id),
+        before: [],
+        after: access.members,
+        assignedByDbUserId: gate.ctx.dbUserId,
+      });
+    }
+    return json({ success: true, data: content }, 201);
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+/**
+ * PUT for a step, chat or vault of the Submit in the URL (`buildContentUpdate`
+ * decides which fields the user may change). Before, the id was not checked
+ * against the Submit, so rights on one Submit allowed changes in another.
+ */
+export async function updateSubmitContent(
+  req: NextRequest,
+  submitId: string,
+  contentId: string,
+  model: Model<any>,
+  part: SubmitContentPart,
+  locale?: string
+): Promise<Response> {
+  const gate = await openSubmitForWrite(req, submitId, [contentId]);
+  if ("error" in gate) return gate.error;
+
+  try {
+    const filter = { _id: contentId, submitId: gate.submitId };
+    const content = await model
+      .findOne(filter, "visibility members")
+      .lean<ContentAccessShape>();
+    if (!content) return notFound();
+    const membersBefore = content.members ?? [];
+
+    const result = await buildContentUpdate(
+      gate,
+      content,
+      await readJsonBody(req),
+      part,
+      part
+    );
+    if ("error" in result) return result.error;
+
+    // Visibility and members go into the change log.
+    if (
+      Object.keys(result.update).length &&
+      !(await setWithAudit(model, filter, result.update, gate.ctx, {
+        entityType: CONTENT_ENTITY[part],
+        entityId: contentId,
+        submitId: gate.submitId,
+      }))
+    ) {
+      return notFound();
+    }
+    const updated = await model.findOne(filter);
+    if (!updated) return notFound();
+
+    // Who is new in a step gets a mail with the link to it.
+    if (part === "steps" && Array.isArray(result.update.members)) {
+      await sendStepAssignmentMails({
+        origin: req.nextUrl.origin,
+        locale: linkLocale(locale),
+        submitId: gate.submitId,
+        stepId: contentId,
+        before: membersBefore,
+        after: result.update.members as StoredMember[],
+        assignedByDbUserId: gate.ctx.dbUserId,
+      });
+    }
+    return json({ success: true, data: updated });
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+/**
+ * Step of a new chat or vault: from `?stepId=` (must be a step of this
+ * Submit, else 404) or, for older clients, from the body (ignored unless it
+ * is a step of this Submit).
+ */
+export async function resolveStepId(
+  req: NextRequest,
+  body: unknown,
+  submitId: string
+): Promise<{ stepId: string | null } | { error: Response }> {
+  const isStepOfSubmit = async (stepId: string) =>
+    !!(await Step.exists({ _id: stepId, submitId }));
+
+  const fromQuery = new URL(req.url).searchParams.get("stepId");
+  if (fromQuery) {
+    const stepId = toObjectIdString(fromQuery);
+    if (!stepId || !(await isStepOfSubmit(stepId))) {
+      return { error: notFound() };
+    }
+    return { stepId };
+  }
+  const fromBody =
+    body && typeof body === "object"
+      ? toObjectIdString((body as { stepId?: unknown }).stepId)
+      : null;
+  if (fromBody && (await isStepOfSubmit(fromBody))) {
+    return { stepId: fromBody };
+  }
+  return { stepId: null };
+}

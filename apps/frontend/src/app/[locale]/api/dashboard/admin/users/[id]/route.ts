@@ -7,6 +7,7 @@ import {
   normalizeAccessRights,
 } from "@com.synergy/frontend-backend-dashboard/access";
 import { requireUser, json } from "../../../_auth";
+import { setWithAudit } from "../../../_audit";
 
 /**
  * Change a user's rights / Montageteam. Body (both optional):
@@ -87,11 +88,18 @@ export async function PATCH(
     return json({ success: false, error: "nothing to update" }, 400);
   }
 
-  const user = await User.findByIdAndUpdate(
-    params.id,
-    { $set: update },
-    { new: true }
-  )
+  // Rights and Montageteam (and with them the role) go into the change log.
+  const found = await setWithAudit(
+    User,
+    { _id: params.id },
+    update,
+    ctx,
+    { entityType: "user", entityId: params.id },
+    { runValidators: false }
+  );
+  if (!found) return json({ success: false, error: "Not found" }, 404);
+
+  const user = await User.findById(params.id)
     .select({
       firstName: 1,
       lastName: 1,

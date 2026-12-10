@@ -5,13 +5,12 @@ import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { getAuth } from "@clerk/nextjs/server";
 import Asset from "@com.synergy/frontend-backend-dashboard/asset";
 import Vault from "@com.synergy/frontend-backend-dashboard/vault";
-import { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
-import { pickAssetInput } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import {
-  json,
-  userCanReadAllSubmitContent,
-  userCanReadContent,
-} from "../../../../../_auth";
+  ContentAccessShape,
+  SubmitAccessShape,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import { pickAssetInput } from "@com.synergy/frontend-backend-dashboard/submitInput";
+import { json, userCanReadContent } from "../../../../../_auth";
 import {
   badRequest,
   failed,
@@ -33,12 +32,22 @@ export async function GET(
       { status: 404 }
     );
   }
+  // Nothing without a login, not even from a public Anfrage.
   const { userId } = getAuth(req);
+  if (!userId) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
 
   await dbConnect();
 
   try {
-    const dbSubmit = await Submit.findById(submitId, "emailAddress").exec();
+    const dbSubmit = await Submit.findById(
+      submitId,
+      "emailAddress members visibility"
+    ).lean<SubmitAccessShape>();
     const vault = await Vault.findOne({
       _id: vaultId,
       submitId,
@@ -50,12 +59,10 @@ export async function GET(
       );
     }
 
-    // Same rule as for the document folder itself: public, member with read right, or
-    // admins and "all:submits" (before, "all:submits" got "Unauthorized").
-    if (
-      !(await userCanReadContent(vault, userId)) &&
-      !(await userCanReadAllSubmitContent(userId, "assets"))
-    ) {
+    // Same rule as for the document folder itself: members with read right,
+    // admins and "all:submits"; a public folder only for those who may read
+    // the Anfrage.
+    if (!(await userCanReadContent(userId, dbSubmit, vault, "assets"))) {
       return NextResponse.json(
         { success: false, error: "Unauthorized or not enough rights" },
         { status: 401 }

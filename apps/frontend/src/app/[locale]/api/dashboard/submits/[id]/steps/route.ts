@@ -26,7 +26,14 @@ export async function GET(
       { status: 404 }
     );
   }
+  // Nothing without a login, not even from a public Anfrage.
   const { userId } = getAuth(req);
+  if (!userId) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
 
   await dbConnect();
 
@@ -47,22 +54,17 @@ export async function GET(
     // submits and members by Clerk id — users with "all:submits", montage
     // admins and customers got "Unauthorized" for projects they could see in
     // the list.
-    let allowed = dbSubmit.visibility === "public";
-    if (userId) {
-      const ctx = await getAccessContextForUserId(userId);
-      if (canReadAllSubmitContent(ctx, "steps")) {
-        const steps = await Step.find({ submitId: id })
-          .sort({ order: 1 })
-          .exec();
-        return NextResponse.json(
-          { success: true, data: { steps } },
-          { status: 200 }
-        );
-      }
-      allowed = await canReadSubmit(ctx, dbSubmit, () =>
-        getClerkEmailAddresses(userId)
+    const ctx = await getAccessContextForUserId(userId);
+    if (canReadAllSubmitContent(ctx, "steps")) {
+      const steps = await Step.find({ submitId: id }).sort({ order: 1 }).exec();
+      return NextResponse.json(
+        { success: true, data: { steps } },
+        { status: 200 }
       );
     }
+    const allowed = await canReadSubmit(ctx, dbSubmit, () =>
+      getClerkEmailAddresses(userId)
+    );
 
     if (!allowed) {
       return NextResponse.json(

@@ -5,12 +5,13 @@ import User from "@com.synergy/frontend-backend-dashboard/user";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import {
   AccessContext,
-  canReadAllSubmitContent,
+  canReadContent,
+  canReadSubmit,
   ContentAccessShape,
   deriveAccess,
-  isReadableContent,
   normalizeAccessRights,
   readableContentFilter,
+  SubmitAccessShape,
   SubmitContentKind,
 } from "@com.synergy/frontend-backend-dashboard/access";
 import { linkMemberEntries, toObjectId } from "./_memberAccounts";
@@ -146,19 +147,6 @@ export async function getClerkEmailAddresses(
 }
 
 /**
- * `canReadAllSubmitContent` for a Clerk user id (admins and "all:submits");
- * logged-out visitors never have it. Loads the user's rights from MongoDB, so
- * call it only after the cheaper public / member check failed.
- */
-export async function userCanReadAllSubmitContent(
-  userId: string | null | undefined,
-  kind: SubmitContentKind
-): Promise<boolean> {
-  if (!userId) return false;
-  return canReadAllSubmitContent(await getAccessContextForUserId(userId), kind);
-}
-
-/**
  * Clerk id and Mongo user id of a logged-in user, for member checks
  * (members invited before they had an account are stored with their Mongo
  * user id). Null for logged-out visitors.
@@ -175,16 +163,22 @@ export async function getMemberIdentity(
 }
 
 /**
- * `isReadableContent` for a Clerk user id: public, member by Clerk id, else
- * member by Mongo user id (one extra lookup, only when needed).
+ * `canReadContent` for a logged-in Clerk user: may they open this step, chat
+ * or vault of `submit` (the Anfrage of the URL), or read its messages or
+ * files? Admins, "all:submits" and members of the part as before; a public
+ * part only if they may read the Anfrage (`canReadSubmit` — the e-mail lookup
+ * for the customer runs only then).
  */
 export async function userCanReadContent(
-  content: ContentAccessShape | null | undefined,
-  userId: string | null | undefined
+  userId: string,
+  submit: SubmitAccessShape,
+  content: ContentAccessShape,
+  kind: SubmitContentKind
 ): Promise<boolean> {
-  if (isReadableContent(content, userId)) return true;
-  if (!userId || !content) return false;
-  return isReadableContent(content, await getMemberIdentity(userId));
+  const ctx = await getAccessContextForUserId(userId);
+  return canReadContent(ctx, content, kind, () =>
+    canReadSubmit(ctx, submit, () => getClerkEmailAddresses(userId))
+  );
 }
 
 /** `readableContentFilter` for a Clerk user id (member by either id). */

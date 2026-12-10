@@ -5,13 +5,12 @@ import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { getAuth } from "@clerk/nextjs/server";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
-import { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
-import { pickMessageInput } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import {
-  json,
-  userCanReadAllSubmitContent,
-  userCanReadContent,
-} from "../../../../../_auth";
+  ContentAccessShape,
+  SubmitAccessShape,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import { pickMessageInput } from "@com.synergy/frontend-backend-dashboard/submitInput";
+import { json, userCanReadContent } from "../../../../../_auth";
 import {
   badRequest,
   failed,
@@ -36,12 +35,22 @@ export async function GET(
       { status: 404 }
     );
   }
+  // Nothing without a login, not even from a public Anfrage.
   const { userId } = getAuth(req);
+  if (!userId) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
 
   await dbConnect();
 
   try {
-    const dbSubmit = await Submit.findById(submitId, "emailAddress").exec();
+    const dbSubmit = await Submit.findById(
+      submitId,
+      "emailAddress members visibility"
+    ).lean<SubmitAccessShape>();
     const step = await Step.findOne({
       _id: stepId,
       submitId,
@@ -53,12 +62,9 @@ export async function GET(
       );
     }
 
-    // Same rule as for the step itself: public, member with read right, or
-    // admins and "all:submits" (before, "all:submits" got "Unauthorized").
-    if (
-      !(await userCanReadContent(step, userId)) &&
-      !(await userCanReadAllSubmitContent(userId, "messages"))
-    ) {
+    // Same rule as for the step itself: members with read right, admins and
+    // "all:submits"; a public step only for those who may read the Anfrage.
+    if (!(await userCanReadContent(userId, dbSubmit, step, "messages"))) {
       return NextResponse.json(
         { success: false, error: "Unauthorized or not enough rights" },
         { status: 401 }

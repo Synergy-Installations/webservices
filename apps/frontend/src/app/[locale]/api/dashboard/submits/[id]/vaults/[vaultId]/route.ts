@@ -3,10 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { getAuth } from "@clerk/nextjs/server";
 import Vault from "@com.synergy/frontend-backend-dashboard/vault";
-import {
-  userCanReadAllSubmitContent,
-  userCanReadContent,
-} from "../../../../_auth";
+import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { SubmitAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
+import { userCanReadContent } from "../../../../_auth";
 import { updateSubmitContent } from "../../../../_submitWrite";
 
 export async function GET(
@@ -20,29 +19,37 @@ export async function GET(
       { status: 404 }
     );
   }
+  // Nothing without a login, not even from a public Anfrage.
   const { userId } = getAuth(req);
+  if (!userId) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
 
   await dbConnect();
 
   try {
+    const submit = await Submit.findById(
+      submitId,
+      "emailAddress members visibility"
+    ).lean<SubmitAccessShape>();
     const vault = await Vault.findOne({
       _id: vaultId,
       submitId,
     }).exec();
-    if (!vault) {
+    if (!submit || !vault) {
       return NextResponse.json(
         { success: false, error: "Not found" },
         { status: 404 }
       );
     }
 
-    // Public document folders and document folders the user is a member of. Admins and
-    // "all:submits" see every one of them in the list, so they may open each
-    // (before, "all:submits" got "Unauthorized" here).
-    if (
-      !(await userCanReadContent(vault, userId)) &&
-      !(await userCanReadAllSubmitContent(userId, "vaults"))
-    ) {
+    // Members of the document folder, admins and "all:submits" (they see
+    // every folder in the list, so they may open each); a public folder only
+    // for those who may read the Anfrage.
+    if (!(await userCanReadContent(userId, submit, vault, "vaults"))) {
       return NextResponse.json(
         { success: false, error: "Unauthorized or not enough rights" },
         { status: 401 }

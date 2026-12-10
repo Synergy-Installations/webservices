@@ -5,6 +5,7 @@ import {
   canViewMontageCalendar,
   canReadSubmit,
   canReadAllSubmitContent,
+  canReadContent,
   isReadableContent,
   normalizeAccessRights,
   readableContentFilter,
@@ -609,6 +610,94 @@ describe("canDoInContent", () => {
     expect(
       await canDoInContent(ctx(), reader, "messages", "messages", never)
     ).toBe(false);
+  });
+});
+
+describe("canReadContent", () => {
+  const part = (visibility: string, rights: string[] = []) => ({
+    visibility,
+    members: rights.length ? [{ userAuthId: "user_1", rights }] : [],
+  });
+  const yes = async () => true;
+  const no = async () => false;
+
+  it("logged-out visitors read nothing, not even public parts", async () => {
+    // Even if the Anfrage itself is public.
+    expect(await canReadContent(null, part("public"), "steps", yes)).toBe(
+      false
+    );
+    expect(
+      await canReadContent(null, part("private", ["read"]), "messages", yes)
+    ).toBe(false);
+  });
+
+  it("admins and all:submits read every part, without the Anfrage check", async () => {
+    for (const accessRights of [["all:*"], ["all:submits"]]) {
+      expect(
+        await canReadContent(
+          ctx({ accessRights }),
+          part("private"),
+          "vaults",
+          never
+        )
+      ).toBe(true);
+    }
+  });
+
+  it("the old per-kind rights only count for their own kind", async () => {
+    const messages = ctx({ accessRights: ["all:messages"] });
+    expect(
+      await canReadContent(messages, part("private"), "messages", never)
+    ).toBe(true);
+    expect(await canReadContent(messages, part("private"), "assets", no)).toBe(
+      false
+    );
+  });
+
+  it("members with read right, by Clerk or Mongo id, without the Anfrage check", async () => {
+    expect(
+      await canReadContent(ctx(), part("private", ["read"]), "steps", never)
+    ).toBe(true);
+    const invited = {
+      visibility: "private",
+      members: [{ userUid: "db1", rights: ["read", "messages"] }],
+    };
+    expect(await canReadContent(ctx(), invited, "messages", never)).toBe(true);
+    expect(
+      await canReadContent(ctx(), part("private", ["write"]), "steps", never)
+    ).toBe(false);
+  });
+
+  it("public parts only for those who may read the Anfrage", async () => {
+    expect(await canReadContent(ctx(), part("public"), "steps", yes)).toBe(
+      true
+    );
+    // Before, a public step of a private Anfrage was open to every account.
+    expect(await canReadContent(ctx(), part("public"), "steps", no)).toBe(
+      false
+    );
+    const monteur = ctx({ montageTeamId: "t1", montageTeamExists: true });
+    expect(await canReadContent(monteur, part("public"), "messages", no)).toBe(
+      false
+    );
+  });
+
+  it("private parts stay closed to readers of the Anfrage who are no members", async () => {
+    expect(await canReadContent(ctx(), part("private"), "chats", never)).toBe(
+      false
+    );
+  });
+
+  it("missing parts are not readable", async () => {
+    expect(
+      await canReadContent(
+        ctx({ accessRights: ["all:*"] }),
+        null,
+        "steps",
+        never
+      )
+    ).toBe(false);
+    expect(await canReadContent(ctx(), undefined, "steps", never)).toBe(false);
   });
 });
 

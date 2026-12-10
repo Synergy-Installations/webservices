@@ -206,10 +206,11 @@ function identityOf(who: MemberIdentity): {
 }
 
 /**
- * Read check for one step, chat or vault for users without
- * `canReadAllSubmitContent`: public parts and parts the user is a member of
- * with read right — the same rule as `readableContentFilter`. Logged-out
- * visitors only get public parts (a member without ids never matches).
+ * Read check for one step, chat or vault *inside an Anfrage the user may
+ * read* (`canReadSubmit`), for users without `canReadAllSubmitContent`:
+ * public parts and parts the user is a member of with read right — the same
+ * rule as `readableContentFilter`. A member without ids never matches. To
+ * open one part by its id, use `canReadContent`: it also checks the Anfrage.
  */
 export function isReadableContent(
   content: ContentAccessShape | null | undefined,
@@ -218,6 +219,29 @@ export function isReadableContent(
   if (!content) return false;
   if (content.visibility === "public") return true;
   return memberRightsFor(content.members, identityOf(who)).includes("read");
+}
+
+/**
+ * May the user open this step, chat or vault by its id, or read its
+ * messages ("messages") or files ("assets")? Admins and "all:submits"
+ * (`canReadAllSubmitContent`) and members of the part with read right, as
+ * before. A public part only for those who may read the Anfrage itself:
+ * `mayReadSubmit` is a lazy `canReadSubmit`, so the e-mail lookup only runs
+ * for public parts. Before, only the part's own visibility counted, and a
+ * public part of a private Anfrage was open to everyone who knew its id.
+ * Logged-out visitors (`ctx` null) read nothing, not even public parts.
+ */
+export async function canReadContent(
+  ctx: AccessContext | null,
+  content: ContentAccessShape | null | undefined,
+  kind: SubmitContentKind,
+  mayReadSubmit: () => Promise<boolean>
+): Promise<boolean> {
+  if (!ctx || !content) return false;
+  if (canReadAllSubmitContent(ctx, kind)) return true;
+  if (memberRightsFor(content.members, ctx).includes("read")) return true;
+  if (content.visibility !== "public") return false;
+  return mayReadSubmit();
 }
 
 /**

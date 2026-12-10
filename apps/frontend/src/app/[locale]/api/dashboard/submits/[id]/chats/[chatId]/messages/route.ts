@@ -6,13 +6,12 @@ import { getAuth } from "@clerk/nextjs/server";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import sendMessageNotification from "@com.synergy/frontend-backend-dashboard/sendMessageNotification";
 import Chat from "@com.synergy/frontend-backend-dashboard/chat";
-import { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
-import { pickMessageInput } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import {
-  json,
-  userCanReadAllSubmitContent,
-  userCanReadContent,
-} from "../../../../../_auth";
+  ContentAccessShape,
+  SubmitAccessShape,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import { pickMessageInput } from "@com.synergy/frontend-backend-dashboard/submitInput";
+import { json, userCanReadContent } from "../../../../../_auth";
 import {
   badRequest,
   failed,
@@ -36,12 +35,22 @@ export async function GET(
       { status: 404 }
     );
   }
+  // Nothing without a login, not even from a public Anfrage.
   const { userId } = getAuth(req);
+  if (!userId) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
 
   await dbConnect();
 
   try {
-    const dbSubmit = await Submit.findById(submitId, "emailAddress").exec();
+    const dbSubmit = await Submit.findById(
+      submitId,
+      "emailAddress members visibility"
+    ).lean<SubmitAccessShape>();
     const chat = await Chat.findOne({
       _id: chatId,
       submitId,
@@ -53,12 +62,9 @@ export async function GET(
       );
     }
 
-    // Same rule as for the chat itself: public, member with read right, or
-    // admins and "all:submits" (before, "all:submits" got "Unauthorized").
-    if (
-      !(await userCanReadContent(chat, userId)) &&
-      !(await userCanReadAllSubmitContent(userId, "messages"))
-    ) {
+    // Same rule as for the chat itself: members with read right, admins and
+    // "all:submits"; a public chat only for those who may read the Anfrage.
+    if (!(await userCanReadContent(userId, dbSubmit, chat, "messages"))) {
       return NextResponse.json(
         { success: false, error: "Unauthorized or not enough rights" },
         { status: 401 }

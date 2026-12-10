@@ -40,6 +40,7 @@
     "./membersTypes": "./src/db/utils/types/members.ts",
     "./userApi": "./src/store/slices/api/user.ts",
     "./user": "./src/db/models/user.ts",
+    "./funnelUser": "./src/auth/funnelUser.ts",
     "./chat": "./src/db/models/chat.ts",
     "./chatApi": "./src/store/slices/api/chat.ts",
     "./step": "./src/db/models/step.ts",

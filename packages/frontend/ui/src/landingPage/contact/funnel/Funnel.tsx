@@ -44,6 +44,7 @@ import {
   createQuestionElement,
   createFormElement,
 } from "@com.synergy/frontend-ui/CreateElements";
+import { isEmailTakenError, signUpOrSignIn } from "./signUpOrSignIn";
 
 /* eslint-disable-next-line */
 export interface FunnelProps {
@@ -129,9 +130,6 @@ export const Funnel = (props: FunnelProps) => {
   const router = useRouter();
   const locale = useLocale();
   const pendingVerificationRef = useRef<PendingVerification | null>(null);
-  // A ref (not state) so the verification handler always sees the id, even if
-  // the user verifies before a re-render happened
-  const signUpUserIdRef = useRef<string | null>(null);
   const [submitProgressStage, setSubmitProgressStage] =
     useState<SubmitProgressStage>("idle");
 
@@ -221,42 +219,11 @@ export const Funnel = (props: FunnelProps) => {
       }
     }
 
-    const res = await fetch(
-      `/api/dashboard/users/${encodeURIComponent(
-        emailAddress,
-      )}/userEmailAddressVerified?query=emailAddress`,
-      {
-        method: "GET",
-      },
-    );
-
-    if (!res.ok) {
-      throw new Error(`Could not check user verification (${res.status})`);
-    }
-
-    const responseBody: {
-      success: boolean;
-      userId: string | null;
-      userEmailAddressVerified: boolean;
-    } = await res.json();
-
-    if (!responseBody.success) {
-      throw new Error("Could not check user verification");
-    }
-
-    // If the userId exists, a user has been created previously, based on
-    // the verified status, we will sign up or in
-    signUpUserIdRef.current = responseBody.userId;
-
-    if (responseBody.userEmailAddressVerified) {
-      return signUserIn(emailAddress, firstName, phoneNumber);
-    }
-
-    return signUserUp(
-      emailAddress,
-      firstName,
-      phoneNumber,
-      responseBody.userId,
+    // Clerk decides whether the address already has an account (sign-up
+    // refused → sign in). Our own API never answers that question.
+    return signUpOrSignIn(
+      () => signUserUp(emailAddress, firstName, phoneNumber),
+      () => signUserIn(emailAddress, firstName, phoneNumber),
     );
   }
 
@@ -264,8 +231,6 @@ export const Funnel = (props: FunnelProps) => {
     emailAddress: string,
     firstName: string,
     phoneNumber: string,
-    // userId is needed because useState might not update quickly enough
-    userId: string | null,
   ): Promise<AuthFlowResult> {
     const ready = await waitForClerkReady(
       () => clerkRef.current.isSignUpLoaded && !!clerkRef.current.signUp,
@@ -294,30 +259,31 @@ export const Funnel = (props: FunnelProps) => {
         resource: signedUpUser,
       };
 
-      if (userId == null) {
-        await fetch("/api/dashboard/users", {
-          method: "POST",
-          body: JSON.stringify({
-            status: signedUpUser.status,
-            emailAddress: emailAddress,
-            firstName: firstName,
-            phoneNumber: phoneNumber,
-          }),
-        }).then(async (res) => {
-          const responseBody = await res.json();
-          signUpUserIdRef.current = responseBody.data._id;
-          console.log("Successfully sent user to db", res);
-        });
-      }
+      // Keep name and phone number for the account. The server creates the
+      // user only if the address has none yet, links it after the e-mail
+      // code and never answers with an id.
+      await fetch("/api/dashboard/users", {
+        method: "POST",
+        body: JSON.stringify({
+          emailAddress: emailAddress,
+          firstName: firstName,
+          phoneNumber: phoneNumber,
+        }),
+      }).then((res) => {
+        console.log("Successfully sent user to db", res);
+      });
 
       // Set verifying to true to display second form and capture the OTP code
       setVerifying(true);
 
       return "verifying";
     } catch (err) {
-      // See https://clerk.com/docs/custom-flows/error-handling
+      // An address with an account is expected here: the caller signs in
+      // instead. See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
-      console.error("Error:", JSON.stringify(err, null, 2));
+      if (!isEmailTakenError(err)) {
+        console.error("Error:", JSON.stringify(err, null, 2));
+      }
       throw err;
     }
   }
@@ -439,8 +405,6 @@ export const Funnel = (props: FunnelProps) => {
         },
       );
 
-      // Use signUpAttempt.createdUserId to push the user id into db
-
       console.log("signUpAttempt", signUpAttempt);
 
       // If verification was completed, set the session to active
@@ -448,19 +412,8 @@ export const Funnel = (props: FunnelProps) => {
       if (signUpAttempt.status === "complete") {
         await setActiveSignUp?.({ session: signUpAttempt.createdSessionId });
 
-        await fetch(`/api/dashboard/users/${signUpUserIdRef.current}`, {
-          method: "PUT",
-          body: JSON.stringify({
-            status: "complete",
-            verifications: {
-              emailAddress: true,
-            },
-            createdUserAuthId: signUpAttempt.createdUserId,
-          }),
-        }).then((res) => {
-          console.log("Successfully sent user to db", res);
-        });
-
+        // Nothing to send: the server links the user it created for this
+        // (now verified) address on the first dashboard request.
         pendingVerificationRef.current = null;
         router.push("/dashboard");
         return null;

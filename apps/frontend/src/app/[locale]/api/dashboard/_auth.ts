@@ -88,7 +88,15 @@ async function syncUserFromClerk(userId: string, existingDoc: any | null) {
           { createdUserAuthId: { $exists: false } },
         ],
       },
-      { $set: { createdUserAuthId: userId } },
+      {
+        // The address is verified, so the funnel's document is too (the
+        // funnel no longer sends this from the browser after the e-mail code).
+        $set: {
+          createdUserAuthId: userId,
+          status: "complete",
+          "verifications.emailAddress": true,
+        },
+      },
       { new: true, sort: { createdAt: -1 } }
     ).lean<any>();
     if (adopted) existing = adopted;

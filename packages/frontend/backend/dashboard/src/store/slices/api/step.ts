@@ -10,6 +10,14 @@ import {
   GetStepInterface,
 } from "@com.synergy/frontend-backend-dashboard/step";
 
+/** Answer of POST …/step-templates (see api/dashboard/_stepTemplates.ts). */
+export interface ApplyStepTemplatesResult {
+  /** The new steps, in the order of the templates. */
+  created: { _id: string; title: string }[];
+  /** The new current step, if the Anfrage had none; else null. */
+  currentStepId: string | null;
+}
+
 // type MessageResponse = { success: boolean; data: MessageInterface[] };
 // On modifications, we only send the modified message back as an object
 // type MessageResponseMod = { success: boolean; data: MessageInterface };
@@ -96,6 +104,24 @@ export const stepApi = api.injectEndpoints({
       }),
       invalidatesTags: [{ type: "Steps", id: "LIST" }, "Submits"],
     }),
+    /**
+     * Creates the steps of templates (Vorlagen) that an Anfrage does not
+     * have yet; the first becomes current if none is (admins and "Projekte
+     * anlegen"). The Anfragen reload too, for the new status.
+     */
+    applyStepTemplates: build.mutation<
+      { success: boolean; data: ApplyStepTemplatesResult },
+      { submitId: string; templateIds: string[] }
+    >({
+      // A 400/403 is an answer, and a retry could create the steps twice.
+      extraOptions: { maxRetries: 0 },
+      query: ({ submitId, templateIds }) => ({
+        url: `dashboard/submits/${submitId}/step-templates`,
+        method: "POST",
+        body: { templateIds },
+      }),
+      invalidatesTags: [{ type: "Steps", id: "LIST" }, "Submits"],
+    }),
     //     deleteItem: build.mutation<{ success: boolean; id: number }, number>({
     //       query(id) {
     //         return {
@@ -117,6 +143,7 @@ export const {
   useGetStepQuery,
   useUpdateStepMutation,
   useDeleteStepMutation,
+  useApplyStepTemplatesMutation,
   // useAddMessageMutation,
   // useGetMessagesQuery,
   // useGetSubmitsQuery,

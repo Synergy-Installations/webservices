@@ -20,6 +20,8 @@
     "./accessRequestMail": "./src/helper/api/email/accessRequestMail.ts",
     "./accessRequestApi": "./src/store/slices/api/accessRequest.ts",
     "./currentStep": "./src/auth/currentStep.ts",
+    "./stepTemplates": "./src/templates/stepTemplates.ts",
+    "./templateMatching": "./src/templates/templateMatching.ts",
     "./participants": "./src/auth/participants.ts",
     "./messageMail": "./src/helper/api/email/messageMail.ts",
     "./stepAssignmentMail": "./src/helper/api/email/stepAssignmentMail.ts",

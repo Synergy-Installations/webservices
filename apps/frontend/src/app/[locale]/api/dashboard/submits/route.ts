@@ -7,6 +7,7 @@ import { getAuth } from "@clerk/nextjs/server"; // Ensure you have this package 
 import { getAccessContextForUserId } from "../_auth";
 import { toObjectId } from "../_memberAccounts";
 import { withCurrentSteps } from "../_currentStep";
+import { autoApplyStepTemplate } from "../_stepTemplates";
 
 export async function GET(req: NextRequest) {
   const { userId } = getAuth(req); // Get the authenticated user's ID from the session
@@ -99,6 +100,8 @@ export async function POST(req: NextRequest) {
     };
 
     const item = await Submit.create(data);
+    // Steps from a template, only while that is switched on; never fails.
+    await autoApplyStepTemplate(String(item._id), data.data);
     return new Response(JSON.stringify({ success: true, data: item }), {
       status: 201,
       headers: {

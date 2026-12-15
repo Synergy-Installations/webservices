@@ -46,7 +46,7 @@ type Params = { params: { locale?: string } };
  * like in the funnel. Whoever enters it takes part with all rights
  * (MANUAL_CREATOR_RIGHTS), so they can open it and invite people. It gets
  * the steps of the templates that fit the chosen services. With
- * "Kunden einladen" the customer gets an invitation like at „Mitglieder“;
+ * "Kunden einladen" the customer gets an invitation like at „Personen“;
  * without it no mail goes out. Answers 201 with the new id; a problem with
  * the invitation does not undo the Anfrage, it comes back as a message.
  */
@@ -203,7 +203,7 @@ async function inviteCustomer(args: {
         ? kind === "invite"
           ? `Einladung an ${email} gesendet.`
           : `${email} hat schon ein Konto, ist jetzt Mitglied und wurde per E-Mail informiert.`
-        : `${email} ist eingetragen, aber die E-Mail ging nicht hinaus. Bitte später bei „Mitglieder“ „Erneut senden“ drücken.`,
+        : `${email} ist eingetragen, aber die E-Mail ging nicht hinaus. Bitte später bei „Personen“ „Erneut senden“ drücken.`,
     };
   } catch (error) {
     console.error("MANUAL_SUBMIT_INVITATION_FAILED", submitId, error);
@@ -211,7 +211,7 @@ async function inviteCustomer(args: {
       status: "failed",
       mailSent: false,
       message:
-        "Die Einladung hat nicht geklappt. Bitte bei „Mitglieder“ noch einmal einladen.",
+        "Die Einladung hat nicht geklappt. Bitte bei „Personen“ noch einmal einladen.",
     };
   }
 }

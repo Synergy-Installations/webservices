@@ -40,7 +40,7 @@ export const SubmitCard = ({
     >
       <div className="flex items-start justify-between gap-2">
         <Link
-          href={`/dashboard/submits/${submit._id}/steps`}
+          href={`/dashboard/submits/${submit._id}`}
           className="min-w-0 font-semibold text-gray-900 after:absolute after:inset-0 after:rounded-xl focus:outline-none group-hover:text-synergy-light-blue"
         >
           <span className="line-clamp-2 break-words">{heading}</span>

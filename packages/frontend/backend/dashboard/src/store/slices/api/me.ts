@@ -12,6 +12,7 @@ import {
   canSearchUsers,
   contentCapabilitiesFor,
   deriveAccess,
+  getSubmitUpdateRights,
   hasAnyRight,
   LEGACY_MEMBER_WRITE_RIGHTS,
   memberRightsFor,
@@ -98,6 +99,15 @@ export function useAccess() {
     canManageSubmitMembers: (
       submit: Pick<SubmitAccessShape, "members"> | null | undefined
     ) => !!ctx && !!submit && canManageSubmitMembers(ctx, submit),
+    /**
+     * May change the answers and the title of this Submit: admins, members
+     * with "Schreiben" and the customer who sent it (`isOwner`).
+     */
+    canEditSubmit: (
+      submit: SubmitAccessShape | null | undefined,
+      isOwner: boolean
+    ) =>
+      !!ctx && !!submit && getSubmitUpdateRights(ctx, submit, isOwner).content,
     /** May change visibility and members of a step, chat or vault. */
     canManageContentAccess: (
       content: ContentAccessShape | null | undefined,

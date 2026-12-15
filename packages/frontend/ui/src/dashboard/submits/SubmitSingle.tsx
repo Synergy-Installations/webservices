@@ -1,361 +1,200 @@
 "use client";
 
-import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
-import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
-import { getSubmitHeading, SubmitLoadError } from "./submitDisplay";
-import { getSubmitStatusView } from "./submitFilters";
-import { ManualSubmitCard } from "./ManualSubmitCard";
-import { useUpdateSubmitMutation } from "@com.synergy/frontend-backend-dashboard/submitApi";
-import { div } from "framer-motion/client";
-import { useEffect, useRef, useState } from "react";
-import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
-import { set } from "mongoose";
-import { SubmitInterface } from "@com.synergy/frontend-backend-dashboard/submit";
+import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import { ChevronLeft, List, MapPin, MoreHorizontal, User } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { buttonClasses, focusRing } from "../shared/page/classes";
+import { StatusBadge } from "../shared/page/StatusBadge";
+import { addressLine } from "./detail/contactLinks";
+import { progressBadge } from "./detail/submitProgress";
+import { SubmitProgressBar } from "./detail/SubmitProgressBar";
+import { SubmitTitleForm } from "./detail/SubmitTitleForm";
+import { useSubmitPage } from "./detail/useSubmitPage";
+import { getSubmitTitle, SubmitLoadError } from "./submitDisplay";
+import { getSubmitFormInputValueByUid } from "./submitFilters";
+import { activeSubmitTab } from "./tabs/activeSubmitTab";
 
 /* eslint-disable-next-line */
 export interface SubmitSingleProps {
   params: { id: string };
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
+  /** Not used any more: the questionnaire has its own page („Angaben“). */
+  STORAGE_ZONE_ACCESS_KEY?: string;
+  /** Pages with a list at the side: on a phone the header opens it. */
   stepsListOpen?: boolean;
   setStepsListOpen?: (open: boolean) => void;
 }
 
-export const TopBarSubmitSingle = ({
-  id,
-  submit,
-  questionElements,
-  isGetSubmitLoading,
-  isGetSubmitError,
-  submitOpen,
-  setSubmitOpen,
+const menuItemClasses =
+  "flex min-h-[44px] w-full items-center rounded-lg px-3 py-2 text-left text-sm text-gray-800 data-[focus]:bg-gray-100";
+
+/**
+ * Header of every page of an Anfrage: the way back, title, customer and
+ * address, where it stands. Rare actions are behind „Mehr“.
+ */
+export const SubmitSingle = ({
+  params: { id },
   stepsListOpen,
   setStepsListOpen,
-}: {
-  id: string;
-  submit: SubmitInterface | undefined;
-  questionElements: any;
-  isGetSubmitLoading: boolean;
-  isGetSubmitError: any | undefined;
-  submitOpen: boolean;
-  setSubmitOpen: (open: boolean) => void;
-  stepsListOpen?: boolean;
-  setStepsListOpen?: (open: boolean) => void;
-}) => {
-  const [updateSubmit, { status }] = useUpdateSubmitMutation();
+}: SubmitSingleProps) => {
+  const { submit, progress, isLoading, isProgressLoading, error, mayRename } =
+    useSubmitPage(id);
+  const [isRenaming, setIsRenaming] = useState(false);
+  // On a phone the content needs the room: only the overview shows it all.
+  const isOverview = activeSubmitTab(usePathname()).tab === "overview";
 
-  // Rights come from MongoDB (/api/dashboard/me), not from Clerk metadata.
-  const { hasRight } = useAccess();
-  const canEditStatus = hasRight("all:status", "all:*");
-  // The status of the Anfrage is its current step ("Kein Schritt aktiv"
-  // without one); the old free-text status is no longer shown.
-  const statusView = getSubmitStatusView(submit);
-
-  const [isTitleEditing, setIsTitleEditing] = useState(false);
-  const [titleInput, setTitleInput] = useState<string | undefined>(
-    submit?.title
+  const { title, customer } = getSubmitTitle(submit);
+  const address = addressLine(
+    getSubmitFormInputValueByUid(submit, "submit-form-textarea-address")
   );
-
-  useEffect(() => {
-    if (submit?.title) {
-      setTitleInput(submit.title);
-    }
-  }, [submit?.title]);
-
-  const handleSave = () => {
-    updateSubmit({
-      _id: id,
-      data: Object.keys(questionElements).reduce(
-        (acc, key: string) => ({ ...acc, [key]: questionElements[key] }),
-        {}
-      ),
-    });
-  };
-  console.log("topBarSubmitSingleStatus", status, submit);
-
-  if (isGetSubmitError) {
-    return (
-      <div className="flex items-center mt-14 w-full z-50 top-[58px] p-2 border-b border-synergy-light-grey bg-white text-red-500">
-        {/* <p
-          className="text-lg font-bold text-blue-500 inline"
-          style={{ fontFamily: "'Comic Sans MS', cursive, sans-serif" }}
-        >
-          Don't panic
-        </p>{" "} */}
-        <SubmitLoadError error={isGetSubmitError} />
-      </div>
-    );
-  }
+  const badge = progressBadge(progress);
 
   return (
-    <div className="mt-14 w-full z-50 top-[58px] py-2 border-b border-synergy-light-grey bg-white">
-      <div className="flex flex-col md:flex-row justify-between items-center gap-2 px-4">
-        {isGetSubmitLoading ? (
-          <div className="animate-pulse h-14 w-full flex flex-col justify-center">
-            <div className="h-6 bg-gray-300 rounded w-1/3 mb-2"></div>
-            <div className="h-4 bg-gray-300 rounded w-1/4"></div>
-          </div>
-        ) : (
-          <div className="min-h-14 w-full gap-4">
-            {isTitleEditing ? (
-              <div className="flex items-center gap-2">
-                <span className="">Projekt:</span>
-                <input
-                  type="text"
-                  value={titleInput}
-                  placeholder="Projektname"
-                  onChange={(e) => setTitleInput(e.target.value)}
-                  className="border border-gray-300 rounded px-2 py-1 text-sm w-full"
-                />
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => {
-                      setIsTitleEditing(false);
-                    }}
-                    className="flex gap-1 text-sm justify-center items-center px-4 py-1 bg-synergy-light-blue rounded-lg text-white"
-                  >
-                    Abbrechen
-                  </button>
-                  <button
-                    onClick={async () => {
-                      await updateSubmit({ _id: id, title: titleInput });
-                      setIsTitleEditing(false);
-                    }}
-                    className="flex gap-1 text-sm justify-center items-center px-2 py-1 bg-synergy-light-blue rounded-lg text-white"
-                  >
-                    Speichern
-                  </button>
-                </div>
-              </div>
+    <header className="mt-14 w-full shrink-0 bg-white px-4 pb-3 pt-1 sm:px-6">
+      <nav aria-label="Sie sind hier" className="text-sm">
+        <ol className="flex items-center gap-1 text-gray-600">
+          <li className="shrink-0">
+            <Link
+              href="/dashboard"
+              className={`-ml-1 inline-flex min-h-[44px] items-center gap-0.5 rounded px-1 font-medium text-cyan-700 hover:text-cyan-900 hover:underline ${focusRing}`}
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              Alle Anfragen
+            </Link>
+          </li>
+          {submit && (
+            <li
+              className="hidden min-w-0 items-center gap-1 sm:flex"
+              aria-current="page"
+            >
+              <span aria-hidden="true">›</span>
+              <span className="truncate">{title}</span>
+            </li>
+          )}
+        </ol>
+      </nav>
+
+      {error ? (
+        <p role="alert" className="pb-2 text-red-700">
+          <SubmitLoadError error={error} />
+        </p>
+      ) : isLoading ? (
+        <div className="animate-pulse py-1" role="status">
+          <span className="sr-only">Anfrage wird geladen…</span>
+          <div className="mb-3 h-7 w-2/3 max-w-md rounded bg-gray-200" />
+          <div className="h-4 w-1/2 max-w-sm rounded bg-gray-200" />
+        </div>
+      ) : (
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            {isRenaming ? (
+              <SubmitTitleForm
+                submitId={id}
+                title={submit?.title ?? ""}
+                onClose={() => setIsRenaming(false)}
+              />
             ) : (
-              <div className="flex items-center gap-2">
-                <div className="truncate">
-                  Projekt: {getSubmitHeading(submit)}
-                </div>
-                {canEditStatus && (
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setIsTitleEditing(true)}
-                      className="flex items-center gap-1 text-synergy-light-blue"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.5}
-                        stroke="currentColor"
-                        className="w-4 h-4"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M16.862 3.487a2.25 2.25 0 113.182 3.182L7.5 19.213l-4.5 1.125 1.125-4.5L16.862 3.487z"
-                        />
-                      </svg>
-                      <span>Bearbeiten</span>
-                    </button>
-                  </div>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <h1
+                  className={`min-w-0 break-words font-bold text-gray-900 sm:text-2xl ${
+                    isOverview
+                      ? "text-2xl"
+                      : "line-clamp-1 text-lg sm:line-clamp-none"
+                  }`}
+                >
+                  {title}
+                </h1>
+                {!isProgressLoading && (
+                  <StatusBadge tone={badge.tone}>
+                    <span className="sr-only">Status: </span>
+                    {badge.label}
+                  </StatusBadge>
                 )}
               </div>
             )}
-            {/* The status is the current step: it changes by marking another
-                step as current (at "Schritte"), not here. */}
-            <div className="flex flex-wrap items-center gap-2 mt-2">
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-4 h-4 rounded-full"
-                  style={{ backgroundColor: statusView.color }}
-                ></div>
-                <p className="text-sm font-medium">Status:</p>
-              </div>
-              <p className="text-sm font-medium truncate">{statusView.label}</p>
-              {statusView.source === "step" ? (
-                <span className="text-xs text-gray-500 whitespace-nowrap">
-                  (aktueller Schritt)
-                </span>
-              ) : (
-                canEditStatus && (
-                  <span className="text-xs text-gray-500">
-                    (bei „Schritte“ einen Schritt als aktuell markieren)
-                  </span>
-                )
-              )}
-            </div>
-          </div>
-        )}
-
-        <div
-          className={`flex gap-2 w-full md:w-auto ${setStepsListOpen ? "justify-between" : "justify-end"} text-sm font-medium text-gray-800 dark:text-gray-400`}
-        >
-          {setStepsListOpen && (
-            <button
-              onClick={() =>
-                setStepsListOpen && setStepsListOpen(!stepsListOpen)
-              }
-              className="inline-flex md:hidden items-center w-max px-4 py-2 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
-            >
-              <span className="whitespace-nowrap">
-                Projekt {stepsListOpen ? "schließen" : "öffnen"}
-              </span>
-            </button>
-          )}
-          {/* <li>
-            <a
-              href="#"
-              className="inline-flex items-center px-4 py-3 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 w-full dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
-            >
-              <svg
-                className="w-4 h-4 me-2 text-gray-500 dark:text-gray-400"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="currentColor"
-                viewBox="0 0 18 18"
-              >
-                <path d="M6.143 0H1.857A1.857 1.857 0 0 0 0 1.857v4.286C0 7.169.831 8 1.857 8h4.286A1.857 1.857 0 0 0 8 6.143V1.857A1.857 1.857 0 0 0 6.143 0Zm10 0h-4.286A1.857 1.857 0 0 0 10 1.857v4.286C10 7.169 10.831 8 11.857 8h4.286A1.857 1.857 0 0 0 18 6.143V1.857A1.857 1.857 0 0 0 16.143 0Zm-10 10H1.857A1.857 1.857 0 0 0 0 11.857v4.286C0 17.169.831 18 1.857 18h4.286A1.857 1.857 0 0 0 8 16.143v-4.286A1.857 1.857 0 0 0 6.143 10Zm10 0h-4.286A1.857 1.857 0 0 0 10 11.857v4.286c0 1.026.831 1.857 1.857 1.857h4.286A1.857 1.857 0 0 0 18 16.143v-4.286A1.857 1.857 0 0 0 16.143 10Z" />
-              </svg>
-              Dashboard
-            </a>
-          </li> */}
-          <div className="grid xs:flex gap-2">
-            <button
-              onClick={() => setSubmitOpen(!submitOpen)}
-              className="inline-flex items-center w-max px-4 py-2 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
-            >
-              <span className="whitespace-nowrap">
-                Anfrage {submitOpen ? "schließen" : "öffnen"}
-              </span>
-            </button>
-            <button
-              onClick={() => handleSave()}
-              className={`inline-flex ${submitOpen ? "block" : "hidden"} items-center gap-1 w-max px-4 py-2 rounded-lg text-gray-100 hover:text-white bg-synergy-light-blue dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white`}
-            >
-              <span className="">Speichern</span>
-              {status === "pending" && (
-                <svg
-                  aria-hidden="true"
-                  role="status"
-                  className="inline w-4 h-4 text-white animate-spin"
-                  viewBox="0 0 100 101"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                    fill="#E5E7EB"
-                  />
-                  <path
-                    d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export const SubmitSingle = (props: SubmitSingleProps) => {
-  const { STORAGE_ZONE_ACCESS_KEY, stepsListOpen, setStepsListOpen } = props;
-
-  const submitAside = useRef<HTMLDivElement>(null);
-  const [submitOpen, setSubmitOpen] = useState(false);
-  const [questionElements, setQuestionElements] = useState<any>({});
-
-  console.log("SubmitSingle", props.params.id);
-
-  const {
-    data: submit,
-    isLoading: isGetSubmitLoading,
-    error: isGetSubmitError,
-  } = useGetSubmitQuery(props.params.id, {
-    skip: !props.params,
-  });
-
-  return (
-    <div>
-      <div className="">
-        <TopBarSubmitSingle
-          id={props.params.id}
-          submit={submit?.data}
-          questionElements={questionElements}
-          isGetSubmitLoading={isGetSubmitLoading}
-          isGetSubmitError={isGetSubmitError}
-          submitOpen={submitOpen}
-          setSubmitOpen={setSubmitOpen}
-          stepsListOpen={stepsListOpen}
-          setStepsListOpen={setStepsListOpen}
-        />
-      </div>
-      {/* If you want to show the submit on large screens all the time, you have to put lg:translate-x-0 in the submitOpen ? and after the inline if */}
-      <aside
-        id="logo-sidebar"
-        ref={submitAside}
-        className={`fixed right-0 z-10 w-screen xs:w-96 h-screen transition-transform ${submitOpen ? "" : "translate-x-full"} bg-white border-l border-gray-200 dark:bg-gray-800 dark:border-gray-700`}
-        aria-label="Sidebar"
-      >
-        <div className="h-full px-3 pb-4 overflow-y-auto bg-white dark:bg-gray-800">
-          <div className="">
-            <ManualSubmitCard submit={submit?.data} />
-            {isGetSubmitLoading ? (
+            {(customer || address) && (
               <div
-                role="status"
-                className="max-w-md p-4 space-y-4 animate-pulse md:p-6"
+                className={`mt-1 flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600 ${
+                  isOverview ? "flex" : "hidden sm:flex"
+                }`}
               >
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center justify-between pt-4"
-                  >
-                    <div>
-                      <div className="h-2.5 bg-gray-300 rounded-full dark:bg-gray-600 w-24 mb-2.5"></div>
-                      <div className="w-32 h-2 bg-gray-200 rounded-full dark:bg-gray-700"></div>
-                    </div>
-                    <div className="h-2.5 bg-gray-300 rounded-full dark:bg-gray-700 w-12"></div>
-                  </div>
-                ))}
-                <span className="sr-only">Loading...</span>
+                {customer && (
+                  <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="sr-only">Kunde: </span>
+                    <span className="break-words">{customer}</span>
+                  </span>
+                )}
+                {address && (
+                  <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="sr-only">Adresse: </span>
+                    <span className="break-words">{address}</span>
+                  </span>
+                )}
               </div>
-            ) : isGetSubmitError ? (
-              <div className="flex items-center max-w-md p-2 space-y-4 w-full text-red-500">
-                {/* <p
-                    className="text-lg font-bold text-blue-500 inline"
-                    style={{ fontFamily: "'Comic Sans MS', cursive, sans-serif" }}
-                  >
-                    Don't panic
-                  </p>{" "} */}
-                <SubmitLoadError error={isGetSubmitError} />
-              </div>
-            ) : (
-              submit?.data && (
-                <DefaultFunnel
-                  questionElementsRaw={submit?.data.data || {}}
-                  STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
-                  config={{
-                    format: {
-                      useKey: true,
-                      useStrings: false,
-                      useSelected: true,
-                      useUidAsKey: true,
-                    },
-                  }}
-                  ui={{
-                    progressContainerClassNames:
-                      "sticky bg-white pt-0 pr-0 top-6 w-full z-50",
-                    progressContainerBackground: true,
-                    sectionContainerClassNames: "mt-10 last:pb-32",
-                  }}
-                  questionPresentation="scroll"
+            )}
+          </div>
+
+          <div className="-mt-1.5 flex shrink-0 items-center gap-2">
+            {setStepsListOpen && (
+              <button
+                type="button"
+                aria-expanded={!!stepsListOpen}
+                onClick={() => setStepsListOpen(!stepsListOpen)}
+                className={buttonClasses("secondary", "md:hidden")}
+              >
+                <List className="h-4 w-4" aria-hidden="true" />
+                {stepsListOpen ? "Schließen" : "Liste"}
+              </button>
+            )}
+            {mayRename && !isRenaming && (
+              <Menu>
+                <MenuButton className={buttonClasses("quiet", "max-sm:px-2.5")}>
+                  <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+                  <span className="max-sm:sr-only">Mehr</span>
+                </MenuButton>
+                <MenuItems
+                  anchor="bottom end"
+                  className="z-50 mt-1 w-56 rounded-xl border border-gray-200 bg-white p-1 shadow-lg focus:outline-none"
                 >
-                  {(questionElements) => setQuestionElements(questionElements)}
-                </DefaultFunnel>
-              )
+                  <MenuItem>
+                    <button
+                      type="button"
+                      onClick={() => setIsRenaming(true)}
+                      className={menuItemClasses}
+                    >
+                      Titel ändern
+                    </button>
+                  </MenuItem>
+                  <MenuItem>
+                    <Link
+                      href={`/dashboard/submits/${id}/angaben`}
+                      className={menuItemClasses}
+                    >
+                      Alle Angaben ansehen
+                    </Link>
+                  </MenuItem>
+                </MenuItems>
+              </Menu>
             )}
           </div>
         </div>
-      </aside>
-    </div>
+      )}
+
+      {!error &&
+        (isProgressLoading ? (
+          <div className="mt-3 h-9 animate-pulse" aria-hidden="true">
+            <div className="mb-2 h-4 w-48 rounded bg-gray-200" />
+            <div className="h-2 rounded-full bg-gray-200" />
+          </div>
+        ) : (
+          <div className={isOverview ? "mt-4" : "mt-2 sm:mt-3"}>
+            <SubmitProgressBar progress={progress} compact={!isOverview} />
+          </div>
+        ))}
+    </header>
   );
 };
 

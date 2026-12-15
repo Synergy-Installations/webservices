@@ -1,16 +1,10 @@
-import { redirect } from "next/navigation";
+import { SubmitOverview } from "@com.synergy/frontend-ui/SubmitOverview";
 
-/**
- * `/dashboard/submits/<id>` had no page of its own and answered with 404 —
- * e.g. when the URL was shortened by hand or shared without the tab. The
- * project view starts with the steps tab, so the bare URL goes there.
- */
+/** „Übersicht“, the first page of an Anfrage. */
 export default function Page({
   params,
 }: {
-  params: { locale: string; id: string };
-}): never {
-  redirect(
-    `/${encodeURIComponent(params.locale)}/dashboard/submits/${encodeURIComponent(params.id)}/steps`
-  );
+  params: { id: string };
+}): JSX.Element {
+  return <SubmitOverview params={params} />;
 }

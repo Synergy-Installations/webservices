@@ -8213,7 +8213,7 @@
       },
       "map": {
         "label": "Aerial photo for drawing the area",
-        "notice": "The aerial photo comes from basemap.at, the map service of the Austrian administration. When you open it, your IP address is sent there.",
+        "notice": "The aerial photo comes from basemap.at, the map service of the Austrian administration. When you open it, your IP address and the section shown are sent there.",
         "open": "Open the aerial photo",
         "postalCode": "Postal code",
         "show": "Show",
@@ -11507,7 +11507,7 @@
       },
       "Datenschutz": {
         "title": "Datenschutzerklärung",
-        "updatedAt": "Stand: 29.05.2026",
+        "updatedAt": "Stand: 15.12.2026",
         "intro": {
           "block01": {
             "type": "paragraph",
@@ -11738,7 +11738,80 @@
             }
           },
           "section09": {
-            "title": "9. Weitere Empfänger",
+            "title": "9. PV-Konfigurator",
+            "blocks": {
+              "block01": {
+                "type": "paragraph",
+                "text": "Mit dem PV-Konfigurator können Sie eine Photovoltaikanlage planen, auf einer eigenen Seite oder im Fragebogen. Zum Planen brauchen Sie weder Ihren Namen noch Ihre Kontaktdaten anzugeben."
+              },
+              "block02": {
+                "type": "subheading",
+                "text": "9.1 Planung in Ihrem Browser"
+              },
+              "block03": {
+                "type": "paragraph",
+                "text": "Auf der Seite des PV-Konfigurators werden Ihre Angaben (z. B. Gebäudeart, Postleitzahl, Stromverbrauch, eingezeichnete Dachflächen) im Sitzungsspeicher Ihres Browsers (sessionStorage) abgelegt, damit sie beim Neuladen der Seite nicht verloren gehen. Dort bleiben sie, bis Sie den Browser-Tab schließen, „Neu beginnen“ wählen oder die Anfrage absenden. Ihren Namen und Ihre Kontaktdaten legen wir dort nicht ab."
+              },
+              "block04": {
+                "type": "paragraph",
+                "text": "Um den Richtwert für den Preis zu berechnen, sendet Ihr Browser die technischen Angaben zur Anlage an unseren Server. Postleitzahl und eingezeichnete Flächen sind nicht dabei. Wir verwenden diese Angaben nur für die Berechnung und speichern sie nicht."
+              },
+              "block05": {
+                "type": "paragraph",
+                "text": "<b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen auf Ihre Anfrage); für die Speicherung in Ihrem Browser § 165 Abs. 3 TKG 2021 (technisch notwendig für den von Ihnen gewünschten Dienst)."
+              },
+              "block06": {
+                "type": "subheading",
+                "text": "9.2 Luftbild von basemap.at"
+              },
+              "block07": {
+                "type": "paragraph",
+                "text": "Auf Wunsch können Sie Ihre Dachfläche auf einem Luftbild einzeichnen. Die Bilder und Straßennamen stammen von basemap.at, einem Projekt von geoland.at. Herausgeber sind die Stadt Wien und die österreichischen Länder."
+              },
+              "block08": {
+                "type": "paragraph",
+                "text": "Das Luftbild wird erst geladen, wenn Sie auf „Luftbild öffnen“ klicken. Ihr Browser ruft die Bilder dann direkt vom Server mapsneu.wien.gv.at ab. Dabei werden Ihre IP-Adresse, technische Angaben zu Ihrem Browser und der angezeigte Kartenausschnitt übertragen. Aus dem Ausschnitt kann sich die Lage Ihres Gebäudes ergeben. Auf die Verarbeitung durch den Betreiber haben wir keinen Einfluss. Informationen dazu finden Sie unter https://www.basemap.at."
+              },
+              "block09": {
+                "type": "paragraph",
+                "text": "Wenn Sie „Mein Standort“ wählen, fragt Ihr Browser Sie zuerst um Erlaubnis. Ihr Standort dient nur dazu, in Ihrem Browser den passenden Kartenausschnitt zu zeigen. An uns wird er nicht übermittelt."
+              },
+              "block10": {
+                "type": "paragraph",
+                "text": "<b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. a DSGVO (Einwilligung), die Sie mit dem Klick auf „Luftbild öffnen“ bzw. mit der Standortfreigabe in Ihrem Browser erteilen. Beides ist freiwillig: Sie können die Größe der Fläche auch selbst eingeben, dann wird keine Verbindung zu basemap.at aufgebaut. Ihre Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen, indem Sie das Luftbild nicht mehr öffnen oder die Standortfreigabe in Ihrem Browser zurücknehmen."
+              },
+              "block11": {
+                "type": "subheading",
+                "text": "9.3 Anfrage mit Ihrer Planung"
+              },
+              "block12": {
+                "type": "paragraph",
+                "text": "Erst wenn Sie eine Anfrage absenden, speichern wir Ihre Planung gemeinsam mit Ihren Kontaktdaten. Das gilt für die Anfrage im PV-Konfigurator und für den Fragebogen, wenn Sie die Planung dort übernommen haben. Wir speichern insbesondere:"
+              },
+              "block13": {
+                "type": "list",
+                "items": {
+                  "item01": "Ihren Namen, Ihre E-Mail-Adresse und Telefonnummer sowie, wenn Sie sie angeben, die Adresse der Anlage und Ihre Nachricht;",
+                  "item02": "Ihre Angaben zu Gebäude, Postleitzahl, Stromverbrauch und geplanter Anlage;",
+                  "item03": "die eingezeichneten Dachflächen samt ihrer Lage (Koordinaten)."
+                }
+              },
+              "block14": {
+                "type": "paragraph",
+                "text": "<b>Zweck:</b> Wir prüfen Ihre Planung, melden uns bei Ihnen und erstellen auf Wunsch ein Angebot. Bei einer Anfrage über den PV-Konfigurator erhalten Sie außerdem eine Bestätigung per E-Mail."
+              },
+              "block15": {
+                "type": "paragraph",
+                "text": "<b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) und, soweit Sie beim Absenden zugestimmt haben, Art. 6 Abs. 1 lit. a DSGVO (Einwilligung). Ihre Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen, formlos per E-Mail an uns."
+              },
+              "block16": {
+                "type": "paragraph",
+                "text": "<b>Speicherdauer:</b> wie bei jeder Anfrage, siehe Punkt 4."
+              }
+            }
+          },
+          "section10": {
+            "title": "10. Weitere Empfänger",
             "blocks": {
               "block01": {
                 "type": "paragraph",
@@ -11746,8 +11819,8 @@
               }
             }
           },
-          "section10": {
-            "title": "10. Ihre Rechte",
+          "section11": {
+            "title": "11. Ihre Rechte",
             "blocks": {
               "block01": {
                 "type": "paragraph",
@@ -11771,8 +11844,8 @@
               }
             }
           },
-          "section11": {
-            "title": "11. Automatisierte Entscheidungsfindung und Profiling",
+          "section12": {
+            "title": "12. Automatisierte Entscheidungsfindung und Profiling",
             "blocks": {
               "block01": {
                 "type": "paragraph",
@@ -11784,8 +11857,8 @@
               }
             }
           },
-          "section12": {
-            "title": "12. Aktualität und Änderung dieser Datenschutzerklärung",
+          "section13": {
+            "title": "13. Aktualität und Änderung dieser Datenschutzerklärung",
             "blocks": {
               "block01": {
                 "type": "paragraph",

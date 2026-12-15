@@ -4,6 +4,7 @@ import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submi
 import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
 import { getSubmitHeading, SubmitLoadError } from "./submitDisplay";
 import { getSubmitStatusView } from "./submitFilters";
+import { ManualSubmitCard } from "./ManualSubmitCard";
 import { useUpdateSubmitMutation } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { div } from "framer-motion/client";
 import { useEffect, useRef, useState } from "react";
@@ -296,6 +297,7 @@ export const SubmitSingle = (props: SubmitSingleProps) => {
       >
         <div className="h-full px-3 pb-4 overflow-y-auto bg-white dark:bg-gray-800">
           <div className="">
+            <ManualSubmitCard submit={submit?.data} />
             {isGetSubmitLoading ? (
               <div
                 role="status"

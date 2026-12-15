@@ -1,11 +1,9 @@
 import {
-  useAddSubmitMutation,
   useGetSubmitsQuery,
   useDeleteSubmitMutation,
 } from "@com.synergy/frontend-backend-dashboard/submitApi";
-import { Filter, Loader2, Plus, Search, X } from "lucide-react";
+import { Filter, Plus, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useUser } from "@clerk/nextjs";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useMessages } from "next-intl";
 import { createQuestionElement } from "../../shared/funnel/utils/CreateElements";
@@ -27,6 +25,7 @@ import {
 import { SubmitCard } from "./overview/SubmitCard";
 import { StatusCards } from "./overview/StatusCards";
 import { TeamApplicationsCard } from "./overview/TeamApplicationsCard";
+import { NewSubmitForm } from "./NewSubmitForm";
 /* eslint-disable-next-line */
 export interface SubmitListProps {}
 
@@ -54,7 +53,6 @@ const inputClassName =
  * grouped by status.
  */
 export const SubmitList = (props: SubmitListProps) => {
-  const user = useUser();
   // Rights come from MongoDB (/api/dashboard/me), not from Clerk metadata.
   const { isAdmin, isMontageAdmin, hasRight } = useAccess();
   const canCreate = hasRight("all:*", "submit:*");
@@ -65,7 +63,6 @@ export const SubmitList = (props: SubmitListProps) => {
     error,
   } = useGetSubmitsQuery();
 
-  const [addSubmit, { isLoading: isAddSubmitLoading }] = useAddSubmitMutation();
   const [deleteSubmit, { isLoading: isDeleteSubmitLoading }] =
     useDeleteSubmitMutation();
 
@@ -73,7 +70,6 @@ export const SubmitList = (props: SubmitListProps) => {
   const [filters, setFilters] = useState<SubmitListFilters>(readStoredFilters);
   const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [createError, setCreateError] = useState<string | null>(null);
 
   const setFilter = (key: keyof SubmitListFilters, value: string) =>
     setFilters((previous) => ({ ...previous, [key]: value }));
@@ -102,9 +98,10 @@ export const SubmitList = (props: SubmitListProps) => {
   const useStrings = true;
   const useSelected = false;
 
-  const [newSubmit, setNewSubmit] = useState<Partial<any>>({
-    title: "",
-    data: questionElementKeys.reduce(
+  // The empty questionnaire of the funnel for „Neue Anfrage“: the office
+  // can fill it in later on the project page („Anfrage öffnen“).
+  const [questionnaire] = useState<Record<string, unknown>>(() =>
+    questionElementKeys.reduce(
       (acc: Record<string, any>, questionKey: string) => {
         const key = `${questionKey}-${Math.random().toString(36).substring(2, 7)}`;
         acc[questionKey] = createQuestionElement(
@@ -119,24 +116,8 @@ export const SubmitList = (props: SubmitListProps) => {
         return acc;
       },
       {}
-    ),
-    // No status and no visibility: the status is the current step (none
-    // yet), and an Anfrage is only ever seen by its participants.
-    emailAddress:
-      user?.user?.primaryEmailAddress?.emailAddress || "office@synergie.cc",
-  });
-
-  const createNewSubmit = async () => {
-    if (!newSubmit.title?.trim() || isAddSubmitLoading) return;
-    setCreateError(null);
-    const result = await addSubmit(newSubmit);
-    if ("error" in result) {
-      setCreateError("Das Projekt konnte nicht angelegt werden.");
-      return;
-    }
-    setNewSubmit({ ...newSubmit, title: "" });
-    setIsCreateOpen(false);
-  };
+    )
+  );
 
   const submitItems = useMemo(
     () => (Array.isArray(submits.data) ? submits.data : []),
@@ -243,62 +224,16 @@ export const SubmitList = (props: SubmitListProps) => {
             className="inline-flex items-center gap-1.5 rounded-lg bg-synergy-light-blue px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-synergy-light-blue/90 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            Neues Projekt
+            Neue Anfrage
           </button>
         )}
       </header>
 
       {canCreate && isCreateOpen && (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            createNewSubmit();
-          }}
-          className="flex flex-col gap-3 rounded-2xl border border-synergy-light-grey bg-white p-4 shadow-sm sm:flex-row sm:flex-wrap sm:items-end"
-        >
-          <label className="flex flex-1 flex-col gap-1 text-sm">
-            <span className="font-medium text-gray-700">Projektname</span>
-            <input
-              type="text"
-              autoFocus
-              required
-              maxLength={200}
-              placeholder="Zum Beispiel: Dachsanierung Müller"
-              value={newSubmit.title}
-              onChange={(event) =>
-                setNewSubmit({ ...newSubmit, title: event.target.value })
-              }
-              className={`${inputClassName} px-3`}
-            />
-          </label>
-          <div className="flex gap-2">
-            <button
-              type="submit"
-              disabled={isAddSubmitLoading || !newSubmit.title?.trim()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-synergy-light-blue px-4 text-sm font-semibold text-white transition-colors hover:bg-synergy-light-blue/90 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isAddSubmitLoading && (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              )}
-              Anlegen
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIsCreateOpen(false);
-                setCreateError(null);
-              }}
-              className="inline-flex h-10 items-center rounded-lg border border-synergy-light-grey bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
-            >
-              Abbrechen
-            </button>
-          </div>
-          {createError && (
-            <p className="text-sm text-red-600 sm:basis-full" role="alert">
-              {createError}
-            </p>
-          )}
-        </form>
+        <NewSubmitForm
+          questionnaire={questionnaire}
+          onClose={() => setIsCreateOpen(false)}
+        />
       )}
 
       {/* What waits for the user: shown only when there is something. */}

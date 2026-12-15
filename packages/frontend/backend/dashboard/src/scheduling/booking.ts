@@ -240,6 +240,9 @@ export async function scheduleSubmit({
   if (!submit) throw new Error("SUBMIT_NOT_FOUND");
 
   const fields = extractSubmitFields(submit);
+  // Anfragen entered by hand may have no address yet; a clear answer instead
+  // of failing on the required fields of the booking.
+  if (!fields.address) throw new Error("ADDRESS_MISSING");
   const cfg = await getConfig();
 
   if (enforceBookingWindow) {
@@ -346,6 +349,9 @@ export async function rescheduleSubmit({
   if (!submit) throw new Error("SUBMIT_NOT_FOUND");
 
   const fields = extractSubmitFields(submit);
+  // Anfragen entered by hand may have no address yet; a clear answer instead
+  // of failing on the required fields of the booking.
+  if (!fields.address) throw new Error("ADDRESS_MISSING");
   const cfg = await getConfig();
   const inquiryId = new ObjectId(submitId);
   const span = calendarDays(fields.kWp, teamCount, cfg);

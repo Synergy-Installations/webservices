@@ -1,6 +1,10 @@
 import mongoose, { Schema, Document } from "mongoose";
 import { defineModel } from "../utils/defineModel";
 import { MembersRights } from "@com.synergy/frontend-backend-dashboard/membersTypes";
+import {
+  MANUAL_SUBMIT_SOURCES,
+  ManualSubmitEntry,
+} from "../../submits/manualSubmit";
 
 interface Option {
   text: string;
@@ -109,7 +113,16 @@ export interface GetSubmitInterface {
 export interface SubmitInterface extends Document<string> {
   title: string;
   data: Record<string, QuestionElement>;
-  emailAddress: string;
+  /**
+   * The customer's address; with it they see the Anfrage after logging in.
+   * Always set by the funnel; an Anfrage entered by hand may have none.
+   */
+  emailAddress?: string;
+  /**
+   * What the office typed for an Anfrage entered by hand (phone, e-mail,
+   * in person); missing for funnel Anfragen. See submits/manualSubmit.ts.
+   */
+  manual?: ManualSubmitEntry | null;
   createdAt: Date;
   assets?: AssetInterface[];
   status: SubmitStatusInterface;
@@ -197,10 +210,30 @@ const SubmitStatusSchema = new Schema<SubmitStatusInterface>({
   color: { type: String, required: true },
 });
 
+const ManualEntrySchema = new Schema<ManualSubmitEntry>(
+  {
+    firstName: { type: String, default: "" },
+    lastName: { type: String, default: "" },
+    phone: { type: String, default: "" },
+    address: { type: String, default: "" },
+    services: { type: [String], default: [] },
+    note: { type: String, default: "" },
+    source: { type: String, enum: MANUAL_SUBMIT_SOURCES, required: true },
+    createdBy: {
+      userId: { type: String, default: "" },
+      dbUserId: { type: String, default: "" },
+      name: { type: String, default: "" },
+    },
+  },
+  { _id: false }
+);
+
 const SubmitSchema = new Schema<SubmitInterface>({
   title: { type: String, required: false },
   data: { type: Map, of: Schema.Types.Mixed, required: true },
-  emailAddress: { type: String, required: true },
+  // Required for funnel Anfragen by their route (POST /api/dashboard/submits).
+  emailAddress: { type: String, required: false },
+  manual: { type: ManualEntrySchema, required: false },
   status: { type: SubmitStatusSchema, required: false },
   currentStepId: {
     type: Schema.Types.ObjectId,

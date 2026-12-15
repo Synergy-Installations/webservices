@@ -1,0 +1,298 @@
+import { NextRequest } from "next/server";
+import { clerkClient } from "@clerk/nextjs/server";
+import User from "@com.synergy/frontend-backend-dashboard/user";
+import Invitation from "@com.synergy/frontend-backend-dashboard/invitation";
+import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  checkInvitationLimits,
+  emailAddressRegex,
+  INVITATION_LIMITS,
+  InvitationKind,
+  InvitationLimitResult,
+  invitationLinks,
+  personLabel,
+  submitHeading,
+} from "@com.synergy/frontend-backend-dashboard/invitations";
+import { buildInvitationMail } from "@com.synergy/frontend-backend-dashboard/invitationMail";
+import { sendDashboardMail } from "@com.synergy/frontend-backend-dashboard/sendDashboardMail";
+import locales, {
+  defaultLocale,
+} from "@com.synergy/frontend-shared-internationalization/variables";
+import { getAccessContextForUserId } from "./_auth";
+import { toObjectId } from "./_memberAccounts";
+
+/**
+ * Database and mail side of inviting people into an Anfrage. The rules
+ * (input, limits, member lists, links) are pure functions in
+ * `@com.synergy/frontend-backend-dashboard/invitations`.
+ *
+ * Why Clerk invitations: a sign-up through a Clerk invitation link confirms
+ * the e-mail address on the way (the link carries a ticket for exactly that
+ * address), so the person does not have to type a code, and their account
+ * takes the pre-created user over at once. If Clerk cannot create one, the
+ * mail falls back to the normal sign-up page, which asks for a code.
+ */
+
+export interface InviteeUser {
+  _id: unknown;
+  emailAddress?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  createdUserAuthId?: string | null;
+}
+
+const USER_FIELDS = "firstName lastName emailAddress createdUserAuthId";
+
+/** Locale for the links: the inviter's, else the default one. */
+export function linkLocale(locale: string | null | undefined): string {
+  return locale && locales.includes(locale) ? locale : defaultLocale;
+}
+
+/** May another mail go to this address in this Anfrage right now? */
+export async function checkLimitsFor(
+  submitId: string,
+  emailAddress: string,
+  now: Date
+): Promise<InvitationLimitResult> {
+  const hourAgo = new Date(now.getTime() - 60 * 60 * 1000);
+  const addressWindow = new Date(
+    now.getTime() - INVITATION_LIMITS.sameAddressMinutes * 60 * 1000
+  );
+  const [bySubmit, byAddress] = await Promise.all([
+    Invitation.find(
+      { submitId: toObjectId(submitId), lastSentAt: { $gte: hourAgo } },
+      "sends"
+    ).lean<{ sends?: Date[] }[]>(),
+    Invitation.find(
+      { emailAddress, lastSentAt: { $gte: addressWindow } },
+      "sends"
+    ).lean<{ sends?: Date[] }[]>(),
+  ]);
+  return checkInvitationLimits({
+    now,
+    submitSends: bySubmit.flatMap((invitation) => invitation.sends ?? []),
+    addressSends: byAddress.flatMap((invitation) => invitation.sends ?? []),
+  });
+}
+
+/**
+ * The account behind this e-mail address, if one has it as a confirmed
+ * address. Asks Clerk; if Clerk cannot be reached, the users in MongoDB with
+ * a login and a confirmed address.
+ */
+async function findAccountId(emailAddress: string): Promise<string | null> {
+  try {
+    const client = await clerkClient();
+    const { data } = await client.users.getUserList({
+      emailAddress: [emailAddress],
+      limit: 10,
+    });
+    const account = data.find((user) =>
+      user.emailAddresses.some(
+        (address) =>
+          address.emailAddress.toLowerCase() === emailAddress &&
+          address.verification?.status === "verified"
+      )
+    );
+    return account?.id ?? null;
+  } catch (error) {
+    console.error("INVITATION_ACCOUNT_LOOKUP_FAILED", error);
+    const user = await User.findOne(
+      {
+        emailAddress: emailAddressRegex(emailAddress),
+        createdUserAuthId: { $nin: [null, ""] },
+        "verifications.emailAddress": true,
+      },
+      "createdUserAuthId"
+    )
+      .sort({ createdAt: -1 })
+      .lean<{ createdUserAuthId?: string | null }>();
+    return user?.createdUserAuthId ?? null;
+  }
+}
+
+/**
+ * Who gets the invitation: the user of an existing account (with its Clerk
+ * id), else the newest user created for this address without an account
+ * (the one an account takes over at sign-up), else a new one — created like
+ * the funnel does it, without a login.
+ */
+export async function resolveInvitee(input: {
+  emailAddress: string;
+  firstName: string | null;
+  lastName: string | null;
+}): Promise<{ user: InviteeUser; userAuthId: string | null }> {
+  const accountId = await findAccountId(input.emailAddress);
+  if (accountId) {
+    // Creates the Mongo user of the account if it has none yet.
+    const ctx = await getAccessContextForUserId(accountId);
+    const user = await User.findById(
+      ctx.dbUserId,
+      USER_FIELDS
+    ).lean<InviteeUser>();
+    if (user) return { user, userAuthId: accountId };
+  }
+
+  const existing = await User.findOne(
+    {
+      emailAddress: emailAddressRegex(input.emailAddress),
+      createdUserAuthId: null,
+    },
+    USER_FIELDS
+  )
+    .sort({ createdAt: -1 })
+    .lean<InviteeUser>();
+  if (existing) return { user: existing, userAuthId: null };
+
+  const created = await User.create({
+    status: "missing_requirements",
+    emailAddress: input.emailAddress,
+    firstName: input.firstName,
+    lastName: input.lastName,
+  });
+  return {
+    user: {
+      _id: created._id,
+      emailAddress: created.emailAddress,
+      firstName: created.firstName,
+      lastName: created.lastName,
+      createdUserAuthId: null,
+    },
+    userAuthId: null,
+  };
+}
+
+/**
+ * A new Clerk invitation for the sign-up link; the previous one of this
+ * person in this Anfrage is revoked, so only the newest link works. Null if
+ * Clerk cannot create one (the mail then links to the sign-up page).
+ */
+async function createClerkInvitation(
+  emailAddress: string,
+  redirectUrl: string,
+  previousId: string | null | undefined
+): Promise<{ id: string; url: string | null } | null> {
+  try {
+    const client = await clerkClient();
+    const invitation = await client.invitations.createInvitation({
+      emailAddress,
+      redirectUrl,
+      notify: false,
+      ignoreExisting: true,
+    });
+    if (previousId) await revokeClerkInvitation(previousId);
+    return { id: invitation.id, url: invitation.url ?? null };
+  } catch (error) {
+    console.error("CLERK_INVITATION_FAILED", error);
+    return null;
+  }
+}
+
+/** Best effort: an invitation that is already used or gone is fine. */
+export async function revokeClerkInvitation(
+  invitationId: string
+): Promise<void> {
+  try {
+    const client = await clerkClient();
+    await client.invitations.revokeInvitation(invitationId);
+  } catch {
+    // Already accepted, revoked or expired.
+  }
+}
+
+/**
+ * Send the mail and record it: "invite" links to the sign-up (through a
+ * Clerk invitation), "added" to the project. The send only counts towards
+ * the limits if the mail went out.
+ */
+export async function sendInvitation(input: {
+  req: NextRequest;
+  locale: string | null | undefined;
+  ctx: Pick<AccessContext, "userId" | "dbUserId">;
+  submit: { _id: unknown; title?: string | null; data?: unknown };
+  user: InviteeUser;
+  emailAddress: string;
+  kind: InvitationKind;
+  rights: string[];
+  now: Date;
+}): Promise<{ mailSent: boolean }> {
+  const submitId = String(input.submit._id);
+  const userUid = String(input.user._id);
+  const links = invitationLinks({
+    origin: input.req.nextUrl.origin,
+    locale: linkLocale(input.locale),
+    submitId,
+  });
+
+  const previous = await Invitation.findOne(
+    { submitId: toObjectId(submitId), userUid: toObjectId(userUid) },
+    "clerkInvitationId"
+  ).lean<{ clerkInvitationId?: string | null }>();
+
+  const clerkInvitation =
+    input.kind === "invite"
+      ? await createClerkInvitation(
+          input.emailAddress,
+          links.signUpUrl,
+          previous?.clerkInvitationId
+        )
+      : null;
+  const actionUrl =
+    input.kind === "invite"
+      ? (clerkInvitation?.url ?? links.signUpUrl)
+      : links.projectUrl;
+
+  const inviter = await User.findById(
+    input.ctx.dbUserId,
+    "firstName lastName emailAddress"
+  ).lean<InviteeUser>();
+
+  const mail = buildInvitationMail({
+    kind: input.kind,
+    projectName: submitHeading(input.submit),
+    inviterName: personLabel(inviter),
+    inviteeName: [input.user.firstName, input.user.lastName]
+      .filter((part) => part && part.trim())
+      .join(" "),
+    rights: input.rights,
+    actionUrl,
+    projectUrl: links.projectUrl,
+  });
+
+  let mailSent = false;
+  try {
+    await sendDashboardMail(input.emailAddress, mail);
+    mailSent = true;
+  } catch (error) {
+    console.error("INVITATION_MAIL_FAILED", error);
+  }
+
+  await Invitation.findOneAndUpdate(
+    { submitId: toObjectId(submitId), userUid: toObjectId(userUid) },
+    {
+      $set: {
+        emailAddress: input.emailAddress,
+        kind: input.kind,
+        status: input.kind === "invite" ? "pending" : "accepted",
+        rights: input.rights,
+        invitedBy: { userId: input.ctx.userId, dbUserId: input.ctx.dbUserId },
+        clerkInvitationId:
+          clerkInvitation?.id ?? previous?.clerkInvitationId ?? null,
+        ...(mailSent ? { lastSentAt: input.now } : {}),
+      },
+      ...(mailSent
+        ? {
+            $push: {
+              sends: {
+                $each: [input.now],
+                $slice: -INVITATION_LIMITS.keptSends,
+              },
+            },
+          }
+        : {}),
+    },
+    { upsert: true, setDefaultsOnInsert: true }
+  );
+
+  return { mailSent };
+}

@@ -170,10 +170,10 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
                   className={`text-sm ${file.status === "error" ? "text-red-600 dark:text-red-500" : file.status === "warning" ? "text-orange-600 dark:text-orange-500" : "text-green-600 dark:text-green-500"} `}
                 >
                   {file.status === "uploading"
-                    ? "Uploading..."
+                    ? "Wird hochgeladen…"
                     : file.status === "uploaded"
-                      ? "Uploaded"
-                      : file.status === "error" && "Error"}
+                      ? "Hochgeladen"
+                      : file.status === "error" && "Fehler beim Hochladen"}
                 </p>
                 <button
                   className=""

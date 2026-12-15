@@ -113,7 +113,7 @@ export const TopBarSubmitSingle = ({
                     }}
                     className="flex gap-1 text-sm justify-center items-center px-4 py-1 bg-synergy-light-blue rounded-lg text-white"
                   >
-                    View
+                    Abbrechen
                   </button>
                   <button
                     onClick={async () => {

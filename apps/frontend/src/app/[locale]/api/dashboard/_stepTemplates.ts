@@ -4,14 +4,12 @@ import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/acce
 import type { StoredMember } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import type { ApplyStepTemplatesResult } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import {
-  AUTO_APPLY_STEP_TEMPLATE,
   StepTemplate,
   TEMPLATE_STEP_STATUS,
 } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
 import {
-  pickTemplateForSubmit,
   planTemplateSteps,
-  templateServiceKeysOf,
+  templatesForNewSubmit,
 } from "@com.synergy/frontend-backend-dashboard/templateMatching";
 import { recordAudit, setWithAudit } from "./_audit";
 
@@ -79,25 +77,27 @@ export async function createTemplateSteps(input: {
 }
 
 /**
- * New Anfrage from the funnel: the steps of the template that fits it best
- * (else the default template), while AUTO_APPLY_STEP_TEMPLATE is on. Never
- * fails the funnel: a problem is only logged.
+ * The steps of a new Anfrage: those of the templates that fit it
+ * (templatesForNewSubmit). Whoever entered it by hand takes part in them
+ * (`members`, `actor`); in one from the funnel nobody does yet. Never fails
+ * the request: the Anfrage exists either way, so a problem is only logged.
  */
-export async function autoApplyStepTemplate(
-  submitId: string,
-  data: unknown
-): Promise<void> {
-  if (!AUTO_APPLY_STEP_TEMPLATE) return;
+export async function autoApplyStepTemplates(input: {
+  submit: { _id: unknown; data?: unknown; manual?: unknown };
+  members: StoredMember[];
+  actor: Actor | null;
+}): Promise<void> {
+  const submitId = String(input.submit._id);
   try {
-    const template = pickTemplateForSubmit(templateServiceKeysOf({ data }));
-    if (!template) return;
+    const templates = templatesForNewSubmit(input.submit);
+    if (!templates.length) return;
     await createTemplateSteps({
       submitId,
-      templates: [template],
-      access: { visibility: "private", members: [] },
-      actor: null,
+      templates,
+      access: { visibility: "private", members: input.members },
+      actor: input.actor,
     });
   } catch (error) {
-    console.error("STEP_TEMPLATE_AUTO_APPLY_FAILED", submitId, error);
+    console.error("STEP_TEMPLATES_AUTO_APPLY_FAILED", submitId, error);
   }
 }

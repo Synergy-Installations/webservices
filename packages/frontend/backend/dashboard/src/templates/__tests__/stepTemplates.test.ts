@@ -23,11 +23,20 @@ describe("STEP_TEMPLATES", () => {
       const titles = template.steps.map((step) => normalizeLabel(step.title));
       expect(titles.every(Boolean)).toBe(true);
       expect(new Set(titles).size).toBe(titles.length);
-      // Step titles are cut at 300 characters when saved.
       for (const step of template.steps) {
+        // Step titles are cut at 300 characters when saved.
         expect(step.title.length).toBeLessThanOrEqual(300);
+        const tasks = (step.tasks ?? []).map(normalizeLabel);
+        expect(tasks.every(Boolean)).toBe(true);
+        expect(new Set(tasks).size).toBe(tasks.length);
       }
     }
+  });
+
+  it("a new Anfrage starts with the same step in every template", () => {
+    // It becomes the status of the Anfrage, so new ones stay together.
+    const first = STEP_TEMPLATES.map((template) => template.steps[0].title);
+    expect(new Set(first).size).toBe(1);
   });
 
   it("names only known services and has at most one default", () => {

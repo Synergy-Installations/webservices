@@ -13,10 +13,11 @@ Alles in „Anführungszeichen“ steht genau so am Bildschirm.
 
 ## 2. Anfrage selbst eintragen
 
-Für alles, was per Telefon, per E-Mail oder persönlich kommt.
+Für alles, was per WhatsApp, per E-Mail, per Telefon oder persönlich kommt.
 
 - „Alle Anfragen“ → „Neue Anfrage“ → ausfüllen → „Anlegen“.
 - Ein Name oder ein Projektname reicht. Für den Montagetermin brauchst du später auch die Adresse.
+- Hak die „Leistungen“ an. Darunter steht, welche Schritte gleich mit angelegt werden. Hakst du nichts an, wählst du danach selbst eine Vorlage.
 - Trägst du die E-Mail-Adresse ein, sieht der Kunde die Anfrage, sobald er sich damit anmeldet. Auch deine Notiz.
 - Mit „Kunden einladen“ bekommt er gleich eine E-Mail mit dem Link.
 
@@ -24,6 +25,7 @@ Für alles, was per Telefon, per E-Mail oder persönlich kommt.
 
 Im Projekt beim Reiter „Schritte“:
 
+- **Von selbst:** Eine neue Anfrage aus dem Fragebogen hat gleich alle Schritte, von „Anfragebearbeitung“ bis „Abgeschlossen“. In den Schritten steht, was zu tun ist. Das ist nur ein Vorschlag: Du kannst Schritte ändern, löschen und dazugeben.
 - **Aus einer Vorlage:** Hat das Projekt noch keine Schritte, stehen unten die „Vorlagen“. Bei der passenden steht „Empfohlen“. Klick dort auf „Schritte anlegen“.
 - **Fehlende ergänzen:** Klick unten auf „Mit Vorlage vergleichen“. Du siehst, welche Schritte fehlen, und ergänzt sie mit einem Klick. Doppelt wird nichts angelegt.
 - **Eigener Schritt:** Unter den Schritten bei „Title“ den Namen eintippen → „Erstellen“.
@@ -50,7 +52,7 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 
 ## 6. Schreiben und Dateien ablegen
 
-- **Nachricht:** Schritt anklicken → „Chat“ → schreiben → „Senden“. Alle anderen Teilnehmer mit Konto bekommen eine E-Mail.
+- **Nachricht:** Schritt anklicken → „Chat“ → schreiben → „Senden“. Alle anderen Teilnehmer mit Konto bekommen eine E-Mail. Schreibt ein Kunde oder eine Subfirma und niemand aus dem Büro nimmt am Schritt teil, bekommen die Admins die E-Mail.
 - **WhatsApp und Telefon:** Trag das Wichtigste als Nachricht im passenden Schritt nach. Zum Beispiel: „Telefonat mit dem Kunden: Montage erst ab 12. Jänner.“ So findet es später jeder.
 - **Datei im Chat:** Links im Nachrichtenfeld auf das Datei-Zeichen klicken → Datei wählen → kurz etwas dazuschreiben → „Senden“.
 - **Datei beim Schritt:** Schritt anklicken → „Dokumente“ → „Edit“ → Datei in das Feld ziehen → „Speichern“. PDF und andere Dateien gehen auch, egal was im Feld steht.
@@ -71,7 +73,7 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 | Andere Projekte                                | nein             | nein             |
 | Name, Adresse, Telefon, Fragebogen, Notiz      | ja               | ja               |
 | Aktueller Schritt und Montagetermin            | ja               | ja               |
-| Schritte mit Chat und Dateien                  | nur freigegebene | nur freigegebene |
+| Schritte mit Text, Chat und Dateien            | nur freigegebene | nur freigegebene |
 | Wer bei „Mitglieder“ steht, mit E-Mail-Adresse | ja               | ja               |
 
 Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den du nicht freigibst.
@@ -83,7 +85,7 @@ Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den 
 - Schritte kannst du nicht verschieben.
 - Vorlagen kannst du nicht selbst ändern. Das macht dein Entwickler.
 - Der Kunde bekommt keine E-Mail, wenn ein Schritt weitergeht oder ein Montagetermin gebucht wird.
-- Es gibt keine Erinnerungen und keine Aufgaben- oder Materialliste.
+- Die Aufgaben in den Schritten sind nur Text, du kannst sie nicht abhaken. Erinnerungen und eine Materialliste gibt es nicht.
 - Angebote und Rechnungen schreibst du wie bisher. Du kannst sie als Datei ablegen.
 - Was du bei „Neue Anfrage“ eingetragen hast, änderst du später nur über den Fragebogen („Anfrage öffnen“).
 - Ein paar Knöpfe sind noch englisch: „Edit“ heißt bearbeiten, „View“ heißt zurück ohne Speichern, „General“ heißt Allgemein.

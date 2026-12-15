@@ -7,6 +7,17 @@ import {
   ManualSubmitEntry,
   manualEntryOf,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
+import { templatesForNewSubmit } from "@com.synergy/frontend-backend-dashboard/templateMatching";
+
+/** Below the services in the form: which steps the Anfrage will get. */
+export function newSubmitStepsHint(services: readonly string[]): string {
+  const templates = templatesForNewSubmit({ manual: { services } });
+  return templates.length
+    ? `Die Schritte werden gleich mit angelegt: ${templates
+        .map((template) => template.title)
+        .join(" und ")}.`
+    : "Die Schritte wählen Sie danach aus den Vorlagen.";
+}
 
 /** Message for a failed „Anlegen“ (RTK Query error). */
 export function manualSubmitErrorText(error: unknown): string {

@@ -119,7 +119,7 @@ export interface SubmitInterface extends Document<string> {
    */
   emailAddress?: string;
   /**
-   * What the office typed for an Anfrage entered by hand (phone, e-mail,
+   * What the office typed for an Anfrage entered by hand (WhatsApp, e-mail,
    * in person); missing for funnel Anfragen. See submits/manualSubmit.ts.
    */
   manual?: ManualSubmitEntry | null;

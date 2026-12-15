@@ -3,11 +3,12 @@ import {
   compareStepTemplates,
   normalizeLabel,
   parseApplyTemplatesInput,
-  pickTemplateForSubmit,
   planTemplateSteps,
   selectedOptionLabels,
+  tasksToStepDescription,
   templateServiceKeysOf,
-  textToStepDescription,
+  templatesForNewSubmit,
+  templateStepPosition,
 } from "../templateMatching";
 import type { StepTemplate, TemplateService } from "../stepTemplates";
 
@@ -247,17 +248,40 @@ describe("compareStepTemplates", () => {
   });
 });
 
-describe("pickTemplateForSubmit", () => {
-  it("takes the recommended template", () => {
-    expect(pickTemplateForSubmit(["speicher"], TEMPLATES)?.id).toBe("speicher");
-    expect(pickTemplateForSubmit(["speicher", "pv"], TEMPLATES)?.id).toBe(
-      "pv-speicher"
-    );
+describe("templatesForNewSubmit", () => {
+  const idsFor = (
+    submit: Parameters<typeof templatesForNewSubmit>[0],
+    templates = TEMPLATES
+  ) => templatesForNewSubmit(submit, templates).map((template) => template.id);
+
+  it("takes the template that covers the most services", () => {
+    expect(idsFor(answers({ k: ["Speicher"] }))).toEqual(["speicher"]);
+    expect(idsFor(answers({ k: ["Speicher", "Paneele"] }))).toEqual([
+      "pv-speicher",
+    ]);
   });
 
-  it("falls back to the default template, else to none", () => {
-    expect(pickTemplateForSubmit([], TEMPLATES)?.id).toBe("pv");
-    expect(pickTemplateForSubmit([], [SPEICHER, WALLBOX])).toBeNull();
+  it("adds templates for the services it does not cover", () => {
+    expect(idsFor(answers({ k: ["Paneele", "Speicher", "Wallbox"] }))).toEqual([
+      "pv-speicher",
+      "wallbox",
+    ]);
+    expect(idsFor(answers({ k: ["Wallbox", "Speicher"] }))).toEqual([
+      "speicher",
+      "wallbox",
+    ]);
+  });
+
+  it("without a known service: the default one, if there is one", () => {
+    expect(idsFor(answers({ k: ["Notstrom"] }))).toEqual(["pv"]);
+    expect(idsFor({})).toEqual(["pv"]);
+    expect(idsFor({}, [SPEICHER, WALLBOX])).toEqual([]);
+  });
+
+  it("entered by hand: what fits the chosen services, never the default", () => {
+    expect(idsFor({ manual: { services: ["Wallbox"] } })).toEqual(["wallbox"]);
+    expect(idsFor({ manual: { services: [] } })).toEqual([]);
+    expect(idsFor({ manual: { services: ["Notstrom"] } })).toEqual([]);
   });
 });
 
@@ -326,12 +350,12 @@ describe("planTemplateSteps", () => {
     ).toEqual([]);
   });
 
-  it("copes with steps without order and adds descriptions", () => {
+  it("copes with steps without order and lists the tasks", () => {
     const template: StepTemplate = {
       ...GENERIC,
       steps: [
         { title: "Anfrage prüfen" },
-        { title: " Erledigt ", description: "Alles fertig.\n\nDanke." },
+        { title: " Erledigt ", tasks: ["Alles ablegen", "Danke sagen"] },
       ],
     };
     expect(
@@ -343,30 +367,51 @@ describe("planTemplateSteps", () => {
       {
         title: "Erledigt",
         order: 2,
-        description: textToStepDescription("Alles fertig.\n\nDanke."),
+        description: tasksToStepDescription(["Alles ablegen", "Danke sagen"]),
       },
     ]);
   });
 });
 
-describe("textToStepDescription", () => {
-  it("makes one paragraph per block, as the step editor stores it", () => {
-    expect(
-      textToStepDescription("Erste Zeile\nweiter\n\n Zweiter Absatz ")
-    ).toEqual({
+describe("templateStepPosition", () => {
+  it("follows the work, whatever template a step is from", () => {
+    const titles = [
+      "Anfragebearbeitung",
+      "Besichtigung",
+      "Angebot",
+      "Planung",
+      "Materialbeschaffung",
+      "Montage",
+      "Wallbox montieren",
+      "Inbetriebnahme",
+      "Abgeschlossen",
+    ];
+    const positions = titles.map((title) => templateStepPosition(title));
+    expect(positions).not.toContain(null);
+    expect([...positions].sort((a, b) => a! - b!)).toEqual(positions);
+    expect(templateStepPosition(" ANGEBOT ")).toBe(
+      templateStepPosition("Angebot")
+    );
+  });
+
+  it("knows no own steps", () => {
+    expect(templateStepPosition("Dach ansehen")).toBeNull();
+    expect(templateStepPosition(undefined)).toBeNull();
+  });
+});
+
+describe("tasksToStepDescription", () => {
+  it("makes a list, as the step editor stores it", () => {
+    const item = (text: string) => ({
+      type: "listItem",
+      content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+    });
+    expect(tasksToStepDescription(["Anrufen", "Notieren"])).toEqual({
       type: "doc",
       content: [
-        {
-          type: "paragraph",
-          content: [{ type: "text", text: "Erste Zeile weiter" }],
-        },
-        {
-          type: "paragraph",
-          content: [{ type: "text", text: "Zweiter Absatz" }],
-        },
+        { type: "bulletList", content: [item("Anrufen"), item("Notieren")] },
       ],
     });
-    expect(textToStepDescription("  ")).toEqual({ type: "doc", content: [] });
   });
 });
 

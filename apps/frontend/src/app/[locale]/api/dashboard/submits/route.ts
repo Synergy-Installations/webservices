@@ -7,7 +7,7 @@ import { getAuth } from "@clerk/nextjs/server"; // Ensure you have this package 
 import { getAccessContextForUserId } from "../_auth";
 import { toObjectId } from "../_memberAccounts";
 import { withCurrentSteps } from "../_currentStep";
-import { autoApplyStepTemplate } from "../_stepTemplates";
+import { autoApplyStepTemplates } from "../_stepTemplates";
 
 export async function GET(req: NextRequest) {
   const { userId } = getAuth(req); // Get the authenticated user's ID from the session
@@ -86,7 +86,7 @@ export async function GET(req: NextRequest) {
  * which previously let anyone create a Submit with themselves as member.
  * Never `visibility` either: an Anfrage is never public (see canReadSubmit).
  * Nor the old free-text `status`: the status of an Anfrage is its current
- * step (`currentStepId`, set in the dashboard), so a new one has none.
+ * step (`currentStepId`), at first the first step of its template.
  * The e-mail address is required here (the model allows none for Anfragen
  * entered by hand, see submits/manual).
  */
@@ -108,8 +108,12 @@ export async function POST(req: NextRequest) {
     };
 
     const item = await Submit.create(data);
-    // Steps from a template, only while that is switched on; never fails.
-    await autoApplyStepTemplate(String(item._id), data.data);
+    // The steps of the templates that fit, as a proposal; never fails.
+    await autoApplyStepTemplates({
+      submit: { _id: item._id, data: data.data },
+      members: [],
+      actor: null,
+    });
     return new Response(JSON.stringify({ success: true, data: item }), {
       status: 201,
       headers: {

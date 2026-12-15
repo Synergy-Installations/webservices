@@ -175,9 +175,27 @@ export async function attachAccountIds(
 }
 
 /**
+ * The creator as member of a new step, chat or vault: they take part (and so
+ * get the mails of its chat) with the rights of `creatorContentRights`.
+ */
+export function creatorAsMember(
+  ctx: SubmitWriteGate["ctx"],
+  submit: Parameters<typeof creatorContentRights>[1]
+): StoredMember[] {
+  if (!ctx.dbUserId) return [];
+  return [
+    {
+      userUid: ctx.dbUserId,
+      userAuthId: ctx.userId,
+      rights: creatorContentRights(ctx, submit),
+      modifiedAt: new Date(),
+    },
+  ];
+}
+
+/**
  * Visibility and members for a new step, chat or vault. The creator always
- * takes part (and so gets the mails of its chat), with the rights of
- * `creatorContentRights`. Admins (and the old per-kind rights) may add
+ * takes part (`creatorAsMember`). Admins (and the old per-kind rights) may add
  * further members right away. Everyone else may choose public or private and
  * is the only member; "Rechte zuteilen" only for who may hand out rights in
  * the Submit, so the customer cannot share it with others.
@@ -192,16 +210,7 @@ export async function initialContentAccess(
 > {
   const sent = pickContentAccess(body);
   const visibility = sent.visibility ?? "private";
-  const creator: StoredMember[] = gate.ctx.dbUserId
-    ? [
-        {
-          userUid: gate.ctx.dbUserId,
-          userAuthId: gate.ctx.userId,
-          rights: creatorContentRights(gate.ctx, gate.submit),
-          modifiedAt: new Date(),
-        },
-      ]
-    : [];
+  const creator = creatorAsMember(gate.ctx, gate.submit);
   if (canWriteAllSubmitContent(gate.ctx, kind)) {
     const members = (await attachAccountIds(sent.members ?? [])).filter(
       (member) => member.userUid !== gate.ctx.dbUserId

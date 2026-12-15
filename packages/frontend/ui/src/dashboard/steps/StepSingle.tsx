@@ -12,6 +12,7 @@ import { Types } from "mongoose";
 import { generateHTML } from "@tiptap/react";
 import { extensions } from "./editor/StepEditor";
 import DOMPurify from "dompurify";
+import CurrentStepControl from "./CurrentStepControl";
 
 /* eslint-disable-next-line */
 export interface StepSingleProps {
@@ -188,6 +189,7 @@ export const StepSingle = (props: StepSingleProps) => {
           ) : (
             <h3 className="text-2xl font-bold">{step?.data.step.title}</h3>
           )}
+          <CurrentStepControl submitId={submitId} stepId={stepId} />
           {editStepToggle ? (
             <div className="grid gap-1 mt-1">
               {Object.keys(editStep.status).map((key) => (

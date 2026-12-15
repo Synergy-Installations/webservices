@@ -3,6 +3,9 @@
 import { usePathname } from "next/navigation";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { IsUpdateStepLoadingState } from "../StepSubmit";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
+import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
 
 /* eslint-disable-next-line */
 export interface SingleStepTabsProps {
@@ -33,6 +36,30 @@ export const SingleStepTabs = (props: SingleStepTabsProps) => {
   const isAssets = path.includes("assets");
   const isSettings = path.includes("settings");
 
+  // "Edit" only where the user may change something: title, status and
+  // text need "Bearbeiten", files "Dokumente", members "Rechte zuteilen".
+  const access = useAccess();
+  const { data: step } = useGetStepQuery(
+    { submitId: id, stepId: stepId ?? "" },
+    { skip: !SingleStepTabsEdit || !stepId }
+  );
+  const { data: submit } = useGetSubmitQuery(id, {
+    skip: !SingleStepTabsEdit,
+  });
+  const capabilities = access.contentCapabilities(
+    step?.data?.step,
+    "steps",
+    submit?.data
+  );
+  const mayEditHere = isGeneral
+    ? capabilities.edit
+    : isAssets
+      ? capabilities.documents
+      : isSettings
+        ? capabilities.assignRights
+        : false;
+  const editControls = mayEditHere ? SingleStepTabsEdit : undefined;
+
   return (
     <div className="">
       <ul className="grid grid-cols-3 xs:flex text-sm font-medium text-gray-500 dark:text-gray-400 !p-2 gap-2 overflow-x-auto">
@@ -54,7 +81,7 @@ export const SingleStepTabs = (props: SingleStepTabsProps) => {
             General
           </Link>
         </li>
-        {/* <li>
+        <li>
           <Link
             href={`/dashboard/submits/${id}/steps/${stepId}/chat`}
             className={`inline-flex items-center justify-center px-4 py-2 ${isChat ? "text-white bg-blue-700 dark:bg-blue-600" : "hover:text-gray-900 bg-gray-50 hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"} rounded-lg active w-full `}
@@ -71,7 +98,7 @@ export const SingleStepTabs = (props: SingleStepTabsProps) => {
             </svg>
             Chat
           </Link>
-        </li> */}
+        </li>
         <li>
           <Link
             href={`/dashboard/submits/${id}/steps/${stepId}/assets`}
@@ -106,32 +133,30 @@ export const SingleStepTabs = (props: SingleStepTabsProps) => {
             Info
           </Link>
         </li>
-        {SingleStepTabsEdit && (
+        {editControls && (
           <li className="">
             <button
               onClick={() =>
-                SingleStepTabsEdit.setEditStepToggle(
-                  !SingleStepTabsEdit.editStepToggle
-                )
+                editControls.setEditStepToggle(!editControls.editStepToggle)
               }
               className="inline-flex items-center justify-center gap-1 w-full px-4 py-2 rounded-lg text-gray-100 hover:text-white bg-synergy-light-blue dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
             >
               <span className="">
-                {SingleStepTabsEdit.editStepToggle ? "View" : "Edit"}
+                {editControls.editStepToggle ? "View" : "Edit"}
               </span>
             </button>
           </li>
         )}
-        {SingleStepTabsEdit && SingleStepTabsEdit.editStepToggle && (
+        {editControls && editControls.editStepToggle && (
           <li className="">
             <button
-              onClick={() => SingleStepTabsEdit.setSaveStepToggle(true)}
+              onClick={() => editControls.setSaveStepToggle(true)}
               className="inline-flex items-center justify-center w-full px-4 py-2 rounded-lg text-gray-100 hover:text-white bg-synergy-light-blue dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
             >
               <span className="">Speichern</span>
               <div className="">
-                {(SingleStepTabsEdit.isUpdateStepLoading.titleAndStatus ||
-                  SingleStepTabsEdit.isUpdateStepLoading.description) && (
+                {(editControls.isUpdateStepLoading.titleAndStatus ||
+                  editControls.isUpdateStepLoading.description) && (
                   <svg
                     aria-hidden="true"
                     role="status"

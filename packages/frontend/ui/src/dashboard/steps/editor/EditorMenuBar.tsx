@@ -3,7 +3,7 @@
 import { Editor, useCurrentEditor } from "@tiptap/react";
 import { Tooltip } from "flowbite-react";
 import { IsUpdateStepLoadingState } from "../StepSubmit";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   useGetStepQuery,
   useUpdateStepMutation,
@@ -45,6 +45,14 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
     { isLoading: isUpdateStepMutationLoading, error: updateStepMutationError },
   ] = useUpdateStepMutation();
 
+  // The text as it was when the editor opened. Saving compares with this and
+  // not with the stored text: the editor adds its own details (e.g. the
+  // alignment), so the two differ even if nobody changed anything.
+  const openedText = useRef<ReturnType<Editor["getJSON"]>>();
+  useEffect(() => {
+    if (editor) openedText.current = editor.getJSON();
+  }, [editor]);
+
   const {
     data: step,
     isLoading: isGetStepLoading,
@@ -66,10 +74,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
 
     // loadash isEqual will be true twice regardless of the actual state (at least in dev (prod has not been tested yet)),
     // this behavior does not matter, however, due to the fact that we need to know if it is not Equal
-    if (
-      saveStepToggle &&
-      !_.isEqual(step?.data.step.description, editor.getJSON())
-    ) {
+    if (saveStepToggle && !_.isEqual(openedText.current, editor.getJSON())) {
       console.log(
         "about to update step for description",
         step?.data.step.description,

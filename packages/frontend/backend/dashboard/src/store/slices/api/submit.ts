@@ -5,6 +5,7 @@ import {
   GetSubmitsInterface,
   SubmitInterface,
 } from "@com.synergy/frontend-backend-dashboard/submit";
+import type { ManualSubmitCreated } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 
 type SubmitResponse = { success: boolean; data: SubmitInterface };
 
@@ -42,6 +43,20 @@ export const submitApi = api.injectEndpoints({
     addSubmit: build.mutation<any, Partial<any>>({
       query: (body) => ({
         url: `dashboard/submits`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [{ type: "Submits", id: "LIST" }],
+    }),
+    // „Neue Anfrage“: an Anfrage entered by hand (see manualSubmit.ts).
+    addManualSubmit: build.mutation<
+      { success: boolean; data: ManualSubmitCreated },
+      Record<string, unknown>
+    >({
+      // A 400/403 is an answer, and a retry could create it twice.
+      extraOptions: { maxRetries: 0 },
+      query: (body) => ({
+        url: `dashboard/submits/manual`,
         method: "POST",
         body,
       }),
@@ -96,6 +111,7 @@ export const submitApi = api.injectEndpoints({
 
 export const {
   useAddSubmitMutation,
+  useAddManualSubmitMutation,
   useGetSubmitsQuery,
   useGetSubmitQuery,
   useUpdateSubmitMutation,

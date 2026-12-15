@@ -180,7 +180,8 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
                   <div className="flex flex-col w-full leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-e-xl rounded-es-xl dark:bg-gray-700">
                     <div className="flex items-center space-x-2 rtl:space-x-reverse">
                       <span className="text-sm font-semibold text-gray-900 dark:text-white">
-                        {message.sentByUserId?.firstName || "Unbekannter User"}{" "}
+                        {message.sentByUserId?.firstName ||
+                          "Unbekannter Benutzer"}{" "}
                         {message.sentByUserId?.lastName}
                       </span>
                       <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
@@ -561,8 +562,8 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
               console.log("Message submitted:", newMessage);
             }}
             disabled={isLoading || newMessage.message === ""}
-            title="Send message"
-            aria-label="Send message"
+            title="Nachricht senden"
+            aria-label="Nachricht senden"
             aria-describedby="message-input"
             aria-controls="message-input"
           >

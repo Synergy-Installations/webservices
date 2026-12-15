@@ -14,6 +14,14 @@ import { extensions } from "./editor/StepEditor";
 import DOMPurify from "dompurify";
 import CurrentStepControl from "./CurrentStepControl";
 
+// German names for the fields of a step's status. Only the label changes;
+// the saved keys stay "message", "code" and "color".
+const STATUS_FIELD_LABELS: Record<string, string | undefined> = {
+  message: "Statustext",
+  code: "Statuscode",
+  color: "Farbe",
+};
+
 /* eslint-disable-next-line */
 export interface StepSingleProps {
   params: { id: string; stepId: string };
@@ -204,7 +212,9 @@ export const StepSingle = (props: StepSingleProps) => {
                         style={{ backgroundColor: editStep?.status?.color }}
                       ></div>
                     </div>
-                    <p className="text-sm font-medium">{key}:</p>
+                    <p className="text-sm font-medium">
+                      {STATUS_FIELD_LABELS[key] ?? key}:
+                    </p>
                     <input
                       type="text"
                       value={

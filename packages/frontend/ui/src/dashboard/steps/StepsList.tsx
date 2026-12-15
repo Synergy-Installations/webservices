@@ -226,7 +226,7 @@ export const StepsList = (props: StepsListProps) => {
             type="text"
             id="voice-search"
             className="bg-white p-0 !text-lg !font-bold group-hover:bg-synergy-light-grey transition-colors duration-200 border-none text-sm focus:ring-0 block w-full placeholder:text-lg placeholder:font-bold"
-            placeholder="Title"
+            placeholder="Titel"
             required
             value={newStep.title}
             onChange={(e) => setNewStep({ ...newStep, title: e.target.value })}
@@ -251,7 +251,7 @@ export const StepsList = (props: StepsListProps) => {
               type="text"
               id="voice-search"
               className="bg-white p-0 group-hover:bg-synergy-light-grey transition-colors duration-200 border-none text-sm focus:ring-0 block w-full"
-              placeholder="status message"
+              placeholder="Statustext (optional)"
               value={newStep.status?.message}
               onChange={(e) =>
                 setNewStep({

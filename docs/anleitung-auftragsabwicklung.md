@@ -29,8 +29,8 @@ Im Projekt beim Reiter „Schritte“:
 - **Von selbst:** Eine neue Anfrage aus dem Fragebogen hat gleich alle Schritte, von „Anfragebearbeitung“ bis „Abgeschlossen“. In den Schritten steht, was zu tun ist. Das ist nur ein Vorschlag: Du kannst Schritte ändern, löschen und dazugeben.
 - **Aus einer Vorlage:** Hat das Projekt noch keine Schritte, stehen unten die „Vorlagen“. Bei der passenden steht „Empfohlen“. Klick dort auf „Schritte anlegen“.
 - **Fehlende ergänzen:** Klick unten auf „Mit Vorlage vergleichen“. Du siehst, welche Schritte fehlen, und ergänzt sie mit einem Klick. Doppelt wird nichts angelegt.
-- **Eigener Schritt:** Unter den Schritten bei „Title“ den Namen eintippen → „Erstellen“.
-- **Schritt ändern:** Schritt anklicken → „General“ → „Edit“ → Titel oder Text ändern → „Speichern“. Die Felder „message“, „code“ und „color“ lässt du, wie sie sind.
+- **Eigener Schritt:** Unter den Schritten bei „Titel“ den Namen eintippen → „Erstellen“.
+- **Schritt ändern:** Schritt anklicken → „Allgemein“ → „Bearbeiten“ → Titel oder Text ändern → „Speichern“. Mit „Abbrechen“ gehst du zurück, ohne zu speichern. Die Felder „Statustext“, „Statuscode“ und „Farbe“ lässt du, wie sie sind.
 - **Schritt löschen:** Schritt anklicken → „Info“ → ganz unten „Schritt löschen“.
 - **Aktueller Schritt:** Klick beim Schritt auf „Als aktuellen Schritt setzen“. Das ist der Stand des Auftrags. Alle im Projekt sehen ihn, auch der Kunde.
 
@@ -45,9 +45,9 @@ Im Projekt beim Reiter „Schritte“:
 
 Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen ihn erst, wenn du ihn freigibst.
 
-- Schritt anklicken → „Info“ → „Edit“.
+- Schritt anklicken → „Info“ → „Bearbeiten“.
 - **Für alle:** „Alle im Projekt“ anklicken → „Speichern“.
-- **Für einzelne Leute:** „Weiters Mitglied hinzufügen“ → auf „Mitglied hinzufügen“ klicken → Person wählen → „Speichern“. Die Person bekommt eine E-Mail.
+- **Für einzelne Leute:** „Weiteres Mitglied hinzufügen“ → auf „Mitglied hinzufügen“ klicken → Person wählen → „Speichern“. Die Person bekommt eine E-Mail.
 - Die Rechte „Lesen“, „Schreiben“ und „Dokumente“ sind schon gesetzt. Das passt für eine Subfirma: Sie kann schreiben und Fotos hochladen, aber den Schritt nicht ändern.
 - Fehlt jemand in der Liste? Zuerst ins Projekt einladen (Punkt 4).
 
@@ -56,7 +56,7 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 - **Nachricht:** Schritt anklicken → „Chat“ → schreiben → „Senden“. Alle anderen Teilnehmer mit Konto bekommen eine E-Mail. Schreibt ein Kunde oder eine Subfirma und niemand aus dem Büro nimmt am Schritt teil, bekommen die Admins die E-Mail.
 - **WhatsApp und Telefon:** Trag das Wichtigste als Nachricht im passenden Schritt nach. Zum Beispiel: „Telefonat mit dem Kunden: Montage erst ab 12. Jänner.“ So findet es später jeder.
 - **Datei im Chat:** Links im Nachrichtenfeld auf das Datei-Zeichen klicken → Datei wählen → kurz etwas dazuschreiben → „Senden“.
-- **Datei beim Schritt:** Schritt anklicken → „Dokumente“ → „Edit“ → Datei in das Feld ziehen → „Speichern“. PDF und andere Dateien gehen auch, egal was im Feld steht.
+- **Datei beim Schritt:** Schritt anklicken → „Dokumente“ → „Bearbeiten“ → Datei in das Feld ziehen → „Speichern“. Es geht jede Dateiart, bis 500 MB pro Datei.
 
 ## 7. Montagetermin planen
 
@@ -89,4 +89,3 @@ Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den 
 - Die Aufgaben in den Schritten sind nur Text, du kannst sie nicht abhaken. Erinnerungen und eine Materialliste gibt es nicht.
 - Angebote und Rechnungen schreibst du wie bisher. Du kannst sie als Datei ablegen.
 - Was du bei „Neue Anfrage“ eingetragen hast, änderst du später nur über den Fragebogen („Anfrage öffnen“).
-- Ein paar Knöpfe sind noch englisch: „Edit“ heißt bearbeiten, „View“ heißt zurück ohne Speichern, „General“ heißt Allgemein.

@@ -19,6 +19,7 @@ import {
   ManualInvitationResult,
   ManualSubmitCreated,
   ManualSubmitInput,
+  NO_CREATE_RIGHT,
   parseManualSubmitInput,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import { json, requireUser } from "../../_auth";
@@ -37,9 +38,6 @@ import {
 import { autoApplyStepTemplates } from "../../_stepTemplates";
 
 type Params = { params: { locale?: string } };
-
-const NO_CREATE_RIGHT =
-  "Anfragen anlegen dürfen nur Admins und wer Projekte anlegen darf.";
 
 /**
  * A new Anfrage entered by hand in the dashboard (WhatsApp, e-mail, phone,

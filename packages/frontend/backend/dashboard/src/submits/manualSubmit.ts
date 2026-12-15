@@ -59,6 +59,10 @@ export const MANUAL_SUBMIT_LIMITS = {
   note: 2_000,
 } as const;
 
+/** 403 text for whoever may not enter Anfragen. */
+export const NO_CREATE_RIGHT =
+  "Anfragen anlegen dürfen nur Admins und wer Projekte anlegen darf.";
+
 /** What the office typed, as stored in `submit.manual`. */
 export interface ManualSubmitEntry {
   firstName: string;
@@ -148,11 +152,11 @@ export function firstManualSubmitError(errors: ManualSubmitErrors): string {
 }
 
 /** One line of text: trimmed, single spaces. */
-const line = (value: unknown): string =>
+export const line = (value: unknown): string =>
   typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
 
 /** Several lines (address, note): trimmed, at most one blank line. */
-const lines = (value: unknown): string =>
+export const lines = (value: unknown): string =>
   typeof value === "string"
     ? value
         .replace(/\r\n?/g, "\n")
@@ -164,6 +168,12 @@ const lines = (value: unknown): string =>
     : "";
 
 const PHONE_PATTERN = /^[0-9+()/.\s-]+$/;
+
+/** Only digits and the usual signs, at least 4 digits. */
+export const isPhoneNumber = (phone: string): boolean =>
+  phone.length <= MANUAL_SUBMIT_LIMITS.phone &&
+  PHONE_PATTERN.test(phone) &&
+  phone.replace(/\D/g, "").length >= 4;
 
 /**
  * Checks the form for a new Anfrage. Needs a name or a project name and
@@ -205,12 +215,7 @@ export function parseManualSubmitInput(
     errors.email = "Bitte eine gültige E-Mail-Adresse eingeben.";
   }
 
-  if (
-    phone &&
-    (phone.length > MANUAL_SUBMIT_LIMITS.phone ||
-      !PHONE_PATTERN.test(phone) ||
-      phone.replace(/\D/g, "").length < 4)
-  ) {
+  if (phone && !isPhoneNumber(phone)) {
     errors.phone = "Bitte eine gültige Telefonnummer eingeben.";
   }
   if (address.length > MANUAL_SUBMIT_LIMITS.address) {

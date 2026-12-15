@@ -5,6 +5,7 @@
 import {
   MANUAL_SOURCE_LABELS,
   ManualSubmitEntry,
+  NO_CREATE_RIGHT,
   manualEntryOf,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import { templatesForNewSubmit } from "@com.synergy/frontend-backend-dashboard/templateMatching";
@@ -24,9 +25,7 @@ export function manualSubmitErrorText(error: unknown): string {
   const status = (error as { status?: unknown } | null)?.status;
   const serverText = (error as { data?: { error?: unknown } } | null)?.data
     ?.error;
-  if (status === 403) {
-    return "Anfragen anlegen dürfen nur Admins und wer Projekte anlegen darf.";
-  }
+  if (status === 403) return NO_CREATE_RIGHT;
   if (status === 400 && typeof serverText === "string" && serverText) {
     return serverText === "Invalid request"
       ? "Bitte die Eingaben prüfen."

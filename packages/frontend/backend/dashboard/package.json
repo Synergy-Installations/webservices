@@ -23,6 +23,8 @@
     "./stepTemplates": "./src/templates/stepTemplates.ts",
     "./templateMatching": "./src/templates/templateMatching.ts",
     "./manualSubmit": "./src/submits/manualSubmit.ts",
+    "./messageDraft": "./src/submits/messageDraft.ts",
+    "./readMessageDraft": "./src/submits/readMessageDraft.ts",
     "./participants": "./src/auth/participants.ts",
     "./messageMail": "./src/helper/api/email/messageMail.ts",
     "./stepAssignmentMail": "./src/helper/api/email/stepAssignmentMail.ts",

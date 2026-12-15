@@ -6,6 +6,7 @@ import {
   SubmitInterface,
 } from "@com.synergy/frontend-backend-dashboard/submit";
 import type { ManualSubmitCreated } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
+import type { MessageDraft } from "@com.synergy/frontend-backend-dashboard/messageDraft";
 
 type SubmitResponse = { success: boolean; data: SubmitInterface };
 
@@ -62,6 +63,20 @@ export const submitApi = api.injectEndpoints({
       }),
       invalidatesTags: [{ type: "Submits", id: "LIST" }],
     }),
+    // „Nachricht einfügen“: values for the form out of a pasted message
+    // (see messageDraft.ts). Saves nothing.
+    readMessageDraft: build.mutation<
+      { success: boolean; data: MessageDraft },
+      { text: string }
+    >({
+      // Every try costs money; the office can press the button again.
+      extraOptions: { maxRetries: 0 },
+      query: (body) => ({
+        url: `dashboard/submits/manual/draft`,
+        method: "POST",
+        body,
+      }),
+    }),
     getSubmit: build.query<GetSubmitInterface, string>({
       query: (id) => `dashboard/submits/${id}`,
       providesTags: (_post, _err, id) => [{ type: "Submits", id }],
@@ -112,6 +127,7 @@ export const submitApi = api.injectEndpoints({
 export const {
   useAddSubmitMutation,
   useAddManualSubmitMutation,
+  useReadMessageDraftMutation,
   useGetSubmitsQuery,
   useGetSubmitQuery,
   useUpdateSubmitMutation,

@@ -89,6 +89,8 @@
     "./MontageVerwaltung": "./src/dashboard/montagekalender/MontageVerwaltung.tsx",
     "./CreateElements": "./src/shared/funnel/utils/CreateElements.tsx",
     "./DefaultFunnel": "./src/shared/funnel/DefaultFunnel.tsx",
+    "./PvConfiguratorPage": "./src/pvConfigurator/PvConfiguratorPage.tsx",
+    "./PvPreise": "./src/dashboard/pvPreise/PvPreise.tsx",
     "./DashboardDefaultLayout": "./src/dashboard/shared/layout/DefaultLayout.tsx",
     "./LocaleNumber": "./src/shared/utils/numbers/LocaleNumber.tsx",
     "./Range": "./src/landingPage/contact/funnel/range/Range.tsx",

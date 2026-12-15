@@ -55,6 +55,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://synergie.cc/at-AT/contact-us-funnel"/>
   </url>
   <url>
+    <loc>https://synergie.cc/at-AT/pv-konfigurator</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="de-AT" href="https://synergie.cc/at-AT/pv-konfigurator"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synergie.cc/en/pv-konfigurator"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synergie.cc/at-AT/pv-konfigurator"/>
+  </url>
+  <url>
+    <loc>https://synergie.cc/en/pv-konfigurator</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="de-AT" href="https://synergie.cc/at-AT/pv-konfigurator"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synergie.cc/en/pv-konfigurator"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synergie.cc/at-AT/pv-konfigurator"/>
+  </url>
+  <url>
     <loc>https://synergie.cc/at-AT/kontakt</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>monthly</changefreq>

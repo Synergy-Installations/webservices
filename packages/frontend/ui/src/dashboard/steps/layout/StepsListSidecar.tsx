@@ -1,90 +1,79 @@
 "use client";
-import { SubmitSingle } from "@com.synergy/frontend-ui/SubmitSingle";
-import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
-import { StepsList } from "@com.synergy/frontend-ui/StepsList";
-import { useEffect, useRef, useState } from "react";
+
+import { SubmitPage } from "../../submits/detail/SubmitPage";
+import { SubmitSingle } from "../../submits/SubmitSingle";
+import { SingleSubmitTabs } from "../../submits/tabs/SingleSubmitTabs";
+import { StepHead } from "../StepHead";
+import { StepPrevNext, StepSideList } from "../StepNav";
+import { SingleStepTabs } from "../tabs/SingleStepTabs";
 
 /* eslint-disable-next-line */
 export interface StepsListSidecarProps {
   children?: React.ReactNode;
   params: { id: string; stepId: string };
-  stepsListOpen: boolean;
-  setStepsListOpen: (open: boolean) => void;
+  /**
+   * The content fills the rest of the screen and scrolls by itself (the
+   * messages). Otherwise the whole page scrolls.
+   */
+  fill?: boolean;
 }
 
-export const StepsListSidecar = (props: StepsListSidecarProps) => {
-  const { children, params, stepsListOpen, setStepsListOpen } = props;
+/**
+ * The frame of every page of one step: on a wide screen the other steps at
+ * the left, then the step itself with its parts. On a phone only the step.
+ */
+export const StepsListSidecar = ({
+  children,
+  params,
+  fill = false,
+}: StepsListSidecarProps) => {
+  const card = "rounded-xl border border-gray-200 bg-white shadow-sm";
+  const body = (
+    <div
+      className={`lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-6 ${
+        fill ? "flex min-h-0 flex-1 flex-col lg:grid-rows-[minmax(0,1fr)]" : ""
+      }`}
+    >
+      <aside
+        className={`hidden lg:block ${fill ? "min-h-0 overflow-y-auto" : ""}`}
+      >
+        <StepSideList params={params} />
+      </aside>
+      {fill ? (
+        <div className={`flex min-h-0 flex-1 flex-col ${card}`}>
+          <div className="shrink-0 px-4 pt-1 sm:px-5">
+            <StepHead params={params} compact />
+            <SingleStepTabs params={params} />
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col justify-between pt-3">
+            {children}
+          </div>
+        </div>
+      ) : (
+        <div className="min-w-0">
+          <div className={card}>
+            <div className="px-4 pt-1 sm:px-5">
+              <StepHead params={params} />
+              <SingleStepTabs params={params} />
+            </div>
+            <div className="p-4 sm:p-5">{children}</div>
+          </div>
+          <StepPrevNext params={params} />
+        </div>
+      )}
+    </div>
+  );
 
-  const [userNavOpen, setUserNavOpen] = useState<boolean>(false);
-
-  const mobileNavTrigger = useRef<HTMLButtonElement>(null);
-  const mobileNav = useRef<HTMLDivElement>(null);
-
-  const userNavTrigger = useRef<HTMLButtonElement>(null);
-  const userNav = useRef<HTMLDivElement>(null);
-
-  // close the mobile menu on click outside
-  useEffect(() => {
-    const clickHandler = ({ target }: { target: EventTarget | null }): void => {
-      if (
-        !mobileNav.current ||
-        !mobileNavTrigger.current ||
-        !userNav.current ||
-        !userNavTrigger.current
-      )
-        return;
-      if (
-        (!stepsListOpen && !userNavOpen) ||
-        mobileNav.current.contains(target as Node) ||
-        mobileNavTrigger.current.contains(target as Node) ||
-        userNav.current.contains(target as Node) ||
-        userNavTrigger.current.contains(target as Node)
-      )
-        return;
-      setStepsListOpen(false);
-      setUserNavOpen(false);
-    };
-
-    document.addEventListener("click", clickHandler);
-    return () => document.removeEventListener("click", clickHandler);
-  });
-
-  // close the mobile menu if the esc key is pressed
-  useEffect(() => {
-    const keyHandler = ({ keyCode }: { keyCode: number }): void => {
-      if ((!stepsListOpen && !userNavOpen) || keyCode !== 27) return;
-      setStepsListOpen(false);
-    };
-    document.addEventListener("keydown", keyHandler);
-    return () => document.removeEventListener("keydown", keyHandler);
-  });
+  if (!fill) return <SubmitPage submitId={params.id}>{body}</SubmitPage>;
 
   return (
-    <>
-      <SubmitSingle
-        params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
-        stepsListOpen={stepsListOpen}
-        setStepsListOpen={setStepsListOpen}
-      />
-      <SingleSubmitTabs params={params} />
-      <div className="flex justify-between h-full min-h-0">
-        <aside
-          id="logo-sidebar"
-          ref={mobileNav}
-          className={`fixed md:hidden left-0 z-20 h-screen transition-transform ${stepsListOpen ? "md:-translate-x-full" : "-translate-x-full"} bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700`}
-          aria-label="Sidebar"
-        >
-          <StepsList className="pb-60" params={params} />
-        </aside>
-        <div className="hidden md:block w-1/3">
-          <StepsList className="pb-48" params={params} />
-        </div>
-        {/* <div className="w-1/2 border-l border-gray-200"> */}
-        {children}
-        {/* </div> */}
-      </div>
-    </>
+    <div className="flex h-full flex-col bg-gray-50">
+      <SubmitSingle params={{ id: params.id }} />
+      <SingleSubmitTabs params={{ id: params.id }} />
+      <main className="flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 py-3 sm:px-6">
+        {body}
+      </main>
+    </div>
   );
 };
 

@@ -33,15 +33,16 @@ Für alles, was per WhatsApp, per E-Mail, per Telefon oder persönlich kommt.
 
 ## 3. Schritte anlegen und weiterschalten
 
-Im Projekt beim Reiter „Schritte“:
+Im Projekt beim Reiter „Schritte“ stehen alle Schritte untereinander. Ein Haken heißt „Erledigt“, hervorgehoben ist, was gerade läuft, grau ist, was noch kommt. Sind schon drei oder mehr Schritte erledigt, zeigt sie dir „… erledigte Schritte anzeigen“.
 
+- **Weiterschalten:** Ist der Schritt fertig, klick bei ihm auf „Erledigt, weiter zu: …“ und dann auf „Ja, weiter“. Das ist der Stand des Auftrags. Alle im Projekt sehen ihn, auch der Kunde. Eine E-Mail geht dabei nicht hinaus.
+- **Zu einem anderen Schritt springen:** beim richtigen Schritt auf „Mehr“ (am Handy die drei Punkte) → „Als aktuellen Schritt setzen“. Soll gerade gar kein Schritt laufen, klick beim aktuellen Schritt auf „Mehr“ → „Markierung ‚Läuft gerade‘ entfernen“.
 - **Von selbst:** Eine neue Anfrage aus dem Fragebogen hat gleich alle Schritte, von „Anfragebearbeitung“ bis „Abgeschlossen“. In den Schritten steht, was zu tun ist. Das ist nur ein Vorschlag: Du kannst Schritte ändern, löschen und dazugeben.
-- **Aus einer Vorlage:** Hat das Projekt noch keine Schritte, stehen unten die „Vorlagen“. Bei der passenden steht „Empfohlen“. Klick dort auf „Schritte anlegen“.
-- **Fehlende ergänzen:** Klick unten auf „Mit Vorlage vergleichen“. Du siehst, welche Schritte fehlen, und ergänzt sie mit einem Klick. Doppelt wird nichts angelegt.
-- **Eigener Schritt:** Unter den Schritten bei „Titel“ den Namen eintippen → „Erstellen“.
-- **Schritt ändern:** Schritt anklicken → „Allgemein“ → „Bearbeiten“ → Titel oder Text ändern → „Speichern“. Mit „Abbrechen“ gehst du zurück, ohne zu speichern. Die Felder „Statustext“, „Statuscode“ und „Farbe“ lässt du, wie sie sind.
-- **Schritt löschen:** Schritt anklicken → „Info“ → ganz unten „Schritt löschen“.
-- **Aktueller Schritt:** Klick beim Schritt auf „Als aktuellen Schritt setzen“. Das ist der Stand des Auftrags. Alle im Projekt sehen ihn, auch der Kunde.
+- **Aus einer Vorlage:** Hat das Projekt noch keine Schritte, klick auf „Vorlage verwenden“. Bei der passenden steht „Empfohlen“. Klick dort auf „Schritte anlegen“.
+- **Fehlende ergänzen:** Klick unter den Schritten auf „Mit Vorlage vergleichen“. Du siehst, welche Schritte fehlen, und ergänzt sie mit einem Klick. Doppelt wird nichts angelegt.
+- **Eigener Schritt:** Unter den Schritten auf „Schritt hinzufügen“ → Namen eintippen → „Schritt anlegen“.
+- **Schritt ändern:** Schritt anklicken → bei „Beschreibung“ auf „Bearbeiten“ → Name oder Text ändern → „Speichern“. Mit „Abbrechen“ gehst du zurück, ohne zu speichern.
+- **Schritt löschen:** Schritt anklicken → „Einstellungen“ → ganz unten „Schritt löschen“.
 
 ## 4. Leute ins Projekt holen
 
@@ -54,7 +55,7 @@ Im Projekt beim Reiter „Schritte“:
 
 Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen ihn erst, wenn du ihn freigibst.
 
-- Schritt anklicken → „Info“ → „Bearbeiten“.
+- Schritt anklicken → „Einstellungen“ → „Bearbeiten“.
 - **Für alle:** „Alle im Projekt“ anklicken → „Speichern“.
 - **Für einzelne Leute:** „Weiteres Mitglied hinzufügen“ → auf „Mitglied hinzufügen“ klicken → Person wählen → „Speichern“. Die Person bekommt eine E-Mail.
 - Die Rechte „Lesen“, „Schreiben“ und „Dokumente“ sind schon gesetzt. Das passt für eine Subfirma: Sie kann schreiben und Fotos hochladen, aber den Schritt nicht ändern.

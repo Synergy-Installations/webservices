@@ -6,6 +6,7 @@ import {
   compareStepTemplates,
   templateServiceKeysOf,
 } from "@com.synergy/frontend-backend-dashboard/templateMatching";
+import { buttonClasses, focusRing } from "../../shared/page/classes";
 import {
   appliedText,
   applyLabel,
@@ -77,7 +78,7 @@ export const StepTemplatesPanel = ({
       <div className="flex items-center gap-2">
         <ListChecks
           aria-hidden="true"
-          className="h-5 w-5 shrink-0 text-synergy-light-blue"
+          className="h-5 w-5 shrink-0 text-gray-500"
         />
         <h3 id="step-templates-title" className="text-base font-bold">
           Vorlagen
@@ -139,7 +140,7 @@ export const StepTemplatesPanel = ({
                   <span
                     className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
                       row.recommended
-                        ? "bg-synergy-light-blue font-semibold text-white"
+                        ? "bg-cyan-50 font-semibold text-cyan-900"
                         : "bg-gray-100 font-medium text-gray-700"
                     }`}
                   >
@@ -162,7 +163,7 @@ export const StepTemplatesPanel = ({
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setOpenId(isOpen ? null : template.id)}
-                className="mt-2 inline-flex items-center gap-1 text-xs text-gray-600 hover:text-gray-900"
+                className={`mt-1 inline-flex min-h-[44px] items-center gap-1 rounded-lg text-sm text-gray-700 hover:text-gray-900 ${focusRing}`}
               >
                 <ChevronDown
                   aria-hidden="true"
@@ -202,11 +203,10 @@ export const StepTemplatesPanel = ({
                 type="button"
                 disabled={!row.missingSteps || !!busyId}
                 onClick={() => apply(template.id)}
-                className={`mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 ${
-                  row.recommended || !hasSteps
-                    ? "bg-synergy-light-blue text-white hover:opacity-90"
-                    : "border border-synergy-light-blue text-synergy-light-blue hover:bg-synergy-light-blue hover:text-white"
-                }`}
+                className={buttonClasses(
+                  row.recommended && !hasSteps ? "primary" : "secondary",
+                  "mt-2 w-full"
+                )}
               >
                 {isBusy && (
                   <Loader2

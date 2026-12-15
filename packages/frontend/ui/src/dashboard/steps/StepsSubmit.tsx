@@ -1,6 +1,5 @@
-import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
+import { SubmitPage } from "../submits/detail/SubmitPage";
 import StepsList from "./StepsList";
-import { SubmitSingle } from "@com.synergy/frontend-ui/SubmitSingle";
 
 /* eslint-disable-next-line */
 export interface StepsSubmitProps {
@@ -12,19 +11,10 @@ export interface IsUpdateSubmitLoadingState {
   membersRights?: boolean;
 }
 
-export const StepsSubmit = (props: StepsSubmitProps) => {
-  const { params } = props;
-
-  return (
-    <>
-      <SubmitSingle
-        params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
-      />
-      <SingleSubmitTabs params={params} />
-      <StepsList className={""} params={params} />
-    </>
-  );
-};
+export const StepsSubmit = ({ params }: StepsSubmitProps) => (
+  <SubmitPage submitId={params.id}>
+    <StepsList params={params} />
+  </SubmitPage>
+);
 
 export default StepsSubmit;

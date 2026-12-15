@@ -1,10 +1,6 @@
 "use client";
 
-import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
-import StepsList from "../StepsList";
-import SingleStepTabs from "../tabs/SingleStepTabs";
-import StepSingle from "../StepSingle";
-import MessageSubmit from "../../messages/MessageSubmit";
+import { StepEditBar } from "../StepEditBar";
 import StepAssetsList from "./StepAssetsList";
 import { debounce } from "@com.synergy/frontend-ui/Debounce";
 import { useEffect, useState } from "react";
@@ -31,14 +27,11 @@ export const StepSubmitAssets = (props: StepSubmitAssetsProps) => {
 
   const [saveStepToggle, setSaveStepToggle] = useState<boolean>(false);
   const [editStepToggle, setEditStepToggle] = useState<boolean>(false);
-  const [stepsListOpen, setStepsListOpen] = useState(false);
   const [isUpdateStepLoading, setIsUpdateStepLoading] =
     useState<IsUpdateStepLoadingState>({
       titleAndStatus: false,
       description: false,
     });
-
-  console.log("saveStepToggle", saveStepToggle);
 
   // This is a poor implementation of removing the saveStepToggle and editStepToggle
   // when the loading is done. This may cause jitter in the UI as the UI is not updated
@@ -49,7 +42,6 @@ export const StepSubmitAssets = (props: StepSubmitAssetsProps) => {
       !isUpdateStepLoading.titleAndStatus &&
       !isUpdateStepLoading.description
     ) {
-      console.log("debouncedResetSaveEditStepToggle");
       setSaveStepToggle(false);
       setEditStepToggle(false);
     } else {
@@ -68,46 +60,29 @@ export const StepSubmitAssets = (props: StepSubmitAssetsProps) => {
   }, [isUpdateStepLoading]);
 
   return (
-    <>
-      <StepsListSidecar
+    <StepsListSidecar params={params}>
+      <StepEditBar
         params={params}
-        stepsListOpen={stepsListOpen}
-        setStepsListOpen={setStepsListOpen}
-      >
-        <div className="w-full border-l border-gray-200">
-          <SingleStepTabs
-            params={params}
-            SingleStepTabsEdit={{
-              saveStepToggle: saveStepToggle,
-              setSaveStepToggle: setSaveStepToggle,
-              editStepToggle: editStepToggle,
-              setEditStepToggle: setEditStepToggle,
-              isUpdateStepLoading: isUpdateStepLoading,
-              setIsUpdateStepLoading: setIsUpdateStepLoading,
-            }}
-          />
-          <div className="flex flex-col justify-between relative h-full pb-12 md:pb-0">
-            <StepAssetsList
-              params={params}
-              saveStepToggle={saveStepToggle}
-              setSaveStepToggle={setSaveStepToggle}
-              editStepToggle={editStepToggle}
-              setEditStepToggle={setEditStepToggle}
-              isUpdateStepLoading={isUpdateStepLoading}
-              setIsUpdateStepLoading={setIsUpdateStepLoading}
-              STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
-              STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
-              STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
-              STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
-            />
-            {/* <MessageSubmit
-            params={params}
-            style={{ addMessageFormClassName: "pb-48" }}
-          /> */}
-          </div>
-        </div>
-      </StepsListSidecar>
-    </>
+        part="documents"
+        isEditing={editStepToggle}
+        setIsEditing={setEditStepToggle}
+        onSave={() => setSaveStepToggle(true)}
+        isSaving={isUpdateStepLoading.titleAndStatus}
+      />
+      <StepAssetsList
+        params={params}
+        saveStepToggle={saveStepToggle}
+        setSaveStepToggle={setSaveStepToggle}
+        editStepToggle={editStepToggle}
+        setEditStepToggle={setEditStepToggle}
+        isUpdateStepLoading={isUpdateStepLoading}
+        setIsUpdateStepLoading={setIsUpdateStepLoading}
+        STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
+        STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
+        STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
+        STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
+      />
+    </StepsListSidecar>
   );
 };
 

@@ -1,0 +1,127 @@
+"use client";
+
+import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import { ChevronLeft } from "lucide-react";
+import { focusRing } from "../shared/page/classes";
+import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
+import { stepText } from "../submits/detail/stepTexts";
+import { CurrentStepControl } from "./CurrentStepControl";
+import { stepParticipants } from "./stepParticipants";
+import { STEP_STATE_LABELS, StepState, stepStates } from "./stepStates";
+import { useSetCurrentStep, useStepsPage } from "./useStepsPage";
+
+const TONES: Record<StepState, StatusTone> = {
+  done: "success",
+  current: "info",
+  open: "neutral",
+};
+
+/**
+ * Top of the page of one step: the way back, its name, where it stands, what
+ * happens in it and who does it. `compact` leaves the explanations out, for
+ * the messages, which need the room.
+ */
+export const StepHead = ({
+  params: { id: submitId, stepId },
+  compact = false,
+}: {
+  params: { id: string; stepId: string };
+  compact?: boolean;
+}) => {
+  const { steps, currentStepId, people, isCustomer, maySetStep } =
+    useStepsPage(submitId);
+  const change = useSetCurrentStep(submitId);
+  const { data } = useGetStepQuery({ submitId, stepId });
+
+  const index = steps.findIndex((step) => String(step._id) === stepId);
+  const step: any = (data as any)?.data?.step ?? steps[index];
+  const state = stepStates(steps, currentStepId)[index] ?? null;
+  const title = String(step?.title ?? "").trim();
+  const text = stepText(title);
+  const message = String(step?.status?.message ?? "").trim();
+  const names = stepParticipants(step?.members, people)
+    .map((person) => person.full)
+    .join(", ");
+
+  return (
+    <div>
+      <Link
+        href={`/dashboard/submits/${submitId}/steps`}
+        className={`-ml-1 inline-flex min-h-[44px] items-center gap-0.5 rounded px-1 text-sm font-medium text-cyan-700 hover:text-cyan-900 hover:underline ${focusRing}`}
+      >
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        Alle Schritte
+      </Link>
+
+      {title ? (
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1 pt-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h2
+                className={`min-w-0 break-words font-bold text-gray-900 ${
+                  compact ? "text-lg" : "text-xl sm:text-2xl"
+                }`}
+              >
+                {title}
+              </h2>
+              {state && (
+                <StatusBadge tone={TONES[state]}>
+                  {STEP_STATE_LABELS[state]}
+                </StatusBadge>
+              )}
+            </div>
+          </div>
+          {maySetStep && (
+            <CurrentStepControl
+              stepId={stepId}
+              title={title}
+              isCurrent={state === "current"}
+              change={change}
+            />
+          )}
+        </div>
+      ) : (
+        <div
+          className="my-2 h-7 w-48 animate-pulse rounded bg-gray-200"
+          aria-hidden="true"
+        />
+      )}
+
+      {change.failed && (
+        <p role="alert" className="mt-2 text-sm text-red-700">
+          Das hat nicht geklappt. Bitte noch einmal versuchen.
+        </p>
+      )}
+
+      {!compact && title && (
+        <>
+          {text.meaning && <p className="mt-1 text-gray-700">{text.meaning}</p>}
+          {message && <p className="mt-1 text-gray-700">{message}</p>}
+          {(isCustomer || names) && (
+            <dl className="mt-3 space-y-2 text-sm">
+              {isCustomer && state === "current" && (
+                <div>
+                  <dt className="font-semibold text-gray-900">
+                    Muss ich etwas tun?
+                  </dt>
+                  <dd className="text-base text-gray-700">{text.customer}</dd>
+                </div>
+              )}
+              <div>
+                <dt className="font-semibold text-gray-900">
+                  {isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?"}
+                </dt>
+                <dd className="text-base text-gray-700">
+                  {isCustomer ? "Das Team von SYNERGIE" : names}
+                </dd>
+              </div>
+            </dl>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+export default StepHead;

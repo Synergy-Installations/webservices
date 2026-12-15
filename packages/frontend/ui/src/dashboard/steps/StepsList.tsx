@@ -1,18 +1,37 @@
 "use client";
-import { StepInterface } from "@com.synergy/frontend-backend-dashboard/step";
-import {
-  useAddStepMutation,
-  useGetStepsQuery,
-} from "@com.synergy/frontend-backend-dashboard/stepApi";
+
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
-import CurrentStepControl from "./CurrentStepControl";
-import { useGetSubmitMembersQuery } from "@com.synergy/frontend-backend-dashboard/membersApi";
-import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import {
+  ChevronDown,
+  ChevronRight,
+  ListChecks,
+  Plus,
+  TriangleAlert,
+} from "lucide-react";
+import { useState } from "react";
+import { stepText } from "../submits/detail/stepTexts";
+import { buttonClasses, focusRing } from "../shared/page/classes";
+import { EmptyState } from "../shared/page/EmptyState";
+import { StatusBadge } from "../shared/page/StatusBadge";
+import { AddStepForm } from "./AddStepForm";
+import { AdvanceStep } from "./AdvanceStep";
+import { CurrentStepControl } from "./CurrentStepControl";
+import { StepMark } from "./StepMark";
 import { stepParticipants } from "./stepParticipants";
+import {
+  advanceTarget,
+  foldedDoneSteps,
+  foldLabel,
+  STEP_STATE_LABELS,
+  StepState,
+  stepStates,
+} from "./stepStates";
 import { StepTemplatesPanel } from "./templates/StepTemplatesPanel";
-import { Types } from "mongoose";
-import { useEffect, useMemo, useState } from "react";
+import {
+  SetCurrentStep,
+  useSetCurrentStep,
+  useStepsPage,
+} from "./useStepsPage";
 
 /* eslint-disable-next-line */
 export interface StepsListProps {
@@ -20,320 +39,416 @@ export interface StepsListProps {
   className?: string;
 }
 
-export const StepsList = (props: StepsListProps) => {
-  const {
-    params: { id: submitId },
-    className,
-  } = props;
+/** Link of a step's name; its `after` makes the whole row clickable. */
+const stretchedLink =
+  "rounded focus:outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-cyan-700";
 
-  const {
-    data: submits,
-    isLoading: isGetStepsLoading,
-    error,
-  } = useGetStepsQuery(submitId, {
-    refetchOnFocus: true,
-    refetchOnReconnect: true,
-    refetchOnMountOrArgChange: true,
-  });
-
-  // The current step of the Anfrage (its status).
-  const { data: submit } = useGetSubmitQuery(submitId);
-  const currentStepId = submit?.data?.currentStepId
-    ? String(submit.data.currentStepId)
-    : null;
-  const currentIndex = currentStepId
-    ? (submits?.data?.steps ?? []).findIndex(
-        (step: any) => String(step._id) === currentStepId
-      )
-    : -1;
-
-  // Names of the people assigned to each step.
-  const { data: membersData } = useGetSubmitMembersQuery(submitId);
-  const people = membersData?.data?.users;
-
-  // Vorlagen: admins and "Projekte anlegen". Open by themselves while the
-  // Anfrage has no steps, else behind a button.
-  const { hasRight } = useAccess();
-  const canUseTemplates = hasRight("all:*", "submit:*");
-  const [showTemplates, setShowTemplates] = useState(false);
-  const stepTitles = useMemo(
-    () =>
-      (submits?.data?.steps ?? []).map((step: any) => String(step.title ?? "")),
-    [submits?.data?.steps]
+/** One step that is not the current one: a calm row. */
+const StepRow = ({
+  href,
+  step,
+  state,
+  names,
+  menu,
+}: {
+  href: string;
+  step: any;
+  state: StepState | null;
+  names: string;
+  menu: React.ReactNode;
+}) => {
+  const message = String(step.status?.message ?? "").trim();
+  const details = [state && STEP_STATE_LABELS[state], message, names].filter(
+    Boolean
   );
-  const hasSteps = stepTitles.length > 0;
+  return (
+    <div
+      className={`relative flex min-h-[52px] min-w-0 flex-1 items-center gap-2 rounded-xl px-3 transition-colors hover:bg-white hover:shadow-sm ${
+        state === "done" ? "py-1" : "py-2"
+      }`}
+    >
+      <div className="min-w-0 flex-1">
+        <h3
+          className={`break-words ${
+            state === "done"
+              ? "text-sm text-gray-700"
+              : "font-medium text-gray-800"
+          }`}
+        >
+          <Link href={href} className={stretchedLink}>
+            {step.title}
+          </Link>
+        </h3>
+        {details.length > 0 && (
+          <p className="break-words text-xs text-gray-600">
+            {details.join(" · ")}
+          </p>
+        )}
+      </div>
+      {menu || (
+        <ChevronRight
+          className="h-5 w-5 shrink-0 text-gray-400"
+          aria-hidden="true"
+        />
+      )}
+    </div>
+  );
+};
 
-  const [addStep, { isLoading: isAddStepLoading, error: addStepError }] =
-    useAddStepMutation();
+/** The step the Anfrage is at: what happens, who does it, how to go on. */
+const CurrentStepCard = ({
+  href,
+  step,
+  names,
+  isCustomer,
+  menu,
+  next,
+  change,
+}: {
+  href: string;
+  step: any;
+  names: string;
+  isCustomer: boolean;
+  menu: React.ReactNode;
+  next: any;
+  change: SetCurrentStep;
+}) => {
+  const text = stepText(step.title);
+  const message = String(step.status?.message ?? "").trim();
+  return (
+    <div className="relative min-w-0 flex-1 rounded-xl border border-l-4 border-gray-200 border-l-synergy-light-blue bg-white p-4 shadow-sm sm:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <StatusBadge tone="info">{STEP_STATE_LABELS.current}</StatusBadge>
+          <h3 className="mt-2 break-words text-xl font-bold text-gray-900">
+            <Link href={href} className={stretchedLink} aria-current="step">
+              {step.title}
+            </Link>
+          </h3>
+        </div>
+        {menu && <div className="-mr-2 -mt-2">{menu}</div>}
+      </div>
+      {text.meaning && <p className="mt-1 text-gray-700">{text.meaning}</p>}
+      {message && <p className="mt-1 text-gray-700">{message}</p>}
+      <dl className="mt-3 space-y-2 text-sm">
+        {isCustomer && (
+          <div>
+            <dt className="font-semibold text-gray-900">Muss ich etwas tun?</dt>
+            <dd className="text-base text-gray-700">{text.customer}</dd>
+          </div>
+        )}
+        {(isCustomer || names) && (
+          <div>
+            <dt className="font-semibold text-gray-900">
+              {isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?"}
+            </dt>
+            <dd className="text-base text-gray-700">
+              {isCustomer ? "Das Team von SYNERGIE" : names}
+            </dd>
+          </div>
+        )}
+      </dl>
+      {next ? (
+        <AdvanceStep
+          key={String(step._id)}
+          title={step.title}
+          next={next}
+          change={change}
+        />
+      ) : (
+        <p
+          aria-hidden="true"
+          className="mt-3 flex items-center gap-1 text-sm font-medium text-cyan-700"
+        >
+          Schritt öffnen
+          <ChevronRight className="h-4 w-4" />
+        </p>
+      )}
+    </div>
+  );
+};
 
-  const [newStep, setNewStep] = useState<Partial<StepInterface>>({
-    order: submits?.data?.steps.length ? submits.data.steps.length + 1 : 1,
-    title: "",
-    description: JSON.parse("{}"),
-    status: {
-      message: "",
-      code: "default_status",
-      color: "CornflowerBlue",
-    },
-    submitId: new Types.ObjectId(submitId),
-  });
+const Loading = () => (
+  <div role="status" className="max-w-3xl animate-pulse space-y-3">
+    <span className="sr-only">Schritte werden geladen…</span>
+    {[14, 36, 14, 14].map((height, index) => (
+      <div key={index} className="flex gap-3">
+        <div className="h-8 w-8 shrink-0 rounded-full bg-gray-200" />
+        <div
+          className={`flex-1 rounded-xl bg-gray-200 ${
+            height === 36 ? "h-36" : "h-14"
+          }`}
+        />
+      </div>
+    ))}
+  </div>
+);
 
-  useEffect(() => {
-    if (submits?.data?.steps.length) {
-      setNewStep((prev) => ({
-        ...prev,
-        order: submits.data.steps.length + 1,
-      }));
-    }
-  }, [submits?.data?.steps.length]);
-
-  const createNewStep = () => {
-    addStep({
-      submitId: newStep.submitId || new Types.ObjectId(submitId),
-      ...newStep,
-    });
-    setNewStep({
-      ...newStep,
-      title: "",
-      status: {
-        ...newStep.status,
-        message: "",
-        code: "default_status",
-        color: "CornflowerBlue",
-      },
-    });
-  };
-
+/**
+ * The steps of an Anfrage as a timeline, like tracking a parcel: what is
+ * done, what happens now, what comes after.
+ */
+export const StepsList = ({
+  params: { id: submitId },
+  className = "",
+}: StepsListProps) => {
+  const {
+    submit,
+    steps,
+    currentStepId,
+    people,
+    isCustomer,
+    maySetStep,
+    mayAddStep,
+    mayUseTemplates,
+    seesAllSteps,
+    isLoading,
+    error,
+  } = useStepsPage(submitId);
+  const change = useSetCurrentStep(submitId);
+  const [isFoldOpen, setIsFoldOpen] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
 
   if (error) {
     return (
-      <div className="flex flex-col gap-2 p-4 items-center justify-center h-full">
-        <p className="text-red-500 font-bold text-lg">
-          Ein Fehler ist aufgetreten.
-        </p>
-        <p className="text-gray-500">
-          Bitte laden Sie die Seite neu oder versuchen Sie es später erneut.
-        </p>
+      <div role="alert" className="max-w-3xl">
+        <EmptyState
+          icon={TriangleAlert}
+          title="Die Schritte konnten nicht geladen werden."
+          action={
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className={buttonClasses("secondary")}
+            >
+              Seite neu laden
+            </button>
+          }
+        >
+          Bitte versuchen Sie es noch einmal.
+        </EmptyState>
       </div>
     );
   }
+  if (isLoading) return <Loading />;
+
+  const states = stepStates(steps, currentStepId);
+  const folded = foldedDoneSteps(states);
+  const next = advanceTarget({
+    steps,
+    currentStepId,
+    maySetStep,
+    seesAllSteps,
+  });
+  const hasSteps = steps.length > 0;
+  const hasCurrent = states.includes("current");
+  const startWith =
+    !currentStepId && maySetStep && seesAllSteps ? steps[0] : null;
+  const hasPrimary = !!next || !!startWith;
+
+  const templatesButton = mayUseTemplates && (
+    <button
+      type="button"
+      aria-expanded={showTemplates}
+      onClick={() => setShowTemplates((shown) => !shown)}
+      className={buttonClasses(hasSteps ? "secondary" : "primary")}
+    >
+      {!hasSteps && <ListChecks className="h-4 w-4" aria-hidden="true" />}
+      {showTemplates
+        ? "Vorlagen ausblenden"
+        : hasSteps
+          ? "Mit Vorlage vergleichen"
+          : "Vorlage verwenden"}
+    </button>
+  );
+  const addButton = mayAddStep && !isAdding && (
+    <button
+      type="button"
+      onClick={() => setIsAdding(true)}
+      className={buttonClasses("secondary")}
+    >
+      <Plus className="h-4 w-4" aria-hidden="true" />
+      {hasSteps ? "Schritt hinzufügen" : "Schritt selbst anlegen"}
+    </button>
+  );
 
   return (
-    <div
-      className={`flex flex-col gap-2 p-4 overflow-y-scroll h-full ${className}`}
-    >
-      {isGetStepsLoading ? (
-        <div className="flex flex-col gap-2 animate-pulse">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <div
-              key={index}
-              className="border bg-synergy-light-grey border-synergy-light-grey p-4 rounded-xl"
-            >
-              <div className="h-6 bg-gray-300 rounded w-1/4 mb-2"></div>
-              <div className="h-4 bg-gray-300 rounded w-1/3 mb-1"></div>
-              <div className="h-4 bg-gray-300 rounded w-1/3"></div>
-            </div>
-          ))}
+    <div className={`max-w-3xl ${className}`}>
+      <h2 className="sr-only">Schritte</h2>
+      {change.failed && !next && (
+        <p
+          role="alert"
+          className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
+          Das hat nicht geklappt. Bitte noch einmal versuchen.
+        </p>
+      )}
+
+      {!hasSteps ? (
+        <div className="rounded-xl border border-gray-200 bg-white">
+          <EmptyState
+            icon={ListChecks}
+            title={
+              mayAddStep ? "Noch keine Schritte" : "Hier ist noch nichts zu tun"
+            }
+            action={
+              (templatesButton || addButton) && (
+                <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+                  {templatesButton}
+                  {addButton}
+                </div>
+              )
+            }
+          >
+            {mayUseTemplates
+              ? "Am schnellsten geht es mit einer Vorlage: Sie legt die üblichen Schritte auf einmal an."
+              : mayAddStep
+                ? "In den Schritten sehen alle, was gerade passiert und was noch kommt."
+                : "Sobald es einen Schritt für Sie gibt, sehen Sie ihn hier."}
+          </EmptyState>
         </div>
       ) : (
-        submits?.data?.steps.map((step: any, index: number) => {
-          // Steps before the current one are done, the ones after it open.
-          const progress =
-            currentIndex === -1
-              ? null
-              : index < currentIndex
-                ? "done"
-                : index === currentIndex
-                  ? "current"
-                  : "open";
-          const participants = stepParticipants(step.members, people);
-          return (
-            <div
-              key={step._id}
-              className={`group p-2 rounded-xl hover:bg-synergy-light-grey transition-colors duration-200 ${
-                progress === "current"
-                  ? "border-2 border-synergy-light-blue"
-                  : "border border-synergy-light-grey"
-              } ${progress === "done" ? "opacity-70" : ""}`}
-            >
-              <Link
-                href={`/dashboard/submits/${submitId}/steps/${step._id}/general`}
-                className="block"
-              >
-                <p className="text-lg font-bold group-hover:underline">
-                  {step.title}
-                </p>
-                {step?.status && (
-                  <div className="flex items-center gap-2 mt-2">
-                    <div
-                      className="w-4 h-4 rounded-full"
-                      style={{ backgroundColor: step.status?.color }}
-                    ></div>
-                    <p className="text-sm font-medium">
-                      Status: {step?.status?.message}
-                    </p>
-                  </div>
-                )}
-                {progress === "done" && (
-                  <p className="text-xs text-gray-500 mt-1">Erledigt</p>
-                )}
-                {progress === "open" && (
-                  <p className="text-xs text-gray-500 mt-1">Offen</p>
-                )}
-                {participants.length > 0 && (
-                  <ul
-                    className="flex flex-wrap gap-1 mt-2"
-                    aria-label="Teilnehmer"
-                  >
-                    {participants.map((person) => (
-                      <li
-                        key={person.id}
-                        title={person.full}
-                        className="px-2 py-0.5 rounded-full bg-gray-200 text-xs text-gray-700"
-                      >
-                        {person.short}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {/* {Object.values(submits.data[0].data[questionKey].form).map(
-            (form: any) => {
-              return (
-                <div key={form.uid} className="mb-2">
-                  <p className="text-sm">
-                    <span className="font-bold">
-                      {form.selected?.questionTitle}:
-                    </span>
-                    {form.selected?.selectedValue}
-                  </p>
-                </div>
-              );
-            }
-          )} */}
-              </Link>
-              <CurrentStepControl
-                submitId={submitId}
-                stepId={String(step._id)}
-              />
-            </div>
-          );
-        })
-      )}
-      <form className="flex justify-between items-center gap-2 group border-2 border-dashed border-synergy-light-grey p-2 rounded-xl hover:bg-synergy-light-grey transition-colors duration-200">
-        <div className="w-full">
-          <input
-            type="text"
-            id="voice-search"
-            className="bg-white p-0 !text-lg !font-bold group-hover:bg-synergy-light-grey transition-colors duration-200 border-none text-sm focus:ring-0 block w-full placeholder:text-lg placeholder:font-bold"
-            placeholder="Titel"
-            required
-            value={newStep.title}
-            onChange={(e) => setNewStep({ ...newStep, title: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                createNewStep();
-              }
-            }}
-          />
-          <div className="flex items-center gap-2 mt-2">
-            <div className="w-max">
-              <div
-                className="w-4 h-4 rounded-full"
-                style={{ backgroundColor: newStep.status?.color }}
-              ></div>
-            </div>
-
-            <p className="text-sm font-medium">Status:</p>
-            <input
-              type="text"
-              id="voice-search"
-              className="bg-white p-0 group-hover:bg-synergy-light-grey transition-colors duration-200 border-none text-sm focus:ring-0 block w-full"
-              placeholder="Statustext (optional)"
-              value={newStep.status?.message}
-              onChange={(e) =>
-                setNewStep({
-                  ...newStep,
-                  status: {
-                    ...newStep.status,
-                    message: e.target.value,
-                    code: newStep.status?.code || "default_status",
-                    color: newStep.status?.color || "CornflowerBlue",
-                  },
-                })
-              }
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  createNewStep();
-                }
-              }}
-            />
-          </div>
-        </div>
-        <button
-          onClick={(e) => {
-            e.preventDefault;
-            createNewStep();
-          }}
-          className="inline-flex items-center h-min gap-1 w-max px-4 py-2 rounded-lg text-gray-100 hover:text-white disabled:hover:text-gray-100 disabled:cursor-not-allowed bg-synergy-light-blue dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
-          disabled={isAddStepLoading || newStep.title === ""}
-        >
-          <span className="">Erstellen</span>
-          {isAddStepLoading && (
-            <svg
-              aria-hidden="true"
-              role="status"
-              className="inline w-4 h-4 text-white animate-spin"
-              viewBox="0 0 100 101"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                fill="#E5E7EB"
-              />
-              <path
-                d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                fill="currentColor"
-              />
-            </svg>
-          )}
-        </button>
-        {/* {Object.values(submits.data[0].data[questionKey].form).map(
-        (form: any) => {
-          return (
-            <div key={form.uid} className="mb-2">
-              <p className="text-sm">
-                <span className="font-bold">
-                  {form.selected?.questionTitle}:
-                </span>
-                {form.selected?.selectedValue}
+        <>
+          {!currentStepId && (
+            <div className="mb-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+              <p className="font-semibold text-gray-900">
+                Gerade läuft kein Schritt.
               </p>
+              <p className="mt-1 text-sm text-gray-700">
+                {!maySetStep
+                  ? "Sobald es weitergeht, sehen Sie es hier."
+                  : startWith
+                    ? "Starten Sie mit dem ersten Schritt. Einen anderen wählen Sie bei ihm unter „Mehr“."
+                    : "Wählen Sie beim richtigen Schritt „Mehr“ und dann „Als aktuellen Schritt setzen“."}
+              </p>
+              {startWith && (
+                <button
+                  type="button"
+                  disabled={change.isSaving}
+                  onClick={() => change.setCurrent(String(startWith._id))}
+                  className={buttonClasses(
+                    "primary",
+                    "mt-3 text-left max-sm:w-full"
+                  )}
+                >
+                  Mit „{startWith.title}“ starten
+                </button>
+              )}
             </div>
-          );
-        }
-      )} */}
-      </form>
-      {canUseTemplates && !isGetStepsLoading && hasSteps && (
-        <button
-          type="button"
-          aria-expanded={showTemplates}
-          onClick={() => setShowTemplates((shown) => !shown)}
-          className="self-start text-sm text-synergy-light-blue underline hover:no-underline"
-        >
-          {showTemplates ? "Vorlagen ausblenden" : "Mit Vorlage vergleichen"}
-        </button>
+          )}
+
+          <ol>
+            {folded > 0 && (
+              <li className="relative flex gap-3 pb-2">
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-4 top-8 w-0.5 -translate-x-1/2 bg-green-700/30"
+                />
+                <StepMark state="done" />
+                <button
+                  type="button"
+                  aria-expanded={isFoldOpen}
+                  onClick={() => setIsFoldOpen((open) => !open)}
+                  className={`-mt-1.5 flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-left text-sm font-medium text-gray-700 hover:bg-white hover:text-gray-900 ${focusRing}`}
+                >
+                  {foldLabel(folded, isFoldOpen)}
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`h-4 w-4 shrink-0 transition-transform ${
+                      isFoldOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+              </li>
+            )}
+            {steps.map((step, index) => {
+              const state = states[index];
+              if (state === "done" && folded > 0 && !isFoldOpen) return null;
+              const id = String(step._id);
+              const href = `/dashboard/submits/${submitId}/steps/${id}/general`;
+              const names = isCustomer
+                ? ""
+                : stepParticipants(step.members, people)
+                    .map((person) => person.full)
+                    .join(", ");
+              const menu = maySetStep ? (
+                <CurrentStepControl
+                  stepId={id}
+                  title={String(step.title ?? "")}
+                  isCurrent={state === "current"}
+                  change={change}
+                />
+              ) : null;
+              return (
+                <li key={id} className="relative flex gap-3 pb-2 last:pb-0">
+                  {index < steps.length - 1 && (
+                    <span
+                      aria-hidden="true"
+                      className={`absolute bottom-0 left-4 top-8 w-0.5 -translate-x-1/2 ${
+                        state === "done" ? "bg-green-700/30" : "bg-gray-200"
+                      }`}
+                    />
+                  )}
+                  <span className={state === "current" ? "pt-4" : "pt-2.5"}>
+                    <StepMark state={state} />
+                  </span>
+                  {state === "current" ? (
+                    <CurrentStepCard
+                      href={href}
+                      step={step}
+                      names={names}
+                      isCustomer={isCustomer}
+                      menu={menu}
+                      next={next}
+                      change={change}
+                    />
+                  ) : (
+                    <StepRow
+                      href={href}
+                      step={step}
+                      state={state}
+                      names={names}
+                      menu={menu}
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+
+          {(addButton || templatesButton) && (
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:pl-11">
+              {addButton}
+              {templatesButton}
+            </div>
+          )}
+        </>
       )}
-      {canUseTemplates &&
-        !isGetStepsLoading &&
-        (!hasSteps || showTemplates) && (
+
+      {/* For screen readers: what changed after „Ja, weiter“. */}
+      <p role="status" className="sr-only">
+        {hasCurrent &&
+          `Läuft gerade: ${steps[states.indexOf("current")]?.title}`}
+      </p>
+
+      {mayAddStep && isAdding && (
+        <AddStepForm
+          submitId={submitId}
+          order={steps.length + 1}
+          primary={!hasPrimary}
+          onClose={() => setIsAdding(false)}
+        />
+      )}
+      {mayUseTemplates && showTemplates && (
+        <div className="mt-4">
           <StepTemplatesPanel
             submitId={submitId}
-            submit={submit?.data}
-            stepTitles={stepTitles}
+            submit={submit}
+            stepTitles={steps.map((step) => String(step.title ?? ""))}
           />
-        )}
+        </div>
+      )}
     </div>
   );
 };

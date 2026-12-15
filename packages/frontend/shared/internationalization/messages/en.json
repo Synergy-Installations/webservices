@@ -4416,6 +4416,31 @@
               }
             }
           },
+          "project-pv-plan": {
+            "title": "Plan your photovoltaic system",
+            "description": "Enter your power use, draw your roof and see the result. Your plan also fills in the questions it answers.",
+            "version": "0.1.0",
+            "defaultVisible": "true",
+            "form": {
+              "project-pv-plan-configurator": {
+                "order": "1",
+                "type": "pv-configurator",
+                "required": "false",
+                "defaultVisible": "true",
+                "title": "",
+                "description": "",
+                "span": "2",
+                "message": {
+                  "text": "",
+                  "type": "info",
+                  "successMessage": "Thank you for your plan",
+                  "requiredMessage": "This input is mandatory",
+                  "checkPreviousFormsMessage": "Please fix all errors in the previous forms"
+                },
+                "options": {}
+              }
+            }
+          },
           "interested-standort": {
             "title": "Mounting Location",
             "description": "",
@@ -8004,6 +8029,363 @@
         }
       }
     },
+    "PvConfigurator": {
+      "Page": {
+        "eyebrow": "PV configurator",
+        "title": "Photovoltaics with a handshake you can trust",
+        "description": "Enter your power use, draw your roof, see the result: in a few minutes you know what a photovoltaic system yields at your place and roughly what it costs."
+      },
+      "steps": {
+        "building": "Building",
+        "consumption": "Power use",
+        "roof": "Roof",
+        "result": "Result",
+        "contact": "Request"
+      },
+      "nav": {
+        "label": "Steps of the PV configurator",
+        "progress": "Step {step} of {count}",
+        "back": "Back",
+        "next": "Next",
+        "toContact": "Request an offer",
+        "apply": "Use in the request",
+        "restart": "Start over"
+      },
+      "units": {
+        "kwh": "{value} kWh",
+        "kwp": "{value} kWp",
+        "m2": "{value} m²",
+        "metres": "{value} m",
+        "cent": "{value} ct/kWh",
+        "degrees": "{value}°"
+      },
+      "building": {
+        "title": "Where should the power be produced?",
+        "intro": "We use this to estimate your power use. You can adjust it in the next step.",
+        "situation": "Building",
+        "missing": "Please choose the building first.",
+        "postalCode": "Postal code",
+        "postalCodeHint": "Optional. The aerial photo then opens close to your place (Austria only)."
+      },
+      "situations": {
+        "house": {
+          "title": "Single-family house",
+          "text": "also semi-detached and terraced"
+        },
+        "apartment": {
+          "title": "Flat",
+          "text": "balcony or terrace"
+        },
+        "property": {
+          "title": "Apartment building",
+          "text": "residential complex, property management"
+        },
+        "business": {
+          "title": "Business",
+          "text": "trade, hall, office"
+        },
+        "farm": {
+          "title": "Farm",
+          "text": "stable, barn, open land"
+        },
+        "other": {
+          "title": "Other building",
+          "text": "club, municipality, carport"
+        }
+      },
+      "consumption": {
+        "title": "How much power do you need?",
+        "intro": "A rough figure is enough. You can go back and change things at any time.",
+        "heating": "Do you heat with electricity?",
+        "heatedArea": "Heated area",
+        "heatDemand": "Heating demand",
+        "heatDemandUnit": "kWh/m² per year",
+        "heatDemandHint": "You find it in the energy certificate (HWB). If you do not know it, choose the condition of the building.",
+        "heatingKwh": "Power use of the heating per year",
+        "eCar": "Do you drive an electric car?",
+        "eCarKm": "Kilometres driven per year",
+        "total": "Power use per year",
+        "totalHint": "You find your use so far on the electricity bill. Add whatever is planned.",
+        "estimate": "Our estimate: {value}",
+        "estimateParts": "Our estimate: {value} ({parts})",
+        "useEstimate": "Use the estimate",
+        "household": "basic use {value}",
+        "heatingPart": "heating {value}",
+        "eCarPart": "electric car {value}"
+      },
+      "heatings": {
+        "none": {
+          "title": "No",
+          "text": "gas, oil, wood, district heating"
+        },
+        "heatPump": {
+          "title": "Heat pump",
+          "text": "already installed"
+        },
+        "heatPumpPlanned": {
+          "title": "Heat pump",
+          "text": "planned"
+        },
+        "electric": {
+          "title": "Electric heating",
+          "text": "infrared, storage heater"
+        }
+      },
+      "heatDemands": {
+        "passive": "Passive house",
+        "lowEnergy": "Low-energy house",
+        "new": "New building",
+        "renovated": "Renovated",
+        "unrenovated": "Not renovated"
+      },
+      "eCars": {
+        "no": "No",
+        "yes": "Yes",
+        "planned": "Planned"
+      },
+      "roof": {
+        "title": "Where will the modules go?",
+        "intro": "Draw the area on the aerial photo or enter its size yourself. Every side of the roof is an area of its own.",
+        "area": "Area {number}",
+        "add": "Add another area",
+        "edit": "Edit area {number}",
+        "close": "Close area {number}",
+        "remove": "Delete area {number}",
+        "active": "Include",
+        "noSize": "Size still missing",
+        "missing": "Please tell us how large the area is.",
+        "allOff": "Please include at least one area.",
+        "mount": "What kind of area is it?",
+        "covering": "What is the roof covered with?",
+        "size": "How large is the area?",
+        "ways": {
+          "draw": "Draw on the aerial photo",
+          "area": "Enter square metres",
+          "modules": "Count modules"
+        },
+        "areaM2": "Usable area",
+        "areaHint": "Without roof windows, chimney and edges.",
+        "moduleCount": "Number of modules",
+        "moduleWp": "Power per module",
+        "fits": "There is room for about {kwp}.",
+        "direction": "Which way do the modules face?",
+        "degrees": "Exact angle",
+        "turnAround": "The roof faces the other way",
+        "tilt": "How steep is the area?",
+        "tiltLabel": "Tilt",
+        "offMonths": "Months without yield",
+        "offMonthsHint": "For example when snow covers the modules in winter."
+      },
+      "mounts": {
+        "pitched": "Pitched roof",
+        "flat": "Flat roof",
+        "facade": "Façade",
+        "ground": "Open land",
+        "balcony": "Balcony"
+      },
+      "coverings": {
+        "tiles": "Tiles",
+        "trapezoid": "Trapezoidal sheet",
+        "seam": "Standing seam",
+        "corrugated": "Corrugated fibre cement",
+        "slate": "Fibre cement shingles",
+        "bitumen": "Bitumen"
+      },
+      "directions": {
+        "south": "South",
+        "southWest": "South-west",
+        "west": "West",
+        "northWest": "North-west",
+        "north": "North",
+        "northEast": "North-east",
+        "east": "East",
+        "southEast": "South-east"
+      },
+      "directionsShort": {
+        "south": "S",
+        "southWest": "SW",
+        "west": "W",
+        "northWest": "NW",
+        "north": "N",
+        "northEast": "NE",
+        "east": "E",
+        "southEast": "SE"
+      },
+      "map": {
+        "label": "Aerial photo for drawing the area",
+        "notice": "The aerial photo comes from basemap.at, the map service of the Austrian administration. When you open it, your IP address and the section shown are sent there.",
+        "open": "Open the aerial photo",
+        "postalCode": "Postal code",
+        "show": "Show",
+        "unknownPostalCode": "We do not know this postal code.",
+        "locate": "My location",
+        "locateError": "Your location is not available. Please enter the postal code.",
+        "outside": "The aerial photo covers Austria only. Please enter the square metres yourself.",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "streets": "Street names",
+        "find": "Find your roof: move the photo and zoom in with +.",
+        "draw": "Tap the corners of the roof one after the other.",
+        "close": "On to the next corner. Tap “Done” when you are finished.",
+        "drawn": "Does the area fit? You can still move the corners.",
+        "crossing": "The lines cross each other. Please move the corners into place.",
+        "undo": "Undo last corner",
+        "finish": "Done",
+        "redraw": "Draw again",
+        "unavailable": "The aerial photo cannot be reached at the moment. Please enter the square metres yourself.",
+        "source": "Data source: basemap.at"
+      },
+      "result": {
+        "title": "What your system yields",
+        "intro": "Change power and storage. The figures follow at once.",
+        "system": "Your system",
+        "power": "Power",
+        "storage": "Storage",
+        "suggestion": "Our suggestion fits your power use and your roof.",
+        "useSuggestion": "Back to the suggestion",
+        "autarky": "Independence from the grid",
+        "autarkyText": "This share of your power comes from your own system.",
+        "ownUse": "Own use",
+        "ownUseText": "This share of your solar power you use yourself.",
+        "production": "Yield",
+        "consumption": "Power use",
+        "bought": "Bought from the grid",
+        "sold": "Sold to the grid",
+        "perYear": "kWh per year"
+      },
+      "months": {
+        "title": "Yield and power use over the year",
+        "unit": "kWh per month",
+        "production": "Yield",
+        "consumption": "Power use",
+        "month": "Month",
+        "table": "As a table",
+        "chart": "As a chart"
+      },
+      "costs": {
+        "title": "Power costs with and without the system",
+        "first": "In the first year",
+        "years": "In {years} years",
+        "without": "Without the system",
+        "with": "With the system",
+        "credit": "{value} credit",
+        "saved": "{value} less",
+        "assumptions": "What should we calculate with?",
+        "purchase": "Power price today",
+        "feedIn": "Feed-in payment",
+        "rise": "Rise of the power price",
+        "risePerYear": "{value}% per year"
+      },
+      "price": {
+        "title": "What the system roughly costs",
+        "customer": "You are asking as",
+        "private": "Private person",
+        "company": "Company",
+        "withVat": "including 20% VAT",
+        "withoutVat": "excluding VAT",
+        "system": "Inverter and storage",
+        "range": "{from} to {to}",
+        "note": "Non-binding guide price, not a cost estimate. You get the exact price with our personal offer.",
+        "stand": "Prices as of {date}",
+        "payback": "Pays for itself after about {from} to {to} years",
+        "paybackSame": "Pays for itself after about {years} years",
+        "paybackFrom": "Pays for itself after {from} years at the earliest",
+        "paybackLate": "Does not pay for itself within {years} years",
+        "subsidy": "Subsidy you reckon with",
+        "subsidyHint": "Optional. Subsidies change all the time. With the offer we check which one is possible for you.",
+        "loading": "Calculating the guide price …",
+        "personal": "Price with the personal offer",
+        "reasons": {
+          "noPrices": "Send us your plan. We will name the price in the offer.",
+          "size": "We plan systems of this size with you in person.",
+          "roof": "With a façade or balcony the price depends a lot on the building.",
+          "noArea": "Please tell us first how large the area is.",
+          "error": "The guide price is not available at the moment. We will name the price in the offer."
+        }
+      },
+      "method": {
+        "title": "How we calculate",
+        "items": [
+          "Yield: 1,100 kWh per kWp and year facing south with a tilt of 30°. Other directions yield less.",
+          "Room: 0.23 kWp per m². Drawn areas are measured from above.",
+          "Heat pump: 1 kWh of power gives 3.5 kWh of heat. Electric car: 20 kWh per 100 km.",
+          "Storage: 90% of the size is usable. Modules lose 0.5% of their power per year.",
+          "Not included are shade, maintenance, financing and taxes on power you sell.",
+          "All figures are estimates. For the offer we calculate with your real roof."
+        ]
+      },
+      "contact": {
+        "title": "Request an offer",
+        "intro": "We look at your plan in person and get back to you. Your request is non-binding.",
+        "name": "Name or company",
+        "email": "Email",
+        "phone": "Phone",
+        "address": "Address of the system",
+        "addressPlaceholder": "Street, number and town",
+        "message": "What else should we know?",
+        "messageHint": "You can send us photos of the roof and the meter box by email afterwards.",
+        "optional": "optional",
+        "consent": "I agree that SYNERGIE stores my details to handle my request and contacts me about it. I can withdraw this at any time. More in the <link>privacy policy</link>.",
+        "send": "Send request",
+        "sending": "Sending …",
+        "errors": {
+          "name": "Please enter your name.",
+          "email": "Please enter a valid email address.",
+          "phone": "Please enter your phone number.",
+          "consent": "Please agree so that we may handle your request.",
+          "send": "That did not work. Please try again or write to office@synergie.cc."
+        }
+      },
+      "summary": {
+        "title": "Your plan",
+        "empty": "Here you see your details at a glance.",
+        "labels": {
+          "building": "Building",
+          "consumption": "Power use",
+          "area": "Area {number}",
+          "system": "System",
+          "production": "Yield",
+          "autarky": "Independence from the grid",
+          "ownUse": "Own use"
+        },
+        "perYear": "{value} per year",
+        "including": "including {parts}",
+        "heatings": {
+          "heatPump": "heat pump",
+          "heatPumpPlanned": "planned heat pump",
+          "electric": "electric heating"
+        },
+        "eCars": {
+          "yes": "electric car",
+          "planned": "planned electric car"
+        },
+        "withStorage": "{kwp} with {storage} of storage",
+        "withoutStorage": "{kwp} without storage",
+        "modules": "{count} modules of {power} Wp",
+        "tilt": "{degrees}° tilt",
+        "offMonths": "without yield: {months}",
+        "inactive": "not included"
+      },
+      "embedded": {
+        "open": "Open the PV configurator",
+        "change": "Change the plan",
+        "remove": "Remove the plan",
+        "close": "Close the PV configurator",
+        "none": "No PV plan"
+      },
+      "mail": {
+        "subject": "Your PV request to SYNERGIE",
+        "greeting": "Dear {name},",
+        "greetingPlain": "Hello,",
+        "thanks": "thank you for your request. We will look at your plan in person and get back to you.",
+        "price": "Guide price",
+        "photos": "Photos of the roof and the meter box help us with the offer. Simply reply to this email.",
+        "account": "You can also view your request online. Sign in with this email address.",
+        "accountLink": "View request",
+        "regards": "Kind regards",
+        "team": "Your SYNERGIE team"
+      }
+    },
     "Focus": {
       "Photovoltaic": {
         "Hero": {
@@ -10106,7 +10488,7 @@
     "Shared": {
       "SunWidget": {
         "text": "Photovoltaic configurator",
-        "href": "https://synergie.solarmaker.com",
+        "href": "/pv-konfigurator",
         "ariaLabel": "Open the Photovoltaic configurator"
       },
       "Footer": {
@@ -11125,7 +11507,7 @@
       },
       "Datenschutz": {
         "title": "Datenschutzerklärung",
-        "updatedAt": "Stand: 29.05.2026",
+        "updatedAt": "Stand: 15.12.2026",
         "intro": {
           "block01": {
             "type": "paragraph",
@@ -11356,7 +11738,80 @@
             }
           },
           "section09": {
-            "title": "9. Weitere Empfänger",
+            "title": "9. PV-Konfigurator",
+            "blocks": {
+              "block01": {
+                "type": "paragraph",
+                "text": "Mit dem PV-Konfigurator können Sie eine Photovoltaikanlage planen, auf einer eigenen Seite oder im Fragebogen. Zum Planen brauchen Sie weder Ihren Namen noch Ihre Kontaktdaten anzugeben."
+              },
+              "block02": {
+                "type": "subheading",
+                "text": "9.1 Planung in Ihrem Browser"
+              },
+              "block03": {
+                "type": "paragraph",
+                "text": "Auf der Seite des PV-Konfigurators werden Ihre Angaben (z. B. Gebäudeart, Postleitzahl, Stromverbrauch, eingezeichnete Dachflächen) im Sitzungsspeicher Ihres Browsers (sessionStorage) abgelegt, damit sie beim Neuladen der Seite nicht verloren gehen. Dort bleiben sie, bis Sie den Browser-Tab schließen, „Neu beginnen“ wählen oder die Anfrage absenden. Ihren Namen und Ihre Kontaktdaten legen wir dort nicht ab."
+              },
+              "block04": {
+                "type": "paragraph",
+                "text": "Um den Richtwert für den Preis zu berechnen, sendet Ihr Browser die technischen Angaben zur Anlage an unseren Server. Postleitzahl und eingezeichnete Flächen sind nicht dabei. Wir verwenden diese Angaben nur für die Berechnung und speichern sie nicht."
+              },
+              "block05": {
+                "type": "paragraph",
+                "text": "<b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen auf Ihre Anfrage); für die Speicherung in Ihrem Browser § 165 Abs. 3 TKG 2021 (technisch notwendig für den von Ihnen gewünschten Dienst)."
+              },
+              "block06": {
+                "type": "subheading",
+                "text": "9.2 Luftbild von basemap.at"
+              },
+              "block07": {
+                "type": "paragraph",
+                "text": "Auf Wunsch können Sie Ihre Dachfläche auf einem Luftbild einzeichnen. Die Bilder und Straßennamen stammen von basemap.at, einem Projekt von geoland.at. Herausgeber sind die Stadt Wien und die österreichischen Länder."
+              },
+              "block08": {
+                "type": "paragraph",
+                "text": "Das Luftbild wird erst geladen, wenn Sie auf „Luftbild öffnen“ klicken. Ihr Browser ruft die Bilder dann direkt vom Server mapsneu.wien.gv.at ab. Dabei werden Ihre IP-Adresse, technische Angaben zu Ihrem Browser und der angezeigte Kartenausschnitt übertragen. Aus dem Ausschnitt kann sich die Lage Ihres Gebäudes ergeben. Auf die Verarbeitung durch den Betreiber haben wir keinen Einfluss. Informationen dazu finden Sie unter https://www.basemap.at."
+              },
+              "block09": {
+                "type": "paragraph",
+                "text": "Wenn Sie „Mein Standort“ wählen, fragt Ihr Browser Sie zuerst um Erlaubnis. Ihr Standort dient nur dazu, in Ihrem Browser den passenden Kartenausschnitt zu zeigen. An uns wird er nicht übermittelt."
+              },
+              "block10": {
+                "type": "paragraph",
+                "text": "<b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. a DSGVO (Einwilligung), die Sie mit dem Klick auf „Luftbild öffnen“ bzw. mit der Standortfreigabe in Ihrem Browser erteilen. Beides ist freiwillig: Sie können die Größe der Fläche auch selbst eingeben, dann wird keine Verbindung zu basemap.at aufgebaut. Ihre Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen, indem Sie das Luftbild nicht mehr öffnen oder die Standortfreigabe in Ihrem Browser zurücknehmen."
+              },
+              "block11": {
+                "type": "subheading",
+                "text": "9.3 Anfrage mit Ihrer Planung"
+              },
+              "block12": {
+                "type": "paragraph",
+                "text": "Erst wenn Sie eine Anfrage absenden, speichern wir Ihre Planung gemeinsam mit Ihren Kontaktdaten. Das gilt für die Anfrage im PV-Konfigurator und für den Fragebogen, wenn Sie die Planung dort übernommen haben. Wir speichern insbesondere:"
+              },
+              "block13": {
+                "type": "list",
+                "items": {
+                  "item01": "Ihren Namen, Ihre E-Mail-Adresse und Telefonnummer sowie, wenn Sie sie angeben, die Adresse der Anlage und Ihre Nachricht;",
+                  "item02": "Ihre Angaben zu Gebäude, Postleitzahl, Stromverbrauch und geplanter Anlage;",
+                  "item03": "die eingezeichneten Dachflächen samt ihrer Lage (Koordinaten)."
+                }
+              },
+              "block14": {
+                "type": "paragraph",
+                "text": "<b>Zweck:</b> Wir prüfen Ihre Planung, melden uns bei Ihnen und erstellen auf Wunsch ein Angebot. Bei einer Anfrage über den PV-Konfigurator erhalten Sie außerdem eine Bestätigung per E-Mail."
+              },
+              "block15": {
+                "type": "paragraph",
+                "text": "<b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) und, soweit Sie beim Absenden zugestimmt haben, Art. 6 Abs. 1 lit. a DSGVO (Einwilligung). Ihre Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen, formlos per E-Mail an uns."
+              },
+              "block16": {
+                "type": "paragraph",
+                "text": "<b>Speicherdauer:</b> wie bei jeder Anfrage, siehe Punkt 4."
+              }
+            }
+          },
+          "section10": {
+            "title": "10. Weitere Empfänger",
             "blocks": {
               "block01": {
                 "type": "paragraph",
@@ -11364,8 +11819,8 @@
               }
             }
           },
-          "section10": {
-            "title": "10. Ihre Rechte",
+          "section11": {
+            "title": "11. Ihre Rechte",
             "blocks": {
               "block01": {
                 "type": "paragraph",
@@ -11389,8 +11844,8 @@
               }
             }
           },
-          "section11": {
-            "title": "11. Automatisierte Entscheidungsfindung und Profiling",
+          "section12": {
+            "title": "12. Automatisierte Entscheidungsfindung und Profiling",
             "blocks": {
               "block01": {
                 "type": "paragraph",
@@ -11402,8 +11857,8 @@
               }
             }
           },
-          "section12": {
-            "title": "12. Aktualität und Änderung dieser Datenschutzerklärung",
+          "section13": {
+            "title": "13. Aktualität und Änderung dieser Datenschutzerklärung",
             "blocks": {
               "block01": {
                 "type": "paragraph",

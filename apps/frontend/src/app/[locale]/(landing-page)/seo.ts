@@ -13,6 +13,7 @@ type PageKey =
   | "ueberUns"
   | "kontakt"
   | "montageBuchen"
+  | "pvKonfigurator"
   | "impressum"
   | "datenschutz"
   | "nutzungsbedingungen";
@@ -198,6 +199,18 @@ const PAGES: Record<
       title: "Book PV installation",
       description:
         "Book your PV installation online: upload project documents, check the details, send – reply within 24 hours. Material, planning, installation and project management from a single source.",
+    },
+  },
+  pvKonfigurator: {
+    de: {
+      title: "PV-Konfigurator: Photovoltaikanlage planen",
+      description:
+        "Photovoltaikanlage online planen: Strombedarf angeben, Dach auf dem Luftbild einzeichnen, Ertrag, Ersparnis und Richtwert für den Preis ansehen. Für Haus, Betrieb und Landwirtschaft in ganz Österreich.",
+    },
+    en: {
+      title: "PV configurator: plan your photovoltaic system",
+      description:
+        "Plan your photovoltaic system online: enter your power use, draw your roof on the aerial photo, see yield, savings and a guide price. For homes, businesses and farms throughout Austria.",
     },
   },
   impressum: {

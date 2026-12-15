@@ -1,21 +1,28 @@
 "use client";
 
+import {
+  Link,
+  usePathname,
+} from "@com.synergy/frontend-shared-internationalization/routing";
 import { useTranslations } from "next-intl";
 
 /**
  * A decorative, fixed sun in the bottom-left corner of every landing page.
  * - The rays rotate, the face / sunglasses and the arched text stay upright.
  * - The rays are short by default but occasionally shoot out across the page.
- * - The whole sun is an external link to the Photovoltaik Konfigurator.
+ * - The whole sun is a link to the PV-Konfigurator (and not shown there).
  * - The sun glows and emits rays over the page, but only the sun disk itself
  *   captures pointer events so the rest of the page stays interactive.
  */
 export const SunConfigurator = () => {
   const t = useTranslations("LandingPage.Shared.SunWidget");
+  const pathname = usePathname();
 
   const text = t("text");
   const href = t("href");
   const ariaLabel = t("ariaLabel");
+
+  if (pathname === href) return null;
 
   // Geometry (SVG user units). The sun centre sits near the bottom-left corner.
   // The box is 520 tall, so an equal left/bottom margin means CX === 520 - CY.
@@ -174,14 +181,7 @@ export const SunConfigurator = () => {
         </g>
 
         {/* Clickable sun: disk + sunglasses + arched text (all upright) */}
-        <a
-          className="sun-link"
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          role="button"
-          aria-label={ariaLabel}
-        >
+        <Link className="sun-link" href={href} aria-label={ariaLabel}>
           {/* Native tooltip so users see what the button does on hover */}
           <title>{ariaLabel}</title>
 
@@ -312,7 +312,7 @@ export const SunConfigurator = () => {
               </textPath>
             </text>
           </g>
-        </a>
+        </Link>
       </svg>
     </div>
   );

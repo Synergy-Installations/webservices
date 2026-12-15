@@ -25,7 +25,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
   const [userNavOpen, setUserNavOpen] = useState<boolean>(false);
 
   // Role comes from MongoDB (/api/dashboard/me), not from Clerk metadata.
-  const { canViewMontageCalendar, isMontageAdmin, me } = useAccess();
+  const { canViewMontageCalendar, isAdmin, isMontageAdmin, me } = useAccess();
   const { data: pendingRes } = useGetApplicationsQuery(
     { status: "pending" },
     { skip: !isMontageAdmin }
@@ -328,6 +328,17 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                         Neue Anfrage
                       </Link>
                     </li>
+                    {isAdmin && (
+                      <li>
+                        <Link
+                          href="/dashboard/pv-preise"
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
+                          role="menuitem"
+                        >
+                          Preise im PV-Konfigurator
+                        </Link>
+                      </li>
+                    )}
                     <li>
                       <SignOutButton>
                         <button

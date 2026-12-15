@@ -42,6 +42,7 @@ import { TextInputForm } from "./forms/TextInputForm";
 import { SubmitButtonForm } from "./forms/SubmitButtonForm";
 import { CalculationForm } from "./forms/CalculationForm";
 import { MontageDatePickerForm } from "./forms/MontageDatePickerForm";
+import { PvConfiguratorForm } from "./forms/PvConfiguratorForm";
 import {
   type FunnelPrefillEntry,
   type FunnelPrefillResult,
@@ -1297,6 +1298,9 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       if (form.type === "montage-datepicker") {
         return Boolean(form.selected?.montageStartDate);
       }
+      if (form.type === "pv-configurator") {
+        return Boolean(form.selected?.pvPlan);
+      }
       return false;
     });
 
@@ -1806,6 +1810,17 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                 debouncedCountFormsAndSet={
                                   debouncedCountQuestionsAndSet
                                 }
+                              />
+                            );
+                          case "pv-configurator":
+                            return (
+                              <PvConfiguratorForm
+                                questionElements={questionElements}
+                                setQuestionElements={setQuestionElements}
+                                debouncedCountFormsAndSet={
+                                  debouncedCountQuestionsAndSet
+                                }
+                                useBrowserPlan={Boolean(submitFunnel)}
                               />
                             );
                           default:

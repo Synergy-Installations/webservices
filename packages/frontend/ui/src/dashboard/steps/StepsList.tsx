@@ -5,8 +5,14 @@ import {
   useGetStepsQuery,
 } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
+import CurrentStepControl from "./CurrentStepControl";
+import { useGetSubmitMembersQuery } from "@com.synergy/frontend-backend-dashboard/membersApi";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { stepParticipants } from "./stepParticipants";
+import { StepTemplatesPanel } from "./templates/StepTemplatesPanel";
 import { Types } from "mongoose";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 /* eslint-disable-next-line */
 export interface StepsListProps {
@@ -29,6 +35,33 @@ export const StepsList = (props: StepsListProps) => {
     refetchOnReconnect: true,
     refetchOnMountOrArgChange: true,
   });
+
+  // The current step of the Anfrage (its status).
+  const { data: submit } = useGetSubmitQuery(submitId);
+  const currentStepId = submit?.data?.currentStepId
+    ? String(submit.data.currentStepId)
+    : null;
+  const currentIndex = currentStepId
+    ? (submits?.data?.steps ?? []).findIndex(
+        (step: any) => String(step._id) === currentStepId
+      )
+    : -1;
+
+  // Names of the people assigned to each step.
+  const { data: membersData } = useGetSubmitMembersQuery(submitId);
+  const people = membersData?.data?.users;
+
+  // Vorlagen: admins and "Projekte anlegen". Open by themselves while the
+  // Anfrage has no steps, else behind a button.
+  const { hasRight } = useAccess();
+  const canUseTemplates = hasRight("all:*", "submit:*");
+  const [showTemplates, setShowTemplates] = useState(false);
+  const stepTitles = useMemo(
+    () =>
+      (submits?.data?.steps ?? []).map((step: any) => String(step.title ?? "")),
+    [submits?.data?.steps]
+  );
+  const hasSteps = stepTitles.length > 0;
 
   const [addStep, { isLoading: isAddStepLoading, error: addStepError }] =
     useAddStepMutation();
@@ -104,27 +137,67 @@ export const StepsList = (props: StepsListProps) => {
           ))}
         </div>
       ) : (
-        submits?.data?.steps.map((step: any, index: number) => (
-          <Link
-            href={`/dashboard/submits/${submitId}/steps/${step._id}/general`}
-            key={step._id}
-            className="group border border-synergy-light-grey p-2 rounded-xl hover:bg-synergy-light-grey transition-colors duration-200"
-          >
-            <p className="text-lg font-bold group-hover:underline">
-              {step.title}
-            </p>
-            {step?.status && (
-              <div className="flex items-center gap-2 mt-2">
-                <div
-                  className="w-4 h-4 rounded-full"
-                  style={{ backgroundColor: step.status?.color }}
-                ></div>
-                <p className="text-sm font-medium">
-                  Status: {step?.status?.message}
+        submits?.data?.steps.map((step: any, index: number) => {
+          // Steps before the current one are done, the ones after it open.
+          const progress =
+            currentIndex === -1
+              ? null
+              : index < currentIndex
+                ? "done"
+                : index === currentIndex
+                  ? "current"
+                  : "open";
+          const participants = stepParticipants(step.members, people);
+          return (
+            <div
+              key={step._id}
+              className={`group p-2 rounded-xl hover:bg-synergy-light-grey transition-colors duration-200 ${
+                progress === "current"
+                  ? "border-2 border-synergy-light-blue"
+                  : "border border-synergy-light-grey"
+              } ${progress === "done" ? "opacity-70" : ""}`}
+            >
+              <Link
+                href={`/dashboard/submits/${submitId}/steps/${step._id}/general`}
+                className="block"
+              >
+                <p className="text-lg font-bold group-hover:underline">
+                  {step.title}
                 </p>
-              </div>
-            )}
-            {/* {Object.values(submits.data[0].data[questionKey].form).map(
+                {step?.status && (
+                  <div className="flex items-center gap-2 mt-2">
+                    <div
+                      className="w-4 h-4 rounded-full"
+                      style={{ backgroundColor: step.status?.color }}
+                    ></div>
+                    <p className="text-sm font-medium">
+                      Status: {step?.status?.message}
+                    </p>
+                  </div>
+                )}
+                {progress === "done" && (
+                  <p className="text-xs text-gray-500 mt-1">Erledigt</p>
+                )}
+                {progress === "open" && (
+                  <p className="text-xs text-gray-500 mt-1">Offen</p>
+                )}
+                {participants.length > 0 && (
+                  <ul
+                    className="flex flex-wrap gap-1 mt-2"
+                    aria-label="Teilnehmer"
+                  >
+                    {participants.map((person) => (
+                      <li
+                        key={person.id}
+                        title={person.full}
+                        className="px-2 py-0.5 rounded-full bg-gray-200 text-xs text-gray-700"
+                      >
+                        {person.short}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {/* {Object.values(submits.data[0].data[questionKey].form).map(
             (form: any) => {
               return (
                 <div key={form.uid} className="mb-2">
@@ -138,8 +211,14 @@ export const StepsList = (props: StepsListProps) => {
               );
             }
           )} */}
-          </Link>
-        ))
+              </Link>
+              <CurrentStepControl
+                submitId={submitId}
+                stepId={String(step._id)}
+              />
+            </div>
+          );
+        })
       )}
       <form className="flex justify-between items-center gap-2 group border-2 border-dashed border-synergy-light-grey p-2 rounded-xl hover:bg-synergy-light-grey transition-colors duration-200">
         <div className="w-full">
@@ -147,7 +226,7 @@ export const StepsList = (props: StepsListProps) => {
             type="text"
             id="voice-search"
             className="bg-white p-0 !text-lg !font-bold group-hover:bg-synergy-light-grey transition-colors duration-200 border-none text-sm focus:ring-0 block w-full placeholder:text-lg placeholder:font-bold"
-            placeholder="Title"
+            placeholder="Titel"
             required
             value={newStep.title}
             onChange={(e) => setNewStep({ ...newStep, title: e.target.value })}
@@ -172,7 +251,7 @@ export const StepsList = (props: StepsListProps) => {
               type="text"
               id="voice-search"
               className="bg-white p-0 group-hover:bg-synergy-light-grey transition-colors duration-200 border-none text-sm focus:ring-0 block w-full"
-              placeholder="status message"
+              placeholder="Statustext (optional)"
               value={newStep.status?.message}
               onChange={(e) =>
                 setNewStep({
@@ -240,6 +319,25 @@ export const StepsList = (props: StepsListProps) => {
         }
       )} */}
       </form>
+      {canUseTemplates && !isGetStepsLoading && hasSteps && (
+        <button
+          type="button"
+          aria-expanded={showTemplates}
+          onClick={() => setShowTemplates((shown) => !shown)}
+          className="self-start text-sm text-synergy-light-blue underline hover:no-underline"
+        >
+          {showTemplates ? "Vorlagen ausblenden" : "Mit Vorlage vergleichen"}
+        </button>
+      )}
+      {canUseTemplates &&
+        !isGetStepsLoading &&
+        (!hasSteps || showTemplates) && (
+          <StepTemplatesPanel
+            submitId={submitId}
+            submit={submit?.data}
+            stepTitles={stepTitles}
+          />
+        )}
     </div>
   );
 };

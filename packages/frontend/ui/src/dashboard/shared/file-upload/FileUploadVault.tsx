@@ -148,11 +148,13 @@ export const FileUploadVault = (props: FileUploadVaultProps) => {
               />
             </svg>
             <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-              <span className="font-semibold">Click to upload</span> or drag and
-              drop
+              <span className="font-semibold">Zum Hochladen klicken</span> oder
+              Dateien hierher ziehen
             </p>
+            {/* The upload route enforces this limit:
+                USER_UPLOAD_MAX_BYTES.dashboard in storage/bunny.ts */}
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              SVG, PNG, JPG or GIF (MAX. 800x400px)
+              Alle Dateiarten, bis 500 MB pro Datei
             </p>
           </div>
         </label>
@@ -196,10 +198,10 @@ export const FileUploadVault = (props: FileUploadVaultProps) => {
                 className={`text-sm mt-2 min-h-[1.57rem] ${file.status === "error" ? "text-red-600 dark:text-red-500" : file.status === "warning" ? "text-orange-600 dark:text-orange-500" : "text-green-600 dark:text-green-500"} `}
               >
                 {file.status === "uploading"
-                  ? "Uploading..."
+                  ? "Wird hochgeladen…"
                   : file.status === "uploaded"
-                    ? "Uploaded"
-                    : file.status === "error" && "Error"}
+                    ? "Hochgeladen"
+                    : file.status === "error" && "Fehler beim Hochladen"}
               </p>
             </div>
             {/* <button

@@ -16,6 +16,7 @@ Alles in „Anführungszeichen“ steht genau so am Bildschirm.
 Für alles, was per WhatsApp, per E-Mail, per Telefon oder persönlich kommt.
 
 - „Alle Anfragen“ → „Neue Anfrage“ → ausfüllen → „Anlegen“.
+- **Schneller geht es mit Claude:** Kopier die Nachricht aus WhatsApp oder der E-Mail und füg sie ganz oben bei „Nachricht einfügen“ ein. Mehrere Nachrichten fügst du einfach untereinander ein. Dann klick auf „Formular ausfüllen“. Claude trägt ein, was darin steht. Schau alles durch, vor allem die E-Mail-Adresse. Gespeichert wird erst mit „Anlegen“. Klappt es einmal nicht, füllst du das Formular von Hand aus.
 - Ein Name oder ein Projektname reicht. Für den Montagetermin brauchst du später auch die Adresse.
 - Hak die „Leistungen“ an. Darunter steht, welche Schritte gleich mit angelegt werden. Hakst du nichts an, wählst du danach selbst eine Vorlage.
 - Trägst du die E-Mail-Adresse ein, sieht der Kunde die Anfrage, sobald er sich damit anmeldet. Auch deine Notiz.

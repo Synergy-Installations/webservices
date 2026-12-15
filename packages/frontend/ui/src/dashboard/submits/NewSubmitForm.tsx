@@ -14,6 +14,8 @@ import {
   ManualSubmitSource,
   parseManualSubmitInput,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
+import { MessageDraftBox } from "./MessageDraftBox";
+import { EMPTY_FORM, NewSubmitFormState } from "./messageDraftForm";
 import {
   manualSubmitErrorText,
   manualSubmitFieldErrors,
@@ -26,32 +28,6 @@ export interface NewSubmitFormProps {
   onClose: () => void;
 }
 
-interface FormState {
-  title: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  address: string;
-  services: string[];
-  note: string;
-  source: ManualSubmitSource;
-  inviteCustomer: boolean;
-}
-
-const EMPTY_FORM: FormState = {
-  title: "",
-  firstName: "",
-  lastName: "",
-  email: "",
-  phone: "",
-  address: "",
-  services: [],
-  note: "",
-  source: MANUAL_SUBMIT_SOURCES[0],
-  inviteCustomer: false,
-};
-
 const fieldClassName =
   "w-full rounded-lg border border-synergy-light-grey bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:border-synergy-light-blue focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30";
 
@@ -60,9 +36,10 @@ const FieldError = ({ text }: { text?: string }) =>
 
 /**
  * „Neue Anfrage“ in the overview: an Anfrage that came by WhatsApp, e-mail,
- * phone or in person. Needs a name or a project name; everything else is
- * optional. Afterwards the steps of the new Anfrage open: those that fit the
- * chosen services, else the templates to choose from.
+ * phone or in person, typed in or read out of a pasted message. Needs a name
+ * or a project name; everything else is optional. Afterwards the steps of
+ * the new Anfrage open: those that fit the chosen services, else the
+ * templates to choose from.
  */
 export const NewSubmitForm = ({
   questionnaire,
@@ -70,7 +47,7 @@ export const NewSubmitForm = ({
 }: NewSubmitFormProps) => {
   const router = useRouter();
   const [addManualSubmit, { isLoading }] = useAddManualSubmitMutation();
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [form, setForm] = useState<NewSubmitFormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<ManualSubmitErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   // Created, but the invitation did not go out: say so before leaving.
@@ -80,7 +57,10 @@ export const NewSubmitForm = ({
   } | null>(null);
 
   // A corrected field loses its error at once; the rest wait for „Anlegen“.
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+  const set = <K extends keyof NewSubmitFormState>(
+    key: K,
+    value: NewSubmitFormState[K]
+  ) => {
     setForm((previous) => ({ ...previous, [key]: value }));
     setFormError(null);
     setErrors((previous) => {
@@ -185,12 +165,20 @@ export const NewSubmitForm = ({
         </p>
       </div>
 
+      <MessageDraftBox
+        form={form}
+        onFill={(filled) => {
+          setForm(filled);
+          setErrors({});
+          setFormError(null);
+        }}
+      />
+
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-medium text-gray-700">Vorname</span>
           <input
             type="text"
-            autoFocus
             autoComplete="off"
             maxLength={MANUAL_SUBMIT_LIMITS.name}
             value={form.firstName}

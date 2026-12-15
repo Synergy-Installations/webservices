@@ -1,12 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
-import { debounce } from "@com.synergy/frontend-ui/Debounce";
-import MessageSubmit from "../messages/MessageSubmit";
-import StepsListSidecar from "@com.synergy/frontend-ui/StepsListSidecar";
 import { SingleVaultTabs } from "@com.synergy/frontend-ui/SingleVaultTabs";
-import VaultsListSidecar from "./layout/VaultsListSidecar";
-import { IsUpdateVaultLoadingState } from "./settings/VaultSubmitSettings";
 import { SubmitAssetsList } from "@com.synergy/frontend-ui/SubmitAssetsList";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
+import { useGetVaultQuery } from "@com.synergy/frontend-backend-dashboard/vaultApi";
+import type { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
+import VaultsListSidecar from "./layout/VaultsListSidecar";
 
 /* eslint-disable-next-line */
 export interface VaultSubmitAssetsProps {
@@ -26,38 +25,38 @@ export const VaultSubmitAssets = (props: VaultSubmitAssetsProps) => {
     STORAGE_ZONE_NAME,
   } = props;
 
-  const [stepsListOpen, setStepsListOpen] = useState(false);
-  const [editVaultToggle, setEditVaultToggle] = useState<boolean>(false);
+  // Uploading needs "Dokumente" — the server checks the same.
+  const access = useAccess();
+  const { data: submit } = useGetSubmitQuery(params.id);
+  const { data } = useGetVaultQuery({
+    submitId: params.id,
+    vaultId: params.vaultId,
+  });
+  const vault = data?.data?.vault as ContentAccessShape | undefined;
+  const isRightsLoading = access.isLoading || !vault;
+  const mayUpload =
+    !isRightsLoading &&
+    access.contentCapabilities(vault, "assets", submit?.data).documents;
 
   return (
-    <>
-      <VaultsListSidecar
+    <VaultsListSidecar params={params}>
+      <SingleVaultTabs params={params} />
+      {!isRightsLoading && !mayUpload && (
+        <p className="mb-4 text-sm text-gray-600">
+          Sie können die Dateien hier ansehen. Hochladen kann nur, wer dafür
+          freigeschaltet ist.
+        </p>
+      )}
+      <SubmitAssetsList
         params={params}
-        stepsListOpen={stepsListOpen}
-        setStepsListOpen={setStepsListOpen}
-      >
-        <div className="w-full border-l border-gray-200">
-          <SingleVaultTabs
-            SingleVaultTabsEdit={{
-              editVaultToggle: editVaultToggle,
-              setEditVaultToggle: setEditVaultToggle,
-            }}
-            params={params}
-          />
-          <div className="flex flex-col justify-between relative h-screen">
-            <SubmitAssetsList
-              params={params}
-              editSubmitToggle={editVaultToggle}
-              setEditSubmitToggle={setEditVaultToggle}
-              STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
-              STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
-              STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
-              STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
-            />
-          </div>
-        </div>
-      </VaultsListSidecar>
-    </>
+        editSubmitToggle={mayUpload}
+        setEditSubmitToggle={() => undefined}
+        STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
+        STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
+        STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
+        STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
+      />
+    </VaultsListSidecar>
   );
 };
 

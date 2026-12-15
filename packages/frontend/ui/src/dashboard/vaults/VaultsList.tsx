@@ -6,8 +6,15 @@ import {
   useGetVaultsQuery,
 } from "@com.synergy/frontend-backend-dashboard/vaultApi";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import { ChevronRight, Folder, FolderOpen, Loader2, Plus } from "lucide-react";
 import { Types } from "mongoose";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { EmptyState } from "../shared/page/EmptyState";
+import {
+  buttonClasses,
+  focusRing,
+  inputClasses,
+} from "../shared/page/classes";
 
 /* eslint-disable-next-line */
 export interface VaultsListProps {
@@ -15,15 +22,16 @@ export interface VaultsListProps {
   className?: string;
 }
 
+/** The folders of an Anfrage; „Neuer Ordner“ opens the form. */
 export const VaultsList = (props: VaultsListProps) => {
   const {
     params: { id: submitId },
-    className,
+    className = "",
   } = props;
 
   const {
     data: vaults,
-    isLoading: isGetStepsLoading,
+    isLoading: isGetVaultsLoading,
     error,
   } = useGetVaultsQuery(
     { submitId },
@@ -34,9 +42,11 @@ export const VaultsList = (props: VaultsListProps) => {
     }
   );
 
-  const [addVault, { isLoading: isAddStepLoading, error: addStepError }] =
+  const [addVault, { isLoading: isAddVaultLoading, error: addVaultError }] =
     useAddVaultMutation();
 
+  const [isCreating, setIsCreating] = useState(false);
+  const inputId = useId();
   const [newVault, setNewVault] = useState<Partial<VaultInterface>>({
     order: vaults?.data?.vaults.length ? vaults.data.vaults.length + 1 : 1,
     title: "",
@@ -53,184 +63,151 @@ export const VaultsList = (props: VaultsListProps) => {
     }
   }, [vaults?.data?.vaults.length]);
 
-  const createNewVault = () => {
-    addVault({
-      submitId: newVault.submitId || new Types.ObjectId(submitId),
-      ...newVault,
-    });
-    setNewVault({
-      ...newVault,
-      title: "",
-    });
+  const createNewVault = async () => {
+    if (isAddVaultLoading || !newVault.title?.trim()) return;
+    try {
+      await addVault({
+        submitId: newVault.submitId || new Types.ObjectId(submitId),
+        ...newVault,
+      }).unwrap();
+      setNewVault((prev) => ({ ...prev, title: "" }));
+      setIsCreating(false);
+    } catch {
+      // The form stays open with the name; addVaultError shows why.
+    }
   };
 
-
-  if (error) {
-    return (
-      <div className="flex flex-col gap-2 p-4 items-center justify-center h-full">
-        <p className="text-red-500 font-bold text-lg">
-          Ein Fehler ist aufgetreten.
-        </p>
-        <p className="text-gray-500">
-          Bitte laden Sie die Seite neu oder versuchen Sie es später erneut.
-        </p>
-      </div>
-    );
-  }
+  const list = vaults?.data?.vaults ?? [];
 
   return (
-    <div
-      className={`flex flex-col gap-2 p-4 overflow-y-scroll h-full ${className}`}
-    >
-      {isGetStepsLoading ? (
-        <div className="flex flex-col gap-2 animate-pulse">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <div
-              key={index}
-              className="border bg-synergy-light-grey border-synergy-light-grey p-4 rounded-xl"
-            >
-              <div className="h-6 bg-gray-300 rounded w-1/4 mb-2"></div>
-              <div className="h-4 bg-gray-300 rounded w-1/3 mb-1"></div>
-              <div className="h-4 bg-gray-300 rounded w-1/3"></div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        vaults?.data?.vaults.map((vault: any, index: number) => (
-          <Link
-            href={`/dashboard/submits/${submitId}/vaults/${vault._id}/assets`}
-            key={vault._id}
-            className="group border border-synergy-light-grey p-2 rounded-xl hover:bg-synergy-light-grey transition-colors duration-200"
+    <div className={className}>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold text-gray-900">Ordner</h2>
+        {!isCreating && !error && (
+          <button
+            type="button"
+            onClick={() => setIsCreating(true)}
+            className={buttonClasses("secondary")}
           >
-            <p className="text-lg font-bold group-hover:underline">
-              {vault.title}
-            </p>
-            {/* {step?.status && (
-              <div className="flex items-center gap-2 mt-2">
-                <div
-                  className="w-4 h-4 rounded-full"
-                  style={{ backgroundColor: step.status?.color }}
-                ></div>
-                <p className="text-sm font-medium">
-                  Status: {step?.status?.message}
-                </p>
-              </div>
-            )} */}
-            {/* {Object.values(submits.data[0].data[questionKey].form).map(
-            (form: any) => {
-              return (
-                <div key={form.uid} className="mb-2">
-                  <p className="text-sm">
-                    <span className="font-bold">
-                      {form.selected?.questionTitle}:
-                    </span>
-                    {form.selected?.selectedValue}
-                  </p>
-                </div>
-              );
-            }
-          )} */}
-          </Link>
-        ))
-      )}
-      <form className="flex justify-between items-center gap-2 group border-2 border-dashed border-synergy-light-grey p-2 rounded-xl hover:bg-synergy-light-grey transition-colors duration-200">
-        <div className="w-full">
+            <Plus className="h-5 w-5" aria-hidden="true" />
+            Neuer Ordner
+          </button>
+        )}
+      </div>
+
+      {isCreating && (
+        <form
+          className="mb-4 max-w-md rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+          onSubmit={(e) => {
+            e.preventDefault();
+            createNewVault();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setIsCreating(false);
+          }}
+        >
+          <label
+            htmlFor={inputId}
+            className="mb-1 block text-sm font-medium text-gray-900"
+          >
+            Wie soll der Ordner heißen?
+          </label>
           <input
+            id={inputId}
             type="text"
-            id="voice-search"
-            className="bg-white p-0 !text-lg !font-bold group-hover:bg-synergy-light-grey transition-colors duration-200 border-none text-sm focus:ring-0 block w-full placeholder:text-lg placeholder:font-bold"
-            placeholder="Titel"
-            required
+            autoFocus
+            className={inputClasses}
+            placeholder="z. B. Fotos vom Dach"
             value={newVault.title}
             onChange={(e) =>
               setNewVault({ ...newVault, title: e.target.value })
             }
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                createNewVault();
-              }
-            }}
           />
-          {/* <div className="flex items-center gap-2 mt-2">
-            <div className="w-max">
-              <div
-                className="w-4 h-4 rounded-full"
-                style={{ backgroundColor: newVault.status?.color }}
-              ></div>
-            </div>
-
-            <p className="text-sm font-medium">Status:</p>
-            <input
-              type="text"
-              id="voice-search"
-              className="bg-white p-0 group-hover:bg-synergy-light-grey transition-colors duration-200 border-none text-sm focus:ring-0 block w-full"
-              placeholder="Statustext (optional)"
-              value={newStep.status?.message}
-              onChange={(e) =>
-                setNewStep({
-                  ...newStep,
-                  status: {
-                    ...newStep.status,
-                    message: e.target.value,
-                    code: newStep.status?.code || "default_status",
-                    color: newStep.status?.color || "CornflowerBlue",
-                  },
-                })
-              }
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  createNewStep();
-                }
-              }}
-            />
-          </div> */}
-        </div>
-        <button
-          onClick={(e) => {
-            e.preventDefault;
-            createNewVault();
-          }}
-          className="inline-flex items-center h-min gap-1 w-max px-4 py-2 rounded-lg text-gray-100 hover:text-white disabled:hover:text-gray-100 disabled:cursor-not-allowed bg-synergy-light-blue dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
-          disabled={isAddStepLoading || newVault.title === ""}
-        >
-          <span className="">Erstellen</span>
-          {isAddStepLoading && (
-            <svg
-              aria-hidden="true"
-              role="status"
-              className="inline w-4 h-4 text-white animate-spin"
-              viewBox="0 0 100 101"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                fill="#E5E7EB"
-              />
-              <path
-                d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                fill="currentColor"
-              />
-            </svg>
+          {addVaultError && (
+            <p role="alert" className="mt-2 text-sm text-red-700">
+              Der Ordner konnte nicht angelegt werden. Bitte versuchen Sie es
+              noch einmal.
+            </p>
           )}
-        </button>
-        {/* {Object.values(submits.data[0].data[questionKey].form).map(
-        (form: any) => {
-          return (
-            <div key={form.uid} className="mb-2">
-              <p className="text-sm">
-                <span className="font-bold">
-                  {form.selected?.questionTitle}:
+          <div className="mt-3 flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setIsCreating(false)}
+              className={buttonClasses("quiet")}
+            >
+              Abbrechen
+            </button>
+            <button
+              type="submit"
+              disabled={isAddVaultLoading || !newVault.title?.trim()}
+              className={buttonClasses("primary")}
+            >
+              {isAddVaultLoading && (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              )}
+              Anlegen
+            </button>
+          </div>
+        </form>
+      )}
+
+      {error ? (
+        <div role="alert">
+          <EmptyState title="Die Ordner konnten nicht geladen werden.">
+            Bitte laden Sie die Seite neu oder versuchen Sie es später noch
+            einmal.
+          </EmptyState>
+        </div>
+      ) : isGetVaultsLoading ? (
+        <div
+          role="status"
+          className="grid animate-pulse gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          <span className="sr-only">Ordner werden geladen…</span>
+          {Array.from({ length: 3 }).map((_, index) => (
+            <div key={index} className="h-20 rounded-xl bg-gray-200" />
+          ))}
+        </div>
+      ) : list.length === 0 ? (
+        !isCreating && (
+          <div className="rounded-xl border border-gray-200 bg-white">
+            <EmptyState icon={FolderOpen} title="Noch keine Ordner">
+              Hierher gehören zum Beispiel Pläne, Fotos vom Dach und vom
+              Zählerkasten, Angebote und Rechnungen. Legen Sie zuerst einen
+              Ordner an.
+            </EmptyState>
+          </div>
+        )
+      ) : (
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((vault: any) => (
+            <li key={vault._id}>
+              <Link
+                href={`/dashboard/submits/${submitId}/vaults/${vault._id}/assets`}
+                className={`flex h-full min-h-[72px] items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:border-gray-300 hover:bg-gray-50 ${focusRing}`}
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-cyan-800">
+                  <Folder className="h-6 w-6" aria-hidden="true" />
                 </span>
-                {form.selected?.selectedValue}
-              </p>
-            </div>
-          );
-        }
-      )} */}
-      </form>
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-2 font-medium text-gray-900 [overflow-wrap:anywhere]">
+                    {vault.title}
+                  </span>
+                  {vault.description && (
+                    <span className="line-clamp-2 text-sm text-gray-600">
+                      {vault.description}
+                    </span>
+                  )}
+                </span>
+                <ChevronRight
+                  className="h-5 w-5 shrink-0 text-gray-400"
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 };

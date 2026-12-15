@@ -1,11 +1,9 @@
 "use client";
 
-import { IsUpdateSubmitLoadingState } from "../../steps/StepsSubmit";
-import { useEffect, useState } from "react";
-import { debounce } from "@com.synergy/frontend-ui/Debounce";
-import SingleSubmitTabs from "../tabs/SingleSubmitTabs";
+import { useState } from "react";
+import { buttonClasses } from "../../shared/page/classes";
+import { SubmitPage } from "../detail/SubmitPage";
 import SubmitAssetsList from "./SubmitAssetsList";
-import SubmitSingle from "../SubmitSingle";
 
 /* eslint-disable-next-line */
 export interface SubmitAssetsProps {
@@ -25,60 +23,31 @@ export const SubmitAssets = (props: SubmitAssetsProps) => {
     STORAGE_ZONE_NAME,
   } = props;
 
-  const [saveSubmitToggle, setSaveSubmitToggle] = useState<boolean>(false);
-  const [editSubmitToggle, setEditSubmitToggle] = useState<boolean>(false);
-  const [isUpdateSubmitLoading, setIsUpdateSubmitLoading] =
-    useState<IsUpdateSubmitLoadingState>({
-      assets: false,
-    });
-
-  console.log("saveSubmitToggle", saveSubmitToggle);
-
-  const debouncedResetSaveEditSubmitToggle = debounce(() => {
-    if (saveSubmitToggle && !isUpdateSubmitLoading.assets) {
-      console.log("debouncedResetSaveEditSubmitToggle");
-      setSaveSubmitToggle(false);
-      setEditSubmitToggle(false);
-    } else {
-      debouncedResetSaveEditSubmitToggle();
-    }
-  }, 50);
-
-  useEffect(() => {
-    debouncedResetSaveEditSubmitToggle();
-  }, [isUpdateSubmitLoading]);
+  const [isUploading, setIsUploading] = useState(false);
 
   return (
-    <>
-      <SubmitSingle
-        params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
-      />
-      <SingleSubmitTabs
-        SingleStepTabsEdit={{
-          saveStepToggle: saveSubmitToggle,
-          setSaveStepToggle: setSaveSubmitToggle,
-          editStepToggle: editSubmitToggle,
-          setEditStepToggle: setEditSubmitToggle,
-          isUpdateStepLoading: isUpdateSubmitLoading,
-          setIsUpdateStepLoading: setIsUpdateSubmitLoading,
-        }}
-        params={params}
-      />
+    <SubmitPage submitId={params.id}>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold text-gray-900">Dateien</h2>
+        <button
+          type="button"
+          aria-expanded={isUploading}
+          onClick={() => setIsUploading(!isUploading)}
+          className={buttonClasses("secondary")}
+        >
+          {isUploading ? "Fertig" : "Dateien hochladen"}
+        </button>
+      </div>
       <SubmitAssetsList
         params={params}
-        editSubmitToggle={editSubmitToggle}
-        setEditSubmitToggle={setEditSubmitToggle}
+        editSubmitToggle={isUploading}
+        setEditSubmitToggle={setIsUploading}
         STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
         STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
         STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
         STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
       />
-      {/* <MessageSubmit
-            params={params}
-            style={{ addMessageFormClassName: "pb-48" }}
-            /> */}
-    </>
+    </SubmitPage>
   );
 };
 

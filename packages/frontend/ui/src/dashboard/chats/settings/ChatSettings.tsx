@@ -1,16 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import ChatsListSidecar from "../layout/ChatsListSidecar";
-import SingleChatTabs from "../tabs/SingleChatTabs";
-import { debounce } from "../../../shared/utils/debounce/Debounce";
 import { IsUpdateChatLoadingState } from "./ChatSubmitSettings";
 import {
   useGetChatQuery,
   useUpdateChatMutation,
 } from "@com.synergy/frontend-backend-dashboard/chatApi";
 import { Types } from "mongoose";
-import { desc } from "framer-motion/client";
 import SumbitMembersRights from "../../submits/members/SumbitMembersRights";
+import { inputClasses } from "../../shared/page/classes";
 
 /* eslint-disable-next-line */
 export interface ChatSettingsProps {
@@ -63,7 +60,6 @@ export const ChatSettings = (props: ChatSettingsProps) => {
   });
 
   useEffect(() => {
-    console.log("editChatEffect", editChat);
     setEditChat({
       ...editChat,
       _id: new Types.ObjectId(chatId),
@@ -79,19 +75,8 @@ export const ChatSettings = (props: ChatSettingsProps) => {
     });
   }, [chat]);
 
-  console.log(
-    "editChat",
-    chat?.data.chat,
-    editChat,
-    "loading?",
-    isUpdateChatMutationLoading,
-    isUpdateChatLoading
-  );
-
   useEffect(() => {
-    console.log("saveChatToggleBeforeIf", saveChatToggle);
     if (saveChatToggle) {
-      console.log("saveChatToggle", editChat);
       // Set the loading state at the beginning in order to make sure we are handling the loading state
       // correctly in StepSingle in case other loading states from isUpdateChatLoading are false (due to no change)
       setIsUpdateChatLoading({
@@ -125,51 +110,49 @@ export const ChatSettings = (props: ChatSettingsProps) => {
   }, [isUpdateChatMutationLoading]);
 
   return (
-    <div className={`flex flex-col gap-2 overflow-y-scroll h-full pb-48`}>
-      <div className="h-full overflow-y-scroll px-4 pb-4">
+    <div className="min-h-0 flex-1 overflow-y-auto bg-gray-50">
+      <div className="max-w-3xl px-4 py-5 sm:px-6">
         {isGetChatLoading ? (
-          <div className="flex flex-col gap-2 animate-pulse px-4 pb-4">
-            {Array.from({ length: 1 }).map((_, index) => (
-              <div role="status" className="max-w-sm animate-pulse pt-2">
-                <div className="h-6 bg-gray-200 rounded-lg dark:bg-gray-700 w-48 mb-4"></div>
-                <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 max-w-[360px] mb-2.5"></div>
-                <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 mb-2.5"></div>
-                <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 max-w-[330px] mb-2.5"></div>
-                <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 max-w-[300px] mb-2.5"></div>
-                <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 max-w-[360px]"></div>
-                <span className="sr-only">Loading...</span>
-              </div>
-            ))}
+          <div role="status" className="animate-pulse space-y-3">
+            <span className="sr-only">Wird geladen…</span>
+            <div className="h-6 w-48 rounded-lg bg-gray-200" />
+            <div className="h-20 rounded-xl bg-gray-200" />
           </div>
         ) : editChatToggle ? (
-          <>
-            <input
-              type="text"
-              className="text-2xl font-bold rounded-lg border-none p-0"
-              value={editChat?.title}
-              onChange={(e) =>
-                setEditChat({
-                  ...editChat,
-                  title: e.target.value,
-                })
-              }
-            />
-            <textarea
-              className="w-full rounded-lg border border-gray-300 text-gray-700 p-2"
-              value={editChat?.description}
-              onChange={(e) =>
-                setEditChat({
-                  ...editChat,
-                  description: e.target.value,
-                })
-              }
-            />
-          </>
+          <div className="space-y-4">
+            <label className="block text-sm font-medium text-gray-900">
+              Name der Unterhaltung
+              <input
+                type="text"
+                className={`${inputClasses} mt-1 font-normal`}
+                value={editChat?.title ?? ""}
+                onChange={(e) =>
+                  setEditChat({
+                    ...editChat,
+                    title: e.target.value,
+                  })
+                }
+              />
+            </label>
+            <label className="block text-sm font-medium text-gray-900">
+              Beschreibung (freiwillig)
+              <textarea
+                rows={3}
+                className={`${inputClasses} mt-1 font-normal`}
+                value={editChat?.description ?? ""}
+                onChange={(e) =>
+                  setEditChat({
+                    ...editChat,
+                    description: e.target.value,
+                  })
+                }
+              />
+            </label>
+          </div>
         ) : (
-          <>
-            <h3 className="text-2xl font-bold">{chat?.data.chat.title}</h3>
-            <p className="text-gray-700">{chat?.data.chat.description}</p>
-          </>
+          chat?.data.chat.description && (
+            <p className="text-gray-700">{chat.data.chat.description}</p>
+          )
         )}
         <SumbitMembersRights
           params={params}

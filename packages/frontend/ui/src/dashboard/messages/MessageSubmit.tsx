@@ -1,16 +1,21 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import {
-  MessageInterface,
-  GetMessagesInterface,
-} from "@com.synergy/frontend-backend-dashboard/message";
+import { useEffect, useId, useRef, useState } from "react";
+import { MessageInterface } from "@com.synergy/frontend-backend-dashboard/message";
 import {
   useAddMessageMutation,
   useGetMessagesQuery,
 } from "@com.synergy/frontend-backend-dashboard/messageApi";
 import { Types } from "mongoose";
 import { useUser } from "@clerk/nextjs";
-import { Tooltip } from "flowbite-react";
+import {
+  Download,
+  FileText,
+  Loader2,
+  MessageSquare,
+  Paperclip,
+  Send,
+  X,
+} from "lucide-react";
 import FileUpload from "../shared/file-upload/FileUpload";
 import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
@@ -18,8 +23,9 @@ import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi
 import { useGetChatQuery } from "@com.synergy/frontend-backend-dashboard/chatApi";
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import type { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
-import SubmitSingle from "../submits/SubmitSingle";
-import SingleSubmitTabs from "../submits/tabs/SingleSubmitTabs";
+import { EmptyState } from "../shared/page/EmptyState";
+import { buttonClasses, focusRing, inputClasses } from "../shared/page/classes";
+import { groupByDay, messageTime } from "./messageDays";
 
 /* eslint-disable-next-line */
 export interface MessageSubmitProps {
@@ -34,6 +40,67 @@ export interface MessageSubmitProps {
   STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
+const fileUrl = (storageZone: string | undefined, filePath: string) =>
+  `https://${storageZone}.b-cdn.net${filePath}`;
+
+function download(url: string, asset: AssetInterface) {
+  fetch(url, { method: "GET", headers: { "Content-Type": asset.type } })
+    .then((response) => response.blob())
+    .then((blob) => {
+      const link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      link.setAttribute("download", asset.name);
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode?.removeChild(link);
+    });
+}
+
+/** A file that came with a message: picture or name, and „Herunterladen“. */
+const MessageFile = ({
+  asset,
+  storageZone,
+}: {
+  asset: AssetInterface;
+  storageZone: string | undefined;
+}) => {
+  const url = fileUrl(storageZone, asset.filePath);
+  const isImage =
+    !!asset.type?.startsWith("image/") && asset.status === "uploaded";
+  return (
+    <li className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+      {isImage && (
+        <img src={url} alt="" className="max-h-48 w-full object-cover" />
+      )}
+      <div className="flex items-center gap-2 py-1 pl-3 pr-1">
+        {!isImage && (
+          <FileText
+            className="h-6 w-6 shrink-0 text-gray-500"
+            aria-hidden="true"
+          />
+        )}
+        <span className="min-w-0 flex-1 break-words text-sm text-gray-900 [overflow-wrap:anywhere]">
+          {asset.name}
+        </span>
+        <button
+          type="button"
+          onClick={() => download(url, asset)}
+          className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-cyan-700 hover:bg-cyan-50 hover:text-cyan-900 ${focusRing}`}
+          title="Herunterladen"
+        >
+          <Download className="h-5 w-5" aria-hidden="true" />
+          <span className="sr-only">{asset.name} herunterladen</span>
+        </button>
+      </div>
+    </li>
+  );
+};
+
+/**
+ * One conversation: the messages and, below them, the field to write one.
+ * Renders two siblings — the scrolling list and the form — so the page
+ * around it decides the height (a flex column).
+ */
 export const MessageSubmit = (props: MessageSubmitProps) => {
   const {
     style,
@@ -43,7 +110,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
   } = props;
-  const { id: submitId, stepId, chatId } = props.params;
+  const { id: submitId, stepId, chatId } = params;
   const [addMessage, { isLoading, error: addMessageError }] =
     useAddMessageMutation();
   const {
@@ -102,6 +169,9 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
     message: "",
     assets: [],
   });
+  const [isAttaching, setIsAttaching] = useState(false);
+  const inputId = useId();
+  const uploadId = useId();
 
   const createNewMessage = () => {
     addMessage({
@@ -116,505 +186,272 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
       assets: newMessage.assets,
     });
     setNewMessage({ ...newMessage, message: "", assets: [] });
+    setIsAttaching(false);
   };
+
+  const canSend = !isLoading && !!newMessage.message;
+  const list = messages?.data?.messages ?? [];
+  const isOwn = (message: (typeof list)[number]) =>
+    !!user.user?.emailAddresses.some(
+      (e) => e.emailAddress === message.sentByUserId?.emailAddress
+    );
+
+  const attachments = newMessage.assets ?? [];
+  const isUploading = attachments.some((a) => a.status === "uploading");
 
   return (
     <>
       <div
-        className={`flex flex-col gap-2 px-4 self-start justify-between w-full overflow-y-scroll`}
+        className="flex min-h-0 w-full flex-1 flex-col self-start overflow-y-auto bg-gray-50 px-3 py-3 sm:px-4"
         ref={scrollContainerRef}
       >
-        <div className="flex flex-col w-full gap-2 ">
-          {isGetMessagesLoading ? (
-            Array.from({ length: 4 }).map((_, index) => (
-              <div
-                key={index}
-                className={`flex items-start gap-2.5 min-w-40 bg-slgate-100 animate-pulse ${
-                  index % 2 === 0
-                    ? "self-start"
-                    : "self-end " + style?.messageEndClassName
-                }`}
-              >
-                <div className="">
-                  <div className="w-8 h-8 bg-gray-300 rounded-full"></div>
-                </div>
-                <div className="flex flex-col gap-2 w-full max-w-3xl leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-e-xl rounded-es-xl dark:bg-gray-700">
-                  <div className="h-4 bg-gray-300 rounded w-3/4"></div>
-                  <div className="h-3 bg-gray-300 rounded w-1/2"></div>
-                  <div className="h-3 bg-gray-300 rounded w-full"></div>
-                </div>
-              </div>
-            ))
-          ) : isGetMessagesError ? (
-            <div className="flex flex-col gap-2 p-4 items-center justify-center h-full">
-              <p className="text-red-500 font-bold text-lg">
-                Ein Fehler ist aufgetreten.
-              </p>
-              <p className="text-gray-500">
-                Bitte laden Sie die Seite neu oder versuchen Sie es später
-                erneut.
-              </p>
-            </div>
-          ) : (
-            messages?.data?.messages.map((message) => (
-              <div
-                className={`relative flex items-start gap-2.5 ${
-                  user.user?.emailAddresses.some(
-                    (e) => e.emailAddress === message.sentByUserId?.emailAddress
-                  )
-                    ? "self-end " + style?.messageEndClassName
-                    : "self-start"
-                }`}
-                key={message._id}
-              >
-                {user.user?.imageUrl ? (
-                  <img
-                    className="w-8 h-8 rounded-full"
-                    src={user.user?.imageUrl}
-                    alt="User image"
-                  />
-                ) : (
-                  <div className="w-8 h-8 bg-gray-300 rounded-full animate-pulse"></div>
-                )}
-                <div className="flex flex-col gap-1 items-start max-w-[320px]">
-                  <div className="flex flex-col w-full leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-e-xl rounded-es-xl dark:bg-gray-700">
-                    <div className="flex items-center space-x-2 rtl:space-x-reverse">
-                      <span className="text-sm font-semibold text-gray-900 dark:text-white">
-                        {message.sentByUserId?.firstName ||
-                          "Unbekannter Benutzer"}{" "}
-                        {message.sentByUserId?.lastName}
-                      </span>
-                      <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
-                        {new Date(message.createdAt).toLocaleDateString(
-                          "de-AT",
-                          {
-                            year: "numeric",
-                            month: "2-digit",
-                            day: "2-digit",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          }
-                        )}
-                      </span>
-                    </div>
-                    <p className="text-sm font-normal pt-2 text-gray-900 dark:text-white">
-                      {message.message}
-                    </p>
-                    {/* <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
-                Sent
-              </span> */}
-                  </div>
-                  <div
-                    className={`relative grid gap-1 w-full ${
-                      message.assets && message.assets.length > 1
-                        ? "grid-cols-2"
-                        : "grid-cols-1"
-                    }`}
-                  >
-                    {message.assets?.map((asset, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center w-full gap-2 p-2 border rounded-lg overflow-hidden"
-                      >
-                        {asset.type.startsWith("image/") ? (
-                          <img
-                            src={
-                              asset.status === "uploaded"
-                                ? `https://${STORAGE_ZONE_NAME}.b-cdn.net${asset.filePath}`
-                                : ""
-                            }
-                            alt=""
-                            className="w-10 h-10 object-cover flex-shrink-0"
-                          />
-                        ) : (
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            className="h-10 flex-shrink-0"
-                            id="file"
-                          >
-                            <path
-                              fill="#000000"
-                              d="M20,8.94a1.31,1.31,0,0,0-.06-.27l0-.09a1.07,1.07,0,0,0-.19-.28h0l-6-6h0a1.07,1.07,0,0,0-.28-.19l-.09,0L13.06,2H7A3,3,0,0,0,4,5V19a3,3,0,0,0,3,3H17a3,3,0,0,0,3-3V9S20,9,20,8.94ZM14,5.41,16.59,8H14ZM18,19a1,1,0,0,1-1,1H7a1,1,0,0,1-1-1V5A1,1,0,0,1,7,4h5V9a1,1,0,0,0,1,1h5Z"
-                            ></path>
-                          </svg>
-                        )}
-                        <span className="text-sm font-normal text-gray-900 dark:text-white truncate flex-1">
-                          {asset.name}
-                        </span>
-                        <div
-                          className="text-red-500 hover:text-red-700 hover:bg-slate-100 cursor-pointer flex-shrink-0"
-                          onClick={() => {
-                            fetch(
-                              `https://${STORAGE_ZONE_NAME}.b-cdn.net${asset.filePath}`,
-                              {
-                                method: "GET",
-                                headers: {
-                                  "Content-Type": asset.type,
-                                },
-                              }
-                            )
-                              .then((response) => response.blob())
-                              .then((blob) => {
-                                // Create blob link to download
-                                const url = window.URL.createObjectURL(blob);
-
-                                const link = document.createElement("a");
-                                link.href = url;
-                                link.setAttribute("download", asset.name);
-
-                                // Append to html link element page
-                                document.body.appendChild(link);
-
-                                // Start download
-                                link.click();
-
-                                // Clean up and remove the link
-                                link.parentNode?.removeChild(link);
-                              });
-                          }}
-                        >
-                          <svg
-                            className="w-4 h-4 text-gray-500 dark:text-gray-400"
-                            aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              fill="currentColor"
-                              d="M18,9h-2c-0.6,0-1,0.4-1,1s0.4,1,1,1h2c0.6,0,1,0.4,1,1v7c0,0.6-0.4,1-1,1H6c-0.6,0-1-0.4-1-1v-7c0-0.6,0.4-1,1-1h2c0.6,0,1-0.4,1-1S8.6,9,8,9H6c-1.7,0-3,1.3-3,3v7c0,1.7,1.3,3,3,3h12c1.7,0,3-1.3,3-3v-7C21,10.3,19.7,9,18,9z M8.3,14.7l3,3c0.2,0.2,0.4,0.3,0.7,0.3c0.3,0,0.5-0.1,0.7-0.3l3-3c0.4-0.4,0.4-1,0-1.4c-0.4-0.4-1-0.4-1.4,0L13,14.6V3c0-0.6-0.4-1-1-1s-1,0.4-1,1v11.6l-1.3-1.3c-0.4-0.4-1-0.4-1.4,0C7.9,13.7,7.9,14.3,8.3,14.7z"
-                            ></path>
-                          </svg>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  id="dropdownMenuIconButton"
-                  data-dropdown-toggle="dropdownDots"
-                  data-dropdown-placement="bottom-start"
-                  className="hidden lg:inline-flex self-center items-center p-2 text-sm font-medium text-center text-gray-900 bg-white rounded-lg hover:bg-gray-100 focus:ring-4 focus:outline-none dark:text-white focus:ring-gray-50 dark:bg-gray-900 dark:hover:bg-gray-800 dark:focus:ring-gray-600"
-                  type="button"
-                >
-                  <svg
-                    className="w-4 h-4 text-gray-500 dark:text-gray-400"
-                    aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="currentColor"
-                    viewBox="0 0 4 15"
-                  >
-                    <path d="M3.5 1.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm0 6.041a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm0 5.959a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" />
-                  </svg>
-                </button>
+        {isGetMessagesLoading ? (
+          <div role="status" className="flex animate-pulse flex-col gap-3">
+            <span className="sr-only">Nachrichten werden geladen…</span>
+            {["w-3/5", "w-1/2 self-end", "w-2/3", "w-2/5 self-end"].map(
+              (shape) => (
                 <div
-                  id="dropdownDots"
-                  className="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow-sm w-40 dark:bg-gray-700 dark:divide-gray-600"
-                >
-                  <ul
-                    className="py-2 text-sm text-gray-700 dark:text-gray-200"
-                    aria-labelledby="dropdownMenuIconButton"
-                  >
-                    <li>
-                      <a
-                        href="#"
-                        className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+                  key={shape}
+                  className={`h-16 rounded-2xl bg-gray-200 ${shape}`}
+                />
+              )
+            )}
+          </div>
+        ) : isGetMessagesError ? (
+          <div role="alert">
+            <EmptyState title="Die Nachrichten konnten nicht geladen werden.">
+              Bitte laden Sie die Seite neu oder versuchen Sie es später noch
+              einmal.
+            </EmptyState>
+          </div>
+        ) : list.length === 0 ? (
+          <EmptyState icon={MessageSquare} title="Noch keine Nachrichten">
+            {mayWrite
+              ? "Schreiben Sie unten die erste Nachricht. Alle, die hier dabei sind, können sie lesen."
+              : "Sobald hier jemand schreibt, sehen Sie es an dieser Stelle."}
+          </EmptyState>
+        ) : (
+          <div role="log" aria-label="Nachrichten" className="flex flex-col">
+            {groupByDay(list, new Date()).map((day) => (
+              <section key={day.key} aria-label={day.label}>
+                <h3 className="my-3 flex justify-center">
+                  <span className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-700">
+                    {day.label}
+                  </span>
+                </h3>
+                <ul className="flex flex-col gap-2">
+                  {day.messages.map((message) => {
+                    const own = isOwn(message);
+                    const name =
+                      [
+                        message.sentByUserId?.firstName,
+                        message.sentByUserId?.lastName,
+                      ]
+                        .filter(Boolean)
+                        .join(" ") || "Unbekannte Person";
+                    return (
+                      <li
+                        key={message._id}
+                        className={`flex max-w-[88%] flex-col gap-1 sm:max-w-[75%] ${
+                          own
+                            ? `items-end self-end ${style?.messageEndClassName ?? ""}`
+                            : "items-start self-start"
+                        }`}
                       >
-                        Reply
-                      </a>
-                    </li>
-                    <li>
-                      <a
-                        href="#"
-                        className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
-                      >
-                        Forward
-                      </a>
-                    </li>
-                    <li>
-                      <a
-                        href="#"
-                        className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
-                      >
-                        Copy
-                      </a>
-                    </li>
-                    <li>
-                      <a
-                        href="#"
-                        className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
-                      >
-                        Report
-                      </a>
-                    </li>
-                    <li>
-                      <a
-                        href="#"
-                        className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
-                      >
-                        Delete
-                      </a>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+                        <div
+                          className={`max-w-full rounded-2xl px-3.5 py-2 ${
+                            own
+                              ? "rounded-br-md border border-cyan-100 bg-cyan-50"
+                              : "rounded-bl-md border border-gray-200 bg-white"
+                          }`}
+                        >
+                          <p
+                            className={
+                              own
+                                ? "sr-only"
+                                : "mb-0.5 text-xs font-semibold text-cyan-800"
+                            }
+                          >
+                            {own ? "Sie" : name}
+                          </p>
+                          <p className="whitespace-pre-wrap text-base text-gray-900 [overflow-wrap:anywhere] sm:text-sm">
+                            {message.message}
+                          </p>
+                          <p className="mt-0.5 text-right text-xs text-gray-600">
+                            <time
+                              dateTime={new Date(
+                                message.createdAt
+                              ).toISOString()}
+                            >
+                              {messageTime(message.createdAt)}
+                            </time>
+                          </p>
+                        </div>
+                        {!!message.assets?.length && (
+                          <ul className="flex w-64 max-w-full flex-col gap-1">
+                            {message.assets.map((asset, index) => (
+                              <MessageFile
+                                key={index}
+                                asset={asset}
+                                storageZone={STORAGE_ZONE_NAME}
+                              />
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
       </div>
 
       {!mayWrite && (
         <p
-          className={`text-sm text-gray-500 dark:text-gray-400 text-center p-4 pt-1 ${style?.addMessageFormClassName}`}
+          className={`w-full shrink-0 border-t border-gray-200 bg-white p-4 text-center text-sm text-gray-600 ${style?.addMessageFormClassName ?? ""}`}
         >
-          Hier schreiben nur Teilnehmer mit dem Recht „Schreiben“.
+          Sie können hier mitlesen. Schreiben kann nur, wer dafür
+          freigeschaltet ist.
         </p>
       )}
       <form
-        className={`flex flex-col items-center gap-2 p-4 pt-1 ${style?.addMessageFormClassName} ${mayWrite ? "" : "hidden"}`}
+        className={`w-full shrink-0 border-t border-gray-200 bg-white px-3 py-3 sm:px-4 ${style?.addMessageFormClassName ?? ""} ${mayWrite ? "" : "hidden"}`}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (canSend) createNewMessage();
+        }}
       >
         {addMessageError && (
-          <span className="text-red-500 max-w-xl w-full text-left">
-            Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.
-          </span>
+          <p role="alert" className="mb-2 text-sm text-red-700">
+            Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es
+            noch einmal.
+          </p>
         )}
-        <div
-          className={`relative grid gap-1 w-full max-w-xl ${
-            newMessage.assets && newMessage.assets.length > 1
-              ? "grid-cols-2"
-              : "grid-cols-1"
-          }`}
-        >
-          {newMessage.assets?.map((asset, index) => (
-            <div
-              key={index}
-              className="flex items-center w-full gap-2 p-2 border rounded-lg overflow-hidden"
-            >
-              {asset.type.startsWith("image/") ? (
-                <img
-                  src={
-                    asset.status === "uploaded"
-                      ? `https://${STORAGE_ZONE_NAME}.b-cdn.net${asset.filePath}`
-                      : ""
-                  }
-                  alt=""
-                  className="w-10 h-10 object-cover flex-shrink-0"
-                />
-              ) : (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  className="h-10 flex-shrink-0"
-                  id="file"
-                >
-                  <path
-                    fill="#000000"
-                    d="M20,8.94a1.31,1.31,0,0,0-.06-.27l0-.09a1.07,1.07,0,0,0-.19-.28h0l-6-6h0a1.07,1.07,0,0,0-.28-.19l-.09,0L13.06,2H7A3,3,0,0,0,4,5V19a3,3,0,0,0,3,3H17a3,3,0,0,0,3-3V9S20,9,20,8.94ZM14,5.41,16.59,8H14ZM18,19a1,1,0,0,1-1,1H7a1,1,0,0,1-1-1V5A1,1,0,0,1,7,4h5V9a1,1,0,0,0,1,1h5Z"
-                  ></path>
-                </svg>
-              )}
-              <span className="text-sm font-normal text-gray-900 dark:text-white truncate flex-1">
-                {asset.name}
-              </span>
-              <div
-                className="text-red-500 hover:text-red-700 hover:bg-slate-100 cursor-pointer flex-shrink-0"
-                onClick={() => {
+
+        {isAttaching && mayUpload ? (
+          <div id={uploadId} className="mb-3 max-h-72 overflow-y-auto">
+            <FileUpload
+              submitId={submitId}
+              stepId={stepId}
+              setAssets={(asset) => {
+                if (typeof asset === "function") {
                   setNewMessage((prev) => ({
                     ...prev,
-                    assets: prev.assets?.filter(
-                      (assetFilter, i) =>
-                        assetFilter.filePath !== asset.filePath
-                    ),
+                    assets:
+                      asset instanceof Function
+                        ? asset({
+                            // @ts-ignore
+                            assets: prev.assets as AssetInterface[],
+                          }).assets
+                        : [...(prev.assets || []), asset],
                   }));
-                }}
-              >
-                <svg
-                  className="w-4 h-4 text-gray-500 dark:text-gray-400"
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div
-          className={`flex items-center justify-center max-w-xl w-full ${
-            isLoading ? "animate-pulse" : ""
-          }`}
-        >
-          <label htmlFor="voice-search" className="sr-only">
-            Message input
-          </label>
-          <div className="relative w-full">
-            <Tooltip
-              style="light"
-              trigger="click"
-              content={
-                <div className="">
-                  <FileUpload
-                    submitId={submitId}
-                    stepId={stepId}
-                    setAssets={(asset) => {
-                      if (typeof asset === "function") {
-                        setNewMessage((prev) => ({
-                          ...prev,
-                          assets:
-                            asset instanceof Function
-                              ? asset({
-                                  // @ts-ignore
-                                  assets: prev.assets as AssetInterface[],
-                                }).assets
-                              : [...(prev.assets || []), asset],
-                        }));
-                      } else {
-                        setNewMessage((prev) => ({
-                          ...prev,
-                          assets: [...(prev.assets || []), asset],
-                        }));
-                      }
-                    }}
-                    assets={newMessage.assets}
-                    STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
-                    STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
-                    STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
-                    STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
-                  />
-                </div>
-              }
-            >
-              <button
-                type="button"
-                className={`absolute inset-y-0 start-0 items-center ps-3 ${mayUpload ? "flex" : "hidden"}`}
-              >
-                <svg
-                  className="w-5 h-5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    fill="currentColor"
-                    d="M12.71,11.29a1,1,0,0,0-.33-.21,1,1,0,0,0-.76,0,1,1,0,0,0-.33.21l-2,2a1,1,0,0,0,1.42,1.42l.29-.3V17a1,1,0,0,0,2,0V14.41l.29.3a1,1,0,0,0,1.42,0,1,1,0,0,0,0-1.42ZM20,8.94a1.31,1.31,0,0,0-.06-.27l0-.09a1.07,1.07,0,0,0-.19-.28h0l-6-6h0a1.07,1.07,0,0,0-.28-.19l-.1,0A1.1,1.1,0,0,0,13.06,2H7A3,3,0,0,0,4,5V19a3,3,0,0,0,3,3H17a3,3,0,0,0,3-3V9S20,9,20,8.94ZM14,5.41,16.59,8H15a1,1,0,0,1-1-1ZM18,19a1,1,0,0,1-1,1H7a1,1,0,0,1-1-1V5A1,1,0,0,1,7,4h5V7a3,3,0,0,0,3,3h3Z"
-                  ></path>
-                </svg>
-              </button>
-            </Tooltip>
-
-            <input
-              type="text"
-              id="voice-search"
-              className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 pe-10 p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-              placeholder="Kommunizieren Sie direkt mit unserem Team..."
-              required
-              value={newMessage.message}
-              onChange={(e) =>
-                setNewMessage({ ...newMessage, message: e.target.value })
-              }
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  createNewMessage();
-                  console.log("Message submitted:", newMessage);
+                } else {
+                  setNewMessage((prev) => ({
+                    ...prev,
+                    assets: [...(prev.assets || []), asset],
+                  }));
                 }
               }}
+              assets={newMessage.assets}
+              STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
+              STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
+              STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
+              STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
             />
+          </div>
+        ) : (
+          attachments.length > 0 && (
+            <ul className="mb-2 flex max-h-28 flex-col gap-1 overflow-y-auto">
+              {attachments.map((asset, index) => (
+                <li
+                  key={index}
+                  className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 pl-3"
+                >
+                  <Paperclip
+                    className="h-4 w-4 shrink-0 text-gray-500"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-sm text-gray-900">
+                    {asset.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setNewMessage((prev) => ({
+                        ...prev,
+                        assets: prev.assets?.filter(
+                          (other) => other.filePath !== asset.filePath
+                        ),
+                      }))
+                    }
+                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 ${focusRing}`}
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                    <span className="sr-only">{asset.name} entfernen</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )
+        )}
+
+        <div className="flex items-stretch gap-2">
+          {mayUpload && (
             <button
               type="button"
-              className="absolute inset-y-0 end-0 flex items-center pe-3"
+              aria-expanded={isAttaching}
+              aria-controls={isAttaching ? uploadId : undefined}
+              onClick={() => setIsAttaching(!isAttaching)}
+              className={buttonClasses(
+                "secondary",
+                "shrink-0 max-sm:min-w-[60px] max-sm:flex-col max-sm:!gap-0.5 max-sm:!px-1 max-sm:!py-1 max-sm:!text-[11px]"
+              )}
             >
-              <svg
-                className="w-4 h-4 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 16 20"
-              >
-                <path
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M15 7v3a5.006 5.006 0 0 1-5 5H6a5.006 5.006 0 0 1-5-5V7m7 9v3m-3 0h6M7 1h2a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3Z"
-                />
-              </svg>
+              {isAttaching ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Paperclip className="h-5 w-5" aria-hidden="true" />
+              )}
+              {isAttaching ? "Fertig" : "Anhang"}
             </button>
-          </div>
+          )}
+          <label htmlFor={inputId} className="sr-only">
+            Ihre Nachricht
+          </label>
+          <input
+            type="text"
+            id={inputId}
+            className={`${inputClasses} !w-auto min-w-0 flex-1`}
+            placeholder="Nachricht schreiben…"
+            autoComplete="off"
+            value={newMessage.message}
+            onChange={(e) =>
+              setNewMessage({ ...newMessage, message: e.target.value })
+            }
+          />
           <button
             type="submit"
-            className="inline-flex group items-center py-2.5 px-3 ms-2 text-sm font-medium disabled:cursor-not-allowed text-white bg-synergy-light-blue rounded-lg border border-blue-400 hover:bg-synergy-light-blue focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-            onClick={(e) => {
-              e.preventDefault();
-              createNewMessage();
-              console.log("Message submitted:", newMessage);
-            }}
-            disabled={isLoading || newMessage.message === ""}
-            title="Nachricht senden"
-            aria-label="Nachricht senden"
-            aria-describedby="message-input"
-            aria-controls="message-input"
+            className={buttonClasses(
+              "primary",
+              "shrink-0 max-sm:min-w-[60px] max-sm:flex-col max-sm:!gap-0.5 max-sm:!px-1 max-sm:!py-1 max-sm:!text-[11px]"
+            )}
+            disabled={!canSend}
           >
             {isLoading ? (
-              <svg
-                aria-hidden="true"
-                role="status"
-                className="inline w-4 h-4 me-2 text-white animate-spin"
-                viewBox="0 0 100 101"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                  fill="#E5E7EB"
-                />
-                <path
-                  d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                  fill="currentColor"
-                />
-              </svg>
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
             ) : (
-              <svg
-                className="w-4 h-4 me-2 transition-transform group-hover:translate-x-0.5 group-disabled:group-hover:translate-x-0"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M22 2 11 13"
-                />
-                <path
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M22 2 15 22l-4-9-9-4Z"
-                />
-              </svg>
+              <Send className="h-5 w-5" aria-hidden="true" />
             )}
-
-            <span className="transition-transform group-hover:translate-x-0.5 group-disabled:group-hover:translate-x-0">
-              Senden
-            </span>
+            Senden
           </button>
         </div>
+        {isUploading && !isAttaching && (
+          <p role="status" className="mt-2 text-xs text-gray-600">
+            Ein Anhang wird noch hochgeladen…
+          </p>
+        )}
       </form>
     </>
   );

@@ -1,0 +1,104 @@
+/**
+ * Who takes part in a step or chat — pure helpers for the mails, no
+ * database. Rules for what each participant may do: access.ts.
+ */
+import type { MemberAccessShape } from "./access";
+import { toObjectIdString } from "./submitInput";
+
+function readerIds(members: MemberAccessShape[] | null | undefined): string[] {
+  const ids: string[] = [];
+  for (const member of members ?? []) {
+    const id = toObjectIdString(member.userUid);
+    if (id && (member.rights ?? []).includes("read")) ids.push(id);
+  }
+  return ids;
+}
+
+/**
+ * Who gets a mail about a new message in a step or chat: its members who
+ * may read it and, if it is public, the members of the Anfrage who may read
+ * it. Never the sender. Mongo user ids, each once.
+ */
+export function messageRecipientIds(input: {
+  content: { visibility?: string; members?: MemberAccessShape[] | null };
+  submitMembers?: MemberAccessShape[] | null;
+  senderDbUserId?: string | null;
+}): string[] {
+  const ids = new Set(readerIds(input.content.members));
+  if (input.content.visibility === "public") {
+    for (const id of readerIds(input.submitMembers)) ids.add(id);
+  }
+  const sender = toObjectIdString(input.senderDbUserId);
+  if (sender) ids.delete(sender);
+  return Array.from(ids);
+}
+
+/**
+ * Members newly added to a step (by user id), e.g. for the mail "Sie wurden
+ * dem Schritt … zugewiesen". Not who added them.
+ */
+export function addedMemberIds(
+  before: MemberAccessShape[] | null | undefined,
+  after: MemberAccessShape[] | null | undefined,
+  addedByDbUserId?: string | null
+): string[] {
+  const known = new Set(
+    (before ?? [])
+      .map((member) => toObjectIdString(member.userUid))
+      .filter(Boolean)
+  );
+  const self = toObjectIdString(addedByDbUserId);
+  const added = new Set<string>();
+  for (const member of after ?? []) {
+    const id = toObjectIdString(member.userUid);
+    if (id && !known.has(id) && id !== self) added.add(id);
+  }
+  return Array.from(added);
+}
+
+/**
+ * Steps, chats and vaults are given to people of the project only: the
+ * members of the Anfrage, its customer and who assigns them (e.g. the admin,
+ * for the mails). Returns the ids in `added` that are none of these.
+ */
+export function idsOutsideProject(
+  added: string[],
+  project: {
+    submitMembers?: MemberAccessShape[] | null;
+    customerId?: string | null;
+    assignedByDbUserId?: string | null;
+  }
+): string[] {
+  const allowed = new Set<string>();
+  for (const member of project.submitMembers ?? []) {
+    const id = toObjectIdString(member.userUid);
+    if (id) allowed.add(id);
+  }
+  for (const value of [project.customerId, project.assignedByDbUserId]) {
+    const id = toObjectIdString(value);
+    if (id) allowed.add(id);
+  }
+  return added.filter((id) => !allowed.has(id));
+}
+
+/**
+ * Links in the dashboard mails. They start at the address the request came
+ * from, so a mail sent from a preview stays in that preview.
+ */
+export function dashboardLinks(input: {
+  origin: string;
+  locale: string;
+  submitId: string;
+}) {
+  const origin = input.origin.replace(/\/+$/, "");
+  const project = `${origin}/${input.locale}/dashboard/submits/${input.submitId}`;
+  return {
+    stepUrl: (stepId: string) => `${project}/steps/${stepId}/general`,
+    stepChatUrl: (stepId: string) => `${project}/steps/${stepId}/chat`,
+    chatUrl: (chatId: string) => `${project}/chats/${chatId}/messages`,
+    membersUrl: `${project}/members`,
+    /** Registration, then on to `target` (for people without an account). */
+    signUpUrl: (target: string) =>
+      `${origin}/${input.locale}/sign-up?redirect_url=${encodeURIComponent(target)}`,
+  };
+}

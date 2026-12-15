@@ -9,6 +9,7 @@ import { StoreProvider } from "@com.synergy/frontend-backend-dashboard/StoreProv
 import { DefaultLayout } from "@com.synergy/frontend-ui/DashboardDefaultLayout";
 import { SubmitSingle } from "@com.synergy/frontend-ui/SubmitSingle";
 import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
+import { SubmitAccessGate } from "@com.synergy/frontend-ui/SubmitAccessGate";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -34,7 +35,9 @@ export default async function RootLayout({
         params={params}
         STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
       /> */}
-      {children}
+      {/* Without access to the project: "Zugriff beantragen" instead of the
+          pages. */}
+      <SubmitAccessGate submitId={params.id}>{children}</SubmitAccessGate>
     </div>
   );
 }

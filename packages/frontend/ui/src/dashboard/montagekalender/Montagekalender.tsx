@@ -689,7 +689,9 @@ export function PlanModal({
             ? "Diese Anfrage hat bereits einen Termin. Bitte neu laden."
             : code === "TEAM_NOT_FOUND" || code === "INVALID_TEAMS"
               ? "Die gewählte Montagefirma gibt es nicht mehr. Bitte neu wählen."
-              : "Planung fehlgeschlagen."
+              : code === "ADDRESS_MISSING"
+                ? "Für den Termin fehlt die Adresse. Bitte im Projekt bei „Anfrage öffnen“ unter „Projektadresse“ eintragen und speichern."
+                : "Planung fehlgeschlagen."
       );
       fetchAvailability({ submitId, teamCount, teamIds });
     } else {

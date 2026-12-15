@@ -7,7 +7,7 @@ import { set } from "mongoose";
 import { ClerkLoading, SignedIn, SignOutButton } from "@clerk/nextjs";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetApplicationsQuery } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
-import { Users } from "lucide-react";
+import { History, Users } from "lucide-react";
 import dynamic from "next/dynamic";
 
 const UserButton = dynamic(
@@ -25,7 +25,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
   const [userNavOpen, setUserNavOpen] = useState<boolean>(false);
 
   // Role comes from MongoDB (/api/dashboard/me), not from Clerk metadata.
-  const { canViewMontageCalendar, isMontageAdmin, me } = useAccess();
+  const { canViewMontageCalendar, isAdmin, isMontageAdmin, me } = useAccess();
   const { data: pendingRes } = useGetApplicationsQuery(
     { status: "pending" },
     { skip: !isMontageAdmin }
@@ -225,6 +225,20 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                     </Link>
                   </li>
                 )}
+                {isAdmin && (
+                  <li>
+                    <Link
+                      href="/dashboard/protokoll"
+                      className="inline-flex items-center px-4 py-2 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 w-full dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
+                    >
+                      <History
+                        className="w-4 h-4 me-2 text-gray-500 dark:text-gray-400"
+                        aria-hidden="true"
+                      />
+                      Änderungsprotokoll
+                    </Link>
+                  </li>
+                )}
                 {showTeamSignup && (
                   <li>
                     <Link
@@ -415,6 +429,22 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                       {pendingCount}
                     </span>
                   )}
+                </Link>
+              </li>
+            )}
+            {isAdmin && (
+              <li>
+                <Link
+                  href="/dashboard/protokoll"
+                  className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
+                >
+                  <History
+                    className="shrink-0 w-5 h-5 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1 ms-3 whitespace-nowrap">
+                    Änderungsprotokoll
+                  </span>
                 </Link>
               </li>
             )}

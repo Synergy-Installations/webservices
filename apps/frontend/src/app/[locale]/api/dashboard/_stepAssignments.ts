@@ -4,6 +4,7 @@ import User from "@com.synergy/frontend-backend-dashboard/user";
 import type { MemberAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   personLabel,
+  SUBMIT_HEADING_FIELDS,
   submitHeading,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
 import {
@@ -52,9 +53,10 @@ export async function sendStepAssignmentMails(input: {
         "firstName lastName emailAddress createdUserAuthId"
       ).lean<NamedUser[]>(),
       Step.findById(input.stepId, "title").lean<{ title?: string | null }>(),
-      Submit.findById(input.submitId, "title data").lean<{
+      Submit.findById(input.submitId, SUBMIT_HEADING_FIELDS).lean<{
         title?: string | null;
         data?: unknown;
+        manual?: unknown;
       }>(),
       assignerId
         ? User.findById(

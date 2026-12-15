@@ -4,6 +4,7 @@ import {
   dashboardLinks,
   idsOutsideProject,
   messageRecipientIds,
+  officeMissesMessage,
 } from "../participants";
 
 const ADMIN = "64b7f0c2a1b2c3d4e5f60701";
@@ -58,6 +59,33 @@ describe("messageRecipientIds", () => {
         },
       })
     ).toEqual([ADMIN]);
+  });
+});
+
+describe("officeMissesMessage", () => {
+  const customer = { accessRights: [] };
+  const sub = {};
+
+  it("a customer or Subfirma writes and nobody in the office gets it", () => {
+    expect(officeMissesMessage({ sender: customer, recipients: [] })).toBe(
+      true
+    );
+    expect(officeMissesMessage({ sender: sub, recipients: [customer] })).toBe(
+      true
+    );
+    expect(officeMissesMessage({ sender: null, recipients: [] })).toBe(true);
+  });
+
+  it("someone in the office gets it or wrote it", () => {
+    for (const right of ["all:*", "all:submits", "submit:*"]) {
+      const office = { accessRights: [right] };
+      expect(
+        officeMissesMessage({ sender: sub, recipients: [customer, office] })
+      ).toBe(false);
+      expect(officeMissesMessage({ sender: office, recipients: [sub] })).toBe(
+        false
+      );
+    }
   });
 });
 

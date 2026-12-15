@@ -3,18 +3,26 @@ import Submit from "../../../db/models/submit";
 import Step from "../../../db/models/step";
 import Message from "../../../db/models/message";
 import User from "../../../db/models/user";
-import type { MemberAccessShape } from "../../../auth/access";
-import { personLabel, submitHeading } from "../../../auth/invitations";
+import { ADMIN_RIGHTS, MemberAccessShape } from "../../../auth/access";
+import {
+  personLabel,
+  SUBMIT_HEADING_FIELDS,
+  submitHeading,
+} from "../../../auth/invitations";
 import {
   dashboardLinks,
   messageRecipientIds,
+  officeMissesMessage,
 } from "../../../auth/participants";
 import { toObjectIdString } from "../../../auth/submitInput";
-import { buildMessageMail } from "./messageMail";
+import { buildMessageMail, MessageMailInput } from "./messageMail";
 import { sendDashboardMailEach } from "./sendDashboardMail";
 
 /** How many earlier messages the mail shows. */
 const EARLIER_MESSAGES = 5;
+
+/** At most this many admins get a message the office would miss. */
+const MAX_ADMINS = 20;
 
 export interface SendMessageNotificationInput {
   /** Where the request came from (`req.nextUrl.origin`), for the link. */
@@ -37,16 +45,28 @@ interface NamedUser {
   lastName?: string | null;
   emailAddress?: string | null;
   createdUserAuthId?: string | null;
+  accessRights?: unknown;
 }
+
+/** Only people with an account get the mail; the others are invited first. */
+const canGetMail = (user: NamedUser): boolean =>
+  !!user.createdUserAuthId && !!user.emailAddress;
+
+/** Mail addresses, each once (any case). */
+const addressesOf = (users: NamedUser[]): string[] =>
+  Array.from(
+    new Set(users.map((user) => String(user.emailAddress).trim().toLowerCase()))
+  );
 
 /**
  * Mails the participants of a step or chat about a new message: its members
  * who may read it and, for public ones, the members of the Anfrage who may
- * read it (`messageRecipientIds`) — never the sender. Only people with an
- * account: who has not signed up yet gets the invitation first. One mail
- * per person, so nobody sees the others' addresses. "Jetzt antworten"
- * opens the chat of the step or the chat group on the site the message was
- * sent from.
+ * read it (`messageRecipientIds`) — never the sender. If nobody in the
+ * office would learn of a message in a step (`officeMissesMessage`), the
+ * admins get it too. Only people with an account: who has not signed up yet
+ * gets the invitation first. One mail per person, so nobody sees the others'
+ * addresses. "Jetzt antworten" opens the chat of the step or the chat group
+ * on the site the message was sent from.
  */
 export const sendMessageNotification = async (
   input: SendMessageNotificationInput
@@ -68,9 +88,10 @@ export const sendMessageNotification = async (
         visibility?: string;
         members?: MemberAccessShape[];
       }>(),
-    Submit.findById(input.submitId, "title data members").lean<{
+    Submit.findById(input.submitId, `${SUBMIT_HEADING_FIELDS} members`).lean<{
       title?: string | null;
       data?: unknown;
+      manual?: unknown;
       members?: MemberAccessShape[];
     }>(),
   ]);
@@ -82,50 +103,53 @@ export const sendMessageNotification = async (
     submitMembers: submit.members,
     senderDbUserId: senderId,
   });
-  if (!recipientIds.length) return nothing;
-
-  const [recipients, sender, earlier] = await Promise.all([
+  const [participants, sender] = await Promise.all([
     User.find(
       { _id: { $in: recipientIds } },
-      "emailAddress createdUserAuthId"
+      "emailAddress createdUserAuthId accessRights"
     ).lean<NamedUser[]>(),
     senderId
       ? User.findById(
           senderId,
-          "firstName lastName emailAddress"
+          "firstName lastName emailAddress accessRights"
         ).lean<NamedUser>()
       : null,
-    Message.find({
-      [isStep ? "stepId" : "chatId"]: placeId,
-      ...(input.message._id ? { _id: { $ne: input.message._id } } : {}),
-    })
-      .sort({ createdAt: -1 })
-      .limit(EARLIER_MESSAGES)
-      .populate("sentByUserId", "firstName lastName emailAddress")
-      .lean<
-        {
-          message?: string;
-          createdAt?: Date;
-          sentByUserId?: NamedUser | null;
-        }[]
-      >(),
   ]);
+  const recipients = participants.filter(canGetMail);
+  const admins =
+    isStep && officeMissesMessage({ sender, recipients })
+      ? (
+          await User.find(
+            { accessRights: { $in: ADMIN_RIGHTS } },
+            "emailAddress createdUserAuthId"
+          )
+            .limit(MAX_ADMINS)
+            .lean<NamedUser[]>()
+        ).filter(canGetMail)
+      : [];
+  if (!recipients.length && !admins.length) return nothing;
 
-  const addresses = Array.from(
-    new Set(
-      recipients
-        .filter((user) => !!user.createdUserAuthId && !!user.emailAddress)
-        .map((user) => String(user.emailAddress).trim().toLowerCase())
-    )
-  );
-  if (!addresses.length) return nothing;
+  const earlier = await Message.find({
+    [isStep ? "stepId" : "chatId"]: placeId,
+    ...(input.message._id ? { _id: { $ne: input.message._id } } : {}),
+  })
+    .sort({ createdAt: -1 })
+    .limit(EARLIER_MESSAGES)
+    .populate("sentByUserId", "firstName lastName emailAddress")
+    .lean<
+      {
+        message?: string;
+        createdAt?: Date;
+        sentByUserId?: NamedUser | null;
+      }[]
+    >();
 
   const links = dashboardLinks({
     origin: input.origin,
     locale: input.locale,
     submitId: input.submitId,
   });
-  const mail = buildMessageMail({
+  const mail: MessageMailInput = {
     place: isStep ? "step" : "chat",
     placeTitle: place.title ?? "",
     projectName: submitHeading(submit),
@@ -137,10 +161,22 @@ export const sendMessageNotification = async (
       message: entry.message ?? "",
     })),
     replyUrl: isStep ? links.stepChatUrl(placeId) : links.chatUrl(placeId),
-  });
+  };
 
-  const result = await sendDashboardMailEach(addresses, mail);
-  return { sent: result.sent.length, failed: result.failed.length };
+  const results = [
+    await sendDashboardMailEach(
+      addressesOf(recipients),
+      buildMessageMail(mail)
+    ),
+    await sendDashboardMailEach(
+      addressesOf(admins),
+      buildMessageMail({ ...mail, toAdmins: true })
+    ),
+  ];
+  return {
+    sent: results.flatMap((result) => result.sent).length,
+    failed: results.flatMap((result) => result.failed).length,
+  };
 };
 
 export default sendMessageNotification;

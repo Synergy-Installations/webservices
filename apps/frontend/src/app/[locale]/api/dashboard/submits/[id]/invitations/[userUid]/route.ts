@@ -10,6 +10,7 @@ import {
   invitationLimitMessage,
   normalizeEmailAddress,
   removeMember,
+  SUBMIT_HEADING_FIELDS,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { json, requireUser } from "../../../../_auth";
 import { setWithAudit } from "../../../../_audit";
@@ -28,6 +29,7 @@ type SubmitShape = {
   _id: unknown;
   title?: string;
   data?: unknown;
+  manual?: unknown;
   members?: { userUid?: unknown; userAuthId?: string; rights?: string[] }[];
 };
 
@@ -57,7 +59,7 @@ async function openInvitation(
 
   await dbConnect();
   const submit = await Submit.findById(submitId)
-    .select("title data members")
+    .select(`${SUBMIT_HEADING_FIELDS} members`)
     .lean<SubmitShape>();
   if (!submit) return { error: notFound() };
   if (!canInviteToSubmit(gate.ctx, submit)) {

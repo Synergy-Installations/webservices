@@ -8,6 +8,7 @@ import {
   hasAllRights,
   invitationLimitMessage,
   parseInvitationInput,
+  SUBMIT_HEADING_FIELDS,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { json, requireUser } from "../../../_auth";
 import { setWithAudit } from "../../../_audit";
@@ -47,11 +48,12 @@ export async function POST(req: NextRequest, { params }: Params) {
   try {
     await dbConnect();
     const submit = await Submit.findById(submitId)
-      .select("title data members")
+      .select(`${SUBMIT_HEADING_FIELDS} members`)
       .lean<{
         _id: unknown;
         title?: string;
         data?: unknown;
+        manual?: unknown;
         members?: {
           userUid?: unknown;
           userAuthId?: string;

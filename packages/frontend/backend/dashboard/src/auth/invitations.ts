@@ -320,6 +320,9 @@ export function invitationLinks(input: {
   return { projectUrl, signUpUrl };
 }
 
+/** Fields `submitHeading` reads: load them wherever it is used. */
+export const SUBMIT_HEADING_FIELDS = "title data manual";
+
 /**
  * Name of a Submit as the project page shows it on top ("Titel – Name", see
  * getSubmitHeading in the dashboard UI): the title and the customer's name

@@ -46,6 +46,19 @@ describe("buildMessageMail", () => {
     expect(formatMailDate("2026-12-09T13:05:00.000Z")).toBe("9.12.2026, 14:05");
   });
 
+  it("says why it comes: as a participant, or as an admin", () => {
+    expect(buildMessageMail(input).text).toContain(
+      "weil Sie an diesem Schritt teilnehmen."
+    );
+    const toAdmins = buildMessageMail({ ...input, toAdmins: true });
+    for (const part of [toAdmins.text, toAdmins.html]) {
+      expect(part).toContain(
+        "als Admin, weil an diesem Schritt sonst niemand aus dem Büro teilnimmt."
+      );
+      expect(part).not.toContain("weil Sie an diesem Schritt teilnehmen");
+    }
+  });
+
   it("chat groups say chat", () => {
     expect(buildMessageMail({ ...input, place: "chat" }).subject).toContain(
       "im Chat „Elektro“"

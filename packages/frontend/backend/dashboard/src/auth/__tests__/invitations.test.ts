@@ -16,6 +16,7 @@ import {
   personLabel,
   removeMember,
   splitName,
+  SUBMIT_HEADING_FIELDS,
   submitHeading,
 } from "../invitations";
 
@@ -369,6 +370,18 @@ describe("submitHeading", () => {
     expect(submitHeading({ title: "", data })).toBe("Berger");
     expect(submitHeading({ title: "Dach" })).toBe("Dach");
     expect(submitHeading({})).toBe("Projekt");
+  });
+
+  it("the fields to load are enough, also for one entered by hand", () => {
+    const load = (submit: Record<string, unknown>) =>
+      Object.fromEntries(
+        SUBMIT_HEADING_FIELDS.split(" ").map((field) => [field, submit[field]])
+      );
+    const manual = { firstName: "Anna", lastName: "Berger" };
+    expect(submitHeading(load({ title: "Dach", manual, note: "x" }))).toBe(
+      "Dach – Anna Berger"
+    );
+    expect(submitHeading(load({ title: "Dach", data }))).toBe("Dach – Berger");
   });
 });
 

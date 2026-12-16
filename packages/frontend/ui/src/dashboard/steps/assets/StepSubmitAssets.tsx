@@ -13,13 +13,11 @@ export interface StepSubmitAssetsProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const StepSubmitAssets = (props: StepSubmitAssetsProps) => {
   const {
     params,
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -77,7 +75,6 @@ export const StepSubmitAssets = (props: StepSubmitAssetsProps) => {
         setEditStepToggle={setEditStepToggle}
         isUpdateStepLoading={isUpdateStepLoading}
         setIsUpdateStepLoading={setIsUpdateStepLoading}
-        STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
         STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
         STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
         STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}

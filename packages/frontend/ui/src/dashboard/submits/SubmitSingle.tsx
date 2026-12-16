@@ -19,8 +19,6 @@ import { activeSubmitTab } from "./tabs/activeSubmitTab";
 /* eslint-disable-next-line */
 export interface SubmitSingleProps {
   params: { id: string };
-  /** Not used any more: the questionnaire has its own page („Angaben“). */
-  STORAGE_ZONE_ACCESS_KEY?: string;
   /** Pages with a list at the side: on a phone the header opens it. */
   stepsListOpen?: boolean;
   setStepsListOpen?: (open: boolean) => void;

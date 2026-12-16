@@ -33,7 +33,6 @@ export default async function RootLayout({
     <div className="flex flex-col justify-between overflow-hidden h-screen">
       {/* <SubmitSingle
         params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
       /> */}
       {/* Without access to the project: "Zugriff beantragen" instead of the
           pages. */}

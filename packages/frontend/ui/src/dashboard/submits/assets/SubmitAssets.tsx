@@ -13,13 +13,11 @@ export interface SubmitAssetsProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const SubmitAssets = (props: SubmitAssetsProps) => {
   const {
     params,
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -52,7 +50,6 @@ export const SubmitAssets = (props: SubmitAssetsProps) => {
     <>
       <SubmitSingle
         params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
       />
       <SingleSubmitTabs
         SingleStepTabsEdit={{
@@ -69,7 +66,6 @@ export const SubmitAssets = (props: SubmitAssetsProps) => {
         params={params}
         editSubmitToggle={editSubmitToggle}
         setEditSubmitToggle={setEditSubmitToggle}
-        STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
         STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
         STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
         STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}

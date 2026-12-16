@@ -2,13 +2,18 @@
 import { useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
+import {
+  putFileWithGrant,
+  requestUploadGrant,
+} from "../../../shared/upload/tokenUpload";
 
 export interface FileUploadProps {
-  // Use empty string for Frankfurt, DE region
-  STORAGE_ZONE_REGION: string | undefined;
-  STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
+  /** No longer used for uploads (they go through the upload token API). */
+  STORAGE_ZONE_REGION?: string | undefined;
+  /** No longer used for uploads (they go through the upload token API). */
+  STORAGE_ZONE_BASE_HOSTNAME?: string | undefined;
+  /** Needed to build the public download URL of uploaded files. */
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
   submitId: string;
   stepId?: string;
   assets: AssetInterface[] | undefined;
@@ -18,80 +23,34 @@ export interface FileUploadProps {
 }
 
 export const FileUpload = (props: FileUploadProps) => {
-  const {
-    STORAGE_ZONE_ACCESS_KEY,
-    STORAGE_ZONE_REGION,
-    STORAGE_ZONE_BASE_HOSTNAME,
-    STORAGE_ZONE_NAME,
-    submitId,
-    stepId,
-    assets,
-    setAssets,
-  } = props;
+  const { STORAGE_ZONE_NAME, submitId, stepId, assets, setAssets } = props;
 
-  const HOSTNAME =
-    STORAGE_ZONE_REGION !== "de"
-      ? `${STORAGE_ZONE_REGION}.${STORAGE_ZONE_BASE_HOSTNAME}`
-      : STORAGE_ZONE_BASE_HOSTNAME;
-  console.log("STORAGE_ZONE_REGION", STORAGE_ZONE_REGION);
+  const onDrop = useCallback(
+    (acceptedFiles: File[]) => {
+      const setStatus = (filePath: string, status: "uploaded" | "error") =>
+        setAssets((prev: any) => {
+          /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
+          const updatedAssets = {
+            assets: [...((prev as any).assets as AssetInterface[])],
+          };
+          const fileIndex = updatedAssets.assets.findIndex(
+            (file) => file.filePath === filePath
+          );
+          if (fileIndex !== -1) {
+            updatedAssets.assets[fileIndex].status = status;
+          }
+          return updatedAssets;
+        });
 
-  // const STORAGE_ZONE_NAME =
-  //   questionElements[questionKey].form[formKey].options.upload.storageZoneName;
-  // const FILENAME_TO_UPLOAD = "filenameyouwishtouse.txt";
-  // const FILE_PATH = "/path/to/your/file/upload.txt";
-  // const ACCESS_KEY = "YOUR_BUNNY_STORAGE_API_KEY";
-
-  // const uploadFile = async () => {
-  //   const readStream = fs.createReadStream(FILE_PATH);
-
-  //   const options = {
-  //     method: "PUT",
-  //     host: HOSTNAME,
-  //     path: `/${STORAGE_ZONE_NAME}/${FILENAME_TO_UPLOAD}`,
-  //     headers: {
-  //       AccessKey: ACCESS_KEY,
-  //       "Content-Type": "application/octet-stream",
-  //     },
-  //   };
-
-  //   const req = https.request(options, (res) => {
-  //     res.on("data", (chunk) => {
-  //       console.log(chunk.toString("utf8"));
-  //     });
-  //   });
-
-  //   req.on("error", (error) => {
-  //     console.error(error);
-  //   });
-
-  //   readStream.pipe(req);
-  // };
-
-  // const main = async () => {
-  //   await uploadFile();
-  // };
-
-  // main();
-
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    console.log("acceptedFiles", acceptedFiles);
-    acceptedFiles.forEach((file) => {
-      const reader = new FileReader();
-
-      reader.onabort = () => console.log("file reading was aborted");
-      reader.onerror = () => console.log("file reading has failed");
-      reader.onload = async () => {
-        const binaryStr = reader.result;
-        console.log(binaryStr);
-
-        const fileName = `/user-upload/dashboard/${submitId}${stepId && `-${stepId}`}/synergy-upload-${Math.random().toString(36).substring(2, 7)}-${file.name}`;
+      acceptedFiles.forEach(async (file) => {
+        // Placeholder until the API has assigned the storage path.
+        let filePath = `pending-${Math.random().toString(36).substring(2, 9)}`;
 
         setAssets((prev) => {
           /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
           const updatedAssets = {
             assets: [...((prev as any).assets as AssetInterface[])],
           };
-
           updatedAssets.assets = [
             ...updatedAssets.assets,
             {
@@ -99,96 +58,53 @@ export const FileUpload = (props: FileUploadProps) => {
               size: file.size,
               type: file.type,
               status: "uploading",
-              filePath: encodeURI(fileName),
+              filePath,
               createdAt: new Date(),
             },
           ];
-          /** Used for when mulptiple = false */
-          //  else if (
-          //   questionElements[questionKey].form[formKey].type === "radio"
-          // ) {
-          //   /** Radio - only one option can be selected */
-          //   form.selected.selectedOptions = [
-          //     questionElements[questionKey].form[formKey].options[optionKey]
-          //       .title,
-          //   ];
-          //   form.selected.selectedOptionsUid = [optionKey];
-          // }
-          /** Used when removing files */
-          // else {
-          //   /** Remove selectedOptions which only works for checkbox (radio cannot detect deselection) */
-          //   form.selected.selectedOptions =
-          //     form.selected.selectedOptions.filter(
-          //       (option: string) =>
-          //         option !==
-          //         questionElements[questionKey].form[formKey].options[optionKey]
-          //           .title
-          //     );
-          //   form.selected.selectedOptionsUid =
-          //     form.selected.selectedOptionsUid.filter(
-          //       (option: string) => option !== optionKey
-          //     );
-          //   // if (
-          //   //   form.selected[selectedOptionIndex]
-          //   //     .selectedOptions.length === 0
-          //   // ) {
-          //   //   form.selected.splice(
-          //   //     selectedOptionIndex,
-          //   //     1
-          //   //   );
-          //   // }
-          // }
           return updatedAssets;
         });
 
-        const response = await fetch(
-          `https://${HOSTNAME}/${STORAGE_ZONE_NAME}${fileName}`,
-          {
-            method: "PUT",
-            headers: {
-              AccessKey: STORAGE_ZONE_ACCESS_KEY || "",
-              "Content-Type": "application/octet-stream",
-            },
-            body: binaryStr,
-          }
-        );
-
-        if (response.ok) {
+        try {
+          // The API checks that the user may access this Submit; the Bunny
+          // storage key never reaches the browser.
+          const grant = await requestUploadGrant(
+            `/api/dashboard/submits/${submitId}/upload-token`,
+            {
+              filename: file.name,
+              contentType: file.type,
+              size: file.size,
+              ...(stepId ? { stepId } : {}),
+            }
+          );
+          const placeholder = filePath;
+          filePath = `/${grant.path}`;
           setAssets((prev: any) => {
-            /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
             const updatedAssets = {
               assets: [...((prev as any).assets as AssetInterface[])],
             };
-
             const fileIndex = updatedAssets.assets.findIndex(
-              (file) => file.filePath === fileName
+              (asset) => asset.filePath === placeholder
             );
             if (fileIndex !== -1) {
-              updatedAssets.assets[fileIndex].status = "uploaded";
+              updatedAssets.assets[fileIndex] = {
+                ...updatedAssets.assets[fileIndex],
+                filePath,
+              };
             }
             return updatedAssets;
           });
-        } else {
-          setAssets((prev: any) => {
-            /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
-            const updatedAssets = {
-              assets: [...((prev as any).assets as AssetInterface[])],
-            };
 
-            const fileIndex = updatedAssets.assets.findIndex(
-              (file) => file.filePath === fileName
-            );
-            if (fileIndex !== -1) {
-              updatedAssets.assets[fileIndex].status = "error";
-            }
-            return updatedAssets;
-          });
-          console.error("File upload failed");
+          await putFileWithGrant(grant, file);
+          setStatus(filePath, "uploaded");
+        } catch (error) {
+          setStatus(filePath, "error");
+          console.error("File upload failed", error);
         }
-      };
-      reader.readAsArrayBuffer(file);
-    });
-  }, []);
+      });
+    },
+    [setAssets, stepId, submitId]
+  );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });
 

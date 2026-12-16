@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import {
   useState,
   useReducer,
@@ -151,7 +152,6 @@ export type VerificationError = "incorrectCode" | "expiredCode" | "generic";
 
 export interface DefaultFunnelProps {
   questionElementsRaw: any;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
   config: {
     submitFunnel?(
       questionKey: string,
@@ -197,7 +197,6 @@ export interface DefaultFunnelProps {
 export const DefaultFunnel = (props: DefaultFunnelProps) => {
   const {
     questionElementsRaw,
-    STORAGE_ZONE_ACCESS_KEY,
     questionPresentation = "window",
     children,
   } = props;
@@ -1753,9 +1752,6 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                 formKey={formKey}
                                 questionElements={questionElements}
                                 setQuestionElements={setQuestionElements}
-                                STORAGE_ZONE_ACCESS_KEY={
-                                  STORAGE_ZONE_ACCESS_KEY
-                                }
                               />
                             );
                           case "llm-file-extraction":
@@ -1765,9 +1761,6 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                 formKey={formKey}
                                 questionElements={questionElements}
                                 setQuestionElements={setQuestionElements}
-                                STORAGE_ZONE_ACCESS_KEY={
-                                  STORAGE_ZONE_ACCESS_KEY
-                                }
                                 applyFunnelPrefill={applyFunnelPrefill}
                                 removeFunnelPrefill={removeFunnelPrefill}
                                 analysisDisabled={!hasRequiredLegalConsents}
@@ -2010,12 +2003,12 @@ function LegalAiTransparencyNotice() {
           <p className="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300">
             {LEGAL_AI_TRANSPARENCY_NOTICE.body} Weitere Informationen finden Sie
             in unserer{" "}
-            <a
+            <Link
               href="/datenschutz"
               className="font-medium text-synergy-light-blue underline-offset-4 hover:underline focus:outline-none focus:ring-2 focus:ring-synergy-light-blue focus:ring-offset-2"
             >
               Datenschutzerklärung
-            </a>
+            </Link>
             .
           </p>
         </div>

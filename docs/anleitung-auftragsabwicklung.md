@@ -55,16 +55,16 @@ Im Projekt beim Reiter „Schritte“:
 
 Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen ihn erst, wenn du ihn freigibst.
 
-- Schritt anklicken → „Info“ → „Bearbeiten“.
-- **Für alle:** „Alle im Projekt“ anklicken → „Speichern“.
-- **Für einzelne Leute:** „Weiteres Mitglied hinzufügen“ → auf „Mitglied hinzufügen“ klicken → Person wählen → „Speichern“. Die Person bekommt eine E-Mail.
+- Schritt anklicken → „Einstellungen“ → „Bearbeiten“.
+- **Für alle:** „Alle bei dieser Anfrage“ anklicken → „Speichern“.
+- **Für einzelne Leute:** „Nur ausgewählte Personen“ stehen lassen → „Person hinzufügen“ → Person wählen → „Speichern“. Die Person bekommt eine E-Mail.
 - Die Rechte „Lesen“, „Schreiben“ und „Dokumente“ sind schon gesetzt. Das passt für eine Subfirma: Sie kann schreiben und Fotos hochladen, aber den Schritt nicht ändern.
 - Fehlt jemand in der Liste? Zuerst ins Projekt einladen (Punkt 4).
 
 ## 6. Schreiben und Dateien ablegen
 
 - **Nachricht zur Anfrage:** Im Projekt auf „Nachrichten“ → Unterhaltung anklicken → unten schreiben → „Senden“. Ein neues Thema fängst du mit „Neue Unterhaltung“ an. Am Handy kommst du mit „Alle Unterhaltungen“ zurück zur Liste.
-- **Nachricht zu einem Schritt:** Schritt anklicken → „Chat“ → schreiben → „Senden“. Alle anderen Teilnehmer mit Konto bekommen eine E-Mail. Schreibt ein Kunde oder eine Subfirma und niemand aus dem Büro nimmt am Schritt teil, bekommen die Admins die E-Mail.
+- **Nachricht zu einem Schritt:** Schritt anklicken → „Nachrichten“ → schreiben → „Senden“. Alle anderen Teilnehmer mit Konto bekommen eine E-Mail. Schreibt ein Kunde oder eine Subfirma und niemand aus dem Büro nimmt am Schritt teil, bekommen die Admins die E-Mail.
 - **WhatsApp und Telefon:** Trag das Wichtigste als Nachricht im passenden Schritt nach. Zum Beispiel: „Telefonat mit dem Kunden: Montage erst ab 12. Jänner.“ So findet es später jeder.
 - **Datei in einer Nachricht:** Links neben dem Nachrichtenfeld auf „Anhang“ (die Büroklammer) → Datei wählen → kurz etwas dazuschreiben → „Senden“.
 - **Datei zur Anfrage:** Im Projekt auf „Dokumente“ → Ordner anklicken (oder zuerst „Neuer Ordner“) → „Dateien auswählen“, am Handy „Foto oder Datei auswählen“. Gespeichert wird von allein. Bei jeder Datei stehen „Ansehen“ (bei Fotos und PDFs) und „Herunterladen“.

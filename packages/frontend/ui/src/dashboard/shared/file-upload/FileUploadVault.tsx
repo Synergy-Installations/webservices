@@ -4,24 +4,25 @@ import { useDropzone } from "react-dropzone";
 import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
 import { useAddAssetMutation } from "@com.synergy/frontend-backend-dashboard/assetApi";
 import { Types } from "mongoose";
+import {
+  putFileWithGrant,
+  requestUploadGrant,
+} from "../../../shared/upload/tokenUpload";
 
 /* eslint-disable-next-line */
 export interface FileUploadVaultProps {
   params: { id: string; stepId?: string; vaultId?: string };
-  // Use empty string for Frankfurt, DE region
-  STORAGE_ZONE_REGION: string | undefined;
-  STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
+  /** No longer used for uploads (they go through the upload token API). */
+  STORAGE_ZONE_REGION?: string | undefined;
+  /** No longer used for uploads (they go through the upload token API). */
+  STORAGE_ZONE_BASE_HOSTNAME?: string | undefined;
+  /** Needed to build the public download URL of uploaded files. */
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const FileUploadVault = (props: FileUploadVaultProps) => {
   const {
-    STORAGE_ZONE_ACCESS_KEY,
-    STORAGE_ZONE_REGION,
-    STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
-    params,
     params: { id: submitId, stepId, vaultId },
   } = props;
 
@@ -29,57 +30,51 @@ export const FileUploadVault = (props: FileUploadVaultProps) => {
 
   const [assets, setAssets] = useState<AssetInterface[]>([]);
 
-  const HOSTNAME =
-    STORAGE_ZONE_REGION !== "de"
-      ? `${STORAGE_ZONE_REGION}.${STORAGE_ZONE_BASE_HOSTNAME}`
-      : STORAGE_ZONE_BASE_HOSTNAME;
-  console.log("STORAGE_ZONE_REGION", STORAGE_ZONE_REGION);
+  const onDrop = useCallback(
+    (acceptedFiles: File[]) => {
+      acceptedFiles.forEach(async (file) => {
+        // Placeholder until the API has assigned the storage path.
+        let filePath = `pending-${Math.random().toString(36).substring(2, 9)}`;
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    console.log("acceptedFiles", acceptedFiles);
-    acceptedFiles.forEach((file) => {
-      const reader = new FileReader();
-
-      reader.onabort = () => console.log("file reading was aborted");
-      reader.onerror = () => console.log("file reading has failed");
-      reader.onload = async () => {
-        const binaryStr = reader.result;
-        console.log(binaryStr);
-
-        const fileName = `/user-upload/dashboard/${submitId}${stepId && `-${stepId}`}/synergy-upload-${Math.random().toString(36).substring(2, 7)}-${file.name}`;
-
-        setAssets((prev) => {
-          return [
-            ...prev,
-            {
-              name: file.name,
-              size: file.size,
-              type: file.type,
-              status: "uploading",
-              filePath: encodeURI(fileName),
-              createdAt: new Date(),
-            },
-          ];
-        });
-
-        const response = await fetch(
-          `https://${HOSTNAME}/${STORAGE_ZONE_NAME}${fileName}`,
+        setAssets((prev) => [
+          ...prev,
           {
-            method: "PUT",
-            headers: {
-              AccessKey: STORAGE_ZONE_ACCESS_KEY || "",
-              "Content-Type": "application/octet-stream",
-            },
-            body: binaryStr,
-          }
-        );
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            status: "uploading",
+            filePath,
+            createdAt: new Date(),
+          },
+        ]);
 
-        if (response.ok) {
+        try {
+          // The API checks that the user may access this Submit; the Bunny
+          // storage key never reaches the browser.
+          const grant = await requestUploadGrant(
+            `/api/dashboard/submits/${submitId}/upload-token`,
+            {
+              filename: file.name,
+              contentType: file.type,
+              size: file.size,
+              ...(stepId ? { stepId } : {}),
+            }
+          );
+          const placeholder = filePath;
+          filePath = `/${grant.path}`;
           setAssets((prev) =>
-            prev.map((file) =>
-              file.filePath === fileName
-                ? { ...file, status: "uploaded" }
-                : file
+            prev.map((asset) =>
+              asset.filePath === placeholder ? { ...asset, filePath } : asset
+            )
+          );
+
+          await putFileWithGrant(grant, file);
+
+          setAssets((prev) =>
+            prev.map((asset) =>
+              asset.filePath === filePath
+                ? { ...asset, status: "uploaded" }
+                : asset
             )
           );
           addAsset({
@@ -87,7 +82,7 @@ export const FileUploadVault = (props: FileUploadVaultProps) => {
             vaultId: new Types.ObjectId(vaultId),
             stepId: new Types.ObjectId(stepId),
             asset: {
-              filePath: fileName,
+              filePath,
               name: file.name,
               size: file.size,
               type: file.type,
@@ -95,18 +90,18 @@ export const FileUploadVault = (props: FileUploadVaultProps) => {
               createdAt: new Date(),
             },
           });
-        } else {
+        } catch (error) {
           setAssets((prev) =>
-            prev.map((file) =>
-              file.filePath === fileName ? { ...file, status: "error" } : file
+            prev.map((asset) =>
+              asset.filePath === filePath ? { ...asset, status: "error" } : asset
             )
           );
-          console.error("File upload failed");
+          console.error("File upload failed", error);
         }
-      };
-      reader.readAsArrayBuffer(file);
-    });
-  }, []);
+      });
+    },
+    [addAsset, stepId, submitId, vaultId]
+  );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });
 
@@ -148,11 +143,13 @@ export const FileUploadVault = (props: FileUploadVaultProps) => {
               />
             </svg>
             <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-              <span className="font-semibold">Click to upload</span> or drag and
-              drop
+              <span className="font-semibold">Zum Hochladen klicken</span> oder
+              Dateien hierher ziehen
             </p>
+            {/* The upload route enforces this limit:
+                USER_UPLOAD_MAX_BYTES.dashboard in storage/bunny.ts */}
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              SVG, PNG, JPG or GIF (MAX. 800x400px)
+              Alle Dateiarten, bis 500 MB pro Datei
             </p>
           </div>
         </label>
@@ -196,10 +193,10 @@ export const FileUploadVault = (props: FileUploadVaultProps) => {
                 className={`text-sm mt-2 min-h-[1.57rem] ${file.status === "error" ? "text-red-600 dark:text-red-500" : file.status === "warning" ? "text-orange-600 dark:text-orange-500" : "text-green-600 dark:text-green-500"} `}
               >
                 {file.status === "uploading"
-                  ? "Uploading..."
+                  ? "Wird hochgeladen…"
                   : file.status === "uploaded"
-                    ? "Uploaded"
-                    : file.status === "error" && "Error"}
+                    ? "Hochgeladen"
+                    : file.status === "error" && "Fehler beim Hochladen"}
               </p>
             </div>
             {/* <button

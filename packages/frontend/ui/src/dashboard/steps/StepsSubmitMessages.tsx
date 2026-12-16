@@ -13,13 +13,11 @@ export interface StepsSubmitMessagesProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const StepsSubmitMessages = (props: StepsSubmitMessagesProps) => {
   const {
     params,
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -34,13 +32,14 @@ export const StepsSubmitMessages = (props: StepsSubmitMessagesProps) => {
         stepsListOpen={stepsListOpen}
         setStepsListOpen={setStepsListOpen}
       >
-        <div className="w-full md:w-1/2 border-l border-gray-200">
+        <div className="w-full border-l border-gray-200">
           <SingleStepTabs params={params} />
-          <div className="flex flex-col justify-between relative h-screen ">
+          {/* On phones the header and the tabs take more rows: lift the
+              message field, so it stays on the screen. */}
+          <div className="flex flex-col justify-between relative h-screen pb-24 md:pb-0">
             <MessageSubmit
               params={params}
               style={{ addMessageFormClassName: "pb-48 lg:pb-48" }}
-              STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
               STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
               STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
               STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}

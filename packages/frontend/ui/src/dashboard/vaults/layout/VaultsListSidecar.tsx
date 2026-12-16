@@ -65,22 +65,20 @@ export const VaultsListSidecar = (props: VaultsListSidecarProps) => {
     <>
       <SubmitSingle
         params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
         stepsListOpen={stepsListOpen}
         setStepsListOpen={setStepsListOpen}
       />
-      <div className="flex justify-between h-full">
+      <SingleSubmitTabs params={params} />
+      <div className="flex justify-between h-full min-h-0">
         <aside
           id="logo-sidebar"
           ref={mobileNav}
           className={`fixed md:hidden left-0 z-20 h-screen transition-transform ${stepsListOpen ? "md:-translate-x-full" : "-translate-x-full"} bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700`}
           aria-label="Sidebar"
         >
-          <SingleSubmitTabs params={params} />
           <VaultsList className="pb-60" params={params} />
         </aside>
         <div className="hidden md:block w-1/3">
-          <SingleSubmitTabs params={params} />
           <VaultsList className="pb-48" params={params} />
         </div>
         {/* <div className="w-1/2 border-l border-gray-200"> */}

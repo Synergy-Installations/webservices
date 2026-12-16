@@ -3,7 +3,7 @@
 import { Editor, useCurrentEditor } from "@tiptap/react";
 import { Tooltip } from "flowbite-react";
 import { IsUpdateStepLoadingState } from "../StepSubmit";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   useGetStepQuery,
   useUpdateStepMutation,
@@ -36,14 +36,22 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
 
   const { editor } = useCurrentEditor();
 
-  if (!editor) {
-    return null;
-  }
-
+  // All hooks must run on every render (React rules of hooks). The early
+  // return for a missing editor therefore comes after them; before, an editor
+  // that appeared after the first render crashed the step view with
+  // "Rendered more hooks than during the previous render".
   const [
     updateStep,
     { isLoading: isUpdateStepMutationLoading, error: updateStepMutationError },
   ] = useUpdateStepMutation();
+
+  // The text as it was when the editor opened. Saving compares with this and
+  // not with the stored text: the editor adds its own details (e.g. the
+  // alignment), so the two differ even if nobody changed anything.
+  const openedText = useRef<ReturnType<Editor["getJSON"]>>();
+  useEffect(() => {
+    if (editor) openedText.current = editor.getJSON();
+  }, [editor]);
 
   const {
     data: step,
@@ -59,6 +67,10 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
   );
 
   useEffect(() => {
+    if (!editor) {
+      return;
+    }
+
     console.log(
       "saveStepToggleEditorMenuBar",
       _.isEqual(step?.data.step.description, editor.getJSON())
@@ -66,10 +78,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
 
     // loadash isEqual will be true twice regardless of the actual state (at least in dev (prod has not been tested yet)),
     // this behavior does not matter, however, due to the fact that we need to know if it is not Equal
-    if (
-      saveStepToggle &&
-      !_.isEqual(step?.data.step.description, editor.getJSON())
-    ) {
+    if (saveStepToggle && !_.isEqual(openedText.current, editor.getJSON())) {
       console.log(
         "about to update step for description",
         step?.data.step.description,
@@ -108,6 +117,10 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
     }
   }, [isUpdateStepMutationLoading]);
 
+  if (!editor) {
+    return null;
+  }
+
   return (
     <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-600">
       <div className="flex flex-wrap items-center">
@@ -115,7 +128,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Toggle bold</div>
+              <div className="inline-block font-normal">Fett</div>
             }
           >
             <button
@@ -148,7 +161,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Toggle italic</div>
+              <div className="inline-block font-normal">Kursiv</div>
             }
           >
             <button
@@ -181,7 +194,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Toggle underline</div>
+              <div className="inline-block font-normal">Unterstrichen</div>
             }
           >
             <button
@@ -213,7 +226,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Toggle strike</div>
+              <div className="inline-block font-normal">Durchgestrichen</div>
             }
           >
             <button
@@ -246,7 +259,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Toggle highlight</div>
+              <div className="inline-block font-normal">Hervorheben</div>
             }
           >
             <button
@@ -289,7 +302,9 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Format code</div>
+              <div className="inline-block font-normal">
+                Als Code formatieren
+              </div>
             }
           >
             <button
@@ -321,7 +336,9 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           </Tooltip>
           <Tooltip
             style="light"
-            content={<div className="inline-block font-normal">Add Link</div>}
+            content={
+              <div className="inline-block font-normal">Link hinzufügen</div>
+            }
           >
             <button
               id="toggleLinkButton"
@@ -330,7 +347,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
               className="p-1.5 text-gray-500 rounded-sm cursor-pointer hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600"
               onClick={() => {
                 const url = window.prompt(
-                  "Enter your URL:",
+                  "Adresse des Links eingeben:",
                   "https://synergie.cc"
                 );
 
@@ -364,7 +381,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Remove link</div>
+              <div className="inline-block font-normal">Link entfernen</div>
             }
           >
             <button
@@ -418,7 +435,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      16px (Default)
+                      16px (Standard)
                     </button>
                   </li>
                   <li>
@@ -437,7 +454,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      12px (Tiny)
+                      12px (Sehr klein)
                     </button>
                   </li>
                   <li>
@@ -456,7 +473,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      14px (Small)
+                      14px (Klein)
                     </button>
                   </li>
                   <li>
@@ -475,7 +492,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      18px (Lead)
+                      18px (Groß)
                     </button>
                   </li>
                   <li>
@@ -494,7 +511,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      24px (Large)
+                      24px (Größer)
                     </button>
                   </li>
                   <li>
@@ -513,7 +530,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      36px (Huge)
+                      36px (Riesig)
                     </button>
                   </li>
                 </ul>
@@ -523,7 +540,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
             <Tooltip
               style="light"
               content={
-                <div className="inline-block font-normal">Text size</div>
+                <div className="inline-block font-normal">Textgröße</div>
               }
             >
               <button
@@ -576,7 +593,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                     htmlFor="color"
                     className="text-gray-500 dark:text-gray-400 text-sm font-medium col-span-3 group-hover:text-gray-900 dark:group-hover:text-white"
                   >
-                    Pick a color
+                    Farbe wählen
                   </label>
                 </div>
                 <div className="grid grid-cols-6 gap-1 mb-3">
@@ -1129,7 +1146,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                     editor.commands.unsetColor();
                   }}
                 >
-                  Reset color
+                  Farbe zurücksetzen
                 </button>
               </div>
             }
@@ -1137,7 +1154,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
             <Tooltip
               style="light"
               content={
-                <div className="inline-block font-normal">Text color</div>
+                <div className="inline-block font-normal">Textfarbe</div>
               }
             >
               <button
@@ -1193,7 +1210,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      Default
+                      Standard
                     </button>
                   </li>
                   <li>
@@ -1373,7 +1390,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
             <Tooltip
               style="light"
               content={
-                <div className="inline-block font-normal">Font family</div>
+                <div className="inline-block font-normal">Schriftart</div>
               }
             >
               <button
@@ -1411,7 +1428,9 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
 
           <Tooltip
             style="light"
-            content={<div className="inline-block font-normal">Align Left</div>}
+            content={
+              <div className="inline-block font-normal">Linksbündig</div>
+            }
           >
             <button
               id="toggleLeftAlignButton"
@@ -1443,7 +1462,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Align center</div>
+              <div className="inline-block font-normal">Zentriert</div>
             }
           >
             <button
@@ -1478,7 +1497,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Align right</div>
+              <div className="inline-block font-normal">Rechtsbündig</div>
             }
           >
             <button
@@ -1538,7 +1557,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Paragraph
+                    Absatz
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         Cmd
@@ -1570,7 +1589,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Heading 1
+                    Überschrift 1
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         Cmd
@@ -1602,7 +1621,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Heading 2
+                    Überschrift 2
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         Cmd
@@ -1634,7 +1653,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Heading 3
+                    Überschrift 3
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         Cmd
@@ -1666,7 +1685,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Heading 4
+                    Überschrift 4
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         Cmd
@@ -1698,7 +1717,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Heading 5
+                    Überschrift 5
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         Cmd
@@ -1730,7 +1749,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Heading 6
+                    Überschrift 6
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         Cmd
@@ -1779,7 +1798,9 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
 
         <Tooltip
           style="light"
-          content={<div className="inline-block font-normal">Add image</div>}
+          content={
+            <div className="inline-block font-normal">Bild hinzufügen</div>
+          }
         >
           <button
             id="addImageButton"
@@ -1788,7 +1809,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
             className="p-1.5 text-gray-500 rounded-sm cursor-pointer hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600"
             onClick={() => {
               const url = window.prompt(
-                "Enter image URL:",
+                "Adresse des Bildes eingeben:",
                 "https://synergiemontagen.com/"
               );
               if (url) {
@@ -1821,7 +1842,9 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
         </Tooltip>
         <Tooltip
           style="light"
-          content={<div className="inline-block font-normal">Add video</div>}
+          content={
+            <div className="inline-block font-normal">Video hinzufügen</div>
+          }
         >
           <button
             id="addVideoButton"
@@ -1830,7 +1853,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
             className="p-1.5 text-gray-500 rounded-sm cursor-pointer hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600"
             onClick={() => {
               const url = window.prompt(
-                "Enter YouTube URL:",
+                "YouTube-Adresse eingeben:",
                 "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
               );
               if (url) {
@@ -1862,7 +1885,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
         </Tooltip>
         <Tooltip
           style="light"
-          content={<div className="inline-block font-normal">Toggle list</div>}
+          content={<div className="inline-block font-normal">Aufzählung</div>}
         >
           <button
             id="toggleListButton"
@@ -1893,7 +1916,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
         <Tooltip
           style="light"
           content={
-            <div className="inline-block font-normal">Toggle ordered list</div>
+            <div className="inline-block font-normal">Nummerierte Liste</div>
           }
         >
           <button
@@ -1926,7 +1949,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
         <Tooltip
           style="light"
           content={
-            <div className="inline-block font-normal">Toggle backquote</div>
+            <div className="inline-block font-normal">Zitat</div>
           }
         >
           <button
@@ -1958,7 +1981,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           style="light"
           content={
             <div className="inline-block font-normal">
-              Toggle Horizontal Rule
+              Trennlinie
             </div>
           }
         >

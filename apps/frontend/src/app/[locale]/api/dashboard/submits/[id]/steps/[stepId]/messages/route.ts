@@ -1,83 +1,87 @@
+import { isValidObjectId, Types } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { clerkClient, getAuth } from "@clerk/nextjs/server";
-import { MessageInterface } from "@com.synergy/frontend-backend-dashboard/message";
-import User from "@com.synergy/frontend-backend-dashboard/user";
+import { getAuth } from "@clerk/nextjs/server";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
-import { getAccessContextForUserId } from "../../../../../_auth";
+import {
+  ContentAccessShape,
+  SubmitAccessShape,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import { pickMessageInput } from "@com.synergy/frontend-backend-dashboard/submitInput";
+import { json, userCanReadContent } from "../../../../../_auth";
+import {
+  badRequest,
+  failed,
+  forbidden,
+  mayDoInContent,
+  NO_DOCUMENTS_RIGHT,
+  notFound,
+  openSubmitForWrite,
+  readJsonBody,
+} from "../../../../../_submitWrite";
+import { linkLocale } from "../../../../../_invitations";
+import sendMessageNotification from "@com.synergy/frontend-backend-dashboard/sendMessageNotification";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string; stepId: string } }
 ) {
   const { id: submitId, stepId } = params;
+  if (!isValidObjectId(submitId) || !isValidObjectId(stepId)) {
+    return NextResponse.json(
+      { success: false, error: "Not found" },
+      { status: 404 }
+    );
+  }
+  // Nothing without a login.
   const { userId } = getAuth(req);
-
-  // if (!userId) {
-  //   return NextResponse.json(
-  //     { success: false, error: "Unauthorized" },
-  //     { status: 401 }
-  //   );
-  // }
+  if (!userId) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
 
   await dbConnect();
 
   try {
-    const dbSubmit = await Submit.findById(submitId, "emailAddress").exec();
+    const dbSubmit = await Submit.findById(
+      submitId,
+      "emailAddress members visibility"
+    ).lean<SubmitAccessShape>();
     const step = await Step.findOne({
       _id: stepId,
-      submitId: submitId,
+      submitId,
     }).exec();
-
-    if (
-      step.visibility === "public" ||
-      step.members?.some(
-        (right: any) =>
-          right.userAuthId === userId && right.rights.includes("read")
-      )
-    ) {
-      const messages = await Message.find({ stepId: stepId })
-        .populate("sentByUserId", "firstName lastName emailAddress")
-        .sort({ createdAt: 1 })
-        .exec();
-
+    if (!dbSubmit || !step) {
       return NextResponse.json(
-        {
-          success: true,
-          data: { submit: { emailAddress: dbSubmit.emailAddress }, messages },
-        },
-        { status: 200 }
+        { success: false, error: "Not found" },
+        { status: 404 }
       );
-    } else if (userId) {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const accessRights = (await getAccessContextForUserId(user.id))
-        .accessRights;
-
-      if (
-        accessRights?.includes("all:*") ||
-        accessRights?.includes("all:messages")
-      ) {
-        const messages = await Message.find({ stepId: stepId })
-          .populate("sentByUserId", "firstName lastName emailAddress")
-          .sort({ createdAt: 1 })
-          .exec();
-
-        return NextResponse.json(
-          {
-            success: true,
-            data: { submit: { emailAddress: dbSubmit.emailAddress }, messages },
-          },
-          { status: 200 }
-        );
-      }
     }
 
+    // Same rule as for the step itself: members with read right, admins and
+    // "all:submits"; a public step only for those who may read the Anfrage.
+    if (!(await userCanReadContent(userId, dbSubmit, step, "messages"))) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized or not enough rights" },
+        { status: 401 }
+      );
+    }
+
+    const messages = await Message.find({ stepId: stepId })
+      .populate("sentByUserId", "firstName lastName emailAddress")
+      .sort({ createdAt: 1 })
+      .exec();
+
     return NextResponse.json(
-      { success: false, error: "Unauthorized or not enough rights" },
-      { status: 401 }
+      {
+        success: true,
+        data: { submit: { emailAddress: dbSubmit.emailAddress }, messages },
+      },
+      { status: 200 }
     );
   } catch (error) {
     console.error(error);
@@ -92,88 +96,61 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string; stepId: string } }
+  { params }: { params: { id: string; stepId: string; locale?: string } }
 ) {
-  const { id, stepId } = params; // Extract the ID from the request parameters
-  const { userId } = getAuth(req); // Get the authenticated user's ID from the session
+  const { id: submitId, stepId } = params;
+  const gate = await openSubmitForWrite(req, submitId, [stepId]);
+  if ("error" in gate) return gate.error;
 
-  if (!userId) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  }
-
-  const client = await clerkClient();
-  const user = await client.users.getUser(userId);
-
-  await dbConnect();
-
-  const body: Partial<MessageInterface> = await req.json();
   try {
-    const accessRights = (await getAccessContextForUserId(user.id))
-      .accessRights;
+    // The step must belong to the Submit of the URL.
+    const step = await Step.findOne(
+      { _id: stepId, submitId },
+      "visibility members"
+    ).lean<ContentAccessShape>();
+    if (!step) return notFound();
+    // Writing needs "Schreiben", files in a message also "Dokumente".
+    if (!(await mayDoInContent(gate, step, "messages", "messages"))) {
+      return forbidden();
+    }
 
-    const dbUser = await User.findOne({ createdUserAuthId: userId || user.id });
-
-    // User has all access or message rights
+    const input = pickMessageInput(await readJsonBody(req));
+    if (!input) return badRequest("Message text is missing");
     if (
-      accessRights?.includes("all:*") ||
-      accessRights?.includes("all:messages")
+      input.assets.length &&
+      !(await mayDoInContent(gate, step, "documents", "messages"))
     ) {
-      const message = await Message.create({
-        sentByUserId: dbUser._id,
-        ...body,
-      });
-      return new Response(JSON.stringify({ success: true, data: message }), {
-        status: 201,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      return forbidden(NO_DOCUMENTS_RIGHT);
     }
 
-    const dbSubmit = await Submit.findById(body.submitId);
-
-    // Check if user has created the submit
-    if (dbUser.emailAddress === dbSubmit.emailAddress) {
-      const message = await Message.create({
-        sentByUserId: dbUser._id,
-        ...body,
-      });
-      return new Response(JSON.stringify({ success: true, data: message }), {
-        status: 201,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-    }
-
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: "Unauthorized or not enough rights",
-      }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  } catch (error) {
-    console.error(error);
-    return new Response(JSON.stringify({ success: false, data: error }), {
-      status: 400,
-      headers: {
-        "Content-Type": "application/json",
-      },
+    // Sender, Submit and step come from the login and the URL. Step messages
+    // belong to no chat, but the message model requires a chatId: a fresh id
+    // that matches no chat (before, the browser sent a random one).
+    const message = await Message.create({
+      ...input,
+      sentByUserId: gate.ctx.dbUserId,
+      submitId,
+      stepId,
+      chatId: new Types.ObjectId(),
     });
+
+    // The participants of the step get a mail, not the sender.
+    try {
+      await sendMessageNotification({
+        origin: req.nextUrl.origin,
+        locale: linkLocale(params.locale),
+        submitId,
+        stepId,
+        message,
+      });
+    } catch (error) {
+      // The message is saved; a failed e-mail must not report an error.
+      console.error("sendMessageNotification failed", error);
+    }
+
+    return json({ success: true, data: message }, 201);
+  } catch (error) {
+    return failed(error);
   }
 }
 

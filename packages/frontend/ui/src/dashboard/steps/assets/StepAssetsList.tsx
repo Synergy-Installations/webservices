@@ -27,7 +27,6 @@ export interface StepAssetsListProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const StepAssetsList = (props: StepAssetsListProps) => {
@@ -40,7 +39,6 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
     setEditStepToggle,
     isUpdateStepLoading,
     setIsUpdateStepLoading,
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -155,7 +153,6 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
           STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
           STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
           STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
-          STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
         />
       )}
       <div className="relative flex flex-col w-full px-2 gap-2">
@@ -170,10 +167,10 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
                   className={`text-sm ${file.status === "error" ? "text-red-600 dark:text-red-500" : file.status === "warning" ? "text-orange-600 dark:text-orange-500" : "text-green-600 dark:text-green-500"} `}
                 >
                   {file.status === "uploading"
-                    ? "Uploading..."
+                    ? "Wird hochgeladen…"
                     : file.status === "uploaded"
-                      ? "Uploaded"
-                      : file.status === "error" && "Error"}
+                      ? "Hochgeladen"
+                      : file.status === "error" && "Fehler beim Hochladen"}
                 </p>
                 <button
                   className=""

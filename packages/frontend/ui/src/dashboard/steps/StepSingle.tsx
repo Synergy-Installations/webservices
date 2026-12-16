@@ -12,6 +12,15 @@ import { Types } from "mongoose";
 import { generateHTML } from "@tiptap/react";
 import { extensions } from "./editor/StepEditor";
 import DOMPurify from "dompurify";
+import CurrentStepControl from "./CurrentStepControl";
+
+// German names for the fields of a step's status. Only the label changes;
+// the saved keys stay "message", "code" and "color".
+const STATUS_FIELD_LABELS: Record<string, string | undefined> = {
+  message: "Statustext",
+  code: "Statuscode",
+  color: "Farbe",
+};
 
 /* eslint-disable-next-line */
 export interface StepSingleProps {
@@ -160,7 +169,11 @@ export const StepSingle = (props: StepSingleProps) => {
       {isGetStepLoading ? (
         <div className="flex flex-col gap-2 animate-pulse px-4 pb-4">
           {Array.from({ length: 1 }).map((_, index) => (
-            <div role="status" className="max-w-sm animate-pulse pt-2">
+            <div
+              key={index}
+              role="status"
+              className="max-w-sm animate-pulse pt-2"
+            >
               <div className="h-6 bg-gray-200 rounded-lg dark:bg-gray-700 w-48 mb-4"></div>
               <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 max-w-[360px] mb-2.5"></div>
               <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 mb-2.5"></div>
@@ -188,6 +201,7 @@ export const StepSingle = (props: StepSingleProps) => {
           ) : (
             <h3 className="text-2xl font-bold">{step?.data.step.title}</h3>
           )}
+          <CurrentStepControl submitId={submitId} stepId={stepId} />
           {editStepToggle ? (
             <div className="grid gap-1 mt-1">
               {Object.keys(editStep.status).map((key) => (
@@ -202,7 +216,9 @@ export const StepSingle = (props: StepSingleProps) => {
                         style={{ backgroundColor: editStep?.status?.color }}
                       ></div>
                     </div>
-                    <p className="text-sm font-medium">{key}:</p>
+                    <p className="text-sm font-medium">
+                      {STATUS_FIELD_LABELS[key] ?? key}:
+                    </p>
                     <input
                       type="text"
                       value={

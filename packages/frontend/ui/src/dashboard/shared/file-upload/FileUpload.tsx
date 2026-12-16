@@ -1,14 +1,20 @@
 "use client";
 import { useCallback } from "react";
 import { useDropzone } from "react-dropzone";
+import { Upload } from "lucide-react";
 import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
+import {
+  putFileWithGrant,
+  requestUploadGrant,
+} from "../../../shared/upload/tokenUpload";
 
 export interface FileUploadProps {
-  // Use empty string for Frankfurt, DE region
-  STORAGE_ZONE_REGION: string | undefined;
-  STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
+  /** No longer used for uploads (they go through the upload token API). */
+  STORAGE_ZONE_REGION?: string | undefined;
+  /** No longer used for uploads (they go through the upload token API). */
+  STORAGE_ZONE_BASE_HOSTNAME?: string | undefined;
+  /** Needed to build the public download URL of uploaded files. */
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
   submitId: string;
   stepId?: string;
   assets: AssetInterface[] | undefined;
@@ -18,80 +24,34 @@ export interface FileUploadProps {
 }
 
 export const FileUpload = (props: FileUploadProps) => {
-  const {
-    STORAGE_ZONE_ACCESS_KEY,
-    STORAGE_ZONE_REGION,
-    STORAGE_ZONE_BASE_HOSTNAME,
-    STORAGE_ZONE_NAME,
-    submitId,
-    stepId,
-    assets,
-    setAssets,
-  } = props;
+  const { STORAGE_ZONE_NAME, submitId, stepId, assets, setAssets } = props;
 
-  const HOSTNAME =
-    STORAGE_ZONE_REGION !== "de"
-      ? `${STORAGE_ZONE_REGION}.${STORAGE_ZONE_BASE_HOSTNAME}`
-      : STORAGE_ZONE_BASE_HOSTNAME;
-  console.log("STORAGE_ZONE_REGION", STORAGE_ZONE_REGION);
+  const onDrop = useCallback(
+    (acceptedFiles: File[]) => {
+      const setStatus = (filePath: string, status: "uploaded" | "error") =>
+        setAssets((prev: any) => {
+          /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
+          const updatedAssets = {
+            assets: [...((prev as any).assets as AssetInterface[])],
+          };
+          const fileIndex = updatedAssets.assets.findIndex(
+            (file) => file.filePath === filePath
+          );
+          if (fileIndex !== -1) {
+            updatedAssets.assets[fileIndex].status = status;
+          }
+          return updatedAssets;
+        });
 
-  // const STORAGE_ZONE_NAME =
-  //   questionElements[questionKey].form[formKey].options.upload.storageZoneName;
-  // const FILENAME_TO_UPLOAD = "filenameyouwishtouse.txt";
-  // const FILE_PATH = "/path/to/your/file/upload.txt";
-  // const ACCESS_KEY = "YOUR_BUNNY_STORAGE_API_KEY";
-
-  // const uploadFile = async () => {
-  //   const readStream = fs.createReadStream(FILE_PATH);
-
-  //   const options = {
-  //     method: "PUT",
-  //     host: HOSTNAME,
-  //     path: `/${STORAGE_ZONE_NAME}/${FILENAME_TO_UPLOAD}`,
-  //     headers: {
-  //       AccessKey: ACCESS_KEY,
-  //       "Content-Type": "application/octet-stream",
-  //     },
-  //   };
-
-  //   const req = https.request(options, (res) => {
-  //     res.on("data", (chunk) => {
-  //       console.log(chunk.toString("utf8"));
-  //     });
-  //   });
-
-  //   req.on("error", (error) => {
-  //     console.error(error);
-  //   });
-
-  //   readStream.pipe(req);
-  // };
-
-  // const main = async () => {
-  //   await uploadFile();
-  // };
-
-  // main();
-
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    console.log("acceptedFiles", acceptedFiles);
-    acceptedFiles.forEach((file) => {
-      const reader = new FileReader();
-
-      reader.onabort = () => console.log("file reading was aborted");
-      reader.onerror = () => console.log("file reading has failed");
-      reader.onload = async () => {
-        const binaryStr = reader.result;
-        console.log(binaryStr);
-
-        const fileName = `/user-upload/dashboard/${submitId}${stepId && `-${stepId}`}/synergy-upload-${Math.random().toString(36).substring(2, 7)}-${file.name}`;
+      acceptedFiles.forEach(async (file) => {
+        // Placeholder until the API has assigned the storage path.
+        let filePath = `pending-${Math.random().toString(36).substring(2, 9)}`;
 
         setAssets((prev) => {
           /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
           const updatedAssets = {
             assets: [...((prev as any).assets as AssetInterface[])],
           };
-
           updatedAssets.assets = [
             ...updatedAssets.assets,
             {
@@ -99,101 +59,58 @@ export const FileUpload = (props: FileUploadProps) => {
               size: file.size,
               type: file.type,
               status: "uploading",
-              filePath: encodeURI(fileName),
+              filePath,
               createdAt: new Date(),
             },
           ];
-          /** Used for when mulptiple = false */
-          //  else if (
-          //   questionElements[questionKey].form[formKey].type === "radio"
-          // ) {
-          //   /** Radio - only one option can be selected */
-          //   form.selected.selectedOptions = [
-          //     questionElements[questionKey].form[formKey].options[optionKey]
-          //       .title,
-          //   ];
-          //   form.selected.selectedOptionsUid = [optionKey];
-          // }
-          /** Used when removing files */
-          // else {
-          //   /** Remove selectedOptions which only works for checkbox (radio cannot detect deselection) */
-          //   form.selected.selectedOptions =
-          //     form.selected.selectedOptions.filter(
-          //       (option: string) =>
-          //         option !==
-          //         questionElements[questionKey].form[formKey].options[optionKey]
-          //           .title
-          //     );
-          //   form.selected.selectedOptionsUid =
-          //     form.selected.selectedOptionsUid.filter(
-          //       (option: string) => option !== optionKey
-          //     );
-          //   // if (
-          //   //   form.selected[selectedOptionIndex]
-          //   //     .selectedOptions.length === 0
-          //   // ) {
-          //   //   form.selected.splice(
-          //   //     selectedOptionIndex,
-          //   //     1
-          //   //   );
-          //   // }
-          // }
           return updatedAssets;
         });
 
-        const response = await fetch(
-          `https://${HOSTNAME}/${STORAGE_ZONE_NAME}${fileName}`,
-          {
-            method: "PUT",
-            headers: {
-              AccessKey: STORAGE_ZONE_ACCESS_KEY || "",
-              "Content-Type": "application/octet-stream",
-            },
-            body: binaryStr,
-          }
-        );
-
-        if (response.ok) {
+        try {
+          // The API checks that the user may access this Submit; the Bunny
+          // storage key never reaches the browser.
+          const grant = await requestUploadGrant(
+            `/api/dashboard/submits/${submitId}/upload-token`,
+            {
+              filename: file.name,
+              contentType: file.type,
+              size: file.size,
+              ...(stepId ? { stepId } : {}),
+            }
+          );
+          const placeholder = filePath;
+          filePath = `/${grant.path}`;
           setAssets((prev: any) => {
-            /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
             const updatedAssets = {
               assets: [...((prev as any).assets as AssetInterface[])],
             };
-
             const fileIndex = updatedAssets.assets.findIndex(
-              (file) => file.filePath === fileName
+              (asset) => asset.filePath === placeholder
             );
             if (fileIndex !== -1) {
-              updatedAssets.assets[fileIndex].status = "uploaded";
+              updatedAssets.assets[fileIndex] = {
+                ...updatedAssets.assets[fileIndex],
+                filePath,
+              };
             }
             return updatedAssets;
           });
-        } else {
-          setAssets((prev: any) => {
-            /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
-            const updatedAssets = {
-              assets: [...((prev as any).assets as AssetInterface[])],
-            };
 
-            const fileIndex = updatedAssets.assets.findIndex(
-              (file) => file.filePath === fileName
-            );
-            if (fileIndex !== -1) {
-              updatedAssets.assets[fileIndex].status = "error";
-            }
-            return updatedAssets;
-          });
-          console.error("File upload failed");
+          await putFileWithGrant(grant, file);
+          setStatus(filePath, "uploaded");
+        } catch (error) {
+          setStatus(filePath, "error");
+          console.error("File upload failed", error);
         }
-      };
-      reader.readAsArrayBuffer(file);
-    });
-  }, []);
+      });
+    },
+    [setAssets, stepId, submitId]
+  );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });
 
   return (
-    <div className="px-2">
+    <div>
       {/* <div {...getRootProps()}>
         // <input {...getInputProps()} />
         // <p>Drag 'n' drop some files here, or click to select files</p>
@@ -201,7 +118,7 @@ export const FileUpload = (props: FileUploadProps) => {
       </div> */}
       <div
         {...getRootProps()}
-        className="flex flex-col items-center justify-center w-full"
+        className="flex w-full flex-col items-center justify-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-2"
       >
         <input
           {...getInputProps()}
@@ -211,42 +128,32 @@ export const FileUpload = (props: FileUploadProps) => {
         />
         <label
           // htmlFor={stepId}
-          className="relative flex flex-col items-center justify-center w-full h-64 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 dark:hover:bg-gray-800 dark:bg-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:hover:border-gray-500"
+          className={`relative flex min-h-[8.5rem] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors ${isDragActive ? "border-cyan-700 bg-cyan-50" : "border-gray-300 bg-white hover:border-cyan-700 hover:bg-cyan-50"}`}
         >
-          <div className="flex flex-col items-center justify-center pt-5 pb-6">
-            <svg
-              className="w-8 h-8 mb-4 text-gray-500 dark:text-gray-400"
-              aria-hidden="true"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 20 16"
-            >
-              <path
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"
-              />
-            </svg>
-            <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-              <span className="font-semibold">Click to upload</span> or drag and
-              drop
-            </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              SVG, PNG, JPG or GIF (MAX. 800x400px)
-            </p>
-          </div>
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-cyan-50 text-cyan-800">
+            <Upload className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <span className="text-sm font-semibold text-gray-900">
+            <span className="sm:hidden">Foto oder Datei auswählen</span>
+            <span className="hidden sm:inline">
+              Dateien auswählen oder hierher ziehen
+            </span>
+          </span>
+          {/* The upload route enforces this limit:
+              USER_UPLOAD_MAX_BYTES.dashboard in storage/bunny.ts */}
+          <span className="text-xs text-gray-600">
+            Alle Dateiarten, bis 500 MB pro Datei
+          </span>
         </label>
       </div>
-      <div className="relative flex flex-col w-full">
+      <div className="relative mt-2 flex w-full flex-col gap-2" aria-live="polite">
         {assets?.map((file: any, index: number) => (
           <div
             key={index}
-            className="flex items-center justify-between w-full p-2 bg-gray-100 dark:bg-gray-800"
+            className="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 p-2"
           >
-            <div className="grid sm:flex items-center sm:space-x-2">
-              <div className="flex items-center space-x-2">
+            <div className="min-w-0 flex-1">
+              <div className="flex min-w-0 items-center gap-2">
                 {file.type.startsWith("image/") ? (
                   <img
                     src={
@@ -255,13 +162,13 @@ export const FileUpload = (props: FileUploadProps) => {
                         : file.localUrl
                     }
                     alt=""
-                    className="w-10 h-10 object-cover"
+                    className="h-10 w-10 shrink-0 rounded-lg object-cover"
                   />
                 ) : (
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
-                    className="h-10"
+                    className="h-10 shrink-0"
                     id="file"
                   >
                     <path
@@ -270,22 +177,31 @@ export const FileUpload = (props: FileUploadProps) => {
                     ></path>
                   </svg>
                 )}
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <p className="min-w-0 text-sm text-gray-900 [overflow-wrap:anywhere]">
                   {file.name}
                 </p>
               </div>
               <p
-                className={`text-sm mt-2 min-h-[1.57rem] ${file.status === "error" ? "text-red-600 dark:text-red-500" : file.status === "warning" ? "text-orange-600 dark:text-orange-500" : "text-green-600 dark:text-green-500"} `}
+                className={`mt-1 text-sm ${file.status === "error" ? "text-red-700" : file.status === "uploading" ? "text-gray-600" : "text-green-800"}`}
               >
                 {file.status === "uploading"
-                  ? "Uploading..."
+                  ? "Wird hochgeladen…"
                   : file.status === "uploaded"
-                    ? "Uploaded"
-                    : file.status === "error" && "Error"}
+                    ? "Hochgeladen"
+                    : file.status === "error" &&
+                      "Das hat nicht geklappt. Bitte wählen Sie die Datei noch einmal aus."}
               </p>
+              {file.status === "uploading" && (
+                <span
+                  className="mt-1 block h-1.5 w-full animate-pulse rounded-full bg-cyan-700/60"
+                  aria-hidden="true"
+                />
+              )}
             </div>
             <button
-              className=""
+              type="button"
+              aria-label={`${file.name} entfernen`}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700"
               onClick={() => {
                 setAssets((prev: any) => {
                   /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */

@@ -1,0 +1,126 @@
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import { ArrowRight, Footprints } from "lucide-react";
+import { StepParticipant } from "../../steps/stepParticipants";
+import { buttonClasses } from "../../shared/page/classes";
+import { Card } from "../../shared/page/Card";
+import { stepText } from "./stepTexts";
+import { SubmitProgress } from "./submitProgress";
+
+/** Title, explanation and button, depending on who looks. */
+const contentOf = (
+  progress: SubmitProgress,
+  isCustomer: boolean,
+  maySetStep: boolean
+): { title: string; text: string; button: string } => {
+  if (progress.current) {
+    return {
+      title: progress.current,
+      text: stepText(progress.current).meaning,
+      button: progress.canOpenStep ? "Zum Schritt" : "",
+    };
+  }
+  if (isCustomer) {
+    return {
+      title: "Wir haben Ihre Anfrage erhalten",
+      text: "Wir sehen sie uns an und melden uns bei Ihnen.",
+      button: "",
+    };
+  }
+  if (!maySetStep) {
+    return {
+      title: "Gerade läuft kein Schritt",
+      text: "Sobald es weitergeht, sehen Sie es hier.",
+      button: "",
+    };
+  }
+  return progress.hasSteps
+    ? {
+        title: "Woran wird gerade gearbeitet?",
+        text: "Öffnen Sie die Schritte und wählen Sie beim richtigen „Als aktuellen Schritt setzen“.",
+        button: "Schritt auswählen",
+      }
+    : {
+        title: "Noch keine Schritte",
+        text: "Legen Sie die Schritte an, am schnellsten mit einer Vorlage.",
+        button: "Schritte anlegen",
+      };
+};
+
+/**
+ * „Als Nächstes“: the current step, what it means, who works on it and
+ * whether the reader has to do something.
+ */
+export const NextStepCard = ({
+  submitId,
+  progress,
+  participants,
+  isCustomer,
+  maySetStep,
+  className,
+}: {
+  submitId: string;
+  progress: SubmitProgress;
+  participants: StepParticipant[];
+  isCustomer: boolean;
+  maySetStep: boolean;
+  className?: string;
+}) => {
+  const { title, text, button } = contentOf(progress, isCustomer, maySetStep);
+  const stepsHref = `/dashboard/submits/${submitId}/steps`;
+  const names = participants.map((person) => person.full).join(", ");
+
+  return (
+    <Card
+      title={progress.isDone ? "Stand" : "Als Nächstes"}
+      icon={Footprints}
+      highlight
+      className={className}
+    >
+      <p className="text-xl font-bold text-gray-900">{title}</p>
+      {text && <p className="mt-1 text-gray-700">{text}</p>}
+
+      {progress.current && (
+        <dl className="mt-4 space-y-3 text-sm">
+          {isCustomer && (
+            <div>
+              <dt className="font-semibold text-gray-900">
+                Muss ich etwas tun?
+              </dt>
+              <dd className="text-base text-gray-700">
+                {stepText(progress.current).customer}
+              </dd>
+            </div>
+          )}
+          {!progress.isDone && (
+            <div>
+              <dt className="font-semibold text-gray-900">
+                {isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?"}
+              </dt>
+              <dd className="text-base text-gray-700">
+                {isCustomer
+                  ? "Das Team von SYNERGIE"
+                  : names || "Noch niemand eingeteilt"}
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {button && (
+        <Link
+          href={
+            progress.currentStepId && progress.canOpenStep
+              ? `${stepsHref}/${progress.currentStepId}/general`
+              : stepsHref
+          }
+          className={buttonClasses("primary", "mt-5 max-sm:w-full")}
+        >
+          {button}
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      )}
+    </Card>
+  );
+};
+
+export default NextStepCard;

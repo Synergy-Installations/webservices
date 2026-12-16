@@ -21,14 +21,11 @@ export const ChatSubmitSettings = (props: ChatSubmitSettingsProps) => {
 
   const [saveChatToggle, setSaveChatToggle] = useState<boolean>(false);
   const [editChatToggle, setEditChatToggle] = useState<boolean>(false);
-  const [chatsListOpen, setChatsListOpen] = useState(false);
   const [isUpdateChatLoading, setIsUpdateChatLoading] =
     useState<IsUpdateChatLoadingState>({
       titleDesc: false,
       membersRights: false,
     });
-
-  console.log("saveChatToggle", saveChatToggle);
 
   const debouncedResetSaveEditChatToggle = debounce(() => {
     if (
@@ -36,7 +33,6 @@ export const ChatSubmitSettings = (props: ChatSubmitSettingsProps) => {
       !isUpdateChatLoading.titleDesc &&
       !isUpdateChatLoading.membersRights
     ) {
-      console.log("debouncedResetSaveEditChatToggle");
       setSaveChatToggle(false);
       setEditChatToggle(false);
     } else {
@@ -50,12 +46,7 @@ export const ChatSubmitSettings = (props: ChatSubmitSettingsProps) => {
 
   return (
     <>
-      <ChatsListSidecar
-        params={params}
-        stepsListOpen={chatsListOpen}
-        setStepsListOpen={setChatsListOpen}
-      >
-        <div className="w-full border-l border-gray-200">
+      <ChatsListSidecar params={params}>
           <SingleChatTabs
             params={params}
             SingleChatTabsEdit={{
@@ -76,7 +67,6 @@ export const ChatSubmitSettings = (props: ChatSubmitSettingsProps) => {
             isUpdateChatLoading={isUpdateChatLoading}
             setIsUpdateChatLoading={setIsUpdateChatLoading}
           />
-        </div>
       </ChatsListSidecar>
     </>
   );

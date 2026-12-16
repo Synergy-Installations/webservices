@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import {
   useState,
   useReducer,
@@ -15,7 +16,6 @@ import { debounce } from "@com.synergy/frontend-ui/Debounce";
 import FileUpload from "@com.synergy/frontend-ui/FileUpload";
 import LlmFileExtraction from "@com.synergy/frontend-ui/llmFileExtraction";
 import Confetti from "react-dom-confetti";
-import Calendly from "@com.synergy/frontend-ui/Calendly";
 import Range from "@com.synergy/frontend-ui/Range";
 import { formatLocaleNumberToUniNumber } from "@com.synergy/frontend-ui/LocaleNumber";
 import {
@@ -152,7 +152,6 @@ export type VerificationError = "incorrectCode" | "expiredCode" | "generic";
 
 export interface DefaultFunnelProps {
   questionElementsRaw: any;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
   config: {
     submitFunnel?(
       questionKey: string,
@@ -198,7 +197,6 @@ export interface DefaultFunnelProps {
 export const DefaultFunnel = (props: DefaultFunnelProps) => {
   const {
     questionElementsRaw,
-    STORAGE_ZONE_ACCESS_KEY,
     questionPresentation = "window",
     children,
   } = props;
@@ -1754,9 +1752,6 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                 formKey={formKey}
                                 questionElements={questionElements}
                                 setQuestionElements={setQuestionElements}
-                                STORAGE_ZONE_ACCESS_KEY={
-                                  STORAGE_ZONE_ACCESS_KEY
-                                }
                               />
                             );
                           case "llm-file-extraction":
@@ -1766,9 +1761,6 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                 formKey={formKey}
                                 questionElements={questionElements}
                                 setQuestionElements={setQuestionElements}
-                                STORAGE_ZONE_ACCESS_KEY={
-                                  STORAGE_ZONE_ACCESS_KEY
-                                }
                                 applyFunnelPrefill={applyFunnelPrefill}
                                 removeFunnelPrefill={removeFunnelPrefill}
                                 analysisDisabled={!hasRequiredLegalConsents}
@@ -1781,18 +1773,6 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                     disabled={!legalConsentTextHashReady}
                                     onChange={handleLegalConsentChange}
                                   />
-                                }
-                              />
-                            );
-                          case "calendly":
-                            return (
-                              <Calendly
-                                questionKey={questionKey}
-                                formKey={formKey}
-                                questionElements={questionElements}
-                                setQuestionElements={setQuestionElements}
-                                debouncedCountFormsAndSet={
-                                  debouncedCountQuestionsAndSet
                                 }
                               />
                             );
@@ -2023,12 +2003,12 @@ function LegalAiTransparencyNotice() {
           <p className="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300">
             {LEGAL_AI_TRANSPARENCY_NOTICE.body} Weitere Informationen finden Sie
             in unserer{" "}
-            <a
+            <Link
               href="/datenschutz"
               className="font-medium text-synergy-light-blue underline-offset-4 hover:underline focus:outline-none focus:ring-2 focus:ring-synergy-light-blue focus:ring-offset-2"
             >
               Datenschutzerklärung
-            </a>
+            </Link>
             .
           </p>
         </div>

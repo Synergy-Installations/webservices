@@ -1,5 +1,6 @@
 "use client";
 
+import { serverMessage } from "../../../shared/utils/serverMessage";
 import { useMessages, useTranslations } from "next-intl";
 import { useState, useCallback } from "react";
 import {
@@ -310,7 +311,7 @@ export const Form = (props: FormProps) => {
       method: "POST",
       body: JSON.stringify(body),
     })
-      .then((res) => {
+      .then(async (res) => {
         if (res.status == 200) {
           setButtonStatusText({
             fatal: false,
@@ -320,10 +321,13 @@ export const Form = (props: FormProps) => {
           // Weiter zur Bestätigungsseite „Ja, hat geklappt!“
           router.push("/danke");
         } else {
+          // Grenze erreicht oder Eingabe ungültig: Der Server nennt den Grund,
+          // und das Absenden bleibt möglich.
+          const reason = await serverMessage(res);
           setButtonStatusText({
             fatal: true,
-            disabled: true,
-            text: t("copy.messages.error"),
+            disabled: !reason,
+            text: reason ?? t("copy.messages.error"),
           });
         }
         // setButtonStatusText({

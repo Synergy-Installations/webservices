@@ -12,6 +12,11 @@ import { useDropzone } from "react-dropzone";
 import { useParams } from "next/navigation";
 import { useRealtimeRun } from "@trigger.dev/react-hooks";
 import { CircleHelp, Download, FileText, UploadCloud, X } from "lucide-react";
+import {
+  VisitorError,
+  errorText,
+  serverMessage,
+} from "../../../../shared/utils/serverMessage";
 
 type UploadTokenResponse = {
   token: string;
@@ -350,6 +355,8 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
           );
 
           if (!tokenResponse.ok) {
+            const reason = await serverMessage(tokenResponse);
+            if (reason) throw new VisitorError(reason);
             throw new Error(
               `upload token ${tokenResponse.status}: ${await tokenResponse.text()}`,
             );
@@ -385,7 +392,7 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
         } catch (error) {
           updateFile(currentFileUid, {
             status: "error",
-            extractionError: String(error),
+            extractionError: errorText(error),
           });
           console.error("File upload failed", error);
         } finally {
@@ -472,6 +479,8 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
         );
 
         if (!extractResponse.ok) {
+          const reason = await serverMessage(extractResponse);
+          if (reason) throw new VisitorError(reason);
           throw new Error(
             `extract ${extractResponse.status}: ${await extractResponse.text()}`,
           );
@@ -498,11 +507,12 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
               matchesExtractionDocument(file, document),
             ),
           (file) => ({
-            status: "error",
+            // Limit reached: the file is fine and can be analysed later.
+            status: error instanceof VisitorError ? "uploaded" : "error",
             extractionCompletedInSeconds: file.extractionStartedAt
               ? secondsSince(file.extractionStartedAt)
               : undefined,
-            extractionError: String(error),
+            extractionError: errorText(error),
           }),
         );
         console.error("File extraction failed", error);

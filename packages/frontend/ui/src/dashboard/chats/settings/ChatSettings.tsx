@@ -166,7 +166,8 @@ export const ChatSettings = (props: ChatSettingsProps) => {
           setEditSubmitToggle={setEditChatToggle}
           isUpdateSubmitLoading={isUpdateChatLoading}
           setIsUpdateSubmitLoading={setIsUpdateChatLoading}
-          styles={{ containerClassName: "w-full mt-4" }}
+          showActions
+          styles={{ containerClassName: "w-full mt-6" }}
         />
       </div>
     </div>

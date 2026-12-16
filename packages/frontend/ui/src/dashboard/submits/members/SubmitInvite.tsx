@@ -3,6 +3,9 @@ import {
   invitationErrorMessage,
   useInviteToSubmitMutation,
 } from "@com.synergy/frontend-backend-dashboard/membersApi";
+import { Loader2, UserPlus } from "lucide-react";
+import { buttonClasses, inputClasses } from "../../shared/page/classes";
+import { SUBMIT_RIGHT_HINTS } from "./rightsWords";
 
 /* eslint-disable-next-line */
 export interface SubmitInviteProps {
@@ -29,6 +32,7 @@ const DEFAULT_RIGHTS = ["write"];
  * checks it again).
  */
 export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
+  const [isOpen, setIsOpen] = useState(false);
   const [emailAddress, setEmailAddress] = useState("");
   const [name, setName] = useState("");
   const [rights, setRights] = useState<string[]>(DEFAULT_RIGHTS);
@@ -61,46 +65,92 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
     setRights(DEFAULT_RIGHTS);
   };
 
+  if (!isOpen) {
+    return (
+      <div className="mt-4 border-t border-gray-100 pt-4">
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => setIsOpen(true)}
+          className={buttonClasses("primary")}
+        >
+          <UserPlus className="h-5 w-5" aria-hidden="true" />
+          Person einladen
+        </button>
+        {disabled && (
+          <p className="mt-2 text-sm text-gray-600">
+            Zum Einladen bitte zuerst speichern oder abbrechen.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  const checkboxClasses =
+    "h-5 w-5 shrink-0 rounded border-gray-400 text-cyan-700 focus:ring-cyan-700 disabled:opacity-60";
+
   return (
     <form
       onSubmit={onSubmit}
-      className="mt-4 flex flex-col gap-2 p-3 border border-gray-200 rounded-lg dark:border-gray-700"
+      className="mt-4 flex flex-col gap-4 rounded-xl border border-gray-200 bg-gray-50 p-4"
     >
-      <h4 className="text-lg font-semibold">Per E-Mail einladen</h4>
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        Wer noch kein Konto hat, bekommt einen Link und legt kostenlos ein Konto
-        an. Danach ist die Person direkt im Projekt.
-      </p>
-      <div className="flex flex-col xs:flex-row gap-2">
+      <div>
+        <h4 className="text-base font-semibold text-gray-900">
+          Person einladen
+        </h4>
+        <p className="mt-1 text-sm text-gray-600">
+          Die Person bekommt eine E-Mail mit einem Link. Wer noch kein Konto
+          hat, legt dort kostenlos eines an.
+        </p>
+      </div>
+      <label className="text-sm font-medium text-gray-900">
+        E-Mail-Adresse
         <input
           type="email"
           required
-          placeholder="E-Mail-Adresse"
+          autoFocus
+          placeholder="name@beispiel.at"
           value={emailAddress}
           disabled={disabled || isLoading}
           onChange={(event) => setEmailAddress(event.target.value)}
-          className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300 focus:outline-none disabled:bg-gray-100"
+          className={`${inputClasses} mt-1 font-normal disabled:bg-gray-100`}
         />
+      </label>
+      <label className="text-sm font-medium text-gray-900">
+        Name (freiwillig)
         <input
           type="text"
-          placeholder="Name (freiwillig)"
           value={name}
           disabled={disabled || isLoading}
           onChange={(event) => setName(event.target.value)}
-          className="w-full text-sm px-3 py-2 border border-gray-300 rounded-lg dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300 focus:outline-none disabled:bg-gray-100"
+          className={`${inputClasses} mt-1 font-normal disabled:bg-gray-100`}
         />
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-900 dark:text-gray-300">
-        <span>Rechte:</span>
-        <label className="flex items-center gap-1 text-gray-500">
-          <input type="checkbox" checked disabled className="rounded" />
-          Lesen
+      </label>
+      <fieldset>
+        <legend className="text-sm font-medium text-gray-900">
+          Was darf die Person?
+        </legend>
+        <label className="flex min-h-[44px] items-center gap-3 py-1.5">
+          <input
+            type="checkbox"
+            checked
+            disabled
+            readOnly
+            className={checkboxClasses}
+          />
+          <span className="text-sm">
+            <span className="font-medium text-gray-900">Lesen</span>
+            <span className="text-gray-600"> – {SUBMIT_RIGHT_HINTS.read}</span>
+          </span>
         </label>
         {RIGHT_OPTIONS.map((option) => (
-          <label key={option.value} className="flex items-center gap-1">
+          <label
+            key={option.value}
+            className="flex min-h-[44px] cursor-pointer items-center gap-3 py-1.5"
+          >
             <input
               type="checkbox"
-              className="rounded"
+              className={checkboxClasses}
               checked={rights.includes(option.value)}
               disabled={disabled || isLoading}
               onChange={(event) =>
@@ -111,35 +161,51 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
                 )
               }
             />
-            {option.label}
+            <span className="text-sm">
+              <span className="font-medium text-gray-900">{option.label}</span>
+              <span className="text-gray-600">
+                {" "}
+                – {SUBMIT_RIGHT_HINTS[option.value]}
+              </span>
+            </span>
           </label>
         ))}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="submit"
-          disabled={disabled || isLoading || !emailAddress.trim()}
-          className="inline-flex items-center justify-center w-fit px-4 py-2 text-sm font-medium rounded-lg text-gray-100 hover:text-white bg-synergy-light-blue disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:hover:bg-gray-700"
-        >
-          {isLoading ? "Wird gesendet …" : "Einladen"}
-        </button>
-        {disabled && (
-          <span className="text-sm text-gray-500 dark:text-gray-400">
-            Zum Einladen bitte zuerst speichern oder abbrechen.
-          </span>
-        )}
-      </div>
+      </fieldset>
       {notice && (
         <p
-          className={`text-sm ${
-            notice.ok
-              ? "text-green-700 dark:text-green-400"
-              : "text-red-600 dark:text-red-400"
-          }`}
+          role="status"
+          className={`text-sm ${notice.ok ? "text-green-800" : "text-red-700"}`}
         >
           {notice.text}
         </p>
       )}
+      {disabled && (
+        <p className="text-sm text-gray-600">
+          Zum Einladen bitte zuerst speichern oder abbrechen.
+        </p>
+      )}
+      <div className="flex flex-wrap justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setIsOpen(false);
+            setNotice(null);
+          }}
+          className={buttonClasses("quiet")}
+        >
+          Schließen
+        </button>
+        <button
+          type="submit"
+          disabled={disabled || isLoading || !emailAddress.trim()}
+          className={buttonClasses("primary")}
+        >
+          {isLoading && (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          )}
+          Einladung senden
+        </button>
+      </div>
     </form>
   );
 };

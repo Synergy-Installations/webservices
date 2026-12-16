@@ -7,7 +7,7 @@ import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetVaultQuery } from "@com.synergy/frontend-backend-dashboard/vaultApi";
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import type { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
-import { ChevronLeft, Loader2, Settings } from "lucide-react";
+import { ChevronLeft, Settings } from "lucide-react";
 import { buttonClasses, focusRing } from "../../shared/page/classes";
 
 /* eslint-disable-next-line */
@@ -93,31 +93,16 @@ export const SingleVaultTabs = (props: SingleVaultTabsProps) => {
             <span className="max-sm:sr-only">Einstellungen</span>
           </Link>
         )}
-        {isSettings && edit && mayChange && (
+        {/* „Abbrechen“ and „Speichern“ stand below the form. */}
+        {isSettings && edit && mayChange && !edit.editVaultToggle && (
           <div className="flex shrink-0 gap-2 pb-1">
             <button
               type="button"
-              onClick={() => edit.setEditVaultToggle(!edit.editVaultToggle)}
+              onClick={() => edit.setEditVaultToggle(true)}
               className={buttonClasses("secondary")}
             >
-              {edit.editVaultToggle ? "Abbrechen" : "Bearbeiten"}
+              Bearbeiten
             </button>
-            {edit.editVaultToggle && (
-              <button
-                type="button"
-                onClick={() => edit.setSaveVaultToggle(true)}
-                className={buttonClasses("primary")}
-              >
-                Speichern
-                {(edit.isUpdateVaultLoading.titleDesc ||
-                  edit.isUpdateVaultLoading.membersRights) && (
-                  <Loader2
-                    className="h-4 w-4 animate-spin"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            )}
           </div>
         )}
       </div>

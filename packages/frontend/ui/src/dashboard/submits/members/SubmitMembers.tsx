@@ -2,9 +2,8 @@
 import { IsUpdateSubmitLoadingState } from "../../steps/StepsSubmit";
 import { useState, useEffect } from "react";
 import { debounce } from "@com.synergy/frontend-ui/Debounce";
-import { SubmitSingle } from "@com.synergy/frontend-ui/SubmitSingle";
-import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
-import { SubmitAssetsList } from "@com.synergy/frontend-ui/SubmitAssetsList";
+import { SubmitPage } from "../detail/SubmitPage";
+import { buttonClasses } from "../../shared/page/classes";
 import SumbitMembersRights from "./SumbitMembersRights";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import {
@@ -72,45 +71,40 @@ export const SubmitMembers = (props: SubmitMembersProps) => {
   }, [isUpdateSubmitLoading]);
 
   return (
-    <>
-      <SubmitSingle
-        params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
-      />
-      <SingleSubmitTabs
-        SingleStepTabsEdit={
-          mayEdit
-            ? {
-                saveStepToggle: saveSubmitToggle,
-                setSaveStepToggle: setSaveSubmitToggle,
-                editStepToggle: editSubmitToggle,
-                setEditStepToggle: setEditSubmitToggle,
-                isUpdateStepLoading: isUpdateSubmitLoading,
-                setIsUpdateStepLoading: setIsUpdateSubmitLoading,
-              }
-            : undefined
-        }
-        params={params}
-      />
-      <SumbitMembersRights
-        params={params}
-        submit={submit?.data}
-        updateSubmit={updateSubmit}
-        isGetSubmitLoading={isGetSubmitLoading}
-        isUpdateSubmitMutationLoading={isUpdateSubmitMutationLoading}
-        saveSubmitToggle={saveSubmitToggle}
-        setSaveSubmitToggle={setSaveSubmitToggle}
-        editSubmitToggle={editSubmitToggle}
-        setEditSubmitToggle={setEditSubmitToggle}
-        isUpdateSubmitLoading={isUpdateSubmitLoading}
-        setIsUpdateSubmitLoading={setIsUpdateSubmitLoading}
-        styles={{ containerClassName: "p-4 h-full overflow-y-scroll" }}
-      />
-      {/* <MessageSubmit
-            params={params}
-            style={{ addMessageFormClassName: "pb-48" }}
-            /> */}
-    </>
+    <SubmitPage submitId={submitId}>
+      <div className="max-w-3xl">
+        <div className="mb-4 flex min-h-[44px] flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-gray-900">Personen</h2>
+          {mayEdit && !editSubmitToggle && (
+            <button
+              type="button"
+              onClick={() => setEditSubmitToggle(true)}
+              className={buttonClasses("secondary")}
+            >
+              Bearbeiten
+            </button>
+          )}
+        </div>
+        <SumbitMembersRights
+          params={params}
+          submit={submit?.data}
+          updateSubmit={updateSubmit}
+          isGetSubmitLoading={isGetSubmitLoading}
+          isUpdateSubmitMutationLoading={isUpdateSubmitMutationLoading}
+          saveSubmitToggle={saveSubmitToggle}
+          setSaveSubmitToggle={setSaveSubmitToggle}
+          editSubmitToggle={editSubmitToggle}
+          setEditSubmitToggle={setEditSubmitToggle}
+          isUpdateSubmitLoading={isUpdateSubmitLoading}
+          setIsUpdateSubmitLoading={setIsUpdateSubmitLoading}
+          showActions
+          styles={{
+            containerClassName:
+              "rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5",
+          }}
+        />
+      </div>
+    </SubmitPage>
   );
 };
 

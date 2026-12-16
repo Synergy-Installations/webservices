@@ -166,7 +166,8 @@ export const VaultSettings = (props: VaultSettingsProps) => {
           setEditSubmitToggle={setEditVaultToggle}
           isUpdateSubmitLoading={isUpdateVaultLoading}
           setIsUpdateSubmitLoading={setIsUpdateVaultLoading}
-          styles={{ containerClassName: "w-full mt-4" }}
+          showActions
+          styles={{ containerClassName: "w-full mt-6" }}
         />
       </div>
     </div>

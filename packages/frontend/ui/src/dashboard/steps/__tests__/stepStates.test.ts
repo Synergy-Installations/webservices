@@ -3,6 +3,7 @@ import {
   advanceTarget,
   foldedDoneSteps,
   foldLabel,
+  offersAddStep,
   stepNeighbours,
   stepStates,
 } from "../stepStates";
@@ -70,5 +71,29 @@ describe("advanceTarget", () => {
     expect(
       advanceTarget({ ...office, currentStepId: "b", seesAllSteps: false })
     ).toBeNull();
+  });
+});
+
+describe("offersAddStep", () => {
+  const member = {
+    mayEdit: true,
+    isCustomer: false,
+    mayWriteAllSteps: false,
+    mayCreateProjects: false,
+  };
+
+  it("is offered to members who may write", () => {
+    expect(offersAddStep(member)).toBe(true);
+    expect(offersAddStep({ ...member, mayEdit: false })).toBe(false);
+  });
+
+  it("is not offered to the customer who sent the Anfrage", () => {
+    expect(offersAddStep({ ...member, isCustomer: true })).toBe(false);
+  });
+
+  it("stays for staff, also in an Anfrage with their own e-mail", () => {
+    const own = { ...member, isCustomer: true };
+    expect(offersAddStep({ ...own, mayCreateProjects: true })).toBe(true);
+    expect(offersAddStep({ ...own, mayWriteAllSteps: true })).toBe(true);
   });
 });

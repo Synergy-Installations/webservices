@@ -40,7 +40,7 @@ Im Projekt beim Reiter „Schritte“ stehen alle Schritte untereinander. Ein Ha
 - **Von selbst:** Eine neue Anfrage aus dem Fragebogen hat gleich alle Schritte, von „Anfragebearbeitung“ bis „Abgeschlossen“. In den Schritten steht, was zu tun ist. Das ist nur ein Vorschlag: Du kannst Schritte ändern, löschen und dazugeben.
 - **Aus einer Vorlage:** Hat das Projekt noch keine Schritte, klick auf „Vorlage verwenden“. Bei der passenden steht „Empfohlen“. Klick dort auf „Schritte anlegen“.
 - **Fehlende ergänzen:** Klick unter den Schritten auf „Mit Vorlage vergleichen“. Du siehst, welche Schritte fehlen, und ergänzt sie mit einem Klick. Doppelt wird nichts angelegt.
-- **Eigener Schritt:** Unter den Schritten auf „Schritt hinzufügen“ → Namen eintippen → „Schritt anlegen“.
+- **Eigener Schritt:** Unter den Schritten auf „Schritt hinzufügen“ → Namen eintippen → „Schritt anlegen“. Der Kunde sieht diesen Knopf nicht.
 - **Schritt ändern:** Schritt anklicken → bei „Beschreibung“ auf „Bearbeiten“ → Name oder Text ändern → „Speichern“. Mit „Abbrechen“ gehst du zurück, ohne zu speichern.
 - **Schritt löschen:** Schritt anklicken → „Einstellungen“ → ganz unten „Schritt löschen“.
 

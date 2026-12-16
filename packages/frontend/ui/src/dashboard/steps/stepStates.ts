@@ -86,3 +86,26 @@ export function advanceTarget<T extends StepLike>({
   const current = indexOfStep(steps, currentStepId);
   return current === -1 ? null : (steps[current + 1] ?? null);
 }
+
+/**
+ * Whether "Schritt hinzufügen" is offered. The server lets everyone add steps
+ * who may write in the Anfrage, also the customer who sent it. The customer is
+ * not offered it: the steps are planned by SYNERGIE.
+ */
+export function offersAddStep({
+  mayEdit,
+  isCustomer,
+  mayWriteAllSteps,
+  mayCreateProjects,
+}: {
+  /** Admin, member with "Schreiben" or the customer who sent the Anfrage. */
+  mayEdit: boolean;
+  isCustomer: boolean;
+  /** "all:*" or "all:steps". */
+  mayWriteAllSteps: boolean;
+  /** "all:*" or "submit:*": may have entered an Anfrage with their own e-mail. */
+  mayCreateProjects: boolean;
+}): boolean {
+  if (mayWriteAllSteps) return true;
+  return mayEdit && (!isCustomer || mayCreateProjects);
+}

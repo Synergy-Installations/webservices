@@ -8,6 +8,7 @@ import {
   useUpdateSubmitMutation,
 } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { useSubmitPage } from "../submits/detail/useSubmitPage";
+import { offersAddStep } from "./stepStates";
 
 /**
  * What the list of steps and the page of one step need: the steps, which one
@@ -26,9 +27,13 @@ export function useStepsPage(submitId: string) {
   const { data: submitResponse } = useGetSubmitQuery(submitId);
   const { data: membersData } = useGetSubmitMembersQuery(submitId);
 
-  // As on the server (canWriteSubmit for steps): admins, "all:steps", members
-  // with "Schreiben" and the customer who sent the Anfrage.
-  const mayAddStep = mayEdit || access.hasRight("all:*", "all:steps");
+  const mayCreateProjects = access.hasRight("all:*", "submit:*");
+  const mayAddStep = offersAddStep({
+    mayEdit,
+    isCustomer,
+    mayWriteAllSteps: access.hasRight("all:*", "all:steps"),
+    mayCreateProjects,
+  });
   const currentStepId = (submitResponse?.data as any)?.currentStepId;
 
   return {
@@ -40,7 +45,7 @@ export function useStepsPage(submitId: string) {
     maySetStep,
     mayAddStep,
     // As on the server: "Projekte anlegen" and may add steps here.
-    mayUseTemplates: mayAddStep && access.hasRight("all:*", "submit:*"),
+    mayUseTemplates: mayAddStep && mayCreateProjects,
     // Same rule as canReadAllSubmitContent(…, "steps") on the server.
     seesAllSteps: access.hasRight("all:*", "all:submits", "all:steps"),
     isLoading: isLoading || stepsQuery.isLoading || access.isLoading,

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { CalendarPlus, MapPin } from "lucide-react";
-import { SubmitSingle } from "@com.synergy/frontend-ui/SubmitSingle";
-import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
+import { SubmitPage } from "../submits/detail/SubmitPage";
+import { buttonClasses, linkClasses } from "../shared/page/classes";
 import {
   useGetSubmitBookingQuery,
   useCancelBookingMutation,
@@ -47,46 +47,42 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
 
   return (
     <>
-      <SubmitSingle
-        params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
-      />
-      <SingleSubmitTabs params={params} />
-
-      <div className="h-full overflow-y-auto p-4">
-        <div className="mx-auto max-w-lg">
-          <div className="mb-3 flex items-center justify-between">
-            <h1 className="text-xl font-bold">Montagetermin</h1>
+      <SubmitPage submitId={submitId}>
+        <div className="max-w-3xl">
+          <div className="mb-4 flex min-h-[44px] flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-gray-900">Montagetermin</h2>
             {isAdmin && (
               <button
                 type="button"
                 onClick={() => setPlanOpen(true)}
-                className="inline-flex items-center gap-1 rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white hover:bg-synergy-light-blue/90"
+                className={buttonClasses("primary")}
               >
-                <CalendarPlus className="h-4 w-4" />
+                <CalendarPlus className="h-5 w-5" aria-hidden="true" />
                 {booking ? "Termin ändern" : "Termin planen"}
               </button>
             )}
           </div>
 
           {isFetching && (
-            <p className="text-sm text-gray-400">Termin wird geladen…</p>
+            <p role="status" className="text-sm text-gray-600">
+              Termin wird geladen…
+            </p>
           )}
 
           {!isFetching && isError && (
-            <p className="text-sm text-red-500">
+            <p role="alert" className="text-sm text-red-700">
               Der Montagetermin konnte nicht geladen werden.
             </p>
           )}
 
           {!isFetching && !isError && !booking && (
-            <p className="text-sm text-gray-500">
+            <p className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-600 shadow-sm sm:p-5">
               Für diese Anfrage ist noch kein Montagetermin geplant.
             </p>
           )}
 
           {booking && (
-            <div className="rounded-xl border border-synergy-light-grey bg-white p-4">
+            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
               <Row
                 label="Zeitraum"
                 value={`${formatDateKey(booking.startDate)} – ${formatDateKey(booking.endDate)}`}
@@ -106,13 +102,16 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
               )}
               {booking.address && (
                 <div className="flex items-start gap-1 py-1 text-sm">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" />
+                  <MapPin
+                    className="mt-0.5 h-4 w-4 shrink-0 text-gray-500"
+                    aria-hidden="true"
+                  />
                   {mapsUrl ? (
                     <a
                       href={mapsUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-synergy-light-blue hover:underline"
+                      className={linkClasses}
                     >
                       {booking.address}
                     </a>
@@ -139,7 +138,7 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                     await cancelBooking(String(booking._id));
                     refetch();
                   }}
-                  className="mt-3 w-full rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                  className={buttonClasses("danger", "mt-3 w-full sm:w-auto")}
                 >
                   Termin stornieren
                 </button>
@@ -147,7 +146,7 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
             </div>
           )}
         </div>
-      </div>
+      </SubmitPage>
 
       {planOpen && (
         <PlanModal
@@ -171,7 +170,7 @@ function formatDateKey(key: string): string {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-2 py-1 text-sm">
-      <span className="text-gray-500">{label}</span>
+      <span className="text-gray-600">{label}</span>
       <span className="text-right font-medium">{value}</span>
     </div>
   );

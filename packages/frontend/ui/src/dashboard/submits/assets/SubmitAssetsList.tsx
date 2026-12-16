@@ -40,7 +40,6 @@ export interface SubmitAssetsListProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 const KIND_ICONS: Record<FileKind, LucideIcon> = {
@@ -234,7 +233,6 @@ export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
     params,
     params: { id: submitId, stepId, vaultId },
     editSubmitToggle,
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -291,7 +289,6 @@ export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
           STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
           STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
           STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
-          STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
         />
       )}
       {error ? (

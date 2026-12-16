@@ -11,13 +11,11 @@ export interface SubmitAssetsProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const SubmitAssets = (props: SubmitAssetsProps) => {
   const {
     params,
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -42,7 +40,6 @@ export const SubmitAssets = (props: SubmitAssetsProps) => {
         params={params}
         editSubmitToggle={isUploading}
         setEditSubmitToggle={setIsUploading}
-        STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
         STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
         STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
         STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}

@@ -70,7 +70,6 @@ export const AnswersForm = ({
         >
           <DefaultFunnel
             questionElementsRaw={stored}
-            STORAGE_ZONE_ACCESS_KEY={undefined}
             config={FORM_CONFIG}
             ui={FORM_UI}
             questionPresentation="scroll"

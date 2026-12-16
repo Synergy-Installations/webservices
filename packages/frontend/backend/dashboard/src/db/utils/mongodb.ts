@@ -35,6 +35,11 @@ export async function dbConnect() {
       .connect(MONGODB_URI as string)
       .then((mongoose) => {
         return mongoose;
+      })
+      .catch((error) => {
+        // Otherwise every later request would get this same failure.
+        cached.promise = null;
+        throw error;
       });
   }
   cached.conn = await cached.promise;

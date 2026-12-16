@@ -4211,7 +4211,7 @@
             },
             "sendingEmail": {
               "label": "Sending confirmation",
-              "description": "We are sending a summary of your request by email."
+              "description": "We are sending you a confirmation by email."
             },
             "preparingAccess": {
               "label": "Preparing access",

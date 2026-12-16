@@ -56,8 +56,8 @@ Im Projekt beim Reiter „Schritte“ stehen alle Schritte untereinander. Ein Ha
 Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen ihn erst, wenn du ihn freigibst.
 
 - Schritt anklicken → „Einstellungen“ → „Bearbeiten“.
-- **Für alle:** „Alle im Projekt“ anklicken → „Speichern“.
-- **Für einzelne Leute:** „Weiteres Mitglied hinzufügen“ → auf „Mitglied hinzufügen“ klicken → Person wählen → „Speichern“. Die Person bekommt eine E-Mail.
+- **Für alle:** „Alle bei dieser Anfrage“ anklicken → „Speichern“.
+- **Für einzelne Leute:** „Nur ausgewählte Personen“ stehen lassen → „Person hinzufügen“ → Person wählen → „Speichern“. Die Person bekommt eine E-Mail.
 - Die Rechte „Lesen“, „Schreiben“ und „Dokumente“ sind schon gesetzt. Das passt für eine Subfirma: Sie kann schreiben und Fotos hochladen, aber den Schritt nicht ändern.
 - Fehlt jemand in der Liste? Zuerst ins Projekt einladen (Punkt 4).
 

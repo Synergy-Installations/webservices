@@ -45,9 +45,10 @@ Im Projekt beim Reiter „Schritte“:
 
 ## 4. Leute ins Projekt holen
 
-- Im Projekt auf „Personen“ → bei „Per E-Mail einladen“ die Adresse eintragen → Rechte anhaken → „Einladen“.
+- Im Projekt auf „Personen“ → „Person einladen“ → Adresse eintragen → Rechte anhaken → „Einladung senden“.
 - „Lesen“ heißt: nur schauen. „Schreiben“ heißt: mitarbeiten. „Rechte zuteilen“ heißt: selbst Leute einladen und Rechte ändern. Das gibst du nur, wem du ganz vertraust.
-- Wer noch kein Konto hat, bekommt einen Link und legt kostenlos eines an. Bis dahin steht dort „Eingeladen, noch nicht angemeldet“. Mit „Erneut senden“ geht die E-Mail noch einmal hinaus.
+- Was jemand darf, steht bei jeder Person dabei, zum Beispiel „kann lesen und schreiben“. Zum Ändern: oben „Bearbeiten“ → bei der Person „Rechte im Detail“ → anhaken → unten „Speichern“.
+- Wer noch kein Konto hat, bekommt einen Link und legt kostenlos eines an. Bis dahin steht dort „Eingeladen, noch nicht angemeldet“. Mit „Einladung erneut senden“ geht die E-Mail noch einmal hinaus.
 - Bittet jemand selbst um Zugang, steht das bei „Alle Anfragen“ oben unter „Anträge auf Zugriff“. Dort klickst du auf „Bestätigen“ oder „Ablehnen“.
 
 ## 5. Schritte freigeben
@@ -62,9 +63,11 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 
 ## 6. Schreiben und Dateien ablegen
 
-- **Nachricht:** Schritt anklicken → „Chat“ → schreiben → „Senden“. Alle anderen Teilnehmer mit Konto bekommen eine E-Mail. Schreibt ein Kunde oder eine Subfirma und niemand aus dem Büro nimmt am Schritt teil, bekommen die Admins die E-Mail.
+- **Nachricht zur Anfrage:** Im Projekt auf „Nachrichten“ → Unterhaltung anklicken → unten schreiben → „Senden“. Ein neues Thema fängst du mit „Neue Unterhaltung“ an. Am Handy kommst du mit „Alle Unterhaltungen“ zurück zur Liste.
+- **Nachricht zu einem Schritt:** Schritt anklicken → „Chat“ → schreiben → „Senden“. Alle anderen Teilnehmer mit Konto bekommen eine E-Mail. Schreibt ein Kunde oder eine Subfirma und niemand aus dem Büro nimmt am Schritt teil, bekommen die Admins die E-Mail.
 - **WhatsApp und Telefon:** Trag das Wichtigste als Nachricht im passenden Schritt nach. Zum Beispiel: „Telefonat mit dem Kunden: Montage erst ab 12. Jänner.“ So findet es später jeder.
-- **Datei im Chat:** Links im Nachrichtenfeld auf das Datei-Zeichen klicken → Datei wählen → kurz etwas dazuschreiben → „Senden“.
+- **Datei in einer Nachricht:** Links neben dem Nachrichtenfeld auf „Anhang“ (die Büroklammer) → Datei wählen → kurz etwas dazuschreiben → „Senden“.
+- **Datei zur Anfrage:** Im Projekt auf „Dokumente“ → Ordner anklicken (oder zuerst „Neuer Ordner“) → „Dateien auswählen“, am Handy „Foto oder Datei auswählen“. Gespeichert wird von allein. Bei jeder Datei stehen „Ansehen“ (bei Fotos und PDFs) und „Herunterladen“.
 - **Datei beim Schritt:** Schritt anklicken → „Dokumente“ → „Bearbeiten“ → Datei in das Feld ziehen → „Speichern“. Es geht jede Dateiart, bis 500 MB pro Datei.
 
 ## 7. Montagetermin planen

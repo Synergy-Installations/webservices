@@ -152,7 +152,6 @@ export type VerificationError = "incorrectCode" | "expiredCode" | "generic";
 
 export interface DefaultFunnelProps {
   questionElementsRaw: any;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
   config: {
     submitFunnel?(
       questionKey: string,
@@ -198,7 +197,6 @@ export interface DefaultFunnelProps {
 export const DefaultFunnel = (props: DefaultFunnelProps) => {
   const {
     questionElementsRaw,
-    STORAGE_ZONE_ACCESS_KEY,
     questionPresentation = "window",
     children,
   } = props;
@@ -1754,9 +1752,6 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                 formKey={formKey}
                                 questionElements={questionElements}
                                 setQuestionElements={setQuestionElements}
-                                STORAGE_ZONE_ACCESS_KEY={
-                                  STORAGE_ZONE_ACCESS_KEY
-                                }
                               />
                             );
                           case "llm-file-extraction":
@@ -1766,9 +1761,6 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                 formKey={formKey}
                                 questionElements={questionElements}
                                 setQuestionElements={setQuestionElements}
-                                STORAGE_ZONE_ACCESS_KEY={
-                                  STORAGE_ZONE_ACCESS_KEY
-                                }
                                 applyFunnelPrefill={applyFunnelPrefill}
                                 removeFunnelPrefill={removeFunnelPrefill}
                                 analysisDisabled={!hasRequiredLegalConsents}

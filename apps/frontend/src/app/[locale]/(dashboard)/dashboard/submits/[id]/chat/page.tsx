@@ -30,12 +30,10 @@ export default function Page({
     <>
       <SubmitSingle
         params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
       />
       <SingleSubmitTabs params={params} />
       <MessageSubmit
         params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
         STORAGE_ZONE_REGION={process.env.STORAGE_ZONE_REGION}
         STORAGE_ZONE_BASE_HOSTNAME={process.env.STORAGE_ZONE_BASE_HOSTNAME}
         STORAGE_ZONE_NAME={process.env.STORAGE_ZONE_NAME}

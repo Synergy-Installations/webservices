@@ -63,7 +63,6 @@ export const StepsListSidecar = (props: StepsListSidecarProps) => {
     <>
       <SubmitSingle
         params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
         stepsListOpen={stepsListOpen}
         setStepsListOpen={setStepsListOpen}
       />

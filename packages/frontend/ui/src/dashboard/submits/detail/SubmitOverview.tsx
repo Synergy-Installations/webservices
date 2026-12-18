@@ -1,0 +1,154 @@
+"use client";
+
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import {
+  ChevronRight,
+  ClipboardList,
+  FileText,
+  FolderOpen,
+  MessageSquare,
+} from "lucide-react";
+import { useGetSubmitMembersQuery } from "@com.synergy/frontend-backend-dashboard/membersApi";
+import { Card } from "../../shared/page/Card";
+import { focusRing, linkClasses } from "../../shared/page/classes";
+import { DetailList } from "../../shared/page/DetailList";
+import { stepParticipants } from "../../steps/stepParticipants";
+import { keyFacts } from "../answers/readAnswers";
+import { getSubmitFormInputValueByUid } from "../submitFilters";
+import { AppointmentCard } from "./AppointmentCard";
+import { ContactCard } from "./ContactCard";
+import { NextStepCard } from "./NextStepCard";
+import { SubmitPage } from "./SubmitPage";
+import { useSubmitPage } from "./useSubmitPage";
+
+const Skeleton = () => (
+  <div role="status" className="grid animate-pulse gap-4 lg:grid-cols-3">
+    <span className="sr-only">Wird geladen…</span>
+    <div className="h-56 rounded-xl bg-gray-200 lg:col-span-2" />
+    <div className="h-56 rounded-xl bg-gray-200" />
+  </div>
+);
+
+/**
+ * „Übersicht“, the first page of an Anfrage: what comes next, whom to ask,
+ * the appointment and what it is about.
+ */
+export const SubmitOverview = ({
+  params: { id },
+}: {
+  params: { id: string };
+}) => {
+  const {
+    submit,
+    steps,
+    progress,
+    isProgressLoading,
+    isOffice,
+    isCustomer,
+    maySetStep,
+  } = useSubmitPage(id);
+  const { data: members } = useGetSubmitMembersQuery(id);
+
+  const answer = (uid: string) => getSubmitFormInputValueByUid(submit, uid);
+  const currentStep = steps?.find(
+    (step) => String(step._id) === progress.currentStepId
+  );
+  const facts = keyFacts(submit);
+
+  return (
+    <SubmitPage submitId={id}>
+      {isProgressLoading ? (
+        <Skeleton />
+      ) : submit ? (
+        // On a phone the cards of both columns are one list, in the order of
+        // what matters most.
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:items-start">
+          <div className="contents lg:col-span-2 lg:flex lg:flex-col lg:gap-4">
+            <NextStepCard
+              submitId={id}
+              progress={progress}
+              participants={stepParticipants(
+                currentStep?.members,
+                members?.data?.users
+              )}
+              isCustomer={isCustomer}
+              maySetStep={maySetStep}
+              className="order-1"
+            />
+            <AppointmentCard submitId={id} className="order-3" />
+            <Card
+              title="Das Wichtigste aus der Anfrage"
+              icon={ClipboardList}
+              className="order-4"
+            >
+              <DetailList rows={facts} />
+              <Link
+                href={`/dashboard/submits/${id}/angaben`}
+                className={`mt-2 inline-flex min-h-[44px] items-center text-sm ${linkClasses}`}
+              >
+                Alle Angaben ansehen
+              </Link>
+            </Card>
+          </div>
+          <div className="contents lg:flex lg:flex-col lg:gap-4">
+            <ContactCard
+              customer={{
+                name: answer("submit-form-name"),
+                phone: answer("submit-form-telephone"),
+                email: submit.emailAddress || answer("submit-form-email"),
+                address: answer("submit-form-textarea-address"),
+              }}
+              isOffice={isOffice}
+              isCustomer={isCustomer}
+              className="order-2"
+            />
+            <Card title="Austausch" icon={FolderOpen} className="order-5">
+              <ul className="-mx-2">
+                {[
+                  {
+                    href: "chats",
+                    icon: MessageSquare,
+                    label: "Nachrichten",
+                    text: "Schreiben und nachlesen",
+                  },
+                  {
+                    href: "vaults",
+                    icon: FileText,
+                    label: "Dokumente",
+                    text: "Pläne, Fotos und Unterlagen",
+                  },
+                ].map(({ href, icon: Icon, label, text }) => (
+                  <li key={href}>
+                    <Link
+                      href={`/dashboard/submits/${id}/${href}`}
+                      className={`flex min-h-[56px] items-center gap-3 rounded-lg px-2 py-2 hover:bg-gray-50 ${focusRing}`}
+                    >
+                      <Icon
+                        className="h-5 w-5 shrink-0 text-gray-500"
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium text-gray-900">
+                          {label}
+                        </span>
+                        <span className="block text-sm text-gray-600">
+                          {text}
+                        </span>
+                      </span>
+                      <ChevronRight
+                        className="h-5 w-5 shrink-0 text-gray-400"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </div>
+        </div>
+      ) : null}
+    </SubmitPage>
+  );
+};
+
+export default SubmitOverview;

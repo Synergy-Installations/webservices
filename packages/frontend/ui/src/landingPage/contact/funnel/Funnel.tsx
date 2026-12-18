@@ -17,7 +17,6 @@ import { debounce } from "@com.synergy/frontend-ui/Debounce";
 import { useDropzone } from "react-dropzone";
 import FileUpload from "./upload/FileUpload";
 import Confetti from "react-dom-confetti";
-import Calendly from "./calendly/Calendly";
 import Range from "./range/Range";
 import { formatLocaleNumberToUniNumber } from "../../../shared/utils/numbers/LocaleNumber";
 import {
@@ -47,7 +46,6 @@ import {
 
 /* eslint-disable-next-line */
 export interface FunnelProps {
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 type SubmitProgressStage =
@@ -107,7 +105,6 @@ function getMontageStartDate(questionElements: any): string | null {
 }
 
 export const Funnel = (props: FunnelProps) => {
-  const { STORAGE_ZONE_ACCESS_KEY } = props;
 
   const messages: any = useMessages();
   const submitProgressT = useTranslations(
@@ -720,11 +717,6 @@ export const Funnel = (props: FunnelProps) => {
           body: JSON.stringify({
             data: questionElements,
             emailAddress: body.to,
-            status: {
-              code: "waiting-for-approval",
-              message: "Anfrage eingegangen, warten auf Genehmigung",
-              color: "LimeGreen",
-            },
           }),
         });
 
@@ -851,7 +843,6 @@ export const Funnel = (props: FunnelProps) => {
     <>
       <DefaultFunnel
         questionElementsRaw={messages.LandingPage.ContactUs.Funnel.questions}
-        STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
         config={{
           submitFunnel: submitFunnel,
           auth: {

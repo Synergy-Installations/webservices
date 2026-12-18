@@ -6,6 +6,7 @@ import { SubmitSingle } from "@com.synergy/frontend-ui/SubmitSingle";
 import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
 import { SubmitAssetsList } from "@com.synergy/frontend-ui/SubmitAssetsList";
 import SumbitMembersRights from "./SumbitMembersRights";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import {
   useGetSubmitQuery,
   useUpdateSubmitMutation,
@@ -17,14 +18,12 @@ export interface SubmitMembersProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const SubmitMembers = (props: SubmitMembersProps) => {
   const {
     params,
     params: { id: submitId },
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -51,11 +50,14 @@ export const SubmitMembers = (props: SubmitMembersProps) => {
     },
   ] = useUpdateSubmitMutation();
 
-  console.log("saveSubmitToggle", saveSubmitToggle);
+  // "Edit" only for who may change the members: the project's admin or
+  // "Rechte zuteilen". An Anfrage is never public, so there is no
+  // visibility to change.
+  const access = useAccess();
+  const mayEdit = access.canManageSubmitMembers(submit?.data);
 
   const debouncedResetSaveEditSubmitToggle = debounce(() => {
     if (saveSubmitToggle && !isUpdateSubmitLoading.membersRights) {
-      console.log("debouncedResetSaveEditSubmitToggle");
       setSaveSubmitToggle(false);
       setEditSubmitToggle(false);
     } else {
@@ -71,17 +73,20 @@ export const SubmitMembers = (props: SubmitMembersProps) => {
     <>
       <SubmitSingle
         params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
       />
       <SingleSubmitTabs
-        SingleStepTabsEdit={{
-          saveStepToggle: saveSubmitToggle,
-          setSaveStepToggle: setSaveSubmitToggle,
-          editStepToggle: editSubmitToggle,
-          setEditStepToggle: setEditSubmitToggle,
-          isUpdateStepLoading: isUpdateSubmitLoading,
-          setIsUpdateStepLoading: setIsUpdateSubmitLoading,
-        }}
+        SingleStepTabsEdit={
+          mayEdit
+            ? {
+                saveStepToggle: saveSubmitToggle,
+                setSaveStepToggle: setSaveSubmitToggle,
+                editStepToggle: editSubmitToggle,
+                setEditStepToggle: setEditSubmitToggle,
+                isUpdateStepLoading: isUpdateSubmitLoading,
+                setIsUpdateStepLoading: setIsUpdateSubmitLoading,
+              }
+            : undefined
+        }
         params={params}
       />
       <SumbitMembersRights

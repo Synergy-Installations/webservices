@@ -4,6 +4,26 @@ This script accepts file PUTs from the browser and forwards them to
 Bunny Storage with the AccessKey header. The token verification means
 only requests minted by your Vercel backend are accepted.
 
+## Who uploads through this script
+
+All browser uploads. The Bunny storage key lives **only** here (Edge
+Script env) — no page or component receives it anymore.
+
+| Upload | Token route | Path prefix | Size cap |
+|---|---|---|---|
+| LLM funnel (document analysis) | `POST /api/storage/generate_presigned_upload_url` | `funnel-uploads/` | 100 MB, converter types only |
+| Contact form, funnel "file-upload" | `POST /api/storage/upload-token` | `user-upload/contact-form/`, `user-upload/funnel/` | 100 MB, any type |
+| Dashboard (steps, chats, project files, vaults) | `POST /api/dashboard/submits/:id/upload-token` (login + `canReadSubmit`) | `user-upload/dashboard/` | 500 MB, any type |
+
+`ALLOWED_ORIGIN` must contain every origin that uploads (at least
+`https://www.synergie.cc` and `https://synergie.cc`). Vercel preview URLs
+and `http://localhost:3000` are blocked unless you add them as well.
+
+Until December 2026 the storage key was passed to the browser as a prop
+(`STORAGE_ZONE_ACCESS_KEY`). After deploying the token flow, **rotate the
+storage zone password** in Bunny and update `BUNNY_STORAGE_ACCESS_KEY` here;
+`STORAGE_ZONE_ACCESS_KEY` can then be deleted from the Vercel env.
+
 ## Why an Edge Script and not a Vercel route
 
 Vercel function body limits (4.5 MB Hobby, 50 MB Pro) make it the wrong

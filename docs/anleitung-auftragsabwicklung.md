@@ -1,0 +1,101 @@
+# So wickelst du einen Auftrag im Dashboard ab
+
+Geh die Anleitung einmal mit einem Test-Projekt von oben nach unten durch.
+Alles in „Anführungszeichen“ steht genau so am Bildschirm.
+
+## 1. Anfrage finden
+
+- Klick im Menü auf „Alle Anfragen“.
+- Oben zeigen Kacheln, wie viele Anfragen bei welchem Schritt stehen. Ein Klick auf eine Kachel zeigt nur diese. „Alle“ zeigt wieder alle.
+- Im Suchfeld darunter suchst du nach Name, E-Mail, Telefon, Adresse oder Projekt.
+- Daneben wählst du eine Leistung („Alle Leistungen“) oder einen Zeitraum („Eingang von“ und „bis“).
+- Ein Klick auf die Karte öffnet das Projekt.
+
+### So ist ein Projekt aufgebaut
+
+- **Oben** steht immer, wie weit das Projekt ist, zum Beispiel „Schritt 3 von 11: Angebot“. Mit „Alle Anfragen“ ganz oben kommst du zurück.
+- **„Übersicht“** ist die erste Seite: was als Nächstes kommt, die Kontaktdaten zum Anklicken, der Montagetermin und das Wichtigste aus der Anfrage.
+- **Die Reiter daneben:** „Schritte“, „Nachrichten“, „Dokumente“, „Termin“ und „Personen“. Am Handy wischst du sie zur Seite.
+- **Alle Antworten aus dem Fragebogen:** „Übersicht“ → „Alle Angaben ansehen“. Zum Ändern klickst du dort auf „Bearbeiten“ und danach auf „Speichern“.
+- **Projekt umbenennen:** rechts oben „Mehr“ (am Handy die drei Punkte) → „Titel ändern“.
+- **Der Kunde** sieht statt der Nummer fünf Abschnitte: „Anfrage“, „Angebot“, „Planung“, „Montage“, „Abschluss“. Dazu steht bei ihm, ob er etwas tun muss und wie er euch erreicht.
+
+## 2. Anfrage selbst eintragen
+
+Für alles, was per WhatsApp, per E-Mail, per Telefon oder persönlich kommt.
+
+- „Alle Anfragen“ → „Neue Anfrage“ → ausfüllen → „Anlegen“.
+- **Schneller geht es mit Claude:** Kopier die Nachricht aus WhatsApp oder der E-Mail und füg sie ganz oben bei „Nachricht einfügen“ ein. Mehrere Nachrichten fügst du einfach untereinander ein. Dann klick auf „Formular ausfüllen“. Claude trägt ein, was darin steht. Schau alles durch, vor allem die E-Mail-Adresse. Gespeichert wird erst mit „Anlegen“. Klappt es einmal nicht, füllst du das Formular von Hand aus.
+- Ein Name oder ein Projektname reicht. Für den Montagetermin brauchst du später auch die Adresse.
+- Hak die „Leistungen“ an. Darunter steht, welche Schritte gleich mit angelegt werden. Hakst du nichts an, wählst du danach selbst eine Vorlage.
+- Trägst du die E-Mail-Adresse ein, sieht der Kunde die Anfrage, sobald er sich damit anmeldet. Auch deine Notiz.
+- Mit „Kunden einladen“ bekommt er gleich eine E-Mail mit dem Link.
+
+## 3. Schritte anlegen und weiterschalten
+
+Im Projekt beim Reiter „Schritte“ stehen alle Schritte untereinander. Ein Haken heißt „Erledigt“, hervorgehoben ist, was gerade läuft, grau ist, was noch kommt. Sind schon drei oder mehr Schritte erledigt, zeigt sie dir „… erledigte Schritte anzeigen“.
+
+- **Weiterschalten:** Ist der Schritt fertig, klick bei ihm auf „Erledigt, weiter zu: …“ und dann auf „Ja, weiter“. Das ist der Stand des Auftrags. Alle im Projekt sehen ihn, auch der Kunde. Eine E-Mail geht dabei nicht hinaus.
+- **Zu einem anderen Schritt springen:** beim richtigen Schritt auf „Mehr“ (am Handy die drei Punkte) → „Als aktuellen Schritt setzen“. Soll gerade gar kein Schritt laufen, klick beim aktuellen Schritt auf „Mehr“ → „Markierung ‚Läuft gerade‘ entfernen“.
+- **Von selbst:** Eine neue Anfrage aus dem Fragebogen hat gleich alle Schritte, von „Anfragebearbeitung“ bis „Abgeschlossen“. In den Schritten steht, was zu tun ist. Das ist nur ein Vorschlag: Du kannst Schritte ändern, löschen und dazugeben.
+- **Aus einer Vorlage:** Hat das Projekt noch keine Schritte, klick auf „Vorlage verwenden“. Bei der passenden steht „Empfohlen“. Klick dort auf „Schritte anlegen“.
+- **Fehlende ergänzen:** Klick unter den Schritten auf „Mit Vorlage vergleichen“. Du siehst, welche Schritte fehlen, und ergänzt sie mit einem Klick. Doppelt wird nichts angelegt.
+- **Eigener Schritt:** Unter den Schritten auf „Schritt hinzufügen“ → Namen eintippen → „Schritt anlegen“. Der Kunde sieht diesen Knopf nicht.
+- **Schritt ändern:** Schritt anklicken → bei „Beschreibung“ auf „Bearbeiten“ → Name oder Text ändern → „Speichern“. Mit „Abbrechen“ gehst du zurück, ohne zu speichern.
+- **Schritt löschen:** Schritt anklicken → „Einstellungen“ → ganz unten „Schritt löschen“.
+
+## 4. Leute ins Projekt holen
+
+- Im Projekt auf „Personen“ → bei „Per E-Mail einladen“ die Adresse eintragen → Rechte anhaken → „Einladen“.
+- „Lesen“ heißt: nur schauen. „Schreiben“ heißt: mitarbeiten. „Rechte zuteilen“ heißt: selbst Leute einladen und Rechte ändern. Das gibst du nur, wem du ganz vertraust.
+- Wer noch kein Konto hat, bekommt einen Link und legt kostenlos eines an. Bis dahin steht dort „Eingeladen, noch nicht angemeldet“. Mit „Erneut senden“ geht die E-Mail noch einmal hinaus.
+- Bittet jemand selbst um Zugang, steht das bei „Alle Anfragen“ oben unter „Anträge auf Zugriff“. Dort klickst du auf „Bestätigen“ oder „Ablehnen“.
+
+## 5. Schritte freigeben
+
+Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen ihn erst, wenn du ihn freigibst.
+
+- Schritt anklicken → „Einstellungen“ → „Bearbeiten“.
+- **Für alle:** „Alle bei dieser Anfrage“ anklicken → „Speichern“.
+- **Für einzelne Leute:** „Nur ausgewählte Personen“ stehen lassen → „Person hinzufügen“ → Person wählen → „Speichern“. Die Person bekommt eine E-Mail.
+- Die Rechte „Lesen“, „Schreiben“ und „Dokumente“ sind schon gesetzt. Das passt für eine Subfirma: Sie kann schreiben und Fotos hochladen, aber den Schritt nicht ändern.
+- Fehlt jemand in der Liste? Zuerst ins Projekt einladen (Punkt 4).
+
+## 6. Schreiben und Dateien ablegen
+
+- **Nachricht:** Schritt anklicken → „Chat“ → schreiben → „Senden“. Alle anderen Teilnehmer mit Konto bekommen eine E-Mail. Schreibt ein Kunde oder eine Subfirma und niemand aus dem Büro nimmt am Schritt teil, bekommen die Admins die E-Mail.
+- **WhatsApp und Telefon:** Trag das Wichtigste als Nachricht im passenden Schritt nach. Zum Beispiel: „Telefonat mit dem Kunden: Montage erst ab 12. Jänner.“ So findet es später jeder.
+- **Datei im Chat:** Links im Nachrichtenfeld auf das Datei-Zeichen klicken → Datei wählen → kurz etwas dazuschreiben → „Senden“.
+- **Datei beim Schritt:** Schritt anklicken → „Dokumente“ → „Bearbeiten“ → Datei in das Feld ziehen → „Speichern“. Es geht jede Dateiart, bis 500 MB pro Datei.
+
+## 7. Montagetermin planen
+
+- Im Projekt auf „Termin“ → „Termin planen“.
+- Eine Montagefirma wählen oder „Automatisch“ stehen lassen.
+- Auf einen Tag klicken. **Achtung:** Damit ist der Termin sofort gebucht. Es kommt keine Rückfrage.
+- Später gehen „Termin ändern“ und „Termin stornieren“.
+- Fehlt die Adresse? „Übersicht“ → „Alle Angaben ansehen“ → „Bearbeiten“ → bei „Projektadresse“ eintragen → „Speichern“.
+- Alle Termine zusammen siehst du im Menü unter „Montagekalender“.
+
+## 8. Wer sieht was?
+
+|                                                | Kunde            | Subfirma         |
+| ---------------------------------------------- | ---------------- | ---------------- |
+| Andere Projekte                                | nein             | nein             |
+| Name, Adresse, Telefon, Fragebogen, Notiz      | ja               | ja               |
+| Aktueller Schritt und Montagetermin            | ja               | ja               |
+| Schritte mit Text, Chat und Dateien            | nur freigegebene | nur freigegebene |
+| Wer bei „Personen“ steht, mit E-Mail-Adresse   | ja               | ja               |
+
+Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den du nicht freigibst.
+
+## Was noch nicht geht
+
+- Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
+- Gesendete Nachrichten kannst du nicht mehr ändern oder löschen.
+- Schritte kannst du nicht verschieben.
+- Vorlagen kannst du nicht selbst ändern. Das macht dein Entwickler.
+- Der Kunde bekommt keine E-Mail, wenn ein Schritt weitergeht oder ein Montagetermin gebucht wird.
+- Die Aufgaben in den Schritten sind nur Text, du kannst sie nicht abhaken. Erinnerungen und eine Materialliste gibt es nicht.
+- Angebote und Rechnungen schreibst du wie bisher. Du kannst sie als Datei ablegen.
+- Was du bei „Neue Anfrage“ eingetragen hast, änderst du später nur über den Fragebogen („Alle Angaben ansehen“ → „Bearbeiten“).

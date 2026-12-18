@@ -64,7 +64,6 @@ export const VaultsList = (props: VaultsListProps) => {
     });
   };
 
-  console.log("New vault:", newVault);
 
   if (error) {
     return (
@@ -81,7 +80,7 @@ export const VaultsList = (props: VaultsListProps) => {
 
   return (
     <div
-      className={`flex flex-col gap-2 pt-0 p-4 overflow-y-scroll h-full ${className}`}
+      className={`flex flex-col gap-2 p-4 overflow-y-scroll h-full ${className}`}
     >
       {isGetStepsLoading ? (
         <div className="flex flex-col gap-2 animate-pulse">
@@ -140,7 +139,7 @@ export const VaultsList = (props: VaultsListProps) => {
             type="text"
             id="voice-search"
             className="bg-white p-0 !text-lg !font-bold group-hover:bg-synergy-light-grey transition-colors duration-200 border-none text-sm focus:ring-0 block w-full placeholder:text-lg placeholder:font-bold"
-            placeholder="Title"
+            placeholder="Titel"
             required
             value={newVault.title}
             onChange={(e) =>
@@ -150,7 +149,6 @@ export const VaultsList = (props: VaultsListProps) => {
               if (e.key === "Enter") {
                 e.preventDefault();
                 createNewVault();
-                console.log("Step submitted:", newVault);
               }
             }}
           />
@@ -167,7 +165,7 @@ export const VaultsList = (props: VaultsListProps) => {
               type="text"
               id="voice-search"
               className="bg-white p-0 group-hover:bg-synergy-light-grey transition-colors duration-200 border-none text-sm focus:ring-0 block w-full"
-              placeholder="status message"
+              placeholder="Statustext (optional)"
               value={newStep.status?.message}
               onChange={(e) =>
                 setNewStep({
@@ -184,7 +182,6 @@ export const VaultsList = (props: VaultsListProps) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
                   createNewStep();
-                  console.log("Step submitted:", newStep);
                 }
               }}
             />
@@ -194,7 +191,6 @@ export const VaultsList = (props: VaultsListProps) => {
           onClick={(e) => {
             e.preventDefault;
             createNewVault();
-            console.log("Step submitted:", newVault);
           }}
           className="inline-flex items-center h-min gap-1 w-max px-4 py-2 rounded-lg text-gray-100 hover:text-white disabled:hover:text-gray-100 disabled:cursor-not-allowed bg-synergy-light-blue dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
           disabled={isAddStepLoading || newVault.title === ""}

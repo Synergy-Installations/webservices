@@ -10,6 +10,14 @@ import {
   GetStepInterface,
 } from "@com.synergy/frontend-backend-dashboard/step";
 
+/** Answer of POST …/step-templates (see api/dashboard/_stepTemplates.ts). */
+export interface ApplyStepTemplatesResult {
+  /** The new steps, in the order of the work. */
+  created: { _id: string; title: string }[];
+  /** The new current step, if the Anfrage had none; else null. */
+  currentStepId: string | null;
+}
+
 // type MessageResponse = { success: boolean; data: MessageInterface[] };
 // On modifications, we only send the modified message back as an object
 // type MessageResponseMod = { success: boolean; data: MessageInterface };
@@ -77,7 +85,43 @@ export const stepApi = api.injectEndpoints({
           body: body,
         };
       },
-      invalidatesTags: (post) => [{ type: "Steps", id: post?._id }],
+      // The title of the current step is the status of the Anfrage.
+      invalidatesTags: (post) => [{ type: "Steps", id: post?._id }, "Submits"],
+    }),
+    /**
+     * Deletes a step with its chat (admin or "Rechte zuteilen" on the step).
+     * The Anfragen reload too: it may have been the current step.
+     */
+    deleteStep: build.mutation<
+      { success: boolean; data: { _id: string; deletedMessages: number } },
+      { submitId: string; stepId: string }
+    >({
+      // Errors here are answers (403/404), not flakiness — never retry.
+      extraOptions: { maxRetries: 0 },
+      query: ({ submitId, stepId }) => ({
+        url: `dashboard/submits/${submitId}/steps/${stepId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: [{ type: "Steps", id: "LIST" }, "Submits"],
+    }),
+    /**
+     * Creates the chosen steps of the Vorlage (keys of STEP_KEYS) that an
+     * Anfrage does not have yet; the first becomes current if none is
+     * (admins and "Projekte anlegen"). The Anfragen reload too, for the new
+     * status.
+     */
+    applyStepTemplates: build.mutation<
+      { success: boolean; data: ApplyStepTemplatesResult },
+      { submitId: string; stepKeys: string[] }
+    >({
+      // A 400/403 is an answer, and a retry could create the steps twice.
+      extraOptions: { maxRetries: 0 },
+      query: ({ submitId, stepKeys }) => ({
+        url: `dashboard/submits/${submitId}/step-templates`,
+        method: "POST",
+        body: { stepKeys },
+      }),
+      invalidatesTags: [{ type: "Steps", id: "LIST" }, "Submits"],
     }),
     //     deleteItem: build.mutation<{ success: boolean; id: number }, number>({
     //       query(id) {
@@ -99,6 +143,8 @@ export const {
   useAddStepMutation,
   useGetStepQuery,
   useUpdateStepMutation,
+  useDeleteStepMutation,
+  useApplyStepTemplatesMutation,
   // useAddMessageMutation,
   // useGetMessagesQuery,
   // useGetSubmitsQuery,

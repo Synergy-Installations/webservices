@@ -3,8 +3,11 @@ import { useEffect, useState } from "react";
 import { IsUpdateStepLoadingState } from "../StepSubmit";
 import { debounce } from "../../../shared/utils/debounce/Debounce";
 import StepsListSidecar from "../layout/StepsListSidecar";
-import SingleStepTabs from "../tabs/SingleStepTabs";
+import { StepEditBar } from "../StepEditBar";
 import StepSettings from "./StepSettings";
+import StepDelete from "./StepDelete";
+import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 
 /* eslint-disable-next-line */
 export interface StepSubmitSettingsProps {
@@ -16,17 +19,22 @@ export const StepSubmitSettings = (props: StepSubmitSettingsProps) => {
 
   const [saveStepToggle, setSaveStepToggle] = useState<boolean>(false);
   const [editStepToggle, setEditStepToggle] = useState<boolean>(false);
-  const [stepsListOpen, setStepsListOpen] = useState(false);
   const [isUpdateStepLoading, setIsUpdateStepLoading] =
     useState<IsUpdateStepLoadingState>({
       membersRights: false,
     });
 
-  console.log("saveStepToggle", saveStepToggle);
+  // This page only edits who sees the step: "Edit" only for who may change
+  // that (the project's admin or "Rechte zuteilen" on the step).
+  const access = useAccess();
+  const { data: step } = useGetStepQuery({
+    submitId: params.id,
+    stepId: params.stepId,
+  });
+  const mayEdit = access.canManageContentAccess(step?.data?.step, "steps");
 
   const debouncedResetSaveEditStepToggle = debounce(() => {
     if (saveStepToggle && !isUpdateStepLoading.membersRights) {
-      console.log("debouncedResetSaveEditStepToggle");
       setSaveStepToggle(false);
       setEditStepToggle(false);
     } else {
@@ -39,36 +47,33 @@ export const StepSubmitSettings = (props: StepSubmitSettingsProps) => {
   }, [isUpdateStepLoading]);
 
   return (
-    <>
-      <StepsListSidecar
+    <StepsListSidecar params={params}>
+      <StepEditBar
         params={params}
-        stepsListOpen={stepsListOpen}
-        setStepsListOpen={setStepsListOpen}
-      >
-        <div className="w-full border-l border-gray-200">
-          <SingleStepTabs
-            params={params}
-            SingleStepTabsEdit={{
-              saveStepToggle: saveStepToggle,
-              setSaveStepToggle: setSaveStepToggle,
-              editStepToggle: editStepToggle,
-              setEditStepToggle: setEditStepToggle,
-              isUpdateStepLoading: isUpdateStepLoading,
-              setIsUpdateStepLoading: setIsUpdateStepLoading,
-            }}
-          />
-          <StepSettings
-            params={params}
-            saveStepToggle={saveStepToggle}
-            setSaveStepToggle={setSaveStepToggle}
-            editStepToggle={editStepToggle}
-            setEditStepToggle={setEditStepToggle}
-            isUpdateStepLoading={isUpdateStepLoading}
-            setIsUpdateStepLoading={setIsUpdateStepLoading}
-          />
-        </div>
-      </StepsListSidecar>
-    </>
+        part="assignRights"
+        isEditing={editStepToggle}
+        setIsEditing={setEditStepToggle}
+        onSave={() => setSaveStepToggle(true)}
+        isSaving={isUpdateStepLoading.membersRights}
+      />
+      <StepSettings
+        params={params}
+        saveStepToggle={saveStepToggle}
+        setSaveStepToggle={setSaveStepToggle}
+        editStepToggle={editStepToggle}
+        setEditStepToggle={setEditStepToggle}
+        isUpdateStepLoading={isUpdateStepLoading}
+        setIsUpdateStepLoading={setIsUpdateStepLoading}
+      />
+      {/* Deleting needs the same right as changing who sees the step. */}
+      {mayEdit && (
+        <StepDelete
+          submitId={params.id}
+          stepId={params.stepId}
+          title={step?.data?.step?.title}
+        />
+      )}
+    </StepsListSidecar>
   );
 };
 

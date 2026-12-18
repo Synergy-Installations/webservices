@@ -1,0 +1,100 @@
+/**
+ * The overview on /dashboard as cards: the Anfragen grouped by their status
+ * (the current step) — pure, so it can be tested without React.
+ */
+import { templateStepPosition } from "@com.synergy/frontend-backend-dashboard/templateMatching";
+import {
+  getSubmitCreatedAt,
+  getSubmitStatusFilterKey,
+  getSubmitStatusView,
+} from "./submitFilters";
+
+/** Cards per status group before "Alle anzeigen". */
+export const GROUP_PREVIEW_COUNT = 6;
+
+export interface StatusGroup<T> {
+  /** Filter key (see getSubmitStatusFilterKey). */
+  key: string;
+  label: string;
+  color: string;
+  /** "none": Anfragen without a current step. */
+  source: "step" | "none";
+  /** Newest first. */
+  submits: T[];
+}
+
+/** Step titles that mean the work is over; their group comes last. */
+const DONE_PATTERN =
+  /\b(abgeschlossen|fertig|erledigt|beendet|storniert|abgesagt|archiv)/i;
+
+export const isDoneStatusLabel = (label: string): boolean =>
+  DONE_PATTERN.test(label);
+
+type GroupName = Pick<StatusGroup<unknown>, "label" | "source">;
+
+/**
+ * Order of the groups: Anfragen without a current step first (nobody works
+ * on them yet), then the steps of the templates in the order of the work,
+ * own steps by name, finished ones last.
+ */
+const groupRank = ({ label, source }: GroupName): number => {
+  if (source === "none") return -1;
+  if (isDoneStatusLabel(label)) return Infinity;
+  return templateStepPosition(label) ?? Number.MAX_SAFE_INTEGER;
+};
+
+const compareGroups = (a: GroupName, b: GroupName): number => {
+  const [first, second] = [groupRank(a), groupRank(b)];
+  return first === second
+    ? a.label.localeCompare(b.label, "de")
+    : first - second;
+};
+
+/** Newest first; Anfragen without a date at the end. */
+export const sortNewestFirst = <T>(submits: T[]): T[] =>
+  submits
+    .map((submit, index) => ({
+      submit,
+      index,
+      time: getSubmitCreatedAt(submit)?.getTime() ?? -Infinity,
+    }))
+    .sort((a, b) => b.time - a.time || a.index - b.index)
+    .map(({ submit }) => submit);
+
+/** The Anfragen grouped by status, in the order of the overview. */
+export const groupSubmitsByStatus = <T>(submits: T[]): StatusGroup<T>[] => {
+  const groups = new Map<string, StatusGroup<T>>();
+  for (const submit of sortNewestFirst(submits)) {
+    const key = getSubmitStatusFilterKey(submit);
+    const existing = groups.get(key);
+    if (existing) {
+      existing.submits.push(submit);
+      continue;
+    }
+    const view = getSubmitStatusView(submit);
+    groups.set(key, {
+      key,
+      label: view.label,
+      color: view.color,
+      source: view.source,
+      submits: [submit],
+    });
+  }
+  return Array.from(groups.values()).sort(compareGroups);
+};
+
+/** "1 Anfrage", "3 Anfragen" */
+export const countLabel = (count: number): string =>
+  count === 1 ? "1 Anfrage" : `${count} Anfragen`;
+
+/** "Eingang 10.12.2026"; empty without a date. */
+export const receivedLabel = (submit: unknown): string => {
+  const date = getSubmitCreatedAt(submit);
+  return date
+    ? `Eingang ${new Intl.DateTimeFormat("de-AT", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      }).format(date)}`
+    : "";
+};

@@ -13,6 +13,11 @@ import { useUser } from "@clerk/nextjs";
 import { Tooltip } from "flowbite-react";
 import FileUpload from "../shared/file-upload/FileUpload";
 import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
+import { useGetChatQuery } from "@com.synergy/frontend-backend-dashboard/chatApi";
+import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
+import type { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
 import SubmitSingle from "../submits/SubmitSingle";
 import SingleSubmitTabs from "../submits/tabs/SingleSubmitTabs";
 
@@ -26,14 +31,12 @@ export interface MessageSubmitProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const MessageSubmit = (props: MessageSubmitProps) => {
   const {
     style,
     params,
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -56,6 +59,29 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
 
   const user = useUser();
 
+  // Writing needs "Schreiben", attaching files also "Dokumente" — the
+  // server checks the same. While the rights load, the form stays.
+  const access = useAccess();
+  // Same order as the API: a chat id wins over a step id.
+  const { data: step } = useGetStepQuery(
+    { submitId, stepId: stepId ?? "" },
+    { skip: !stepId || !!chatId }
+  );
+  const { data: chat } = useGetChatQuery(
+    { submitId, chatId: chatId ?? "" },
+    { skip: !chatId }
+  );
+  const { data: submit } = useGetSubmitQuery(submitId);
+  const place = chatId ? chat?.data?.chat : step?.data?.step;
+  const capabilities = access.contentCapabilities(
+    place as ContentAccessShape | undefined,
+    "messages",
+    submit?.data
+  );
+  const isRightsLoading = access.isLoading || !place;
+  const mayWrite = isRightsLoading || capabilities.messages;
+  const mayUpload = isRightsLoading || capabilities.documents;
+
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -65,14 +91,15 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
     }
   }, [messages]);
 
+  // Only set chatId on chat pages: `new Types.ObjectId(undefined)` is a
+  // random id, which sent step messages to a chat that does not exist.
   const [newMessage, setNewMessage] = useState<Partial<MessageInterface>>({
     submitId: new Types.ObjectId(submitId),
-    chatId: new Types.ObjectId(chatId),
+    ...(chatId && { chatId: new Types.ObjectId(chatId) }),
     ...(stepId && { stepId: new Types.ObjectId(stepId) }),
     message: "",
     assets: [],
   });
-  console.log(newMessage);
 
   const createNewMessage = () => {
     addMessage({
@@ -80,7 +107,9 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
       ...(stepId && {
         stepId: newMessage.stepId || new Types.ObjectId(stepId),
       }),
-      chatId: newMessage.chatId || new Types.ObjectId(chatId),
+      ...(chatId && {
+        chatId: newMessage.chatId || new Types.ObjectId(chatId),
+      }),
       message: newMessage.message,
       assets: newMessage.assets,
     });
@@ -149,7 +178,8 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
                   <div className="flex flex-col w-full leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-e-xl rounded-es-xl dark:bg-gray-700">
                     <div className="flex items-center space-x-2 rtl:space-x-reverse">
                       <span className="text-sm font-semibold text-gray-900 dark:text-white">
-                        {message.sentByUserId?.firstName || "Unbekannter User"}{" "}
+                        {message.sentByUserId?.firstName ||
+                          "Unbekannter Benutzer"}{" "}
                         {message.sentByUserId?.lastName}
                       </span>
                       <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
@@ -333,8 +363,15 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
         </div>
       </div>
 
+      {!mayWrite && (
+        <p
+          className={`text-sm text-gray-500 dark:text-gray-400 text-center p-4 pt-1 ${style?.addMessageFormClassName}`}
+        >
+          Hier schreiben nur Teilnehmer mit dem Recht „Schreiben“.
+        </p>
+      )}
       <form
-        className={`flex flex-col items-center gap-2 p-4 pt-1 ${style?.addMessageFormClassName}`}
+        className={`flex flex-col items-center gap-2 p-4 pt-1 ${style?.addMessageFormClassName} ${mayWrite ? "" : "hidden"}`}
       >
         {addMessageError && (
           <span className="text-red-500 max-w-xl w-full text-left">
@@ -451,14 +488,13 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
                     STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
                     STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
                     STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
-                    STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
                   />
                 </div>
               }
             >
               <button
                 type="button"
-                className="absolute inset-y-0 start-0 flex items-center ps-3"
+                className={`absolute inset-y-0 start-0 items-center ps-3 ${mayUpload ? "flex" : "hidden"}`}
               >
                 <svg
                   className="w-5 h-5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
@@ -523,8 +559,8 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
               console.log("Message submitted:", newMessage);
             }}
             disabled={isLoading || newMessage.message === ""}
-            title="Send message"
-            aria-label="Send message"
+            title="Nachricht senden"
+            aria-label="Nachricht senden"
             aria-describedby="message-input"
             aria-controls="message-input"
           >

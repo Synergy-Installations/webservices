@@ -12,6 +12,9 @@ import {
   StepInterface,
 } from "@com.synergy/frontend-backend-dashboard/step";
 import FileUpload from "../../shared/file-upload/FileUpload";
+import { FileText } from "lucide-react";
+import { EmptyState } from "../../shared/page/EmptyState";
+import { focusRing } from "../../shared/page/classes";
 
 /* eslint-disable-next-line */
 export interface StepAssetsListProps {
@@ -27,7 +30,6 @@ export interface StepAssetsListProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const StepAssetsList = (props: StepAssetsListProps) => {
@@ -40,7 +42,6 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
     setEditStepToggle,
     isUpdateStepLoading,
     setIsUpdateStepLoading,
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -71,7 +72,6 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
   });
 
   useEffect(() => {
-    console.log("editStepEffect", editStep);
     setEditStep({
       ...editStep,
       _id: new Types.ObjectId(stepId).toString(),
@@ -87,18 +87,8 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
     });
   }, [step]);
 
-  console.log(
-    "editStep",
-    step?.data.step,
-    editStep,
-    "loading?",
-    isUpdateStepMutationLoading,
-    isUpdateStepLoading
-  );
-
   useEffect(() => {
     if (saveStepToggle) {
-      console.log("saveStepToggle", editStep);
       // Set the loading state at the beginning in order to make sure we are handling the loading state
       // correctly in StepSingle in case other loading states from isUpdateStepLoading are false (due to no change)
       setIsUpdateStepLoading({
@@ -129,7 +119,7 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
   }, [isUpdateStepMutationLoading]);
 
   return (
-    <div className="overflow-y-auto h-full pb-48 grid gap-2">
+    <div className="grid gap-2">
       {editStepToggle && (
         <FileUpload
           submitId={submitId}
@@ -155,10 +145,26 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
           STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
           STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
           STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
-          STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
         />
       )}
-      <div className="relative flex flex-col w-full px-2 gap-2">
+      {!editStepToggle &&
+        !isGetStepLoading &&
+        (error ? (
+          <p role="alert" className="text-red-700">
+            Die Dokumente konnten nicht geladen werden. Bitte laden Sie die
+            Seite neu.
+          </p>
+        ) : !step?.data?.step?.assets?.length ? (
+          <EmptyState icon={FileText} title="Noch keine Dokumente">
+            Fotos, Pläne und andere Dateien zu diesem Schritt stehen hier.
+          </EmptyState>
+        ) : null)}
+      {isGetStepLoading && (
+        <div role="status" className="h-14 animate-pulse rounded-lg bg-gray-200">
+          <span className="sr-only">Dokumente werden geladen…</span>
+        </div>
+      )}
+      <div className="relative flex flex-col w-full gap-2">
         {!editStepToggle &&
           step?.data?.step?.assets?.map((file, index: number) => (
             <div
@@ -170,13 +176,15 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
                   className={`text-sm ${file.status === "error" ? "text-red-600 dark:text-red-500" : file.status === "warning" ? "text-orange-600 dark:text-orange-500" : "text-green-600 dark:text-green-500"} `}
                 >
                   {file.status === "uploading"
-                    ? "Uploading..."
+                    ? "Wird hochgeladen…"
                     : file.status === "uploaded"
-                      ? "Uploaded"
-                      : file.status === "error" && "Error"}
+                      ? "Hochgeladen"
+                      : file.status === "error" && "Fehler beim Hochladen"}
                 </p>
                 <button
-                  className=""
+                  type="button"
+                  aria-label={`„${file.name}“ herunterladen`}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-gray-100 ${focusRing}`}
                   onClick={() => {
                     fetch(
                       `https://${STORAGE_ZONE_NAME}.b-cdn.net${file.filePath}`,

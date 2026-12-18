@@ -36,6 +36,11 @@ import {
   sendInvitation,
 } from "../../_invitations";
 import { autoApplyStepTemplates } from "../../_stepTemplates";
+import { resolveDefaultMembers } from "../../_defaultMembers";
+import {
+  companyContentMembers,
+  withDefaultMembers,
+} from "@com.synergy/frontend-backend-dashboard/defaultMembers";
 
 type Params = { params: { locale?: string } };
 
@@ -44,7 +49,8 @@ type Params = { params: { locale?: string } };
  * in person): admins and "Projekte anlegen" only. What the office typed goes
  * into `submit.manual`; the e-mail address, if any, into `emailAddress`
  * like in the funnel. Whoever enters it takes part with all rights
- * (MANUAL_CREATOR_RIGHTS), so they can open it and invite people. It gets
+ * (MANUAL_CREATOR_RIGHTS), so they can open it and invite people, and so
+ * do the company it goes to and the customer (defaultMembers). It gets
  * the steps of the templates that fit the chosen services. With
  * "Kunden einladen" the customer gets an invitation like at „Personen“;
  * without it no mail goes out. Answers 201 with the new id; a problem with
@@ -81,13 +87,24 @@ export async function POST(req: NextRequest, { params }: Params) {
       emailAddress?: string | null;
     }>();
 
-    const members = addMemberRights(
-      [],
-      {
-        userUid: ctx.dbUserId,
-        userAuthId: ctx.userId,
-        rights: [...MANUAL_CREATOR_RIGHTS],
-      },
+    // The creator, the company it goes to (SYNERGIE Montagen) and, with an
+    // e-mail address, the customer take part. No mail goes out for that;
+    // only "Kunden einladen" sends one (below).
+    const people = await resolveDefaultMembers({
+      emailAddress: input.email,
+      submit: { data: input.data },
+    });
+    const members = withDefaultMembers(
+      addMemberRights(
+        [],
+        {
+          userUid: ctx.dbUserId,
+          userAuthId: ctx.userId,
+          rights: [...MANUAL_CREATOR_RIGHTS],
+        },
+        now
+      ),
+      people,
       now
     );
     const manual = buildManualEntry(input, {
@@ -112,7 +129,13 @@ export async function POST(req: NextRequest, { params }: Params) {
     );
     await autoApplyStepTemplates({
       submit: { _id: submitId, data: input.data, manual },
-      members: creatorAsMember(ctx, { members }),
+      // The creator and the company (once, if the creator is its user).
+      members: [
+        ...creatorAsMember(ctx, { members }),
+        ...companyContentMembers(people.companies, now).filter(
+          (company) => company.userUid !== ctx.dbUserId
+        ),
+      ],
       actor: ctx,
     });
 

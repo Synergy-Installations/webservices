@@ -12,7 +12,7 @@ export const SubmitPage = ({
   submitId: string;
   children: React.ReactNode;
 }) => (
-  <div className="h-full overflow-y-auto bg-gray-50">
+  <div className="relative h-full overflow-y-auto bg-gray-50">
     <SubmitSingle params={{ id: submitId }} />
     <div className="sticky top-14 z-20">
       <SingleSubmitTabs params={{ id: submitId }} />

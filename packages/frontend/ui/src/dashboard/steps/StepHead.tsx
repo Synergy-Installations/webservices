@@ -1,15 +1,18 @@
 "use client";
 
 import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
-import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import {
+  Link,
+  useRouter,
+} from "@com.synergy/frontend-shared-internationalization/routing";
 import { ChevronLeft } from "lucide-react";
 import { focusRing } from "../shared/page/classes";
 import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
 import { stepText } from "../submits/detail/stepTexts";
-import { CurrentStepControl } from "./CurrentStepControl";
+import { StepMenu } from "./StepMenu";
 import { stepParticipants } from "./stepParticipants";
 import { STEP_STATE_LABELS, StepState, stepStates } from "./stepStates";
-import { useSetCurrentStep, useStepsPage } from "./useStepsPage";
+import { useDeleteStep, useSetCurrentStep, useStepsPage } from "./useStepsPage";
 
 const TONES: Record<StepState, StatusTone> = {
   done: "success",
@@ -29,9 +32,17 @@ export const StepHead = ({
   params: { id: string; stepId: string };
   compact?: boolean;
 }) => {
-  const { steps, currentStepId, people, isCustomer, maySetStep } =
-    useStepsPage(submitId);
+  const router = useRouter();
+  const {
+    steps,
+    currentStepId,
+    people,
+    isCustomer,
+    maySetStep,
+    mayDeleteStep,
+  } = useStepsPage(submitId);
   const change = useSetCurrentStep(submitId);
+  const removal = useDeleteStep(submitId);
   const { data } = useGetStepQuery({ submitId, stepId });
 
   const index = steps.findIndex((step) => String(step._id) === stepId);
@@ -40,6 +51,12 @@ export const StepHead = ({
   const title = String(step?.title ?? "").trim();
   const text = stepText(title);
   const message = String(step?.status?.message ?? "").trim();
+  const mayDelete = !!step && mayDeleteStep(step);
+  const onDelete = async () => {
+    if (await removal.remove(stepId, title, state === "current")) {
+      router.push(`/dashboard/submits/${submitId}/steps`);
+    }
+  };
   const names = stepParticipants(step?.members, people)
     .map((person) => person.full)
     .join(", ");
@@ -72,14 +89,14 @@ export const StepHead = ({
               )}
             </div>
           </div>
-          {maySetStep && (
-            <CurrentStepControl
-              stepId={stepId}
-              title={title}
-              isCurrent={state === "current"}
-              change={change}
-            />
-          )}
+          <StepMenu
+            stepId={stepId}
+            title={title}
+            isCurrent={state === "current"}
+            change={maySetStep ? change : null}
+            onDelete={mayDelete ? onDelete : null}
+            isDeleting={removal.isDeleting}
+          />
         </div>
       ) : (
         <div
@@ -91,6 +108,11 @@ export const StepHead = ({
       {change.failed && (
         <p role="alert" className="mt-2 text-sm text-red-700">
           Das hat nicht geklappt. Bitte noch einmal versuchen.
+        </p>
+      )}
+      {removal.error && (
+        <p role="alert" className="mt-2 text-sm text-red-700">
+          {removal.error}
         </p>
       )}
 

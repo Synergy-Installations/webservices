@@ -2,12 +2,17 @@
 
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetSubmitMembersQuery } from "@com.synergy/frontend-backend-dashboard/membersApi";
-import { useGetStepsQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
+import {
+  useDeleteStepMutation,
+  useGetStepsQuery,
+} from "@com.synergy/frontend-backend-dashboard/stepApi";
 import {
   useGetSubmitQuery,
   useUpdateSubmitMutation,
 } from "@com.synergy/frontend-backend-dashboard/submitApi";
+import { useState } from "react";
 import { useSubmitPage } from "../submits/detail/useSubmitPage";
+import { stepDeleteError, stepDeleteQuestion } from "./stepDelete";
 import { offersAddStep } from "./stepStates";
 
 /**
@@ -48,6 +53,10 @@ export function useStepsPage(submitId: string) {
     mayUseTemplates: mayAddStep && mayCreateProjects,
     // Same rule as canReadAllSubmitContent(…, "steps") on the server.
     seesAllSteps: access.hasRight("all:*", "all:submits", "all:steps"),
+    // Delete a step: the project's admin and "Rechte zuteilen" on it, as on
+    // the server.
+    mayDeleteStep: (step: unknown) =>
+      access.canManageContentAccess(step as any, "steps"),
     isLoading: isLoading || stepsQuery.isLoading || access.isLoading,
     error: error ?? stepsQuery.error,
   };
@@ -65,3 +74,33 @@ export function useSetCurrentStep(submitId: string) {
 }
 
 export type SetCurrentStep = ReturnType<typeof useSetCurrentStep>;
+
+/**
+ * Deletes a step after asking (its chat and files go too). `remove` says
+ * whether it is gone; `error` the reason when it is not.
+ */
+export function useDeleteStep(submitId: string) {
+  const [deleteStep, { isLoading }] = useDeleteStepMutation();
+  const [error, setError] = useState<string | null>(null);
+  return {
+    isDeleting: isLoading,
+    error,
+    remove: async (
+      stepId: string,
+      title: string | null | undefined,
+      isCurrent: boolean,
+    ): Promise<boolean> => {
+      if (isLoading) return false;
+      if (!window.confirm(stepDeleteQuestion(title, isCurrent))) return false;
+      setError(null);
+      const result = await deleteStep({ submitId, stepId });
+      if ("error" in result) {
+        setError(stepDeleteError(result.error));
+        return false;
+      }
+      return true;
+    },
+  };
+}
+
+export type DeleteStep = ReturnType<typeof useDeleteStep>;

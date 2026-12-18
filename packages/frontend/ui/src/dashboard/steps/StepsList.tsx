@@ -15,8 +15,8 @@ import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { AddStepForm } from "./AddStepForm";
 import { AdvanceStep } from "./AdvanceStep";
-import { CurrentStepControl } from "./CurrentStepControl";
 import { StepMark } from "./StepMark";
+import { StepMenu } from "./StepMenu";
 import { stepParticipants } from "./stepParticipants";
 import {
   advanceTarget,
@@ -29,6 +29,7 @@ import {
 import { StepTemplatesPanel } from "./templates/StepTemplatesPanel";
 import {
   SetCurrentStep,
+  useDeleteStep,
   useSetCurrentStep,
   useStepsPage,
 } from "./useStepsPage";
@@ -59,7 +60,7 @@ const StepRow = ({
 }) => {
   const message = String(step.status?.message ?? "").trim();
   const details = [state && STEP_STATE_LABELS[state], message, names].filter(
-    Boolean
+    Boolean,
   );
   return (
     <div
@@ -202,10 +203,12 @@ export const StepsList = ({
     mayAddStep,
     mayUseTemplates,
     seesAllSteps,
+    mayDeleteStep,
     isLoading,
     error,
   } = useStepsPage(submitId);
   const change = useSetCurrentStep(submitId);
+  const removal = useDeleteStep(submitId);
   const [isFoldOpen, setIsFoldOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
@@ -284,6 +287,14 @@ export const StepsList = ({
           Das hat nicht geklappt. Bitte noch einmal versuchen.
         </p>
       )}
+      {removal.error && (
+        <p
+          role="alert"
+          className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
+          {removal.error}
+        </p>
+      )}
 
       {!hasSteps ? (
         <div className="rounded-xl border border-gray-200 bg-white">
@@ -329,7 +340,7 @@ export const StepsList = ({
                   onClick={() => change.setCurrent(String(startWith._id))}
                   className={buttonClasses(
                     "primary",
-                    "mt-3 text-left max-sm:w-full"
+                    "mt-3 text-left max-sm:w-full",
                   )}
                 >
                   Mit „{startWith.title}“ starten
@@ -372,14 +383,24 @@ export const StepsList = ({
                 : stepParticipants(step.members, people)
                     .map((person) => person.full)
                     .join(", ");
-              const menu = maySetStep ? (
-                <CurrentStepControl
-                  stepId={id}
-                  title={String(step.title ?? "")}
-                  isCurrent={state === "current"}
-                  change={change}
-                />
-              ) : null;
+              const title = String(step.title ?? "");
+              const isCurrent = state === "current";
+              const mayDelete = mayDeleteStep(step);
+              const menu =
+                maySetStep || mayDelete ? (
+                  <StepMenu
+                    stepId={id}
+                    title={title}
+                    isCurrent={isCurrent}
+                    change={maySetStep ? change : null}
+                    onDelete={
+                      mayDelete
+                        ? () => removal.remove(id, title, isCurrent)
+                        : null
+                    }
+                    isDeleting={removal.isDeleting}
+                  />
+                ) : null;
               return (
                 <li key={id} className="relative flex gap-3 pb-2 last:pb-0">
                   {index < steps.length - 1 && (

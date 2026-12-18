@@ -1,10 +1,8 @@
 "use client";
-import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "@com.synergy/frontend-shared-internationalization/routing";
-import { useDeleteStepMutation } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
-import { stepDeleteQuestion } from "../stepDelete";
+import { useDeleteStep } from "../useStepsPage";
 
 /* eslint-disable-next-line */
 export interface StepDeleteProps {
@@ -14,7 +12,8 @@ export interface StepDeleteProps {
 }
 
 /**
- * "Schritt löschen" at the end of the step's settings. Shown to who may
+ * "Schritt löschen" at the end of the step's settings (also in „Mehr“ in
+ * the list of steps and at the top of a step). Shown to who may
  * manage the step (the project's admin, "Rechte zuteilen" on the step); the
  * server checks it again. Asks first, then goes back to the steps list.
  */
@@ -23,25 +22,12 @@ export const StepDelete = ({ submitId, stepId, title }: StepDeleteProps) => {
   const { data: submit } = useGetSubmitQuery(submitId);
   const isCurrent =
     String((submit?.data as any)?.currentStepId ?? "") === stepId;
-  const [deleteStep, { isLoading }] = useDeleteStepMutation();
-  const [error, setError] = useState<string | null>(null);
+  const { remove, isDeleting: isLoading, error } = useDeleteStep(submitId);
 
   const onDelete = async () => {
-    if (isLoading) return;
-    if (!window.confirm(stepDeleteQuestion(title, isCurrent))) return;
-    setError(null);
-    const result = await deleteStep({ submitId, stepId });
-    if ("error" in result) {
-      const message = (result.error as { data?: { error?: unknown } })?.data
-        ?.error;
-      setError(
-        typeof message === "string" && message !== "Not found"
-          ? message
-          : "Der Schritt konnte nicht gelöscht werden. Bitte die Seite neu laden."
-      );
-      return;
+    if (await remove(stepId, title, isCurrent)) {
+      router.push(`/dashboard/submits/${submitId}/steps`);
     }
-    router.push(`/dashboard/submits/${submitId}/steps`);
   };
 
   return (

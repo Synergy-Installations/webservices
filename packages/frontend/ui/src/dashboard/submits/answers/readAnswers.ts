@@ -8,6 +8,11 @@ import {
   formHasUserValue,
   isVisibleEntity,
 } from "../../../shared/funnel/utils/funnelHelpers";
+import {
+  configuratorFormUids,
+  SUBMIT_SOURCE_LABELS,
+  submitSourceOf,
+} from "@com.synergy/frontend-backend-dashboard/submitSources";
 import { manualDetailRows } from "../manualSubmitDisplay";
 import { getSubmitCreatedAt, getSubmitServices } from "../submitFilters";
 
@@ -171,9 +176,14 @@ const sectionTitle = (question: any): string =>
     ? "Kontaktdaten"
     : text(question.title) || "Angaben";
 
-/** The answers of the questionnaire, question by question. */
+/**
+ * The answers of the questionnaire, question by question. The result of a
+ * configurator (e.g. the PV plan) is no answer to read here: it has its own
+ * card (configuratorViews).
+ */
 export function answerSections(data: unknown): AnswerSection[] {
   const sections: AnswerSection[] = [];
+  const configuratorForms = configuratorFormUids();
   for (const [key, question] of Object.entries(
     (data ?? {}) as Record<string, any>
   )) {
@@ -185,6 +195,7 @@ export function answerSections(data: unknown): AnswerSection[] {
       forms as Record<string, any>
     ).sort(byOrder)) {
       if (!form || typeof form !== "object" || !isVisibleEntity(form)) continue;
+      if (configuratorForms.includes(form.uid)) continue;
       const value = answerText(form);
       if (!value) continue;
       const label = labelOf(form);
@@ -225,6 +236,8 @@ export function keyFacts(submit: any): KeyFact[] {
     .map((service) => service.label);
   const note = manualDetailRows(submit)?.find((row) => row.label === "Notiz");
   const received = getSubmitCreatedAt(submit);
+  // The questionnaire is the usual way in; only other ways are worth a line.
+  const source = submitSourceOf(submit);
   return [
     { label: "Gewünscht", value: Array.from(new Set(services)).join(", ") },
     ...KEY_FACT_FORMS.map(([uid, label]) => {
@@ -244,6 +257,10 @@ export function keyFacts(submit: any): KeyFact[] {
             year: "numeric",
           })
         : "",
+    },
+    {
+      label: "Eingegangen über",
+      value: source === "funnel" ? "" : SUBMIT_SOURCE_LABELS[source],
     },
   ].filter((fact) => fact.value);
 }

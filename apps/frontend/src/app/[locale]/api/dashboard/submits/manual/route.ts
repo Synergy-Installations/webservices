@@ -23,24 +23,14 @@ import {
   parseManualSubmitInput,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import { json, requireUser } from "../../_auth";
-import { recordAudit, setWithAudit } from "../../_audit";
-import {
-  creatorAsMember,
-  failed,
-  forbidden,
-  readJsonBody,
-} from "../../_submitWrite";
+import { setWithAudit } from "../../_audit";
+import { createSubmit } from "../../_createSubmit";
+import { failed, forbidden, readJsonBody } from "../../_submitWrite";
 import {
   checkLimitsFor,
   resolveInvitee,
   sendInvitation,
 } from "../../_invitations";
-import { autoApplyStepTemplates } from "../../_stepTemplates";
-import { resolveDefaultMembers } from "../../_defaultMembers";
-import {
-  companyContentMembers,
-  withDefaultMembers,
-} from "@com.synergy/frontend-backend-dashboard/defaultMembers";
 
 type Params = { params: { locale?: string } };
 
@@ -88,55 +78,21 @@ export async function POST(req: NextRequest, { params }: Params) {
     }>();
 
     // The creator, the company it goes to (SYNERGIE Montagen) and, with an
-    // e-mail address, the customer take part. No mail goes out for that;
-    // only "Kunden einladen" sends one (below).
-    const people = await resolveDefaultMembers({
-      emailAddress: input.email,
-      submit: { data: input.data },
-    });
-    const members = withDefaultMembers(
-      addMemberRights(
-        [],
-        {
-          userUid: ctx.dbUserId,
-          userAuthId: ctx.userId,
-          rights: [...MANUAL_CREATOR_RIGHTS],
-        },
-        now
-      ),
-      people,
-      now
-    );
+    // e-mail address, the customer take part, and it gets the steps that
+    // fit (_createSubmit). No mail goes out for that; only "Kunden
+    // einladen" sends one (below).
     const manual = buildManualEntry(input, {
       userId: ctx.userId,
       dbUserId: ctx.dbUserId,
       name: personLabel(creator),
     });
-    const created = await Submit.create({
-      ...(input.title ? { title: input.title } : {}),
+    const { _id: submitId, document: created } = await createSubmit({
+      source: "manual",
       data: input.data,
-      ...(input.email ? { emailAddress: input.email } : {}),
+      emailAddress: input.email,
+      title: input.title,
       manual,
-      members,
-    });
-    const submitId = String(created._id);
-    await recordAudit(
-      ctx,
-      { entityType: "submit", entityId: submitId, submitId },
-      "create",
-      null,
-      { members, ...(input.email ? { emailAddress: input.email } : {}) }
-    );
-    await autoApplyStepTemplates({
-      submit: { _id: submitId, data: input.data, manual },
-      // The creator and the company (once, if the creator is its user).
-      members: [
-        ...creatorAsMember(ctx, { members }),
-        ...companyContentMembers(people.companies, now).filter(
-          (company) => company.userUid !== ctx.dbUserId
-        ),
-      ],
-      actor: ctx,
+      creator: { ctx, rights: MANUAL_CREATOR_RIGHTS },
     });
 
     const invitation =

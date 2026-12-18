@@ -24,6 +24,8 @@
     "./templateMatching": "./src/templates/templateMatching.ts",
     "./manualSubmit": "./src/submits/manualSubmit.ts",
     "./defaultMembers": "./src/submits/defaultMembers.ts",
+    "./submitSources": "./src/submits/submitSources.ts",
+    "./newSubmit": "./src/submits/newSubmit.ts",
     "./messageDraft": "./src/submits/messageDraft.ts",
     "./readMessageDraft": "./src/submits/readMessageDraft.ts",
     "./participants": "./src/auth/participants.ts",

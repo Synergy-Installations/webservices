@@ -118,6 +118,22 @@ describe("answerSections", () => {
   });
 });
 
+describe("configurator forms", () => {
+  it("are left out of the answers (they have their own card)", () => {
+    const sections = answerSections({
+      q: question("Planung", {
+        p: form(
+          "pv-configurator",
+          { pvPlan: { version: 1 } },
+          { uid: "project-pv-plan-configurator" }
+        ),
+        t: form("text", { inputValue: "Anna" }),
+      }),
+    });
+    expect(sections[0].rows.map((row) => row.value)).toEqual(["Anna"]);
+  });
+});
+
 describe("keyFacts", () => {
   it("shows the few answers that matter", () => {
     const facts = keyFacts({
@@ -143,6 +159,13 @@ describe("keyFacts", () => {
       { label: "Leistung", value: "10 kWp" },
       { label: "Eingegangen am", value: "10.12.2026" },
     ]);
+  });
+
+  it("names the way in, unless it is the questionnaire", () => {
+    expect(keyFacts({ source: "pv-configurator", data: {} })).toEqual([
+      { label: "Eingegangen über", value: "PV-Konfigurator" },
+    ]);
+    expect(keyFacts({ source: "funnel", data: {} })).toEqual([]);
   });
 
   it("is empty without anything known", () => {

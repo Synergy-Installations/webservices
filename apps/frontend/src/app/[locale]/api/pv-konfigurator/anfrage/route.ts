@@ -18,7 +18,8 @@ import { loadPriceList } from "@com.synergy/frontend-backend-dashboard/pvPriceLi
 import type { Translate } from "@com.synergy/frontend-backend-dashboard/pvSummary";
 import german from "@com.synergy/frontend-shared-internationalization/messages/at-AT.json";
 import english from "@com.synergy/frontend-shared-internationalization/messages/en.json";
-import { POST as createSubmit } from "../../dashboard/submits/route";
+import { storeConfiguratorPayload } from "@com.synergy/frontend-backend-dashboard/submitSources";
+import { createSubmit } from "../../dashboard/_createSubmit";
 
 export const runtime = "nodejs";
 
@@ -33,32 +34,6 @@ const textsIn = (locale: string): Translate =>
 
 const refuse = (error: string, status = 400) =>
   NextResponse.json({ success: false, error }, { status });
-
-/** One Anfrage like any other: the dashboard's own route stores it. */
-async function storeSubmit(
-  req: NextRequest,
-  content: { title: string; emailAddress: string; data: unknown }
-): Promise<string> {
-  const headers = new Headers(req.headers);
-  headers.delete("content-length");
-  const response = await createSubmit(
-    new NextRequest(new URL("/api/dashboard/submits", req.url), {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        ...content,
-        status: {
-          code: "waiting-for-approval",
-          message: "Anfrage eingegangen, warten auf Genehmigung",
-          color: "LimeGreen",
-        },
-      }),
-    })
-  );
-  const id = response.ok ? (await response.json())?.data?._id : null;
-  if (!id) throw new Error(`Submit could not be saved (${response.status})`);
-  return String(id);
-}
 
 async function send(to: string, mail: Mail, replyTo?: string): Promise<void> {
   const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
@@ -86,17 +61,24 @@ export async function POST(req: NextRequest) {
   if (typeof body.data !== "object" || !body.data || Array.isArray(body.data)) {
     return refuse("Incomplete");
   }
+  // The questionnaire keeps the plan the server checked, not the one sent.
+  if (!storeConfiguratorPayload(body.data, "pv", plan)) {
+    return refuse("Incomplete");
+  }
 
   const locale = body.locale === "en" ? "en" : "at-AT";
   const texts = textsIn("at-AT");
 
   let submitId: string;
   try {
-    submitId = await storeSubmit(req, {
+    // Members, steps and `source` like every new Anfrage (_createSubmit).
+    await dbConnect();
+    ({ _id: submitId } = await createSubmit({
+      source: "pv-configurator",
       title: submitTitle(plan, texts),
       emailAddress: contact.email,
       data: body.data,
-    });
+    }));
   } catch (error) {
     console.error("PV request:", error);
     return refuse("Not saved", 500);

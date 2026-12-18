@@ -5,6 +5,7 @@ import {
   MANUAL_SUBMIT_SOURCES,
   ManualSubmitEntry,
 } from "../../submits/manualSubmit";
+import { SUBMIT_SOURCES, SubmitSource } from "../../submits/submitSources";
 
 interface Option {
   text: string;
@@ -123,6 +124,11 @@ export interface SubmitInterface extends Document<string> {
    * in person); missing for funnel Anfragen. See submits/manualSubmit.ts.
    */
   manual?: ManualSubmitEntry | null;
+  /**
+   * Where the Anfrage came from (Funnel, PV-Konfigurator, entered by hand).
+   * Missing on old Anfragen: read it with submitSourceOf.
+   */
+  source?: SubmitSource;
   createdAt: Date;
   assets?: AssetInterface[];
   status: SubmitStatusInterface;
@@ -234,6 +240,7 @@ const SubmitSchema = new Schema<SubmitInterface>({
   // Required for funnel Anfragen by their route (POST /api/dashboard/submits).
   emailAddress: { type: String, required: false },
   manual: { type: ManualEntrySchema, required: false },
+  source: { type: String, enum: SUBMIT_SOURCES, required: false },
   status: { type: SubmitStatusSchema, required: false },
   currentStepId: {
     type: Schema.Types.ObjectId,

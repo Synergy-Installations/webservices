@@ -46,7 +46,7 @@ export const StepMenu = ({
         // Above the link that makes the whole row clickable.
         className={buttonClasses(
           "quiet",
-          "relative z-10 shrink-0 max-sm:px-2.5",
+          "relative z-10 shrink-0 max-sm:px-2.5"
         )}
       >
         <MoreHorizontal className="h-5 w-5" aria-hidden="true" />

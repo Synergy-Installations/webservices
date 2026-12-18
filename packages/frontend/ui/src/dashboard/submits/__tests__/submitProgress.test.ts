@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STEP_TEMPLATES } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
+import { STEP_TITLES } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
 import { stepText } from "../detail/stepTexts";
 import {
   getSubmitProgress,
@@ -108,13 +108,11 @@ describe("getSubmitProgress", () => {
 });
 
 describe("stepText", () => {
-  it("explains every step of the templates", () => {
-    for (const template of STEP_TEMPLATES) {
-      for (const { title } of template.steps) {
-        const text = stepText(title);
-        expect(text.meaning, title).not.toBe("");
-        expect(text.phase, title).not.toBeNull();
-      }
+  it("explains every step of the Vorlage", () => {
+    for (const title of Object.values(STEP_TITLES)) {
+      const text = stepText(title);
+      expect(text.meaning, title).not.toBe("");
+      expect(text.phase, title).not.toBeNull();
     }
   });
 

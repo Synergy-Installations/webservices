@@ -2,77 +2,85 @@
 import { useMemo, useState } from "react";
 import { Check, ChevronDown, ListChecks, Loader2 } from "lucide-react";
 import { useApplyStepTemplatesMutation } from "@com.synergy/frontend-backend-dashboard/stepApi";
+import { buildStepTemplate } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
 import {
-  compareStepTemplates,
-  templateServiceKeysOf,
+  compareWithSteps,
+  submitScopeOf,
 } from "@com.synergy/frontend-backend-dashboard/templateMatching";
 import { buttonClasses, focusRing } from "../../shared/page/classes";
 import {
   appliedText,
-  applyLabel,
-  badgeText,
-  combineHint,
-  fitText,
-  notCoveredText,
-  serviceLabels,
-  stepCountText,
+  createLabel,
+  initialSelection,
+  scopeLines,
+  taskCountText,
   templateErrorText,
 } from "./templateDisplay";
 
 export interface StepTemplatesPanelProps {
   submitId: string;
-  /** The Anfrage: its answers name the services the templates fit. */
+  /** The Anfrage: its answers say which steps the Vorlage proposes. */
   submit: { data?: unknown; manual?: unknown } | null | undefined;
   /** Titles of the steps the Anfrage has (to see what is there already). */
   stepTitles: string[];
 }
 
 /**
- * Vorlagen in the steps of an Anfrage (admins and "Projekte anlegen"):
- * every template compared with the Anfrage — which fits its services, which
- * of its steps are there already — and a button that creates the missing
- * steps. The one that fits best comes first.
+ * The Vorlage of an Anfrage in its steps (admins and "Projekte anlegen"):
+ * every step of an order as a checklist. Ticked at first are the steps the
+ * answers of the Anfrage need; the office takes away what this order does
+ * not need, or ticks more, and creates them. Steps already there are shown,
+ * not created again.
  */
 export const StepTemplatesPanel = ({
   submitId,
   submit,
   stepTitles,
 }: StepTemplatesPanelProps) => {
-  const [applyTemplates] = useApplyStepTemplatesMutation();
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [applyTemplate, { isLoading }] = useApplyStepTemplatesMutation();
+  // null: the proposal; else what the user ticked.
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const [openKey, setOpenKey] = useState<string | null>(null);
   const [notice, setNotice] = useState<{
     tone: "success" | "error";
     text: string;
   } | null>(null);
 
-  const serviceKeys = useMemo(() => templateServiceKeysOf(submit), [submit]);
-  const comparisons = useMemo(
-    () => compareStepTemplates({ serviceKeys, stepTitles }),
-    [serviceKeys, stepTitles]
+  const scope = useMemo(() => submitScopeOf(submit), [submit]);
+  const rows = useMemo(
+    () => compareWithSteps(buildStepTemplate(scope), stepTitles),
+    [scope, stepTitles]
+  );
+  const proposal = useMemo(() => initialSelection(rows), [rows]);
+  const selected = (picked ?? proposal).filter((key) =>
+    rows.some((row) => row.key === key && !row.exists)
   );
   const hasSteps = stepTitles.length > 0;
-  const hint = combineHint(comparisons);
 
-  const apply = async (templateId: string) => {
-    if (busyId) return;
-    setBusyId(templateId);
+  const toggle = (key: string) => {
     setNotice(null);
-    const result = await applyTemplates({
-      submitId,
-      templateIds: [templateId],
-    });
-    setBusyId(null);
-    setNotice(
-      "error" in result
-        ? { tone: "error", text: templateErrorText(result.error) }
-        : { tone: "success", text: appliedText(result.data.data) }
+    setPicked(
+      selected.includes(key)
+        ? selected.filter((other) => other !== key)
+        : [...selected, key]
     );
+  };
+
+  const create = async () => {
+    if (isLoading || !selected.length) return;
+    setNotice(null);
+    const result = await applyTemplate({ submitId, stepKeys: selected });
+    if ("error" in result) {
+      setNotice({ tone: "error", text: templateErrorText(result.error) });
+      return;
+    }
+    setPicked(null);
+    setNotice({ tone: "success", text: appliedText(result.data.data) });
   };
 
   return (
     <section
-      aria-labelledby="step-templates-title"
+      aria-labelledby="step-template-title"
       className="rounded-xl border border-synergy-light-grey bg-white p-3"
     >
       <div className="flex items-center gap-2">
@@ -80,21 +88,20 @@ export const StepTemplatesPanel = ({
           aria-hidden="true"
           className="h-5 w-5 shrink-0 text-gray-500"
         />
-        <h3 id="step-templates-title" className="text-base font-bold">
-          Vorlagen
+        <h3 id="step-template-title" className="text-base font-bold">
+          Vorlage für diese Anfrage
         </h3>
       </div>
       <p className="mt-1 text-sm text-gray-600">
         {hasSteps
-          ? "Vergleichen Sie die Schritte mit einer Vorlage und ergänzen Sie, was fehlt."
-          : "Legen Sie die Schritte mit einem Klick aus einer Vorlage an."}
+          ? "Haken Sie an, was noch fehlt. Schritte, die schon da sind, entstehen nicht doppelt."
+          : "Angehakt ist, was diese Anfrage braucht. Nehmen Sie weg, was nicht nötig ist, oder haken Sie mehr an."}
       </p>
-      <p className="mt-1 text-xs text-gray-500">
-        {serviceKeys.length
-          ? `Die Anfrage nennt: ${serviceLabels(serviceKeys).join(", ")}`
-          : "Die Anfrage nennt keine Leistung, zu der es eine Vorlage gibt."}
-      </p>
-      {hint && <p className="mt-1 text-xs text-gray-500">{hint}</p>}
+      <ul className="mt-1 text-xs text-gray-500">
+        {scopeLines(scope).map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
 
       {notice && (
         <p
@@ -109,117 +116,122 @@ export const StepTemplatesPanel = ({
         </p>
       )}
 
-      <ul className="mt-3 flex flex-col gap-2">
-        {comparisons.map((row) => {
-          const { template } = row;
-          const badge = badgeText(row);
-          const notCovered = notCoveredText(row);
-          const isOpen = openId === template.id;
-          const isBusy = busyId === template.id;
-          return (
-            <li
-              key={template.id}
-              className={`rounded-lg border p-3 ${
-                row.recommended
-                  ? "border-synergy-light-blue bg-synergy-light-blue/5"
-                  : "border-synergy-light-grey"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="font-semibold leading-tight">
-                    {template.title}
-                  </p>
-                  {template.description && (
-                    <p className="text-xs text-gray-500">
-                      {template.description}
-                    </p>
-                  )}
-                </div>
-                {badge && (
-                  <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
-                      row.recommended
-                        ? "bg-cyan-50 font-semibold text-cyan-900"
-                        : "bg-gray-100 font-medium text-gray-700"
-                    }`}
-                  >
-                    {badge}
-                  </span>
-                )}
-              </div>
-              <p
-                className={`mt-1 text-xs ${
-                  row.fits ? "text-gray-700" : "text-gray-500"
+      <fieldset className="mt-3">
+        <legend className="sr-only">Schritte der Vorlage</legend>
+        <ol className="flex flex-col gap-1">
+          {rows.map((row) => {
+            const id = `template-step-${row.key}`;
+            const isChecked = row.exists || selected.includes(row.key);
+            const isOpen = openKey === row.key;
+            return (
+              <li
+                key={row.key}
+                className={`rounded-lg border px-3 py-1 ${
+                  isChecked && !row.exists
+                    ? "border-synergy-light-blue bg-synergy-light-blue/5"
+                    : "border-synergy-light-grey"
                 }`}
               >
-                {fitText(row)}
-              </p>
-              {notCovered && (
-                <p className="text-xs text-amber-700">{notCovered}</p>
-              )}
-
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() => setOpenId(isOpen ? null : template.id)}
-                className={`mt-1 inline-flex min-h-[44px] items-center gap-1 rounded-lg text-sm text-gray-700 hover:text-gray-900 ${focusRing}`}
-              >
-                <ChevronDown
-                  aria-hidden="true"
-                  className={`h-4 w-4 transition-transform ${
-                    isOpen ? "rotate-180" : ""
-                  }`}
-                />
-                {stepCountText(row)}
-              </button>
-              {isOpen && (
-                <ol className="mt-1 flex flex-col gap-0.5 text-sm">
-                  {row.steps.map((step) => (
-                    <li
-                      key={step.title}
-                      className={`flex items-start gap-1.5 ${
-                        step.exists ? "text-gray-400" : "text-gray-800"
-                      }`}
-                    >
-                      {step.exists ? (
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor={id}
+                    className={`flex min-h-[44px] min-w-0 flex-1 items-center gap-3 ${
+                      row.exists ? "cursor-default" : "cursor-pointer"
+                    }`}
+                  >
+                    {row.exists ? (
+                      <>
+                        <input
+                          id={id}
+                          type="checkbox"
+                          checked
+                          disabled
+                          className="sr-only"
+                        />
                         <Check
-                          aria-label="schon da"
-                          className="mt-0.5 h-4 w-4 shrink-0 text-green-600"
-                        />
-                      ) : (
-                        <span
                           aria-hidden="true"
-                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400"
+                          className="h-5 w-5 shrink-0 text-green-600"
                         />
+                      </>
+                    ) : (
+                      <input
+                        id={id}
+                        type="checkbox"
+                        checked={isChecked}
+                        disabled={isLoading}
+                        onChange={() => toggle(row.key)}
+                        className="h-5 w-5 shrink-0 rounded border-gray-400 text-cyan-700 focus:ring-2 focus:ring-cyan-700"
+                      />
+                    )}
+                    <span className="min-w-0">
+                      <span
+                        className={`block break-words font-medium ${
+                          row.exists ? "text-gray-500" : "text-gray-900"
+                        }`}
+                      >
+                        {row.title}
+                        {row.exists && (
+                          <span className="font-normal"> · schon da</span>
+                        )}
+                      </span>
+                      {!row.exists && !row.proposed && row.hint && (
+                        <span className="block text-xs text-gray-500">
+                          {row.hint}
+                        </span>
                       )}
-                      <span className="min-w-0 break-words">{step.title}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
+                    </span>
+                  </label>
+                  {row.tasks.length > 0 && (
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={`${id}-tasks`}
+                      onClick={() => setOpenKey(isOpen ? null : row.key)}
+                      className={`inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-lg px-2 text-xs text-gray-600 hover:text-gray-900 ${focusRing}`}
+                    >
+                      {taskCountText(row.tasks.length)}
+                      <span className="sr-only"> von „{row.title}“</span>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={`h-4 w-4 transition-transform ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                  )}
+                </div>
+                {isOpen && (
+                  <ul
+                    id={`${id}-tasks`}
+                    className="mb-2 ml-8 list-disc pl-4 text-sm text-gray-700"
+                  >
+                    {row.tasks.map((task) => (
+                      <li key={task} className="break-words">
+                        {task}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </fieldset>
 
-              <button
-                type="button"
-                disabled={!row.missingSteps || !!busyId}
-                onClick={() => apply(template.id)}
-                className={buttonClasses(
-                  row.recommended && !hasSteps ? "primary" : "secondary",
-                  "mt-2 w-full"
-                )}
-              >
-                {isBusy && (
-                  <Loader2
-                    aria-hidden="true"
-                    className="h-4 w-4 animate-spin"
-                  />
-                )}
-                {applyLabel(row, hasSteps)}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <button
+        type="button"
+        disabled={!selected.length || isLoading}
+        onClick={create}
+        className={buttonClasses(
+          hasSteps ? "secondary" : "primary",
+          "mt-3 w-full"
+        )}
+      >
+        {isLoading && (
+          <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+        )}
+        {createLabel(selected.length, hasSteps)}
+      </button>
     </section>
   );
 };

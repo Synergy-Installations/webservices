@@ -88,7 +88,7 @@ export function useDeleteStep(submitId: string) {
     remove: async (
       stepId: string,
       title: string | null | undefined,
-      isCurrent: boolean,
+      isCurrent: boolean
     ): Promise<boolean> => {
       if (isLoading) return false;
       if (!window.confirm(stepDeleteQuestion(title, isCurrent))) return false;

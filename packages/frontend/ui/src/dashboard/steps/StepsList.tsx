@@ -60,7 +60,7 @@ const StepRow = ({
 }) => {
   const message = String(step.status?.message ?? "").trim();
   const details = [state && STEP_STATE_LABELS[state], message, names].filter(
-    Boolean,
+    Boolean
   );
   return (
     <div
@@ -259,7 +259,7 @@ export const StepsList = ({
     >
       {!hasSteps && <ListChecks className="h-4 w-4" aria-hidden="true" />}
       {showTemplates
-        ? "Vorlagen ausblenden"
+        ? "Vorlage ausblenden"
         : hasSteps
           ? "Mit Vorlage vergleichen"
           : "Vorlage verwenden"}
@@ -313,7 +313,7 @@ export const StepsList = ({
             }
           >
             {mayUseTemplates
-              ? "Am schnellsten geht es mit einer Vorlage: Sie legt die üblichen Schritte auf einmal an."
+              ? "Am schnellsten geht es mit der Vorlage: Sie schlägt die Schritte passend zur Anfrage vor."
               : mayAddStep
                 ? "In den Schritten sehen alle, was gerade passiert und was noch kommt."
                 : "Sobald es einen Schritt für Sie gibt, sehen Sie ihn hier."}
@@ -340,7 +340,7 @@ export const StepsList = ({
                   onClick={() => change.setCurrent(String(startWith._id))}
                   className={buttonClasses(
                     "primary",
-                    "mt-3 text-left max-sm:w-full",
+                    "mt-3 text-left max-sm:w-full"
                   )}
                 >
                   Mit „{startWith.title}“ starten

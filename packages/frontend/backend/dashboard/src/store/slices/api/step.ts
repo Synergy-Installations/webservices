@@ -12,7 +12,7 @@ import {
 
 /** Answer of POST …/step-templates (see api/dashboard/_stepTemplates.ts). */
 export interface ApplyStepTemplatesResult {
-  /** The new steps, in the order of the templates. */
+  /** The new steps, in the order of the work. */
   created: { _id: string; title: string }[];
   /** The new current step, if the Anfrage had none; else null. */
   currentStepId: string | null;
@@ -105,20 +105,21 @@ export const stepApi = api.injectEndpoints({
       invalidatesTags: [{ type: "Steps", id: "LIST" }, "Submits"],
     }),
     /**
-     * Creates the steps of templates (Vorlagen) that an Anfrage does not
-     * have yet; the first becomes current if none is (admins and "Projekte
-     * anlegen"). The Anfragen reload too, for the new status.
+     * Creates the chosen steps of the Vorlage (keys of STEP_KEYS) that an
+     * Anfrage does not have yet; the first becomes current if none is
+     * (admins and "Projekte anlegen"). The Anfragen reload too, for the new
+     * status.
      */
     applyStepTemplates: build.mutation<
       { success: boolean; data: ApplyStepTemplatesResult },
-      { submitId: string; templateIds: string[] }
+      { submitId: string; stepKeys: string[] }
     >({
       // A 400/403 is an answer, and a retry could create the steps twice.
       extraOptions: { maxRetries: 0 },
-      query: ({ submitId, templateIds }) => ({
+      query: ({ submitId, stepKeys }) => ({
         url: `dashboard/submits/${submitId}/step-templates`,
         method: "POST",
-        body: { templateIds },
+        body: { stepKeys },
       }),
       invalidatesTags: [{ type: "Steps", id: "LIST" }, "Submits"],
     }),

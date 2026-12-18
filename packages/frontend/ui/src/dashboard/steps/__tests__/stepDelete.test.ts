@@ -11,16 +11,16 @@ describe("stepDeleteQuestion", () => {
 
   it("warns when it is the current step", () => {
     expect(stepDeleteQuestion("Montage", true)).toContain(
-      "Das ist der aktuelle Schritt",
+      "Das ist der aktuelle Schritt"
     );
   });
 
   it("without a title", () => {
     expect(stepDeleteQuestion("  ", false)).toContain(
-      "Diesen Schritt wirklich löschen?",
+      "Diesen Schritt wirklich löschen?"
     );
     expect(stepDeleteQuestion(null, false)).toContain(
-      "Diesen Schritt wirklich löschen?",
+      "Diesen Schritt wirklich löschen?"
     );
   });
 });
@@ -28,7 +28,7 @@ describe("stepDeleteQuestion", () => {
 describe("stepDeleteError", () => {
   it("passes on the server's reason", () => {
     expect(stepDeleteError({ data: { error: "Keine Rechte." } })).toBe(
-      "Keine Rechte.",
+      "Keine Rechte."
     );
   });
 

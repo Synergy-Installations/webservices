@@ -41,10 +41,10 @@ export const CLOSING_FEATURES = defineFeatures({
   },
   evaluation: {
     name: "Auswertung",
-    description: "Geplante und echte Stunden und Kosten der Projekte.",
+    description:
+      "Wie viele Anfragen offen sind, wie lange alles dauert und was aus den Angeboten wird.",
     startsOn: false,
     knownTo: "office",
-    inProgress: true,
   },
   weeklyCheck: {
     name: "Wochen-Check",

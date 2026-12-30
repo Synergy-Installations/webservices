@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import {
   useAppDispatch,
   useAppSelector,
@@ -70,5 +70,10 @@ export default function Page(): JSX.Element {
     // }
   };
 
-  return <SubmitList />;
+  return (
+    // It reads the address (?neu=1), which Next wants inside Suspense.
+    <Suspense>
+      <SubmitList />
+    </Suspense>
+  );
 }

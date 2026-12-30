@@ -31,7 +31,7 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/react";
-import { useSignUp, useUser, useSignIn, useClerk } from "@clerk/nextjs";
+import { useSignUp, useUser, useSignIn } from "@clerk/nextjs";
 import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
 import {
   PhoneCodeFactor,
@@ -50,6 +50,7 @@ import {
 } from "@com.synergy/frontend-ui/CreateElements";
 import { isEmailTakenError, signUpOrSignIn } from "./signUpOrSignIn";
 import { settleWithin } from "./settleWithin";
+import { accessAfterSending } from "./accessAfterSending";
 
 /* eslint-disable-next-line */
 export interface FunnelProps {}
@@ -68,7 +69,8 @@ type SubmitProgressStep = Exclude<
   "idle" | "success" | "error"
 >;
 
-type AuthFlowResult = "redirecting" | "verifying";
+/** "staying": logged in as somebody else, e.g. the office for a customer. */
+type AuthFlowResult = "redirecting" | "verifying" | "staying";
 
 /**
  * The exact Clerk attempt the email code was sent for. Verifying against this
@@ -147,7 +149,6 @@ export const Funnel = (props: FunnelProps) => {
     signUp,
     setActive: setActiveSignUp,
   } = useSignUp();
-  const { session } = useClerk();
   const { isSignedIn, user, isLoaded: isUserLoaded } = useUser();
   const [verifying, setVerifying] = useState(false);
   const {
@@ -179,7 +180,6 @@ export const Funnel = (props: FunnelProps) => {
     setActiveSignIn,
     isSignedIn,
     user,
-    session,
   });
   clerkRef.current = {
     isSignUpLoaded,
@@ -190,7 +190,6 @@ export const Funnel = (props: FunnelProps) => {
     setActiveSignIn,
     isSignedIn,
     user,
-    session,
   };
 
   /**
@@ -221,34 +220,19 @@ export const Funnel = (props: FunnelProps) => {
     firstName: string,
     phoneNumber: string
   ): Promise<AuthFlowResult> {
-    const { isSignedIn, user, session } = clerkRef.current;
-
-    console.log(
-      "checkparameters",
-      isSignedIn,
-      user,
-      user?.emailAddresses?.some((email) => email.emailAddress === emailAddress)
+    const { isSignedIn, user } = clerkRef.current;
+    const next = accessAfterSending(
+      isSignedIn
+        ? (user?.emailAddresses ?? []).map((email) => email.emailAddress)
+        : null,
+      emailAddress
     );
-    /* User is signed-in and the email address matches the entered one, no need to sign in or up again
-     * and redirect to dashboard, if the email address does not match, sign out the user out
-     * because multiple sessions is not enabled.
-     */
-    if (isSignedIn) {
-      // E-Mail address matches with the current session
-      if (
-        user?.emailAddresses?.some(
-          (email) => email.emailAddress === emailAddress
-        )
-      ) {
-        setSubmitProgressStage("redirecting");
-        router.push("/dashboard");
-        return "redirecting";
-      }
-      // E-Mail address does not match with the current session
-      else {
-        await session?.end();
-      }
+    if (next === "dashboard") {
+      setSubmitProgressStage("redirecting");
+      router.push("/dashboard");
+      return "redirecting";
     }
+    if (next === "stay") return "staying";
 
     // Clerk decides whether the address already has an account (sign-up
     // refused → sign in). Our own API never answers that question.

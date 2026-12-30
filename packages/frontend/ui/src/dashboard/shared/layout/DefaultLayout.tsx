@@ -8,6 +8,8 @@ import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import dynamic from "next/dynamic";
 import { MenuBar, MenuList } from "./MainMenu";
+import { buttonClasses } from "../page/classes";
+import { NEW_SUBMIT_HREF } from "./menu";
 
 const UserButton = dynamic(
   () => import("@clerk/nextjs").then((mod) => mod.UserButton),
@@ -24,7 +26,12 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
   const [userNavOpen, setUserNavOpen] = useState<boolean>(false);
 
   // Role comes from MongoDB (/api/dashboard/me), not from Clerk metadata.
-  const { isAdmin } = useAccess();
+  const { isAdmin, hasRight, hasFailed, isFetching } = useAccess();
+  // Who may enter Anfragen gets the form of the dashboard, not the public
+  // questionnaire for customers.
+  const newSubmitHref = hasRight("all:*", "submit:*")
+    ? NEW_SUBMIT_HREF
+    : "/contact-us-funnel";
   const { isOn } = useFeatures();
 
   const mobileNavTrigger = useRef<HTMLButtonElement>(null);
@@ -222,7 +229,8 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                     </li>
                     <li>
                       <Link
-                        href="/contact-us-funnel"
+                        href={newSubmitHref}
+                        onClick={() => setUserNavOpen(false)}
                         className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
                         role="menuitem"
                       >
@@ -271,6 +279,21 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
 
       {/* <div className="p-4 sm:pl-[272px] mt-14"> */}
       {props.children}
+      {hasFailed && !isFetching && (
+        <div
+          role="alert"
+          className="fixed inset-x-0 bottom-0 z-50 flex flex-wrap items-center justify-center gap-3 border-t border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+        >
+          Es konnte nicht alles geladen werden, darum fehlen Knöpfe.
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className={buttonClasses("secondary")}
+          >
+            Bitte neu laden
+          </button>
+        </div>
+      )}
       {/* </div> */}
     </div>
   );

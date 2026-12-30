@@ -1,8 +1,8 @@
 import mongoose, { Document } from "mongoose";
 // import User from "@com.synergy/frontend-backend-dashboard/user";
-import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import Submit from "./submit";
 import { AssetInterface as SingleAssetInterface } from "./step";
-var User = require("@com.synergy/frontend-backend-dashboard/user");
+import "./user"; // registers "User" for populate()
 
 export interface GetAssetsInterface {
   success: boolean;

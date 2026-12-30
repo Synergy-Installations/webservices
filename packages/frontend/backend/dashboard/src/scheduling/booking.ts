@@ -15,6 +15,12 @@ import {
   TeamPlan,
 } from "./availability";
 import Team from "../db/models/team";
+import Asset from "../db/models/asset";
+import Chat from "../db/models/chat";
+import Invitation from "../db/models/invitation";
+import Message from "../db/models/message";
+import Step from "../db/models/step";
+import Vault from "../db/models/vault";
 import { extractSubmitFields } from "./submitFields";
 import { extractRequirements, TeamAssignment } from "./capabilities";
 
@@ -547,12 +553,17 @@ export async function cancelBooking(bookingId: string): Promise<{ ok: true }> {
   });
 }
 
+/** Everything that belongs to one Submit and is stored on its own. */
+const SUBMIT_CONTENT = [Step, Chat, Message, Vault, Asset, Invitation];
+
 /**
- * Delete a Submit together with everything it occupies in the
- * Montagekalender: its bookings (confirmed and cancelled — they carry the
- * customer's contact data) and all team-day docs (booking days and open
+ * Delete a Submit together with its content (steps, chats, messages, vaults,
+ * invitations — nobody could open them any more) and everything it occupies
+ * in the Montagekalender: its bookings (confirmed and cancelled — they carry
+ * the customer's contact data) and all team-day docs (booking days and open
  * holds), so the days become bookable again. One transaction, so a failure
- * never leaves orphaned slots or a half-deleted inquiry.
+ * never leaves orphaned slots or a half-deleted inquiry. Uploaded files stay
+ * in the storage.
  */
 export async function deleteSubmitWithBookings(submitId: string): Promise<{
   deletedSubmit: number;
@@ -577,6 +588,10 @@ export async function deleteSubmitWithBookings(submitId: string): Promise<{
       { session }
     );
     const bk = await Booking.deleteMany({ inquiryId }, { session });
+    // One after the other: a transaction does not run queries in parallel.
+    for (const model of SUBMIT_CONTENT as mongoose.Model<any>[]) {
+      await model.deleteMany({ submitId: inquiryId }, { session });
+    }
     const sub = await Submit.deleteOne({ _id: inquiryId }, { session });
 
     return {

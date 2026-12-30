@@ -1,5 +1,5 @@
 import mongoose, { Document } from "mongoose";
-import { MembersRights } from "@com.synergy/frontend-backend-dashboard/membersTypes";
+import { MembersRights } from "../utils/types/members";
 
 interface DefaultResponse {
   success: boolean;

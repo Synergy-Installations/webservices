@@ -29,7 +29,13 @@ describe("dashboardMenu", () => {
   it("shows an administrator everything that is switched on", () => {
     expect(labels(ADMIN, on)).toEqual([
       ["Alle Anfragen", "Angebote", "Montagekalender", "Teams & Anträge"],
-      ["Partner & Preise", "Auswertung", "Änderungsprotokoll", "Einstellungen"],
+      [
+        "Partner & Preise",
+        "Förderungen",
+        "Auswertung",
+        "Änderungsprotokoll",
+        "Einstellungen",
+      ],
     ]);
     expect(labels(ADMIN, off)).toEqual([
       ["Alle Anfragen", "Montagekalender", "Teams & Anträge"],
@@ -38,7 +44,11 @@ describe("dashboardMenu", () => {
   });
 
   it("shows the office no pages for administrators", () => {
-    expect(labels(OFFICE, on)[1]).toEqual(["Partner & Preise", "Auswertung"]);
+    expect(labels(OFFICE, on)[1]).toEqual([
+      "Partner & Preise",
+      "Förderungen",
+      "Auswertung",
+    ]);
     expect(labels(OFFICE, off)[1]).toEqual([]);
   });
 

@@ -91,7 +91,8 @@ export function estimateFor(
 
 /**
  * What is stored with an Anfrage: the answers and the prices of that day, so
- * the office sees the same numbers as the visitor, also years later.
+ * the office sees the numbers of the visitor also after prices changed. (Not
+ * after a change of the guide values in the *Values.ts files.)
  */
 export interface AdviserRequest extends AdviserCase {
   rates: AdviserRates;

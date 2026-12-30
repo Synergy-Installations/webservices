@@ -64,7 +64,7 @@ export const vaultApi = api.injectEndpoints({
     addVault: build.mutation<VaultInterface, Partial<VaultInterface>>({
       query: (body) => ({
         url: body.stepId
-          ? `dashboard/sumbits/${body.submitId}/vaults?stepId=${body.stepId}`
+          ? `dashboard/submits/${body.submitId}/vaults?stepId=${body.stepId}`
           : `dashboard/submits/${body.submitId}/vaults`,
         method: "POST",
         body,

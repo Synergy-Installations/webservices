@@ -2,10 +2,7 @@ import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { clerkClient, getAuth } from "@clerk/nextjs/server";
-import { MessageInterface } from "@com.synergy/frontend-backend-dashboard/message";
-import User from "@com.synergy/frontend-backend-dashboard/user";
-import Message from "@com.synergy/frontend-backend-dashboard/message";
+import { getAuth } from "@clerk/nextjs/server";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import {
   canReadAllSubmitContent,
@@ -16,6 +13,7 @@ import {
   getAccessContextForUserId,
   getClerkEmailAddresses,
 } from "../../../_auth";
+import { createSubmitContent } from "../../../_submitWrite";
 
 export async function GET(
   req: NextRequest,
@@ -100,86 +98,9 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const { id } = params; // Extract the ID from the request parameters
-  const { userId } = getAuth(req); // Get the authenticated user's ID from the session
-
-  if (!userId) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  }
-
-  const client = await clerkClient();
-  const user = await client.users.getUser(userId);
-
-  await dbConnect();
-
-  const body: Partial<MessageInterface> = await req.json();
-  try {
-    const accessRights = (await getAccessContextForUserId(user.id))
-      .accessRights;
-
-    // User has all access or message rights
-    if (
-      accessRights?.includes("all:*") ||
-      accessRights?.includes("all:messages")
-    ) {
-      const step = await Step.create({
-        // sentByUserId: dbUser._id,
-        ...body,
-      });
-      return new Response(JSON.stringify({ success: true, data: step }), {
-        status: 201,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-    }
-
-    const dbUser = await User.findOne({ createdUserAuthId: userId || user.id });
-    const dbSubmit = await Submit.findById(body.submitId);
-
-    // Check if user has created the submit
-    if (dbUser.emailAddress === dbSubmit.emailAddress) {
-      const step = await Step.create({
-        // sentByUserId: dbUser._id,
-        ...body,
-      });
-      return new Response(JSON.stringify({ success: true, data: step }), {
-        status: 201,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-    }
-
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: "Unauthorized or not enough rights",
-      }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  } catch (error) {
-    console.error(error);
-    return new Response(JSON.stringify({ success: false, data: error }), {
-      status: 400,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-  }
+  // Needs write access to the Submit; Submit and creator come from the URL
+  // and the login (see createSubmitContent).
+  return createSubmitContent(req, params.id, Step, "steps");
 }
 
 // export async function PUT(

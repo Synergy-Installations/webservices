@@ -1,18 +1,11 @@
 import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
-import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { clerkClient, getAuth } from "@clerk/nextjs/server";
-import { MessageInterface } from "@com.synergy/frontend-backend-dashboard/message";
-import User from "@com.synergy/frontend-backend-dashboard/user";
-import Message from "@com.synergy/frontend-backend-dashboard/message";
-import Step from "@com.synergy/frontend-backend-dashboard/step";
+import { getAuth } from "@clerk/nextjs/server";
 import Chat from "@com.synergy/frontend-backend-dashboard/chat";
 import { isReadableContent } from "@com.synergy/frontend-backend-dashboard/access";
-import {
-  getAccessContextForUserId,
-  userCanReadAllSubmitContent,
-} from "../../../../_auth";
+import { userCanReadAllSubmitContent } from "../../../../_auth";
+import { updateSubmitContent } from "../../../../_submitWrite";
 
 export async function GET(
   req: NextRequest,
@@ -163,82 +156,9 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: { id: string; chatId: string } }
 ) {
-  const { id: submitId, chatId } = params;
-
-  const { userId } = getAuth(req); // Get the authenticated user's ID from the session
-
-  if (!userId) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  }
-
-  const client = await clerkClient();
-  const user = await client.users.getUser(userId);
-
-  await dbConnect();
-
-  try {
-    const body = await req.json();
-    const accessRights = (await getAccessContextForUserId(user.id))
-      .accessRights;
-
-    // User has all access rights
-    if (
-      accessRights?.includes("all:*") ||
-      accessRights?.includes("all:chats")
-    ) {
-      const chat = await Chat.findByIdAndUpdate(
-        chatId,
-        { ...body },
-        {
-          runValidators: true,
-        }
-      );
-
-      if (!chat) {
-        return NextResponse.json(
-          { success: false, data: chat },
-          { status: 400 }
-        );
-      }
-      return NextResponse.json({ success: true, data: chat }, { status: 200 });
-    }
-
-    const dbSubmit = await Submit.findById(submitId, "emailAddress").exec();
-
-    // Otherwise, check if the user requesting the update is the same as the one who created the submit
-    if (
-      dbSubmit.visibility === "public" ||
-      dbSubmit.members
-        .find((right: any) => right.userAuthId === userId)
-        .rights.includes("write:chats")
-    ) {
-      const chat = await Chat.findByIdAndUpdate(
-        chatId,
-        { ...body },
-        {
-          runValidators: true,
-        }
-      );
-
-      if (!chat) {
-        return NextResponse.json(
-          { success: false, data: chat },
-          { status: 400 }
-        );
-      }
-      return NextResponse.json({ success: true, data: chat }, { status: 200 });
-    }
-  } catch (error) {
-    return NextResponse.json({ success: false, error: error }, { status: 400 });
-  }
+  // Bound to the Submit of the URL; only the fields this user may change
+  // (see updateSubmitContent).
+  return updateSubmitContent(req, params.id, params.chatId, Chat, "chats");
 }
 
 // export async function DELETE(

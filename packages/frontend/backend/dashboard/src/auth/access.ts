@@ -154,10 +154,17 @@ export function canReadAllSubmitContent(
   return hasAnyRight(ctx.accessRights, ["all:*", "all:submits", `all:${kind}`]);
 }
 
+/** One entry in the `members` list of a Submit, step, chat or vault. */
+export interface MemberAccessShape {
+  userAuthId?: string;
+  userUid?: unknown;
+  rights?: string[];
+}
+
 /** Visibility and members of a step, chat or vault. */
 export interface ContentAccessShape {
   visibility?: string;
-  members?: { userAuthId?: string; rights?: string[] }[];
+  members?: MemberAccessShape[];
 }
 
 /**
@@ -203,6 +210,167 @@ export function readableContentFilter(userId: string | null | undefined): {
           ]
         : []),
     ],
+  };
+}
+
+/**
+ * Rights a member entry can carry on a Submit, step, chat or vault — the
+ * options of "Mitglieder & Rechte" (Lesen, Schreiben, Rechte zuteilen).
+ */
+export const MEMBER_RIGHTS = ["read", "write", "assignRights"] as const;
+
+/**
+ * Old per-kind member rights on existing entries. They cannot be granted in
+ * the dashboard anymore but keep working for the kind they name.
+ */
+export const LEGACY_MEMBER_WRITE_RIGHTS: Record<
+  SubmitContentKind,
+  readonly string[]
+> = {
+  steps: [],
+  chats: ["write:chats"],
+  messages: ["write:chats"],
+  vaults: ["write:vaults"],
+  assets: ["write:vaults"],
+};
+
+/**
+ * Every right the user holds through a `members` list, matched by Clerk id
+ * or by Mongo user id (like `canReadSubmit`). An entry without ids never
+ * matches.
+ */
+export function memberRightsFor(
+  members: MemberAccessShape[] | null | undefined,
+  ctx: Pick<AccessContext, "userId" | "dbUserId">
+): string[] {
+  const rights = new Set<string>();
+  for (const member of members ?? []) {
+    const matches =
+      (!!member.userAuthId && member.userAuthId === ctx.userId) ||
+      (member.userUid != null &&
+        !!ctx.dbUserId &&
+        String(member.userUid) === ctx.dbUserId);
+    if (!matches) continue;
+    for (const right of member.rights ?? []) rights.add(right);
+  }
+  return Array.from(rights);
+}
+
+function grantsWrite(rights: string[], kind: SubmitContentKind): boolean {
+  return (
+    rights.includes("write") ||
+    LEGACY_MEMBER_WRITE_RIGHTS[kind].some((right) => rights.includes(right))
+  );
+}
+
+/**
+ * May write every part of this kind in every Submit: full admins and the old
+ * per-kind rights ("all:steps", "all:chats", "all:vaults", "all:messages",
+ * "all:assets") on existing user documents. "Alle Anfragen lesen"
+ * ("all:submits") is a read right and does not count.
+ */
+export function canWriteAllSubmitContent(
+  ctx: AccessContext,
+  kind: SubmitContentKind
+): boolean {
+  return hasAnyRight(ctx.accessRights, ["all:*", `all:${kind}`]);
+}
+
+/**
+ * Is the user the customer who sent this Submit? Only verified e-mail
+ * addresses count; pass a lazy getter (see `canReadSubmit`).
+ */
+export async function isSubmitOwner(
+  submit: Pick<SubmitAccessShape, "emailAddress">,
+  getEmailAddresses: () => Promise<string[]>
+): Promise<boolean> {
+  if (!submit.emailAddress) return false;
+  const wanted = submit.emailAddress.toLowerCase();
+  return (await getEmailAddresses()).some(
+    (address) => address.toLowerCase() === wanted
+  );
+}
+
+/**
+ * May the user write in this Submit at all — create steps, chats and vaults,
+ * post messages, upload files? Admins and the old per-kind rights, members of
+ * the Submit with "write" (or the old "write:chats" / "write:vaults"), and
+ * the customer who sent it. Public visibility alone is not enough: before,
+ * every logged-in account could write into public Submits.
+ */
+export async function canWriteSubmit(
+  ctx: AccessContext,
+  submit: SubmitAccessShape,
+  kind: SubmitContentKind,
+  getEmailAddresses: () => Promise<string[]>
+): Promise<boolean> {
+  if (canWriteAllSubmitContent(ctx, kind)) return true;
+  if (grantsWrite(memberRightsFor(submit.members, ctx), kind)) return true;
+  return isSubmitOwner(submit, getEmailAddresses);
+}
+
+/**
+ * May the user write into this step, chat or vault — post messages, upload
+ * files, change title and text? Admins and the old per-kind rights always,
+ * members of that part with "write" (someone handed them that right).
+ * Public parts additionally for everyone who may write in the Submit
+ * (`canWriteSubmit`, passed as a lazy getter so the e-mail lookup only runs
+ * when it matters) — no longer for every logged-in account.
+ */
+export async function canWriteContent(
+  ctx: AccessContext,
+  content: ContentAccessShape | null | undefined,
+  kind: SubmitContentKind,
+  mayWriteSubmit: () => Promise<boolean>
+): Promise<boolean> {
+  if (canWriteAllSubmitContent(ctx, kind)) return true;
+  if (!content) return false;
+  if (grantsWrite(memberRightsFor(content.members, ctx), kind)) return true;
+  return content.visibility === "public" && (await mayWriteSubmit());
+}
+
+/**
+ * May change who sees a step, chat or vault (visibility, members) or delete
+ * files of other users in it? Admins and the old per-kind rights, or members
+ * of that part with "assignRights".
+ */
+export function canManageContentAccess(
+  ctx: AccessContext,
+  content: ContentAccessShape | null | undefined,
+  kind: SubmitContentKind
+): boolean {
+  if (canWriteAllSubmitContent(ctx, kind)) return true;
+  if (!content) return false;
+  return memberRightsFor(content.members, ctx).includes("assignRights");
+}
+
+/** Which fields of a Submit a user may change (see `pickSubmitUpdate`). */
+export interface SubmitUpdateRights {
+  /** Full admin: every field, including the customer's e-mail address. */
+  all: boolean;
+  /** Status — "Anfrage-Status ändern" ("all:status"). */
+  status: boolean;
+  /** Public / private — "Projekte anlegen" ("submit:*"). */
+  visibility: boolean;
+  /** Members and their rights — the customer, members with "assignRights". */
+  members: boolean;
+  /** Answers and title — the customer, members with "write". */
+  content: boolean;
+}
+
+export function getSubmitUpdateRights(
+  ctx: AccessContext,
+  submit: SubmitAccessShape,
+  isOwner: boolean
+): SubmitUpdateRights {
+  const all = ctx.isAdmin;
+  const rights = memberRightsFor(submit.members, ctx);
+  return {
+    all,
+    status: all || hasAnyRight(ctx.accessRights, ["all:status"]),
+    visibility: all || hasAnyRight(ctx.accessRights, ["submit:*"]),
+    members: all || isOwner || rights.includes("assignRights"),
+    content: all || isOwner || rights.includes("write"),
   };
 }
 

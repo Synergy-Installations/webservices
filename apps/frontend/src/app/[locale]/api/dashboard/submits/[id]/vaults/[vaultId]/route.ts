@@ -1,18 +1,11 @@
 import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
-import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { clerkClient, getAuth } from "@clerk/nextjs/server";
-import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/asset";
-import User from "@com.synergy/frontend-backend-dashboard/user";
-import Asset from "@com.synergy/frontend-backend-dashboard/asset";
-import Step from "@com.synergy/frontend-backend-dashboard/step";
+import { getAuth } from "@clerk/nextjs/server";
 import Vault from "@com.synergy/frontend-backend-dashboard/vault";
 import { isReadableContent } from "@com.synergy/frontend-backend-dashboard/access";
-import {
-  getAccessContextForUserId,
-  userCanReadAllSubmitContent,
-} from "../../../../_auth";
+import { userCanReadAllSubmitContent } from "../../../../_auth";
+import { updateSubmitContent } from "../../../../_submitWrite";
 
 export async function GET(
   req: NextRequest,
@@ -163,100 +156,9 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: { id: string; vaultId: string } }
 ) {
-  const { id: submitId, vaultId } = params;
-
-  const { userId } = getAuth(req); // Get the authenticated user's ID from the session
-
-  if (!userId) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  }
-
-  const client = await clerkClient();
-  const user = await client.users.getUser(userId);
-
-  await dbConnect();
-
-  try {
-    const body = await req.json();
-    const accessRights = (await getAccessContextForUserId(user.id))
-      .accessRights;
-
-    // User has all access rights
-    if (
-      accessRights?.includes("all:*") ||
-      accessRights?.includes("all:vaults")
-    ) {
-      const vault = await Vault.findByIdAndUpdate(
-        vaultId,
-        { ...body },
-        {
-          runValidators: true,
-        }
-      );
-
-      if (!vault) {
-        return NextResponse.json(
-          { success: false, data: vault },
-          { status: 400 }
-        );
-      }
-      return NextResponse.json({ success: true, data: vault }, { status: 200 });
-    }
-
-    const dbSubmit = await Submit.findById(
-      submitId,
-      "emailAddress visibility members"
-    ).exec();
-    console.log("dbSubmit", dbSubmit);
-
-    // Otherwise, check if the user requesting the update is the same as the one who created the submit
-    if (
-      dbSubmit.visibility === "public" ||
-      dbSubmit.members
-        ?.find((right: any) => right.userAuthId === userId)
-        ?.rights?.includes("write:vaults")
-    ) {
-      const vault = await Vault.findByIdAndUpdate(
-        vaultId,
-        { ...body },
-        {
-          runValidators: true,
-        }
-      );
-
-      if (!vault) {
-        return NextResponse.json(
-          { success: false, data: vault },
-          { status: 400 }
-        );
-      }
-      return NextResponse.json({ success: true, data: vault }, { status: 200 });
-    }
-
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: "Unauthorized or not enough rights",
-      }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ success: false, error: error }, { status: 400 });
-  }
+  // Bound to the Submit of the URL; only the fields this user may change
+  // (see updateSubmitContent).
+  return updateSubmitContent(req, params.id, params.vaultId, Vault, "vaults");
 }
 
 // export async function DELETE(

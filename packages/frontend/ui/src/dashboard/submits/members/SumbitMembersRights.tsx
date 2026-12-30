@@ -179,36 +179,27 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     members: submit?.members,
   });
 
+  // Same id as above: the step, vault or chat being edited, else the Submit.
+  // (This used to reset it to the Submit id, so saving members of a step,
+  // chat or vault went to an id that does not exist.)
   useEffect(() => {
-    console.log("editSubmitEffect", editSubmit);
-    setEditSubmit({
-      ...editSubmit,
-      _id: new Types.ObjectId(submitId),
-    });
-  }, [submitId]);
+    setEditSubmit((prev) => ({
+      ...prev,
+      _id: new Types.ObjectId(stepId || vaultId || chatId || submitId),
+    }));
+  }, [submitId, stepId, vaultId, chatId]);
 
   useEffect(() => {
-    setEditSubmit({
-      ...editSubmit,
+    setEditSubmit((prev) => ({
+      ...prev,
       visibility: submit?.visibility,
       members: submit?.members,
-    });
+    }));
   }, [submit]);
-
-  console.log(
-    "editSubmit",
-    submit,
-    editSubmit,
-    "loading?",
-    isUpdateSubmitMutationLoading,
-    isUpdateSubmitLoading
-  );
 
   useEffect(() => {
     const handleSaveSubmitToggle = async () => {
-      console.log("saveSubmitToggleBeforeIf", saveSubmitToggle);
       if (saveSubmitToggle) {
-        console.log("saveSubmitToggle", editSubmit);
         // Set the loading state at the beginning in order to make sure we are handling the loading state
         // correctly in SubmitSingle in case other loading states from isUpdateSubmitLoading are false (due to no change)
         setIsUpdateSubmitLoading({
@@ -269,7 +260,6 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
 
   const addDefaultMember = () => {
     setEditSubmit((prev) => {
-      console.log("prev", prev);
       if (
         !prev.members?.some(
           (m: MembersRights) => m.userUid.toString() === "default"

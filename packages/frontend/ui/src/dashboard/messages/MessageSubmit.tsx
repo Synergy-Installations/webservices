@@ -26,14 +26,12 @@ export interface MessageSubmitProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const MessageSubmit = (props: MessageSubmitProps) => {
   const {
     style,
     params,
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -451,7 +449,6 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
                     STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
                     STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
                     STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
-                    STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
                   />
                 </div>
               }

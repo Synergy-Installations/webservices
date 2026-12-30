@@ -13,13 +13,11 @@ export interface StepsSubmitMessagesProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const StepsSubmitMessages = (props: StepsSubmitMessagesProps) => {
   const {
     params,
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -40,7 +38,6 @@ export const StepsSubmitMessages = (props: StepsSubmitMessagesProps) => {
             <MessageSubmit
               params={params}
               style={{ addMessageFormClassName: "pb-48 lg:pb-48" }}
-              STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
               STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
               STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
               STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}

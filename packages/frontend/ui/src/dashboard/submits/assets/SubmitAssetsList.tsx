@@ -21,7 +21,6 @@ export interface SubmitAssetsListProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
@@ -30,7 +29,6 @@ export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
     params: { id: submitId, stepId, vaultId },
     editSubmitToggle,
     setEditSubmitToggle,
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -61,7 +59,6 @@ export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
           STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
           STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
           STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
-          STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
         />
       )}
       <div className="relative flex flex-col w-full px-2 pt-2 gap-2">

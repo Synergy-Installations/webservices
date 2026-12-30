@@ -14,13 +14,11 @@ export interface VaultSubmitAssetsProps {
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
 }
 
 export const VaultSubmitAssets = (props: VaultSubmitAssetsProps) => {
   const {
     params,
-    STORAGE_ZONE_ACCESS_KEY,
     STORAGE_ZONE_REGION,
     STORAGE_ZONE_BASE_HOSTNAME,
     STORAGE_ZONE_NAME,
@@ -49,7 +47,6 @@ export const VaultSubmitAssets = (props: VaultSubmitAssetsProps) => {
               params={params}
               editSubmitToggle={editVaultToggle}
               setEditSubmitToggle={setEditVaultToggle}
-              STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
               STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
               STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
               STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}

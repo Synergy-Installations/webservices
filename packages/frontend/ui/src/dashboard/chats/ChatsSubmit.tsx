@@ -19,7 +19,6 @@ export const ChatsSubmit = (props: StepsSubmitProps) => {
     <>
       <SubmitSingle
         params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
       />
       <SingleSubmitTabs params={params} />
       <ChatsList className={""} params={params} />

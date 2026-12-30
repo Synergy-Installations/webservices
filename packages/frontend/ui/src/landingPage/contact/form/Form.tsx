@@ -6,15 +6,13 @@ import {
   Link,
   useRouter,
 } from "@com.synergy/frontend-shared-internationalization/routing";
+import {
+  buildDownloadUrl,
+  putFileWithGrant,
+  requestUploadGrant,
+} from "../../../shared/upload/tokenUpload";
 
-/* eslint-disable-next-line */
-export interface FormProps {
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
-}
-
-export const Form = (props: FormProps) => {
-  const { STORAGE_ZONE_ACCESS_KEY } = props;
-
+export const Form = () => {
   const t = useTranslations("LandingPage.ContactUs.Form");
   const router = useRouter();
 
@@ -75,7 +73,6 @@ export const Form = (props: FormProps) => {
               region: element.region || "",
               hostname: element.hostname || "storage.bunnycdn.com",
               storageZoneName: element.storageZoneName || "",
-              accessKey: STORAGE_ZONE_ACCESS_KEY || "",
               maxFileSize: element.maxFileSize || 10485760, // 10MB default
               allowedTypes: Array.isArray(element.allowedTypes)
                 ? element.allowedTypes
@@ -161,7 +158,24 @@ export const Form = (props: FormProps) => {
           return;
         }
 
-        const fileName = `/user-upload/contact-form/${elementKey}/synergy-upload-${Math.random().toString(36).substring(2, 7)}-${file.name}`;
+        // Placeholder until the API has assigned the storage path.
+        let uid = `pending-${Math.random().toString(36).substring(2, 9)}`;
+
+        const updateFile = (fileUid: string, patch: Record<string, unknown>) =>
+          setFormElements((prev: any) => {
+            const updatedElements = { ...prev };
+            const formElement = updatedElements[elementKey];
+            const fileIndex = formElement.value.findIndex(
+              (f: any) => f.uid === fileUid,
+            );
+            if (fileIndex !== -1) {
+              formElement.value[fileIndex] = {
+                ...formElement.value[fileIndex],
+                ...patch,
+              };
+            }
+            return updatedElements;
+          });
 
         setFormElements((prev: any) => {
           const updatedElements = { ...prev };
@@ -170,73 +184,49 @@ export const Form = (props: FormProps) => {
           formElement.value = [
             ...formElement.value,
             {
-              uid: fileName,
+              uid,
               name: file.name,
               size: file.size,
               type: file.type,
               localUrl: URL.createObjectURL(file),
               status: "uploading",
-              downloadUrl: `${element.uploadConfig.pullHostName ? `${element.uploadConfig.pullHostName}.` : ""}${fileName}`,
+              downloadUrl: "",
             },
           ];
           return updatedElements;
         });
 
-        // Upload file
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const binaryStr = reader.result;
-
-          const hostname = element.uploadConfig.region
-            ? `${element.uploadConfig.region}.${element.uploadConfig.hostname}`
-            : element.uploadConfig.hostname;
-
+        // Upload via short-lived token; the Bunny storage key stays in the
+        // Bunny Edge Script and never reaches the browser.
+        void (async () => {
           try {
-            const response = await fetch(
-              `https://${hostname}/${element.uploadConfig.storageZoneName}${fileName}`,
+            const grant = await requestUploadGrant(
+              "/api/storage/upload-token",
               {
-                method: "PUT",
-                headers: {
-                  AccessKey: STORAGE_ZONE_ACCESS_KEY || "",
-                  "Content-Type": "application/octet-stream",
-                },
-                body: binaryStr,
+                filename: file.name,
+                contentType: file.type,
+                size: file.size,
+                area: "contact-form",
+                scopeKey: elementKey,
               },
             );
-
-            setFormElements((prev: any) => {
-              const updatedElements = { ...prev };
-              const formElement = updatedElements[elementKey];
-
-              const fileIndex = formElement.value.findIndex(
-                (f: any) => f.uid === fileName,
-              );
-
-              if (fileIndex !== -1) {
-                formElement.value[fileIndex].status = response.ok
-                  ? "uploaded"
-                  : "error";
-              }
-              return updatedElements;
+            const placeholder = uid;
+            uid = `/${grant.path}`;
+            const pullHostName: string = element.uploadConfig.pullHostName;
+            updateFile(placeholder, {
+              uid,
+              downloadUrl: pullHostName
+                ? buildDownloadUrl(pullHostName, grant.path)
+                : uid,
             });
+
+            await putFileWithGrant(grant, file);
+            updateFile(uid, { status: "uploaded" });
           } catch (error) {
             console.error("File upload failed:", error);
-            setFormElements((prev: any) => {
-              const updatedElements = { ...prev };
-              const formElement = updatedElements[elementKey];
-
-              const fileIndex = formElement.value.findIndex(
-                (f: any) => f.uid === fileName,
-              );
-
-              if (fileIndex !== -1) {
-                formElement.value[fileIndex].status = "error";
-              }
-              return updatedElements;
-            });
+            updateFile(uid, { status: "error" });
           }
-        };
-        reader.readAsArrayBuffer(file);
+        })();
       });
     };
   }, []);

@@ -329,6 +329,10 @@ export const COMPONENT_GOODS: Record<ComponentKey, GoodsGroup> = {
   wallbox: "wallboxes",
 };
 
+export const COMPONENT_LABELS = Object.fromEntries(
+  COMPONENT_KEYS.map((key) => [key, COMPONENT_OPTIONS[key].label])
+) as Record<ComponentKey, string>;
+
 /** As many as the system needs; the office can change it. */
 export function usualQuantity(
   article: Pick<PricedArticle, "unit" | "goodsGroup">,
@@ -499,7 +503,7 @@ export function calculate(
   if (groups.includes("material")) {
     for (const component of input.components) {
       const goods = COMPONENT_GOODS[component];
-      const label = COMPONENT_OPTIONS[component].label;
+      const label = COMPONENT_LABELS[component];
       const isCovered = chosen.some(({ article }) =>
         goods === "other"
           ? article.name.toLowerCase().includes(label.toLowerCase())

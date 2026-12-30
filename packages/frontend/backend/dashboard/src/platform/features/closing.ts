@@ -5,10 +5,9 @@ export const CLOSING_FEATURES = defineFeatures({
   projectClosing: {
     name: "Projekt abschließen",
     description:
-      "Am Ende zeigt das Dashboard, was für den Abschluss noch fehlt.",
+      "Am Ende zeigt das Dashboard, was noch fehlt, und vergleicht das Angebot mit dem, was gemacht wurde.",
     startsOn: false,
     knownTo: "office",
-    inProgress: true,
   },
   invoiceDrafts: {
     name: "Rechnungsentwürfe",

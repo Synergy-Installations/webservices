@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { ChevronLeft, List, MapPin, MoreHorizontal, User } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -36,8 +37,17 @@ export const SubmitSingle = ({
   stepsListOpen,
   setStepsListOpen,
 }: SubmitSingleProps) => {
-  const { submit, progress, isLoading, isProgressLoading, error, mayRename } =
-    useSubmitPage(id);
+  const {
+    submit,
+    progress,
+    isLoading,
+    isProgressLoading,
+    error,
+    mayRename,
+    role,
+  } = useSubmitPage(id);
+  const { isOn } = useFeatures();
+  const mayClose = role === "office" && isOn("projectClosing");
   const [isRenaming, setIsRenaming] = useState(false);
   // On a phone the content needs the room: only the overview shows it all.
   const isOverview = activeSubmitTab(usePathname()).tab === "overview";
@@ -149,7 +159,7 @@ export const SubmitSingle = ({
                   {stepsListOpen ? "Schließen" : "Liste"}
                 </button>
               )}
-              {mayRename && !isRenaming && (
+              {(mayRename || mayClose) && !isRenaming && (
                 <Menu>
                   <MenuButton
                     className={buttonClasses("quiet", "max-sm:px-2.5")}
@@ -161,15 +171,17 @@ export const SubmitSingle = ({
                     anchor="bottom end"
                     className="z-50 mt-1 w-56 rounded-xl border border-gray-200 bg-white p-1 shadow-lg focus:outline-none"
                   >
-                    <MenuItem>
-                      <button
-                        type="button"
-                        onClick={() => setIsRenaming(true)}
-                        className={menuItemClasses}
-                      >
-                        Titel ändern
-                      </button>
-                    </MenuItem>
+                    {mayRename && (
+                      <MenuItem>
+                        <button
+                          type="button"
+                          onClick={() => setIsRenaming(true)}
+                          className={menuItemClasses}
+                        >
+                          Titel ändern
+                        </button>
+                      </MenuItem>
+                    )}
                     <MenuItem>
                       <Link
                         href={`/dashboard/submits/${id}/angaben`}
@@ -178,6 +190,16 @@ export const SubmitSingle = ({
                         Alle Angaben ansehen
                       </Link>
                     </MenuItem>
+                    {mayClose && (
+                      <MenuItem>
+                        <Link
+                          href={`/dashboard/submits/${id}/abschluss`}
+                          className={menuItemClasses}
+                        >
+                          Projekt abschließen
+                        </Link>
+                      </MenuItem>
+                    )}
                   </MenuItems>
                 </Menu>
               )}

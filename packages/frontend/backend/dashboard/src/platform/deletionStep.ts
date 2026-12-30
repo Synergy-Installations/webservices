@@ -11,6 +11,17 @@ export interface DeletionStep {
   run(submitId: Types.ObjectId, session: ClientSession): Promise<void>;
 }
 
+/**
+ * Thrown by a step if the Anfrage has to stay, with a sentence for the user.
+ * The transaction ends and nothing is deleted.
+ */
+export class DeletionRefused extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DeletionRefused";
+  }
+}
+
 /** Deletes every document that carries the id of the Anfrage. */
 export const deleteBy = (
   model: Model<any>,

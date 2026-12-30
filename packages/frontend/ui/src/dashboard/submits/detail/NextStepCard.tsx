@@ -7,6 +7,10 @@ import { useStepTexts } from "../../steps/useStepTexts";
 import { dueText, TaskSummary } from "../../steps/tasks/TaskSummary";
 import { SubmitProgress } from "./submitProgress";
 
+/** Nothing comes after it, or its name says that the work is over. */
+const isLastStep = ({ current, isDone, position, total }: SubmitProgress) =>
+  !!current && (isDone || (position !== null && position === total));
+
 /** Title, explanation and button, depending on who looks. */
 const contentOf = (
   progress: SubmitProgress,
@@ -59,6 +63,7 @@ export const NextStepCard = ({
   currentStep,
   isCustomer,
   maySetStep,
+  closingHref,
   className,
 }: {
   submitId: string;
@@ -68,6 +73,8 @@ export const NextStepCard = ({
   currentStep?: unknown;
   isCustomer: boolean;
   maySetStep: boolean;
+  /** For the office: where the project is closed, on its last step. */
+  closingHref?: string;
   className?: string;
 }) => {
   const { textOf } = useStepTexts();
@@ -137,6 +144,14 @@ export const NextStepCard = ({
         >
           {button}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      )}
+      {closingHref && isLastStep(progress) && (
+        <Link
+          href={closingHref}
+          className={buttonClasses("secondary", "mt-3 max-sm:w-full sm:ml-2")}
+        >
+          Projekt abschließen
         </Link>
       )}
     </Card>

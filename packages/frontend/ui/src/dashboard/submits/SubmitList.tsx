@@ -10,6 +10,7 @@ import { useSearchParams } from "next/navigation";
 import { useRouter } from "@com.synergy/frontend-shared-internationalization/routing";
 import { NEW_SUBMIT_HREF } from "../shared/layout/menu";
 import { createQuestionElement } from "../../shared/funnel/utils/CreateElements";
+import { answerText } from "../orders/answerText";
 import { MyTasksCard } from "../steps/tasks/MyTasksCard";
 import { useStepTexts } from "../steps/useStepTexts";
 import { AccessRequestsCard } from "../accessRequests/AccessRequestsCard";
@@ -83,8 +84,10 @@ export const SubmitList = (props: SubmitListProps) => {
   useUnreadUpdates();
   const { data: loaded, isLoading, error } = useGetSubmitsQuery();
 
-  const [deleteSubmit, { isLoading: isDeleteSubmitLoading }] =
-    useDeleteSubmitMutation();
+  const [
+    deleteSubmit,
+    { isLoading: isDeleteSubmitLoading, error: deleteError },
+  ] = useDeleteSubmitMutation();
 
   const [deletedSubmitId, setDeletedSubmitId] = useState<string | null>(null);
   const [filters, setFilters] = useState<SubmitListFilters>(readStoredFilters);
@@ -439,6 +442,14 @@ export const SubmitList = (props: SubmitListProps) => {
                         canDelete={isAdmin}
                         isDeleting={
                           isDeleteSubmitLoading && deletedSubmitId === item._id
+                        }
+                        problem={
+                          deleteError && deletedSubmitId === item._id
+                            ? answerText(
+                                deleteError,
+                                "Die Anfrage konnte nicht gelöscht werden. Bitte noch einmal versuchen."
+                              )
+                            : null
                         }
                         onDelete={() => onDelete(item)}
                       />

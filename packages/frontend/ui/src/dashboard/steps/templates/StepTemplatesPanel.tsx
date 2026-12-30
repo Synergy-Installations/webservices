@@ -21,7 +21,7 @@ import {
 export interface StepTemplatesPanelProps {
   submitId: string;
   /** The Anfrage: its answers name the services the templates fit. */
-  submit: { data?: unknown } | null | undefined;
+  submit: { data?: unknown; manual?: unknown } | null | undefined;
   /** Titles of the steps the Anfrage has (to see what is there already). */
   stepTitles: string[];
 }

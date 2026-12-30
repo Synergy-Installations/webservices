@@ -17,6 +17,7 @@ import {
   TEMPLATE_SERVICES,
   TemplateService,
 } from "./stepTemplates";
+import { manualServices } from "../submits/manualSubmit";
 
 /** Lower case, without accents, "ß" as "ss", single spaces. */
 export function normalizeLabel(value: unknown): string {
@@ -41,10 +42,11 @@ function entriesOf(value: unknown): [string, unknown][] {
 /**
  * Every option picked in the answers of an Anfrage (cards, checkboxes,
  * selects) as stored, without the contact form ("submit-form-…", e.g. "Wie
- * haben Sie von uns erfahren?").
+ * haben Sie von uns erfahren?"), and the services of an Anfrage entered by
+ * hand (`submit.manual`).
  */
 export function selectedOptionLabels(
-  submit: { data?: unknown } | null | undefined
+  submit: { data?: unknown; manual?: unknown } | null | undefined
 ): string[] {
   const labels: string[] = [];
   for (const [, question] of entriesOf(submit?.data)) {
@@ -66,12 +68,13 @@ export function selectedOptionLabels(
       }
     }
   }
+  labels.push(...manualServices(submit));
   return labels;
 }
 
 /** Keys of the services (TEMPLATE_SERVICES) an Anfrage asks for. */
 export function templateServiceKeysOf(
-  submit: { data?: unknown } | null | undefined,
+  submit: { data?: unknown; manual?: unknown } | null | undefined,
   services: Record<string, TemplateService> = TEMPLATE_SERVICES
 ): string[] {
   const picked = new Set(selectedOptionLabels(submit).map(normalizeLabel));

@@ -87,12 +87,20 @@ export async function GET(req: NextRequest) {
  * Never `visibility` either: an Anfrage is never public (see canReadSubmit).
  * Nor the old free-text `status`: the status of an Anfrage is its current
  * step (`currentStepId`, set in the dashboard), so a new one has none.
+ * The e-mail address is required here (the model allows none for Anfragen
+ * entered by hand, see submits/manual).
  */
 export async function POST(req: NextRequest) {
   await dbConnect();
 
   try {
     const body = await req.json();
+    if (typeof body?.emailAddress !== "string" || !body.emailAddress.trim()) {
+      return new Response(
+        JSON.stringify({ success: false, error: "E-Mail-Adresse fehlt." }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
     const data: Record<string, unknown> = {
       data: body?.data,
       emailAddress: body?.emailAddress,

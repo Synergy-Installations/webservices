@@ -10,7 +10,12 @@
  *   submit-form-textarea-address           → address        (textarea → inputValue)
  *   interested-products-range-2            → kWp            (range → rangeValue)
  *   interested-products-komponenten-cards  → components     (card  → selectedOptions[])
+ *
+ * An Anfrage entered by hand („Neue Anfrage“) has these in `submit.manual`
+ * instead; they count where the answers are empty. Without a customer name
+ * the project name stands in, because a Montagetermin needs one.
  */
+import { manualContactValue, manualServices } from "../submits/manualSubmit";
 
 interface FormSelected {
   inputValue?: string;
@@ -96,13 +101,17 @@ export function extractSubmitFields(submit: any): SubmitFields {
     0;
 
   const componentsSel = getSelectedByUid(submit, COMPONENTS_UID);
-  const components = componentsSel?.selectedOptions ?? [];
+  const components = componentsSel?.selectedOptions?.length
+    ? componentsSel.selectedOptions
+    : manualServices(submit);
+  const text = (uid: string) =>
+    inputString(getSelectedByUid(submit, uid)) || manualContactValue(submit, uid);
 
   return {
-    customerName: inputString(getSelectedByUid(submit, NAME_UID)),
+    customerName: text(NAME_UID) || (submit?.title ?? "").trim(),
     email: inputString(getSelectedByUid(submit, EMAIL_UID)) || submit?.emailAddress || "",
-    phone: inputString(getSelectedByUid(submit, PHONE_UID)),
-    address: inputString(getSelectedByUid(submit, ADDRESS_UID)),
+    phone: text(PHONE_UID),
+    address: text(ADDRESS_UID),
     kWp: Number.isFinite(kWp) ? kWp : 0,
     components,
   };

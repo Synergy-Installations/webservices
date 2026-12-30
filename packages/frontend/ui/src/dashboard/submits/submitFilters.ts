@@ -2,8 +2,14 @@
  * Search and filters for the inquiry list ("Alle Anfragen"): status, customer,
  * service ("Leistung") and period. Pure functions over the stored funnel
  * answers, so they work for old and new funnel configurations alike and can be
- * tested without React.
+ * tested without React. Anfragen entered by hand („Neue Anfrage“) keep the
+ * same details in `submit.manual`; the helpers read them there.
  */
+import {
+  MANUAL_SERVICE_GROUP,
+  manualContactValue,
+  manualServices,
+} from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 
 export type SubmitListFilters = {
   /** Free text: project title, customer name, e-mail, phone, address, id. */
@@ -35,7 +41,8 @@ const OBJECT_ID_PATTERN = /^[0-9a-f]{24}$/i;
  * submit. The address form (`submit-form-textarea-address`) used to live under
  * the `interested-products` question but was moved to its own
  * `project-address` question. Searching by form uid (which is unchanged) makes
- * both the old and the new submit configs resolve correctly.
+ * both the old and the new submit configs resolve correctly. Without an
+ * answer, an Anfrage entered by hand gives what the office typed.
  */
 export const getSubmitFormInputValueByUid = (
   item: any,
@@ -58,7 +65,7 @@ export const getSubmitFormInputValueByUid = (
     }
   }
 
-  return "";
+  return manualContactValue(item, formUid);
 };
 
 /** Shown when an Anfrage has no current step (e.g. a new one). */
@@ -181,7 +188,9 @@ export type SubmitService = {
 /**
  * The options a customer picked in the funnel (cards, checkboxes, selects),
  * grouped by question. Contact-form selects such as "Wie haben Sie von uns
- * erfahren?" are not services and are left out.
+ * erfahren?" are not services and are left out. The services of an Anfrage
+ * entered by hand count as answers to "Komponenten", so the filter finds
+ * both kinds alike.
  */
 export const getSubmitServices = (submit: any): SubmitService[] => {
   const services: SubmitService[] = [];
@@ -215,6 +224,13 @@ export const getSubmitServices = (submit: any): SubmitService[] => {
         services.push({ key, group, label });
       }
     }
+  }
+
+  for (const label of manualServices(submit)) {
+    const key = JSON.stringify([MANUAL_SERVICE_GROUP, label.trim()]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    services.push({ key, group: MANUAL_SERVICE_GROUP, label: label.trim() });
   }
 
   return services;

@@ -18,6 +18,8 @@ import {
   MEMBER_RIGHTS,
   MemberAccessShape,
 } from "./access";
+import { normalizeEmailAddress } from "./emailAddress";
+import { manualCustomerName } from "../submits/manualSubmit";
 
 /** "invite": no account yet, sign-up link. "added": account, notice only. */
 export const INVITATION_KINDS = ["invite", "added"] as const;
@@ -47,8 +49,6 @@ export const INVITATION_LIMITS = {
   keptSends: 30,
 } as const;
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_EMAIL_LENGTH = 254;
 const MAX_NAME_LENGTH = 100;
 
 export interface InvitationInput {
@@ -60,13 +60,7 @@ export interface InvitationInput {
   rights: string[];
 }
 
-/** E-mail address as it is stored and compared: trimmed, lower-case. */
-export function normalizeEmailAddress(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const email = value.trim().toLowerCase();
-  if (!email || email.length > MAX_EMAIL_LENGTH) return null;
-  return EMAIL_PATTERN.test(email) ? email : null;
-}
+export { normalizeEmailAddress };
 
 /** Mongo regex for one e-mail address, any upper/lower case. */
 export function emailAddressRegex(email: string): {
@@ -329,13 +323,16 @@ export function invitationLinks(input: {
 /**
  * Name of a Submit as the project page shows it on top ("Titel – Name", see
  * getSubmitHeading in the dashboard UI): the title and the customer's name
- * from the form, else the name alone.
+ * from the form (or as entered by hand), else the name alone.
  */
 export function submitHeading(submit: {
   title?: string | null;
   data?: unknown;
+  manual?: unknown;
 }): string {
-  const customerName = formInputValue(submit?.data, "submit-form-name");
+  const customerName =
+    formInputValue(submit?.data, "submit-form-name") ||
+    manualCustomerName(submit);
   if (submit?.title) {
     return customerName ? `${submit.title} – ${customerName}` : submit.title;
   }

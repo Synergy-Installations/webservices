@@ -15,6 +15,7 @@ export const RATE_LIMITS = {
   "funnel-submit": { perSenderPerHour: 20, allPerDay: 500 },
   "funnel-user": { perSenderPerHour: 20, allPerDay: 500 },
   "pv-request": { perSenderPerHour: 5, allPerDay: 100 },
+  "adviser-request": { perSenderPerHour: 5, allPerDay: 100 },
   "montage-booking": { perSenderPerHour: 5, allPerDay: 100 },
   "upload-url": { perSenderPerHour: 40, allPerDay: 1000 },
   "form-upload": { perSenderPerHour: 60, allPerDay: 1000 },

@@ -10,6 +10,7 @@
  * before the next step of the Vorlage the Anfrage already has, else at the
  * end. So adding steps later keeps the order of the work.
  */
+import { adviserProductOf } from "../adviser/submitForm";
 import {
   AUTO_APPLY_STEP_TEMPLATES,
   buildStepTemplate,
@@ -107,7 +108,9 @@ export function submitScopeOf(
   const reached = HANDOVER_LEVELS.filter((key) =>
     matches(handover, HANDOVER_OPTIONS[key].aliases)
   );
+  const advice = adviserProductOf(submit?.data);
   return {
+    ...(advice ? { advice } : {}),
     handover: reached.length ? reached[reached.length - 1] : null,
     components: COMPONENT_KEYS.filter((key) =>
       matches(components, COMPONENT_OPTIONS[key].aliases)
@@ -119,6 +122,7 @@ export function submitScopeOf(
 
 /** Whether the answers say anything the Vorlage is built from. */
 export const scopeIsKnown = (scope: SubmitScope): boolean =>
+  !!scope.advice ||
   !!scope.handover ||
   scope.components.length > 0 ||
   scope.extraWork ||

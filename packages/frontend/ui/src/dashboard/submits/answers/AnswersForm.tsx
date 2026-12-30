@@ -3,6 +3,7 @@
 import { Loader2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { useUpdateSubmitMutation } from "@com.synergy/frontend-backend-dashboard/submitApi";
+import { withoutAdviserQuestion } from "@com.synergy/frontend-backend-dashboard/adviser/submitForm";
 import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
 import { buttonClasses } from "../../shared/page/classes";
 import { EmptyState } from "../../shared/page/EmptyState";
@@ -43,6 +44,7 @@ export const AnswersForm = ({
   // The answers when the form was opened: a reload in the background must
   // not reset what was typed.
   const [stored] = useState(() => withFileAddresses(data, submitId));
+  const [editable] = useState(() => withoutAdviserQuestion(stored));
   const edited = useRef<Record<string, any> | null>(null);
   const [isBroken, setIsBroken] = useState(false);
   const [updateSubmit, { isLoading, isError }] = useUpdateSubmitMutation();
@@ -73,7 +75,7 @@ export const AnswersForm = ({
           }
         >
           <DefaultFunnel
-            questionElementsRaw={stored}
+            questionElementsRaw={editable}
             config={FORM_CONFIG}
             ui={FORM_UI}
             questionPresentation="scroll"

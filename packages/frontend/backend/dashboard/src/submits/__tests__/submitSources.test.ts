@@ -56,7 +56,7 @@ describe("submitSourceOf", () => {
 
 describe("configurators", () => {
   it("knows the PV-Konfigurator's form and source", () => {
-    expect(configuratorFormUids()).toEqual([PV_PLAN_FORM]);
+    expect(configuratorFormUids()).toContain(PV_PLAN_FORM);
     expect(configuratorOfSource("pv-configurator")).toBe("pv");
     expect(configuratorOfSource("funnel")).toBeNull();
   });

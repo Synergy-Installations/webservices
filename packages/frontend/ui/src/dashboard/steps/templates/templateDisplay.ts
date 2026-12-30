@@ -24,6 +24,7 @@ export const scopeLines = (scope: SubmitScope): string[] => {
     ];
   }
   return [
+    scope.advice && "Aus dem Energieberater auf der Website",
     scope.handover && `Montage bis: ${handoverLabel(scope.handover)}`,
     scope.components.length > 0 &&
       `Wir liefern: ${joinGerman(scope.components.map(componentLabel))}`,

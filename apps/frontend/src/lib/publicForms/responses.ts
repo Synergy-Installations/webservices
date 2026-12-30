@@ -48,6 +48,7 @@ const TOO_MANY: Record<RateLimitedRoute, Texts> = {
   "funnel-submit": NOT_NOW,
   "funnel-user": NOT_NOW,
   "pv-request": NOT_NOW,
+  "adviser-request": NOT_NOW,
   // The questionnaire is already stored when its appointment is booked.
   "montage-booking": {
     de: "Ihre Anfrage ist gespeichert. Den Termin konnten wir gerade nicht buchen, wir melden uns bei Ihnen.",

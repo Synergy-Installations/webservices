@@ -2,18 +2,13 @@
 
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { clsx } from "clsx";
+import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import {
   contactProblem,
   type PvContact,
 } from "@com.synergy/frontend-backend-dashboard/pvContact";
-import {
-  checkboxClass,
-  inputClass,
-  Notice,
-  primaryButton,
-  usePvTexts,
-} from "./fields";
+import { checkboxClass, inputClass, Notice, primaryButton } from "./fields";
 
 export interface ContactFormValue extends PvContact {
   consent: boolean;
@@ -75,13 +70,16 @@ export const ContactStep = ({
   value,
   onChange,
   onSend,
+  texts = "LandingPage.PvConfigurator",
 }: {
   value: ContactFormValue;
   onChange: (value: ContactFormValue) => void;
   /** Rejects when the Anfrage could not be sent. */
   onSend: (value: ContactFormValue) => Promise<void>;
+  /** Section of the messages with the texts under `contact`. */
+  texts?: string;
 }) => {
-  const t = usePvTexts();
+  const t = useTranslations(texts);
   const [problem, setProblem] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 

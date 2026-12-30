@@ -3,6 +3,7 @@
  * ("Schnittstelle"), which components it supplies ("Komponenten") and what
  * is special. The steps of a Vorlage depend on it (stepTemplates.ts).
  */
+import type { AdviserProduct } from "../adviser/topics";
 
 /** Up to which point SYNERGIE installs, from little to everything. */
 export const HANDOVER_LEVELS = [
@@ -141,6 +142,8 @@ export interface SubmitScope {
   extraWork: boolean;
   /** An unusual mounting ground ("Andere/Spezial"). */
   specialGround: boolean;
+  /** Sent from the Berater on the website: its tasks (adviser/steps.ts). */
+  advice?: AdviserProduct;
 }
 
 export const EMPTY_SCOPE: SubmitScope = {

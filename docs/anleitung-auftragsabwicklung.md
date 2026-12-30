@@ -183,6 +183,15 @@ Auch das schaltest du unter „Einstellungen“ → „Funktionen“ ein.
 - **„Für den Kunden freigeben“** zeigt dir zuerst jede Datei, die er sehen wird. Mit „Freigabe zurücknehmen“ verschwindet die Mappe bei ihm wieder.
 - Der Kunde öffnet die Dateien einzeln und bekommt ein Deckblatt mit Inhalt als PDF. Eine E-Mail geht dabei nicht hinaus.
 
+## 13. Energieberater auf der Website
+
+Auf der Seite **„Energieberater“** beantworten Besucher ein paar Fragen und sehen eine erste Einschätzung: Wärmepumpe, Stromspeicher, Sanierung oder Stromtarif. Es sind immer Spannen mit Quelle und Stand, nie ein Angebot. Erst danach können sie eine Anfrage senden.
+
+- **Einschalten:** Einstellungen → Website → „Berater“ und dazu mindestens einen Bereich. Solange „Berater“ aus ist, gibt es die Seite nicht.
+- **Energiepreise:** Stehen beim Schalter „Berater“. Änderst du einen Preis, trag auch Quelle und Stand ein. Beides steht dann auf der Website.
+- **Anfragen:** Kommen wie alle anderen herein, mit eigenen Schritten. Unter „Alle Angaben“ siehst du die Antworten und genau die Zahlen, die der Kunde gesehen hat. „Annahme“ heißt: Der Kunde wusste es nicht.
+- **Förderungen:** Ist „Hinweise zu Förderungen“ eingeschaltet, gibt es im Menü „Förderungen“. Die Liste ist am Anfang leer. Trag nur ein, was du bei der Förderstelle nachgesehen hast. Die Website zeigt nur Freigegebenes. Nach der Frist verschwindet es dort von selbst.
+
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.

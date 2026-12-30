@@ -21,7 +21,8 @@
  * current step, also the customer. No prices and no names of companies here,
  * also not in the tasks.
  */
-import type { SubmitScope } from "./scope";
+import { ADVISER_TASKS } from "../adviser/steps";
+import { EMPTY_SCOPE, SubmitScope } from "./scope";
 import {
   buildSteps,
   TemplateDefinition,
@@ -272,11 +273,28 @@ export const STANDARD_TEMPLATE: TemplateDefinition = {
 /**
  * The steps of an Anfrage with this scope, all of them in the order of the
  * work: `proposed` are those it needs, the others can be ticked in addition.
+ *
+ * An Anfrage from the Berater on the website has tasks of its own
+ * (adviser/steps.ts), where the Vorlage has the steps they belong to.
  */
-export const buildStepTemplate = (
+export function buildStepTemplate(
   scope: SubmitScope,
   template: Pick<TemplateDefinition, "steps"> = STANDARD_TEMPLATE
-): TemplateStep[] => buildSteps(template, scope);
+): TemplateStep[] {
+  const advised = scope.advice && ADVISER_TASKS[scope.advice];
+  const hasStep = (key: string) =>
+    template.steps.some((step) => step.key === key);
+  if (!advised || !Object.keys(advised).every(hasStep)) {
+    return buildSteps(template, scope);
+  }
+  const tasksOf = new Map(Object.entries(advised));
+  return buildSteps(template, EMPTY_SCOPE).map(({ hint: _hint, ...step }) => {
+    const tasks = tasksOf.get(step.key);
+    return tasks
+      ? { ...step, tasks, photoTasks: [], proposed: true }
+      : { ...step, proposed: false };
+  });
+}
 
 /**
  * New Anfragen get the proposed steps, and the first step becomes the

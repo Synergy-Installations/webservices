@@ -12,10 +12,21 @@
  * A new configurator (e.g. a heat pump) needs: a source here, an entry in
  * CONFIGURATORS, and a card in the dashboard (answers/configuratorViews).
  */
+import { type AdviserRequest, parseAdviserRequest } from "../adviser/result";
+import { ADVISER_SELECTED_KEY, adviserFormUid } from "../adviser/submitForm";
+import type { AdviserProduct } from "../adviser/topics";
 import { PV_PLAN_FORM } from "../pvConfigurator/answers";
 import { parsePvPlan, type PvPlan } from "../pvConfigurator/plan";
 
-export const SUBMIT_SOURCES = ["funnel", "pv-configurator", "manual"] as const;
+export const SUBMIT_SOURCES = [
+  "funnel",
+  "pv-configurator",
+  "manual",
+  "adviser-heat-pump",
+  "adviser-storage",
+  "adviser-renovation",
+  "adviser-tariff",
+] as const;
 export type SubmitSource = (typeof SUBMIT_SOURCES)[number];
 
 /** For the office: where the Anfrage came from. */
@@ -23,6 +34,10 @@ export const SUBMIT_SOURCE_LABELS: Record<SubmitSource, string> = {
   funnel: "Fragebogen",
   "pv-configurator": "PV-Konfigurator",
   manual: "Vom Büro aufgenommen",
+  "adviser-heat-pump": "Energieberater (Wärmepumpe)",
+  "adviser-storage": "Energieberater (Stromspeicher)",
+  "adviser-renovation": "Energieberater (Sanierung)",
+  "adviser-tariff": "Energieberater (Stromtarif)",
 };
 
 export const isSubmitSource = (value: unknown): value is SubmitSource =>
@@ -41,7 +56,10 @@ export function submitSourceOf(submit: unknown): SubmitSource {
 }
 
 /** What each configurator stores. */
-export interface ConfiguratorPayloads {
+export interface ConfiguratorPayloads extends Record<
+  `adviser-${AdviserProduct}`,
+  AdviserRequest
+> {
   pv: PvPlan;
 }
 export type ConfiguratorKind = keyof ConfiguratorPayloads;
@@ -58,6 +76,21 @@ interface Configurator<K extends ConfiguratorKind> {
   label: string;
 }
 
+/** One product of the Berater on the website. */
+const adviser = <P extends AdviserProduct>(product: P) => {
+  const source = `adviser-${product}` as const;
+  return {
+    formUid: adviserFormUid(product),
+    selectedKey: ADVISER_SELECTED_KEY,
+    parse: (value: unknown) => {
+      const request = parseAdviserRequest(value);
+      return request?.product === product ? request : null;
+    },
+    source,
+    label: SUBMIT_SOURCE_LABELS[source],
+  };
+};
+
 export const CONFIGURATORS: { [K in ConfiguratorKind]: Configurator<K> } = {
   pv: {
     formUid: PV_PLAN_FORM,
@@ -66,6 +99,10 @@ export const CONFIGURATORS: { [K in ConfiguratorKind]: Configurator<K> } = {
     source: "pv-configurator",
     label: "PV-Konfigurator",
   },
+  "adviser-heat-pump": adviser("heat-pump"),
+  "adviser-storage": adviser("storage"),
+  "adviser-renovation": adviser("renovation"),
+  "adviser-tariff": adviser("tariff"),
 };
 
 const CONFIGURATOR_KINDS = Object.keys(CONFIGURATORS) as ConfiguratorKind[];

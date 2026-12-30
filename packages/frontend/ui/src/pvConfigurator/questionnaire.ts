@@ -132,12 +132,12 @@ export function applyPlan(
 }
 
 /**
- * The questionnaire of the website, filled in with a plan and the contact
- * details: an Anfrage from the PV-Konfigurator looks like any other.
+ * The questionnaire of the website, filled in with the contact details and,
+ * from the PV-Konfigurator, a plan: such an Anfrage looks like any other.
  */
 export function questionnaireWith(
   questions: Record<string, any>,
-  plan: PvPlan,
+  plan: PvPlan | null,
   contact: PvContact
 ): FunnelElements {
   const elements = initFunnelState({
@@ -149,7 +149,7 @@ export function questionnaireWith(
       useUidAsKey: false,
     },
   });
-  applyPlan(elements, plan);
+  if (plan) applyPlan(elements, plan);
   for (const [key, uid] of Object.entries(CONTACT_FORMS)) {
     const value = contact[key as keyof PvContact].trim();
     const form = findFormByUid(elements, uid)?.form;

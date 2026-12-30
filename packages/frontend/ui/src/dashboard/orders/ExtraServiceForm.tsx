@@ -4,6 +4,7 @@ import type {
   ExtraServiceRow,
   Typed,
 } from "@com.synergy/frontend-backend-dashboard/api/work";
+import { orderFileUrl } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import {
   EXTRA_LIMITS,
   type ExtraServiceInput,
@@ -33,14 +34,12 @@ const typed = (
 export const ExtraServiceForm = ({
   submitId,
   row,
-  storageZone,
   isSaving,
   onSave,
   onClose,
 }: {
   submitId: string;
   row?: ExtraServiceRow;
-  storageZone: string | undefined;
   isSaving: boolean;
   onSave: (
     input: Typed<ExtraServiceInput> & { photos: ExtraPhotos }
@@ -115,7 +114,9 @@ export const ExtraServiceForm = ({
       <PhotoStrip
         submitId={submitId}
         photos={photos}
-        storageZone={storageZone}
+        urlOf={(filePath) =>
+          orderFileUrl({ submitId, kind: "extra", itemId: row?._id, filePath })
+        }
         onAdd={
           photos.length < EXTRA_LIMITS.photos
             ? async (photo) => {

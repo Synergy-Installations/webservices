@@ -1,9 +1,14 @@
 "use client";
 
-import { Camera, Loader2, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { Camera, ImageOff, Loader2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import type { PhotoPurpose } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
+import { FileImage } from "../shared/files/FileImage";
 import { buttonClasses, focusRing } from "../shared/page/classes";
-import { storedFileUrl, UploadedPhoto, uploadPhoto } from "./photoUpload";
+import { type UploadedPhoto, uploadPhoto } from "./photoUpload";
+
+const THUMBNAIL =
+  "h-16 w-16 rounded-lg border border-gray-200 bg-gray-100 object-cover";
 
 /**
  * Small photos in a row and „Foto hinzufügen“, which opens the camera or the
@@ -14,18 +19,21 @@ export const PhotoStrip = ({
   submitId,
   stepId,
   photos,
+  urlOf,
+  purpose = "work",
   onAdd,
   onRemove,
-  storageZone,
   label = "Foto hinzufügen",
   compact = false,
 }: {
   submitId: string;
   stepId?: string;
   photos: readonly { name: string; filePath: string }[];
+  /** Address of a stored photo (`orderFileUrl`). */
+  urlOf: (filePath: string) => string;
+  purpose?: PhotoPurpose;
   onAdd?: (photo: UploadedPhoto) => Promise<boolean>;
   onRemove?: (filePath: string) => void;
-  storageZone: string | undefined;
   label?: string;
   /** A quiet button, for a photo inside a list. */
   compact?: boolean;
@@ -33,6 +41,13 @@ export const PhotoStrip = ({
   const input = useRef<HTMLInputElement>(null);
   const [left, setLeft] = useState(0);
   const [hasFailed, setHasFailed] = useState(false);
+  // A photo that is not saved with its entry yet can only be shown from here.
+  const [previews, setPreviews] = useState<Record<string, string>>({});
+  const previewUrls = useRef<string[]>([]);
+  useEffect(() => {
+    const urls = previewUrls.current;
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
   const add = async (files: File[]) => {
     if (!onAdd || !files.length) return;
@@ -41,7 +56,15 @@ export const PhotoStrip = ({
     // One after the other: on site the connection is often weak.
     for (const file of files) {
       try {
-        const photo = await uploadPhoto({ submitId, stepId, file });
+        const photo = await uploadPhoto({
+          submitId,
+          stepId,
+          purpose,
+          file,
+        });
+        const preview = URL.createObjectURL(file);
+        previewUrls.current.push(preview);
+        setPreviews((before) => ({ ...before, [photo.filePath]: preview }));
         if (!(await onAdd(photo))) setHasFailed(true);
       } catch {
         setHasFailed(true);
@@ -56,17 +79,25 @@ export const PhotoStrip = ({
       {photos.map((photo) => (
         <span key={photo.filePath} className="relative">
           <a
-            href={storedFileUrl(storageZone, photo.filePath)}
+            href={previews[photo.filePath] ?? urlOf(photo.filePath)}
+            aria-label={`Foto ${photo.name} ansehen`}
             target="_blank"
             rel="noreferrer"
             className={`block rounded-lg ${focusRing}`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={storedFileUrl(storageZone, photo.filePath)}
-              alt={`Foto ${photo.name}`}
-              loading="lazy"
-              className="h-16 w-16 rounded-lg border border-gray-200 bg-gray-100 object-cover"
+            <FileImage
+              file={previews[photo.filePath] ?? urlOf(photo.filePath)}
+              className={THUMBNAIL}
+              fallback={
+                <span
+                  className={`flex items-center justify-center ${THUMBNAIL}`}
+                >
+                  <ImageOff
+                    className="h-5 w-5 text-gray-400"
+                    aria-hidden="true"
+                  />
+                </span>
+              }
             />
           </a>
           {onRemove && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { orderFileUrl } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import {
   useAddTaskMutation,
@@ -99,10 +100,8 @@ const TaskForm = ({
  */
 export const StepTasks = ({
   params: { id: submitId, stepId },
-  STORAGE_ZONE_NAME,
 }: {
   params: { id: string; stepId: string };
-  STORAGE_ZONE_NAME?: string;
 }) => {
   const access = useAccess();
   const { data } = useGetStepQuery({ submitId, stepId });
@@ -285,7 +284,15 @@ export const StepTasks = ({
                       submitId={submitId}
                       stepId={stepId}
                       photos={task.photos ?? []}
-                      storageZone={STORAGE_ZONE_NAME}
+                      purpose="task"
+                      urlOf={(filePath) =>
+                        orderFileUrl({
+                          submitId,
+                          kind: "task",
+                          itemId: stepId,
+                          filePath,
+                        })
+                      }
                       compact={task.photos?.length > 0}
                       onAdd={(photo) =>
                         run(

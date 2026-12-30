@@ -120,3 +120,18 @@ export async function readProject(
       .join("\n"),
   };
 }
+
+/** Name, address and title for the cover of the Abschlussmappe. */
+export async function readRecipient(
+  submitId: string
+): Promise<Pick<ProjectFacts, "title" | "customerName" | "address">> {
+  const submit = await Submit.findById(
+    submitId,
+    "title data manual emailAddress"
+  ).lean<{ title?: string }>();
+  const { customerName, address } = extractSubmitFields({
+    ...submit,
+    title: "",
+  });
+  return { title: submit?.title ?? "", customerName, address };
+}

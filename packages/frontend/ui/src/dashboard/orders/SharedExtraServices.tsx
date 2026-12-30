@@ -1,5 +1,6 @@
 "use client";
 
+import { orderFileUrl } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import {
   type ExtraServiceRow,
   useChangeExtraServiceMutation,
@@ -22,11 +23,9 @@ import { PhotoStrip } from "./PhotoStrip";
 const SharedService = ({
   submitId,
   row,
-  storageZone,
 }: {
   submitId: string;
   row: ExtraServiceRow;
-  storageZone: string | undefined;
 }) => {
   const [change, { isLoading, error }] = useChangeExtraServiceMutation();
   const [isAsking, setIsAsking] = useState(false);
@@ -47,7 +46,9 @@ const SharedService = ({
       <PhotoStrip
         submitId={submitId}
         photos={row.photos}
-        storageZone={storageZone}
+        urlOf={(filePath) =>
+          orderFileUrl({ submitId, kind: "extra", itemId: row._id, filePath })
+        }
       />
       {row.confirmed ? (
         <p className="flex items-center gap-1.5 text-sm font-medium text-green-800">
@@ -93,11 +94,9 @@ const SharedService = ({
  */
 export const SharedExtraServices = ({
   submitId,
-  storageZone,
   className,
 }: {
   submitId: string;
-  storageZone: string | undefined;
   className?: string;
 }) => {
   const { isOn } = useFeatures();
@@ -123,12 +122,7 @@ export const SharedExtraServices = ({
       )}
       <ul className="divide-y divide-gray-100">
         {services.map((row) => (
-          <SharedService
-            key={row._id}
-            submitId={submitId}
-            row={row}
-            storageZone={storageZone}
-          />
+          <SharedService key={row._id} submitId={submitId} row={row} />
         ))}
       </ul>
     </Card>

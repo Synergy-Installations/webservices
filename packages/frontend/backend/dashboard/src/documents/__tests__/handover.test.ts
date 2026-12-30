@@ -53,6 +53,7 @@ const ALL = projectFiles({
     },
   ],
   services: [],
+  papers: [{ _id: "p1", pdf: null }],
   vaults: [
     {
       _id: "v1",

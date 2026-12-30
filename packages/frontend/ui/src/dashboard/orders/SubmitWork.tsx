@@ -26,13 +26,7 @@ import { WorkTimeRow } from "./WorkTimeRow";
 const sum = (values: number[]): number =>
   roundHours(values.reduce((all, value) => all + value, 0));
 
-const Work = ({
-  submitId,
-  storageZone,
-}: {
-  submitId: string;
-  storageZone: string | undefined;
-}) => {
+const Work = ({ submitId }: { submitId: string }) => {
   const { data, isLoading, error, refetch } = useGetWorkQuery(submitId, {
     refetchOnMountOrArgChange: true,
     refetchOnFocus: true,
@@ -130,7 +124,6 @@ const Work = ({
               row={row}
               mayManage={mayManage}
               mayPrice={mayPrice}
-              storageZone={storageZone}
             />
           ))}
         </ul>
@@ -139,7 +132,6 @@ const Work = ({
           <div className="mt-3">
             <ExtraServiceForm
               submitId={submitId}
-              storageZone={storageZone}
               isSaving={addingService.isLoading}
               onClose={() => setIsOpen(null)}
               onSave={(input) => run(addService({ submitId, input }))}
@@ -183,15 +175,9 @@ const Work = ({
 };
 
 /** Tab „Vor Ort“: Zusatzleistungen and hours, for office and Monteure. */
-export const SubmitWork = ({
-  params: { id },
-  STORAGE_ZONE_NAME,
-}: {
-  params: { id: string };
-  STORAGE_ZONE_NAME?: string;
-}) => (
+export const SubmitWork = ({ params: { id } }: { params: { id: string } }) => (
   <SubmitTabPage submitId={id} tab="onSite">
-    <Work submitId={id} storageZone={STORAGE_ZONE_NAME} />
+    <Work submitId={id} />
   </SubmitTabPage>
 );
 

@@ -36,11 +36,8 @@ const Skeleton = () => (
  */
 export const SubmitOverview = ({
   params: { id },
-  STORAGE_ZONE_NAME,
 }: {
   params: { id: string };
-  /** Where the photos of extra work are. */
-  STORAGE_ZONE_NAME?: string;
 }) => {
   const {
     submit,
@@ -81,11 +78,7 @@ export const SubmitOverview = ({
               className="order-1"
             />
             {isCustomer && (
-              <SharedExtraServices
-                submitId={id}
-                storageZone={STORAGE_ZONE_NAME}
-                className="order-2"
-              />
+              <SharedExtraServices submitId={id} className="order-2" />
             )}
             <AppointmentCard submitId={id} className="order-3" />
             <Card

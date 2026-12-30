@@ -42,6 +42,8 @@ export interface Paper {
   /** Counts the changes, so that two people do not overwrite each other. */
   revision: number;
   release: Release;
+  /** Of a released version, once it was made. */
+  pdf?: StoredFile | null;
 }
 
 /** Only fields of this kind, as text and not too long. */

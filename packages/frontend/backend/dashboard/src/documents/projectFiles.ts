@@ -4,16 +4,26 @@
  * projectFileStore.ts. Files of messages are left out on purpose.
  */
 import type { StoredFile } from "../auth/submitInput";
-import { isImageFile } from "../orders/orderFiles";
+import { isImageFile, orderFileUrl } from "../orders/orderFiles";
 import { isObject, readText } from "../platform/inputs";
-import { answerFiles, isPathOfSubmit } from "../storage/submitFiles";
+import {
+  answerFiles,
+  isPathOfSubmit,
+  submitFileUrl,
+} from "../storage/submitFiles";
 
 /** Where a file hangs; decides who may read it. */
-export type ProjectFileKind = "answers" | "step" | "task" | "extra" | "vault";
+export type ProjectFileKind =
+  | "answers"
+  | "step"
+  | "task"
+  | "extra"
+  | "vault"
+  | "paper";
 
 export interface ProjectFile {
   kind: ProjectFileKind;
-  /** Step, extra service or folder; "" for the questionnaire. */
+  /** Step, extra service, folder or paper; "" for the questionnaire. */
   itemId: string;
   name: string;
   /** Identifies the file. */
@@ -39,6 +49,8 @@ export interface FileSources {
   }[];
   services: { _id: unknown; photos?: unknown[] | null }[];
   vaults: { _id: unknown; title: string; files: unknown[] }[];
+  /** Released papers with their PDF. */
+  papers: { _id: unknown; pdf?: unknown }[];
 }
 
 const FROM_QUESTIONNAIRE = "Fragebogen";
@@ -89,7 +101,20 @@ export function projectFiles(sources: FileSources): ProjectFile[] {
   for (const vault of sources.vaults) {
     add("vault", vault._id, vault.title, vault.files);
   }
+  for (const paper of sources.papers) {
+    add("paper", paper._id, "Unterlagen", [paper.pdf]);
+  }
   return files;
+}
+
+/** Where the dashboard opens it, with the rights of the place it hangs in. */
+export function projectFileUrl(
+  submitId: string,
+  { kind, itemId, filePath }: Pick<ProjectFile, "kind" | "itemId" | "filePath">
+): string {
+  return kind === "task" || kind === "extra" || kind === "paper"
+    ? orderFileUrl({ submitId, kind, itemId, filePath })
+    : submitFileUrl({ submitId, kind, itemId, filePath });
 }
 
 /** Back to the form files are stored in. */

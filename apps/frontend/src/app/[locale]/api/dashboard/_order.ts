@@ -17,6 +17,17 @@ export interface OrderGate extends SubmitWriteGate {
   mayManage: boolean;
 }
 
+/** On which side of the Anfrage this user is. */
+export const roleIn = async ({
+  ctx,
+  submit,
+  getEmailAddresses,
+}: SubmitWriteGate): Promise<OrderRole> =>
+  orderRole(
+    ctx,
+    !isOfficeStaff(ctx) && (await isSubmitOwner(submit, getEmailAddresses))
+  );
+
 /**
  * Opens an Anfrage for material, extra work or papers: logged in, function
  * on, the user may read the Anfrage and is on one of the sides in `roles`.
@@ -37,9 +48,7 @@ export async function openOrder(
   }
   const off = await requireFeature(feature);
   if (off) return { error: off };
-  const isCustomer =
-    !isOfficeStaff(ctx) && (await isSubmitOwner(submit, getEmailAddresses));
-  const role = orderRole(ctx, isCustomer);
+  const role = await roleIn(gate);
   if (!roles.includes(role)) return { error: forbidden() };
   return { ...gate, role, mayManage: canManageOrder(ctx, submit) };
 }

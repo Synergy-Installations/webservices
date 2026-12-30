@@ -1,4 +1,5 @@
 /** Reads and stores papers and the Abschlussmappe. Server only. */
+import type { StoredFile } from "../auth/submitInput";
 import HandoverFolderModel, {
   HandoverFolderInterface,
 } from "../db/models/handoverFolder";
@@ -25,6 +26,7 @@ const toPaper = (stored: WorkDocumentInterface): Paper => ({
   questions: stored.questions ?? [],
   revision: stored.revision ?? 1,
   release: stored.release,
+  pdf: stored.pdf ?? null,
 });
 
 /** Every version of every paper, the newest first. */
@@ -106,6 +108,18 @@ export async function saveWithdrawn(
     { $set: { release }, $inc: { revision: 1 } }
   );
   return matchedCount > 0;
+}
+
+/** Keeps the PDF of a released version; the first one stays. */
+export async function savePdf(
+  submitId: string,
+  paperId: string,
+  pdf: StoredFile
+): Promise<void> {
+  await WorkDocument.updateOne(
+    { _id: paperId, submitId, "release.state": "released", pdf: null },
+    { $set: { pdf } }
+  );
 }
 
 export async function deleteDraft(

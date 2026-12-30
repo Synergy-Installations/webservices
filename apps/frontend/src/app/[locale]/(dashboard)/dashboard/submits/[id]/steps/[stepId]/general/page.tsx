@@ -5,10 +5,5 @@ export default function Page({
 }: {
   params: { id: string; stepId: string };
 }): JSX.Element {
-  return (
-    <StepSubmit
-      params={params}
-      STORAGE_ZONE_NAME={process.env.STORAGE_ZONE_NAME}
-    />
-  );
+  return <StepSubmit params={params} />;
 }

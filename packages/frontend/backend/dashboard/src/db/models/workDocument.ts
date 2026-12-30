@@ -1,4 +1,5 @@
 import { Document, Schema, Types } from "mongoose";
+import type { StoredFile } from "../../auth/submitInput";
 import { PAPER_KIND_KEYS, PaperKind } from "../../documents/paperKinds";
 import { PAPER_LIMITS, PaperPhoto } from "../../documents/papers";
 import type { Release } from "../../platform/release";
@@ -22,6 +23,8 @@ export interface WorkDocumentInterface extends Document<Types.ObjectId> {
   questions: string[];
   revision: number;
   release: Release;
+  /** Made when it was released. */
+  pdf: StoredFile | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -53,6 +56,7 @@ const WorkDocumentSchema = new Schema<WorkDocumentInterface>(
     questions: { type: [String], required: true, default: [] },
     revision: { type: Number, required: true, default: 1 },
     release: { type: releaseSchema, required: true },
+    pdf: { type: storedFileSchema, required: false, default: null },
   },
   // Empty `values` stay an object.
   { timestamps: true, minimize: false }

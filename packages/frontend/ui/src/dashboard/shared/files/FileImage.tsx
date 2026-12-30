@@ -14,11 +14,12 @@ export const FileImage = ({
   className,
   fallback = null,
 }: {
-  file: SubmitFileRef;
+  /** The file, or its address for files with a route of their own. */
+  file: SubmitFileRef | string;
   className?: string;
   fallback?: ReactNode;
 }) => {
-  const url = submitFileUrl(file);
+  const url = typeof file === "string" ? file : submitFileUrl(file);
   const [failures, setFailures] = useState(0);
   const [isWaiting, setIsWaiting] = useState(false);
 

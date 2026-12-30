@@ -5,6 +5,7 @@ import ExtraService from "../db/models/extraService";
 import Step from "../db/models/step";
 import Submit from "../db/models/submit";
 import Vault from "../db/models/vault";
+import WorkDocument from "../db/models/workDocument";
 import { FileSources, ProjectFile, projectFiles } from "./projectFiles";
 
 export interface FileReader {
@@ -33,7 +34,7 @@ export async function readProjectFiles(
   submitId: string,
   reader: FileReader = EVERYTHING
 ): Promise<ProjectFile[]> {
-  const [submit, steps, services, vaults, assets] = await Promise.all([
+  const [submit, steps, services, vaults, assets, papers] = await Promise.all([
     Submit.findById(submitId, "data").lean<{ data?: unknown }>(),
     Step.find({ submitId }, "title assets tasks.photos visibility members")
       .sort({ order: 1 })
@@ -49,6 +50,11 @@ export async function readProjectFiles(
     Asset.find({ submitId }, "asset vaultId").lean<
       { asset?: unknown; vaultId?: unknown }[]
     >(),
+    reader.isOnTeam
+      ? WorkDocument.find({ submitId, "release.state": "released" }, "pdf")
+          .sort({ kind: 1 })
+          .lean<FileSources["papers"]>()
+      : [],
   ]);
 
   const readableSteps = await keep(steps, (step) =>
@@ -74,6 +80,7 @@ export async function readProjectFiles(
         .filter((asset) => String(asset.vaultId) === String(vault._id))
         .map((asset) => asset.asset),
     })),
+    papers,
   });
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { orderFileUrl } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import {
   type ExtraServiceRow,
   type Typed,
@@ -61,13 +62,11 @@ export const ExtraServiceCard = ({
   row,
   mayManage,
   mayPrice,
-  storageZone,
 }: {
   submitId: string;
   row: ExtraServiceRow;
   mayManage: boolean;
   mayPrice: boolean;
-  storageZone: string | undefined;
 }) => {
   const [change, changing] = useChangeExtraServiceMutation();
   const [remove, removing] = useDeleteExtraServiceMutation();
@@ -100,7 +99,6 @@ export const ExtraServiceCard = ({
         <ExtraServiceForm
           submitId={submitId}
           row={row}
-          storageZone={storageZone}
           isSaving={changing.isLoading}
           onClose={() => setMode(null)}
           onSave={(input: Typed<ExtraServiceInput> & { photos: ExtraPhotos }) =>
@@ -169,7 +167,9 @@ export const ExtraServiceCard = ({
       <PhotoStrip
         submitId={submitId}
         photos={row.photos}
-        storageZone={storageZone}
+        urlOf={(filePath) =>
+          orderFileUrl({ submitId, kind: "extra", itemId: row._id, filePath })
+        }
       />
 
       {mode === "check" && (

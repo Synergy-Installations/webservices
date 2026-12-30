@@ -5,10 +5,5 @@ export default function Page({
 }: {
   params: { id: string };
 }): JSX.Element {
-  return (
-    <SubmitWork
-      params={params}
-      STORAGE_ZONE_NAME={process.env.STORAGE_ZONE_NAME}
-    />
-  );
+  return <SubmitWork params={params} />;
 }

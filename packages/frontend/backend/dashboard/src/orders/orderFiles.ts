@@ -1,6 +1,42 @@
 /** Photos and files of an Anfrage: which ones may be stored — pure. */
 import { sanitizeStoredFile, StoredFile } from "../auth/submitInput";
 
+/** Files with rights of their own; the others are in storage/submitFiles.ts. */
+export const ORDER_FILE_KINDS = [
+  /** Photo of a task (`itemId`: step). */
+  "task",
+  /** Photo of a Zusatzleistung (`itemId`: the service). */
+  "extra",
+  /** Photo on a paper for the site (`itemId`: the paper). */
+  "paper",
+  /** File of the Abschlussmappe (no `itemId`). */
+  "handover",
+] as const;
+export type OrderFileKind = (typeof ORDER_FILE_KINDS)[number];
+
+export interface OrderFileRef {
+  submitId: string;
+  kind: OrderFileKind;
+  itemId?: string;
+  filePath: string;
+}
+
+/** Address of such a file; the route checks login and rights. */
+export function orderFileUrl(
+  file: OrderFileRef,
+  options: { download?: boolean } = {}
+): string {
+  const query = new URLSearchParams({ kind: file.kind });
+  if (file.itemId) query.set("item", file.itemId);
+  query.set("file", file.filePath);
+  if (options.download) query.set("download", "1");
+  return `/api/dashboard/submits/${encodeURIComponent(file.submitId)}/order-files?${query}`;
+}
+
+/** What a photo is uploaded for, if not for the files of a step. */
+export const PHOTO_PURPOSES = ["task", "work"] as const;
+export type PhotoPurpose = (typeof PHOTO_PURPOSES)[number];
+
 const IMAGE_NAME = /\.(jpe?g|png|webp|gif|heic|heif)$/i;
 
 export const isImageFile = (file: {

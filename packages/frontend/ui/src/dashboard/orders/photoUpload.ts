@@ -2,6 +2,7 @@
  * Photos from the phone: made smaller in the browser, then sent through the
  * normal upload of the Anfrage.
  */
+import type { PhotoPurpose } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import {
   putFileWithGrant,
   requestUploadGrant,
@@ -62,6 +63,9 @@ export async function shrinkPhoto(file: File): Promise<File> {
 /** Uploads one photo to an Anfrage. Throws if it did not work. */
 export async function uploadPhoto(input: {
   submitId: string;
+  /** Decides whose right counts: ticking tasks, or writing extra work. */
+  purpose: PhotoPurpose;
+  /** With the purpose "task". */
   stepId?: string;
   file: File;
 }): Promise<UploadedPhoto> {
@@ -72,6 +76,7 @@ export async function uploadPhoto(input: {
       filename: file.name,
       contentType: file.type,
       size: file.size,
+      purpose: input.purpose,
       ...(input.stepId ? { stepId: input.stepId } : {}),
     }
   );
@@ -84,12 +89,3 @@ export async function uploadPhoto(input: {
     status: "uploaded",
   };
 }
-
-/**
- * Address of a stored file. The only place for tasks, extra work and papers
- * that knows where files lie.
- */
-export const storedFileUrl = (
-  storageZone: string | undefined,
-  filePath: string
-): string => `https://${storageZone}.b-cdn.net${filePath}`;

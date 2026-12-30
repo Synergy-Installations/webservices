@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeProvenance, hasProvenance } from "../../platform/provenance";
+import { hasProvenance } from "../../platform/provenance";
 import { demandPerArea } from "../heatPump";
 import { STANDARD_PRICES } from "../prices";
 import {
@@ -82,14 +82,16 @@ describe("every product", () => {
       for (const { range } of result.figures) {
         expect(range.from).toBeLessThan(range.to);
       }
-      expect(result.bases.length).toBeGreaterThan(0);
-      for (const basis of result.bases) {
-        expect(hasProvenance(basis)).toBe(true);
-        expect(describeProvenance(basis)).not.toContain("undefined");
+      // No number without its basis, and each basis only once.
+      for (const bases of [
+        result.bases,
+        ...result.figures.map((entry) => entry.bases),
+      ]) {
+        if (bases !== result.bases) expect(bases.length).toBeGreaterThan(0);
+        expect(bases.every(hasProvenance)).toBe(true);
+        const keys = bases.map(({ key }) => key);
+        expect(new Set(keys).size).toBe(keys.length);
       }
-      // Each basis once, so that the list stays short.
-      const keys = result.bases.map(({ key }) => key);
-      expect(new Set(keys).size).toBe(keys.length);
     }
   );
 
@@ -240,7 +242,7 @@ describe("dynamic tariff", () => {
     const result = estimate("tariff", { powerUse: 3500, shiftable: "little" });
     expect(result.verdict).toBe("unlikely");
     // 3,500 / 52 kWh at 7 to 24 ct plus 20 % tax
-    expect(rangeOf(result, "badWeek")).toEqual({ from: 0, to: 20 });
+    expect(rangeOf(result, "badWeek")).toEqual({ from: 5, to: 20 });
     expect(result.hints.map(({ key }) => key)).toContain("noContractAdvice");
   });
 });
@@ -269,7 +271,7 @@ describe("what comes from outside", () => {
 
   it("keeps the prices of that day with the Anfrage", () => {
     const rates = ratesFrom(
-      { electricityCt: 28, priceSource: "Netz", priceDay: "2027-02-01" },
+      { electricityCt: 28, priceSource: "Netz", priceDay: "1.2.2027" },
       { yearlyFee: 12 }
     );
     expect(rates.prices.electricityCt).toEqual({

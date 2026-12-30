@@ -22,7 +22,7 @@ import {
   storageSizeBasis,
 } from "./storageValues";
 import type { AdviserBuilding } from "./topics";
-import { type Basis, figure, type Range, scale } from "./values";
+import { figure, type Range, scale } from "./values";
 
 /** kWh a year used on site with a storage of this size. */
 export function ownUseKwh(
@@ -74,8 +74,8 @@ export function storageEstimate(
 
   const age = choiceOr(answers, "pvAge");
   const evening = EVENING_SHARE[choiceOr(answers, "daytime")];
-  const bases: Basis[] = [storageSizeBasis];
-  if (numberIn(answers, "powerUse") === null) bases.push(defaultPowerUseBasis);
+  const useBases =
+    numberIn(answers, "powerUse") === null ? [defaultPowerUseBasis] : [];
   const hints: Hint[] = [];
   if (age === "old") hints.push({ key: "oldInverter" });
   hints.push({ key: "noEmergencyPower" });
@@ -87,7 +87,7 @@ export function storageEstimate(
       figures: [],
       measures: [],
       hints: [{ key: "littleSurplus" }, ...hints],
-      bases,
+      bases: [storageSizeBasis, ...useBases],
     };
   }
 
@@ -103,20 +103,21 @@ export function storageEstimate(
     0,
     prices.electricityCt.value - prices.feedInCt.value
   );
-  bases.push(
-    storageModelBasis,
-    priceBasis(prices, "electricityCt"),
-    priceBasis(prices, "feedInCt")
-  );
   return {
     verdict: "good",
     figures: [
-      figure("storageSize", size, "storageKwh"),
-      figure("extraOwnUse", extra, "kwh"),
-      figure("storageBenefit", scale(extra, worthCt / 100), "euro"),
+      figure("storageSize", size, "storageKwh", [
+        storageSizeBasis,
+        ...useBases,
+      ]),
+      figure("extraOwnUse", extra, "kwh", [storageModelBasis, ...useBases]),
+      figure("storageBenefit", scale(extra, worthCt / 100), "euro", [
+        priceBasis(prices, "electricityCt"),
+        priceBasis(prices, "feedInCt"),
+      ]),
     ],
     measures: [],
     hints: [...hints, { key: "runningCostsOnly" }],
-    bases,
+    bases: [],
   };
 }

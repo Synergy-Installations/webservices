@@ -48,14 +48,9 @@ export function tariffEstimate(
   const badWeek = scale(BAD_WEEK_CT, (powerUse / 52) * (VAT / 100));
 
   const hints: Hint[] = [];
+  const useBases: Basis[] =
+    numberIn(answers, "powerUse") === null ? [defaultPowerUseBasis] : [];
   const bases: Basis[] = [];
-  if (numberIn(answers, "powerUse") === null) bases.push(defaultPowerUseBasis);
-  bases.push(
-    shiftableBasis(choice),
-    priceGapBasis,
-    yearlyFeeBasis(yearlyFee),
-    badWeekBasis
-  );
   if (choiceIn(answers, "smartMeter") !== "yes") {
     hints.push({ key: "smartMeter" });
     bases.push(smartMeterBasis);
@@ -65,8 +60,13 @@ export function tariffEstimate(
     verdict:
       advantage.from > 0 ? "good" : advantage.to > 0 ? "open" : "unlikely",
     figures: [
-      figure("tariffAdvantage", advantage, "euro"),
-      figure("badWeek", badWeek, "euro"),
+      figure("tariffAdvantage", advantage, "euro", [
+        shiftableBasis(choice),
+        priceGapBasis,
+        yearlyFeeBasis(yearlyFee),
+        ...useBases,
+      ]),
+      figure("badWeek", badWeek, "euro", [badWeekBasis, ...useBases]),
     ],
     measures: [],
     hints,

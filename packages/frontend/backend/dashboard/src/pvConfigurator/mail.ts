@@ -46,10 +46,10 @@ const escapeHtml = (text: string): string =>
 const htmlLines = (text: string): string =>
   escapeHtml(text).replace(/\r?\n/g, "<br>");
 
-const submitLink = (submitId: string): string =>
+export const submitLink = (submitId: string): string =>
   `${SITE}/dashboard/submits/${encodeURIComponent(submitId)}/steps`;
 
-interface Section {
+export interface Section {
   title?: string;
   paragraphs?: string[];
   rows?: Row[];
@@ -57,7 +57,7 @@ interface Section {
 }
 
 /** Tables and inline styles, because mail programs know little else. */
-function layout(
+export function layout(
   lang: string,
   heading: string,
   sections: Section[],
@@ -106,7 +106,7 @@ ${closing.length ? paragraph(closing.join("\n"), "margin:0") : ""}
 </html>`;
 }
 
-function plainText(
+export function plainText(
   sections: Section[],
   button: { label: string; href: string },
   closing: string[]

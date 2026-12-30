@@ -107,8 +107,7 @@ export function heatPumpEstimate(
   const area = numberOr(answers, "livingArea", building);
   const fuel = fuelOf(answers);
   const use = fuel && numberIn(answers, "fuelUse");
-  const bases: Basis[] = [];
-
+  const heatBases: Basis[] = [];
   let heat: Range;
   if (fuel && use) {
     heat = scale(EFFICIENCY[fuel], use * ENERGY_CONTENT[fuel]);
@@ -117,29 +116,27 @@ export function heatPumpEstimate(
       demandPerArea(year, building, choiceIn(answers, "insulation")),
       area * GROSS_PER_LIVING_AREA
     );
-    bases.push(typologyBasis, realUseBasis, grossAreaBasis);
-    if (building !== "house") bases.push(sharedWallsBasis);
+    heatBases.push(typologyBasis, realUseBasis, grossAreaBasis);
+    if (building !== "house") heatBases.push(sharedWallsBasis);
   }
-  if (fuel === "oil" || fuel === "wood") bases.push(energyContentBasis(fuel));
-  if (fuel && EFFICIENCY[fuel].from < 1) bases.push(efficiencyBasis);
+  const fuelBases: Basis[] = fuel ? [efficiencyBasis(fuel)] : [];
+  if (fuel === "oil" || fuel === "wood") {
+    fuelBases.push(energyContentBasis(fuel));
+  }
+  if (use) heatBases.push(...fuelBases);
 
   const load = divide(heat, FULL_LOAD_HOURS);
   if (load.from > MAX_LOAD_KW) return { reason: "size" };
 
   const emission = choiceOr(answers, "emission");
   const power = divide(heat, YEARLY_FACTOR[emission]);
+  const powerBases = [yearlyFactorBasis, factorHalfBasis(emission)];
   const newCost = spread(scale(power, prices.electricityCt.value / 100));
-  bases.push(
-    fullLoadBasis,
-    yearlyFactorBasis,
-    factorHalfBasis(emission),
-    priceBasis(prices, "electricityCt")
-  );
 
   const figures: Figure[] = [
-    figure("heat", heat, "kwh"),
-    figure("load", load, "kw"),
-    figure("heatPumpPower", power, "kwh"),
+    figure("heat", heat, "kwh", heatBases),
+    figure("load", load, "kw", [fullLoadBasis]),
+    figure("heatPumpPower", power, "kwh", powerBases),
   ];
 
   let verdict: Verdict = "open";
@@ -149,19 +146,28 @@ export function heatPumpEstimate(
       ? { from: use, to: use }
       : scale(divide(heat, EFFICIENCY[fuel]), 1 / ENERGY_CONTENT[fuel]);
     const today = spread(times(fuelUse, { from: cost, to: cost }));
-    figures.push(figure("costToday", today, "euro"));
-    if (fuel !== "electric") bases.push(priceBasis(prices, PRICE_OF[fuel]));
-    if (middle(newCost) < middle(today) * 0.9) verdict = "good";
-    if (middle(newCost) > middle(today)) verdict = "unlikely";
+    figures.push(
+      figure("costToday", today, "euro", [
+        priceBasis(prices, PRICE_OF[fuel]),
+        priceSpreadBasis,
+        ...(use ? [] : fuelBases),
+      ])
+    );
+    // Only if even the dear end stays below what is usual today.
+    if (newCost.to <= middle(today)) verdict = "good";
+    if (newCost.from >= middle(today)) verdict = "unlikely";
   }
-  figures.push(figure("costHeatPump", newCost, "euro"));
-  bases.push(priceSpreadBasis);
+  figures.push(
+    figure("costHeatPump", newCost, "euro", [
+      priceBasis(prices, "electricityCt"),
+      priceSpreadBasis,
+    ])
+  );
 
-  const hints: Hint[] = [];
+  const hints: Hint[] = use ? [] : [{ key: "useNarrows" }];
   if (middle(heat) / area >= HIGH_DEMAND_PER_M2) {
     hints.push({ key: "envelopeFirst" });
   }
   hints.push({ key: "test55" }, { key: "runningCostsOnly" });
-  bases.push(suitabilityBasis);
-  return { verdict, figures, measures: [], hints, bases };
+  return { verdict, figures, measures: [], hints, bases: [suitabilityBasis] };
 }

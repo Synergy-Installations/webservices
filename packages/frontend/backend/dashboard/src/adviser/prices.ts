@@ -73,6 +73,14 @@ export const STANDARD_PRICES: Record<PriceKey, PriceValue> = {
 /** Prices as they were when an estimate was made; stored with the Anfrage. */
 export type AdviserPrices = Record<PriceKey, PriceValue>;
 
+/** „15.01.2027“ from the settings as "2027-01-15", else null. */
+export function priceDay(text: unknown): string | null {
+  const [, day, month, year] =
+    /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(readText(text)) ?? [];
+  const key = `${year}-${month?.padStart(2, "0")}-${day?.padStart(2, "0")}`;
+  return isDayKey(key) ? key : null;
+}
+
 const isPrice = (value: number | null): value is number =>
   value !== null && value >= 0 && value <= 1000;
 
@@ -80,7 +88,7 @@ const isPrice = (value: number | null): value is number =>
 export function pricesFrom(config: unknown): AdviserPrices {
   const raw = isObject(config) ? config : {};
   const source = readText(raw.priceSource);
-  const asOf = readText(raw.priceDay);
+  const asOf = priceDay(raw.priceDay);
   return Object.fromEntries(
     PRICE_KEYS.map((key) => {
       const standard = STANDARD_PRICES[key];
@@ -93,7 +101,7 @@ export function pricesFrom(config: unknown): AdviserPrices {
           source: source || "SYNERGIE",
           // Without a source it is only a number somebody typed.
           assumed: !source,
-          asOf: isDayKey(asOf) ? asOf : CHECKED_ON,
+          asOf: asOf ?? CHECKED_ON,
         },
       ];
     })

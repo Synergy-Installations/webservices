@@ -63,11 +63,14 @@ export function renovationEstimate(
           from: Math.max(0, 1 - after.to / before.from) * 100,
           to: Math.max(0, 1 - after.from / before.to) * 100,
         },
-        "percent"
+        "percent",
+        [
+          typologyBasis,
+          realUseBasis,
+          ...(building === "house" ? [] : [sharedWallsBasis]),
+        ]
       )
     );
-    bases.push(typologyBasis, realUseBasis);
-    if (building !== "house") bases.push(sharedWallsBasis);
   }
   if (open.length > 1) hints.push({ key: "notAdded" });
   hints.push({ key: "renovationPlan" });

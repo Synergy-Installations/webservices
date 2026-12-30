@@ -44,6 +44,8 @@ export interface Figure {
   key: string;
   range: Range;
   unit: FigureUnit;
+  /** Assumption, source and date of everything this number rests on. */
+  bases: Basis[];
 }
 
 const STEPS: Record<FigureUnit, number> = {
@@ -55,13 +57,20 @@ const STEPS: Record<FigureUnit, number> = {
 };
 
 /** Rounded outwards, so that rounding never makes a range look more exact. */
-export function figure(key: string, range: Range, unit: FigureUnit): Figure {
-  const step = STEPS[unit];
+export function figure(
+  key: string,
+  range: Range,
+  unit: FigureUnit,
+  bases: Basis[]
+): Figure {
+  // Small amounts of money would otherwise be rounded away.
+  const step = unit === "euro" && range.to < 50 ? 5 : STEPS[unit];
   // Tiny leftovers of the calculation must not push a number one step on.
   const steps = (value: number) => Number((value / step).toFixed(6));
   return {
     key,
     unit,
+    bases,
     range: {
       from: Math.floor(steps(range.from)) * step + 0,
       to: Math.ceil(steps(range.to)) * step + 0,

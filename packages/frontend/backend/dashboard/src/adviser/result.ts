@@ -41,6 +41,7 @@ export interface Estimate {
   figures: Figure[];
   measures: Measure[];
   hints: Hint[];
+  /** Where order, savings and hints come from; figures have their own. */
   bases: Basis[];
 }
 /** What each product returns: an estimate or why there is none. */

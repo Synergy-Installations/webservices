@@ -85,8 +85,9 @@ function roofOf(submit: { data?: unknown }): RoofType | null {
 }
 
 export const planOf = (submit: { data?: unknown }): PvPlan | null =>
-  configuratorPayloadsOf(submit.data).find(({ kind }) => kind === "pv")
-    ?.payload ?? null;
+  configuratorPayloadsOf(submit.data).flatMap((item) =>
+    item.kind === "pv" ? [item.payload] : []
+  )[0] ?? null;
 
 function fromPlan(plan: PvPlan): Partial<CalculationInput> {
   const areas = activeAreas(plan);

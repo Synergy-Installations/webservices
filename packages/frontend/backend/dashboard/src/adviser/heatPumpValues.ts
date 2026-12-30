@@ -139,10 +139,14 @@ export const EFFICIENCY: Record<Fuel, Range> = {
   gas: { from: 0.75, to: 0.92 },
   oil: { from: 0.75, to: 0.92 },
   wood: { from: 0.75, to: 0.92 },
-  electric: { from: 1, to: 1 },
-  district: { from: 1, to: 1 },
+  electric: { from: 0.9, to: 1 },
+  district: { from: 0.9, to: 1 },
 };
-export const efficiencyBasis = assumption("efficiency", { from: 75, to: 92 });
+export const efficiencyBasis = (fuel: Fuel): Basis =>
+  assumption("efficiency", {
+    from: EFFICIENCY[fuel].from * 100,
+    to: EFFICIENCY[fuel].to * 100,
+  });
 
 /**
  * Heat per kWh of power over a year. Measured 2024 in lived-in older houses:

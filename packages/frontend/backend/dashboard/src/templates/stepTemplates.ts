@@ -20,6 +20,9 @@
  * Each title has a text in stepTexts.ts (dashboard).
  */
 
+import { ADVISER_TASKS } from "../adviser/steps";
+import type { AdviserProduct } from "../adviser/topics";
+
 /** Up to which point SYNERGIE installs, from little to everything. */
 export const HANDOVER_LEVELS = [
   "paneele",
@@ -157,6 +160,8 @@ export interface SubmitScope {
   extraWork: boolean;
   /** An unusual mounting ground ("Andere/Spezial"). */
   specialGround: boolean;
+  /** Sent from the Berater on the website: its tasks (adviser/steps.ts). */
+  advice?: AdviserProduct;
 }
 
 export const EMPTY_SCOPE: SubmitScope = {
@@ -252,6 +257,14 @@ function workOf(scope: SubmitScope) {
  * work: `proposed` are those it needs, the others can be ticked in addition.
  */
 export function buildStepTemplate(scope: SubmitScope): TemplateStep[] {
+  if (scope.advice) {
+    const tasks = ADVISER_TASKS[scope.advice];
+    return buildStepTemplate(EMPTY_SCOPE).map(({ hint: _hint, ...step }) => ({
+      ...step,
+      tasks: tasks[step.key] ?? step.tasks,
+      proposed: step.key in tasks,
+    }));
+  }
   const work = workOf(scope);
   const known = !!scope.handover || scope.components.length > 0;
   const step = (

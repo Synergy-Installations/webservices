@@ -10,11 +10,7 @@ import { ChevronRight, Folder, FolderOpen, Loader2, Plus } from "lucide-react";
 import { Types } from "mongoose";
 import { useEffect, useId, useState } from "react";
 import { EmptyState } from "../shared/page/EmptyState";
-import {
-  buttonClasses,
-  focusRing,
-  inputClasses,
-} from "../shared/page/classes";
+import { buttonClasses, focusRing, inputClasses } from "../shared/page/classes";
 
 /* eslint-disable-next-line */
 export interface VaultsListProps {
@@ -123,6 +119,10 @@ export const VaultsList = (props: VaultsListProps) => {
               setNewVault({ ...newVault, title: e.target.value })
             }
           />
+          <p className="mt-2 text-sm text-gray-600">
+            Zuerst sehen nur Sie und das Büro den Ordner. Andere holen Sie
+            danach unter „Einstellungen“ dazu.
+          </p>
           {addVaultError && (
             <p role="alert" className="mt-2 text-sm text-red-700">
               Der Ordner konnte nicht angelegt werden. Bitte versuchen Sie es

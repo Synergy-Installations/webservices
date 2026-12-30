@@ -5,6 +5,8 @@ import {
   idsOutsideProject,
   messageRecipientIds,
   officeMissesMessage,
+  removedMembers,
+  withoutMembers,
 } from "../participants";
 
 const ADMIN = "64b7f0c2a1b2c3d4e5f60701";
@@ -99,6 +101,48 @@ describe("addedMemberIds", () => {
     ];
     expect(addedMemberIds(before, after, GUEST)).toEqual([SUB]);
     expect(addedMemberIds(undefined, after, null)).toEqual([ADMIN, SUB, GUEST]);
+  });
+});
+
+describe("removedMembers", () => {
+  const admin = member(ADMIN, ["read", "write"]);
+  const sub = { ...member(SUB, ["read"]), userAuthId: "user_sub" };
+
+  it("who was a member and is no longer one", () => {
+    expect(removedMembers([admin, sub], [admin])).toEqual([sub]);
+    expect(removedMembers([admin], [admin, sub])).toEqual([]);
+    expect(removedMembers(undefined, undefined)).toEqual([]);
+  });
+
+  it("someone who only gets other rights or the Clerk id stays", () => {
+    expect(removedMembers([sub], [member(SUB, ["read", "write"])])).toEqual([]);
+    expect(
+      removedMembers([{ userAuthId: "user_sub", rights: ["read"] }], [sub])
+    ).toEqual([]);
+  });
+
+  it("never the customer", () => {
+    expect(removedMembers([admin, sub], [admin], SUB)).toEqual([]);
+  });
+});
+
+describe("withoutMembers", () => {
+  const admin = member(ADMIN, ["read"]);
+  const sub = { userUid: SUB, userAuthId: "user_sub", rights: ["read"] };
+
+  it("takes people out by either id, whatever the id is stored as", () => {
+    const stored = { userUid: { toString: () => SUB }, rights: ["read"] };
+    expect(withoutMembers([admin, stored], [sub])).toEqual([admin]);
+    expect(
+      withoutMembers([admin, { userAuthId: "user_sub", rights: [] }], [sub])
+    ).toEqual([admin]);
+  });
+
+  it("null if there is nothing to change", () => {
+    expect(withoutMembers([admin], [sub])).toBeNull();
+    expect(withoutMembers(undefined, [sub])).toBeNull();
+    // Entries without ids are nobody in particular.
+    expect(withoutMembers([{ rights: ["read"] }], [{ rights: [] }])).toBeNull();
   });
 });
 

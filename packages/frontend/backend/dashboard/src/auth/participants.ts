@@ -71,6 +71,43 @@ export function addedMemberIds(
   return Array.from(added);
 }
 
+/** Whether an entry is one of `people`, by Mongo user id or Clerk id. */
+const isOneOf = (people: MemberAccessShape[], entry: MemberAccessShape) =>
+  people.some(
+    (person) =>
+      (person.userUid != null &&
+        String(person.userUid) === String(entry.userUid)) ||
+      (!!person.userAuthId && person.userAuthId === entry.userAuthId)
+  );
+
+/**
+ * Members a save takes off the Anfrage. Never the customer, who stays part of
+ * the project through the e-mail address.
+ */
+export function removedMembers(
+  before: MemberAccessShape[] | null | undefined,
+  after: MemberAccessShape[] | null | undefined,
+  customerId?: string | null
+): MemberAccessShape[] {
+  const staying = [
+    ...(after ?? []),
+    ...(customerId ? [{ userUid: customerId }] : []),
+  ];
+  return (before ?? []).filter((member) => !isOneOf(staying, member));
+}
+
+/**
+ * The members of a step, chat or vault without these people; null if none of
+ * them is in it.
+ */
+export function withoutMembers<T extends MemberAccessShape>(
+  members: T[] | null | undefined,
+  people: MemberAccessShape[]
+): T[] | null {
+  const rest = (members ?? []).filter((member) => !isOneOf(people, member));
+  return rest.length === (members ?? []).length ? null : rest;
+}
+
 /**
  * Steps, chats and vaults are given to people of the project only: the
  * members of the Anfrage, its customer and who assigns them (e.g. the admin,

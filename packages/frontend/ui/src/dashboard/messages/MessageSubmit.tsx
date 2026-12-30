@@ -171,8 +171,8 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
   const inputId = useId();
   const uploadId = useId();
 
-  const createNewMessage = () => {
-    addMessage({
+  const createNewMessage = async () => {
+    const result = await addMessage({
       submitId: newMessage.submitId || new Types.ObjectId(submitId),
       ...(stepId && {
         stepId: newMessage.stepId || new Types.ObjectId(stepId),
@@ -181,21 +181,23 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
         chatId: newMessage.chatId || new Types.ObjectId(chatId),
       }),
       message: newMessage.message,
-      assets: newMessage.assets,
+      assets: attachments.filter((asset) => asset.status === "uploaded"),
     });
-    setNewMessage({ ...newMessage, message: "", assets: [] });
+    // Not sent: text and files stay for the next try.
+    if ("error" in result) return;
+    setNewMessage((prev) => ({ ...prev, message: "", assets: [] }));
     setIsAttaching(false);
   };
 
-  const canSend = !isLoading && !!newMessage.message;
+  const attachments = newMessage.assets ?? [];
+  // A file sent before it has arrived would stay "uploading" for good.
+  const isUploading = attachments.some((a) => a.status === "uploading");
+  const canSend = !isLoading && !isUploading && !!newMessage.message;
   const list = messages?.data?.messages ?? [];
   const isOwn = (message: (typeof list)[number]) =>
     !!user.user?.emailAddresses.some(
       (e) => e.emailAddress === message.sentByUserId?.emailAddress
     );
-
-  const attachments = newMessage.assets ?? [];
-  const isUploading = attachments.some((a) => a.status === "uploading");
 
   return (
     <>
@@ -310,8 +312,8 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
         <p
           className={`w-full shrink-0 border-t border-gray-200 bg-white p-4 text-center text-sm text-gray-600 ${style?.addMessageFormClassName ?? ""}`}
         >
-          Sie können hier mitlesen. Schreiben kann nur, wer dafür
-          freigeschaltet ist.
+          Sie können hier mitlesen. Schreiben kann nur, wer dafür freigeschaltet
+          ist.
         </p>
       )}
       <form
@@ -424,6 +426,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
             placeholder="Nachricht schreiben…"
             autoComplete="off"
             value={newMessage.message}
+            readOnly={isLoading}
             onChange={(e) =>
               setNewMessage({ ...newMessage, message: e.target.value })
             }
@@ -444,9 +447,9 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
             Senden
           </button>
         </div>
-        {isUploading && !isAttaching && (
+        {isUploading && (
           <p role="status" className="mt-2 text-xs text-gray-600">
-            Ein Anhang wird noch hochgeladen…
+            Ein Anhang wird noch hochgeladen. Danach können Sie senden.
           </p>
         )}
       </form>

@@ -124,6 +124,10 @@ export const ChatsList = (props: StepsListProps) => {
                 setNewChat({ ...newChat, title: e.target.value })
               }
             />
+            <p className="mt-2 text-sm text-gray-600">
+              Zuerst sehen nur Sie und das Büro die Unterhaltung. Andere holen
+              Sie danach unter „Einstellungen“ dazu.
+            </p>
             {addChatError && (
               <p role="alert" className="mt-2 text-sm text-red-700">
                 Die Unterhaltung konnte nicht angelegt werden. Bitte versuchen

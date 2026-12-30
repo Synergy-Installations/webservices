@@ -2,7 +2,7 @@ import {
   useGetUserQuery,
   useSearchUsersQuery,
 } from "@com.synergy/frontend-backend-dashboard/userApi";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { debounce } from "@com.synergy/frontend-ui/Debounce";
 import { IsUpdateSubmitLoadingState } from "../../steps/StepsSubmit";
 import { Types } from "mongoose";
@@ -341,6 +341,25 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     }));
   }, [submit]);
 
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const isSaved = useRef(false);
+
+  // „Abbrechen“ and a failed save go back to what is stored. Otherwise the
+  // change stays on screen as if it were saved, and the next „Speichern“
+  // sends it along. After a save, the stored data loads by itself.
+  useEffect(() => {
+    if (editSubmitToggle) {
+      setSaveError(null);
+      isSaved.current = false;
+    } else if (!isSaved.current) {
+      setEditSubmit((prev) => ({
+        ...prev,
+        visibility: submit?.visibility,
+        members: submit?.members,
+      }));
+    }
+  }, [editSubmitToggle]);
+
   useEffect(() => {
     const handleSaveSubmitToggle = async () => {
       if (saveSubmitToggle && (mayManageMembers || mayChangeVisibility)) {
@@ -350,19 +369,22 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
           ...isUpdateSubmitLoading,
           membersRights: true,
         });
+        const members = editSubmit.members?.filter(
+          (member: any) => member.userUid !== ("default" as unknown)
+        );
         // Only send what this user may change; the rest stays as it is.
-        await updateSubmit({
+        const result = await updateSubmit({
           _id: editSubmit._id,
           submitId: editSubmit.submitId,
           ...(mayChangeVisibility ? { visibility: editSubmit.visibility } : {}),
-          ...(mayManageMembers
-            ? {
-                members: editSubmit.members?.filter(
-                  (member: any) => member.userUid !== ("default" as unknown)
-                ),
-              }
-            : {}),
+          ...(mayManageMembers ? { members } : {}),
         });
+        if (result?.error) {
+          setSaveError(invitationErrorMessage(result.error));
+        } else {
+          isSaved.current = true;
+          setEditSubmit((prev) => ({ ...prev, members }));
+        }
         setIsUpdateSubmitLoading({
           ...isUpdateSubmitLoading,
           membersRights: false,
@@ -526,15 +548,6 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
       ),
     });
 
-  const cancelEditing = () => {
-    setEditSubmit((prev) => ({
-      ...prev,
-      visibility: submit?.visibility,
-      members: submit?.members,
-    }));
-    setEditSubmitToggle(false);
-  };
-
   /** The row of someone who is being added: choose who. */
   const renderPicker = (member: any) => {
     const found = users?.data?.filter(
@@ -675,6 +688,14 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
 
   return (
     <div className={`${containerClassName}`}>
+      {saveError && (
+        <p
+          role="alert"
+          className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800"
+        >
+          Die Änderung wurde nicht gespeichert. {saveError}
+        </p>
+      )}
       {kind !== null &&
         (isGetSubmitLoading ? (
           <div className="mb-6 h-24 animate-pulse rounded-xl bg-gray-200" />
@@ -889,7 +910,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
         <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-gray-100 pt-4">
           <button
             type="button"
-            onClick={cancelEditing}
+            onClick={() => setEditSubmitToggle(false)}
             className={buttonClasses("secondary")}
           >
             Abbrechen

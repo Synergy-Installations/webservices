@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import type { Model } from "mongoose";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
@@ -10,6 +11,15 @@ import {
   memberLinkUpdate,
   normalizeEmailAddress,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
+import type {
+  AccessContext,
+  MemberAccessShape,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  removedMembers,
+  withoutMembers,
+} from "@com.synergy/frontend-backend-dashboard/participants";
+import { setWithAudit } from "./_audit";
 
 /** Mongo user ids may be stored as string or ObjectId in member lists. */
 export function toObjectId(id: string): unknown {
@@ -82,4 +92,45 @@ export async function findCustomerId(
     .lean<{ _id: unknown; createdUserAuthId?: string | null }[]>();
   const user = users.find((entry) => !!entry.createdUserAuthId) ?? users[0];
   return user ? String(user._id) : null;
+}
+
+/**
+ * Who is taken off an Anfrage also leaves its steps, chats and vaults.
+ * Otherwise the person could still open them and kept getting their mails.
+ * Call this before the Anfrage itself is saved: if something fails halfway,
+ * the person is still a member and can be removed again.
+ */
+export async function leaveSubmitContent(
+  submitId: string,
+  submit: { emailAddress?: string | null; members?: MemberAccessShape[] },
+  nextMembers: MemberAccessShape[],
+  actor: Pick<AccessContext, "userId" | "dbUserId">
+): Promise<void> {
+  if (!removedMembers(submit.members, nextMembers).length) return;
+  const people = removedMembers(
+    submit.members,
+    nextMembers,
+    await findCustomerId(submit.emailAddress)
+  );
+  if (!people.length) return;
+  const parts = [
+    { entityType: "step", model: Step },
+    { entityType: "chat", model: Chat },
+    { entityType: "vault", model: Vault },
+  ] as const;
+  for (const { entityType, model } of parts) {
+    const contents = await (model as Model<any>)
+      .find({ submitId }, "members")
+      .lean<{ _id: unknown; members?: MemberAccessShape[] }[]>();
+    for (const content of contents) {
+      const members = withoutMembers(content.members, people);
+      if (!members) continue;
+      const entityId = String(content._id);
+      await setWithAudit(model, { _id: entityId }, { members }, actor, {
+        entityType,
+        entityId,
+        submitId,
+      });
+    }
+  }
 }

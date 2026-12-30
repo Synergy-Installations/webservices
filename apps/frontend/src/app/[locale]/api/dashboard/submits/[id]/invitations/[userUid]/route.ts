@@ -21,7 +21,7 @@ import {
   revokeClerkInvitation,
   sendInvitation,
 } from "../../../../_invitations";
-import { toObjectId } from "../../../../_memberAccounts";
+import { leaveSubmitContent, toObjectId } from "../../../../_memberAccounts";
 
 type Params = { params: { id: string; userUid: string; locale?: string } };
 
@@ -30,6 +30,7 @@ type SubmitShape = {
   title?: string;
   data?: unknown;
   manual?: unknown;
+  emailAddress?: string | null;
   members?: { userUid?: unknown; userAuthId?: string; rights?: string[] }[];
 };
 
@@ -59,7 +60,7 @@ async function openInvitation(
 
   await dbConnect();
   const submit = await Submit.findById(submitId)
-    .select(`${SUBMIT_HEADING_FIELDS} members`)
+    .select(`${SUBMIT_HEADING_FIELDS} emailAddress members`)
     .lean<SubmitShape>();
   if (!submit) return { error: notFound() };
   if (!canInviteToSubmit(gate.ctx, submit)) {
@@ -178,13 +179,13 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     const submitId = params.id;
 
     if (member) {
-      await setWithAudit(
-        Submit,
-        { _id: submitId },
-        { members: removeMember(submit.members, params.userUid) },
-        ctx,
-        { entityType: "submit", entityId: submitId, submitId }
-      );
+      const members = removeMember(submit.members, params.userUid);
+      await leaveSubmitContent(submitId, submit, members, ctx);
+      await setWithAudit(Submit, { _id: submitId }, { members }, ctx, {
+        entityType: "submit",
+        entityId: submitId,
+        submitId,
+      });
     }
 
     const filter = {

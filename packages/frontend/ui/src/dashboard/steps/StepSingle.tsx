@@ -4,14 +4,13 @@ import {
   useGetStepQuery,
   useUpdateStepMutation,
 } from "@com.synergy/frontend-backend-dashboard/stepApi";
-import StepEditor from "./editor/StepEditor";
-import { useEffect, useState } from "react";
-import { IsUpdateStepLoadingState } from "./StepSubmit";
-import { Types } from "mongoose";
-import { generateHTML } from "@tiptap/react";
-import { extensions } from "./editor/StepEditor";
+import StepEditor, { extensions } from "./editor/StepEditor";
+import { MutableRefObject, useEffect, useRef, useState } from "react";
+import { Editor, generateHTML } from "@tiptap/react";
+import _ from "lodash";
 import DOMPurify from "dompurify";
 import { inputClasses } from "../shared/page/classes";
+import type { SaveStep } from "./useStepEditing";
 
 /** The description as HTML; empty if there is none or it cannot be read. */
 const descriptionToHTML = (description: any): string => {
@@ -26,113 +25,101 @@ const descriptionToHTML = (description: any): string => {
 /* eslint-disable-next-line */
 export interface StepSingleProps {
   params: { id: string; stepId: string };
-  saveStepToggle: boolean;
-  setSaveStepToggle: (saveStepToggle: boolean) => void;
-  editStepToggle: boolean;
-  setEditStepToggle: (editStepToggle: boolean) => void;
-  isUpdateStepLoading: IsUpdateStepLoadingState;
-  setIsUpdateStepLoading: React.Dispatch<
-    React.SetStateAction<IsUpdateStepLoadingState>
-  >;
+  isEditing: boolean;
+  saveRef: MutableRefObject<SaveStep | null>;
 }
 
-export const StepSingle = (props: StepSingleProps) => {
-  const {
-    params,
-    params: { id: submitId, stepId },
-    saveStepToggle,
-    setSaveStepToggle,
-    editStepToggle,
-    setEditStepToggle,
-    isUpdateStepLoading,
-    setIsUpdateStepLoading,
-  } = props;
+/**
+ * Name, note and text of a step while they are edited. Starts from what is
+ * stored each time it opens, so „Abbrechen“ leaves nothing behind.
+ */
+const StepForm = ({
+  params: { id: submitId, stepId },
+  saveRef,
+  step,
+}: Pick<StepSingleProps, "params" | "saveRef"> & { step: any }) => {
+  const [updateStep] = useUpdateStepMutation();
+  const [title, setTitle] = useState<string>(step?.title ?? "");
+  const [note, setNote] = useState<string>(step?.status?.message ?? "");
 
-  const [
-    updateStep,
-    { isLoading: isUpdateStepMutationLoading, error: updateStepMutationError },
-  ] = useUpdateStepMutation();
+  // The text as it was when the editor opened. Saving compares with this and
+  // not with the stored text: the editor adds its own details (e.g. the
+  // alignment), so the two differ even if nobody changed anything.
+  const text = useRef<{ editor: Editor; opened: unknown } | null>(null);
+  const [onEditor] = useState(() => (editor: Editor) => {
+    text.current = { editor, opened: editor.getJSON() };
+  });
 
+  useEffect(() => {
+    saveRef.current = async () => {
+      const description = text.current?.editor.getJSON();
+      const changes = {
+        ...(title !== (step?.title ?? "") ? { title } : {}),
+        ...(note !== (step?.status?.message ?? "")
+          ? {
+              status: {
+                message: note,
+                code: step?.status?.code,
+                color: step?.status?.color,
+              },
+            }
+          : {}),
+        ...(description && !_.isEqual(text.current?.opened, description)
+          ? { description }
+          : {}),
+      };
+      if (!Object.keys(changes).length) return true;
+      const result = await updateStep({ _id: stepId, submitId, ...changes });
+      return !("error" in result);
+    };
+    return () => {
+      saveRef.current = null;
+    };
+  });
+
+  return (
+    <div className="space-y-4">
+      <label className="block text-sm font-medium text-gray-900">
+        <span className="mb-1 block">Name des Schritts</span>
+        <input
+          type="text"
+          className={inputClasses}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+      </label>
+      <label className="block text-sm font-medium text-gray-900">
+        <span className="mb-1 block">
+          Kurzer Hinweis <span className="font-normal">(freiwillig)</span>
+        </span>
+        <input
+          type="text"
+          className={inputClasses}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      </label>
+      <div>
+        <p className="mb-1 text-sm font-medium text-gray-900">Beschreibung</p>
+        <StepEditor content={step?.description || ""} onEditor={onEditor} />
+      </div>
+    </div>
+  );
+};
+
+export const StepSingle = ({ params, isEditing, saveRef }: StepSingleProps) => {
   const {
     data: step,
     isLoading: isGetStepLoading,
     error,
   } = useGetStepQuery(
-    { submitId: submitId, stepId: stepId },
+    { submitId: params.id, stepId: params.stepId },
     {
       refetchOnFocus: true,
       refetchOnReconnect: true,
       refetchOnMountOrArgChange: true,
     }
   );
-
-  const [editStep, setEditStep] = useState<Partial<any>>({
-    _id: new Types.ObjectId(stepId),
-    submitId: new Types.ObjectId(submitId),
-    title: step?.data.step.title,
-    status: {
-      message: step?.data.step.status?.message,
-      code: step?.data.step.status?.code,
-      color: step?.data.step.status?.color,
-    },
-  });
-
-  useEffect(() => {
-    setEditStep({
-      ...editStep,
-      _id: new Types.ObjectId(stepId),
-      submitId: new Types.ObjectId(submitId),
-    });
-  }, [stepId, submitId]);
-
-  useEffect(() => {
-    setEditStep({
-      ...editStep,
-      title: step?.data.step.title,
-      status: {
-        message: step?.data.step.status?.message,
-        code: step?.data.step.status?.code,
-        color: step?.data.step.status?.color,
-      },
-    });
-  }, [step]);
-
-  useEffect(() => {
-    if (
-      saveStepToggle &&
-      (step?.data.step.title !== editStep.title ||
-        step?.data.step.status?.message !== editStep.status.message ||
-        step?.data.step.status?.code !== editStep.status.code ||
-        step?.data.step.status?.color !== editStep.status.color)
-    ) {
-      // Set the loading state at the beginning in order to make sure we are handling the loading state
-      // correctly in StepSingle in case other loading states from isUpdateStepLoading are false (due to no change)
-      setIsUpdateStepLoading({
-        ...isUpdateStepLoading,
-        titleAndStatus: true,
-      });
-      updateStep(editStep);
-    } else {
-      // This is done in case we do not have any changes and the StepSubmit useEffect
-      // needs the isUpdateStepLoading state to be updated in order to reset the saveStepToggle
-      // and editStepToggle states
-      setIsUpdateStepLoading({
-        ...isUpdateStepLoading,
-        titleAndStatus: false,
-      });
-    }
-  }, [saveStepToggle]);
-
-  useEffect(() => {
-    if (isUpdateStepMutationLoading && !isUpdateStepLoading.titleAndStatus) {
-      setIsUpdateStepLoading({ ...isUpdateStepLoading, titleAndStatus: true });
-    } else if (
-      !isUpdateStepMutationLoading &&
-      isUpdateStepLoading.titleAndStatus
-    ) {
-      setIsUpdateStepLoading({ ...isUpdateStepLoading, titleAndStatus: false });
-    }
-  }, [isUpdateStepMutationLoading]);
 
   if (error) {
     return (
@@ -154,52 +141,9 @@ export const StepSingle = (props: StepSingleProps) => {
     );
   }
 
-  if (editStepToggle) {
+  if (isEditing) {
     return (
-      <div className="space-y-4">
-        <label className="block text-sm font-medium text-gray-900">
-          <span className="mb-1 block">Name des Schritts</span>
-          <input
-            type="text"
-            className={inputClasses}
-            value={editStep?.title ?? ""}
-            onChange={(e) =>
-              setEditStep({
-                ...editStep,
-                title: e.target.value,
-              })
-            }
-          />
-        </label>
-        <label className="block text-sm font-medium text-gray-900">
-          <span className="mb-1 block">
-            Kurzer Hinweis <span className="font-normal">(freiwillig)</span>
-          </span>
-          <input
-            type="text"
-            className={inputClasses}
-            value={editStep?.status?.message ?? ""}
-            onChange={(e) =>
-              setEditStep({
-                ...editStep,
-                status: { ...editStep.status, message: e.target.value },
-              })
-            }
-          />
-        </label>
-        <div>
-          <p className="mb-1 text-sm font-medium text-gray-900">Beschreibung</p>
-          <StepEditor
-            saveStepToggle={saveStepToggle}
-            setSaveStepToggle={setSaveStepToggle}
-            editStepToggle={editStepToggle}
-            setEditStepToggle={setEditStepToggle}
-            isUpdateStepLoading={isUpdateStepLoading}
-            setIsUpdateStepLoading={setIsUpdateStepLoading}
-            params={params}
-          />
-        </div>
-      </div>
+      <StepForm params={params} saveRef={saveRef} step={step?.data.step} />
     );
   }
 

@@ -227,8 +227,7 @@ export async function initialContentAccess(
  * The changes a user may make to an existing step, chat or vault: title,
  * description, status and order with "Bearbeiten" (edit), the files of a
  * step with "Dokumente", visibility and members for those who manage
- * access. Fields the user may not change are dropped (the step page sends
- * the title along when files are saved). Ends with 403 if the user may do
+ * access. Fields the user may not change are dropped. Ends with 403 if the user may do
  * none of it.
  */
 export async function buildContentUpdate(

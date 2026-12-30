@@ -2,120 +2,23 @@
 
 import { Editor, useCurrentEditor } from "@tiptap/react";
 import { Tooltip } from "flowbite-react";
-import { IsUpdateStepLoadingState } from "../StepSubmit";
-import { useEffect, useRef } from "react";
-import {
-  useGetStepQuery,
-  useUpdateStepMutation,
-} from "@com.synergy/frontend-backend-dashboard/stepApi";
-import _ from "lodash";
+import { useEffect } from "react";
 
 /* eslint-disable-next-line */
 export interface EditorMenuBarProps {
-  params: { id: string; stepId: string };
-  saveStepToggle: boolean;
-  setSaveStepToggle: (saveStepToggle: boolean) => void;
-  editStepToggle: boolean;
-  setEditStepToggle: (editStepToggle: boolean) => void;
-  isUpdateStepLoading: IsUpdateStepLoadingState;
-  setIsUpdateStepLoading: React.Dispatch<
-    React.SetStateAction<IsUpdateStepLoadingState>
-  >;
+  onEditor: (editor: Editor) => void;
 }
 
-export const EditorMenuBar = (props: EditorMenuBarProps) => {
-  const {
-    params: { id: submitId, stepId },
-    saveStepToggle,
-    setSaveStepToggle,
-    editStepToggle,
-    setEditStepToggle,
-    isUpdateStepLoading,
-    setIsUpdateStepLoading,
-  } = props;
-
+export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
   const { editor } = useCurrentEditor();
 
   // All hooks must run on every render (React rules of hooks). The early
   // return for a missing editor therefore comes after them; before, an editor
   // that appeared after the first render crashed the step view with
   // "Rendered more hooks than during the previous render".
-  const [
-    updateStep,
-    { isLoading: isUpdateStepMutationLoading, error: updateStepMutationError },
-  ] = useUpdateStepMutation();
-
-  // The text as it was when the editor opened. Saving compares with this and
-  // not with the stored text: the editor adds its own details (e.g. the
-  // alignment), so the two differ even if nobody changed anything.
-  const openedText = useRef<ReturnType<Editor["getJSON"]>>();
   useEffect(() => {
-    if (editor) openedText.current = editor.getJSON();
-  }, [editor]);
-
-  const {
-    data: step,
-    isLoading: isGetStepLoading,
-    error,
-  } = useGetStepQuery(
-    { submitId: submitId, stepId: stepId },
-    {
-      refetchOnFocus: true,
-      refetchOnReconnect: true,
-      refetchOnMountOrArgChange: true,
-    }
-  );
-
-  useEffect(() => {
-    if (!editor) {
-      return;
-    }
-
-    console.log(
-      "saveStepToggleEditorMenuBar",
-      _.isEqual(step?.data.step.description, editor.getJSON())
-    );
-
-    // loadash isEqual will be true twice regardless of the actual state (at least in dev (prod has not been tested yet)),
-    // this behavior does not matter, however, due to the fact that we need to know if it is not Equal
-    if (saveStepToggle && !_.isEqual(openedText.current, editor.getJSON())) {
-      console.log(
-        "about to update step for description",
-        step?.data.step.description,
-        editor.getJSON()
-      );
-      // Set the loading state at the beginning in order to make sure we are handling the loading state
-      // correctly in StepSingle in case other loading states from isUpdateStepLoading are false (due to no change)
-      setIsUpdateStepLoading({
-        ...isUpdateStepLoading,
-        description: true,
-      });
-      updateStep({
-        _id: stepId,
-        submitId: submitId,
-        description: editor.getJSON(),
-      });
-    } else {
-      // This is done in case we do not have any changes and the StepSubmit useEffect
-      // needs the isUpdateStepLoading state to be updated in order to reset the saveStepToggle
-      // and editStepToggle states
-      setIsUpdateStepLoading({
-        ...isUpdateStepLoading,
-        description: false,
-      });
-    }
-  }, [saveStepToggle]);
-
-  useEffect(() => {
-    if (isUpdateStepMutationLoading && !isUpdateStepLoading.description) {
-      setIsUpdateStepLoading({ ...isUpdateStepLoading, description: true });
-    } else if (
-      !isUpdateStepMutationLoading &&
-      isUpdateStepLoading.description
-    ) {
-      setIsUpdateStepLoading({ ...isUpdateStepLoading, description: false });
-    }
-  }, [isUpdateStepMutationLoading]);
+    if (editor) onEditor(editor);
+  }, [editor, onEditor]);
 
   if (!editor) {
     return null;
@@ -127,9 +30,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
         <div className="flex items-center space-x-1 rtl:space-x-reverse flex-wrap">
           <Tooltip
             style="light"
-            content={
-              <div className="inline-block font-normal">Fett</div>
-            }
+            content={<div className="inline-block font-normal">Fett</div>}
           >
             <button
               id="toggleBoldButton"
@@ -160,9 +61,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           </Tooltip>
           <Tooltip
             style="light"
-            content={
-              <div className="inline-block font-normal">Kursiv</div>
-            }
+            content={<div className="inline-block font-normal">Kursiv</div>}
           >
             <button
               id="toggleItalicButton"
@@ -1461,9 +1360,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
           </Tooltip>
           <Tooltip
             style="light"
-            content={
-              <div className="inline-block font-normal">Zentriert</div>
-            }
+            content={<div className="inline-block font-normal">Zentriert</div>}
           >
             <button
               id="toggleCenterAlignButton"
@@ -1948,9 +1845,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
         </Tooltip>
         <Tooltip
           style="light"
-          content={
-            <div className="inline-block font-normal">Zitat</div>
-          }
+          content={<div className="inline-block font-normal">Zitat</div>}
         >
           <button
             id="toggleBlockquoteButton"
@@ -1979,11 +1874,7 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
         </Tooltip>
         <Tooltip
           style="light"
-          content={
-            <div className="inline-block font-normal">
-              Trennlinie
-            </div>
-          }
+          content={<div className="inline-block font-normal">Trennlinie</div>}
         >
           <button
             id="toggleHRButton"

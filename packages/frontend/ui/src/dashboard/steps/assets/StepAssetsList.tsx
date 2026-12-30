@@ -4,53 +4,89 @@ import {
   useGetStepQuery,
   useUpdateStepMutation,
 } from "@com.synergy/frontend-backend-dashboard/stepApi";
-import { IsUpdateStepLoadingState } from "../StepSubmit";
-import { useEffect, useState } from "react";
-import { Types } from "mongoose";
-import {
-  AssetInterface,
-  StepInterface,
-} from "@com.synergy/frontend-backend-dashboard/step";
+import { MutableRefObject, useEffect, useState } from "react";
+import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
 import FileUpload from "../../shared/file-upload/FileUpload";
 import { FileText } from "lucide-react";
 import { EmptyState } from "../../shared/page/EmptyState";
 import { focusRing } from "../../shared/page/classes";
+import type { SaveStep } from "../useStepEditing";
 
 /* eslint-disable-next-line */
 export interface StepAssetsListProps {
   params: { id: string; stepId: string };
-  saveStepToggle: boolean;
-  setSaveStepToggle: (saveStepToggle: boolean) => void;
-  editStepToggle: boolean;
-  setEditStepToggle: (editStepToggle: boolean) => void;
-  isUpdateStepLoading: IsUpdateStepLoadingState;
-  setIsUpdateStepLoading: React.Dispatch<
-    React.SetStateAction<IsUpdateStepLoadingState>
-  >;
+  isEditing: boolean;
+  saveRef: MutableRefObject<SaveStep | null>;
+  setIsUploading: (isUploading: boolean) => void;
   STORAGE_ZONE_REGION: string | undefined;
   STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
   STORAGE_ZONE_NAME: string | undefined;
 }
 
+/**
+ * The files of a step while they are edited. Starts from what is stored each
+ * time it opens, so „Abbrechen“ leaves nothing behind.
+ */
+const StepAssetsForm = ({
+  params: { id: submitId, stepId },
+  saveRef,
+  setIsUploading,
+  stored,
+  ...storageZone
+}: Omit<StepAssetsListProps, "isEditing"> & { stored: AssetInterface[] }) => {
+  const [updateStep] = useUpdateStepMutation();
+  const [assets, setAssets] = useState<AssetInterface[]>(stored);
+  // Files stored as "uploading" long ago never arrive: only wait for new ones.
+  const [storedPaths] = useState(
+    () => new Set(stored.map((asset) => asset.filePath))
+  );
+  const isUploading = assets.some(
+    (asset) => asset.status === "uploading" && !storedPaths.has(asset.filePath)
+  );
+
+  useEffect(() => {
+    setIsUploading(isUploading);
+    return () => setIsUploading(false);
+  }, [isUploading, setIsUploading]);
+
+  useEffect(() => {
+    saveRef.current = async () => {
+      const result = await updateStep({
+        _id: stepId,
+        submitId,
+        assets: assets.filter((asset) => asset.status !== "error"),
+      });
+      return !("error" in result);
+    };
+    return () => {
+      saveRef.current = null;
+    };
+  });
+
+  return (
+    <FileUpload
+      submitId={submitId}
+      stepId={stepId}
+      setAssets={(asset) =>
+        setAssets((prev) =>
+          typeof asset === "function"
+            ? // @ts-ignore FileUpload hands over all files at once
+              asset({ assets: prev }).assets
+            : [...prev, asset]
+        )
+      }
+      assets={assets}
+      {...storageZone}
+    />
+  );
+};
+
 export const StepAssetsList = (props: StepAssetsListProps) => {
   const {
-    params,
     params: { id: submitId, stepId },
-    saveStepToggle,
-    setSaveStepToggle,
-    editStepToggle,
-    setEditStepToggle,
-    isUpdateStepLoading,
-    setIsUpdateStepLoading,
-    STORAGE_ZONE_REGION,
-    STORAGE_ZONE_BASE_HOSTNAME,
+    isEditing,
     STORAGE_ZONE_NAME,
   } = props;
-
-  const [
-    updateStep,
-    { isLoading: isUpdateStepMutationLoading, error: updateStepMutationError },
-  ] = useUpdateStepMutation();
 
   const {
     data: step,
@@ -65,89 +101,12 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
     }
   );
 
-  const [editStep, setEditStep] = useState<Partial<any>>({
-    _id: new Types.ObjectId(stepId),
-    submitId: new Types.ObjectId(submitId),
-    assets: step?.data.step.assets,
-  });
-
-  useEffect(() => {
-    setEditStep({
-      ...editStep,
-      _id: new Types.ObjectId(stepId).toString(),
-      submitId: new Types.ObjectId(submitId),
-    });
-  }, [stepId, submitId]);
-
-  useEffect(() => {
-    setEditStep({
-      ...editStep,
-      title: step?.data.step.title,
-      assets: step?.data.step.assets,
-    });
-  }, [step]);
-
-  useEffect(() => {
-    if (saveStepToggle) {
-      // Set the loading state at the beginning in order to make sure we are handling the loading state
-      // correctly in StepSingle in case other loading states from isUpdateStepLoading are false (due to no change)
-      setIsUpdateStepLoading({
-        ...isUpdateStepLoading,
-        titleAndStatus: true,
-      });
-      updateStep(editStep);
-    } else {
-      // This is done in case we do not have any changes and the StepSubmit useEffect
-      // needs the isUpdateStepLoading state to be updated in order to reset the saveStepToggle
-      // and editStepToggle states
-      setIsUpdateStepLoading({
-        ...isUpdateStepLoading,
-        titleAndStatus: false,
-      });
-    }
-  }, [saveStepToggle]);
-
-  useEffect(() => {
-    if (isUpdateStepMutationLoading && !isUpdateStepLoading.titleAndStatus) {
-      setIsUpdateStepLoading({ ...isUpdateStepLoading, titleAndStatus: true });
-    } else if (
-      !isUpdateStepMutationLoading &&
-      isUpdateStepLoading.titleAndStatus
-    ) {
-      setIsUpdateStepLoading({ ...isUpdateStepLoading, titleAndStatus: false });
-    }
-  }, [isUpdateStepMutationLoading]);
-
   return (
     <div className="grid gap-2">
-      {editStepToggle && (
-        <FileUpload
-          submitId={submitId}
-          stepId={stepId}
-          setAssets={(asset) => {
-            if (typeof asset === "function") {
-              setEditStep((prev) => ({
-                ...prev,
-                assets:
-                  asset instanceof Function
-                    ? // @ts-ignore
-                      asset({ assets: prev.assets as AssetInterface[] }).assets
-                    : [...(prev.assets || []), asset],
-              }));
-            } else {
-              setEditStep((prev) => ({
-                ...prev,
-                assets: [...(prev.assets || []), asset],
-              }));
-            }
-          }}
-          assets={editStep.assets}
-          STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
-          STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
-          STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
-        />
+      {isEditing && !isGetStepLoading && (
+        <StepAssetsForm {...props} stored={step?.data?.step?.assets ?? []} />
       )}
-      {!editStepToggle &&
+      {!isEditing &&
         !isGetStepLoading &&
         (error ? (
           <p role="alert" className="text-red-700">
@@ -160,12 +119,15 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
           </EmptyState>
         ) : null)}
       {isGetStepLoading && (
-        <div role="status" className="h-14 animate-pulse rounded-lg bg-gray-200">
+        <div
+          role="status"
+          className="h-14 animate-pulse rounded-lg bg-gray-200"
+        >
           <span className="sr-only">Dokumente werden geladen…</span>
         </div>
       )}
       <div className="relative flex flex-col w-full gap-2">
-        {!editStepToggle &&
+        {!isEditing &&
           step?.data?.step?.assets?.map((file, index: number) => (
             <div
               key={index}

@@ -34,7 +34,7 @@ import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { isStepOfSubmit } from "@com.synergy/frontend-backend-dashboard/currentStep";
 import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import AccessRequest from "@com.synergy/frontend-backend-dashboard/accessRequest";
-import { toObjectId } from "../../_memberAccounts";
+import { leaveSubmitContent, toObjectId } from "../../_memberAccounts";
 
 export async function GET(
   req: NextRequest,
@@ -138,6 +138,15 @@ export async function PUT(
       if (!isStepOfSubmit(step, gate.submitId)) {
         return badRequest("Dieser Schritt gehört nicht zu dieser Anfrage.");
       }
+    }
+
+    if (Array.isArray(update.members)) {
+      await leaveSubmitContent(
+        gate.submitId,
+        gate.submit,
+        update.members as StoredMember[],
+        gate.ctx
+      );
     }
 
     // Status, current step, members and e-mail address go into the change

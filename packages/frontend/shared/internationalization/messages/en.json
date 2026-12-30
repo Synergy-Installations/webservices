@@ -7723,7 +7723,7 @@
               },
               "submit-form-textarea": {
                 "order": "1",
-                "type": "textbook",
+                "type": "textarea",
                 "required": "true",
                 "defaultVisible": "false",
                 "title": "",

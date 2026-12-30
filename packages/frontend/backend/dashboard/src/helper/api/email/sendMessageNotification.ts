@@ -116,17 +116,16 @@ export const sendMessageNotification = async (
       : null,
   ]);
   const recipients = participants.filter(canGetMail);
-  const admins =
-    isStep && officeMissesMessage({ sender, recipients })
-      ? (
-          await User.find(
-            { accessRights: { $in: ADMIN_RIGHTS } },
-            "emailAddress createdUserAuthId"
-          )
-            .limit(MAX_ADMINS)
-            .lean<NamedUser[]>()
-        ).filter(canGetMail)
-      : [];
+  const admins = officeMissesMessage({ sender, recipients })
+    ? (
+        await User.find(
+          { accessRights: { $in: ADMIN_RIGHTS } },
+          "emailAddress createdUserAuthId"
+        )
+          .limit(MAX_ADMINS)
+          .lean<NamedUser[]>()
+      ).filter(canGetMail)
+    : [];
   if (!recipients.length && !admins.length) return nothing;
 
   const earlier = await Message.find({

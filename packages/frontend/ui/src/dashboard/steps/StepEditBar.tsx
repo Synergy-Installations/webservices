@@ -18,6 +18,8 @@ export const StepEditBar = ({
   setIsEditing,
   onSave,
   isSaving,
+  hasFailed,
+  isUploading,
 }: {
   params: { id: string; stepId: string };
   part: "edit" | "documents" | "assignRights";
@@ -25,6 +27,10 @@ export const StepEditBar = ({
   setIsEditing: (isEditing: boolean) => void;
   onSave: () => void;
   isSaving?: boolean;
+  /** The last „Speichern“ did not work; what was typed is still there. */
+  hasFailed?: boolean;
+  /** A file is not there yet: „Speichern“ has to wait for it. */
+  isUploading?: boolean;
 }) => {
   const access = useAccess();
   const { data: step } = useGetStepQuery({ submitId: id, stepId });
@@ -38,11 +44,22 @@ export const StepEditBar = ({
   if (!may) return null;
 
   return (
-    <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
+    <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+      {isEditing && hasFailed && (
+        <p role="alert" className="text-sm text-red-700 sm:mr-auto">
+          Das Speichern hat nicht geklappt. Bitte versuchen Sie es noch einmal.
+        </p>
+      )}
+      {isEditing && isUploading && (
+        <p role="status" className="text-sm text-gray-600 sm:mr-auto">
+          Eine Datei wird noch hochgeladen. Danach können Sie speichern.
+        </p>
+      )}
       {isEditing ? (
         <>
           <button
             type="button"
+            disabled={isSaving}
             onClick={() => setIsEditing(false)}
             className={buttonClasses("secondary")}
           >
@@ -50,6 +67,7 @@ export const StepEditBar = ({
           </button>
           <button
             type="button"
+            disabled={isSaving || isUploading}
             onClick={onSave}
             className={buttonClasses("primary")}
           >

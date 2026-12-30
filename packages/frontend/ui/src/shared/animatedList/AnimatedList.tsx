@@ -46,6 +46,7 @@ export const AnimatedList = React.memo((props: AnimatedListProps) => {
       </div>
     );
 });
+AnimatedList.displayName = "AnimatedList";
 
 export function AnimatedListItem({ children }: { children: React.ReactNode }) {
   const animations = {

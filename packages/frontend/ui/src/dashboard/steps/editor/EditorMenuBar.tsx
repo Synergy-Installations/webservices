@@ -36,10 +36,10 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
 
   const { editor } = useCurrentEditor();
 
-  if (!editor) {
-    return null;
-  }
-
+  // All hooks must run on every render (React rules of hooks). The early
+  // return for a missing editor therefore comes after them; before, an editor
+  // that appeared after the first render crashed the step view with
+  // "Rendered more hooks than during the previous render".
   const [
     updateStep,
     { isLoading: isUpdateStepMutationLoading, error: updateStepMutationError },
@@ -59,6 +59,10 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
   );
 
   useEffect(() => {
+    if (!editor) {
+      return;
+    }
+
     console.log(
       "saveStepToggleEditorMenuBar",
       _.isEqual(step?.data.step.description, editor.getJSON())
@@ -107,6 +111,10 @@ export const EditorMenuBar = (props: EditorMenuBarProps) => {
       setIsUpdateStepLoading({ ...isUpdateStepLoading, description: false });
     }
   }, [isUpdateStepMutationLoading]);
+
+  if (!editor) {
+    return null;
+  }
 
   return (
     <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-600">

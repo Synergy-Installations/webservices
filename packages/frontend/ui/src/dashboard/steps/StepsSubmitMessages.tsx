@@ -13,11 +13,8 @@ export const StepsSubmitMessages = (props: StepsSubmitMessagesProps) => {
 
   return (
     <StepsListSidecar params={params} fill>
-      <MessageSubmit
-        params={params}
-        // On a phone the browser bar covers the end of the screen.
-        style={{ addMessageFormClassName: "max-md:pb-16" }}
-      />
+      {/* The key: a half-written message stays in its step. */}
+      <MessageSubmit key={params.stepId} params={params} />
     </StepsListSidecar>
   );
 };

@@ -26,6 +26,8 @@ import {
   StepState,
   stepStates,
 } from "./stepStates";
+import { UnreadBadge } from "../messages/UnreadBadge";
+import { useUnread } from "../messages/useUnread";
 import { StepTemplatesPanel } from "./templates/StepTemplatesPanel";
 import {
   SetCurrentStep,
@@ -208,6 +210,7 @@ export const StepsList = ({
     error,
   } = useStepsPage(submitId);
   const change = useSetCurrentStep(submitId);
+  const unread = useUnread();
   const removal = useDeleteStep(submitId);
   const [isFoldOpen, setIsFoldOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -364,6 +367,17 @@ export const StepsList = ({
                   className={`-mt-1.5 flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-left text-sm font-medium text-gray-700 hover:bg-white hover:text-gray-900 ${focusRing}`}
                 >
                   {foldLabel(folded, isFoldOpen)}
+                  {!isFoldOpen && (
+                    <UnreadBadge
+                      count={steps
+                        .filter((_, index) => states[index] === "done")
+                        .reduce(
+                          (sum, { _id }) =>
+                            sum + unread.ofPlace(submitId, String(_id)),
+                          0
+                        )}
+                    />
+                  )}
                   <ChevronDown
                     aria-hidden="true"
                     className={`h-4 w-4 shrink-0 transition-transform ${
@@ -414,6 +428,10 @@ export const StepsList = ({
                   <span className={state === "current" ? "pt-4" : "pt-2.5"}>
                     <StepMark state={state} />
                   </span>
+                  <UnreadBadge
+                    count={unread.ofPlace(submitId, id)}
+                    className={`absolute left-5 z-10 ${isCurrent ? "top-2" : "top-1"}`}
+                  />
                   {state === "current" ? (
                     <CurrentStepCard
                       href={href}

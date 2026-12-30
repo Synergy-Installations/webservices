@@ -62,6 +62,8 @@ export const vaultApi = api.injectEndpoints({
       ],
     }),
     addVault: build.mutation<VaultInterface, Partial<VaultInterface>>({
+      // Sent again after a lost answer, it would be there twice.
+      extraOptions: { maxRetries: 0 },
       query: (body) => ({
         url: body.stepId
           ? `dashboard/submits/${body.submitId}/vaults?stepId=${body.stepId}`

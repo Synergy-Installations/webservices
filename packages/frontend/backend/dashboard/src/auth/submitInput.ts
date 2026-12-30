@@ -16,6 +16,7 @@ import {
   SubmitUpdateRights,
 } from "./access";
 import { isPathOfSubmit } from "../storage/submitFiles";
+import { pickClientId } from "../messages/message";
 import { normalizeEmailAddress } from "./emailAddress";
 
 const OBJECT_ID_PATTERN = /^[0-9a-f]{24}$/i;
@@ -120,13 +121,15 @@ export const MAX_MESSAGE_LENGTH = 20_000;
 export function pickMessageInput(
   body: unknown,
   submitId: string
-): { message: string; assets: StoredFile[] } | null {
+): { message: string; assets: StoredFile[]; clientId?: string } | null {
   const input = asRecord(body);
   if (!input) return null;
   const sent = text(input.message, MAX_MESSAGE_LENGTH) ?? "";
   const message = sent.trim() ? sent : "";
   const assets = sanitizeStoredFiles(input.assets, submitId);
-  return message || assets.length ? { message, assets } : null;
+  if (!message && !assets.length) return null;
+  const clientId = pickClientId(input.clientId);
+  return { message, assets, ...(clientId ? { clientId } : {}) };
 }
 
 /** A vault file: the file itself and an optional description. */

@@ -34,6 +34,7 @@ vi.mock("../../db/models/invitation", () => model("invitation"));
 vi.mock("../../db/models/accessRequest", () => model("accessRequest"));
 vi.mock("../../db/models/billOfMaterials", () => model("billOfMaterials"));
 vi.mock("../../db/models/fileAccess", () => model("fileAccess"));
+vi.mock("../../db/models/messageRead", () => model("messageRead"));
 
 import mongoose from "mongoose";
 import { SUBMIT_DELETION_STEPS } from "../../platform/submitDeletion";
@@ -64,6 +65,7 @@ describe("deleteSubmitWithBookings", () => {
         "booking",
         "chat",
         "fileAccess",
+        "messageRead",
         "invitation",
         "message",
         "occupancy",

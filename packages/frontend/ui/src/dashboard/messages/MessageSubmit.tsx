@@ -1,42 +1,33 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { MessageInterface } from "@com.synergy/frontend-backend-dashboard/message";
 import {
   useAddMessageMutation,
   useGetMessagesQuery,
+  useMarkMessagesReadMutation,
 } from "@com.synergy/frontend-backend-dashboard/messageApi";
-import { Types } from "mongoose";
-import { useUser } from "@clerk/nextjs";
-import {
-  Download,
-  FileText,
-  Loader2,
-  MessageSquare,
-  Paperclip,
-  Send,
-  X,
-} from "lucide-react";
+import { canDeleteMessage } from "@com.synergy/frontend-backend-dashboard/messages/message";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { Loader2, MessageSquare, Paperclip, Send, X } from "lucide-react";
 import FileUpload from "../shared/file-upload/FileUpload";
 import {
   releasePreviews,
   storedFileOf,
   type UploadFile,
 } from "../shared/file-upload/uploads";
-import { useUploadFiles } from "../shared/file-upload/useUploadFiles";
-import FileImage from "../shared/files/FileImage";
-import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
-import {
-  submitFileUrl,
-  type SubmitFileRef,
-} from "@com.synergy/frontend-backend-dashboard/storage/submitFiles";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import { useGetChatQuery } from "@com.synergy/frontend-backend-dashboard/chatApi";
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import type { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
 import { EmptyState } from "../shared/page/EmptyState";
-import { buttonClasses, focusRing, inputClasses } from "../shared/page/classes";
-import { groupByDay, messageTime } from "./messageDays";
+import { buttonClasses, focusRing } from "../shared/page/classes";
+import { MessageBubble } from "./MessageBubble";
+import { groupByDay } from "./messageDays";
+import { attemptFor, createMessageId } from "./messageField";
+import { MessageTextField } from "./MessageTextField";
+import { useMessageDraft } from "./useMessageDraft";
+import { MESSAGES_POLL_MS, usePageVisible } from "./usePageVisible";
+import { useUnread } from "./useUnread";
 
 /* eslint-disable-next-line */
 export interface MessageSubmitProps {
@@ -47,82 +38,43 @@ export interface MessageSubmitProps {
   };
 }
 
-/** A file that came with a message: picture or name, and „Herunterladen“. */
-const MessageFile = ({
-  asset,
-  place,
-}: {
-  asset: AssetInterface;
-  place: Omit<SubmitFileRef, "filePath">;
-}) => {
-  const file = { ...place, filePath: asset.filePath };
-  const isImage =
-    !!asset.type?.startsWith("image/") && asset.status === "uploaded";
-  return (
-    <li className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-      {isImage && (
-        <a
-          href={submitFileUrl(file)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${asset.name} ansehen (neuer Tab)`}
-          className={`block ${focusRing}`}
-        >
-          <FileImage file={file} className="max-h-48 w-full object-cover" />
-        </a>
-      )}
-      <div className="flex items-center gap-2 py-1 pl-3 pr-1">
-        {!isImage && (
-          <FileText
-            className="h-6 w-6 shrink-0 text-gray-500"
-            aria-hidden="true"
-          />
-        )}
-        <span className="min-w-0 flex-1 break-words text-sm text-gray-900 [overflow-wrap:anywhere]">
-          {asset.name}
-        </span>
-        <a
-          href={submitFileUrl(file, { download: true })}
-          className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-cyan-700 hover:bg-cyan-50 hover:text-cyan-900 ${focusRing}`}
-          title="Herunterladen"
-        >
-          <Download className="h-5 w-5" aria-hidden="true" />
-          <span className="sr-only">{asset.name} herunterladen</span>
-        </a>
-      </div>
-    </li>
-  );
-};
+/** Closer to the end than this, new messages move the list. */
+const NEAR_END_PX = 80;
 
 /**
  * One conversation: the messages and, below them, the field to write one.
  * Renders two siblings — the scrolling list and the form — so the page
- * around it decides the height (a flex column).
+ * around it decides the height (a flex column). Give it a `key` per
+ * conversation.
  */
 export const MessageSubmit = (props: MessageSubmitProps) => {
   const { style, params } = props;
   const { id: submitId, stepId, chatId } = params;
+  // Same order as the API: a chat id wins over a step id.
+  const messagePlace = chatId ? { chatId } : { stepId };
+  const placeId = chatId ?? stepId ?? "";
   const [addMessage, { isLoading, error: addMessageError }] =
     useAddMessageMutation();
+  const isPageVisible = usePageVisible(() => refetch());
   const {
     data: messages,
     isLoading: isGetMessagesLoading,
-    error: isGetMessagesError,
+    error: getMessagesError,
+    refetch,
   } = useGetMessagesQuery(
-    { submitId, stepId, chatId },
+    { submitId, ...messagePlace },
     {
-      refetchOnFocus: true,
-      refetchOnReconnect: true,
       refetchOnMountOrArgChange: true,
+      pollingInterval: isPageVisible ? MESSAGES_POLL_MS : 0,
     }
   );
-
-  const user = useUser();
+  const list = messages?.data?.messages ?? [];
+  const last = list[list.length - 1];
 
   // Writing needs "Schreiben", attaching files also "Dokumente" — the
   // server checks the same. While the rights load, the form stays.
   const access = useAccess();
-  // Same order as the API: a chat id wins over a step id.
+  const { isOn } = useFeatures();
   const { data: step } = useGetStepQuery(
     { submitId, stepId: stepId ?? "" },
     { skip: !stepId || !!chatId }
@@ -136,7 +88,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
   const filePlace = {
     submitId,
     kind: chatId ? "chat" : "step-messages",
-    itemId: chatId ?? stepId,
+    itemId: placeId,
   } as const;
   const capabilities = access.contentCapabilities(
     place as ContentAccessShape | undefined,
@@ -146,25 +98,45 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
   const isRightsLoading = access.isLoading || !place;
   const mayWrite = isRightsLoading || capabilities.messages;
   const mayUpload = isRightsLoading || capabilities.documents;
+  const isOwn = (message: (typeof list)[number]) =>
+    !!access.me && message.sentByUserId?._id === access.me.dbUserId;
+  const mayDelete = (message: (typeof list)[number]) =>
+    !!access.me &&
+    isOn("messageDelete") &&
+    canDeleteMessage(access.me, {
+      sentByUserId: message.sentByUserId?._id,
+      deletedAt: message.deletedAt,
+    });
 
-  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-
+  // At the end of the list new messages come into view; who reads further up
+  // stays there, unless they have just written something themselves.
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const isAtEnd = useRef(true);
+  const scrollToEnd = () => {
+    const element = scrollRef.current;
+    if (element && isAtEnd.current) element.scrollTop = element.scrollHeight;
+  };
+  useEffect(scrollToEnd, [list.length]);
   useEffect(() => {
-    if (scrollContainerRef.current && messages) {
-      scrollContainerRef.current.scrollTop =
-        scrollContainerRef.current.scrollHeight;
-    }
-  }, [messages]);
+    const element = scrollRef.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    // The field below grew, or the keyboard of the phone opened.
+    const observer = new ResizeObserver(scrollToEnd);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
-  // Only set chatId on chat pages: `new Types.ObjectId(undefined)` is a
-  // random id, which sent step messages to a chat that does not exist.
-  const [newMessage, setNewMessage] = useState<Partial<MessageInterface>>({
-    submitId: new Types.ObjectId(submitId),
-    ...(chatId && { chatId: new Types.ObjectId(chatId) }),
-    ...(stepId && { stepId: new Types.ObjectId(stepId) }),
-    message: "",
-  });
-  const [attachments, setAttachments] = useUploadFiles();
+  // What is on the screen counts as read.
+  const [markRead] = useMarkMessagesReadMutation();
+  const unread = useUnread().ofPlace(submitId, placeId);
+  const upTo = last && new Date(last.createdAt).toISOString();
+  useEffect(() => {
+    if (!isPageVisible || !unread || !upTo) return;
+    markRead({ submitId, ...(chatId ? { chatId } : { stepId }), upTo });
+  }, [isPageVisible, unread, upTo, markRead, submitId, chatId, stepId]);
+
+  const draft = useMessageDraft(placeId);
+  const { text, files: attachments, setFiles: setAttachments } = draft;
   const removeAttachment = (file: UploadFile) => {
     releasePreviews([file]);
     setAttachments((prev) =>
@@ -175,42 +147,41 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
   const inputId = useId();
   const uploadId = useId();
 
-  const createNewMessage = async () => {
+  // A file sent before it has arrived would stay "uploading" for good.
+  const isUploading = attachments.some((a) => a.status === "uploading");
+  const files = attachments
+    .filter((asset) => asset.status === "uploaded")
+    .map(storedFileOf);
+  // A photo says enough without words.
+  const canSend =
+    !isLoading && !isUploading && (!!text.trim() || files.length > 0);
+
+  const send = async () => {
+    if (!canSend) return;
+    const attempt = attemptFor(draft.attempt, { text, files }, createMessageId);
+    draft.setAttempt(attempt);
     const result = await addMessage({
-      submitId: newMessage.submitId || new Types.ObjectId(submitId),
-      ...(stepId && {
-        stepId: newMessage.stepId || new Types.ObjectId(stepId),
-      }),
-      ...(chatId && {
-        chatId: newMessage.chatId || new Types.ObjectId(chatId),
-      }),
-      message: newMessage.message,
-      assets: attachments
-        .filter((asset) => asset.status === "uploaded")
-        .map(storedFileOf),
+      submitId,
+      ...messagePlace,
+      message: text,
+      assets: files,
+      clientId: attempt.id,
     });
     // Not sent: text and files stay for the next try.
     if ("error" in result) return;
-    setNewMessage((prev) => ({ ...prev, message: "" }));
-    releasePreviews(attachments);
-    setAttachments([]);
+    isAtEnd.current = true;
+    draft.clear();
     setIsAttaching(false);
   };
-
-  // A file sent before it has arrived would stay "uploading" for good.
-  const isUploading = attachments.some((a) => a.status === "uploading");
-  const canSend = !isLoading && !isUploading && !!newMessage.message;
-  const list = messages?.data?.messages ?? [];
-  const isOwn = (message: (typeof list)[number]) =>
-    !!user.user?.emailAddresses.some(
-      (e) => e.emailAddress === message.sentByUserId?.emailAddress
-    );
 
   return (
     <>
       <div
         className="flex min-h-0 w-full flex-1 flex-col self-start overflow-y-auto bg-gray-50 px-3 py-3 sm:px-4"
-        ref={scrollContainerRef}
+        ref={scrollRef}
+        onScroll={({ currentTarget: { scrollHeight, scrollTop, clientHeight } }) => {
+          isAtEnd.current = scrollHeight - scrollTop - clientHeight < NEAR_END_PX;
+        }}
       >
         {isGetMessagesLoading ? (
           <div role="status" className="flex animate-pulse flex-col gap-3">
@@ -224,7 +195,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
               )
             )}
           </div>
-        ) : isGetMessagesError ? (
+        ) : getMessagesError && !messages ? (
           <div role="alert">
             <EmptyState title="Die Nachrichten konnten nicht geladen werden.">
               Bitte laden Sie die Seite neu oder versuchen Sie es später noch
@@ -247,67 +218,16 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
                   </span>
                 </h3>
                 <ul className="flex flex-col gap-2">
-                  {day.messages.map((message) => {
-                    const own = isOwn(message);
-                    const name =
-                      [
-                        message.sentByUserId?.firstName,
-                        message.sentByUserId?.lastName,
-                      ]
-                        .filter(Boolean)
-                        .join(" ") || "Unbekannte Person";
-                    return (
-                      <li
-                        key={message._id}
-                        className={`flex max-w-[88%] flex-col gap-1 sm:max-w-[75%] ${
-                          own
-                            ? `items-end self-end ${style?.messageEndClassName ?? ""}`
-                            : "items-start self-start"
-                        }`}
-                      >
-                        <div
-                          className={`max-w-full rounded-2xl px-3.5 py-2 ${
-                            own
-                              ? "rounded-br-md border border-cyan-100 bg-cyan-50"
-                              : "rounded-bl-md border border-gray-200 bg-white"
-                          }`}
-                        >
-                          <p
-                            className={
-                              own
-                                ? "sr-only"
-                                : "mb-0.5 text-xs font-semibold text-cyan-800"
-                            }
-                          >
-                            {own ? "Sie" : name}
-                          </p>
-                          <p className="whitespace-pre-wrap text-base text-gray-900 [overflow-wrap:anywhere] sm:text-sm">
-                            {message.message}
-                          </p>
-                          <p className="mt-0.5 text-right text-xs text-gray-600">
-                            <time
-                              dateTime={new Date(
-                                message.createdAt
-                              ).toISOString()}
-                            >
-                              {messageTime(message.createdAt)}
-                            </time>
-                          </p>
-                        </div>
-                        {!!message.assets?.length && (
-                          <ul className="flex w-64 max-w-full flex-col gap-1">
-                            {message.assets.map((asset, index) => (
-                              <MessageFile
-                                key={index}
-                                asset={asset}
-                                place={filePlace}
-                              />
-                            ))}
-                          </ul>
-                        )}
-                      </li>
-                    );
-                  })}
+                  {day.messages.map((message) => (
+                    <MessageBubble
+                      key={message._id}
+                      message={message}
+                      isOwn={isOwn(message)}
+                      mayDelete={mayDelete(message)}
+                      place={filePlace}
+                      className={style?.messageEndClassName}
+                    />
+                  ))}
                 </ul>
               </section>
             ))}
@@ -327,7 +247,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
         className={`w-full shrink-0 border-t border-gray-200 bg-white px-3 py-3 sm:px-4 ${style?.addMessageFormClassName ?? ""} ${mayWrite ? "" : "hidden"}`}
         onSubmit={(e) => {
           e.preventDefault();
-          if (canSend) createNewMessage();
+          send();
         }}
       >
         {addMessageError && (
@@ -376,7 +296,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
           )
         )}
 
-        <div className="flex items-stretch gap-2">
+        <div className="flex items-end gap-2">
           {mayUpload && (
             <button
               type="button"
@@ -399,17 +319,15 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
           <label htmlFor={inputId} className="sr-only">
             Ihre Nachricht
           </label>
-          <input
-            type="text"
+          <MessageTextField
             id={inputId}
-            className={`${inputClasses} !w-auto min-w-0 flex-1`}
+            className="!w-auto min-w-0 flex-1"
             placeholder="Nachricht schreiben…"
             autoComplete="off"
-            value={newMessage.message}
+            value={text}
             readOnly={isLoading}
-            onChange={(e) =>
-              setNewMessage({ ...newMessage, message: e.target.value })
-            }
+            onChange={(e) => draft.setText(e.target.value)}
+            onSend={send}
           />
           <button
             type="submit"

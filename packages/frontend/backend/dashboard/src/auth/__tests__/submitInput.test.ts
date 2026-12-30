@@ -129,6 +129,18 @@ describe("pickMessageInput", () => {
     ).toEqual({ message: "Hallo", assets: [FILE] });
   });
 
+  it("takes the id of the browser only if it is one", () => {
+    const clientId = "0123456789abcdef";
+    expect(pickMessageInput({ message: "a", clientId }, ID)).toEqual({
+      message: "a",
+      assets: [],
+      clientId,
+    });
+    expect(
+      pickMessageInput({ message: "a", clientId: { $ne: null } }, ID)
+    ).toEqual({ message: "a", assets: [] });
+  });
+
   it("needs text or a file and caps the length", () => {
     expect(pickMessageInput({ message: "   " }, ID)).toBeNull();
     expect(pickMessageInput({ assets: [] }, ID)).toBeNull();

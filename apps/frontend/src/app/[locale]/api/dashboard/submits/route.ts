@@ -5,7 +5,7 @@ import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { clerkClient } from "@clerk/nextjs/server";
 import { getAuth } from "@clerk/nextjs/server"; // Ensure you have this package installed
 import { getAccessContextForUserId } from "../_auth";
-import { toObjectId } from "../_memberAccounts";
+import { readableSubmitsFilter } from "../_readableSubmits";
 import { withCurrentSteps } from "../_currentStep";
 import { createSubmit } from "../_createSubmit";
 import { limitReached } from "../../../../../lib/publicForms/responses";
@@ -33,48 +33,20 @@ export async function GET(req: NextRequest) {
 
   try {
     const ctx = await getAccessContextForUserId(user.id);
-    // Montage-admins need every inquiry to plan Montagetermine.
-    if (ctx.isMontageAdmin || ctx.accessRights.includes("all:submits")) {
-      const items = await withCurrentSteps(await Submit.find({}));
-      return new Response(JSON.stringify({ success: true, data: items }), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-    } else {
-      // Only *verified* addresses may claim an inquiry by e-mail.
-      const emailAddresses = user.emailAddresses
+    // Only *verified* addresses may claim an inquiry by e-mail.
+    const filter = await readableSubmitsFilter(ctx, async () =>
+      user.emailAddresses
         .filter((email) => email.verification?.status === "verified")
-        .map((email) => email.emailAddress);
-      const found = await Submit.find({
-        $or: [
-          // Members are stored with the Clerk id (userAuthId) and the Mongo
-          // user id (userUid) — the old query compared userUid to the Clerk
-          // id and therefore never matched. People invited before they had
-          // an account only have the user id, stored as string or ObjectId.
-          // Only with "Lesen", like canReadSubmit for a single Anfrage.
-          { members: { $elemMatch: { userAuthId: userId, rights: "read" } } },
-          {
-            members: {
-              $elemMatch: {
-                userUid: { $in: [ctx.dbUserId, toObjectId(ctx.dbUserId)] },
-                rights: "read",
-              },
-            },
-          },
-          { emailAddress: { $in: emailAddresses } },
-        ],
-      });
-      // The status of each Anfrage is its current step (one query for all).
-      const items = await withCurrentSteps(found);
-      return new Response(JSON.stringify({ success: true, data: items }), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-    }
+        .map((email) => email.emailAddress)
+    );
+    // The status of each Anfrage is its current step (one query for all).
+    const items = await withCurrentSteps(await Submit.find(filter));
+    return new Response(JSON.stringify({ success: true, data: items }), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
   } catch (error) {
     console.error(error);
     return new Response(JSON.stringify({ success: false }), {

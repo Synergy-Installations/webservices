@@ -25,6 +25,7 @@ import {
   countLabel,
   groupSubmitsByStatus,
 } from "./submitOverview";
+import { useUnread, useUnreadUpdates } from "../messages/useUnread";
 import { SubmitCard } from "./overview/SubmitCard";
 import { StatusCards } from "./overview/StatusCards";
 import { TeamApplicationsCard } from "./overview/TeamApplicationsCard";
@@ -76,6 +77,8 @@ export const SubmitList = (props: SubmitListProps) => {
   const { isAdmin, isMontageAdmin, hasRight } = useAccess();
   const canCreate = hasRight("all:*", "submit:*");
   const messages: any = useMessages();
+  const unread = useUnread();
+  useUnreadUpdates();
   const { data: loaded, isLoading, error } = useGetSubmitsQuery();
 
   const [deleteSubmit, { isLoading: isDeleteSubmitLoading }] =
@@ -428,6 +431,7 @@ export const SubmitList = (props: SubmitListProps) => {
                         submit={item}
                         fallbackLabel={getSubmitFallbackLabel(item)}
                         color={getSubmitStatusView(item).color}
+                        unread={unread.ofSubmit(item._id)}
                         canDelete={isAdmin}
                         isDeleting={
                           isDeleteSubmitLoading && deletedSubmitId === item._id

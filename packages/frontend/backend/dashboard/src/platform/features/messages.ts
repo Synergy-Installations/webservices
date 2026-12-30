@@ -15,13 +15,11 @@ export const MESSAGE_FEATURES = defineFeatures({
     description: "Das Dashboard zeigt, wo neue Nachrichten stehen.",
     startsOn: false,
     knownTo: "everyone",
-    inProgress: true,
   },
   messageDelete: {
     name: "Nachrichten löschen",
     description: "Eine gesendete Nachricht kann wieder gelöscht werden.",
     startsOn: false,
     knownTo: "everyone",
-    inProgress: true,
   },
 });

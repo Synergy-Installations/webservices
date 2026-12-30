@@ -16,7 +16,11 @@ const TEAM = "64b7f0c2a1b2c3d4e5f6071b";
 
 const refs: AuditRefs = {
   users: {
-    [USER]: { firstName: "Maria", lastName: "Muster", emailAddress: "maria@example.com" },
+    [USER]: {
+      firstName: "Maria",
+      lastName: "Muster",
+      emailAddress: "maria@example.com",
+    },
     mailOnly: { firstName: null, lastName: " ", emailAddress: "nur@mail.at" },
   },
   teams: { [TEAM]: { name: "Team Süd" } },
@@ -47,10 +51,12 @@ describe("personName", () => {
 
 describe("formatAuditValue", () => {
   it("shows status, visibility and e-mail address", () => {
-    expect(formatAuditValue("status", { code: "new", message: "Eingegangen" }, refs)).toBe(
-      "Eingegangen (new)"
-    );
-    expect(formatAuditValue("status", { code: "new", message: "new" }, refs)).toBe("new");
+    expect(
+      formatAuditValue("status", { code: "new", message: "Eingegangen" }, refs)
+    ).toBe("Eingegangen (new)");
+    expect(
+      formatAuditValue("status", { code: "new", message: "new" }, refs)
+    ).toBe("new");
     expect(formatAuditValue("status", null, refs)).toBe("kein Status");
     expect(formatAuditValue("visibility", "public", refs)).toBe("öffentlich");
     expect(formatAuditValue("visibility", "private", refs)).toBe("privat");
@@ -59,11 +65,19 @@ describe("formatAuditValue", () => {
   });
 
   it("words the visibility of steps, chats and vaults like their settings", () => {
-    expect(formatAuditValue("visibility", "public", refs, "step")).toBe("alle im Projekt");
-    expect(formatAuditValue("visibility", "private", refs, "chat")).toBe("nur Mitglieder");
-    expect(formatAuditValue("visibility", "public", refs, "vault")).toBe("alle im Projekt");
+    expect(formatAuditValue("visibility", "public", refs, "step")).toBe(
+      "alle im Projekt"
+    );
+    expect(formatAuditValue("visibility", "private", refs, "chat")).toBe(
+      "nur Mitglieder"
+    );
+    expect(formatAuditValue("visibility", "public", refs, "vault")).toBe(
+      "alle im Projekt"
+    );
     // An Anfrage is never public any more; its old entries keep their words.
-    expect(formatAuditValue("visibility", "public", refs, "submit")).toBe("öffentlich");
+    expect(formatAuditValue("visibility", "public", refs, "submit")).toBe(
+      "öffentlich"
+    );
   });
 
   it("names rights in the words of the dashboard", () => {
@@ -83,7 +97,9 @@ describe("formatAuditValue", () => {
 
   it("names Montageteams", () => {
     expect(formatAuditValue("montageTeamId", TEAM, refs)).toBe("Team Süd");
-    expect(formatAuditValue("montageTeamId", UNKNOWN, refs)).toBe("Team …f60719");
+    expect(formatAuditValue("montageTeamId", UNKNOWN, refs)).toBe(
+      "Team …f60719"
+    );
     expect(formatAuditValue("montageTeamId", null, refs)).toBe("kein Team");
   });
 
@@ -117,24 +133,45 @@ describe("formatAuditValue", () => {
 describe("describeChange and describeEntry", () => {
   it("names the member a change is about", () => {
     expect(
-      describeChange({ field: "members", key: USER, before: null, after: ["read"] }, refs)
-    ).toEqual({ label: "Mitglied Maria Muster", before: "kein Mitglied", after: "Lesen" });
+      describeChange(
+        { field: "members", key: USER, before: null, after: ["read"] },
+        refs
+      )
+    ).toEqual({
+      label: "Mitglied Maria Muster",
+      before: "kein Mitglied",
+      after: "Lesen",
+    });
     expect(
-      describeChange({ field: "visibility", before: "private", after: "public" }, refs)
+      describeChange(
+        { field: "visibility", before: "private", after: "public" },
+        refs
+      )
     ).toEqual({ label: "Sichtbarkeit", before: "privat", after: "öffentlich" });
     expect(
-      describeChange({ field: "visibility", before: "private", after: "public" }, refs, "vault")
-    ).toEqual({ label: "Sichtbarkeit", before: "nur Mitglieder", after: "alle im Projekt" });
+      describeChange(
+        { field: "visibility", before: "private", after: "public" },
+        refs,
+        "vault"
+      )
+    ).toEqual({
+      label: "Sichtbarkeit",
+      before: "nur Mitglieder",
+      after: "alle im Projekt",
+    });
   });
 
   it("says what happened to what", () => {
     expect(describeEntry(entry(), refs)).toBe("Anfrage geändert");
-    expect(describeEntry(entry({ entityType: "vault", action: "create" }), refs)).toBe(
-      "Ablage angelegt"
-    );
-    expect(describeEntry(entry({ entityType: "user", entityId: USER, submitId: null }), refs)).toBe(
-      "Benutzer Maria Muster geändert"
-    );
+    expect(
+      describeEntry(entry({ entityType: "vault", action: "create" }), refs)
+    ).toBe("Ablage angelegt");
+    expect(
+      describeEntry(
+        entry({ entityType: "user", entityId: USER, submitId: null }),
+        refs
+      )
+    ).toBe("Benutzer Maria Muster geändert");
   });
 
   it("names a deleted step by the title its entry kept", () => {
@@ -159,7 +196,9 @@ describe("describeChange and describeEntry", () => {
 
   it("links to the Anfrage, not for users", () => {
     expect(auditEntryHref(entry())).toBe(`/dashboard/submits/${UNKNOWN}`);
-    expect(auditEntryHref(entry({ entityType: "user", submitId: null }))).toBeNull();
+    expect(
+      auditEntryHref(entry({ entityType: "user", submitId: null }))
+    ).toBeNull();
   });
 });
 
@@ -167,12 +206,12 @@ describe("changes with their own name", () => {
   it("shows the name and readable values", () => {
     const change = (before: unknown, after: unknown) =>
       describeChange(
-        { field: "setting", key: "Termin vormerken", before, after },
+        { field: "setting", key: "Termin reservieren", before, after },
         refs,
         "settings"
       );
     expect(change(false, true)).toEqual({
-      label: "Termin vormerken",
+      label: "Termin reservieren",
       before: "aus",
       after: "ein",
     });

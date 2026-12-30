@@ -6,13 +6,22 @@ import { SubmitPage } from "../submits/detail/SubmitPage";
 import { buttonClasses, linkClasses } from "../shared/page/classes";
 import {
   useGetSubmitBookingQuery,
-  useCancelBookingMutation,
   useGetCustomerAvailabilityQuery,
   useBookSubmitMutation,
   AvailableSlot,
 } from "@com.synergy/frontend-backend-dashboard/bookingApi";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
-import { PlanModal } from "@com.synergy/frontend-ui/Montagekalender";
+import {
+  mapsUrl,
+  powerLabel,
+  workingDaysLabel,
+  reservedLabel,
+} from "../calendar/bookingTexts";
+import { CancelBooking } from "../calendar/CancelBooking";
+import { ConfirmReservation } from "../calendar/ConfirmReservation";
+import { PlanModal } from "../calendar/PlanModal";
+import { StatusBadge } from "../shared/page/StatusBadge";
+import { labelsForCustomer } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import {
   MontageSlotCalendar,
   formatDateKey,
@@ -49,17 +58,14 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
     isError,
     refetch,
   } = useGetSubmitBookingQuery(submitId);
-  const [cancelBooking, { isLoading: cancelling }] = useCancelBookingMutation();
   const [planOpen, setPlanOpen] = useState(false);
   const [bookOpen, setBookOpen] = useState(false);
 
   const booking = bookingRes?.data ?? null;
   const canSelfBook = !isAdmin && !!bookingRes?.canBook;
-  const mapsUrl = booking?.address
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-        booking.address
-      )}`
-    : null;
+  // A Montageteam may only reserve, for itself.
+  const canReserve = !isAdmin && !!bookingRes?.canReserve;
+  const reserved = booking && reservedLabel(booking);
 
   return (
     <>
@@ -79,14 +85,21 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                 {booking ? "Termin ändern" : "Termin buchen"}
               </button>
             )}
-            {isAdmin && (
+            {(isAdmin || canReserve) && (
               <button
                 type="button"
                 onClick={() => setPlanOpen(true)}
-                className={buttonClasses("primary")}
+                className={buttonClasses(
+                  // „Termin fix machen“ comes first then.
+                  isAdmin && reserved ? "secondary" : "primary"
+                )}
               >
                 <CalendarPlus className="h-5 w-5" aria-hidden="true" />
-                {booking ? "Termin ändern" : "Termin planen"}
+                {booking
+                  ? "Termin ändern"
+                  : isAdmin
+                    ? "Termin planen"
+                    : "Termin reservieren"}
               </button>
             )}
           </div>
@@ -111,20 +124,30 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
 
           {booking && (
             <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+              {reserved && (
+                <div className="mb-3 text-sm text-gray-700">
+                  <StatusBadge tone="warning">{reserved}</StatusBadge>
+                  <p className="mt-2">
+                    {isAdmin
+                      ? "Hat der Kunde beauftragt? Sonst werden die Tage danach von selbst frei."
+                      : "Die Tage sind bis dahin freigehalten. Fix wird der Termin mit dem Auftrag."}
+                  </p>
+                  {isAdmin && (
+                    <div className="mt-2">
+                      <ConfirmReservation bookingId={String(booking._id)} />
+                    </div>
+                  )}
+                </div>
+              )}
               <Row
                 label="Zeitraum"
                 value={`${formatDateKey(booking.startDate)} – ${formatDateKey(booking.endDate)}`}
               />
               <Row
-                label="Arbeitstage"
-                value={String(booking.workingDays?.length ?? "")}
+                label="Dauer"
+                value={workingDaysLabel(booking.workingDays?.length ?? 0)}
               />
-              {typeof booking.kWp === "number" && (
-                <Row
-                  label="Leistung"
-                  value={`${booking.kWp.toLocaleString("de-AT")} kWp`}
-                />
-              )}
+              <Row label="Leistung" value={powerLabel(booking.kWp)} />
               {booking.components && booking.components.length > 0 && (
                 <Row
                   label="Komponenten"
@@ -137,18 +160,14 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                     className="mt-0.5 h-4 w-4 shrink-0 text-gray-500"
                     aria-hidden="true"
                   />
-                  {mapsUrl ? (
-                    <a
-                      href={mapsUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={linkClasses}
-                    >
-                      {booking.address}
-                    </a>
-                  ) : (
-                    <span>{booking.address}</span>
-                  )}
+                  <a
+                    href={mapsUrl(booking.address)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={linkClasses}
+                  >
+                    {booking.address}
+                  </a>
                 </div>
               )}
               <div className="mt-2 border-t border-synergy-light-grey pt-2">
@@ -157,6 +176,7 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                     assignments={booking.assignments}
                     teams={booking.teams ?? []}
                     uncovered={booking.uncovered}
+                    forCustomer={!isAdmin}
                   />
                 ) : (
                   <Row
@@ -168,27 +188,16 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                   />
                 )}
               </div>
-              <Row
-                label="Status"
-                value={
-                  booking.status === "confirmed" ? "Bestätigt" : booking.status
-                }
-              />
+              {!reserved && <Row label="Status" value="Bestätigt" />}
 
               {isAdmin && (
-                <button
-                  type="button"
-                  disabled={cancelling}
-                  onClick={async () => {
-                    if (!window.confirm("Montagetermin wirklich stornieren?"))
-                      return;
-                    await cancelBooking(String(booking._id));
-                    refetch();
-                  }}
-                  className={buttonClasses("danger", "mt-3 w-full sm:w-auto")}
-                >
-                  Termin stornieren
-                </button>
+                <div className="mt-3">
+                  <CancelBooking
+                    bookingId={String(booking._id)}
+                    isReservation={!!reserved}
+                    onDone={refetch}
+                  />
+                </div>
               )}
             </div>
           )}
@@ -209,6 +218,9 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
       {planOpen && (
         <PlanModal
           lockedSubmitId={submitId}
+          isMove={!!booking}
+          currentTeamId={booking?.teams?.[0] && String(booking.teams[0]._id)}
+          reserveOnly={!isAdmin}
           onClose={() => {
             setPlanOpen(false);
             refetch();
@@ -293,7 +305,8 @@ function CustomerBookingModal({
 
         {requirements.length > 0 && (
           <p className="mb-3 text-sm text-gray-600">
-            Ihre Auswahl: {requirements.map(capLabel).join(", ")}
+            Ihre Auswahl:{" "}
+            {labelsForCustomer(requirements.map(capLabel)).join(", ")}
           </p>
         )}
 
@@ -324,7 +337,7 @@ function CustomerBookingModal({
         {!isFetching && !isError && slots.length === 0 && (
           <p className="text-sm text-gray-500">
             {uncoverable.length > 0
-              ? `Für ${uncoverable.map(capLabel).join(", ")} ist derzeit kein Montageteam online buchbar – wir melden uns mit einem Terminvorschlag.`
+              ? `Für ${labelsForCustomer(uncoverable.map(capLabel)).join(", ")} ist derzeit kein Montageteam online buchbar – wir melden uns mit einem Terminvorschlag.`
               : teamId
                 ? "Mit diesem Montageteam ist derzeit kein Termin frei. Wählen Sie „Automatisch“ für mehr Termine."
                 : "Derzeit sind keine Montagetermine verfügbar – wir melden uns mit einem Terminvorschlag."}
@@ -345,13 +358,14 @@ function CustomerBookingModal({
               {formatDateKey(chosen.startDate)} –{" "}
               {formatDateKey(chosen.endDate)}{" "}
               <span className="font-normal text-gray-500">
-                ({chosen.workingDays.length} Arbeitstage)
+                ({workingDaysLabel(chosen.workingDays.length)})
               </span>
             </p>
             <TeamAssignmentList
               assignments={chosen.assignments ?? []}
               teams={teams}
               uncovered={chosen.uncovered}
+              forCustomer
             />
           </div>
         )}

@@ -7,6 +7,7 @@ import {
   useGetCalendarSyncQuery,
   useUpdateCalendarSyncMutation,
 } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
+import { AskFirst } from "../calendar/AskFirst";
 
 const ERROR_TEXT: Record<string, string> = {
   INVALID_URL: "Die Adresse ist ungültig.",
@@ -177,21 +178,15 @@ export function CalendarSyncModal({
                 >
                   In Kalender-App öffnen
                 </a>
-                <button
-                  type="button"
+                <AskFirst
                   disabled={acting}
-                  onClick={async () => {
-                    if (
-                      window.confirm(
-                        "Neuen Link erzeugen? Der alte Link funktioniert danach nicht mehr und muss in allen Kalendern ersetzt werden."
-                      )
-                    )
-                      await action({ teamId, action: "rotate" });
-                  }}
+                  question="Der alte Link funktioniert danach nicht mehr und muss in allen Kalendern ersetzt werden."
+                  yes="Neuen Link erzeugen"
+                  onYes={() => action({ teamId, action: "rotate" })}
                   className="text-gray-500 hover:underline"
                 >
                   Neuen Link erzeugen
-                </button>
+                </AskFirst>
               </div>
               <p className="mt-1 text-xs text-gray-400">
                 Der Link ist geheim – er enthält Kundendaten. Nicht weitergeben.

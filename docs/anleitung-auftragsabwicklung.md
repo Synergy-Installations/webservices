@@ -81,11 +81,19 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 
 - Im Projekt auf „Termin“ → „Termin planen“.
 - „Automatisch nach Fähigkeiten“ stehen lassen oder eine Montagefirma selbst wählen. Was eine Firma kann, steht unter „Teams & Anträge“.
-- Auf einen Tag klicken, dann auf „Ja, buchen“. Kunde, Montageteam und Büro bekommen eine E-Mail.
+- Auf einen Tag klicken, dann auf „Ja, buchen“. Kunde, Montageteam und Büro bekommen eine E-Mail. Soll der Kunde keine bekommen, nimm vorher den Haken bei „Kunden informieren“ heraus.
 - Der Kunde kann seinen Termin hier auch selbst buchen und verschieben. Einen Termin, den du geplant hast, ändert nur ihr. Soll nur das Büro planen, schaltest du das bei den Einstellungen aus (Punkt 9).
-- Später gehen „Termin ändern“ und „Termin stornieren“.
+- Später gehen „Termin ändern“ und „Termin absagen“. Auch dabei bekommen alle eine E-Mail, beim Verschieben mit altem und neuem Termin.
+- Steht dort „Leistung fehlt“, ist die Dauer nur geschätzt. Trag die Leistung am besten zuerst ein.
 - Fehlt die Adresse? „Übersicht“ → „Alle Angaben ansehen“ → „Bearbeiten“ → Adresse eintragen → „Speichern“.
-- Alle Termine zusammen siehst du im Menü unter „Montagekalender“.
+- Alle Termine zusammen siehst du im Menü unter „Montagekalender“, als Kalender oder als Liste „Heute“, „Diese Woche“, „Später“. Ein Montageteam sieht dort nur die eigenen Termine, mit Adresse, Telefon und Unterlagen.
+
+Das geht dazu, wenn du es bei den Einstellungen einschaltest (Punkt 9):
+
+- **„Termin reservieren“:** Beim Planen „Nur reservieren, bis der Auftrag kommt“ anhaken und den letzten Tag wählen. Beauftragt der Kunde, klickst du auf „Termin fix machen“. Nimmt er das Angebot im Dashboard an, passiert das von selbst. Kommt kein Auftrag, werden die Tage nach dem letzten Tag wieder frei. Ein Montageteam kann bei Projekten, in denen es dabei ist, auch selbst für sich reservieren.
+- **„Montageteam bestätigt den Termin“:** Das Team klickt auf „Termin bestätigen“ oder „Geht nicht“ und schreibt den Grund dazu. Bei einem Nein bekommt ihr eine E-Mail und seht beim Termin, welche Teams frei sind. Umgeplant wird erst, wenn du es machst.
+- **„Geräte und Fahrzeuge“:** Leg Gerüst, Kran und so weiter unter „Teams & Anträge“ → „Geräte“ an. Beim Planen hakst du an, was gebraucht wird. Ist etwas an den Tagen schon vergeben, steht es dabei.
+- **„Dauer nach Aufwand“:** Beim Planen auf „Dauer“ klicken. Dort siehst du, warum es so viele Tage sind, und kannst es ändern.
 
 ## 8. Wer sieht was?
 
@@ -106,7 +114,7 @@ Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den 
 Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche links oben, dann ganz unten. Das sehen nur Administratoren.
 
 - **„Funktionen“:** Hier schaltest du ein und aus, was das Dashboard und die Website können, zum Beispiel ob Kunden ihren Termin selbst buchen. Danach auf „Speichern“. Beim Ausschalten geht nichts verloren. Steht „Noch in Arbeit“ dabei, lass es bitte ausgeschaltet.
-- **„Montagekalender“:** Arbeitstage, Dauer je Anlagengröße, Vorlauf und Betriebsurlaub. Bestehende Termine ändern sich dadurch nicht.
+- **„Montagekalender“:** Arbeitstage, Dauer je Anlagengröße, Zuschläge nach Aufwand, Vorlauf und Betriebsurlaub. Bestehende Termine ändern sich dadurch nicht.
 - **„Firmendaten“:** Was im Kopf und in der Fußzeile von PDFs steht.
 - **„Claude“:** Wie oft Claude in diesem und im letzten Monat gefragt wurde. Die Obergrenze für einen Monat stellst du bei „Funktionen“ ein.
 
@@ -149,7 +157,7 @@ Das siehst du erst, wenn es unter „Einstellungen“ → „Funktionen“ einge
 - Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
 - Schritte kannst du nicht verschieben.
 - Vorlagen kannst du nicht selbst ändern. Das macht dein Entwickler.
-- Der Kunde bekommt keine E-Mail, wenn ein Schritt weitergeht oder ein Montagetermin storniert wird.
+- Der Kunde bekommt keine E-Mail, wenn ein Schritt weitergeht.
 - Die Aufgaben in den Schritten sind nur Text, du kannst sie nicht abhaken. Erinnerungen und eine Materialliste gibt es nicht.
 - Rechnungen schreibst du wie bisher. Du kannst sie als Datei ablegen.
 - Antworten der Händler kommen nicht von selbst ins Dashboard. Du trägst die Preise ein.

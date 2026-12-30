@@ -7,7 +7,10 @@ import type { AccessContext } from "../auth/access";
 import type { BookingTeamResponse } from "../db/models/booking";
 import { omitFields } from "../platform/inputs";
 
-type Viewer = Pick<AccessContext, "isMontageAdmin" | "montageTeamId">;
+type Viewer = Pick<
+  AccessContext,
+  "isMontageAdmin" | "montageTeamId" | "userId"
+>;
 
 /** Null: all teams. A Monteur always gets the own team, whatever is asked. */
 export const calendarTeam = (
@@ -23,7 +26,11 @@ export const calendarTeam = (
 /** A booking without what only concerns the office and the other teams. */
 export function bookingForViewer(
   viewer: Viewer,
-  booking: { teamResponses?: BookingTeamResponse[] }
+  booking: {
+    teamResponses?: BookingTeamResponse[];
+    status?: string;
+    createdBy?: string;
+  }
 ) {
   if (viewer.isMontageAdmin) return booking;
   return {
@@ -31,5 +38,8 @@ export function bookingForViewer(
     teamResponses: (booking.teamResponses ?? []).filter(
       (entry) => String(entry.teamId) === viewer.montageTeamId
     ),
+    /** Reserved by themselves, so they may give it up. */
+    mayRelease:
+      booking.status === "reserved" && booking.createdBy === viewer.userId,
   };
 }

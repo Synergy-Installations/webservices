@@ -19,6 +19,8 @@ export type CalendarBooking = Omit<BookingInterface, "teamResponses"> & {
   }[];
   /** May open the Anfrage behind it. */
   canOpenSubmit?: boolean;
+  /** A Monteur reserved it and may give it up. */
+  mayRelease?: boolean;
 };
 
 export interface CalendarData {

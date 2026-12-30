@@ -219,7 +219,7 @@ describe("parseFeatureGroup", () => {
   it("checks values against each other", () => {
     expect(hold({ holdDays: 3, reminderDaysBefore: 3 })).toEqual({
       errors: {
-        bookingHold: "Die Erinnerung muss kürzer sein als die Vormerkung.",
+        bookingHold: "Die Erinnerung muss kürzer sein als die Reservierung.",
       },
     });
   });
@@ -252,8 +252,8 @@ describe("featureChanges", () => {
     ).toEqual({
       changed: ["bookingHold"],
       changes: [
-        { key: "Termin vormerken", before: false, after: true },
-        { key: "Termin vormerken: Erinnern", before: 2, after: 1 },
+        { key: "Termin reservieren", before: false, after: true },
+        { key: "Termin reservieren: Erinnern", before: 2, after: 1 },
       ],
     });
   });

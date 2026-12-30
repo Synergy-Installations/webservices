@@ -61,6 +61,50 @@ export const PlanModal = ({
   reserveOnly?: boolean;
 }) => {
   const [submitId, setSubmitId] = useState(lockedSubmitId ?? "");
+  return (
+    <SidePanel
+      title={
+        reserveOnly
+          ? "Termin reservieren"
+          : isMove
+            ? "Termin verschieben"
+            : "Termin planen"
+      }
+      onClose={onClose}
+      wide
+    >
+      {!lockedSubmitId && (
+        <SubmitSelect value={submitId} onChange={setSubmitId} />
+      )}
+      {submitId && (
+        // Another Anfrage starts over: nothing of the last one may stay.
+        <PlanSteps
+          key={submitId}
+          submitId={submitId}
+          isMove={isMove}
+          currentTeamId={currentTeamId}
+          reserveOnly={reserveOnly}
+          onClose={onClose}
+        />
+      )}
+    </SidePanel>
+  );
+};
+
+/** Teams, duration and free days of one Anfrage. */
+const PlanSteps = ({
+  submitId,
+  isMove,
+  currentTeamId,
+  reserveOnly,
+  onClose,
+}: {
+  submitId: string;
+  isMove: boolean;
+  currentTeamId: string;
+  reserveOnly: boolean;
+  onClose: () => void;
+}) => {
   // "auto" = match teams to the Submit's components (optional preferred
   // team); "1"/"2" = Montagefirma(s) picked by hand (2 = halbe Dauer).
   const [mode, setMode] = useState<TeamMode>("auto");
@@ -98,10 +142,10 @@ export const PlanModal = ({
       workFactors: duration.factors,
       fixedDays: duration.fixedDays,
     },
-    { skip: !submitId || isTeamMissing, refetchOnMountOrArgChange: true }
+    { skip: isTeamMissing, refetchOnMountOrArgChange: true }
   );
   // While other days are looked up the old answer stays, but not its days.
-  const answer = submitId ? query.data?.data : undefined;
+  const answer = query.data?.data;
   const slots = query.isFetching ? [] : (answer?.slots ?? []);
   const existing = answer?.existingBooking ?? null;
   const showsSlots = !!answer && (!existing || isChanging);
@@ -114,7 +158,7 @@ export const PlanModal = ({
 
   if (isBookedWithoutMail) {
     return (
-      <SidePanel title="Termin geplant" onClose={onClose} wide>
+      <>
         <p role="status" className="text-sm text-gray-900">
           {MAILS_FAILED}
         </p>
@@ -125,33 +169,12 @@ export const PlanModal = ({
         >
           Verstanden
         </button>
-      </SidePanel>
+      </>
     );
   }
 
   return (
-    <SidePanel
-      title={
-        reserveOnly
-          ? "Termin reservieren"
-          : isMove
-            ? "Termin verschieben"
-            : "Termin planen"
-      }
-      onClose={onClose}
-      wide
-    >
-      {!lockedSubmitId && (
-        <SubmitSelect
-          value={submitId}
-          onChange={(id) => {
-            changeTeams(() => setSubmitId(id));
-            setDuration({});
-            setIsChanging(false);
-          }}
-        />
-      )}
-
+    <>
       {!reserveOnly && (
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
           <label className="sm:flex-1">
@@ -195,7 +218,7 @@ export const PlanModal = ({
         </div>
       )}
 
-      {!submitId ? null : query.isError ? (
+      {query.isError ? (
         <div role="alert" className="mb-3 text-sm text-red-700">
           {bookingProblem(
             query.error,
@@ -378,7 +401,7 @@ export const PlanModal = ({
           {problem}
         </p>
       )}
-    </SidePanel>
+    </>
   );
 };
 

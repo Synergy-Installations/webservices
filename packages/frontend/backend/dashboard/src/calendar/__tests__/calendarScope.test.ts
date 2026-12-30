@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { bookingForViewer, calendarTeam } from "../calendarScope";
-import { parseEquipment, parseEquipmentIds } from "../equipmentList";
+import {
+  EQUIPMENT_COLOR,
+  parseEquipment,
+  parseEquipmentIds,
+} from "../equipmentList";
 
 const office = { isMontageAdmin: true, montageTeamId: null, userId: "office" };
 const monteur = {
@@ -62,12 +66,17 @@ describe("bookingForViewer", () => {
 
 describe("Geräte", () => {
   it("wants a name and a colour", () => {
-    expect(parseEquipment({ name: " Kran ", color: "#aa0000" })).toMatchObject({
-      name: "Kran",
-      color: "#aa0000",
+    const isNew = true;
+    expect(parseEquipment({ name: "  Kran  groß " }, { isNew })).toEqual({
+      value: { name: "Kran groß", color: EQUIPMENT_COLOR },
     });
-    expect(() => parseEquipment({ name: " ", color: "#aa0000" })).toThrow();
-    expect(() => parseEquipment({ name: "Kran", color: "red" })).toThrow();
+    expect(parseEquipment({ name: " " }, { isNew })).toHaveProperty("error");
+    expect(
+      parseEquipment({ name: "Kran", color: "red" }, { isNew })
+    ).toHaveProperty("error");
+    expect(parseEquipment({ active: false }, { isNew: false })).toEqual({
+      value: { active: false },
+    });
   });
 
   it("takes each one once and nothing that is not an id", () => {

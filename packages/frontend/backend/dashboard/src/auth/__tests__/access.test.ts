@@ -21,6 +21,7 @@ import {
   canManageContentAccess,
   getSubmitUpdateRights,
   canSearchUsers,
+  canCreateProjects,
   canManageSubmitMembers,
   creatorContentRights,
 } from "../access";
@@ -776,6 +777,28 @@ describe("canSearchUsers", () => {
     expect(canSearchUsers(ctx({ montageTeamId: "team1" }))).toBe(false);
     expect(canSearchUsers(ctx({ accessRights: ["montage:*"] }))).toBe(false);
     expect(canSearchUsers(ctx({ accessRights: ["all:status"] }))).toBe(false);
+  });
+});
+
+describe("canCreateProjects", () => {
+  it("lets admins and 'Projekte anlegen' create Anfragen and use templates", () => {
+    expect(canCreateProjects(ctx({ accessRights: ["all:*"] }))).toBe(true);
+    expect(canCreateProjects(ctx({ accessRights: ["submit:*"] }))).toBe(true);
+    expect(
+      canCreateProjects(ctx({ accessRights: "all:status, submit:*" }))
+    ).toBe(true);
+  });
+
+  it("reading every Anfrage or other rights are not enough", () => {
+    for (const accessRights of [
+      [],
+      ["all:submits"],
+      ["all:status"],
+      ["montage:*"],
+    ]) {
+      expect(canCreateProjects(ctx({ accessRights }))).toBe(false);
+    }
+    expect(canCreateProjects(ctx({ montageTeamId: "team1" }))).toBe(false);
   });
 });
 

@@ -127,6 +127,21 @@ export function canSearchUsers(
   return hasAnyRight(ctx.accessRights, STAFF_RIGHTS);
 }
 
+/** Rights that may create projects: full admins and "Projekte anlegen". */
+export const PROJECT_CREATOR_RIGHTS = ["all:*", "submit:*"] as const;
+
+/**
+ * May create Anfragen in the dashboard and create the steps of an Anfrage
+ * from a template (Vorlagen): full admins and "Projekte anlegen"
+ * ("submit:*"). For an existing Anfrage the routes also check that the user
+ * may write in it (canWriteSubmit).
+ */
+export function canCreateProjects(
+  ctx: Pick<AccessContext, "accessRights">
+): boolean {
+  return hasAnyRight(ctx.accessRights, PROJECT_CREATOR_RIGHTS);
+}
+
 /** May see /dashboard/montagekalender at all (admin or Monteur). */
 export function canViewMontageCalendar(ctx: AccessContext): boolean {
   return ctx.isMontageAdmin || ctx.montageTeamId !== null;

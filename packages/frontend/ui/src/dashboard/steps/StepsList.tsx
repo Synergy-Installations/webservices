@@ -8,9 +8,11 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import CurrentStepControl from "./CurrentStepControl";
 import { useGetSubmitMembersQuery } from "@com.synergy/frontend-backend-dashboard/membersApi";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { stepParticipants } from "./stepParticipants";
+import { StepTemplatesPanel } from "./templates/StepTemplatesPanel";
 import { Types } from "mongoose";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 /* eslint-disable-next-line */
 export interface StepsListProps {
@@ -48,6 +50,18 @@ export const StepsList = (props: StepsListProps) => {
   // Names of the people assigned to each step.
   const { data: membersData } = useGetSubmitMembersQuery(submitId);
   const people = membersData?.data?.users;
+
+  // Vorlagen: admins and "Projekte anlegen". Open by themselves while the
+  // Anfrage has no steps, else behind a button.
+  const { hasRight } = useAccess();
+  const canUseTemplates = hasRight("all:*", "submit:*");
+  const [showTemplates, setShowTemplates] = useState(false);
+  const stepTitles = useMemo(
+    () =>
+      (submits?.data?.steps ?? []).map((step: any) => String(step.title ?? "")),
+    [submits?.data?.steps]
+  );
+  const hasSteps = stepTitles.length > 0;
 
   const [addStep, { isLoading: isAddStepLoading, error: addStepError }] =
     useAddStepMutation();
@@ -305,6 +319,25 @@ export const StepsList = (props: StepsListProps) => {
         }
       )} */}
       </form>
+      {canUseTemplates && !isGetStepsLoading && hasSteps && (
+        <button
+          type="button"
+          aria-expanded={showTemplates}
+          onClick={() => setShowTemplates((shown) => !shown)}
+          className="self-start text-sm text-synergy-light-blue underline hover:no-underline"
+        >
+          {showTemplates ? "Vorlagen ausblenden" : "Mit Vorlage vergleichen"}
+        </button>
+      )}
+      {canUseTemplates &&
+        !isGetStepsLoading &&
+        (!hasSteps || showTemplates) && (
+          <StepTemplatesPanel
+            submitId={submitId}
+            submit={submit?.data}
+            stepTitles={stepTitles}
+          />
+        )}
     </div>
   );
 };

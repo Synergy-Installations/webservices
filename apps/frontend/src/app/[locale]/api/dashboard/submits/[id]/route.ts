@@ -26,6 +26,7 @@ import {
   openSubmitForWrite,
   readJsonBody,
 } from "../../_submitWrite";
+import { setWithAudit } from "../../_audit";
 import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 
 export async function GET(
@@ -121,14 +122,19 @@ export async function PUT(
       );
     }
 
+    // Status, visibility, members and e-mail address go into the change log.
     const filter = { _id: gate.submitId };
-    const submit = Object.keys(update).length
-      ? await Submit.findOneAndUpdate(
-          filter,
-          { $set: update },
-          { new: true, runValidators: true }
-        )
-      : await Submit.findOne(filter);
+    if (
+      Object.keys(update).length &&
+      !(await setWithAudit(Submit, filter, update, gate.ctx, {
+        entityType: "submit",
+        entityId: gate.submitId,
+        submitId: gate.submitId,
+      }))
+    ) {
+      return notFound();
+    }
+    const submit = await Submit.findOne(filter);
     if (!submit) return notFound();
     return json({ success: true, data: submit });
   } catch (error) {

@@ -76,7 +76,11 @@ describe("resolveFeatures", () => {
     "takes the standard for %j",
     (stored) => {
       const states = resolveFeatures(stored);
-      expect(states.offers).toEqual({ on: false, active: false, config: {} });
+      expect(states.offerAiDraft).toEqual({
+        on: false,
+        active: false,
+        config: {},
+      });
       expect(states.bookingHold.config).toEqual({
         holdDays: 7,
         reminderDaysBefore: 2,
@@ -133,7 +137,12 @@ describe("featuresFor", () => {
     const keys = known({});
     expect(keys).toContain("offerAcceptOnline");
     expect(keys).toContain("customerSelfBooking");
-    for (const key of ["offers", "dealers", "evaluation", "workDocuments"]) {
+    for (const key of [
+      "offerAiDraft",
+      "dealers",
+      "evaluation",
+      "workDocuments",
+    ]) {
       expect(keys).not.toContain(key);
     }
   });
@@ -142,7 +151,12 @@ describe("featuresFor", () => {
     const keys = known({ montageTeamId: "team" });
     expect(keys).toContain("workDocuments");
     expect(keys).toContain("materialList");
-    for (const key of ["offers", "dealers", "evaluation", "invoiceDrafts"]) {
+    for (const key of [
+      "offerAiDraft",
+      "dealers",
+      "evaluation",
+      "invoiceDrafts",
+    ]) {
       expect(keys).not.toContain(key);
     }
   });

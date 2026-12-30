@@ -38,7 +38,6 @@ export interface ReminderRunResult {
 }
 
 export async function sendStepReminders(input: {
-  mode: "dry-run" | "on";
   daysBefore: number;
   /** Address of the dashboard, e.g. "https://www.example.com". */
   origin: string;
@@ -138,7 +137,6 @@ export async function sendStepReminders(input: {
     if (!items.length || !address) continue;
     result.people += 1;
     result.steps += items.length;
-    if (input.mode === "dry-run") continue;
 
     try {
       await StepReminder.create({ userId, day: today, createdAt: now });

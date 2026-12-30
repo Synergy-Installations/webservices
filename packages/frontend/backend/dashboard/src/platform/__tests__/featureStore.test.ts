@@ -77,9 +77,9 @@ describe("saveFeatures", () => {
   });
 
   it("writes nothing if nothing changed", async () => {
-    expect(await saveFeatures({ offers: { on: false, config: {} } })).toEqual(
-      []
-    );
+    expect(
+      await saveFeatures({ offerAiDraft: { on: false, config: {} } })
+    ).toEqual([]);
     expect(updateOne).not.toHaveBeenCalled();
   });
 });

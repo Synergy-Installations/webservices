@@ -1,0 +1,44 @@
+import { NextRequest } from "next/server";
+import {
+  parseValueSection,
+  sectionChanges,
+} from "@com.synergy/frontend-backend-dashboard/offers/calculationValues";
+import {
+  loadCalculationValues,
+  saveValueSection,
+} from "@com.synergy/frontend-backend-dashboard/offers/calculationValuesStore";
+import { json } from "../_auth";
+import { failed, readJsonBody } from "../_submitWrite";
+import { openPrices, refuse } from "../partners/_prices";
+import { recordSettings } from "../settings/_settings";
+
+/** Prices for the work, surcharges, Aufschläge. Office only. */
+export async function GET(req: NextRequest) {
+  const gate = await openPrices(req, "read", ["dealers", "offers"]);
+  if ("error" in gate) return gate.error;
+  try {
+    return json({ success: true, data: await loadCalculationValues() });
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+/** Saves one part: { section, value, provenance }. */
+export async function PUT(req: NextRequest) {
+  const gate = await openPrices(req, "write", ["dealers"]);
+  if ("error" in gate) return gate.error;
+  const parsed = parseValueSection(await readJsonBody(req));
+  if ("errors" in parsed) return refuse(parsed.errors);
+  try {
+    const before = await saveValueSection(parsed.value);
+    const after = await loadCalculationValues();
+    await recordSettings(
+      gate.ctx,
+      "calculation",
+      sectionChanges(parsed.value.section, before, after)
+    );
+    return json({ success: true, data: after });
+  } catch (error) {
+    return failed(error);
+  }
+}

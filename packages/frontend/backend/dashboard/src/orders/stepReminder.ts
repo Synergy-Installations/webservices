@@ -4,14 +4,6 @@
  */
 import { addDays, byDueDate, dueState } from "./stepDue";
 
-export type ReminderMode = "off" | "dry-run" | "on";
-
-/** STEP_DUE_REMINDER: anything but "on" and "dry-run" means off. */
-export function parseReminderMode(value: string | undefined): ReminderMode {
-  const mode = value?.trim().toLowerCase();
-  return mode === "on" || mode === "dry-run" ? mode : "off";
-}
-
 export interface DueStep {
   _id: string;
   submitId: string;

@@ -10,6 +10,10 @@ const SETTINGS = {
   features: { entityId: "000000000000000000000001", label: "Funktionen" },
   montage: { entityId: "000000000000000000000002", label: "Montagekalender" },
   company: { entityId: "000000000000000000000003", label: "Firmendaten" },
+  calculation: {
+    entityId: "000000000000000000000021",
+    label: "Kalkulationswerte",
+  },
 } as const;
 
 /** Entry in the Änderungsprotokoll for a save on the settings page. */

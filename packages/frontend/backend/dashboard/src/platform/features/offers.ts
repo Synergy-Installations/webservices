@@ -7,9 +7,28 @@ export const OFFER_FEATURES = defineFeatures({
     description:
       "Angebote im Dashboard kalkulieren, freigeben und als PDF verschicken.",
     startsOn: false,
-    knownTo: "office",
+    // Customers read their offers in the dashboard.
+    knownTo: "everyone",
     effects: ["customers", "mails"],
-    inProgress: true,
+    fields: {
+      validDays: {
+        type: "number",
+        label: "Gültig",
+        unit: "Tage",
+        min: 1,
+        max: 365,
+        standard: 30,
+      },
+      tolerancePercent: {
+        type: "number",
+        label: "Spielraum bei Richtwerten",
+        unit: "%",
+        min: 1,
+        max: 50,
+        standard: 15,
+        help: "Steht auf dem Angebot: „unverbindlich, ± … %“.",
+      },
+    },
   },
   offerAiDraft: {
     name: "Angebot mit Claude vorbereiten",
@@ -19,7 +38,6 @@ export const OFFER_FEATURES = defineFeatures({
     requires: "offers",
     knownTo: "office",
     effects: ["claude"],
-    inProgress: true,
   },
   offerAcceptOnline: {
     name: "Angebot online annehmen",
@@ -28,7 +46,6 @@ export const OFFER_FEATURES = defineFeatures({
     requires: "offers",
     knownTo: "everyone",
     effects: ["customers"],
-    inProgress: true,
   },
   dealers: {
     name: "Partner & Preise",
@@ -36,7 +53,16 @@ export const OFFER_FEATURES = defineFeatures({
       "Händler und Subfirmen mit Ansprechpartner, Warengruppen und Einkaufspreisen. Sieht nur das Büro.",
     startsOn: false,
     knownTo: "office",
-    inProgress: true,
+    fields: {
+      priceMaxAgeDays: {
+        type: "number",
+        label: "Preise als alt anzeigen nach",
+        unit: "Tagen",
+        min: 1,
+        max: 1000,
+        standard: 180,
+      },
+    },
   },
   materialRequests: {
     name: "Preise bei Händlern anfragen",
@@ -46,6 +72,5 @@ export const OFFER_FEATURES = defineFeatures({
     requires: "dealers",
     knownTo: "office",
     effects: ["mails"],
-    inProgress: true,
   },
 });

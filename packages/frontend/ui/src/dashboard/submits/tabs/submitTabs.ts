@@ -53,6 +53,7 @@ export const SUBMIT_TABS: readonly SubmitTab[] = [
     path: "/material",
     icon: Boxes,
     features: ["materialList"],
+    allowed: (viewer) => !viewer.isCustomer,
   },
   {
     key: "messages",

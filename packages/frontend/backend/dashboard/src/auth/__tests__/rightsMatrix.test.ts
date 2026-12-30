@@ -241,7 +241,7 @@ describe("orders", () => {
     expect(orderRole(ROLES["nur Kalender"], false)).toBe("office");
     expect(orderRole(ROLES["Kunde"], true)).toBe("customer");
     expect(orderRole(ROLES["Monteur"], false)).toBe("crew");
-    expect(orderRole(ROLES["Subfirma im Projekt"], false)).toBe("crew");
+    expect(orderRole(ROLES["Subfirma im Projekt"], false)).toBe("guest");
   });
 
   it("the customer cannot be responsible for a step", () => {

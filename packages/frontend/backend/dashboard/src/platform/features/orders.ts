@@ -39,7 +39,6 @@ export const ORDER_FEATURES = defineFeatures({
     description: "Je Projekt eine Liste, was gebraucht wird und wo es liegt.",
     startsOn: false,
     knownTo: "crew",
-    inProgress: true,
   },
   extraServices: {
     name: "Zusatzleistungen",

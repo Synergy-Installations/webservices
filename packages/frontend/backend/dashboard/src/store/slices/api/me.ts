@@ -11,6 +11,8 @@ import {
   canManageContentAccess,
   canManageOffers,
   canManageOrder,
+  orderRole,
+  type OrderRole,
   canManageSubmitMembers,
   canRelease,
   canSearchUsers,
@@ -123,6 +125,9 @@ export function useAccess() {
       isOwner: boolean
     ) =>
       !!ctx && !!submit && getSubmitUpdateRights(ctx, submit, isOwner).content,
+    /** Office, Monteur, customer or somebody else in this Anfrage. */
+    orderRole: (isCustomer: boolean): OrderRole =>
+      ctx ? orderRole(ctx, isCustomer) : "guest",
     /**
      * May write the material list, papers and order of the steps, check extra
      * work and put the closing folder together.

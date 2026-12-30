@@ -1,6 +1,11 @@
 import { Document, Schema, Types } from "mongoose";
 import { MATERIAL_LIMITS, MaterialLine } from "../../material/billOfMaterials";
 import { UNITS } from "../../material/groups";
+import {
+  MATERIAL_STATES,
+  MATERIAL_TEXT_LIMITS,
+  MaterialStatus,
+} from "../../material/materialStatus";
 import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 import { provenanceFields } from "../utils/platformSchemas";
@@ -10,7 +15,8 @@ import { provenanceFields } from "../utils/platformSchemas";
  * quantities and without prices. Checks are in material/billOfMaterials.ts.
  * Goes with the Anfrage when it is deleted (material/submitDeletion.ts).
  */
-export interface StoredMaterialLine extends Omit<MaterialLine, "articleId"> {
+export interface StoredMaterialLine
+  extends Omit<MaterialLine, "articleId">, MaterialStatus {
   _id: Types.ObjectId;
   articleId: Types.ObjectId | null;
 }
@@ -34,6 +40,25 @@ const LineSchema = new Schema<StoredMaterialLine>({
   },
   quantity: { type: Number, required: true, min: 0 },
   unit: { type: String, enum: Object.keys(UNITS), required: true },
+  state: {
+    type: String,
+    enum: Object.keys(MATERIAL_STATES),
+    required: true,
+    default: "open",
+  },
+  installed: { type: Number, required: false, default: null, min: 0 },
+  dealer: {
+    type: String,
+    required: false,
+    default: "",
+    maxlength: MATERIAL_TEXT_LIMITS.dealer,
+  },
+  note: {
+    type: String,
+    required: false,
+    default: "",
+    maxlength: MATERIAL_TEXT_LIMITS.note,
+  },
   ...provenanceFields,
 });
 

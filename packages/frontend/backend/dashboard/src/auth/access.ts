@@ -683,17 +683,23 @@ export function mayBeAssignee(
 
 /**
  * On whose side somebody looks at an Anfrage they may read: the office, the
- * customer who sent it, or the people who carry it out (Montageteam,
- * Subfirma). For material, extra work and papers.
+ * customer who sent it, a Monteur of a team, or somebody else who was let in
+ * („guest“). Material, papers and extra work are for the office and the crew;
+ * the same people the switches of these functions are known to
+ * (platform/features.ts).
  */
-export type OrderRole = "office" | "crew" | "customer";
+export type OrderRole = "office" | "crew" | "customer" | "guest";
 
 export function orderRole(
-  ctx: Pick<AccessContext, "accessRights" | "isMontageAdmin">,
+  ctx: Pick<
+    AccessContext,
+    "accessRights" | "isMontageAdmin" | "montageTeamId"
+  >,
   isCustomer: boolean
 ): OrderRole {
   if (ctx.isMontageAdmin || isOfficeStaff(ctx)) return "office";
-  return isCustomer ? "customer" : "crew";
+  if (isCustomer) return "customer";
+  return ctx.montageTeamId ? "crew" : "guest";
 }
 
 /**
@@ -705,7 +711,12 @@ export function orderRole(
 export function canManageOrder(
   ctx: Pick<
     AccessContext,
-    "userId" | "dbUserId" | "accessRights" | "isAdmin" | "isMontageAdmin"
+    | "userId"
+    | "dbUserId"
+    | "accessRights"
+    | "isAdmin"
+    | "isMontageAdmin"
+    | "montageTeamId"
   >,
   submit: Pick<SubmitAccessShape, "members">
 ): boolean {

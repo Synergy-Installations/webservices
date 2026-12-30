@@ -1,0 +1,90 @@
+/**
+ * The tabs of an Anfrage and who sees them — pure, so it can be tested
+ * without React. Cosmetic: the routes check rights and switches themselves.
+ */
+import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
+import {
+  Boxes,
+  CalendarDays,
+  ClipboardList,
+  FileText,
+  Home,
+  ListChecks,
+  LucideIcon,
+  MessageSquare,
+  ReceiptText,
+  Users,
+} from "lucide-react";
+import type { SubmitTabKey } from "./activeSubmitTab";
+
+export interface SubmitTabViewer {
+  canSeePrices: boolean;
+  /** The customer who sent the Anfrage. */
+  isCustomer: boolean;
+}
+
+export interface SubmitTab {
+  key: SubmitTabKey;
+  label: string;
+  /** After /dashboard/submits/<id>. The addresses are in e-mails: keep them. */
+  path: string;
+  icon: LucideIcon;
+  /** One of these functions has to be switched on. */
+  features?: readonly FeatureKey[];
+  allowed?: (viewer: SubmitTabViewer) => boolean;
+}
+
+export const SUBMIT_TABS: readonly SubmitTab[] = [
+  { key: "overview", label: "Übersicht", path: "", icon: Home },
+  { key: "steps", label: "Schritte", path: "/steps", icon: ListChecks },
+  {
+    key: "offer",
+    label: "Angebot",
+    path: "/angebot",
+    icon: ReceiptText,
+    // The customer only knows of „online annehmen“: without it the offer
+    // comes as a PDF.
+    features: ["offers", "offerAcceptOnline"],
+    allowed: (viewer) => viewer.canSeePrices || viewer.isCustomer,
+  },
+  {
+    key: "material",
+    label: "Material",
+    path: "/material",
+    icon: Boxes,
+    features: ["materialList"],
+  },
+  {
+    key: "messages",
+    label: "Nachrichten",
+    path: "/chats",
+    icon: MessageSquare,
+  },
+  { key: "documents", label: "Dokumente", path: "/vaults", icon: FileText },
+  {
+    key: "papers",
+    label: "Unterlagen",
+    path: "/unterlagen",
+    icon: ClipboardList,
+    features: ["workDocuments", "handoverFolder"],
+  },
+  {
+    key: "appointment",
+    label: "Termin",
+    path: "/montagekalender",
+    icon: CalendarDays,
+  },
+  { key: "people", label: "Personen", path: "/members", icon: Users },
+];
+
+export const submitTab = (key: SubmitTabKey): SubmitTab =>
+  SUBMIT_TABS.find((tab) => tab.key === key) as SubmitTab;
+
+export const visibleSubmitTabs = (
+  viewer: SubmitTabViewer,
+  isOn: (feature: FeatureKey) => boolean
+): SubmitTab[] =>
+  SUBMIT_TABS.filter(
+    ({ features, allowed }) =>
+      (!features || features.some(isOn)) && (!allowed || allowed(viewer))
+  );

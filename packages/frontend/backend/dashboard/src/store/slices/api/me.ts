@@ -9,8 +9,11 @@ import type {
 } from "../../../auth/access";
 import {
   canManageContentAccess,
+  canManageOffers,
   canManageSubmitMembers,
+  canRelease,
   canSearchUsers,
+  canSeePrices,
   contentCapabilitiesFor,
   deriveAccess,
   getSubmitUpdateRights,
@@ -98,6 +101,12 @@ export function useAccess() {
     isMonteur: me?.role === "monteur",
     canViewMontageCalendar: me?.role === "admin" || me?.role === "monteur",
     hasRight: (...wanted: string[]) => hasAnyRight(rights, wanted),
+    /** Sees offers, prices and what things cost. */
+    canSeePrices: !!ctx && canSeePrices(ctx),
+    /** May write offers, prices, partners and articles. */
+    canManageOffers: !!ctx && canManageOffers(ctx),
+    /** May release an offer, document or invoice. */
+    canRelease: !!ctx && canRelease(ctx),
     /** May look up other users by name or e-mail (the office). */
     canSearchUsers: !!ctx && canSearchUsers(ctx),
     /** May change the members of this Submit and their rights. */

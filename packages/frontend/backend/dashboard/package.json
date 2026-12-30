@@ -16,6 +16,8 @@
     "./messages/*": "./src/messages/*.ts",
     "./closing/*": "./src/closing/*.ts",
     "./adviser/*": "./src/adviser/*.ts",
+    "./templates/*": "./src/templates/*.ts",
+    "./storage/*": "./src/storage/*.ts",
     "./ai/*": "./src/ai/*.ts",
     "./pdf/*": "./src/pdf/*.ts",
     "./mail/*": "./src/helper/api/email/*.ts",

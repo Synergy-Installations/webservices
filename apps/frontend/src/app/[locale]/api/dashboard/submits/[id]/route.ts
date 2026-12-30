@@ -33,8 +33,7 @@ import { withCurrentStep } from "../../_currentStep";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { isStepOfSubmit } from "@com.synergy/frontend-backend-dashboard/currentStep";
 import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
-import AccessRequest from "@com.synergy/frontend-backend-dashboard/accessRequest";
-import { leaveSubmitContent, toObjectId } from "../../_memberAccounts";
+import { leaveSubmitContent } from "../../_memberAccounts";
 
 export async function GET(
   req: NextRequest,
@@ -184,13 +183,10 @@ export async function DELETE(
   if (!isValidObjectId(submitId)) return notFound();
 
   try {
-    // Also frees the Montagekalender: bookings + occupied team-days.
+    // With all its content (platform/submitDeletion.ts). Also frees the
+    // Montagekalender: bookings + occupied team-days.
     const submit = await deleteSubmitWithBookings(submitId);
     if (submit.deletedSubmit === 0) return notFound();
-    // Requests for access to it have nothing left to decide.
-    await AccessRequest.deleteMany({ submitId: toObjectId(submitId) }).catch(
-      (error: unknown) => console.error("ACCESS_REQUEST_CLEANUP_FAILED", error)
-    );
     return json({ success: true, data: submit });
   } catch (error) {
     return failed(error);

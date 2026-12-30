@@ -1,21 +1,16 @@
 "use client";
 
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import {
-  CalendarDays,
-  FileText,
-  Home,
-  ListChecks,
-  Loader2,
-  LucideIcon,
-  MessageSquare,
-  Users,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { IsUpdateSubmitLoadingState } from "@com.synergy/frontend-ui/StepsSubmit";
 import { buttonClasses } from "../../shared/page/classes";
-import { activeSubmitTab, SubmitTabKey } from "./activeSubmitTab";
+import { useSubmitPage } from "../detail/useSubmitPage";
+import { activeSubmitTab } from "./activeSubmitTab";
+import { visibleSubmitTabs } from "./submitTabs";
 
 /* eslint-disable-next-line */
 export interface SingleSubmitTabsProps {
@@ -34,31 +29,6 @@ interface SingleSubmitTabsEdit {
   >;
 }
 
-const TABS: {
-  key: SubmitTabKey;
-  label: string;
-  /** After /dashboard/submits/<id>. The addresses are in e-mails: keep them. */
-  path: string;
-  icon: LucideIcon;
-}[] = [
-  { key: "overview", label: "Übersicht", path: "", icon: Home },
-  { key: "steps", label: "Schritte", path: "/steps", icon: ListChecks },
-  {
-    key: "messages",
-    label: "Nachrichten",
-    path: "/chats",
-    icon: MessageSquare,
-  },
-  { key: "documents", label: "Dokumente", path: "/vaults", icon: FileText },
-  {
-    key: "appointment",
-    label: "Termin",
-    path: "/montagekalender",
-    icon: CalendarDays,
-  },
-  { key: "people", label: "Personen", path: "/members", icon: Users },
-];
-
 /**
  * The parts of an Anfrage, below its header. On a phone the row can be
  * swiped; the active tab is always in view.
@@ -68,6 +38,10 @@ export const SingleSubmitTabs = ({
   SingleStepTabsEdit: edit,
 }: SingleSubmitTabsProps) => {
   const { tab: activeTab, isExact } = activeSubmitTab(usePathname());
+  const { canSeePrices } = useAccess();
+  const { isOn } = useFeatures();
+  const { isCustomer } = useSubmitPage(id);
+  const tabs = visibleSubmitTabs({ canSeePrices, isCustomer }, isOn);
   const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -78,7 +52,8 @@ export const SingleSubmitTabs = ({
     const offset =
       active.getBoundingClientRect().left - list.getBoundingClientRect().left;
     list.scrollLeft += offset - (list.clientWidth - active.clientWidth) / 2;
-  }, [activeTab]);
+    // The tabs of switched-on functions come a moment later.
+  }, [activeTab, tabs.length]);
 
   const isSaving =
     edit?.isUpdateStepLoading.assets || edit?.isUpdateStepLoading.membersRights;
@@ -92,7 +67,7 @@ export const SingleSubmitTabs = ({
             ref={listRef}
             className="flex overflow-x-auto px-1 [scrollbar-width:none] sm:px-3 [&::-webkit-scrollbar]:hidden"
           >
-            {TABS.map(({ key, label, path, icon: Icon }) => {
+            {tabs.map(({ key, label, path, icon: Icon }) => {
               const isActive = key === activeTab;
               return (
                 <li key={key} className="shrink-0">

@@ -95,7 +95,7 @@ Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den 
 
 ## 9. Einstellungen
 
-Rechts oben auf das Menü neben deinem Bild → „Einstellungen“. Das sehen nur Administratoren.
+Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche links oben, dann ganz unten. Das sehen nur Administratoren.
 
 - **„Funktionen“:** Hier schaltest du ein und aus, was das Dashboard und die Website können, zum Beispiel ob Kunden ihren Termin selbst buchen. Danach auf „Speichern“. Beim Ausschalten geht nichts verloren. Steht „Noch in Arbeit“ dabei, lass es bitte ausgeschaltet.
 - **„Montagekalender“:** Arbeitstage, Dauer je Anlagengröße, Vorlauf und Betriebsurlaub. Bestehende Termine ändern sich dadurch nicht.
@@ -104,7 +104,7 @@ Rechts oben auf das Menü neben deinem Bild → „Einstellungen“. Das sehen n
 
 Rechte für Mitarbeiter vergibst du unter „Teams & Anträge“ → „Benutzer & Rechte“. Bei „Vorlage“ wählst du „Geschäftsführung“, „Büro“, „Monteur“ oder „Subfirma“, siehst, was sich ändert, und klickst auf „Übernehmen“. Danach kannst du jeden Haken noch ändern. Einkaufspreise sieht nur, wer „Angebote und Preise“ oder das Recht zum Freigeben hat.
 
-Jede Änderung steht im „Änderungsprotokoll“.
+Jede Änderung steht im „Änderungsprotokoll“, auch unter „Verwaltung“.
 
 ## Was noch nicht geht
 

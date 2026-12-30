@@ -10,6 +10,7 @@ const { deleted, session, model } = vi.hoisted(() => {
     };
     return {
       default: {
+        modelName: name,
         find: () => ({
           select: () => ({ session: () => ({ lean: async () => [] }) }),
         }),
@@ -30,8 +31,11 @@ vi.mock("../../db/models/message", () => model("message"));
 vi.mock("../../db/models/vault", () => model("vault"));
 vi.mock("../../db/models/asset", () => model("asset"));
 vi.mock("../../db/models/invitation", () => model("invitation"));
+vi.mock("../../db/models/accessRequest", () => model("accessRequest"));
+vi.mock("../../db/models/billOfMaterials", () => model("billOfMaterials"));
 
 import mongoose from "mongoose";
+import { SUBMIT_DELETION_STEPS } from "../../platform/submitDeletion";
 import { deleteSubmitWithBookings } from "../booking";
 
 const ID = "65a1b2c3d4e5f60718293a4b";
@@ -50,17 +54,24 @@ describe("deleteSubmitWithBookings", () => {
     await expect(deleteSubmitWithBookings(ID)).resolves.toMatchObject({
       deletedSubmit: 1,
     });
-    expect(deleted.map((entry) => entry.model).sort()).toEqual([
-      "asset",
-      "booking",
-      "chat",
-      "invitation",
-      "message",
-      "occupancy",
-      "step",
-      "submit",
-      "vault",
-    ]);
+    const models = deleted.map((entry) => entry.model);
+    expect(models).toEqual(
+      expect.arrayContaining([
+        "accessRequest",
+        "asset",
+        "billOfMaterials",
+        "booking",
+        "chat",
+        "invitation",
+        "message",
+        "occupancy",
+        "step",
+        "vault",
+        ...SUBMIT_DELETION_STEPS.map((step) => step.model),
+      ])
+    );
+    // The Anfrage itself goes last.
+    expect(models[models.length - 1]).toBe("submit");
     for (const { model: name, filter, options } of deleted) {
       expect(options.session, name).toMatchObject(session);
       expect(JSON.stringify(filter), name).toContain(ID);

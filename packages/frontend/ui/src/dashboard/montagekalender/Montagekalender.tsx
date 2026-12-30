@@ -857,8 +857,9 @@ export function PlanModal({
             Diese Anfrage ist bereits geplant.
           </p>
           <p className="mt-1 text-amber-700">
-            {existingBooking.startDate} – {existingBooking.endDate} (
-            {existingBooking.workingDays.length} AT)
+            {formatDateKey(existingBooking.startDate)} –{" "}
+            {formatDateKey(existingBooking.endDate)} (
+            {existingBooking.workingDays.length} Arbeitstage)
           </p>
           {!changeMode && (
             <div className="mt-2 flex gap-2">
@@ -905,9 +906,12 @@ export function PlanModal({
               className="flex flex-col gap-1 rounded-lg border border-synergy-light-grey px-3 py-2 text-left text-sm hover:bg-synergy-light-grey aria-pressed:border-cyan-700 aria-pressed:bg-cyan-50 disabled:opacity-50"
             >
               <span className="flex w-full items-center justify-between">
-                <span className="font-medium">{slot.startDate}</span>
+                <span className="font-medium">
+                  {formatDateKey(slot.startDate)}
+                </span>
                 <span className="text-gray-500">
-                  → {slot.endDate} ({slot.workingDays.length} AT)
+                  bis {formatDateKey(slot.endDate)} ({slot.workingDays.length}{" "}
+                  Arbeitstage)
                 </span>
               </span>
               {(slot.assignments ?? []).length > 0 && (

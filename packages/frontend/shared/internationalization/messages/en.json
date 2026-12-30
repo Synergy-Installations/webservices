@@ -4235,6 +4235,7 @@
               "preparingAccess": "Access",
               "redirecting": "Redirect"
             },
+            "savedOnly": "Your request is saved, there is no need to send it again. We just could not send the confirmation email right now.",
             "closeButton": "Close"
           },
           "aiPrefill": {

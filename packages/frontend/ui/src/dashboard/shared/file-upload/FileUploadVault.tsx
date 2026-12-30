@@ -71,14 +71,8 @@ export const FileUploadVault = (props: FileUploadVaultProps) => {
 
           await putFileWithGrant(grant, file);
 
-          setAssets((prev) =>
-            prev.map((asset) =>
-              asset.filePath === filePath
-                ? { ...asset, status: "uploaded" }
-                : asset
-            )
-          );
-          addAsset({
+          // „Hochgeladen“ only once the folder knows the file as well.
+          await addAsset({
             submitId: new Types.ObjectId(submitId),
             vaultId: new Types.ObjectId(vaultId),
             stepId: new Types.ObjectId(stepId),
@@ -90,11 +84,20 @@ export const FileUploadVault = (props: FileUploadVaultProps) => {
               status: "uploaded",
               createdAt: new Date(),
             },
-          });
+          }).unwrap();
+          setAssets((prev) =>
+            prev.map((asset) =>
+              asset.filePath === filePath
+                ? { ...asset, status: "uploaded" }
+                : asset
+            )
+          );
         } catch (error) {
           setAssets((prev) =>
             prev.map((asset) =>
-              asset.filePath === filePath ? { ...asset, status: "error" } : asset
+              asset.filePath === filePath
+                ? { ...asset, status: "error" }
+                : asset
             )
           );
           console.error("File upload failed", error);
@@ -143,7 +146,10 @@ export const FileUploadVault = (props: FileUploadVaultProps) => {
           </span>
         </label>
       </div>
-      <div className="relative mt-2 flex w-full flex-col gap-2" aria-live="polite">
+      <div
+        className="relative mt-2 flex w-full flex-col gap-2"
+        aria-live="polite"
+      >
         {assets?.map((file: any, index: number) => (
           <div
             key={index}

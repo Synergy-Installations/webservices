@@ -49,6 +49,7 @@ import {
   createFormElement,
 } from "@com.synergy/frontend-ui/CreateElements";
 import { isEmailTakenError, signUpOrSignIn } from "./signUpOrSignIn";
+import { settleWithin } from "./settleWithin";
 
 /* eslint-disable-next-line */
 export interface FunnelProps {}
@@ -89,6 +90,9 @@ function getVerificationError(err: unknown): VerificationError {
   }
   return "generic";
 }
+
+/** How long the login after sending may take before the visitor goes on. */
+const ACCESS_TIMEOUT_MS = 45_000;
 
 const submitProgressSteps: SubmitProgressStep[] = [
   "saving",
@@ -805,27 +809,38 @@ export const Funnel = (props: FunnelProps) => {
             );
           });
 
-        const authPromise = userAuthHandler(body.to, firstName, phoneNumber);
+        const authPromise = settleWithin(
+          userAuthHandler(body.to, firstName, phoneNumber),
+          ACCESS_TIMEOUT_MS,
+          () =>
+            (document.getElementById("clerk-captcha")?.offsetHeight ?? 0) > 0
+        );
         const [emailResult, authResult] = await Promise.allSettled([
           emailPromise,
           authPromise,
         ]);
 
+        // The Anfrage is stored. If only the login did not work, the visitor
+        // must not read that sending failed, or they send it twice; they can
+        // log in later from the confirmation mail.
+        const access =
+          authResult.status === "fulfilled" ? authResult.value : null;
         if (authResult.status === "rejected") {
-          throw authResult.reason;
+          console.error("Dashboard access", authResult.reason);
         }
 
-        if (authResult.value === "redirecting") {
+        if (access === "redirecting") {
           setSubmitProgressStage("redirecting");
           return;
         }
 
-        if (authResult.value === "verifying") {
+        if (access === "verifying") {
           setSubmitProgressStage("idle");
           return;
         }
 
         if (emailResult.status === "rejected") {
+          setSubmitNotice((notice) => notice ?? submitProgressT("savedOnly"));
           setSubmitProgressStage("error");
           return;
         }

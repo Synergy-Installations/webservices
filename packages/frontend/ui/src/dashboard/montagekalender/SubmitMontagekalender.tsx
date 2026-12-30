@@ -120,7 +120,10 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                 value={String(booking.workingDays?.length ?? "")}
               />
               {typeof booking.kWp === "number" && (
-                <Row label="Leistung" value={`${booking.kWp} kWp`} />
+                <Row
+                  label="Leistung"
+                  value={`${booking.kWp.toLocaleString("de-AT")} kWp`}
+                />
               )}
               {booking.components && booking.components.length > 0 && (
                 <Row

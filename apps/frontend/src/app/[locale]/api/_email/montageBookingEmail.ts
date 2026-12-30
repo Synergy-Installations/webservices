@@ -4,6 +4,7 @@ import Booking from "@com.synergy/frontend-backend-dashboard/booking";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import User from "@com.synergy/frontend-backend-dashboard/user";
+import { extractRequirements } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
 
 /**
@@ -18,7 +19,7 @@ import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/mont
 
 const FROM = "office@synergie.cc";
 const OFFICE = "office@synergie.cc";
-const SITE = "https://synergiemontagen.eco";
+const SITE = "https://synergie.cc";
 const LOGO =
   "https://synergy-webservices-assets.b-cdn.net/frontend/landingPage/icons/Flyer%20Synergie%20B2C%20v1.svg";
 const BRAND = "#0cc0df";
@@ -121,7 +122,7 @@ async function prepare(bookingId: string, kind: BookingEmailKind) {
   const teamIds: string[] = (booking.teamIds ?? []).map(String);
   const [submit, teams, teamUsers, applications] = await Promise.all([
     Submit.findById(booking.inquiryId)
-      .select({ emailAddress: 1, members: 1 })
+      .select({ emailAddress: 1, members: 1, data: 1 })
       .lean<any>(),
     Team.find({ _id: { $in: teamIds } })
       .select({ name: 1, color: 1 })
@@ -180,6 +181,8 @@ async function prepare(bookingId: string, kind: BookingEmailKind) {
       (a.labels?.length ? a.labels : a.capabilities) ?? [],
     ])
   );
+  // The booking keeps keys ("komponenten:paneele"); people read the names.
+  const { labels } = extractRequirements(submit?.data);
   const view: BookingView = {
     kind,
     submitId: String(booking.inquiryId),
@@ -199,7 +202,9 @@ async function prepare(bookingId: string, kind: BookingEmailKind) {
         : BRAND,
       labels: assignmentByTeam.get(id) ?? [],
     })),
-    uncovered: booking.uncovered ?? [],
+    uncovered: (booking.uncovered ?? []).map(
+      (key: string) => labels[key] ?? key
+    ),
   };
 
   return { view, customerRecipients, teamRecipients };
@@ -350,7 +355,7 @@ function layout({
           ${body}
           <tr>
             <td style="padding:20px 32px;background:#f8fafc;border-top:1px solid #eef2f6;text-align:center;font-size:12px;line-height:18px;color:#64748b;">
-              © ${new Date().getFullYear()} Synergiemontagen.eco – Alle Rechte vorbehalten.<br />
+              © ${new Date().getFullYear()} Synergie.cc – Alle Rechte vorbehalten.<br />
               Fragen? Antworten Sie einfach auf diese E-Mail oder schreiben Sie an
               <a href="mailto:${OFFICE}" style="color:#0e7490;">${OFFICE}</a>.
             </td>

@@ -703,12 +703,12 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                                     )
                                 ).length == 0 ? (
                                 <div className="text-synergy-dark-grey">
-                                  Keine User gefunden{" "}
+                                  Keine Benutzer gefunden{" "}
                                   {editSubmit.members?.filter(
                                     (member: any) =>
                                       member.userUid !== ("default" as unknown)
                                   ).length > 0 &&
-                                    "oder User ist bereits ein Member"}
+                                    "oder alle sind bereits Mitglied"}
                                 </div>
                               ) : (
                                 users?.data
@@ -933,7 +933,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
               className="inline-flex items-center justify-center w-fit gap-1 mt-0 xs:mt-2 px-4 py-2 text-sm font-medium rounded-lg text-gray-100 hover:text-white bg-synergy-light-blue dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
               onClick={addDefaultMember}
             >
-              Weiters Mitglied hinzufügen
+              Weiteres Mitglied hinzufügen
             </button>
           )}
         {invitationNotice && (

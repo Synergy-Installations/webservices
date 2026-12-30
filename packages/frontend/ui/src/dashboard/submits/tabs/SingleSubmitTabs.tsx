@@ -136,7 +136,7 @@ export const SingleSubmitTabs = (props: SingleSubmitTabsProps) => {
               className="inline-flex items-center justify-center gap-1 w-full px-4 py-2 rounded-lg text-gray-100 hover:text-white bg-synergy-light-blue dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
             >
               <span className="">
-                {SingleStepTabsEdit.editStepToggle ? "View" : "Edit"}
+                {SingleStepTabsEdit.editStepToggle ? "Abbrechen" : "Bearbeiten"}
               </span>
             </button>
           </li>

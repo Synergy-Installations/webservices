@@ -305,7 +305,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                       className="text-sm text-gray-900 dark:text-white"
                       role="none"
                     >
-                      Welcome back!
+                      Willkommen zurück!
                     </p>
                     <p
                       className="text-sm font-medium text-gray-900 truncate dark:text-gray-300"
@@ -348,7 +348,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                           className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
                           role="menuitem"
                         >
-                          Sign out
+                          Abmelden
                         </button>
                       </SignOutButton>
                     </li>

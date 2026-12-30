@@ -5,14 +5,14 @@
  * The browser uses these to PUT the file directly to Bunny — no file body
  * ever passes through Vercel.
  *
- * This route runs in Vercel's Edge runtime since it does no Node-specific
- * work; that gives the lowest possible latency for the funnel UX.
+ * This route runs in the Node runtime: the request limit counts in MongoDB,
+ * and Mongoose needs TCP sockets, which the Edge runtime does not have.
  *
  * Request body: { filename, contentType, size, funnelSessionId }
  * Response:     { token, uploadUrl, path, expiresAt }
  *
- * Add your funnel auth check (cookie, session) before issuing tokens —
- * otherwise anyone can mint upload tokens against your storage zone.
+ * The funnel works without a login, so the number of upload addresses per
+ * sender and per day is limited (see RATE_LIMITS in the backend package).
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -22,24 +22,29 @@ import {
   uploadEndpoint,
 } from "@com.synergy/frontend-backend-dashboard/bunny";
 import { issueUploadToken } from "@com.synergy/frontend-backend-dashboard/uploadToken";
+import { FUNNEL_SESSION_ID_PATTERN } from "@com.synergy/frontend-backend-dashboard/ownFiles";
 import { normalizeInputContentType } from "@com.synergy/frontend-backend-dashboard/converter";
+import { limitReached } from "../../../../../lib/publicForms/responses";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 const Body = z.object({
   filename: z.string().min(1).max(300),
-  contentType: z.string(),
+  contentType: z.string().max(200),
   size: z
     .number()
     .int()
     .min(1)
     .max(100 * 1024 * 1024), // 100 MB ceiling
-  funnelSessionId: z.string().min(8).max(128),
+  funnelSessionId: z.string().regex(FUNNEL_SESSION_ID_PATTERN),
 });
 
 const TOKEN_TTL_SECONDS = 10 * 60; // 10 min
 
-export async function POST(req: NextRequest) {
+export async function POST(
+  req: NextRequest,
+  { params }: { params: { locale: string } },
+) {
   let parsed: z.infer<typeof Body>;
   try {
     parsed = Body.parse(await req.json());
@@ -62,11 +67,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // TODO: assert funnel session is authenticated. Without this check,
-  // anyone with the URL can use your storage zone for free.
-  // Example:
-  //   const session = await getSessionFromCookie(req);
-  //   if (!session) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
+  const limited = await limitReached("upload-url", req, params.locale);
+  if (limited) return limited;
 
   const path = buildUploadPath({
     funnelSessionId: parsed.funnelSessionId,

@@ -4201,7 +4201,7 @@
             },
             "sendingEmail": {
               "label": "Bestätigung wird gesendet",
-              "description": "Wir senden Ihnen die Zusammenfassung Ihrer Anfrage per E-Mail."
+              "description": "Wir senden Ihnen eine Bestätigung per E-Mail."
             },
             "preparingAccess": {
               "label": "Zugang wird vorbereitet",

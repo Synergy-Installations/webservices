@@ -15,6 +15,7 @@ import { aside, label, p, q } from "framer-motion/client";
 import { useRouter } from "next/navigation";
 import { debounce } from "@com.synergy/frontend-ui/Debounce";
 import { useDropzone } from "react-dropzone";
+import { VisitorError, serverMessage } from "../../../shared/utils/serverMessage";
 import FileUpload from "./upload/FileUpload";
 import Confetti from "react-dom-confetti";
 import Range from "./range/Range";
@@ -131,6 +132,8 @@ export const Funnel = (props: FunnelProps) => {
   const pendingVerificationRef = useRef<PendingVerification | null>(null);
   const [submitProgressStage, setSubmitProgressStage] =
     useState<SubmitProgressStage>("idle");
+  /** Replaces the general error text if the server names the reason. */
+  const [submitNotice, setSubmitNotice] = useState<string | null>(null);
 
   /**
    * The async auth handlers below can run from closures created on an earlier
@@ -502,6 +505,7 @@ export const Funnel = (props: FunnelProps) => {
         questionElements[questionKey].form[formKey].message.loadingMessage,
         "loading",
       );
+      setSubmitNotice(null);
       setSubmitProgressStage("saving");
 
       const body = {
@@ -725,6 +729,8 @@ export const Funnel = (props: FunnelProps) => {
           console.log("Successfully sent EMail", emailResponse);
 
           if (!emailResponse.ok) {
+            const reason = await serverMessage(emailResponse);
+            if (reason) throw new VisitorError(reason);
             throw new Error(
               `Confirmation email could not be sent (${emailResponse.status})`,
             );
@@ -746,8 +752,13 @@ export const Funnel = (props: FunnelProps) => {
           })
           .catch((error) => {
             console.error("Error sending the E-Mail", error);
+            const reason =
+              error instanceof VisitorError ? error.message : null;
+            setSubmitNotice(reason);
             updateSubmitButtonMessage(
-              questionElements[questionKey].form[formKey].message.errorMessage,
+              reason ??
+                questionElements[questionKey].form[formKey].message
+                  .errorMessage,
               "error",
             );
             throw error;
@@ -790,6 +801,7 @@ export const Funnel = (props: FunnelProps) => {
         window.setTimeout(() => router.push(`/${locale}/danke`), 1500);
       } catch (error) {
         console.error("Error submitting funnel", error);
+        setSubmitNotice(null);
         updateSubmitButtonMessage(
           questionElements[questionKey].form[formKey].message.errorMessage,
           "error",
@@ -826,6 +838,7 @@ export const Funnel = (props: FunnelProps) => {
       />
       <SubmitProgressOverlay
         stage={submitProgressStage}
+        notice={submitNotice}
         t={submitProgressT}
         onClose={() => setSubmitProgressStage("idle")}
       />
@@ -835,10 +848,12 @@ export const Funnel = (props: FunnelProps) => {
 
 function SubmitProgressOverlay({
   stage,
+  notice,
   t,
   onClose,
 }: {
   stage: SubmitProgressStage;
+  notice: string | null;
   t: any;
   onClose: () => void;
 }) {
@@ -932,11 +947,13 @@ function SubmitProgressOverlay({
                   isError ? "text-red-700" : "text-slate-950"
                 }`}
               >
-                {t(`${stage}.label`)}
+                {isError && notice ? notice : t(`${stage}.label`)}
               </p>
-              <p className="mt-1 text-sm text-slate-600">
-                {t(`${stage}.description`)}
-              </p>
+              {!(isError && notice) && (
+                <p className="mt-1 text-sm text-slate-600">
+                  {t(`${stage}.description`)}
+                </p>
+              )}
             </div>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-4">

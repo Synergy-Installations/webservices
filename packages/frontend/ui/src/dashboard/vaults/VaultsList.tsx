@@ -1,16 +1,16 @@
 "use client";
 
-import { VaultInterface } from "@com.synergy/frontend-backend-dashboard/vault";
 import {
   useAddVaultMutation,
   useGetVaultsQuery,
 } from "@com.synergy/frontend-backend-dashboard/vaultApi";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import { ChevronRight, Folder, FolderOpen, Loader2, Plus } from "lucide-react";
+import { ChevronRight, Folder, FolderOpen, Plus } from "lucide-react";
 import { Types } from "mongoose";
-import { useEffect, useId, useState } from "react";
+import { useState } from "react";
 import { EmptyState } from "../shared/page/EmptyState";
-import { buttonClasses, focusRing, inputClasses } from "../shared/page/classes";
+import { buttonClasses, focusRing } from "../shared/page/classes";
+import { CreateContentForm } from "../submits/members/CreateContentForm";
 
 /* eslint-disable-next-line */
 export interface VaultsListProps {
@@ -38,40 +38,8 @@ export const VaultsList = (props: VaultsListProps) => {
     }
   );
 
-  const [addVault, { isLoading: isAddVaultLoading, error: addVaultError }] =
-    useAddVaultMutation();
-
+  const [addVault] = useAddVaultMutation();
   const [isCreating, setIsCreating] = useState(false);
-  const inputId = useId();
-  const [newVault, setNewVault] = useState<Partial<VaultInterface>>({
-    order: vaults?.data?.vaults.length ? vaults.data.vaults.length + 1 : 1,
-    title: "",
-    description: "",
-    submitId: new Types.ObjectId(submitId),
-  });
-
-  useEffect(() => {
-    if (vaults?.data?.vaults.length) {
-      setNewVault((prev) => ({
-        ...prev,
-        order: vaults.data.vaults.length + 1,
-      }));
-    }
-  }, [vaults?.data?.vaults.length]);
-
-  const createNewVault = async () => {
-    if (isAddVaultLoading || !newVault.title?.trim()) return;
-    try {
-      await addVault({
-        submitId: newVault.submitId || new Types.ObjectId(submitId),
-        ...newVault,
-      }).unwrap();
-      setNewVault((prev) => ({ ...prev, title: "" }));
-      setIsCreating(false);
-    } catch {
-      // The form stays open with the name; addVaultError shows why.
-    }
-  };
 
   const list = vaults?.data?.vaults ?? [];
 
@@ -92,63 +60,22 @@ export const VaultsList = (props: VaultsListProps) => {
       </div>
 
       {isCreating && (
-        <form
-          className="mb-4 max-w-md rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
-          onSubmit={(e) => {
-            e.preventDefault();
-            createNewVault();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setIsCreating(false);
-          }}
-        >
-          <label
-            htmlFor={inputId}
-            className="mb-1 block text-sm font-medium text-gray-900"
-          >
-            Wie soll der Ordner heißen?
-          </label>
-          <input
-            id={inputId}
-            type="text"
-            autoFocus
-            className={inputClasses}
-            placeholder="z. B. Fotos vom Dach"
-            value={newVault.title}
-            onChange={(e) =>
-              setNewVault({ ...newVault, title: e.target.value })
-            }
-          />
-          <p className="mt-2 text-sm text-gray-600">
-            Zuerst sehen nur Sie und das Büro den Ordner. Andere holen Sie
-            danach unter „Einstellungen“ dazu.
-          </p>
-          {addVaultError && (
-            <p role="alert" className="mt-2 text-sm text-red-700">
-              Der Ordner konnte nicht angelegt werden. Bitte versuchen Sie es
-              noch einmal.
-            </p>
-          )}
-          <div className="mt-3 flex flex-wrap justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setIsCreating(false)}
-              className={buttonClasses("quiet")}
-            >
-              Abbrechen
-            </button>
-            <button
-              type="submit"
-              disabled={isAddVaultLoading || !newVault.title?.trim()}
-              className={buttonClasses("primary")}
-            >
-              {isAddVaultLoading && (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              )}
-              Anlegen
-            </button>
-          </div>
-        </form>
+        <CreateContentForm
+          submitId={submitId}
+          label="Wie soll der Ordner heißen?"
+          placeholder="z. B. Fotos vom Dach"
+          create={(content) =>
+            addVault({
+              submitId: new Types.ObjectId(submitId),
+              order: list.length + 1,
+              description: "",
+              ...content,
+            }).unwrap()
+          }
+          onClose={() => setIsCreating(false)}
+          failedText="Der Ordner konnte nicht angelegt werden."
+          className="mb-4 max-w-md bg-white p-4 shadow-sm"
+        />
       )}
 
       {error ? (

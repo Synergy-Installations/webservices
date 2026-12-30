@@ -60,18 +60,10 @@ describe("visitorMail", () => {
   it("does not repeat what was typed freely", () => {
     const { html, text } = visitorMail(input, german, "at-AT");
     for (const part of [html, text]) {
-      expect(part).toContain("Guten Tag Max Beispiel,");
+      expect(part).toContain("Guten Tag,");
+      expect(part).not.toContain("Max Beispiel");
       expect(part).not.toContain("Zeile");
       expect(part).not.toContain("Beispielweg");
-    }
-    for (const name of ["Gewinn: www.example.com", "https://example.com"]) {
-      const mail = visitorMail(
-        { ...input, contact: { ...input.contact, name } },
-        german,
-        "at-AT"
-      );
-      expect(mail.text.startsWith("Guten Tag,\n")).toBe(true);
-      expect(mail.html).not.toContain("example.com");
     }
   });
 
@@ -82,7 +74,7 @@ describe("visitorMail", () => {
       "en"
     );
     expect(subject).toBe("Your PV request to SYNERGIE");
-    expect(text).toContain("Dear Max Beispiel,");
+    expect(text).toContain("Hello,");
     expect(text).not.toContain("€");
   });
 });

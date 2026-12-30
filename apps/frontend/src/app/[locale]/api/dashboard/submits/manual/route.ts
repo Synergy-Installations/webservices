@@ -93,6 +93,11 @@ export async function POST(req: NextRequest, { params }: Params) {
     const people = await resolveDefaultMembers({
       emailAddress: input.email,
       submit: { data: input.data },
+      person: {
+        firstName: input.firstName || null,
+        lastName: input.lastName || null,
+        phoneNumber: input.phone || null,
+      },
     });
     const members = withDefaultMembers(
       addMemberRights(

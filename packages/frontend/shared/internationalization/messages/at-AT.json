@@ -6843,7 +6843,6 @@
       },
       "mail": {
         "subject": "Ihre PV-Anfrage bei SYNERGIE",
-        "greeting": "Guten Tag {name},",
         "greetingPlain": "Guten Tag,",
         "thanks": "danke für Ihre Anfrage. Wir sehen uns Ihre Planung persönlich an und melden uns bei Ihnen.",
         "price": "Richtwert",

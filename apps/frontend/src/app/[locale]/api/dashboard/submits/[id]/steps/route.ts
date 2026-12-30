@@ -56,7 +56,9 @@ export async function GET(
     // the list.
     const ctx = await getAccessContextForUserId(userId);
     if (canReadAllSubmitContent(ctx, "steps")) {
-      const steps = await Step.find({ submitId: id }).sort({ order: 1 }).exec();
+      const steps = await Step.find({ submitId: id })
+        .sort({ order: 1, _id: 1 })
+        .exec();
       return NextResponse.json(
         { success: true, data: { steps } },
         { status: 200 }
@@ -78,7 +80,7 @@ export async function GET(
       submitId: id,
       ...(await readableContentFilterFor(userId)),
     })
-      .sort({ order: 1 })
+      .sort({ order: 1, _id: 1 })
       .exec();
 
     return NextResponse.json(

@@ -305,6 +305,18 @@ const CONTENT_ENTITY: Record<SubmitContentPart, AuditEntityType> = {
 };
 
 /**
+ * The place after the last step. Counting the steps is not enough: some may
+ * be deleted, and not everybody sees all of them.
+ */
+async function nextOrder(model: Model<any>, submitId: string): Promise<number> {
+  const last = await model
+    .findOne({ submitId }, "order")
+    .sort({ order: -1 })
+    .lean<{ order?: number }>();
+  return Math.floor(last?.order ?? 0) + 1;
+}
+
+/**
  * POST for a new step, chat or vault: needs `canWriteSubmit`; only title,
  * text, position (and a step's status and files) come from the body.
  */
@@ -333,6 +345,7 @@ export async function createSubmitContent(
     if ("error" in access) return access.error;
     const content = await model.create({
       ...pickContentFields(body, part),
+      ...(part === "steps" ? { order: await nextOrder(model, submitId) } : {}),
       ...access,
       submitId: gate.submitId,
       ...(step.stepId ? { stepId: step.stepId } : {}),

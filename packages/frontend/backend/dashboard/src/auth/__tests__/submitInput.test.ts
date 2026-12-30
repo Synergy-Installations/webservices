@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  emailAddressFromBody,
   MAX_FILES_PER_ITEM,
   MAX_MESSAGE_LENGTH,
   pickAssetInput,
@@ -34,7 +35,16 @@ describe("toObjectIdString", () => {
   });
 
   it("rejects everything else", () => {
-    for (const value of [null, undefined, "", "default", 42, {}, [], "x".repeat(24)]) {
+    for (const value of [
+      null,
+      undefined,
+      "",
+      "default",
+      42,
+      {},
+      [],
+      "x".repeat(24),
+    ]) {
       expect(toObjectIdString(value)).toBeNull();
     }
     let nested: unknown = ID;
@@ -68,7 +78,12 @@ describe("sanitizeStoredFile", () => {
     expect(sanitizeStoredFile({ name: "a" })).toBeNull();
     expect(sanitizeStoredFile("plan.pdf")).toBeNull();
     expect(
-      sanitizeStoredFile({ name: "a", filePath: "b", size: -1, createdAt: "nope" })
+      sanitizeStoredFile({
+        name: "a",
+        filePath: "b",
+        size: -1,
+        createdAt: "nope",
+      })
     ).toEqual({ name: "a", filePath: "b" });
   });
 
@@ -99,7 +114,9 @@ describe("pickMessageInput", () => {
     expect(pickMessageInput({ message: "   " })).toBeNull();
     expect(pickMessageInput({ assets: [] })).toBeNull();
     expect(pickMessageInput(null)).toBeNull();
-    const long = pickMessageInput({ message: "x".repeat(MAX_MESSAGE_LENGTH + 10) });
+    const long = pickMessageInput({
+      message: "x".repeat(MAX_MESSAGE_LENGTH + 10),
+    });
     expect(long?.message).toHaveLength(MAX_MESSAGE_LENGTH);
   });
 });
@@ -134,7 +151,9 @@ describe("pickContentFields", () => {
         "chats"
       )
     ).toEqual({ title: "Fragen", description: "Text", order: 2 });
-    expect(pickContentFields({ description: { rich: true } }, "vaults")).toEqual({});
+    expect(
+      pickContentFields({ description: { rich: true } }, "vaults")
+    ).toEqual({});
   });
 
   it("steps also keep rich text, status badge and files", () => {
@@ -161,7 +180,11 @@ describe("pickContentFields", () => {
 describe("sanitizeMembers", () => {
   it("keeps valid users with known rights, once each", () => {
     const members = sanitizeMembers([
-      { userUid: ID, userAuthId: "user_1", rights: ["read", "write", "admin", "read"] },
+      {
+        userUid: ID,
+        userAuthId: "user_1",
+        rights: ["read", "write", "admin", "read"],
+      },
       { userUid: { _id: ID }, rights: ["assignRights"] },
       { userUid: "default", rights: ["read"] },
       { userUid: OTHER_ID, rights: ["write:chats"], modifiedAt: "2026-12-01" },
@@ -271,7 +294,11 @@ describe("pickSubmitUpdate", () => {
   });
 
   it("the customer: answers, title and members — never e-mail, status or visibility", () => {
-    const update = pickSubmitUpdate(body, { ...none, content: true, members: true });
+    const update = pickSubmitUpdate(body, {
+      ...none,
+      content: true,
+      members: true,
+    });
     expect(Object.keys(update).sort()).toEqual(["data", "members", "title"]);
   });
 
@@ -323,5 +350,51 @@ describe("pickSubmitUpdate", () => {
     expect(
       pickSubmitUpdate({ currentStep: { title: "x" } }, { ...none, all: true })
     ).toEqual({});
+  });
+});
+
+describe("emailAddressFromBody", () => {
+  const answers = (inputValue: unknown) => ({
+    submit: {
+      form: { a: { uid: "submit-form-email", selected: { inputValue } } },
+    },
+  });
+
+  it("takes the address itself, else an answer that changes", () => {
+    expect(
+      emailAddressFromBody({ emailAddress: "a@example.com" }, undefined)
+    ).toBe("a@example.com");
+    expect(
+      emailAddressFromBody(
+        { data: answers(" b@example.com ") },
+        answers("a@example.com")
+      )
+    ).toBe("b@example.com");
+    expect(
+      emailAddressFromBody({ data: answers("b@example.com") }, answers(""))
+    ).toBe("b@example.com");
+  });
+
+  it("keeps the stored address if the answer is empty or invalid", () => {
+    for (const body of [
+      { data: answers("") },
+      { data: answers("no address") },
+      { data: answers(null) },
+      {},
+      null,
+    ]) {
+      expect(
+        emailAddressFromBody(body, answers("a@example.com"))
+      ).toBeUndefined();
+    }
+  });
+
+  it("ignores an answer that somebody else saved before", () => {
+    expect(
+      emailAddressFromBody(
+        { data: answers("other@example.com") },
+        answers("Other@example.com")
+      )
+    ).toBeUndefined();
   });
 });

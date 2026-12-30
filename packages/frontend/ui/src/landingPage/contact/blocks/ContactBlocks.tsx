@@ -1,3 +1,4 @@
+import { Children } from "react";
 import { useMessages, useTranslations } from "next-intl";
 import Image from "next/image";
 import { ImageLoader } from "@com.synergy/frontend-ui/ImageLoader";
@@ -33,29 +34,35 @@ export const ContactBlocks = (props: ContactBlocksProps) => {
                     alt={t(`${contactBlockKey}.icon.alt`)}
                   />
                 </div>
-                <a
-                  className="text-sm text-slate-500 underline"
-                  href={t(`${contactBlockKey}.href`)}
-                >
+                {/* Two links next to each other: a link inside a link is
+                    invalid, and React then renders the whole page again. */}
+                <div className="text-sm text-slate-500 underline">
                   <RichText>
                     {(tags) =>
-                      t.rich(`${contactBlockKey}.description`, {
-                        ...tags,
-                        lager: (chunks) => (
-                          <a
-                            href="https://maps.app.goo.gl/5muEKSBAzkPtgotu7"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="underline"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {chunks}
-                          </a>
-                        ),
-                      })
+                      Children.map(
+                        t.rich(`${contactBlockKey}.description`, {
+                          ...tags,
+                          lager: (chunks) => (
+                            <a
+                              href="https://maps.app.goo.gl/5muEKSBAzkPtgotu7"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline"
+                            >
+                              {chunks}
+                            </a>
+                          ),
+                        }),
+                        (part) =>
+                          typeof part === "string" ? (
+                            <a href={t(`${contactBlockKey}.href`)}>{part}</a>
+                          ) : (
+                            part
+                          )
+                      )
                     }
                   </RichText>
-                </a>
+                </div>
               </div>
             ))}
           </div>

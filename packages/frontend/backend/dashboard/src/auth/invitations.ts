@@ -87,6 +87,19 @@ export function splitName(value: unknown): {
     : { firstName: name.slice(0, space), lastName: name.slice(space + 1) };
 }
 
+/** Name and phone as the customer typed them into the questionnaire. */
+export function customerFromForm(data: unknown): {
+  firstName: string | null;
+  lastName: string | null;
+  phoneNumber: string | null;
+} {
+  return {
+    ...splitName(formInputValue(data, "submit-form-name")),
+    phoneNumber:
+      formInputValue(data, "submit-form-telephone").slice(0, 50) || null,
+  };
+}
+
 /**
  * Rights an invitation may carry: the member rights of the dashboard
  * (Lesen, Schreiben, Rechte zuteilen). Whoever is invited may at least read

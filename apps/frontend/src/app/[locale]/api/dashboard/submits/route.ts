@@ -9,6 +9,7 @@ import { toObjectId } from "../_memberAccounts";
 import { withCurrentSteps } from "../_currentStep";
 import { autoApplyStepTemplates } from "../_stepTemplates";
 import { resolveDefaultMembers } from "../_defaultMembers";
+import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
 import {
   companyContentMembers,
   withDefaultMembers,
@@ -56,10 +57,14 @@ export async function GET(req: NextRequest) {
           // user id (userUid) — the old query compared userUid to the Clerk
           // id and therefore never matched. People invited before they had
           // an account only have the user id, stored as string or ObjectId.
-          { "members.userAuthId": userId },
+          // Only with "Lesen", like canReadSubmit for a single Anfrage.
+          { members: { $elemMatch: { userAuthId: userId, rights: "read" } } },
           {
-            "members.userUid": {
-              $in: [ctx.dbUserId, toObjectId(ctx.dbUserId)],
+            members: {
+              $elemMatch: {
+                userUid: { $in: [ctx.dbUserId, toObjectId(ctx.dbUserId)] },
+                rights: "read",
+              },
             },
           },
           { emailAddress: { $in: emailAddresses } },
@@ -118,6 +123,7 @@ export async function POST(req: NextRequest) {
     const people = await resolveDefaultMembers({
       emailAddress: body.emailAddress,
       submit: data,
+      person: customerFromForm(body.data),
     });
     data.members = withDefaultMembers([], people, now);
 
@@ -131,12 +137,15 @@ export async function POST(req: NextRequest) {
     });
     // Only the id: the funnel needs nothing else, and the members would
     // tell whether the e-mail address has an account.
-    return new Response(JSON.stringify({ success: true, data: { _id: item._id } }), {
-      status: 201,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
+    return new Response(
+      JSON.stringify({ success: true, data: { _id: item._id } }),
+      {
+        status: 201,
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
   } catch (error) {
     return new Response(JSON.stringify({ success: false, error: error }), {
       status: 400,

@@ -12,12 +12,20 @@ import { resolveInvitee } from "./_invitations";
  * else the user the funnel created for the address, else a new user without
  * account (taken over at sign-up by linkMemberEntries).
  *
+ * `person` is what the customer or the office typed; it is only stored with
+ * a new user, an existing one stays as it is.
+ *
  * Never throws: the Anfrage is saved either way, a person who cannot be
  * resolved is left out and only logged.
  */
 export async function resolveDefaultMembers(input: {
   emailAddress?: string | null;
   submit?: unknown;
+  person?: {
+    firstName: string | null;
+    lastName: string | null;
+    phoneNumber: string | null;
+  };
 }): Promise<{
   customer: DefaultMemberUser | null;
   companies: DefaultMemberUser[];
@@ -32,6 +40,7 @@ export async function resolveDefaultMembers(input: {
         emailAddress,
         firstName: null,
         lastName: null,
+        ...(who === "customer" ? input.person : {}),
       });
       return { userUid: String(user._id), userAuthId };
     } catch (error) {

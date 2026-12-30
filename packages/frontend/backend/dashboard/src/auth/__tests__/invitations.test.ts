@@ -4,6 +4,7 @@ import {
   addMemberRights,
   canInviteToSubmit,
   checkInvitationLimits,
+  customerFromForm,
   emailAddressRegex,
   hasAllRights,
   INVITATION_LIMITS,
@@ -394,5 +395,39 @@ describe("personLabel", () => {
       "a@x.at"
     );
     expect(personLabel(null)).toBe("");
+  });
+});
+
+describe("customerFromForm", () => {
+  it("reads name and phone from the answers of the questionnaire", () => {
+    const data = {
+      submit: {
+        form: {
+          a: {
+            uid: "submit-form-name",
+            selected: { inputValue: "Anna Maria Berger" },
+          },
+          b: {
+            uid: "submit-form-telephone",
+            selected: { inputValue: " +43 1 234 " },
+          },
+        },
+      },
+    };
+    expect(customerFromForm(data)).toEqual({
+      firstName: "Anna",
+      lastName: "Maria Berger",
+      phoneNumber: "+43 1 234",
+    });
+  });
+
+  it("is empty without answers", () => {
+    for (const data of [null, undefined, "text", {}, { submit: {} }]) {
+      expect(customerFromForm(data)).toEqual({
+        firstName: null,
+        lastName: null,
+        phoneNumber: null,
+      });
+    }
   });
 });

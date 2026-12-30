@@ -121,6 +121,7 @@ export async function resolveInvitee(input: {
   emailAddress: string;
   firstName: string | null;
   lastName: string | null;
+  phoneNumber?: string | null;
 }): Promise<{ user: InviteeUser; userAuthId: string | null }> {
   const accountId = await findAccountId(input.emailAddress);
   if (accountId) {
@@ -149,6 +150,7 @@ export async function resolveInvitee(input: {
     emailAddress: input.emailAddress,
     firstName: input.firstName,
     lastName: input.lastName,
+    ...(input.phoneNumber ? { phoneNumber: input.phoneNumber } : {}),
   });
   return {
     user: {

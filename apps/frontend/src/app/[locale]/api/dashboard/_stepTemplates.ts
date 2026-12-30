@@ -36,7 +36,7 @@ export async function createTemplateSteps(input: {
 }): Promise<ApplyStepTemplatesResult> {
   const { submitId, template, stepKeys, access, actor } = input;
   const existing = await Step.find({ submitId }, "title order")
-    .sort({ order: 1 })
+    .sort({ order: 1, _id: 1 })
     .lean<{ title?: string; order?: number }[]>();
   const planned = planTemplateSteps(template, stepKeys, existing);
   if (!planned.length) return { created: [], currentStepId: null };

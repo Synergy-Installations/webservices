@@ -15,6 +15,7 @@ import {
   normalizeContentRights,
   SubmitUpdateRights,
 } from "./access";
+import { normalizeEmailAddress } from "./emailAddress";
 
 const OBJECT_ID_PATTERN = /^[0-9a-f]{24}$/i;
 
@@ -261,8 +262,10 @@ export function pickContentAccess(body: unknown): {
 } {
   const input = asRecord(body);
   if (!input) return {};
-  const access: { visibility?: "public" | "private"; members?: StoredMember[] } =
-    {};
+  const access: {
+    visibility?: "public" | "private";
+    members?: StoredMember[];
+  } = {};
   if (input.visibility === "public" || input.visibility === "private") {
     access.visibility = input.visibility;
   }
@@ -340,4 +343,36 @@ export function pickSubmitUpdate(
     update.members = sanitizeMembers(input.members);
   }
   return update;
+}
+
+/** The e-mail answer of the questionnaire, if it is a valid address. */
+function emailAnswer(data: unknown): string | undefined {
+  const form = asRecord(asRecord(asRecord(data)?.submit)?.form);
+  const answer = Object.values(form ?? {})
+    .map(asRecord)
+    .find((element) => element?.uid === "submit-form-email");
+  const value = asRecord(answer?.selected)?.inputValue;
+  return normalizeEmailAddress(value) ? String(value).trim() : undefined;
+}
+
+/**
+ * The customer's e-mail address as an admin saves it: `emailAddress`, else
+ * the e-mail answer of the form if this save changes it (`storedData`: the
+ * answers as they are stored). An empty answer changes nothing, because an
+ * Anfrage entered by hand has an address but an empty questionnaire. Nor does
+ * an answer that somebody else saved before: the address decides who the
+ * customer is, and only admins may change that.
+ */
+export function emailAddressFromBody(
+  body: unknown,
+  storedData: unknown
+): string | undefined {
+  const input = asRecord(body);
+  if (typeof input?.emailAddress === "string" && input.emailAddress) {
+    return input.emailAddress;
+  }
+  const answer = emailAnswer(input?.data);
+  return answer?.toLowerCase() === emailAnswer(storedData)?.toLowerCase()
+    ? undefined
+    : answer;
 }

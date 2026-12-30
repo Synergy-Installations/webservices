@@ -8343,7 +8343,6 @@
       },
       "mail": {
         "subject": "Your PV request to SYNERGIE",
-        "greeting": "Dear {name},",
         "greetingPlain": "Hello,",
         "thanks": "thank you for your request. We will look at your plan in person and get back to you.",
         "price": "Guide price",

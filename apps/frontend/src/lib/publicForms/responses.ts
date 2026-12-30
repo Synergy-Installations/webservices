@@ -36,6 +36,10 @@ const TOO_MANY: Record<RateLimitedRoute, Texts> = {
     de: "Ihre Anfrage ist gespeichert, Sie müssen nichts noch einmal senden. Nur die Bestätigung per E-Mail können wir gerade nicht schicken, weil sehr viele Anfragen kommen.",
     en: "Your request is saved, there is no need to send it again. We just cannot send the confirmation email right now because we are receiving a lot of requests.",
   },
+  "pv-request": {
+    de: "Gerade kommen sehr viele Anfragen. Bitte versuchen Sie es später noch einmal oder schreiben Sie uns direkt an office@synergie.cc.",
+    en: "We are receiving a lot of requests right now. Please try again later or write to us directly at office@synergie.cc.",
+  },
   "upload-url": {
     de: "Gerade werden sehr viele Dateien hochgeladen. Bitte versuchen Sie es später noch einmal.",
     en: "A lot of files are being uploaded right now. Please try again later.",

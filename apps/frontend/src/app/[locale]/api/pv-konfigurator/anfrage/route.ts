@@ -18,6 +18,7 @@ import { loadPriceList } from "@com.synergy/frontend-backend-dashboard/pvPriceLi
 import type { Translate } from "@com.synergy/frontend-backend-dashboard/pvSummary";
 import german from "@com.synergy/frontend-shared-internationalization/messages/at-AT.json";
 import english from "@com.synergy/frontend-shared-internationalization/messages/en.json";
+import { limitReached } from "../../../../../lib/publicForms/responses";
 import { POST as createSubmit } from "../../dashboard/submits/route";
 
 export const runtime = "nodejs";
@@ -89,6 +90,9 @@ export async function POST(req: NextRequest) {
 
   const locale = body.locale === "en" ? "en" : "at-AT";
   const texts = textsIn("at-AT");
+
+  const limited = await limitReached("pv-request", req, locale);
+  if (limited) return limited;
 
   let submitId: string;
   try {

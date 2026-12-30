@@ -138,11 +138,10 @@ const range = (
 
 /**
  * Confirmation for the visitor. Anybody can type any address into the form,
- * so nothing typed freely is repeated here: no message, no address, and a
- * name only if it cannot be read as a link.
+ * so nothing typed freely is repeated here: no message, no address, no name.
  */
 export function visitorMail(
-  { plan, contact, guide, submitId }: PvMailInput,
+  { plan, guide, submitId }: PvMailInput,
   t: Translate,
   locale: string
 ): Mail {
@@ -162,11 +161,8 @@ export function visitorMail(
     });
     note = t("price.note");
   }
-  const greeting = /[/:@]|\.\S/.test(contact.name)
-    ? t("mail.greetingPlain")
-    : t("mail.greeting", { name: contact.name });
   const sections: Section[] = [
-    { paragraphs: [greeting, t("mail.thanks")] },
+    { paragraphs: [t("mail.greetingPlain"), t("mail.thanks")] },
     { title: t("summary.title"), rows, note },
     { paragraphs: [t("mail.photos"), t("mail.account")] },
   ];

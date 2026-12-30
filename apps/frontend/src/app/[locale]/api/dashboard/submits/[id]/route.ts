@@ -9,6 +9,7 @@ import {
   isSubmitOwner,
 } from "@com.synergy/frontend-backend-dashboard/access";
 import {
+  emailAddressFromBody,
   pickSubmitUpdate,
   StoredMember,
 } from "@com.synergy/frontend-backend-dashboard/submitInput";
@@ -120,13 +121,14 @@ export async function PUT(
     // e-mail address that decides who owns the Submit.
     const update = pickSubmitUpdate(body, rights);
     if (rights.all) {
-      const emailAddress = emailAddressFromBody(body);
+      const stored = await Submit.findById(gate.submitId, "data").lean<{
+        data?: unknown;
+      }>();
+      const emailAddress = emailAddressFromBody(body, stored?.data);
       if (emailAddress !== undefined) update.emailAddress = emailAddress;
     }
     if (Array.isArray(update.members)) {
-      update.members = await attachAccountIds(
-        update.members as StoredMember[]
-      );
+      update.members = await attachAccountIds(update.members as StoredMember[]);
     }
     // Only a step of this very Anfrage can be its current step.
     if (typeof update.currentStepId === "string") {
@@ -157,28 +159,6 @@ export async function PUT(
   } catch (error) {
     return failed(error);
   }
-}
-
-/**
- * The customer's e-mail address as an admin saves it: `emailAddress`, else
- * the e-mail answer of the form (as before).
- */
-function emailAddressFromBody(body: unknown): string | undefined {
-  const input = body as {
-    emailAddress?: unknown;
-    data?: { submit?: { form?: Record<string, unknown> } };
-  } | null;
-  if (typeof input?.emailAddress === "string" && input.emailAddress) {
-    return input.emailAddress;
-  }
-  const formElements = Object.values(input?.data?.submit?.form ?? {}) as {
-    uid?: unknown;
-    selected?: { inputValue?: unknown };
-  }[];
-  const answer = formElements.find(
-    (element) => element?.uid === "submit-form-email"
-  )?.selected?.inputValue;
-  return typeof answer === "string" ? answer : undefined;
 }
 
 export async function DELETE(

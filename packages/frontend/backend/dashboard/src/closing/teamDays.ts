@@ -3,7 +3,7 @@
  * calendar, with its own rules for working days.
  */
 import TeamDayOccupancy from "../db/models/teamDayOccupancy";
-import dbConnect from "../db/utils/dbConnect";
+import { dbConnect } from "../db/utils/mongodb";
 import { loadCandidateTeams } from "../scheduling/availability";
 import { getConfig } from "../scheduling/config";
 import { addDays, isWorkingDay } from "../scheduling/dates";

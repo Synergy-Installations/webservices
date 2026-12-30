@@ -1,3 +1,4 @@
+import { noteFailure } from "@com.synergy/frontend-backend-dashboard/closing/noteFailure";
 import { Resend } from "resend";
 import type { Mail } from "./mails";
 
@@ -26,11 +27,17 @@ export async function sendFormMails(
   details: Mail,
   confirmation: Mail | null
 ): Promise<void> {
-  await send(OFFICE, details, visitor);
+  try {
+    await send(OFFICE, details, visitor);
+  } catch (error) {
+    await noteFailure("formMail", error);
+    throw error;
+  }
   if (!confirmation) return;
   try {
     await send(visitor, confirmation, OFFICE);
   } catch (error) {
     console.error("Form mails, confirmation:", error);
+    await noteFailure("formMail", error);
   }
 }

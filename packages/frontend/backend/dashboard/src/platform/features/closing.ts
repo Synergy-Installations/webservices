@@ -1,5 +1,18 @@
+import { isEmail } from "../inputs";
 import { isNumberPrefix } from "../numberPrefix";
 import { defineFeatures } from "./definition";
+
+const RECIPIENT = {
+  type: "text",
+  label: "Empfänger",
+  help: "Leer: die E-Mail-Adresse aus den Firmendaten.",
+  maxLength: 120,
+  standard: "",
+} as const;
+const checkRecipient = ({ recipient }: { recipient: string }) =>
+  !recipient.trim() || isEmail(recipient.trim())
+    ? null
+    : "Der Empfänger ist keine richtige E-Mail-Adresse.";
 
 /** „Abschluss“ */
 export const CLOSING_FEATURES = defineFeatures({
@@ -47,20 +60,47 @@ export const CLOSING_FEATURES = defineFeatures({
     knownTo: "office",
   },
   weeklyCheck: {
-    name: "Wochen-Check",
-    description: "Einmal in der Woche eine Liste, was liegen geblieben ist.",
+    name: "Prüfliste",
+    description:
+      "Eine Liste, was liegen geblieben ist, einmal in der Woche auch per E-Mail.",
     startsOn: false,
     knownTo: "office",
     effects: ["mails"],
-    inProgress: true,
+    fields: {
+      weekday: {
+        type: "choice",
+        label: "E-Mail am",
+        options: [
+          { value: "1", label: "Montag" },
+          { value: "2", label: "Dienstag" },
+          { value: "3", label: "Mittwoch" },
+          { value: "4", label: "Donnerstag" },
+          { value: "5", label: "Freitag" },
+          { value: "6", label: "Samstag" },
+          { value: "0", label: "Sonntag" },
+        ],
+        standard: "1",
+      },
+      unchangedDays: {
+        type: "number",
+        label: "„Lange nichts passiert“ ab",
+        unit: "Tagen",
+        min: 3,
+        max: 180,
+        standard: 14,
+      },
+      recipient: RECIPIENT,
+    },
+    check: checkRecipient,
   },
   failureReport: {
     name: "Fehlerbericht",
     description:
-      "Das Büro erfährt, wenn im Hintergrund etwas nicht geklappt hat, zum Beispiel eine E-Mail.",
+      "Einmal am Tag eine E-Mail, wenn im Hintergrund etwas nicht geklappt hat, zum Beispiel eine E-Mail an einen Kunden. Ohne Namen und Adressen.",
     startsOn: false,
     knownTo: "office",
     effects: ["mails"],
-    inProgress: true,
+    fields: { recipient: RECIPIENT },
+    check: checkRecipient,
   },
 });

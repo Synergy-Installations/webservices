@@ -10,6 +10,7 @@ import {
   Handshake,
   History,
   LayoutGrid,
+  ListChecks,
   LucideIcon,
   ReceiptText,
   Settings,
@@ -26,6 +27,8 @@ export interface MenuViewer {
   canViewMontageCalendar: boolean;
   canSeePrices: boolean;
   canManageOffers: boolean;
+  /** Belongs to the office. */
+  canSearchUsers: boolean;
   /** Logged in, but not part of a Montageteam. */
   canSignUpTeam: boolean;
 }
@@ -97,6 +100,14 @@ const OFFICE: readonly MenuEntry[] = [
     icon: BarChart3,
     feature: "evaluation",
     allowed: (viewer) => viewer.canManageOffers,
+  },
+  {
+    key: "weeklyCheck",
+    label: "Prüfliste",
+    href: "/dashboard/pruefliste",
+    icon: ListChecks,
+    feature: "weeklyCheck",
+    allowed: (viewer) => viewer.canSearchUsers,
   },
   {
     key: "auditLog",

@@ -10,7 +10,7 @@ import Message from "../db/models/message";
 import ProjectClosing from "../db/models/projectClosing";
 import Step from "../db/models/step";
 import Submit from "../db/models/submit";
-import dbConnect from "../db/utils/dbConnect";
+import { dbConnect } from "../db/utils/mongodb";
 import type { Offer } from "../offers/offer";
 import { listOffers } from "../offers/offerStore";
 import { todayInVienna } from "../platform/inputs";

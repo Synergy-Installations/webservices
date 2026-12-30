@@ -1,6 +1,7 @@
 import { createTranslator } from "next-intl";
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { noteFailure } from "@com.synergy/frontend-backend-dashboard/closing/noteFailure";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { parseContact } from "@com.synergy/frontend-backend-dashboard/pvContact";
 import {
@@ -114,6 +115,7 @@ export async function POST(req: NextRequest) {
   for (const result of results) {
     if (result.status === "rejected") {
       console.error("PV request, e-mail:", result.reason);
+      await noteFailure("formMail", result.reason, submitId);
     }
   }
   return NextResponse.json({ success: true }, { status: 201 });

@@ -1,4 +1,6 @@
 import type { ClientSession, Types } from "mongoose";
+import CheckNote from "../db/models/checkNote";
+import Failure from "../db/models/failure";
 import Invoice from "../db/models/invoice";
 import ProjectClosing from "../db/models/projectClosing";
 import {
@@ -36,4 +38,6 @@ const deleteInvoices: DeletionStep = {
 export const CLOSING_DELETION: readonly DeletionStep[] = [
   deleteInvoices,
   deleteBy(ProjectClosing),
+  deleteBy(CheckNote),
+  deleteBy(Failure),
 ];

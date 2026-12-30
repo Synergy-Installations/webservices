@@ -7,6 +7,7 @@ const NOBODY: MenuViewer = {
   canViewMontageCalendar: false,
   canSeePrices: false,
   canManageOffers: false,
+  canSearchUsers: false,
   canSignUpTeam: false,
 };
 const ADMIN: MenuViewer = {
@@ -15,6 +16,7 @@ const ADMIN: MenuViewer = {
   canViewMontageCalendar: true,
   canSeePrices: true,
   canManageOffers: true,
+  canSearchUsers: true,
   canSignUpTeam: false,
 };
 const OFFICE: MenuViewer = { ...ADMIN, isAdmin: false };
@@ -29,7 +31,13 @@ describe("dashboardMenu", () => {
   it("shows an administrator everything that is switched on", () => {
     expect(labels(ADMIN, on)).toEqual([
       ["Alle Anfragen", "Angebote", "Montagekalender", "Teams & Anträge"],
-      ["Partner & Preise", "Auswertung", "Änderungsprotokoll", "Einstellungen"],
+      [
+        "Partner & Preise",
+        "Auswertung",
+        "Prüfliste",
+        "Änderungsprotokoll",
+        "Einstellungen",
+      ],
     ]);
     expect(labels(ADMIN, off)).toEqual([
       ["Alle Anfragen", "Montagekalender", "Teams & Anträge"],
@@ -38,7 +46,11 @@ describe("dashboardMenu", () => {
   });
 
   it("shows the office no pages for administrators", () => {
-    expect(labels(OFFICE, on)[1]).toEqual(["Partner & Preise", "Auswertung"]);
+    expect(labels(OFFICE, on)[1]).toEqual([
+      "Partner & Preise",
+      "Auswertung",
+      "Prüfliste",
+    ]);
     expect(labels(OFFICE, off)[1]).toEqual([]);
   });
 

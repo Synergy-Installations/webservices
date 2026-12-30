@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { deleted, session, model } = vi.hoisted(() => {
+const { deleted, session, model, issued } = vi.hoisted(() => {
+  /** A released invoice, if there is one. */
+  const issued: { invoice: unknown } = { invoice: null };
   const deleted: { model: string; filter: any; options: any }[] = [];
   /** A model that only remembers what was deleted from it. */
   const model = (name: string) => {
@@ -14,12 +16,15 @@ const { deleted, session, model } = vi.hoisted(() => {
         find: () => ({
           select: () => ({ session: () => ({ lean: async () => [] }) }),
         }),
+        findOne: () => ({
+          session: () => ({ lean: async () => issued.invoice }),
+        }),
         deleteMany: remember,
         deleteOne: remember,
       },
     };
   };
-  return { deleted, model, session: { id: "session" } };
+  return { deleted, issued, model, session: { id: "session" } };
 });
 vi.mock("../../db/models/submit", () => model("submit"));
 vi.mock("../../db/models/booking", () => model("booking"));
@@ -41,8 +46,13 @@ vi.mock("../../db/models/materialRequest", () => model("materialRequest"));
 vi.mock("../../db/models/offer", () => model("offer"));
 vi.mock("../../db/models/fileAccess", () => model("fileAccess"));
 vi.mock("../../db/models/messageRead", () => model("messageRead"));
+vi.mock("../../db/models/invoice", () => model("invoice"));
+vi.mock("../../db/models/projectClosing", () => model("projectClosing"));
+vi.mock("../../db/models/checkNote", () => model("checkNote"));
+vi.mock("../../db/models/failure", () => model("failure"));
 
 import mongoose from "mongoose";
+import { DeletionRefused } from "../../platform/deletionStep";
 import { SUBMIT_DELETION_STEPS } from "../../platform/submitDeletion";
 import { deleteSubmitWithBookings } from "../booking";
 
@@ -50,6 +60,7 @@ const ID = "65a1b2c3d4e5f60718293a4b";
 
 beforeEach(() => {
   deleted.length = 0;
+  issued.invoice = null;
   vi.spyOn(mongoose, "startSession").mockResolvedValue({
     ...session,
     withTransaction: async (run: () => Promise<unknown>) => run(),
@@ -90,5 +101,14 @@ describe("deleteSubmitWithBookings", () => {
       expect(options.session, name).toMatchObject(session);
       expect(JSON.stringify(filter), name).toContain(ID);
     }
+  });
+
+  it("keeps an Anfrage with a released invoice", async () => {
+    issued.invoice = { _id: "invoice" };
+    // Thrown inside of the transaction, so everything stays.
+    await expect(deleteSubmitWithBookings(ID)).rejects.toThrow(DeletionRefused);
+    const models = deleted.map((entry) => entry.model);
+    expect(models).not.toContain("invoice");
+    expect(models).not.toContain("submit");
   });
 });

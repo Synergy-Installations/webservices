@@ -1,4 +1,6 @@
 import nodemailer from "nodemailer";
+import { submitIdIn } from "../../../closing/failureKinds";
+import { noteFailure } from "../../../closing/noteFailure";
 import type { MailContent } from "./invitationMail";
 
 /**
@@ -26,15 +28,24 @@ export async function sendDashboardMail(
   content: MailContent,
   attachments: MailAttachment[] = []
 ): Promise<void> {
-  await createTransport().sendMail({
-    from: MAIL_FROM,
-    to,
-    subject: content.subject,
-    text: content.text,
-    html: content.html,
-    ...(attachments.length ? { attachments } : {}),
-  });
+  try {
+    await createTransport().sendMail({
+      from: MAIL_FROM,
+      to,
+      subject: content.subject,
+      text: content.text,
+      html: content.html,
+      ...(attachments.length ? { attachments } : {}),
+    });
+  } catch (error) {
+    await noteMailFailure(content, error);
+    throw error;
+  }
 }
+
+/** For the Fehlerbericht. */
+const noteMailFailure = (content: MailContent, error: unknown): Promise<void> =>
+  noteFailure("mail", error, submitIdIn(content.text));
 
 /**
  * The same mail to several people, one mail each, so nobody sees the
@@ -60,6 +71,7 @@ export async function sendDashboardMailEach(
       sent.push(to);
     } catch (error) {
       console.error("DASHBOARD_MAIL_FAILED", error);
+      await noteMailFailure(content, error);
       failed.push(to);
     }
   }

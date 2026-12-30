@@ -14,10 +14,9 @@ export const DEVELOPMENT_DATABASE = "dashboard-dev";
  * 2. `dashboard-dev` in development (NODE_ENV).
  * 3. undefined: the database in MONGODB_URI, as before.
  */
-export function chooseDatabaseName(env: {
-  MONGODB_DB?: string;
-  NODE_ENV?: string;
-}): string | undefined {
+export function chooseDatabaseName(
+  env: Record<string, string | undefined>
+): string | undefined {
   const named = env.MONGODB_DB?.trim();
   if (named) return named;
   return env.NODE_ENV === "development" ? DEVELOPMENT_DATABASE : undefined;

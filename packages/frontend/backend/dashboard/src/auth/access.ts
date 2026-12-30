@@ -686,3 +686,24 @@ export async function canReadSubmit(
   }
   return false;
 }
+
+/**
+ * May the user book / re-book the Montagetermin of this Submit themselves?
+ * Montage-admins always; otherwise the customer who sent the Submit (verified
+ * e-mail) and who manages the project ("Rechte zuteilen"). "Schreiben" is not
+ * enough: everyone invited gets it, also a Subfirma, and the date is planned
+ * by the project's admin or chosen by the customer.
+ * Whether an *existing* booking may be changed is decided by the caller
+ * (customers may only move bookings that were made by a customer).
+ */
+export async function canBookSubmit(
+  ctx: AccessContext,
+  submit: SubmitAccessShape,
+  getEmailAddresses: () => Promise<string[]>
+): Promise<boolean> {
+  if (ctx.isMontageAdmin) return true;
+  if (memberRightsFor(submit.members, ctx).includes("assignRights")) {
+    return true;
+  }
+  return isSubmitOwner(submit, getEmailAddresses);
+}

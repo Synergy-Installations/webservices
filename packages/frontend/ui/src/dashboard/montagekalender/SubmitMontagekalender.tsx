@@ -1,15 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarPlus, MapPin } from "lucide-react";
+import { CalendarPlus, MapPin, X } from "lucide-react";
 import { SubmitPage } from "../submits/detail/SubmitPage";
 import { buttonClasses, linkClasses } from "../shared/page/classes";
 import {
   useGetSubmitBookingQuery,
   useCancelBookingMutation,
+  useGetCustomerAvailabilityQuery,
+  useBookSubmitMutation,
+  AvailableSlot,
 } from "@com.synergy/frontend-backend-dashboard/bookingApi";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { PlanModal } from "@com.synergy/frontend-ui/Montagekalender";
+import {
+  MontageSlotCalendar,
+  formatDateKey,
+} from "../../shared/montage/MontageSlotCalendar";
+import {
+  TeamAssignmentList,
+  TeamPreferenceSelect,
+  useCapabilityLabel,
+} from "../../shared/montage/TeamAssignmentList";
 
 /* eslint-disable-next-line */
 export interface SubmitMontagekalenderProps {
@@ -17,9 +29,11 @@ export interface SubmitMontagekalenderProps {
 }
 
 /**
- * Per-Submit Montagekalender tab: shows this inquiry's booking. Montage-admins
- * can schedule / reschedule / cancel it (reusing the main PlanModal locked to
- * this submit); non-admin members see the read-only summary.
+ * Per-Submit Montagekalender tab: shows this inquiry's booking incl. "wer macht
+ * was". Montage-admins can schedule / reschedule / cancel it (reusing the main
+ * PlanModal locked to this submit); the customer (or who manages the
+ * project) may book it — and move their own booking — choosing an optional
+ * Montageteam; everyone else sees the read-only summary.
  */
 export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
   const { params } = props;
@@ -37,8 +51,10 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
   } = useGetSubmitBookingQuery(submitId);
   const [cancelBooking, { isLoading: cancelling }] = useCancelBookingMutation();
   const [planOpen, setPlanOpen] = useState(false);
+  const [bookOpen, setBookOpen] = useState(false);
 
   const booking = bookingRes?.data ?? null;
+  const canSelfBook = !isAdmin && !!bookingRes?.canBook;
   const mapsUrl = booking?.address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
         booking.address
@@ -50,7 +66,19 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
       <SubmitPage submitId={submitId}>
         <div className="max-w-3xl">
           <div className="mb-4 flex min-h-[44px] flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-gray-900">Montagetermin</h2>
+            <h2 className="text-lg font-semibold text-gray-900">
+              Montagetermin
+            </h2>
+            {canSelfBook && (
+              <button
+                type="button"
+                onClick={() => setBookOpen(true)}
+                className={buttonClasses("primary")}
+              >
+                <CalendarPlus className="h-5 w-5" aria-hidden="true" />
+                {booking ? "Termin ändern" : "Termin buchen"}
+              </button>
+            )}
             {isAdmin && (
               <button
                 type="button"
@@ -120,7 +148,23 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                   )}
                 </div>
               )}
-              <Row label="Teams" value={String(booking.teamCount ?? 1)} />
+              <div className="mt-2 border-t border-synergy-light-grey pt-2">
+                {booking.assignments && booking.assignments.length > 0 ? (
+                  <TeamAssignmentList
+                    assignments={booking.assignments}
+                    teams={booking.teams ?? []}
+                    uncovered={booking.uncovered}
+                  />
+                ) : (
+                  <Row
+                    label="Teams"
+                    value={
+                      (booking.teams ?? []).map((t) => t.name).join(", ") ||
+                      String(booking.teamCount ?? 1)
+                    }
+                  />
+                )}
+              </div>
               <Row
                 label="Status"
                 value={
@@ -148,6 +192,17 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
         </div>
       </SubmitPage>
 
+      {bookOpen && (
+        <CustomerBookingModal
+          submitId={submitId}
+          hasBooking={!!booking}
+          onClose={(booked) => {
+            setBookOpen(false);
+            if (booked) refetch();
+          }}
+        />
+      )}
+
       {planOpen && (
         <PlanModal
           lockedSubmitId={submitId}
@@ -161,10 +216,173 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
   );
 };
 
-/** "2026-12-03" → "03.12.2026" */
-function formatDateKey(key: string): string {
-  const [y, m, d] = key.split("-");
-  return y && m && d ? `${d}.${m}.${y}` : key;
+/**
+ * Customer self-booking: optional Montageteam, bookable days (matched to the
+ * Submit's components) and a "wer macht was" preview of the chosen day.
+ */
+function CustomerBookingModal({
+  submitId,
+  hasBooking,
+  onClose,
+}: {
+  submitId: string;
+  hasBooking: boolean;
+  onClose: (booked: boolean) => void;
+}) {
+  const [teamId, setTeamId] = useState("");
+  const [chosen, setChosen] = useState<AvailableSlot | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const capLabel = useCapabilityLabel();
+  const { data, isFetching, isError } = useGetCustomerAvailabilityQuery(
+    { submitId, teamId: teamId || null },
+    { refetchOnMountOrArgChange: true }
+  );
+  const [book, { isLoading: booking }] = useBookSubmitMutation();
+
+  const slots = data?.data?.slots ?? [];
+  const teams = data?.data?.teams ?? [];
+  const requirements = data?.data?.requirements?.keys ?? [];
+  const uncoverable = data?.data?.uncoverable ?? [];
+
+  const confirm = async () => {
+    if (!chosen) return;
+    setError(null);
+    const res: any = await book({
+      submitId,
+      startDate: chosen.startDate,
+      teamId: teamId || null,
+    });
+    if (res?.error) {
+      const code = res.error?.data?.error;
+      setError(
+        code === "SLOT_TAKEN"
+          ? "Dieser Termin wurde gerade vergeben. Bitte wählen Sie einen anderen Tag."
+          : code === "OUTSIDE_WINDOW"
+            ? "Dieser Tag ist nicht mehr buchbar. Bitte wählen Sie einen anderen Tag."
+            : code === "BOOKED_BY_ADMIN"
+              ? "Ihr Termin wurde von unserem Team geplant. Für Änderungen kontaktieren Sie uns bitte."
+              : code === "ADDRESS_MISSING"
+                ? "Für den Termin fehlt noch die Projektadresse. Bitte schreiben Sie sie uns unter „Nachrichten“."
+                : "Der Termin konnte nicht gebucht werden. Bitte versuchen Sie es noch einmal."
+      );
+      setChosen(null);
+      return;
+    }
+    onClose(true);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-bold">
+            {hasBooking ? "Montagetermin ändern" : "Montagetermin buchen"}
+          </h2>
+          <button
+            type="button"
+            onClick={() => onClose(false)}
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100"
+            aria-label="Schließen"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {requirements.length > 0 && (
+          <p className="mb-3 text-sm text-gray-600">
+            Ihre Auswahl: {requirements.map(capLabel).join(", ")}
+          </p>
+        )}
+
+        {teams.length > 0 && (
+          <div className="mb-4">
+            <TeamPreferenceSelect
+              teams={teams}
+              value={teamId}
+              onChange={(id) => {
+                setTeamId(id);
+                setChosen(null);
+              }}
+              requirements={requirements}
+            />
+          </div>
+        )}
+
+        {isFetching && (
+          <p className="text-sm text-gray-400">
+            Verfügbare Termine werden geladen…
+          </p>
+        )}
+        {!isFetching && isError && (
+          <p className="text-sm text-red-600">
+            Verfügbarkeit konnte nicht geladen werden.
+          </p>
+        )}
+        {!isFetching && !isError && slots.length === 0 && (
+          <p className="text-sm text-gray-500">
+            {uncoverable.length > 0
+              ? `Für ${uncoverable.map(capLabel).join(", ")} ist derzeit kein Montageteam online buchbar – wir melden uns mit einem Terminvorschlag.`
+              : teamId
+                ? "Mit diesem Montageteam ist derzeit kein Termin frei. Wählen Sie „Automatisch“ für mehr Termine."
+                : "Derzeit sind keine Montagetermine verfügbar – wir melden uns mit einem Terminvorschlag."}
+          </p>
+        )}
+
+        {!isFetching && slots.length > 0 && (
+          <MontageSlotCalendar
+            slots={slots}
+            chosen={chosen?.startDate}
+            onPick={(slot) => setChosen(slot as AvailableSlot)}
+          />
+        )}
+
+        {chosen && (
+          <div className="mt-4 rounded-xl border border-synergy-light-grey p-3">
+            <p className="mb-2 text-sm font-semibold">
+              {formatDateKey(chosen.startDate)} –{" "}
+              {formatDateKey(chosen.endDate)}{" "}
+              <span className="font-normal text-gray-500">
+                ({chosen.workingDays.length} Arbeitstage)
+              </span>
+            </p>
+            <TeamAssignmentList
+              assignments={chosen.assignments ?? []}
+              teams={teams}
+              uncovered={chosen.uncovered}
+            />
+          </div>
+        )}
+
+        {error && (
+          <p role="alert" className="mt-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => onClose(false)}
+            className={buttonClasses("secondary")}
+          >
+            Abbrechen
+          </button>
+          <button
+            type="button"
+            disabled={!chosen || booking}
+            onClick={confirm}
+            className={buttonClasses("primary")}
+          >
+            {booking
+              ? "Wird gebucht…"
+              : hasBooking
+                ? "Termin verschieben"
+                : "Termin verbindlich buchen"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function Row({ label, value }: { label: string; value: string }) {

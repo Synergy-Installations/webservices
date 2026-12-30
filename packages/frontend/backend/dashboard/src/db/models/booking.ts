@@ -5,9 +5,16 @@ import mongoose, { Document, Schema } from "mongoose";
  * occupancy docs remain the source of truth for availability; a booking
  * denormalises the job-card fields so the calendar never needs a join.
  */
+/** Which team does which part of the job (capability keys + display labels). */
+export interface BookingAssignment {
+  teamId: mongoose.Types.ObjectId;
+  capabilities: string[];
+  labels: string[];
+}
+
 export interface BookingInterface extends Document<string> {
   inquiryId: mongoose.Types.ObjectId; // the Submit this booking realises
-  teamIds: mongoose.Types.ObjectId[]; // 1 or 2 teams
+  teamIds: mongoose.Types.ObjectId[]; // 1–3 teams (capability split)
   startDate: string; // date-key "YYYY-MM-DD"
   endDate: string;
   workingDays: string[]; // date-keys occupied
@@ -24,6 +31,16 @@ export interface BookingInterface extends Document<string> {
   kWp: number;
   components: string[];
   documentsUrl?: string; // Bunny.net
+  /** Capability keys the Submit required at booking time. */
+  requirements: string[];
+  /** Per-team split of the requirements ("wer macht was"). */
+  assignments: BookingAssignment[];
+  /** Requirements none of the assigned teams can do (admin override). */
+  uncovered: string[];
+  /** Team the customer explicitly asked for, if any. */
+  preferredTeamId?: mongoose.Types.ObjectId | null;
+  /** Who made the booking — customers may only change their own bookings. */
+  bookedBy: "customer" | "admin";
   createdAt: Date;
   updatedAt: Date;
   createdBy?: string; // Clerk user id
@@ -60,6 +77,26 @@ const BookingSchema = new Schema<BookingInterface>({
   kWp: { type: Number, required: true },
   components: { type: [String], required: true, default: [] },
   documentsUrl: { type: String, required: false },
+  requirements: { type: [String], required: true, default: [] },
+  assignments: {
+    type: [
+      {
+        _id: false,
+        teamId: { type: Schema.Types.ObjectId, ref: "Team", required: true },
+        capabilities: { type: [String], default: [] },
+        labels: { type: [String], default: [] },
+      },
+    ],
+    default: [],
+  },
+  uncovered: { type: [String], required: true, default: [] },
+  preferredTeamId: { type: Schema.Types.ObjectId, ref: "Team", default: null },
+  bookedBy: {
+    type: String,
+    enum: ["customer", "admin"],
+    required: true,
+    default: "admin",
+  },
   createdAt: { type: Date, default: Date.now, required: true },
   updatedAt: { type: Date, default: Date.now, required: true },
   createdBy: { type: String, required: false },

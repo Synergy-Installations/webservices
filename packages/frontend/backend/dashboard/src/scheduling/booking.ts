@@ -8,10 +8,15 @@ import { addDays, isWorkingDay, nextWorkingDay, todayKey } from "./dates";
 import {
   earliestStart,
   loadCandidateTeams,
-  placementsForStart,
+  matchMode,
+  planForStart,
+  spanTeamCount,
+  TeamMatch,
+  TeamPlan,
 } from "./availability";
 import Team from "../db/models/team";
 import { extractSubmitFields } from "./submitFields";
+import { extractRequirements, TeamAssignment } from "./capabilities";
 
 const { ObjectId } = mongoose.Types;
 
@@ -52,10 +57,47 @@ export interface HoldResult {
   teamIds: mongoose.Types.ObjectId[];
   workingDays: string[];
   expiresAt: Date;
+  assignments: TeamAssignment[];
+  uncovered: string[];
 }
 
 /**
- * Reserve the working days a job needs on `teamCount` free teams. The unique
+ * Load the occupancy around `startDate` and choose the teams for the job (see
+ * `planForStart`). Throws SLOT_TAKEN when no valid team combination is free.
+ */
+async function planPlacement(
+  session: mongoose.ClientSession,
+  {
+    startDate,
+    kWp,
+    match,
+  }: { startDate: string; kWp: number; match: TeamMatch }
+): Promise<TeamPlan> {
+  const cfg = await getConfig();
+  const span = calendarDays(kWp, spanTeamCount(match), cfg);
+  const s0 = nextWorkingDay(startDate, cfg);
+  const teams = await loadCandidateTeams(
+    match.teamIds,
+    session,
+    matchMode(match)
+  );
+  // Load each candidate team's occupancy over a generous window so the
+  // gap-aware placement can skip busy days. Days past the window read as free;
+  // the unique {teamId,dateKey} index is the final guard on any real overlap.
+  const occ = await TeamDayOccupancy.find({
+    dateKey: { $gte: s0, $lte: addDays(s0, span * 4 + 60) },
+  })
+    .select({ teamId: 1, dateKey: 1 })
+    .session(session)
+    .lean();
+  const busy = new Set(occ.map((o: any) => `${o.teamId}|${o.dateKey}`));
+  const plan = planForStart(startDate, span, teams, busy, cfg, match);
+  if (!plan) throw new ConflictError("SLOT_TAKEN");
+  return plan;
+}
+
+/**
+ * Reserve the working days a job needs on the matched teams. The unique
  * `{teamId,dateKey}` index rejects the loser of any race (→ SLOT_TAKEN); the
  * hold's `expiresAt` lets abandoned checkouts self-heal via the TTL index.
  */
@@ -64,48 +106,34 @@ export async function createHold({
   startDate,
   teamCount = 1,
   kWp,
-  components = [],
   teamIds,
+  requirements,
+  preferredTeamId,
 }: {
   inquiryId: string;
   startDate: string;
   teamCount?: number;
   kWp: number;
   components?: string[];
-  /** Explicit Montagefirma(s) chosen by an admin; see AvailabilityInput. */
+  /** Explicit Montagefirma(s) chosen by an admin; see TeamMatch. */
   teamIds?: string[];
+  /** Capability keys the job needs → capability matching; see TeamMatch. */
+  requirements?: string[];
+  preferredTeamId?: string | null;
 }): Promise<HoldResult> {
-  if (teamIds?.length) teamCount = teamIds.length;
   const cfg = await getConfig();
-  const span = calendarDays(kWp, teamCount, cfg);
-  const s0 = nextWorkingDay(startDate, cfg);
   const expiresAt = new Date(Date.now() + cfg.holdTtlMinutes * 60_000);
   const holdId = new ObjectId();
 
   try {
-    let assigned: mongoose.Types.ObjectId[] = [];
-    let allDays: string[] = [];
+    let plan: TeamPlan | null = null;
     await withTransaction(async (session) => {
-      const teams = await loadCandidateTeams(teamIds, session);
-      // Load each candidate team's occupancy over a generous window so the
-      // gap-aware placement can skip busy days. Days past the window read as free;
-      // the unique {teamId,dateKey} index is the final guard on any real overlap.
-      const occ = await TeamDayOccupancy.find({
-        dateKey: { $gte: s0, $lte: addDays(s0, span * 4 + 60) },
-      })
-        .select({ teamId: 1, dateKey: 1 })
-        .session(session)
-        .lean();
-      const busy = new Set(occ.map((o: any) => `${o.teamId}|${o.dateKey}`));
-      const placements = placementsForStart(startDate, span, teams, busy, cfg);
-      if (placements.length < teamCount) throw new ConflictError("SLOT_TAKEN");
-      const chosen = placements.slice(0, teamCount);
-      assigned = chosen.map((p) => new ObjectId(p.teamId));
-      allDays = Array.from(
-        new Set(chosen.flatMap((p) => p.workingDays))
-      ).sort();
-
-      const docs = chosen.flatMap((p) =>
+      plan = await planPlacement(session, {
+        startDate,
+        kWp,
+        match: { teamIds, requirements, preferredTeamId, teamCount },
+      });
+      const docs = plan.placements.flatMap((p) =>
         p.workingDays.map((dateKey) => ({
           teamId: new ObjectId(p.teamId),
           dateKey,
@@ -117,7 +145,16 @@ export async function createHold({
       );
       await TeamDayOccupancy.insertMany(docs, { session, ordered: true });
     });
-    return { holdId, teamIds: assigned, workingDays: allDays, expiresAt };
+    const p = plan as TeamPlan | null;
+    if (!p) throw new ConflictError("SLOT_TAKEN");
+    return {
+      holdId,
+      teamIds: p.teamIds.map((id) => new ObjectId(id)),
+      workingDays: p.workingDays,
+      expiresAt,
+      assignments: p.assignments,
+      uncovered: p.uncovered,
+    };
   } catch (e: any) {
     if (e?.code === 11000) throw new ConflictError("SLOT_TAKEN");
     throw e;
@@ -135,6 +172,41 @@ export interface BookingSnapshot {
   components: string[];
   documentsUrl?: string;
   createdBy?: string;
+  requirements?: string[];
+  assignments?: TeamAssignment[];
+  /** Display title per capability key (from the Submit). */
+  labels?: Record<string, string>;
+  uncovered?: string[];
+  preferredTeamId?: string | null;
+  bookedBy?: "customer" | "admin";
+}
+
+/** Booking fields describing "wer macht was" (shared by confirm/reschedule). */
+function assignmentFields(
+  snapshot: Pick<
+    BookingSnapshot,
+    | "requirements"
+    | "assignments"
+    | "labels"
+    | "uncovered"
+    | "preferredTeamId"
+    | "bookedBy"
+  >
+) {
+  const labels = snapshot.labels ?? {};
+  return {
+    requirements: snapshot.requirements ?? [],
+    assignments: (snapshot.assignments ?? []).map((a) => ({
+      teamId: new ObjectId(a.teamId),
+      capabilities: a.capabilities,
+      labels: a.capabilities.map((k) => labels[k] ?? k),
+    })),
+    uncovered: snapshot.uncovered ?? [],
+    preferredTeamId: snapshot.preferredTeamId
+      ? new ObjectId(snapshot.preferredTeamId)
+      : null,
+    bookedBy: snapshot.bookedBy ?? "admin",
+  };
 }
 
 /**
@@ -195,6 +267,7 @@ export async function confirmBooking({
             kWp: snapshot.kWp,
             components: snapshot.components,
             documentsUrl: snapshot.documentsUrl,
+            ...assignmentFields(snapshot),
             createdAt: new Date(),
             updatedAt: new Date(),
             createdBy: snapshot.createdBy,
@@ -222,27 +295,33 @@ export async function confirmBooking({
 export async function scheduleSubmit({
   submitId,
   startDate,
-  teamCount = 1,
   teamIds,
+  preferredTeamId,
   createdBy,
+  bookedBy = "admin",
   enforceBookingWindow = false,
 }: {
   submitId: string;
   startDate: string;
+  /** Ignored — the team count follows from teamIds / capability matching. */
   teamCount?: number;
+  /** Explicit Montagefirma(s); otherwise teams are matched by capability. */
   teamIds?: string[];
+  /** Team the customer would like; must be part of the matched teams. */
+  preferredTeamId?: string | null;
   createdBy?: string;
+  bookedBy?: "customer" | "admin";
   /** Public funnel: enforce lead time / horizon / working day server-side. */
   enforceBookingWindow?: boolean;
 }): Promise<{ bookingId: mongoose.Types.ObjectId }> {
-  if (teamIds?.length) teamCount = teamIds.length;
-  const submit = await Submit.findById(submitId).lean();
+  const submit = await Submit.findById(submitId).lean<any>();
   if (!submit) throw new Error("SUBMIT_NOT_FOUND");
 
   const fields = extractSubmitFields(submit);
   // Anfragen entered by hand may have no address yet; a clear answer instead
   // of failing on the required fields of the booking.
   if (!fields.address) throw new Error("ADDRESS_MISSING");
+  const requirements = extractRequirements(submit.data);
   const cfg = await getConfig();
 
   if (enforceBookingWindow) {
@@ -258,17 +337,18 @@ export async function scheduleSubmit({
   const hold = await createHold({
     inquiryId: submitId,
     startDate,
-    teamCount,
     kWp: fields.kWp,
     components: fields.components,
     teamIds,
+    requirements: requirements.keys,
+    preferredTeamId,
   });
 
   try {
     return await confirmBooking({
       holdId: String(hold.holdId),
       snapshot: {
-        teamCount,
+        teamCount: hold.teamIds.length,
         leadTimeWeeks: leadTimeWeeks(fields.components, cfg),
         customerName: fields.customerName,
         phone: fields.phone,
@@ -277,6 +357,12 @@ export async function scheduleSubmit({
         kWp: fields.kWp,
         components: fields.components,
         createdBy,
+        requirements: requirements.keys,
+        assignments: hold.assignments,
+        labels: requirements.labels,
+        uncovered: hold.uncovered,
+        preferredTeamId,
+        bookedBy,
       },
     });
   } catch (e) {
@@ -334,28 +420,35 @@ export async function getSubmitBooking(submitId: string) {
 export async function rescheduleSubmit({
   submitId,
   startDate,
-  teamCount = 1,
   teamIds,
+  preferredTeamId,
   createdBy,
+  bookedBy = "admin",
+  enforceBookingWindow = false,
 }: {
   submitId: string;
   startDate: string;
+  /** Ignored — the team count follows from teamIds / capability matching. */
   teamCount?: number;
   teamIds?: string[];
+  preferredTeamId?: string | null;
   createdBy?: string;
+  bookedBy?: "customer" | "admin";
+  enforceBookingWindow?: boolean;
 }): Promise<{ bookingId: mongoose.Types.ObjectId }> {
-  if (teamIds?.length) teamCount = teamIds.length;
-  const submit = await Submit.findById(submitId).lean();
+  const submit = await Submit.findById(submitId).lean<any>();
   if (!submit) throw new Error("SUBMIT_NOT_FOUND");
 
   const fields = extractSubmitFields(submit);
   // Anfragen entered by hand may have no address yet; a clear answer instead
   // of failing on the required fields of the booking.
   if (!fields.address) throw new Error("ADDRESS_MISSING");
+  const requirements = extractRequirements(submit.data);
   const cfg = await getConfig();
+  if (enforceBookingWindow) {
+    assertInBookingWindow(startDate, fields.components, cfg);
+  }
   const inquiryId = new ObjectId(submitId);
-  const span = calendarDays(fields.kWp, teamCount, cfg);
-  const s0 = nextWorkingDay(startDate, cfg);
 
   try {
     const bookingId = new ObjectId();
@@ -378,23 +471,13 @@ export async function rescheduleSubmit({
       // 2) Recompute the gap-aware placement for the new span and book it. The
       // existing booking's days were just freed above, so re-booking onto
       // overlapping days works. Teams fill the gaps around any other bookings.
-      const teams = await loadCandidateTeams(teamIds, session);
-      const occ = await TeamDayOccupancy.find({
-        dateKey: { $gte: s0, $lte: addDays(s0, span * 4 + 60) },
-      })
-        .select({ teamId: 1, dateKey: 1 })
-        .session(session)
-        .lean();
-      const busy = new Set(occ.map((o: any) => `${o.teamId}|${o.dateKey}`));
-      const placements = placementsForStart(startDate, span, teams, busy, cfg);
-      if (placements.length < teamCount) throw new ConflictError("SLOT_TAKEN");
-      const chosen = placements.slice(0, teamCount);
-      const assigned = chosen.map((p) => new ObjectId(p.teamId));
-      const days = Array.from(
-        new Set(chosen.flatMap((p) => p.workingDays))
-      ).sort();
+      const plan = await planPlacement(session, {
+        startDate,
+        kWp: fields.kWp,
+        match: { teamIds, requirements: requirements.keys, preferredTeamId },
+      });
 
-      const docs = chosen.flatMap((p) =>
+      const docs = plan.placements.flatMap((p) =>
         p.workingDays.map((dateKey) => ({
           teamId: new ObjectId(p.teamId),
           dateKey,
@@ -405,17 +488,18 @@ export async function rescheduleSubmit({
       );
       await TeamDayOccupancy.insertMany(docs, { session, ordered: true });
 
+      const days = plan.workingDays;
       await Booking.create(
         [
           {
             _id: bookingId,
             inquiryId,
-            teamIds: assigned,
+            teamIds: plan.teamIds.map((id) => new ObjectId(id)),
             startDate: days[0],
             endDate: days[days.length - 1],
             workingDays: days,
             durationDays: days.length,
-            teamCount,
+            teamCount: plan.teamIds.length,
             leadTimeWeeks: leadTimeWeeks(fields.components, cfg),
             status: "confirmed",
             customerName: fields.customerName,
@@ -424,6 +508,14 @@ export async function rescheduleSubmit({
             address: fields.address,
             kWp: fields.kWp,
             components: fields.components,
+            ...assignmentFields({
+              requirements: requirements.keys,
+              assignments: plan.assignments,
+              labels: requirements.labels,
+              uncovered: plan.uncovered,
+              preferredTeamId,
+              bookedBy,
+            }),
             createdAt: new Date(),
             updatedAt: new Date(),
             createdBy,
@@ -538,6 +630,12 @@ export async function reassignBooking({
       booking.teamIds = booking.teamIds.map((id: mongoose.Types.ObjectId) =>
         String(id) === fromTeamId ? new ObjectId(toTeamId) : id
       );
+      // The new team takes over the old team's part of the job.
+      for (const a of booking.assignments ?? []) {
+        if (String(a.teamId) === String(fromTeamId)) {
+          a.teamId = new ObjectId(toTeamId);
+        }
+      }
       booking.updatedAt = new Date();
       await booking.save({ session });
       return { ok: true };

@@ -42,6 +42,7 @@
     "./montageAvailability": "./src/scheduling/availability.ts",
     "./montageBooking": "./src/scheduling/booking.ts",
     "./montageSubmitFields": "./src/scheduling/submitFields.ts",
+    "./montageCapabilities": "./src/scheduling/capabilities.ts",
     "./montageExternalCalendar": "./src/scheduling/externalCalendar.ts",
     "./montageIcs": "./src/scheduling/ics.ts",
     "./teamApi": "./src/store/slices/api/team.ts",

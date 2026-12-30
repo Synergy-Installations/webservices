@@ -5,8 +5,15 @@ import { extractSubmitFields } from "@com.synergy/frontend-backend-dashboard/mon
 import {
   findAvailableStartDates,
   earliestStart,
+  loadCandidateTeams,
+  parseTeamId,
   parseTeamIds,
 } from "@com.synergy/frontend-backend-dashboard/montageAvailability";
+import {
+  extractRequirements,
+  teamsForRequirements,
+  uncoverableRequirements,
+} from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import { leadTimeWeeks } from "@com.synergy/frontend-backend-dashboard/montageRules";
 import { getConfig } from "@com.synergy/frontend-backend-dashboard/montageConfig";
 import { getSubmitBooking } from "@com.synergy/frontend-backend-dashboard/montageBooking";
@@ -29,28 +36,31 @@ export async function GET(req: NextRequest) {
   } catch {
     return json({ success: false, error: "INVALID_TEAMS" }, 400);
   }
-  const teamCount =
-    teamIds?.length ?? (Number(searchParams.get("teamCount")) || 1);
+  const preferredTeamId = parseTeamId(searchParams.get("preferredTeamId"));
   if (!submitId) {
     return json({ success: false, error: "submitId required" }, 400);
   }
 
-  const submit = await Submit.findById(submitId).lean();
+  const submit = await Submit.findById(submitId).lean<any>();
   if (!submit) return json({ success: false, error: "Submit not found" }, 404);
 
   const fields = extractSubmitFields(submit);
+  const requirements = extractRequirements(submit.data);
   const cfg = await getConfig();
-  const [slots, existingBooking] = await Promise.all([
+  const [slots, existingBooking, capableTeams] = await Promise.all([
     findAvailableStartDates({
       kWp: fields.kWp,
       components: fields.components,
-      teamCount,
+      // Explicit teams win; otherwise match by the Submit's components.
       teamIds,
+      requirements: requirements.keys,
+      preferredTeamId,
     }).catch((e) => {
       if (e?.message === "TEAM_NOT_FOUND") return null;
       throw e;
     }),
     getSubmitBooking(submitId),
+    loadCandidateTeams(undefined, undefined, "capability"),
   ]);
   if (slots === null) {
     return json({ success: false, error: "TEAM_NOT_FOUND" }, 404);
@@ -60,7 +70,10 @@ export async function GET(req: NextRequest) {
     success: true,
     data: {
       fields,
-      teamCount,
+      teamCount: teamIds?.length ?? null,
+      requirements,
+      uncoverable: uncoverableRequirements(requirements.keys, capableTeams),
+      capableTeams: teamsForRequirements(capableTeams, requirements.keys),
       slots,
       existingBooking,
       earliestStart: earliestStart(fields.components, cfg),

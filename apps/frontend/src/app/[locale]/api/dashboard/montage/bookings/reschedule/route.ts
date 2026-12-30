@@ -1,8 +1,12 @@
 import { NextRequest } from "next/server";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { rescheduleSubmit } from "@com.synergy/frontend-backend-dashboard/montageBooking";
-import { parseTeamIds } from "@com.synergy/frontend-backend-dashboard/montageAvailability";
+import {
+  parseTeamId,
+  parseTeamIds,
+} from "@com.synergy/frontend-backend-dashboard/montageAvailability";
 import { requireMontageAdmin, json } from "../../_auth";
+import { sendMontageBookingEmails } from "../../../../_email/montageBookingEmail";
 
 /**
  * Move a Submit's confirmed booking to a new start day (cancel old + book new,
@@ -14,7 +18,7 @@ export async function POST(req: NextRequest) {
   await dbConnect();
 
   try {
-    const { submitId, startDate, teamCount, teamIds } = await req.json();
+    const { submitId, startDate, teamIds, preferredTeamId } = await req.json();
     if (!submitId || !startDate) {
       return json(
         { success: false, error: "submitId and startDate required" },
@@ -24,11 +28,14 @@ export async function POST(req: NextRequest) {
     const result = await rescheduleSubmit({
       submitId,
       startDate,
-      teamCount: teamCount ?? 1,
-      // Optional explicit Montagefirma(s); otherwise teams are picked automatically.
+      // Optional explicit Montagefirma(s); otherwise teams are matched to the
+      // Submit's components automatically (optionally including a preferred team).
       teamIds: parseTeamIds(teamIds),
+      preferredTeamId: parseTeamId(preferredTeamId),
       createdBy: gate.admin.userId,
+      bookedBy: "admin",
     });
+    await sendMontageBookingEmails(String(result.bookingId), "rescheduled");
     return json({ success: true, data: { bookingId: result.bookingId } }, 201);
   } catch (error: any) {
     if (error?.name === "ConflictError") {

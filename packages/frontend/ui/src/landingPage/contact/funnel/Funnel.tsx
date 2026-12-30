@@ -15,7 +15,10 @@ import { aside, label, p, q } from "framer-motion/client";
 import { useRouter } from "next/navigation";
 import { debounce } from "@com.synergy/frontend-ui/Debounce";
 import { useDropzone } from "react-dropzone";
-import { VisitorError, serverMessage } from "../../../shared/utils/serverMessage";
+import {
+  VisitorError,
+  serverMessage,
+} from "../../../shared/utils/serverMessage";
 import FileUpload from "./upload/FileUpload";
 import Confetti from "react-dom-confetti";
 import Range from "./range/Range";
@@ -48,8 +51,7 @@ import {
 import { isEmailTakenError, signUpOrSignIn } from "./signUpOrSignIn";
 
 /* eslint-disable-next-line */
-export interface FunnelProps {
-}
+export interface FunnelProps {}
 
 type SubmitProgressStage =
   | "idle"
@@ -95,24 +97,46 @@ const submitProgressSteps: SubmitProgressStep[] = [
   "redirecting",
 ];
 
-/** Find the Montagekalender-picker start day the customer chose, if any. */
-function getMontageStartDate(questionElements: any): string | null {
+/**
+ * The Montagekalender-picker choice, if any: start day and the optionally
+ * preferred Montageteam.
+ */
+function getMontageChoice(
+  questionElements: any
+): { startDate: string; teamId: string | null } | null {
   for (const question of Object.values(questionElements ?? {}) as any[]) {
     for (const form of Object.values(question?.form ?? {}) as any[]) {
-      if (form?.type === "montage-datepicker" && form?.selected?.montageStartDate) {
-        return form.selected.montageStartDate as string;
+      if (
+        form?.type === "montage-datepicker" &&
+        form?.selected?.montageStartDate
+      ) {
+        return {
+          startDate: form.selected.montageStartDate as string,
+          teamId: (form.selected.montageTeamId as string | null) ?? null,
+        };
       }
     }
   }
   return null;
 }
 
-export const Funnel = (props: FunnelProps) => {
+/** "Team A: Paneele, Speicher; Team B: Wallbox" for the confirmation e-mail. */
+function describeMontageAssignments(selected: any): string {
+  const list: { team: string; components: string[] }[] =
+    selected?.montageAssignments ?? [];
+  return list
+    .filter((a) => a.team)
+    .map((a) =>
+      a.components.length ? `${a.team}: ${a.components.join(", ")}` : a.team
+    )
+    .join("; ");
+}
 
+export const Funnel = (props: FunnelProps) => {
   const messages: any = useMessages();
   const planText = usePlanText();
   const submitProgressT = useTranslations(
-    "LandingPage.ContactUs.Funnel.ui.submitProgress",
+    "LandingPage.ContactUs.Funnel.ui.submitProgress"
   );
   const {
     isLoaded: isSignUpLoaded,
@@ -171,7 +195,10 @@ export const Funnel = (props: FunnelProps) => {
    */
   const waitForClerkReady = async (
     selector: () => boolean,
-    { timeoutMs = 10000, intervalMs = 100 }: { timeoutMs?: number; intervalMs?: number } = {},
+    {
+      timeoutMs = 10000,
+      intervalMs = 100,
+    }: { timeoutMs?: number; intervalMs?: number } = {}
   ): Promise<boolean> => {
     const start = Date.now();
     while (!selector()) {
@@ -188,7 +215,7 @@ export const Funnel = (props: FunnelProps) => {
   async function userAuthHandler(
     emailAddress: string,
     firstName: string,
-    phoneNumber: string,
+    phoneNumber: string
   ): Promise<AuthFlowResult> {
     const { isSignedIn, user, session } = clerkRef.current;
 
@@ -196,9 +223,7 @@ export const Funnel = (props: FunnelProps) => {
       "checkparameters",
       isSignedIn,
       user,
-      user?.emailAddresses?.some(
-        (email) => email.emailAddress === emailAddress,
-      ),
+      user?.emailAddresses?.some((email) => email.emailAddress === emailAddress)
     );
     /* User is signed-in and the email address matches the entered one, no need to sign in or up again
      * and redirect to dashboard, if the email address does not match, sign out the user out
@@ -208,7 +233,7 @@ export const Funnel = (props: FunnelProps) => {
       // E-Mail address matches with the current session
       if (
         user?.emailAddresses?.some(
-          (email) => email.emailAddress === emailAddress,
+          (email) => email.emailAddress === emailAddress
         )
       ) {
         setSubmitProgressStage("redirecting");
@@ -225,17 +250,17 @@ export const Funnel = (props: FunnelProps) => {
     // refused → sign in). Our own API never answers that question.
     return signUpOrSignIn(
       () => signUserUp(emailAddress, firstName, phoneNumber),
-      () => signUserIn(emailAddress, firstName, phoneNumber),
+      () => signUserIn(emailAddress, firstName, phoneNumber)
     );
   }
 
   async function signUserUp(
     emailAddress: string,
     firstName: string,
-    phoneNumber: string,
+    phoneNumber: string
   ): Promise<AuthFlowResult> {
     const ready = await waitForClerkReady(
-      () => clerkRef.current.isSignUpLoaded && !!clerkRef.current.signUp,
+      () => clerkRef.current.isSignUpLoaded && !!clerkRef.current.signUp
     );
     const { signUp } = clerkRef.current;
     if (!ready || !signUp) {
@@ -293,10 +318,10 @@ export const Funnel = (props: FunnelProps) => {
   async function signUserIn(
     emailAddress: string,
     firstName: string,
-    phoneNumber: string,
+    phoneNumber: string
   ): Promise<AuthFlowResult> {
     const ready = await waitForClerkReady(
-      () => clerkRef.current.isSignInLoaded && !!clerkRef.current.signIn,
+      () => clerkRef.current.isSignInLoaded && !!clerkRef.current.signIn
     );
     const { signIn } = clerkRef.current;
     if (!ready || !signIn) {
@@ -312,7 +337,7 @@ export const Funnel = (props: FunnelProps) => {
 
       // Filter the returned array to find the 'email_code' entry
       const isEmailCodeFactor = (
-        factor: SignInFirstFactor,
+        factor: SignInFirstFactor
       ): factor is EmailCodeFactor => {
         return factor.strategy === "email_code";
       };
@@ -350,7 +375,7 @@ export const Funnel = (props: FunnelProps) => {
 
   /** Returns the error to show in the code dialog, or null on success. */
   async function handleVerification(
-    code: string,
+    code: string
   ): Promise<VerificationError | null> {
     const pendingVerification = pendingVerificationRef.current;
     if (!pendingVerification) return "generic";
@@ -361,12 +386,12 @@ export const Funnel = (props: FunnelProps) => {
     if (pendingVerification.type === "signIn") {
       return handleSignInVerification(
         pendingVerification.resource,
-        normalizedCode,
+        normalizedCode
       );
     }
     return handleSignUpVerification(
       pendingVerification.resource,
-      normalizedCode,
+      normalizedCode
     );
   }
 
@@ -395,7 +420,7 @@ export const Funnel = (props: FunnelProps) => {
 
   async function handleSignUpVerification(
     pendingSignUp: SignUpResource,
-    code: string,
+    code: string
   ): Promise<VerificationError | null> {
     const { setActiveSignUp } = clerkRef.current;
 
@@ -404,7 +429,7 @@ export const Funnel = (props: FunnelProps) => {
       const signUpAttempt = await pendingSignUp.attemptEmailAddressVerification(
         {
           code,
-        },
+        }
       );
 
       console.log("signUpAttempt", signUpAttempt);
@@ -435,7 +460,7 @@ export const Funnel = (props: FunnelProps) => {
 
   async function handleSignInVerification(
     pendingSignIn: SignInResource,
-    code: string,
+    code: string
   ): Promise<VerificationError | null> {
     const { setActiveSignIn } = clerkRef.current;
 
@@ -475,8 +500,8 @@ export const Funnel = (props: FunnelProps) => {
     setQuestionElements: Dispatch<SetStateAction<Record<string, any>>>,
     getNextQuestionKey: (
       questionKey: string,
-      formKey: string,
-    ) => { status: string },
+      formKey: string
+    ) => { status: string }
   ) => {
     console.log("submitFunnel", questionKey, questionElements);
 
@@ -485,7 +510,7 @@ export const Funnel = (props: FunnelProps) => {
     if (formStatus === "success") {
       const updateSubmitButtonMessage = (
         text: string,
-        type: "loading" | "success" | "error",
+        type: "loading" | "success" | "error"
       ) => {
         setQuestionElements((prev) => {
           const updatedElements = { ...prev };
@@ -497,13 +522,13 @@ export const Funnel = (props: FunnelProps) => {
 
       const getFormByUid = (uid: string) =>
         Object.values(questionElements[questionKey].form).find(
-          (form: any) => form.uid === uid,
+          (form: any) => form.uid === uid
         ) as any;
 
       /** Sets button to loading */
       updateSubmitButtonMessage(
         questionElements[questionKey].form[formKey].message.loadingMessage,
-        "loading",
+        "loading"
       );
       setSubmitNotice(null);
       setSubmitProgressStage("saving");
@@ -522,7 +547,7 @@ export const Funnel = (props: FunnelProps) => {
                 .filter(
                   (key) =>
                     questionElements[questionKey].form[key].defaultVisible ==
-                    true,
+                    true
                 )
                 .map((formKey) => {
                   const form = question.form[formKey];
@@ -541,7 +566,8 @@ export const Funnel = (props: FunnelProps) => {
                           ? form.selected.selectedOptionsUid.map(
                               (optionKey: string) => {
                                 const option = form.options[optionKey];
-                                const values = form.selected.fields[optionKey] ?? {};
+                                const values =
+                                  form.selected.fields[optionKey] ?? {};
                                 const details = Object.keys(option.fields ?? {})
                                   .map((fieldKey: string) => {
                                     const field = option.fields[fieldKey];
@@ -549,7 +575,8 @@ export const Funnel = (props: FunnelProps) => {
                                     if (!raw) return null;
                                     let value: string;
                                     if (field.type === "choice") {
-                                      value = field.options?.[raw]?.title ?? raw;
+                                      value =
+                                        field.options?.[raw]?.title ?? raw;
                                     } else if (field.type === "split-range") {
                                       const end = Number(raw);
                                       value = `${field.endLabel} ${end}% / ${field.startLabel} ${100 - end}%`;
@@ -568,31 +595,37 @@ export const Funnel = (props: FunnelProps) => {
                                 return details.length > 0
                                   ? `${option.title} (${details.join(", ")})`
                                   : option.title;
-                              },
+                              }
                             )
                           : form.type === "range"
-                          ? `${form.selected.selectedValue} ${form.options.unit.value}`
-                          : form.type === "text" ||
-                              form.type === "number" ||
-                              form.type === "email" ||
-                              form.type === "tel" ||
-                              form.type === "textarea"
-                            ? form.selected.inputValue
-                            : form.type === "file-upload" ||
-                                form.type === "llm-file-extraction"
-                              ? form.selected.selectedFiles.map(
-                                  (file: { downloadUrl: string }) =>
-                                    file.downloadUrl,
-                                )
-                              : form.type === "calendly"
-                                ? `event: ${form.selected.scheduledEvent.event.uri}, invitee: ${form.selected.scheduledEvent.invitee.uri}`
-                                : form.type === "montage-datepicker"
-                                  ? form.selected?.montageStartDate
-                                    ? `Wunschtermin: ${form.selected.montageStartDate} (voraussichtlich ${form.selected.montageWorkingDays ?? "?"} Arbeitstage, bis ${form.selected.montageEndDate ?? "?"})`
-                                    : "Kein Wunschtermin gewählt"
-                                  : form.type === "pv-configurator"
-                                    ? planText(form.selected?.pvPlan)
-                                    : "N/A",
+                            ? `${form.selected.selectedValue} ${form.options.unit.value}`
+                            : form.type === "text" ||
+                                form.type === "number" ||
+                                form.type === "email" ||
+                                form.type === "tel" ||
+                                form.type === "textarea"
+                              ? form.selected.inputValue
+                              : form.type === "file-upload" ||
+                                  form.type === "llm-file-extraction"
+                                ? form.selected.selectedFiles.map(
+                                    (file: { downloadUrl: string }) =>
+                                      file.downloadUrl
+                                  )
+                                : form.type === "calendly"
+                                  ? `event: ${form.selected.scheduledEvent.event.uri}, invitee: ${form.selected.scheduledEvent.invitee.uri}`
+                                  : form.type === "montage-datepicker"
+                                    ? form.selected?.montageStartDate
+                                      ? `Wunschtermin: ${form.selected.montageStartDate} (voraussichtlich ${form.selected.montageWorkingDays ?? "?"} Arbeitstage, bis ${form.selected.montageEndDate ?? "?"})${
+                                          describeMontageAssignments(
+                                            form.selected
+                                          )
+                                            ? ` – Montageteams: ${describeMontageAssignments(form.selected)}`
+                                            : ""
+                                        }`
+                                      : "Kein Wunschtermin gewählt"
+                                    : form.type === "pv-configurator"
+                                      ? planText(form.selected?.pvPlan)
+                                      : "N/A",
                   };
                 }),
             };
@@ -700,17 +733,21 @@ export const Funnel = (props: FunnelProps) => {
         // Confirm-on-submit for the Montagekalender picker: if the customer chose
         // a Wunschtermin, book it now that the Submit (inquiry) exists. Best-effort
         // — a conflict/failure never blocks the funnel submission.
-        const montageStartDate = getMontageStartDate(questionElements);
-        if (montageStartDate) {
+        const montageChoice = getMontageChoice(questionElements);
+        if (montageChoice) {
           try {
             const bookRes = await fetch("/api/funnel/montage/book", {
               method: "POST",
-              body: JSON.stringify({ submitId, startDate: montageStartDate }),
+              body: JSON.stringify({
+                submitId,
+                startDate: montageChoice.startDate,
+                teamId: montageChoice.teamId,
+              }),
             });
             if (!bookRes.ok) {
               console.warn(
                 "Montage booking could not be confirmed",
-                bookRes.status,
+                bookRes.status
               );
             }
           } catch (bookErr) {
@@ -732,7 +769,7 @@ export const Funnel = (props: FunnelProps) => {
             const reason = await serverMessage(emailResponse);
             if (reason) throw new VisitorError(reason);
             throw new Error(
-              `Confirmation email could not be sent (${emailResponse.status})`,
+              `Confirmation email could not be sent (${emailResponse.status})`
             );
           }
         };
@@ -747,27 +784,24 @@ export const Funnel = (props: FunnelProps) => {
             updateSubmitButtonMessage(
               questionElements[questionKey].form[formKey].message
                 .successMessage,
-              "success",
+              "success"
             );
           })
           .catch((error) => {
             console.error("Error sending the E-Mail", error);
-            const reason =
-              error instanceof VisitorError ? error.message : null;
+            const reason = error instanceof VisitorError ? error.message : null;
             setSubmitNotice(reason);
             updateSubmitButtonMessage(
               reason ??
                 questionElements[questionKey].form[formKey].message
                   .errorMessage,
-              "error",
+              "error"
             );
             throw error;
           })
           .finally(() => {
             setSubmitProgressStage((currentStage) =>
-              currentStage === "sendingEmail"
-                ? "preparingAccess"
-                : currentStage,
+              currentStage === "sendingEmail" ? "preparingAccess" : currentStage
             );
           });
 
@@ -804,7 +838,7 @@ export const Funnel = (props: FunnelProps) => {
         setSubmitNotice(null);
         updateSubmitButtonMessage(
           questionElements[questionKey].form[formKey].message.errorMessage,
-          "error",
+          "error"
         );
         setSubmitProgressStage("error");
       }

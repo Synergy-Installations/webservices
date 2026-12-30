@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
+import { parseCapabilities } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import { requireUser } from "../../_auth";
 import { requireMontageAdmin, json } from "../_auth";
 
@@ -56,6 +57,16 @@ export async function POST(req: NextRequest) {
   if (memberCount !== undefined && (memberCount < 1 || memberCount > 100)) {
     return json({ success: false, error: "MISSING_FIELDS" }, 400);
   }
+  // What the team can install (funnel "Komponenten" option uids).
+  let capabilities: string[];
+  try {
+    capabilities = parseCapabilities(body?.capabilities);
+  } catch {
+    return json({ success: false, error: "MISSING_CAPABILITIES" }, 400);
+  }
+  if (capabilities.length === 0) {
+    return json({ success: false, error: "MISSING_CAPABILITIES" }, 400);
+  }
 
   try {
     const application = await MontageTeamApplication.create({
@@ -67,6 +78,7 @@ export async function POST(req: NextRequest) {
       phone,
       memberCount,
       note: note || undefined,
+      capabilities,
     });
     return json({ success: true, data: application }, 201);
   } catch (error: any) {

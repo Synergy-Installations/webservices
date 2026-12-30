@@ -1,23 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useUser } from "@clerk/nextjs";
+import { useMessages } from "next-intl";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { CalendarDays, CheckCircle2, Clock, XCircle } from "lucide-react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useApplyAsTeamMutation } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
+import { extractRequirements } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
+import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
+import { buildCapabilityFunnel } from "../../shared/montage/capabilityFunnel";
+import {
+  CapabilityChips,
+  useCapabilityLabel,
+} from "../../shared/montage/TeamAssignmentList";
 
 /**
  * /dashboard/montageteam — a logged-in user applies to be registered as a
- * Montageteam. Shows the application status afterwards; approved members get
- * a link to their calendar.
+ * Montageteam. Besides the contact details, the team picks what it
+ * can do in the same funnel questions customers answer (Komponenten and
+ * Dienstleistungen/Schnittstelle, 1:1);
+ * that selection is matched against Submits when appointments are booked.
+ * Shows the application status afterwards; approved members get a link to
+ * their calendar.
  */
 export const MontageteamAntrag = () => {
   const { me, isLoading, role } = useAccess();
   const { user } = useUser();
+  const messages: any = useMessages();
+  const capLabel = useCapabilityLabel();
   const [apply, { isLoading: sending }] = useApplyAsTeamMutation();
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [capabilities, setCapabilities] = useState<string[]>([]);
   const [form, setForm] = useState({
     companyName: "",
     contactName: "",
@@ -38,11 +53,34 @@ export const MontageteamAntrag = () => {
     }));
   }, [user]);
 
+  // Only the capability question(s) of the customer funnel.
+  const capabilityQuestions = useMemo(
+    () =>
+      buildCapabilityFunnel(
+        messages?.LandingPage?.ContactUs?.Funnel?.questions
+      ),
+    [messages]
+  );
+
+  // DefaultFunnel reports its state on every change; keep only the selection.
+  const onFunnelChange = useCallback((questionElements: any) => {
+    const next = extractRequirements(questionElements).keys;
+    setCapabilities((prev) =>
+      prev.join(",") === next.join(",") ? prev : next
+    );
+  }, []);
+
   const application = me?.application ?? null;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (capabilities.length === 0) {
+      setError(
+        "Bitte wählen Sie mindestens eine Komponente oder Dienstleistung, die Ihr Team übernimmt."
+      );
+      return;
+    }
     const res: any = await apply({
       companyName: form.companyName,
       contactName: form.contactName,
@@ -50,6 +88,7 @@ export const MontageteamAntrag = () => {
       phone: form.phone,
       memberCount: form.memberCount ? Number(form.memberCount) : undefined,
       note: form.note || undefined,
+      capabilities,
     });
     if (res?.error) {
       const code = res.error?.data?.error;
@@ -60,15 +99,28 @@ export const MontageteamAntrag = () => {
             ? "Sie sind bereits Mitglied eines Montageteams."
             : code === "MISSING_FIELDS"
               ? "Bitte alle Pflichtfelder korrekt ausfüllen."
-              : "Der Antrag konnte nicht gesendet werden."
+              : code === "MISSING_CAPABILITIES"
+                ? "Bitte wählen Sie mindestens eine Komponente oder Dienstleistung, die Ihr Team übernimmt."
+                : "Der Antrag konnte nicht gesendet werden."
       );
     } else {
       setShowForm(false);
     }
   };
 
+  const showApplicationForm =
+    !isLoading &&
+    role === "customer" &&
+    (!application ||
+      application.status === "approved" ||
+      (application.status === "rejected" && showForm));
+
   return (
-    <div className="mx-auto mt-16 flex max-w-xl flex-col gap-4 p-4">
+    <div
+      className={`mx-auto mt-16 flex flex-col gap-4 p-4 ${
+        showApplicationForm ? "max-w-3xl" : "max-w-xl"
+      }`}
+    >
       <h1 className="text-2xl font-bold">Montageteam</h1>
 
       {isLoading && <p className="text-sm text-gray-400">Wird geladen…</p>}
@@ -80,6 +132,16 @@ export const MontageteamAntrag = () => {
         >
           Im Montagekalender sehen Sie die Aufträge Ihres Teams und können Tage
           blockieren, an denen Sie nicht verfügbar sind.
+          {(me.montageTeam.capabilities ?? []).length > 0 && (
+            <span className="mt-2 block">
+              <span className="mb-1 block text-xs text-gray-500">
+                Ihr Team übernimmt:
+              </span>
+              <CapabilityChips
+                labels={(me.montageTeam.capabilities ?? []).map(capLabel)}
+              />
+            </span>
+          )}
           <Link
             href="/dashboard/montagekalender"
             className="mt-3 inline-flex items-center gap-1 rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white hover:bg-synergy-light-blue/90"
@@ -116,6 +178,16 @@ export const MontageteamAntrag = () => {
             {new Date(application.createdAt).toLocaleDateString("de-AT")}. Sie
             werden freigeschaltet, sobald ein Administrator den Antrag bestätigt
             hat.
+            {(application.capabilities ?? []).length > 0 && (
+              <span className="mt-2 block">
+                <span className="mb-1 block text-xs text-gray-500">
+                  Angegebene Fähigkeiten:
+                </span>
+                <CapabilityChips
+                  labels={(application.capabilities ?? []).map(capLabel)}
+                />
+              </span>
+            )}
           </StatusBox>
         )}
 
@@ -140,20 +212,47 @@ export const MontageteamAntrag = () => {
           </StatusBox>
         )}
 
-      {!isLoading &&
-        role === "customer" &&
-        (!application ||
-          application.status === "approved" ||
-          (application.status === "rejected" && showForm)) && (
-          <form
-            onSubmit={submit}
-            className="flex flex-col gap-3 rounded-xl border border-synergy-light-grey bg-white p-4"
-          >
-            <p className="text-sm text-gray-600">
-              Sie montieren für Synergie? Registrieren Sie sich als Montageteam.
-              Nach der Freigabe sehen Sie Ihre Aufträge im Montagekalender und
-              können Ihre Verfügbarkeit selbst pflegen.
-            </p>
+      {showApplicationForm && (
+        <div className="flex flex-col gap-3 rounded-xl border border-synergy-light-grey bg-white p-4">
+          <p className="text-sm text-gray-600">
+            Sie montieren für Synergie? Registrieren Sie sich als Montageteam.
+            Nach der Freigabe sehen Sie Ihre Aufträge im Montagekalender und
+            können Ihre Verfügbarkeit selbst pflegen.
+          </p>
+
+          {Object.keys(capabilityQuestions).length > 0 && (
+            <div className="-mx-4 border-y border-synergy-light-grey bg-slate-50 px-4">
+              <DefaultFunnel
+                questionElementsRaw={capabilityQuestions}
+                config={{
+                  format: {
+                    useKey: false,
+                    useStrings: true,
+                    useSelected: false,
+                    useUidAsKey: false,
+                  },
+                }}
+                ui={{
+                  progressContainerClassNames: "hidden",
+                  sectionContainerClassNames: "mt-4 pb-4",
+                }}
+                questionPresentation="scroll"
+              >
+                {onFunnelChange}
+              </DefaultFunnel>
+            </div>
+          )}
+          {capabilities.length > 0 && (
+            <div className="text-sm">
+              <span className="mb-1 block text-xs text-gray-500">
+                Ihre Auswahl ({capabilities.length}):
+              </span>
+              <CapabilityChips labels={capabilities.map(capLabel)} />
+            </div>
+          )}
+
+          {/* Kept outside the funnel above so its buttons never submit this form. */}
+          <form onSubmit={submit} className="flex flex-col gap-3">
             <Field
               label="Firma / Teamname *"
               value={form.companyName}
@@ -207,7 +306,8 @@ export const MontageteamAntrag = () => {
               {sending ? "Wird gesendet…" : "Antrag senden"}
             </button>
           </form>
-        )}
+        </div>
+      )}
     </div>
   );
 };

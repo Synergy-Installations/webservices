@@ -74,8 +74,9 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 ## 7. Montagetermin planen
 
 - Im Projekt auf „Termin“ → „Termin planen“.
-- Eine Montagefirma wählen oder „Automatisch“ stehen lassen.
-- Auf einen Tag klicken. **Achtung:** Damit ist der Termin sofort gebucht. Es kommt keine Rückfrage.
+- „Automatisch nach Fähigkeiten“ stehen lassen oder eine Montagefirma selbst wählen. Was eine Firma kann, steht unter „Teams & Anträge“.
+- Auf einen Tag klicken, dann auf „Ja, buchen“. Kunde, Montageteam und Büro bekommen eine E-Mail.
+- Der Kunde kann seinen Termin hier auch selbst buchen und verschieben. Einen Termin, den du geplant hast, ändert nur ihr.
 - Später gehen „Termin ändern“ und „Termin stornieren“.
 - Fehlt die Adresse? „Übersicht“ → „Alle Angaben ansehen“ → „Bearbeiten“ → bei „Projektadresse“ eintragen → „Speichern“.
 - Alle Termine zusammen siehst du im Menü unter „Montagekalender“.
@@ -98,7 +99,7 @@ Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den 
 - Gesendete Nachrichten kannst du nicht mehr ändern oder löschen.
 - Schritte kannst du nicht verschieben.
 - Vorlagen kannst du nicht selbst ändern. Das macht dein Entwickler.
-- Der Kunde bekommt keine E-Mail, wenn ein Schritt weitergeht oder ein Montagetermin gebucht wird.
+- Der Kunde bekommt keine E-Mail, wenn ein Schritt weitergeht oder ein Montagetermin storniert wird.
 - Die Aufgaben in den Schritten sind nur Text, du kannst sie nicht abhaken. Erinnerungen und eine Materialliste gibt es nicht.
 - Angebote und Rechnungen schreibst du wie bisher. Du kannst sie als Datei ablegen.
 - Was du bei „Neue Anfrage“ eingetragen hast, änderst du später nur über den Fragebogen („Alle Angaben ansehen“ → „Bearbeiten“).

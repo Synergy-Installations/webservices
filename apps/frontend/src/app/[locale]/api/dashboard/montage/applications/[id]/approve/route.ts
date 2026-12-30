@@ -14,6 +14,8 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
  *                                         bookable right away (default false,
  *                                         so the crew can enter absences first)
  *   { mode: "existing", teamId }        → add the applicant to an existing Team
+ * The application's capabilities are copied to the new team, or merged into
+ * the existing team's capabilities.
  * Runs in one transaction so an application can never be approved twice and
  * the user never ends up half-assigned.
  */
@@ -51,6 +53,15 @@ export async function POST(
         const team = await Team.findById(body.teamId).session(session);
         if (!team) throw new HttpError(404, "TEAM_NOT_FOUND");
         teamId = team._id;
+        if (application.capabilities?.length) {
+          await Team.updateOne(
+            { _id: team._id },
+            {
+              $addToSet: { capabilities: { $each: application.capabilities } },
+            },
+            { session }
+          );
+        }
       } else {
         const name =
           typeof body?.name === "string" && body.name.trim()
@@ -58,7 +69,14 @@ export async function POST(
             : application.companyName;
         const color = HEX.test(body?.color) ? body.color : "#0CC0DF";
         const [team] = await Team.create(
-          [{ name, color, active: body?.activate === true }],
+          [
+            {
+              name,
+              color,
+              active: body?.activate === true,
+              capabilities: application.capabilities ?? [],
+            },
+          ],
           { session }
         );
         teamId = team._id;

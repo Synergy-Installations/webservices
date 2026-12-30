@@ -18,6 +18,11 @@ import {
   useRejectApplicationMutation,
   useUpdateAdminUserMutation,
 } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
+import {
+  CapabilityChips,
+  useCapabilityCatalog,
+  useCapabilityLabel,
+} from "../../shared/montage/TeamAssignmentList";
 
 type Tab = "antraege" | "teams" | "benutzer";
 
@@ -142,6 +147,7 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
   const [teamId, setTeamId] = useState("");
   const [rejectNote, setRejectNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const capLabel = useCapabilityLabel();
 
   const pending = a.status === "pending";
 
@@ -158,6 +164,15 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
             eingereicht am {new Date(a.createdAt).toLocaleDateString("de-AT")}
           </p>
           {a.note && <p className="mt-1 text-sm italic">„{a.note}“</p>}
+          <div className="mt-2">
+            <span className="mb-1 block text-xs text-gray-500">
+              Fähigkeiten:
+            </span>
+            <CapabilityChips
+              labels={(a.capabilities ?? []).map(capLabel)}
+              empty="keine Angabe"
+            />
+          </div>
         </div>
         <StatusBadge status={a.status} />
       </div>
@@ -316,8 +331,23 @@ function TeamsTab() {
     return map;
   }, [users]);
 
+  // Active teams without capabilities are never matched automatically.
+  const unmatched = teams.filter(
+    (t: any) => t.active && !(t.capabilities ?? []).length
+  );
+
   return (
     <div className="flex flex-col gap-3">
+      {unmatched.length > 0 && (
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          {unmatched.length === 1
+            ? "1 aktives Team hat"
+            : `${unmatched.length} aktive Teams haben`}{" "}
+          noch keine Fähigkeiten hinterlegt und{" "}
+          {unmatched.length === 1 ? "wird" : "werden"} nicht automatisch
+          eingeplant: {unmatched.map((t: any) => t.name).join(", ")}.
+        </p>
+      )}
       {teams.map((t: any) => (
         <TeamCard
           key={t._id}
@@ -401,6 +431,13 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
         </label>
       </div>
 
+      <CapabilityEditor
+        value={team.capabilities ?? []}
+        onSave={(capabilities) =>
+          updateTeam({ _id: String(team._id), capabilities })
+        }
+      />
+
       <div className="mt-3">
         <p className="mb-1 text-xs font-medium text-gray-500">Mitglieder</p>
         {members.length === 0 && (
@@ -477,6 +514,93 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
           ))}
         </ul>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Which components a team can install — the options of the funnel's
+ * capability question(s). Keys no longer in the funnel stay visible so an
+ * admin can remove them.
+ */
+function CapabilityEditor({
+  value,
+  onSave,
+}: {
+  value: string[];
+  onSave: (capabilities: string[]) => void;
+}) {
+  const catalog = useCapabilityCatalog();
+  const known = new Set(catalog.map((c) => c.key));
+  const legacy = value.filter((k) => !known.has(k));
+
+  const toggle = (key: string) =>
+    onSave(
+      value.includes(key)
+        ? value.filter((k) => k !== key)
+        : [...value, key].sort()
+    );
+
+  // One block per funnel question (Komponenten, Dienstleistungen, …).
+  const groups = catalog.reduce<
+    { group: string; title: string; options: typeof catalog }[]
+  >((acc, c) => {
+    const g = acc.find((x) => x.group === c.group);
+    if (g) g.options.push(c);
+    else acc.push({ group: c.group, title: c.groupTitle, options: [c] });
+    return acc;
+  }, []);
+
+  const chip = (key: string, text: string, on: boolean) => (
+    <button
+      key={key}
+      type="button"
+      onClick={() => toggle(key)}
+      aria-pressed={on}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors ${
+        on
+          ? "border-synergy-light-blue bg-synergy-light-blue text-white"
+          : "border-synergy-light-grey bg-white text-gray-600 hover:border-synergy-light-blue/50"
+      }`}
+    >
+      {on && <Check className="h-3 w-3" />}
+      {text}
+    </button>
+  );
+
+  return (
+    <div className="mt-3 flex flex-col gap-2">
+      <p className="text-xs font-medium text-gray-500">
+        Fähigkeiten{" "}
+        {value.length === 0 && (
+          <span className="text-amber-600">
+            (nichts gewählt – wird nicht automatisch eingeplant)
+          </span>
+        )}
+      </p>
+      {groups.map((g) => (
+        <div key={g.group}>
+          <p className="mb-1 text-xs text-gray-400">{g.title}</p>
+          <div className="flex flex-wrap gap-1">
+            {g.options.map((c) => chip(c.key, c.title, value.includes(c.key)))}
+          </div>
+        </div>
+      ))}
+      {legacy.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {legacy.map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => toggle(k)}
+              title="Nicht mehr im Funnel – zum Entfernen klicken"
+              className="inline-flex items-center gap-1 rounded-full border border-dashed border-amber-400 px-2.5 py-1 text-xs text-amber-700"
+            >
+              {k} (nicht mehr im Funnel) <X className="h-3 w-3" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

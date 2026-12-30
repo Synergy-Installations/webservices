@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   const [team, application] = await Promise.all([
     ctx.montageTeamId
       ? Team.findById(ctx.montageTeamId)
-          .select({ name: 1, color: 1, active: 1 })
+          .select({ name: 1, color: 1, active: 1, capabilities: 1 })
           .lean()
       : null,
     MontageTeamApplication.findOne({ userId: ctx.userId })
@@ -27,6 +27,7 @@ export async function GET(req: NextRequest) {
         createdAt: 1,
         reviewedAt: 1,
         reviewNote: 1,
+        capabilities: 1,
       })
       .lean(),
   ]);

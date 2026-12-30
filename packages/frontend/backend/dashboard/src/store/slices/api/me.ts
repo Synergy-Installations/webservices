@@ -39,6 +39,7 @@ export interface MeData {
     name: string;
     color: string;
     active: boolean;
+    capabilities?: string[];
   } | null;
   application: {
     _id: string;
@@ -47,6 +48,7 @@ export interface MeData {
     createdAt: string;
     reviewedAt?: string | null;
     reviewNote?: string | null;
+    capabilities?: string[];
   } | null;
 }
 

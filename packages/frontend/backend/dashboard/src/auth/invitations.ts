@@ -30,6 +30,13 @@ export type InvitationStatus = (typeof INVITATION_STATUSES)[number];
 /** Who may invite: the same people who manage the members of the Submit. */
 export const canInviteToSubmit = canManageSubmitMembers;
 
+/**
+ * Rights a new person gets in an Anfrage unless chosen otherwise: reading
+ * and writing. Read alone confused people ("why can't I write here?"), so
+ * invitations, new members and confirmed access requests start with both.
+ */
+export const DEFAULT_MEMBER_RIGHTS: readonly string[] = ["read", "write"];
+
 /** Limits against mass mailing. */
 export const INVITATION_LIMITS = {
   /** Mails (invitations and resends) per Submit and hour. */
@@ -103,7 +110,10 @@ export function normalizeInvitationRights(value: unknown): string[] {
   return MEMBER_RIGHTS.filter((right) => wanted.has(right));
 }
 
-/** Body of POST …/invitations: `{ emailAddress, name?, rights? }`. */
+/**
+ * Body of POST …/invitations: `{ emailAddress, name?, rights? }`. Without
+ * `rights` the person gets DEFAULT_MEMBER_RIGHTS.
+ */
 export function parseInvitationInput(
   body: unknown
 ): InvitationInput | { error: string } {
@@ -119,7 +129,9 @@ export function parseInvitationInput(
   return {
     emailAddress,
     ...splitName(input.name),
-    rights: normalizeInvitationRights(input.rights),
+    rights: normalizeInvitationRights(
+      input.rights === undefined ? DEFAULT_MEMBER_RIGHTS : input.rights
+    ),
   };
 }
 

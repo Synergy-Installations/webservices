@@ -21,8 +21,12 @@ export const AUDIT_ENTITY_TYPES = [
 ] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 
-/** "create" = the entity was new; its starting values count as changes. */
-export const AUDIT_ACTIONS = ["create", "update"] as const;
+/**
+ * "create" = the entity was new; its starting values count as changes.
+ * "delete" = the entity was removed; its last values go to null (see
+ * `deletionChanges`) and the entry keeps its name as `label`.
+ */
+export const AUDIT_ACTIONS = ["create", "update", "delete"] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
 export const AUDIT_FIELDS = [
@@ -183,6 +187,48 @@ export function diffAudited(
     if (!same(was, now)) changes.push({ field, before: was, after: now });
   }
   return changes;
+}
+
+/**
+ * Changes of the entry for a deleted entity: every audited field and every
+ * member, from its last value to null (gone). A step, chat or vault always
+ * has a visibility, so the deletion is always logged.
+ */
+export function deletionChanges(
+  entityType: AuditEntityType,
+  before: Record<string, unknown>
+): AuditChange[] {
+  const changes: AuditChange[] = [];
+  for (const field of AUDITED_FIELDS[entityType]) {
+    if (field === "members") {
+      const members = membersByUser(before.members);
+      for (const key of Array.from(members.keys()).sort()) {
+        changes.push({
+          field,
+          key,
+          before: members.get(key) ?? null,
+          after: null,
+        });
+      }
+      continue;
+    }
+    changes.push({
+      field,
+      before: normalizeField(field, before[field]),
+      after: null,
+    });
+  }
+  return changes;
+}
+
+/** Longest name kept with an entry (`label`). */
+export const AUDIT_LABEL_MAX_LENGTH = 200;
+
+/** Name of an entity for its entry, e.g. the title of a deleted step. */
+export function auditLabel(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const label = value.replace(/\s+/g, " ").trim();
+  return label ? label.slice(0, AUDIT_LABEL_MAX_LENGTH) : null;
 }
 
 /**

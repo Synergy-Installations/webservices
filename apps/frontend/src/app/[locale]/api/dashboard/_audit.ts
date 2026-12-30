@@ -3,9 +3,12 @@ import AuditLog from "@com.synergy/frontend-backend-dashboard/auditLog";
 import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   AuditAction,
+  AuditChange,
   AuditEntityType,
   auditExpiresAt,
+  auditLabel,
   auditProjection,
+  deletionChanges,
   diffAudited,
   parseAuditRetention,
 } from "@com.synergy/frontend-backend-dashboard/audit";
@@ -40,7 +43,37 @@ export async function recordAudit(
 ): Promise<void> {
   const changes = diffAudited(target.entityType, before, after);
   if (!changes.length) return;
+  await writeEntry(actor, target, action, changes, null);
+}
 
+/**
+ * Appends the entry for a deleted step, chat or vault: its last visibility
+ * and members (each to null) and its name, which cannot be looked up any
+ * more afterwards. Never fails the request, like `recordAudit`.
+ */
+export async function recordDeletion(
+  actor: Actor,
+  target: AuditTarget,
+  before: Record<string, unknown>,
+  label: unknown
+): Promise<void> {
+  await writeEntry(
+    actor,
+    target,
+    "delete",
+    deletionChanges(target.entityType, before),
+    auditLabel(label)
+  );
+}
+
+async function writeEntry(
+  actor: Actor,
+  target: AuditTarget,
+  action: AuditAction,
+  changes: AuditChange[],
+  label: string | null
+): Promise<void> {
+  if (!changes.length) return;
   const createdAt = new Date();
   const entry = {
     actor: { userId: actor.userId, dbUserId: actor.dbUserId },
@@ -48,6 +81,7 @@ export async function recordAudit(
     entityId: target.entityId,
     submitId: target.submitId ?? null,
     action,
+    ...(label ? { label } : {}),
     changes,
     createdAt,
     expiresAt: auditExpiresAt(

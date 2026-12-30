@@ -102,6 +102,16 @@ describe("formatAuditValue", () => {
     );
     expect(formatAuditValue("currentStepId", null, refs)).toBe("kein Schritt");
   });
+
+  it("marks a current step that was deleted since", () => {
+    const withDeleted: AuditRefs = {
+      ...refs,
+      steps: { [TEAM]: { title: "Montage", deleted: true } },
+    };
+    expect(formatAuditValue("currentStepId", TEAM, withDeleted)).toBe(
+      "Montage (gelöscht)"
+    );
+  });
 });
 
 describe("describeChange and describeEntry", () => {
@@ -125,6 +135,26 @@ describe("describeChange and describeEntry", () => {
     expect(describeEntry(entry({ entityType: "user", entityId: USER, submitId: null }), refs)).toBe(
       "Benutzer Maria Muster geändert"
     );
+  });
+
+  it("names a deleted step by the title its entry kept", () => {
+    expect(
+      describeEntry(
+        entry({ entityType: "step", action: "delete", label: "Montage" }),
+        refs
+      )
+    ).toBe("Schritt „Montage“ gelöscht");
+    expect(
+      describeEntry(entry({ entityType: "step", action: "delete" }), refs)
+    ).toBe("Schritt gelöscht");
+    // A deleted step's visibility and members go to "—" / "kein Mitglied".
+    expect(
+      describeChange(
+        { field: "visibility", before: "public", after: null },
+        refs,
+        "step"
+      )
+    ).toEqual({ label: "Sichtbarkeit", before: "alle im Projekt", after: "—" });
   });
 
   it("links to the Anfrage, not for users", () => {

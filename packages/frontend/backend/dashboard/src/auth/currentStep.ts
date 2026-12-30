@@ -7,10 +7,10 @@
  * project. `submit.currentStepId` points to it; the routes add the step's
  * title and status badge as `currentStep`.
  *
- * A deleted step must not stay current: a route that deletes steps has to
- * call clearDeletedCurrentStep (api/dashboard/_currentStep.ts). There is no
- * such route yet. A step that is gone anyway (removed in the database) is
- * simply not shown as current (see attachCurrentSteps).
+ * A deleted step must not stay current: the route that deletes steps
+ * (DELETE …/steps/[stepId]) calls clearDeletedCurrentStep
+ * (api/dashboard/_currentStep.ts). A step that is gone anyway (removed in
+ * the database) is simply not shown as current (see attachCurrentSteps).
  */
 import { toObjectIdString } from "./submitInput";
 

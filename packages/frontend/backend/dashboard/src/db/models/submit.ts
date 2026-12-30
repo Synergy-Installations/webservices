@@ -116,7 +116,8 @@ export interface SubmitInterface extends Document<string> {
   /**
    * The step the Anfrage is at right now; its title is the status of the
    * Anfrage (see getSubmitStatusView in the dashboard UI). `status` above is
-   * the older free-text status, kept for Anfragen without a current step.
+   * the old free-text status: still stored on old Anfragen, but no longer
+   * written or shown.
    */
   currentStepId?: mongoose.Types.ObjectId | null;
   visibility: string;

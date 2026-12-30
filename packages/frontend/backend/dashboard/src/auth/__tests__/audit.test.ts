@@ -3,8 +3,10 @@ import {
   AUDIT_MAX_PAGE_SIZE,
   AUDIT_PAGE_SIZE,
   auditExpiresAt,
+  auditLabel,
   auditProjection,
   collectAuditRefs,
+  deletionChanges,
   diffAudited,
   isKeptForever,
   membersByUser,
@@ -228,6 +230,45 @@ describe("diffAudited — steps, chats and vaults", () => {
         after: ["assignRights", "read", "write"],
       },
     ]);
+  });
+});
+
+describe("deletionChanges — a deleted step, chat or vault", () => {
+  it("every audited field and member goes to null", () => {
+    expect(
+      deletionChanges("step", {
+        visibility: "public",
+        title: "Montage",
+        members: [
+          { userUid: USER_B, rights: ["read", "messages"] },
+          { userUid: USER_A, rights: ["read"] },
+        ],
+      })
+    ).toEqual([
+      { field: "visibility", before: "public", after: null },
+      { field: "members", key: USER_A, before: ["read"], after: null },
+      {
+        field: "members",
+        key: USER_B,
+        before: ["messages", "read"],
+        after: null,
+      },
+    ]);
+  });
+
+  it("is never empty: a private step without members still has a change", () => {
+    expect(deletionChanges("step", {})).toEqual([
+      { field: "visibility", before: "private", after: null },
+    ]);
+  });
+});
+
+describe("auditLabel", () => {
+  it("keeps the name in one line, at most 200 characters", () => {
+    expect(auditLabel("  Montage\n  Dach ")).toBe("Montage Dach");
+    expect(auditLabel("x".repeat(300))).toHaveLength(200);
+    expect(auditLabel("   ")).toBeNull();
+    expect(auditLabel(42)).toBeNull();
   });
 });
 

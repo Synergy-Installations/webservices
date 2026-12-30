@@ -276,10 +276,20 @@ describe("pickSubmitUpdate", () => {
   });
 
   it("each right only unlocks its own fields", () => {
-    expect(pickSubmitUpdate(body, { ...none, status: true })).toEqual({
-      status: { message: "Fertig", code: "done", color: "green" },
-    });
+    expect(
+      pickSubmitUpdate(
+        { ...body, currentStepId: OTHER_ID },
+        { ...none, status: true }
+      )
+    ).toEqual({ currentStepId: OTHER_ID });
     expect(pickSubmitUpdate(body, none)).toEqual({});
+  });
+
+  it("the old free-text status is gone: nobody writes it, not even an admin", () => {
+    expect(pickSubmitUpdate(body, { ...none, status: true })).toEqual({});
+    expect(pickSubmitUpdate(body, { ...none, all: true })).not.toHaveProperty(
+      "status"
+    );
   });
 
   it("current step: same right as the status, null clears it", () => {

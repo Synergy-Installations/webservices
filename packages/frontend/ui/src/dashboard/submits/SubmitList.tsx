@@ -107,13 +107,8 @@ export const SubmitList = (props: SubmitListProps) => {
       },
       {}
     ),
-    status: {
-      code: "default_status",
-      message: "In Bearbeitung",
-      color: "CornflowerBlue",
-    },
-    // Admin-created projects are private: visible to admins and members only.
-    visibility: "private",
+    // No status and no visibility: the status is the current step (none
+    // yet), and an Anfrage is only ever seen by its participants.
     emailAddress:
       user?.user?.primaryEmailAddress?.emailAddress || "office@synergie.cc",
   });

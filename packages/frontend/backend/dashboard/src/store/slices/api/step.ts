@@ -80,6 +80,22 @@ export const stepApi = api.injectEndpoints({
       // The title of the current step is the status of the Anfrage.
       invalidatesTags: (post) => [{ type: "Steps", id: post?._id }, "Submits"],
     }),
+    /**
+     * Deletes a step with its chat (admin or "Rechte zuteilen" on the step).
+     * The Anfragen reload too: it may have been the current step.
+     */
+    deleteStep: build.mutation<
+      { success: boolean; data: { _id: string; deletedMessages: number } },
+      { submitId: string; stepId: string }
+    >({
+      // Errors here are answers (403/404), not flakiness — never retry.
+      extraOptions: { maxRetries: 0 },
+      query: ({ submitId, stepId }) => ({
+        url: `dashboard/submits/${submitId}/steps/${stepId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: [{ type: "Steps", id: "LIST" }, "Submits"],
+    }),
     //     deleteItem: build.mutation<{ success: boolean; id: number }, number>({
     //       query(id) {
     //         return {
@@ -100,6 +116,7 @@ export const {
   useAddStepMutation,
   useGetStepQuery,
   useUpdateStepMutation,
+  useDeleteStepMutation,
   // useAddMessageMutation,
   // useGetMessagesQuery,
   // useGetSubmitsQuery,

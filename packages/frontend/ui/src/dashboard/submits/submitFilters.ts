@@ -61,7 +61,7 @@ export const getSubmitFormInputValueByUid = (
   return "";
 };
 
-/** Shown when an Anfrage has neither a current step nor an old status. */
+/** Shown when an Anfrage has no current step (e.g. a new one). */
 export const NO_CURRENT_STEP_LABEL = "Kein Schritt aktiv";
 const STEP_STATUS_COLOR = "CornflowerBlue";
 const NO_STATUS_COLOR = "#9CA3AF";
@@ -70,16 +70,16 @@ export type SubmitStatusView = {
   /** Shown as the status of the Anfrage. */
   label: string;
   color: string;
-  /** "step": the current step; "status": the older free text; "none". */
-  source: "step" | "status" | "none";
+  /** "step": the current step; "none": no current step. */
+  source: "step" | "none";
 };
 
 /**
- * The status of an Anfrage as "Alle Anfragen" and the project page show it:
+ * The status of an Anfrage as the overview and the project page show it:
  * the title of its current step (colour from the step's own status, if
- * set), else the older free-text status, else "Kein Schritt aktiv". The
- * server adds the current step as `currentStep` (only a step of this very
- * Anfrage that still exists).
+ * set), else "Kein Schritt aktiv". The server adds the current step as
+ * `currentStep` (only a step of this very Anfrage that still exists). The
+ * old free-text `status` some Anfragen still carry is ignored.
  */
 export const getSubmitStatusView = (item: any): SubmitStatusView => {
   const step = item?.currentStep;
@@ -91,15 +91,6 @@ export const getSubmitStatusView = (item: any): SubmitStatusView => {
       source: "step",
     };
   }
-  const message =
-    typeof item?.status?.message === "string" ? item.status.message.trim() : "";
-  if (message) {
-    return {
-      label: message,
-      color: item?.status?.color || NO_STATUS_COLOR,
-      source: "status",
-    };
-  }
   return {
     label: NO_CURRENT_STEP_LABEL,
     color: NO_STATUS_COLOR,
@@ -109,7 +100,7 @@ export const getSubmitStatusView = (item: any): SubmitStatusView => {
 
 /**
  * Filter key of the status as shown: Anfragen whose current steps have the
- * same title (or the same old status text) are one entry in the filter.
+ * same title are one entry in the filter.
  */
 export const getSubmitStatusFilterKey = (item: any): string =>
   JSON.stringify(["status", getSubmitStatusView(item).label]);

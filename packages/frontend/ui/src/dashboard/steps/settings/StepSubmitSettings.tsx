@@ -5,6 +5,7 @@ import { debounce } from "../../../shared/utils/debounce/Debounce";
 import StepsListSidecar from "../layout/StepsListSidecar";
 import SingleStepTabs from "../tabs/SingleStepTabs";
 import StepSettings from "./StepSettings";
+import StepDelete from "./StepDelete";
 import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 
@@ -78,6 +79,14 @@ export const StepSubmitSettings = (props: StepSubmitSettingsProps) => {
             isUpdateStepLoading={isUpdateStepLoading}
             setIsUpdateStepLoading={setIsUpdateStepLoading}
           />
+          {/* Deleting needs the same right as changing who sees the step. */}
+          {mayEdit && (
+            <StepDelete
+              submitId={params.id}
+              stepId={params.stepId}
+              title={step?.data?.step?.title}
+            />
+          )}
         </div>
       </StepsListSidecar>
     </>

@@ -73,6 +73,9 @@ const contentRightOptions = (kind: SubmitContentKind) =>
 const defaultContentRights = (kind: SubmitContentKind): string[] =>
   kind === "vaults" ? ["read", "documents"] : ["read", "messages", "documents"];
 
+/** A new member of the Anfrage itself: read and write, like invitations. */
+const DEFAULT_SUBMIT_RIGHTS = ["read", "write"];
+
 const colourStyles: StylesConfig<any, true> = {
   control: (styles) => ({ ...styles, backgroundColor: "white" }),
   option: (styles, { data, isDisabled, isFocused, isSelected }) => {
@@ -416,7 +419,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
               userUid: "default" as unknown,
               userAuthId: "",
               modifiedAt: new Date(),
-              rights: kind ? defaultContentRights(kind) : [],
+              rights: kind ? defaultContentRights(kind) : DEFAULT_SUBMIT_RIGHTS,
             } as MembersRights,
           ],
         };

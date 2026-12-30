@@ -2,6 +2,7 @@
  * The overview on /dashboard as cards: the Anfragen grouped by their status
  * (the current step) — pure, so it can be tested without React.
  */
+import { isDoneStatusLabel } from "@com.synergy/frontend-backend-dashboard/closing/doneLabel";
 import {
   SUBMIT_SOURCE_LABELS,
   submitSourceOf,
@@ -27,12 +28,8 @@ export interface StatusGroup<T> {
   submits: T[];
 }
 
-/** Step titles that mean the work is over; their group comes last. */
-const DONE_PATTERN =
-  /\b(abgeschlossen|fertig|erledigt|beendet|storniert|abgesagt|archiv)/i;
-
-export const isDoneStatusLabel = (label: string): boolean =>
-  DONE_PATTERN.test(label);
+/** The group of these step titles comes last. */
+export { isDoneStatusLabel };
 
 /** The steps of the Vorlagen in the order of the work. */
 type StepOrder = Parameters<typeof templateStepPosition>[1];

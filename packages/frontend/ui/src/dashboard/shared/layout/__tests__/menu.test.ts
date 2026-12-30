@@ -7,6 +7,7 @@ const NOBODY: MenuViewer = {
   canViewMontageCalendar: false,
   canSeePrices: false,
   canManageOffers: false,
+  canSearchUsers: false,
   canSignUpTeam: false,
 };
 const ADMIN: MenuViewer = {
@@ -15,6 +16,7 @@ const ADMIN: MenuViewer = {
   canViewMontageCalendar: true,
   canSeePrices: true,
   canManageOffers: true,
+  canSearchUsers: true,
   canSignUpTeam: false,
 };
 const OFFICE: MenuViewer = { ...ADMIN, isAdmin: false };
@@ -33,6 +35,7 @@ describe("dashboardMenu", () => {
         "Partner & Preise",
         "Förderungen",
         "Auswertung",
+        "Prüfliste",
         "Änderungsprotokoll",
         "Einstellungen",
       ],
@@ -48,6 +51,7 @@ describe("dashboardMenu", () => {
       "Partner & Preise",
       "Förderungen",
       "Auswertung",
+      "Prüfliste",
     ]);
     expect(labels(OFFICE, off)[1]).toEqual([]);
   });

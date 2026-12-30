@@ -14,6 +14,7 @@ import {
   type NamedAuditField,
   parseAuditRetention,
 } from "@com.synergy/frontend-backend-dashboard/audit";
+import { noteFailure } from "@com.synergy/frontend-backend-dashboard/closing/noteFailure";
 
 /**
  * Änderungsprotokoll for the dashboard routes. What is
@@ -122,6 +123,11 @@ async function writeEntry(
     await AuditLog.create(entry);
   } catch (error) {
     console.error("AUDIT_LOG_WRITE_FAILED", JSON.stringify(entry), error);
+    await noteFailure(
+      "auditLog",
+      error,
+      entry.submitId ? String(entry.submitId) : null
+    );
   }
 }
 

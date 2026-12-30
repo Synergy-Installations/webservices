@@ -37,6 +37,7 @@ import { withCurrentStep } from "../../_currentStep";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { isStepOfSubmit } from "@com.synergy/frontend-backend-dashboard/currentStep";
 import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
+import { DeletionRefused } from "@com.synergy/frontend-backend-dashboard/platform/deletionStep";
 import type { CustomerMailResult } from "@com.synergy/frontend-backend-dashboard/mail/stepChangeMail";
 import { leaveSubmitContent } from "../../_memberAccounts";
 
@@ -231,6 +232,10 @@ export async function DELETE(
     if (submit.deletedSubmit === 0) return notFound();
     return json({ success: true, data: submit });
   } catch (error) {
+    // Something in it has to be kept, e.g. an invoice: nothing was deleted.
+    if (error instanceof DeletionRefused) {
+      return json({ success: false, error: error.message }, 409);
+    }
     return failed(error);
   }
 }

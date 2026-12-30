@@ -16,6 +16,7 @@ export const SubmitCard = ({
   unread,
   canDelete,
   isDeleting,
+  problem = null,
   onDelete,
 }: {
   submit: any;
@@ -26,6 +27,8 @@ export const SubmitCard = ({
   unread: number;
   canDelete: boolean;
   isDeleting: boolean;
+  /** Why it could not be deleted. */
+  problem?: string | null;
   onDelete: () => void;
 }) => {
   const customerName = getSubmitFormInputValueByUid(submit, "submit-form-name");
@@ -67,6 +70,11 @@ export const SubmitCard = ({
           </button>
         )}
       </div>
+      {problem && (
+        <p role="alert" className="mt-1 text-sm text-red-700">
+          {problem}
+        </p>
+      )}
       {subtitle && (
         <p className="mt-0.5 truncate text-sm text-gray-600">{subtitle}</p>
       )}

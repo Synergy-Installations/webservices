@@ -9,6 +9,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useGetSubmitMembersQuery } from "@com.synergy/frontend-backend-dashboard/membersApi";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { Card } from "../../shared/page/Card";
 import { focusRing, linkClasses } from "../../shared/page/classes";
 import { DetailList } from "../../shared/page/DetailList";
@@ -47,7 +48,9 @@ export const SubmitOverview = ({
     isOffice,
     isCustomer,
     maySetStep,
+    role,
   } = useSubmitPage(id);
+  const { isOn } = useFeatures();
   const { data: members } = useGetSubmitMembersQuery(id);
 
   const answer = (uid: string) => getSubmitFormInputValueByUid(submit, uid);
@@ -75,6 +78,11 @@ export const SubmitOverview = ({
               currentStep={currentStep}
               isCustomer={isCustomer}
               maySetStep={maySetStep}
+              closingHref={
+                role === "office" && isOn("projectClosing")
+                  ? `/dashboard/submits/${id}/abschluss`
+                  : undefined
+              }
               className="order-1"
             />
             {isCustomer && (

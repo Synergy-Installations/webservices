@@ -13,7 +13,6 @@ import {
 import { useState } from "react";
 import { useSubmitPage } from "../submits/detail/useSubmitPage";
 import { stepDeleteError, stepDeleteQuestion } from "./stepDelete";
-import { offersAddStep } from "./stepStates";
 
 /**
  * What the list of steps and the page of one step need: the steps, which one
@@ -21,7 +20,7 @@ import { offersAddStep } from "./stepStates";
  * server checks every right itself.
  */
 export function useStepsPage(submitId: string) {
-  const { submit, isCustomer, mayEdit, maySetStep, isLoading, error } =
+  const { submit, isCustomer, maySetStep, isLoading, error } =
     useSubmitPage(submitId);
   const access = useAccess();
   const stepsQuery = useGetStepsQuery(submitId, {
@@ -33,12 +32,7 @@ export function useStepsPage(submitId: string) {
   const { data: membersData } = useGetSubmitMembersQuery(submitId);
 
   const mayCreateProjects = access.hasRight("all:*", "submit:*");
-  const mayAddStep = offersAddStep({
-    mayEdit,
-    isCustomer,
-    mayWriteAllSteps: access.hasRight("all:*", "all:steps"),
-    mayCreateProjects,
-  });
+  const mayAddStep = access.canCreateSteps(submitResponse?.data, isCustomer);
   const currentStepId = (submitResponse?.data as any)?.currentStepId;
 
   return {

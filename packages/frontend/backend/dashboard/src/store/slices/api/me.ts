@@ -8,6 +8,7 @@ import type {
   SubmitContentKind,
 } from "../../../auth/access";
 import {
+  canCreateSteps,
   canManageContentAccess,
   canManageOffers,
   canManageSubmitMembers,
@@ -125,6 +126,11 @@ export function useAccess() {
       isOwner: boolean
     ) =>
       !!ctx && !!submit && getSubmitUpdateRights(ctx, submit, isOwner).content,
+    /** May add steps; not the customer who sent the Anfrage. */
+    canCreateSteps: (
+      submit: Pick<SubmitAccessShape, "members"> | null | undefined,
+      isCustomer: boolean
+    ) => !!ctx && !!submit && canCreateSteps(ctx, submit, isCustomer),
     /** May change visibility and members of a step, chat or vault. */
     canManageContentAccess: (
       content: ContentAccessShape | null | undefined,

@@ -7,6 +7,7 @@ import Step from "@com.synergy/frontend-backend-dashboard/step";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import {
   AccessContext,
+  canCreateSteps,
   canDoInContent,
   canManageContentAccess,
   canWriteAllSubmitContent,
@@ -14,6 +15,7 @@ import {
   ContentAccessShape,
   ContentAction,
   creatorContentRights,
+  isSubmitOwner,
   MemberAccessShape,
   SubmitAccessShape,
   SubmitContentKind,
@@ -323,8 +325,21 @@ async function nextOrder(model: Model<any>, submitId: string): Promise<number> {
   return Math.floor(last?.order ?? 0) + 1;
 }
 
+/** 403 text for the customer and members without "Schreiben". */
+export const NO_STEP_RIGHT =
+  "Schritte legt das Büro an. Dafür fehlt Ihnen bei dieser Anfrage das Recht.";
+
+/** `canCreateSteps`; looks up the e-mail addresses only if they matter. */
+async function mayCreateSteps(gate: SubmitWriteGate): Promise<boolean> {
+  const isCustomer =
+    !canWriteAllSubmitContent(gate.ctx, "steps") &&
+    (await isSubmitOwner(gate.submit, gate.getEmailAddresses));
+  return canCreateSteps(gate.ctx, gate.submit, isCustomer);
+}
+
 /**
- * POST for a new step, chat or vault: needs `canWriteSubmit`; only title,
+ * POST for a new step (`canCreateSteps`), chat or vault (`canWriteSubmit`;
+ * nobody but admins gives it to other people right away); only title,
  * text, position (and a step's status) come from the body.
  */
 export async function createSubmitContent(
@@ -338,7 +353,11 @@ export async function createSubmitContent(
   if ("error" in gate) return gate.error;
 
   try {
-    if (!(await gate.mayWriteSubmit(part))) return forbidden();
+    if (part === "steps") {
+      if (!(await mayCreateSteps(gate))) return forbidden(NO_STEP_RIGHT);
+    } else if (!(await gate.mayWriteSubmit(part))) {
+      return forbidden();
+    }
 
     const body = await readJsonBody(req);
     // Chats and vaults may hang below a step of this Submit; steps may not.

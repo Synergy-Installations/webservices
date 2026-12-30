@@ -554,6 +554,26 @@ export async function canWriteSubmit(
   return isSubmitOwner(submit, getEmailAddresses);
 }
 
+/**
+ * May add steps to this Submit: admins (and the old "all:steps"), members
+ * with "Schreiben", and "Projekte anlegen" who may write in it. Not the
+ * customer who sent it, also not as a member (every customer is one): the
+ * steps are planned by the office. The customer still starts chats and
+ * vaults of their own (canWriteSubmit).
+ */
+export function canCreateSteps(
+  ctx: Pick<AccessContext, "userId" | "dbUserId" | "accessRights">,
+  submit: Pick<SubmitAccessShape, "members">,
+  /** The customer who sent the Submit (isSubmitOwner). */
+  isCustomer: boolean
+): boolean {
+  if (canWriteAllSubmitContent(ctx, "steps")) return true;
+  const mayWrite = memberRightsFor(submit.members, ctx).includes("write");
+  return canCreateProjects(ctx)
+    ? mayWrite || isCustomer
+    : mayWrite && !isCustomer;
+}
+
 /** What a user does in a step, chat or vault (see contentCapabilities). */
 export type ContentAction = "messages" | "documents" | "edit";
 

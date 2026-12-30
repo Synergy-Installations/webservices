@@ -345,6 +345,10 @@ export interface IcsExportEvent {
   description?: string;
   url?: string;
   updatedAt?: Date;
+  /** For files sent by mail: a higher number replaces the entry. */
+  sequence?: number;
+  isCancelled?: boolean;
+  organizer?: { name: string; email: string };
 }
 
 function escapeText(value: string): string {
@@ -373,7 +377,8 @@ const icsStamp = (d: Date) =>
 
 export function buildIcs(
   calendarName: string,
-  events: IcsExportEvent[]
+  events: IcsExportEvent[],
+  method: "PUBLISH" | "CANCEL" = "PUBLISH"
 ): string {
   const now = new Date();
   const lines = [
@@ -381,7 +386,7 @@ export function buildIcs(
     "VERSION:2.0",
     "PRODID:-//Synergie Montagen//Montagekalender//DE",
     "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
+    `METHOD:${method}`,
     `X-WR-CALNAME:${escapeText(calendarName)}`,
     `X-WR-TIMEZONE:${TZ}`,
     "REFRESH-INTERVAL;VALUE=DURATION:PT1H",
@@ -402,6 +407,15 @@ export function buildIcs(
     if (ev.location) lines.push(`LOCATION:${escapeText(ev.location)}`);
     if (ev.description) lines.push(`DESCRIPTION:${escapeText(ev.description)}`);
     if (ev.url) lines.push(`URL:${ev.url}`);
+    if (ev.sequence !== undefined) lines.push(`SEQUENCE:${ev.sequence}`);
+    if (ev.isCancelled !== undefined) {
+      lines.push(`STATUS:${ev.isCancelled ? "CANCELLED" : "CONFIRMED"}`);
+    }
+    if (ev.organizer) {
+      lines.push(
+        `ORGANIZER;CN="${ev.organizer.name.replace(/"/g, "")}":mailto:${ev.organizer.email}`
+      );
+    }
     lines.push("TRANSP:OPAQUE", "END:VEVENT");
   }
   lines.push("END:VCALENDAR");

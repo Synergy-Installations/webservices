@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { extractSubmitFields } from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
+import {
+  extractSubmitFields,
+  extractWorkFacts,
+  isPowerMissing,
+} from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
 import {
   extractRequirements,
+  labelsForCustomer,
   PublicTeam,
   TeamAssignment,
 } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
@@ -33,6 +38,8 @@ interface DurationRule {
 interface Explain {
   kWp: number;
   durationDays: number;
+  /** Roof, height, Speicher or Wallbox make it longer. */
+  hasExtraWork: boolean;
   durationPerTeam: number;
   durationRules: DurationRule[];
   bufferDays: number;
@@ -74,9 +81,18 @@ export function MontageDatePickerForm({
 
   // kWp + components from the customer's own funnel answers (advisory; the
   // booking re-derives them server-side from the saved Submit).
-  const { kWp, components, requirements } = useMemo(() => {
+  const { kWp, components, requirements, work } = useMemo(() => {
     const f = extractSubmitFields({ data: questionElements });
+    const { roofTypes, tilt, height } = extractWorkFacts({
+      data: questionElements,
+    });
     return {
+      // Steep roofs and high buildings may take longer.
+      work: {
+        ...(roofTypes.length ? { roofs: roofTypes.join(",") } : {}),
+        ...(tilt !== null ? { tilt: String(tilt) } : {}),
+        ...(height !== null ? { height: String(height) } : {}),
+      },
       kWp: f.kWp,
       components: f.components,
       requirements: extractRequirements(questionElements).keys,
@@ -111,6 +127,7 @@ export function MontageDatePickerForm({
       kWp: String(kWp),
       components: components.join(","),
       requirements: requirements.join(","),
+      ...work,
       ...(teamId ? { teamId } : {}),
     });
     fetch(`/api/funnel/montage/availability?${params.toString()}`)
@@ -134,7 +151,13 @@ export function MontageDatePickerForm({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kWp, components.join(","), requirements.join(","), teamId]);
+  }, [
+    kWp,
+    components.join(","),
+    requirements.join(","),
+    JSON.stringify(work),
+    teamId,
+  ]);
 
   const chosen = selected.montageStartDate as string | undefined;
   const chosenSlot = chosen
@@ -163,7 +186,7 @@ export function MontageDatePickerForm({
       // Human-readable "wer macht was" for the confirmation e-mail.
       montageAssignments: (slot.assignments ?? []).map((a) => ({
         team: teams.find((t) => t._id === a.teamId)?.name ?? "",
-        components: a.capabilities.map(capLabel),
+        components: labelsForCustomer(a.capabilities.map(capLabel)),
       })),
     });
 
@@ -196,7 +219,7 @@ export function MontageDatePickerForm({
       {!loading && !error && slots.length === 0 && (
         <p className="text-sm text-gray-500">
           {uncoverable.length > 0
-            ? `Für ${uncoverable.map(capLabel).join(", ")} ist derzeit kein Montageteam online buchbar. `
+            ? `Für ${labelsForCustomer(uncoverable.map(capLabel)).join(", ")} ist derzeit kein Montageteam online buchbar. `
             : teamId
               ? "Mit dem gewählten Montageteam ist derzeit kein Termin frei – wählen Sie „Automatisch“ für mehr Termine. "
               : "Derzeit sind keine Montagetermine verfügbar. "}
@@ -224,6 +247,7 @@ export function MontageDatePickerForm({
               assignments={chosenSlot.assignments ?? []}
               teams={teams}
               uncovered={chosenSlot.uncovered}
+              forCustomer
             />
           </div>
         </div>
@@ -235,9 +259,23 @@ export function MontageDatePickerForm({
             So berechnet sich Ihr Termin
           </p>
           <p>
-            <span className="font-medium text-gray-800">Dauer:</span> Ihre
-            Anlage hat <strong>{explain.kWp} kWp</strong> → voraussichtlich{" "}
-            <strong>{explain.durationDays} Arbeitstage</strong>
+            <span className="font-medium text-gray-800">Dauer:</span>{" "}
+            {isPowerMissing(explain.kWp) ? (
+              "Die Leistung Ihrer Anlage fehlt noch, deshalb nur geschätzt "
+            ) : (
+              <>
+                Ihre Anlage hat{" "}
+                <strong>{explain.kWp.toLocaleString("de-AT")} kWp</strong> →
+                voraussichtlich{" "}
+              </>
+            )}
+            <strong>
+              {explain.durationDays}{" "}
+              {explain.durationDays === 1 ? "Arbeitstag" : "Arbeitstage"}
+            </strong>
+            {explain.hasExtraWork
+              ? " mit dem Mehraufwand an Ihrem Gebäude"
+              : ""}
             {explain.bufferDays > 0
               ? ` (inkl. ${explain.bufferDays} Puffertag${explain.bufferDays > 1 ? "e" : ""})`
               : ""}

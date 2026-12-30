@@ -2,7 +2,10 @@ import { NextRequest } from "next/server";
 import { isValidObjectId } from "mongoose";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { canBookSubmit } from "@com.synergy/frontend-backend-dashboard/access";
-import { extractSubmitFields } from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
+import {
+  extractSubmitFields,
+  extractWorkFacts,
+} from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
 import {
   extractRequirements,
   teamsForRequirements,
@@ -16,6 +19,11 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/montageAvailability";
 import { leadTimeWeeks } from "@com.synergy/frontend-backend-dashboard/montageRules";
 import { getConfig } from "@com.synergy/frontend-backend-dashboard/montageConfig";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import {
+  durationOptions,
+  durationParts,
+} from "@com.synergy/frontend-backend-dashboard/scheduling/duration";
 import { requireUser, getClerkEmailAddresses, json } from "../../../../_auth";
 import { requireFeature } from "../../../../_features";
 
@@ -60,6 +68,15 @@ export async function GET(
       components: fields.components,
       requirements: requirements.keys,
       preferredTeamId,
+      movingSubmitId: params.id,
+      effort: (await isFeatureOn("complexityDuration"))
+        ? {
+            parts: durationParts(
+              durationOptions(extractWorkFacts(submit), cfg.surcharges)
+            ),
+            fixedDays: null,
+          }
+        : null,
     }),
     loadCandidateTeams(undefined, undefined, "capability"),
   ]);

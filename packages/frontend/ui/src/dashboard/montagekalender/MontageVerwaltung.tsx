@@ -23,9 +23,12 @@ import {
   useCapabilityCatalog,
   useCapabilityLabel,
 } from "../../shared/montage/TeamAssignmentList";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { AskFirst } from "../calendar/AskFirst";
+import { EquipmentTab } from "../calendar/EquipmentTab";
 import { UserRights } from "./UserRights";
 
-type Tab = "antraege" | "teams" | "benutzer";
+type Tab = "antraege" | "teams" | "geraete" | "benutzer";
 
 /**
  * /dashboard/montagekalender/verwaltung — admin area for Montageteams:
@@ -35,6 +38,7 @@ type Tab = "antraege" | "teams" | "benutzer";
 export const MontageVerwaltung = () => {
   const { isLoading, isAdmin, isMontageAdmin } = useAccess();
   const [tab, setTab] = useState<Tab>("antraege");
+  const { isOn } = useFeatures();
   const { data: pendingRes } = useGetApplicationsQuery(
     { status: "pending" },
     { skip: !isMontageAdmin }
@@ -79,6 +83,14 @@ export const MontageVerwaltung = () => {
         <TabButton active={tab === "teams"} onClick={() => setTab("teams")}>
           Teams
         </TabButton>
+        {isOn("equipment") && (
+          <TabButton
+            active={tab === "geraete"}
+            onClick={() => setTab("geraete")}
+          >
+            Geräte
+          </TabButton>
+        )}
         {isAdmin && (
           <TabButton
             active={tab === "benutzer"}
@@ -91,6 +103,7 @@ export const MontageVerwaltung = () => {
 
       {tab === "antraege" && <ApplicationsTab />}
       {tab === "teams" && <TeamsTab />}
+      {tab === "geraete" && isOn("equipment") && <EquipmentTab />}
       {tab === "benutzer" && isAdmin && <UsersTab />}
     </div>
   );
@@ -438,26 +451,23 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
         )}
         <ul className="flex flex-col gap-1">
           {members.map((u) => (
-            <li key={u._id} className="flex items-center justify-between gap-2">
+            <li
+              key={u._id}
+              className="flex flex-wrap items-center justify-between gap-2"
+            >
               <span>
                 {displayName(u)}{" "}
                 <span className="text-gray-400">{u.emailAddress}</span>
               </span>
-              <button
-                type="button"
+              <AskFirst
                 disabled={updatingUser}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `${displayName(u)} aus „${team.name}“ entfernen?`
-                    )
-                  )
-                    updateUser({ id: u._id, montageTeamId: null });
-                }}
+                question={`Aus „${team.name}“ entfernen?`}
+                yes="Ja, entfernen"
+                onYes={() => updateUser({ id: u._id, montageTeamId: null })}
                 className="inline-flex items-center gap-1 text-red-600 hover:underline"
               >
                 <UserMinus className="h-4 w-4" /> entfernen
-              </button>
+              </AskFirst>
             </li>
           ))}
         </ul>

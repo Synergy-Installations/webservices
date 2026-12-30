@@ -18,17 +18,18 @@ export const durationDaysPerTeam = (
 
 /**
  * Calendar span (in working days) for a job. Two teams halve the span
- * (ceil(perTeam / teamCount)) when `twoTeamHalving` is enabled.
+ * (ceil(perTeam / teamCount)) when `twoTeamHalving` is enabled. `extraDays`
+ * (halves count) is what difficult work adds for one team, see duration.ts;
+ * the calendar plans whole days.
  */
 export const calendarDays = (
   kWp: number,
   teamCount: number,
-  cfg: MontageConfig
+  cfg: MontageConfig,
+  extraDays = 0
 ): number => {
-  const perTeam = durationDaysPerTeam(kWp, cfg);
-  const span = cfg.twoTeamHalving
-    ? Math.ceil(perTeam / teamCount)
-    : perTeam;
+  const perTeam = durationDaysPerTeam(kWp, cfg) + extraDays;
+  const span = Math.ceil(cfg.twoTeamHalving ? perTeam / teamCount : perTeam);
   return span + (cfg.bufferDays ?? 0);
 };
 

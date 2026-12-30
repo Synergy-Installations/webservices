@@ -2,7 +2,9 @@ import mongoose from "mongoose";
 import Team from "../db/models/team";
 import TeamDayOccupancy from "../db/models/teamDayOccupancy";
 import { getConfig, MontageConfig } from "./config";
-import { calendarDays, leadTimeWeeks } from "./rules";
+import { leadTimeWeeks } from "./rules";
+import { stillTaken } from "./bookingState";
+import { plannedDays, WorkEffort } from "./duration";
 import {
   addDays,
   collectFreeWorkingDays,
@@ -47,6 +49,10 @@ export interface TeamMatch {
 export interface AvailabilityInput extends TeamMatch {
   kWp: number;
   components?: string[];
+  /** „Dauer nach Aufwand“, see duration.ts. */
+  effort?: WorkEffort | null;
+  /** The days of this Anfrage count as free: it is being moved. */
+  movingSubmitId?: string | null;
 }
 
 export type MatchMode = "explicit" | "capability" | "legacy";
@@ -286,7 +292,7 @@ export async function findAvailableStartDates(
   const { kWp, components = [], teamIds } = input;
   const mode = matchMode(input);
   const cfg = await getConfig();
-  const span = calendarDays(kWp, spanTeamCount(input), cfg);
+  const span = plannedDays(kWp, spanTeamCount(input), cfg, input.effort);
   const teams = await loadCandidateTeams(teamIds, undefined, mode);
   if (teams.length === 0) return [];
 
@@ -300,6 +306,12 @@ export async function findAvailableStartDates(
   // starts near `limit` and extends past it still sees any trailing occupancy.
   const occ = await TeamDayOccupancy.find({
     dateKey: { $gte: startFrom, $lte: addDays(limit, span * 3 + 7) },
+    ...stillTaken(),
+    ...(input.movingSubmitId
+      ? {
+          inquiryId: { $ne: new mongoose.Types.ObjectId(input.movingSubmitId) },
+        }
+      : {}),
   })
     .select({ teamId: 1, dateKey: 1 })
     .lean();

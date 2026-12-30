@@ -13,6 +13,7 @@
     "./orders/*": "./src/orders/*.ts",
     "./documents/*": "./src/documents/*.ts",
     "./calendar/*": "./src/calendar/*.ts",
+    "./scheduling/*": "./src/scheduling/*.ts",
     "./messages/*": "./src/messages/*.ts",
     "./closing/*": "./src/closing/*.ts",
     "./adviser/*": "./src/adviser/*.ts",

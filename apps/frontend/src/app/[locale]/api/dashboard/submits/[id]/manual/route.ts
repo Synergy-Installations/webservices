@@ -144,7 +144,7 @@ export async function PUT(
     if (!isSaved) return notFound();
 
     await Booking.updateMany(
-      { inquiryId: submitId, status: "confirmed" },
+      { inquiryId: submitId, status: { $in: ["confirmed", "reserved"] } },
       {
         $set: {
           ...bookingContact({ ...stored, ...update, emailAddress }),

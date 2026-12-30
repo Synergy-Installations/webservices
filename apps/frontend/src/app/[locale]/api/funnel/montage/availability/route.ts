@@ -14,9 +14,15 @@ import { isValidObjectId } from "mongoose";
 import {
   leadTimeWeeks,
   durationDaysPerTeam,
-  calendarDays,
 } from "@com.synergy/frontend-backend-dashboard/montageRules";
 import { getConfig } from "@com.synergy/frontend-backend-dashboard/montageConfig";
+import { workFromNames } from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
+import { readNumber } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import {
+  durationOptions,
+  durationParts,
+  plannedDays,
+} from "@com.synergy/frontend-backend-dashboard/scheduling/duration";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 
 /** Items that push a job onto the longer lead time (mirrors rules.ts). */
@@ -69,12 +75,29 @@ export async function GET(req: NextRequest) {
     teamIdParam && isValidObjectId(teamIdParam) ? teamIdParam : null;
 
   const cfg = await getConfig();
+  const effort = (await isFeatureOn("complexityDuration"))
+    ? {
+        parts: durationParts(
+          durationOptions(
+            {
+              roofTypes: (searchParams.get("roofs") ?? "").split(","),
+              tilt: readNumber(searchParams.get("tilt")),
+              height: readNumber(searchParams.get("height")),
+              ...workFromNames([...components, ...requirements]),
+            },
+            cfg.surcharges
+          )
+        ),
+        fixedDays: null,
+      }
+    : null;
   const [slots, capableTeams] = await Promise.all([
     findAvailableStartDates({
       kWp,
       components,
       requirements,
       preferredTeamId,
+      effort,
     }),
     loadCandidateTeams(undefined, undefined, "capability"),
   ]);
@@ -96,7 +119,8 @@ export async function GET(req: NextRequest) {
       // picker can explain the Regelwerk to the customer.
       explain: {
         kWp,
-        durationDays: calendarDays(kWp, 1, cfg),
+        durationDays: plannedDays(kWp, 1, cfg, effort),
+        hasExtraWork: !!effort?.parts.length,
         durationPerTeam: durationDaysPerTeam(kWp, cfg),
         durationRules: cfg.durationRules,
         bufferDays: cfg.bufferDays ?? 0,

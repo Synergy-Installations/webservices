@@ -10,10 +10,25 @@ export interface CalendarBlock {
   reason?: string;
 }
 
+/** As it arrives in the browser. */
+export type CalendarBooking = Omit<BookingInterface, "teamResponses"> & {
+  teamResponses?: {
+    teamId: string;
+    status: "pending" | "accepted" | "declined";
+    reason?: string;
+  }[];
+  /** May open the Anfrage behind it. */
+  canOpenSubmit?: boolean;
+  /** A Monteur reserved it and may give it up. */
+  mayRelease?: boolean;
+};
+
 export interface CalendarData {
   teams: TeamInterface[];
-  bookings: BookingInterface[];
+  bookings: CalendarBooking[];
   blocks: CalendarBlock[];
+  /** Geräte of these bookings. */
+  equipment?: { _id: string; name: string; color: string }[];
 }
 
 type CalendarResponse = { success: boolean; data: CalendarData };

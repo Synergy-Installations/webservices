@@ -13,23 +13,22 @@ export const CALENDAR_FEATURES = defineFeatures({
   bookingMails: {
     name: "E-Mails zum Montagetermin",
     description:
-      "Kunde, Montageteam und Büro bekommen eine E-Mail, wenn ein Termin gebucht oder verschoben wird.",
+      "Kunde, Montageteam und Büro bekommen eine E-Mail mit Kalenderdatei, wenn ein Termin gebucht, verschoben oder abgesagt wird.",
     startsOn: true,
     knownTo: "office",
     effects: ["customers", "mails"],
   },
   bookingHold: {
-    name: "Termin vormerken",
+    name: "Termin reservieren",
     description:
-      "Ein Termin ist zuerst nur vorgemerkt. Bestätigt ihn niemand, wird er wieder frei.",
+      "Büro oder Montageteam halten Tage frei, bis der Kunde beauftragt. Kommt kein Auftrag, werden sie von selbst wieder frei.",
     startsOn: false,
     knownTo: "everyone",
     effects: ["customers", "mails"],
-    inProgress: true,
     fields: {
       holdDays: {
         type: "number",
-        label: "Vorgemerkt für",
+        label: "Reserviert für",
         unit: "Tage",
         min: 1,
         max: 60,
@@ -47,30 +46,28 @@ export const CALENDAR_FEATURES = defineFeatures({
     check: ({ holdDays, reminderDaysBefore }) =>
       reminderDaysBefore < holdDays
         ? null
-        : "Die Erinnerung muss kürzer sein als die Vormerkung.",
+        : "Die Erinnerung muss kürzer sein als die Reservierung.",
   },
   teamConfirmation: {
     name: "Montageteam bestätigt den Termin",
-    description: "Das Team sagt zu oder ab, das Büro sieht den Stand.",
+    description:
+      "Das Team sagt zu oder ab. Bei einer Absage bekommt das Büro eine E-Mail mit freien Teams.",
     startsOn: false,
     knownTo: "crew",
     effects: ["mails"],
-    inProgress: true,
   },
   equipment: {
     name: "Geräte und Fahrzeuge",
     description:
-      "Zum Termin einteilen, was gebraucht wird, und sehen, was schon vergeben ist.",
+      "Gerüst, Leiterlift, Kran oder Anhänger zum Termin einteilen, jedes Gerät einmal am Tag. Die Liste steht bei „Teams & Anträge“.",
     startsOn: false,
     knownTo: "crew",
-    inProgress: true,
   },
   complexityDuration: {
     name: "Dauer nach Aufwand",
     description:
-      "Steile Dächer, hohe Gebäude und lange Kabelwege verlängern die geplante Montage.",
+      "Dachart, Steildach, hohes Gebäude, erschwerte Verlegung, Speicher, Wallbox und Demontage verlängern die geplante Montage. Die Zuschläge stehen bei „Montagekalender“.",
     startsOn: false,
     knownTo: "office",
-    inProgress: true,
   },
 });

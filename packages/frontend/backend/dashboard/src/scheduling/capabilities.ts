@@ -81,7 +81,7 @@ export function isCapabilityForm(form: any, formKey?: string): boolean {
 }
 
 /** Stable option uid, whether raw config or funnel state. */
-function optionUid(form: any, optionKey: string): string {
+export function optionUid(form: any, optionKey: string): string {
   const option = form?.options?.[optionKey];
   const uid = typeof option?.uid === "string" && option.uid ? option.uid : null;
   return uid ?? (option ? optionKey : stripSuffix(optionKey));
@@ -119,6 +119,16 @@ function disambiguate(
         : e.title;
   }
   return out;
+}
+
+/**
+ * For customers „Speicher (Komponenten)“ and „Speicher (Dienstleistungen)“
+ * are one „Speicher“: which question it came from only matters to the office.
+ */
+export function labelsForCustomer(labels: readonly string[]): string[] {
+  const groups = Object.values(CAPABILITY_GROUP_TITLES).join("|");
+  const suffix = new RegExp(` \\((${groups})\\)$`);
+  return Array.from(new Set(labels.map((label) => label.replace(suffix, ""))));
 }
 
 export interface Requirements {

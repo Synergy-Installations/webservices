@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useMessages } from "next-intl";
 import {
   capabilityCatalog,
+  labelsForCustomer,
   CapabilityOption,
 } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 
@@ -85,14 +86,19 @@ export function TeamAssignmentList({
   uncovered = [],
   highlightTeamId,
   title = "Wer macht was",
+  forCustomer = false,
 }: {
   assignments: AssignmentLike[];
   teams: TeamLike[];
   uncovered?: string[];
   highlightTeamId?: string | null;
   title?: string | null;
+  /** One „Speicher“, whichever question it came from. */
+  forCustomer?: boolean;
 }) {
   const label = useCapabilityLabel();
+  const shown = (labels: string[]) =>
+    forCustomer ? labelsForCustomer(labels) : labels;
   const teamById = new Map(teams.map((t) => [String(t._id), t]));
   if (assignments.length === 0 && uncovered.length === 0) return null;
 
@@ -107,9 +113,9 @@ export function TeamAssignmentList({
         {assignments.map((a) => {
           const team = teamById.get(String(a.teamId));
           const own = highlightTeamId === String(a.teamId);
-          const labels = a.labels?.length
-            ? a.labels
-            : a.capabilities.map(label);
+          const labels = shown(
+            a.labels?.length ? a.labels : a.capabilities.map(label)
+          );
           return (
             <li
               key={String(a.teamId)}
@@ -138,7 +144,7 @@ export function TeamAssignmentList({
       </ul>
       {uncovered.length > 0 && (
         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          Noch kein Team für: {uncovered.map(label).join(", ")}
+          Noch kein Team für: {shown(uncovered.map(label)).join(", ")}
         </p>
       )}
     </div>
@@ -178,7 +184,10 @@ export function TeamPreferenceSelect({
         <option value="">Automatisch – passendes Team wird gewählt</option>
         {teams.map((t) => (
           <option key={t._id} value={String(t._id)}>
-            {t.name} – {relevant(t.capabilities).map(capLabel).join(", ")}
+            {t.name} –{" "}
+            {labelsForCustomer(relevant(t.capabilities).map(capLabel)).join(
+              ", "
+            )}
           </option>
         ))}
       </select>

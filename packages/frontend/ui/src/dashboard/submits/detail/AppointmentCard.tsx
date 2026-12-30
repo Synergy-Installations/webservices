@@ -5,6 +5,8 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { useGetSubmitBookingQuery } from "@com.synergy/frontend-backend-dashboard/bookingApi";
 import { Card } from "../../shared/page/Card";
 import { linkClasses } from "../../shared/page/classes";
+import { StatusBadge } from "../../shared/page/StatusBadge";
+import { reservedLabel } from "../../calendar/bookingTexts";
 import { periodLabel } from "../answers/readAnswers";
 
 /** The Montagetermin, if there is one. */
@@ -39,9 +41,14 @@ export const AppointmentCard = ({
           Der Termin konnte nicht geladen werden.
         </p>
       ) : booking ? (
-        <p className="text-lg font-semibold text-gray-900">
-          {periodLabel(booking.startDate, booking.endDate)}
-        </p>
+        <>
+          <p className="text-lg font-semibold text-gray-900">
+            {periodLabel(booking.startDate, booking.endDate)}
+          </p>
+          {reservedLabel(booking) && (
+            <StatusBadge tone="warning">{reservedLabel(booking)}</StatusBadge>
+          )}
+        </>
       ) : (
         <p className="text-gray-700">Noch kein Termin geplant.</p>
       )}

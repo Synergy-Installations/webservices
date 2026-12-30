@@ -17,9 +17,7 @@ export interface DueText {
 export const dueText = (step: any): DueText | null => {
   const today = todayInVienna();
   const text = dueLabel(step?.dueDate, today);
-  return text
-    ? { text, isOverdue: dueState(step, today) === "overdue" }
-    : null;
+  return text ? { text, isOverdue: dueState(step, today) === "overdue" } : null;
 };
 
 /**

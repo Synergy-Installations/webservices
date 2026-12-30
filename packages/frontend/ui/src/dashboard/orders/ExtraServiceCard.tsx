@@ -103,9 +103,9 @@ export const ExtraServiceCard = ({
           storageZone={storageZone}
           isSaving={changing.isLoading}
           onClose={() => setMode(null)}
-          onSave={(
-            input: Typed<ExtraServiceInput> & { photos: ExtraPhotos }
-          ) => save(input)}
+          onSave={(input: Typed<ExtraServiceInput> & { photos: ExtraPhotos }) =>
+            save(input)
+          }
         />
         {problem && (
           <p role="alert" className="mt-2 text-sm text-red-700">

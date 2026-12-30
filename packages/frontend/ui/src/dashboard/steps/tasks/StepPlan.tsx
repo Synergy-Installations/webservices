@@ -149,9 +149,7 @@ export const StepPlan = ({
         </span>
         {due && (
           <span
-            className={
-              isLate ? "font-semibold text-red-700" : "text-gray-700"
-            }
+            className={isLate ? "font-semibold text-red-700" : "text-gray-700"}
           >
             {due}
           </span>

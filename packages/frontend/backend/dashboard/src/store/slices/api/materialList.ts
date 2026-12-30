@@ -60,7 +60,9 @@ export const materialListApi = api.injectEndpoints({
     return {
       getMaterialList: build.query<Answer, string>({
         extraOptions: { maxRetries: 1 },
-        query: (submitId) => ({ url: `dashboard/submits/${submitId}/material` }),
+        query: (submitId) => ({
+          url: `dashboard/submits/${submitId}/material`,
+        }),
         providesTags: (_result, _error, submitId) => [
           { type: "MaterialLists", id: submitId },
         ],

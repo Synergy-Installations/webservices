@@ -27,7 +27,9 @@ async function open(req: NextRequest, key: string) {
   if (off) return { error: off };
   const templates = await readTemplates();
   const template = templates.find((entry) => entry.key === key);
-  return template ? { ctx: gate.ctx, templates, template } : { error: notFound() };
+  return template
+    ? { ctx: gate.ctx, templates, template }
+    : { error: notFound() };
 }
 
 /**

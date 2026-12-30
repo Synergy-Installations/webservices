@@ -118,8 +118,11 @@ describe("the daily reminder", () => {
     expect(mail.text).toContain("Und 3 weitere im Dashboard.");
     expect(mail.text).toContain("https://example.com/s/0");
     expect(
-      stepReminderMail({ name: "", items: items.slice(5, 6), dashboardUrl: "https://example.com" })
-        .subject
+      stepReminderMail({
+        name: "",
+        items: items.slice(5, 6),
+        dashboardUrl: "https://example.com",
+      }).subject
     ).toBe("1 Schritt zu erledigen");
   });
 });

@@ -2,9 +2,7 @@ import {
   knownDealers,
   readMaterialList,
 } from "@com.synergy/frontend-backend-dashboard/material/materialListStore";
-import {
-  newOfferLines,
-} from "@com.synergy/frontend-backend-dashboard/material/materialStatus";
+import { newOfferLines } from "@com.synergy/frontend-backend-dashboard/material/materialStatus";
 import { offerLines } from "@com.synergy/frontend-backend-dashboard/material/offerLines";
 import { omitFields } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { json } from "../../../_auth";

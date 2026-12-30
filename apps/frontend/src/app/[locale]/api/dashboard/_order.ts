@@ -9,11 +9,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/access";
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import { requireFeature } from "./_features";
-import {
-  forbidden,
-  openSubmitForWrite,
-  SubmitWriteGate,
-} from "./_submitWrite";
+import { forbidden, openSubmitForWrite, SubmitWriteGate } from "./_submitWrite";
 
 export interface OrderGate extends SubmitWriteGate {
   role: OrderRole;

@@ -8,12 +8,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/templates/templateStore";
 import { json, requireAdmin, requireUser } from "../_auth";
 import { requireFeature } from "../_features";
-import {
-  badRequest,
-  failed,
-  forbidden,
-  readJsonBody,
-} from "../_submitWrite";
+import { badRequest, failed, forbidden, readJsonBody } from "../_submitWrite";
 import { recordTemplate } from "./_templates";
 
 /** The Vorlagen to choose from, for who may create steps with them. */

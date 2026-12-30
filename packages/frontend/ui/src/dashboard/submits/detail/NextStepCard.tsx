@@ -108,9 +108,7 @@ export const NextStepCard = ({
               <dt className="font-semibold text-gray-900">
                 Muss ich etwas tun?
               </dt>
-              <dd className="text-base text-gray-700">
-                {stepText.customer}
-              </dd>
+              <dd className="text-base text-gray-700">{stepText.customer}</dd>
             </div>
           )}
           {!progress.isDone && (

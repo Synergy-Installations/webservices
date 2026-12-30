@@ -159,7 +159,8 @@ function guessColumns(
   });
   const name = best([quantity, unit], (index) =>
     rows.reduce(
-      (sum, row) => sum + (/[a-zäöü]/i.test(row[index] ?? "") ? row[index].length : 0),
+      (sum, row) =>
+        sum + (/[a-zäöü]/i.test(row[index] ?? "") ? row[index].length : 0),
       0
     )
   );

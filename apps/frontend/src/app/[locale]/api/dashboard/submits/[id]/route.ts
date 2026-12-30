@@ -29,7 +29,10 @@ import {
   readJsonBody,
 } from "../../_submitWrite";
 import { setWithAudit } from "../../_audit";
-import { asksForCustomerMail, mailCustomerAboutStep } from "../../_customerMail";
+import {
+  asksForCustomerMail,
+  mailCustomerAboutStep,
+} from "../../_customerMail";
 import { withCurrentStep } from "../../_currentStep";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { isStepOfSubmit } from "@com.synergy/frontend-backend-dashboard/currentStep";

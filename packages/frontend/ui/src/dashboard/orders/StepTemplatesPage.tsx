@@ -51,10 +51,7 @@ const TemplateCard = ({
         {template.origin === "changed" && <StatusBadge>Geändert</StatusBadge>}
       </div>
       <p className="mt-1 text-sm text-gray-600">
-        {[
-          count === 1 ? "1 Schritt" : `${count} Schritte`,
-          template.description,
-        ]
+        {[count === 1 ? "1 Schritt" : `${count} Schritte`, template.description]
           .filter(Boolean)
           .join(" · ")}
       </p>

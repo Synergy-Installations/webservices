@@ -60,9 +60,7 @@ const Material = ({ submitId }: { submitId: string }) => {
   const missing = lines.filter((line) => !isHere(line)).length;
   const shown = showOpen ? lines.filter((line) => !isHere(line)) : lines;
   const save = async (
-    input:
-      | { lines: MaterialInput[]; origin?: "pasted" }
-      | { fromOffer: true }
+    input: { lines: MaterialInput[]; origin?: "pasted" } | { fromOffer: true }
   ): Promise<boolean> => {
     setProblem(null);
     const result = await add({ submitId, ...input });
@@ -128,11 +126,7 @@ const Material = ({ submitId }: { submitId: string }) => {
 
       <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
         {lines.length === 0 && mode === null ? (
-          <EmptyState
-            icon={Boxes}
-            title="Noch kein Material"
-            action={buttons}
-          >
+          <EmptyState icon={Boxes} title="Noch kein Material" action={buttons}>
             {mayManage
               ? "Hier steht, was für dieses Projekt gebraucht wird und wo es liegt."
               : "Sobald das Büro etwas einträgt, sehen Sie es hier."}
@@ -175,7 +169,9 @@ const Material = ({ submitId }: { submitId: string }) => {
           onClose={() => setMode(null)}
         />
       )}
-      {lines.length > 0 && <div className="flex sm:justify-start">{buttons}</div>}
+      {lines.length > 0 && (
+        <div className="flex sm:justify-start">{buttons}</div>
+      )}
     </div>
   );
 };

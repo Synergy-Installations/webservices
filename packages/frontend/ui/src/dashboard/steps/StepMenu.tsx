@@ -46,10 +46,12 @@ export const StepMenu = ({
   isDeleting = false,
 }: StepMenuProps) => {
   const places = move
-    ? ([
-        ["up", "Nach oben", ArrowUp, canMoveUp],
-        ["down", "Nach unten", ArrowDown, canMoveDown],
-      ] as const).filter(([, , , isPossible]) => isPossible)
+    ? (
+        [
+          ["up", "Nach oben", ArrowUp, canMoveUp],
+          ["down", "Nach unten", ArrowDown, canMoveDown],
+        ] as const
+      ).filter(([, , , isPossible]) => isPossible)
     : [];
   if (!change && !onDelete && !places.length) return null;
   return (

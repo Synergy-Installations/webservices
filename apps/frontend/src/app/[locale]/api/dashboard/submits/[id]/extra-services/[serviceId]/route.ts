@@ -49,7 +49,11 @@ async function open(req: NextRequest, { params }: Params) {
   if (!service || (gate.role === "customer" && !service.sharedAt)) {
     return { error: notFound() };
   }
-  return { gate, service, filter: { _id: service._id, submitId: gate.submitId } };
+  return {
+    gate,
+    service,
+    filter: { _id: service._id, submitId: gate.submitId },
+  };
 }
 
 /** What the customer sees or confirms goes into the Änderungsprotokoll. */
@@ -95,8 +99,7 @@ export async function PATCH(req: NextRequest, context: Params) {
       const step = extraStep(body.action, actor, service, {
         reason: body.reason,
         now: new Date(),
-        name:
-          body.action === "confirm" ? await nameOf(gate.ctx.dbUserId) : "",
+        name: body.action === "confirm" ? await nameOf(gate.ctx.dbUserId) : "",
       });
       if ("error" in step) {
         return step.isForbidden ? forbidden(step.error) : conflict(step.error);

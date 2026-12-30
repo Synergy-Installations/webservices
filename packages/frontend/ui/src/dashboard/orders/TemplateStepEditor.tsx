@@ -271,7 +271,9 @@ export const TemplateStepEditor = ({
               Was Kunden lesen
             </legend>
             <label className="block text-sm font-medium text-gray-900">
-              <span className="mb-1 block">Was passiert in diesem Schritt?</span>
+              <span className="mb-1 block">
+                Was passiert in diesem Schritt?
+              </span>
               <textarea
                 rows={2}
                 value={step.meaning}

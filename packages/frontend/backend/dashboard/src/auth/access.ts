@@ -691,10 +691,7 @@ export function mayBeAssignee(
 export type OrderRole = "office" | "crew" | "customer" | "guest";
 
 export function orderRole(
-  ctx: Pick<
-    AccessContext,
-    "accessRights" | "isMontageAdmin" | "montageTeamId"
-  >,
+  ctx: Pick<AccessContext, "accessRights" | "isMontageAdmin" | "montageTeamId">,
   isCustomer: boolean
 ): OrderRole {
   if (ctx.isMontageAdmin || isOfficeStaff(ctx)) return "office";

@@ -97,9 +97,7 @@ export const groupSubmitsByStatus = <T>(
       submits: [submit],
     });
   }
-  return Array.from(groups.values()).sort((a, b) =>
-    compareGroups(a, b, steps)
-  );
+  return Array.from(groups.values()).sort((a, b) => compareGroups(a, b, steps));
 };
 
 /** "1 Anfrage", "3 Anfragen" */

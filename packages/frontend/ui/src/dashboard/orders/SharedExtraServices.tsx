@@ -117,8 +117,8 @@ export const SharedExtraServices = ({
     >
       {waiting > 0 && (
         <p className="mb-3 text-sm text-gray-700">
-          Bitte sehen Sie sich das an und bestätigen Sie es. Stimmt etwas
-          nicht, schreiben Sie uns unter „Nachrichten“.
+          Bitte sehen Sie sich das an und bestätigen Sie es. Stimmt etwas nicht,
+          schreiben Sie uns unter „Nachrichten“.
         </p>
       )}
       <ul className="divide-y divide-gray-100">

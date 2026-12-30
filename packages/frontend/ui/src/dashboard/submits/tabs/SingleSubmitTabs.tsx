@@ -41,10 +41,7 @@ export const SingleSubmitTabs = ({
   const { canSeePrices } = useAccess();
   const { isOn } = useFeatures();
   const { isCustomer, isOnTeam } = useSubmitPage(id);
-  const tabs = visibleSubmitTabs(
-    { canSeePrices, isCustomer, isOnTeam },
-    isOn
-  );
+  const tabs = visibleSubmitTabs({ canSeePrices, isCustomer, isOnTeam }, isOn);
   const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {

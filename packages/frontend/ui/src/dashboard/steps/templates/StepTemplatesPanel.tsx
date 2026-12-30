@@ -8,7 +8,11 @@ import {
   compareWithSteps,
   submitScopeOf,
 } from "@com.synergy/frontend-backend-dashboard/templateMatching";
-import { buttonClasses, focusRing, inputClasses } from "../../shared/page/classes";
+import {
+  buttonClasses,
+  focusRing,
+  inputClasses,
+} from "../../shared/page/classes";
 import {
   appliedText,
   createLabel,

@@ -90,7 +90,10 @@ describe("state of the material", () => {
         note: "",
       },
     });
-    const typed = parseListedMaterial(line({ quantity: "1.200" }), "2027-01-03");
+    const typed = parseListedMaterial(
+      line({ quantity: "1.200" }),
+      "2027-01-03"
+    );
     expect("value" in typed && typed.value.quantity).toBe(1200);
     expect(parseListedMaterial(line({ name: "" }), "2027-01-03")).toEqual({
       error: "Bitte eintragen, was gebraucht wird.",

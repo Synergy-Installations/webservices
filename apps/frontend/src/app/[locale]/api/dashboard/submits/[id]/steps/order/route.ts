@@ -31,10 +31,9 @@ export async function PUT(
   }
   try {
     const body = (await readJsonBody(req)) as { stepIds?: unknown } | null;
-    const existing = await Step.find(
-      { submitId: gate.submitId },
-      "_id"
-    ).lean<{ _id: unknown }[]>();
+    const existing = await Step.find({ submitId: gate.submitId }, "_id").lean<
+      { _id: unknown }[]
+    >();
     const places = stepPlaces(
       body?.stepIds,
       existing.map((step) => String(step._id))

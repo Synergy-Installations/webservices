@@ -20,18 +20,39 @@ vi.mock("@com.synergy/frontend-backend-dashboard/mongodb", () => ({
 vi.mock("@com.synergy/frontend-backend-dashboard/pvPriceListStore", () => ({
   loadPriceList: async () => null,
 }));
-vi.mock("../../../app/[locale]/api/dashboard/submits/route", () => ({
-  POST: createSubmit,
+vi.mock("../../../app/[locale]/api/dashboard/_createSubmit", () => ({
+  createSubmit,
 }));
 
 import {
   EMPTY_PV_PLAN,
   newPvArea,
 } from "@com.synergy/frontend-backend-dashboard/pvPlan";
+import { CONFIGURATORS } from "@com.synergy/frontend-backend-dashboard/submitSources";
 import { POST } from "../../../app/[locale]/api/pv-konfigurator/anfrage/route";
 
 const VISITOR = "visitor@example.com";
 const TYPED = "Kunde, bitte sofort 0123 456 anrufen";
+
+/** The questionnaire as the page sends it, with another plan than checked. */
+const answers = () => ({
+  contact: {
+    form: {
+      name: {
+        uid: "submit-form-name",
+        selected: { inputValue: "Eva Muster" },
+      },
+    },
+  },
+  pv: {
+    form: {
+      plan: {
+        uid: CONFIGURATORS.pv.formUid,
+        selected: { pvPlan: { version: "not checked" } },
+      },
+    },
+  },
+});
 
 const request = (changes: Record<string, unknown> = {}) =>
   POST(
@@ -52,7 +73,7 @@ const request = (changes: Record<string, unknown> = {}) =>
         },
         consent: true,
         locale: "at-AT",
-        data: {},
+        data: answers(),
         ...changes,
       }),
     })
@@ -65,12 +86,7 @@ beforeEach(() => {
     .mockResolvedValue({ allowed: true, retryAfterSeconds: 0 });
   createSubmit
     .mockReset()
-    .mockImplementation(async () =>
-      Response.json(
-        { data: { _id: "65a1b2c3d4e5f60718293a4b" } },
-        { status: 201 }
-      )
-    );
+    .mockResolvedValue({ _id: "65a1b2c3d4e5f60718293a4b" });
 });
 
 describe("pv-konfigurator/anfrage", () => {
@@ -82,6 +98,25 @@ describe("pv-konfigurator/anfrage", () => {
       sendMail.mock.calls.map(([mail]) => mail).find((mail) => mail.to === to);
     expect(mailTo("office@synergie.cc").text).toContain(TYPED);
     expect(JSON.stringify(mailTo(VISITOR))).not.toContain(TYPED);
+  });
+
+  it("stores the checked plan and the customer's name", async () => {
+    await request();
+    const [input] = createSubmit.mock.calls[0];
+    expect(input).toMatchObject({
+      source: "pv-configurator",
+      emailAddress: VISITOR,
+      person: { firstName: "Eva", lastName: "Muster" },
+    });
+    expect(input.data.pv.form.plan.selected.pvPlan).toMatchObject({
+      situation: "house",
+      areas: [{ areaM2: 40 }],
+    });
+  });
+
+  it("refuses a questionnaire without the plan", async () => {
+    expect((await request({ data: {} })).status).toBe(400);
+    expect(createSubmit).not.toHaveBeenCalled();
   });
 
   it("stores and sends nothing above the limit", async () => {

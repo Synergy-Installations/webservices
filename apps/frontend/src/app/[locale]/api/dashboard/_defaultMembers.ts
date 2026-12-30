@@ -5,6 +5,12 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/defaultMembers";
 import { resolveInvitee } from "./_invitations";
 
+export interface CustomerPerson {
+  firstName: string | null;
+  lastName: string | null;
+  phoneNumber: string | null;
+}
+
 /**
  * The users behind the default members of a new Anfrage (see
  * `defaultMembers.ts`): the customer by the Anfrage's e-mail address and the
@@ -21,11 +27,7 @@ import { resolveInvitee } from "./_invitations";
 export async function resolveDefaultMembers(input: {
   emailAddress?: string | null;
   submit?: unknown;
-  person?: {
-    firstName: string | null;
-    lastName: string | null;
-    phoneNumber: string | null;
-  };
+  person?: CustomerPerson;
 }): Promise<{
   customer: DefaultMemberUser | null;
   companies: DefaultMemberUser[];

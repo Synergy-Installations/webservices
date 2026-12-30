@@ -109,4 +109,16 @@ describe("labels", () => {
     );
     expect(receivedLabel({ _id: "not-an-object-id" })).toBe("");
   });
+
+  it("adds the source unless it is the questionnaire", () => {
+    const pv = {
+      ...submit("x", "2026-12-10T10:00:00Z"),
+      source: "pv-configurator",
+    };
+    expect(receivedLabel(pv)).toBe("Eingang 10.12.2026 · PV-Konfigurator");
+    const manual = { ...submit("y", "2026-12-10T10:00:00Z"), manual: {} };
+    expect(receivedLabel(manual)).toBe(
+      "Eingang 10.12.2026 · Vom Büro aufgenommen"
+    );
+  });
 });

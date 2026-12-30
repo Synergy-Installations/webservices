@@ -2,6 +2,10 @@
  * The overview on /dashboard as cards: the Anfragen grouped by their status
  * (the current step) — pure, so it can be tested without React.
  */
+import {
+  SUBMIT_SOURCE_LABELS,
+  submitSourceOf,
+} from "@com.synergy/frontend-backend-dashboard/submitSources";
 import { templateStepPosition } from "@com.synergy/frontend-backend-dashboard/templateMatching";
 import {
   getSubmitCreatedAt,
@@ -87,14 +91,20 @@ export const groupSubmitsByStatus = <T>(submits: T[]): StatusGroup<T>[] => {
 export const countLabel = (count: number): string =>
   count === 1 ? "1 Anfrage" : `${count} Anfragen`;
 
-/** "Eingang 10.12.2026"; empty without a date. */
+/**
+ * "Eingang 10.12.2026", with the source when it is not the questionnaire:
+ * "Eingang 10.12.2026 · PV-Konfigurator". Empty without a date.
+ */
 export const receivedLabel = (submit: unknown): string => {
   const date = getSubmitCreatedAt(submit);
-  return date
-    ? `Eingang ${new Intl.DateTimeFormat("de-AT", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      }).format(date)}`
-    : "";
+  if (!date) return "";
+  const day = new Intl.DateTimeFormat("de-AT", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
+  const source = submitSourceOf(submit);
+  return source === "funnel"
+    ? `Eingang ${day}`
+    : `Eingang ${day} · ${SUBMIT_SOURCE_LABELS[source]}`;
 };

@@ -7,13 +7,8 @@ import { getAuth } from "@clerk/nextjs/server"; // Ensure you have this package 
 import { getAccessContextForUserId } from "../_auth";
 import { toObjectId } from "../_memberAccounts";
 import { withCurrentSteps } from "../_currentStep";
-import { autoApplyStepTemplates } from "../_stepTemplates";
-import { resolveDefaultMembers } from "../_defaultMembers";
+import { createSubmit } from "../_createSubmit";
 import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
-import {
-  companyContentMembers,
-  withDefaultMembers,
-} from "@com.synergy/frontend-backend-dashboard/defaultMembers";
 
 export async function GET(req: NextRequest) {
   const { userId } = getAuth(req); // Get the authenticated user's ID from the session
@@ -111,41 +106,22 @@ export async function POST(req: NextRequest) {
         { status: 400, headers: { "Content-Type": "application/json" } }
       );
     }
-    const data: Record<string, unknown> = {
+    // Members, steps and `source` like every new Anfrage (_createSubmit).
+    const { _id } = await createSubmit({
+      source: "funnel",
       data: body?.data,
-      emailAddress: body?.emailAddress,
-      ...(typeof body?.title === "string" ? { title: body.title } : {}),
-    };
-
-    // The customer and the company it goes to (SYNERGIE Montagen) take part
-    // from the start, so they show up under „Personen“.
-    const now = new Date();
-    const people = await resolveDefaultMembers({
       emailAddress: body.emailAddress,
-      submit: data,
-      person: customerFromForm(body.data),
-    });
-    data.members = withDefaultMembers([], people, now);
-
-    const item = await Submit.create(data);
-    // The steps of the templates that fit, as a proposal; never fails. The
-    // company takes part in them (mails of the step chats).
-    await autoApplyStepTemplates({
-      submit: { _id: item._id, data: data.data },
-      members: companyContentMembers(people.companies, now),
-      actor: null,
+      title: typeof body?.title === "string" ? body.title : null,
+      person: customerFromForm(body?.data),
     });
     // Only the id: the funnel needs nothing else, and the members would
     // tell whether the e-mail address has an account.
-    return new Response(
-      JSON.stringify({ success: true, data: { _id: item._id } }),
-      {
-        status: 201,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
+    return new Response(JSON.stringify({ success: true, data: { _id } }), {
+      status: 201,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
   } catch (error) {
     return new Response(JSON.stringify({ success: false, error: error }), {
       status: 400,

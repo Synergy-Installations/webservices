@@ -14,8 +14,14 @@ import { DetailList } from "../../shared/page/DetailList";
 import { EmptyState } from "../../shared/page/EmptyState";
 import { SubmitPage } from "../detail/SubmitPage";
 import { useSubmitPage } from "../detail/useSubmitPage";
+import {
+  CONFIGURATORS,
+  configuratorPayloadsOf,
+  submitSourceOf,
+} from "@com.synergy/frontend-backend-dashboard/submitSources";
 import { manualDetailRows, manualOriginText } from "../manualSubmitDisplay";
 import { AnswersForm } from "./AnswersForm";
+import { ConfiguratorCard } from "./configuratorViews";
 import { AnswerFile, answerFiles, answerSections } from "./readAnswers";
 
 const FileList = ({ files }: { files: AnswerFile[] }) => (
@@ -60,7 +66,28 @@ export const SubmitAnswers = ({
   const sections = answerSections(submit?.data);
   const files = answerFiles(submit?.data);
   const manualRows = manualDetailRows(submit);
-  const isEmpty = !sections.length && !files.length && !manualRows?.length;
+  // Sent from a configurator's own page: its result comes first. Added in
+  // the Funnel: after the answers.
+  const source = submitSourceOf(submit);
+  const configurators = configuratorPayloadsOf(submit?.data).map((item) => {
+    const { label, source: own } = CONFIGURATORS[item.kind];
+    return {
+      item,
+      first: own === source,
+      title: own === source ? `Geplant im ${label}` : `Mitgeschickt: ${label}`,
+    };
+  });
+  const configuratorCards = (first: boolean) =>
+    configurators
+      .filter((entry) => entry.first === first)
+      .map(({ item, title }) => (
+        <ConfiguratorCard key={item.kind} item={item} title={title} />
+      ));
+  const isEmpty =
+    !sections.length &&
+    !files.length &&
+    !manualRows?.length &&
+    !configurators.length;
 
   const editButton = mayEdit && !isEditing && (
     <button
@@ -138,11 +165,13 @@ export const SubmitAnswers = ({
                 </p>
               </Card>
             )}
+            {configuratorCards(true)}
             {sections.map((section) => (
               <Card key={section.key} title={section.title}>
                 <DetailList rows={section.rows} />
               </Card>
             ))}
+            {configuratorCards(false)}
             {files.length > 0 && (
               <Card title="Mitgeschickte Dateien">
                 <FileList files={files} />

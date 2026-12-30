@@ -1,11 +1,9 @@
 import { NextRequest } from "next/server";
 import { canCreateProjects } from "@com.synergy/frontend-backend-dashboard/access";
+import { ClaudeError } from "@com.synergy/frontend-backend-dashboard/ai/askClaude";
 import { NO_CREATE_RIGHT } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import { parseMessageInput } from "@com.synergy/frontend-backend-dashboard/messageDraft";
-import {
-  MessageDraftError,
-  readMessageDraft,
-} from "@com.synergy/frontend-backend-dashboard/readMessageDraft";
+import { readMessageDraft } from "@com.synergy/frontend-backend-dashboard/readMessageDraft";
 import { json, requireUser } from "../../../_auth";
 import { requireFeature } from "../../../_features";
 import {
@@ -36,7 +34,7 @@ export async function POST(req: NextRequest) {
   try {
     return json({ success: true, data: await readMessageDraft(input.text) });
   } catch (error) {
-    if (!(error instanceof MessageDraftError)) return failed(error);
+    if (!(error instanceof ClaudeError)) return failed(error);
     console.error("MESSAGE_DRAFT_FAILED", error.reason, error.detail);
     return json({ success: false, error: error.message }, error.status);
   }

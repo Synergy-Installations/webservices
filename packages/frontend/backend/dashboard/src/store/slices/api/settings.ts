@@ -1,3 +1,4 @@
+import type { AiUsageOverview } from "../../../ai/usage";
 import type { Company, CompanyErrors } from "../../../platform/company";
 import type {
   FeatureErrors,
@@ -99,6 +100,12 @@ export const settingsApi = api.injectEndpoints({
         invalidatesTags: ["Calendar"],
       }
     ),
+    getAiUsage: build.query<Answer<AiUsageOverview>, void>({
+      extraOptions: { maxRetries: 1 },
+      query: () => ({ url: "dashboard/settings/ai-usage" }),
+      // Changes without this page: ask again each time it opens.
+      keepUnusedDataFor: 0,
+    }),
     getCompanySettings: build.query<Answer<Company>, void>({
       extraOptions: { maxRetries: 1 },
       query: () => ({ url: "dashboard/settings/company" }),
@@ -130,6 +137,7 @@ export const {
   useSaveFeatureSettingsMutation,
   useGetMontageSettingsQuery,
   useSaveMontageSettingsMutation,
+  useGetAiUsageQuery,
   useGetCompanySettingsQuery,
   useSaveCompanySettingsMutation,
 } = settingsApi;

@@ -100,6 +100,7 @@ Rechts oben auf das Menü neben deinem Bild → „Einstellungen“. Das sehen n
 - **„Funktionen“:** Hier schaltest du ein und aus, was das Dashboard und die Website können, zum Beispiel ob Kunden ihren Termin selbst buchen. Danach auf „Speichern“. Beim Ausschalten geht nichts verloren. Steht „Noch in Arbeit“ dabei, lass es bitte ausgeschaltet.
 - **„Montagekalender“:** Arbeitstage, Dauer je Anlagengröße, Vorlauf und Betriebsurlaub. Bestehende Termine ändern sich dadurch nicht.
 - **„Firmendaten“:** Was im Kopf und in der Fußzeile von PDFs steht.
+- **„Claude“:** Wie oft Claude in diesem und im letzten Monat gefragt wurde. Die Obergrenze für einen Monat stellst du bei „Funktionen“ ein.
 
 Rechte für Mitarbeiter vergibst du unter „Teams & Anträge“ → „Benutzer & Rechte“. Bei „Vorlage“ wählst du „Geschäftsführung“, „Büro“, „Monteur“ oder „Subfirma“, siehst, was sich ändert, und klickst auf „Übernehmen“. Danach kannst du jeden Haken noch ändern. Einkaufspreise sieht nur, wer „Angebote und Preise“ oder das Recht zum Freigeben hat.
 

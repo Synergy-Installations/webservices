@@ -1,25 +1,12 @@
 /**
  * Asks Claude to read a pasted message for the form „Neue Anfrage“ (see
- * messageDraft.ts). Server only: needs ANTHROPIC_API_KEY. Nothing is stored
- * here, and the message never goes into the log.
+ * messageDraft.ts). Server only. Nothing is stored here, and the message
+ * never goes into the log. Here Claude does get name and address of the
+ * customer: reading them out is the whole task.
  */
-import Anthropic from "@anthropic-ai/sdk";
+import { askClaude, ClaudeDeps } from "../ai/askClaude";
 import { MANUAL_SERVICE_OPTIONS } from "./manualSubmit";
 import { cleanMessageDraft, MessageDraft } from "./messageDraft";
-
-const MODEL = "claude-opus-5-5";
-
-/** One slow or failed try and its repeat fit into the route's 60 seconds. */
-const REQUEST_OPTIONS = { timeout: 25_000, maxRetries: 1 };
-
-/**
- * If a safety filter stops a harmless message, another Claude model answers.
- * Still a beta, and this version of the SDK has no type for `fallbacks`.
- */
-const REFUSAL_FALLBACK = {
-  betas: ["server-side-fallback-2026-07-01"],
-  fallbacks: "default" as const,
-};
 
 const SYSTEM_PROMPT = `Du hilfst dem Büro der Synergie Montagen Riegler GmbH, einer Firma für Photovoltaik-Montagen in Österreich. Das Büro fügt eine Nachricht ein, die per WhatsApp oder E-Mail gekommen ist. Lies daraus die Angaben für das Formular „Neue Anfrage“. Das Büro prüft das Formular, bevor etwas gespeichert wird.
 
@@ -40,7 +27,7 @@ Felder:
 - note: was der Kunde möchte, auf Deutsch, in höchstens fünf kurzen, sachlichen Sätzen: Gebäude und Dach, Größe, Stromverbrauch, Termine, Fragen. Keine Kontaktdaten. Der Kunde kann die Notiz lesen: nichts Internes und keine Bemerkungen des Büros.`;
 
 const SCHEMA = {
-  type: "object",
+  type: "object" as const,
   properties: {
     source: { type: "string", enum: ["whatsapp", "email", "unknown"] },
     firstName: { type: "string" },
@@ -69,110 +56,20 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-const FAILURES = {
-  /** No key, or Claude refuses the key, the model or the request. */
-  not_available: {
-    status: 503,
-    message:
-      "Das Ausfüllen mit Claude ist gerade nicht eingerichtet. Bitte das Formular von Hand ausfüllen.",
-  },
-  /** Claude is overloaded, too slow or out of reach. */
-  no_answer: {
-    status: 503,
-    message:
-      "Claude antwortet gerade nicht. Bitte gleich noch einmal versuchen oder das Formular von Hand ausfüllen.",
-  },
-  /** An answer that cannot be used: refused, cut off or no JSON. */
-  unreadable: {
-    status: 422,
-    message:
-      "Diese Nachricht konnte Claude nicht auslesen. Bitte das Formular von Hand ausfüllen.",
-  },
-} as const;
-
-export class MessageDraftError extends Error {
-  /** HTTP status for the route. */
-  readonly status: number;
-  constructor(
-    readonly reason: keyof typeof FAILURES,
-    /** For the log; never shown and never contains the message. */
-    readonly detail: string
-  ) {
-    super(FAILURES[reason].message);
-    this.name = "MessageDraftError";
-    this.status = FAILURES[reason].status;
-  }
-}
-
-const clientFromEnv = (): Anthropic | null =>
-  process.env.ANTHROPIC_API_KEY
-    ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
-    : null;
-
-/** 4xx means our side is wrong (key, credit, request); those do not go away. */
-function failureOf(error: unknown): MessageDraftError {
-  const detail = error instanceof Error ? error.message : String(error);
-  const ownFault =
-    error instanceof Anthropic.APIError &&
-    typeof error.status === "number" &&
-    error.status < 500 &&
-    ![408, 409, 429].includes(error.status);
-  return new MessageDraftError(
-    ownFault ? "not_available" : "no_answer",
-    detail
-  );
-}
-
-/** The values for the form, or a MessageDraftError with a German text. */
+/** The values for the form, or a ClaudeError with a German text. */
 export async function readMessageDraft(
   message: string,
-  client: Anthropic | null = clientFromEnv()
+  deps?: ClaudeDeps
 ): Promise<MessageDraft> {
-  if (!client) {
-    throw new MessageDraftError(
-      "not_available",
-      "ANTHROPIC_API_KEY is not set"
-    );
-  }
-
-  const response = await client.beta.messages
-    .create(
-      {
-        model: MODEL,
-        max_tokens: 16_000,
-        system: SYSTEM_PROMPT,
-        messages: [
-          {
-            role: "user",
-            content: `Die eingefügte Nachricht:\n\n<nachricht>\n${message}\n</nachricht>`,
-          },
-        ],
-        output_config: {
-          effort: "low",
-          format: { type: "json_schema", schema: SCHEMA },
-        },
-        ...REFUSAL_FALLBACK,
-      },
-      REQUEST_OPTIONS
-    )
-    .catch((error: unknown) => {
-      throw failureOf(error);
-    });
-
-  if (response.stop_reason !== "end_turn") {
-    throw new MessageDraftError(
-      "unreadable",
-      `stop_reason ${response.stop_reason}`
-    );
-  }
-  const answer = response.content
-    .map((block) => (block.type === "text" ? block.text : ""))
-    .join("");
-  let values: unknown;
-  try {
-    values = JSON.parse(answer);
-  } catch {
-    throw new MessageDraftError("unreadable", "the answer is no JSON");
-  }
+  const values = await askClaude(
+    {
+      feature: "messagePasteDraft",
+      system: SYSTEM_PROMPT,
+      content: `Die eingefügte Nachricht:\n\n<nachricht>\n${message}\n</nachricht>`,
+      schema: SCHEMA,
+      byHand: "das Formular von Hand ausfüllen",
+    },
+    deps
+  );
   return cleanMessageDraft(values, message);
 }

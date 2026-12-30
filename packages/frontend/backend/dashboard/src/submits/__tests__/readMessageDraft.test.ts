@@ -1,7 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MANUAL_SERVICE_OPTIONS } from "../manualSubmit";
-import { MessageDraftError, readMessageDraft } from "../readMessageDraft";
+import { ClaudeError } from "../../ai/askClaude";
+import { readMessageDraft } from "../readMessageDraft";
+
+/** Counting is tested with askClaude. */
+const meter = { mayCall: async () => true, record: async () => undefined };
 
 const MESSAGE = "Anna Müller, anna@example.com: Bitte um ein Angebot.";
 
@@ -72,14 +76,14 @@ describe("readMessageDraft", () => {
         text(answer),
       ]),
     });
-    expect(await readMessageDraft(MESSAGE, client)).toEqual(answer);
+    expect(await readMessageDraft(MESSAGE, { client, meter })).toEqual(answer);
   });
 
   it("sends the message and asks for the fields of the form", async () => {
     const { client, requests } = clientAnswering({
       body: reply([text(answer)]),
     });
-    await readMessageDraft(MESSAGE, client);
+    await readMessageDraft(MESSAGE, { client, meter });
 
     expect(requests).toHaveLength(1);
     const { headers, body } = requests[0];
@@ -115,7 +119,7 @@ describe("readMessageDraft", () => {
     const { client } = clientAnswering({
       body: reply([text({ ...answer, email: "someone@example.com" })]),
     });
-    expect((await readMessageDraft(MESSAGE, client)).email).toBe("");
+    expect((await readMessageDraft(MESSAGE, { client, meter })).email).toBe("");
   });
 
   it("tries once more if Claude is overloaded", async () => {
@@ -123,7 +127,9 @@ describe("readMessageDraft", () => {
       apiError(529, "overloaded_error"),
       { body: reply([text(answer)]) }
     );
-    expect((await readMessageDraft(MESSAGE, client)).firstName).toBe("Anna");
+    expect((await readMessageDraft(MESSAGE, { client, meter })).firstName).toBe(
+      "Anna"
+    );
     expect(requests).toHaveLength(2);
   });
 
@@ -134,7 +140,9 @@ describe("readMessageDraft", () => {
       apiError(500, "api_error"),
     ]) {
       const { client, requests } = clientAnswering(failure);
-      await expect(readMessageDraft(MESSAGE, client)).rejects.toMatchObject({
+      await expect(
+        readMessageDraft(MESSAGE, { client, meter })
+      ).rejects.toMatchObject({
         reason: "no_answer",
         status: 503,
         message: expect.stringContaining("Claude antwortet gerade nicht."),
@@ -151,7 +159,9 @@ describe("readMessageDraft", () => {
         throw new TypeError("fetch failed");
       },
     });
-    await expect(readMessageDraft(MESSAGE, client)).rejects.toMatchObject({
+    await expect(
+      readMessageDraft(MESSAGE, { client, meter })
+    ).rejects.toMatchObject({
       reason: "no_answer",
     });
   });
@@ -164,7 +174,9 @@ describe("readMessageDraft", () => {
       apiError(404, "not_found_error"),
     ]) {
       const { client, requests } = clientAnswering(failure);
-      await expect(readMessageDraft(MESSAGE, client)).rejects.toMatchObject({
+      await expect(
+        readMessageDraft(MESSAGE, { client, meter })
+      ).rejects.toMatchObject({
         reason: "not_available",
         status: 503,
         message: expect.stringContaining("nicht eingerichtet"),
@@ -176,8 +188,10 @@ describe("readMessageDraft", () => {
 
   it("says so if there is no key", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
-    const failure = await readMessageDraft(MESSAGE).catch((error) => error);
-    expect(failure).toBeInstanceOf(MessageDraftError);
+    const failure = await readMessageDraft(MESSAGE, { meter }).catch(
+      (error) => error
+    );
+    expect(failure).toBeInstanceOf(ClaudeError);
     expect(failure).toMatchObject({ reason: "not_available", status: 503 });
   });
 
@@ -189,7 +203,7 @@ describe("readMessageDraft", () => {
       reply([]),
     ]) {
       const { client } = clientAnswering({ body });
-      const failure = await readMessageDraft(MESSAGE, client).catch(
+      const failure = await readMessageDraft(MESSAGE, { client, meter }).catch(
         (error) => error
       );
       expect(failure).toMatchObject({ reason: "unreadable", status: 422 });

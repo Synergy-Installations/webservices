@@ -5,6 +5,7 @@ import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { EmptyState } from "../shared/page/EmptyState";
 import { focusRing } from "../shared/page/classes";
 import { PageShell } from "../shared/page/PageShell";
+import { AiUsage } from "./AiUsage";
 import { CompanyForm } from "./CompanyForm";
 import { FeatureSettings } from "./FeatureSettings";
 import { MontageRulesForm } from "./MontageRulesForm";
@@ -13,13 +14,15 @@ const SECTIONS = [
   { key: "features", label: "Funktionen", Content: FeatureSettings },
   { key: "montage", label: "Montagekalender", Content: MontageRulesForm },
   { key: "company", label: "Firmendaten", Content: CompanyForm },
+  { key: "claude", label: "Claude", Content: AiUsage },
 ] as const;
 
 type SectionKey = (typeof SECTIONS)[number]["key"];
 
 /**
  * „Einstellungen“, for admins: what the platform does, the rules of the
- * Montagekalender and the data of the company. Every section saves itself.
+ * Montagekalender, the data of the company and how often Claude was asked.
+ * Every section saves itself.
  */
 export const SettingsPage = () => {
   const { isAdmin, isLoading } = useAccess();

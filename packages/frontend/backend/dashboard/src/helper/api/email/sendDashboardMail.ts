@@ -8,6 +8,14 @@ import type { MailContent } from "./invitationMail";
  */
 const MAIL_FROM = '"Synergie Montagen" <office@synergie.cc>';
 
+export interface MailAttachment {
+  /** „Angebot 2027-004.pdf“ */
+  filename: string;
+  content: Buffer;
+  /** e.g. "application/pdf" */
+  contentType: string;
+}
+
 /**
  * Send one mail through the dashboard's SMTP account (the same settings as
  * the chat notifications in sendMessageNotification). Throws if SMTP is not
@@ -15,7 +23,8 @@ const MAIL_FROM = '"Synergie Montagen" <office@synergie.cc>';
  */
 export async function sendDashboardMail(
   to: string,
-  content: MailContent
+  content: MailContent,
+  attachments: MailAttachment[] = []
 ): Promise<void> {
   await createTransport().sendMail({
     from: MAIL_FROM,
@@ -23,6 +32,7 @@ export async function sendDashboardMail(
     subject: content.subject,
     text: content.text,
     html: content.html,
+    ...(attachments.length ? { attachments } : {}),
   });
 }
 

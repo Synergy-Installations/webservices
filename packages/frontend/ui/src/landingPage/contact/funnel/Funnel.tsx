@@ -19,6 +19,7 @@ import FileUpload from "./upload/FileUpload";
 import Confetti from "react-dom-confetti";
 import Range from "./range/Range";
 import { formatLocaleNumberToUniNumber } from "../../../shared/utils/numbers/LocaleNumber";
+import { usePlanText } from "../../../pvConfigurator/usePlanText";
 import {
   Description,
   Dialog,
@@ -108,6 +109,7 @@ function getMontageStartDate(questionElements: any): string | null {
 export const Funnel = (props: FunnelProps) => {
 
   const messages: any = useMessages();
+  const planText = usePlanText();
   const submitProgressT = useTranslations(
     "LandingPage.ContactUs.Funnel.ui.submitProgress",
   );
@@ -521,7 +523,10 @@ export const Funnel = (props: FunnelProps) => {
                 .map((formKey) => {
                   const form = question.form[formKey];
                   return {
-                    formTitle: form.selected?.questionTitle || form.title,
+                    formTitle:
+                      form.selected?.questionTitle ||
+                      form.title ||
+                      question.title,
                     formType: form.type,
                     selected:
                       form.type === "checkbox" ||
@@ -581,7 +586,9 @@ export const Funnel = (props: FunnelProps) => {
                                   ? form.selected?.montageStartDate
                                     ? `Wunschtermin: ${form.selected.montageStartDate} (voraussichtlich ${form.selected.montageWorkingDays ?? "?"} Arbeitstage, bis ${form.selected.montageEndDate ?? "?"})`
                                     : "Kein Wunschtermin gewählt"
-                                  : "N/A",
+                                  : form.type === "pv-configurator"
+                                    ? planText(form.selected?.pvPlan)
+                                    : "N/A",
                   };
                 }),
             };

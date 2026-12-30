@@ -149,8 +149,7 @@ export async function assertUsableEquipment(
   const kept = keep.map(String);
   const isUsable = ids.every((id) =>
     found.some(
-      (entry) =>
-        String(entry._id) === id && (entry.active || kept.includes(id))
+      (entry) => String(entry._id) === id && (entry.active || kept.includes(id))
     )
   );
   if (!isUsable) throw new Error("EQUIPMENT_NOT_FOUND");

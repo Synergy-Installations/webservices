@@ -184,7 +184,9 @@ async function prepare(
         labels: (part?.labels?.length ? part.labels : part?.capabilities) ?? [],
       };
     }),
-    uncovered: (source.uncovered ?? []).map((key: string) => labels[key] ?? key),
+    uncovered: (source.uncovered ?? []).map(
+      (key: string) => labels[key] ?? key
+    ),
     isReservation: !!source.reservedUntil,
     reservedUntil: source.reservedUntil,
     equipment: equipment.now,
@@ -352,5 +354,8 @@ async function loadEquipmentNames(
     entries
       .filter((entry) => ids.includes(String(entry._id)))
       .map((entry) => entry.name);
-  return { now: names(now), lost: names(before.filter((id) => !now.includes(id))) };
+  return {
+    now: names(now),
+    lost: names(before.filter((id) => !now.includes(id))),
+  };
 }

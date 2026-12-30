@@ -45,7 +45,11 @@ function valuesAt(doc: Doc, path: string): any[] {
     (values, part) =>
       values.flatMap((value) => {
         const next = value?.[part];
-        return next === undefined ? [] : Array.isArray(next) ? [next, ...next] : [next];
+        return next === undefined
+          ? []
+          : Array.isArray(next)
+            ? [next, ...next]
+            : [next];
       }),
     [doc]
   );

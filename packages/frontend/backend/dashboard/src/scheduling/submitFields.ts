@@ -37,7 +37,8 @@ interface FormSelected {
  * (comma decimal, dot thousands) and en (dot decimal, comma thousands).
  */
 function parseLocaleNumber(value: unknown): number | undefined {
-  if (typeof value === "number") return Number.isFinite(value) ? value : undefined;
+  if (typeof value === "number")
+    return Number.isFinite(value) ? value : undefined;
   if (typeof value !== "string") return undefined;
   let s = value.trim().replace(/[^\d.,-]/g, "");
   if (!s) return undefined;
@@ -125,11 +126,15 @@ export function extractSubmitFields(submit: any): SubmitFields {
     ? componentsSel.selectedOptions
     : manualServices(submit);
   const text = (uid: string) =>
-    inputString(getSelectedByUid(submit, uid)) || manualContactValue(submit, uid);
+    inputString(getSelectedByUid(submit, uid)) ||
+    manualContactValue(submit, uid);
 
   return {
     customerName: text(NAME_UID) || (submit?.title ?? "").trim(),
-    email: inputString(getSelectedByUid(submit, EMAIL_UID)) || submit?.emailAddress || "",
+    email:
+      inputString(getSelectedByUid(submit, EMAIL_UID)) ||
+      submit?.emailAddress ||
+      "",
     phone: text(PHONE_UID),
     address: text(ADDRESS_UID),
     kWp: Number.isFinite(kWp) ? kWp : 0,

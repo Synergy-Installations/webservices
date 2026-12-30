@@ -122,7 +122,9 @@ describe("Dauer nach Aufwand", () => {
 });
 
 describe("extractWorkFacts", () => {
-  const form = (uid: string, rest: object) => ({ [`${uid}-ab12c`]: { uid, ...rest } });
+  const form = (uid: string, rest: object) => ({
+    [`${uid}-ab12c`]: { uid, ...rest },
+  });
 
   it("reads roof, tilt, height, Speicher and Wallbox from the answers", () => {
     const submit = {

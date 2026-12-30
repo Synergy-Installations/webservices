@@ -237,11 +237,7 @@ export function parseMontageSettings(
     errors.twoTeamHalving = "Bitte ein- oder ausschalten.";
   }
 
-  if (
-    Object.keys(errors).length ||
-    "error" in durations ||
-    "error" in effort
-  ) {
+  if (Object.keys(errors).length || "error" in durations || "error" in effort) {
     return { errors };
   }
   return {

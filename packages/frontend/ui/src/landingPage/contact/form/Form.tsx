@@ -1,14 +1,14 @@
 "use client";
 
-import { serverMessage } from "../../../shared/utils/serverMessage";
+import { VisitorError, serverMessage } from "../../../shared/utils/serverMessage";
 import { useMessages, useTranslations } from "next-intl";
 import { useState, useCallback } from "react";
 import {
   Link,
   useRouter,
 } from "@com.synergy/frontend-shared-internationalization/routing";
+import { OwnImage } from "../../../shared/upload/ownFile";
 import {
-  buildDownloadUrl,
   putFileWithGrant,
   requestUploadGrant,
 } from "../../../shared/upload/tokenUpload";
@@ -213,19 +213,17 @@ export const Form = () => {
             );
             const placeholder = uid;
             uid = `/${grant.path}`;
-            const pullHostName: string = element.uploadConfig.pullHostName;
-            updateFile(placeholder, {
-              uid,
-              downloadUrl: pullHostName
-                ? buildDownloadUrl(pullHostName, grant.path)
-                : uid,
-            });
+            // The path, no address: only the office can open the file.
+            updateFile(placeholder, { uid, downloadUrl: uid });
 
             await putFileWithGrant(grant, file);
             updateFile(uid, { status: "uploaded" });
           } catch (error) {
             console.error("File upload failed:", error);
-            updateFile(uid, { status: "error" });
+            updateFile(uid, {
+              status: "error",
+              errorText: error instanceof VisitorError ? error.message : "",
+            });
           }
         })();
       });
@@ -569,17 +567,14 @@ export const Form = () => {
                           className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
                         >
                           <div className="flex items-center space-x-3">
-                            {file.type.startsWith("image/") ? (
-                              <img
-                                src={
-                                  file.status === "uploaded"
-                                    ? file.downloadUrl
-                                    : file.localUrl
-                                }
-                                alt={file.name}
-                                className="w-10 h-10 object-cover rounded"
-                              />
-                            ) : (
+                            <OwnImage
+                              src={
+                                file.type.startsWith("image/")
+                                  ? file.localUrl
+                                  : undefined
+                              }
+                              className="w-10 h-10 object-cover rounded"
+                              fallback={
                               <svg
                                 className="w-10 h-10 text-gray-400"
                                 fill="currentColor"
@@ -587,7 +582,8 @@ export const Form = () => {
                               >
                                 <path d="M20,8.94a1.31,1.31,0,0,0-.06-.27l0-.09a1.07,1.07,0,0,0-.19-.28h0l-6-6h0a1.07,1.07,0,0,0-.28-.19l-.09,0L13.06,2H7A3,3,0,0,0,4,5V19a3,3,0,0,0,3,3H17a3,3,0,0,0,3-3V9S20,9,20,8.94ZM14,5.41,16.59,8H14ZM18,19a1,1,0,0,1-1,1H7a1,1,0,0,1-1-1V5A1,1,0,0,1,7,4h5V9a1,1,0,0,0,1,1h5Z" />
                               </svg>
-                            )}
+                              }
+                            />
                             <div>
                               <p className="text-sm font-medium text-synergy-dark-grey">
                                 {file.name}
@@ -616,7 +612,8 @@ export const Form = () => {
                                   ? t("copy.fileStatus.uploading")
                                   : file.status === "uploaded"
                                     ? t("copy.fileStatus.uploaded")
-                                    : t("copy.fileStatus.error")}
+                                    : file.errorText ||
+                                      t("copy.fileStatus.error")}
                               </span>
                             </div>
                             <button

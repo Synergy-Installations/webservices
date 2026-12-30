@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildUploadPath } from "../bunny";
-import { isFunnelUploadPath, ownFileUrl } from "../ownFiles";
+import { isFunnelUploadPath } from "../ownFiles";
 
 const SESSION = "project-files-llm-extraction-upload-ab1c2";
 
@@ -34,37 +34,5 @@ describe("isFunnelUploadPath", () => {
     expect(
       isFunnelUploadPath("funnel-uploads/one/two-three/a.pdf", "one/two-three")
     ).toBe(false);
-  });
-});
-
-describe("ownFileUrl", () => {
-  const host = "https://synergy-webservices-assets.b-cdn.net";
-
-  it("accepts links to our own storage", () => {
-    expect(ownFileUrl(`${host}/user-upload/a%20b.pdf`)).toBe(
-      `${host}/user-upload/a%20b.pdf`
-    );
-    vi.stubEnv("BUNNY_PULL_HOSTNAME", "files.example.com");
-    expect(ownFileUrl("https://files.example.com/a.pdf")).toBe(
-      "https://files.example.com/a.pdf"
-    );
-  });
-
-  it("repairs the links of the contact form", () => {
-    expect(ownFileUrl(`${host}./user-upload/Plan 1.pdf`)).toBe(
-      `${host}/user-upload/Plan%201.pdf`
-    );
-  });
-
-  it.each([
-    "",
-    "javascript:alert(1)",
-    "http://synergy-webservices-assets.b-cdn.net/a.pdf",
-    "https://example.com/a.pdf",
-    "https://synergy-webservices-assets.b-cdn.net.example.com/a.pdf",
-    "https://synergy-webservices-assets.b-cdn.net@example.com/a.pdf",
-    "https://synergy-webservices-assets.b-cdn.net:8443/a.pdf",
-  ])("rejects %s", (link) => {
-    expect(ownFileUrl(link)).toBeNull();
   });
 });

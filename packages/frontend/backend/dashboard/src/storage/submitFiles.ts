@@ -30,6 +30,10 @@ export interface SubmitFileRef {
   filePath: string;
 }
 
+/** Address of a file of the contact form, for the office. */
+export const contactFileUrl = (filePath: string): string =>
+  `/api/dashboard/contact-files?${new URLSearchParams({ file: filePath })}`;
+
 /**
  * Address of a stored file for the dashboard: `<img src>`, `<video src>` and
  * links. `download` saves the file under its own name instead of opening it.
@@ -95,6 +99,16 @@ function isPublicFormPath(path: string): boolean {
     path.startsWith("user-upload/funnel/") ||
     path.startsWith("user-upload/contact-form/")
   );
+}
+
+/** Files of the contact form belong to no Anfrage; only the office sees them. */
+export const isContactFormPath = (path: string): boolean =>
+  !!plainPath(path)?.startsWith("user-upload/contact-form/");
+
+/** „Plan.pdf“ of "…/synergy-upload-1a2b3c-Plan.pdf". */
+export function uploadedFileName(path: string): string {
+  const name = path.split("/").pop() ?? "";
+  return name.replace(/^synergy-upload-[0-9a-z]+-/, "") || "Datei";
 }
 
 /**

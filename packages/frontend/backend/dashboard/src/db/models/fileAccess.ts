@@ -13,7 +13,8 @@ import { defineModel } from "../utils/defineModel";
  */
 export interface FileAccessInterface extends Document<Types.ObjectId> {
   tenantId: string;
-  submitId: Types.ObjectId;
+  /** null: a file of the contact form, which belongs to no Anfrage. */
+  submitId: Types.ObjectId | null;
   /** Mongo `User._id`. */
   dbUserId: Types.ObjectId;
   /** SubmitFileKind, or the kind of another area. */
@@ -34,7 +35,7 @@ export interface FileAccessInterface extends Document<Types.ObjectId> {
 const FileAccessSchema = new Schema<FileAccessInterface>(
   {
     tenantId: tenantField,
-    submitId: { type: Schema.Types.ObjectId, required: true, ref: "Submit" },
+    submitId: { type: Schema.Types.ObjectId, default: null, ref: "Submit" },
     dbUserId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
     kind: { type: String, required: true },
     itemId: { type: Schema.Types.ObjectId, default: null },

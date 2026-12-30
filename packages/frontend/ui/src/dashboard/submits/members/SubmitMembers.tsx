@@ -14,18 +14,12 @@ import {
 /* eslint-disable-next-line */
 export interface SubmitMembersProps {
   params: { id: string };
-  STORAGE_ZONE_REGION: string | undefined;
-  STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
-  STORAGE_ZONE_NAME: string | undefined;
 }
 
 export const SubmitMembers = (props: SubmitMembersProps) => {
   const {
     params,
     params: { id: submitId },
-    STORAGE_ZONE_REGION,
-    STORAGE_ZONE_BASE_HOSTNAME,
-    STORAGE_ZONE_NAME,
   } = props;
 
   const [saveSubmitToggle, setSaveSubmitToggle] = useState<boolean>(false);

@@ -13,7 +13,12 @@ Script env) — no page or component receives it anymore.
 |---|---|---|---|
 | LLM funnel (document analysis) | `POST /api/storage/generate_presigned_upload_url` | `funnel-uploads/` | 100 MB, converter types only |
 | Contact form, funnel "file-upload" | `POST /api/storage/upload-token` | `user-upload/contact-form/`, `user-upload/funnel/` | 100 MB, any type |
-| Dashboard (steps, chats, project files, vaults) | `POST /api/dashboard/submits/:id/upload-token` (login + `canReadSubmit`) | `user-upload/dashboard/` | 500 MB, any type |
+| Dashboard (steps, chats, project files, vaults) | `POST /api/dashboard/submits/:id/upload-token` (login + "Dokumente" in the step, chat or folder) | `user-upload/dashboard/` | 500 MB, any type |
+
+The server uploads the same way when it makes a file itself
+(`storeSubmitFile` in `../storedFiles.ts`). Reading: `../storedFiles.ts` and
+`GET /api/dashboard/submits/:id/files`; the browser never gets an open
+address of a customer file.
 
 `ALLOWED_ORIGIN` must contain every origin that uploads (at least
 `https://www.synergie.cc` and `https://synergie.cc`). Vercel preview URLs

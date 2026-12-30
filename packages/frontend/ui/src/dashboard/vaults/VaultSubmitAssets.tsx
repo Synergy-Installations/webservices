@@ -10,18 +10,10 @@ import VaultsListSidecar from "./layout/VaultsListSidecar";
 /* eslint-disable-next-line */
 export interface VaultSubmitAssetsProps {
   params: { id: string; vaultId: string };
-  STORAGE_ZONE_REGION: string | undefined;
-  STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
-  STORAGE_ZONE_NAME: string | undefined;
 }
 
 export const VaultSubmitAssets = (props: VaultSubmitAssetsProps) => {
-  const {
-    params,
-    STORAGE_ZONE_REGION,
-    STORAGE_ZONE_BASE_HOSTNAME,
-    STORAGE_ZONE_NAME,
-  } = props;
+  const { params } = props;
 
   // Uploading needs "Dokumente" — the server checks the same.
   const access = useAccess();
@@ -45,14 +37,7 @@ export const VaultSubmitAssets = (props: VaultSubmitAssetsProps) => {
           freigeschaltet ist.
         </p>
       )}
-      <SubmitAssetsList
-        params={params}
-        editSubmitToggle={mayUpload}
-        setEditSubmitToggle={() => undefined}
-        STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
-        STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
-        STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
-      />
+      <SubmitAssetsList params={params} mayUpload={mayUpload} />
     </VaultsListSidecar>
   );
 };

@@ -49,19 +49,26 @@ vi.mock("@com.synergy/frontend-backend-dashboard/models/fileAccess", () => ({
 vi.mock("../../../app/[locale]/api/dashboard/_auth", async () => {
   const { deriveAccess } =
     await import("@com.synergy/frontend-backend-dashboard/access");
+  const getAccessContextForUserId = async (userId: string) =>
+    deriveAccess({
+      userId,
+      dbUserId: DB_USER,
+      accessRights: rights.accessRights,
+    });
   return {
-    getAccessContextForUserId: async (userId: string) =>
-      deriveAccess({
-        userId,
-        dbUserId: DB_USER,
-        accessRights: rights.accessRights,
-      }),
+    getAccessContextForUserId,
+    getCurrentUser: async () =>
+      login.userId ? getAccessContextForUserId(login.userId) : null,
     getClerkEmailAddresses: async () => rights.emails,
   };
 });
 
 import { GET } from "../../../app/[locale]/api/dashboard/submits/[id]/files/route";
-import { submitFileUrl } from "@com.synergy/frontend-backend-dashboard/storage/submitFiles";
+import { GET as openContactFile } from "../../../app/[locale]/api/dashboard/contact-files/route";
+import {
+  contactFileUrl,
+  submitFileUrl,
+} from "@com.synergy/frontend-backend-dashboard/storage/submitFiles";
 
 const open = (
   file: Partial<Parameters<typeof submitFileUrl>[0]> = {},
@@ -152,6 +159,18 @@ describe("who may open a file", () => {
     rights.accessRights = [];
     expect((await open(answer)).status).toBe(403);
   });
+});
+
+it("opens files of the contact form for the office only", async () => {
+  const contact = (path: string) =>
+    openContactFile(new NextRequest(`http://localhost${contactFileUrl(path)}`));
+  const path = "/user-upload/contact-form/x/synergy-upload-1-a.pdf";
+  expect((await contact(path)).status).toBe(200);
+  expect((await contact(ANSWER)).status).toBe(404);
+  rights.accessRights = [];
+  expect((await contact(path)).status).toBe(403);
+  login.userId = null;
+  expect((await contact(path)).status).toBe(401);
 });
 
 describe("only files that hang there", () => {

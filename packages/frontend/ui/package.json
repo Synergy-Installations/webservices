@@ -77,7 +77,6 @@
     "./SubmitMembers": "./src/dashboard/submits/members/SubmitMembers.tsx",
     "./StepsListSidecar": "./src/dashboard/steps/layout/StepsListSidecar.tsx",
     "./SubmitAssetsList": "./src/dashboard/submits/assets/SubmitAssetsList.tsx",
-    "./SubmitAssets": "./src/dashboard/submits/assets/SubmitAssets.tsx",
     "./StepAssetsList": "./src/dashboard/steps/assets/StepAssetsList.tsx",
     "./StepSubmitAssets": "./src/dashboard/steps/assets/StepSubmitAssets.tsx",
     "./FileUpload": "./src/landingPage/contact/funnel/upload/FileUpload.tsx",

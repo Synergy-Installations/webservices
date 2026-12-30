@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   answerFilePath,
   answerFiles,
+  contactFileUrl,
   contentDisposition,
+  isContactFormPath,
   isCustomerFilePath,
   isPathOfSubmit,
   mayShowInBrowser,
   submitFileUrl,
+  uploadedFileName,
 } from "../submitFiles";
 
 const SUBMIT = "0123456789abcdef01234567";
@@ -126,6 +129,21 @@ describe("files in the answers", () => {
     expect(answerFiles(new Map(Object.entries(data)))).toEqual(expected);
     expect(answerFiles(undefined)).toEqual([]);
   });
+});
+
+it("files of the contact form have their own address for the office", () => {
+  const path = "/user-upload/contact-form/x/synergy-upload-1a2b-Plan 1.pdf";
+  expect(isContactFormPath(path)).toBe(true);
+  expect(isContactFormPath("/user-upload/funnel/x/a.pdf")).toBe(false);
+  expect(isContactFormPath("/user-upload/contact-form/../funnel/a")).toBe(
+    false
+  );
+  expect(
+    new URL(contactFileUrl(path), "https://x.example").searchParams.get("file")
+  ).toBe(path);
+  expect(uploadedFileName(path)).toBe("Plan 1.pdf");
+  expect(uploadedFileName("/a/old.pdf")).toBe("old.pdf");
+  expect(uploadedFileName("")).toBe("Datei");
 });
 
 it("mayShowInBrowser only for harmless types", () => {

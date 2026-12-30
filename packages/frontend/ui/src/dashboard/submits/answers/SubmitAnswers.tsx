@@ -19,21 +19,32 @@ import {
   configuratorPayloadsOf,
   submitSourceOf,
 } from "@com.synergy/frontend-backend-dashboard/submitSources";
+import { submitFileUrl } from "@com.synergy/frontend-backend-dashboard/storage/submitFiles";
 import { manualDetailRows, manualOriginText } from "../manualSubmitDisplay";
 import { AnswersForm } from "./AnswersForm";
 import { ConfiguratorCard } from "./configuratorViews";
 import { AnswerFile, answerFiles, answerSections } from "./readAnswers";
 
-const FileList = ({ files }: { files: AnswerFile[] }) => (
+const FileList = ({
+  submitId,
+  files,
+}: {
+  submitId: string;
+  files: AnswerFile[];
+}) => (
   <ul>
     {files.map((file, index) => (
       <li
         key={`${index}-${file.name}`}
         className="flex min-h-[44px] items-center break-all"
       >
-        {file.url ? (
+        {file.filePath ? (
           <a
-            href={file.url}
+            href={submitFileUrl({
+              submitId,
+              kind: "answers",
+              filePath: file.filePath,
+            })}
             target="_blank"
             rel="noreferrer"
             className={`inline-flex min-h-[44px] items-center gap-1.5 ${linkClasses}`}
@@ -174,7 +185,7 @@ export const SubmitAnswers = ({
             {configuratorCards(false)}
             {files.length > 0 && (
               <Card title="Mitgeschickte Dateien">
-                <FileList files={files} />
+                <FileList submitId={id} files={files} />
               </Card>
             )}
           </div>

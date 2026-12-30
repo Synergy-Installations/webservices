@@ -18,7 +18,7 @@ export function countsAsAccess(range: string | null | undefined): boolean {
 
 /** Filter and update of the entry of this person, file and day. */
 export function fileAccessUpdate(input: {
-  submitId: string;
+  submitId: string | null;
   dbUserId: string;
   kind: string;
   itemId: string | null;

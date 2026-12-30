@@ -17,7 +17,18 @@ import {
   X,
 } from "lucide-react";
 import FileUpload from "../shared/file-upload/FileUpload";
+import {
+  releasePreviews,
+  storedFileOf,
+  type UploadFile,
+} from "../shared/file-upload/uploads";
+import { useUploadFiles } from "../shared/file-upload/useUploadFiles";
+import FileImage from "../shared/files/FileImage";
 import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
+import {
+  submitFileUrl,
+  type SubmitFileRef,
+} from "@com.synergy/frontend-backend-dashboard/storage/submitFiles";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import { useGetChatQuery } from "@com.synergy/frontend-backend-dashboard/chatApi";
@@ -34,42 +45,31 @@ export interface MessageSubmitProps {
     addMessageFormClassName?: string;
     messageEndClassName?: string;
   };
-  STORAGE_ZONE_REGION: string | undefined;
-  STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
-  STORAGE_ZONE_NAME: string | undefined;
-}
-
-const fileUrl = (storageZone: string | undefined, filePath: string) =>
-  `https://${storageZone}.b-cdn.net${filePath}`;
-
-function download(url: string, asset: AssetInterface) {
-  fetch(url, { method: "GET", headers: { "Content-Type": asset.type } })
-    .then((response) => response.blob())
-    .then((blob) => {
-      const link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.setAttribute("download", asset.name);
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode?.removeChild(link);
-    });
 }
 
 /** A file that came with a message: picture or name, and „Herunterladen“. */
 const MessageFile = ({
   asset,
-  storageZone,
+  place,
 }: {
   asset: AssetInterface;
-  storageZone: string | undefined;
+  place: Omit<SubmitFileRef, "filePath">;
 }) => {
-  const url = fileUrl(storageZone, asset.filePath);
+  const file = { ...place, filePath: asset.filePath };
   const isImage =
     !!asset.type?.startsWith("image/") && asset.status === "uploaded";
   return (
     <li className="overflow-hidden rounded-xl border border-gray-200 bg-white">
       {isImage && (
-        <img src={url} alt="" className="max-h-48 w-full object-cover" />
+        <a
+          href={submitFileUrl(file)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${asset.name} ansehen (neuer Tab)`}
+          className={`block ${focusRing}`}
+        >
+          <FileImage file={file} className="max-h-48 w-full object-cover" />
+        </a>
       )}
       <div className="flex items-center gap-2 py-1 pl-3 pr-1">
         {!isImage && (
@@ -81,15 +81,14 @@ const MessageFile = ({
         <span className="min-w-0 flex-1 break-words text-sm text-gray-900 [overflow-wrap:anywhere]">
           {asset.name}
         </span>
-        <button
-          type="button"
-          onClick={() => download(url, asset)}
+        <a
+          href={submitFileUrl(file, { download: true })}
           className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-cyan-700 hover:bg-cyan-50 hover:text-cyan-900 ${focusRing}`}
           title="Herunterladen"
         >
           <Download className="h-5 w-5" aria-hidden="true" />
           <span className="sr-only">{asset.name} herunterladen</span>
-        </button>
+        </a>
       </div>
     </li>
   );
@@ -101,13 +100,7 @@ const MessageFile = ({
  * around it decides the height (a flex column).
  */
 export const MessageSubmit = (props: MessageSubmitProps) => {
-  const {
-    style,
-    params,
-    STORAGE_ZONE_REGION,
-    STORAGE_ZONE_BASE_HOSTNAME,
-    STORAGE_ZONE_NAME,
-  } = props;
+  const { style, params } = props;
   const { id: submitId, stepId, chatId } = params;
   const [addMessage, { isLoading, error: addMessageError }] =
     useAddMessageMutation();
@@ -140,6 +133,11 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
   );
   const { data: submit } = useGetSubmitQuery(submitId);
   const place = chatId ? chat?.data?.chat : step?.data?.step;
+  const filePlace = {
+    submitId,
+    kind: chatId ? "chat" : "step-messages",
+    itemId: chatId ?? stepId,
+  } as const;
   const capabilities = access.contentCapabilities(
     place as ContentAccessShape | undefined,
     "messages",
@@ -165,8 +163,14 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
     ...(chatId && { chatId: new Types.ObjectId(chatId) }),
     ...(stepId && { stepId: new Types.ObjectId(stepId) }),
     message: "",
-    assets: [],
   });
+  const [attachments, setAttachments] = useUploadFiles();
+  const removeAttachment = (file: UploadFile) => {
+    releasePreviews([file]);
+    setAttachments((prev) =>
+      prev.filter((other) => other.filePath !== file.filePath)
+    );
+  };
   const [isAttaching, setIsAttaching] = useState(false);
   const inputId = useId();
   const uploadId = useId();
@@ -181,15 +185,18 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
         chatId: newMessage.chatId || new Types.ObjectId(chatId),
       }),
       message: newMessage.message,
-      assets: attachments.filter((asset) => asset.status === "uploaded"),
+      assets: attachments
+        .filter((asset) => asset.status === "uploaded")
+        .map(storedFileOf),
     });
     // Not sent: text and files stay for the next try.
     if ("error" in result) return;
-    setNewMessage((prev) => ({ ...prev, message: "", assets: [] }));
+    setNewMessage((prev) => ({ ...prev, message: "" }));
+    releasePreviews(attachments);
+    setAttachments([]);
     setIsAttaching(false);
   };
 
-  const attachments = newMessage.assets ?? [];
   // A file sent before it has arrived would stay "uploading" for good.
   const isUploading = attachments.some((a) => a.status === "uploading");
   const canSend = !isLoading && !isUploading && !!newMessage.message;
@@ -293,7 +300,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
                               <MessageFile
                                 key={index}
                                 asset={asset}
-                                storageZone={STORAGE_ZONE_NAME}
+                                place={filePlace}
                               />
                             ))}
                           </ul>
@@ -334,30 +341,10 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
           <div id={uploadId} className="mb-3 max-h-72 overflow-y-auto">
             <FileUpload
               submitId={submitId}
-              stepId={stepId}
-              setAssets={(asset) => {
-                if (typeof asset === "function") {
-                  setNewMessage((prev) => ({
-                    ...prev,
-                    assets:
-                      asset instanceof Function
-                        ? asset({
-                            // @ts-ignore
-                            assets: prev.assets as AssetInterface[],
-                          }).assets
-                        : [...(prev.assets || []), asset],
-                  }));
-                } else {
-                  setNewMessage((prev) => ({
-                    ...prev,
-                    assets: [...(prev.assets || []), asset],
-                  }));
-                }
-              }}
-              assets={newMessage.assets}
-              STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
-              STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
-              STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
+              place={{ stepId, chatId }}
+              files={attachments}
+              setFiles={setAttachments}
+              onRemove={removeAttachment}
             />
           </div>
         ) : (
@@ -377,14 +364,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
                   </span>
                   <button
                     type="button"
-                    onClick={() =>
-                      setNewMessage((prev) => ({
-                        ...prev,
-                        assets: prev.assets?.filter(
-                          (other) => other.filePath !== asset.filePath
-                        ),
-                      }))
-                    }
+                    onClick={() => removeAttachment(asset)}
                     className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 ${focusRing}`}
                   >
                     <X className="h-5 w-5" aria-hidden="true" />

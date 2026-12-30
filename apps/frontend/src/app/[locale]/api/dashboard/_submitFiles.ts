@@ -201,7 +201,8 @@ export async function sendStoredFile(
   req: NextRequest,
   input: {
     ctx: Pick<AccessContext, "dbUserId">;
-    submitId: string;
+    /** null: a file that belongs to no Anfrage. */
+    submitId: string | null;
     /** SubmitFileKind or the kind of another area, for the log. */
     kind: string;
     itemId?: string | null;

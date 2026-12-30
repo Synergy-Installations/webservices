@@ -5,6 +5,8 @@ import {
   keyFacts,
   mergeEditedAnswers,
   periodLabel,
+  withFileAddresses,
+  withoutFileAddresses,
 } from "../answers/readAnswers";
 
 const form = (type: string, selected: any, more: any = {}) => ({
@@ -76,12 +78,17 @@ describe("answerSections", () => {
     expect(answerSections(undefined)).toEqual([]);
   });
 
-  it("keeps files apart and links them only over https", () => {
+  it("keeps files apart and only knows those in our own folders", () => {
     const data = {
       q: question("Dateien", {
         f: form("file-upload", {
           selectedFiles: [
-            { name: "plan.pdf", downloadUrl: "https://files.example/plan.pdf" },
+            {
+              name: "plan.pdf",
+              downloadUrl:
+                "https://files.example/user-upload/funnel/a/plan.pdf",
+              localUrl: "blob:old",
+            },
             { name: "x.pdf", downloadUrl: "javascript:alert(1)" },
           ],
         }),
@@ -89,10 +96,22 @@ describe("answerSections", () => {
     };
     expect(answerSections(data)).toEqual([]);
     expect(answerFiles(data)).toEqual([
-      { name: "plan.pdf", url: "https://files.example/plan.pdf" },
-      { name: "x.pdf", url: null },
+      { name: "plan.pdf", filePath: "/user-upload/funnel/a/plan.pdf" },
+      { name: "x.pdf", filePath: null },
     ]);
     expect(answerFiles(undefined)).toEqual([]);
+
+    // The form shows them through the dashboard and stores no address.
+    const filesIn = (answers: any) => answers.q.form.f.selected.selectedFiles;
+    const shown = withFileAddresses(data, "0123456789abcdef01234567");
+    expect(filesIn(shown)[0].localUrl).toMatch(
+      /^\/api\/dashboard\/submits\/0123456789abcdef01234567\/files\?kind=answers/
+    );
+    expect(filesIn(shown)[1].localUrl).toBeUndefined();
+    expect(filesIn(withoutFileAddresses(shown))[0]).toEqual({
+      name: "plan.pdf",
+      downloadUrl: "https://files.example/user-upload/funnel/a/plan.pdf",
+    });
   });
 
   it("survives kinds of questions it does not know", () => {

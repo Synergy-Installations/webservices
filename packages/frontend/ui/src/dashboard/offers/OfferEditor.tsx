@@ -354,7 +354,7 @@ export const OfferEditor = ({
 
       {problems.length > 0 && (
         <Hint title="Vor der Freigabe noch zu tun">
-          <ul className="list-disc pl-5">
+          <ul className="ml-5 list-disc">
             {problems.map((text) => (
               <li key={text}>{text}</li>
             ))}

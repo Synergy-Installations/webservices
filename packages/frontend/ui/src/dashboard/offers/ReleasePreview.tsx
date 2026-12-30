@@ -97,7 +97,7 @@ export const ReleasePreview = ({
         <div className="flex flex-col gap-4">
           {problems.length > 0 && (
             <Hint title="Vorher noch zu tun">
-              <ul className="list-disc pl-5">
+              <ul className="ml-5 list-disc">
                 {problems.map((text) => (
                   <li key={text}>{text}</li>
                 ))}

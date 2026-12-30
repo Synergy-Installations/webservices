@@ -14,7 +14,7 @@ export const OpenQuestions = ({
   questions: readonly string[];
 }) => (
   <Hint title="Offene Fragen an den Kunden">
-    <ul className="list-disc pl-5">
+    <ul className="ml-5 list-disc">
       {questions.map((question) => (
         <li key={question}>{question}</li>
       ))}

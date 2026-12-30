@@ -123,7 +123,7 @@ export const MissingList = ({
   if (!missing.length) return null;
   return (
     <Hint title="Das fehlt noch">
-      <ul className="list-disc pl-5">
+      <ul className="ml-5 list-disc">
         {missing.map(({ what }) => (
           <li key={what}>{what}</li>
         ))}
@@ -185,7 +185,7 @@ export const CalculationResult = ({
       {lines.length > 0 && <TotalsList totals={totals} tax={tax} />}
       <MissingList missing={missing} />
       {notes.length > 0 && (
-        <ul className="list-disc pl-5 text-sm text-gray-600">
+        <ul className="ml-5 list-disc text-sm text-gray-600">
           {notes.map((note) => (
             <li key={note}>{note}</li>
           ))}

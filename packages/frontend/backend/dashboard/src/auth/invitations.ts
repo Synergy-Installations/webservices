@@ -325,7 +325,7 @@ export const SUBMIT_HEADING_FIELDS = "title data manual";
 
 /**
  * Name of a Submit as the project page shows it on top ("Titel – Name", see
- * getSubmitHeading in the dashboard UI): the title and the customer's name
+ * getSubmitTitle in the dashboard UI): the title and the customer's name
  * from the form (or as entered by hand), else the name alone.
  */
 export function submitHeading(submit: {

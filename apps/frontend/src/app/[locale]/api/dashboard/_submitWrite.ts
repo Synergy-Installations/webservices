@@ -275,7 +275,7 @@ export const NO_EDIT_RIGHT =
 
 /** 400 text when someone outside the project gets a step, chat or vault. */
 export const NOT_IN_PROJECT =
-  "Nur Teilnehmer des Projekts können zugewiesen werden. Wer fehlt, wird zuerst bei „Mitglieder“ eingeladen.";
+  "Nur Teilnehmer des Projekts können zugewiesen werden. Wer fehlt, wird zuerst bei „Personen“ eingeladen.";
 
 /**
  * Does the new member list add someone who is not part of the project (see

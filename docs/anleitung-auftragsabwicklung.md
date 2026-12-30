@@ -11,6 +11,15 @@ Alles in „Anführungszeichen“ steht genau so am Bildschirm.
 - Daneben wählst du eine Leistung („Alle Leistungen“) oder einen Zeitraum („Eingang von“ und „bis“).
 - Ein Klick auf die Karte öffnet das Projekt.
 
+### So ist ein Projekt aufgebaut
+
+- **Oben** steht immer, wie weit das Projekt ist, zum Beispiel „Schritt 3 von 11: Angebot“. Mit „Alle Anfragen“ ganz oben kommst du zurück.
+- **„Übersicht“** ist die erste Seite: was als Nächstes kommt, die Kontaktdaten zum Anklicken, der Montagetermin und das Wichtigste aus der Anfrage.
+- **Die Reiter daneben:** „Schritte“, „Nachrichten“, „Dokumente“, „Termin“ und „Personen“. Am Handy wischst du sie zur Seite.
+- **Alle Antworten aus dem Fragebogen:** „Übersicht“ → „Alle Angaben ansehen“. Zum Ändern klickst du dort auf „Bearbeiten“ und danach auf „Speichern“.
+- **Projekt umbenennen:** rechts oben „Mehr“ (am Handy die drei Punkte) → „Titel ändern“.
+- **Der Kunde** sieht statt der Nummer fünf Abschnitte: „Anfrage“, „Angebot“, „Planung“, „Montage“, „Abschluss“. Dazu steht bei ihm, ob er etwas tun muss und wie er euch erreicht.
+
 ## 2. Anfrage selbst eintragen
 
 Für alles, was per WhatsApp, per E-Mail, per Telefon oder persönlich kommt.
@@ -36,7 +45,7 @@ Im Projekt beim Reiter „Schritte“:
 
 ## 4. Leute ins Projekt holen
 
-- Im Projekt auf „Mitglieder“ → bei „Per E-Mail einladen“ die Adresse eintragen → Rechte anhaken → „Einladen“.
+- Im Projekt auf „Personen“ → bei „Per E-Mail einladen“ die Adresse eintragen → Rechte anhaken → „Einladen“.
 - „Lesen“ heißt: nur schauen. „Schreiben“ heißt: mitarbeiten. „Rechte zuteilen“ heißt: selbst Leute einladen und Rechte ändern. Das gibst du nur, wem du ganz vertraust.
 - Wer noch kein Konto hat, bekommt einen Link und legt kostenlos eines an. Bis dahin steht dort „Eingeladen, noch nicht angemeldet“. Mit „Erneut senden“ geht die E-Mail noch einmal hinaus.
 - Bittet jemand selbst um Zugang, steht das bei „Alle Anfragen“ oben unter „Anträge auf Zugriff“. Dort klickst du auf „Bestätigen“ oder „Ablehnen“.
@@ -60,11 +69,11 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 
 ## 7. Montagetermin planen
 
-- Im Projekt auf „Montagekalender“ → „Termin planen“.
+- Im Projekt auf „Termin“ → „Termin planen“.
 - Eine Montagefirma wählen oder „Automatisch“ stehen lassen.
 - Auf einen Tag klicken. **Achtung:** Damit ist der Termin sofort gebucht. Es kommt keine Rückfrage.
 - Später gehen „Termin ändern“ und „Termin stornieren“.
-- Fehlt die Adresse? „Anfrage öffnen“ → bei „Projektadresse“ eintragen → „Speichern“.
+- Fehlt die Adresse? „Übersicht“ → „Alle Angaben ansehen“ → „Bearbeiten“ → bei „Projektadresse“ eintragen → „Speichern“.
 - Alle Termine zusammen siehst du im Menü unter „Montagekalender“.
 
 ## 8. Wer sieht was?
@@ -75,7 +84,7 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 | Name, Adresse, Telefon, Fragebogen, Notiz      | ja               | ja               |
 | Aktueller Schritt und Montagetermin            | ja               | ja               |
 | Schritte mit Text, Chat und Dateien            | nur freigegebene | nur freigegebene |
-| Wer bei „Mitglieder“ steht, mit E-Mail-Adresse | ja               | ja               |
+| Wer bei „Personen“ steht, mit E-Mail-Adresse   | ja               | ja               |
 
 Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den du nicht freigibst.
 
@@ -88,4 +97,4 @@ Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den 
 - Der Kunde bekommt keine E-Mail, wenn ein Schritt weitergeht oder ein Montagetermin gebucht wird.
 - Die Aufgaben in den Schritten sind nur Text, du kannst sie nicht abhaken. Erinnerungen und eine Materialliste gibt es nicht.
 - Angebote und Rechnungen schreibst du wie bisher. Du kannst sie als Datei ablegen.
-- Was du bei „Neue Anfrage“ eingetragen hast, änderst du später nur über den Fragebogen („Anfrage öffnen“).
+- Was du bei „Neue Anfrage“ eingetragen hast, änderst du später nur über den Fragebogen („Alle Angaben ansehen“ → „Bearbeiten“).

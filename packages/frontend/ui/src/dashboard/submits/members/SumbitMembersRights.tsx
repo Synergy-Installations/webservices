@@ -672,7 +672,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                               href={`/dashboard/submits/${submitId}/members`}
                               className="block mt-2 px-3 text-sm text-synergy-light-blue hover:underline"
                             >
-                              Fehlt jemand? Zuerst bei „Mitglieder“ einladen
+                              Fehlt jemand? Zuerst bei „Personen“ einladen
                             </Link>
                           </div>
                         ) : access.canSearchUsers ? (

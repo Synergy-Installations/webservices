@@ -2,17 +2,18 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { getSubmitFormInputValueByUid } from "./submitFilters";
 
 /**
- * Heading of an inquiry on its project page, matching its row in the inquiry
- * list ("Titel – Name"). Without a title the customer's name is shown instead
- * of the database id, so the page is recognisable as the inquiry that was
- * clicked.
+ * Title of an Anfrage on its page, matching its card in the overview.
+ * Without a title the customer's name takes its place instead of the
+ * database id, so the page is recognisable as the one that was clicked.
+ * `customer` is empty when the title already is the name.
  */
-export const getSubmitHeading = (submit: any): string => {
-  const customerName = getSubmitFormInputValueByUid(submit, "submit-form-name");
-  if (submit?.title) {
-    return customerName ? `${submit.title} – ${customerName}` : submit.title;
-  }
-  return customerName || `#${submit?._id ?? ""}`;
+export const getSubmitTitle = (
+  submit: any
+): { title: string; customer: string } => {
+  const customer = getSubmitFormInputValueByUid(submit, "submit-form-name");
+  return submit?.title
+    ? { title: submit.title, customer }
+    : { title: customer || "Anfrage ohne Titel", customer: "" };
 };
 
 /**
@@ -33,7 +34,7 @@ export const SubmitLoadError = ({ error }: { error: any }) => {
     <span>
       {message}{" "}
       <Link href="/dashboard" className="underline">
-        Zur Übersicht
+        Alle Anfragen
       </Link>
     </span>
   );

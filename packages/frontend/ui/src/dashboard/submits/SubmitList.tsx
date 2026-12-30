@@ -99,7 +99,7 @@ export const SubmitList = (props: SubmitListProps) => {
   const useSelected = false;
 
   // The empty questionnaire of the funnel for „Neue Anfrage“: the office
-  // can fill it in later on the project page („Anfrage öffnen“).
+  // can fill it in later on the project page („Alle Angaben“).
   const [questionnaire] = useState<Record<string, unknown>>(() =>
     questionElementKeys.reduce(
       (acc: Record<string, any>, questionKey: string) => {

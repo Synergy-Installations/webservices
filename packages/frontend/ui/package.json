@@ -81,6 +81,8 @@
     "./SingleSubmitTabs": "./src/dashboard/submits/tabs/SingleSubmitTabs.tsx",
     "./MessageSubmit": "./src/dashboard/messages/MessageSubmit.tsx",
     "./SubmitSingle": "./src/dashboard/submits/SubmitSingle.tsx",
+    "./SubmitOverview": "./src/dashboard/submits/detail/SubmitOverview.tsx",
+    "./SubmitAnswers": "./src/dashboard/submits/answers/SubmitAnswers.tsx",
     "./SubmitList": "./src/dashboard/submits/SubmitList.tsx",
     "./Montagekalender": "./src/dashboard/montagekalender/Montagekalender.tsx",
     "./SubmitMontagekalender": "./src/dashboard/montagekalender/SubmitMontagekalender.tsx",

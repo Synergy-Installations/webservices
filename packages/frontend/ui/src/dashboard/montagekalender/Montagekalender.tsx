@@ -690,7 +690,7 @@ export function PlanModal({
             : code === "TEAM_NOT_FOUND" || code === "INVALID_TEAMS"
               ? "Die gewählte Montagefirma gibt es nicht mehr. Bitte neu wählen."
               : code === "ADDRESS_MISSING"
-                ? "Für den Termin fehlt die Adresse. Bitte im Projekt bei „Anfrage öffnen“ unter „Projektadresse“ eintragen und speichern."
+                ? "Für den Termin fehlt die Adresse. Bitte im Projekt bei „Alle Angaben“ unter „Projektadresse“ eintragen und speichern."
                 : "Planung fehlgeschlagen."
       );
       fetchAvailability({ submitId, teamCount, teamIds });

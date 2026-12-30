@@ -63,7 +63,6 @@ export const ChatsList = (props: StepsListProps) => {
     });
   };
 
-  console.log("New chat:", newChat);
 
   if (error) {
     return (
@@ -80,7 +79,7 @@ export const ChatsList = (props: StepsListProps) => {
 
   return (
     <div
-      className={`flex flex-col gap-2 pt-0 p-4 overflow-y-scroll h-full ${className}`}
+      className={`flex flex-col gap-2 p-4 overflow-y-scroll h-full ${className}`}
     >
       {isGetStepsLoading ? (
         <div className="flex flex-col gap-2 animate-pulse">
@@ -147,7 +146,6 @@ export const ChatsList = (props: StepsListProps) => {
               if (e.key === "Enter") {
                 e.preventDefault();
                 createNewChat();
-                console.log("Step submitted:", newChat);
               }
             }}
           />
@@ -181,7 +179,6 @@ export const ChatsList = (props: StepsListProps) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
                   createNewStep();
-                  console.log("Step submitted:", newStep);
                 }
               }}
             />
@@ -191,7 +188,6 @@ export const ChatsList = (props: StepsListProps) => {
           onClick={(e) => {
             e.preventDefault;
             createNewChat();
-            console.log("Step submitted:", newChat);
           }}
           className="inline-flex items-center h-min gap-1 w-max px-4 py-2 rounded-lg text-gray-100 hover:text-white disabled:hover:text-gray-100 disabled:cursor-not-allowed bg-synergy-light-blue dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
           disabled={isAddStepLoading || newChat.title === ""}

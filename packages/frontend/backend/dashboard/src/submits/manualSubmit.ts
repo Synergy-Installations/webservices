@@ -92,7 +92,7 @@ export interface ManualSubmitInput {
   inviteCustomer: boolean;
   /**
    * The empty questionnaire of the funnel, as the dashboard builds it, so
-   * the office can fill it in later („Anfrage öffnen“); {} without one.
+   * the office can fill it in later („Alle Angaben“); {} without one.
    */
   data: Record<string, unknown>;
 }

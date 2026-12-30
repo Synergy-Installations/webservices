@@ -104,7 +104,6 @@ export const StepsList = (props: StepsListProps) => {
     });
   };
 
-  console.log("New step:", newStep);
 
   if (error) {
     return (
@@ -121,7 +120,7 @@ export const StepsList = (props: StepsListProps) => {
 
   return (
     <div
-      className={`flex flex-col gap-2 pt-0 p-4 overflow-y-scroll h-full ${className}`}
+      className={`flex flex-col gap-2 p-4 overflow-y-scroll h-full ${className}`}
     >
       {isGetStepsLoading ? (
         <div className="flex flex-col gap-2 animate-pulse">
@@ -234,7 +233,6 @@ export const StepsList = (props: StepsListProps) => {
               if (e.key === "Enter") {
                 e.preventDefault();
                 createNewStep();
-                console.log("Step submitted:", newStep);
               }
             }}
           />
@@ -268,7 +266,6 @@ export const StepsList = (props: StepsListProps) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
                   createNewStep();
-                  console.log("Step submitted:", newStep);
                 }
               }}
             />
@@ -278,7 +275,6 @@ export const StepsList = (props: StepsListProps) => {
           onClick={(e) => {
             e.preventDefault;
             createNewStep();
-            console.log("Step submitted:", newStep);
           }}
           className="inline-flex items-center h-min gap-1 w-max px-4 py-2 rounded-lg text-gray-100 hover:text-white disabled:hover:text-gray-100 disabled:cursor-not-allowed bg-synergy-light-blue dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white"
           disabled={isAddStepLoading || newStep.title === ""}

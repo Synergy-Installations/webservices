@@ -19,6 +19,7 @@ import {
 import { buildAccessRequestMail } from "@com.synergy/frontend-backend-dashboard/accessRequestMail";
 import {
   personLabel,
+  SUBMIT_HEADING_FIELDS,
   submitHeading,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { sendDashboardMailEach } from "@com.synergy/frontend-backend-dashboard/sendDashboardMail";
@@ -35,6 +36,7 @@ type SubmitForRequests = {
   _id: unknown;
   title?: string | null;
   data?: unknown;
+  manual?: unknown;
   members?: MemberAccessShape[];
 };
 
@@ -154,7 +156,7 @@ export async function listDecidableRequests(
   const [submits, users] = await Promise.all([
     Submit.find(
       { _id: { $in: unique(requests.map((request) => request.submitId)) } },
-      "title data members"
+      `${SUBMIT_HEADING_FIELDS} members`
     ).lean<SubmitForRequests[]>(),
     User.find(
       { _id: { $in: unique(requests.map((request) => request.userUid)) } },

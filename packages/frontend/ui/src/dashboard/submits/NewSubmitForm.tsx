@@ -17,6 +17,7 @@ import {
 import {
   manualSubmitErrorText,
   manualSubmitFieldErrors,
+  newSubmitStepsHint,
 } from "./manualSubmitDisplay";
 
 export interface NewSubmitFormProps {
@@ -47,7 +48,7 @@ const EMPTY_FORM: FormState = {
   address: "",
   services: [],
   note: "",
-  source: "phone",
+  source: MANUAL_SUBMIT_SOURCES[0],
   inviteCustomer: false,
 };
 
@@ -58,9 +59,10 @@ const FieldError = ({ text }: { text?: string }) =>
   text ? <span className="text-xs text-red-600">{text}</span> : null;
 
 /**
- * „Neue Anfrage“ in the overview: an Anfrage that came by phone, e-mail or
- * in person. Needs a name or a project name; everything else is optional.
- * Afterwards the steps of the new Anfrage open, where the templates wait.
+ * „Neue Anfrage“ in the overview: an Anfrage that came by WhatsApp, e-mail,
+ * phone or in person. Needs a name or a project name; everything else is
+ * optional. Afterwards the steps of the new Anfrage open: those that fit the
+ * chosen services, else the templates to choose from.
  */
 export const NewSubmitForm = ({
   questionnaire,
@@ -178,8 +180,8 @@ export const NewSubmitForm = ({
           Neue Anfrage
         </h2>
         <p className="text-sm text-gray-500">
-          Für Anfragen per Telefon, E-Mail oder persönlich. Nötig ist nur ein
-          Name oder ein Projektname.
+          Für Anfragen per WhatsApp, E-Mail, Telefon oder persönlich. Nötig ist
+          nur ein Name oder ein Projektname.
         </p>
       </div>
 
@@ -293,6 +295,9 @@ export const NewSubmitForm = ({
             );
           })}
         </div>
+        <span className="text-xs text-gray-500">
+          {newSubmitStepsHint(form.services)}
+        </span>
         <FieldError text={errors.services} />
       </fieldset>
 

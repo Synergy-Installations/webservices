@@ -2,6 +2,7 @@
  * The overview on /dashboard as cards: the Anfragen grouped by their status
  * (the current step) — pure, so it can be tested without React.
  */
+import { templateStepPosition } from "@com.synergy/frontend-backend-dashboard/templateMatching";
 import {
   getSubmitCreatedAt,
   getSubmitStatusFilterKey,
@@ -29,12 +30,25 @@ const DONE_PATTERN =
 export const isDoneStatusLabel = (label: string): boolean =>
   DONE_PATTERN.test(label);
 
+type GroupName = Pick<StatusGroup<unknown>, "label" | "source">;
+
 /**
  * Order of the groups: Anfragen without a current step first (nobody works
- * on them yet), finished ones last, the rest by name.
+ * on them yet), then the steps of the templates in the order of the work,
+ * own steps by name, finished ones last.
  */
-const groupRank = (group: { label: string; source: string }): number =>
-  group.source === "none" ? 0 : isDoneStatusLabel(group.label) ? 2 : 1;
+const groupRank = ({ label, source }: GroupName): number => {
+  if (source === "none") return -1;
+  if (isDoneStatusLabel(label)) return Infinity;
+  return templateStepPosition(label) ?? Number.MAX_SAFE_INTEGER;
+};
+
+const compareGroups = (a: GroupName, b: GroupName): number => {
+  const [first, second] = [groupRank(a), groupRank(b)];
+  return first === second
+    ? a.label.localeCompare(b.label, "de")
+    : first - second;
+};
 
 /** Newest first; Anfragen without a date at the end. */
 export const sortNewestFirst = <T>(submits: T[]): T[] =>
@@ -66,10 +80,7 @@ export const groupSubmitsByStatus = <T>(submits: T[]): StatusGroup<T>[] => {
       submits: [submit],
     });
   }
-  return Array.from(groups.values()).sort(
-    (a, b) =>
-      groupRank(a) - groupRank(b) || a.label.localeCompare(b.label, "de")
-  );
+  return Array.from(groups.values()).sort(compareGroups);
 };
 
 /** "1 Anfrage", "3 Anfragen" */

@@ -16,6 +16,7 @@ import {
   parseAccessRequestInput,
   StoredAccessRequest,
 } from "@com.synergy/frontend-backend-dashboard/accessRequests";
+import { SUBMIT_HEADING_FIELDS } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { getClerkEmailAddresses, json, requireUser } from "../../../_auth";
 import { failed, notFound, readJsonBody } from "../../../_submitWrite";
 import { toObjectId } from "../../../_memberAccounts";
@@ -31,6 +32,7 @@ type SubmitForRequest = {
   _id: unknown;
   title?: string | null;
   data?: unknown;
+  manual?: unknown;
   emailAddress?: string;
   members?: MemberAccessShape[];
 };
@@ -99,7 +101,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     await dbConnect();
     const submit = await Submit.findById(
       submitId,
-      "title data emailAddress members"
+      `${SUBMIT_HEADING_FIELDS} emailAddress members`
     ).lean<SubmitForRequest>();
     if (!submit) return notFound();
 

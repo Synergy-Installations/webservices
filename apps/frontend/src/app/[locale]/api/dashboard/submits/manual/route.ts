@@ -23,12 +23,18 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import { json, requireUser } from "../../_auth";
 import { recordAudit, setWithAudit } from "../../_audit";
-import { failed, forbidden, readJsonBody } from "../../_submitWrite";
+import {
+  creatorAsMember,
+  failed,
+  forbidden,
+  readJsonBody,
+} from "../../_submitWrite";
 import {
   checkLimitsFor,
   resolveInvitee,
   sendInvitation,
 } from "../../_invitations";
+import { autoApplyStepTemplates } from "../../_stepTemplates";
 
 type Params = { params: { locale?: string } };
 
@@ -36,11 +42,12 @@ const NO_CREATE_RIGHT =
   "Anfragen anlegen dürfen nur Admins und wer Projekte anlegen darf.";
 
 /**
- * A new Anfrage entered by hand in the dashboard (phone, e-mail, in
- * person): admins and "Projekte anlegen" only. What the office typed goes
+ * A new Anfrage entered by hand in the dashboard (WhatsApp, e-mail, phone,
+ * in person): admins and "Projekte anlegen" only. What the office typed goes
  * into `submit.manual`; the e-mail address, if any, into `emailAddress`
  * like in the funnel. Whoever enters it takes part with all rights
- * (MANUAL_CREATOR_RIGHTS), so they can open it and invite people. With
+ * (MANUAL_CREATOR_RIGHTS), so they can open it and invite people. It gets
+ * the steps of the templates that fit the chosen services. With
  * "Kunden einladen" the customer gets an invitation like at „Mitglieder“;
  * without it no mail goes out. Answers 201 with the new id; a problem with
  * the invitation does not undo the Anfrage, it comes back as a message.
@@ -85,15 +92,16 @@ export async function POST(req: NextRequest, { params }: Params) {
       },
       now
     );
+    const manual = buildManualEntry(input, {
+      userId: ctx.userId,
+      dbUserId: ctx.dbUserId,
+      name: personLabel(creator),
+    });
     const created = await Submit.create({
       ...(input.title ? { title: input.title } : {}),
       data: input.data,
       ...(input.email ? { emailAddress: input.email } : {}),
-      manual: buildManualEntry(input, {
-        userId: ctx.userId,
-        dbUserId: ctx.dbUserId,
-        name: personLabel(creator),
-      }),
+      manual,
       members,
     });
     const submitId = String(created._id);
@@ -104,6 +112,11 @@ export async function POST(req: NextRequest, { params }: Params) {
       null,
       { members, ...(input.email ? { emailAddress: input.email } : {}) }
     );
+    await autoApplyStepTemplates({
+      submit: { _id: submitId, data: input.data, manual },
+      members: creatorAsMember(ctx, { members }),
+      actor: ctx,
+    });
 
     const invitation =
       input.inviteCustomer && input.email

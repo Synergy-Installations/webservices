@@ -1,6 +1,6 @@
 /**
- * Anfragen entered by hand in the dashboard (phone, e-mail, in person) —
- * pure helpers, no database.
+ * Anfragen entered by hand in the dashboard (WhatsApp, e-mail, phone, in
+ * person) — pure helpers, no database.
  *
  * Instead of rebuilding the funnel, such an Anfrage keeps what the office
  * typed in one small, named field: `submit.manual` (ManualSubmitEntry). The
@@ -11,18 +11,20 @@
  */
 import { MAX_EMAIL_LENGTH, normalizeEmailAddress } from "../auth/emailAddress";
 
-/** How the Anfrage reached the office. */
+/** How the Anfrage reached the office; the most common first. */
 export const MANUAL_SUBMIT_SOURCES = [
-  "phone",
+  "whatsapp",
   "email",
+  "phone",
   "in_person",
   "other",
 ] as const;
 export type ManualSubmitSource = (typeof MANUAL_SUBMIT_SOURCES)[number];
 
 export const MANUAL_SOURCE_LABELS: Record<ManualSubmitSource, string> = {
-  phone: "Telefon",
+  whatsapp: "WhatsApp",
   email: "E-Mail",
+  phone: "Telefon",
   in_person: "Persönlich",
   other: "Sonstiges",
 };

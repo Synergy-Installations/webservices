@@ -21,6 +21,8 @@ export interface MessageMailInput {
   earlier: { senderName: string; createdAt: Date | string; message: string }[];
   /** Opens the chat of the step or the chat group. */
   replyUrl: string;
+  /** For the admins of a step nobody else in the office takes part in. */
+  toAdmins?: boolean;
 }
 
 /** "9.12.2026, 14:05", Austrian time, whatever the server's time zone. */
@@ -55,8 +57,9 @@ export function buildMessageMail(input: MessageMailInput): MailContent {
 
   const subject = `Neue Nachricht ${place} (Projekt ${project})`;
   const intro = `${sender} hat ${place} im Projekt ${project} geschrieben:`;
-  const why =
-    input.place === "step"
+  const why = input.toAdmins
+    ? "Sie bekommen diese E-Mail als Admin, weil an diesem Schritt sonst niemand aus dem Büro teilnimmt."
+    : input.place === "step"
       ? "Sie bekommen diese E-Mail, weil Sie an diesem Schritt teilnehmen."
       : "Sie bekommen diese E-Mail, weil Sie an diesem Chat teilnehmen.";
   const noReply =

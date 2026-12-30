@@ -42,6 +42,33 @@ describe("groupSubmitsByStatus", () => {
     expect(groups[0].source).toBe("none");
   });
 
+  it("template steps in the order of the work, then own steps by name", () => {
+    const titles = [
+      "Zählertausch",
+      "Abgeschlossen",
+      "Montage",
+      "Materialbeschaffung",
+      "Dach ansehen",
+      "Planung",
+      "Anfragebearbeitung",
+    ];
+    expect(
+      groupSubmitsByStatus(
+        titles.map((title, index) =>
+          submit(String(index), "2026-12-01T10:00:00Z", title)
+        )
+      ).map((group) => group.label)
+    ).toEqual([
+      "Anfragebearbeitung",
+      "Planung",
+      "Materialbeschaffung",
+      "Montage",
+      "Dach ansehen",
+      "Zählertausch",
+      "Abgeschlossen",
+    ]);
+  });
+
   it("is empty without Anfragen", () => {
     expect(groupSubmitsByStatus([])).toEqual([]);
   });

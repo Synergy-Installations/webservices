@@ -12,6 +12,7 @@ import {
   manualOriginText,
   manualSubmitErrorText,
   manualSubmitFieldErrors,
+  newSubmitStepsHint,
 } from "../manualSubmitDisplay";
 
 /** As the server stores „Neue Anfrage“. */
@@ -99,6 +100,22 @@ describe("Anfragen entered by hand in the overview", () => {
         service: storage.key,
       })
     ).toEqual([manualSubmit, funnelSubmit]);
+  });
+});
+
+describe("newSubmitStepsHint", () => {
+  it("names the templates of the chosen services", () => {
+    expect(newSubmitStepsHint(["Paneele", "Speicher", "Wallbox"])).toBe(
+      "Die Schritte werden gleich mit angelegt: PV-Anlage mit Speicher und Wallbox."
+    );
+  });
+
+  it("says when the office chooses afterwards", () => {
+    for (const services of [[], ["Notstrom"]]) {
+      expect(newSubmitStepsHint(services)).toBe(
+        "Die Schritte wählen Sie danach aus den Vorlagen."
+      );
+    }
   });
 });
 

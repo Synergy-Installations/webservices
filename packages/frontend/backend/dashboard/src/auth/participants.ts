@@ -2,7 +2,7 @@
  * Who takes part in a step or chat — pure helpers for the mails, no
  * database. Rules for what each participant may do: access.ts.
  */
-import type { MemberAccessShape } from "./access";
+import { hasAnyRight, MemberAccessShape, STAFF_RIGHTS } from "./access";
 import { toObjectIdString } from "./submitInput";
 
 function readerIds(members: MemberAccessShape[] | null | undefined): string[] {
@@ -31,6 +31,21 @@ export function messageRecipientIds(input: {
   const sender = toObjectIdString(input.senderDbUserId);
   if (sender) ids.delete(sender);
   return Array.from(ids);
+}
+
+/**
+ * Would the office miss this message? Steps from a template have no members
+ * until someone is added, so what a customer or Subfirma writes there could
+ * reach nobody in the office. True if neither the sender nor anyone who gets
+ * the mail belongs to it (STAFF_RIGHTS); then the admins get it.
+ */
+export function officeMissesMessage(input: {
+  sender: { accessRights?: unknown } | null | undefined;
+  recipients: { accessRights?: unknown }[];
+}): boolean {
+  return ![input.sender, ...input.recipients].some((person) =>
+    hasAnyRight(person?.accessRights, STAFF_RIGHTS)
+  );
 }
 
 /**

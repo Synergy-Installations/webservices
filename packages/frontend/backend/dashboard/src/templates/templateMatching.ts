@@ -12,12 +12,13 @@
  * "ergänzen" keeps the order of the template.
  */
 import {
+  AUTO_APPLY_STEP_TEMPLATES,
   STEP_TEMPLATES,
   StepTemplate,
   TEMPLATE_SERVICES,
   TemplateService,
 } from "./stepTemplates";
-import { manualServices } from "../submits/manualSubmit";
+import { manualEntryOf, manualServices } from "../submits/manualSubmit";
 
 /** Lower case, without accents, "ß" as "ss", single spaces. */
 export function normalizeLabel(value: unknown): string {
@@ -155,44 +156,65 @@ export function compareStepTemplates(input: {
 }
 
 /**
- * The template for a new Anfrage: the recommended one, else the default
- * template, else none.
+ * The templates whose steps a new Anfrage gets, while
+ * AUTO_APPLY_STEP_TEMPLATES is on: the recommended one and, for services it
+ * does not cover, the next that fit. An Anfrage that names no service of any
+ * template gets the default one if it came from the funnel, and none if it
+ * was entered by hand: there the office chooses.
  */
-export function pickTemplateForSubmit(
-  serviceKeys: readonly string[],
+export function templatesForNewSubmit(
+  submit: { data?: unknown; manual?: unknown },
   templates: readonly StepTemplate[] = STEP_TEMPLATES
-): StepTemplate | null {
-  const best = compareStepTemplates({
+): StepTemplate[] {
+  if (!AUTO_APPLY_STEP_TEMPLATES) return [];
+  const serviceKeys = templateServiceKeysOf(submit);
+  const open = new Set(serviceKeys);
+  const picked: StepTemplate[] = [];
+  for (const row of compareStepTemplates({
     serviceKeys,
     stepTitles: [],
     templates,
-  }).find((row) => row.recommended);
-  return (
-    best?.template ?? templates.find((template) => template.isDefault) ?? null
-  );
+  })) {
+    if (!row.fits || !row.matched.some((key) => open.has(key))) continue;
+    picked.push(row.template);
+    row.matched.forEach((key) => open.delete(key));
+  }
+  if (picked.length || manualEntryOf(submit)) return picked;
+  return templates.filter((template) => template.isDefault);
 }
 
-/** Step description in the format of the step editor (TipTap JSON). */
+/** Text of a step as the step editor stores it (TipTap JSON): a list. */
 export interface StepDescription {
   type: "doc";
   content: {
-    type: "paragraph";
-    content: { type: "text"; text: string }[];
+    type: "bulletList";
+    content: {
+      type: "listItem";
+      content: {
+        type: "paragraph";
+        content: { type: "text"; text: string }[];
+      }[];
+    }[];
   }[];
 }
 
-/** Plain text as a step description: one paragraph per blank-line block. */
-export function textToStepDescription(text: string): StepDescription {
-  const paragraphs = text
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
+/** The tasks of a template step as the text of the step. */
+export function tasksToStepDescription(
+  tasks: readonly string[]
+): StepDescription {
   return {
     type: "doc",
-    content: paragraphs.map((paragraph) => ({
-      type: "paragraph",
-      content: [{ type: "text", text: paragraph }],
-    })),
+    content: [
+      {
+        type: "bulletList",
+        content: tasks.map((task) => ({
+          type: "listItem",
+          content: [
+            { type: "paragraph", content: [{ type: "text", text: task }] },
+          ],
+        })),
+      },
+    ],
   };
 }
 
@@ -250,17 +272,28 @@ export function planTemplateSteps(
       }
       taken.add(key);
 
-      const description = step.description?.trim();
       planned.push({
         title: step.title.trim(),
         order,
-        ...(description
-          ? { description: textToStepDescription(description) }
+        ...(step.tasks?.length
+          ? { description: tasksToStepDescription(step.tasks) }
           : {}),
       });
     });
   }
   return planned;
+}
+
+/** Titles of the steps of all templates in the order of the work. */
+const TEMPLATE_STEP_POSITIONS = new Map(
+  planTemplateSteps(STEP_TEMPLATES, [])
+    .sort((a, b) => a.order - b.order)
+    .map((step, index) => [normalizeLabel(step.title), index])
+);
+
+/** Where a step comes in the work, or null if no template has its title. */
+export function templateStepPosition(title: unknown): number | null {
+  return TEMPLATE_STEP_POSITIONS.get(normalizeLabel(title)) ?? null;
 }
 
 /**

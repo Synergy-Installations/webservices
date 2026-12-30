@@ -13,6 +13,7 @@ import {
   addMemberRights,
   DEFAULT_MEMBER_RIGHTS,
   personLabel,
+  SUBMIT_HEADING_FIELDS,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { json, requireUser } from "../../_auth";
 import { setWithAudit } from "../../_audit";
@@ -61,11 +62,12 @@ export async function POST(req: NextRequest, { params }: Params) {
     if (!request) return notFound();
     const submit = await Submit.findById(
       request.submitId,
-      "title data members"
+      `${SUBMIT_HEADING_FIELDS} members`
     ).lean<{
       _id: unknown;
       title?: string | null;
       data?: unknown;
+      manual?: unknown;
       members?: MemberAccessShape[];
     }>();
     if (!submit) return notFound();

@@ -98,6 +98,7 @@ export const pricesApi = api.injectEndpoints({
       }),
       // Changes with every import.
       keepUnusedDataFor: 0,
+      providesTags: [{ type: "Articles", id: "MAPPING" }],
     }),
     importPrices: build.mutation<
       Answer<{
@@ -113,7 +114,9 @@ export const pricesApi = api.injectEndpoints({
         body,
       }),
       invalidatesTags: (_result, error, { apply }) =>
-        apply && !error ? list("Articles") : [],
+        apply && !error
+          ? [...list("Articles"), { type: "Articles", id: "MAPPING" }]
+          : [],
     }),
     getCalculationValues: build.query<Answer<CalculationValues>, void>({
       extraOptions: { maxRetries: 1 },

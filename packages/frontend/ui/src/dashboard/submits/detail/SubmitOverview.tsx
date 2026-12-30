@@ -12,6 +12,7 @@ import { useGetSubmitMembersQuery } from "@com.synergy/frontend-backend-dashboar
 import { Card } from "../../shared/page/Card";
 import { focusRing, linkClasses } from "../../shared/page/classes";
 import { DetailList } from "../../shared/page/DetailList";
+import { SharedExtraServices } from "../../orders/SharedExtraServices";
 import { stepParticipants } from "../../steps/stepParticipants";
 import { keyFacts } from "../answers/readAnswers";
 import { getSubmitFormInputValueByUid } from "../submitFilters";
@@ -35,8 +36,11 @@ const Skeleton = () => (
  */
 export const SubmitOverview = ({
   params: { id },
+  STORAGE_ZONE_NAME,
 }: {
   params: { id: string };
+  /** Where the photos of extra work are. */
+  STORAGE_ZONE_NAME?: string;
 }) => {
   const {
     submit,
@@ -76,6 +80,13 @@ export const SubmitOverview = ({
               maySetStep={maySetStep}
               className="order-1"
             />
+            {isCustomer && (
+              <SharedExtraServices
+                submitId={id}
+                storageZone={STORAGE_ZONE_NAME}
+                className="order-2"
+              />
+            )}
             <AppointmentCard submitId={id} className="order-3" />
             <Card
               title="Das Wichtigste aus der Anfrage"

@@ -1,0 +1,138 @@
+"use client";
+
+import {
+  type ExtraServiceRow,
+  useChangeExtraServiceMutation,
+  useGetWorkQuery,
+} from "@com.synergy/frontend-backend-dashboard/api/work";
+import {
+  formatDay,
+  todayInVienna,
+} from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { Check, HardHat } from "lucide-react";
+import { useState } from "react";
+import { Card } from "../shared/page/Card";
+import { buttonClasses } from "../shared/page/classes";
+import { answerText } from "./answerText";
+import { ConfirmRow } from "./ConfirmRow";
+import { extraFacts } from "./ExtraServiceCard";
+import { PhotoStrip } from "./PhotoStrip";
+
+const SharedService = ({
+  submitId,
+  row,
+  storageZone,
+}: {
+  submitId: string;
+  row: ExtraServiceRow;
+  storageZone: string | undefined;
+}) => {
+  const [change, { isLoading, error }] = useChangeExtraServiceMutation();
+  const [isAsking, setIsAsking] = useState(false);
+  return (
+    <li className="space-y-2 py-3 first:pt-0 last:pb-0">
+      <p className="text-sm text-gray-600">{formatDay(row.day)}</p>
+      <p className="!mt-0 whitespace-pre-line break-words font-medium text-gray-900">
+        {row.what}
+      </p>
+      <p className="!mt-0 break-words text-sm text-gray-700">
+        {extraFacts(row)}
+      </p>
+      {row.material && (
+        <p className="!mt-0 whitespace-pre-line break-words text-sm text-gray-700">
+          Material: {row.material}
+        </p>
+      )}
+      <PhotoStrip
+        submitId={submitId}
+        photos={row.photos}
+        storageZone={storageZone}
+      />
+      {row.confirmed ? (
+        <p className="flex items-center gap-1.5 text-sm font-medium text-green-800">
+          <Check className="h-4 w-4" aria-hidden="true" />
+          Bestätigt am {formatDay(todayInVienna(new Date(row.confirmed.at)))}
+        </p>
+      ) : isAsking ? (
+        <ConfirmRow
+          question="Sie bestätigen, dass diese Arbeit so gemacht wurde. Das lässt sich nicht mehr ändern."
+          yes="Ja, bestätigen"
+          isBusy={isLoading}
+          onNo={() => setIsAsking(false)}
+          onYes={async () => {
+            await change({
+              submitId,
+              serviceId: row._id,
+              change: { action: "confirm" },
+            });
+            setIsAsking(false);
+          }}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setIsAsking(true)}
+          className={buttonClasses("secondary")}
+        >
+          Bestätigen
+        </button>
+      )}
+      {error && (
+        <p role="alert" className="text-sm text-red-700">
+          {answerText(error)}
+        </p>
+      )}
+    </li>
+  );
+};
+
+/**
+ * For the customer, in the overview: extra work the office wants them to
+ * confirm. Nothing as long as there is none.
+ */
+export const SharedExtraServices = ({
+  submitId,
+  storageZone,
+  className,
+}: {
+  submitId: string;
+  storageZone: string | undefined;
+  className?: string;
+}) => {
+  const { isOn } = useFeatures();
+  const { data } = useGetWorkQuery(submitId, {
+    skip: !isOn("extraServices"),
+    refetchOnMountOrArgChange: true,
+  });
+  const services = data?.data.services ?? [];
+  if (!isOn("extraServices") || !services.length) return null;
+  const waiting = services.filter((row) => !row.confirmed).length;
+  return (
+    <Card
+      title="Zusätzliche Arbeiten"
+      icon={HardHat}
+      highlight={waiting > 0}
+      className={className}
+    >
+      {waiting > 0 && (
+        <p className="mb-3 text-sm text-gray-700">
+          Bitte sehen Sie sich das an und bestätigen Sie es. Stimmt etwas
+          nicht, schreiben Sie uns unter „Nachrichten“.
+        </p>
+      )}
+      <ul className="divide-y divide-gray-100">
+        {services.map((row) => (
+          <SharedService
+            key={row._id}
+            submitId={submitId}
+            row={row}
+            storageZone={storageZone}
+          />
+        ))}
+      </ul>
+    </Card>
+  );
+};
+
+export default SharedExtraServices;

@@ -21,14 +21,14 @@ export const SubmitTabPage = ({
   children: React.ReactNode;
 }) => {
   const { canSeePrices } = useAccess();
-  const { isCustomer, isLoading } = useSubmitPage(submitId);
+  const { isCustomer, isOnTeam, isLoading } = useSubmitPage(submitId);
   const { features = [], allowed } = submitTab(tab);
   return (
     <SubmitPage submitId={submitId}>
       {!isLoading && (
         <FeatureGate
           feature={features}
-          allowed={!allowed || allowed({ canSeePrices, isCustomer })}
+          allowed={!allowed || allowed({ canSeePrices, isCustomer, isOnTeam })}
         >
           {children}
         </FeatureGate>

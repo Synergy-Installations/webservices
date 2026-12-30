@@ -6,5 +6,10 @@ export default function Page({
 }: {
   params: { id: string };
 }): JSX.Element {
-  return <SubmitOverview params={params} />;
+  return (
+    <SubmitOverview
+      params={params}
+      STORAGE_ZONE_NAME={process.env.STORAGE_ZONE_NAME}
+    />
+  );
 }

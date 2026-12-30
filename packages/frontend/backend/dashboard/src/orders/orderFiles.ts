@@ -29,6 +29,22 @@ export function isUploadOfSubmit(filePath: string, submitId: string): boolean {
   );
 }
 
+/** Photos the page uploaded to this Anfrage; each once, others are dropped. */
+export function parseOrderPhotos(
+  value: unknown,
+  submitId: string,
+  max: number
+): StoredFile[] {
+  const photos: StoredFile[] = [];
+  for (const entry of Array.isArray(value) ? value : []) {
+    const photo = parseOrderPhoto(entry, submitId);
+    if (photo && !photos.some((other) => other.filePath === photo.filePath)) {
+      photos.push(photo);
+    }
+  }
+  return photos.slice(0, max);
+}
+
 /** A photo the page just uploaded to this Anfrage, else null. */
 export function parseOrderPhoto(
   value: unknown,

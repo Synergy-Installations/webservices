@@ -58,6 +58,8 @@ export function useSubmitPage(submitId: string) {
     isOffice,
     /** The customer who sent the Anfrage. */
     isCustomer: isCustomer && !isOffice,
+    /** Office or Monteur: material, work on site, papers. */
+    isOnTeam: ["office", "crew"].includes(access.orderRole(isCustomer)),
     /** May change title and answers. */
     mayEdit,
     /** May look after the order: material, papers, extra work. */

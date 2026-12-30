@@ -32,7 +32,7 @@ const toPlain = (step: any): PlainStep =>
   typeof step?.toJSON === "function" ? step.toJSON() : step;
 
 /** Full names, without e-mail addresses. */
-async function namesOf(ids: Iterable<string>): Promise<Map<string, string>> {
+export async function namesOf(ids: Iterable<string>): Promise<Map<string, string>> {
   const wanted = Array.from(ids);
   if (!wanted.length) return new Map();
   const users = await User.find(

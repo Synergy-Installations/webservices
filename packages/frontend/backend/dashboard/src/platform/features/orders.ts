@@ -47,7 +47,6 @@ export const ORDER_FEATURES = defineFeatures({
     startsOn: false,
     knownTo: "everyone",
     effects: ["customers"],
-    inProgress: true,
   },
   workDocuments: {
     name: "Unterlagen für die Baustelle",

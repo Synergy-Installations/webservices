@@ -4,6 +4,7 @@ export type SubmitTabKey =
   | "steps"
   | "offer"
   | "material"
+  | "onSite"
   | "messages"
   | "documents"
   | "papers"
@@ -14,6 +15,7 @@ const TAB_OF_SEGMENT: Record<string, SubmitTabKey> = {
   steps: "steps",
   angebot: "offer",
   material: "material",
+  "vor-ort": "onSite",
   chat: "messages",
   chats: "messages",
   vaults: "documents",

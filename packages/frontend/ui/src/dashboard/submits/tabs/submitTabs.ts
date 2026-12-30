@@ -8,6 +8,7 @@ import {
   CalendarDays,
   ClipboardList,
   FileText,
+  HardHat,
   Home,
   ListChecks,
   LucideIcon,
@@ -21,6 +22,8 @@ export interface SubmitTabViewer {
   canSeePrices: boolean;
   /** The customer who sent the Anfrage. */
   isCustomer: boolean;
+  /** Office or Monteur, not somebody else who was let in. */
+  isOnTeam: boolean;
 }
 
 export interface SubmitTab {
@@ -53,7 +56,16 @@ export const SUBMIT_TABS: readonly SubmitTab[] = [
     path: "/material",
     icon: Boxes,
     features: ["materialList"],
-    allowed: (viewer) => !viewer.isCustomer,
+    allowed: (viewer) => viewer.isOnTeam,
+  },
+  {
+    key: "onSite",
+    label: "Vor Ort",
+    path: "/vor-ort",
+    icon: HardHat,
+    features: ["extraServices"],
+    // What customers may confirm stands in their overview.
+    allowed: (viewer) => viewer.isOnTeam,
   },
   {
     key: "messages",
@@ -68,6 +80,7 @@ export const SUBMIT_TABS: readonly SubmitTab[] = [
     path: "/unterlagen",
     icon: ClipboardList,
     features: ["workDocuments", "handoverFolder"],
+    allowed: (viewer) => viewer.isOnTeam || viewer.isCustomer,
   },
   {
     key: "appointment",

@@ -1,12 +1,15 @@
 "use client";
 
-import { Sun } from "lucide-react";
+import { Lightbulb, Sun } from "lucide-react";
 import type { ConfiguratorPayload } from "@com.synergy/frontend-backend-dashboard/submitSources";
 import type { PvPlan } from "@com.synergy/frontend-backend-dashboard/pvPlan";
 import {
   planRows,
   type Translate,
 } from "@com.synergy/frontend-backend-dashboard/pvSummary";
+import type { AdviserRequest } from "@com.synergy/frontend-backend-dashboard/adviser/result";
+import { requestRows } from "@com.synergy/frontend-backend-dashboard/adviser/summary";
+import { useAdviserFormats, useAdviserTexts } from "../../../adviser/texts";
 import { usePvFormats, usePvTexts } from "../../../pvConfigurator/fields";
 import { Card } from "../../shared/page/Card";
 import { DetailList } from "../../shared/page/DetailList";
@@ -31,6 +34,35 @@ const PvPlanCard = ({ plan, title }: { plan: PvPlan; title: string }) => {
 };
 
 /**
+ * The answers from the Berater and the ranges the customer saw, calculated
+ * with the prices of that day.
+ */
+const AdviserCard = ({
+  request,
+  title,
+}: {
+  request: AdviserRequest;
+  title: string;
+}) => {
+  const { understood, estimate } = requestRows(
+    request,
+    useAdviserTexts(),
+    useAdviserFormats()
+  );
+  return (
+    <Card title={title} icon={Lightbulb}>
+      <DetailList rows={estimate} />
+      <div className="mt-4 border-t border-gray-200 pt-4">
+        <DetailList rows={understood} />
+      </div>
+      <p className="mt-3 text-sm text-gray-600">
+        Erste Einschätzung aus Richtwerten, kein Angebot.
+      </p>
+    </Card>
+  );
+};
+
+/**
  * One card per configurator (see CONFIGURATORS in submitSources.ts). A new
  * configurator adds its card here.
  */
@@ -44,6 +76,11 @@ export const ConfiguratorCard = ({
   switch (item.kind) {
     case "pv":
       return <PvPlanCard plan={item.payload} title={title} />;
+    case "adviser-heat-pump":
+    case "adviser-storage":
+    case "adviser-renovation":
+    case "adviser-tariff":
+      return <AdviserCard request={item.payload} title={title} />;
     default:
       return null;
   }

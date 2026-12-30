@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { STEP_PHASES } from "./stepTexts";
+import { STEP_PHASES } from "@com.synergy/frontend-backend-dashboard/templates/stepTexts";
 import { progressLabel, SubmitProgress } from "./submitProgress";
 
 const segment = (state: "done" | "current" | "open"): string =>

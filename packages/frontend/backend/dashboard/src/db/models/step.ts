@@ -1,4 +1,7 @@
 import mongoose, { Document } from "mongoose";
+import type { StepTask } from "../../orders/stepTasks";
+import { defineModel } from "../utils/defineModel";
+import { storedFileSchema } from "../utils/storedFileSchema";
 import { MembersRights } from "../utils/types/members";
 
 interface DefaultResponse {
@@ -52,7 +55,31 @@ export interface StepInterface extends Document<string> {
   createdAt: Date;
   visibility: string;
   members?: MembersRights[];
+  /**
+   * Only for the office and the people of the step (`canSeeStepTasks`); the
+   * routes take these fields out for everybody else (orders/stepTasks.ts).
+   */
+  tasks?: StepTask[];
+  /** "YYYY-MM-DD" */
+  dueDate?: string | null;
+  assigneeId?: mongoose.Types.ObjectId | null;
+  /** Set for steps from a Vorlage (`templateStepKey`). */
+  templateKey?: string;
 }
+
+const StepTaskSchema = new mongoose.Schema<StepTask>(
+  {
+    id: { type: String, required: true },
+    title: { type: String, required: true, maxlength: 300 },
+    order: { type: Number, required: true, default: 0 },
+    needsPhoto: { type: Boolean, required: true, default: false },
+    photos: { type: [storedFileSchema], required: true, default: [] },
+    done: { type: Boolean, required: true, default: false },
+    doneAt: { type: Date, required: false, default: null },
+    doneBy: { type: String, required: false, default: null },
+  },
+  { _id: false, id: false }
+);
 
 const StepSchema = new mongoose.Schema<StepInterface>({
   order: { type: Number, required: true, default: 0 },
@@ -75,6 +102,31 @@ const StepSchema = new mongoose.Schema<StepInterface>({
   createdAt: { type: Date, default: Date.now, required: true },
   visibility: { type: String, required: true, default: "private" },
   members: { type: Array<MembersRights>, required: false },
+  tasks: { type: [StepTaskSchema], required: false, default: undefined },
+  dueDate: {
+    type: String,
+    required: false,
+    default: null,
+    match: /^\d{4}-\d{2}-\d{2}$/,
+  },
+  assigneeId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: false,
+    default: null,
+  },
+  templateKey: { type: String, required: false },
 });
 
-export default mongoose.models.Step || mongoose.model("Step", StepSchema);
+// Creating the steps of a Vorlage twice at the same moment makes them once.
+StepSchema.index(
+  { submitId: 1, templateKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { templateKey: { $type: "string" } },
+  }
+);
+// „Meine Aufgaben“ and the reminders.
+StepSchema.index({ assigneeId: 1, dueDate: 1 });
+
+export default defineModel<StepInterface>("Step", StepSchema);

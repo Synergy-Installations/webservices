@@ -3,19 +3,21 @@ import { ArrowRight, Footprints } from "lucide-react";
 import { StepParticipant } from "../../steps/stepParticipants";
 import { buttonClasses } from "../../shared/page/classes";
 import { Card } from "../../shared/page/Card";
-import { stepText } from "./stepTexts";
+import { useStepTexts } from "../../steps/useStepTexts";
+import { dueText, TaskSummary } from "../../steps/tasks/TaskSummary";
 import { SubmitProgress } from "./submitProgress";
 
 /** Title, explanation and button, depending on who looks. */
 const contentOf = (
   progress: SubmitProgress,
+  meaning: string,
   isCustomer: boolean,
   maySetStep: boolean
 ): { title: string; text: string; button: string } => {
   if (progress.current) {
     return {
       title: progress.current,
-      text: stepText(progress.current).meaning,
+      text: meaning,
       button: progress.canOpenStep ? "Zum Schritt" : "",
     };
   }
@@ -54,6 +56,7 @@ export const NextStepCard = ({
   submitId,
   progress,
   participants,
+  currentStep,
   isCustomer,
   maySetStep,
   className,
@@ -61,11 +64,20 @@ export const NextStepCard = ({
   submitId: string;
   progress: SubmitProgress;
   participants: StepParticipant[];
+  /** The current step as the user got it, for its tasks and its date. */
+  currentStep?: unknown;
   isCustomer: boolean;
   maySetStep: boolean;
   className?: string;
 }) => {
-  const { title, text, button } = contentOf(progress, isCustomer, maySetStep);
+  const { textOf } = useStepTexts();
+  const stepText = textOf(progress.current);
+  const { title, text, button } = contentOf(
+    progress,
+    stepText.meaning,
+    isCustomer,
+    maySetStep
+  );
   const stepsHref = `/dashboard/submits/${submitId}/steps`;
   const names = participants.map((person) => person.full).join(", ");
 
@@ -78,6 +90,10 @@ export const NextStepCard = ({
     >
       <p className="text-xl font-bold text-gray-900">{title}</p>
       {text && <p className="mt-1 text-gray-700">{text}</p>}
+      <TaskSummary
+        step={currentStep}
+        due={progress.isDone ? null : dueText(currentStep)}
+      />
       {progress.next && (
         <p className="mt-2 text-sm text-gray-600">
           Danach:{" "}
@@ -92,9 +108,7 @@ export const NextStepCard = ({
               <dt className="font-semibold text-gray-900">
                 Muss ich etwas tun?
               </dt>
-              <dd className="text-base text-gray-700">
-                {stepText(progress.current).customer}
-              </dd>
+              <dd className="text-base text-gray-700">{stepText.customer}</dd>
             </div>
           )}
           {!progress.isDone && (

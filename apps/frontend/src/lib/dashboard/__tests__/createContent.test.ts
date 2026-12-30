@@ -19,6 +19,11 @@ vi.mock("@com.synergy/frontend-backend-dashboard/mongodb", () => ({
   dbConnect: async () => {},
   default: async () => {},
 }));
+// The answer with the step asks whether tasks are switched on.
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/platform/featureStore",
+  () => ({ isFeatureOn: async () => false })
+);
 vi.mock("@com.synergy/frontend-backend-dashboard/submit", () => ({
   default: {
     findById: () => ({

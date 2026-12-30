@@ -11,9 +11,10 @@ import {
   memberLinkUpdate,
   normalizeEmailAddress,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
-import type {
-  AccessContext,
-  MemberAccessShape,
+import {
+  type AccessContext,
+  mayBeAssignee,
+  type MemberAccessShape,
 } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   removedMembers,
@@ -132,5 +133,46 @@ export async function leaveSubmitContent(
         submitId,
       });
     }
+  }
+  await dropLostAssignees(submitId, submit.emailAddress);
+}
+
+/**
+ * Who no longer takes part in a step cannot stay responsible for it. Call
+ * after the members of steps of this Anfrage changed.
+ */
+export async function dropLostAssignees(
+  submitId: string,
+  customerEmail: string | null | undefined
+): Promise<void> {
+  const steps = await Step.find(
+    { submitId, assigneeId: { $ne: null } },
+    "members assigneeId"
+  ).lean<
+    { _id: unknown; assigneeId: unknown; members?: MemberAccessShape[] }[]
+  >();
+  if (!steps.length) return;
+  const [customerId, users] = await Promise.all([
+    findCustomerId(customerEmail),
+    User.find(
+      { _id: { $in: steps.map((step) => step.assigneeId) } },
+      "accessRights"
+    ).lean<{ _id: unknown; accessRights?: unknown }[]>(),
+  ]);
+  const rightsOf = new Map(
+    users.map((user) => [String(user._id), user.accessRights])
+  );
+  for (const step of steps) {
+    const id = String(step.assigneeId);
+    if (
+      rightsOf.has(id) &&
+      mayBeAssignee({ id, accessRights: rightsOf.get(id) }, step, customerId)
+    ) {
+      continue;
+    }
+    await Step.updateOne(
+      { _id: step._id, assigneeId: step.assigneeId },
+      { $set: { assigneeId: null } }
+    );
   }
 }

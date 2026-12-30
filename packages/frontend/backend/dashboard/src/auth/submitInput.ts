@@ -293,6 +293,8 @@ const SUBMIT_FIXED_FIELDS = [
   "currentStep",
   "visibility",
   "status",
+  // Not a field: asks for a mail to the customer (PUT …/submits/[id]).
+  "notifyCustomer",
   // Has a route of its own that keeps who entered it (submits/[id]/manual).
   "manual",
 ];

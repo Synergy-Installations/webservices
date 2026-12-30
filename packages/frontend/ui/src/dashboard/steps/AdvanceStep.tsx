@@ -1,28 +1,43 @@
 "use client";
 
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import {
+  countTasks,
+  openTasksSentence,
+} from "@com.synergy/frontend-backend-dashboard/orders/stepTasks";
 import { ArrowRight, Loader2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { buttonClasses } from "../shared/page/classes";
 import type { SetCurrentStep } from "./useStepsPage";
+import { useStepTexts } from "./useStepTexts";
 
 /**
  * „Erledigt, weiter zu: …“ on the current step. Asks once, right there. Give
  * it the id of the current step as `key`, so the question closes when the
- * step changes. Changing the current step sends no e-mail.
+ * step changes. The customer gets an e-mail only with the tick for it; for
+ * which steps it is set at first, the Vorlage says.
  */
 export const AdvanceStep = ({
-  title,
+  step,
   next,
   change,
+  customerEmail,
 }: {
-  title: string;
+  step: { title?: string; tasks?: { done?: boolean }[] };
   next: { _id: unknown; title?: string };
   change: SetCurrentStep;
+  /** Of the Anfrage; "" without one. */
+  customerEmail: string;
 }) => {
+  const { isOn } = useFeatures();
+  const { textOf } = useStepTexts();
   const [isAsking, setIsAsking] = useState(false);
+  // null: as the Vorlage says.
+  const [mailPicked, setMailPicked] = useState<boolean | null>(null);
   const startRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
   const wasAsking = useRef(false);
+  const mailId = useId();
 
   // The buttons replace each other: keep the focus on them.
   useEffect(() => {
@@ -50,6 +65,13 @@ export const AdvanceStep = ({
     );
   }
 
+  const { done, total } = countTasks(step.tasks as any);
+  const openTasks = openTasksSentence(total - done);
+  const hasMail = isOn("customerStepMail");
+  const canMail = hasMail && !!customerEmail.trim();
+  const sendsMail =
+    canMail && (mailPicked ?? textOf(next.title).informCustomer);
+
   return (
     <div
       role="group"
@@ -60,15 +82,43 @@ export const AdvanceStep = ({
       }}
     >
       <p className="text-gray-900">
-        Ist <strong>„{title}“</strong> erledigt? Dann läuft als Nächstes{" "}
+        Ist <strong>„{step.title}“</strong> erledigt? Dann läuft als Nächstes{" "}
         <strong>„{next.title}“</strong>.
       </p>
+      {openTasks && (
+        <p className="mt-1 font-medium text-amber-900">{openTasks}</p>
+      )}
+      {hasMail && (
+        <div className="mt-2">
+          <label
+            htmlFor={mailId}
+            className={`flex min-h-[44px] items-center gap-3 text-gray-900 ${
+              canMail ? "cursor-pointer" : "text-gray-600"
+            }`}
+          >
+            <input
+              id={mailId}
+              type="checkbox"
+              checked={sendsMail}
+              disabled={!canMail || change.isSaving}
+              onChange={(event) => setMailPicked(event.target.checked)}
+              className="h-5 w-5 shrink-0 rounded border-gray-400 text-cyan-700 focus:ring-2 focus:ring-cyan-700"
+            />
+            Kunden per E-Mail informieren
+          </label>
+          {!canMail && (
+            <p className="text-sm text-gray-600">
+              Nicht möglich: In der Anfrage steht keine E-Mail-Adresse.
+            </p>
+          )}
+        </div>
+      )}
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <button
           ref={confirmRef}
           type="button"
           disabled={change.isSaving}
-          onClick={() => change.setCurrent(String(next._id))}
+          onClick={() => change.setCurrent(String(next._id), sendsMail)}
           className={buttonClasses("primary")}
         >
           {change.isSaving && (
@@ -91,6 +141,30 @@ export const AdvanceStep = ({
         </p>
       )}
     </div>
+  );
+};
+
+/**
+ * Whether the e-mail to the customer went out. Above the list, because the
+ * question is gone with the step.
+ */
+export const CustomerMailNotice = ({ change }: { change: SetCurrentStep }) => {
+  if (!change.customerMail || change.isSaving) return null;
+  return change.customerMail === "sent" ? (
+    <p
+      role="status"
+      className="mb-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-900"
+    >
+      Der Kunde hat eine E-Mail bekommen.
+    </p>
+  ) : (
+    <p
+      role="alert"
+      className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900"
+    >
+      Weitergeschaltet, aber die E-Mail ging nicht hinaus. Bitte sagen Sie dem
+      Kunden selbst Bescheid.
+    </p>
   );
 };
 

@@ -6,6 +6,7 @@ import {
   parseTemplateStepsInput,
   submitScopeOf,
 } from "@com.synergy/frontend-backend-dashboard/templateMatching";
+import { loadTemplates } from "@com.synergy/frontend-backend-dashboard/templates/templateStore";
 import { json } from "../../../_auth";
 import {
   badRequest,
@@ -23,8 +24,8 @@ const NO_TEMPLATE_RIGHT =
   "Schritte aus Vorlagen anlegen dürfen nur Admins und wer Projekte anlegen darf.";
 
 /**
- * Creates the chosen steps of the Vorlage ({ stepKeys }) that the Anfrage
- * does not have yet; the first becomes current if none is. Titles and tasks
+ * Creates the chosen steps of a Vorlage ({ templateKey?, stepKeys }) that the
+ * Anfrage does not have yet; the first becomes current if none is. Titles and tasks
  * come from the answers of the Anfrage, read here again: the dashboard only
  * says which steps. For
  * admins and "Projekte anlegen" who may write in this Anfrage. The new steps
@@ -43,7 +44,10 @@ export async function POST(
       return forbidden(NO_TEMPLATE_RIGHT);
     }
 
-    const input = parseTemplateStepsInput(await readJsonBody(req));
+    const input = parseTemplateStepsInput(
+      await readJsonBody(req),
+      await loadTemplates()
+    );
     if ("error" in input) return badRequest(input.error);
 
     const answers = await Submit.findById(gate.submitId, "data manual").lean<{
@@ -57,7 +61,7 @@ export async function POST(
 
     const result = await createTemplateSteps({
       submitId: gate.submitId,
-      template: buildStepTemplate(submitScopeOf(answers)),
+      template: buildStepTemplate(submitScopeOf(answers), input.template),
       stepKeys: input.stepKeys,
       access,
       actor: gate.ctx,

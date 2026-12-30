@@ -3,6 +3,7 @@
 import StepSingle from "./StepSingle";
 import StepsListSidecar from "./layout/StepsListSidecar";
 import { StepEditBar } from "./StepEditBar";
+import { StepTasks } from "./tasks/StepTasks";
 import { useStepEditing } from "./useStepEditing";
 
 /* eslint-disable-next-line */
@@ -20,6 +21,7 @@ export const StepSubmit = ({ params }: StepSubmitProps) => {
   return (
     <StepsListSidecar params={params}>
       <StepEditBar params={params} part="edit" {...bar} />
+      {!bar.isEditing && <StepTasks params={params} />}
       <StepSingle params={params} isEditing={bar.isEditing} saveRef={saveRef} />
     </StepsListSidecar>
   );

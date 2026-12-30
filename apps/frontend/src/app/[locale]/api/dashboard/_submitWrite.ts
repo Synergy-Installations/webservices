@@ -44,8 +44,9 @@ import {
 } from "./_auth";
 import { recordAudit, setWithAudit } from "./_audit";
 import { linkLocale } from "./_invitations";
-import { findCustomerId } from "./_memberAccounts";
+import { dropLostAssignees, findCustomerId } from "./_memberAccounts";
 import { sendStepAssignmentMails } from "./_stepAssignments";
+import { stepForUser } from "./_stepView";
 
 /**
  * Shared checks for every route that writes into a Submit (the Submit
@@ -400,7 +401,13 @@ export async function createSubmitContent(
         assignedByDbUserId: gate.ctx.dbUserId,
       });
     }
-    return json({ success: true, data: content }, 201);
+    return json(
+      {
+        success: true,
+        data: part === "steps" ? await stepForUser(gate, content) : content,
+      },
+      201
+    );
   } catch (error) {
     return failed(error);
   }
@@ -450,6 +457,11 @@ export async function updateSubmitContent(
     ) {
       return notFound();
     }
+    const membersChanged =
+      part === "steps" && Array.isArray(result.update.members);
+    if (membersChanged) {
+      await dropLostAssignees(gate.submitId, gate.submit.emailAddress);
+    }
     for (const step of result.files ? stepFileUpdates(result.files) : []) {
       await model.updateOne({ ...step.filter, ...filter }, step.update);
     }
@@ -457,7 +469,7 @@ export async function updateSubmitContent(
     if (!updated) return notFound();
 
     // Who is new in a step gets a mail with the link to it.
-    if (part === "steps" && Array.isArray(result.update.members)) {
+    if (membersChanged) {
       await sendStepAssignmentMails({
         origin: req.nextUrl.origin,
         locale: linkLocale(locale),
@@ -468,7 +480,10 @@ export async function updateSubmitContent(
         assignedByDbUserId: gate.ctx.dbUserId,
       });
     }
-    return json({ success: true, data: updated });
+    return json({
+      success: true,
+      data: part === "steps" ? await stepForUser(gate, updated) : updated,
+    });
   } catch (error) {
     return failed(error);
   }

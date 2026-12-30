@@ -8,7 +8,6 @@ export const ORDER_FEATURES = defineFeatures({
       "In den Schritten stehen Aufgaben mit Termin und zuständiger Person.",
     startsOn: false,
     knownTo: "everyone",
-    inProgress: true,
   },
   taskReminders: {
     name: "An Aufgaben erinnern",
@@ -17,7 +16,6 @@ export const ORDER_FEATURES = defineFeatures({
     requires: "stepTasks",
     knownTo: "office",
     effects: ["mails"],
-    inProgress: true,
     fields: {
       daysBefore: {
         type: "number",
@@ -35,14 +33,12 @@ export const ORDER_FEATURES = defineFeatures({
     startsOn: false,
     knownTo: "office",
     effects: ["customers", "mails"],
-    inProgress: true,
   },
   materialList: {
     name: "Materialliste",
     description: "Je Projekt eine Liste, was gebraucht wird und wo es liegt.",
     startsOn: false,
     knownTo: "crew",
-    inProgress: true,
   },
   extraServices: {
     name: "Zusatzleistungen",
@@ -51,7 +47,6 @@ export const ORDER_FEATURES = defineFeatures({
     startsOn: false,
     knownTo: "everyone",
     effects: ["customers"],
-    inProgress: true,
   },
   workDocuments: {
     name: "Unterlagen für die Baustelle",
@@ -59,7 +54,6 @@ export const ORDER_FEATURES = defineFeatures({
       "Arbeitsanweisung, Baustelleninfo und Montageübersicht aus den Projektdaten.",
     startsOn: false,
     knownTo: "crew",
-    inProgress: true,
   },
   workDocumentAiDraft: {
     name: "Unterlagen mit Claude vorbereiten",
@@ -68,7 +62,6 @@ export const ORDER_FEATURES = defineFeatures({
     requires: "workDocuments",
     knownTo: "office",
     effects: ["claude"],
-    inProgress: true,
   },
   handoverFolder: {
     name: "Abschlussmappe",
@@ -77,13 +70,11 @@ export const ORDER_FEATURES = defineFeatures({
     startsOn: false,
     knownTo: "everyone",
     effects: ["customers"],
-    inProgress: true,
   },
   stepTemplateEditor: {
     name: "Vorlagen für Schritte ändern",
     description: "Das Büro ändert die Schritt-Vorlagen selbst.",
     startsOn: false,
     knownTo: "office",
-    inProgress: true,
   },
 });

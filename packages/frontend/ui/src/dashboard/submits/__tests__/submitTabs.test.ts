@@ -7,9 +7,10 @@ import {
   visibleSubmitTabs,
 } from "../tabs/submitTabs";
 
-const OFFICE = { canSeePrices: true, isCustomer: false };
-const CUSTOMER = { canSeePrices: false, isCustomer: true };
-const CREW = { canSeePrices: false, isCustomer: false };
+const OFFICE = { canSeePrices: true, isCustomer: false, isOnTeam: true };
+const CUSTOMER = { canSeePrices: false, isCustomer: true, isOnTeam: false };
+const CREW = { canSeePrices: false, isCustomer: false, isOnTeam: true };
+const GUEST = { canSeePrices: false, isCustomer: false, isOnTeam: false };
 const extra = (viewer: SubmitTabViewer, ...on: FeatureKey[]) =>
   visibleSubmitTabs(viewer, (feature) => on.includes(feature))
     .filter(({ features }) => features)
@@ -40,6 +41,16 @@ describe("visibleSubmitTabs", () => {
       "Unterlagen",
     ]);
     expect(extra(CUSTOMER, "handoverFolder")).toEqual(["Unterlagen"]);
+    // The papers for the site are nothing for them.
+    expect(extra(CUSTOMER, "workDocuments")).toEqual([]);
+  });
+
+  it("shows the work on site to the team only", () => {
+    expect(extra(CREW, "extraServices")).toEqual(["Vor Ort"]);
+    expect(extra(CUSTOMER, "extraServices", "materialList")).toEqual([]);
+    expect(
+      extra(GUEST, "extraServices", "materialList", "handoverFolder")
+    ).toEqual([]);
   });
 
   it("marks every tab on its own page", () => {

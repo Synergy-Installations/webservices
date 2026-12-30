@@ -1,9 +1,9 @@
 "use client";
 
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
-import { MoreHorizontal, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, MoreHorizontal, Trash2 } from "lucide-react";
 import { buttonClasses } from "../shared/page/classes";
-import type { SetCurrentStep } from "./useStepsPage";
+import type { MoveStep, SetCurrentStep } from "./useStepsPage";
 
 /* eslint-disable-next-line */
 export interface StepMenuProps {
@@ -15,6 +15,10 @@ export interface StepMenuProps {
    * ändern"): make it the current step, or take that mark away.
    */
   change?: SetCurrentStep | null;
+  /** For who may change the order of the steps. */
+  move?: MoveStep | null;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
   /**
    * For who may delete the step (the project's admin, "Rechte zuteilen" on
    * the step). Asks before it deletes.
@@ -27,22 +31,33 @@ const itemClasses =
   "flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm";
 
 /**
- * „Mehr“ of a step: the current step (the status of the Anfrage) and
- * deleting. Shows nothing when the user may do neither.
+ * „Mehr“ of a step: the current step (the status of the Anfrage), its place
+ * and deleting. Shows nothing when the user may do none of it.
  */
 export const StepMenu = ({
   stepId,
   title,
   isCurrent,
   change,
+  move,
+  canMoveUp = false,
+  canMoveDown = false,
   onDelete,
   isDeleting = false,
 }: StepMenuProps) => {
-  if (!change && !onDelete) return null;
+  const places = move
+    ? (
+        [
+          ["up", "Nach oben", ArrowUp, canMoveUp],
+          ["down", "Nach unten", ArrowDown, canMoveDown],
+        ] as const
+      ).filter(([, , , isPossible]) => isPossible)
+    : [];
+  if (!change && !onDelete && !places.length) return null;
   return (
     <Menu>
       <MenuButton
-        disabled={!!change?.isSaving || isDeleting}
+        disabled={!!change?.isSaving || !!move?.isSaving || isDeleting}
         // Above the link that makes the whole row clickable.
         className={buttonClasses(
           "quiet",
@@ -70,6 +85,18 @@ export const StepMenu = ({
             </button>
           </MenuItem>
         )}
+        {places.map(([direction, label, Icon]) => (
+          <MenuItem key={direction}>
+            <button
+              type="button"
+              onClick={() => move?.move(stepId, direction)}
+              className={`${itemClasses} text-gray-800 data-[focus]:bg-gray-100`}
+            >
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {label}
+            </button>
+          </MenuItem>
+        ))}
         {onDelete && (
           <MenuItem>
             <button

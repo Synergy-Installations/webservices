@@ -8,6 +8,7 @@ import {
   CalendarDays,
   ClipboardList,
   FileText,
+  HardHat,
   Home,
   ListChecks,
   LucideIcon,
@@ -21,6 +22,8 @@ export interface SubmitTabViewer {
   canSeePrices: boolean;
   /** The customer who sent the Anfrage. */
   isCustomer: boolean;
+  /** Office or Monteur, not somebody else who was let in. */
+  isOnTeam: boolean;
 }
 
 export interface SubmitTab {
@@ -31,7 +34,10 @@ export interface SubmitTab {
   icon: LucideIcon;
   /** One of these functions has to be switched on. */
   features?: readonly FeatureKey[];
-  allowed?: (viewer: SubmitTabViewer) => boolean;
+  allowed?: (
+    viewer: SubmitTabViewer,
+    isOn: (feature: FeatureKey) => boolean
+  ) => boolean;
 }
 
 export const SUBMIT_TABS: readonly SubmitTab[] = [
@@ -51,6 +57,16 @@ export const SUBMIT_TABS: readonly SubmitTab[] = [
     path: "/material",
     icon: Boxes,
     features: ["materialList"],
+    allowed: (viewer) => viewer.isOnTeam,
+  },
+  {
+    key: "onSite",
+    label: "Vor Ort",
+    path: "/vor-ort",
+    icon: HardHat,
+    features: ["extraServices"],
+    // What customers may confirm stands in their overview.
+    allowed: (viewer) => viewer.isOnTeam,
   },
   {
     key: "messages",
@@ -65,6 +81,9 @@ export const SUBMIT_TABS: readonly SubmitTab[] = [
     path: "/unterlagen",
     icon: ClipboardList,
     features: ["workDocuments", "handoverFolder"],
+    // Customers only have the Abschlussmappe here.
+    allowed: (viewer, isOn) =>
+      viewer.isOnTeam || (viewer.isCustomer && isOn("handoverFolder")),
   },
   {
     key: "appointment",
@@ -84,5 +103,5 @@ export const visibleSubmitTabs = (
 ): SubmitTab[] =>
   SUBMIT_TABS.filter(
     ({ features, allowed }) =>
-      (!features || features.some(isOn)) && (!allowed || allowed(viewer))
+      (!features || features.some(isOn)) && (!allowed || allowed(viewer, isOn))
   );

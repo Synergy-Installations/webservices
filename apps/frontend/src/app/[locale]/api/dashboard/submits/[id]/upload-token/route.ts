@@ -15,7 +15,9 @@ import {
   USER_UPLOAD_MAX_BYTES,
 } from "@com.synergy/frontend-backend-dashboard/bunny";
 import { issueUploadToken } from "@com.synergy/frontend-backend-dashboard/uploadToken";
+import { PHOTO_PURPOSES } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import { json } from "../../../_auth";
+import { refusePhotoUpload } from "../../../_orderFiles";
 import {
   badRequest,
   failed,
@@ -32,11 +34,13 @@ import {
  *
  * Upload token for dashboard uploads. Needs "Dokumente" in the step,
  * conversation or folder the file is meant for; without one of them the right
- * to write in the Anfrage. The browser PUTs the file to the Bunny Edge Script
+ * to write in the Anfrage. A photo with a `purpose` needs the right to tick
+ * the task or to write down extra work instead. The browser PUTs the file to the Bunny Edge Script
  * with this token; the Bunny storage key stays there and is never sent to the
  * browser.
  *
- * Request:  { filename, contentType, size, stepId? | chatId? | vaultId? }
+ * Request:  { filename, contentType, size, stepId? | chatId? | vaultId?,
+ *             purpose? }
  * Response: { token, uploadUrl, path, contentType, expiresAt }
  *           (`path` has no leading slash; assets store it as `/${path}`)
  */
@@ -50,6 +54,8 @@ const Body = z.object({
   stepId: id.optional(),
   chatId: id.optional(),
   vaultId: id.optional(),
+  /** A photo for a task (with stepId) or for work on site. */
+  purpose: z.enum(PHOTO_PURPOSES).optional(),
 });
 
 const TOKEN_TTL_SECONDS = 10 * 60; // 10 min
@@ -77,7 +83,10 @@ export async function POST(
 
   try {
     const place = placeOf(body);
-    if (place) {
+    if (body.purpose) {
+      const refused = await refusePhotoUpload(gate, body.purpose, body);
+      if (refused) return refused;
+    } else if (place) {
       const content = await place.model
         .findOne({ _id: place.id, submitId: params.id }, "visibility members")
         .lean<ContentAccessShape>();

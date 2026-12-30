@@ -1,0 +1,157 @@
+"use client";
+
+import type {
+  MaterialInput,
+  MaterialRow,
+} from "@com.synergy/frontend-backend-dashboard/api/materialList";
+import { MATERIAL_LIMITS } from "@com.synergy/frontend-backend-dashboard/material/billOfMaterials";
+import {
+  Unit,
+  UNITS,
+} from "@com.synergy/frontend-backend-dashboard/material/groups";
+import { MATERIAL_TEXT_LIMITS } from "@com.synergy/frontend-backend-dashboard/material/materialStatus";
+import { useId, useRef, useState } from "react";
+import { buttonClasses, inputClasses } from "../shared/page/classes";
+import { typedAmount } from "./materialDisplay";
+
+const EMPTY: MaterialInput = {
+  name: "",
+  quantity: "",
+  unit: "piece",
+  dealer: "",
+  note: "",
+};
+
+const typed = (row: MaterialRow): MaterialInput => ({
+  name: row.name,
+  quantity: typedAmount(row.quantity),
+  unit: row.unit,
+  dealer: row.dealer,
+  note: row.note,
+});
+
+/** One line of the material list: new or to change. */
+export const MaterialForm = ({
+  row,
+  dealers,
+  isSaving,
+  onSave,
+  onClose,
+}: {
+  row?: MaterialRow;
+  dealers: readonly string[];
+  isSaving: boolean;
+  /** Says whether it was saved; what was typed stays if not. */
+  onSave: (input: MaterialInput) => Promise<boolean>;
+  onClose: () => void;
+}) => {
+  const [input, setInput] = useState<MaterialInput>(row ? typed(row) : EMPTY);
+  const first = useRef<HTMLInputElement>(null);
+  const dealerList = useId();
+  const set = (change: Partial<MaterialInput>) =>
+    setInput((before) => ({ ...before, ...change }));
+
+  return (
+    <form
+      className="rounded-lg bg-gray-50 p-3 sm:p-4"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (!(await onSave(input)) || row) return;
+        // The next line usually comes from the same dealer.
+        setInput({ ...EMPTY, dealer: input.dealer });
+        first.current?.focus();
+      }}
+    >
+      <div className="grid gap-3 sm:grid-cols-6">
+        <label className="block text-sm font-medium text-gray-900 sm:col-span-4">
+          <span className="mb-1 block">Was wird gebraucht?</span>
+          <input
+            ref={first}
+            type="text"
+            autoFocus
+            required
+            value={input.name}
+            maxLength={MATERIAL_LIMITS.name}
+            onChange={(event) => set({ name: event.target.value })}
+            className={inputClasses}
+          />
+        </label>
+        <div className="grid grid-cols-2 gap-3 sm:col-span-2">
+          <label className="block text-sm font-medium text-gray-900">
+            <span className="mb-1 block">Menge</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              required
+              value={input.quantity}
+              onChange={(event) => set({ quantity: event.target.value })}
+              className={inputClasses}
+            />
+          </label>
+          <label className="block text-sm font-medium text-gray-900">
+            <span className="mb-1 block">Einheit</span>
+            <select
+              value={input.unit}
+              onChange={(event) => set({ unit: event.target.value as Unit })}
+              className={inputClasses}
+            >
+              {(Object.keys(UNITS) as Unit[]).map((unit) => (
+                <option key={unit} value={unit}>
+                  {UNITS[unit]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label className="block text-sm font-medium text-gray-900 sm:col-span-3">
+          <span className="mb-1 block">Händler</span>
+          <input
+            type="text"
+            list={dealerList}
+            value={input.dealer}
+            maxLength={MATERIAL_TEXT_LIMITS.dealer}
+            onChange={(event) => set({ dealer: event.target.value })}
+            className={inputClasses}
+          />
+          <datalist id={dealerList}>
+            {dealers.map((dealer) => (
+              <option key={dealer} value={dealer} />
+            ))}
+          </datalist>
+        </label>
+        <label className="block text-sm font-medium text-gray-900 sm:col-span-3">
+          <span className="mb-1 block">Notiz</span>
+          <input
+            type="text"
+            value={input.note}
+            maxLength={MATERIAL_TEXT_LIMITS.note}
+            onChange={(event) => set({ note: event.target.value })}
+            className={inputClasses}
+          />
+        </label>
+      </div>
+      <p className="mt-2 text-sm text-gray-600">
+        Händler und Notiz sieht auch das Montageteam. Bitte keine Preise.
+      </p>
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <button
+          type="submit"
+          disabled={isSaving}
+          className={buttonClasses("primary")}
+        >
+          {row ? "Speichern" : "Hinzufügen"}
+        </button>
+        <button
+          type="button"
+          disabled={isSaving}
+          onClick={onClose}
+          className={buttonClasses("secondary")}
+        >
+          {row ? "Abbrechen" : "Fertig"}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+export default MaterialForm;

@@ -21,24 +21,15 @@ import {
   HANDOVER_OPTIONS,
   HandoverKey,
   SPECIAL_GROUND_ALIASES,
-  STEP_KEYS,
-  STEP_TITLES,
-  StepKey,
+  STANDARD_TEMPLATE,
   SubmitScope,
   TemplateStep,
 } from "./stepTemplates";
+import { normalizeLabel } from "./normalizeLabel";
+import type { TemplateDefinition } from "./templateDefinition";
 import { manualEntryOf, manualServices } from "../submits/manualSubmit";
 
-/** Lower case, without accents, "ß" as "ss", single spaces. */
-export function normalizeLabel(value: unknown): string {
-  return String(value ?? "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/ß/g, "ss")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+export { normalizeLabel };
 
 /** Entries of a plain object or of a Map (Mongoose keeps answers in Maps). */
 function entriesOf(value: unknown): [string, unknown][] {
@@ -157,17 +148,18 @@ export function compareWithSteps(
 
 /**
  * The steps a new Anfrage gets, while AUTO_APPLY_STEP_TEMPLATES is on: the
- * proposed ones. An Anfrage entered by hand that names nothing the Vorlage
- * is built from gets none: there the office chooses.
+ * proposed ones of the standard Vorlage (`template`). An Anfrage entered by
+ * hand that names nothing the Vorlage is built from gets none: there the
+ * office chooses.
  */
-export function templateStepsForNewSubmit(submit: {
-  data?: unknown;
-  manual?: unknown;
-}): TemplateStep[] {
+export function templateStepsForNewSubmit(
+  submit: { data?: unknown; manual?: unknown },
+  template: Pick<TemplateDefinition, "steps"> = STANDARD_TEMPLATE
+): TemplateStep[] {
   if (!AUTO_APPLY_STEP_TEMPLATES) return [];
   const scope = submitScopeOf(submit);
   if (!scopeIsKnown(scope) && manualEntryOf(submit)) return [];
-  return buildStepTemplate(scope).filter((step) => step.proposed);
+  return buildStepTemplate(scope, template).filter((step) => step.proposed);
 }
 
 /** Text of a step as the step editor stores it (TipTap JSON): a list. */
@@ -208,7 +200,10 @@ export function tasksToStepDescription(
 export interface PlannedStep {
   title: string;
   order: number;
+  /** The tasks as text of the step, while they cannot be ticked. */
   description?: StepDescription;
+  /** The tasks to tick, with `asTasks`. */
+  tasks?: { title: string; needsPhoto: boolean }[];
 }
 
 const finiteOr = (value: unknown, fallback: number): number =>
@@ -220,12 +215,15 @@ const finiteOr = (value: unknown, fallback: number): number =>
  * not have yet. A new step goes right before the next step of the Vorlage
  * that the Anfrage has (its `order` lies between the two neighbours), else
  * after the last step. Steps already there keep their order; nothing is
- * renumbered.
+ * renumbered. `asTasks`: the tasks can be ticked (feature "stepTasks"), else
+ * they are a list in the text of the step.
  */
 export function planTemplateSteps(
-  template: readonly Pick<TemplateStep, "key" | "title" | "tasks">[],
+  template: readonly (Pick<TemplateStep, "key" | "title" | "tasks"> &
+    Partial<Pick<TemplateStep, "photoTasks">>)[],
   chosen: readonly string[],
-  existing: readonly { title?: unknown; order?: unknown }[]
+  existing: readonly { title?: unknown; order?: unknown }[],
+  { asTasks = false }: { asTasks?: boolean } = {}
 ): PlannedStep[] {
   const sequence = existing
     .map((step, index) => ({
@@ -263,41 +261,77 @@ export function planTemplateSteps(
     planned.push({
       title: step.title.trim(),
       order,
-      ...(step.tasks.length
-        ? { description: tasksToStepDescription(step.tasks) }
-        : {}),
+      ...(!step.tasks.length
+        ? {}
+        : asTasks
+          ? {
+              tasks: step.tasks.map((title) => ({
+                title,
+                needsPhoto: !!step.photoTasks?.includes(title),
+              })),
+            }
+          : { description: tasksToStepDescription(step.tasks) }),
     });
   });
   return planned;
 }
 
-/** Titles of the steps of the Vorlage in the order of the work. */
-const TEMPLATE_STEP_POSITIONS = new Map(
-  STEP_KEYS.map((key, index) => [normalizeLabel(STEP_TITLES[key]), index])
-);
-
-/** Where a step comes in the work, or null if the Vorlage has no such title. */
-export function templateStepPosition(title: unknown): number | null {
-  return TEMPLATE_STEP_POSITIONS.get(normalizeLabel(title)) ?? null;
+/**
+ * A name for a step from a Vorlage, the same for everyone who creates it at
+ * this moment. Together with the Anfrage it is unique in the database, so
+ * two clicks at once make one step. If the step was renamed since, it keeps
+ * its name and the new one gets the next.
+ */
+export function templateStepKey(
+  title: string,
+  existingKeys: readonly unknown[]
+): string {
+  const base = normalizeLabel(title);
+  const taken = existingKeys.filter(
+    (key) =>
+      key === base || (typeof key === "string" && key.startsWith(`${base}#`))
+  ).length;
+  return taken ? `${base}#${taken + 1}` : base;
 }
 
 /**
- * The steps of a request ({ stepKeys: [...] }), each once and in the order
- * of the work, or a German error for the dashboard.
+ * Where a step comes in the work, by its title: in the steps of a Vorlage or
+ * of several, one after the other. Null if none has such a step.
+ */
+export function templateStepPosition(
+  title: unknown,
+  steps: readonly { title: string }[] = STANDARD_TEMPLATE.steps
+): number | null {
+  const label = normalizeLabel(title);
+  const index = steps.findIndex((step) => normalizeLabel(step.title) === label);
+  return index === -1 ? null : index;
+}
+
+/**
+ * The steps of a request ({ templateKey?, stepKeys: [...] }), each once and
+ * in the order of the work, or a German error for the dashboard. Without a
+ * `templateKey` the first of `templates` is meant: the standard one.
  */
 export function parseTemplateStepsInput(
-  body: unknown
-): { stepKeys: StepKey[] } | { error: string } {
-  const keys =
-    body && typeof body === "object"
-      ? (body as { stepKeys?: unknown }).stepKeys
-      : undefined;
+  body: unknown,
+  templates: readonly TemplateDefinition[] = [STANDARD_TEMPLATE]
+): { template: TemplateDefinition; stepKeys: string[] } | { error: string } {
+  const input = (body && typeof body === "object" ? body : {}) as {
+    templateKey?: unknown;
+    stepKeys?: unknown;
+  };
+  const template =
+    input.templateKey === undefined
+      ? templates[0]
+      : templates.find((entry) => entry.key === input.templateKey);
+  if (!template) return { error: "Diese Vorlage gibt es nicht mehr." };
+  const keys = input.stepKeys;
   if (!Array.isArray(keys) || !keys.length) {
     return { error: "Bitte mindestens einen Schritt wählen." };
   }
-  const known: readonly string[] = STEP_KEYS;
+  const known = template.steps.map((step) => step.key);
   if (!keys.every((key) => typeof key === "string" && known.includes(key))) {
     return { error: "Diesen Schritt gibt es in der Vorlage nicht." };
   }
-  return { stepKeys: STEP_KEYS.filter((key) => keys.includes(key)) };
+  return { template, stepKeys: known.filter((key) => keys.includes(key)) };
 }

@@ -114,14 +114,14 @@ export const stepApi = api.injectEndpoints({
      */
     applyStepTemplates: build.mutation<
       { success: boolean; data: ApplyStepTemplatesResult },
-      { submitId: string; stepKeys: string[] }
+      { submitId: string; templateKey?: string; stepKeys: string[] }
     >({
       // A 400/403 is an answer, and a retry could create the steps twice.
       extraOptions: { maxRetries: 0 },
-      query: ({ submitId, stepKeys }) => ({
+      query: ({ submitId, ...body }) => ({
         url: `dashboard/submits/${submitId}/step-templates`,
         method: "POST",
-        body: { stepKeys },
+        body,
       }),
       invalidatesTags: [{ type: "Steps", id: "LIST" }, "Submits"],
     }),

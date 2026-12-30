@@ -8,11 +8,17 @@ import {
 import { ChevronLeft } from "lucide-react";
 import { focusRing } from "../shared/page/classes";
 import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
-import { stepText } from "../submits/detail/stepTexts";
 import { StepMenu } from "./StepMenu";
 import { stepParticipants } from "./stepParticipants";
 import { STEP_STATE_LABELS, StepState, stepStates } from "./stepStates";
-import { useDeleteStep, useSetCurrentStep, useStepsPage } from "./useStepsPage";
+import { StepPlan } from "./tasks/StepPlan";
+import {
+  useDeleteStep,
+  useMoveStep,
+  useSetCurrentStep,
+  useStepsPage,
+} from "./useStepsPage";
+import { useStepTexts } from "./useStepTexts";
 
 const TONES: Record<StepState, StatusTone> = {
   done: "success",
@@ -39,17 +45,20 @@ export const StepHead = ({
     people,
     isCustomer,
     maySetStep,
+    mayMoveSteps,
     mayDeleteStep,
   } = useStepsPage(submitId);
+  const { textOf } = useStepTexts();
   const change = useSetCurrentStep(submitId);
   const removal = useDeleteStep(submitId);
+  const move = useMoveStep(submitId, steps);
   const { data } = useGetStepQuery({ submitId, stepId });
 
   const index = steps.findIndex((step) => String(step._id) === stepId);
   const step: any = (data as any)?.data?.step ?? steps[index];
   const state = stepStates(steps, currentStepId)[index] ?? null;
   const title = String(step?.title ?? "").trim();
-  const text = stepText(title);
+  const text = textOf(title);
   const message = String(step?.status?.message ?? "").trim();
   const mayDelete = !!step && mayDeleteStep(step);
   const onDelete = async () => {
@@ -94,6 +103,9 @@ export const StepHead = ({
             title={title}
             isCurrent={state === "current"}
             change={maySetStep ? change : null}
+            move={mayMoveSteps ? move : null}
+            canMoveUp={index > 0}
+            canMoveDown={index >= 0 && index < steps.length - 1}
             onDelete={mayDelete ? onDelete : null}
             isDeleting={removal.isDeleting}
           />
@@ -110,9 +122,9 @@ export const StepHead = ({
           Das hat nicht geklappt. Bitte noch einmal versuchen.
         </p>
       )}
-      {removal.error && (
+      {(removal.error || move.error) && (
         <p role="alert" className="mt-2 text-sm text-red-700">
-          {removal.error}
+          {removal.error || move.error}
         </p>
       )}
 
@@ -140,6 +152,7 @@ export const StepHead = ({
               </div>
             </dl>
           )}
+          <StepPlan submitId={submitId} step={step} isDone={state === "done"} />
         </>
       )}
     </div>

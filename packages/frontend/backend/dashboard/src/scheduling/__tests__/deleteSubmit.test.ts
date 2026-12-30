@@ -33,6 +33,10 @@ vi.mock("../../db/models/asset", () => model("asset"));
 vi.mock("../../db/models/invitation", () => model("invitation"));
 vi.mock("../../db/models/accessRequest", () => model("accessRequest"));
 vi.mock("../../db/models/billOfMaterials", () => model("billOfMaterials"));
+vi.mock("../../db/models/extraService", () => model("extraService"));
+vi.mock("../../db/models/workTime", () => model("workTime"));
+vi.mock("../../db/models/workDocument", () => model("workDocument"));
+vi.mock("../../db/models/handoverFolder", () => model("handoverFolder"));
 vi.mock("../../db/models/materialRequest", () => model("materialRequest"));
 vi.mock("../../db/models/offer", () => model("offer"));
 vi.mock("../../db/models/fileAccess", () => model("fileAccess"));
@@ -66,6 +70,8 @@ describe("deleteSubmitWithBookings", () => {
         "billOfMaterials",
         "booking",
         "chat",
+        "extraService",
+        "handoverFolder",
         "fileAccess",
         "messageRead",
         "invitation",
@@ -73,6 +79,8 @@ describe("deleteSubmitWithBookings", () => {
         "occupancy",
         "step",
         "vault",
+        "workDocument",
+        "workTime",
         ...SUBMIT_DELETION_STEPS.map((step) => step.model),
       ])
     );

@@ -138,7 +138,7 @@ export function deriveAccess(input: {
 export function canSearchUsers(
   ctx: Pick<AccessContext, "accessRights">
 ): boolean {
-  return hasAnyRight(ctx.accessRights, STAFF_RIGHTS);
+  return isOfficeStaff(ctx);
 }
 
 /** Rights that may create projects: full admins and "Projekte anlegen". */
@@ -644,6 +644,104 @@ export function canManageContentAccess(
   if (canWriteAllSubmitContent(ctx, kind)) return true;
   if (!content) return false;
   return memberRightsFor(content.members, ctx).includes("assignRights");
+}
+
+/** Belongs to the SYNERGIE office (`STAFF_RIGHTS`). */
+export function isOfficeStaff(
+  ctx: Pick<AccessContext, "accessRights">
+): boolean {
+  return hasAnyRight(ctx.accessRights, STAFF_RIGHTS);
+}
+
+/**
+ * May see and tick the tasks of a step, its date and who is responsible: the
+ * office, and people who take part in the step themselves. Never the
+ * customer, and nobody only because the step is visible to the whole
+ * project. For a step the user may read (`canReadContent`).
+ */
+export function canSeeStepTasks(
+  ctx: Pick<AccessContext, "userId" | "dbUserId" | "accessRights">,
+  step: Pick<ContentAccessShape, "members"> | null | undefined,
+  isCustomer: boolean
+): boolean {
+  if (isOfficeStaff(ctx)) return true;
+  if (isCustomer || !step) return false;
+  return memberRightsFor(step.members, ctx).includes("read");
+}
+
+/**
+ * May write, move and delete the tasks of a step and set its date and who is
+ * responsible: who sees them and may edit the step ("Bearbeiten").
+ */
+export function canEditStepTasks(
+  ctx: Pick<AccessContext, "userId" | "dbUserId" | "accessRights">,
+  step: ContentAccessShape | null | undefined,
+  isCustomer: boolean
+): boolean {
+  return (
+    canSeeStepTasks(ctx, step, isCustomer) &&
+    contentCapabilitiesFor(ctx, step, "steps", false).edit
+  );
+}
+
+/**
+ * May be responsible for a step: the office and who takes part in it, but
+ * not the customer.
+ */
+export function mayBeAssignee(
+  person: { id: string; accessRights?: unknown },
+  step: Pick<ContentAccessShape, "members"> | null | undefined,
+  customerId: string | null
+): boolean {
+  if (hasAnyRight(person.accessRights, STAFF_RIGHTS)) return true;
+  if (person.id === customerId) return false;
+  return memberRightsFor(step?.members, {
+    userId: "",
+    dbUserId: person.id,
+  }).includes("read");
+}
+
+/**
+ * On whose side somebody looks at an Anfrage they may read: the office, the
+ * customer who sent it, a Monteur of a team, or somebody else who was let in
+ * („guest“). Material, papers and extra work are for the office and the crew;
+ * the same people the switches of these functions are known to
+ * (platform/features.ts).
+ */
+export type OrderRole = "office" | "crew" | "customer" | "guest";
+
+export function orderRole(
+  ctx: Pick<AccessContext, "accessRights" | "isMontageAdmin" | "montageTeamId">,
+  isCustomer: boolean
+): OrderRole {
+  if (ctx.isMontageAdmin || isOfficeStaff(ctx)) return "office";
+  if (isCustomer) return "customer";
+  return ctx.montageTeamId ? "crew" : "guest";
+}
+
+/**
+ * May write the material list and the papers of an Anfrage, check extra work
+ * and put the closing folder together: full admins, and people of the office
+ * who may write in this Anfrage ("Personen") — the same people who write its
+ * steps. Not the crew, not the customer.
+ */
+export function canManageOrder(
+  ctx: Pick<
+    AccessContext,
+    | "userId"
+    | "dbUserId"
+    | "accessRights"
+    | "isAdmin"
+    | "isMontageAdmin"
+    | "montageTeamId"
+  >,
+  submit: Pick<SubmitAccessShape, "members">
+): boolean {
+  if (ctx.isAdmin) return true;
+  return (
+    orderRole(ctx, false) === "office" &&
+    memberRightsFor(submit.members, ctx).includes("write")
+  );
 }
 
 /** Which fields of a Submit a user may change (see `pickSubmitUpdate`). */

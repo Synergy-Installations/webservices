@@ -12,6 +12,7 @@ import {
   joinGerman,
   STEP_KEYS,
   STEP_TITLES,
+  StepKey,
   SubmitScope,
 } from "../stepTemplates";
 import { normalizeLabel, submitScopeOf } from "../templateMatching";
@@ -48,7 +49,7 @@ describe("buildStepTemplate", () => {
       const steps = buildStepTemplate(input);
       expect(steps.map((step) => step.key)).toEqual([...STEP_KEYS]);
       for (const step of steps) {
-        expect(step.title).toBe(STEP_TITLES[step.key]);
+        expect(step.title).toBe(STEP_TITLES[step.key as StepKey]);
         // Step titles are cut at 300 characters when saved.
         expect(step.title.length).toBeLessThanOrEqual(300);
         const tasks = step.tasks.map(normalizeLabel);

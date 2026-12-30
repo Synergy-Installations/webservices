@@ -319,7 +319,7 @@ describe("parseTemplateStepsInput", () => {
   it("returns the chosen steps once, in the order of the work", () => {
     expect(
       parseTemplateStepsInput({ stepKeys: ["montage", "anfrage", "montage"] })
-    ).toEqual({ stepKeys: ["anfrage", "montage"] });
+    ).toMatchObject({ stepKeys: ["anfrage", "montage"] });
   });
 
   it("refuses unknown or missing steps", () => {

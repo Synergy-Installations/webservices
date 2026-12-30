@@ -340,7 +340,7 @@ export const ResultStep = ({
 
         <details className="group mt-10 rounded-2xl bg-synergy-light-grey/40 p-4 sm:p-5">
           <Summary>{t("method.title")}</Summary>
-          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-synergy-dark-grey marker:text-synergy-light-blue">
+          <ul className="mt-3 ml-5 list-disc space-y-1.5 text-sm text-synergy-dark-grey marker:text-synergy-light-blue">
             {(t.raw("method.items") as string[]).map((item) => (
               <li key={item}>{item}</li>
             ))}

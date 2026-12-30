@@ -10,7 +10,8 @@ import { useTranslations } from "next-intl";
  * A decorative, fixed sun in the bottom-left corner of every landing page.
  * - The rays rotate, the face / sunglasses and the arched text stay upright.
  * - The rays are short by default but occasionally shoot out across the page.
- * - The whole sun is a link to the PV-Konfigurator (and not shown there).
+ * - The whole sun is a link to the PV-Konfigurator. Not shown there and in the
+ *   Energieberater, where it would cover the answers on a phone.
  * - The sun glows and emits rays over the page, but only the sun disk itself
  *   captures pointer events so the rest of the page stays interactive.
  */
@@ -22,7 +23,7 @@ export const SunConfigurator = () => {
   const href = t("href");
   const ariaLabel = t("ariaLabel");
 
-  if (pathname === href) return null;
+  if (pathname === href || pathname === "/energieberater") return null;
 
   // Geometry (SVG user units). The sun centre sits near the bottom-left corner.
   // The box is 520 tall, so an equal left/bottom margin means CX === 520 - CY.

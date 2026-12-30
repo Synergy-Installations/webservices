@@ -234,7 +234,7 @@ export const ResultStep = ({
           {estimate.hints.length > 0 && (
             <>
               <Heading>{t("result.goodToKnow")}</Heading>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-synergy-dark-grey marker:text-synergy-light-blue">
+              <ul className="mt-3 ml-5 list-disc space-y-2 text-synergy-dark-grey marker:text-synergy-light-blue">
                 {estimate.hints.map(({ key }) => (
                   <li key={key}>{t(`hints.${key}`)}</li>
                 ))}

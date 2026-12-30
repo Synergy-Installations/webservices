@@ -38,7 +38,7 @@ export const DurationEditor = ({
           {options ? "Ansehen und ändern" : "Warum?"}
         </span>
       </summary>
-      <ul className="list-disc pb-3 pl-5 text-gray-700">
+      <ul className="ml-5 list-disc pb-3 text-gray-700">
         {duration.lines.map((line) => (
           <li key={line}>{line}</li>
         ))}

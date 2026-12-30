@@ -138,7 +138,7 @@ async function prepare(
   const allTeamIds = Array.from(new Set([...teamIds, ...oldTeamIds]));
   const [submit, teams, addresses, equipment, asksTeams] = await Promise.all([
     Submit.findById(booking.inquiryId)
-      .select({ emailAddress: 1, members: 1, data: 1 })
+      .select({ emailAddress: 1, members: 1, data: 1, manual: 1 })
       .lean<any>(),
     Team.find({ _id: { $in: allTeamIds } })
       .select({ name: 1, color: 1 })
@@ -291,15 +291,24 @@ async function prepare(
   return mails;
 }
 
+/**
+ * The customer and whoever is with them on the Anfrage. Not the person from
+ * the office who wrote it down, and nobody from a Montageteam: they are members
+ * too, but it is not their appointment.
+ */
 async function customerAddresses(
   booking: any,
   submit: any
 ): Promise<Set<string>> {
+  const writtenDownBy = submit?.manual?.createdBy?.dbUserId;
   const memberIds = (submit?.members ?? [])
     .map((member: any) => member?.userUid)
-    .filter((id: unknown) => id && isValidObjectId(String(id)));
+    .filter(
+      (id: unknown) =>
+        id && isValidObjectId(String(id)) && String(id) !== writtenDownBy
+    );
   const members = memberIds.length
-    ? await User.find({ _id: { $in: memberIds } })
+    ? await User.find({ _id: { $in: memberIds }, montageTeamId: null })
         .select({ emailAddress: 1 })
         .lean<any[]>()
     : [];

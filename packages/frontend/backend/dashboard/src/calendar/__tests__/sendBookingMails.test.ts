@@ -124,6 +124,31 @@ describe("sendBookingMails", () => {
     }
   });
 
+  it("writes as to the customer only to them and who is with them", async () => {
+    const [office, partner, fitter] = [oid(), oid(), oid()];
+    await User.collection.insertMany([
+      { _id: office, emailAddress: "buero@example.com", montageTeamId: null },
+      { _id: partner, emailAddress: "adam@example.com" },
+      { _id: fitter, emailAddress: "max@example.com", montageTeamId: SUED },
+    ]);
+    await Submit.collection.updateOne(
+      { _id: SUBMIT },
+      {
+        $set: {
+          members: [office, partner, fitter].map((userUid) => ({ userUid })),
+          manual: { createdBy: { dbUserId: String(office) } },
+        },
+      }
+    );
+    await sendPlacedMails({ bookingId: await book() });
+    expect(mails.map((mail) => mail.to).sort()).toEqual([
+      "adam@example.com",
+      "eva@example.com",
+      "nord@example.com",
+      "office@synergie.cc",
+    ]);
+  });
+
   it("shows the customer one „Speicher“, the team where it belongs", async () => {
     await sendPlacedMails({ bookingId: await book() });
     expect(to("eva@example.com")[0].html).toContain("Speicher");

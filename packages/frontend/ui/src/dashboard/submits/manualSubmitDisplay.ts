@@ -32,6 +32,28 @@ export function manualSubmitErrorText(error: unknown): string {
   return "Die Anfrage konnte nicht angelegt werden. Bitte noch einmal versuchen.";
 }
 
+/** Message for a failed „Speichern“ of what was typed (RTK Query error). */
+export function manualSaveErrorText(error: unknown): string {
+  const { status, data } = (error ?? {}) as {
+    status?: unknown;
+    data?: { error?: unknown } | null;
+  };
+  return [400, 403, 409].includes(status as number) &&
+    typeof data?.error === "string" &&
+    data.error !== "Invalid request"
+    ? data.error
+    : "Das Speichern hat nicht geklappt. Ihre Änderungen stehen noch hier. Bitte versuchen Sie es noch einmal.";
+}
+
+/** Who sees the Anfrage after another e-mail address is saved. */
+export function emailChangeText(before: string, after: string): string {
+  const [from, to] = [before.trim(), after.trim()];
+  if (!to) return `Künftig sieht ${from} diese Anfrage nicht mehr.`;
+  return from
+    ? `Künftig sieht ${to} diese Anfrage, ${from} nicht mehr.`
+    : `Künftig sieht ${to} diese Anfrage.`;
+}
+
 /** Field errors the server sent with a 400, else {}. */
 export function manualSubmitFieldErrors(
   error: unknown

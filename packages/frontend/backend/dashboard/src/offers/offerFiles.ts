@@ -10,12 +10,8 @@ import Asset from "../db/models/asset";
 import User from "../db/models/user";
 import Vault from "../db/models/vault";
 import { companyPdf } from "../pdf/companyPdf";
-import {
-  buildUserUploadPath,
-  downloadFromBunny,
-  uploadEndpoint,
-} from "../storage/bunny";
-import { issueUploadToken } from "../storage/uploadToken";
+import { timeLimit } from "../platform/timeLimit";
+import { storeSubmitFile } from "../storage/storedFiles";
 import { offerForCustomer } from "./customerView";
 import { isReleased, Offer } from "./offer";
 import { offerDocument, offerFilename } from "./offerPdf";
@@ -31,56 +27,25 @@ export function renderOfferPdf(offer: Offer, origin: string): Promise<Buffer> {
   return companyPdf({ origin, ...offerDocument(view) });
 }
 
-/** Puts a file into the storage and returns its path („/user-upload/…“). */
-async function upload(
-  submitId: string,
-  filename: string,
-  bytes: Buffer
-): Promise<string> {
-  const secret = process.env.UPLOAD_TOKEN_SECRET;
-  let endpoint = "";
-  try {
-    endpoint = uploadEndpoint();
-  } catch {
-    // Said below, together with a missing secret.
-  }
-  if (!secret || !endpoint) {
+/** Stores the PDF; says in a sentence why if that fails. */
+async function store(submitId: string, filename: string, bytes: Buffer) {
+  if (!process.env.UPLOAD_TOKEN_SECRET) {
     throw new OfferError(
       "Das PDF lässt sich nicht ablegen: Der Speicher für Dateien ist nicht eingerichtet.",
       503
     );
   }
-  const path = buildUserUploadPath({
-    area: "dashboard",
-    scopeKey: submitId,
-    filename,
-  });
-  const token = await issueUploadToken(
-    {
-      path,
-      contentType: PDF,
-      maxBytes: bytes.length,
-      exp: Math.floor(Date.now() / 1000) + 10 * 60,
-    },
-    secret
-  );
-  const response = await fetch(`${endpoint}/${path}`, {
-    method: "PUT",
-    headers: { "X-Upload-Token": token, "Content-Type": PDF },
-    body: new Uint8Array(bytes),
-    signal: AbortSignal.timeout(20_000),
-  }).catch((error: unknown) => {
+  try {
+    return await timeLimit(20_000)(() =>
+      storeSubmitFile({ submitId, filename, contentType: PDF, bytes })
+    );
+  } catch (error) {
     console.error("OFFER_PDF_UPLOAD_FAILED", error);
-    return null;
-  });
-  if (!response?.ok) {
-    if (response) console.error("OFFER_PDF_UPLOAD_FAILED", response.status);
     throw new OfferError(
       "Das PDF ließ sich nicht ablegen. Bitte gleich noch einmal versuchen.",
       503
     );
   }
-  return `/${path}`;
 }
 
 /** The folder „Angebote“, with these people as readers. */
@@ -145,7 +110,7 @@ export async function storeOfferPdf(
     version: offer.release.version,
   });
   const bytes = await renderOfferPdf(offer, origin);
-  const filePath = await upload(submitId, name, bytes);
+  const file = await store(submitId, name, bytes);
   const vaultId = await offerFolder(
     submitId,
     [dbUserId, customerId].filter((id): id is string => !!id)
@@ -155,32 +120,10 @@ export async function storeOfferPdf(
     submitId,
     vaultId,
     description: offer.content.title,
-    asset: {
-      name,
-      size: bytes.length,
-      type: PDF,
-      filePath,
-      status: "uploaded",
-      createdAt: new Date(),
-    },
+    asset: file,
   });
   return notePdf(
     { submitId, offerId: offer._id },
-    { assetId: String(asset._id), filePath, name }
+    { assetId: String(asset._id), filePath: file.filePath, name }
   );
-}
-
-/** The stored file, else made again: for „PDF öffnen“. */
-export async function readOfferPdf(
-  offer: Offer,
-  origin: string
-): Promise<Buffer> {
-  if (offer.pdf) {
-    try {
-      return (await downloadFromBunny(offer.pdf.filePath)).bytes;
-    } catch (error) {
-      console.error("OFFER_PDF_DOWNLOAD_FAILED", error);
-    }
-  }
-  return renderOfferPdf(offer, origin);
 }

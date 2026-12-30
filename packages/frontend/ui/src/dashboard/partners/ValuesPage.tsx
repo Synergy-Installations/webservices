@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Plus, Trash2, Upload } from "lucide-react";
+import { Download, Plus, Upload } from "lucide-react";
 import { useId, useState } from "react";
 import {
   useGetCalculationValuesQuery,

@@ -21,6 +21,11 @@ import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { useGetVaultQuery } from "@com.synergy/frontend-backend-dashboard/vaultApi";
 import type { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  submitFileUrl,
+  type SubmitFileRef,
+} from "@com.synergy/frontend-backend-dashboard/storage/submitFiles";
+import FileImage from "../../shared/files/FileImage";
 import FileUploadVault from "../../shared/file-upload/FileUploadVault";
 import { EmptyState } from "../../shared/page/EmptyState";
 import { buttonClasses } from "../../shared/page/classes";
@@ -33,13 +38,9 @@ import {
 
 /* eslint-disable-next-line */
 export interface SubmitAssetsListProps {
-  params: { id: string; stepId?: string; vaultId?: string };
+  params: { id: string; vaultId: string };
   /** Shows the field to upload files above the list. */
-  editSubmitToggle: boolean;
-  setEditSubmitToggle: (editSubmitToggle: boolean) => void;
-  STORAGE_ZONE_REGION: string | undefined;
-  STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
-  STORAGE_ZONE_NAME: string | undefined;
+  mayUpload: boolean;
 }
 
 const KIND_ICONS: Record<FileKind, LucideIcon> = {
@@ -49,55 +50,41 @@ const KIND_ICONS: Record<FileKind, LucideIcon> = {
   file: FileIcon,
 };
 
-function download(url: string, file: { name: string; type: string }) {
-  fetch(url, { method: "GET", headers: { "Content-Type": file.type } })
-    .then((response) => response.blob())
-    .then((blob) => {
-      const link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.setAttribute("download", file.name);
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode?.removeChild(link);
-    });
-}
-
 /** Picture of the file, or the symbol for what it is. */
 const FilePreview = ({
-  url,
+  file,
   kind,
 }: {
-  url: string;
+  file: SubmitFileRef;
   kind: FileKind;
 }) => {
-  const [failed, setFailed] = useState(false);
-  if (kind === "image" && !failed) {
-    return (
-      <img
-        src={url}
-        alt=""
-        loading="lazy"
-        onError={() => setFailed(true)}
-        className="h-12 w-12 shrink-0 rounded-lg border border-gray-200 object-cover"
-      />
-    );
-  }
   const Icon = KIND_ICONS[kind];
-  return (
+  const symbol = (
     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600">
       <Icon className="h-6 w-6" aria-hidden="true" />
     </span>
+  );
+  return kind === "image" ? (
+    <FileImage
+      file={file}
+      className="h-12 w-12 shrink-0 rounded-lg border border-gray-200 object-cover"
+      fallback={symbol}
+    />
+  ) : (
+    symbol
   );
 };
 
 const FileRow = ({
   entry,
-  storageZone,
+  submitId,
+  vaultId,
   mayDelete,
   onDelete,
 }: {
   entry: any;
-  storageZone: string | undefined;
+  submitId: string;
+  vaultId: string;
   mayDelete: boolean;
   onDelete: () => Promise<unknown>;
 }) => {
@@ -105,7 +92,12 @@ const FileRow = ({
   const [isDeleting, setIsDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
   const file = entry.asset;
-  const url = `https://${storageZone}.b-cdn.net${file.filePath}`;
+  const stored: SubmitFileRef = {
+    submitId,
+    kind: "vault",
+    itemId: vaultId,
+    filePath: file.filePath,
+  };
   const uploader = entry.createdByUserId;
   const meta = fileMetaLine({
     firstName: uploader?.firstName,
@@ -129,7 +121,7 @@ const FileRow = ({
     <li className="px-3 py-3 sm:px-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <FilePreview url={url} kind={fileKind(file.type, file.name)} />
+          <FilePreview file={stored} kind={fileKind(file.type, file.name)} />
           <div className="min-w-0 flex-1">
             <p className="font-medium text-gray-900 [overflow-wrap:anywhere]">
               {file.name}
@@ -149,7 +141,7 @@ const FileRow = ({
           <div className="flex shrink-0 flex-wrap gap-2 pl-[60px] sm:pl-0">
             {isViewable(file.type, file.name) && (
               <a
-                href={url}
+                href={submitFileUrl(stored)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={buttonClasses("secondary", "!px-3")}
@@ -159,15 +151,14 @@ const FileRow = ({
                 <span className="sr-only">: {file.name} (neuer Tab)</span>
               </a>
             )}
-            <button
-              type="button"
-              onClick={() => download(url, file)}
+            <a
+              href={submitFileUrl(stored, { download: true })}
               className={buttonClasses("secondary", "!px-3")}
             >
               <Download className="h-5 w-5" aria-hidden="true" />
               <span className="max-sm:sr-only">Herunterladen</span>
               <span className="sr-only">: {file.name}</span>
-            </button>
+            </a>
             {mayDelete && (
               <button
                 type="button"
@@ -227,15 +218,11 @@ const FileRow = ({
   );
 };
 
-/** The files of a folder (or of the Anfrage), with the upload field on top. */
+/** The files of a folder, with the upload field on top. */
 export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
   const {
-    params,
-    params: { id: submitId, stepId, vaultId },
-    editSubmitToggle,
-    STORAGE_ZONE_REGION,
-    STORAGE_ZONE_BASE_HOSTNAME,
-    STORAGE_ZONE_NAME,
+    params: { id: submitId, vaultId },
+    mayUpload,
   } = props;
 
   const [deleteAsset] = useDeleteAssetMutation();
@@ -245,7 +232,7 @@ export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
     isLoading,
     error,
   } = useGetAssetsQuery(
-    { submitId, stepId, vaultId },
+    { submitId, vaultId },
     {
       refetchOnFocus: true,
       refetchOnReconnect: true,
@@ -258,10 +245,7 @@ export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
   const access = useAccess();
   const { user } = useUser();
   const { data: submit } = useGetSubmitQuery(submitId);
-  const { data: vaultData } = useGetVaultQuery(
-    { submitId, vaultId: vaultId ?? "" },
-    { skip: !vaultId }
-  );
+  const { data: vaultData } = useGetVaultQuery({ submitId, vaultId });
   const vault = vaultData?.data?.vault as ContentAccessShape | undefined;
   const capabilities = access.contentCapabilities(
     vault,
@@ -272,7 +256,7 @@ export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
     !!vault &&
     (access.canManageContentAccess(vault, "assets") || capabilities.edit);
   const mayDelete = (entry: any) => {
-    if (!vaultId || !vault) return false;
+    if (!vault) return false;
     const own = !!user?.emailAddresses?.some(
       (email) => email.emailAddress === entry.createdByUserId?.emailAddress
     );
@@ -283,14 +267,7 @@ export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
 
   return (
     <div className="flex flex-col gap-4">
-      {editSubmitToggle && (
-        <FileUploadVault
-          params={params}
-          STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
-          STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
-          STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
-        />
-      )}
+      {mayUpload && <FileUploadVault submitId={submitId} vaultId={vaultId} />}
       {error ? (
         <div role="alert">
           <EmptyState title="Die Dateien konnten nicht geladen werden.">
@@ -318,13 +295,14 @@ export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
             <FileRow
               key={String(entry._id)}
               entry={entry}
-              storageZone={STORAGE_ZONE_NAME}
+              submitId={submitId}
+              vaultId={vaultId}
               mayDelete={mayDelete(entry)}
               onDelete={() =>
                 deleteAsset({
                   assetId: entry._id,
                   submitId,
-                  vaultId: vaultId!,
+                  vaultId,
                 }).unwrap()
               }
             />

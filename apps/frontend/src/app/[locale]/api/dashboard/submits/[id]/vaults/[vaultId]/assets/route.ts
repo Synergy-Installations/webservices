@@ -114,8 +114,16 @@ export async function POST(
       return forbidden();
     }
 
-    const input = pickAssetInput(await readJsonBody(req));
+    const input = pickAssetInput(await readJsonBody(req), submitId);
     if (!input) return badRequest("File is missing");
+
+    // Sent again after a lost answer: the folder has the file already.
+    const existing = await Asset.findOne({
+      submitId,
+      vaultId,
+      "asset.filePath": input.asset.filePath,
+    });
+    if (existing) return json({ success: true, data: existing }, 200);
 
     // Uploader, Submit, vault and step come from the login and the URL.
     const asset = await Asset.create({

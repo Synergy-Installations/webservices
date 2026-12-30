@@ -21,14 +21,15 @@ export async function POST(
   const form = await readForm(req, contactFormSchema);
   if (!form) return invalidForm(params.locale);
 
-  const limited = await limitReached("contact-form", req, params.locale);
+  const limited = await limitReached("contact-form-office", req, params.locale);
   if (limited) return limited;
+  const noConfirmation = await limitReached("contact-form", req, params.locale);
 
   try {
     await sendFormMails(
       form.to,
       contactOfficeMail(form),
-      confirmationMail("contact")
+      noConfirmation ? null : confirmationMail("contact")
     );
   } catch (error) {
     console.error("Contact form:", error);

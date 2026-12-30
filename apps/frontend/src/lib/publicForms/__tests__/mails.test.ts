@@ -55,7 +55,11 @@ describe("contact form", () => {
     const { html } = contactOfficeMail(form);
     expect(html).toContain("Erste Zeile<br>Zweite Zeile");
     expect(html).toContain("Planung, Analysen");
-    expect(html).toContain(`href="${HOST}/user-upload/contact-form/Plan.pdf"`);
+    // The mail leads to the login, not to the file.
+    expect(html).toContain(
+      'href="https://synergiemontagen.eco/dashboard/kontaktdateien?file=%2Fuser-upload%2Fcontact-form%2FPlan.pdf"'
+    );
+    expect(html).not.toContain(`${HOST}/user-upload`);
     expect(html).not.toContain("Telefon");
   });
 
@@ -90,7 +94,7 @@ describe("contact form", () => {
         },
       })
     );
-    expect(html).not.toContain("<a href=\"https://example.com");
+    expect(html).not.toContain('<a href="https://example.com');
     expect(html.split("&lt;a href=&quot;https://example.com").length).toBe(6);
   });
 
@@ -143,7 +147,10 @@ describe("questionnaire", () => {
           {
             formTitle: "Datei",
             formType: "file-upload",
-            selected: [`${HOST}/user-upload/Plan%20Dach.pdf`],
+            selected: [
+              `${HOST}/user-upload/funnel/a-b/synergy-upload-1a2b-Plan%20Dach.pdf`,
+              "/user-upload/funnel/a-b/synergy-upload-1a2b-Foto.jpg",
+            ],
           },
         ],
         "0123456789abcdef01234567"
@@ -152,8 +159,11 @@ describe("questionnaire", () => {
     expect(html).toContain(">Antwort</td>");
     expect(html).toContain(">A, B</td>");
     expect(html).toContain(">12</td>");
-    expect(html).toContain(`href="${HOST}/user-upload/Plan%20Dach.pdf"`);
-    expect(html).toContain(">Plan Dach.pdf</a>");
+    expect(html).toContain(
+      '/dashboard/submits/0123456789abcdef01234567/angaben" style="color: #0CC0DF;">Plan Dach.pdf</a>'
+    );
+    expect(html).toContain(">Foto.jpg</a>");
+    expect(html).not.toContain(`${HOST}/user-upload`);
     expect(html).toContain("/submits/0123456789abcdef01234567/steps");
     expect(html).not.toContain("undefined");
   });

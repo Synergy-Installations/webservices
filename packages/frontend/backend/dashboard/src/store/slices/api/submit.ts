@@ -63,6 +63,24 @@ export const submitApi = api.injectEndpoints({
       }),
       invalidatesTags: [{ type: "Submits", id: "LIST" }],
     }),
+    /** Changes what was typed in „Neue Anfrage“ (see manualEdit.ts). */
+    updateManualSubmit: build.mutation<
+      { success: boolean; data: { oldCustomerStays: boolean } },
+      { submitId: string } & Record<string, unknown>
+    >({
+      query: ({ submitId, ...body }) => ({
+        url: `dashboard/submits/${submitId}/manual`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: (_result, _error, { submitId }) => [
+        { type: "Submits", id: submitId },
+        { type: "Submits", id: "LIST" },
+        // A Montagetermin has a copy of the contact data.
+        { type: "Calendar", id: "LIST" },
+        { type: "Bookings", id: "LIST" },
+      ],
+    }),
     // „Nachricht einfügen“: values for the form out of a pasted message
     // (see messageDraft.ts). Saves nothing.
     readMessageDraft: build.mutation<
@@ -127,6 +145,7 @@ export const submitApi = api.injectEndpoints({
 export const {
   useAddSubmitMutation,
   useAddManualSubmitMutation,
+  useUpdateManualSubmitMutation,
   useReadMessageDraftMutation,
   useGetSubmitsQuery,
   useGetSubmitQuery,

@@ -18,7 +18,8 @@ import {
 export interface ContactFormValue extends PvContact {
   consent: boolean;
   /** Invisible to people; whoever fills it in is a machine. */
-  website: string;
+  /** A field people do not see; only programs fill it in. */
+  extraNote: string;
 }
 
 export const EMPTY_CONTACT: ContactFormValue = {
@@ -28,7 +29,7 @@ export const EMPTY_CONTACT: ContactFormValue = {
   address: "",
   message: "",
   consent: false,
-  website: "",
+  extraNote: "",
 };
 
 const Field = ({
@@ -160,12 +161,12 @@ export const ContactStep = ({
       <div aria-hidden="true" className="absolute -left-[9999px]">
         <input
           type="text"
-          name="website"
+          name="extra-note"
           tabIndex={-1}
           autoComplete="off"
-          value={value.website}
+          value={value.extraNote}
           onChange={(event) =>
-            onChange({ ...value, website: event.target.value })
+            onChange({ ...value, extraNote: event.target.value })
           }
         />
       </div>

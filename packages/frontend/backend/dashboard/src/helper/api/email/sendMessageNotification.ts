@@ -15,6 +15,7 @@ import {
   officeMissesMessage,
 } from "../../../auth/participants";
 import { toObjectIdString } from "../../../auth/submitInput";
+import { messageText } from "../../../messages/message";
 import { buildMessageMail, MessageMailInput } from "./messageMail";
 import { sendDashboardMailEach } from "./sendDashboardMail";
 
@@ -35,6 +36,7 @@ export interface SendMessageNotificationInput {
   message: {
     _id?: unknown;
     message: string;
+    assets?: { type?: string }[];
     sentByUserId?: unknown;
   };
 }
@@ -131,6 +133,8 @@ export const sendMessageNotification = async (
   const earlier = await Message.find({
     [isStep ? "stepId" : "chatId"]: placeId,
     ...(input.message._id ? { _id: { $ne: input.message._id } } : {}),
+    // Not those that were taken back.
+    deletedAt: null,
   })
     .sort({ createdAt: -1 })
     .limit(EARLIER_MESSAGES)
@@ -138,6 +142,7 @@ export const sendMessageNotification = async (
     .lean<
       {
         message?: string;
+        assets?: { type?: string }[];
         createdAt?: Date;
         sentByUserId?: NamedUser | null;
       }[]
@@ -153,11 +158,11 @@ export const sendMessageNotification = async (
     placeTitle: place.title ?? "",
     projectName: submitHeading(submit),
     senderName: personLabel(sender),
-    message: input.message.message,
+    message: messageText(input.message),
     earlier: earlier.map((entry) => ({
       senderName: personLabel(entry.sentByUserId),
       createdAt: entry.createdAt ?? "",
-      message: entry.message ?? "",
+      message: messageText(entry),
     })),
     replyUrl: isStep ? links.stepChatUrl(placeId) : links.chatUrl(placeId),
   };

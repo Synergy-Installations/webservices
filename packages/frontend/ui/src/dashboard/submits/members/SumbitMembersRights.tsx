@@ -2,16 +2,22 @@ import {
   useGetUserQuery,
   useSearchUsersQuery,
 } from "@com.synergy/frontend-backend-dashboard/userApi";
-import { useEffect, useRef, useState } from "react";
+import {
+  type MutableRefObject,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { debounce } from "@com.synergy/frontend-ui/Debounce";
-import { IsUpdateSubmitLoadingState } from "../../steps/StepsSubmit";
+import type { SaveStep } from "../../steps/useStepEditing";
 import { Types } from "mongoose";
 import {
   useGetSubmitQuery,
   useUpdateSubmitMutation,
 } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import type { ActionMeta } from "react-select";
-import { ChevronDown, Loader2, Plus, Search } from "lucide-react";
+import { ChevronDown, Plus, Search } from "lucide-react";
 import {
   buttonClasses,
   inputClasses,
@@ -49,20 +55,23 @@ export interface SumbitMembersRightsProps {
   submit: any;
   updateSubmit(props: any): any;
   isGetSubmitLoading: boolean;
-  saveSubmitToggle: boolean;
-  isUpdateSubmitMutationLoading: boolean;
-  setSaveSubmitToggle: (saveSubmitToggle: boolean) => void;
   editSubmitToggle: boolean;
-  setEditSubmitToggle: (editSubmitToggle: boolean) => void;
-  isUpdateSubmitLoading: { membersRights?: boolean };
-  setIsUpdateSubmitLoading: React.Dispatch<
-    React.SetStateAction<{ membersRights?: boolean }>
-  >;
+  /** „Speichern“ of the page calls this (see useStepEditing). */
+  saveRef?: MutableRefObject<SaveStep | null>;
+  /** While editing: „Abbrechen“ and „Speichern“ below what is changed. */
+  actions?: ReactNode;
   styles?: {
     containerClassName: string;
   };
-  /** While editing: „Abbrechen“ and „Speichern“ below what is changed. */
-  showActions?: boolean;
+  // Settings of a step still save with a switch instead of `saveRef`.
+  saveSubmitToggle?: boolean;
+  isUpdateSubmitMutationLoading?: boolean;
+  setSaveSubmitToggle?: (saveSubmitToggle: boolean) => void;
+  setEditSubmitToggle?: (editSubmitToggle: boolean) => void;
+  isUpdateSubmitLoading?: { membersRights?: boolean };
+  setIsUpdateSubmitLoading?: React.Dispatch<
+    React.SetStateAction<{ membersRights?: boolean }>
+  >;
 }
 
 const rulesOption = [
@@ -194,15 +203,13 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     submit,
     isGetSubmitLoading,
     updateSubmit,
-    isUpdateSubmitMutationLoading,
-    saveSubmitToggle,
-    setSaveSubmitToggle,
     editSubmitToggle,
-    setEditSubmitToggle,
+    saveRef,
+    actions,
+    saveSubmitToggle,
     isUpdateSubmitLoading,
     setIsUpdateSubmitLoading,
     styles: { containerClassName } = { containerClassName: "" },
-    showActions = false,
   } = props;
 
   /** Whose „Rechte im Detail“ are open. */
@@ -333,7 +340,9 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     }));
   }, [submitId, stepId, vaultId, chatId]);
 
+  // Not while editing: a reload in between must not undo what was changed.
   useEffect(() => {
+    if (editSubmitToggle) return;
     setEditSubmit((prev) => ({
       ...prev,
       visibility: submit?.visibility,
@@ -360,47 +369,46 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     }
   }, [editSubmitToggle]);
 
-  useEffect(() => {
-    const handleSaveSubmitToggle = async () => {
-      if (saveSubmitToggle && (mayManageMembers || mayChangeVisibility)) {
-        // Set the loading state at the beginning in order to make sure we are handling the loading state
-        // correctly in SubmitSingle in case other loading states from isUpdateSubmitLoading are false (due to no change)
-        setIsUpdateSubmitLoading({
-          ...isUpdateSubmitLoading,
-          membersRights: true,
-        });
-        const members = editSubmit.members?.filter(
-          (member: any) => member.userUid !== ("default" as unknown)
-        );
-        // Only send what this user may change; the rest stays as it is.
-        const result = await updateSubmit({
-          _id: editSubmit._id,
-          submitId: editSubmit.submitId,
-          ...(mayChangeVisibility ? { visibility: editSubmit.visibility } : {}),
-          ...(mayManageMembers ? { members } : {}),
-        });
-        if (result?.error) {
-          setSaveError(invitationErrorMessage(result.error));
-        } else {
-          isSaved.current = true;
-          setEditSubmit((prev) => ({ ...prev, members }));
-        }
-        setIsUpdateSubmitLoading({
-          ...isUpdateSubmitLoading,
-          membersRights: false,
-        });
-      } else {
-        // This is done in case we do not have any changes and the SubmitSubmit useEffect
-        // needs the isUpdateSubmitLoading state to be updated in order to reset the saveSubmitToggle
-        // and editSubmitToggle states
-        setIsUpdateSubmitLoading({
-          ...isUpdateSubmitLoading,
-          membersRights: false,
-        });
-      }
-    };
+  /** Only sends what this user may change; the rest stays as it is. */
+  const save: SaveStep = async () => {
+    if (!mayManageMembers && !mayChangeVisibility) return true;
+    setSaveError(null);
+    const members = editSubmit.members?.filter(
+      (member: any) => member.userUid !== ("default" as unknown)
+    );
+    const result = await updateSubmit({
+      _id: editSubmit._id,
+      submitId: editSubmit.submitId,
+      ...(mayChangeVisibility ? { visibility: editSubmit.visibility } : {}),
+      ...(mayManageMembers ? { members } : {}),
+    });
+    if (result?.error) {
+      setSaveError(invitationErrorMessage(result.error));
+      return false;
+    }
+    isSaved.current = true;
+    setEditSubmit((prev) => ({ ...prev, members }));
+    return true;
+  };
 
-    handleSaveSubmitToggle();
+  useEffect(() => {
+    if (!saveRef) return;
+    saveRef.current = save;
+    return () => {
+      saveRef.current = null;
+    };
+  });
+
+  useEffect(() => {
+    if (!setIsUpdateSubmitLoading) return;
+    const setLoading = (membersRights: boolean) =>
+      setIsUpdateSubmitLoading({ ...isUpdateSubmitLoading, membersRights });
+    if (!saveSubmitToggle) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    save().finally(() => setLoading(false));
   }, [saveSubmitToggle]);
 
   const addDefaultMember = () => {
@@ -906,28 +914,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
           </p>
         )}
       </section>
-      {showActions && editSubmitToggle && (
-        <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-gray-100 pt-4">
-          <button
-            type="button"
-            onClick={() => setEditSubmitToggle(false)}
-            className={buttonClasses("secondary")}
-          >
-            Abbrechen
-          </button>
-          <button
-            type="button"
-            onClick={() => setSaveSubmitToggle(true)}
-            className={buttonClasses("primary")}
-          >
-            Speichern
-            {(isUpdateSubmitLoading.membersRights ||
-              isUpdateSubmitMutationLoading) && (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-      )}
+      {editSubmitToggle && actions}
       {showInvitations && (
         <SubmitInvite submitId={submitId} disabled={editSubmitToggle} />
       )}

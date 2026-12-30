@@ -1,13 +1,13 @@
 "use client";
 import { useCallback } from "react";
 import { useDropzone } from "react-dropzone";
-import { useParams } from "next/navigation";
 import { Download, FileText, UploadCloud, X } from "lucide-react";
+import { OwnImage, saveOwnFile } from "../../../../shared/upload/ownFile";
 import {
-  buildDownloadUrl,
   putFileWithGrant,
   requestUploadGrant,
 } from "../../../../shared/upload/tokenUpload";
+import { VisitorError } from "../../../../shared/utils/serverMessage";
 
 /* eslint-disable-next-line */
 export interface FileUploadProps {
@@ -21,15 +21,8 @@ export const FileUpload = (props: FileUploadProps) => {
   const { questionKey, formKey, questionElements, setQuestionElements } =
     props;
 
-  const params = useParams();
-  const locale = params.locale;
-
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
-      const pullHostName: string =
-        questionElements[questionKey].form[formKey].options.download
-          .pullHostName;
-
       const updateFile = (uid: string, patch: Record<string, unknown>) =>
         setQuestionElements((prev: any) => {
           /** Gets called twice in dev - do not fall off your chair - prod only updates the elements once */
@@ -85,44 +78,33 @@ export const FileUpload = (props: FileUploadProps) => {
           uid = `/${grant.path}`;
           updateFile(placeholder, {
             uid,
-            downloadUrl: buildDownloadUrl(pullHostName, grant.path),
+            // The path, no address: it opens only in the dashboard.
+            downloadUrl: uid,
           });
 
           await putFileWithGrant(grant, file);
           updateFile(uid, { status: "uploaded" });
         } catch (error) {
-          updateFile(uid, { status: "error" });
+          updateFile(uid, {
+            status: "error",
+            errorText: error instanceof VisitorError ? error.message : "",
+          });
           console.error("File upload failed", error);
         }
       });
     },
-    [formKey, questionElements, questionKey, setQuestionElements],
+    [formKey, questionKey, setQuestionElements],
   );
 
   const { getRootProps, getInputProps } = useDropzone({ onDrop });
-
-  const handleDownload = (url: string, name: string) => {
-    // Use the proxy API to download the file, avoiding CORS and forcing download
-    const proxyUrl = `/${locale}/api/download/file?url=${encodeURIComponent(url)}&name=${encodeURIComponent(name)}`;
-
-    const link = document.createElement("a");
-    link.href = proxyUrl;
-    // We don't need 'download' attribute strictly if the server sends Content-Disposition,
-    // but it doesn't hurt.
-    link.download = name;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
 
   const handleDownloadAll = async () => {
     const files =
       questionElements[questionKey].form[formKey].selected.selectedFiles;
     for (const file of files) {
-      const url = file.status === "uploaded" ? file.downloadUrl : file.localUrl;
-      if (url) {
+      if (file.localUrl) {
         // Add a small delay to ensure multiple downloads are handled correctly by the browser
-        handleDownload(url, file.name);
+        saveOwnFile(file.localUrl, file.name);
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
     }
@@ -191,23 +173,19 @@ export const FileUpload = (props: FileUploadProps) => {
             >
               <div className="grid sm:flex items-center sm:space-x-2">
                 <div className="flex items-center space-x-2">
-                  {file.type.startsWith("image/") ? (
-                    <img
-                      src={
-                        file.status === "uploaded"
-                          ? file.downloadUrl
-                          : file.localUrl
-                      }
-                      alt=""
-                      className="h-10 w-10 object-cover rounded"
-                    />
-                  ) : (
-                    <FileText
-                      className="h-10 w-10 text-synergy-dark-grey dark:text-synergy-light-grey"
-                      aria-hidden="true"
-                      strokeWidth={1.6}
-                    />
-                  )}
+                  <OwnImage
+                    src={
+                      file.type.startsWith("image/") ? file.localUrl : undefined
+                    }
+                    className="h-10 w-10 object-cover rounded"
+                    fallback={
+                      <FileText
+                        className="h-10 w-10 text-synergy-dark-grey dark:text-synergy-light-grey"
+                        aria-hidden="true"
+                        strokeWidth={1.6}
+                      />
+                    }
+                  />
                   <p className="text-sm text-gray-500 dark:text-gray-400 truncate max-w-[150px] sm:max-w-xs">
                     {file.name}
                   </p>
@@ -221,22 +199,25 @@ export const FileUpload = (props: FileUploadProps) => {
                     : file.status === "uploaded"
                       ? questionElements[questionKey].form[formKey].options
                           .upload.uploadSuccess
-                      : questionElements[questionKey].form[formKey].options
+                      : file.errorText ||
+                        questionElements[questionKey].form[formKey].options
                           .upload.uploadError}
                 </p>
               </div>
               <div className="flex items-center space-x-2">
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    handleDownload(file.downloadUrl, file.name);
-                  }}
-                  className="text-gray-500 hover:text-synergy-light-blue focus:outline-none focus:ring-2 focus:ring-synergy-light-blue focus:ring-offset-2 dark:text-gray-400 dark:hover:text-synergy-light-blue"
-                  title="Download"
-                >
-                  <Download className="h-6 w-6" aria-hidden="true" />
-                </button>
+                {file.localUrl && (
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      saveOwnFile(file.localUrl, file.name);
+                    }}
+                    className="text-gray-500 hover:text-synergy-light-blue focus:outline-none focus:ring-2 focus:ring-synergy-light-blue focus:ring-offset-2 dark:text-gray-400 dark:hover:text-synergy-light-blue"
+                    title="Download"
+                  >
+                    <Download className="h-6 w-6" aria-hidden="true" />
+                  </button>
+                )}
                 {/** Delete Button */}
                 <button
                   className="text-gray-500 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue focus:ring-offset-2 dark:text-gray-400 dark:hover:text-red-500"

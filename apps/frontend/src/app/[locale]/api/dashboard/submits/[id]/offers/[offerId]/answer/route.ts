@@ -48,6 +48,9 @@ export async function POST(
       null,
       `${accepted ? "Zusage" : "Absage"} von ${name}${online ? " (im Dashboard)" : " (vom Büro eingetragen)"}`
     );
+    // OFFER ACCEPTED, online or entered by the office: this is the one place
+    // for `if (accepted) await confirmHold(params.id)` of the calendar. The
+    // answer is stored by now, so a failure there must not fail the request.
     if (!online) return json({ success: true, data: { offer } });
     if (offer.answer) {
       await sendAnswerMail(req, offer, offer.answer, params.locale);

@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import { IsUpdateVaultLoadingState } from "@com.synergy/frontend-ui/VaultSubmitSettings";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetVaultQuery } from "@com.synergy/frontend-backend-dashboard/vaultApi";
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
@@ -13,18 +12,8 @@ import { buttonClasses, focusRing } from "../../shared/page/classes";
 /* eslint-disable-next-line */
 export interface SingleVaultTabsProps {
   params: { id: string; vaultId?: string };
-  SingleVaultTabsEdit?: SingleVaultTabsEdit;
-}
-
-interface SingleVaultTabsEdit {
-  saveVaultToggle: boolean;
-  setSaveVaultToggle: (saveVaultToggle: boolean) => void;
-  editVaultToggle: boolean;
-  setEditVaultToggle: (editVaultToggle: boolean) => void;
-  isUpdateVaultLoading: IsUpdateVaultLoadingState;
-  setIsUpdateVaultLoading: React.Dispatch<
-    React.SetStateAction<IsUpdateVaultLoadingState>
-  >;
+  /** On the settings page: „Bearbeiten“. */
+  edit?: { isEditing: boolean; setIsEditing: (isEditing: boolean) => void };
 }
 
 const backClasses = `-ml-2 inline-flex min-h-[44px] items-center gap-0.5 rounded px-2 text-sm font-medium text-cyan-700 hover:text-cyan-900 hover:underline ${focusRing}`;
@@ -36,7 +25,7 @@ const backClasses = `-ml-2 inline-flex min-h-[44px] items-center gap-0.5 rounded
 export const SingleVaultTabs = (props: SingleVaultTabsProps) => {
   const {
     params: { id, vaultId },
-    SingleVaultTabsEdit: edit,
+    edit,
   } = props;
 
   const isSettings = !!usePathname()?.includes("settings");
@@ -65,10 +54,7 @@ export const SingleVaultTabs = (props: SingleVaultTabsProps) => {
           Zurück zum Ordner
         </Link>
       ) : (
-        <Link
-          href={`/dashboard/submits/${id}/vaults`}
-          className={backClasses}
-        >
+        <Link href={`/dashboard/submits/${id}/vaults`} className={backClasses}>
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Alle Ordner
         </Link>
@@ -94,11 +80,11 @@ export const SingleVaultTabs = (props: SingleVaultTabsProps) => {
           </Link>
         )}
         {/* „Abbrechen“ and „Speichern“ stand below the form. */}
-        {isSettings && edit && mayChange && !edit.editVaultToggle && (
+        {isSettings && edit && mayChange && !edit.isEditing && (
           <div className="flex shrink-0 gap-2 pb-1">
             <button
               type="button"
-              onClick={() => edit.setEditVaultToggle(true)}
+              onClick={() => edit.setIsEditing(true)}
               className={buttonClasses("secondary")}
             >
               Bearbeiten

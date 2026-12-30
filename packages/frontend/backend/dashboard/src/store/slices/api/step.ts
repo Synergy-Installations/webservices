@@ -59,6 +59,8 @@ export const stepApi = api.injectEndpoints({
       ],
     }),
     addStep: build.mutation<StepInterface, Partial<StepInterface>>({
+      // Sent again after a lost answer, it would be there twice.
+      extraOptions: { maxRetries: 0 },
       query: (body) => ({
         url: `dashboard/submits/${body.submitId}/steps`,
         method: "POST",

@@ -3,7 +3,7 @@ import {
   companyEmailsForSubmit,
   DefaultMemberUser,
 } from "@com.synergy/frontend-backend-dashboard/defaultMembers";
-import { resolveInvitee } from "./_invitations";
+import { clerkTimeLimit, resolveInvitee } from "./_invitations";
 
 export interface CustomerPerson {
   firstName: string | null;
@@ -21,8 +21,8 @@ export interface CustomerPerson {
  * `person` is what the customer or the office typed; it is only stored with
  * a new user, an existing one stays as it is.
  *
- * Never throws: the Anfrage is saved either way, a person who cannot be
- * resolved is left out and only logged.
+ * Never throws and never waits long for Clerk: the Anfrage is saved either
+ * way, a person who cannot be resolved is left out and only logged.
  */
 export async function resolveDefaultMembers(input: {
   emailAddress?: string | null;
@@ -32,18 +32,22 @@ export async function resolveDefaultMembers(input: {
   customer: DefaultMemberUser | null;
   companies: DefaultMemberUser[];
 }> {
+  const within = clerkTimeLimit();
   const resolve = async (
     emailAddress: string | null,
     who: "customer" | "company"
   ): Promise<DefaultMemberUser | null> => {
     if (!emailAddress) return null;
     try {
-      const { user, userAuthId } = await resolveInvitee({
-        emailAddress,
-        firstName: null,
-        lastName: null,
-        ...(who === "customer" ? input.person : {}),
-      });
+      const { user, userAuthId } = await resolveInvitee(
+        {
+          emailAddress,
+          firstName: null,
+          lastName: null,
+          ...(who === "customer" ? input.person : {}),
+        },
+        within
+      );
       return { userUid: String(user._id), userAuthId };
     } catch (error) {
       console.error("DEFAULT_MEMBERS_FAILED", who, error);

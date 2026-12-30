@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import { IsUpdateChatLoadingState } from "@com.synergy/frontend-ui/ChatSubmitSettings";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetChatQuery } from "@com.synergy/frontend-backend-dashboard/chatApi";
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
@@ -13,18 +12,8 @@ import { buttonClasses, focusRing } from "../../shared/page/classes";
 /* eslint-disable-next-line */
 export interface SingleChatTabsProps {
   params: { id: string; chatId?: string };
-  SingleChatTabsEdit?: SingleChatTabsEdit;
-}
-
-interface SingleChatTabsEdit {
-  saveChatToggle: boolean;
-  setSaveChatToggle: (saveChatToggle: boolean) => void;
-  editChatToggle: boolean;
-  setEditChatToggle: (editChatToggle: boolean) => void;
-  isUpdateChatLoading: IsUpdateChatLoadingState;
-  setIsUpdateChatLoading: React.Dispatch<
-    React.SetStateAction<IsUpdateChatLoadingState>
-  >;
+  /** On the settings page: „Bearbeiten“. */
+  edit?: { isEditing: boolean; setIsEditing: (isEditing: boolean) => void };
 }
 
 const backClasses = `-ml-2 inline-flex min-h-[44px] items-center gap-0.5 rounded px-2 text-sm font-medium text-cyan-700 hover:text-cyan-900 hover:underline ${focusRing}`;
@@ -36,7 +25,7 @@ const backClasses = `-ml-2 inline-flex min-h-[44px] items-center gap-0.5 rounded
 export const SingleChatTabs = (props: SingleChatTabsProps) => {
   const {
     params: { id, chatId },
-    SingleChatTabsEdit: edit,
+    edit,
   } = props;
 
   const isSettings = !!usePathname()?.includes("settings");
@@ -94,11 +83,11 @@ export const SingleChatTabs = (props: SingleChatTabsProps) => {
           </Link>
         )}
         {/* „Abbrechen“ and „Speichern“ stand below the form. */}
-        {isSettings && edit && mayChange && !edit.editChatToggle && (
+        {isSettings && edit && mayChange && !edit.isEditing && (
           <div className="flex shrink-0 gap-2 pb-1">
             <button
               type="button"
-              onClick={() => edit.setEditChatToggle(true)}
+              onClick={() => edit.setIsEditing(true)}
               className={buttonClasses("secondary")}
             >
               Bearbeiten

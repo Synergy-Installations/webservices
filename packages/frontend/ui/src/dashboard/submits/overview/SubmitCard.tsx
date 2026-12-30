@@ -1,5 +1,6 @@
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { CalendarDays, Loader2, MapPin, Trash2 } from "lucide-react";
+import { UnreadBadge } from "../../messages/UnreadBadge";
 import { getSubmitFormInputValueByUid } from "../submitFilters";
 import { receivedLabel } from "../submitOverview";
 
@@ -12,6 +13,7 @@ export const SubmitCard = ({
   submit,
   fallbackLabel,
   color,
+  unread,
   canDelete,
   isDeleting,
   onDelete,
@@ -20,6 +22,8 @@ export const SubmitCard = ({
   /** Number shown for Anfragen without title and name. */
   fallbackLabel: number;
   color: string;
+  /** Messages the user has not read. */
+  unread: number;
   canDelete: boolean;
   isDeleting: boolean;
   onDelete: () => void;
@@ -45,6 +49,7 @@ export const SubmitCard = ({
         >
           <span className="line-clamp-2 break-words">{heading}</span>
         </Link>
+        <UnreadBadge count={unread} className="ml-auto" />
         {canDelete && (
           <button
             type="button"

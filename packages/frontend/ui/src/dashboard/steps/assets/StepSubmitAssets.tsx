@@ -9,18 +9,10 @@ import StepsListSidecar from "../layout/StepsListSidecar";
 /* eslint-disable-next-line */
 export interface StepSubmitAssetsProps {
   params: { id: string; stepId: string };
-  STORAGE_ZONE_REGION: string | undefined;
-  STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
-  STORAGE_ZONE_NAME: string | undefined;
 }
 
 export const StepSubmitAssets = (props: StepSubmitAssetsProps) => {
-  const {
-    params,
-    STORAGE_ZONE_REGION,
-    STORAGE_ZONE_BASE_HOSTNAME,
-    STORAGE_ZONE_NAME,
-  } = props;
+  const { params } = props;
 
   const { bar, saveRef } = useStepEditing();
   const [isUploading, setIsUploading] = useState(false);
@@ -38,9 +30,6 @@ export const StepSubmitAssets = (props: StepSubmitAssetsProps) => {
         isEditing={bar.isEditing}
         saveRef={saveRef}
         setIsUploading={setIsUploading}
-        STORAGE_ZONE_REGION={STORAGE_ZONE_REGION}
-        STORAGE_ZONE_BASE_HOSTNAME={STORAGE_ZONE_BASE_HOSTNAME}
-        STORAGE_ZONE_NAME={STORAGE_ZONE_NAME}
       />
     </StepsListSidecar>
   );

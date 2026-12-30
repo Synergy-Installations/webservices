@@ -104,18 +104,18 @@ describe("Anfragen entered by hand in the overview", () => {
 });
 
 describe("newSubmitStepsHint", () => {
-  it("names the templates of the chosen services", () => {
+  it("says how many steps the chosen components get", () => {
+    // With panels there is a planning step; a single device needs none.
     expect(newSubmitStepsHint(["Paneele", "Speicher", "Wallbox"])).toBe(
-      "Die Schritte werden gleich mit angelegt: PV-Anlage mit Speicher und Wallbox."
+      "Passend zu den Komponenten werden gleich 9 Schritte mit angelegt. Sie können sie danach ändern."
     );
+    expect(newSubmitStepsHint(["Notstrom"])).toContain("gleich 8 Schritte");
   });
 
   it("says when the office chooses afterwards", () => {
-    for (const services of [[], ["Notstrom"]]) {
-      expect(newSubmitStepsHint(services)).toBe(
-        "Die Schritte wählen Sie danach aus den Vorlagen."
-      );
-    }
+    expect(newSubmitStepsHint([])).toBe(
+      "Die Schritte wählen Sie danach aus der Vorlage."
+    );
   });
 });
 
@@ -157,7 +157,10 @@ describe("errors of „Anlegen“", () => {
       })
     ).toBe("Bitte eine gültige Telefonnummer eingeben.");
     expect(
-      manualSubmitErrorText({ status: 400, data: { error: "Invalid request" } })
+      manualSubmitErrorText({
+        status: 400,
+        data: { error: "Invalid request" },
+      })
     ).toBe("Bitte die Eingaben prüfen.");
     expect(manualSubmitErrorText({ status: 403 })).toBe(
       "Anfragen anlegen dürfen nur Admins und wer Projekte anlegen darf."

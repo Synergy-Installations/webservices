@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { stepDeleteQuestion } from "../stepDelete";
+import { stepDeleteError, stepDeleteQuestion } from "../stepDelete";
 
 describe("stepDeleteQuestion", () => {
   it("names the step and says that its chat and files go too", () => {
@@ -22,5 +22,20 @@ describe("stepDeleteQuestion", () => {
     expect(stepDeleteQuestion(null, false)).toContain(
       "Diesen Schritt wirklich löschen?"
     );
+  });
+});
+
+describe("stepDeleteError", () => {
+  it("passes on the server's reason", () => {
+    expect(stepDeleteError({ data: { error: "Keine Rechte." } })).toBe(
+      "Keine Rechte."
+    );
+  });
+
+  it("a general hint otherwise", () => {
+    const hint = "Der Schritt konnte nicht gelöscht werden.";
+    expect(stepDeleteError({ data: { error: "Not found" } })).toContain(hint);
+    expect(stepDeleteError({ status: "FETCH_ERROR" })).toContain(hint);
+    expect(stepDeleteError(null)).toContain(hint);
   });
 });

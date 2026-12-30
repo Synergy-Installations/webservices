@@ -84,58 +84,64 @@ export const SingleSubmitTabs = ({
     edit?.isUpdateStepLoading.assets || edit?.isUpdateStepLoading.membersRights;
 
   return (
-    <div className="shrink-0 border-b border-gray-200 bg-white md:flex md:items-center md:justify-between md:gap-4 md:pr-6">
-      <nav aria-label="Bereiche der Anfrage" className="min-w-0">
-        <ul
-          ref={listRef}
-          className="flex overflow-x-auto px-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden"
-        >
-          {TABS.map(({ key, label, path, icon: Icon }) => {
-            const isActive = key === activeTab;
-            return (
-              <li key={key} className="shrink-0">
-                <Link
-                  href={`/dashboard/submits/${id}${path}`}
-                  aria-current={
-                    isActive ? (isExact ? "page" : true) : undefined
-                  }
-                  className={`flex min-h-[48px] items-center gap-2 border-b-[3px] px-3 pt-[3px] text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-700 ${
-                    isActive
-                      ? "border-synergy-light-blue font-semibold text-cyan-800"
-                      : "border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-900"
-                  }`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-      {edit && (
-        <div className="flex shrink-0 justify-end gap-2 border-t border-gray-100 px-4 py-2 md:border-0 md:p-0">
-          <button
-            type="button"
-            onClick={() => edit.setEditStepToggle(!edit.editStepToggle)}
-            className={buttonClasses("secondary")}
+    <div className="shrink-0 border-b border-gray-200 bg-white">
+      {/* Same width and left edge as the header and the content. */}
+      <div className="w-full max-w-6xl md:flex md:items-center md:justify-between md:gap-4 md:pr-6">
+        <nav aria-label="Bereiche der Anfrage" className="min-w-0">
+          <ul
+            ref={listRef}
+            className="flex overflow-x-auto px-1 [scrollbar-width:none] sm:px-3 [&::-webkit-scrollbar]:hidden"
           >
-            {edit.editStepToggle ? "Abbrechen" : "Bearbeiten"}
-          </button>
-          {edit.editStepToggle && (
+            {TABS.map(({ key, label, path, icon: Icon }) => {
+              const isActive = key === activeTab;
+              return (
+                <li key={key} className="shrink-0">
+                  <Link
+                    href={`/dashboard/submits/${id}${path}`}
+                    aria-current={
+                      isActive ? (isExact ? "page" : true) : undefined
+                    }
+                    className={`flex min-h-[48px] items-center gap-2 border-b-[3px] px-3 pt-[3px] text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-700 ${
+                      isActive
+                        ? "border-synergy-light-blue font-semibold text-cyan-800"
+                        : "border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-900"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        {edit && (
+          <div className="flex shrink-0 justify-end gap-2 border-t border-gray-100 px-4 py-2 md:border-0 md:p-0">
             <button
               type="button"
-              onClick={() => edit.setSaveStepToggle(true)}
-              className={buttonClasses("primary")}
+              onClick={() => edit.setEditStepToggle(!edit.editStepToggle)}
+              className={buttonClasses("secondary")}
             >
-              Speichern
-              {isSaving && (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              )}
+              {edit.editStepToggle ? "Abbrechen" : "Bearbeiten"}
             </button>
-          )}
-        </div>
-      )}
+            {edit.editStepToggle && (
+              <button
+                type="button"
+                onClick={() => edit.setSaveStepToggle(true)}
+                className={buttonClasses("primary")}
+              >
+                Speichern
+                {isSaving && (
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

@@ -1,13 +1,10 @@
 "use client";
 
-import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
-import StepsList from "./StepsList";
-import SingleStepTabs from "./tabs/SingleStepTabs";
 import StepSingle from "./StepSingle";
 import { useEffect, useState } from "react";
 import { debounce } from "@com.synergy/frontend-ui/Debounce";
-import SubmitSingle from "../submits/SubmitSingle";
 import StepsListSidecar from "./layout/StepsListSidecar";
+import { StepEditBar } from "./StepEditBar";
 
 /* eslint-disable-next-line */
 export interface StepSubmitProps {
@@ -25,14 +22,11 @@ export const StepSubmit = (props: StepSubmitProps) => {
 
   const [saveStepToggle, setSaveStepToggle] = useState<boolean>(false);
   const [editStepToggle, setEditStepToggle] = useState<boolean>(false);
-  const [stepsListOpen, setStepsListOpen] = useState(false);
   const [isUpdateStepLoading, setIsUpdateStepLoading] =
     useState<IsUpdateStepLoadingState>({
       titleAndStatus: false,
       description: false,
     });
-
-  console.log("saveStepToggle", saveStepToggle);
 
   const debouncedResetSaveEditStepToggle = debounce(() => {
     if (
@@ -40,7 +34,6 @@ export const StepSubmit = (props: StepSubmitProps) => {
       !isUpdateStepLoading.titleAndStatus &&
       !isUpdateStepLoading.description
     ) {
-      console.log("debouncedResetSaveEditStepToggle");
       setSaveStepToggle(false);
       setEditStepToggle(false);
     } else {
@@ -53,33 +46,26 @@ export const StepSubmit = (props: StepSubmitProps) => {
   }, [isUpdateStepLoading]);
 
   return (
-    <StepsListSidecar
-      params={params}
-      stepsListOpen={stepsListOpen}
-      setStepsListOpen={setStepsListOpen}
-    >
-      <div className="w-full border-l border-gray-200">
-        <SingleStepTabs
-          SingleStepTabsEdit={{
-            saveStepToggle: saveStepToggle,
-            setSaveStepToggle: setSaveStepToggle,
-            editStepToggle: editStepToggle,
-            setEditStepToggle: setEditStepToggle,
-            isUpdateStepLoading: isUpdateStepLoading,
-            setIsUpdateStepLoading: setIsUpdateStepLoading,
-          }}
-          params={params}
-        />
-        <StepSingle
-          saveStepToggle={saveStepToggle}
-          setSaveStepToggle={setSaveStepToggle}
-          editStepToggle={editStepToggle}
-          setEditStepToggle={setEditStepToggle}
-          isUpdateStepLoading={isUpdateStepLoading}
-          setIsUpdateStepLoading={setIsUpdateStepLoading}
-          params={params}
-        />
-      </div>
+    <StepsListSidecar params={params}>
+      <StepEditBar
+        params={params}
+        part="edit"
+        isEditing={editStepToggle}
+        setIsEditing={setEditStepToggle}
+        onSave={() => setSaveStepToggle(true)}
+        isSaving={
+          isUpdateStepLoading.titleAndStatus || isUpdateStepLoading.description
+        }
+      />
+      <StepSingle
+        saveStepToggle={saveStepToggle}
+        setSaveStepToggle={setSaveStepToggle}
+        editStepToggle={editStepToggle}
+        setEditStepToggle={setEditStepToggle}
+        isUpdateStepLoading={isUpdateStepLoading}
+        setIsUpdateStepLoading={setIsUpdateStepLoading}
+        params={params}
+      />
     </StepsListSidecar>
   );
 };

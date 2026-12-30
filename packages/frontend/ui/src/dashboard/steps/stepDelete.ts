@@ -17,3 +17,14 @@ export function stepDeleteQuestion(
   }
   return lines.join("\n\n");
 }
+
+/**
+ * What to tell after a failed delete: the server's reason (e.g. no right),
+ * else a general hint. "Not found" means someone else deleted it already.
+ */
+export function stepDeleteError(error: unknown): string {
+  const message = (error as { data?: { error?: unknown } } | null)?.data?.error;
+  return typeof message === "string" && message !== "Not found"
+    ? message
+    : "Der Schritt konnte nicht gelöscht werden. Bitte die Seite neu laden.";
+}

@@ -36,7 +36,7 @@ const contentOf = (
   return progress.hasSteps
     ? {
         title: "Woran wird gerade gearbeitet?",
-        text: "Öffnen Sie die Schritte und wählen Sie beim richtigen „Als aktuellen Schritt setzen“.",
+        text: "Öffnen Sie die Schritte und wählen Sie, womit es losgeht.",
         button: "Schritt auswählen",
       }
     : {
@@ -47,8 +47,8 @@ const contentOf = (
 };
 
 /**
- * „Als Nächstes“: the current step, what it means, who works on it and
- * whether the reader has to do something.
+ * „Das passiert gerade“: the current step, what it means, who works on it,
+ * whether the reader has to do something and what comes after.
  */
 export const NextStepCard = ({
   submitId,
@@ -71,13 +71,19 @@ export const NextStepCard = ({
 
   return (
     <Card
-      title={progress.isDone ? "Stand" : "Als Nächstes"}
+      title={progress.isDone ? "Stand" : "Das passiert gerade"}
       icon={Footprints}
       highlight
       className={className}
     >
       <p className="text-xl font-bold text-gray-900">{title}</p>
       {text && <p className="mt-1 text-gray-700">{text}</p>}
+      {progress.next && (
+        <p className="mt-2 text-sm text-gray-600">
+          Danach:{" "}
+          <span className="font-medium text-gray-900">{progress.next}</span>
+        </p>
+      )}
 
       {progress.current && (
         <dl className="mt-4 space-y-3 text-sm">

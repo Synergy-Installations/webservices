@@ -1,74 +1,59 @@
 /**
- * Texts of the templates panel (Vorlagen) in the steps of an Anfrage —
- * pure, so they can be tested without React.
+ * Texts of the Vorlage panel in the steps of an Anfrage — pure, so they can
+ * be tested without React.
  */
-import { TEMPLATE_SERVICES } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
-import type { TemplateComparison } from "@com.synergy/frontend-backend-dashboard/templateMatching";
-
-/** Names of services, e.g. ["PV-Module", "Speicher"]. */
-export const serviceLabels = (keys: readonly string[]): string[] =>
-  keys.map((key) => TEMPLATE_SERVICES[key]?.label ?? key);
-
-/** One line on how a template fits the Anfrage. */
-export const fitText = (row: TemplateComparison): string => {
-  if (row.fits && row.matched.length) {
-    return `Passt zur Anfrage: ${serviceLabels(row.matched).join(", ")}`;
-  }
-  if (row.fits) return "Passt zu jeder Anfrage";
-  return `Nicht in der Anfrage: ${serviceLabels(row.missing).join(", ")}`;
-};
-
-/** What the Anfrage asks for beyond a template that fits, else "". */
-export const notCoveredText = (row: TemplateComparison): string =>
-  row.fits && row.matched.length && row.notCovered.length
-    ? `Nicht in der Vorlage: ${serviceLabels(row.notCovered).join(", ")}`
-    : "";
-
-/** Badge of a template; null for one that does not fit. */
-export const badgeText = (row: TemplateComparison): string | null => {
-  if (row.recommended) return "Empfohlen";
-  if (!row.fits) return null;
-  return notCoveredText(row) ? "Passt zum Teil" : "Passt";
-};
+import {
+  joinGerman,
+  SubmitScope,
+} from "@com.synergy/frontend-backend-dashboard/stepTemplates";
+import {
+  componentLabel,
+  handoverLabel,
+  scopeIsKnown,
+  TemplateStepRow,
+} from "@com.synergy/frontend-backend-dashboard/templateMatching";
 
 /**
- * Hint if even the recommended template does not cover everything the
- * Anfrage asks for: templates can be added one after the other.
+ * What the Vorlage is built from, as short lines: up to where we mount,
+ * what we supply, extras. One line saying so if the Anfrage tells nothing.
  */
-export const combineHint = (rows: readonly TemplateComparison[]): string => {
-  const best = rows.find((row) => row.recommended);
-  return best && notCoveredText(best)
-    ? "Keine Vorlage deckt alles ab. Sie können mehrere nacheinander anlegen, doppelte Schritte entstehen nicht."
-    : "";
+export const scopeLines = (scope: SubmitScope): string[] => {
+  if (!scopeIsKnown(scope)) {
+    return [
+      "Die Anfrage sagt nicht, bis wohin wir montieren und was wir liefern. Bitte wählen Sie die Schritte selbst.",
+    ];
+  }
+  return [
+    scope.handover && `Montage bis: ${handoverLabel(scope.handover)}`,
+    scope.components.length > 0 &&
+      `Wir liefern: ${joinGerman(scope.components.map(componentLabel))}`,
+    scope.extraWork && "Mit Zusatzarbeiten",
+    scope.specialGround && "Besonderer Untergrund",
+  ].filter((line): line is string => !!line);
 };
 
-/** How many steps of the template the Anfrage has already. */
-export const stepCountText = (row: TemplateComparison): string => {
-  const total = row.steps.length;
-  const there = total - row.missingSteps;
-  if (!there) return total === 1 ? "1 Schritt" : `${total} Schritte`;
-  return `${there} von ${total} Schritten schon da`;
+/** The steps ticked at first: the proposed ones that are not there yet. */
+export const initialSelection = (rows: readonly TemplateStepRow[]): string[] =>
+  rows.filter((row) => row.proposed && !row.exists).map((row) => row.key);
+
+/** Text of the button that creates the ticked steps. */
+export const createLabel = (count: number, hasSteps: boolean): string => {
+  if (!count) return "Keinen Schritt gewählt";
+  const steps = count === 1 ? "1 Schritt" : `${count} Schritte`;
+  return hasSteps ? `${steps} ergänzen` : `${steps} anlegen`;
 };
 
-/** Text of the button that applies the template. */
-export const applyLabel = (
-  row: TemplateComparison,
-  hasSteps: boolean
-): string => {
-  if (!row.missingSteps) return "Alle Schritte da";
-  if (!hasSteps) return "Schritte anlegen";
-  return row.missingSteps === 1
-    ? "1 fehlenden Schritt ergänzen"
-    : `${row.missingSteps} fehlende Schritte ergänzen`;
-};
+/** "3 Aufgaben" of a step, to open its list. */
+export const taskCountText = (count: number): string =>
+  count === 1 ? "1 Aufgabe" : `${count} Aufgaben`;
 
-/** Notice after a template was applied. */
+/** Notice after the steps were created. */
 export const appliedText = (result: {
   created: { _id: string; title: string }[];
   currentStepId: string | null;
 }): string => {
   const count = result.created.length;
-  if (!count) return "Alle Schritte der Vorlage sind schon da.";
+  if (!count) return "Die gewählten Schritte sind schon da.";
   const created =
     count === 1 ? "1 Schritt angelegt." : `${count} Schritte angelegt.`;
   const current = result.currentStepId
@@ -86,7 +71,7 @@ export const templateErrorText = (error: unknown): string => {
     data?: { error?: unknown };
   };
   if (status === 403) {
-    return "Schritte aus Vorlagen anlegen dürfen nur Admins und wer Projekte anlegen darf.";
+    return "Schritte aus der Vorlage anlegen dürfen nur Admins und wer Projekte anlegen darf.";
   }
   if (status === 404) return "Diese Anfrage gibt es nicht (mehr).";
   if (

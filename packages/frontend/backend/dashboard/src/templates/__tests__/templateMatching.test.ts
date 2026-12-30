@@ -1,86 +1,36 @@
 import { describe, it, expect } from "vitest";
 import {
-  compareStepTemplates,
+  compareWithSteps,
   normalizeLabel,
-  parseApplyTemplatesInput,
+  parseTemplateStepsInput,
+  pickedOptions,
   planTemplateSteps,
-  selectedOptionLabels,
+  scopeIsKnown,
+  submitScopeOf,
   tasksToStepDescription,
-  templateServiceKeysOf,
-  templatesForNewSubmit,
   templateStepPosition,
+  templateStepsForNewSubmit,
 } from "../templateMatching";
-import type { StepTemplate, TemplateService } from "../stepTemplates";
+import { buildStepTemplate, EMPTY_SCOPE, STEP_KEYS } from "../stepTemplates";
 
-/** Answers of an Anfrage as the funnel stores them. */
+/** Answers of an Anfrage as the funnel stores them, by form uid. */
 const answers = (picked: Record<string, string[]>) => ({
   data: Object.fromEntries(
-    Object.entries(picked).map(([question, options]) => [
-      question,
+    Object.entries(picked).map(([uid, options]) => [
+      `${uid}-page`,
       {
-        title: question,
+        title: uid,
         form: {
-          [`${question}-cards`]: {
-            uid: `${question}-cards`,
-            selected: { selectedOptions: options },
-          },
+          [`${uid}-x1y2z`]: { uid, selected: { selectedOptions: options } },
         },
       },
     ])
   ),
 });
 
-const SERVICES: Record<string, TemplateService> = {
-  pv: { label: "PV-Module", aliases: ["Paneele", "Panels"] },
-  speicher: { label: "Speicher", aliases: ["Speicher", "Battery storage"] },
-  wallbox: { label: "Wallbox", aliases: ["Wallbox"] },
-};
-
-const steps = (...titles: string[]) => titles.map((title) => ({ title }));
-
-const PV: StepTemplate = {
-  id: "pv",
-  title: "PV-Anlage",
-  description: "",
-  services: ["pv"],
-  isDefault: true,
-  steps: steps("Anfrage prüfen", "Angebot", "Montage", "Abgeschlossen"),
-};
-const PV_SPEICHER: StepTemplate = {
-  id: "pv-speicher",
-  title: "PV-Anlage mit Speicher",
-  description: "",
-  services: ["pv", "speicher"],
-  steps: steps(
-    "Anfrage prüfen",
-    "Angebot",
-    "Montage",
-    "Speicher anschließen",
-    "Abgeschlossen"
-  ),
-};
-const SPEICHER: StepTemplate = {
-  id: "speicher",
-  title: "Speicher nachrüsten",
-  description: "",
-  services: ["speicher"],
-  steps: steps("Anfrage prüfen", "Speicher montieren", "Abgeschlossen"),
-};
-const WALLBOX: StepTemplate = {
-  id: "wallbox",
-  title: "Wallbox",
-  description: "",
-  services: ["wallbox"],
-  steps: steps("Anfrage prüfen", "Wallbox montieren", "Abgeschlossen"),
-};
-const GENERIC: StepTemplate = {
-  id: "kurz",
-  title: "Kurz",
-  description: "",
-  services: [],
-  steps: steps("Anfrage prüfen", "Erledigt"),
-};
-const TEMPLATES = [PV, PV_SPEICHER, SPEICHER, WALLBOX];
+const HANDOVER = "interested-products-schnittstelle";
+const COMPONENTS = "interested-products-komponenten-cards";
+const GROUND = "interested-products-dachtyp";
 
 describe("normalizeLabel", () => {
   it("ignores case, accents, ß and extra spaces", () => {
@@ -93,302 +43,252 @@ describe("normalizeLabel", () => {
   });
 });
 
-describe("selectedOptionLabels", () => {
-  it("lists every picked option, without the contact form", () => {
-    const submit = answers({ Komponenten: ["Paneele", " Speicher "] });
-    (submit.data as Record<string, unknown>).submit = {
-      title: "Kontakt",
-      form: {
-        "submit-form-referral": {
-          uid: "submit-form-referral",
-          selected: { selectedOptions: ["Messe"] },
-        },
-      },
-    };
-    expect(selectedOptionLabels(submit)).toEqual(["Paneele", "Speicher"]);
+describe("pickedOptions", () => {
+  it("sorts the options by question, not by their text", () => {
+    // "Speicher" stands in both questions.
+    expect(
+      pickedOptions(
+        answers({
+          [HANDOVER]: ["Speicher"],
+          [COMPONENTS]: [" Paneele ", "Wallbox"],
+          [GROUND]: ["Ziegel"],
+          "submit-form-select-single": ["Messe"],
+        })
+      )
+    ).toEqual({
+      handover: ["Speicher"],
+      components: ["Paneele", "Wallbox"],
+      ground: ["Ziegel"],
+    });
   });
 
   it("reads answers kept in Maps, as Mongoose returns them", () => {
     const form = new Map([
-      ["cards", { uid: "cards", selected: { selectedOptions: ["Wallbox"] } }],
+      [
+        "cards",
+        { uid: COMPONENTS, selected: { selectedOptions: ["Wallbox"] } },
+      ],
     ]);
     const data = new Map([["komponenten", { title: "Komponenten", form }]]);
-    expect(selectedOptionLabels({ data })).toEqual(["Wallbox"]);
+    expect(pickedOptions({ data }).components).toEqual(["Wallbox"]);
   });
 
   it("skips what is not a picked option", () => {
-    expect(selectedOptionLabels(null)).toEqual([]);
-    expect(selectedOptionLabels({ data: "kaputt" })).toEqual([]);
+    const empty = { handover: [], components: [], ground: [] };
+    expect(pickedOptions(null)).toEqual(empty);
+    expect(pickedOptions({ data: "kaputt" })).toEqual(empty);
     expect(
-      selectedOptionLabels({
+      pickedOptions({
         data: {
           q: {
             form: {
               a: null,
-              b: { selected: { inputValue: "Text" } },
-              c: { selected: { selectedOptions: [1, "", "  ", "Speicher"] } },
+              b: { uid: COMPONENTS, selected: { inputValue: "Text" } },
+              c: {
+                uid: COMPONENTS,
+                selected: { selectedOptions: [1, "", "  ", "Speicher"] },
+              },
+              d: { selected: { selectedOptions: ["Wallbox"] } },
             },
           },
         },
-      })
+      }).components
     ).toEqual(["Speicher"]);
   });
 });
 
-describe("templateServiceKeysOf", () => {
-  it("recognises services in both languages, case and accents aside", () => {
+describe("submitScopeOf", () => {
+  it("takes the farthest handover and the components in work order", () => {
     expect(
-      templateServiceKeysOf(
-        answers({ Components: ["panels", "BATTERY STORAGE"] }),
-        SERVICES
-      )
-    ).toEqual(["pv", "speicher"]);
-    expect(
-      templateServiceKeysOf(answers({ Komponenten: ["Wallbox"] }), SERVICES)
-    ).toEqual(["wallbox"]);
-  });
-
-  it("finds nothing in answers without such services", () => {
-    expect(
-      templateServiceKeysOf(answers({ Untergrund: ["Ziegel"] }), SERVICES)
-    ).toEqual([]);
-    expect(templateServiceKeysOf({ data: {} }, SERVICES)).toEqual([]);
-  });
-
-  it("knows the options of the real funnel", () => {
-    expect(
-      templateServiceKeysOf(
+      submitScopeOf(
         answers({
-          Komponenten: ["Paneele", "Speicher", "Wallbox"],
-          Schnittstelle: ["Solarpaneele / Solarmodule"],
+          [HANDOVER]: [
+            "Solarpaneele / Solarmodule",
+            "Überspannungsschutz (ÜSS)",
+          ],
+          [COMPONENTS]: ["Wallbox", "paneele", "WECHSELRICHTER"],
         })
       )
-    ).toEqual(["pv", "speicher", "wallbox"]);
-  });
-});
-
-describe("compareStepTemplates", () => {
-  const compare = (serviceKeys: string[], stepTitles: string[] = []) =>
-    compareStepTemplates({ serviceKeys, stepTitles, templates: TEMPLATES });
-
-  it("recommends the template that covers the most services", () => {
-    const rows = compare(["pv", "speicher"]);
-    expect(rows.map((row) => row.template.id)).toEqual([
-      "pv-speicher",
-      "pv",
-      "speicher",
-      "wallbox",
-    ]);
-    expect(rows.map((row) => row.recommended)).toEqual([
-      true,
-      false,
-      false,
-      false,
-    ]);
-    expect(rows.map((row) => row.fits)).toEqual([true, true, true, false]);
-    expect(rows[3].missing).toEqual(["wallbox"]);
-  });
-
-  it("does not recommend a template whose services the Anfrage lacks", () => {
-    const rows = compare(["pv"]);
-    expect(rows[0].template.id).toBe("pv");
-    expect(rows[0].recommended).toBe(true);
-    // Partly matching before not matching at all.
-    expect(rows[1].template.id).toBe("pv-speicher");
-    expect(rows[1].fits).toBe(false);
-    expect(rows[1].matched).toEqual(["pv"]);
-    expect(rows[1].missing).toEqual(["speicher"]);
-  });
-
-  it("without services nothing is recommended and the default comes first", () => {
-    const rows = compare([]);
-    expect(rows.some((row) => row.recommended)).toBe(false);
-    expect(rows[0].template.id).toBe("pv");
-    expect(rows.map((row) => row.template.id)).toEqual([
-      "pv",
-      "pv-speicher",
-      "speicher",
-      "wallbox",
-    ]);
-  });
-
-  it("a template without services fits every Anfrage, after matching ones", () => {
-    const rows = compareStepTemplates({
-      serviceKeys: ["wallbox"],
-      stepTitles: [],
-      templates: [GENERIC, WALLBOX],
+    ).toEqual({
+      handover: "uess",
+      components: ["paneele", "wechselrichter", "wallbox"],
+      extraWork: false,
+      specialGround: false,
     });
-    expect(rows.map((row) => row.template.id)).toEqual(["wallbox", "kurz"]);
-    expect(rows[1].fits).toBe(true);
-    expect(rows[1].recommended).toBe(false);
   });
 
-  it("names what the Anfrage asks for beyond a template", () => {
-    const rows = compare(["speicher", "wallbox"]);
+  it("reads the funnel of 2025", () => {
     expect(
-      rows.map((row) => [row.template.id, row.recommended, row.notCovered])
-    ).toEqual([
-      ["speicher", true, ["wallbox"]],
-      ["wallbox", false, ["speicher"]],
-      ["pv-speicher", false, ["wallbox"]],
-      ["pv", false, ["speicher", "wallbox"]],
-    ]);
-    expect(compare(["pv", "speicher"])[0].notCovered).toEqual([]);
+      submitScopeOf(
+        answers({
+          [HANDOVER]: [
+            "Dachmontage + Kabelweg",
+            "Dachmontage + Kabelweg + Wechselrichter + Speicher",
+          ],
+        })
+      ).handover
+    ).toBe("speicher");
+    expect(
+      submitScopeOf(answers({ [HANDOVER]: ["Dachmontage + Kabelweg"] }))
+        .handover
+    ).toBe("kabelweg");
   });
 
+  it("extra work, an unusual ground and English options", () => {
+    expect(
+      submitScopeOf(
+        answers({
+          [HANDOVER]: ["Additional work", "AC installation"],
+          [COMPONENTS]: ["Battery storage"],
+          [GROUND]: ["Andere/Spezial"],
+        })
+      )
+    ).toEqual({
+      handover: "ac",
+      components: ["speicher"],
+      extraWork: true,
+      specialGround: true,
+    });
+  });
+
+  it("takes the components of an Anfrage entered by hand", () => {
+    expect(
+      submitScopeOf({ manual: { services: ["Speicher", "Wallbox"] } })
+    ).toEqual({ ...EMPTY_SCOPE, components: ["speicher", "wallbox"] });
+  });
+
+  it("knows nothing without such answers", () => {
+    const scope = submitScopeOf(answers({ [GROUND]: ["Ziegel"] }));
+    expect(scope).toEqual(EMPTY_SCOPE);
+    expect(scopeIsKnown(scope)).toBe(false);
+    expect(scopeIsKnown({ ...EMPTY_SCOPE, extraWork: true })).toBe(true);
+  });
+});
+
+describe("compareWithSteps", () => {
   it("marks the steps the Anfrage has already", () => {
-    const [row] = compare(["wallbox"], ["anfrage PRÜFEN", "Eigener Schritt"]);
-    expect(row.template.id).toBe("wallbox");
-    expect(row.steps).toEqual([
-      { title: "Anfrage prüfen", exists: true },
-      { title: "Wallbox montieren", exists: false },
-      { title: "Abgeschlossen", exists: false },
+    const rows = compareWithSteps(buildStepTemplate(EMPTY_SCOPE), [
+      " angebot ",
+      "Eigener Schritt",
     ]);
-    expect(row.missingSteps).toBe(2);
+    expect(rows.filter((row) => row.exists).map((row) => row.key)).toEqual([
+      "angebot",
+    ]);
   });
 });
 
-describe("templatesForNewSubmit", () => {
-  const idsFor = (
-    submit: Parameters<typeof templatesForNewSubmit>[0],
-    templates = TEMPLATES
-  ) => templatesForNewSubmit(submit, templates).map((template) => template.id);
-
-  it("takes the template that covers the most services", () => {
-    expect(idsFor(answers({ k: ["Speicher"] }))).toEqual(["speicher"]);
-    expect(idsFor(answers({ k: ["Speicher", "Paneele"] }))).toEqual([
-      "pv-speicher",
-    ]);
+describe("templateStepsForNewSubmit", () => {
+  it("the proposed steps of a funnel Anfrage", () => {
+    const steps = templateStepsForNewSubmit(
+      answers({
+        [HANDOVER]: ["Überspannungsschutz (ÜSS)"],
+        [COMPONENTS]: ["Unterkonstruktion"],
+      })
+    );
+    expect(steps.every((step) => step.proposed)).toBe(true);
+    expect(steps.map((step) => step.key)).not.toContain("inbetriebnahme");
+    expect(steps[0].title).toBe("Anfragebearbeitung");
   });
 
-  it("adds templates for the services it does not cover", () => {
-    expect(idsFor(answers({ k: ["Paneele", "Speicher", "Wallbox"] }))).toEqual([
-      "pv-speicher",
-      "wallbox",
-    ]);
-    expect(idsFor(answers({ k: ["Wallbox", "Speicher"] }))).toEqual([
-      "speicher",
-      "wallbox",
-    ]);
+  it("a funnel Anfrage without such answers gets the frame", () => {
+    expect(templateStepsForNewSubmit({ data: {} }).length).toBeGreaterThan(0);
   });
 
-  it("without a known service: the default one, if there is one", () => {
-    expect(idsFor(answers({ k: ["Notstrom"] }))).toEqual(["pv"]);
-    expect(idsFor({})).toEqual(["pv"]);
-    expect(idsFor({}, [SPEICHER, WALLBOX])).toEqual([]);
-  });
-
-  it("entered by hand: what fits the chosen services, never the default", () => {
-    expect(idsFor({ manual: { services: ["Wallbox"] } })).toEqual(["wallbox"]);
-    expect(idsFor({ manual: { services: [] } })).toEqual([]);
-    expect(idsFor({ manual: { services: ["Notstrom"] } })).toEqual([]);
+  it("entered by hand without components: none, the office chooses", () => {
+    expect(templateStepsForNewSubmit({ manual: { services: [] } })).toEqual([]);
+    expect(
+      templateStepsForNewSubmit({ manual: { services: ["Wallbox"] } }).length
+    ).toBeGreaterThan(0);
   });
 });
+
+/** A short Vorlage for the order tests. */
+const template = (...titles: string[]) =>
+  titles.map((title, index) => ({
+    key: STEP_KEYS[index],
+    title,
+    tasks: [] as string[],
+  }));
+const ALL = template("Anfrage", "Angebot", "Montage", "Rechnung", "Fertig");
+const keysOf = (...titles: string[]) =>
+  ALL.filter((step) => titles.includes(step.title)).map((step) => step.key);
 
 describe("planTemplateSteps", () => {
-  it("creates every step in the order of the template", () => {
-    expect(planTemplateSteps([WALLBOX], [])).toEqual([
-      { title: "Anfrage prüfen", order: 1 },
-      { title: "Wallbox montieren", order: 2 },
-      { title: "Abgeschlossen", order: 3 },
+  it("creates the chosen steps in the order of the Vorlage", () => {
+    expect(
+      planTemplateSteps(ALL, keysOf("Anfrage", "Montage", "Fertig"), [])
+    ).toEqual([
+      { title: "Anfrage", order: 1 },
+      { title: "Montage", order: 2 },
+      { title: "Fertig", order: 3 },
     ]);
   });
 
-  it("adds only missing steps, before the next step of the template", () => {
+  it("adds a missing step before the next step the Anfrage has", () => {
     const existing = [
-      { title: "Anfrage prüfen", order: 1 },
-      { title: "Angebot", order: 2 },
-      { title: "montage", order: 3 },
-      { title: "Abgeschlossen", order: 4 },
+      { title: "Anfrage", order: 1 },
+      { title: "montage", order: 2 },
+      { title: "Fertig", order: 3 },
     ];
-    expect(planTemplateSteps([PV_SPEICHER], existing)).toEqual([
-      { title: "Speicher anschließen", order: 3.5 },
+    expect(planTemplateSteps(ALL, keysOf("Angebot"), existing)).toEqual([
+      { title: "Angebot", order: 1.5 },
+    ]);
+    expect(planTemplateSteps(ALL, keysOf("Rechnung"), existing)).toEqual([
+      { title: "Rechnung", order: 2.5 },
     ]);
   });
 
   it("appends steps that come after everything the Anfrage has", () => {
     const existing = [
-      { title: "Anfrage prüfen", order: 1 },
+      { title: "Anfrage", order: 1 },
       { title: "Eigener Schritt", order: 7 },
     ];
-    expect(planTemplateSteps([SPEICHER], existing)).toEqual([
-      { title: "Speicher montieren", order: 8 },
-      { title: "Abgeschlossen", order: 9 },
+    expect(
+      planTemplateSteps(ALL, keysOf("Rechnung", "Fertig"), existing)
+    ).toEqual([
+      { title: "Rechnung", order: 8 },
+      { title: "Fertig", order: 9 },
     ]);
   });
 
   it("puts a missing first step before the steps it precedes", () => {
-    const existing = [
-      { title: "Speicher montieren", order: 1 },
-      { title: "Abgeschlossen", order: 2 },
-    ];
-    expect(planTemplateSteps([SPEICHER], existing)).toEqual([
-      { title: "Anfrage prüfen", order: 0.5 },
+    const existing = [{ title: "Montage", order: 1 }];
+    expect(planTemplateSteps(ALL, keysOf("Anfrage"), existing)).toEqual([
+      { title: "Anfrage", order: 0.5 },
     ]);
   });
 
-  it("creates each title once across several templates", () => {
-    const planned = planTemplateSteps([PV, WALLBOX], []);
-    expect(planned.map((step) => step.title)).toEqual([
-      "Anfrage prüfen",
-      "Angebot",
-      "Montage",
-      "Abgeschlossen",
-      "Wallbox montieren",
-    ]);
-    // "Wallbox montieren" goes before "Abgeschlossen" of the first template.
-    const orders = Object.fromEntries(
-      planned.map((step) => [step.title, step.order])
-    );
-    expect(orders["Wallbox montieren"]).toBeGreaterThan(orders["Montage"]);
-    expect(orders["Wallbox montieren"]).toBeLessThan(orders["Abgeschlossen"]);
-  });
-
-  it("needs nothing when every step is there", () => {
+  it("skips steps that are there or not chosen", () => {
     expect(
-      planTemplateSteps([GENERIC], steps("ERLEDIGT", "Anfrage prüfen"))
+      planTemplateSteps(ALL, keysOf("Anfrage"), [{ title: "ANFRAGE" }])
     ).toEqual([]);
+    expect(planTemplateSteps(ALL, [], [])).toEqual([]);
   });
 
   it("copes with steps without order and lists the tasks", () => {
-    const template: StepTemplate = {
-      ...GENERIC,
-      steps: [
-        { title: "Anfrage prüfen" },
-        { title: " Erledigt ", tasks: ["Alles ablegen", "Danke sagen"] },
-      ],
-    };
+    const withTasks = [
+      ALL[0],
+      { ...ALL[1], title: " Angebot ", tasks: ["Erstellen", "Senden"] },
+    ];
     expect(
-      planTemplateSteps(
-        [template],
-        [{ title: "Anfrage prüfen", order: "kaputt" }]
-      )
+      planTemplateSteps(withTasks, keysOf("Angebot"), [
+        { title: "Anfrage", order: "kaputt" },
+      ])
     ).toEqual([
       {
-        title: "Erledigt",
+        title: "Angebot",
         order: 2,
-        description: tasksToStepDescription(["Alles ablegen", "Danke sagen"]),
+        description: tasksToStepDescription(["Erstellen", "Senden"]),
       },
     ]);
   });
 });
 
 describe("templateStepPosition", () => {
-  it("follows the work, whatever template a step is from", () => {
-    const titles = [
-      "Anfragebearbeitung",
-      "Besichtigung",
-      "Angebot",
-      "Planung",
-      "Materialbeschaffung",
-      "Montage",
-      "Wallbox montieren",
-      "Inbetriebnahme",
-      "Abgeschlossen",
-    ];
+  it("follows the work", () => {
+    const titles = buildStepTemplate(EMPTY_SCOPE).map((step) => step.title);
     const positions = titles.map((title) => templateStepPosition(title));
-    expect(positions).not.toContain(null);
-    expect([...positions].sort((a, b) => a! - b!)).toEqual(positions);
+    expect(positions).toEqual(titles.map((_, index) => index));
     expect(templateStepPosition(" ANGEBOT ")).toBe(
       templateStepPosition("Angebot")
     );
@@ -415,27 +315,22 @@ describe("tasksToStepDescription", () => {
   });
 });
 
-describe("parseApplyTemplatesInput", () => {
-  it("returns the chosen templates once, in the order sent", () => {
-    const result = parseApplyTemplatesInput(
-      { templateIds: ["wallbox", "pv", "wallbox"] },
-      TEMPLATES
-    );
+describe("parseTemplateStepsInput", () => {
+  it("returns the chosen steps once, in the order of the work", () => {
     expect(
-      "templates" in result && result.templates.map((template) => template.id)
-    ).toEqual(["wallbox", "pv"]);
+      parseTemplateStepsInput({ stepKeys: ["montage", "anfrage", "montage"] })
+    ).toEqual({ stepKeys: ["anfrage", "montage"] });
   });
 
-  it("refuses unknown or missing templates", () => {
-    expect(
-      parseApplyTemplatesInput({ templateIds: ["gibts-nicht"] }, TEMPLATES)
-    ).toEqual({ error: "Diese Vorlage gibt es nicht." });
-    expect(parseApplyTemplatesInput({ templateIds: [1] }, TEMPLATES)).toEqual({
-      error: "Diese Vorlage gibt es nicht.",
-    });
-    for (const body of [null, {}, { templateIds: [] }, { templateIds: "pv" }]) {
-      expect(parseApplyTemplatesInput(body, TEMPLATES)).toEqual({
-        error: "Bitte eine Vorlage wählen.",
+  it("refuses unknown or missing steps", () => {
+    for (const stepKeys of [["gibts-nicht"], [1], ["anfrage", "toString"]]) {
+      expect(parseTemplateStepsInput({ stepKeys })).toEqual({
+        error: "Diesen Schritt gibt es in der Vorlage nicht.",
+      });
+    }
+    for (const body of [null, {}, { stepKeys: [] }, { stepKeys: "anfrage" }]) {
+      expect(parseTemplateStepsInput(body)).toEqual({
+        error: "Bitte mindestens einen Schritt wählen.",
       });
     }
   });

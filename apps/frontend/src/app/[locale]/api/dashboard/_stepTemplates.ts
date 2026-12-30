@@ -4,19 +4,22 @@ import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/acce
 import type { StoredMember } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import type { ApplyStepTemplatesResult } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import {
-  StepTemplate,
+  buildStepTemplate,
+  StepKey,
   TEMPLATE_STEP_STATUS,
+  TemplateStep,
 } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
 import {
   planTemplateSteps,
-  templatesForNewSubmit,
+  submitScopeOf,
+  templateStepsForNewSubmit,
 } from "@com.synergy/frontend-backend-dashboard/templateMatching";
 import { recordAudit, setWithAudit } from "./_audit";
 
 type Actor = Pick<AccessContext, "userId" | "dbUserId">;
 
 /**
- * Creates the steps of these templates that the Anfrage does not have yet
+ * Creates the chosen steps of the Vorlage that the Anfrage does not have yet
  * (see planTemplateSteps), with the visibility and members of a step made
  * by hand (`access`). If the Anfrage has no current step yet, the first new
  * step becomes current. With an `actor` (a login), the new steps and the
@@ -25,15 +28,17 @@ type Actor = Pick<AccessContext, "userId" | "dbUserId">;
  */
 export async function createTemplateSteps(input: {
   submitId: string;
-  templates: readonly StepTemplate[];
+  /** The Vorlage of this Anfrage (buildStepTemplate), all its steps. */
+  template: readonly TemplateStep[];
+  stepKeys: readonly StepKey[];
   access: { visibility: "public" | "private"; members: StoredMember[] };
   actor: Actor | null;
 }): Promise<ApplyStepTemplatesResult> {
-  const { submitId, templates, access, actor } = input;
+  const { submitId, template, stepKeys, access, actor } = input;
   const existing = await Step.find({ submitId }, "title order")
     .sort({ order: 1 })
     .lean<{ title?: string; order?: number }[]>();
-  const planned = planTemplateSteps(templates, existing);
+  const planned = planTemplateSteps(template, stepKeys, existing);
   if (!planned.length) return { created: [], currentStepId: null };
 
   const steps = await Step.insertMany(
@@ -77,8 +82,8 @@ export async function createTemplateSteps(input: {
 }
 
 /**
- * The steps of a new Anfrage: those of the templates that fit it
- * (templatesForNewSubmit). Whoever entered it by hand takes part in them
+ * The steps of a new Anfrage: those its Vorlage proposes
+ * (templateStepsForNewSubmit). Whoever entered it by hand takes part in them
  * (`members`, `actor`); in one from the funnel nobody does yet. Never fails
  * the request: the Anfrage exists either way, so a problem is only logged.
  */
@@ -89,11 +94,12 @@ export async function autoApplyStepTemplates(input: {
 }): Promise<void> {
   const submitId = String(input.submit._id);
   try {
-    const templates = templatesForNewSubmit(input.submit);
-    if (!templates.length) return;
+    const steps = templateStepsForNewSubmit(input.submit);
+    if (!steps.length) return;
     await createTemplateSteps({
       submitId,
-      templates,
+      template: buildStepTemplate(submitScopeOf(input.submit)),
+      stepKeys: steps.map((step) => step.key),
       access: { visibility: "private", members: input.members },
       actor: input.actor,
     });

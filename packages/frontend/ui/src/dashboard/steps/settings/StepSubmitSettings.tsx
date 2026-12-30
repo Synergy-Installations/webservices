@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { IsUpdateStepLoadingState } from "../StepSubmit";
 import { debounce } from "../../../shared/utils/debounce/Debounce";
 import StepsListSidecar from "../layout/StepsListSidecar";
-import SingleStepTabs from "../tabs/SingleStepTabs";
+import { StepEditBar } from "../StepEditBar";
 import StepSettings from "./StepSettings";
 import StepDelete from "./StepDelete";
 import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
@@ -19,7 +19,6 @@ export const StepSubmitSettings = (props: StepSubmitSettingsProps) => {
 
   const [saveStepToggle, setSaveStepToggle] = useState<boolean>(false);
   const [editStepToggle, setEditStepToggle] = useState<boolean>(false);
-  const [stepsListOpen, setStepsListOpen] = useState(false);
   const [isUpdateStepLoading, setIsUpdateStepLoading] =
     useState<IsUpdateStepLoadingState>({
       membersRights: false,
@@ -48,48 +47,33 @@ export const StepSubmitSettings = (props: StepSubmitSettingsProps) => {
   }, [isUpdateStepLoading]);
 
   return (
-    <>
-      <StepsListSidecar
+    <StepsListSidecar params={params}>
+      <StepEditBar
         params={params}
-        stepsListOpen={stepsListOpen}
-        setStepsListOpen={setStepsListOpen}
-      >
-        <div className="w-full border-l border-gray-200">
-          <SingleStepTabs
-            params={params}
-            SingleStepTabsEdit={
-              mayEdit
-                ? {
-                    saveStepToggle: saveStepToggle,
-                    setSaveStepToggle: setSaveStepToggle,
-                    editStepToggle: editStepToggle,
-                    setEditStepToggle: setEditStepToggle,
-                    isUpdateStepLoading: isUpdateStepLoading,
-                    setIsUpdateStepLoading: setIsUpdateStepLoading,
-                  }
-                : undefined
-            }
-          />
-          <StepSettings
-            params={params}
-            saveStepToggle={saveStepToggle}
-            setSaveStepToggle={setSaveStepToggle}
-            editStepToggle={editStepToggle}
-            setEditStepToggle={setEditStepToggle}
-            isUpdateStepLoading={isUpdateStepLoading}
-            setIsUpdateStepLoading={setIsUpdateStepLoading}
-          />
-          {/* Deleting needs the same right as changing who sees the step. */}
-          {mayEdit && (
-            <StepDelete
-              submitId={params.id}
-              stepId={params.stepId}
-              title={step?.data?.step?.title}
-            />
-          )}
-        </div>
-      </StepsListSidecar>
-    </>
+        part="assignRights"
+        isEditing={editStepToggle}
+        setIsEditing={setEditStepToggle}
+        onSave={() => setSaveStepToggle(true)}
+        isSaving={isUpdateStepLoading.membersRights}
+      />
+      <StepSettings
+        params={params}
+        saveStepToggle={saveStepToggle}
+        setSaveStepToggle={setSaveStepToggle}
+        editStepToggle={editStepToggle}
+        setEditStepToggle={setEditStepToggle}
+        isUpdateStepLoading={isUpdateStepLoading}
+        setIsUpdateStepLoading={setIsUpdateStepLoading}
+      />
+      {/* Deleting needs the same right as changing who sees the step. */}
+      {mayEdit && (
+        <StepDelete
+          submitId={params.id}
+          stepId={params.stepId}
+          title={step?.data?.step?.title}
+        />
+      )}
+    </StepsListSidecar>
   );
 };
 

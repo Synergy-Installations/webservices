@@ -5,8 +5,8 @@ import Submit from "../../db/models/submit";
 import { submitHeading } from "../../auth/invitations";
 import { extractSubmitFields } from "../../scheduling/submitFields";
 import {
-  compareStepTemplates,
-  templateServiceKeysOf,
+  submitScopeOf,
+  templateStepsForNewSubmit,
 } from "../../templates/templateMatching";
 import {
   buildManualEntry,
@@ -271,12 +271,17 @@ describe("an Anfrage entered by hand reads like one from the funnel", () => {
     );
   });
 
-  it("recommends the templates for its services", () => {
-    const serviceKeys = templateServiceKeysOf(submit);
-    expect(serviceKeys).toEqual(["speicher", "wallbox"]);
-    const [best] = compareStepTemplates({ serviceKeys, stepTitles: [] });
-    expect(best.recommended).toBe(true);
-    expect(serviceKeys).toEqual(expect.arrayContaining(best.matched));
+  it("gets the steps of the Vorlage for its components", () => {
+    expect(submitScopeOf(submit).components).toEqual(["speicher", "wallbox"]);
+    const mounting = templateStepsForNewSubmit(submit).find(
+      (step) => step.key === "montage"
+    );
+    expect(mounting?.tasks).toEqual(
+      expect.arrayContaining([
+        "Speicher montieren, Fotos senden",
+        "Wallbox montieren, Fotos senden",
+      ])
+    );
   });
 
   it("fills a Montagetermin", () => {

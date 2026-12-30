@@ -1,13 +1,18 @@
 import { NextRequest } from "next/server";
 import { canCreateProjects } from "@com.synergy/frontend-backend-dashboard/access";
-import { STEP_TEMPLATES } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
-import { parseApplyTemplatesInput } from "@com.synergy/frontend-backend-dashboard/templateMatching";
+import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { buildStepTemplate } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
+import {
+  parseTemplateStepsInput,
+  submitScopeOf,
+} from "@com.synergy/frontend-backend-dashboard/templateMatching";
 import { json } from "../../../_auth";
 import {
   badRequest,
   failed,
   forbidden,
   initialContentAccess,
+  notFound,
   openSubmitForWrite,
   readJsonBody,
 } from "../../../_submitWrite";
@@ -18,8 +23,10 @@ const NO_TEMPLATE_RIGHT =
   "Schritte aus Vorlagen anlegen dürfen nur Admins und wer Projekte anlegen darf.";
 
 /**
- * Creates the steps of the chosen templates ({ templateIds }) that the
- * Anfrage does not have yet; the first becomes current if none is. For
+ * Creates the chosen steps of the Vorlage ({ stepKeys }) that the Anfrage
+ * does not have yet; the first becomes current if none is. Titles and tasks
+ * come from the answers of the Anfrage, read here again: the dashboard only
+ * says which steps. For
  * admins and "Projekte anlegen" who may write in this Anfrage. The new steps
  * are like a step made by hand: only for their members, the creator takes
  * part. 201 with the new steps, 200 if all were there already.
@@ -36,18 +43,22 @@ export async function POST(
       return forbidden(NO_TEMPLATE_RIGHT);
     }
 
-    const input = parseApplyTemplatesInput(
-      await readJsonBody(req),
-      STEP_TEMPLATES
-    );
+    const input = parseTemplateStepsInput(await readJsonBody(req));
     if ("error" in input) return badRequest(input.error);
+
+    const answers = await Submit.findById(gate.submitId, "data manual").lean<{
+      data?: unknown;
+      manual?: unknown;
+    }>();
+    if (!answers) return notFound();
 
     const access = await initialContentAccess(gate, {}, "steps");
     if ("error" in access) return access.error;
 
     const result = await createTemplateSteps({
       submitId: gate.submitId,
-      templates: input.templates,
+      template: buildStepTemplate(submitScopeOf(answers)),
+      stepKeys: input.stepKeys,
       access,
       actor: gate.ctx,
     });

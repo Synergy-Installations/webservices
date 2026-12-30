@@ -25,11 +25,15 @@ import {
 import {
   pickContentAccess,
   pickContentFields,
-  splitContentFields,
   StoredMember,
   SubmitContentPart,
   toObjectIdString,
 } from "@com.synergy/frontend-backend-dashboard/submitInput";
+import {
+  pickStepFileChanges,
+  StepFileChanges,
+  stepFileUpdates,
+} from "@com.synergy/frontend-backend-dashboard/storage/stepFiles";
 import type { AuditEntityType } from "@com.synergy/frontend-backend-dashboard/audit";
 import {
   getAccessContextForUserId,
@@ -236,7 +240,10 @@ export async function buildContentUpdate(
   body: unknown,
   kind: SubmitContentKind,
   part: SubmitContentPart
-): Promise<{ update: Record<string, unknown> } | { error: Response }> {
+): Promise<
+  | { update: Record<string, unknown>; files: StepFileChanges | null }
+  | { error: Response }
+> {
   const mayEdit = await mayDoInContent(gate, content, "edit", kind);
   const mayUpload =
     part === "steps" &&
@@ -244,11 +251,11 @@ export async function buildContentUpdate(
   const mayManage = canManageContentAccess(gate.ctx, content, kind);
   if (!mayEdit && !mayUpload && !mayManage) return { error: forbidden() };
 
-  const fields = splitContentFields(pickContentFields(body, part));
-  const update: Record<string, unknown> = {
-    ...(mayEdit ? fields.edit : {}),
-    ...(mayUpload ? fields.documents : {}),
-  };
+  const fields = pickContentFields(body, part);
+  const update: Record<string, unknown> = mayEdit ? { ...fields } : {};
+  const sentFiles =
+    part === "steps" ? pickStepFileChanges(body, gate.submitId) : null;
+  const files = mayUpload ? sentFiles : null;
   if (mayManage) {
     const access = pickContentAccess(body);
     if (access.visibility) update.visibility = access.visibility;
@@ -262,10 +269,11 @@ export async function buildContentUpdate(
   }
   // Only title, text, status or order sent, without "Bearbeiten": say so
   // instead of answering "saved" for a change that did not happen.
-  if (!Object.keys(update).length && Object.keys(fields.edit).length) {
-    return { error: forbidden(NO_EDIT_RIGHT) };
+  if (!files && !Object.keys(update).length) {
+    if (Object.keys(fields).length) return { error: forbidden(NO_EDIT_RIGHT) };
+    if (sentFiles) return { error: forbidden(NO_DOCUMENTS_RIGHT) };
   }
-  return { update };
+  return { update, files };
 }
 
 /** 403 text when title, text, status or order change without the right. */
@@ -317,7 +325,7 @@ async function nextOrder(model: Model<any>, submitId: string): Promise<number> {
 
 /**
  * POST for a new step, chat or vault: needs `canWriteSubmit`; only title,
- * text, position (and a step's status and files) come from the body.
+ * text, position (and a step's status) come from the body.
  */
 export async function createSubmitContent(
   req: NextRequest,
@@ -422,6 +430,9 @@ export async function updateSubmitContent(
       }))
     ) {
       return notFound();
+    }
+    for (const step of result.files ? stepFileUpdates(result.files) : []) {
+      await model.updateOne({ ...step.filter, ...filter }, step.update);
     }
     const updated = await model.findOne(filter);
     if (!updated) return notFound();

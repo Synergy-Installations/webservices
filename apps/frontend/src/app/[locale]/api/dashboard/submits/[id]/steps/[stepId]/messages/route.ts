@@ -114,8 +114,8 @@ export async function POST(
       return forbidden();
     }
 
-    const input = pickMessageInput(await readJsonBody(req));
-    if (!input) return badRequest("Message text is missing");
+    const input = pickMessageInput(await readJsonBody(req), submitId);
+    if (!input) return badRequest("Text or file is missing");
     if (
       input.assets.length &&
       !(await mayDoInContent(gate, step, "documents", "messages"))

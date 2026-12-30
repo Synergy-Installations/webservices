@@ -11,12 +11,14 @@ import {
   sanitizeMembers,
   sanitizeStoredFile,
   sanitizeStoredFiles,
-  splitContentFields,
   toObjectIdString,
 } from "../submitInput";
 
 const ID = "64b7f0c2a1b2c3d4e5f60718";
 const OTHER_ID = "64b7f0c2a1b2c3d4e5f60719";
+const pathOf = (submitId: string, name = "a.pdf") =>
+  `/user-upload/dashboard/${submitId}/${name}`;
+const FILE = { name: "a", filePath: pathOf(ID) };
 
 describe("toObjectIdString", () => {
   it("accepts ids, ObjectId-like values and populated documents", () => {
@@ -90,33 +92,61 @@ describe("sanitizeStoredFile", () => {
   it("caps the number of files", () => {
     const many = Array.from({ length: MAX_FILES_PER_ITEM + 5 }, (_, i) => ({
       name: `f${i}`,
-      filePath: `p${i}`,
+      filePath: pathOf(ID, `p${i}`),
     }));
-    expect(sanitizeStoredFiles(many)).toHaveLength(MAX_FILES_PER_ITEM);
-    expect(sanitizeStoredFiles("nope")).toEqual([]);
+    expect(sanitizeStoredFiles(many, ID)).toHaveLength(MAX_FILES_PER_ITEM);
+    expect(sanitizeStoredFiles("nope", ID)).toEqual([]);
+  });
+
+  it("keeps only files of this Anfrage", () => {
+    expect(
+      sanitizeStoredFiles(
+        [
+          FILE,
+          { name: "b", filePath: pathOf(OTHER_ID) },
+          { name: "c", filePath: "/user-upload/funnel/x/c.pdf" },
+          { name: "d", filePath: `${pathOf(ID)}/../../${OTHER_ID}/d.pdf` },
+        ],
+        ID
+      )
+    ).toEqual([FILE]);
   });
 });
 
 describe("pickMessageInput", () => {
   it("takes text and files, never sender or ids", () => {
     expect(
-      pickMessageInput({
-        message: "Hallo",
-        assets: [{ name: "a", filePath: "b" }],
-        sentByUserId: OTHER_ID,
-        submitId: OTHER_ID,
-        chatId: OTHER_ID,
-      })
-    ).toEqual({ message: "Hallo", assets: [{ name: "a", filePath: "b" }] });
+      pickMessageInput(
+        {
+          message: "Hallo",
+          assets: [FILE],
+          sentByUserId: OTHER_ID,
+          submitId: OTHER_ID,
+          chatId: OTHER_ID,
+        },
+        ID
+      )
+    ).toEqual({ message: "Hallo", assets: [FILE] });
   });
 
-  it("needs text and caps its length", () => {
-    expect(pickMessageInput({ message: "   " })).toBeNull();
-    expect(pickMessageInput({ assets: [] })).toBeNull();
-    expect(pickMessageInput(null)).toBeNull();
-    const long = pickMessageInput({
-      message: "x".repeat(MAX_MESSAGE_LENGTH + 10),
+  it("needs text or a file and caps the length", () => {
+    expect(pickMessageInput({ message: "   " }, ID)).toBeNull();
+    expect(pickMessageInput({ assets: [] }, ID)).toBeNull();
+    expect(pickMessageInput(null, ID)).toBeNull();
+    expect(pickMessageInput({ message: " ", assets: [FILE] }, ID)).toEqual({
+      message: "",
+      assets: [FILE],
     });
+    expect(
+      pickMessageInput(
+        { assets: [{ name: "b", filePath: pathOf(OTHER_ID) }] },
+        ID
+      )
+    ).toBeNull();
+    const long = pickMessageInput(
+      { message: "x".repeat(MAX_MESSAGE_LENGTH + 10) },
+      ID
+    );
     expect(long?.message).toHaveLength(MAX_MESSAGE_LENGTH);
   });
 });
@@ -124,14 +154,18 @@ describe("pickMessageInput", () => {
 describe("pickAssetInput", () => {
   it("takes the file and an optional description", () => {
     expect(
-      pickAssetInput({
-        asset: { name: "a", filePath: "b" },
-        description: "Foto",
-        createdByUserId: OTHER_ID,
-        vaultId: OTHER_ID,
-      })
-    ).toEqual({ asset: { name: "a", filePath: "b" }, description: "Foto" });
-    expect(pickAssetInput({ asset: { name: "a" } })).toBeNull();
+      pickAssetInput(
+        {
+          asset: FILE,
+          description: "Foto",
+          createdByUserId: OTHER_ID,
+          vaultId: OTHER_ID,
+        },
+        ID
+      )
+    ).toEqual({ asset: FILE, description: "Foto" });
+    expect(pickAssetInput({ asset: { name: "a" } }, ID)).toBeNull();
+    expect(pickAssetInput({ asset: FILE }, OTHER_ID)).toBeNull();
   });
 });
 
@@ -156,7 +190,7 @@ describe("pickContentFields", () => {
     ).toEqual({});
   });
 
-  it("steps also keep rich text, status badge and files", () => {
+  it("steps also keep rich text and status badge, their files come separately", () => {
     expect(
       pickContentFields(
         {
@@ -172,7 +206,6 @@ describe("pickContentFields", () => {
       title: "Montage",
       description: { type: "doc" },
       status: { message: "Offen", code: "open", color: "red" },
-      assets: [{ name: "a", filePath: "b" }],
     });
   });
 });
@@ -237,21 +270,6 @@ describe("pickContentAccess", () => {
       sanitizeMembers([{ userUid: ID, rights: ["read", "edit", "write"] }])[0]
         .rights
     ).toEqual(["read", "write"]);
-  });
-});
-
-describe("splitContentFields", () => {
-  it("files need Dokumente, the rest Bearbeiten", () => {
-    expect(
-      splitContentFields({ title: "Elektro", order: 2, assets: [] })
-    ).toEqual({
-      edit: { title: "Elektro", order: 2 },
-      documents: { assets: [] },
-    });
-    expect(splitContentFields({ title: "x" })).toEqual({
-      edit: { title: "x" },
-      documents: {},
-    });
   });
 });
 

@@ -65,7 +65,6 @@ const article = (
 ): PricedArticle => ({
   _id: id.repeat(24),
   number: "",
-  usableKwh: null,
   roofTypes: [],
   active: true,
   price: cents === null ? null : { ...list, cents },

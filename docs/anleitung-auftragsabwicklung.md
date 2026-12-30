@@ -175,12 +175,47 @@ Auch das schaltest du unter „Einstellungen“ → „Funktionen“ ein.
 - **„Für den Kunden freigeben“** zeigt dir zuerst jede Datei, die er sehen wird. Mit „Freigabe zurücknehmen“ verschwindet die Mappe bei ihm wieder.
 - Der Kunde öffnet die Dateien einzeln und bekommt ein Deckblatt mit Inhalt als PDF. Eine E-Mail geht dabei nicht hinaus.
 
+## 13. Abschluss, Rechnung und Auswertung
+
+Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen“).
+
+**Projekt abschließen**
+
+- Im Projekt: „Mehr“ → „Projekt abschließen“. Beim letzten Schritt steht der Knopf auch auf der „Übersicht“.
+- Oben siehst du, was noch fehlt: offene Aufgaben, Fotos, Zusatzleistungen, Arbeitsdokumentation, Abschlussmappe. „Ansehen“ bringt dich hin.
+- Abschließen geht trotzdem, dann aber mit einem Grund. „Wieder öffnen“ geht, solange keine Rechnung oder Schlussrechnung freigegeben ist.
+- **„Angebot gegen Leistung“** zeigt Zeile für Zeile, was anders war als im Angebot. Bei jeder Abweichung entscheidest du, was in die Rechnung kommt, und schreibst den Grund dazu.
+- **„Nachkalkulation“** zeigt, was Stunden, Kilometer und Material wirklich gekostet haben und was übrig bleibt. Die Werte kommen aus „Vor Ort“, „Material“ und „Partner & Preise“. Fehlt etwas, steht es dabei.
+
+**Rechnung**
+
+- Auf derselben Seite: „Rechnungsentwurf anlegen“. Der Entwurf nimmt die Zeilen, wie du sie entschieden hast. Anzahlungs- und Teilrechnungen findest du unter „Mehr“. Sie werden später von selbst abgezogen.
+- „Ansehen und freigeben“ sagt dir, was noch fehlt, zum Beispiel die Adresse, der Leistungszeitraum oder die UID-Nummer bei Reverse Charge.
+- Mit „Rechnung freigeben“ bekommt sie ihre Nummer und das heutige Datum. **Danach lässt sie sich nicht mehr ändern.** Ist etwas falsch: „Mehr“ → „Stornieren“, dann „Neue Rechnung daraus“.
+- Das Dashboard verschickt keine Rechnung. Du speicherst das PDF und schickst es selbst. „Für Excel“ gibt dir zwei Dateien: eine mit dem Kopf und eine mit den Zeilen.
+- Eine Anfrage mit freigegebener Rechnung lässt sich nicht mehr löschen, weil Rechnungen sieben Jahre aufbewahrt werden müssen.
+
+**Auswertung** (Menü → „Verwaltung“)
+
+- Offene Anfragen je Schritt, wie lange es dauert, Angebotsquote, Umsatz, Auslastung der Teams und woher die Anfragen kommen. Oben wählst du den Zeitraum.
+- „So gezählt“ erklärt jede Zahl, „Anfragen zeigen“ zeigt, wer dahintersteckt.
+
+**Prüfliste** (Menü → „Verwaltung“)
+
+- Was liegen geblieben ist: Anfragen ohne Schritt, lange nichts passiert, Angebot läuft ab oder ist nicht gesendet, alte Preise, Leistung fehlt.
+- „Erledigt“ blendet einen Punkt aus, bis sich etwas ändert. „Ignorieren bis …“ blendet ihn bis zu einem Tag aus.
+- Einmal in der Woche kommt die Liste per E-Mail. Den Tag und den Empfänger stellst du in den Einstellungen ein.
+
+**Fehlerbericht**
+
+- Konnte das Dashboard eine E-Mail nicht verschicken, bekommst du am nächsten Morgen eine Nachricht. Ohne Fehler kommt keine.
+
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
 - Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
 - Der Kunde bekommt keine E-Mail, wenn ein Montagetermin storniert wird.
 - Die Abschlussmappe lässt sich nicht als eine einzige Datei herunterladen.
-- Rechnungen schreibst du wie bisher. Du kannst sie als Datei ablegen.
+- Das Dashboard verschickt keine Rechnungen und weiß nicht, ob sie bezahlt sind.
 - Antworten der Händler kommen nicht von selbst ins Dashboard. Du trägst die Preise ein.
 - Excel-Dateien liest „Preise einlesen“ nicht direkt. Speicher sie als CSV oder kopier die Zellen.

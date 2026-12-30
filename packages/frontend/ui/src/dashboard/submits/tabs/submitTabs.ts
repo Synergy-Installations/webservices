@@ -34,7 +34,10 @@ export interface SubmitTab {
   icon: LucideIcon;
   /** One of these functions has to be switched on. */
   features?: readonly FeatureKey[];
-  allowed?: (viewer: SubmitTabViewer) => boolean;
+  allowed?: (
+    viewer: SubmitTabViewer,
+    isOn: (feature: FeatureKey) => boolean
+  ) => boolean;
 }
 
 export const SUBMIT_TABS: readonly SubmitTab[] = [
@@ -78,7 +81,9 @@ export const SUBMIT_TABS: readonly SubmitTab[] = [
     path: "/unterlagen",
     icon: ClipboardList,
     features: ["workDocuments", "handoverFolder"],
-    allowed: (viewer) => viewer.isOnTeam || viewer.isCustomer,
+    // Customers only have the Abschlussmappe here.
+    allowed: (viewer, isOn) =>
+      viewer.isOnTeam || (viewer.isCustomer && isOn("handoverFolder")),
   },
   {
     key: "appointment",
@@ -98,5 +103,5 @@ export const visibleSubmitTabs = (
 ): SubmitTab[] =>
   SUBMIT_TABS.filter(
     ({ features, allowed }) =>
-      (!features || features.some(isOn)) && (!allowed || allowed(viewer))
+      (!features || features.some(isOn)) && (!allowed || allowed(viewer, isOn))
   );

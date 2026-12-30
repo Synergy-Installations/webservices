@@ -54,7 +54,6 @@ export const ORDER_FEATURES = defineFeatures({
       "Arbeitsanweisung, Baustelleninfo und Montageübersicht aus den Projektdaten.",
     startsOn: false,
     knownTo: "crew",
-    inProgress: true,
   },
   workDocumentAiDraft: {
     name: "Unterlagen mit Claude vorbereiten",
@@ -63,7 +62,6 @@ export const ORDER_FEATURES = defineFeatures({
     requires: "workDocuments",
     knownTo: "office",
     effects: ["claude"],
-    inProgress: true,
   },
   handoverFolder: {
     name: "Abschlussmappe",
@@ -72,7 +70,6 @@ export const ORDER_FEATURES = defineFeatures({
     startsOn: false,
     knownTo: "everyone",
     effects: ["customers"],
-    inProgress: true,
   },
   stepTemplateEditor: {
     name: "Vorlagen für Schritte ändern",

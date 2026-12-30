@@ -16,7 +16,7 @@ Alles in „Anführungszeichen“ steht genau so am Bildschirm.
 
 - **Oben** steht immer, wie weit das Projekt ist, zum Beispiel „Schritt 3 von 11: Angebot“. Mit „Alle Anfragen“ ganz oben kommst du zurück.
 - **„Übersicht“** ist die erste Seite: was als Nächstes kommt, die Kontaktdaten zum Anklicken, der Montagetermin und das Wichtigste aus der Anfrage.
-- **Die Reiter daneben:** „Schritte“, „Angebot“ (wenn eingeschaltet), „Nachrichten“, „Dokumente“, „Termin“ und „Personen“. Am Handy wischst du sie zur Seite.
+- **Die Reiter daneben:** „Schritte“, „Angebot“, „Material“, „Vor Ort“, „Nachrichten“, „Dokumente“, „Unterlagen“, „Termin“ und „Personen“. „Angebot“, „Material“, „Vor Ort“ und „Unterlagen“ gibt es nur, wenn sie eingeschaltet sind (Punkt 9). Am Handy wischst du sie zur Seite.
 - **Alle Antworten aus dem Fragebogen:** „Übersicht“ → „Alle Angaben ansehen“. Zum Ändern klickst du dort auf „Bearbeiten“ (bei selbst eingetragenen Anfragen „Fragebogen bearbeiten“) und danach auf „Speichern“.
 - **Projekt umbenennen:** rechts oben „Mehr“ (am Handy die drei Punkte) → „Titel ändern“.
 - **Der Kunde** sieht statt der Nummer fünf Abschnitte: „Anfrage“, „Angebot“, „Planung“, „Montage“, „Abschluss“. Dazu steht bei ihm, ob er etwas tun muss und wie er euch erreicht.
@@ -37,13 +37,15 @@ Für alles, was per WhatsApp, per E-Mail, per Telefon oder persönlich kommt.
 
 Im Projekt beim Reiter „Schritte“ stehen alle Schritte untereinander. Ein Haken heißt „Erledigt“, hervorgehoben ist, was gerade läuft, grau ist, was noch kommt. Sind schon drei oder mehr Schritte erledigt, zeigt sie dir „… erledigte Schritte anzeigen“.
 
-- **Weiterschalten:** Ist der Schritt fertig, klick bei ihm auf „Erledigt, weiter zu: …“ und dann auf „Ja, weiter“. Das ist der Stand des Auftrags. Alle im Projekt sehen ihn, auch der Kunde. Eine E-Mail geht dabei nicht hinaus.
+- **Weiterschalten:** Ist der Schritt fertig, klick bei ihm auf „Erledigt, weiter zu: …“ und dann auf „Ja, weiter“. Das ist der Stand des Auftrags. Alle im Projekt sehen ihn, auch der Kunde. Ist „Kunden per E-Mail informieren“ angehakt, bekommt der Kunde eine kurze E-Mail. Den Haken siehst du nur, wenn die Funktion eingeschaltet ist.
 - **Zu einem anderen Schritt springen:** beim richtigen Schritt auf „Mehr“ (am Handy die drei Punkte) → „Als aktuellen Schritt setzen“. Soll gerade gar kein Schritt laufen, klick beim aktuellen Schritt auf „Mehr“ → „Markierung ‚Läuft gerade‘ entfernen“.
 - **Von selbst:** Eine neue Anfrage aus dem Fragebogen hat gleich alle Schritte, von „Anfragebearbeitung“ bis „Abgeschlossen“. In den Schritten steht, was zu tun ist. Das ist nur ein Vorschlag: Du kannst Schritte ändern, löschen und dazugeben.
 - **Aus einer Vorlage:** Hat das Projekt noch keine Schritte, klick auf „Vorlage verwenden“. Bei der passenden steht „Empfohlen“. Klick dort auf „Schritte anlegen“.
 - **Fehlende ergänzen:** Klick unter den Schritten auf „Mit Vorlage vergleichen“. Du siehst, welche Schritte fehlen, und ergänzt sie mit einem Klick. Doppelt wird nichts angelegt.
 - **Eigener Schritt:** Unter den Schritten auf „Schritt hinzufügen“ → Namen eintippen → „Schritt anlegen“. Der Kunde sieht diesen Knopf nicht.
 - **Schritt ändern:** Schritt anklicken → bei „Beschreibung“ auf „Bearbeiten“ → Name oder Text ändern → „Speichern“. Mit „Abbrechen“ gehst du zurück, ohne zu speichern.
+- **Schritt verschieben:** beim Schritt auf „Mehr“ → „Nach oben“ oder „Nach unten“.
+- **Vorlagen ändern:** „Einstellungen“ → „Vorlagen für Schritte“ → bei der Vorlage „Ändern“. Projekte, die es schon gibt, bleiben, wie sie sind. Mit „Auf Standard zurücksetzen“ gilt wieder die ursprüngliche.
 - **Schritt löschen:** Schritt anklicken → „Einstellungen“ → ganz unten „Schritt löschen“.
 
 ## 4. Leute ins Projekt holen
@@ -98,6 +100,12 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 | Wer bei „Personen“ steht, mit E-Mail-Adresse | ja                              | ja               |
 | Angebote                                     | nur gesendete oder freigegebene | nein             |
 | Einkaufspreise, Aufschläge, interne Notiz    | nein                            | nein             |
+| Aufgaben in freigegebenen Schritten          | nein                            | ja               |
+| Material, Stunden, Unterlagen für Baustelle  | nein                            | als Montageteam  |
+| Zusatzleistungen                             | nur gezeigte, ohne Preis        | als Montageteam  |
+| Abschlussmappe                               | sobald freigegeben              | nein             |
+
+„Als Montageteam“ heißt: Das Konto ist bei „Teams & Anträge“ einem Montageteam zugeordnet und die Person steht im Projekt bei „Personen“.
 
 Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den du nicht freigibst.
 
@@ -143,14 +151,36 @@ Das siehst du erst, wenn es unter „Einstellungen“ → „Funktionen“ einge
 - „Freigeben und senden“ schickt die E-Mail. Bei Händlern mit Portal oder Telefon kopierst du den Text und trägst danach „Als angefragt eintragen“ ein.
 - Kommt die Antwort, klick auf „Antwort eintragen“. Die Preise stehen dann auch bei den Artikeln.
 
+## 11. Aufgaben, Material und Arbeit vor Ort
+
+Auch das schaltest du unter „Einstellungen“ → „Funktionen“ ein.
+
+- **Aufgaben:** Schritt anklicken → bei „Aufgaben“ abhaken oder „Aufgabe hinzufügen“. Steht „Foto nötig“ dabei, geht der Haken erst mit Foto. Steht die Liste noch als Text im Schritt, klick auf „Liste in Aufgaben umwandeln“.
+- **Wer macht es bis wann:** im Schritt auf „Person und Frist festlegen“. Was dir gehört, steht auf der Startseite unter „Meine Aufgaben“. Mit „An Aufgaben erinnern“ kommt in der Früh eine E-Mail, höchstens eine am Tag.
+- **Material:** Reiter „Material“ → „Aus dem Angebot übernehmen“, „Aus Tabelle einfügen“ oder „Material hinzufügen“. Bei jeder Zeile stellst du ein, wie weit sie ist. „Nur was noch fehlt“ zeigt den Rest. Nach der Montage trägst du „Tatsächlich verbaut“ ein.
+- **Stunden:** Reiter „Vor Ort“ → „Stunden eintragen“. Das kann auch der Monteur am Handy.
+- **Zusatzleistung:** Reiter „Vor Ort“ → „Zusatzleistung eintragen“, am besten mit Foto. Das Büro klickt auf „Prüfen“, trägt den Preis ein und kann sie mit „Dem Kunden zeigen“ freigeben. Der Kunde sieht sie ohne Preis und bestätigt sie. Danach ändert sich daran nichts mehr.
+
+## 12. Unterlagen und Abschlussmappe
+
+### Für die Baustelle
+
+- Reiter **„Unterlagen“** → „Anlegen“ bei „Arbeitsanweisung“, „Baustelleninfo“, „Montageübersicht“ oder „Arbeitsdokumentation“. Was das Projekt schon weiß, ist eingetragen. Fotos wählst du aus und schreibst dazu, was man sieht.
+- **„Texte schreiben lassen“:** Claude füllt nur leere Texte aus dem, was im Projekt steht. Was fehlt, steht oben unter „Bitte noch klären“. Name und Adresse bekommt Claude nicht. Lies alles durch.
+- **„Freigeben“:** Erst dann sieht das Montageteam die Unterlage, am Handy und als PDF. Danach ändert sie sich nicht mehr. Für Änderungen klickst du auf „Neue Fassung schreiben“.
+
+### Für den Kunden
+
+- Unten bei **„Abschlussmappe für den Kunden“** auf „Dateien auswählen“. Hak an, was hinein soll. Hochladen musst du nichts noch einmal. „Fehlt noch“ zeigt, wovon noch nichts da ist.
+- **„Für den Kunden freigeben“** zeigt dir zuerst jede Datei, die er sehen wird. Mit „Freigabe zurücknehmen“ verschwindet die Mappe bei ihm wieder.
+- Der Kunde öffnet die Dateien einzeln und bekommt ein Deckblatt mit Inhalt als PDF. Eine E-Mail geht dabei nicht hinaus.
+
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
 - Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
-- Schritte kannst du nicht verschieben.
-- Vorlagen kannst du nicht selbst ändern. Das macht dein Entwickler.
-- Der Kunde bekommt keine E-Mail, wenn ein Schritt weitergeht oder ein Montagetermin storniert wird.
-- Die Aufgaben in den Schritten sind nur Text, du kannst sie nicht abhaken. Erinnerungen und eine Materialliste gibt es nicht.
+- Der Kunde bekommt keine E-Mail, wenn ein Montagetermin storniert wird.
+- Die Abschlussmappe lässt sich nicht als eine einzige Datei herunterladen.
 - Rechnungen schreibst du wie bisher. Du kannst sie als Datei ablegen.
 - Antworten der Händler kommen nicht von selbst ins Dashboard. Du trägst die Preise ein.
 - Excel-Dateien liest „Preise einlesen“ nicht direkt. Speicher sie als CSV oder kopier die Zellen.

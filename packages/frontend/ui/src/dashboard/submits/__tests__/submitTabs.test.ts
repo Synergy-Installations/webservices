@@ -41,6 +41,8 @@ describe("visibleSubmitTabs", () => {
       "Unterlagen",
     ]);
     expect(extra(CUSTOMER, "handoverFolder")).toEqual(["Unterlagen"]);
+    // The papers for the site are nothing for them.
+    expect(extra(CUSTOMER, "workDocuments")).toEqual([]);
   });
 
   it("shows the work on site to the team only", () => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { FeatureGate } from "../../platform/FeatureGate";
 import { SubmitPage } from "../detail/SubmitPage";
 import { useSubmitPage } from "../detail/useSubmitPage";
@@ -21,6 +22,7 @@ export const SubmitTabPage = ({
   children: React.ReactNode;
 }) => {
   const { canSeePrices } = useAccess();
+  const { isOn } = useFeatures();
   const { isCustomer, isOnTeam, isLoading } = useSubmitPage(submitId);
   const { features = [], allowed } = submitTab(tab);
   return (
@@ -28,7 +30,9 @@ export const SubmitTabPage = ({
       {!isLoading && (
         <FeatureGate
           feature={features}
-          allowed={!allowed || allowed({ canSeePrices, isCustomer, isOnTeam })}
+          allowed={
+            !allowed || allowed({ canSeePrices, isCustomer, isOnTeam }, isOn)
+          }
         >
           {children}
         </FeatureGate>

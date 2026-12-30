@@ -45,6 +45,7 @@ export function useSubmitPage(submitId: string) {
     [submit, steps, seesAllSteps, textOf]
   );
 
+  const role = access.orderRole(isCustomer);
   return {
     submit,
     steps,
@@ -58,8 +59,10 @@ export function useSubmitPage(submitId: string) {
     isOffice,
     /** The customer who sent the Anfrage. */
     isCustomer: isCustomer && !isOffice,
+    /** On which side of the Anfrage the user is. */
+    role,
     /** Office or Monteur: material, work on site, papers. */
-    isOnTeam: ["office", "crew"].includes(access.orderRole(isCustomer)),
+    isOnTeam: role === "office" || role === "crew",
     /** May change title and answers. */
     mayEdit,
     /** May look after the order: material, papers, extra work. */

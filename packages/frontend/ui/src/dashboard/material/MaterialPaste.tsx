@@ -75,7 +75,7 @@ export const MaterialPaste = ({
               ? "1 Zeile kommt nicht mit:"
               : `${problems.length} Zeilen kommen nicht mit:`}
           </p>
-          <ul className="mt-1 list-disc pl-5">
+          <ul className="mt-1 ml-5 list-disc">
             {problems.slice(0, 10).map((problem, index) => (
               <li key={index} className="break-words">
                 {problem.text}: {problem.reason}

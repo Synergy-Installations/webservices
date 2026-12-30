@@ -148,7 +148,7 @@ export const HandoverCard = ({ submitId }: { submitId: string }) => {
             onNo={() => setMode(null)}
             onYes={() => run(decide({ submitId, revision, action: "release" }))}
           >
-            <ul className="mt-2 list-disc pl-5 text-sm text-gray-800">
+            <ul className="mt-2 ml-5 list-disc text-sm text-gray-800">
               {groups.flatMap(({ files: own }) =>
                 own.map(({ filePath, name }) => (
                   <li key={filePath} className="break-words">

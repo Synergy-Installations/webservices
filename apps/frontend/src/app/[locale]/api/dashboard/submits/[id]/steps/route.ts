@@ -7,11 +7,11 @@ import Step from "@com.synergy/frontend-backend-dashboard/step";
 import {
   canReadAllSubmitContent,
   canReadSubmit,
-  readableContentFilter,
 } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   getAccessContextForUserId,
   getClerkEmailAddresses,
+  readableContentFilterFor,
 } from "../../../_auth";
 import { createSubmitContent } from "../../../_submitWrite";
 
@@ -74,7 +74,7 @@ export async function GET(
     // Public steps plus the steps the user is a member of.
     const steps = await Step.find({
       submitId: id,
-      ...readableContentFilter(userId),
+      ...(await readableContentFilterFor(userId)),
     })
       .sort({ order: 1 })
       .exec();

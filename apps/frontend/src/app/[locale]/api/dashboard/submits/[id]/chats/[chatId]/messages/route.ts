@@ -6,12 +6,13 @@ import { getAuth } from "@clerk/nextjs/server";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import sendMessageNotification from "@com.synergy/frontend-backend-dashboard/sendMessageNotification";
 import Chat from "@com.synergy/frontend-backend-dashboard/chat";
-import {
-  ContentAccessShape,
-  isReadableContent,
-} from "@com.synergy/frontend-backend-dashboard/access";
+import { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
 import { pickMessageInput } from "@com.synergy/frontend-backend-dashboard/submitInput";
-import { json, userCanReadAllSubmitContent } from "../../../../../_auth";
+import {
+  json,
+  userCanReadAllSubmitContent,
+  userCanReadContent,
+} from "../../../../../_auth";
 import {
   badRequest,
   failed,
@@ -53,7 +54,7 @@ export async function GET(
     // Same rule as for the chat itself: public, member with read right, or
     // admins and "all:submits" (before, "all:submits" got "Unauthorized").
     if (
-      !isReadableContent(chat, userId) &&
+      !(await userCanReadContent(chat, userId)) &&
       !(await userCanReadAllSubmitContent(userId, "messages"))
     ) {
       return NextResponse.json(

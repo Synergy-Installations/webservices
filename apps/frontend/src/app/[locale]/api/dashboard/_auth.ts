@@ -6,10 +6,14 @@ import Team from "@com.synergy/frontend-backend-dashboard/team";
 import {
   AccessContext,
   canReadAllSubmitContent,
+  ContentAccessShape,
   deriveAccess,
+  isReadableContent,
   normalizeAccessRights,
+  readableContentFilter,
   SubmitContentKind,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { linkMemberEntries, toObjectId } from "./_memberAccounts";
 
 /**
  * Central server-side authorization for all dashboard API routes.
@@ -93,7 +97,16 @@ async function syncUserFromClerk(userId: string, existingDoc: any | null) {
       { $set: { createdUserAuthId: userId } },
       { new: true, sort: { createdAt: -1 } }
     ).lean<any>();
-    if (adopted) existing = adopted;
+    if (adopted) {
+      existing = adopted;
+      // Memberships stored with the Mongo user id (invitations) get the
+      // Clerk id too.
+      await linkMemberEntries(
+        String(adopted._id),
+        userId,
+        primaryEmail.emailAddress
+      );
+    }
   }
 
   return User.findOneAndUpdate(
@@ -143,6 +156,42 @@ export async function userCanReadAllSubmitContent(
 ): Promise<boolean> {
   if (!userId) return false;
   return canReadAllSubmitContent(await getAccessContextForUserId(userId), kind);
+}
+
+/**
+ * Clerk id and Mongo user id of a logged-in user, for member checks
+ * (members invited before they had an account are stored with their Mongo
+ * user id). Null for logged-out visitors.
+ */
+export async function getMemberIdentity(
+  userId: string | null | undefined
+): Promise<{ userId: string; dbUserId: string } | null> {
+  if (!userId) return null;
+  // Same lookup as every other check: right after signing up through an
+  // invitation, this takes the pre-created user over if the Clerk webhook
+  // has not done it yet.
+  const ctx = await getAccessContextForUserId(userId);
+  return { userId, dbUserId: ctx.dbUserId };
+}
+
+/**
+ * `isReadableContent` for a Clerk user id: public, member by Clerk id, else
+ * member by Mongo user id (one extra lookup, only when needed).
+ */
+export async function userCanReadContent(
+  content: ContentAccessShape | null | undefined,
+  userId: string | null | undefined
+): Promise<boolean> {
+  if (isReadableContent(content, userId)) return true;
+  if (!userId || !content) return false;
+  return isReadableContent(content, await getMemberIdentity(userId));
+}
+
+/** `readableContentFilter` for a Clerk user id (member by either id). */
+export async function readableContentFilterFor(
+  userId: string | null | undefined
+): Promise<{ $or: Record<string, unknown>[] }> {
+  return readableContentFilter(await getMemberIdentity(userId), toObjectId);
 }
 
 /**

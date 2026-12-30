@@ -32,8 +32,9 @@ const ROOF_COVERINGS: Partial<Record<string, RoofType>> = {
   corrugated: "corrugated",
 };
 
-interface FunnelForm {
+export interface FunnelForm {
   uid?: string;
+  title?: string;
   selected?: {
     selectedOptions?: unknown;
     selectedValue?: unknown;
@@ -41,7 +42,7 @@ interface FunnelForm {
   };
 }
 
-function formsOf(data: unknown): FunnelForm[] {
+export function formsOf(data: unknown): FunnelForm[] {
   const values = (value: unknown): unknown[] =>
     value instanceof Map
       ? Array.from(value.values())

@@ -92,7 +92,8 @@ const EMPTY_TEXTS = Object.fromEntries(
 ) as OfferTexts;
 
 export const emptyContent = (
-  start: Partial<OfferContent> & Pick<OfferContent, "validUntil">
+  start: Partial<Omit<OfferContent, "texts">> &
+    Pick<OfferContent, "validUntil"> & { texts?: Partial<OfferTexts> }
 ): OfferContent => ({
   title: "Angebot",
   kind: "detail",

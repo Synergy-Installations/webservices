@@ -6,10 +6,7 @@ import {
   previewPriceImport,
 } from "@com.synergy/frontend-backend-dashboard/material/articleStore";
 import { parsePriceImport } from "@com.synergy/frontend-backend-dashboard/material/priceImport";
-import {
-  isDocumentId,
-  isObject,
-} from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { isDocumentId } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { TENANT_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { recordChanges } from "../../_audit";
 import { json } from "../../_auth";
@@ -60,7 +57,7 @@ export async function POST(req: NextRequest) {
   const body = await readJsonBody(req);
   const parsed = parsePriceImport(body);
   if ("error" in parsed) return badRequest(parsed.error);
-  const { partnerId: sent, apply } = isObject(body) ? body : {};
+  const { partnerId: sent, apply } = body as Record<string, unknown>;
   try {
     const partner = await readPartner(sent);
     if (!partner) return badRequest("Diesen Händler gibt es nicht.");

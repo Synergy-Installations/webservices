@@ -1,6 +1,8 @@
 import PvConfiguratorPage from "@com.synergy/frontend-ui/PvConfiguratorPage";
 import type { Metadata } from "next";
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { pageMetadata } from "../seo";
 
 export async function generateMetadata({
@@ -15,8 +17,12 @@ export async function generateMetadata({
   );
 }
 
-export default function Page(): JSX.Element {
-  const t = useTranslations("LandingPage.PvConfigurator.Page");
+/** The switch is read for every visit, never while building. */
+export const dynamic = "force-dynamic";
+
+export default async function Page(): Promise<JSX.Element> {
+  if (!(await isFeatureOn("pvConfigurator"))) notFound();
+  const t = await getTranslations("LandingPage.PvConfigurator.Page");
 
   return (
     <section className="relative before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:h-80 before:bg-gradient-to-b before:from-synergy-light-grey/60">

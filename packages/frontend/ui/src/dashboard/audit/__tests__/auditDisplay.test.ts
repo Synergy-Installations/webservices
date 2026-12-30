@@ -163,6 +163,37 @@ describe("describeChange and describeEntry", () => {
   });
 });
 
+describe("changes with their own name", () => {
+  it("shows the name and readable values", () => {
+    const change = (before: unknown, after: unknown) =>
+      describeChange(
+        { field: "setting", key: "Termin vormerken", before, after },
+        refs,
+        "settings"
+      );
+    expect(change(false, true)).toEqual({
+      label: "Termin vormerken",
+      before: "aus",
+      after: "ein",
+    });
+    expect(change(500, 1000)).toMatchObject({ before: "500", after: "1.000" });
+    expect(change([], ["24.12.2026", "25.12.2026"])).toMatchObject({
+      before: "—",
+      after: "24.12.2026, 25.12.2026",
+    });
+    expect(change(null, "")).toMatchObject({ before: "—", after: "—" });
+  });
+
+  it("names the new areas", () => {
+    expect(
+      describeEntry(
+        entry({ entityType: "settings", label: "Montagekalender" }),
+        refs
+      )
+    ).toBe("Einstellungen „Montagekalender“ geändert");
+  });
+});
+
 describe("formatAuditDate", () => {
   it("shows Vienna time", () => {
     expect(formatAuditDate("2026-12-09T10:00:00.000Z")).toContain("11:00");

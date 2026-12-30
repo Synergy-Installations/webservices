@@ -1,11 +1,14 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { sendMail, checkRateLimit, createSubmit } = vi.hoisted(() => ({
-  sendMail: vi.fn(),
-  checkRateLimit: vi.fn(),
-  createSubmit: vi.fn(),
-}));
+const { sendMail, checkRateLimit, createSubmit, isFeatureOn } = vi.hoisted(
+  () => ({
+    isFeatureOn: vi.fn(),
+    sendMail: vi.fn(),
+    checkRateLimit: vi.fn(),
+    createSubmit: vi.fn(),
+  })
+);
 vi.mock("resend", () => ({
   Resend: class {
     emails = { send: sendMail };
@@ -14,6 +17,10 @@ vi.mock("resend", () => ({
 vi.mock("@com.synergy/frontend-backend-dashboard/rateLimit", () => ({
   checkRateLimit,
 }));
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/platform/featureStore",
+  () => ({ isFeatureOn })
+);
 vi.mock("@com.synergy/frontend-backend-dashboard/mongodb", () => ({
   dbConnect: async () => undefined,
 }));
@@ -80,6 +87,7 @@ const request = (changes: Record<string, unknown> = {}) =>
   );
 
 beforeEach(() => {
+  isFeatureOn.mockReset().mockResolvedValue(true);
   sendMail.mockReset().mockResolvedValue({ data: { id: "1" }, error: null });
   checkRateLimit
     .mockReset()
@@ -112,6 +120,14 @@ describe("pv-konfigurator/anfrage", () => {
       situation: "house",
       areas: [{ areaM2: 40 }],
     });
+  });
+
+  it("is not there while the PV-Konfigurator is switched off", async () => {
+    isFeatureOn.mockResolvedValue(false);
+    expect((await request()).status).toBe(404);
+    expect(isFeatureOn).toHaveBeenCalledWith("pvConfigurator");
+    expect(createSubmit).not.toHaveBeenCalled();
+    expect(sendMail).not.toHaveBeenCalled();
   });
 
   it("refuses a questionnaire without the plan", async () => {

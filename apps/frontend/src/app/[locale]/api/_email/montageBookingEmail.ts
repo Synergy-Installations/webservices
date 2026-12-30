@@ -6,6 +6,7 @@ import Team from "@com.synergy/frontend-backend-dashboard/team";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import { extractRequirements } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 
 /**
  * Montagetermin notifications. Sent (via Resend, like the funnel confirmation
@@ -55,6 +56,7 @@ export async function sendMontageBookingEmails(
   options: { hideAddressFromCustomer?: boolean } = {}
 ): Promise<void> {
   try {
+    if (!(await isFeatureOn("bookingMails"))) return;
     if (!process.env.RESEND_API_KEY) {
       console.warn("Montage e-mails skipped: RESEND_API_KEY missing");
       return;

@@ -76,7 +76,7 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 - Im Projekt auf „Termin“ → „Termin planen“.
 - „Automatisch nach Fähigkeiten“ stehen lassen oder eine Montagefirma selbst wählen. Was eine Firma kann, steht unter „Teams & Anträge“.
 - Auf einen Tag klicken, dann auf „Ja, buchen“. Kunde, Montageteam und Büro bekommen eine E-Mail.
-- Der Kunde kann seinen Termin hier auch selbst buchen und verschieben. Einen Termin, den du geplant hast, ändert nur ihr.
+- Der Kunde kann seinen Termin hier auch selbst buchen und verschieben. Einen Termin, den du geplant hast, ändert nur ihr. Soll nur das Büro planen, schaltest du das bei den Einstellungen aus (Punkt 9).
 - Später gehen „Termin ändern“ und „Termin stornieren“.
 - Fehlt die Adresse? „Übersicht“ → „Alle Angaben ansehen“ → „Bearbeiten“ → bei „Projektadresse“ eintragen → „Speichern“.
 - Alle Termine zusammen siehst du im Menü unter „Montagekalender“.
@@ -92,6 +92,16 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 | Wer bei „Personen“ steht, mit E-Mail-Adresse   | ja               | ja               |
 
 Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den du nicht freigibst.
+
+## 9. Einstellungen
+
+Rechts oben auf das Menü neben deinem Bild → „Einstellungen“. Das sehen nur Administratoren.
+
+- **„Funktionen“:** Hier schaltest du ein und aus, was das Dashboard und die Website können, zum Beispiel ob Kunden ihren Termin selbst buchen. Danach auf „Speichern“. Beim Ausschalten geht nichts verloren. Steht „Noch in Arbeit“ dabei, lass es bitte ausgeschaltet.
+- **„Montagekalender“:** Arbeitstage, Dauer je Anlagengröße, Vorlauf und Betriebsurlaub. Bestehende Termine ändern sich dadurch nicht.
+- **„Firmendaten“:** Was im Kopf und in der Fußzeile von PDFs steht.
+
+Jede Änderung steht im „Änderungsprotokoll“.
 
 ## Was noch nicht geht
 

@@ -17,6 +17,7 @@ import {
   calendarDays,
 } from "@com.synergy/frontend-backend-dashboard/montageRules";
 import { getConfig } from "@com.synergy/frontend-backend-dashboard/montageConfig";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 
 /** Items that push a job onto the longer lead time (mirrors rules.ts). */
 const HEAVY_RE = /speicher|notstrom|battery|akku/i;
@@ -39,6 +40,15 @@ const json = (body: unknown, status = 200) =>
  */
 export async function GET(req: NextRequest) {
   await dbConnect();
+
+  // Switched off, only the office plans: the questionnaire then says that we
+  // get in touch with a date.
+  if (!(await isFeatureOn("customerSelfBooking"))) {
+    return json({
+      success: true,
+      data: { slots: [], teams: [], uncoverable: [] },
+    });
+  }
 
   const { searchParams } = new URL(req.url);
   const kWp = Number(searchParams.get("kWp")) || 0;

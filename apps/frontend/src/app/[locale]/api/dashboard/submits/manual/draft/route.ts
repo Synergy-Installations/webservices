@@ -7,6 +7,7 @@ import {
   readMessageDraft,
 } from "@com.synergy/frontend-backend-dashboard/readMessageDraft";
 import { json, requireUser } from "../../../_auth";
+import { requireFeature } from "../../../_features";
 import {
   badRequest,
   failed,
@@ -26,6 +27,8 @@ export async function POST(req: NextRequest) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   if (!canCreateProjects(gate.ctx)) return forbidden(NO_CREATE_RIGHT);
+  const off = await requireFeature("messagePasteDraft");
+  if (off) return off;
 
   const input = parseMessageInput(await readJsonBody(req));
   if ("error" in input) return badRequest(input.error);

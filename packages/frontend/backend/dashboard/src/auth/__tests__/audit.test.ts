@@ -9,6 +9,7 @@ import {
   deletionChanges,
   diffAudited,
   isKeptForever,
+  namedChanges,
   membersByUser,
   parseAuditQuery,
   parseAuditRetention,
@@ -351,6 +352,31 @@ describe("retention", () => {
     expect(auditExpiresAt("submit", statusChange, 90, now)).toBeNull();
     expect(isKeptForever("submit", visibility)).toBe(false);
     expect(isKeptForever("user", statusChange)).toBe(false);
+  });
+});
+
+describe("namedChanges", () => {
+  it("keeps what changed, under its own name", () => {
+    expect(
+      namedChanges("setting", [
+        { key: "Puffertage", before: 0, after: 1 },
+        { key: "Vorlauf", before: 2, after: 2 },
+        { key: "Betriebsurlaub", before: ["2026-12-24"], after: ["2026-12-24"] },
+        { key: "Telefon", before: undefined, after: null },
+        { key: "Name", before: undefined, after: "Muster GmbH" },
+      ])
+    ).toEqual([
+      { field: "setting", key: "Puffertage", before: 0, after: 1 },
+      { field: "setting", key: "Name", before: null, after: "Muster GmbH" },
+    ]);
+  });
+
+  it("keeps who released something for good, other entries only for a while", () => {
+    const change = { key: "Fassung 1", before: "Entwurf", after: "Freigegeben" };
+    expect(isKeptForever("offer", namedChanges("release", [change]))).toBe(
+      true
+    );
+    expect(isKeptForever("offer", namedChanges("value", [change]))).toBe(false);
   });
 });
 

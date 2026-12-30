@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
+import { featuresFor } from "@com.synergy/frontend-backend-dashboard/platform/features";
+import { loadFeatures } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { requireUser, json } from "../_auth";
 
 /**
@@ -13,7 +15,7 @@ export async function GET(req: NextRequest) {
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
 
-  const [team, application] = await Promise.all([
+  const [team, application, features] = await Promise.all([
     ctx.montageTeamId
       ? Team.findById(ctx.montageTeamId)
           .select({ name: 1, color: 1, active: 1, capabilities: 1 })
@@ -30,6 +32,7 @@ export async function GET(req: NextRequest) {
         capabilities: 1,
       })
       .lean(),
+    loadFeatures(),
   ]);
 
   return json({
@@ -43,6 +46,7 @@ export async function GET(req: NextRequest) {
       accessRights: ctx.accessRights,
       montageTeam: team ?? null,
       application: application ?? null,
+      features: featuresFor(ctx, features),
     },
   });
 }

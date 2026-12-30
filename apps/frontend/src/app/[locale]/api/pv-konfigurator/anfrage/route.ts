@@ -14,6 +14,7 @@ import {
   exactPrices,
   guidePrices,
 } from "@com.synergy/frontend-backend-dashboard/pvPrices";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { loadPriceList } from "@com.synergy/frontend-backend-dashboard/pvPriceListStore";
 import type { Translate } from "@com.synergy/frontend-backend-dashboard/pvSummary";
 import german from "@com.synergy/frontend-shared-internationalization/messages/at-AT.json";
@@ -52,6 +53,8 @@ async function send(to: string, mail: Mail, replyTo?: string): Promise<void> {
  * e-mails are extras that never undo it, so nobody has to send it twice.
  */
 export async function POST(req: NextRequest) {
+  if (!(await isFeatureOn("pvConfigurator")))
+    return refuse("Not available", 404);
   const body = await req.json().catch(() => null);
   // A field people do not see. Programs fill it in and learn nothing here.
   if (body?.website) return NextResponse.json({ success: true });

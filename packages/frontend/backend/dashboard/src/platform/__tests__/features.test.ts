@@ -1,0 +1,246 @@
+import { describe, expect, it } from "vitest";
+import { deriveAccess } from "../../auth/access";
+import {
+  FEATURE_GROUPS,
+  FEATURE_KEYS,
+  featureChanges,
+  featureDefinition,
+  featuresFor,
+  isFeatureKey,
+  parseFeatureGroup,
+  resolveFeatures,
+} from "../features";
+
+/** Other parts of the platform rely on these names. */
+const AGREED_KEYS = [
+  ...["offers", "offerAiDraft", "offerAcceptOnline", "dealers"],
+  ...["materialRequests", "stepTasks", "taskReminders", "customerStepMail"],
+  ...["materialList", "extraServices", "workDocuments", "workDocumentAiDraft"],
+  ...["handoverFolder", "stepTemplateEditor", "customerSelfBooking"],
+  ...["bookingMails", "bookingHold", "teamConfirmation", "equipment"],
+  ...["complexityDuration", "messagePasteDraft", "unreadMessages"],
+  ...["messageDelete", "projectClosing", "invoiceDrafts", "evaluation"],
+  ...["weeklyCheck", "failureReport", "pvConfigurator", "adviser"],
+  ...["adviserHeatPump", "adviserStorage", "adviserRenovation"],
+  ...["adviserTariff", "fundingInfo", "releaseSecondPerson", "aiLimit"],
+];
+
+/** What the website and the dashboard could do before there were switches. */
+const EXISTED_BEFORE = [
+  "customerSelfBooking",
+  "bookingMails",
+  "messagePasteDraft",
+  "pvConfigurator",
+];
+
+describe("the list of functions", () => {
+  it("has the agreed names, each in one group", () => {
+    expect([...FEATURE_KEYS].sort()).toEqual([...AGREED_KEYS].sort());
+    const grouped = FEATURE_GROUPS.flatMap((group) => [...group.features]);
+    expect([...grouped].sort()).toEqual([...AGREED_KEYS].sort());
+  });
+
+  it("starts with what existed and nothing else", () => {
+    const on = FEATURE_KEYS.filter((key) => featureDefinition(key).startsOn);
+    // The limit only protects from costs.
+    expect([...on].sort()).toEqual([...EXISTED_BEFORE, "aiLimit"].sort());
+  });
+
+  it("needs only functions that exist and never itself", () => {
+    for (const key of FEATURE_KEYS) {
+      const { requires } = featureDefinition(key);
+      if (!requires) continue;
+      expect(isFeatureKey(requires)).toBe(true);
+      expect(requires).not.toBe(key);
+    }
+  });
+
+  it("has standards that pass its own checks", () => {
+    const standard = resolveFeatures(null);
+    for (const { key: group, features } of FEATURE_GROUPS) {
+      const sent = Object.fromEntries(
+        features.map((key) => [
+          key,
+          { on: standard[key].on, config: standard[key].config },
+        ])
+      );
+      expect(parseFeatureGroup({ group, features: sent })).toMatchObject({
+        group,
+      });
+    }
+  });
+});
+
+describe("resolveFeatures", () => {
+  it.each([[null], [undefined], ["text"], [[1, 2]], [{}]])(
+    "takes the standard for %j",
+    (stored) => {
+      const states = resolveFeatures(stored);
+      expect(states.offers).toEqual({ on: false, active: false, config: {} });
+      expect(states.bookingHold.config).toEqual({
+        holdDays: 7,
+        reminderDaysBefore: 2,
+      });
+    }
+  );
+
+  it("ignores unknown functions and outdated values", () => {
+    const states = resolveFeatures({
+      goneFunction: { on: true },
+      offers: { on: "yes" },
+      dealers: null,
+      equipment: { on: true, config: "text" },
+      bookingHold: {
+        on: true,
+        config: { holdDays: "7", reminderDaysBefore: 500, goneField: 1 },
+      },
+    });
+    expect(states).not.toHaveProperty("goneFunction");
+    expect(states.offers.on).toBe(false);
+    expect(states.dealers.on).toBe(false);
+    expect(states.equipment.active).toBe(true);
+    // Text is no number: standard. Above the limit: the limit.
+    expect(states.bookingHold.config).toEqual({
+      holdDays: 7,
+      reminderDaysBefore: 30,
+    });
+  });
+
+  it("counts a function only if what it needs is on too", () => {
+    const alone = resolveFeatures({ offerAiDraft: { on: true } });
+    expect(alone.offerAiDraft).toMatchObject({ on: true, active: false });
+    const both = resolveFeatures({
+      offers: { on: true },
+      offerAiDraft: { on: true },
+    });
+    expect(both.offerAiDraft.active).toBe(true);
+  });
+});
+
+describe("featuresFor", () => {
+  const everything = resolveFeatures(
+    Object.fromEntries(FEATURE_KEYS.map((key) => [key, { on: true }]))
+  );
+  const known = (over: Partial<Parameters<typeof deriveAccess>[0]>) =>
+    Object.keys(
+      featuresFor(
+        deriveAccess({ userId: "user_1", dbUserId: "db1", ...over }),
+        everything
+      )
+    );
+
+  it("tells customers and Subfirmen only what is meant for them", () => {
+    const keys = known({});
+    expect(keys).toContain("offerAcceptOnline");
+    expect(keys).toContain("customerSelfBooking");
+    for (const key of ["offers", "dealers", "evaluation", "workDocuments"]) {
+      expect(keys).not.toContain(key);
+    }
+  });
+
+  it("tells Monteure about their work, not about prices", () => {
+    const keys = known({ montageTeamId: "team" });
+    expect(keys).toContain("workDocuments");
+    expect(keys).toContain("materialList");
+    for (const key of ["offers", "dealers", "evaluation", "invoiceDrafts"]) {
+      expect(keys).not.toContain(key);
+    }
+  });
+
+  it.each([
+    ["all:*"],
+    ["all:submits"],
+    ["submit:*"],
+    ["montage:*"],
+    ["offer:*"],
+  ])("tells the office (%s) everything", (right) => {
+    expect(known({ accessRights: [right] }).sort()).toEqual(
+      [...FEATURE_KEYS].sort()
+    );
+  });
+
+  it("leaves out what is off", () => {
+    const ctx = deriveAccess({
+      userId: "user_1",
+      dbUserId: "db1",
+      accessRights: ["all:*"],
+    });
+    const features = featuresFor(ctx, resolveFeatures(null));
+    expect(features).not.toHaveProperty("offers");
+    expect(features).toHaveProperty("bookingMails");
+  });
+});
+
+describe("parseFeatureGroup", () => {
+  const hold = (config: unknown, on: unknown = true) =>
+    parseFeatureGroup({
+      group: "calendar",
+      features: { bookingHold: { on, config } },
+    });
+
+  it("reads typed numbers", () => {
+    expect(hold({ holdDays: " 10 ", reminderDaysBefore: 3 })).toEqual({
+      group: "calendar",
+      values: {
+        bookingHold: {
+          on: true,
+          config: { holdDays: 10, reminderDaysBefore: 3 },
+        },
+      },
+    });
+  });
+
+  it.each([["0"], ["61"], ["2,5"], ["zehn"], [""], [null], [undefined]])(
+    "refuses %j as number of days",
+    (holdDays) => {
+      expect(hold({ holdDays, reminderDaysBefore: 0 })).toEqual({
+        errors: {
+          "bookingHold.holdDays":
+            "Bitte eine ganze Zahl von 1 bis 60 eintragen.",
+        },
+      });
+    }
+  );
+
+  it("checks values against each other", () => {
+    expect(hold({ holdDays: 3, reminderDaysBefore: 3 })).toEqual({
+      errors: {
+        bookingHold: "Die Erinnerung muss kürzer sein als die Vormerkung.",
+      },
+    });
+  });
+
+  it("refuses other groups, unknown functions and missing switches", () => {
+    for (const body of [
+      null,
+      { group: "nothing", features: {} },
+      { group: "calendar" },
+      { group: "calendar", features: { offers: { on: true } } },
+      { group: "calendar", features: { constructor: { on: true } } },
+      { group: "calendar", features: { equipment: { on: "true" } } },
+    ]) {
+      expect(parseFeatureGroup(body)).toHaveProperty("errors");
+    }
+  });
+});
+
+describe("featureChanges", () => {
+  it("names only what changed", () => {
+    const before = resolveFeatures(null);
+    expect(
+      featureChanges(before, {
+        bookingHold: {
+          on: true,
+          config: { holdDays: 7, reminderDaysBefore: 1 },
+        },
+        equipment: { on: false, config: {} },
+      })
+    ).toEqual({
+      changed: ["bookingHold"],
+      changes: [
+        { key: "Termin vormerken", before: false, after: true },
+        { key: "Termin vormerken: Erinnern", before: 2, after: 1 },
+      ],
+    });
+  });
+});

@@ -56,6 +56,25 @@ export async function seedMontageSettings() {
   );
 }
 
+/** Only the rules; a field an old document lacks counts as the standard. */
+function toConfig(doc: Partial<MontageConfig>): MontageConfig {
+  const standard = DEFAULT_MONTAGE_CONFIG;
+  return {
+    workingWeekdays: doc.workingWeekdays ?? standard.workingWeekdays,
+    durationRules: doc.durationRules?.length
+      ? doc.durationRules
+      : standard.durationRules,
+    twoTeamHalving: doc.twoTeamHalving ?? standard.twoTeamHalving,
+    bufferDays: doc.bufferDays ?? standard.bufferDays,
+    leadBaseWeeks: doc.leadBaseWeeks ?? standard.leadBaseWeeks,
+    leadHeavyWeeks: doc.leadHeavyWeeks ?? standard.leadHeavyWeeks,
+    holdTtlMinutes: doc.holdTtlMinutes ?? standard.holdTtlMinutes,
+    horizonDays: doc.horizonDays ?? standard.horizonDays,
+    additionalNonWorkingDays:
+      doc.additionalNonWorkingDays ?? standard.additionalNonWorkingDays,
+  };
+}
+
 let cached: { value: MontageConfig; at: number } | null = null;
 const CACHE_TTL_MS = 30_000;
 
@@ -72,22 +91,24 @@ export async function getConfig(): Promise<MontageConfig> {
     MontageConfig & { _id: string }
   >();
 
-  const value: MontageConfig = doc
-    ? {
-        workingWeekdays: doc.workingWeekdays,
-        durationRules: doc.durationRules,
-        twoTeamHalving: doc.twoTeamHalving,
-        bufferDays: doc.bufferDays,
-        leadBaseWeeks: doc.leadBaseWeeks,
-        leadHeavyWeeks: doc.leadHeavyWeeks,
-        holdTtlMinutes: doc.holdTtlMinutes,
-        horizonDays: doc.horizonDays,
-        additionalNonWorkingDays: doc.additionalNonWorkingDays,
-      }
-    : DEFAULT_MONTAGE_CONFIG;
+  const value = doc ? toConfig(doc) : DEFAULT_MONTAGE_CONFIG;
 
   cached = { value, at: Date.now() };
   return value;
+}
+
+/**
+ * Stores the whole (checked) Regelwerk and returns the one it replaced. New
+ * bookings follow it; existing ones keep their days.
+ */
+export async function saveConfig(next: MontageConfig): Promise<MontageConfig> {
+  const before = await MontageSettings.findOneAndUpdate(
+    { _id: MONTAGE_SETTINGS_ID },
+    { $set: next },
+    { upsert: true, new: false, runValidators: true }
+  ).lean<MontageConfig>();
+  clearConfigCache();
+  return before ? toConfig(before) : DEFAULT_MONTAGE_CONFIG;
 }
 
 /** Clear the in-process config cache (call after an admin edits the settings). */

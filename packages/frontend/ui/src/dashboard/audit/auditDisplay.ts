@@ -47,6 +47,13 @@ export const ENTITY_LABELS: Record<string, string> = {
   chat: "Chat",
   vault: "Ablage",
   user: "Benutzer",
+  settings: "Einstellungen",
+  partner: "Partner",
+  article: "Artikel",
+  offer: "Angebot",
+  document: "Unterlage",
+  invoice: "Rechnung",
+  equipment: "Gerät",
 };
 
 export const FIELD_LABELS: Record<string, string> = {
@@ -57,7 +64,24 @@ export const FIELD_LABELS: Record<string, string> = {
   emailAddress: "E-Mail-Adresse",
   accessRights: "Rechte",
   montageTeamId: "Montageteam",
+  setting: "Einstellung",
+  value: "Wert",
+  release: "Freigabe",
 };
+
+/** Changes that bring their own name and values ready to read. */
+const NAMED_FIELDS = ["setting", "value", "release"];
+
+/** A value as it stands on the settings page: "ein", "1.000", "12.01.2027". */
+function readableValue(value: unknown): string {
+  if (typeof value === "boolean") return value ? "ein" : "aus";
+  if (typeof value === "number") return value.toLocaleString("de-DE");
+  if (Array.isArray(value)) {
+    return value.length ? value.map(readableValue).join(", ") : EMPTY;
+  }
+  if (typeof value === "string") return value || EMPTY;
+  return JSON.stringify(value);
+}
 
 /** Same wording as the user management (Teams & Anträge). */
 const ACCESS_RIGHT_LABELS: Record<string, string> = {
@@ -135,6 +159,7 @@ export function formatAuditValue(
     if (field === "currentStepId") return "kein Schritt";
     return EMPTY;
   }
+  if (NAMED_FIELDS.includes(field)) return readableValue(value);
   switch (field) {
     case "status": {
       const status = value as { code?: string; message?: string };
@@ -174,7 +199,10 @@ export function describeChange(
   refs: AuditRefs,
   entityType?: string
 ) {
-  const field = FIELD_LABELS[change.field] ?? change.field;
+  const field =
+    (NAMED_FIELDS.includes(change.field) && change.key) ||
+    FIELD_LABELS[change.field] ||
+    change.field;
   return {
     label:
       change.field === "members" && change.key

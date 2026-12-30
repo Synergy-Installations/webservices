@@ -7,6 +7,10 @@
  * and a user's rights and Montageteam (roles follow from both, see
  * `deriveAccess`). The model is `db/models/auditLog.ts`, the route helpers
  * live in apps/frontend …/api/dashboard/_audit.ts.
+ *
+ * Settings, partners, prices, offers, documents, invoices and equipment name
+ * their changes themselves ("setting", "value", "release", see
+ * `NamedAuditField`): no new field is needed here for them.
  */
 
 import { normalizeAccessRights } from "./access";
@@ -18,6 +22,13 @@ export const AUDIT_ENTITY_TYPES = [
   "chat",
   "vault",
   "user",
+  "settings",
+  "partner",
+  "article",
+  "offer",
+  "document",
+  "invoice",
+  "equipment",
 ] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 
@@ -37,17 +48,42 @@ export const AUDIT_FIELDS = [
   "emailAddress",
   "accessRights",
   "montageTeamId",
+  "setting",
+  "value",
+  "release",
 ] as const;
 export type AuditField = (typeof AUDIT_FIELDS)[number];
 
+/**
+ * Fields whose `key` is the German name to show ("Einkaufspreis",
+ * "Puffertage") and whose values are ready to read: text, number, yes/no or
+ * a list of them.
+ * - "setting": a value of the settings page;
+ * - "release": the state of something that leaves the house (see
+ *   platform/release.ts); such entries are kept whatever the retention;
+ * - "value": anything else worth logging.
+ */
+export type NamedAuditField = "setting" | "value" | "release";
+
 /** Fields that are logged, per entity. Other fields are never logged. */
-export const AUDITED_FIELDS: Record<AuditEntityType, readonly AuditField[]> =
+export const AUDITED_FIELDS: Record<
+  AuditEntityType,
+  readonly Exclude<AuditField, NamedAuditField>[]
+> =
   {
     submit: ["status", "currentStepId", "visibility", "members", "emailAddress"],
     step: ["visibility", "members"],
     chat: ["visibility", "members"],
     vault: ["visibility", "members"],
     user: ["accessRights", "montageTeamId"],
+    // These name their changes themselves (`namedChanges`).
+    settings: [],
+    partner: [],
+    article: [],
+    offer: [],
+    document: [],
+    invoice: [],
+    equipment: [],
   };
 
 /** Mongo projection with the audited fields of an entity. */
@@ -59,7 +95,8 @@ export interface AuditChange {
   field: AuditField;
   /**
    * For "members": the user the change is about (Mongo user id, or
-   * "auth:<Clerk id>" for old entries without one).
+   * "auth:<Clerk id>" for old entries without one). For a NamedAuditField:
+   * the name to show.
    */
   key?: string;
   before: unknown;
@@ -128,7 +165,10 @@ function normalizeText(value: unknown): string | null {
  * The stored value of a field in a comparable form. A field missing in a
  * stored document counts as its schema default ("private", no rights).
  */
-function normalizeField(field: Exclude<AuditField, "members">, value: unknown) {
+function normalizeField(
+  field: Exclude<AuditField, "members" | NamedAuditField>,
+  value: unknown
+) {
   switch (field) {
     case "status":
       return normalizeStatus(value);
@@ -221,6 +261,24 @@ export function deletionChanges(
   return changes;
 }
 
+/**
+ * Changes under a name of their own, without those that change nothing. A
+ * missing value counts as null (not there).
+ */
+export function namedChanges(
+  field: NamedAuditField,
+  changes: readonly { key: string; before: unknown; after: unknown }[]
+): AuditChange[] {
+  return changes
+    .map(({ key, before, after }) => ({
+      field,
+      key,
+      before: before ?? null,
+      after: after ?? null,
+    }))
+    .filter((change) => !same(change.before, change.after));
+}
+
 /** Longest name kept with an entry (`label`). */
 export const AUDIT_LABEL_MAX_LENGTH = 200;
 
@@ -234,17 +292,17 @@ export function auditLabel(value: unknown): string | null {
 /**
  * Entries that stay whatever the retention: the status history of an
  * Anfrage, with its current step (it belongs to the Anfrage, not to the
- * technical logs).
+ * technical logs), and who released an offer, document or invoice.
  */
 export function isKeptForever(
   entityType: AuditEntityType,
   changes: AuditChange[]
 ): boolean {
-  return (
-    entityType === "submit" &&
-    changes.some(
-      (change) => change.field === "status" || change.field === "currentStepId"
-    )
+  return changes.some(
+    (change) =>
+      change.field === "release" ||
+      (entityType === "submit" &&
+        (change.field === "status" || change.field === "currentStepId"))
   );
 }
 
@@ -281,8 +339,8 @@ export const AUDIT_MAX_PAGE_SIZE = 200;
 /**
  * Filter and page size for the admin list (GET …/admin/audit-log), newest
  * first. Query params, all optional:
- *   entityType — submit | step | chat | vault | user
- *   entityId   — one Anfrage, step, chat, vault or user
+ *   entityType — one of AUDIT_ENTITY_TYPES
+ *   entityId   — one Anfrage, step, chat, vault, user …
  *   submitId   — everything about one Anfrage, its steps, chats and vaults
  *   actorId    — changes made by one user (Mongo id)
  *   field      — e.g. "status" for the status history

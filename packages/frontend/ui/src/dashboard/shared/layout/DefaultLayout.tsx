@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { set } from "mongoose";
 import { ClerkLoading, SignedIn, SignOutButton } from "@clerk/nextjs";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { useGetApplicationsQuery } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
 import { History, Users } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -26,6 +27,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
 
   // Role comes from MongoDB (/api/dashboard/me), not from Clerk metadata.
   const { canViewMontageCalendar, isAdmin, isMontageAdmin, me } = useAccess();
+  const { isOn } = useFeatures();
   const { data: pendingRes } = useGetApplicationsQuery(
     { status: "pending" },
     { skip: !isMontageAdmin }
@@ -342,7 +344,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                         Neue Anfrage
                       </Link>
                     </li>
-                    {isAdmin && (
+                    {isAdmin && isOn("pvConfigurator") && (
                       <li>
                         <Link
                           href="/dashboard/pv-preise"
@@ -350,6 +352,17 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                           role="menuitem"
                         >
                           Preise im PV-Konfigurator
+                        </Link>
+                      </li>
+                    )}
+                    {isAdmin && (
+                      <li>
+                        <Link
+                          href="/dashboard/einstellungen"
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
+                          role="menuitem"
+                        >
+                          Einstellungen
                         </Link>
                       </li>
                     )}

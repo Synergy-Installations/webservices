@@ -14,6 +14,7 @@ import {
   ManualSubmitSource,
   parseManualSubmitInput,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { MessageDraftBox } from "./MessageDraftBox";
 import { EMPTY_FORM, NewSubmitFormState } from "./messageDraftForm";
 import {
@@ -46,6 +47,7 @@ export const NewSubmitForm = ({
   onClose,
 }: NewSubmitFormProps) => {
   const router = useRouter();
+  const canPasteMessage = useFeatures().isOn("messagePasteDraft");
   const [addManualSubmit, { isLoading }] = useAddManualSubmitMutation();
   const [form, setForm] = useState<NewSubmitFormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<ManualSubmitErrors>({});
@@ -165,20 +167,23 @@ export const NewSubmitForm = ({
         </p>
       </div>
 
-      <MessageDraftBox
-        form={form}
-        onFill={(filled) => {
-          setForm(filled);
-          setErrors({});
-          setFormError(null);
-        }}
-      />
+      {canPasteMessage && (
+        <MessageDraftBox
+          form={form}
+          onFill={(filled) => {
+            setForm(filled);
+            setErrors({});
+            setFormError(null);
+          }}
+        />
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-medium text-gray-700">Vorname</span>
           <input
             type="text"
+            autoFocus={!canPasteMessage}
             autoComplete="off"
             maxLength={MANUAL_SUBMIT_LIMITS.name}
             value={form.firstName}

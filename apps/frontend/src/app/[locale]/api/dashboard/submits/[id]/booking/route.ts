@@ -12,7 +12,9 @@ import {
   scheduleSubmit,
 } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import { parseTeamId } from "@com.synergy/frontend-backend-dashboard/montageAvailability";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { requireUser, getClerkEmailAddresses, json } from "../../../_auth";
+import { requireFeature } from "../../../_features";
 import { sendMontageBookingEmails } from "../../../../_email/montageBookingEmail";
 
 /**
@@ -69,7 +71,9 @@ export async function GET(
         .lean<any[]>()
     : [];
 
-  const mayBook = await canBookSubmit(ctx, submit, getEmails);
+  const mayBook =
+    (await isFeatureOn("customerSelfBooking")) &&
+    (await canBookSubmit(ctx, submit, getEmails));
   const canBook =
     ctx.isMontageAdmin ||
     (mayBook && (!booking || booking.bookedBy === "customer"));
@@ -107,6 +111,11 @@ export async function POST(
     getClerkEmailAddresses(ctx.userId)
   );
   if (!allowed) return json({ success: false, error: "Forbidden" }, 403);
+  // Switched off, only the office plans.
+  const off = ctx.isMontageAdmin
+    ? null
+    : await requireFeature("customerSelfBooking");
+  if (off) return off;
 
   let body: any;
   try {

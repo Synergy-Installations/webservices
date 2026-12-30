@@ -3,6 +3,7 @@ import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { isValidObjectId } from "mongoose";
 import { scheduleSubmit } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { sendMontageBookingEmails } from "../../../_email/montageBookingEmail";
 import { limitReached } from "../../../../../../lib/publicForms/responses";
 
@@ -29,6 +30,10 @@ export async function POST(
   { params: { locale } }: { params: { locale: string } }
 ) {
   await dbConnect();
+  // Switched off, only the office plans. The Anfrage itself is stored.
+  if (!(await isFeatureOn("customerSelfBooking"))) {
+    return json({ success: false, error: "NOT_BOOKABLE" }, 404);
+  }
   try {
     const { submitId, startDate, teamId } = await req.json();
     if (

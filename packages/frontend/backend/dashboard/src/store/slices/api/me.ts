@@ -1,3 +1,4 @@
+import type { KnownFeatures } from "../../../platform/features";
 import { api } from "./api";
 import type {
   ContentAccessShape,
@@ -50,6 +51,8 @@ export interface MeData {
     reviewNote?: string | null;
     capabilities?: string[];
   } | null;
+  /** Functions that are on and the user may know about; see useFeatures. */
+  features?: KnownFeatures;
 }
 
 type MeResponse = { success: boolean; data: MeData };

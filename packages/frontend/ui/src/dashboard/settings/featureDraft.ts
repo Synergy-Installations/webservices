@@ -1,0 +1,70 @@
+/** The switches of one group while they are being changed — pure. */
+import {
+  FEATURE_GROUPS,
+  featureDefinition,
+  FeatureKey,
+  FeatureStates,
+  isFeatureKey,
+} from "@com.synergy/frontend-backend-dashboard/platform/features";
+import type { FeatureEffect } from "@com.synergy/frontend-backend-dashboard/platform/features/definition";
+
+export type FeatureGroup = (typeof FEATURE_GROUPS)[number];
+
+export interface DraftFeature {
+  on: boolean;
+  /** Numbers as they are typed. */
+  config: Record<string, string | boolean>;
+}
+export type FeatureDraft = Partial<Record<FeatureKey, DraftFeature>>;
+
+/** What is stored, as the form shows it. */
+export function draftOf(
+  group: FeatureGroup,
+  states: FeatureStates
+): FeatureDraft {
+  return Object.fromEntries(
+    (group.features as readonly FeatureKey[]).map((key) => [
+      key,
+      {
+        on: states[key].on,
+        config: Object.fromEntries(
+          Object.entries(states[key].config).map(([name, value]) => [
+            name,
+            typeof value === "number" ? String(value).replace(".", ",") : value,
+          ])
+        ),
+      },
+    ])
+  );
+}
+
+export const sameDraft = (a: FeatureDraft, b: FeatureDraft): boolean =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+const EFFECTS: Record<FeatureEffect, string> = {
+  customers: "Das sehen auch Kunden.",
+  mails: "Es gehen E-Mails hinaus.",
+  claude: "Texte gehen an Claude (Anthropic, USA). Jeder Aufruf kostet etwas.",
+};
+
+/**
+ * What to know before switching it on; empty once it is on. `needs` names
+ * the function that has to be on as well, as long as it is not.
+ */
+export function featureNotes(
+  key: FeatureKey,
+  storedOn: boolean,
+  draft: FeatureDraft
+): { effects: string[]; needs: string | null } {
+  const definition = featureDefinition(key);
+  const required = definition.requires;
+  return {
+    effects: storedOn
+      ? []
+      : (definition.effects ?? []).map((effect) => EFFECTS[effect]),
+    needs:
+      required && isFeatureKey(required) && !draft[required]?.on
+        ? featureDefinition(required).name
+        : null,
+  };
+}

@@ -8,6 +8,16 @@
     "dist"
   ],
   "exports": {
+    "./platform/*": "./src/dashboard/platform/*.tsx",
+    "./offers/*": "./src/dashboard/offers/*.tsx",
+    "./material/*": "./src/dashboard/material/*.tsx",
+    "./orders/*": "./src/dashboard/orders/*.tsx",
+    "./documents/*": "./src/dashboard/documents/*.tsx",
+    "./calendar/*": "./src/dashboard/calendar/*.tsx",
+    "./messages/*": "./src/dashboard/messages/*.tsx",
+    "./closing/*": "./src/dashboard/closing/*.tsx",
+    "./settings/*": "./src/dashboard/settings/*.tsx",
+    "./adviser/*": "./src/adviser/*.tsx",
     "./PageContainer": "./src/landingPage/contact/container/PageContainer.tsx",
     "./ServicesPopup": "./src/landingPage/home/hero/ServicesPopup.tsx",
     "./LocaleSwitcherSelect": "./src/landingPage/shared/translation/LocaleSwitcherSelect.tsx",

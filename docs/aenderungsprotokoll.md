@@ -11,7 +11,10 @@ Stand: 09.12.2026, Branch `feat/audit-log`.
 | Schritt, Chat, Ablage | Sichtbarkeit, Mitglieder und ihre Rechte | `PUT …/steps/[stepId]`, `…/chats/[chatId]`, `…/vaults/[vaultId]` |
 | Neuer Schritt, Chat, Ablage | Startwerte von Sichtbarkeit und Mitgliedern (`action: "create"`) | `POST …/steps`, `…/chats`, `…/vaults` |
 | Benutzer | Rechte (`accessRights`), Montageteam (`montageTeamId`) | `PATCH /api/dashboard/admin/users/[id]` |
+| Einstellungen | jede geänderte Einstellung mit ihrem Namen (`field: "setting"`) | `PUT /api/dashboard/settings/features`, `…/montage`, `…/company` |
+| Partner, Artikel, Angebot, Unterlage, Rechnung, Gerät | was sich geändert hat, mit deutschem Namen (`field: "value"`), und die Freigabe (`field: "release"`) | Hilfsfunktion `recordChanges` in `_audit.ts` |
 
+- Bei `setting`, `value` und `release` ist `key` der Name, der angezeigt wird. Neue Bereiche brauchen deshalb kein eigenes Feld in `audit.ts`.
 - Die Rolle (Admin, Monteur, Kunde) folgt aus Rechten und Team. Sie wird deshalb nicht extra gespeichert.
 - Ein Eintrag entsteht nur, wenn sich ein Wert wirklich ändert. Speichern ohne Änderung erzeugt keinen Eintrag.
 - Mitglieder: ein Eintrag pro Person (`key` = Benutzer-ID). `null` heißt „kein Mitglied".
@@ -40,7 +43,7 @@ Stand: 09.12.2026, Branch `feat/audit-log`.
   - Nicht gesetzt oder `keep`: alles bleibt. **Das ist der Standard.**
   - Ganze Zahl, z. B. `90`: Neue Einträge bekommen ein Ablaufdatum (`expiresAt`). MongoDB löscht sie danach selbst (TTL-Index, prüft etwa jede Minute).
   - Alles andere (Tippfehler) zählt als `keep`. So wird nie versehentlich gelöscht.
-- Der Statusverlauf einer Anfrage bleibt immer. Einträge mit einer Statusänderung bekommen nie ein Ablaufdatum.
+- Der Statusverlauf einer Anfrage bleibt immer. Einträge mit einer Statusänderung bekommen nie ein Ablaufdatum. Dasselbe gilt für Freigaben (`release`).
 - Die Einstellung gilt nur für neue Einträge. Für ältere Einträge braucht es einmalig ein Update direkt in der Datenbank (das Modell blockiert es absichtlich).
 - Die Indizes, auch der TTL-Index, legt Mongoose beim ersten Zugriff selbst an.
 
@@ -67,7 +70,7 @@ Stand: 09.12.2026, Branch `feat/audit-log`.
 
 | Parameter | Bedeutung |
 |---|---|
-| `entityType` | `submit`, `step`, `chat`, `vault` oder `user` |
+| `entityType` | `submit`, `step`, `chat`, `vault`, `user`, `settings`, `partner`, `article`, `offer`, `document`, `invoice` oder `equipment` |
 | `entityId` | ein bestimmtes Objekt |
 | `submitId` | alles zu einer Anfrage, auch ihre Schritte, Chats und Ablagen |
 | `actorId` | alles, was eine Person geändert hat (Mongo-ID) |

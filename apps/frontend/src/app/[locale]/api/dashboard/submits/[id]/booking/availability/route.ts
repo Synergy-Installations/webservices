@@ -17,6 +17,7 @@ import {
 import { leadTimeWeeks } from "@com.synergy/frontend-backend-dashboard/montageRules";
 import { getConfig } from "@com.synergy/frontend-backend-dashboard/montageConfig";
 import { requireUser, getClerkEmailAddresses, json } from "../../../../_auth";
+import { requireFeature } from "../../../../_features";
 
 /**
  * Bookable start days for the customer's own Submit (dashboard self-booking).
@@ -41,6 +42,10 @@ export async function GET(
     getClerkEmailAddresses(ctx.userId)
   );
   if (!allowed) return json({ success: false, error: "Forbidden" }, 403);
+  const off = ctx.isMontageAdmin
+    ? null
+    : await requireFeature("customerSelfBooking");
+  if (off) return off;
 
   const preferredTeamId = parseTeamId(
     new URL(req.url).searchParams.get("teamId")

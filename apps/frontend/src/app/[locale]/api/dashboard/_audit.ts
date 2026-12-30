@@ -10,6 +10,8 @@ import {
   auditProjection,
   deletionChanges,
   diffAudited,
+  namedChanges,
+  type NamedAuditField,
   parseAuditRetention,
 } from "@com.synergy/frontend-backend-dashboard/audit";
 
@@ -62,6 +64,31 @@ export async function recordDeletion(
     target,
     "delete",
     deletionChanges(target.entityType, before),
+    auditLabel(label)
+  );
+}
+
+/**
+ * Appends an entry for something that names its changes itself: settings,
+ * partners, prices, offers, documents, invoices, equipment. `key` is the
+ * German name of what changed, `before` and `after` are ready to read. Use
+ * the field "release" when something was released, sent or withdrawn, else
+ * "value". Writes nothing if nothing changed; never fails the request.
+ */
+export async function recordChanges(
+  actor: Actor,
+  target: AuditTarget,
+  action: AuditAction,
+  field: NamedAuditField,
+  changes: readonly { key: string; before: unknown; after: unknown }[],
+  /** Name of the entity, e.g. "Angebot 2027-004". */
+  label?: string | null
+): Promise<void> {
+  await writeEntry(
+    actor,
+    target,
+    action,
+    namedChanges(field, changes),
     auditLabel(label)
   );
 }

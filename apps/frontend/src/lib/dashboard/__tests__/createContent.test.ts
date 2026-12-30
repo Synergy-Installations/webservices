@@ -58,9 +58,8 @@ vi.mock("../../../app/[locale]/api/dashboard/_stepAssignments", () => ({
   sendStepAssignmentMails: async () => {},
 }));
 vi.mock("../../../app/[locale]/api/dashboard/_auth", async () => {
-  const { deriveAccess } = await import(
-    "@com.synergy/frontend-backend-dashboard/access"
-  );
+  const { deriveAccess } =
+    await import("@com.synergy/frontend-backend-dashboard/access");
   return {
     getAccessContextForUserId: async (userId: string) =>
       deriveAccess({

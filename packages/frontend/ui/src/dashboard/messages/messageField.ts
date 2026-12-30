@@ -75,9 +75,7 @@ export function attemptFor(
     draft.text,
     ...draft.files.map((file) => file.filePath),
   ]);
-  return previous?.content === content
-    ? previous
-    : { id: createId(), content };
+  return previous?.content === content ? previous : { id: createId(), content };
 }
 
 /** 32 random hex digits. Not `randomUUID`: that needs https. */

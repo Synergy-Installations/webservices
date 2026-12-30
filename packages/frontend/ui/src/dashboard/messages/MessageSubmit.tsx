@@ -179,8 +179,11 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
       <div
         className="flex min-h-0 w-full flex-1 flex-col self-start overflow-y-auto bg-gray-50 px-3 py-3 sm:px-4"
         ref={scrollRef}
-        onScroll={({ currentTarget: { scrollHeight, scrollTop, clientHeight } }) => {
-          isAtEnd.current = scrollHeight - scrollTop - clientHeight < NEAR_END_PX;
+        onScroll={({
+          currentTarget: { scrollHeight, scrollTop, clientHeight },
+        }) => {
+          isAtEnd.current =
+            scrollHeight - scrollTop - clientHeight < NEAR_END_PX;
         }}
       >
         {isGetMessagesLoading ? (

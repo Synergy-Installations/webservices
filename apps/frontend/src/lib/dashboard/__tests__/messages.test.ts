@@ -129,9 +129,8 @@ vi.mock("../../../app/[locale]/api/dashboard/_memberAccounts", () => ({
 }));
 vi.mock("../../../app/[locale]/api/dashboard/_stepAssignments", () => ({}));
 vi.mock("../../../app/[locale]/api/dashboard/_auth", async () => {
-  const { canReadContent, deriveAccess } = await import(
-    "@com.synergy/frontend-backend-dashboard/access"
-  );
+  const { canReadContent, deriveAccess } =
+    await import("@com.synergy/frontend-backend-dashboard/access");
   const getAccessContextForUserId = async (userId: string) =>
     deriveAccess({
       userId,
@@ -251,7 +250,8 @@ describe("taking back", () => {
 });
 
 describe("unread", () => {
-  const unread = async () => (await (await countUnread(request("GET"))).json()).data;
+  const unread = async () =>
+    (await (await countUnread(request("GET"))).json()).data;
   const from = (count: number, fields: object) =>
     Array.from({ length: count }, () => ({
       submitId: SUBMIT,

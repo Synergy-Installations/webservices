@@ -62,7 +62,7 @@ export const CreateContentForm = ({
       name: "Alle bei dieser Anfrage",
       hint: isCustomer
         ? "Alle, die an Ihrer Anfrage arbeiten."
-        : "Auch der Kunde und alle, die dabei sind.",
+        : "Auch der Kunde und alle Subfirmen, die dabei sind.",
     },
   ];
 

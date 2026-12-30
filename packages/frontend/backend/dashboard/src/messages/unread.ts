@@ -52,10 +52,7 @@ export function countUnread(
   readable: ReadonlySet<string> | null
 ): UnreadBySubmit {
   const readAt = new Map(
-    reads.map((read) => [
-      String(read.placeId),
-      new Date(read.readAt).getTime(),
-    ])
+    reads.map((read) => [String(read.placeId), new Date(read.readAt).getTime()])
   );
   const result: UnreadBySubmit = {};
   for (const message of messages) {

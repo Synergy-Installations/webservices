@@ -48,7 +48,9 @@ export async function openPlaceForRead(
   req: NextRequest,
   submitId: string,
   place: MessagePlace
-): Promise<{ submit: SubmitAccessShape; userId: string } | { error: Response }> {
+): Promise<
+  { submit: SubmitAccessShape; userId: string } | { error: Response }
+> {
   const placeId = placeIdOf(place);
   if (!toObjectIdString(submitId) || !toObjectIdString(placeId)) {
     return { error: notFound() };

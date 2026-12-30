@@ -101,6 +101,8 @@ Rechts oben auf das Menü neben deinem Bild → „Einstellungen“. Das sehen n
 - **„Montagekalender“:** Arbeitstage, Dauer je Anlagengröße, Vorlauf und Betriebsurlaub. Bestehende Termine ändern sich dadurch nicht.
 - **„Firmendaten“:** Was im Kopf und in der Fußzeile von PDFs steht.
 
+Rechte für Mitarbeiter vergibst du unter „Teams & Anträge“ → „Benutzer & Rechte“. Bei „Vorlage“ wählst du „Geschäftsführung“, „Büro“, „Monteur“ oder „Subfirma“, siehst, was sich ändert, und klickst auf „Übernehmen“. Danach kannst du jeden Haken noch ändern. Einkaufspreise sieht nur, wer „Angebote und Preise“ oder das Recht zum Freigeben hat.
+
 Jede Änderung steht im „Änderungsprotokoll“.
 
 ## Was noch nicht geht

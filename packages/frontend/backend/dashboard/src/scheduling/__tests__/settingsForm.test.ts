@@ -4,11 +4,11 @@ vi.mock("@com.synergy/frontend-backend-dashboard/settings", () => ({
   default: {},
 }));
 import { DEFAULT_MONTAGE_CONFIG } from "../config";
+import { isDayKey } from "../../platform/inputs";
 import {
   daysBetween,
   describeDurationRules,
   groupDays,
-  isDayKey,
   montageSettingsChanges,
   parseMontageSettings,
 } from "../settingsForm";

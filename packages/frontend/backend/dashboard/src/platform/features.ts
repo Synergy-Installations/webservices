@@ -6,6 +6,7 @@
  * Ask on the server with `isFeatureOn` / `featureConfig` (featureStore.ts)
  * or `requireFeature` (routes), in the dashboard with `useFeatures`.
  */
+import { isObject, readNumber } from "./inputs";
 import { AccessContext, hasAnyRight, STAFF_RIGHTS } from "../auth/access";
 import { CALENDAR_FEATURES } from "./features/calendar";
 import { CLOSING_FEATURES } from "./features/closing";
@@ -80,9 +81,6 @@ export interface FeatureState {
 }
 
 export type FeatureStates = Record<FeatureKey, FeatureState>;
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** A stored value that no longer fits falls back to the standard. */
 function readField(field: FeatureField, value: unknown): FieldValue {
@@ -203,14 +201,6 @@ export interface StoredFeature {
   config: Record<string, FieldValue>;
 }
 
-/** „7“, „7,5“ or 7. */
-function readNumber(value: unknown): number | null {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value !== "string") return null;
-  const text = value.trim().replace(",", ".");
-  return /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : null;
-}
-
 const formatNumber = (value: number) =>
   String(value)
     .replace(".", ",")
@@ -261,9 +251,7 @@ export type FeatureErrors = Record<string, string>;
  * group count, and only fields they have; anything else is refused, so a
  * typing error in code shows up at once.
  */
-export function parseFeatureGroup(
-  body: unknown
-):
+export function parseFeatureGroup(body: unknown):
   | {
       group: FeatureGroupKey;
       values: Partial<Record<FeatureKey, StoredFeature>>;

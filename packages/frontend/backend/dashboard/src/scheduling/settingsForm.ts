@@ -3,6 +3,7 @@
  * checks and what changed. Pure, for the server and the form. Changes only
  * count for new bookings; what is booked stays as it is.
  */
+import { formatDay, isDayKey, isObject, readNumber } from "../platform/inputs";
 import type { MontageConfig } from "./config";
 
 export type MontageSettingsErrors = Partial<
@@ -50,28 +51,6 @@ export const WEEKDAY_NAMES = [
   "Sa",
   "So",
 ] as const;
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** 3, „3“ or „3,5“; null if it is no number. */
-function readNumber(value: unknown): number | null {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  if (typeof value !== "string") return null;
-  const text = value.trim().replace(",", ".");
-  return /^\d+(\.\d+)?$/.test(text) ? Number(text) : null;
-}
-
-/** "YYYY-MM-DD" and a real day, unlike 2027-02-30. */
-export function isDayKey(value: unknown): value is string {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false;
-  }
-  const date = new Date(`${value}T00:00:00Z`);
-  return (
-    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
-  );
-}
 
 function parseDurationRules(
   value: unknown
@@ -223,10 +202,6 @@ export function groupDays(
   }
   return periods;
 }
-
-/** „24.12.2026“ */
-export const formatDay = (day: string): string =>
-  day.split("-").reverse().join(".");
 
 /** „24.12.2026“ or „24.12.2026 bis 06.01.2027“ */
 export const formatPeriod = ({ from, to }: { from: string; to: string }) =>

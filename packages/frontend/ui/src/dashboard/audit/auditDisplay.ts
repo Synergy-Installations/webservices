@@ -2,6 +2,7 @@
  * Texts for the Änderungsprotokoll page (/dashboard/protokoll): turns the
  * entries of GET /api/dashboard/admin/auditLog into German labels.
  */
+import { ACCESS_RIGHT_LABELS } from "@com.synergy/frontend-backend-dashboard/access";
 
 export interface AuditChangeView {
   field: string;
@@ -82,15 +83,6 @@ function readableValue(value: unknown): string {
   if (typeof value === "string") return value || EMPTY;
   return JSON.stringify(value);
 }
-
-/** Same wording as the user management (Teams & Anträge). */
-const ACCESS_RIGHT_LABELS: Record<string, string> = {
-  "all:*": "Administrator (alles)",
-  "montage:*": "Montagekalender verwalten",
-  "all:submits": "Alle Anfragen lesen",
-  "all:status": "Anfrage-Status ändern",
-  "submit:*": "Projekte anlegen",
-};
 
 /** Same wording as "Mitglieder & Rechte". */
 const MEMBER_RIGHT_LABELS: Record<string, string> = {

@@ -4,6 +4,8 @@
  * the office fills it in on the settings page (companyStore.ts).
  */
 
+import { isEmail, isObject, isWebAddress, readText } from "./inputs";
+
 export const COMPANY_FIELDS = {
   name: { label: "Name der Firma", maxLength: 120 },
   street: { label: "Straße und Hausnummer", maxLength: 120 },
@@ -45,9 +47,6 @@ export const COMPANY_LOGOS = [
 export const isCompanyLogo = (path: string): boolean =>
   COMPANY_LOGOS.some((logo) => logo.path === path);
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const WEB = /^(https?:\/\/)?[a-z0-9äöüß-]+(\.[a-z0-9äöüß-]+)+(\/\S*)?$/i;
-
 /** Check digits of an IBAN (ISO 7064, modulo 97). */
 function isIban(iban: string): boolean {
   if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) return false;
@@ -82,15 +81,11 @@ export function readCompany(stored: unknown): Company {
 export function parseCompany(
   body: unknown
 ): { value: Company } | { errors: CompanyErrors } {
-  const input = (body && typeof body === "object" ? body : {}) as Record<
-    string,
-    unknown
-  >;
+  const input = isObject(body) ? body : {};
   const value = { ...EMPTY_COMPANY };
   const errors: CompanyErrors = {};
   for (const field of FIELD_NAMES) {
-    const raw = input[field];
-    const text = typeof raw === "string" ? raw.replace(/\s+/g, " ").trim() : "";
+    const text = readText(input[field]).replace(/\s+/g, " ");
     if (text.length > COMPANY_FIELDS[field].maxLength) {
       errors[field] =
         `Bitte höchstens ${COMPANY_FIELDS[field].maxLength} Zeichen.`;
@@ -101,10 +96,10 @@ export function parseCompany(
   value.bic = value.bic.replace(/\s/g, "").toUpperCase();
   value.uid = value.uid.replace(/\s/g, "").toUpperCase();
 
-  if (value.email && !EMAIL.test(value.email)) {
+  if (value.email && !isEmail(value.email)) {
     errors.email = "Das ist keine richtige E-Mail-Adresse.";
   }
-  if (value.web && !WEB.test(value.web)) {
+  if (value.web && !isWebAddress(value.web)) {
     errors.web = "Das ist keine richtige Internetadresse.";
   }
   if (value.uid && !/^[A-Z]{2}[A-Z0-9]{8,12}$/.test(value.uid)) {

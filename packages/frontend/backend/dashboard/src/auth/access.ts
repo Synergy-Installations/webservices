@@ -4,7 +4,7 @@
  * Clerk is the identity provider only (who is logged in). *What* a user may do
  * lives in MongoDB on the `User` document:
  *   - `accessRights`  — the existing string vocabulary ("all:*", "submit:*",
- *                       "montage:*", "all:submits", "all:status", …)
+ *                       "montage:*", "offer:*", "all:submits", …)
  *   - `montageTeamId` — set once an admin approved the user as member of a
  *                       Montageteam (→ role "monteur")
  *
@@ -33,7 +33,21 @@ export const KNOWN_ACCESS_RIGHTS = [
   "all:status",
   "submit:*",
   "montage:*",
+  "offer:*",
+  "offer:release",
 ] as const;
+export type KnownAccessRight = (typeof KNOWN_ACCESS_RIGHTS)[number];
+
+/** Names of the rights in the user management and the Änderungsprotokoll. */
+export const ACCESS_RIGHT_LABELS: Record<KnownAccessRight, string> = {
+  "all:*": "Administrator (alles)",
+  "montage:*": "Montagekalender verwalten",
+  "all:submits": "Alle Anfragen lesen",
+  "all:status": "Anfrage-Status ändern",
+  "submit:*": "Projekte anlegen",
+  "offer:*": "Angebote und Preise",
+  "offer:release": "Angebote und Unterlagen freigeben",
+};
 
 export interface AccessContext {
   /** Clerk user id. */
@@ -140,6 +154,33 @@ export function canCreateProjects(
   ctx: Pick<AccessContext, "accessRights">
 ): boolean {
   return hasAnyRight(ctx.accessRights, PROJECT_CREATOR_RIGHTS);
+}
+
+/**
+ * May see purchase prices, markups, margins and offers that are not sent
+ * yet: the office with "offer:*" or "offer:release". Never
+ * customers, Monteure or guests — an answer to them must not even contain
+ * these numbers.
+ */
+export function canSeePrices(
+  ctx: Pick<AccessContext, "accessRights">
+): boolean {
+  return hasAnyRight(ctx.accessRights, ["all:*", "offer:*", "offer:release"]);
+}
+
+/** May write offers, prices, partners and articles. */
+export function canManageOffers(
+  ctx: Pick<AccessContext, "accessRights">
+): boolean {
+  return hasAnyRight(ctx.accessRights, ["all:*", "offer:*"]);
+}
+
+/**
+ * May release an offer, document or invoice (platform/release.ts). A right of
+ * its own: "Angebote und Preise" alone does not include it.
+ */
+export function canRelease(ctx: Pick<AccessContext, "accessRights">): boolean {
+  return hasAnyRight(ctx.accessRights, ["all:*", "offer:release"]);
 }
 
 /** May see /dashboard/montagekalender at all (admin or Monteur). */

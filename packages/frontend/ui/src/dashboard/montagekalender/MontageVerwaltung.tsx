@@ -23,16 +23,9 @@ import {
   useCapabilityCatalog,
   useCapabilityLabel,
 } from "../../shared/montage/TeamAssignmentList";
+import { UserRights } from "./UserRights";
 
 type Tab = "antraege" | "teams" | "benutzer";
-
-const RIGHT_LABELS: Record<string, string> = {
-  "all:*": "Administrator (alles)",
-  "montage:*": "Montagekalender verwalten",
-  "all:submits": "Alle Anfragen lesen",
-  "all:status": "Anfrage-Status ändern",
-  "submit:*": "Projekte anlegen",
-};
 
 /**
  * /dashboard/montagekalender/verwaltung — admin area for Montageteams:
@@ -678,46 +671,7 @@ function UsersTab() {
   );
 }
 
-const RIGHT_ERRORS: Record<string, string> = {
-  LAST_ADMIN:
-    "Mindestens ein Administrator muss bleiben – zuerst jemand anderem Admin-Rechte geben.",
-  UNKNOWN_RIGHT: "Dieses Recht ist unbekannt.",
-  Forbidden: "Dafür fehlen Ihnen die Rechte.",
-};
-
 function UserRightsRow({ user, isSelf }: { user: AdminUser; isSelf: boolean }) {
-  const [updateUser, { isLoading }] = useUpdateAdminUserMutation();
-  const [error, setError] = useState<string | null>(null);
-  const legacyRights = user.accessRights.filter((r) => !(r in RIGHT_LABELS));
-
-  const save = async (next: string[]) => {
-    setError(null);
-    if (
-      isSelf &&
-      user.accessRights.includes("all:*") &&
-      !next.includes("all:*") &&
-      !window.confirm(
-        "Sich selbst die Admin-Rechte entziehen? Sie verlieren sofort den Zugriff auf diese Seite."
-      )
-    )
-      return;
-    const res: any = await updateUser({ id: user._id, accessRights: next });
-    if (res?.error) {
-      const code = res.error?.data?.error;
-      setError(
-        RIGHT_ERRORS[code] ??
-          `Speichern fehlgeschlagen (${res.error?.status ?? "?"}${code ? ` · ${code}` : ""}).`
-      );
-    }
-  };
-
-  const toggle = (right: string, on: boolean) =>
-    save(
-      on
-        ? [...user.accessRights, right]
-        : user.accessRights.filter((r) => r !== right)
-    );
-
   return (
     <div className="rounded-xl border border-synergy-light-grey bg-white p-3">
       <p className="font-medium">
@@ -732,42 +686,7 @@ function UserRightsRow({ user, isSelf }: { user: AdminUser; isSelf: boolean }) {
           </span>
         )}
       </p>
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-        {Object.entries(RIGHT_LABELS).map(([right, label]) => (
-          <label key={right} className="flex items-center gap-1">
-            <input
-              type="checkbox"
-              disabled={isLoading}
-              checked={user.accessRights.includes(right)}
-              onChange={(e) => toggle(right, e.target.checked)}
-            />
-            {label}
-          </label>
-        ))}
-      </div>
-      {legacyRights.length > 0 && (
-        <div className="mt-2 flex flex-wrap items-center gap-1 text-xs text-gray-500">
-          Weitere Rechte:
-          {legacyRights.map((r) => (
-            <span
-              key={r}
-              className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 font-mono"
-            >
-              {r}
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={() => toggle(r, false)}
-                aria-label={`${r} entfernen`}
-                className="text-gray-400 hover:text-red-600"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
-      {error && <p className="mt-1 text-red-600">{error}</p>}
+      <UserRights user={user} isSelf={isSelf} />
     </div>
   );
 }

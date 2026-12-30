@@ -3,8 +3,8 @@ import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { isValidObjectId } from "mongoose";
 import { scheduleSubmit } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { sendPlacedMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
-import { sendMontageBookingEmails } from "../../../_email/montageBookingEmail";
 import { limitReached } from "../../../../../../lib/publicForms/responses";
 
 /** The funnel books right after creating the Submit; allow some slack. */
@@ -70,7 +70,7 @@ export async function POST(
       bookedBy: "customer",
       enforceBookingWindow: true,
     });
-    await sendMontageBookingEmails(String(result.bookingId), "booked", {
+    await sendPlacedMails(result, {
       // Typed by a visitor whose e-mail address nobody has checked yet.
       hideAddressFromCustomer: true,
     });

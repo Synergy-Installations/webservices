@@ -98,9 +98,11 @@ export function durationOptions(
 ): DurationOption[] {
   // Several roofs: the one with the most work counts, not their sum.
   const roof = facts.roofTypes
+    .filter(Boolean)
     .map((type) => ({
       label: ROOF_TYPES.find((entry) => entry.type === type)?.label ?? type,
-      days: surcharges.roofTypes.find((entry) => entry.type === type)?.days ?? 0,
+      days:
+        surcharges.roofTypes.find((entry) => entry.type === type)?.days ?? 0,
     }))
     .sort((a, b) => b.days - a.days)[0];
   const options: DurationOption[] = [
@@ -162,7 +164,9 @@ export const durationParts = (
   chosen?: readonly WorkFactor[] | null
 ): DurationPart[] =>
   options
-    .filter(({ factor, isFound }) => (chosen ? chosen.includes(factor) : isFound))
+    .filter(({ factor, isFound }) =>
+      chosen ? chosen.includes(factor) : isFound
+    )
     .map(({ factor, label, days }) => ({ factor, label, days }));
 
 const sumOf = (parts: readonly DurationPart[]): number =>

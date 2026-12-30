@@ -41,11 +41,13 @@ import {
 import { findAvailableStartDates } from "../../scheduling/availability";
 import { confirmHold } from "../confirmHold";
 import { listEquipment, setBookingEquipment } from "../equipment";
+import { defaultReservationEnd, reminderDay } from "../reservationDays";
+import { tendReservations } from "../reservations";
 import {
-  defaultReservationEnd,
-  reminderDay,
-  tendReservations,
-} from "../reservations";
+  answerForTeam,
+  findSubstitutes,
+  substituteTeams,
+} from "../teamResponse";
 import { useMemoryDb } from "./memoryDb";
 
 const db = useMemoryDb([
@@ -66,8 +68,7 @@ const [EVA, MAX, IDA] = [id(), id(), id()];
 /** Monday; 2027-02-01 is a Monday as well, no holiday around it. */
 const TODAY = new Date("2027-01-11T09:00:00+01:00");
 const START = "2027-02-01";
-const at = (day: string, time = "09:00") =>
-  new Date(`${day}T${time}:00+01:00`);
+const at = (day: string, time = "09:00") => new Date(`${day}T${time}:00+01:00`);
 
 const plan = (submitId: string, more: object = {}) => ({
   submitId,
@@ -295,7 +296,9 @@ describe("Erinnerung und Ablauf", () => {
 
   it("does not remind of a reservation shorter than that", () => {
     const createdAt = at("2027-01-11");
-    expect(reminderDay({ reservedUntil: "2027-01-13", createdAt }, 2)).toBeNull();
+    expect(
+      reminderDay({ reservedUntil: "2027-01-13", createdAt }, 2)
+    ).toBeNull();
     expect(reminderDay({ reservedUntil: "2027-01-14", createdAt }, 2)).toBe(
       "2027-01-12"
     );
@@ -341,11 +344,7 @@ describe("gleichzeitig", () => {
 
   it("gives the same days to one of many", async () => {
     expect(
-      await outcome([
-        reserve(EVA),
-        scheduleSubmit(plan(MAX)),
-        reserve(IDA),
-      ])
+      await outcome([reserve(EVA), scheduleSubmit(plan(MAX)), reserve(IDA)])
     ).toEqual(["SLOT_TAKEN", "SLOT_TAKEN", "ok"]);
     expect(daysOf(NORD)).toHaveLength(2);
     expect(db.all(Booking)).toHaveLength(1);
@@ -501,6 +500,64 @@ describe("Montageteam bestätigt", () => {
       toTeamId: SUED,
     });
     expect(await responses()).toEqual([[SUED, "pending"]]);
+  });
+});
+
+describe("Antwort des Teams", () => {
+  const answer = (accepted: boolean, teamId = NORD) => ({
+    teamId,
+    accepted,
+    reason: "Urlaub",
+    byUserId: "user_1",
+  });
+
+  it("is stored and changes nothing else, also for a no", async () => {
+    on.add("teamConfirmation");
+    const { bookingId } = await scheduleSubmit(plan(EVA));
+    await answerForTeam(String(bookingId), answer(false));
+    const booking = await getSubmitBooking(EVA);
+    expect(booking.teamResponses).toMatchObject([
+      { status: "declined", reason: "Urlaub", respondedBy: "user_1" },
+    ]);
+    expect(booking).toMatchObject({ status: "confirmed", startDate: START });
+    expect(daysOf(NORD)).toHaveLength(2);
+    await answerForTeam(String(bookingId), answer(true));
+    const [response] = (await getSubmitBooking(EVA)).teamResponses;
+    expect(response).toMatchObject({ status: "accepted" });
+    expect(response.reason).toBeUndefined();
+    expect(
+      await code(answerForTeam(String(bookingId), answer(true, SUED)))
+    ).toBe("TEAM_NOT_FOUND");
+  });
+
+  it("offers teams that are free on the same days", async () => {
+    const { bookingId } = await scheduleSubmit(plan(EVA));
+    const names = async () =>
+      (await findSubstitutes(String(bookingId), NORD)).map((team) => team.name);
+    expect(await names()).toEqual(["Team Süd"]);
+    await createBlock({ teamId: SUED, from: "2027-02-02", to: "2027-02-02" });
+    expect(await names()).toEqual([]);
+  });
+
+  it("puts teams that can do everything first", () => {
+    const teams = [
+      { _id: "a", name: "A", color: "", capabilities: ["x"] },
+      { _id: "b", name: "B", color: "", capabilities: ["x", "y"] },
+    ];
+    const found = substituteTeams({
+      teams,
+      days: [START],
+      busy: new Set(),
+      capabilities: [
+        { key: "x", label: "Paneele" },
+        { key: "y", label: "Speicher" },
+      ],
+      notTeamIds: [],
+    });
+    expect(found.map((team) => [team.name, team.lacks])).toEqual([
+      ["B", []],
+      ["A", ["Speicher"]],
+    ]);
   });
 });
 

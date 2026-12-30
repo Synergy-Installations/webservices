@@ -7,7 +7,50 @@ import type {
   TeamAssignment,
 } from "../../../scheduling/capabilities";
 
+import type { EquipmentEntry } from "../../../calendar/equipmentList";
+import type { SubstituteTeam } from "../../../calendar/teamResponse";
+import type { DurationOption, WorkFactor } from "../../../scheduling/duration";
+
 export type { PublicTeam, Requirements, TeamAssignment };
+
+/** What the office or a Montageteam plans (see montage/_bookings.ts). */
+export interface PlanInput {
+  submitId: string;
+  startDate: string;
+  teamIds?: string[];
+  preferredTeamId?: string | null;
+  /** Only reserved, until the end of this day. */
+  reservedUntil?: string;
+  workFactors?: WorkFactor[];
+  fixedDays?: number | null;
+  equipmentIds?: string[];
+  informCustomer?: boolean;
+}
+
+/** `mailsFailed`: it is booked, but somebody did not get the mail. */
+type BookedAnswer = {
+  success: boolean;
+  data?: { bookingId: string; mailsFailed?: boolean };
+};
+
+/** The duration as planned, and what the office may change about it. */
+export interface PlannedDuration {
+  days: number;
+  /** How it comes about, one line each. */
+  lines: string[];
+  /** Null: „Dauer nach Aufwand“ is off. */
+  options: DurationOption[] | null;
+  factors: WorkFactor[];
+  fixedDays: number | null;
+}
+
+const PLANNED = [
+  { type: "Calendar", id: "LIST" },
+  { type: "Bookings", id: "LIST" },
+  { type: "Equipment", id: "TAKEN" },
+] as const;
+// Booking twice is worse than an error: never send it again by itself.
+const once = { maxRetries: 0 };
 
 export interface AvailableSlot {
   startDate: string;
@@ -33,6 +76,10 @@ export interface ExistingBooking {
   teamIds: string[];
   teamCount: number;
   status: string;
+  reservedUntil?: string;
+  reservationExpiresAt?: string;
+  equipmentIds?: string[];
+  informCustomer?: boolean;
   customerName?: string;
   address?: string;
   kWp?: number;
@@ -54,6 +101,10 @@ type AvailabilityResponse = {
     capableTeams: PublicTeam[];
     slots: AvailableSlot[];
     existingBooking: ExistingBooking | null;
+    isPowerMissing: boolean;
+    duration: PlannedDuration;
+    /** Standard length of a reservation, in days. */
+    holdDays: number;
     earliestStart: string;
     leadTimeWeeks: number;
   };
@@ -75,7 +126,13 @@ export const bookingApi = api.injectEndpoints({
   endpoints: (build) => ({
     /** Read-only booking of one Submit — for customers, members and admins. */
     getSubmitBooking: build.query<
-      { success: boolean; data: ExistingBooking | null; canBook?: boolean },
+      {
+        success: boolean;
+        data: ExistingBooking | null;
+        canBook?: boolean;
+        /** A Monteur may reserve it for the own team. */
+        canReserve?: boolean;
+      },
       string
     >({
       query: (submitId) => ({ url: `dashboard/submits/${submitId}/booking` }),
@@ -122,76 +179,161 @@ export const bookingApi = api.injectEndpoints({
         submitId: string;
         teamIds?: string[];
         preferredTeamId?: string | null;
+        workFactors?: WorkFactor[];
+        /** "" for: by the rules; undefined for: as booked. */
+        fixedDays?: number | "";
       }
     >({
-      query: ({ submitId, teamIds, preferredTeamId }) => ({
+      extraOptions: { maxRetries: 1 },
+      query: ({
+        submitId,
+        teamIds,
+        preferredTeamId,
+        workFactors,
+        fixedDays,
+      }) => ({
         url: "dashboard/montage/availability",
         params: {
           submitId,
           ...(preferredTeamId ? { preferredTeamId } : {}),
           // Explicit Montagefirma(s); omitted = automatic choice.
           ...(teamIds?.length ? { teamIds: teamIds.join(",") } : {}),
+          ...(workFactors ? { workFactors: workFactors.join(",") } : {}),
+          ...(fixedDays !== undefined ? { fixedDays } : {}),
         },
       }),
     }),
-    scheduleBooking: build.mutation<
-      any,
-      {
-        submitId: string;
-        startDate: string;
-        teamIds?: string[];
-        preferredTeamId?: string | null;
-      }
-    >({
+    scheduleBooking: build.mutation<BookedAnswer, PlanInput>({
+      extraOptions: once,
       query: (body) => ({
         url: "dashboard/montage/bookings/schedule",
         method: "POST",
         body,
       }),
-      invalidatesTags: [
-        { type: "Calendar", id: "LIST" },
-        { type: "Bookings", id: "LIST" },
-      ],
+      invalidatesTags: PLANNED,
     }),
-    rescheduleBooking: build.mutation<
-      any,
-      {
-        submitId: string;
-        startDate: string;
-        teamIds?: string[];
-        preferredTeamId?: string | null;
-      }
-    >({
+    rescheduleBooking: build.mutation<BookedAnswer, PlanInput>({
+      extraOptions: once,
       query: (body) => ({
         url: "dashboard/montage/bookings/reschedule",
         method: "POST",
         body,
       }),
-      invalidatesTags: [
-        { type: "Calendar", id: "LIST" },
-        { type: "Bookings", id: "LIST" },
-      ],
+      invalidatesTags: PLANNED,
     }),
-    cancelBooking: build.mutation<any, string>({
-      query: (id) => ({
+    cancelBooking: build.mutation<
+      BookedAnswer,
+      { id: string; informCustomer: boolean }
+    >({
+      extraOptions: once,
+      query: ({ id, informCustomer }) => ({
         url: `dashboard/montage/bookings/${id}/cancel`,
         method: "POST",
+        body: { informCustomer },
       }),
-      invalidatesTags: [
-        { type: "Calendar", id: "LIST" },
-        { type: "Bookings", id: "LIST" },
-      ],
+      invalidatesTags: PLANNED,
+    }),
+    /** „Termin fix machen“ */
+    confirmReservation: build.mutation<BookedAnswer, string>({
+      extraOptions: once,
+      query: (id) => ({
+        url: `dashboard/montage/bookings/${id}/confirm`,
+        method: "POST",
+      }),
+      invalidatesTags: PLANNED,
     }),
     reassignBooking: build.mutation<
-      any,
+      BookedAnswer,
       { id: string; fromTeamId: string; toTeamId: string }
     >({
+      extraOptions: once,
       query: ({ id, ...body }) => ({
         url: `dashboard/montage/bookings/${id}`,
         method: "PATCH",
         body,
       }),
-      invalidatesTags: [{ type: "Calendar", id: "LIST" }],
+      invalidatesTags: PLANNED,
+    }),
+    /** „Bitte bestätigen“; `teamId` only from the office. */
+    answerBooking: build.mutation<
+      BookedAnswer,
+      { id: string; teamId?: string; accepted: boolean; reason?: string }
+    >({
+      extraOptions: once,
+      query: ({ id, ...body }) => ({
+        url: `dashboard/montage/bookings/${id}/response`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: PLANNED,
+    }),
+    /** Teams that are free on the days of a team that said no. */
+    getSubstitutes: build.query<
+      { success: boolean; data: SubstituteTeam[] },
+      { id: string; teamId: string }
+    >({
+      extraOptions: { maxRetries: 1 },
+      query: ({ id, teamId }) => ({
+        url: `dashboard/montage/bookings/${id}/response`,
+        params: { teamId },
+      }),
+      providesTags: [{ type: "Bookings", id: "LIST" }],
+    }),
+    /** Geräte; with `days` also what is taken by others on them. */
+    getEquipment: build.query<
+      { success: boolean; data: EquipmentEntry[] },
+      { days?: string[]; submitId?: string } | void
+    >({
+      extraOptions: { maxRetries: 1 },
+      query: (asked) => ({
+        url: "dashboard/montage/equipment",
+        params: asked
+          ? {
+              ...(asked.days?.length ? { days: asked.days.join(",") } : {}),
+              ...(asked.submitId ? { submitId: asked.submitId } : {}),
+            }
+          : {},
+      }),
+      providesTags: [
+        { type: "Equipment", id: "LIST" },
+        { type: "Equipment", id: "TAKEN" },
+      ],
+    }),
+    addEquipment: build.mutation<unknown, { name: string; color: string }>({
+      extraOptions: once,
+      query: (body) => ({
+        url: "dashboard/montage/equipment",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [{ type: "Equipment", id: "LIST" }],
+    }),
+    updateEquipment: build.mutation<
+      unknown,
+      { id: string; name?: string; color?: string; active?: boolean }
+    >({
+      extraOptions: once,
+      query: ({ id, ...body }) => ({
+        url: `dashboard/montage/equipment/${id}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: [
+        { type: "Equipment", id: "LIST" },
+        { type: "Calendar", id: "LIST" },
+      ],
+    }),
+    setBookingEquipment: build.mutation<
+      unknown,
+      { id: string; equipmentIds: string[] }
+    >({
+      extraOptions: once,
+      query: ({ id, equipmentIds }) => ({
+        url: `dashboard/montage/bookings/${id}`,
+        method: "PATCH",
+        body: { equipmentIds },
+      }),
+      invalidatesTags: PLANNED,
     }),
     createBlock: build.mutation<
       any,
@@ -223,7 +365,14 @@ export const {
   useScheduleBookingMutation,
   useRescheduleBookingMutation,
   useCancelBookingMutation,
+  useConfirmReservationMutation,
   useReassignBookingMutation,
+  useAnswerBookingMutation,
+  useGetSubstitutesQuery,
+  useGetEquipmentQuery,
+  useAddEquipmentMutation,
+  useUpdateEquipmentMutation,
+  useSetBookingEquipmentMutation,
   useCreateBlockMutation,
   useDeleteBlockMutation,
 } = bookingApi;

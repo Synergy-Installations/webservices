@@ -1,50 +1,30 @@
 import { NextRequest } from "next/server";
-import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
-import { scheduleSubmit } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import {
-  parseTeamId,
-  parseTeamIds,
-} from "@com.synergy/frontend-backend-dashboard/montageAvailability";
-import { requireMontageAdmin, json } from "../../_auth";
-import { sendMontageBookingEmails } from "../../../../_email/montageBookingEmail";
+  reserveSubmit,
+  scheduleSubmit,
+} from "@com.synergy/frontend-backend-dashboard/montageBooking";
+import { sendPlacedMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
+import { readJsonBody } from "../../../_submitWrite";
+import { requireMontageViewer } from "../../_auth";
+import { booked, bookingFailed, readPlan } from "../../_bookings";
 
 /**
- * Admin one-shot: schedule an existing Submit onto a team/start day
- * (hold → confirm server-side). A scheduling conflict maps to HTTP 409 so the
- * client can re-fetch availability and re-pick.
+ * Plans an Anfrage: fixed, or with `reservedUntil` reserved until that day
+ * (also by a Monteur for the own team, see readPlan). A conflict maps to HTTP
+ * 409 so the client can re-fetch availability and re-pick.
  */
 export async function POST(req: NextRequest) {
-  const gate = await requireMontageAdmin(req);
+  const gate = await requireMontageViewer(req);
   if ("error" in gate) return gate.error;
-  await dbConnect();
-
+  const plan = await readPlan(gate.ctx, await readJsonBody(req));
+  if ("error" in plan) return plan.error;
   try {
-    const { submitId, startDate, teamIds, preferredTeamId } = await req.json();
-    if (!submitId || !startDate) {
-      return json(
-        { success: false, error: "submitId and startDate required" },
-        400
-      );
-    }
-    const result = await scheduleSubmit({
-      submitId,
-      startDate,
-      // Optional explicit Montagefirma(s); otherwise teams are matched to the
-      // Submit's components automatically (optionally including a preferred team).
-      teamIds: parseTeamIds(teamIds),
-      preferredTeamId: parseTeamId(preferredTeamId),
-      createdBy: gate.admin.userId,
-      bookedBy: "admin",
-    });
-    await sendMontageBookingEmails(String(result.bookingId), "booked");
-    return json({ success: true, data: { bookingId: result.bookingId } }, 201);
-  } catch (error: any) {
-    if (error?.name === "ConflictError") {
-      return json({ success: false, error: error.code }, 409);
-    }
-    return json(
-      { success: false, error: String(error?.message ?? error) },
-      400
-    );
+    const { reservedUntil, ...wish } = plan;
+    const result = reservedUntil
+      ? await reserveSubmit({ ...wish, reservedUntil })
+      : await scheduleSubmit(wish);
+    return booked(result.bookingId, await sendPlacedMails(result));
+  } catch (error) {
+    return bookingFailed(error);
   }
 }

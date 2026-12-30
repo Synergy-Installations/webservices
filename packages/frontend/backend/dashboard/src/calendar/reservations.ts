@@ -10,36 +10,13 @@ import { endReservations } from "../scheduling/booking";
 import { activeBookings } from "../scheduling/bookingState";
 import { addDays, todayKey } from "../scheduling/dates";
 import { withTransaction } from "../scheduling/transaction";
+import { reminderDay } from "./reservationDays";
 import { BookingMailKind, sendBookingMails } from "./sendBookingMails";
 
 /** After that nobody needs to hear any more that a reservation ended. */
 const NOTICE_DAYS = 3;
 /** Per run, so that a request never waits for hundreds of mails. */
 const MAX_PER_RUN = 25;
-
-/**
- * The last day of a new reservation: `holdDays` from today, at the latest the
- * day before the Montage begins. Null if that is no longer possible.
- */
-export function defaultReservationEnd(
-  startDate: string,
-  holdDays: number,
-  now: Date = new Date()
-): string | null {
-  const today = todayKey(now);
-  if (startDate <= today) return null;
-  const end = addDays(today, holdDays);
-  return end < startDate ? end : addDays(startDate, -1);
-}
-
-/** The day the reminder goes out; null if the reservation is shorter. */
-export function reminderDay(
-  booking: { reservedUntil: string; createdAt: Date },
-  daysBefore: number
-): string | null {
-  const day = addDays(booking.reservedUntil, -daysBefore);
-  return day > todayKey(new Date(booking.createdAt)) ? day : null;
-}
 
 /** Marks reservations whose time is up as expired and frees their days. */
 export const releaseExpired = (now: Date = new Date()): Promise<string[]> =>

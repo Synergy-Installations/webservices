@@ -12,15 +12,22 @@ import {
   scheduleSubmit,
 } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import { parseTeamId } from "@com.synergy/frontend-backend-dashboard/montageAvailability";
+import { sendPlacedMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { activeBookings } from "@com.synergy/frontend-backend-dashboard/scheduling/bookingState";
 import { requireUser, getClerkEmailAddresses, json } from "../../../_auth";
 import { requireFeature } from "../../../_features";
-import { sendMontageBookingEmails } from "../../../../_email/montageBookingEmail";
+import {
+  booked,
+  bookingFailed,
+  mayReserveFor,
+} from "../../../montage/_bookings";
 
 /**
- * The confirmed Montagetermin of one Submit, readable by everyone who may read
+ * The confirmed or reserved Montagetermin of one Submit, readable by everyone who may read
  * the Submit (customer, members, admins). `canBook` tells the UI whether the
- * current user may book / re-book it themselves (see POST).
+ * current user may book / re-book it themselves (see POST), `canReserve` whether
+ * they may reserve it for their Montageteam.
  */
 export async function GET(
   req: NextRequest,
@@ -44,7 +51,7 @@ export async function GET(
 
   const booking = await Booking.findOne({
     inquiryId: params.id,
-    status: "confirmed",
+    ...activeBookings(),
   })
     .select({
       startDate: 1,
@@ -54,6 +61,8 @@ export async function GET(
       teamCount: 1,
       teamIds: 1,
       status: 1,
+      reservedUntil: 1,
+      reservationExpiresAt: 1,
       customerName: 1,
       address: 1,
       kWp: 1,
@@ -78,10 +87,18 @@ export async function GET(
     ctx.isMontageAdmin ||
     (mayBook && (!booking || booking.bookedBy === "customer"));
 
+  const canReserve =
+    !booking &&
+    !ctx.isMontageAdmin &&
+    !!ctx.montageTeamId &&
+    (await isFeatureOn("bookingHold")) &&
+    (await mayReserveFor(ctx, params.id));
+
   return json({
     success: true,
     data: booking ? { ...booking, teams } : null,
     canBook,
+    canReserve,
   });
 }
 
@@ -131,7 +148,7 @@ export async function POST(
 
   const existing = await Booking.findOne({
     inquiryId: params.id,
-    status: "confirmed",
+    ...activeBookings(),
   })
     .select({ bookedBy: 1 })
     .lean<any>();
@@ -152,18 +169,8 @@ export async function POST(
     const result = existing
       ? await rescheduleSubmit(input)
       : await scheduleSubmit(input);
-    await sendMontageBookingEmails(
-      String(result.bookingId),
-      existing ? "rescheduled" : "booked"
-    );
-    return json({ success: true, data: { bookingId: result.bookingId } }, 201);
-  } catch (error: any) {
-    if (error?.name === "ConflictError") {
-      return json({ success: false, error: error.code }, 409);
-    }
-    return json(
-      { success: false, error: String(error?.message ?? error) },
-      400
-    );
+    return booked(result.bookingId, await sendPlacedMails(result));
+  } catch (error) {
+    return bookingFailed(error);
   }
 }

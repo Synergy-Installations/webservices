@@ -38,9 +38,10 @@ vi.mock(
 vi.mock("@com.synergy/frontend-backend-dashboard/montageBooking", () => ({
   scheduleSubmit: schedule,
 }));
-vi.mock("../../../app/[locale]/api/_email/montageBookingEmail", () => ({
-  sendMontageBookingEmails: async () => undefined,
-}));
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails",
+  () => ({ sendPlacedMails: async () => ({ sent: 0, failed: 0 }) })
+);
 vi.mock("../../../app/[locale]/api/dashboard/_auth", () => ({}));
 vi.mock("../../../app/[locale]/api/dashboard/_memberAccounts", () => ({}));
 vi.mock("../../../app/[locale]/api/dashboard/_currentStep", () => ({}));

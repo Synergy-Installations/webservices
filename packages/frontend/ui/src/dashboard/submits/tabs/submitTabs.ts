@@ -42,9 +42,7 @@ export const SUBMIT_TABS: readonly SubmitTab[] = [
     label: "Angebot",
     path: "/angebot",
     icon: ReceiptText,
-    // The customer only knows of „online annehmen“: without it the offer
-    // comes as a PDF.
-    features: ["offers", "offerAcceptOnline"],
+    features: ["offers"],
     allowed: (viewer) => viewer.canSeePrices || viewer.isCustomer,
   },
   {

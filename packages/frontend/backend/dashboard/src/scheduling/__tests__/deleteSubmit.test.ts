@@ -33,6 +33,8 @@ vi.mock("../../db/models/asset", () => model("asset"));
 vi.mock("../../db/models/invitation", () => model("invitation"));
 vi.mock("../../db/models/accessRequest", () => model("accessRequest"));
 vi.mock("../../db/models/billOfMaterials", () => model("billOfMaterials"));
+vi.mock("../../db/models/materialRequest", () => model("materialRequest"));
+vi.mock("../../db/models/offer", () => model("offer"));
 vi.mock("../../db/models/fileAccess", () => model("fileAccess"));
 vi.mock("../../db/models/messageRead", () => model("messageRead"));
 

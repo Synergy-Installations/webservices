@@ -1,0 +1,61 @@
+"use client";
+
+import {
+  Tax,
+  TAX_REASONS,
+} from "@com.synergy/frontend-backend-dashboard/platform/money";
+import { SelectField, TextField } from "./fields";
+
+const OWN = "own";
+
+/** 20 %, or 0 % with the reason that has to stand on the paper. */
+export const TaxFields = ({
+  tax,
+  error,
+  onChange,
+}: {
+  tax: Tax;
+  error?: string;
+  onChange: (tax: Tax) => void;
+}) => {
+  const known =
+    tax.rate === 0
+      ? Object.entries(TAX_REASONS).find(([, text]) => text === tax.reason)?.[0]
+      : undefined;
+  return (
+    <div className="grid gap-3">
+      <SelectField
+        label="Umsatzsteuer"
+        options={{
+          standard: "20 %",
+          reverseCharge: "0 %, Reverse Charge",
+          constructionWork: "0 %, Bauleistung (§ 19 Abs. 1a UStG)",
+          [OWN]: "0 %, anderer Grund",
+        }}
+        value={tax.rate === 20 ? "standard" : (known ?? OWN)}
+        error={tax.rate === 20 ? error : undefined}
+        onChange={(value) =>
+          onChange(
+            value === "standard"
+              ? { rate: 20 }
+              : {
+                  rate: 0,
+                  reason: TAX_REASONS[value as keyof typeof TAX_REASONS] ?? "",
+                }
+          )
+        }
+      />
+      {tax.rate === 0 && !known && (
+        <TextField
+          label="Grund, steht auf dem Angebot"
+          value={tax.reason}
+          maxLength={200}
+          error={error}
+          onChange={(reason) => onChange({ rate: 0, reason })}
+        />
+      )}
+    </div>
+  );
+};
+
+export default TaxFields;

@@ -16,7 +16,7 @@ Alles in „Anführungszeichen“ steht genau so am Bildschirm.
 
 - **Oben** steht immer, wie weit das Projekt ist, zum Beispiel „Schritt 3 von 11: Angebot“. Mit „Alle Anfragen“ ganz oben kommst du zurück.
 - **„Übersicht“** ist die erste Seite: was als Nächstes kommt, die Kontaktdaten zum Anklicken, der Montagetermin und das Wichtigste aus der Anfrage.
-- **Die Reiter daneben:** „Schritte“, „Nachrichten“, „Dokumente“, „Termin“ und „Personen“. Am Handy wischst du sie zur Seite.
+- **Die Reiter daneben:** „Schritte“, „Angebot“ (wenn eingeschaltet), „Nachrichten“, „Dokumente“, „Termin“ und „Personen“. Am Handy wischst du sie zur Seite.
 - **Alle Antworten aus dem Fragebogen:** „Übersicht“ → „Alle Angaben ansehen“. Zum Ändern klickst du dort auf „Bearbeiten“ (bei selbst eingetragenen Anfragen „Fragebogen bearbeiten“) und danach auf „Speichern“.
 - **Projekt umbenennen:** rechts oben „Mehr“ (am Handy die drei Punkte) → „Titel ändern“.
 - **Der Kunde** sieht statt der Nummer fünf Abschnitte: „Anfrage“, „Angebot“, „Planung“, „Montage“, „Abschluss“. Dazu steht bei ihm, ob er etwas tun muss und wie er euch erreicht.
@@ -89,13 +89,15 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 
 ## 8. Wer sieht was?
 
-|                                                | Kunde            | Subfirma         |
-| ---------------------------------------------- | ---------------- | ---------------- |
-| Andere Projekte                                | nein             | nein             |
-| Name, Adresse, Telefon, Fragebogen, Notiz      | ja               | ja               |
-| Aktueller Schritt und Montagetermin            | ja               | ja               |
-| Schritte mit Text, Chat und Dateien            | nur freigegebene | nur freigegebene |
-| Wer bei „Personen“ steht, mit E-Mail-Adresse   | ja               | ja               |
+|                                              | Kunde                           | Subfirma         |
+| -------------------------------------------- | ------------------------------- | ---------------- |
+| Andere Projekte                              | nein                            | nein             |
+| Name, Adresse, Telefon, Fragebogen, Notiz    | ja                              | ja               |
+| Aktueller Schritt und Montagetermin          | ja                              | ja               |
+| Schritte mit Text, Chat und Dateien          | nur freigegebene                | nur freigegebene |
+| Wer bei „Personen“ steht, mit E-Mail-Adresse | ja                              | ja               |
+| Angebote                                     | nur gesendete oder freigegebene | nein             |
+| Einkaufspreise, Aufschläge, interne Notiz    | nein                            | nein             |
 
 Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den du nicht freigibst.
 
@@ -112,6 +114,35 @@ Rechte für Mitarbeiter vergibst du unter „Teams & Anträge“ → „Benutzer
 
 Jede Änderung steht im „Änderungsprotokoll“, auch unter „Verwaltung“.
 
+## 10. Angebote und Preise
+
+Das siehst du erst, wenn es unter „Einstellungen“ → „Funktionen“ eingeschaltet ist: „Partner & Preise“, „Angebote“ und, wenn du willst, „Angebot mit Claude vorbereiten“, „Angebot online annehmen“ und „Preise bei Händlern anfragen“.
+
+### Einmal am Anfang
+
+- **Firmendaten** unter „Einstellungen“ ausfüllen. Sie stehen im Kopf vom PDF.
+- Im Menü auf **„Partner & Preise“**. Dort gibt es vier Bereiche:
+  - **„Partner“:** Händler und Subfirmen mit Warengruppen und wie sie angefragt werden wollen.
+  - **„Artikel“:** alles mit Einkaufspreis. Alte und fehlende Preise sind markiert.
+  - **„Preise einlesen“:** Preisliste als CSV-Datei wählen oder die Zellen aus Excel einfügen, sagen, was in welcher Spalte steht, „Vorschau zeigen“. Übernommen wird erst mit dem letzten Knopf.
+  - **„Kalkulationswerte“:** Montagepreise, Aufpreise, Fahrt, Aufschläge und Stundensatz. Am Anfang ist alles leer. Du kannst auch die Vorlage herunterladen, ausfüllen und einlesen.
+
+### Ein Angebot schreiben
+
+- In der Anfrage auf den Reiter **„Angebot“** → **„Angebot kalkulieren“**. Was die Anfrage schon weiß, ist eingetragen. Rechts siehst du sofort den Preis, was noch fehlt und ob der Preis für die Stunden reicht. Dann „Angebot anlegen“.
+- Danach änderst du Zeilen, Texte und das Datum. „Richtwert“ ist unverbindlich, „Detailangebot“ verbindlich.
+- **Mit Claude:** „Mit Claude vorbereiten“ schlägt Umfang, Artikel, Texte und Fragen an den Kunden vor. Die Preise rechnet das Programm. Was von Claude ist, steht dabei. Klick auf „Geprüft“, wenn es passt. Vorher lässt sich das Angebot nicht freigeben.
+- **„Ansehen und freigeben“** zeigt genau, was der Kunde sieht. „Freigeben und senden“ schickt ihm eine E-Mail mit dem Link und legt das PDF bei den Dokumenten ab. Dabei bekommt das Angebot seine Nummer.
+- Danach lässt es sich nicht mehr ändern. Unter „Mehr“ gibt es „Neue Fassung schreiben“, „Auf Eis legen“, „Kopie als neues Angebot“ und „Zurückziehen“.
+- **Zusage:** Sagt der Kunde am Telefon zu, klick auf „Zusage eintragen“. Ist „Angebot online annehmen“ eingeschaltet, kann er es auch selbst annehmen oder ablehnen, und das Büro bekommt eine E-Mail. Danach schlägt das Dashboard „weiter zu: Auftragsannahme“ vor.
+- Alle offenen Angebote stehen im Menü unter **„Angebote“**. „Zu tun“ zeigt, was abläuft, nicht gesendet ist oder wo ein Preis fehlt.
+
+### Händler anfragen
+
+- Reiter „Angebot“ → „Preise bei Händlern“ → **„Händler anfragen“** → Material und Händler anhaken. Für jeden Händler entsteht ein eigener Entwurf, ohne den Namen des Kunden.
+- „Freigeben und senden“ schickt die E-Mail. Bei Händlern mit Portal oder Telefon kopierst du den Text und trägst danach „Als angefragt eintragen“ ein.
+- Kommt die Antwort, klick auf „Antwort eintragen“. Die Preise stehen dann auch bei den Artikeln.
+
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
@@ -120,4 +151,6 @@ Jede Änderung steht im „Änderungsprotokoll“, auch unter „Verwaltung“.
 - Vorlagen kannst du nicht selbst ändern. Das macht dein Entwickler.
 - Der Kunde bekommt keine E-Mail, wenn ein Schritt weitergeht oder ein Montagetermin storniert wird.
 - Die Aufgaben in den Schritten sind nur Text, du kannst sie nicht abhaken. Erinnerungen und eine Materialliste gibt es nicht.
-- Angebote und Rechnungen schreibst du wie bisher. Du kannst sie als Datei ablegen.
+- Rechnungen schreibst du wie bisher. Du kannst sie als Datei ablegen.
+- Antworten der Händler kommen nicht von selbst ins Dashboard. Du trägst die Preise ein.
+- Excel-Dateien liest „Preise einlesen“ nicht direkt. Speicher sie als CSV oder kopier die Zellen.

@@ -9,12 +9,11 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useState } from "react";
-import { stepText } from "../submits/detail/stepTexts";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { AddStepForm } from "./AddStepForm";
-import { AdvanceStep } from "./AdvanceStep";
+import { AdvanceStep, CustomerMailNotice } from "./AdvanceStep";
 import { StepMark } from "./StepMark";
 import { StepMenu } from "./StepMenu";
 import { stepParticipants } from "./stepParticipants";
@@ -26,13 +25,16 @@ import {
   StepState,
   stepStates,
 } from "./stepStates";
+import { dueText, TaskSummary } from "./tasks/TaskSummary";
 import { StepTemplatesPanel } from "./templates/StepTemplatesPanel";
 import {
   SetCurrentStep,
   useDeleteStep,
   useSetCurrentStep,
+  useMoveStep,
   useStepsPage,
 } from "./useStepsPage";
+import { useStepTexts } from "./useStepTexts";
 
 /* eslint-disable-next-line */
 export interface StepsListProps {
@@ -62,6 +64,7 @@ const StepRow = ({
   const details = [state && STEP_STATE_LABELS[state], message, names].filter(
     Boolean
   );
+  const due = state === "done" ? null : dueText(step);
   return (
     <div
       className={`relative flex min-h-[52px] min-w-0 flex-1 items-center gap-2 rounded-xl px-3 transition-colors hover:bg-white hover:shadow-sm ${
@@ -85,6 +88,7 @@ const StepRow = ({
             {details.join(" · ")}
           </p>
         )}
+        <TaskSummary step={step} due={due} small />
       </div>
       {menu || (
         <ChevronRight
@@ -105,6 +109,7 @@ const CurrentStepCard = ({
   menu,
   next,
   change,
+  customerEmail,
 }: {
   href: string;
   step: any;
@@ -113,8 +118,10 @@ const CurrentStepCard = ({
   menu: React.ReactNode;
   next: any;
   change: SetCurrentStep;
+  customerEmail: string;
 }) => {
-  const text = stepText(step.title);
+  const { textOf } = useStepTexts();
+  const text = textOf(step.title);
   const message = String(step.status?.message ?? "").trim();
   return (
     <div className="relative min-w-0 flex-1 rounded-xl border border-l-4 border-gray-200 border-l-synergy-light-blue bg-white p-4 shadow-sm sm:p-5">
@@ -131,6 +138,7 @@ const CurrentStepCard = ({
       </div>
       {text.meaning && <p className="mt-1 text-gray-700">{text.meaning}</p>}
       {message && <p className="mt-1 text-gray-700">{message}</p>}
+      <TaskSummary step={step} due={dueText(step)} />
       <dl className="mt-3 space-y-2 text-sm">
         {isCustomer && (
           <div>
@@ -152,9 +160,10 @@ const CurrentStepCard = ({
       {next ? (
         <AdvanceStep
           key={String(step._id)}
-          title={step.title}
+          step={step}
           next={next}
           change={change}
+          customerEmail={customerEmail}
         />
       ) : (
         <p
@@ -202,6 +211,7 @@ export const StepsList = ({
     maySetStep,
     mayAddStep,
     mayUseTemplates,
+    mayMoveSteps,
     seesAllSteps,
     mayDeleteStep,
     isLoading,
@@ -209,6 +219,7 @@ export const StepsList = ({
   } = useStepsPage(submitId);
   const change = useSetCurrentStep(submitId);
   const removal = useDeleteStep(submitId);
+  const move = useMoveStep(submitId, steps);
   const [isFoldOpen, setIsFoldOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
@@ -285,6 +296,15 @@ export const StepsList = ({
           className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
         >
           Das hat nicht geklappt. Bitte noch einmal versuchen.
+        </p>
+      )}
+      <CustomerMailNotice change={change} />
+      {move.error && (
+        <p
+          role="alert"
+          className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
+          {move.error}
         </p>
       )}
       {removal.error && (
@@ -387,12 +407,15 @@ export const StepsList = ({
               const isCurrent = state === "current";
               const mayDelete = mayDeleteStep(step);
               const menu =
-                maySetStep || mayDelete ? (
+                maySetStep || mayDelete || mayMoveSteps ? (
                   <StepMenu
                     stepId={id}
                     title={title}
                     isCurrent={isCurrent}
                     change={maySetStep ? change : null}
+                    move={mayMoveSteps ? move : null}
+                    canMoveUp={index > 0}
+                    canMoveDown={index < steps.length - 1}
                     onDelete={
                       mayDelete
                         ? () => removal.remove(id, title, isCurrent)
@@ -423,6 +446,7 @@ export const StepsList = ({
                       menu={menu}
                       next={next}
                       change={change}
+                      customerEmail={String(submit?.emailAddress ?? "")}
                     />
                   ) : (
                     <StepRow

@@ -71,6 +71,7 @@ export const SubmitOverview = ({
                 currentStep?.members,
                 members?.data?.users
               )}
+              currentStep={currentStep}
               isCustomer={isCustomer}
               maySetStep={maySetStep}
               className="order-1"

@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetStepsQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
+import { useStepTexts } from "../../steps/useStepTexts";
 import { getSubmitProgress } from "./submitProgress";
 
 /**
@@ -38,9 +39,10 @@ export function useSubmitPage(submitId: string) {
     access.isMontageAdmin || access.hasRight("all:*", "all:submits");
   const mayEdit = access.canEditSubmit(submit, isCustomer);
 
+  const { textOf } = useStepTexts();
   const progress = useMemo(
-    () => getSubmitProgress({ submit, steps, seesAllSteps }),
-    [submit, steps, seesAllSteps]
+    () => getSubmitProgress({ submit, steps, seesAllSteps, textOf }),
+    [submit, steps, seesAllSteps, textOf]
   );
 
   return {
@@ -58,6 +60,8 @@ export function useSubmitPage(submitId: string) {
     isCustomer: isCustomer && !isOffice,
     /** May change title and answers. */
     mayEdit,
+    /** May look after the order: material, papers, extra work. */
+    mayManage: access.canManageOrder(submit),
     /** As before: the title is changed by the office only. */
     mayRename: mayEdit && access.hasRight("all:status", "all:*"),
     maySetStep: access.hasRight("all:status", "all:*"),

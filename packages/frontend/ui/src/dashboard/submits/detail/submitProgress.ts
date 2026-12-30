@@ -5,7 +5,10 @@
  */
 import { getSubmitStatusView } from "../submitFilters";
 import { isDoneStatusLabel } from "../submitOverview";
-import { stepText } from "./stepTexts";
+import {
+  stepText,
+  type StepText,
+} from "@com.synergy/frontend-backend-dashboard/templates/stepTexts";
 
 export interface SubmitProgress {
   /** Title of the current step, "" without one. */
@@ -43,10 +46,13 @@ export function getSubmitProgress({
   submit,
   steps,
   seesAllSteps,
+  textOf = stepText,
 }: {
   submit: any;
   steps: readonly StepLike[] | null | undefined;
   seesAllSteps: boolean;
+  /** The texts with the changes of the office (useStepTexts). */
+  textOf?: (title: string) => StepText;
 }): SubmitProgress {
   const list = steps ?? [];
   const view = getSubmitStatusView(submit);
@@ -68,7 +74,7 @@ export function getSubmitProgress({
     total: isCounted ? list.length : null,
     previous: isCounted ? titleOf(list[index - 1]) : null,
     next: isCounted ? titleOf(list[index + 1]) : null,
-    phase: isActive ? stepText(current).phase : null,
+    phase: isActive ? textOf(current).phase : null,
     hasSteps: list.length > 0,
   };
 }

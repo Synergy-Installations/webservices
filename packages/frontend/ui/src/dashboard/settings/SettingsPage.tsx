@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { EmptyState } from "../shared/page/EmptyState";
-import { focusRing } from "../shared/page/classes";
+import { buttonClasses, focusRing } from "../shared/page/classes";
 import { PageShell } from "../shared/page/PageShell";
 import { AiUsage } from "./AiUsage";
 import { CompanyForm } from "./CompanyForm";
@@ -26,6 +28,7 @@ type SectionKey = (typeof SECTIONS)[number]["key"];
  */
 export const SettingsPage = () => {
   const { isAdmin, isLoading } = useAccess();
+  const { isOn } = useFeatures();
   const [open, setOpen] = useState<SectionKey>("features");
   // A section stays there once opened, so that nothing typed is lost.
   const [visited, setVisited] = useState<SectionKey[]>(["features"]);
@@ -47,7 +50,16 @@ export const SettingsPage = () => {
     );
   }
   return (
-    <PageShell title="Einstellungen">
+    <PageShell
+      title="Einstellungen"
+      action={
+        isOn("stepTemplateEditor") && (
+          <Link href="/dashboard/vorlagen" className={buttonClasses()}>
+            Vorlagen für Schritte
+          </Link>
+        )
+      }
+    >
       <div
         role="group"
         aria-label="Bereich"

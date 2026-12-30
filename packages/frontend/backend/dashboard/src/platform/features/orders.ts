@@ -8,7 +8,6 @@ export const ORDER_FEATURES = defineFeatures({
       "In den Schritten stehen Aufgaben mit Termin und zuständiger Person.",
     startsOn: false,
     knownTo: "everyone",
-    inProgress: true,
   },
   taskReminders: {
     name: "An Aufgaben erinnern",
@@ -17,7 +16,6 @@ export const ORDER_FEATURES = defineFeatures({
     requires: "stepTasks",
     knownTo: "office",
     effects: ["mails"],
-    inProgress: true,
     fields: {
       daysBefore: {
         type: "number",
@@ -35,7 +33,6 @@ export const ORDER_FEATURES = defineFeatures({
     startsOn: false,
     knownTo: "office",
     effects: ["customers", "mails"],
-    inProgress: true,
   },
   materialList: {
     name: "Materialliste",
@@ -84,6 +81,5 @@ export const ORDER_FEATURES = defineFeatures({
     description: "Das Büro ändert die Schritt-Vorlagen selbst.",
     startsOn: false,
     knownTo: "office",
-    inProgress: true,
   },
 });

@@ -1,13 +1,14 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Check, ChevronDown, ListChecks, Loader2 } from "lucide-react";
+import { useGetStepTemplatesQuery } from "@com.synergy/frontend-backend-dashboard/api/orderSteps";
 import { useApplyStepTemplatesMutation } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import { buildStepTemplate } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
 import {
   compareWithSteps,
   submitScopeOf,
 } from "@com.synergy/frontend-backend-dashboard/templateMatching";
-import { buttonClasses, focusRing } from "../../shared/page/classes";
+import { buttonClasses, focusRing, inputClasses } from "../../shared/page/classes";
 import {
   appliedText,
   createLabel,
@@ -46,10 +47,19 @@ export const StepTemplatesPanel = ({
     text: string;
   } | null>(null);
 
+  // Until they are loaded, the standard Vorlage of the program; the button
+  // waits, so that nothing is created from the wrong one.
+  const { data: templatesData, isLoading: isLoadingTemplates } =
+    useGetStepTemplatesQuery();
+  const templates = templatesData?.data.templates ?? [];
+  const [templateKey, setTemplateKey] = useState<string | null>(null);
+  const template =
+    templates.find((entry) => entry.key === templateKey) ?? templates[0];
+
   const scope = useMemo(() => submitScopeOf(submit), [submit]);
   const rows = useMemo(
-    () => compareWithSteps(buildStepTemplate(scope), stepTitles),
-    [scope, stepTitles]
+    () => compareWithSteps(buildStepTemplate(scope, template), stepTitles),
+    [scope, stepTitles, template]
   );
   const proposal = useMemo(() => initialSelection(rows), [rows]);
   const selected = (picked ?? proposal).filter((key) =>
@@ -67,9 +77,13 @@ export const StepTemplatesPanel = ({
   };
 
   const create = async () => {
-    if (isLoading || !selected.length) return;
+    if (isLoading || isLoadingTemplates || !selected.length) return;
     setNotice(null);
-    const result = await applyTemplate({ submitId, stepKeys: selected });
+    const result = await applyTemplate({
+      submitId,
+      templateKey: template?.key,
+      stepKeys: selected,
+    });
     if ("error" in result) {
       setNotice({ tone: "error", text: templateErrorText(result.error) });
       return;
@@ -92,6 +106,26 @@ export const StepTemplatesPanel = ({
           Vorlage für diese Anfrage
         </h3>
       </div>
+      {templates.length > 1 && (
+        <label className="mt-2 block text-sm font-medium text-gray-900 sm:max-w-sm">
+          <span className="mb-1 block">Welche Vorlage?</span>
+          <select
+            value={template?.key ?? ""}
+            onChange={(event) => {
+              setTemplateKey(event.target.value);
+              setPicked(null);
+              setNotice(null);
+            }}
+            className={inputClasses}
+          >
+            {templates.map((entry) => (
+              <option key={entry.key} value={entry.key}>
+                {entry.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <p className="mt-1 text-sm text-gray-600">
         {hasSteps
           ? "Haken Sie an, was noch fehlt. Schritte, die schon da sind, entstehen nicht doppelt."
@@ -220,7 +254,7 @@ export const StepTemplatesPanel = ({
 
       <button
         type="button"
-        disabled={!selected.length || isLoading}
+        disabled={!selected.length || isLoading || isLoadingTemplates}
         onClick={create}
         className={buttonClasses(
           hasSteps ? "secondary" : "primary",

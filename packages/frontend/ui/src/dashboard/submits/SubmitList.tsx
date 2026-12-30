@@ -7,6 +7,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useMessages } from "next-intl";
 import { createQuestionElement } from "../../shared/funnel/utils/CreateElements";
+import { MyTasksCard } from "../steps/tasks/MyTasksCard";
+import { useStepTexts } from "../steps/useStepTexts";
 import { AccessRequestsCard } from "../accessRequests/AccessRequestsCard";
 import {
   DEFAULT_SUBMIT_LIST_FILTERS,
@@ -124,10 +126,11 @@ export const SubmitList = (props: SubmitListProps) => {
     [submits.data]
   );
 
+  const { entries: stepOrder } = useStepTexts();
   // The tiles count every Anfrage; the cards below only the filtered ones.
   const allGroups = useMemo(
-    () => groupSubmitsByStatus(submitItems),
-    [submitItems]
+    () => groupSubmitsByStatus(submitItems, stepOrder),
+    [submitItems, stepOrder]
   );
 
   const serviceFacets = useMemo(
@@ -141,8 +144,8 @@ export const SubmitList = (props: SubmitListProps) => {
   );
 
   const groups = useMemo(
-    () => groupSubmitsByStatus(filteredSubmits),
-    [filteredSubmits]
+    () => groupSubmitsByStatus(filteredSubmits, stepOrder),
+    [filteredSubmits, stepOrder]
   );
 
   const isFiltered = hasActiveSubmitFilters(filters);
@@ -238,6 +241,7 @@ export const SubmitList = (props: SubmitListProps) => {
 
       {/* What waits for the user: shown only when there is something. */}
       <div className="flex flex-col gap-3 empty:hidden lg:flex-row lg:items-start">
+        <MyTasksCard className="lg:flex-[2]" />
         <AccessRequestsCard className="lg:flex-[2]" />
         {isMontageAdmin && <TeamApplicationsCard className="lg:flex-1" />}
       </div>

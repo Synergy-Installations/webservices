@@ -1,5 +1,6 @@
 "use client";
 
+import { useOrderStepsMutation } from "@com.synergy/frontend-backend-dashboard/api/orderSteps";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetSubmitMembersQuery } from "@com.synergy/frontend-backend-dashboard/membersApi";
 import {
@@ -10,7 +11,9 @@ import {
   useGetSubmitQuery,
   useUpdateSubmitMutation,
 } from "@com.synergy/frontend-backend-dashboard/submitApi";
+import { movedStep } from "@com.synergy/frontend-backend-dashboard/orders/stepOrder";
 import { useState } from "react";
+import { answerText } from "../orders/answerText";
 import { useSubmitPage } from "../submits/detail/useSubmitPage";
 import { stepDeleteError, stepDeleteQuestion } from "./stepDelete";
 import { offersAddStep } from "./stepStates";
@@ -40,6 +43,8 @@ export function useStepsPage(submitId: string) {
     mayCreateProjects,
   });
   const currentStepId = (submitResponse?.data as any)?.currentStepId;
+  // Same rule as canReadAllSubmitContent(…, "steps") on the server.
+  const seesAllSteps = access.hasRight("all:*", "all:submits", "all:steps");
 
   return {
     submit,
@@ -51,8 +56,9 @@ export function useStepsPage(submitId: string) {
     mayAddStep,
     // As on the server: "Projekte anlegen" and may add steps here.
     mayUseTemplates: mayAddStep && mayCreateProjects,
-    // Same rule as canReadAllSubmitContent(…, "steps") on the server.
-    seesAllSteps: access.hasRight("all:*", "all:submits", "all:steps"),
+    seesAllSteps,
+    // In a shorter list a step would land in the wrong place.
+    mayMoveSteps: seesAllSteps && access.canManageOrder(submit),
     // Delete a step: the project's admin and "Rechte zuteilen" on it, as on
     // the server.
     mayDeleteStep: (step: unknown) =>
@@ -62,18 +68,50 @@ export function useStepsPage(submitId: string) {
   };
 }
 
-/** Makes a step the current one of the Anfrage, or none (null). */
+/**
+ * Makes a step the current one of the Anfrage, or none (null). With
+ * `notifyCustomer` the customer gets an e-mail; `customerMail` says whether
+ * it went out.
+ */
 export function useSetCurrentStep(submitId: string) {
-  const [updateSubmit, { isLoading, isError }] = useUpdateSubmitMutation();
+  const [updateSubmit, { isLoading, isError, data }] =
+    useUpdateSubmitMutation();
   return {
     isSaving: isLoading,
     failed: isError,
-    setCurrent: (stepId: string | null) =>
-      updateSubmit({ _id: submitId, currentStepId: stepId }),
+    customerMail: (data?.customerMail ?? null) as "sent" | "failed" | null,
+    setCurrent: (stepId: string | null, notifyCustomer = false) =>
+      updateSubmit({
+        _id: submitId,
+        currentStepId: stepId,
+        ...(notifyCustomer ? { notifyCustomer: true } : {}),
+      }),
   };
 }
 
 export type SetCurrentStep = ReturnType<typeof useSetCurrentStep>;
+
+/** Moves a step one place up or down. */
+export function useMoveStep(
+  submitId: string,
+  steps: readonly { _id?: unknown }[]
+) {
+  const [orderSteps, { isLoading, error }] = useOrderStepsMutation();
+  return {
+    isSaving: isLoading,
+    error: error ? answerText(error) : null,
+    move: (stepId: string, direction: "up" | "down") => {
+      const stepIds = movedStep(
+        steps.map((step) => String(step._id)),
+        stepId,
+        direction
+      );
+      if (stepIds && !isLoading) orderSteps({ submitId, stepIds });
+    },
+  };
+}
+
+export type MoveStep = ReturnType<typeof useMoveStep>;
 
 /**
  * Deletes a step after asking (its chat and files go too). `remove` says

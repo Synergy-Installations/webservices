@@ -34,6 +34,9 @@ const DONE_PATTERN =
 export const isDoneStatusLabel = (label: string): boolean =>
   DONE_PATTERN.test(label);
 
+/** The steps of the Vorlagen in the order of the work. */
+type StepOrder = Parameters<typeof templateStepPosition>[1];
+
 type GroupName = Pick<StatusGroup<unknown>, "label" | "source">;
 
 /**
@@ -41,14 +44,21 @@ type GroupName = Pick<StatusGroup<unknown>, "label" | "source">;
  * on them yet), then the steps of the templates in the order of the work,
  * own steps by name, finished ones last.
  */
-const groupRank = ({ label, source }: GroupName): number => {
+const groupRank = (
+  { label, source }: GroupName,
+  steps: StepOrder | undefined
+): number => {
   if (source === "none") return -1;
   if (isDoneStatusLabel(label)) return Infinity;
-  return templateStepPosition(label) ?? Number.MAX_SAFE_INTEGER;
+  return templateStepPosition(label, steps) ?? Number.MAX_SAFE_INTEGER;
 };
 
-const compareGroups = (a: GroupName, b: GroupName): number => {
-  const [first, second] = [groupRank(a), groupRank(b)];
+const compareGroups = (
+  a: GroupName,
+  b: GroupName,
+  steps: StepOrder | undefined
+): number => {
+  const [first, second] = [groupRank(a, steps), groupRank(b, steps)];
   return first === second
     ? a.label.localeCompare(b.label, "de")
     : first - second;
@@ -66,7 +76,10 @@ export const sortNewestFirst = <T>(submits: T[]): T[] =>
     .map(({ submit }) => submit);
 
 /** The Anfragen grouped by status, in the order of the overview. */
-export const groupSubmitsByStatus = <T>(submits: T[]): StatusGroup<T>[] => {
+export const groupSubmitsByStatus = <T>(
+  submits: T[],
+  steps?: StepOrder
+): StatusGroup<T>[] => {
   const groups = new Map<string, StatusGroup<T>>();
   for (const submit of sortNewestFirst(submits)) {
     const key = getSubmitStatusFilterKey(submit);
@@ -84,7 +97,9 @@ export const groupSubmitsByStatus = <T>(submits: T[]): StatusGroup<T>[] => {
       submits: [submit],
     });
   }
-  return Array.from(groups.values()).sort(compareGroups);
+  return Array.from(groups.values()).sort((a, b) =>
+    compareGroups(a, b, steps)
+  );
 };
 
 /** "1 Anfrage", "3 Anfragen" */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STEP_TITLES } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
-import { stepText } from "../detail/stepTexts";
+import { stepText } from "@com.synergy/frontend-backend-dashboard/templates/stepTexts";
 import {
   getSubmitProgress,
   progressBadge,

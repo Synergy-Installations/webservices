@@ -10,6 +10,7 @@ import type {
 import {
   canManageContentAccess,
   canManageOffers,
+  canManageOrder,
   canManageSubmitMembers,
   canRelease,
   canSearchUsers,
@@ -122,6 +123,12 @@ export function useAccess() {
       isOwner: boolean
     ) =>
       !!ctx && !!submit && getSubmitUpdateRights(ctx, submit, isOwner).content,
+    /**
+     * May write the material list, papers and order of the steps, check extra
+     * work and put the closing folder together.
+     */
+    canManageOrder: (submit: SubmitAccessShape | null | undefined) =>
+      !!ctx && !!submit && canManageOrder(ctx, submit),
     /** May change visibility and members of a step, chat or vault. */
     canManageContentAccess: (
       content: ContentAccessShape | null | undefined,

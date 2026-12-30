@@ -59,7 +59,7 @@ Stand: 09.12.2026, Branch `feat/audit-log`.
 
 ## Ansicht für Administratoren
 
-- Seite `/dashboard/protokoll`, im Menü „Änderungsprotokoll" (nur für volle Admins sichtbar).
+- Seite `/dashboard/protokoll`, im Menü unter „Verwaltung" → „Änderungsprotokoll" (nur für volle Admins sichtbar).
 - Filter nach Bereich und Feld, „Ältere Einträge laden", Link zur Anfrage.
 - `/dashboard/protokoll?submitId=<id>` zeigt nur eine Anfrage. Ein Link aus der Anfrage dorthin fehlt noch (gehört zur Detailansicht, Pos. 3).
 - Texte in `packages/frontend/ui/src/dashboard/audit/auditDisplay.ts` (mit Tests).

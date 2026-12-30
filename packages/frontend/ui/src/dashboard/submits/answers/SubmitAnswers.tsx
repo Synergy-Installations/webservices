@@ -21,7 +21,9 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/submitSources";
 import { submitFileUrl } from "@com.synergy/frontend-backend-dashboard/storage/submitFiles";
 import { manualDetailRows, manualOriginText } from "../manualSubmitDisplay";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { AnswersForm } from "./AnswersForm";
+import { ManualEntryForm } from "./ManualEntryForm";
 import { ConfiguratorCard } from "./configuratorViews";
 import { AnswerFile, answerFiles, answerSections } from "./readAnswers";
 
@@ -70,13 +72,18 @@ export const SubmitAnswers = ({
 }: {
   params: { id: string };
 }) => {
-  const { submit, isProgressLoading, mayEdit } = useSubmitPage(id);
+  const { submit, isProgressLoading, mayEdit, isCustomer } = useSubmitPage(id);
+  const access = useAccess();
   const [isEditing, setIsEditing] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
+  const [isEditingManual, setIsEditingManual] = useState(false);
+  /** „Gespeichert.“, or more. */
+  const [saved, setSaved] = useState<string | null>(null);
 
   const sections = answerSections(submit?.data);
   const files = answerFiles(submit?.data);
   const manualRows = manualDetailRows(submit);
+  const mayEditManual =
+    !!manualRows && access.canEditManualEntry(submit, isCustomer);
   // Sent from a configurator's own page: its result comes first. Added in
   // the Funnel: after the answers.
   const source = submitSourceOf(submit);
@@ -98,19 +105,20 @@ export const SubmitAnswers = ({
     !sections.length &&
     !files.length &&
     !manualRows?.length &&
+    !mayEditManual &&
     !configurators.length;
 
-  const editButton = mayEdit && !isEditing && (
+  const editButton = mayEdit && !isEditing && !isEditingManual && (
     <button
       type="button"
       onClick={() => {
-        setIsSaved(false);
+        setSaved(null);
         setIsEditing(true);
       }}
       className={buttonClasses("secondary")}
     >
       <Pencil className="h-4 w-4" aria-hidden="true" />
-      Bearbeiten
+      {manualRows ? "Fragebogen bearbeiten" : "Bearbeiten"}
     </button>
   );
 
@@ -130,13 +138,13 @@ export const SubmitAnswers = ({
           {!isProgressLoading && submit && !isEmpty && editButton}
         </div>
 
-        {isSaved && !isEditing && (
+        {saved && !isEditing && !isEditingManual && (
           <p
             role="status"
             className="mb-4 flex items-center gap-2 rounded-lg bg-green-50 px-4 py-3 text-green-900"
           >
             <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-            Gespeichert.
+            {saved}
           </p>
         )}
 
@@ -153,7 +161,7 @@ export const SubmitAnswers = ({
             onClose={() => setIsEditing(false)}
             onSaved={() => {
               setIsEditing(false);
-              setIsSaved(true);
+              setSaved("Gespeichert.");
             }}
           />
         ) : isEmpty ? (
@@ -168,9 +176,41 @@ export const SubmitAnswers = ({
           </div>
         ) : (
           <div className="space-y-4">
-            {manualRows && manualRows.length > 0 && (
-              <Card title="Aufgenommen vom Büro">
-                <DetailList rows={manualRows} />
+            {manualRows && (manualRows.length > 0 || mayEditManual) && (
+              <Card
+                title="Aufgenommen vom Büro"
+                action={
+                  mayEditManual &&
+                  !isEditingManual && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSaved(null);
+                        setIsEditingManual(true);
+                      }}
+                      className={buttonClasses("quiet", "!text-cyan-700")}
+                    >
+                      <Pencil className="h-4 w-4" aria-hidden="true" />
+                      Bearbeiten
+                    </button>
+                  )
+                }
+              >
+                {isEditingManual ? (
+                  <ManualEntryForm
+                    submitId={id}
+                    submit={submit}
+                    onClose={() => setIsEditingManual(false)}
+                    onSaved={(note) => {
+                      setIsEditingManual(false);
+                      setSaved(
+                        ["Gespeichert.", note].filter(Boolean).join(" ")
+                      );
+                    }}
+                  />
+                ) : (
+                  <DetailList rows={manualRows} />
+                )}
                 <p className="mt-3 text-sm text-gray-600">
                   {manualOriginText(submit)}
                 </p>

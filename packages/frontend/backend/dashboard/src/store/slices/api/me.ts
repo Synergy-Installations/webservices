@@ -9,6 +9,7 @@ import type {
 } from "../../../auth/access";
 import {
   canCreateSteps,
+  canEditManualEntry,
   canManageContentAccess,
   canManageOffers,
   canManageSubmitMembers,
@@ -131,6 +132,11 @@ export function useAccess() {
       submit: Pick<SubmitAccessShape, "members"> | null | undefined,
       isCustomer: boolean
     ) => !!ctx && !!submit && canCreateSteps(ctx, submit, isCustomer),
+    /** May change what was typed in „Neue Anfrage“. */
+    canEditManualEntry: (
+      submit: Pick<SubmitAccessShape, "members"> | null | undefined,
+      isCustomer: boolean
+    ) => !!ctx && !!submit && canEditManualEntry(ctx, submit, isCustomer),
     /** May change visibility and members of a step, chat or vault. */
     canManageContentAccess: (
       content: ContentAccessShape | null | undefined,

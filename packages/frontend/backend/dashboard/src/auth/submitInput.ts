@@ -293,6 +293,8 @@ const SUBMIT_FIXED_FIELDS = [
   "currentStep",
   "visibility",
   "status",
+  // Has a route of its own that keeps who entered it (submits/[id]/manual).
+  "manual",
 ];
 
 /**

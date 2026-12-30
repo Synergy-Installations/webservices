@@ -679,6 +679,21 @@ export function canManageSubmitMembers(
 }
 
 /**
+ * May change what the office typed in „Neue Anfrage“ (name, phone, address,
+ * services, note): who runs the Anfrage. Never the customer, also not one who
+ * was given "Rechte zuteilen". The e-mail address is for admins only: it
+ * decides who the customer is.
+ */
+export function canEditManualEntry(
+  ctx: Pick<AccessContext, "userId" | "dbUserId" | "isAdmin">,
+  submit: Pick<SubmitAccessShape, "members">,
+  /** The customer who sent the Submit (isSubmitOwner). */
+  isCustomer: boolean
+): boolean {
+  return ctx.isAdmin || (!isCustomer && canManageSubmitMembers(ctx, submit));
+}
+
+/**
  * Rights the creator of a new step, chat or vault gets on it. The creator
  * takes part in it (and gets the mails of its chat) and may edit it. Only who
  * may hand out rights in the Submit also gets "assignRights"; everyone else

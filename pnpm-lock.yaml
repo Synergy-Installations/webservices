@@ -372,18 +372,12 @@ importers:
       next-intl:
         specifier: ^3.26.0
         version: 3.26.5(next@14.2.28)(react@18.3.1)
-      next-yandex-metrica:
-        specifier: ^1.1.2
-        version: 1.1.2(next@14.2.28)(react@18.3.1)
       react:
         specifier: ^18.2.0
         version: 18.3.1
       react-big-calendar:
         specifier: ^1.20.0
         version: 1.20.0(react-dom@18.3.1)(react@18.3.1)
-      react-calendly:
-        specifier: ^4.3.1
-        version: 4.3.1(react-dom@18.3.1)(react@18.3.1)
       react-dom-confetti:
         specifier: ^0.2.0
         version: 0.2.0(react@18.3.1)
@@ -10517,16 +10511,6 @@ packages:
       use-intl: 3.26.5(react@18.3.1)
     dev: false
 
-  /next-yandex-metrica@1.1.2(next@14.2.28)(react@18.3.1):
-    resolution: {integrity: sha512-gHlf3qTFY1PMyk/hqLwKKGkIs5XUa+ALQQb2xcTLR9PKxoD35O5eCzR34LRwgCtdMyHunQ1VSyn33E1l9AOWDA==}
-    peerDependencies:
-      next: '>=11.0.0'
-      react: '>=17.0.0'
-    dependencies:
-      next: 14.2.28(@opentelemetry/api@1.9.0)(react-dom@18.3.1)(react@18.3.1)
-      react: 18.3.1
-    dev: false
-
   /next@14.2.28(@opentelemetry/api@1.9.0)(react-dom@18.3.1)(react@18.3.1):
     resolution: {integrity: sha512-QLEIP/kYXynIxtcKB6vNjtWLVs3Y4Sb+EClTC/CSVzdLD1gIuItccpu/n1lhmduffI32iPGEK2cLLxxt28qgYA==}
     engines: {node: '>=18.17.0'}
@@ -11667,17 +11651,6 @@ packages:
       react-dom: 18.3.1(react@18.3.1)
       react-overlays: 5.2.1(react-dom@18.3.1)(react@18.3.1)
       uncontrollable: 7.2.1(react@18.3.1)
-    dev: false
-
-  /react-calendly@4.3.1(react-dom@18.3.1)(react@18.3.1):
-    resolution: {integrity: sha512-poyUH3NOUOlsotr8ho5WzbsbPuRAppaY+Jvu+C/PkwTP6WT807pNFI8+HrbbuRknXZbd75zpzysOJQvcu3P8Pg==}
-    engines: {node: '>=8', npm: '>=5'}
-    peerDependencies:
-      react: '>=16.8.0'
-      react-dom: '>=16.8.0'
-    dependencies:
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
     dev: false
 
   /react-dom-confetti@0.2.0(react@18.3.1):

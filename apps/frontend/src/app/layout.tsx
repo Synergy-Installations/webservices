@@ -1,9 +1,6 @@
 import "./globals.css";
 import "@com.synergy/frontend-ui/frontendUiStyles.css";
-import {
-  GatedGoogleTag,
-  GatedYandexTag,
-} from "./_components/ConsentGatedTracking";
+import { GatedGoogleTag } from "./_components/ConsentGatedTracking";
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import {
@@ -80,7 +77,7 @@ export default async function RootLayout({
       <ClerkProvider>
         <html lang={locale} className="scroll-smooth">
           <body className="relative">
-            <GatedYandexTag>{children}</GatedYandexTag>
+            {children}
             <Script id="ld-json" type="application/ld+json">
               {JSON.stringify({
                 "@context": "https://schema.org",

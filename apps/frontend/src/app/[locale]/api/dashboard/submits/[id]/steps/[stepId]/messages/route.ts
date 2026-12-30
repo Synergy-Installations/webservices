@@ -1,3 +1,4 @@
+import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
@@ -6,21 +7,24 @@ import { MessageInterface } from "@com.synergy/frontend-backend-dashboard/messag
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
-import { getAccessContextForUserId } from "../../../../../_auth";
+import { isReadableContent } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  getAccessContextForUserId,
+  userCanReadAllSubmitContent,
+} from "../../../../../_auth";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string; stepId: string } }
 ) {
   const { id: submitId, stepId } = params;
+  if (!isValidObjectId(submitId) || !isValidObjectId(stepId)) {
+    return NextResponse.json(
+      { success: false, error: "Not found" },
+      { status: 404 }
+    );
+  }
   const { userId } = getAuth(req);
-
-  // if (!userId) {
-  //   return NextResponse.json(
-  //     { success: false, error: "Unauthorized" },
-  //     { status: 401 }
-  //   );
-  // }
 
   await dbConnect();
 
@@ -28,56 +32,38 @@ export async function GET(
     const dbSubmit = await Submit.findById(submitId, "emailAddress").exec();
     const step = await Step.findOne({
       _id: stepId,
-      submitId: submitId,
+      submitId,
     }).exec();
-
-    if (
-      step.visibility === "public" ||
-      step.members?.some(
-        (right: any) =>
-          right.userAuthId === userId && right.rights.includes("read")
-      )
-    ) {
-      const messages = await Message.find({ stepId: stepId })
-        .populate("sentByUserId", "firstName lastName emailAddress")
-        .sort({ createdAt: 1 })
-        .exec();
-
+    if (!dbSubmit || !step) {
       return NextResponse.json(
-        {
-          success: true,
-          data: { submit: { emailAddress: dbSubmit.emailAddress }, messages },
-        },
-        { status: 200 }
+        { success: false, error: "Not found" },
+        { status: 404 }
       );
-    } else if (userId) {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const accessRights = (await getAccessContextForUserId(user.id))
-        .accessRights;
-
-      if (
-        accessRights?.includes("all:*") ||
-        accessRights?.includes("all:messages")
-      ) {
-        const messages = await Message.find({ stepId: stepId })
-          .populate("sentByUserId", "firstName lastName emailAddress")
-          .sort({ createdAt: 1 })
-          .exec();
-
-        return NextResponse.json(
-          {
-            success: true,
-            data: { submit: { emailAddress: dbSubmit.emailAddress }, messages },
-          },
-          { status: 200 }
-        );
-      }
     }
 
+    // Same rule as for the step itself: public, member with read right, or
+    // admins and "all:submits" (before, "all:submits" got "Unauthorized").
+    if (
+      !isReadableContent(step, userId) &&
+      !(await userCanReadAllSubmitContent(userId, "messages"))
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized or not enough rights" },
+        { status: 401 }
+      );
+    }
+
+    const messages = await Message.find({ stepId: stepId })
+      .populate("sentByUserId", "firstName lastName emailAddress")
+      .sort({ createdAt: 1 })
+      .exec();
+
     return NextResponse.json(
-      { success: false, error: "Unauthorized or not enough rights" },
-      { status: 401 }
+      {
+        success: true,
+        data: { submit: { emailAddress: dbSubmit.emailAddress }, messages },
+      },
+      { status: 200 }
     );
   } catch (error) {
     console.error(error);

@@ -17,7 +17,6 @@ import { debounce } from "@com.synergy/frontend-ui/Debounce";
 import { useDropzone } from "react-dropzone";
 import FileUpload from "./upload/FileUpload";
 import Confetti from "react-dom-confetti";
-import Calendly from "./calendly/Calendly";
 import Range from "./range/Range";
 import { formatLocaleNumberToUniNumber } from "../../../shared/utils/numbers/LocaleNumber";
 import {

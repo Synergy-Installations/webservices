@@ -4,7 +4,11 @@ import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { clerkClient, getAuth } from "@clerk/nextjs/server";
 import User from "@com.synergy/frontend-backend-dashboard/user";
-import { getAccessContextForUserId } from "../../_auth";
+import { canReadSubmit } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  getAccessContextForUserId,
+  getClerkEmailAddresses,
+} from "../../_auth";
 import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 
 export async function GET(
@@ -29,68 +33,36 @@ export async function GET(
       );
     }
 
-    // Discriminate rights based on the user. Public submits are readable
-    // without a session; everything else needs a login.
+    // Public submits are readable without a session; everything else needs a
+    // login and the same rule as the inquiry list (`canReadSubmit`: admins,
+    // "all:submits", montage admins, members with read right and the
+    // customer via verified e-mail). Before, this route only knew public,
+    // members by Clerk id and admins, so customers and montage admins saw
+    // the project in the list but got "Unauthorized" in the detail view.
     const { userId } = getAuth(req);
 
-    // Check if submit is public or if the user is a member with read rights.
-    // `userId &&` matters: without it a logged-out request would match any
-    // member entry that has no `userAuthId`.
-    if (
-      submit.visibility === "public" ||
-      (userId &&
-        (submit.members ?? [])
-          .find((right: any) => right.userAuthId === userId)
-          ?.rights?.includes("read"))
-    ) {
-      console.log("public or a member");
-      return new Response(JSON.stringify({ success: true, data: submit }), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-    } else if (userId) {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const accessRights = (await getAccessContextForUserId(user.id))
-        .accessRights;
-
-      console.log("accessRights", accessRights);
-
-      // Check if user is an admin, has specific access rights, or
-      // is the creator of the submit
-      if (
-        accessRights?.includes("all:*") ||
-        accessRights?.includes("all:submits")
-      ) {
-        return new Response(JSON.stringify({ success: true, data: submit }), {
-          status: 200,
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-      } else {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error: "Unauthorized or not enough rights",
-          }),
-          {
-            status: 401,
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
+    if (!userId) {
+      if (submit.visibility === "public") {
+        return NextResponse.json({ success: true, data: submit });
       }
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
     }
 
-    // Not public, not a member, not logged in.
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 }
+    const ctx = await getAccessContextForUserId(userId);
+    const allowed = await canReadSubmit(ctx, submit, () =>
+      getClerkEmailAddresses(userId)
     );
+    if (!allowed) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized or not enough rights" },
+        { status: 401 }
+      );
+    }
+
+    return NextResponse.json({ success: true, data: submit });
   } catch (error) {
     console.error("Error fetching submit:", error);
     return new Response(JSON.stringify({ success: false, error: error }), {

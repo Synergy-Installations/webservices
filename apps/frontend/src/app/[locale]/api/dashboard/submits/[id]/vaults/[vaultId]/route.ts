@@ -1,3 +1,4 @@
+import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
@@ -7,21 +8,24 @@ import User from "@com.synergy/frontend-backend-dashboard/user";
 import Asset from "@com.synergy/frontend-backend-dashboard/asset";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Vault from "@com.synergy/frontend-backend-dashboard/vault";
-import { getAccessContextForUserId } from "../../../../_auth";
+import { isReadableContent } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  getAccessContextForUserId,
+  userCanReadAllSubmitContent,
+} from "../../../../_auth";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string; vaultId: string } }
 ) {
   const { id: submitId, vaultId } = params;
+  if (!isValidObjectId(submitId) || !isValidObjectId(vaultId)) {
+    return NextResponse.json(
+      { success: false, error: "Not found" },
+      { status: 404 }
+    );
+  }
   const { userId } = getAuth(req);
-
-  // if (!userId) {
-  //   return NextResponse.json(
-  //     { success: false, error: "Unauthorized" },
-  //     { status: 401 }
-  //   );
-  // }
 
   await dbConnect();
 
@@ -30,45 +34,32 @@ export async function GET(
       _id: vaultId,
       submitId,
     }).exec();
+    if (!vault) {
+      return NextResponse.json(
+        { success: false, error: "Not found" },
+        { status: 404 }
+      );
+    }
 
+    // Public document folders and document folders the user is a member of. Admins and
+    // "all:submits" see every one of them in the list, so they may open each
+    // (before, "all:submits" got "Unauthorized" here).
     if (
-      vault?.visibility === "public" ||
-      vault?.members?.some(
-        (right: any) =>
-          right.userAuthId === userId && right.rights.includes("read")
-      )
+      !isReadableContent(vault, userId) &&
+      !(await userCanReadAllSubmitContent(userId, "vaults"))
     ) {
       return NextResponse.json(
-        {
-          success: true,
-          data: { vault },
-        },
-        { status: 200 }
+        { success: false, error: "Unauthorized or not enough rights" },
+        { status: 401 }
       );
-    } else if (userId) {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-
-      const accessRights = (await getAccessContextForUserId(user.id))
-        .accessRights;
-
-      if (
-        accessRights?.includes("all:*") ||
-        accessRights?.includes("all:vaults")
-      ) {
-        return NextResponse.json(
-          {
-            success: true,
-            data: { vault },
-          },
-          { status: 200 }
-        );
-      }
     }
 
     return NextResponse.json(
-      { success: false, error: "Unauthorized or not enough rights" },
-      { status: 401 }
+      {
+        success: true,
+        data: { vault },
+      },
+      { status: 200 }
     );
   } catch (error) {
     console.error(error);

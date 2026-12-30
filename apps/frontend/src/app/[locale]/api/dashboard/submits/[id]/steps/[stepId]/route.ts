@@ -1,3 +1,4 @@
+import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
@@ -6,77 +7,58 @@ import { MessageInterface } from "@com.synergy/frontend-backend-dashboard/messag
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
-import { getAccessContextForUserId } from "../../../../_auth";
+import { isReadableContent } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  getAccessContextForUserId,
+  userCanReadAllSubmitContent,
+} from "../../../../_auth";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string; stepId: string } }
 ) {
   const { id: submitId, stepId } = params;
+  if (!isValidObjectId(submitId) || !isValidObjectId(stepId)) {
+    return NextResponse.json(
+      { success: false, error: "Not found" },
+      { status: 404 }
+    );
+  }
   const { userId } = getAuth(req);
-
-  // if (!userId) {
-  //   return NextResponse.json(
-  //     { success: false, error: "Unauthorized" },
-  //     { status: 401 }
-  //   );
-  // }
 
   await dbConnect();
 
   try {
-    const dbSubmit = await Submit.findById(
-      submitId,
-      "emailAddress members visibility"
-    ).exec();
-
     const step = await Step.findOne({
       _id: stepId,
-      submitId: submitId,
+      submitId,
     }).exec();
+    if (!step) {
+      return NextResponse.json(
+        { success: false, error: "Not found" },
+        { status: 404 }
+      );
+    }
 
+    // Public steps and steps the user is a member of. Admins and
+    // "all:submits" see every one of them in the list, so they may open each
+    // (before, "all:submits" got "Unauthorized" here).
     if (
-      step.visibility === "public" ||
-      step.members?.some(
-        (right: any) =>
-          right.userAuthId === userId && right.rights.includes("read")
-      )
+      !isReadableContent(step, userId) &&
+      !(await userCanReadAllSubmitContent(userId, "steps"))
     ) {
       return NextResponse.json(
-        {
-          success: true,
-          data: { step },
-        },
-        { status: 200 }
+        { success: false, error: "Unauthorized or not enough rights" },
+        { status: 401 }
       );
-    } else if (userId) {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const accessRights = (await getAccessContextForUserId(user.id))
-        .accessRights;
-
-      if (
-        accessRights?.includes("all:*") ||
-        accessRights?.includes("all:steps")
-      ) {
-        const step = await Step.findOne({
-          _id: stepId,
-          submitId: submitId,
-        }).exec();
-
-        return NextResponse.json(
-          {
-            success: true,
-            data: { step },
-          },
-          { status: 200 }
-        );
-      }
     }
 
     return NextResponse.json(
-      { success: false, error: "Unauthorized or not enough rights" },
-      { status: 401 }
+      {
+        success: true,
+        data: { step },
+      },
+      { status: 200 }
     );
   } catch (error) {
     console.error(error);

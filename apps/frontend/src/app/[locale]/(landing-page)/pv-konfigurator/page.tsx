@@ -2,6 +2,8 @@ import PvConfiguratorPage from "@com.synergy/frontend-ui/PvConfiguratorPage";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import { loadAdviser } from "@com.synergy/frontend-backend-dashboard/adviser/adviserStore";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { pageMetadata } from "../seo";
 
@@ -23,6 +25,8 @@ export const dynamic = "force-dynamic";
 export default async function Page(): Promise<JSX.Element> {
   if (!(await isFeatureOn("pvConfigurator"))) notFound();
   const t = await getTranslations("LandingPage.PvConfigurator.Page");
+  const adviser = await loadAdviser();
+  const adviserTexts = await getTranslations("LandingPage.Adviser");
 
   return (
     <section className="relative before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:h-80 before:bg-gradient-to-b before:from-synergy-light-grey/60">
@@ -36,6 +40,20 @@ export default async function Page(): Promise<JSX.Element> {
           </h1>
           <div className="mx-auto mb-6 mt-4 h-1 w-16 bg-synergy-light-blue" />
           <p className="text-lg text-synergy-dark-grey">{t("description")}</p>
+          {adviser && (
+            <p className="mt-3 text-synergy-dark-grey">
+              {adviserTexts.rich("pvPageHint", {
+                link: (chunks) => (
+                  <Link
+                    href="/energieberater"
+                    className="font-bold underline decoration-synergy-light-blue decoration-2 underline-offset-4"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+          )}
         </div>
         <PvConfiguratorPage />
       </div>

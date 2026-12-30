@@ -179,6 +179,7 @@ export function NumberField({
   max,
   digits = 0,
   placeholder,
+  plain = false,
   tone = "light",
 }: {
   label: string;
@@ -195,13 +196,17 @@ export function NumberField({
   max: number;
   digits?: number;
   placeholder?: string;
+  /** Without a separator, e.g. for a year. */
+  plain?: boolean;
   tone?: "light" | "dark";
 }) {
   const id = useId();
   const formats = usePvFormats();
   /** What is being typed; null while the field is not in use. */
   const [draft, setDraft] = useState<string | null>(null);
-  const shown = draft ?? (value === null ? "" : formats.number(value, digits));
+  const written = (number: number): string =>
+    plain ? String(number) : formats.number(number, digits);
+  const shown = draft ?? (value === null ? "" : written(value));
 
   return (
     <div className="min-w-0">

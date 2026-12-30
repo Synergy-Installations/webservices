@@ -8356,6 +8356,504 @@
         "team": "Your SYNERGIE team"
       }
     },
+    "Adviser": {
+      "Page": {
+        "eyebrow": "Energy adviser",
+        "title": "What suits your home?",
+        "description": "A few questions and a first honest estimate. No account needed, and we only ask for your contact details if you want something from us."
+      },
+      "nav": {
+        "label": "Energy adviser",
+        "progress": "Step {step} of {count}",
+        "back": "Back",
+        "next": "Next",
+        "toPv": "Go to the PV configurator",
+        "display": "View",
+        "short": "Short",
+        "details": "All details",
+        "restart": "Delete my entries",
+        "restartAsk": "Really delete everything?",
+        "restartYes": "Yes, delete",
+        "restartNo": "No"
+      },
+      "start": {
+        "title": "What is on your mind?",
+        "topic": "Your topic",
+        "building": "Building",
+        "buildingQuestion": "Which building is it about?",
+        "missing": "Please choose a topic and a building."
+      },
+      "topics": {
+        "costs": {
+          "title": "Lower electricity costs",
+          "text": "The electricity bill is too high."
+        },
+        "heating": {
+          "title": "Replace the heating",
+          "text": "The heating is old or expensive."
+        },
+        "power": {
+          "title": "Generate my own power",
+          "text": "Electricity from your own roof."
+        },
+        "storage": {
+          "title": "Add a battery",
+          "text": "Photovoltaics are already there."
+        },
+        "renovation": {
+          "title": "Renovate the house",
+          "text": "Roof, walls or windows are old."
+        },
+        "unsure": {
+          "title": "I don't know",
+          "text": "We will find out together."
+        }
+      },
+      "buildings": {
+        "house": "Detached house",
+        "row": "Terraced or semi-detached house",
+        "apartments": "Flat or apartment building",
+        "business": "Business or something else"
+      },
+      "products": {
+        "heat-pump": "Heat pump",
+        "storage": "Battery storage",
+        "renovation": "Renovation",
+        "tariff": "Dynamic electricity tariff"
+      },
+      "path": {
+        "costs": {
+          "title": "Where would you like to start?",
+          "why": "There are several ways to lower electricity costs. We look at them one at a time."
+        },
+        "unsure": {
+          "title": "What bothers you most?",
+          "why": "This helps us find the topic that brings you the most."
+        },
+        "missing": "Please choose an answer."
+      },
+      "goals": {
+        "costs": {
+          "tariff": {
+            "title": "Use power when it is cheap",
+            "text": "An electricity tariff that follows the exchange."
+          },
+          "storage": {
+            "title": "Use more of my own solar power",
+            "text": "A battery for a photovoltaic system you already have."
+          },
+          "pv": {
+            "title": "Generate my own power",
+            "text": "Plan a photovoltaic system."
+          }
+        },
+        "unsure": {
+          "heat-pump": {
+            "title": "The heating is old or expensive",
+            "text": "We look at a heat pump."
+          },
+          "tariff": {
+            "title": "The electricity bill is high",
+            "text": "We look at the electricity tariff."
+          },
+          "renovation": {
+            "title": "It is cold or draughty",
+            "text": "We look at the insulation."
+          }
+        }
+      },
+      "contactInstead": {
+        "title": "Let's look at this together",
+        "text": "Tell us briefly what it is about. We will get back to you.",
+        "link": "Go to the contact page"
+      },
+      "why": "Why do we ask this?",
+      "unsure": "I don't know",
+      "questions": {
+        "nothing": "None of these",
+        "missing": "Please answer or choose “I don't know”.",
+        "outside": "Please enter a number from {min} to {max}.",
+        "special": {
+          "title": "Is there anything special about the house?",
+          "short": "Special features",
+          "why": "General guide values do not fit such houses. We then look at it together.",
+          "options": {
+            "none": "No, nothing special",
+            "monument": "It is a listed building",
+            "damage": "There is damage, or the structure is unclear"
+          }
+        },
+        "constructionYear": {
+          "title": "When was the house built?",
+          "short": "Year of construction",
+          "why": "Houses from the same period are built in a similar way and lose a similar amount of heat.",
+          "hint": "A rough figure is enough."
+        },
+        "livingArea": {
+          "title": "How large is the living area?",
+          "short": "Living area",
+          "why": "The larger the heated area, the more heat the house needs.",
+          "hint": "A rough figure is enough."
+        },
+        "heating": {
+          "title": "How do you heat today?",
+          "short": "Heating today",
+          "why": "We use it to compare today's heating costs with those of a heat pump.",
+          "options": {
+            "gas": "Gas",
+            "oil": "Heating oil",
+            "other": "Something else"
+          }
+        },
+        "otherHeating": {
+          "title": "What exactly?",
+          "short": "More precisely",
+          "why": "Every fuel has a different price and contains a different amount of energy.",
+          "options": {
+            "wood": "Pellets",
+            "electric": "Electricity",
+            "district": "District heating"
+          }
+        },
+        "fuelUse": {
+          "title": "How much do you use for heating per year?",
+          "short": "Use for heating",
+          "why": "Your use is the best basis. It shows how much heat the house really needs.",
+          "hint": {
+            "gas": "It is on your yearly bill in kWh.",
+            "oil": "The litres you buy per year on average.",
+            "wood": "One tonne is 1,000 kg.",
+            "electric": "Only the electricity for heating.",
+            "district": "It is on your yearly bill in kWh."
+          }
+        },
+        "insulation": {
+          "title": "Is the house insulated?",
+          "short": "Insulation",
+          "why": "It decides how much heat is lost.",
+          "options": {
+            "none": "No, it is as it was built",
+            "partly": "Partly, for example roof or windows",
+            "full": "Yes, roof, walls and windows"
+          }
+        },
+        "emission": {
+          "title": "How does the heat get into the rooms?",
+          "short": "Heat in the rooms",
+          "why": "Underfloor heating works with cooler water. The heat pump then needs less electricity.",
+          "options": {
+            "floor": "Underfloor or wall heating",
+            "radiators": "Radiators, or both"
+          }
+        },
+        "pvKwp": {
+          "title": "How large is your photovoltaic system?",
+          "short": "Photovoltaic system",
+          "why": "The battery has to match the system. If it is too large, it is rarely full.",
+          "hint": "It is on the quote or the invoice in kWp."
+        },
+        "pvAge": {
+          "title": "How old is the system?",
+          "short": "Age of the system",
+          "why": "Older systems yield a little less. And their inverter does not always match a new battery.",
+          "options": {
+            "new": "Less than 5 years",
+            "middle": "5 to 12 years",
+            "old": "More than 12 years"
+          }
+        },
+        "powerUse": {
+          "title": "How much electricity do you use per year?",
+          "short": "Electricity use",
+          "why": "It decides how much electricity you can store or shift.",
+          "hint": "It is on your electricity bill in kWh. You do not have to read the meter."
+        },
+        "daytime": {
+          "title": "Is somebody at home during the day?",
+          "short": "At home during the day",
+          "why": "If you are at home during the day, you use more solar power right away. A battery then brings a little less.",
+          "options": {
+            "home": "Mostly",
+            "mixed": "It varies",
+            "away": "Rarely"
+          }
+        },
+        "goal": {
+          "title": "What matters most to you?",
+          "short": "Goal",
+          "why": "It decides where you should start.",
+          "options": {
+            "costs": "Lower heating costs",
+            "comfort": "A more comfortable home",
+            "heating": "Preparing the house for a new heating system"
+          }
+        },
+        "done": {
+          "title": "What has already been done?",
+          "short": "Already done",
+          "why": "We leave out what is done. You can choose more than one.",
+          "options": {
+            "roof": "Roof or top ceiling insulated",
+            "walls": "Outer walls insulated",
+            "windows": "Windows replaced"
+          }
+        },
+        "shiftable": {
+          "title": "What can you shift to cheap hours?",
+          "short": "Can be shifted",
+          "why": "With such a tariff, only what you shift brings an advantage.",
+          "options": {
+            "big": "Electric car, heat pump or hot water",
+            "appliances": "Washing machine, dishwasher, dryer",
+            "little": "Hardly anything"
+          }
+        },
+        "smartMeter": {
+          "title": "Do you have a smart meter?",
+          "short": "Smart meter",
+          "why": "This is the new digital electricity meter. Without it, billing by the hour is not possible.",
+          "options": {
+            "yes": "Yes",
+            "no": "No"
+          }
+        }
+      },
+      "without": {
+        "heating": "I don't know. The comparison with today is then missing.",
+        "otherHeating": "I don't know. The comparison with today is then missing.",
+        "fuelUse": "I don't know. We estimate it from age, size and insulation.",
+        "insulation": "I don't know. We calculate from not insulated to partly insulated.",
+        "smartMeter": "I don't know. Your grid operator can tell you."
+      },
+      "assumedValue": "I don't know. We calculate with: {value}",
+      "assumption": "Assumption by SYNERGIE, as of {day}",
+      "source": "Source: {source}. As of {day}",
+      "range": "{from} to {to}",
+      "units": {
+        "m2": "m²",
+        "kwp": "kWp",
+        "kw": "kW",
+        "kwh": "kWh",
+        "kwhYear": "kWh per year",
+        "litresYear": "litres per year",
+        "kgYear": "kg per year",
+        "percent": "%"
+      },
+      "result": {
+        "title": "Your first estimate",
+        "estimate": "Estimate",
+        "noGuarantee": "This is a first estimate based on guide values, not an offer and not a promise.",
+        "togetherTitle": "Let's look at this together",
+        "basis": "What is this based on?",
+        "understood": "This is what we understood",
+        "assumed": "Assumption",
+        "change": "Change",
+        "changeLabel": "Change: {question}",
+        "goodToKnow": "Good to know",
+        "next": "Next step",
+        "nextText": "We check the numbers for your house and get back to you in person. The enquiry is not binding.",
+        "toContact": "Send an enquiry"
+      },
+      "verdict": {
+        "heat-pump": {
+          "good": "A heat pump can lower your heating costs.",
+          "open": "Whether a heat pump lowers your heating costs depends on your house.",
+          "unlikely": "At the moment a heat pump will hardly lower your heating costs."
+        },
+        "storage": {
+          "good": "A battery can suit your system.",
+          "open": "Whether a battery suits you depends on your system.",
+          "unlikely": "At the moment a battery brings you little."
+        },
+        "renovation": {
+          "good": "A renovation can save a lot of heating energy.",
+          "open": "Whether a renovation saves a lot depends on the condition of the house.",
+          "unlikely": "Your house is probably well insulated already."
+        },
+        "tariff": {
+          "good": "A dynamic tariff can pay off for you.",
+          "open": "The advantage is small and not certain.",
+          "unlikely": "A dynamic tariff brings you hardly anything."
+        }
+      },
+      "together": {
+        "business": "Businesses differ too much for general guide values. A number would only be a guess.",
+        "apartments": "In an apartment building, the heating depends on the whole building. A number for one flat would only be a guess.",
+        "monument": "Not everything is allowed in a listed building, and guide values do not fit. A number would only be a guess.",
+        "damage": "First it has to be clear what is wrong with the building. A number would only be a guess.",
+        "size": "Your details are beyond what our guide values are made for. We would rather calculate this properly."
+      },
+      "figures": {
+        "heat": {
+          "title": "Heat for the house",
+          "text": "Roughly how much heat your house needs. Hot water is only included if it is part of your use."
+        },
+        "load": {
+          "title": "Size of the heat pump",
+          "text": "A rough estimate. The heating load must be calculated properly before you buy."
+        },
+        "heatPumpPower": {
+          "title": "Electricity for the heat pump",
+          "text": "The heat divided by what the heat pump makes of one kWh of electricity."
+        },
+        "costToday": {
+          "title": "Heating costs today",
+          "text": "Per year, energy only."
+        },
+        "costHeatPump": {
+          "title": "Heating costs with a heat pump",
+          "text": "Per year, electricity only."
+        },
+        "storageSize": {
+          "title": "Sensible size",
+          "text": "The usable capacity the battery should have."
+        },
+        "extraOwnUse": {
+          "title": "More of your own power at home",
+          "text": "The solar power you additionally use yourself instead of feeding it in."
+        },
+        "storageBenefit": {
+          "title": "Savings per year",
+          "text": "Less bought electricity, minus what you no longer feed in."
+        },
+        "wholeEnvelope": {
+          "title": "Less heating energy if everything is done",
+          "text": "Comparison of a house of this period before and after renovating roof, walls, windows and cellar."
+        },
+        "tariffAdvantage": {
+          "title": "Advantage per year",
+          "text": "A minus means: the tariff costs more than it brings."
+        },
+        "badWeek": {
+          "title": "Extra costs in an expensive week",
+          "text": "How much more you pay if the exchange price is high for a week and you shift nothing."
+        }
+      },
+      "measures": {
+        "title": "In this order",
+        "saving": "saves {range} of the heating energy",
+        "roof": {
+          "title": "Insulate the roof or top ceiling",
+          "text": "Often easy to do."
+        },
+        "cellar": {
+          "title": "Insulate the cellar ceiling",
+          "text": "Also makes the floor above warmer."
+        },
+        "windows": {
+          "title": "Replace the windows",
+          "text": "Before or together with the walls, so that the joints fit."
+        },
+        "walls": {
+          "title": "Insulate the outer walls",
+          "text": "Usually brings the most."
+        },
+        "heating": {
+          "title": "Then replace the heating",
+          "text": "An insulated house needs a smaller heating system."
+        }
+      },
+      "hints": {
+        "useNarrows": "With your yearly use the estimate becomes much more accurate. It is on your bill.",
+        "envelopeFirst": "Your house needs a lot of heat. Look at the insulation first, then a smaller heat pump is enough.",
+        "test55": "You can test it yourself: on a cold day, set the heating to 55 degrees at most. If all rooms get warm, the house suits a heat pump.",
+        "runningCostsOnly": "The costs of buying and installing are not included here.",
+        "oldInverter": "With older systems we first check whether the inverter matches a battery.",
+        "noEmergencyPower": "A battery alone does not supply power during a blackout. That needs an additional backup solution.",
+        "littleSurplus": "Your system is small compared with your use. You probably use most of the solar power right away.",
+        "community": "In an apartment building this work is only possible together with the others.",
+        "newHouse": "Houses built from 2000 on are usually well insulated. Setting the heating correctly often helps more.",
+        "notAdded": "The values cannot be added up. Each measure saves part of what is left.",
+        "renovationPlan": "An independent energy advice centre in your province can draw up a renovation plan.",
+        "smartMeter": "You need a smart meter for such a tariff. Your grid operator installs it.",
+        "badWeekReserve": "In weeks with little wind and sun the price can rise sharply. You should be able to afford that.",
+        "noContractAdvice": "This is not legal or contract advice. Read the provider's terms."
+      },
+      "basis": {
+        "typology": "Heat demand of houses by year of construction, before and after a renovation.",
+        "sharedWalls": "Shared walls save heat. We take the lower half of the values for detached houses.",
+        "grossArea": "Walls and stairs count as well: {percent}% more than the living area.",
+        "realUse": "In badly insulated houses, people use {percent}% less heat on average than calculated.",
+        "energyContent": {
+          "oil": "One litre of heating oil contains {value} kWh.",
+          "wood": "One kilogram of pellets contains {value} kWh."
+        },
+        "efficiency": "{from} to {to}% of the energy used arrives as heat.",
+        "yearlyFactor": "In lived-in older houses, 1 kWh of electricity became {from} to {to} kWh of heat, {mean} on average.",
+        "factorHalf": {
+          "floor": "With underfloor heating we take the upper half of it: {from} to {to}.",
+          "radiators": "With radiators we take the lower half of it: {from} to {to}."
+        },
+        "fullLoad": "The heat divided by {from} to {to} hours at full power per year.",
+        "suitability": "Suitable without changes if 55 degrees at most are enough in the heating circuit on cold days.",
+        "price": {
+          "electricityCt": "Electricity costs {value} cents per kWh.",
+          "gasCt": "Gas costs {value} cents per kWh.",
+          "oilCt": "Heating oil costs {value} cents per litre.",
+          "pelletsCt": "Pellets cost {value} cents per kilogram.",
+          "districtCt": "District heating costs {value} cents per kWh.",
+          "feedInCt": "You get {value} cents per kWh for power you feed in."
+        },
+        "priceSpread": "Prices differ from contract to contract. We show {percent}% less and more.",
+        "storageSize": "At most {to} kWh of storage per kWp and per 1,000 kWh of use. As the lower limit we assume {from} kWh.",
+        "defaultPowerUse": "An average household needs {value} kWh of electricity per year.",
+        "storageModel": "Calculated hour by hour with a simple model of a household in Austria. We show {percent}% less and more.",
+        "savings": "How much heating energy each part of the house usually saves.",
+        "order": "First the building envelope, then the heating: the new heating can then be smaller.",
+        "innerOrder": "The order of roof, windows, walls and cellar depends on your goal.",
+        "shiftable": {
+          "big": "{from} to {to}% of your electricity can be shifted.",
+          "appliances": "{from} to {to}% of your electricity can be shifted.",
+          "little": "{from} to {to}% of your electricity can be shifted."
+        },
+        "priceGap": "Every kWh you shift saves {from} to {to} cents. Derived from an example with 50 to 180 euros per year.",
+        "yearlyFee": "The tariff costs an extra {value} euros in basic fees per year.",
+        "badWeek": "In the most expensive week of each year, the exchange price was {from} to {to} cents per kWh above the yearly average. 20% VAT is added.",
+        "smartMeter": "Billing is by the hour. That only works with a smart meter."
+      },
+      "funding": {
+        "title": "Possible funding",
+        "note": "No guarantee, as of {day}.",
+        "until": "Until {day}",
+        "noDeadline": "No deadline given",
+        "audience": "For",
+        "requirements": "Requirements",
+        "combinable": "Can be combined",
+        "link": "Go to the funding body"
+      },
+      "contact": {
+        "title": "Send an enquiry",
+        "intro": "We look at your details in person and get back to you. The enquiry is not binding.",
+        "name": "Name or company",
+        "email": "E-mail",
+        "phone": "Phone",
+        "address": "Address of the building",
+        "addressPlaceholder": "Street, number and town",
+        "message": "What else should we know?",
+        "messageHint": "For example, when we can best reach you.",
+        "optional": "optional",
+        "consent": "I agree that SYNERGIE stores my details to handle my enquiry and contacts me about it. I can withdraw this at any time. Read more in the <link>privacy policy</link>.",
+        "send": "Send enquiry",
+        "sending": "Sending …",
+        "errors": {
+          "name": "Please enter your name.",
+          "email": "Please enter a valid e-mail address.",
+          "phone": "Please enter your phone number.",
+          "consent": "Please agree so that we may handle your enquiry.",
+          "send": "That did not work. Please try again or write to office@synergie.cc."
+        }
+      },
+      "mail": {
+        "subject": "Your enquiry to SYNERGIE",
+        "greeting": "Hello,",
+        "thanks": "thank you for your enquiry. We will look at your details in person and get back to you.",
+        "account": "You can also view your enquiry online. Sign in with this e-mail address.",
+        "accountLink": "View enquiry",
+        "regards": "Kind regards",
+        "team": "Your SYNERGIE team"
+      },
+      "pvPageHint": "Not sure yet what suits your home? <link>Go to the energy adviser</link>"
+    },
     "Focus": {
       "Photovoltaic": {
         "Hero": {

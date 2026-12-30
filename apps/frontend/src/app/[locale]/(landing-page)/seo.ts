@@ -14,6 +14,7 @@ type PageKey =
   | "kontakt"
   | "montageBuchen"
   | "pvKonfigurator"
+  | "energieberater"
   | "impressum"
   | "datenschutz"
   | "nutzungsbedingungen";
@@ -213,6 +214,18 @@ const PAGES: Record<
         "Plan your photovoltaic system online: enter your power use, draw your roof on the aerial photo, see yield, savings and a guide price. For homes, businesses and farms throughout Austria.",
     },
   },
+  energieberater: {
+    de: {
+      title: "Energieberater: Was passt zu Ihrem Haus?",
+      description:
+        "Wärmepumpe, Stromspeicher, Sanierung oder dynamischer Stromtarif: ein paar Fragen beantworten und eine erste ehrliche Einschätzung mit Quellen ansehen. Ohne Anmeldung, für Häuser in ganz Österreich.",
+    },
+    en: {
+      title: "Energy adviser: what suits your home?",
+      description:
+        "Heat pump, battery storage, renovation or dynamic electricity tariff: answer a few questions and see a first honest estimate with its sources. No account needed, for homes throughout Austria.",
+    },
+  },
   impressum: {
     de: {
       title: "Impressum",
@@ -283,7 +296,7 @@ export const siteMetadata = (locale?: string): Metadata => {
 export const pageMetadata = (
   key: PageKey,
   locale: string | undefined,
-  canonical: string,
+  canonical: string
 ): Metadata => {
   const p = PAGES[key][langOf(locale)];
   // Echte Adresse mit Sprachkürzel (ohne Umleitung) + Verknüpfung DE/EN,

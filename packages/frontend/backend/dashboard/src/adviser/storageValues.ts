@@ -35,9 +35,11 @@ export const PV_AGE_YEARS = { new: 2, middle: 8, old: 16 } as const;
 export const EVENING_SHARE = { home: 0, mixed: 0.1, away: 0.25 } as const;
 
 /** The hour-by-hour model of the PV-Konfigurator (pvConfigurator/energy). */
-export const storageModelBasis = assumption("storageModel");
-/** The model is simple: the result counts this much more or less. */
+/** The model is simple: the result counts this much less or more. */
 export const MODEL_SPREAD = 0.15;
+export const storageModelBasis = assumption("storageModel", {
+  percent: MODEL_SPREAD * 100,
+});
 
 export const MAX_KWP = 30;
 export const MAX_POWER_USE = 20000;

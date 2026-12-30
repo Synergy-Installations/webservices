@@ -1,4 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
+/** The pages that are always there. One <url> per page and language. */
+export const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://synergie.cc/at-AT</loc>
@@ -199,3 +200,4 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://synergie.cc/at-AT/afrika"/>
   </url>
 </urlset>
+`;

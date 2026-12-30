@@ -722,6 +722,8 @@ export const Funnel = (props: FunnelProps) => {
         });
 
         if (!res.ok) {
+          const reason = await serverMessage(res);
+          if (reason) throw new VisitorError(reason);
           throw new Error(`Submit could not be saved (${res.status})`);
         }
 
@@ -850,9 +852,11 @@ export const Funnel = (props: FunnelProps) => {
         window.setTimeout(() => router.push(`/${locale}/danke`), 1500);
       } catch (error) {
         console.error("Error submitting funnel", error);
-        setSubmitNotice(null);
+        const reason = error instanceof VisitorError ? error.message : null;
+        setSubmitNotice(reason);
         updateSubmitButtonMessage(
-          questionElements[questionKey].form[formKey].message.errorMessage,
+          reason ??
+            questionElements[questionKey].form[formKey].message.errorMessage,
           "error"
         );
         setSubmitProgressStage("error");

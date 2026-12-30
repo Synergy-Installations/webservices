@@ -4046,7 +4046,7 @@
             "region": "",
             "hostname": "storage.bunnycdn.com",
             "storageZoneName": "synergy-webservices-assets",
-            "maxFileSize": 500000000,
+            "maxFileSize": 104857600,
             "allowedTypes": [],
             "pullHostName": "https://synergy-webservices-assets.b-cdn.net"
           }

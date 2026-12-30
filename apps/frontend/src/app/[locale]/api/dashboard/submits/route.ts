@@ -8,6 +8,7 @@ import { getAccessContextForUserId } from "../_auth";
 import { toObjectId } from "../_memberAccounts";
 import { withCurrentSteps } from "../_currentStep";
 import { createSubmit } from "../_createSubmit";
+import { limitReached } from "../../../../../lib/publicForms/responses";
 import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
 
 export async function GET(req: NextRequest) {
@@ -95,9 +96,10 @@ export async function GET(req: NextRequest) {
  * The e-mail address is required here (the model allows none for Anfragen
  * entered by hand, see submits/manual).
  */
-export async function POST(req: NextRequest) {
-  await dbConnect();
-
+export async function POST(
+  req: NextRequest,
+  { params }: { params: { locale: string } }
+) {
   try {
     const body = await req.json();
     if (typeof body?.emailAddress !== "string" || !body.emailAddress.trim()) {
@@ -106,6 +108,10 @@ export async function POST(req: NextRequest) {
         { status: 400, headers: { "Content-Type": "application/json" } }
       );
     }
+    const limited = await limitReached("funnel-submit", req, params.locale);
+    if (limited) return limited;
+
+    await dbConnect();
     // Members, steps and `source` like every new Anfrage (_createSubmit).
     const { _id } = await createSubmit({
       source: "funnel",

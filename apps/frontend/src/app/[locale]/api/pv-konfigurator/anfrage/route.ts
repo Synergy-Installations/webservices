@@ -57,7 +57,8 @@ export async function POST(req: NextRequest) {
     return refuse("Not available", 404);
   const body = await req.json().catch(() => null);
   // A field people do not see. Programs fill it in and learn nothing here.
-  if (body?.website) return NextResponse.json({ success: true });
+  // Its name must mean nothing to a browser that fills in addresses.
+  if (body?.extraNote) return NextResponse.json({ success: true });
 
   const plan = parsePvPlan(body?.plan);
   const contact = parseContact(body?.contact);

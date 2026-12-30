@@ -8,7 +8,8 @@
  * reaches the browser.
  *
  * Unlike the LLM route this accepts any well-formed content type (photos,
- * plans, videos …), but caps anonymous uploads at USER_UPLOAD_MAX_BYTES.public.
+ * plans, videos …), but caps anonymous uploads at USER_UPLOAD_MAX_BYTES.public
+ * and counts them (`rateLimit/limits.ts`).
  *
  * Request:  { filename, contentType, size, area: "contact-form" | "funnel", scopeKey }
  * Response: { token, uploadUrl, path, contentType, expiresAt }
@@ -22,9 +23,11 @@ import {
   uploadEndpoint,
   USER_UPLOAD_MAX_BYTES,
 } from "@com.synergy/frontend-backend-dashboard/bunny";
+import { limitReached } from "../../../../../lib/publicForms/responses";
 import { issueUploadToken } from "@com.synergy/frontend-backend-dashboard/uploadToken";
 
-export const runtime = "edge";
+// Not "edge": the limit is counted in MongoDB.
+export const runtime = "nodejs";
 
 const Body = z.object({
   filename: z.string().min(1).max(300),
@@ -36,7 +39,10 @@ const Body = z.object({
 
 const TOKEN_TTL_SECONDS = 10 * 60; // 10 min
 
-export async function POST(req: NextRequest) {
+export async function POST(
+  req: NextRequest,
+  { params }: { params: { locale: string } },
+) {
   let parsed: z.infer<typeof Body>;
   try {
     parsed = Body.parse(await req.json());
@@ -55,6 +61,9 @@ export async function POST(req: NextRequest) {
     console.error("upload-token: UPLOAD_TOKEN_SECRET or BUNNY_UPLOAD_ENDPOINT missing");
     return NextResponse.json({ error: "upload_not_configured" }, { status: 500 });
   }
+
+  const limited = await limitReached("form-upload", req, params.locale);
+  if (limited) return limited;
 
   const path = buildUserUploadPath({
     area: parsed.area,

@@ -272,8 +272,17 @@ export function pickContentAccess(body: unknown): {
   return access;
 }
 
-/** Fields that never come from a request body. */
-const SUBMIT_FIXED_FIELDS = ["_id", "__v", "createdAt", "currentStep"];
+/**
+ * Fields that never come from a request body. An Anfrage is never public
+ * (see canReadSubmit), so nobody sets its visibility — not even admins.
+ */
+const SUBMIT_FIXED_FIELDS = [
+  "_id",
+  "__v",
+  "createdAt",
+  "currentStep",
+  "visibility",
+];
 
 /**
  * `currentStepId` of a Submit PUT body: a step id, or null / "" to clear it.
@@ -332,12 +341,6 @@ export function pickSubmitUpdate(
     // checks that the step belongs to this Anfrage.
     const stepId = parseCurrentStepId(input.currentStepId);
     if (stepId !== undefined) update.currentStepId = stepId;
-  }
-  if (
-    flags.visibility &&
-    (input.visibility === "public" || input.visibility === "private")
-  ) {
-    update.visibility = input.visibility;
   }
   if (flags.members && Array.isArray(input.members)) {
     update.members = sanitizeMembers(input.members);

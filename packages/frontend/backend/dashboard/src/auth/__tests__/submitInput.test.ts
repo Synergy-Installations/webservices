@@ -233,7 +233,7 @@ describe("splitContentFields", () => {
 });
 
 describe("pickSubmitUpdate", () => {
-  const none = { all: false, status: false, visibility: false, members: false, content: false };
+  const none = { all: false, status: false, members: false, content: false };
   const body = {
     _id: OTHER_ID,
     createdAt: "2020-01-01",
@@ -252,9 +252,22 @@ describe("pickSubmitUpdate", () => {
     expect(update).toMatchObject({
       title: "Neu",
       emailAddress: "fremd@example.at",
-      visibility: "public",
       members: [{ userUid: ID, rights: ["read", "write"] }],
     });
+  });
+
+  it("nobody makes an Anfrage public, not even an admin", () => {
+    expect(pickSubmitUpdate(body, { ...none, all: true })).not.toHaveProperty(
+      "visibility"
+    );
+    expect(
+      pickSubmitUpdate(body, {
+        all: false,
+        status: true,
+        members: true,
+        content: true,
+      })
+    ).not.toHaveProperty("visibility");
   });
 
   it("the customer: answers, title and members — never e-mail, status or visibility", () => {
@@ -265,9 +278,6 @@ describe("pickSubmitUpdate", () => {
   it("each right only unlocks its own fields", () => {
     expect(pickSubmitUpdate(body, { ...none, status: true })).toEqual({
       status: { message: "Fertig", code: "done", color: "green" },
-    });
-    expect(pickSubmitUpdate(body, { ...none, visibility: true })).toEqual({
-      visibility: "public",
     });
     expect(pickSubmitUpdate(body, none)).toEqual({});
   });

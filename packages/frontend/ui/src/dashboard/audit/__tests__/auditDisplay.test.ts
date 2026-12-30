@@ -58,6 +58,14 @@ describe("formatAuditValue", () => {
     expect(formatAuditValue("emailAddress", null, refs)).toBe("—");
   });
 
+  it("words the visibility of steps, chats and vaults like their settings", () => {
+    expect(formatAuditValue("visibility", "public", refs, "step")).toBe("alle im Projekt");
+    expect(formatAuditValue("visibility", "private", refs, "chat")).toBe("nur Mitglieder");
+    expect(formatAuditValue("visibility", "public", refs, "vault")).toBe("alle im Projekt");
+    // An Anfrage is never public any more; its old entries keep their words.
+    expect(formatAuditValue("visibility", "public", refs, "submit")).toBe("öffentlich");
+  });
+
   it("names rights in the words of the dashboard", () => {
     expect(formatAuditValue("members", ["assignRights", "read"], refs)).toBe(
       "Rechte zuteilen, Lesen"
@@ -104,6 +112,9 @@ describe("describeChange and describeEntry", () => {
     expect(
       describeChange({ field: "visibility", before: "private", after: "public" }, refs)
     ).toEqual({ label: "Sichtbarkeit", before: "privat", after: "öffentlich" });
+    expect(
+      describeChange({ field: "visibility", before: "private", after: "public" }, refs, "vault")
+    ).toEqual({ label: "Sichtbarkeit", before: "nur Mitglieder", after: "alle im Projekt" });
   });
 
   it("says what happened to what", () => {

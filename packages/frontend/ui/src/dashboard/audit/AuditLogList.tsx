@@ -203,7 +203,7 @@ export const AuditLogList = () => {
                 </thead>
                 <tbody>
                   {entry.changes.map((change, index) => {
-                    const row = describeChange(change, refs);
+                    const row = describeChange(change, refs, entry.entityType);
                     return (
                       <tr key={index} className="border-t border-gray-100 align-top">
                         <td className="py-1 pe-3 text-gray-700">{row.label}</td>

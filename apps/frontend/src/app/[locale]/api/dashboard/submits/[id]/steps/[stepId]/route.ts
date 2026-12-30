@@ -3,10 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { getAuth } from "@clerk/nextjs/server";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
-import {
-  userCanReadAllSubmitContent,
-  userCanReadContent,
-} from "../../../../_auth";
+import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { SubmitAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
+import { userCanReadContent } from "../../../../_auth";
 import { updateSubmitContent } from "../../../../_submitWrite";
 
 export async function GET(
@@ -20,29 +19,37 @@ export async function GET(
       { status: 404 }
     );
   }
+  // Nothing without a login.
   const { userId } = getAuth(req);
+  if (!userId) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
 
   await dbConnect();
 
   try {
+    const submit = await Submit.findById(
+      submitId,
+      "emailAddress members visibility"
+    ).lean<SubmitAccessShape>();
     const step = await Step.findOne({
       _id: stepId,
       submitId,
     }).exec();
-    if (!step) {
+    if (!submit || !step) {
       return NextResponse.json(
         { success: false, error: "Not found" },
         { status: 404 }
       );
     }
 
-    // Public steps and steps the user is a member of. Admins and
-    // "all:submits" see every one of them in the list, so they may open each
-    // (before, "all:submits" got "Unauthorized" here).
-    if (
-      !(await userCanReadContent(step, userId)) &&
-      !(await userCanReadAllSubmitContent(userId, "steps"))
-    ) {
+    // Members of the step, admins and "all:submits" (they see every step in
+    // the list, so they may open each); a public step only for those who may
+    // read the Anfrage.
+    if (!(await userCanReadContent(userId, submit, step, "steps"))) {
       return NextResponse.json(
         { success: false, error: "Unauthorized or not enough rights" },
         { status: 401 }

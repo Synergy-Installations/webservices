@@ -44,6 +44,14 @@ export async function GET(
       { status: 404 }
     );
   }
+  // No Anfrage without a login, like every dashboard page.
+  const { userId } = getAuth(req);
+  if (!userId) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
   await dbConnect();
 
   try {
@@ -55,27 +63,12 @@ export async function GET(
       );
     }
 
-    // Public submits are readable without a session; everything else needs a
-    // login and the same rule as the inquiry list (`canReadSubmit`: admins,
+    // The same rule as the inquiry list (`canReadSubmit`: admins,
     // "all:submits", montage admins, members with read right and the
-    // customer via verified e-mail). Before, this route only knew public,
-    // members by Clerk id and admins, so customers and montage admins saw
-    // the project in the list but got "Unauthorized" in the detail view.
-    const { userId } = getAuth(req);
-
-    if (!userId) {
-      if (submit.visibility === "public") {
-        return NextResponse.json({
-          success: true,
-          data: await withCurrentStep(submit),
-        });
-      }
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
-
+    // customer via verified e-mail; an Anfrage is never public). Before, this
+    // route only knew public, members by Clerk id and admins, so customers
+    // and montage admins saw the project in the list but got "Unauthorized"
+    // here.
     const ctx = await getAccessContextForUserId(userId);
     const allowed = await canReadSubmit(ctx, submit, () =>
       getClerkEmailAddresses(userId)
@@ -141,8 +134,8 @@ export async function PUT(
       }
     }
 
-    // Status, current step, visibility, members and e-mail address go into
-    // the change log.
+    // Status, current step, members and e-mail address go into the change
+    // log.
     const filter = { _id: gate.submitId };
     if (
       Object.keys(update).length &&

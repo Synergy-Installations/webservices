@@ -98,8 +98,6 @@ export function useAccess() {
     canManageSubmitMembers: (
       submit: Pick<SubmitAccessShape, "members"> | null | undefined
     ) => !!ctx && !!submit && canManageSubmitMembers(ctx, submit),
-    /** May switch this Submit between public and private. */
-    canChangeSubmitVisibility: hasAnyRight(rights, ["all:*", "submit:*"]),
     /** May change visibility and members of a step, chat or vault. */
     canManageContentAccess: (
       content: ContentAccessShape | null | undefined,

@@ -226,9 +226,15 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
   const mayManageMembers = kind
     ? access.canManageContentAccess(submit, kind)
     : access.canManageSubmitMembers(submit);
-  const mayChangeVisibility = kind
-    ? mayManageMembers
-    : access.canChangeSubmitVisibility;
+  // Steps, chats and vaults are for everyone in the project or for chosen
+  // participants. The Anfrage itself is never public: no switch there.
+  const mayChangeVisibility = kind !== null && mayManageMembers;
+  const partName =
+    kind === "steps"
+      ? "diesen Schritt"
+      : kind === "chats"
+        ? "diesen Chat"
+        : "diese Ablage";
   const editMembers = editSubmitToggle && mayManageMembers;
   const editVisibility = editSubmitToggle && mayChangeVisibility;
 
@@ -514,6 +520,10 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
               <div className="h-14 bg-gray-300 dark:bg-gray-600 rounded-lg w-full"></div>
             </div>
           ))
+        ) : kind === null ? (
+          <p className="text-sm text-gray-500 dark:text-gray-400 ps-1">
+            Nur die Teilnehmer, der Kunde und das Büro sehen dieses Projekt.
+          </p>
         ) : (
           <div className="flex items-center justify-between gap-2 w-full">
             <div className="flex items-center w-full ps-4 border border-gray-200 rounded-lg dark:border-gray-700">
@@ -536,8 +546,10 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                 htmlFor="visibility-radio-public"
                 className="w-full flex items-center underline decoration-dashed py-4 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300 relative group"
               >
-                <Tooltip content="Diese Option macht das Projekt öffentlich. Das bedeutet, dass jeder mit dem Link das Projekt ansehen kann.">
-                  <span className="">Öffentlich</span>
+                <Tooltip
+                  content={`Alle, die das Projekt sehen dürfen, sehen auch ${partName}.`}
+                >
+                  <span className="">Alle im Projekt</span>
                 </Tooltip>
               </label>
             </div>
@@ -561,8 +573,10 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                 htmlFor="visibility-radio-private"
                 className="w-full flex items-center underline decoration-dashed py-4 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300 relative group"
               >
-                <Tooltip content="Diese Option macht das Projekt privat. Das bedeutet, dass nur ausgewählte Mitglieder Zugriff auf das Projekt haben.">
-                  <span className="">Privat</span>
+                <Tooltip
+                  content={`Nur die unten ausgewählten Mitglieder sehen ${partName}.`}
+                >
+                  <span className="">Nur Mitglieder</span>
                 </Tooltip>
               </label>
             </div>

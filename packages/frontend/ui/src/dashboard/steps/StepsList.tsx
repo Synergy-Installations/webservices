@@ -7,6 +7,8 @@ import {
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import CurrentStepControl from "./CurrentStepControl";
+import { useGetSubmitMembersQuery } from "@com.synergy/frontend-backend-dashboard/membersApi";
+import { stepParticipants } from "./stepParticipants";
 import { Types } from "mongoose";
 import { useEffect, useState } from "react";
 
@@ -42,6 +44,10 @@ export const StepsList = (props: StepsListProps) => {
         (step: any) => String(step._id) === currentStepId
       )
     : -1;
+
+  // Names of the people assigned to each step.
+  const { data: membersData } = useGetSubmitMembersQuery(submitId);
+  const people = membersData?.data?.users;
 
   const [addStep, { isLoading: isAddStepLoading, error: addStepError }] =
     useAddStepMutation();
@@ -127,6 +133,7 @@ export const StepsList = (props: StepsListProps) => {
                 : index === currentIndex
                   ? "current"
                   : "open";
+          const participants = stepParticipants(step.members, people);
           return (
             <div
               key={step._id}
@@ -159,6 +166,22 @@ export const StepsList = (props: StepsListProps) => {
                 )}
                 {progress === "open" && (
                   <p className="text-xs text-gray-500 mt-1">Offen</p>
+                )}
+                {participants.length > 0 && (
+                  <ul
+                    className="flex flex-wrap gap-1 mt-2"
+                    aria-label="Teilnehmer"
+                  >
+                    {participants.map((person) => (
+                      <li
+                        key={person.id}
+                        title={person.full}
+                        className="px-2 py-0.5 rounded-full bg-gray-200 text-xs text-gray-700"
+                      >
+                        {person.short}
+                      </li>
+                    ))}
+                  </ul>
                 )}
                 {/* {Object.values(submits.data[0].data[questionKey].form).map(
             (form: any) => {

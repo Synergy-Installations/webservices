@@ -1,4 +1,4 @@
-import { isValidObjectId, Types } from "mongoose";
+import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
@@ -17,11 +17,13 @@ import {
   badRequest,
   failed,
   forbidden,
-  mayWriteContent,
+  mayDoInContent,
+  NO_DOCUMENTS_RIGHT,
   notFound,
   openSubmitForWrite,
   readJsonBody,
 } from "../../../../../_submitWrite";
+import { linkLocale } from "../../../../../_invitations";
 
 export async function GET(
   req: NextRequest,
@@ -90,7 +92,7 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string; chatId: string } }
+  { params }: { params: { id: string; chatId: string; locale?: string } }
 ) {
   const { id: submitId, chatId } = params;
   const gate = await openSubmitForWrite(req, submitId, [chatId]);
@@ -103,10 +105,19 @@ export async function POST(
       "visibility members"
     ).lean<ContentAccessShape>();
     if (!chat) return notFound();
-    if (!(await mayWriteContent(gate, chat, "messages"))) return forbidden();
+    // Writing needs "Schreiben", files in a message also "Dokumente".
+    if (!(await mayDoInContent(gate, chat, "messages", "messages"))) {
+      return forbidden();
+    }
 
     const input = pickMessageInput(await readJsonBody(req));
     if (!input) return badRequest("Message text is missing");
+    if (
+      input.assets.length &&
+      !(await mayDoInContent(gate, chat, "documents", "messages"))
+    ) {
+      return forbidden(NO_DOCUMENTS_RIGHT);
+    }
 
     // Sender, Submit and chat come from the login and the URL. Before, the
     // body could set them, even another sender.
@@ -117,13 +128,14 @@ export async function POST(
       chatId,
     });
 
+    // The participants of the chat get a mail, not the sender.
     try {
       await sendMessageNotification({
-        params: {
-          submitId: new Types.ObjectId(submitId),
-          chatId: new Types.ObjectId(chatId),
-        },
-        newMessage: message,
+        origin: req.nextUrl.origin,
+        locale: linkLocale(params.locale),
+        submitId,
+        chatId,
+        message,
       });
     } catch (error) {
       // The message is saved; a failed e-mail must not report an error.

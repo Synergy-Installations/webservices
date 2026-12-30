@@ -156,11 +156,19 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string; stepId: string } }
+  { params }: { params: { id: string; stepId: string; locale?: string } }
 ) {
   // Bound to the Submit of the URL; only the fields this user may change
-  // (see updateSubmitContent).
-  return updateSubmitContent(req, params.id, params.stepId, Step, "steps");
+  // (see updateSubmitContent). New members get a mail with a link to the
+  // step, in this language.
+  return updateSubmitContent(
+    req,
+    params.id,
+    params.stepId,
+    Step,
+    "steps",
+    params.locale
+  );
 }
 
 // export async function DELETE(

@@ -8,6 +8,7 @@ import Invitation from "@com.synergy/frontend-backend-dashboard/invitation";
 import {
   emailAddressRegex,
   memberLinkUpdate,
+  normalizeEmailAddress,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
 
 /** Mongo user ids may be stored as string or ObjectId in member lists. */
@@ -61,4 +62,24 @@ export async function linkMemberEntries(
   } catch (error) {
     console.error("LINK_MEMBER_ENTRIES_FAILED", dbUserId, error);
   }
+}
+
+/**
+ * The customer's user: an account with this e-mail address, else the user
+ * the form created for it (the newest). Null without address or user.
+ */
+export async function findCustomerId(
+  emailAddress: string | null | undefined
+): Promise<string | null> {
+  const address = normalizeEmailAddress(emailAddress ?? "");
+  if (!address) return null;
+  const users = await User.find(
+    { emailAddress: emailAddressRegex(address) },
+    "_id createdUserAuthId"
+  )
+    .sort({ _id: -1 })
+    .limit(10)
+    .lean<{ _id: unknown; createdUserAuthId?: string | null }[]>();
+  const user = users.find((entry) => !!entry.createdUserAuthId) ?? users[0];
+  return user ? String(user._id) : null;
 }

@@ -10,6 +10,7 @@ import {
   sanitizeMembers,
   sanitizeStoredFile,
   sanitizeStoredFiles,
+  splitContentFields,
   toObjectIdString,
 } from "../submitInput";
 
@@ -192,6 +193,41 @@ describe("pickContentAccess", () => {
     ).toMatchObject({
       visibility: "public",
       members: [{ userUid: ID, rights: ["read"] }],
+    });
+  });
+
+  it("step rights: nested, old write kept, unknown dropped", () => {
+    const access = pickContentAccess({
+      members: [
+        { userUid: ID, rights: ["edit", "bogus"] },
+        { userUid: OTHER_ID, rights: ["read", "write"] },
+      ],
+    });
+    expect(access.members?.map((member) => member.rights)).toEqual([
+      ["read", "messages", "documents", "edit"],
+      ["read", "write"],
+    ]);
+  });
+
+  it("the Anfrage itself keeps its own rights", () => {
+    expect(
+      sanitizeMembers([{ userUid: ID, rights: ["read", "edit", "write"] }])[0]
+        .rights
+    ).toEqual(["read", "write"]);
+  });
+});
+
+describe("splitContentFields", () => {
+  it("files need Dokumente, the rest Bearbeiten", () => {
+    expect(
+      splitContentFields({ title: "Elektro", order: 2, assets: [] })
+    ).toEqual({
+      edit: { title: "Elektro", order: 2 },
+      documents: { assets: [] },
+    });
+    expect(splitContentFields({ title: "x" })).toEqual({
+      edit: { title: "x" },
+      documents: {},
     });
   });
 });

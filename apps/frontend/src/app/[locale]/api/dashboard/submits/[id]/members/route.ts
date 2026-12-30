@@ -20,14 +20,16 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/access";
 import { getClerkEmailAddresses, requireUser, json } from "../../../_auth";
 import { failed, notFound } from "../../../_submitWrite";
-import { toObjectId } from "../../../_memberAccounts";
+import { findCustomerId, toObjectId } from "../../../_memberAccounts";
 
 type Params = { params: { id: string } };
 
 /**
- * Names of the members of an Anfrage and of its steps, chats and vaults the
- * user can open, for the member lists. Says who has not signed up yet
- * ("Eingeladen, noch nicht angemeldet") and, for those who manage the
+ * Names of the members of an Anfrage, its customer and the members of its
+ * steps, chats and vaults the user can open, for the member lists. Says who
+ * is a member of the Anfrage itself (`isProjectMember`) or its customer
+ * (`isCustomer`): only they can be given steps. Says who has not signed up
+ * yet ("Eingeladen, noch nicht angemeldet") and, for those who manage the
  * members, when the last invitation went out. E-mail addresses only for
  * the office and the participants, not for visitors of a public project.
  */
@@ -61,6 +63,7 @@ export async function GET(req: NextRequest, { params }: Params) {
       }
     };
     addMembers(submit.members);
+    const projectMemberIds = new Set(ids);
 
     const parts: [SubmitContentKind, typeof Step][] = [
       ["steps", Step],
@@ -84,6 +87,14 @@ export async function GET(req: NextRequest, { params }: Params) {
       canSearchUsers(ctx) ||
       memberRightsFor(submit.members, ctx).length > 0;
     const showInvitations = canManageSubmitMembers(ctx, submit);
+
+    // The customer takes part too: the user with the e-mail address of the
+    // Anfrage (from the form, or their account). Steps can be given to them.
+    // Not for visitors of a public project.
+    const customerId = showEmails
+      ? await findCustomerId(submit.emailAddress)
+      : null;
+    if (customerId) ids.add(customerId);
 
     const users = await User.find(
       { _id: { $in: Array.from(ids) } },
@@ -121,6 +132,9 @@ export async function GET(req: NextRequest, { params }: Params) {
             lastName: user.lastName ?? null,
             ...(showEmails ? { emailAddress: user.emailAddress ?? null } : {}),
             hasAccount,
+            /** Member of the Anfrage itself (can be given steps). */
+            isProjectMember: projectMemberIds.has(id),
+            isCustomer: id === customerId,
             ...(showInvitations && !hasAccount
               ? { invitation: { lastSentAt: lastSent.get(id) ?? null } }
               : {}),

@@ -12,7 +12,11 @@ import {
   canWriteAllSubmitContent,
   isSubmitOwner,
   canWriteSubmit,
-  canWriteContent,
+  canDoInContent,
+  contentCapabilities,
+  contentCapabilitiesFor,
+  normalizeContentRights,
+  setContentRight,
   canManageContentAccess,
   getSubmitUpdateRights,
   canSearchUsers,
@@ -384,29 +388,227 @@ describe("canWriteSubmit", () => {
   });
 });
 
-describe("canWriteContent", () => {
+describe("normalizeContentRights", () => {
+  it("each right with what it includes, in a fixed order", () => {
+    expect(normalizeContentRights(["edit"])).toEqual([
+      "read",
+      "messages",
+      "documents",
+      "edit",
+    ]);
+    expect(normalizeContentRights(["documents"])).toEqual([
+      "read",
+      "documents",
+    ]);
+    expect(normalizeContentRights(["assignRights", "messages"])).toEqual([
+      "read",
+      "messages",
+      "assignRights",
+    ]);
+  });
+
+  it("keeps old rights as they are", () => {
+    expect(normalizeContentRights(["read", "write"])).toEqual([
+      "read",
+      "write",
+    ]);
+  });
+});
+
+describe("contentCapabilities", () => {
+  it("old write counts as Schreiben and Dokumente, not as Bearbeiten", () => {
+    expect(contentCapabilities(["read", "write"], "steps")).toEqual({
+      read: true,
+      messages: true,
+      documents: true,
+      edit: false,
+      assignRights: false,
+    });
+  });
+
+  it("old per-kind rights only for their kind", () => {
+    expect(contentCapabilities(["write:chats"], "messages").messages).toBe(
+      true
+    );
+    expect(contentCapabilities(["write:chats"], "assets").documents).toBe(
+      false
+    );
+    expect(contentCapabilities(["write:vaults"], "assets").documents).toBe(
+      true
+    );
+    expect(contentCapabilities(["write:vaults"], "steps").edit).toBe(false);
+  });
+
+  it("Bearbeiten includes Schreiben and Dokumente", () => {
+    const edit = contentCapabilities(["edit"], "steps");
+    expect(edit.messages && edit.documents && edit.edit).toBe(true);
+  });
+
+  it("reading still needs read itself", () => {
+    expect(contentCapabilities(["write"], "steps").read).toBe(false);
+  });
+});
+
+describe("setContentRight", () => {
+  it("ticking a right ticks what it includes", () => {
+    expect(setContentRight([], "edit", true, "steps")).toEqual([
+      "read",
+      "messages",
+      "documents",
+      "edit",
+    ]);
+    expect(setContentRight(["read"], "documents", true, "steps")).toEqual([
+      "read",
+      "documents",
+    ]);
+  });
+
+  it("unticking takes away the rights that include it", () => {
+    const all = ["read", "messages", "documents", "edit", "assignRights"];
+    expect(setContentRight(all, "messages", false, "steps")).toEqual([
+      "read",
+      "documents",
+      "assignRights",
+    ]);
+    expect(setContentRight(all, "read", false, "steps")).toEqual([
+      "assignRights",
+    ]);
+  });
+
+  it("turns old write into the new rights", () => {
+    expect(setContentRight(["read", "write"], "edit", false, "steps")).toEqual([
+      "read",
+      "messages",
+      "documents",
+    ]);
+  });
+});
+
+describe("contentCapabilitiesFor", () => {
+  const sub = (rights: string[], visibility = "private") => ({
+    visibility,
+    members: [{ userAuthId: "user_1", rights }],
+  });
+
+  it("admins may do everything, also in parts without members", () => {
+    const all = contentCapabilitiesFor(
+      ctx({ accessRights: ["all:*"] }),
+      null,
+      "steps",
+      false
+    );
+    expect(Object.values(all).every(Boolean)).toBe(true);
+  });
+
+  it("a sub with Schreiben and Dokumente does not edit", () => {
+    const caps = contentCapabilitiesFor(
+      ctx(),
+      sub(["read", "messages", "documents"]),
+      "steps",
+      false
+    );
+    expect(caps).toEqual({
+      read: true,
+      messages: true,
+      documents: true,
+      edit: false,
+      assignRights: false,
+    });
+  });
+
+  it("public parts: writers of the Anfrage post and upload, never edit", () => {
+    const caps = contentCapabilitiesFor(
+      ctx(),
+      sub([], "public"),
+      "steps",
+      true
+    );
+    expect(caps.read && caps.messages && caps.documents).toBe(true);
+    expect(caps.edit).toBe(false);
+  });
+});
+
+describe("canDoInContent", () => {
+  const step = (rights: string[], visibility = "private") => ({
+    visibility,
+    members: [{ userAuthId: "user_1", rights }],
+  });
+
   it("admins always, missing parts never", async () => {
-    expect(await canWriteContent(ctx({ accessRights: ["all:*"] }), null, "chats", never)).toBe(true);
-    expect(await canWriteContent(ctx(), null, "chats", never)).toBe(false);
+    expect(
+      await canDoInContent(
+        ctx({ accessRights: ["all:*"] }),
+        null,
+        "edit",
+        "steps",
+        never
+      )
+    ).toBe(true);
+    expect(
+      await canDoInContent(ctx(), null, "messages", "messages", never)
+    ).toBe(false);
   });
 
-  it("members of the part with write, without the Submit check", async () => {
-    const chat = { visibility: "private", members: [{ userAuthId: "user_1", rights: ["write"] }] };
-    expect(await canWriteContent(ctx(), chat, "messages", never)).toBe(true);
-    const legacy = { visibility: "private", members: [{ userAuthId: "user_1", rights: ["write:vaults"] }] };
-    expect(await canWriteContent(ctx(), legacy, "assets", never)).toBe(true);
-    expect(await canWriteContent(ctx(), legacy, "messages", never)).toBe(false);
+  it("each action needs its own right", async () => {
+    const writer = step(["read", "messages"]);
+    expect(
+      await canDoInContent(ctx(), writer, "messages", "messages", never)
+    ).toBe(true);
+    expect(
+      await canDoInContent(ctx(), writer, "documents", "messages", never)
+    ).toBe(false);
+    expect(await canDoInContent(ctx(), writer, "edit", "steps", never)).toBe(
+      false
+    );
+    const editor = step(["edit"]);
+    expect(await canDoInContent(ctx(), editor, "edit", "steps", never)).toBe(
+      true
+    );
   });
 
-  it("public parts only for those who may write in the Submit", async () => {
-    const chat = { visibility: "public", members: [] };
-    expect(await canWriteContent(ctx(), chat, "messages", async () => true)).toBe(true);
-    expect(await canWriteContent(ctx(), chat, "messages", async () => false)).toBe(false);
+  it("old write entries keep writing and uploading, but do not edit", async () => {
+    const legacy = step(["read", "write"]);
+    expect(
+      await canDoInContent(ctx(), legacy, "messages", "messages", never)
+    ).toBe(true);
+    expect(
+      await canDoInContent(ctx(), legacy, "documents", "assets", never)
+    ).toBe(true);
+    expect(await canDoInContent(ctx(), legacy, "edit", "steps", never)).toBe(
+      false
+    );
+  });
+
+  it("public parts only for those who may write in the Anfrage, never edit", async () => {
+    const open = step([], "public");
+    expect(
+      await canDoInContent(
+        ctx(),
+        open,
+        "messages",
+        "messages",
+        async () => true
+      )
+    ).toBe(true);
+    expect(
+      await canDoInContent(
+        ctx(),
+        open,
+        "messages",
+        "messages",
+        async () => false
+      )
+    ).toBe(false);
+    expect(
+      await canDoInContent(ctx(), open, "edit", "steps", async () => true)
+    ).toBe(false);
   });
 
   it("private parts without membership stay closed", async () => {
-    const chat = { visibility: "private", members: [{ userAuthId: "user_1", rights: ["read"] }] };
-    expect(await canWriteContent(ctx(), chat, "messages", never)).toBe(false);
+    const reader = step(["read"]);
+    expect(
+      await canDoInContent(ctx(), reader, "messages", "messages", never)
+    ).toBe(false);
   });
 });
 
@@ -496,17 +698,22 @@ describe("canManageSubmitMembers", () => {
 });
 
 describe("creatorContentRights", () => {
+  const full = ["read", "messages", "documents", "edit"];
+
   it("only who may hand out rights may share what they create", () => {
-    const submit = { members: [{ userAuthId: "user_2", rights: ["assignRights"] }] };
-    expect(creatorContentRights(ctx({ userId: "user_2", dbUserId: "db2" }), submit)).toEqual([
-      "read", "write", "assignRights",
-    ]);
+    const submit = {
+      members: [{ userAuthId: "user_2", rights: ["assignRights"] }],
+    };
+    expect(
+      creatorContentRights(ctx({ userId: "user_2", dbUserId: "db2" }), submit)
+    ).toEqual([...full, "assignRights"]);
     expect(creatorContentRights(ctx({ accessRights: ["all:*"] }), {})).toEqual([
-      "read", "write", "assignRights",
+      ...full,
+      "assignRights",
     ]);
   });
 
-  it("the customer may read and write what they create, not share it", () => {
-    expect(creatorContentRights(ctx(), {})).toEqual(["read", "write"]);
+  it("the customer may use and edit what they create, not share it", () => {
+    expect(creatorContentRights(ctx(), {})).toEqual(full);
   });
 });

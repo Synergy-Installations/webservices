@@ -16,11 +16,14 @@ import {
   badRequest,
   failed,
   forbidden,
-  mayWriteContent,
+  mayDoInContent,
+  NO_DOCUMENTS_RIGHT,
   notFound,
   openSubmitForWrite,
   readJsonBody,
 } from "../../../../../_submitWrite";
+import { linkLocale } from "../../../../../_invitations";
+import sendMessageNotification from "@com.synergy/frontend-backend-dashboard/sendMessageNotification";
 
 export async function GET(
   req: NextRequest,
@@ -87,7 +90,7 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string; stepId: string } }
+  { params }: { params: { id: string; stepId: string; locale?: string } }
 ) {
   const { id: submitId, stepId } = params;
   const gate = await openSubmitForWrite(req, submitId, [stepId]);
@@ -100,10 +103,19 @@ export async function POST(
       "visibility members"
     ).lean<ContentAccessShape>();
     if (!step) return notFound();
-    if (!(await mayWriteContent(gate, step, "messages"))) return forbidden();
+    // Writing needs "Schreiben", files in a message also "Dokumente".
+    if (!(await mayDoInContent(gate, step, "messages", "messages"))) {
+      return forbidden();
+    }
 
     const input = pickMessageInput(await readJsonBody(req));
     if (!input) return badRequest("Message text is missing");
+    if (
+      input.assets.length &&
+      !(await mayDoInContent(gate, step, "documents", "messages"))
+    ) {
+      return forbidden(NO_DOCUMENTS_RIGHT);
+    }
 
     // Sender, Submit and step come from the login and the URL. Step messages
     // belong to no chat, but the message model requires a chatId: a fresh id
@@ -115,6 +127,21 @@ export async function POST(
       stepId,
       chatId: new Types.ObjectId(),
     });
+
+    // The participants of the step get a mail, not the sender.
+    try {
+      await sendMessageNotification({
+        origin: req.nextUrl.origin,
+        locale: linkLocale(params.locale),
+        submitId,
+        stepId,
+        message,
+      });
+    } catch (error) {
+      // The message is saved; a failed e-mail must not report an error.
+      console.error("sendMessageNotification failed", error);
+    }
+
     return json({ success: true, data: message }, 201);
   } catch (error) {
     return failed(error);

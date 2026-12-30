@@ -9,6 +9,10 @@ export interface SubmitMemberUser {
   emailAddress?: string | null;
   /** False: invited, has not signed up yet. */
   hasAccount: boolean;
+  /** Member of the Anfrage itself; only they and the customer get steps. */
+  isProjectMember?: boolean;
+  /** The customer who sent the Anfrage. */
+  isCustomer?: boolean;
   /** Only for those who manage the members, and only without an account. */
   invitation?: { lastSentAt: string | null };
 }

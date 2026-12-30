@@ -1,6 +1,7 @@
 import { api } from "./api";
 import type {
   ContentAccessShape,
+  ContentCapabilities,
   DashboardRole,
   SubmitAccessShape,
   SubmitContentKind,
@@ -9,9 +10,20 @@ import {
   canManageContentAccess,
   canManageSubmitMembers,
   canSearchUsers,
+  contentCapabilitiesFor,
   deriveAccess,
   hasAnyRight,
+  LEGACY_MEMBER_WRITE_RIGHTS,
+  memberRightsFor,
 } from "../../../auth/access";
+
+const NO_CAPABILITIES: ContentCapabilities = {
+  read: false,
+  messages: false,
+  documents: false,
+  edit: false,
+  assignRights: false,
+};
 
 export interface MeData {
   /** Clerk user id. */
@@ -93,5 +105,26 @@ export function useAccess() {
       content: ContentAccessShape | null | undefined,
       kind: SubmitContentKind
     ) => !!ctx && canManageContentAccess(ctx, content, kind),
+    /**
+     * What the user may do in a step, chat or vault: write, upload, edit
+     * (see contentCapabilitiesFor). For public parts the dashboard assumes
+     * the user may write in the Anfrage, unless they are a member of it
+     * without "Schreiben" — the server decides.
+     */
+    contentCapabilities: (
+      content: ContentAccessShape | null | undefined,
+      kind: SubmitContentKind,
+      submit?: Pick<SubmitAccessShape, "members"> | null
+    ): ContentCapabilities => {
+      if (!ctx) return NO_CAPABILITIES;
+      const submitRights = memberRightsFor(submit?.members, ctx);
+      const mayWriteSubmit = submitRights.length
+        ? submitRights.includes("write") ||
+          LEGACY_MEMBER_WRITE_RIGHTS[kind].some((right) =>
+            submitRights.includes(right)
+          )
+        : true;
+      return contentCapabilitiesFor(ctx, content, kind, mayWriteSubmit);
+    },
   };
 }

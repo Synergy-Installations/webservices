@@ -67,6 +67,10 @@ const ACCESS_RIGHT_LABELS: Record<string, string> = {
 const MEMBER_RIGHT_LABELS: Record<string, string> = {
   read: "Lesen",
   write: "Schreiben",
+  // Rights in a step, chat or vault.
+  messages: "Schreiben",
+  documents: "Dokumente",
+  edit: "Bearbeiten",
   assignRights: "Rechte zuteilen",
   "write:chats": "Schreiben (Chats)",
   "write:vaults": "Schreiben (Ablagen)",

@@ -55,12 +55,13 @@ export async function GET(req: NextRequest) {
         ...(teamId ? { teamId } : {}),
       }).lean(),
     ]);
-    const [openable, equipment] = await Promise.all([
+    const [openable, equipment, asksTeams] = await Promise.all([
       openableSubmits(
         ctx,
         bookings.map((booking) => booking.inquiryId)
       ),
       equipmentOf(bookings),
+      isFeatureOn("teamConfirmation"),
     ]);
     return json({
       success: true,
@@ -68,6 +69,8 @@ export async function GET(req: NextRequest) {
         teams,
         bookings: bookings.map((booking) => ({
           ...bookingForViewer(ctx, booking),
+          // Switched off again: nobody is asked for an answer any more.
+          ...(asksTeams ? {} : { teamResponses: [] }),
           canOpenSubmit: openable(booking.inquiryId),
         })),
         blocks,

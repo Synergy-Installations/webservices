@@ -41,6 +41,16 @@ const labelClasses = "mb-1 block text-sm font-medium text-gray-700";
 
 type TeamMode = "auto" | "1" | "2";
 
+/** What was ticked in the question; kept when another day is chosen. */
+interface Draft {
+  isReserving?: boolean;
+  equipmentIds?: string[];
+  informCustomer?: boolean;
+}
+
+/** After these the shown days are out of date. */
+const STALE_DAYS = ["SLOT_TAKEN", "ALREADY_BOOKED", "OUTSIDE_WINDOW"];
+
 /**
  * „Termin planen“: Anfrage, team and days, then the question what happens,
  * right below. `reserveOnly`: a Montageteam reserves days for itself.
@@ -114,6 +124,7 @@ const PlanSteps = ({
   const [visibleCount, setVisibleCount] = useState(FIRST_SLOTS);
   const [isChanging, setIsChanging] = useState(isMove);
   const [chosen, setChosen] = useState<AvailableSlot | null>(null);
+  const [draft, setDraft] = useState<Draft>({});
   const [problem, setProblem] = useState<string | null>(null);
   const [isBookedWithoutMail, setIsBookedWithoutMail] = useState(false);
   const capLabel = useCapabilityLabel();
@@ -317,6 +328,11 @@ const PlanSteps = ({
             </div>
           )}
 
+          {problem && !chosen && (
+            <p role="alert" className="mb-2 text-sm text-red-700">
+              {problem}
+            </p>
+          )}
           {query.isFetching && (
             <p role="status" className="text-sm text-gray-600">
               Freie Tage werden gesucht…
@@ -367,10 +383,26 @@ const PlanSteps = ({
                               }
                             : {}),
                         }}
+                        draft={draft}
+                        problem={problem}
+                        onDraft={(change) => {
+                          setProblem(null);
+                          setDraft({ ...draft, ...change });
+                        }}
                         onBack={() => setChosen(null)}
-                        onProblem={(text) => {
-                          setProblem(text);
-                          query.refetch();
+                        onProblem={(error) => {
+                          setProblem(
+                            bookingProblem(
+                              error,
+                              "Nicht gespeichert. Bitte versuchen Sie es noch einmal."
+                            )
+                          );
+                          if (
+                            STALE_DAYS.includes((error as any)?.data?.error)
+                          ) {
+                            setChosen(null);
+                            query.refetch();
+                          }
                         }}
                         onDone={(mailsFailed) =>
                           mailsFailed ? setIsBookedWithoutMail(true) : onClose()
@@ -395,12 +427,6 @@ const PlanSteps = ({
           )}
         </>
       )}
-
-      {problem && (
-        <p role="alert" className="mt-3 text-sm text-red-700">
-          {problem}
-        </p>
-      )}
     </>
   );
 };
@@ -414,6 +440,9 @@ const ConfirmPlan = ({
   reserveOnly,
   isPowerMissing,
   choice,
+  draft,
+  problem,
+  onDraft,
   onBack,
   onProblem,
   onDone,
@@ -432,24 +461,28 @@ const ConfirmPlan = ({
     Parameters<ReturnType<typeof useScheduleBookingMutation>[0]>[0],
     "submitId" | "startDate"
   >;
+  draft: Draft;
+  /** Why it was not saved. */
+  problem: string | null;
+  onDraft: (change: Draft) => void;
   onBack: () => void;
-  onProblem: (text: string) => void;
+  onProblem: (error: unknown) => void;
   onDone: (mailsFailed: boolean) => void;
 }) => {
   const { isOn } = useFeatures();
   const [schedule, scheduling] = useScheduleBookingMutation();
   const [reschedule, rescheduling] = useRescheduleBookingMutation();
   const isBusy = scheduling.isLoading || rescheduling.isLoading;
-  const [informCustomer, setInformCustomer] = useState(
-    existing?.informCustomer ?? true
-  );
+  const informCustomer =
+    draft.informCustomer ?? existing?.informCustomer ?? true;
   // A fixed appointment stays fixed; a day before today cannot be reserved.
   const latestEnd = latestReservationEnd(slot.startDate);
   const mayReserve =
     isOn("bookingHold") && !!latestEnd && existing?.status !== "confirmed";
-  const [isReserving, setIsReserving] = useState(
-    mayReserve && (reserveOnly || existing?.status === "reserved")
-  );
+  const isReserving =
+    mayReserve &&
+    (reserveOnly || (draft.isReserving ?? existing?.status === "reserved"));
+  const isTooSoon = reserveOnly && !mayReserve;
   const [until, setUntil] = useState(
     () => defaultReservationEnd(slot.startDate, holdDays) ?? ""
   );
@@ -458,9 +491,8 @@ const ConfirmPlan = ({
     (!isDayKey(until) || until > (latestEnd ?? "") || until < todayInVienna());
 
   const hasEquipment = isOn("equipment") && !reserveOnly;
-  const [equipmentIds, setEquipmentIds] = useState(
-    existing?.equipmentIds?.map(String) ?? []
-  );
+  const equipmentIds =
+    draft.equipmentIds ?? existing?.equipmentIds?.map(String) ?? [];
   const { equipment, isLoading: isLoadingEquipment } = useEquipmentFor(
     { days: slot.workingDays, submitId },
     { skip: !hasEquipment }
@@ -478,12 +510,7 @@ const ConfirmPlan = ({
     };
     const result = existing ? await reschedule(input) : await schedule(input);
     if ("error" in result) {
-      onProblem(
-        bookingProblem(
-          result.error,
-          "Nicht gespeichert. Bitte versuchen Sie es noch einmal."
-        )
-      );
+      onProblem(result.error);
     } else onDone(!!result.data?.data?.mailsFailed);
   };
 
@@ -505,12 +532,17 @@ const ConfirmPlan = ({
         </p>
       )}
 
+      {isTooSoon && (
+        <p className="mt-1 text-red-700">
+          Dieser Tag ist zum Reservieren zu nah. Bitte einen späteren wählen.
+        </p>
+      )}
       {mayReserve && !reserveOnly && (
         <label className="mt-1 flex min-h-[44px] cursor-pointer items-center gap-3 text-gray-900">
           <input
             type="checkbox"
             checked={isReserving}
-            onChange={(event) => setIsReserving(event.target.checked)}
+            onChange={(event) => onDraft({ isReserving: event.target.checked })}
             className="h-5 w-5 shrink-0 accent-cyan-700"
           />
           Nur reservieren, bis der Auftrag kommt
@@ -544,7 +576,7 @@ const ConfirmPlan = ({
         <EquipmentPicker
           equipment={equipment}
           chosen={equipmentIds}
-          onChange={setEquipmentIds}
+          onChange={(ids) => onDraft({ equipmentIds: ids })}
         />
       )}
       {taken.length > 0 && (
@@ -555,7 +587,15 @@ const ConfirmPlan = ({
       )}
 
       {!reserveOnly && (
-        <InformCustomer checked={informCustomer} onChange={setInformCustomer} />
+        <InformCustomer
+          checked={informCustomer}
+          onChange={(checked) => onDraft({ informCustomer: checked })}
+        />
+      )}
+      {problem && (
+        <p role="alert" className="mt-2 text-red-700">
+          {problem}
+        </p>
       )}
       <div className="mt-3 flex flex-wrap justify-end gap-2">
         <button
@@ -569,7 +609,11 @@ const ConfirmPlan = ({
         <button
           type="button"
           disabled={
-            isBusy || isUntilWrong || isLoadingEquipment || taken.length > 0
+            isBusy ||
+            isTooSoon ||
+            isUntilWrong ||
+            isLoadingEquipment ||
+            taken.length > 0
           }
           onClick={save}
           className={buttonClasses("primary")}

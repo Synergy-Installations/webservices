@@ -7,6 +7,7 @@ import {
   useSaveMontageSettingsMutation,
 } from "@com.synergy/frontend-backend-dashboard/api/settings";
 import type { MontageConfig } from "@com.synergy/frontend-backend-dashboard/montageConfig";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import {
   daysBetween,
   formatPeriod,
@@ -23,6 +24,11 @@ import { buttonClasses, focusRing, inputClasses } from "../shared/page/classes";
 import { Switch } from "../shared/page/Switch";
 import { NumberInput } from "./NumberInput";
 import { SaveRow } from "./SaveRow";
+import {
+  SurchargesCard,
+  SurchargesDraft,
+  surchargesDraftOf,
+} from "./SurchargesCard";
 import { SettingsLoading } from "./SettingsLoading";
 import {
   FIELDS_WRONG,
@@ -34,6 +40,7 @@ import {
 interface RulesDraft extends Record<MontageNumber, string> {
   workingWeekdays: number[];
   durationRules: { maxKwp: string; daysPerTeam: string }[];
+  surcharges: SurchargesDraft;
   twoTeamHalving: boolean;
   additionalNonWorkingDays: string[];
 }
@@ -47,6 +54,7 @@ const draftOf = (config: MontageConfig): RulesDraft => ({
     maxKwp: rule.maxKwp === null ? "" : typed(rule.maxKwp),
     daysPerTeam: typed(rule.daysPerTeam),
   })),
+  surcharges: surchargesDraftOf(config.surcharges),
   twoTeamHalving: config.twoTeamHalving,
   additionalNonWorkingDays: [...config.additionalNonWorkingDays].sort(),
   ...(Object.fromEntries(
@@ -74,6 +82,7 @@ const RulesForm = ({
   const [isSaved, setIsSaved] = useState(false);
   const [problem, setProblem] = useState<SettingsProblem | null>(null);
   const halvingId = useId();
+  const { isOn } = useFeatures();
 
   const change = (next: Partial<RulesDraft>) => {
     setDraft((current) => ({ ...current, ...next }));
@@ -270,6 +279,14 @@ const RulesForm = ({
             )}
           </div>
         </Card>
+
+        {(isOn("complexityDuration") || errors.surcharges) && (
+          <SurchargesCard
+            draft={draft.surcharges}
+            error={errors.surcharges}
+            onChange={(surcharges) => change({ surcharges })}
+          />
+        )}
 
         <Card title="Buchen">
           <div className="flex flex-col gap-3">

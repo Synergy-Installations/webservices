@@ -1,0 +1,344 @@
+/**
+ * A small MongoDB in memory for tests about concurrent bookings: the real
+ * models with their real unique indexes, and transactions that see a snapshot,
+ * undo everything on an error and run again after a write conflict. Only the
+ * calls and operators the calendar uses; anything else throws.
+ */
+import mongoose, { Model } from "mongoose";
+import { vi } from "vitest";
+
+type Doc = Record<string, any>;
+interface Pending {
+  model: string;
+  id: string;
+  /** Null: deleted. */
+  doc: Doc | null;
+}
+
+class DuplicateKey extends Error {
+  code = 11000;
+}
+class WriteConflict extends Error {}
+
+const plain = (value: any): any =>
+  value instanceof mongoose.Types.ObjectId
+    ? String(value)
+    : value instanceof Date
+      ? value.getTime()
+      : value;
+const equals = (a: any, b: any) => plain(a) === plain(b);
+const copy = (value: any): any =>
+  value instanceof mongoose.Types.ObjectId
+    ? value
+    : value instanceof Date
+      ? new Date(value)
+      : Array.isArray(value)
+        ? value.map(copy)
+        : value && typeof value === "object"
+          ? Object.fromEntries(
+              Object.entries(value).map(([key, entry]) => [key, copy(entry)])
+            )
+          : value;
+
+function valuesAt(doc: Doc, path: string): any[] {
+  return path.split(".").reduce<any[]>(
+    (values, part) =>
+      values.flatMap((value) => {
+        const next = value?.[part];
+        return next === undefined ? [] : Array.isArray(next) ? [next, ...next] : [next];
+      }),
+    [doc]
+  );
+}
+
+const OPERATORS: Record<string, (values: any[], wanted: any) => boolean> = {
+  $in: (values, list) =>
+    values.some((v) => list.some((entry: any) => equals(v, entry))),
+  $nin: (values, list) => !OPERATORS.$in(values, list),
+  $eq: (values, wanted) => values.some((v) => equals(v, wanted)),
+  $ne: (values, wanted) => !values.some((v) => equals(v, wanted)),
+  $gt: (values, wanted) => values.some((v) => plain(v) > plain(wanted)),
+  $gte: (values, wanted) => values.some((v) => plain(v) >= plain(wanted)),
+  $lt: (values, wanted) => values.some((v) => plain(v) < plain(wanted)),
+  $lte: (values, wanted) => values.some((v) => plain(v) <= plain(wanted)),
+  $exists: (values, wanted) => values.length > 0 === wanted,
+  $type: (values, wanted) => values.some((v) => typeof v === wanted),
+  $not: (values, wanted) => !test(values, wanted),
+};
+
+const isOperators = (value: any) =>
+  !!value &&
+  Object.getPrototypeOf(value) === Object.prototype &&
+  Object.keys(value).some((key) => key.startsWith("$"));
+
+function test(values: any[], wanted: any): boolean {
+  if (!isOperators(wanted)) {
+    return wanted === null
+      ? !values.length || values.includes(null)
+      : values.some((value) => equals(value, wanted));
+  }
+  return Object.entries(wanted).every(([name, operand]) => {
+    if (!OPERATORS[name]) throw new Error(`memoryDb: ${name} is missing`);
+    return OPERATORS[name](values, operand);
+  });
+}
+
+export const matches = (doc: Doc, filter: Doc = {}): boolean =>
+  Object.entries(filter).every(([key, wanted]) =>
+    key === "$or"
+      ? wanted.some((entry: Doc) => matches(doc, entry))
+      : key === "$and"
+        ? wanted.every((entry: Doc) => matches(doc, entry))
+        : test(valuesAt(doc, key), wanted)
+  );
+
+function applyUpdate(doc: Doc, update: Doc): Doc {
+  const next = copy(doc);
+  for (const [operator, fields] of Object.entries(update)) {
+    for (const [path, value] of Object.entries(fields as Doc)) {
+      const parts = path.split(".");
+      const last = parts.pop() as string;
+      const target = parts.reduce((at, part) => (at[part] ??= {}), next);
+      if (operator === "$set") target[last] = copy(value);
+      else if (operator === "$unset") delete target[last];
+      else if (operator === "$inc") target[last] = (target[last] ?? 0) + value;
+      else if (operator !== "$setOnInsert") {
+        throw new Error(`memoryDb: ${operator} is missing`);
+      }
+    }
+  }
+  return next;
+}
+
+class Session {
+  hasEnded = false;
+  active = false;
+  snapshot = new Map<string, Map<string, Doc>>();
+  pending: Pending[] = [];
+
+  constructor(private db: MemoryDb) {}
+
+  inTransaction = () => this.active;
+
+  async withTransaction(run: () => Promise<unknown>) {
+    for (let attempt = 0; ; attempt++) {
+      this.active = true;
+      this.pending = [];
+      this.snapshot = new Map(
+        Array.from(this.db.data, ([name, docs]) => [name, new Map(docs)])
+      );
+      this.db.running.add(this);
+      try {
+        const result = await run();
+        for (const { model, id, doc } of this.pending) {
+          if (doc) this.db.of(model).set(id, doc);
+          else this.db.of(model).delete(id);
+        }
+        return result;
+      } catch (error) {
+        if (!(error instanceof WriteConflict) || attempt > 200) throw error;
+      } finally {
+        this.active = false;
+        this.db.running.delete(this);
+      }
+      await tick();
+    }
+  }
+
+  async endSession() {
+    this.hasEnded = true;
+  }
+}
+
+/** Every call gives way to the others, as a network call would. */
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+
+export class MemoryDb {
+  data = new Map<string, Map<string, Doc>>();
+  running = new Set<Session>();
+
+  of(model: string): Map<string, Doc> {
+    if (!this.data.has(model)) this.data.set(model, new Map());
+    return this.data.get(model)!;
+  }
+
+  /** All documents, for assertions. */
+  all = (model: Model<any>): Doc[] =>
+    Array.from(this.of(model.modelName).values()).map(copy);
+
+  clear() {
+    this.data.clear();
+  }
+
+  private view(model: string, session?: Session): Map<string, Doc> {
+    if (!session?.active) return this.of(model);
+    const docs = new Map(session.snapshot.get(model) ?? []);
+    for (const entry of session.pending) {
+      if (entry.model !== model) continue;
+      if (entry.doc) docs.set(entry.id, entry.doc);
+      else docs.delete(entry.id);
+    }
+    return docs;
+  }
+
+  private write(
+    model: Model<any>,
+    id: string,
+    doc: Doc | null,
+    session?: Session
+  ) {
+    const name = model.modelName;
+    const others = Array.from(this.running).filter((s) => s !== session);
+    const unique = model.schema
+      .indexes()
+      .filter(([, options]) => options?.unique)
+      .map(([keys, options]) => ({
+        keys: Object.keys(keys),
+        only: options.partialFilterExpression as Doc | undefined,
+      }));
+    const clashes = (other: Doc) =>
+      !!doc &&
+      unique.some(
+        ({ keys, only }) =>
+          (!only || (matches(doc, only) && matches(other, only))) &&
+          keys.every((key) => equals(doc[key], other[key]))
+      );
+    if (
+      others.some((other) =>
+        other.pending.some(
+          (entry) =>
+            entry.model === name &&
+            (entry.id === id || (entry.doc && clashes(entry.doc)))
+        )
+      ) ||
+      (session?.active &&
+        this.of(name).get(id) !== session.snapshot.get(name)?.get(id))
+    ) {
+      throw new WriteConflict();
+    }
+    for (const [otherId, other] of Array.from(this.view(name, session))) {
+      if (otherId !== id && clashes(other)) throw new DuplicateKey();
+    }
+    // Committed by somebody else since the snapshot: the next try sees it.
+    for (const [otherId, other] of Array.from(this.of(name))) {
+      const isOwn = session?.pending.some(
+        (entry) => entry.model === name && entry.id === otherId
+      );
+      if (session?.active && otherId !== id && !isOwn && clashes(other)) {
+        throw new WriteConflict();
+      }
+    }
+    if (session?.active) session.pending.push({ model: name, id, doc });
+    else if (doc) this.of(name).set(id, doc);
+    else this.of(name).delete(id);
+  }
+
+  /** The calls Mongoose makes on a collection. */
+  collectionOf(model: Model<any>) {
+    const name = model.modelName;
+    const find = (filter: Doc, options: any = {}): [string, Doc][] => {
+      let found = Array.from(this.view(name, options?.session)).filter(
+        ([, doc]) => matches(doc, filter)
+      );
+      const sort = Object.entries(options?.sort ?? {}) as [string, number][];
+      found = found.sort(([, a], [, b]) => {
+        for (const [key, direction] of sort) {
+          if (plain(a[key]) < plain(b[key])) return -direction;
+          if (plain(a[key]) > plain(b[key])) return direction;
+        }
+        return 0;
+      });
+      return options?.limit ? found.slice(0, options.limit) : found;
+    };
+    const update = (
+      entries: [string, Doc][],
+      change: Doc,
+      session?: Session
+    ) => {
+      for (const [id, doc] of entries) {
+        this.write(model, id, applyUpdate(doc, change), session);
+      }
+      return {
+        acknowledged: true,
+        matchedCount: entries.length,
+        modifiedCount: entries.length,
+      };
+    };
+    return {
+      find: (filter: Doc, options: any) => ({
+        toArray: async () => {
+          await tick();
+          return find(filter, options).map(([, doc]) => copy(doc));
+        },
+      }),
+      findOne: async (filter: Doc, options: any) => {
+        await tick();
+        const [first] = find(filter, options);
+        return first ? copy(first[1]) : null;
+      },
+      insertOne: async (doc: Doc, options: any) => {
+        await tick();
+        this.write(model, String(doc._id), copy(doc), options?.session);
+        return { acknowledged: true, insertedId: doc._id };
+      },
+      insertMany: async (docs: Doc[], options: any) => {
+        for (const doc of docs) {
+          await tick();
+          this.write(model, String(doc._id), copy(doc), options?.session);
+        }
+        return {
+          acknowledged: true,
+          insertedCount: docs.length,
+          insertedIds: docs.map((doc) => doc._id),
+        };
+      },
+      updateOne: async (filter: Doc, change: Doc, options: any) => {
+        await tick();
+        return update(
+          find(filter, options).slice(0, 1),
+          change,
+          options?.session
+        );
+      },
+      updateMany: async (filter: Doc, change: Doc, options: any) => {
+        await tick();
+        return update(find(filter, options), change, options?.session);
+      },
+      findOneAndUpdate: async (filter: Doc, change: Doc, options: any) => {
+        await tick();
+        const [first] = find(filter, options);
+        if (!first) return null;
+        update([first], change, options?.session);
+        return options?.returnDocument === "after"
+          ? copy(this.of(name).get(first[0]))
+          : copy(first[1]);
+      },
+      deleteOne: async (filter: Doc, options: any) => {
+        await tick();
+        const [first] = find(filter, options);
+        if (first) this.write(model, first[0], null, options?.session);
+        return { acknowledged: true, deletedCount: first ? 1 : 0 };
+      },
+      deleteMany: async (filter: Doc, options: any) => {
+        await tick();
+        const found = find(filter, options);
+        for (const [id] of found) {
+          this.write(model, id, null, options?.session);
+        }
+        return { acknowledged: true, deletedCount: found.length };
+      },
+    };
+  }
+}
+
+/** Puts these models on an empty database in memory. */
+export function useMemoryDb(models: Model<any>[]): MemoryDb {
+  const db = new MemoryDb();
+  for (const model of models) {
+    Object.assign(model.collection, db.collectionOf(model));
+  }
+  vi.spyOn(mongoose, "startSession").mockImplementation(
+    async () => new Session(db) as any
+  );
+  return db;
+}

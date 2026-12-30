@@ -2,6 +2,7 @@ import MontageSettings, {
   DurationRule,
   MONTAGE_SETTINGS_ID,
 } from "@com.synergy/frontend-backend-dashboard/settings";
+import { DurationSurcharges, STANDARD_SURCHARGES } from "./duration";
 
 /**
  * The scheduling Regelwerk as a plain object (no Mongoose document methods),
@@ -10,6 +11,8 @@ import MontageSettings, {
 export interface MontageConfig {
   workingWeekdays: number[];
   durationRules: DurationRule[];
+  /** Days that difficult work adds; count with „Dauer nach Aufwand“. */
+  surcharges: DurationSurcharges;
   twoTeamHalving: boolean;
   bufferDays: number;
   leadBaseWeeks: number;
@@ -35,6 +38,7 @@ export const DEFAULT_MONTAGE_CONFIG: MontageConfig = {
     { maxKwp: 100, daysPerTeam: 7 }, // ab 75 kWp
     { maxKwp: null, daysPerTeam: 10 }, // ab 100 kWp
   ],
+  surcharges: STANDARD_SURCHARGES,
   twoTeamHalving: true,
   bufferDays: 0,
   leadBaseWeeks: 2,
@@ -64,6 +68,16 @@ function toConfig(doc: Partial<MontageConfig>): MontageConfig {
     durationRules: doc.durationRules?.length
       ? doc.durationRules
       : standard.durationRules,
+    surcharges: {
+      ...standard.surcharges,
+      ...doc.surcharges,
+      // Roofs the questionnaire got later count without a surcharge.
+      roofTypes: standard.surcharges.roofTypes.map(
+        (roof) =>
+          doc.surcharges?.roofTypes?.find(({ type }) => type === roof.type) ??
+          roof
+      ),
+    },
     twoTeamHalving: doc.twoTeamHalving ?? standard.twoTeamHalving,
     bufferDays: doc.bufferDays ?? standard.bufferDays,
     leadBaseWeeks: doc.leadBaseWeeks ?? standard.leadBaseWeeks,

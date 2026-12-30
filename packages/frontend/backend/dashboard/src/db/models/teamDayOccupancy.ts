@@ -14,9 +14,11 @@ export interface TeamDayOccupancyInterface extends Document<string> {
   dateKey: string; // "YYYY-MM-DD" in Europe/Vienna
   type: "hold" | "booking" | "block";
   inquiryId?: mongoose.Types.ObjectId; // for hold / booking (a Submit)
-  bookingId?: mongoose.Types.ObjectId; // for booking
+  bookingId?: mongoose.Types.ObjectId; // for booking / reservation
   holdId?: mongoose.Types.ObjectId; // groups a hold's day-docs
-  expiresAt?: Date; // ONLY on type "hold" → drives the TTL
+  // ONLY on type "hold" (minutes while booking, or a reservation for days)
+  // → drives the TTL. Readers must not wait for it, see scheduling/occupancy.
+  expiresAt?: Date;
   reason?: string; // for block (e.g. "Urlaub")
   /** For blocks: entered in the dashboard, or synced from the team's calendar. */
   source?: "manual" | "external";

@@ -5,6 +5,7 @@
  */
 import { formatDay, isDayKey, isObject, readNumber } from "../platform/inputs";
 import type { MontageConfig } from "./config";
+import { DurationSurcharges, formatDays, ROOF_TYPES } from "./duration";
 
 export type MontageSettingsErrors = Partial<
   Record<keyof MontageConfig, string>
@@ -35,6 +36,31 @@ export const MONTAGE_NUMBERS = {
 } as const;
 
 export type MontageNumber = keyof typeof MONTAGE_NUMBERS;
+
+/** From which value on a roof is steep and a building high. */
+export const SURCHARGE_LIMITS = {
+  steepFromDegrees: { label: "Steildach ab", unit: "Grad", min: 1, max: 90 },
+  highFromMeters: {
+    label: "Hohes Gebäude ab",
+    unit: "Metern",
+    min: 1,
+    max: 200,
+  },
+} as const;
+export type SurchargeLimit = keyof typeof SURCHARGE_LIMITS;
+
+/** Days that difficult work adds, in the order of the form. */
+export const SURCHARGE_LABELS = {
+  steepRoof: "Steildach",
+  highBuilding: "Hohes Gebäude",
+  hardCabling: "Erschwerte Verlegung",
+  storage: "Speicher",
+  wallbox: "Wallbox",
+  dismantling: "Demontage",
+} as const;
+export type Surcharge = keyof typeof SURCHARGE_LABELS;
+
+const MAX_SURCHARGE = 20;
 
 /** Longest job of one team and longest list of sizes and closures. */
 const MAX_DAYS_PER_TEAM = 120;
@@ -94,6 +120,56 @@ function parseDurationRules(
   return { rules };
 }
 
+/** Half days, as typed; null if it is something else. */
+function readHalfDays(value: unknown): number | null {
+  const days = readNumber(value);
+  return days !== null &&
+    days >= 0 &&
+    days <= MAX_SURCHARGE &&
+    Number.isInteger(days * 2)
+    ? days
+    : null;
+}
+
+function parseSurcharges(
+  value: unknown
+): { surcharges: DurationSurcharges } | { error: string } {
+  const input = isObject(value) ? value : {};
+  const roofs = Array.isArray(input.roofTypes) ? input.roofTypes : [];
+  const result = {
+    roofTypes: ROOF_TYPES.map(({ type }) => ({
+      type,
+      days: readHalfDays(roofs.find((roof) => roof?.type === type)?.days ?? 0),
+    })),
+    ...Object.fromEntries(
+      (Object.keys(SURCHARGE_LABELS) as Surcharge[]).map((name) => [
+        name,
+        readHalfDays(input[name]),
+      ])
+    ),
+  };
+  if (
+    result.roofTypes.some(({ days }) => days === null) ||
+    Object.values(result).includes(null as never)
+  ) {
+    return {
+      error: `Bitte überall halbe oder ganze Tage bis ${MAX_SURCHARGE} eintragen, z. B. 0,5.`,
+    };
+  }
+  const limits = {} as Record<SurchargeLimit, number>;
+  for (const name of Object.keys(SURCHARGE_LIMITS) as SurchargeLimit[]) {
+    const { label, unit, min, max } = SURCHARGE_LIMITS[name];
+    const limit = readNumber(input[name]);
+    if (limit === null || limit < min || limit > max) {
+      return {
+        error: `Bitte bei „${label}“ eine Zahl von ${min} bis ${max} ${unit} eintragen.`,
+      };
+    }
+    limits[name] = limit;
+  }
+  return { surcharges: { ...result, ...limits } as DurationSurcharges };
+}
+
 /** The checked Regelwerk, or a German sentence for each field that is wrong. */
 export function parseMontageSettings(
   body: unknown
@@ -112,6 +188,9 @@ export function parseMontageSettings(
 
   const durations = parseDurationRules(input.durationRules);
   if ("error" in durations) errors.durationRules = durations.error;
+
+  const effort = parseSurcharges(input.surcharges);
+  if ("error" in effort) errors.surcharges = effort.error;
 
   const numbers = {} as Record<MontageNumber, number>;
   for (const name of Object.keys(MONTAGE_NUMBERS) as MontageNumber[]) {
@@ -158,11 +237,18 @@ export function parseMontageSettings(
     errors.twoTeamHalving = "Bitte ein- oder ausschalten.";
   }
 
-  if (Object.keys(errors).length || "error" in durations) return { errors };
+  if (
+    Object.keys(errors).length ||
+    "error" in durations ||
+    "error" in effort
+  ) {
+    return { errors };
+  }
   return {
     value: {
       workingWeekdays: weekdays.sort((a, b) => a - b),
       durationRules: durations.rules,
+      surcharges: effort.surcharges,
       twoTeamHalving: input.twoTeamHalving as boolean,
       ...numbers,
       additionalNonWorkingDays: Array.from(new Set(closed as string[])).sort(),
@@ -224,6 +310,26 @@ export function describeDurationRules(
   });
 }
 
+/** „Untergrund Falz: ½ Tag“, „Steildach ab 40 Grad: ½ Tag“, … without zeros */
+export const describeSurcharges = (surcharges: DurationSurcharges): string[] =>
+  [
+    ...surcharges.roofTypes.map(({ type, days }) => ({
+      label: `Untergrund ${ROOF_TYPES.find((roof) => roof.type === type)?.label ?? type}`,
+      days,
+    })),
+    ...(Object.keys(SURCHARGE_LABELS) as Surcharge[]).map((name) => ({
+      label:
+        name === "steepRoof"
+          ? `Steildach ab ${surcharges.steepFromDegrees} Grad`
+          : name === "highBuilding"
+            ? `Hohes Gebäude ab ${surcharges.highFromMeters} Metern`
+            : SURCHARGE_LABELS[name],
+      days: surcharges[name],
+    })),
+  ]
+    .filter(({ days }) => days > 0)
+    .map(({ label, days }) => `${label}: ${formatDays(days)}`);
+
 /** Before and after for the Änderungsprotokoll, ready to read. */
 export function montageSettingsChanges(
   before: MontageConfig,
@@ -239,6 +345,11 @@ export function montageSettingsChanges(
       key: "Dauer der Montage",
       before: describeDurationRules(before.durationRules),
       after: describeDurationRules(after.durationRules),
+    },
+    {
+      key: "Zuschläge nach Aufwand",
+      before: describeSurcharges(before.surcharges),
+      after: describeSurcharges(after.surcharges),
     },
     {
       key: "Zwei Teams brauchen halb so lang",

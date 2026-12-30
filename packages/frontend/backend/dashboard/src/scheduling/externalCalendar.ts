@@ -5,7 +5,9 @@ import mongoose from "mongoose";
 import Team from "../db/models/team";
 import TeamDayOccupancy from "../db/models/teamDayOccupancy";
 import Booking from "../db/models/booking";
+import { formatDay } from "../platform/inputs";
 import { getConfig } from "./config";
+import { activeBookings } from "./bookingState";
 import { addDays, isWorkingDay, todayKey } from "./dates";
 import {
   busyDateKeys,
@@ -76,7 +78,7 @@ export async function buildTeamFeed(
   const since = addDays(todayKey(), -60);
   const bookings = await Booking.find({
     teamIds: team._id,
-    status: "confirmed",
+    ...activeBookings(),
     endDate: { $gte: since },
   })
     .sort({ startDate: 1 })
@@ -86,6 +88,7 @@ export async function buildTeamFeed(
   for (const b of bookings) {
     const runs = consecutiveRuns(b.workingDays ?? []);
     const description = [
+      b.reservedUntil ? `Reserviert bis ${formatDay(b.reservedUntil)}` : null,
       b.kWp ? `Leistung: ${b.kWp} kWp` : null,
       b.components?.length ? `Komponenten: ${b.components.join(", ")}` : null,
       b.phone ? `Telefon: ${b.phone}` : null,
@@ -101,7 +104,7 @@ export async function buildTeamFeed(
         uid: `${b._id}-${i}@montage.synergie.cc`,
         startKey,
         endKey,
-        summary: `Montage: ${b.customerName || "Kunde"}${b.kWp ? ` · ${b.kWp} kWp` : ""}`,
+        summary: `${b.status === "reserved" ? "Reserviert" : "Montage"}: ${b.customerName || "Kunde"}${b.kWp ? ` · ${b.kWp} kWp` : ""}`,
         location: b.address,
         description,
         url: dashboardBaseUrl
@@ -283,6 +286,11 @@ export async function syncTeamExternalCalendar(
       ? await TeamDayOccupancy.deleteMany({ _id: { $in: toRemove } })
       : { deletedCount: 0 };
 
+    // Days of a reservation that has run out are no conflict.
+    await TeamDayOccupancy.deleteMany({
+      teamId: team._id,
+      expiresAt: { $lte: new Date() },
+    });
     let added = 0;
     const occupiedByOthers: string[] = [];
     for (const dateKey of busy) {

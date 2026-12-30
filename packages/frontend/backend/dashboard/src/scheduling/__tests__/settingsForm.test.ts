@@ -46,6 +46,32 @@ describe("parseMontageSettings", () => {
     });
   });
 
+  it("reads half days for difficult work, and nothing finer", () => {
+    const surcharges = (changes: object) => {
+      const parsed = parse({
+        surcharges: { ...DEFAULT_MONTAGE_CONFIG.surcharges, ...changes },
+      });
+      return "value" in parsed
+        ? parsed.value.surcharges
+        : parsed.errors.surcharges;
+    };
+    expect(
+      surcharges({
+        steepRoof: "1,5",
+        roofTypes: [{ type: "falz", days: "0,5" }],
+      })
+    ).toMatchObject({
+      steepRoof: 1.5,
+      roofTypes: expect.arrayContaining([
+        { type: "falz", days: 0.5 },
+        { type: "trapez", days: 0 },
+      ]),
+    });
+    expect(surcharges({ steepRoof: "0,3" })).toMatch(/halbe oder ganze Tage/);
+    expect(surcharges({ steepRoof: "" })).toMatch(/halbe oder ganze Tage/);
+    expect(surcharges({ steepFromDegrees: "120" })).toMatch(/1 bis 90 Grad/);
+  });
+
   it.each([
     ["workingWeekdays", { workingWeekdays: [] }],
     ["durationRules", { durationRules: [] }],

@@ -2,7 +2,8 @@
  * Reads photos from the storage for a PDF. Server only, and the only place
  * of the papers that reads a file.
  */
-import { downloadFromBunny } from "../storage/bunny";
+import { timeLimit, TimeLimitError } from "../platform/timeLimit";
+import { readStoredFile } from "../storage/storedFiles";
 import type { PaperPhoto } from "./papers";
 import { PAPER_LIMITS, PHOTOS_TOO_LARGE } from "./papers";
 
@@ -25,21 +26,29 @@ export function photoType(bytes: Buffer): string | null {
     : null;
 }
 
+/** For all photos together; making the PDF needs the rest of the minute. */
+const READ_MS = 20_000;
+
 type Read = (path: string) => Promise<{ bytes: Buffer }>;
 
 /** The photos as part of the page. Throws a PhotoError if one is missing. */
 export async function readPhotos(
   photos: readonly PaperPhoto[],
-  read: Read = downloadFromBunny
+  read: Read = readStoredFile
 ): Promise<PhotoData[]> {
+  const within = timeLimit(READ_MS);
   const loaded = await Promise.all(
     photos.map(async ({ file, caption, section }) => {
-      const { bytes } = await read(file.filePath).catch((error: unknown) => {
-        console.error("PAPER_PHOTO_FAILED", error);
-        throw new PhotoError(
-          `Das Foto „${file.name}“ konnte nicht geladen werden.`
-        );
-      });
+      const { bytes } = await within(() => read(file.filePath)).catch(
+        (error: unknown) => {
+          console.error("PAPER_PHOTO_FAILED", error);
+          throw new PhotoError(
+            error instanceof TimeLimitError
+              ? "Die Fotos laden gerade zu langsam. Bitte gleich noch einmal versuchen."
+              : `Das Foto „${file.name}“ konnte nicht geladen werden.`
+          );
+        }
+      );
       const type = photoType(bytes);
       if (!type) {
         throw new PhotoError(

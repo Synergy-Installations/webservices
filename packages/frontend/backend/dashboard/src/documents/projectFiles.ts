@@ -6,7 +6,7 @@
 import type { StoredFile } from "../auth/submitInput";
 import { isImageFile } from "../orders/orderFiles";
 import { isObject, readText } from "../platform/inputs";
-import { ownFileUrl } from "../storage/ownFiles";
+import { answerFiles, isPathOfSubmit } from "../storage/submitFiles";
 
 /** Where a file hangs; decides who may read it. */
 export type ProjectFileKind = "answers" | "step" | "task" | "extra" | "vault";
@@ -27,6 +27,8 @@ export interface ProjectFile {
 }
 
 export interface FileSources {
+  submitId: string;
+  /** Answers of the questionnaire. */
   data: unknown;
   steps: {
     _id: unknown;
@@ -41,45 +43,6 @@ export interface FileSources {
 
 const FROM_QUESTIONNAIRE = "Fragebogen";
 
-/**
- * Path of a file the customer sent with the questionnaire. It comes from
- * their browser: only links to our storage and the folders of the public
- * forms count.
- */
-function answerPath(link: string): string | null {
-  const url = ownFileUrl(link);
-  if (!url) return null;
-  try {
-    const path = decodeURIComponent(new URL(url).pathname);
-    return /^\/(funnel-uploads|user-upload\/funnel)\/[^\\]+$/.test(path) &&
-      !path.split("/").includes("..")
-      ? path
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-const valuesOf = (value: unknown): unknown[] =>
-  value instanceof Map
-    ? Array.from(value.values())
-    : isObject(value)
-      ? Object.values(value)
-      : [];
-
-const answerFiles = (data: unknown): unknown[] =>
-  valuesOf(data)
-    .flatMap((question) => valuesOf((question as { form?: unknown })?.form))
-    .flatMap((form) => {
-      const files = (form as { selected?: { selectedFiles?: unknown } })
-        ?.selected?.selectedFiles;
-      return Array.isArray(files) ? files : [];
-    })
-    .flatMap((file) => {
-      const filePath = answerPath(readText(file?.downloadUrl));
-      return filePath ? [{ ...file, filePath }] : [];
-    });
-
 /** The questionnaire first, then step by step, then the folders. */
 export function projectFiles(sources: FileSources): ProjectFile[] {
   const files: ProjectFile[] = [];
@@ -93,9 +56,11 @@ export function projectFiles(sources: FileSources): ProjectFile[] {
       if (!isObject(entry)) continue;
       const filePath = readText(entry.filePath);
       const name = readText(entry.name) || "Datei";
-      if (!filePath || files.some((file) => file.filePath === filePath)) {
-        continue;
-      }
+      // The list of a step comes from a browser: a path of another Anfrage
+      // does not count. `answerFiles` has checked its own.
+      const isOwn =
+        kind === "answers" || isPathOfSubmit(filePath, sources.submitId);
+      if (!isOwn || files.some((file) => file.filePath === filePath)) continue;
       const type = readText(entry.type) || undefined;
       files.push({
         kind,

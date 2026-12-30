@@ -1,8 +1,13 @@
+import type { Model } from "mongoose";
 import { NextRequest } from "next/server";
-import { isValidObjectId } from "mongoose";
 import { z } from "zod";
-import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { canReadSubmit } from "@com.synergy/frontend-backend-dashboard/access";
+import Chat from "@com.synergy/frontend-backend-dashboard/chat";
+import Step from "@com.synergy/frontend-backend-dashboard/step";
+import Vault from "@com.synergy/frontend-backend-dashboard/vault";
+import type {
+  ContentAccessShape,
+  SubmitContentKind,
+} from "@com.synergy/frontend-backend-dashboard/access";
 import {
   buildUserUploadPath,
   normalizeUploadContentType,
@@ -10,87 +15,107 @@ import {
   USER_UPLOAD_MAX_BYTES,
 } from "@com.synergy/frontend-backend-dashboard/bunny";
 import { issueUploadToken } from "@com.synergy/frontend-backend-dashboard/uploadToken";
-import { requireUser, getClerkEmailAddresses, json } from "../../../_auth";
+import { json } from "../../../_auth";
+import {
+  badRequest,
+  failed,
+  forbidden,
+  mayDoInContent,
+  NO_DOCUMENTS_RIGHT,
+  notFound,
+  openSubmitForWrite,
+  readJsonBody,
+} from "../../../_submitWrite";
 
 /**
  * POST /api/dashboard/submits/:id/upload-token
  *
- * Upload token for dashboard uploads (step and chat attachments, project
- * files, vaults). Everyone who may read the Submit may upload to it — the
- * same people who see the upload fields today. The browser PUTs the file to
- * the Bunny Edge Script with this token; the Bunny storage key stays there
- * and is never sent to the browser.
+ * Upload token for dashboard uploads. Needs "Dokumente" in the step,
+ * conversation or folder the file is meant for; without one of them the right
+ * to write in the Anfrage. The browser PUTs the file to the Bunny Edge Script
+ * with this token; the Bunny storage key stays there and is never sent to the
+ * browser.
  *
- * Request:  { filename, contentType, size, stepId? }
+ * Request:  { filename, contentType, size, stepId? | chatId? | vaultId? }
  * Response: { token, uploadUrl, path, contentType, expiresAt }
  *           (`path` has no leading slash; assets store it as `/${path}`)
  */
+
+const id = z.string().regex(/^[0-9a-f]{24}$/i);
 
 const Body = z.object({
   filename: z.string().min(1).max(300),
   contentType: z.string().max(200).optional(),
   size: z.number().int().min(1).max(USER_UPLOAD_MAX_BYTES.dashboard),
-  stepId: z.string().max(64).optional(),
+  stepId: id.optional(),
+  chatId: id.optional(),
+  vaultId: id.optional(),
 });
 
 const TOKEN_TTL_SECONDS = 10 * 60; // 10 min
+
+/** Where the file is meant to go; a folder or chat wins over its step. */
+function placeOf(
+  body: z.infer<typeof Body>
+): { model: Model<any>; id: string; kind: SubmitContentKind } | null {
+  if (body.vaultId) return { model: Vault, id: body.vaultId, kind: "assets" };
+  if (body.chatId) return { model: Chat, id: body.chatId, kind: "messages" };
+  if (body.stepId) return { model: Step, id: body.stepId, kind: "steps" };
+  return null;
+}
 
 export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const gate = await requireUser(req);
+  const gate = await openSubmitForWrite(req, params.id);
   if ("error" in gate) return gate.error;
-  const { ctx } = gate;
-  if (!isValidObjectId(params.id)) {
-    return json({ success: false, error: "Not found" }, 404);
-  }
 
-  let body: z.infer<typeof Body>;
+  const parsed = Body.safeParse(await readJsonBody(req));
+  if (!parsed.success) return badRequest("Invalid body");
+  const body = parsed.data;
+
   try {
-    body = Body.parse(await req.json());
-  } catch {
-    return json({ success: false, error: "Invalid body" }, 400);
-  }
-  if (body.stepId && !isValidObjectId(body.stepId)) {
-    return json({ success: false, error: "Invalid stepId" }, 400);
-  }
+    const place = placeOf(body);
+    if (place) {
+      const content = await place.model
+        .findOne({ _id: place.id, submitId: params.id }, "visibility members")
+        .lean<ContentAccessShape>();
+      if (!content) return notFound();
+      if (!(await mayDoInContent(gate, content, "documents", place.kind))) {
+        return forbidden(NO_DOCUMENTS_RIGHT);
+      }
+    } else if (!(await gate.mayWriteSubmit("assets"))) {
+      return forbidden(NO_DOCUMENTS_RIGHT);
+    }
 
-  const submit = await Submit.findById(params.id)
-    .select({ visibility: 1, emailAddress: 1, members: 1 })
-    .lean<any>();
-  if (!submit) return json({ success: false, error: "Not found" }, 404);
+    const secret = process.env.UPLOAD_TOKEN_SECRET;
+    let uploadUrl: string;
+    try {
+      uploadUrl = uploadEndpoint();
+    } catch {
+      uploadUrl = "";
+    }
+    if (!secret || !uploadUrl) {
+      console.error(
+        "upload-token: UPLOAD_TOKEN_SECRET or BUNNY_UPLOAD_ENDPOINT missing"
+      );
+      return json({ success: false, error: "Upload not configured" }, 500);
+    }
 
-  const allowed = await canReadSubmit(ctx, submit, () =>
-    getClerkEmailAddresses(ctx.userId)
-  );
-  if (!allowed) return json({ success: false, error: "Forbidden" }, 403);
-
-  const secret = process.env.UPLOAD_TOKEN_SECRET;
-  let uploadUrl: string;
-  try {
-    uploadUrl = uploadEndpoint();
-  } catch {
-    uploadUrl = "";
-  }
-  if (!secret || !uploadUrl) {
-    console.error(
-      "upload-token: UPLOAD_TOKEN_SECRET or BUNNY_UPLOAD_ENDPOINT missing"
+    const path = buildUserUploadPath({
+      area: "dashboard",
+      scopeKey: body.stepId ? `${params.id}-${body.stepId}` : params.id,
+      filename: body.filename,
+    });
+    const contentType = normalizeUploadContentType(body.contentType);
+    const expiresAt = Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS;
+    const token = await issueUploadToken(
+      { path, contentType, maxBytes: body.size, exp: expiresAt },
+      secret
     );
-    return json({ success: false, error: "Upload not configured" }, 500);
+    return json({ token, uploadUrl, path, contentType, expiresAt });
+  } catch (error) {
+    return failed(error);
   }
-
-  const path = buildUserUploadPath({
-    area: "dashboard",
-    scopeKey: body.stepId ? `${params.id}-${body.stepId}` : params.id,
-    filename: body.filename,
-  });
-  const contentType = normalizeUploadContentType(body.contentType);
-  const expiresAt = Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS;
-  const token = await issueUploadToken(
-    { path, contentType, maxBytes: body.size, exp: expiresAt },
-    secret
-  );
-
-  return json({ token, uploadUrl, path, contentType, expiresAt });
 }

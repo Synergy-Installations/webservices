@@ -1,15 +1,17 @@
 "use client";
-import { ChatInterface } from "@com.synergy/frontend-backend-dashboard/chat";
 import {
   useAddChatMutation,
   useGetChatsQuery,
 } from "@com.synergy/frontend-backend-dashboard/chatApi";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import { ChevronRight, Loader2, MessageSquare, Plus } from "lucide-react";
+import { ChevronRight, MessageSquare, Plus } from "lucide-react";
 import { Types } from "mongoose";
-import { useEffect, useId, useState } from "react";
+import { useState } from "react";
+import { UnreadBadge } from "../messages/UnreadBadge";
+import { useUnread } from "../messages/useUnread";
 import { EmptyState } from "../shared/page/EmptyState";
-import { buttonClasses, inputClasses } from "../shared/page/classes";
+import { buttonClasses } from "../shared/page/classes";
+import { CreateContentForm } from "../submits/members/CreateContentForm";
 
 /* eslint-disable-next-line */
 export interface StepsListProps {
@@ -40,40 +42,9 @@ export const ChatsList = (props: StepsListProps) => {
     }
   );
 
-  const [addChat, { isLoading: isAddChatLoading, error: addChatError }] =
-    useAddChatMutation();
-
+  const [addChat] = useAddChatMutation();
   const [isCreating, setIsCreating] = useState(false);
-  const inputId = useId();
-  const [newChat, setNewChat] = useState<Partial<ChatInterface>>({
-    order: chats?.data?.chats.length ? chats.data.chats.length + 1 : 1,
-    title: "",
-    description: "",
-    submitId: new Types.ObjectId(submitId),
-  });
-
-  useEffect(() => {
-    if (chats?.data?.chats.length) {
-      setNewChat((prev) => ({
-        ...prev,
-        order: chats.data.chats.length + 1,
-      }));
-    }
-  }, [chats?.data?.chats.length]);
-
-  const createNewChat = async () => {
-    if (isAddChatLoading || !newChat.title?.trim()) return;
-    try {
-      await addChat({
-        submitId: newChat.submitId || new Types.ObjectId(submitId),
-        ...newChat,
-      }).unwrap();
-      setNewChat((prev) => ({ ...prev, title: "" }));
-      setIsCreating(false);
-    } catch {
-      // The form stays open with the title; addChatError shows why.
-    }
-  };
+  const unread = useUnread();
 
   const list = chats?.data?.chats ?? [];
 
@@ -97,66 +68,22 @@ export const ChatsList = (props: StepsListProps) => {
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {isCreating && (
-          <form
-            className="mx-4 mb-3 rounded-xl border border-gray-200 bg-gray-50 p-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              createNewChat();
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setIsCreating(false);
-            }}
-          >
-            <label
-              htmlFor={inputId}
-              className="mb-1 block text-sm font-medium text-gray-900"
-            >
-              Worum geht es?
-            </label>
-            <input
-              id={inputId}
-              type="text"
-              autoFocus
-              className={inputClasses}
-              placeholder="z. B. Fragen zum Termin"
-              value={newChat.title}
-              onChange={(e) =>
-                setNewChat({ ...newChat, title: e.target.value })
-              }
-            />
-            <p className="mt-2 text-sm text-gray-600">
-              Zuerst sehen nur Sie und das Büro die Unterhaltung. Andere holen
-              Sie danach unter „Einstellungen“ dazu.
-            </p>
-            {addChatError && (
-              <p role="alert" className="mt-2 text-sm text-red-700">
-                Die Unterhaltung konnte nicht angelegt werden. Bitte versuchen
-                Sie es noch einmal.
-              </p>
-            )}
-            <div className="mt-3 flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setIsCreating(false)}
-                className={buttonClasses("quiet")}
-              >
-                Abbrechen
-              </button>
-              <button
-                type="submit"
-                disabled={isAddChatLoading || !newChat.title?.trim()}
-                className={buttonClasses("primary")}
-              >
-                {isAddChatLoading && (
-                  <Loader2
-                    className="h-4 w-4 animate-spin"
-                    aria-hidden="true"
-                  />
-                )}
-                Anlegen
-              </button>
-            </div>
-          </form>
+          <CreateContentForm
+            submitId={submitId}
+            label="Worum geht es?"
+            placeholder="z. B. Fragen zum Termin"
+            create={(content) =>
+              addChat({
+                submitId: new Types.ObjectId(submitId),
+                order: list.length + 1,
+                description: "",
+                ...content,
+              }).unwrap()
+            }
+            onClose={() => setIsCreating(false)}
+            failedText="Die Unterhaltung konnte nicht angelegt werden."
+            className="mx-4 mb-3 bg-gray-50 p-3"
+          />
         )}
 
         {error ? (
@@ -214,6 +141,9 @@ export const ChatsList = (props: StepsListProps) => {
                         </span>
                       )}
                     </span>
+                    <UnreadBadge
+                      count={unread.ofPlace(submitId, String(chat._id))}
+                    />
                     <ChevronRight
                       className="h-5 w-5 shrink-0 text-gray-400"
                       aria-hidden="true"

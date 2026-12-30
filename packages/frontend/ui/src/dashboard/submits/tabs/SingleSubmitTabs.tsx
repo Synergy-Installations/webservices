@@ -7,6 +7,8 @@ import { Loader2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { IsUpdateSubmitLoadingState } from "@com.synergy/frontend-ui/StepsSubmit";
+import { UnreadBadge } from "../../messages/UnreadBadge";
+import { useUnread, useUnreadUpdates } from "../../messages/useUnread";
 import { buttonClasses } from "../../shared/page/classes";
 import { useSubmitPage } from "../detail/useSubmitPage";
 import { activeSubmitTab } from "./activeSubmitTab";
@@ -43,6 +45,8 @@ export const SingleSubmitTabs = ({
   const { isCustomer, isOnTeam } = useSubmitPage(id);
   const tabs = visibleSubmitTabs({ canSeePrices, isCustomer, isOnTeam }, isOn);
   const listRef = useRef<HTMLUListElement>(null);
+  const unread = useUnread();
+  useUnreadUpdates();
 
   useEffect(() => {
     const list = listRef.current;
@@ -84,6 +88,12 @@ export const SingleSubmitTabs = ({
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                     {label}
+                    {key === "messages" && (
+                      <UnreadBadge count={unread.ofChats(id)} />
+                    )}
+                    {key === "steps" && (
+                      <UnreadBadge count={unread.ofSteps(id)} />
+                    )}
                   </Link>
                 </li>
               );

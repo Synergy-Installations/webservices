@@ -41,6 +41,7 @@
     "./stepTemplates": "./src/templates/stepTemplates.ts",
     "./templateMatching": "./src/templates/templateMatching.ts",
     "./manualSubmit": "./src/submits/manualSubmit.ts",
+    "./manualEdit": "./src/submits/manualEdit.ts",
     "./defaultMembers": "./src/submits/defaultMembers.ts",
     "./submitSources": "./src/submits/submitSources.ts",
     "./newSubmit": "./src/submits/newSubmit.ts",

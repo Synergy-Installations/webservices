@@ -5,12 +5,5 @@ export default function Page({
 }: {
   params: { id: string; chatId: string };
 }): JSX.Element {
-  return (
-    <ChatSubmitMessages
-      params={params}
-      STORAGE_ZONE_REGION={process.env.STORAGE_ZONE_REGION}
-      STORAGE_ZONE_BASE_HOSTNAME={process.env.STORAGE_ZONE_BASE_HOSTNAME}
-      STORAGE_ZONE_NAME={process.env.STORAGE_ZONE_NAME}
-    />
-  );
+  return <ChatSubmitMessages params={params} />;
 }

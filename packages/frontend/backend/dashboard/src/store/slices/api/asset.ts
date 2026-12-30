@@ -4,6 +4,7 @@ import {
   GetAssetsInterface,
   AssetInterface,
 } from "@com.synergy/frontend-backend-dashboard/asset";
+import type { AssetInterface as FileInterface } from "@com.synergy/frontend-backend-dashboard/step";
 
 type AssetResponse = { success: boolean; data: AssetInterface[] };
 // On modifications, we only send the modified asset back as an object
@@ -96,6 +97,26 @@ export const assetApi = api.injectEndpoints({
         { type: "Assets" as const, id: "LIST" },
       ],
     }),
+    /**
+     * Adds files to a step and takes files out, without the whole list: what
+     * others change at the same moment stays (storage/stepFiles.ts).
+     */
+    changeStepFiles: build.mutation<
+      { success: boolean },
+      {
+        submitId: string;
+        stepId: string;
+        addAssets: FileInterface[];
+        removeAssets: string[];
+      }
+    >({
+      query: ({ submitId, stepId, ...body }) => ({
+        url: `dashboard/submits/${submitId}/steps/${stepId}`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["Steps"],
+    }),
     // getErrorProne: build.query<{ success: boolean }, void>({
     //   query: () => "error-prone",
     // }),
@@ -106,6 +127,7 @@ export const {
   useAddAssetMutation,
   useGetAssetsQuery,
   useDeleteAssetMutation,
+  useChangeStepFilesMutation,
   // useGetSubmitsQuery,
   // useGetSubmitQuery,
   // useUpdateSubmitMutation,

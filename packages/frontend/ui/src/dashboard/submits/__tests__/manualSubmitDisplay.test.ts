@@ -13,6 +13,8 @@ import {
   manualSubmitErrorText,
   manualSubmitFieldErrors,
   newSubmitStepsHint,
+  emailChangeText,
+  manualSaveErrorText,
 } from "../manualSubmitDisplay";
 
 /** As the server stores „Neue Anfrage“. */
@@ -181,5 +183,30 @@ describe("errors of „Anlegen“", () => {
     ).toEqual({ phone: "Bitte prüfen." });
     expect(manualSubmitFieldErrors({ status: 500 })).toEqual({});
     expect(manualSubmitFieldErrors(null)).toEqual({});
+  });
+});
+
+describe("emailChangeText", () => {
+  it("says who sees the Anfrage from now on, and who does not", () => {
+    expect(emailChangeText("alt@example.com", " neu@example.com ")).toBe(
+      "Künftig sieht neu@example.com diese Anfrage, alt@example.com nicht mehr."
+    );
+    expect(emailChangeText("", "neu@example.com")).toBe(
+      "Künftig sieht neu@example.com diese Anfrage."
+    );
+    expect(emailChangeText("alt@example.com", "")).toBe(
+      "Künftig sieht alt@example.com diese Anfrage nicht mehr."
+    );
+  });
+});
+
+describe("manualSaveErrorText", () => {
+  it("shows the reason of the server, else that nothing is lost", () => {
+    expect(
+      manualSaveErrorText({ status: 403, data: { error: "Nur Admins." } })
+    ).toBe("Nur Admins.");
+    for (const error of [undefined, { status: 500, data: { error: "x" } }]) {
+      expect(manualSaveErrorText(error)).toMatch(/stehen noch hier/);
+    }
   });
 });

@@ -15,6 +15,8 @@ import {
   normalizeContentRights,
   SubmitUpdateRights,
 } from "./access";
+import { isPathOfSubmit } from "../storage/submitFiles";
+import { pickClientId } from "../messages/message";
 import { normalizeEmailAddress } from "./emailAddress";
 
 const OBJECT_ID_PATTERN = /^[0-9a-f]{24}$/i;
@@ -92,37 +94,52 @@ export function sanitizeStoredFile(value: unknown): StoredFile | null {
   return file;
 }
 
-export function sanitizeStoredFiles(value: unknown): StoredFile[] {
+/**
+ * The files of a list that were uploaded for this Anfrage. A path of another
+ * Anfrage is dropped: who may read the place it hangs in may open the file.
+ */
+export function sanitizeStoredFiles(
+  value: unknown,
+  submitId: string
+): StoredFile[] {
   if (!Array.isArray(value)) return [];
   return value
     .slice(0, MAX_FILES_PER_ITEM)
     .map(sanitizeStoredFile)
-    .filter((file): file is StoredFile => file !== null);
+    .filter(
+      (file): file is StoredFile =>
+        file !== null && isPathOfSubmit(file.filePath, submitId)
+    );
 }
 
 export const MAX_MESSAGE_LENGTH = 20_000;
 
 /**
- * Text and attached files of a new message; null if there is no text (the
- * message model requires one).
+ * Text and attached files of a new message; null if there is neither. A photo
+ * needs no text: `message` is "" then.
  */
 export function pickMessageInput(
-  body: unknown
-): { message: string; assets: StoredFile[] } | null {
+  body: unknown,
+  submitId: string
+): { message: string; assets: StoredFile[]; clientId?: string } | null {
   const input = asRecord(body);
-  if (!input || typeof input.message !== "string") return null;
-  const message = input.message.slice(0, MAX_MESSAGE_LENGTH);
-  if (!message.trim()) return null;
-  return { message, assets: sanitizeStoredFiles(input.assets) };
+  if (!input) return null;
+  const sent = text(input.message, MAX_MESSAGE_LENGTH) ?? "";
+  const message = sent.trim() ? sent : "";
+  const assets = sanitizeStoredFiles(input.assets, submitId);
+  if (!message && !assets.length) return null;
+  const clientId = pickClientId(input.clientId);
+  return { message, assets, ...(clientId ? { clientId } : {}) };
 }
 
 /** A vault file: the file itself and an optional description. */
 export function pickAssetInput(
-  body: unknown
+  body: unknown,
+  submitId: string
 ): { asset: StoredFile; description?: string } | null {
   const input = asRecord(body);
   if (!input) return null;
-  const asset = sanitizeStoredFile(input.asset);
+  const [asset] = sanitizeStoredFiles([input.asset], submitId);
   if (!asset) return null;
   const description = text(input.description, 5_000);
   return description === undefined ? { asset } : { asset, description };
@@ -131,9 +148,10 @@ export function pickAssetInput(
 export type SubmitContentPart = "steps" | "chats" | "vaults";
 
 /**
- * Title, text and position of a step, chat or vault. Steps also carry a
- * status badge and their files. Who may change what: `splitContentFields`.
- * Visibility and members are separate (`pickContentAccess`).
+ * Title, text and position of a step, chat or vault; steps also carry a
+ * status badge. They need "edit" (Bearbeiten). The files of a step are
+ * separate (`pickStepFileChanges`), visibility and members too
+ * (`pickContentAccess`).
  */
 export function pickContentFields(
   body: unknown,
@@ -161,24 +179,11 @@ export function pickContentFields(
       }
       fields.status = badge;
     }
-    if ("assets" in input) fields.assets = sanitizeStoredFiles(input.assets);
   } else {
     const description = text(input.description, 10_000);
     if (description !== undefined) fields.description = description;
   }
   return fields;
-}
-
-/**
- * The fields of `pickContentFields` by the right they need: files need
- * "documents" (Dokumente), everything else "edit" (Bearbeiten).
- */
-export function splitContentFields(fields: Record<string, unknown>): {
-  edit: Record<string, unknown>;
-  documents: Record<string, unknown>;
-} {
-  const { assets, ...edit } = fields;
-  return { edit, documents: assets === undefined ? {} : { assets } };
 }
 
 const LEGACY_RIGHTS = Object.values(LEGACY_MEMBER_WRITE_RIGHTS).flat();
@@ -290,6 +295,8 @@ const SUBMIT_FIXED_FIELDS = [
   "status",
   // Not a field: asks for a mail to the customer (PUT …/submits/[id]).
   "notifyCustomer",
+  // Has a route of its own that keeps who entered it (submits/[id]/manual).
+  "manual",
 ];
 
 /**

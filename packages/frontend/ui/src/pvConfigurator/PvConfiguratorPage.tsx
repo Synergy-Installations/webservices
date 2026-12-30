@@ -23,7 +23,7 @@ export const PvConfiguratorPage = () => {
 
   const send = async ({
     consent,
-    website,
+    extraNote,
     ...sender
   }: ContactFormValue): Promise<void> => {
     const response = await fetch("/api/pv-konfigurator/anfrage", {
@@ -33,7 +33,7 @@ export const PvConfiguratorPage = () => {
         plan,
         contact: sender,
         consent,
-        website,
+        extraNote,
         locale,
         data: questionnaireWith(
           messages.LandingPage.ContactUs.Funnel.questions,

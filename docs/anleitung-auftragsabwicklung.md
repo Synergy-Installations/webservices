@@ -10,13 +10,14 @@ Alles in „Anführungszeichen“ steht genau so am Bildschirm.
 - Im Suchfeld darunter suchst du nach Name, E-Mail, Telefon, Adresse oder Projekt.
 - Daneben wählst du eine Leistung („Alle Leistungen“) oder einen Zeitraum („Eingang von“ und „bis“).
 - Ein Klick auf die Karte öffnet das Projekt.
+- Eine blaue Zahl auf der Karte heißt: So viele Nachrichten hast du dort noch nicht gelesen. Im Projekt steht sie bei „Nachrichten“ und bei „Schritte“. Dafür muss „Ungelesene Nachrichten“ eingeschaltet sein (Punkt 9).
 
 ### So ist ein Projekt aufgebaut
 
 - **Oben** steht immer, wie weit das Projekt ist, zum Beispiel „Schritt 3 von 11: Angebot“. Mit „Alle Anfragen“ ganz oben kommst du zurück.
 - **„Übersicht“** ist die erste Seite: was als Nächstes kommt, die Kontaktdaten zum Anklicken, der Montagetermin und das Wichtigste aus der Anfrage.
 - **Die Reiter daneben:** „Schritte“, „Nachrichten“, „Dokumente“, „Termin“ und „Personen“. Am Handy wischst du sie zur Seite.
-- **Alle Antworten aus dem Fragebogen:** „Übersicht“ → „Alle Angaben ansehen“. Zum Ändern klickst du dort auf „Bearbeiten“ und danach auf „Speichern“.
+- **Alle Antworten aus dem Fragebogen:** „Übersicht“ → „Alle Angaben ansehen“. Zum Ändern klickst du dort auf „Bearbeiten“ (bei selbst eingetragenen Anfragen „Fragebogen bearbeiten“) und danach auf „Speichern“.
 - **Projekt umbenennen:** rechts oben „Mehr“ (am Handy die drei Punkte) → „Titel ändern“.
 - **Der Kunde** sieht statt der Nummer fünf Abschnitte: „Anfrage“, „Angebot“, „Planung“, „Montage“, „Abschluss“. Dazu steht bei ihm, ob er etwas tun muss und wie er euch erreicht.
 
@@ -24,12 +25,13 @@ Alles in „Anführungszeichen“ steht genau so am Bildschirm.
 
 Für alles, was per WhatsApp, per E-Mail, per Telefon oder persönlich kommt.
 
-- „Alle Anfragen“ → „Neue Anfrage“ → ausfüllen → „Anlegen“.
+- „Alle Anfragen“ → „Neue Anfrage“ → ausfüllen → „Anlegen“. „Neue Anfrage“ steht auch im Menü.
 - **Schneller geht es mit Claude:** Kopier die Nachricht aus WhatsApp oder der E-Mail und füg sie ganz oben bei „Nachricht einfügen“ ein. Mehrere Nachrichten fügst du einfach untereinander ein. Dann klick auf „Formular ausfüllen“. Claude trägt ein, was darin steht. Schau alles durch, vor allem die E-Mail-Adresse. Gespeichert wird erst mit „Anlegen“. Klappt es einmal nicht, füllst du das Formular von Hand aus.
 - Ein Name oder ein Projektname reicht. Für den Montagetermin brauchst du später auch die Adresse.
 - Hak die „Leistungen“ an. Darunter steht, welche Schritte gleich mit angelegt werden. Hakst du nichts an, wählst du danach selbst eine Vorlage.
 - Trägst du die E-Mail-Adresse ein, sieht der Kunde die Anfrage, sobald er sich damit anmeldet. Auch deine Notiz.
 - Mit „Kunden einladen“ bekommt er gleich eine E-Mail mit dem Link.
+- **Vertippt?** „Übersicht“ → „Alle Angaben ansehen“ → bei „Aufgenommen vom Büro“ auf „Bearbeiten“ → „Speichern“. Der Montagetermin übernimmt Name, Telefon und Adresse. Die E-Mail-Adresse ändern nur Administratoren, denn sie bestimmt, welcher Kunde die Anfrage sieht. Du wirst vorher gefragt.
 
 ## 3. Schritte anlegen und weiterschalten
 
@@ -64,12 +66,16 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 
 ## 6. Schreiben und Dateien ablegen
 
-- **Nachricht zur Anfrage:** Im Projekt auf „Nachrichten“ → Unterhaltung anklicken → unten schreiben → „Senden“. Ein neues Thema fängst du mit „Neue Unterhaltung“ an. Am Handy kommst du mit „Alle Unterhaltungen“ zurück zur Liste.
+- **Nachricht zur Anfrage:** Im Projekt auf „Nachrichten“ → Unterhaltung anklicken → unten schreiben → „Senden“. Neue Nachrichten erscheinen von selbst. Am Handy kommst du mit „Alle Unterhaltungen“ zurück zur Liste.
+- **Neues Thema:** „Neue Unterhaltung“ → Name eintippen → wählen, wer es sehen darf: „Nur ich und das Büro“ oder „Alle bei dieser Anfrage“. „Alle“ heißt auch Kunde und Subfirmen. Bei „Neuer Ordner“ ist es genauso.
+- **Mehrere Zeilen:** Am Computer macht Umschalt und Enter eine neue Zeile, Enter allein sendet. Am Handy sendet nur der Knopf. Was du nicht fertig geschrieben hast, steht beim Zurückkommen noch da.
+- **Nachricht zurücknehmen:** neben deiner Nachricht auf den Papierkorb → „Löschen“. Die anderen sehen dann „Nachricht gelöscht“. Die E-Mail ist da schon verschickt. Dafür muss „Nachrichten löschen“ eingeschaltet sein (Punkt 9).
 - **Nachricht zu einem Schritt:** Schritt anklicken → „Nachrichten“ → schreiben → „Senden“. Alle anderen Teilnehmer mit Konto bekommen eine E-Mail. Schreibt ein Kunde oder eine Subfirma und niemand aus dem Büro nimmt am Schritt teil, bekommen die Admins die E-Mail.
 - **WhatsApp und Telefon:** Trag das Wichtigste als Nachricht im passenden Schritt nach. Zum Beispiel: „Telefonat mit dem Kunden: Montage erst ab 12. Jänner.“ So findet es später jeder.
-- **Datei in einer Nachricht:** Links neben dem Nachrichtenfeld auf „Anhang“ (die Büroklammer) → Datei wählen → kurz etwas dazuschreiben → „Senden“.
+- **Datei in einer Nachricht:** Links neben dem Nachrichtenfeld auf „Anhang“ (die Büroklammer) → Datei wählen → „Senden“. Text brauchst du keinen.
 - **Datei zur Anfrage:** Im Projekt auf „Dokumente“ → Ordner anklicken (oder zuerst „Neuer Ordner“) → „Dateien auswählen“, am Handy „Foto oder Datei auswählen“. Gespeichert wird von allein. Bei jeder Datei stehen „Ansehen“ (bei Fotos und PDFs) und „Herunterladen“.
 - **Datei beim Schritt:** Schritt anklicken → „Dokumente“ → „Bearbeiten“ → Datei in das Feld ziehen → „Speichern“. Es geht jede Dateiart, bis 500 MB pro Datei.
+- **Dateien öffnen** kann nur, wer angemeldet ist und die Unterhaltung, den Ordner oder den Schritt sehen darf. Einen Link auf eine Datei weiterzuschicken bringt deshalb nichts. Lade die Person ins Projekt ein.
 
 ## 7. Montagetermin planen
 
@@ -78,7 +84,7 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 - Auf einen Tag klicken, dann auf „Ja, buchen“. Kunde, Montageteam und Büro bekommen eine E-Mail.
 - Der Kunde kann seinen Termin hier auch selbst buchen und verschieben. Einen Termin, den du geplant hast, ändert nur ihr. Soll nur das Büro planen, schaltest du das bei den Einstellungen aus (Punkt 9).
 - Später gehen „Termin ändern“ und „Termin stornieren“.
-- Fehlt die Adresse? „Übersicht“ → „Alle Angaben ansehen“ → „Bearbeiten“ → bei „Projektadresse“ eintragen → „Speichern“.
+- Fehlt die Adresse? „Übersicht“ → „Alle Angaben ansehen“ → „Bearbeiten“ → Adresse eintragen → „Speichern“.
 - Alle Termine zusammen siehst du im Menü unter „Montagekalender“.
 
 ## 8. Wer sieht was?
@@ -109,10 +115,9 @@ Jede Änderung steht im „Änderungsprotokoll“, auch unter „Verwaltung“.
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
-- Gesendete Nachrichten kannst du nicht mehr ändern oder löschen.
+- Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
 - Schritte kannst du nicht verschieben.
 - Vorlagen kannst du nicht selbst ändern. Das macht dein Entwickler.
 - Der Kunde bekommt keine E-Mail, wenn ein Schritt weitergeht oder ein Montagetermin storniert wird.
 - Die Aufgaben in den Schritten sind nur Text, du kannst sie nicht abhaken. Erinnerungen und eine Materialliste gibt es nicht.
 - Angebote und Rechnungen schreibst du wie bisher. Du kannst sie als Datei ablegen.
-- Was du bei „Neue Anfrage“ eingetragen hast, änderst du später nur über den Fragebogen („Alle Angaben ansehen“ → „Bearbeiten“).

@@ -8,6 +8,8 @@ import type {
   SubmitContentKind,
 } from "../../../auth/access";
 import {
+  canCreateSteps,
+  canEditManualEntry,
   canManageContentAccess,
   canManageOffers,
   canManageOrder,
@@ -66,8 +68,9 @@ type MeResponse = { success: boolean; data: MeData };
 export const meApi = api.injectEndpoints({
   endpoints: (build) => ({
     getMe: build.query<MeResponse, void>({
-      // Errors here are answers (403/409…), not flakiness — never retry.
-      extraOptions: { maxRetries: 0 },
+      // Without this answer every button is missing: try a few times. Answers
+      // like 403 are never repeated (retryPolicy.ts).
+      extraOptions: { maxRetries: 3 },
       query: () => ({ url: "dashboard/me" }),
       providesTags: [{ type: "Me", id: "SELF" }],
     }),
@@ -81,7 +84,7 @@ export const { useGetMeQuery } = meApi;
  * cosmetic, the API routes enforce the real permissions.
  */
 export function useAccess() {
-  const { data, isLoading, isFetching, refetch } = useGetMeQuery();
+  const { data, isLoading, isFetching, isError, refetch } = useGetMeQuery();
   const me = data?.data;
   const rights = me?.accessRights ?? [];
   // Same context the API routes build, so the UI can ask the same rules.
@@ -97,6 +100,8 @@ export function useAccess() {
     me,
     isLoading,
     isFetching,
+    /** The rights did not arrive, so buttons are missing; say so. */
+    hasFailed: isError && !me,
     refetch,
     role: me?.role ?? "customer",
     isAdmin: !!me?.isAdmin,
@@ -134,6 +139,16 @@ export function useAccess() {
      */
     canManageOrder: (submit: SubmitAccessShape | null | undefined) =>
       !!ctx && !!submit && canManageOrder(ctx, submit),
+    /** May add steps; not the customer who sent the Anfrage. */
+    canCreateSteps: (
+      submit: Pick<SubmitAccessShape, "members"> | null | undefined,
+      isCustomer: boolean
+    ) => !!ctx && !!submit && canCreateSteps(ctx, submit, isCustomer),
+    /** May change what was typed in „Neue Anfrage“. */
+    canEditManualEntry: (
+      submit: Pick<SubmitAccessShape, "members"> | null | undefined,
+      isCustomer: boolean
+    ) => !!ctx && !!submit && canEditManualEntry(ctx, submit, isCustomer),
     /** May change visibility and members of a step, chat or vault. */
     canManageContentAccess: (
       content: ContentAccessShape | null | undefined,

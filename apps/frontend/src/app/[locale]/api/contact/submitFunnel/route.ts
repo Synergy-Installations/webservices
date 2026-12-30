@@ -22,18 +22,28 @@ export async function POST(
     return NextResponse.json({ error: "invalid_body" }, { status: 400 });
   }
 
-  const limited = await limitReached("contact-funnel", req, params.locale);
+  const limited = await limitReached(
+    "contact-funnel-office",
+    req,
+    params.locale
+  );
   if (limited) return limited;
+  const noConfirmation = await limitReached(
+    "contact-funnel",
+    req,
+    params.locale
+  );
 
   try {
     await sendFormMails(
       form.to,
       funnelOfficeMail(form),
-      confirmationMail("funnel")
+      noConfirmation ? null : confirmationMail("funnel")
     );
   } catch (error) {
     console.error("Questionnaire mails:", error);
     return NextResponse.json({ error: "not_sent" }, { status: 500 });
   }
-  return NextResponse.json({ success: true });
+  // The office knows; the visitor reads that no confirmation will come.
+  return noConfirmation ?? NextResponse.json({ success: true });
 }

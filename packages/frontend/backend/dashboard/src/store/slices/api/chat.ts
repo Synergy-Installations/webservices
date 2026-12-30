@@ -62,6 +62,8 @@ export const chatApi = api.injectEndpoints({
       ],
     }),
     addChat: build.mutation<ChatInterface, Partial<ChatInterface>>({
+      // Sent again after a lost answer, it would be there twice.
+      extraOptions: { maxRetries: 0 },
       query: (body) => ({
         url: body.stepId
           ? `dashboard/submits/${body.submitId}/chats?stepId=${body.stepId}`

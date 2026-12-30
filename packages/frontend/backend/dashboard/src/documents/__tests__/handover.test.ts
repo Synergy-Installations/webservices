@@ -9,7 +9,14 @@ import {
 } from "../handover";
 import { projectFiles } from "../projectFiles";
 
+const SUBMIT = "65a1b2c3d4e5f60718293a4b";
+const own = (name: string) => `/user-upload/dashboard/${SUBMIT}/${name}`;
+const BEFUND = own("befund.pdf");
+const ZAEHLER = own("zaehler.jpg");
+const INTERN = own("intern.pdf");
+
 const ALL = projectFiles({
+  submitId: SUBMIT,
   data: {
     q: {
       form: {
@@ -21,7 +28,6 @@ const ALL = projectFiles({
                 downloadUrl:
                   "https://synergy-webservices-assets.b-cdn.net/user-upload/funnel/abc/dach.jpg",
               },
-              { name: "Fremd.jpg", downloadUrl: "https://example.com/x.jpg" },
               {
                 name: "Trick.jpg",
                 downloadUrl:
@@ -38,13 +44,12 @@ const ALL = projectFiles({
       _id: "s1",
       title: "Inbetriebnahme",
       assets: [
-        { name: "Prüfbefund.pdf", filePath: "/f/befund.pdf", size: 5 },
-        { name: "Prüfbefund.pdf", filePath: "/f/befund.pdf" },
+        { name: "Prüfbefund.pdf", filePath: BEFUND, size: 5 },
+        { name: "Prüfbefund.pdf", filePath: BEFUND },
+        { name: "Fremd.pdf", filePath: "/user-upload/dashboard/x/fremd.pdf" },
         null,
       ],
-      tasks: [
-        { photos: [{ name: "zaehler.jpg", filePath: "/f/zaehler.jpg" }] },
-      ],
+      tasks: [{ photos: [{ name: "zaehler.jpg", filePath: ZAEHLER }] }],
     },
   ],
   services: [],
@@ -52,7 +57,7 @@ const ALL = projectFiles({
     {
       _id: "v1",
       title: "Intern",
-      files: [{ name: "Kalkulation.pdf", filePath: "/f/intern.pdf" }],
+      files: [{ name: "Kalkulation.pdf", filePath: INTERN }],
     },
   ],
 });
@@ -66,9 +71,9 @@ describe("files of an Anfrage", () => {
   it("lists every file once and only from our own storage", () => {
     expect(ALL.map((file) => file.filePath)).toEqual([
       "/user-upload/funnel/abc/dach.jpg",
-      "/f/befund.pdf",
-      "/f/zaehler.jpg",
-      "/f/intern.pdf",
+      BEFUND,
+      ZAEHLER,
+      INTERN,
     ]);
     expect(ALL[0]).toMatchObject({ kind: "answers", isImage: true });
     expect(ALL[2]).toMatchObject({ kind: "task", source: "Inbetriebnahme" });
@@ -91,21 +96,21 @@ describe("Abschlussmappe", () => {
     expect(
       parseHandoverItems(
         [
-          item("/f/befund.pdf", "inspection"),
-          item("/f/befund.pdf", "plans"),
-          item("/f/intern.pdf"),
+          item(BEFUND, "inspection"),
+          item(BEFUND, "plans"),
+          item(INTERN),
           item("/gibt/es/nicht.pdf"),
-          { filePath: "/f/zaehler.jpg", group: "erfunden" },
+          { filePath: ZAEHLER, group: "erfunden" },
         ],
         READABLE,
         [],
         ALL
       )
-    ).toEqual({ value: [item("/f/befund.pdf", "inspection")] });
+    ).toEqual({ value: [item(BEFUND, "inspection")] });
   });
 
   it("never shows one either, and keeps it for those who may", () => {
-    const items = [item("/f/intern.pdf"), item("/f/befund.pdf", "inspection")];
+    const items = [item(INTERN), item(BEFUND, "inspection")];
     expect(JSON.stringify(handoverGroups(items, READABLE))).not.toContain(
       "intern"
     );
@@ -118,7 +123,7 @@ describe("Abschlussmappe", () => {
   });
 
   it("says what is missing without blocking the release", () => {
-    const items = [item("/f/befund.pdf", "inspection")];
+    const items = [item(BEFUND, "inspection")];
     const missing = handoverGroups(items, READABLE)
       .filter((group) => group.isMissing)
       .map((group) => group.label);

@@ -62,9 +62,7 @@ const funnelBody = {
 const SESSION = "project-files-llm-extraction-upload-ab1c2";
 const extractBody = (bunnyPath: string) => ({
   funnelSessionId: SESSION,
-  documents: [
-    { bunnyPath, filename: "a.pdf", contentType: "application/pdf" },
-  ],
+  documents: [{ bunnyPath, filename: "a.pdf", contentType: "application/pdf" }],
   extractionQuestionUid: "project-files-llm-extraction",
   extractionFormUid: "llm-file-extraction",
 });
@@ -108,7 +106,11 @@ describe.each([
 
   it("sends the same confirmation whatever was typed", async () => {
     await post(handler, body);
-    await post(handler, { ...body, message: "other", formData: Array.isArray(body.formData) ? [] : {} });
+    await post(handler, {
+      ...body,
+      message: "other",
+      formData: Array.isArray(body.formData) ? [] : {},
+    });
     expect(sendMail.mock.calls[1][0]).toEqual(sendMail.mock.calls[3][0]);
   });
 
@@ -135,6 +137,17 @@ describe.each([
     const english = await post(handler, body, "en");
     expect((await english.json()).message).toMatch(/a lot of requests/);
     expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it("still tells the office above the limit for confirmations", async () => {
+    checkRateLimit.mockImplementation(async (route: string) => ({
+      allowed: route.endsWith("-office"),
+      retryAfterSeconds: 60,
+    }));
+    const response = await post(handler, body);
+    expect(sendMail.mock.calls.map(([mail]) => mail.to)).toEqual([OFFICE]);
+    // The questionnaire promises a confirmation and says that none comes.
+    expect(response.status).toBe(body === funnelBody ? 429 : 200);
   });
 
   it("confirms nothing if the office mail fails", async () => {
@@ -186,12 +199,13 @@ describe("generate_presigned_upload_url", () => {
   it("answers with a path that funnel/extract accepts", async () => {
     vi.stubEnv("BUNNY_UPLOAD_ENDPOINT", "https://upload.example.com");
     vi.resetModules();
-    const { POST } = await import(
-      "../../../app/[locale]/api/storage/generate_presigned_upload_url/route"
-    );
+    const { POST } =
+      await import("../../../app/[locale]/api/storage/generate_presigned_upload_url/route");
     const response = await post(POST as Handler, uploadBody);
     expect(response.status).toBe(200);
     const { path } = await response.json();
-    expect((await post(extract as Handler, extractBody(path))).status).toBe(200);
+    expect((await post(extract as Handler, extractBody(path))).status).toBe(
+      200
+    );
   });
 });

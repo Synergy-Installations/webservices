@@ -30,7 +30,8 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <div className="relative flex flex-col justify-between overflow-hidden h-screen">
+    // dvh: on a phone the browser bar would cover the end of the screen.
+    <div className="relative flex flex-col justify-between overflow-hidden h-[100dvh]">
       {/* <SubmitSingle
         params={params}
       /> */}

@@ -58,6 +58,7 @@ export async function readProjectFiles(
     reader.mayRead(vault, "assets")
   );
   return projectFiles({
+    submitId,
     data: submit?.data,
     steps: readableSteps.map((step) => ({
       _id: step._id,

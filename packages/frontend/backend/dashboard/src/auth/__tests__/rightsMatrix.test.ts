@@ -4,6 +4,7 @@ import {
   canBookSubmit,
   canCreateProjects,
   canEditStepTasks,
+  canCreateSteps,
   canManageOffers,
   canManageOrder,
   canManageSubmitMembers,
@@ -185,6 +186,11 @@ const ACTIONS: Record<string, { check: Check; allowed: Role[] }> = {
   "Material, Unterlagen und Abschlussmappe bearbeiten": {
     check: (ctx) => canManageOrder(ctx, SUBMIT),
     allowed: ["Geschäftsführung"],
+  },
+  "Schritte anlegen": {
+    check: async (ctx, role) =>
+      canCreateSteps(ctx, SUBMIT, await isSubmitOwner(SUBMIT, emailsOf(role))),
+    allowed: ["Geschäftsführung", "Subfirma im Projekt"],
   },
   "Stand der Anfrage ändern": {
     check: async (ctx, role) =>

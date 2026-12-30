@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { loadMaterialLines } from "@com.synergy/frontend-backend-dashboard/material/billOfMaterialsStore";
 import { parseNewRequests } from "@com.synergy/frontend-backend-dashboard/material/materialRequest";
 import {
   createRequests,
@@ -17,11 +18,12 @@ export async function GET(req: NextRequest, { params }: Params) {
   const opened = await openRequests(req, params.id, "read");
   if ("error" in opened) return opened.error;
   try {
-    const [requests, { place }] = await Promise.all([
+    const [requests, { place }, material] = await Promise.all([
       requestsOfSubmit(params.id),
       customerOf(params.id),
+      loadMaterialLines(params.id),
     ]);
-    return json({ success: true, data: { requests, place } });
+    return json({ success: true, data: { requests, place, material } });
   } catch (error) {
     return requestFailed(error);
   }

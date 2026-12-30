@@ -108,7 +108,8 @@ export const HAND_LINE = "hand:";
 
 /**
  * The lines after calculating again: what the calculation made is replaced,
- * what the office wrote stays, in its group. „Auf Wunsch“ is kept.
+ * what the office wrote stays, in its group. „Auf Wunsch“ is kept, and so is
+ * „von Claude vorgeschlagen“: calculating is not checking.
  */
 export function mergeCalculated(
   before: readonly OfferLine[],
@@ -118,10 +119,17 @@ export function mergeCalculated(
   const wasOptional = new Set(
     before.filter((line) => line.optional).map((line) => line.id)
   );
+  const wasFromClaude = new Set(
+    before.filter((line) => line.fromClaude).map((line) => line.id)
+  );
   return (Object.keys(OFFER_GROUPS) as OfferGroup[]).flatMap((group) => [
     ...calculated
       .filter((line) => line.group === group)
-      .map((line) => ({ ...line, optional: wasOptional.has(line.id) })),
+      .map((line) => ({
+        ...line,
+        optional: wasOptional.has(line.id),
+        fromClaude: wasFromClaude.has(line.id),
+      })),
     ...own.filter((line) => line.group === group),
   ]);
 }

@@ -18,6 +18,7 @@ import {
   prefillCalculation,
   recipientOf,
 } from "@com.synergy/frontend-backend-dashboard/offers/prefill";
+import { loadCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyStore";
 import {
   featureConfig,
   isFeatureOn,
@@ -71,7 +72,10 @@ export async function GET(req: NextRequest, { params }: Params) {
         },
       });
     }
-    const submit = await loadSubmit(params.id);
+    const [submit, company] = await Promise.all([
+      loadSubmit(params.id),
+      loadCompany(),
+    ]);
     if (!submit) return notFound();
     return json({
       success: true,
@@ -84,6 +88,7 @@ export async function GET(req: NextRequest, { params }: Params) {
           recipient: recipientOf(submit),
         },
         customerEmail: submit.emailAddress?.trim() || null,
+        companyMissing: !company.name || !company.street,
       },
     });
   } catch (error) {

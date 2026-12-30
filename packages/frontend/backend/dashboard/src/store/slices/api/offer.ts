@@ -3,6 +3,7 @@ import type {
   RequestLine,
   RequestText,
 } from "../../../material/materialRequest";
+import type { MaterialLine } from "../../../material/billOfMaterials";
 import type { CalculationInput } from "../../../offers/calculation";
 import type { CustomerOffer, GoneOffer } from "../../../offers/customerView";
 import type { Offer, OfferErrors } from "../../../offers/offer";
@@ -19,6 +20,8 @@ export interface OfficeOffers {
   /** What the Anfrage already says. */
   start: { calculation: CalculationInput; recipient: string };
   customerEmail: string | null;
+  /** The Firmendaten are empty: the PDF would have no letterhead. */
+  companyMissing: boolean;
 }
 export interface CustomerOffers {
   view: "customer";
@@ -180,7 +183,13 @@ export const offerApi = api.injectEndpoints({
     }),
 
     getMaterialRequests: build.query<
-      Answer<{ requests: MaterialRequest[]; place: string }>,
+      Answer<{
+        requests: MaterialRequest[];
+        /** Postal code and town, for „Lieferort“. */
+        place: string;
+        /** The Stückliste of the Anfrage. */
+        material: MaterialLine[];
+      }>,
       { submitId: string }
     >({
       extraOptions: { maxRetries: 1 },

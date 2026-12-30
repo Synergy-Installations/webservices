@@ -21,14 +21,11 @@ export const VaultSubmitSettings = (props: VaultSubmitSettingsProps) => {
 
   const [saveVaultToggle, setSaveVaultToggle] = useState<boolean>(false);
   const [editVaultToggle, setEditVaultToggle] = useState<boolean>(false);
-  const [vaultsListOpen, setVaultsListOpen] = useState(false);
   const [isUpdateVaultLoading, setIsUpdateVaultLoading] =
     useState<IsUpdateVaultLoadingState>({
       titleDesc: false,
       membersRights: false,
     });
-
-  console.log("saveVaultToggle", saveVaultToggle);
 
   const debouncedResetSaveEditVaultToggle = debounce(() => {
     if (
@@ -36,7 +33,6 @@ export const VaultSubmitSettings = (props: VaultSubmitSettingsProps) => {
       !isUpdateVaultLoading.titleDesc &&
       !isUpdateVaultLoading.membersRights
     ) {
-      console.log("debouncedResetSaveEditVaultToggle");
       setSaveVaultToggle(false);
       setEditVaultToggle(false);
     } else {
@@ -50,12 +46,7 @@ export const VaultSubmitSettings = (props: VaultSubmitSettingsProps) => {
 
   return (
     <>
-      <VaultsListSidecar
-        params={params}
-        stepsListOpen={vaultsListOpen}
-        setStepsListOpen={setVaultsListOpen}
-      >
-        <div className="w-full border-l border-gray-200">
+      <VaultsListSidecar params={params}>
           <SingleVaultTabs
             params={params}
             SingleVaultTabsEdit={{
@@ -76,7 +67,6 @@ export const VaultSubmitSettings = (props: VaultSubmitSettingsProps) => {
             isUpdateVaultLoading={isUpdateVaultLoading}
             setIsUpdateVaultLoading={setIsUpdateVaultLoading}
           />
-        </div>
       </VaultsListSidecar>
     </>
   );

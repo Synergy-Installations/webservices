@@ -14,6 +14,11 @@ import {
   submitHeading,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { buildInvitationMail } from "@com.synergy/frontend-backend-dashboard/invitationMail";
+import {
+  type RunWithin,
+  timeLimit,
+  withoutLimit,
+} from "@com.synergy/frontend-backend-dashboard/platform/timeLimit";
 import { sendDashboardMail } from "@com.synergy/frontend-backend-dashboard/sendDashboardMail";
 import locales, {
   defaultLocale,
@@ -42,6 +47,12 @@ export interface InviteeUser {
 }
 
 const USER_FIELDS = "firstName lastName emailAddress createdUserAuthId";
+
+/**
+ * How long saving a new Anfrage waits for Clerk, in all. Without an answer it
+ * goes on: the customer is linked when they log in for the first time.
+ */
+export const clerkTimeLimit = (): RunWithin => timeLimit(3_000);
 
 /** Locale for the links: the inviter's, else the default one. */
 export function linkLocale(locale: string | null | undefined): string {
@@ -80,12 +91,17 @@ export async function checkLimitsFor(
  * address. Asks Clerk; if Clerk cannot be reached, the users in MongoDB with
  * a login and a confirmed address.
  */
-async function findAccountId(emailAddress: string): Promise<string | null> {
+async function findAccountId(
+  emailAddress: string,
+  within: RunWithin
+): Promise<string | null> {
   try {
-    const client = await clerkClient();
-    const { data } = await client.users.getUserList({
-      emailAddress: [emailAddress],
-      limit: 10,
+    const { data } = await within(async () => {
+      const client = await clerkClient();
+      return client.users.getUserList({
+        emailAddress: [emailAddress],
+        limit: 10,
+      });
     });
     const account = data.find((user) =>
       user.emailAddresses.some(
@@ -115,18 +131,26 @@ async function findAccountId(emailAddress: string): Promise<string | null> {
  * Who gets the invitation: the user of an existing account (with its Clerk
  * id), else the newest user created for this address without an account
  * (the one an account takes over at sign-up), else a new one — created like
- * the funnel does it, without a login.
+ * the funnel does it, without a login. `within` limits the wait for Clerk.
  */
-export async function resolveInvitee(input: {
-  emailAddress: string;
-  firstName: string | null;
-  lastName: string | null;
-  phoneNumber?: string | null;
-}): Promise<{ user: InviteeUser; userAuthId: string | null }> {
-  const accountId = await findAccountId(input.emailAddress);
+export async function resolveInvitee(
+  input: {
+    emailAddress: string;
+    firstName: string | null;
+    lastName: string | null;
+    phoneNumber?: string | null;
+  },
+  within: RunWithin = withoutLimit
+): Promise<{ user: InviteeUser; userAuthId: string | null }> {
+  const accountId = await findAccountId(input.emailAddress, within);
   if (accountId) {
-    // Creates the Mongo user of the account if it has none yet.
-    const ctx = await getAccessContextForUserId(accountId);
+    const known = await User.findOne(
+      { createdUserAuthId: accountId },
+      USER_FIELDS
+    ).lean<InviteeUser>();
+    if (known) return { user: known, userAuthId: accountId };
+    // Creates the Mongo user of the account; asks Clerk again.
+    const ctx = await within(() => getAccessContextForUserId(accountId));
     const user = await User.findById(
       ctx.dbUserId,
       USER_FIELDS
@@ -172,15 +196,18 @@ export async function resolveInvitee(input: {
 async function createClerkInvitation(
   emailAddress: string,
   redirectUrl: string,
-  previousId: string | null | undefined
+  previousId: string | null | undefined,
+  within: RunWithin
 ): Promise<{ id: string; url: string | null } | null> {
   try {
-    const client = await clerkClient();
-    const invitation = await client.invitations.createInvitation({
-      emailAddress,
-      redirectUrl,
-      notify: false,
-      ignoreExisting: true,
+    const invitation = await within(async () => {
+      const client = await clerkClient();
+      return client.invitations.createInvitation({
+        emailAddress,
+        redirectUrl,
+        notify: false,
+        ignoreExisting: true,
+      });
     });
     if (previousId) await revokeClerkInvitation(previousId);
     return { id: invitation.id, url: invitation.url ?? null };
@@ -217,6 +244,8 @@ export async function sendInvitation(input: {
   kind: InvitationKind;
   rights: string[];
   now: Date;
+  /** Limits the wait for Clerk; the link then leads to the sign-up page. */
+  within?: RunWithin;
 }): Promise<{ mailSent: boolean }> {
   const submitId = String(input.submit._id);
   const userUid = String(input.user._id);
@@ -236,7 +265,8 @@ export async function sendInvitation(input: {
       ? await createClerkInvitation(
           input.emailAddress,
           links.signUpUrl,
-          previous?.clerkInvitationId
+          previous?.clerkInvitationId,
+          input.within ?? withoutLimit
         )
       : null;
   const actionUrl =

@@ -29,10 +29,12 @@ import {
   readJsonBody,
 } from "../../_submitWrite";
 import { setWithAudit } from "../../_audit";
+import { asksForCustomerMail, mailCustomerAboutStep } from "../../_customerMail";
 import { withCurrentStep } from "../../_currentStep";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { isStepOfSubmit } from "@com.synergy/frontend-backend-dashboard/currentStep";
 import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
+import type { CustomerMailResult } from "@com.synergy/frontend-backend-dashboard/mail/stepChangeMail";
 import { leaveSubmitContent } from "../../_memberAccounts";
 
 export async function GET(
@@ -101,7 +103,7 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string; locale?: string } }
 ) {
   const gate = await openSubmitForWrite(req, params.id);
   if ("error" in gate) return gate.error;
@@ -148,9 +150,42 @@ export async function PUT(
       );
     }
 
+    // „Kunden informieren“: the step is saved on its own, and only if it
+    // really changes, so that two clicks send one mail.
+    const filter = { _id: gate.submitId };
+    let customerMail: CustomerMailResult | undefined;
+    if (
+      await asksForCustomerMail(body, {
+        submitId: gate.submitId,
+        mayChangeStatus: rights.status,
+        stepId: update.currentStepId,
+      })
+    ) {
+      const { currentStepId } = update;
+      delete update.currentStepId;
+      const moved = await setWithAudit(
+        Submit,
+        { ...filter, currentStepId: { $ne: currentStepId } },
+        { currentStepId },
+        gate.ctx,
+        {
+          entityType: "submit",
+          entityId: gate.submitId,
+          submitId: gate.submitId,
+        }
+      );
+      if (moved) {
+        customerMail = await mailCustomerAboutStep({
+          origin: req.nextUrl.origin,
+          locale: params.locale,
+          submitId: gate.submitId,
+          stepId: String(currentStepId),
+        });
+      }
+    }
+
     // Status, current step, members and e-mail address go into the change
     // log.
-    const filter = { _id: gate.submitId };
     if (
       Object.keys(update).length &&
       !(await setWithAudit(Submit, filter, update, gate.ctx, {
@@ -163,7 +198,11 @@ export async function PUT(
     }
     const submit = await Submit.findOne(filter);
     if (!submit) return notFound();
-    return json({ success: true, data: await withCurrentStep(submit) });
+    return json({
+      success: true,
+      data: await withCurrentStep(submit),
+      ...(customerMail ? { customerMail } : {}),
+    });
   } catch (error) {
     return failed(error);
   }

@@ -3,18 +3,24 @@ import {
   AccessContext,
   canBookSubmit,
   canCreateProjects,
+  canEditStepTasks,
   canManageOffers,
+  canManageOrder,
   canManageSubmitMembers,
   canReadAllSubmitContent,
   canReadSubmit,
   canRelease,
   canSearchUsers,
   canSeePrices,
+  canSeeStepTasks,
   canViewMontageCalendar,
   canWriteSubmit,
+  ContentAccessShape,
   deriveAccess,
   getSubmitUpdateRights,
   isSubmitOwner,
+  mayBeAssignee,
+  orderRole,
   SubmitAccessShape,
 } from "../access";
 import { applyRightsTemplate, RIGHTS_TEMPLATES } from "../rightsTemplates";
@@ -43,6 +49,15 @@ const SUBMIT: SubmitAccessShape = {
   members: [
     { userUid: "subfirma", rights: ["read", "write"] },
     { userUid: "leser", rights: ["read"] },
+  ],
+};
+
+/** A step the whole project sees; the customer takes part in it too. */
+const STEP: ContentAccessShape = {
+  visibility: "public",
+  members: [
+    { userUid: "subfirma", rights: ["read"] },
+    { userUid: "kunde", rights: ["read", "edit"] },
   ],
 };
 
@@ -151,6 +166,26 @@ const ACTIONS: Record<string, { check: Check; allowed: Role[] }> = {
     check: (ctx, role) => canWriteSubmit(ctx, SUBMIT, "steps", emailsOf(role)),
     allowed: ["Geschäftsführung", "Subfirma im Projekt", "Kunde"],
   },
+  "Aufgaben, Frist und Zuständige sehen und abhaken": {
+    check: async (ctx, role) =>
+      canSeeStepTasks(ctx, STEP, await isSubmitOwner(SUBMIT, emailsOf(role))),
+    allowed: [
+      "Geschäftsführung",
+      "Büro",
+      "Büro mit Freigabe",
+      "nur Anfragen lesen",
+      "Subfirma im Projekt",
+    ],
+  },
+  "Aufgaben schreiben, Frist setzen": {
+    check: async (ctx, role) =>
+      canEditStepTasks(ctx, STEP, await isSubmitOwner(SUBMIT, emailsOf(role))),
+    allowed: ["Geschäftsführung"],
+  },
+  "Material, Unterlagen und Abschlussmappe bearbeiten": {
+    check: (ctx) => canManageOrder(ctx, SUBMIT),
+    allowed: ["Geschäftsführung"],
+  },
   "Stand der Anfrage ändern": {
     check: async (ctx, role) =>
       getSubmitUpdateRights(
@@ -188,6 +223,34 @@ const TABLE = Object.entries(ACTIONS).flatMap(([action, { check, allowed }]) =>
 describe("rights matrix", () => {
   it.each(TABLE)("$role: $action → $may", async ({ role, check, may }) => {
     expect(await check(ROLES[role], role)).toBe(may);
+  });
+});
+
+describe("orders", () => {
+  it("office staff write where they take part", () => {
+    const office = person(RIGHTS_TEMPLATES.office.rights, { id: "buero" });
+    const member = (rights: string[]) => ({
+      members: [{ userUid: "buero", rights }],
+    });
+    expect(canManageOrder(office, member(["read", "write"]))).toBe(true);
+    expect(canManageOrder(office, member(["read"]))).toBe(false);
+  });
+
+  it("knows the side somebody is on", () => {
+    expect(orderRole(ROLES["Büro"], true)).toBe("office");
+    expect(orderRole(ROLES["nur Kalender"], false)).toBe("office");
+    expect(orderRole(ROLES["Kunde"], true)).toBe("customer");
+    expect(orderRole(ROLES["Monteur"], false)).toBe("crew");
+    expect(orderRole(ROLES["Subfirma im Projekt"], false)).toBe("crew");
+  });
+
+  it("the customer cannot be responsible for a step", () => {
+    const may = (id: string, accessRights: string[] = []) =>
+      mayBeAssignee({ id, accessRights }, STEP, "kunde");
+    expect(may("subfirma")).toBe(true);
+    expect(may("kunde")).toBe(false);
+    expect(may("fremd")).toBe(false);
+    expect(may("fremd", ["all:submits"])).toBe(true);
   });
 });
 

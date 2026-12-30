@@ -288,6 +288,8 @@ const SUBMIT_FIXED_FIELDS = [
   "currentStep",
   "visibility",
   "status",
+  // Not a field: asks for a mail to the customer (PUT …/submits/[id]).
+  "notifyCustomer",
 ];
 
 /**

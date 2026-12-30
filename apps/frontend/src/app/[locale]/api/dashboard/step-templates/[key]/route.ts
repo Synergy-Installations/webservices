@@ -1,0 +1,114 @@
+import { NextRequest } from "next/server";
+import {
+  CODE_TEMPLATES,
+  parseTemplate,
+  templateChanges,
+} from "@com.synergy/frontend-backend-dashboard/templates/templateList";
+import {
+  readTemplates,
+  removeTemplate,
+  saveTemplate,
+  setStandardTemplate,
+} from "@com.synergy/frontend-backend-dashboard/templates/templateStore";
+import { json, requireAdmin } from "../../_auth";
+import { requireFeature } from "../../_features";
+import { badRequest, failed, notFound, readJsonBody } from "../../_submitWrite";
+import { recordTemplate } from "../_templates";
+
+type Params = { params: { key: string } };
+
+const CHANGED_MEANWHILE =
+  "Jemand hat diese Vorlage gerade gespeichert. Laden Sie die Seite neu, damit nichts verloren geht. Ihre Änderungen sind noch nicht gespeichert.";
+
+async function open(req: NextRequest, key: string) {
+  const gate = await requireAdmin(req);
+  if ("error" in gate) return gate;
+  const off = await requireFeature("stepTemplateEditor");
+  if (off) return { error: off };
+  const templates = await readTemplates();
+  const template = templates.find((entry) => entry.key === key);
+  return template ? { ctx: gate.ctx, templates, template } : { error: notFound() };
+}
+
+/**
+ * Saves a Vorlage: { name, description, steps, version }. `version` is the
+ * one the page was opened with; if somebody saved since, nothing is written.
+ * Steps of existing Anfragen do not change.
+ */
+export async function PUT(req: NextRequest, { params }: Params) {
+  const gate = await open(req, params.key);
+  if ("error" in gate) return gate.error;
+  const { template } = gate;
+  try {
+    const body = await readJsonBody(req);
+    const parsed = parseTemplate(body);
+    if ("error" in parsed) return badRequest(parsed.error);
+    const version = (body as { version?: unknown }).version;
+    if (
+      version !== template.version ||
+      !(await saveTemplate(template.key, parsed.value, template.version))
+    ) {
+      return json(
+        { success: false, error: CHANGED_MEANWHILE, code: "CHANGED" },
+        409
+      );
+    }
+    await recordTemplate(
+      gate.ctx,
+      "update",
+      parsed.value.name,
+      templateChanges(template, parsed.value)
+    );
+    return json({ success: true, data: { templates: await readTemplates() } });
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+/** { isStandard: true }: new Anfragen get this Vorlage from now on. */
+export async function PATCH(req: NextRequest, { params }: Params) {
+  const gate = await open(req, params.key);
+  if ("error" in gate) return gate.error;
+  const { template, templates } = gate;
+  try {
+    const body = (await readJsonBody(req)) as { isStandard?: unknown } | null;
+    if (body?.isStandard !== true) return badRequest();
+    if (!template.isStandard) {
+      await setStandardTemplate(template.key);
+      await recordTemplate(gate.ctx, "update", template.name, [
+        {
+          key: "Standard für neue Anfragen",
+          before: templates.find((entry) => entry.isStandard)?.name ?? null,
+          after: template.name,
+        },
+      ]);
+    }
+    return json({ success: true, data: { templates: await readTemplates() } });
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+/**
+ * „Auf Standard zurücksetzen“ for a Vorlage of the program, „Löschen“ for a
+ * copy. If it was the standard, the first one of the program is it again.
+ */
+export async function DELETE(req: NextRequest, { params }: Params) {
+  const gate = await open(req, params.key);
+  if ("error" in gate) return gate.error;
+  const { template } = gate;
+  try {
+    if (await removeTemplate(template.key)) {
+      const original = CODE_TEMPLATES.find((t) => t.key === template.key);
+      await recordTemplate(
+        gate.ctx,
+        original ? "update" : "delete",
+        template.name,
+        templateChanges(template, original ?? null)
+      );
+    }
+    return json({ success: true, data: { templates: await readTemplates() } });
+  } catch (error) {
+    return failed(error);
+  }
+}

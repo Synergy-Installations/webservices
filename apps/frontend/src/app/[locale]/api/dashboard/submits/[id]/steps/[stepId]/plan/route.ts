@@ -1,0 +1,103 @@
+import { NextRequest } from "next/server";
+import Step from "@com.synergy/frontend-backend-dashboard/step";
+import User from "@com.synergy/frontend-backend-dashboard/user";
+import {
+  mayBeAssignee,
+  STAFF_RIGHTS,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import { personLabel } from "@com.synergy/frontend-backend-dashboard/invitations";
+import { parseStepPlan } from "@com.synergy/frontend-backend-dashboard/orders/stepDue";
+import { toObjectIdString } from "@com.synergy/frontend-backend-dashboard/submitInput";
+import { json } from "../../../../../_auth";
+import { findCustomerId } from "../../../../../_memberAccounts";
+import {
+  answerWithStep,
+  NO_TASK_EDIT_RIGHT,
+  openStepTasks,
+  StepTaskGate,
+} from "../../../../../_stepTasks";
+import {
+  badRequest,
+  failed,
+  forbidden,
+  readJsonBody,
+} from "../../../../../_submitWrite";
+
+type Params = { params: { id: string; stepId: string } };
+
+/** Who may be responsible for this step: the office and who takes part. */
+async function peopleFor(
+  gate: StepTaskGate
+): Promise<{ _id: string; name: string }[]> {
+  const memberIds = (gate.step.members ?? [])
+    .map((member) => toObjectIdString(member.userUid))
+    .filter((id): id is string => !!id);
+  const [customerId, users] = await Promise.all([
+    findCustomerId(gate.submit.emailAddress),
+    User.find(
+      {
+        $or: [
+          { _id: { $in: memberIds } },
+          { accessRights: { $in: STAFF_RIGHTS } },
+        ],
+      },
+      "firstName lastName emailAddress accessRights"
+    ).lean<
+      {
+        _id: unknown;
+        firstName?: string | null;
+        lastName?: string | null;
+        emailAddress?: string | null;
+        accessRights?: unknown;
+      }[]
+    >(),
+  ]);
+  return users
+    .filter((user) =>
+      mayBeAssignee(
+        { id: String(user._id), accessRights: user.accessRights },
+        gate.step,
+        customerId
+      )
+    )
+    .map((user) => ({ _id: String(user._id), name: personLabel(user) }))
+    .sort((a, b) => a.name.localeCompare(b.name, "de"));
+}
+
+/** The people to choose from, for who may change it. */
+export async function GET(req: NextRequest, { params }: Params) {
+  const gate = await openStepTasks(req, params);
+  if ("error" in gate) return gate.error;
+  if (!gate.mayEdit) return forbidden(NO_TASK_EDIT_RIGHT);
+  try {
+    return json({ success: true, data: { people: await peopleFor(gate) } });
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+/** Date and responsible person of a step: { dueDate?, assigneeId? }. */
+export async function PUT(req: NextRequest, { params }: Params) {
+  const gate = await openStepTasks(req, params);
+  if ("error" in gate) return gate.error;
+  if (!gate.mayEdit) return forbidden(NO_TASK_EDIT_RIGHT);
+  try {
+    const plan = parseStepPlan(await readJsonBody(req));
+    if ("error" in plan) return badRequest(plan.error);
+    const { assigneeId } = plan.value;
+    if (assigneeId) {
+      const people = await peopleFor(gate);
+      if (!people.some((person) => person._id === assigneeId)) {
+        return badRequest(
+          "Zuständig sein können das Büro und wer bei diesem Schritt dabei ist."
+        );
+      }
+    }
+    if (Object.keys(plan.value).length) {
+      await Step.updateOne(gate.filter, { $set: plan.value });
+    }
+    return answerWithStep(gate);
+  } catch (error) {
+    return failed(error);
+  }
+}

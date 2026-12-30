@@ -1,170 +1,36 @@
 /**
- * Vorlage (step template) of an Anfrage: the steps of an order, built from
- * what the Anfrage asks for instead of a fixed list per kind of order.
+ * The standard Vorlage (step template) of an Anfrage: the steps of an order,
+ * built from what the Anfrage asks for instead of a fixed list per kind of
+ * order.
  *
  * The funnel asks up to which point SYNERGIE installs ("Schnittstelle":
  * only the panels, up to the surge protection, the inverter, the storage, or
  * everything with the AC installation) and which components SYNERGIE
- * supplies ("Komponenten"). From that, buildStepTemplate proposes the steps
- * and writes their tasks: a job "Unterkonstruktion bis ÜSS" gets no grid
- * application and no commissioning, a complete order gets the whole process
- * of Michael's process sheet. Steps not proposed are still offered: in the
- * dashboard the office ticks what it needs before the steps are created.
+ * supplies ("Komponenten"), see scope.ts. From that, buildStepTemplate
+ * proposes the steps and writes their tasks: a job "Unterkonstruktion bis
+ * ÜSS" gets no grid application and no commissioning, a complete order gets
+ * the whole process of Michael's process sheet. Steps not proposed are still
+ * offered: in the dashboard the office ticks what it needs before the steps
+ * are created.
  *
- * Change the steps here; there is no admin page for them. Keep each `key`
- * once it is in use: the dashboard sends it to the server.
+ * The office can change the Vorlagen on /dashboard/vorlagen; what stands
+ * here holds until then and is what „Auf Standard zurücksetzen“ brings back.
+ * Keep each `key` once it is in use: the dashboard sends it to the server.
  *
- * Step titles and tasks are not internal: everyone in a project sees the
- * title of the current step, also the customer, and the tasks of every step
- * that is shared with them. So no prices and no names of companies here.
- * Each title has a text in stepTexts.ts (dashboard).
+ * Step titles are not internal: everyone in a project sees the title of the
+ * current step, also the customer. No prices and no names of companies here,
+ * also not in the tasks.
  */
+import type { SubmitScope } from "./scope";
+import {
+  buildSteps,
+  TemplateDefinition,
+  TemplateStep,
+  TemplateStepDefinition,
+} from "./templateDefinition";
 
-/** Up to which point SYNERGIE installs, from little to everything. */
-export const HANDOVER_LEVELS = [
-  "paneele",
-  "kabelweg",
-  "uess",
-  "wechselrichter",
-  "speicher",
-  "ac",
-] as const;
-export type HandoverKey = (typeof HANDOVER_LEVELS)[number];
-
-/** Components SYNERGIE can supply, in the order of the work. */
-export const COMPONENT_KEYS = [
-  "unterkonstruktion",
-  "paneele",
-  "kabelweg",
-  "uess",
-  "wechselrichter",
-  "smartmeter",
-  "speicher",
-  "notstrom",
-  "energiemanager",
-  "wallbox",
-] as const;
-export type ComponentKey = (typeof COMPONENT_KEYS)[number];
-
-/** An answer of the funnel and what it is called in the dashboard. */
-export interface ScopeOption {
-  /** Shown in the dashboard. */
-  label: string;
-  /**
-   * Option titles that mean it, as the funnel stores them (both languages,
-   * also the funnel of 2025) and as the form for Anfragen entered by hand
-   * offers them. Case and accents do not matter.
-   */
-  aliases: readonly string[];
-}
-
-/** Answers of "Schnittstelle?" (form uid interested-products-schnittstelle). */
-export const HANDOVER_OPTIONS: Record<HandoverKey, ScopeOption> = {
-  paneele: {
-    label: "Paneele",
-    aliases: [
-      "Solarpaneele / Solarmodule",
-      "Solar panels / Solar modules",
-      "Dachmontage",
-    ],
-  },
-  kabelweg: {
-    label: "Kabelweg",
-    aliases: ["Dachmontage + Kabelweg"],
-  },
-  uess: {
-    label: "Überspannungsschutz",
-    aliases: ["Überspannungsschutz (ÜSS)", "Surge protection (SPD)"],
-  },
-  wechselrichter: {
-    label: "Wechselrichter",
-    aliases: ["Wechselrichter", "Inverter"],
-  },
-  speicher: {
-    label: "Speicher",
-    aliases: [
-      "Speicher",
-      "Battery storage",
-      "Dachmontage + Kabelweg + Wechselrichter + Speicher",
-    ],
-  },
-  ac: {
-    label: "AC-Installation",
-    aliases: ["AC-Installation", "AC installation"],
-  },
-};
-
-/** "Zusatzarbeiten", a further answer of "Schnittstelle?". */
-export const EXTRA_WORK_ALIASES = ["Zusatzarbeiten", "Additional work"];
-
-/** Answer of "Wähle den Untergrund?" that needs a look on site. */
-export const SPECIAL_GROUND_ALIASES = ["Andere/Spezial", "Other/Special"];
-
-/** Answers of "Welche Komponenten benötigen Sie?" and of the manual form. */
-export const COMPONENT_OPTIONS: Record<ComponentKey, ScopeOption> = {
-  unterkonstruktion: {
-    label: "Unterkonstruktion",
-    aliases: ["Unterkonstruktion", "Mounting structure"],
-  },
-  paneele: {
-    label: "Paneele",
-    aliases: ["Paneele", "Panels"],
-  },
-  kabelweg: {
-    label: "Kabelweg und Potenzialausgleich",
-    aliases: [
-      "Kabelweg und Potenzialausgleich",
-      "Cable routing and equipotential bonding",
-    ],
-  },
-  uess: {
-    label: "Überspannungsschutz",
-    aliases: ["Überspannungsschutz", "Surge protection"],
-  },
-  wechselrichter: {
-    label: "Wechselrichter",
-    aliases: ["Wechselrichter", "Inverter"],
-  },
-  smartmeter: {
-    label: "Smart Meter",
-    aliases: ["Smart Meter"],
-  },
-  speicher: {
-    label: "Speicher",
-    aliases: ["Speicher", "Storage", "Battery storage"],
-  },
-  notstrom: {
-    label: "Notstrom",
-    aliases: ["Notstrom", "Backup power"],
-  },
-  energiemanager: {
-    label: "Energiemanager",
-    aliases: ["Energiemanager", "Energy manager"],
-  },
-  wallbox: {
-    label: "Wallbox",
-    aliases: ["Wallbox"],
-  },
-};
-
-/** What an Anfrage asks for (see submitScopeOf). */
-export interface SubmitScope {
-  /** The farthest "Schnittstelle" picked; null if none. */
-  handover: HandoverKey | null;
-  /** Components SYNERGIE supplies, in the order of COMPONENT_KEYS. */
-  components: ComponentKey[];
-  /** "Zusatzarbeiten" picked. */
-  extraWork: boolean;
-  /** An unusual mounting ground ("Andere/Spezial"). */
-  specialGround: boolean;
-}
-
-export const EMPTY_SCOPE: SubmitScope = {
-  handover: null,
-  components: [],
-  extraWork: false,
-  specialGround: false,
-};
+export * from "./scope";
+export type { TemplateStep } from "./templateDefinition";
 
 /** Keys of the steps, in their order. */
 export const STEP_KEYS = [
@@ -197,179 +63,220 @@ export const STEP_TITLES: Record<StepKey, string> = {
   abgeschlossen: "Abgeschlossen",
 };
 
-export interface TemplateStep {
-  key: StepKey;
-  /** Becomes the step title (at most 300 characters). */
-  title: string;
-  /** What to do in this step; becomes a list in the text of the step. */
-  tasks: string[];
-  /** Proposed for this Anfrage, i.e. ticked at first. */
-  proposed: boolean;
-  /** For a step not proposed: when it would be. */
-  hint?: string;
-}
+const NOTHING_TO_DO = "Sie müssen gerade nichts tun.";
 
-const levelOf = (handover: HandoverKey | null): number =>
-  handover ? HANDOVER_LEVELS.indexOf(handover) : -1;
+type StepContent = Omit<TemplateStepDefinition, "key" | "title">;
 
-/** "A", "A und B", "A, B und C". */
-export function joinGerman(items: readonly string[]): string {
-  if (items.length < 2) return items.join("");
-  return `${items.slice(0, -1).join(", ")} und ${items[items.length - 1]}`;
-}
+const STEPS: Record<StepKey, StepContent> = {
+  anfrage: {
+    phase: 0,
+    meaning: "Wir prüfen die Anfrage und nehmen Kontakt auf.",
+    customer: `${NOTHING_TO_DO} Wir melden uns bei Ihnen.`,
+    informCustomer: false,
+    tasks: [
+      { title: "Daten vollständig aufnehmen" },
+      { title: "Persönlich Kontakt aufnehmen" },
+      { title: "Richtangebot senden, wenn sinnvoll" },
+      {
+        title: "Leitfaden und Termin für die Besichtigung senden",
+        when: "inspection",
+      },
+    ],
+  },
+  besichtigung: {
+    when: "inspection",
+    phase: 1,
+    meaning: "Wir sehen uns den Montageort an und besprechen die Wünsche.",
+    customer: "Wir vereinbaren mit Ihnen einen Termin.",
+    informCustomer: false,
+    tasks: [
+      {
+        title:
+          "Beraten: örtliche Gegebenheiten, vorhandene Energietechnik, Wünsche",
+        when: "complete",
+      },
+      { title: "Komponenten zusammenstellen", when: "complete" },
+      { title: "Montageort und Kabelwege prüfen" },
+      {
+        title: "Untergrund ansehen und Befestigung klären",
+        when: "specialGround",
+      },
+      { title: "Zusatzarbeiten klären", when: "extraWork" },
+      { title: "Unterlagen der Besichtigung ablegen" },
+    ],
+  },
+  angebot: {
+    phase: 1,
+    meaning: "Wir stellen das Angebot zusammen und besprechen es.",
+    customer:
+      "Sobald Sie das Angebot haben: Bitte prüfen Sie es und melden Sie sich bei Fragen.",
+    informCustomer: true,
+    tasks: [
+      { title: "Angebote für AC und DC einholen", when: "complete" },
+      { title: "Preise für das Material einholen: {Material}" },
+      { title: "Angebot erstellen" },
+      { title: "Angebot senden und besprechen" },
+    ],
+  },
+  auftrag: {
+    phase: 1,
+    meaning:
+      "Wir bestätigen den Auftrag und kümmern uns um Unterlagen und Anträge.",
+    customer: "Bitte schicken Sie uns Unterlagen, wenn wir danach fragen.",
+    informCustomer: true,
+    tasks: [
+      { title: "Auftragsbestätigung senden" },
+      { title: "Erforderliche Dokumente an alle Beteiligten übergeben" },
+      { title: "Passenden Einspeisevertrag suchen", when: "complete" },
+      { title: "Förderantrag erstellen", when: "complete" },
+      { title: "Behördengänge, wenn erforderlich", when: "complete" },
+      { title: "Netzantrag einreichen", when: "complete" },
+    ],
+  },
+  planung: {
+    when: "panels",
+    phase: 2,
+    meaning: "Wir planen die Anlage und die Montage im Detail.",
+    customer: NOTHING_TO_DO,
+    informCustomer: false,
+    tasks: [
+      { title: "Materialliste, Arbeitsanweisung und Checklisten erstellen" },
+      {
+        title: "Belegungsplan und Stringplan erstellen",
+        when: "panelsWithCables",
+      },
+      { title: "Belegungsplan erstellen", when: "panelsWithoutCables" },
+      {
+        title: "Statikplan für die Unterkonstruktion, wenn erforderlich",
+        when: "panels",
+      },
+      { title: "Montage vorplanen, Montageteam und Kunden informieren" },
+    ],
+  },
+  material: {
+    when: "supplies",
+    phase: 2,
+    meaning: "Wir besorgen das Material.",
+    customer: NOTHING_TO_DO,
+    informCustomer: false,
+    tasks: [
+      {
+        title: "Material reservieren, bestellen erst mit Netzgenehmigung",
+        when: "complete",
+      },
+      { title: "{Material} bestellen" },
+      { title: "Material bestellen", when: "noSupplies" },
+      { title: "Kleinmaterial bestellen", when: "panelsOrCables" },
+      { title: "Material für den Auftrag vorbereiten" },
+    ],
+  },
+  vorbereitung: {
+    phase: 2,
+    meaning: "Wir stimmen den Montagetermin ab und teilen das Team ein.",
+    customer: "Wir stimmen den Termin mit Ihnen ab.",
+    informCustomer: false,
+    tasks: [
+      { title: "Termin mit dem Kunden abstimmen" },
+      { title: "Montageteam und Supervisor einteilen" },
+      { title: "Arbeitsanweisung 1–2 Wochen vorher noch einmal senden" },
+      { title: "Material aus dem Lager holen" },
+    ],
+  },
+  montage: {
+    phase: 3,
+    meaning: "Das Team montiert die Anlage vor Ort.",
+    customer: "Bitte sorgen Sie dafür, dass das Team Zugang hat.",
+    informCustomer: true,
+    tasks: [
+      { title: "Dach vermessen und Kabelweg prüfen", when: "panels" },
+      { title: "Platz für {Geräte} prüfen" },
+      {
+        title: "Unterkonstruktion montieren, kontrollieren, Fotos senden",
+        when: "panels",
+        needsPhoto: true,
+      },
+      { title: "Paneele montieren", when: "panels" },
+      {
+        title: "Kabelweg und Potenzialausgleich montieren, Fotos senden",
+        when: "cables",
+        needsPhoto: true,
+      },
+      {
+        title: "Strings messen, Fotos senden",
+        when: "cables",
+        needsPhoto: true,
+      },
+      {
+        title:
+          "Überspannungsschutz im Generatoranschlusskasten montieren, Fotos senden",
+        when: "surgeProtection",
+        needsPhoto: true,
+      },
+      { title: "{jedes Gerät} montieren, Fotos senden", needsPhoto: true },
+      { title: "Anlage AC-seitig anschließen", when: "complete" },
+      { title: "Vereinbarte Zusatzarbeiten erledigen", when: "extraWork" },
+      {
+        title: "Arbeiten laut Auftrag erledigen, Fotos senden",
+        when: "unknown",
+        needsPhoto: true,
+      },
+      { title: "Übergabe an den Kunden, Dokumentation ablegen" },
+    ],
+  },
+  inbetriebnahme: {
+    when: "complete",
+    phase: 3,
+    meaning: "Wir prüfen die Anlage und nehmen sie in Betrieb.",
+    customer: NOTHING_TO_DO,
+    informCustomer: false,
+    tasks: [
+      { title: "AC-Installation prüfen, Prüfbefund ablegen" },
+      { title: "Anlage in Betrieb nehmen" },
+      { title: "Fertigmeldung an den Netzbetreiber senden" },
+      {
+        title:
+          "Abschlussmappe übergeben: Datenblätter, Pläne, Prüfbefund, Fertigmeldung",
+      },
+      { title: "Einspeisevertrag abschließen" },
+    ],
+  },
+  rechnung: {
+    phase: 4,
+    meaning: "Wir stellen die Rechnung.",
+    customer: "Wir schicken Ihnen die Rechnung.",
+    informCustomer: false,
+    tasks: [{ title: "Rechnung erstellen und senden" }],
+  },
+  abgeschlossen: {
+    phase: 4,
+    meaning: "Der Auftrag ist fertig.",
+    customer: "Vielen Dank. Bei Fragen sind wir weiter für Sie da.",
+    informCustomer: true,
+    tasks: [],
+  },
+};
 
-/** What SYNERGIE does in an Anfrage, as the steps need it. */
-function workOf(scope: SubmitScope) {
-  const level = levelOf(scope.handover);
-  const has = (key: ComponentKey) => scope.components.includes(key);
-  const reaches = (handover: HandoverKey) =>
-    level >= HANDOVER_LEVELS.indexOf(handover);
-  const complete = scope.handover === "ac";
-  const panels = level >= 0 || has("paneele") || has("unterkonstruktion");
-  const cables = reaches("kabelweg") || has("kabelweg");
-  // The storage, unlike the inverter, is not part of every installation
-  // that goes further: only if it is the "Schnittstelle" or supplied.
-  const devices = [
-    (reaches("wechselrichter") || has("wechselrichter")) && "Wechselrichter",
-    (scope.handover === "speicher" || has("speicher")) && "Speicher",
-    has("notstrom") && "Notstrom",
-    has("energiemanager") && "Energiemanager",
-    has("smartmeter") && "Smart Meter",
-    has("wallbox") && "Wallbox",
-  ].filter((device): device is string => !!device);
-  return {
-    complete,
-    panels,
-    cables,
-    surgeProtection: reaches("uess") || has("uess"),
-    devices,
-    supplies: scope.components.map((key) => COMPONENT_OPTIONS[key].label),
-  };
-}
+export const STANDARD_TEMPLATE: TemplateDefinition = {
+  key: "standard",
+  name: "Passend zur Anfrage",
+  description:
+    "Schritte und Aufgaben richten sich danach, was in der Anfrage steht.",
+  isStandard: true,
+  steps: STEP_KEYS.map((key) => ({
+    key,
+    title: STEP_TITLES[key],
+    ...STEPS[key],
+  })),
+};
 
 /**
  * The steps of an Anfrage with this scope, all of them in the order of the
  * work: `proposed` are those it needs, the others can be ticked in addition.
  */
-export function buildStepTemplate(scope: SubmitScope): TemplateStep[] {
-  const work = workOf(scope);
-  const known = !!scope.handover || scope.components.length > 0;
-  const step = (
-    key: StepKey,
-    tasks: (string | false)[],
-    proposed = true,
-    hint?: string
-  ): TemplateStep => ({
-    key,
-    title: STEP_TITLES[key],
-    tasks: tasks.filter((task): task is string => !!task),
-    proposed,
-    ...(proposed || !hint ? {} : { hint }),
-  });
-
-  return [
-    step("anfrage", [
-      "Daten vollständig aufnehmen",
-      "Persönlich Kontakt aufnehmen",
-      "Richtangebot senden, wenn sinnvoll",
-      (work.complete || scope.extraWork || scope.specialGround) &&
-        "Leitfaden und Termin für die Besichtigung senden",
-    ]),
-    step(
-      "besichtigung",
-      [
-        work.complete &&
-          "Beraten: örtliche Gegebenheiten, vorhandene Energietechnik, Wünsche",
-        work.complete && "Komponenten zusammenstellen",
-        "Montageort und Kabelwege prüfen",
-        scope.specialGround && "Untergrund ansehen und Befestigung klären",
-        scope.extraWork && "Zusatzarbeiten klären",
-        "Unterlagen der Besichtigung ablegen",
-      ],
-      work.complete || scope.extraWork || scope.specialGround,
-      "Vorgeschlagen bei AC-Installation, Zusatzarbeiten oder besonderem Untergrund."
-    ),
-    step("angebot", [
-      work.complete && "Angebote für AC und DC einholen",
-      work.supplies.length > 0 &&
-        `Preise für das Material einholen: ${joinGerman(work.supplies)}`,
-      "Angebot erstellen",
-      "Angebot senden und besprechen",
-    ]),
-    step("auftrag", [
-      "Auftragsbestätigung senden",
-      "Erforderliche Dokumente an alle Beteiligten übergeben",
-      work.complete && "Passenden Einspeisevertrag suchen",
-      work.complete && "Förderantrag erstellen",
-      work.complete && "Behördengänge, wenn erforderlich",
-      work.complete && "Netzantrag einreichen",
-    ]),
-    step(
-      "planung",
-      [
-        "Materialliste, Arbeitsanweisung und Checklisten erstellen",
-        work.panels &&
-          (work.cables
-            ? "Belegungsplan und Stringplan erstellen"
-            : "Belegungsplan erstellen"),
-        work.panels &&
-          "Statikplan für die Unterkonstruktion, wenn erforderlich",
-        "Montage vorplanen, Montageteam und Kunden informieren",
-      ],
-      work.panels,
-      "Vorgeschlagen, wenn Paneele montiert werden."
-    ),
-    step(
-      "material",
-      [
-        work.complete &&
-          "Material reservieren, bestellen erst mit Netzgenehmigung",
-        work.supplies.length
-          ? `${joinGerman(work.supplies)} bestellen`
-          : "Material bestellen",
-        (work.panels || work.cables) && "Kleinmaterial bestellen",
-        "Material für den Auftrag vorbereiten",
-      ],
-      work.supplies.length > 0,
-      "Vorgeschlagen, wenn wir Material liefern (Komponenten)."
-    ),
-    step("vorbereitung", [
-      "Termin mit dem Kunden abstimmen",
-      "Montageteam und Supervisor einteilen",
-      "Arbeitsanweisung 1–2 Wochen vorher noch einmal senden",
-      "Material aus dem Lager holen",
-    ]),
-    step("montage", [
-      work.panels && "Dach vermessen und Kabelweg prüfen",
-      work.devices.length > 0 && `Platz für ${joinGerman(work.devices)} prüfen`,
-      work.panels && "Unterkonstruktion montieren, kontrollieren, Fotos senden",
-      work.panels && "Paneele montieren",
-      work.cables && "Kabelweg und Potenzialausgleich montieren, Fotos senden",
-      work.cables && "Strings messen, Fotos senden",
-      work.surgeProtection &&
-        "Überspannungsschutz im Generatoranschlusskasten montieren, Fotos senden",
-      ...work.devices.map((device) => `${device} montieren, Fotos senden`),
-      work.complete && "Anlage AC-seitig anschließen",
-      scope.extraWork && "Vereinbarte Zusatzarbeiten erledigen",
-      !known && "Arbeiten laut Auftrag erledigen, Fotos senden",
-      "Übergabe an den Kunden, Dokumentation ablegen",
-    ]),
-    step(
-      "inbetriebnahme",
-      [
-        "AC-Installation prüfen, Prüfbefund ablegen",
-        "Anlage in Betrieb nehmen",
-        "Fertigmeldung an den Netzbetreiber senden",
-        "Abschlussmappe übergeben: Datenblätter, Pläne, Prüfbefund, Fertigmeldung",
-        "Einspeisevertrag abschließen",
-      ],
-      work.complete,
-      "Vorgeschlagen bei Schnittstelle AC-Installation."
-    ),
-    step("rechnung", ["Rechnung erstellen und senden"]),
-    step("abgeschlossen", []),
-  ];
-}
+export const buildStepTemplate = (
+  scope: SubmitScope,
+  template: Pick<TemplateDefinition, "steps"> = STANDARD_TEMPLATE
+): TemplateStep[] => buildSteps(template, scope);
 
 /**
  * New Anfragen get the proposed steps, and the first step becomes the

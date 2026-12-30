@@ -145,6 +145,8 @@ export function dashboardLinks(input: {
   const origin = input.origin.replace(/\/+$/, "");
   const project = `${origin}/${input.locale}/dashboard/submits/${input.submitId}`;
   return {
+    /** The Anfrage itself. */
+    projectUrl: project,
     stepUrl: (stepId: string) => `${project}/steps/${stepId}/general`,
     stepChatUrl: (stepId: string) => `${project}/steps/${stepId}/chat`,
     chatUrl: (chatId: string) => `${project}/chats/${chatId}/messages`,

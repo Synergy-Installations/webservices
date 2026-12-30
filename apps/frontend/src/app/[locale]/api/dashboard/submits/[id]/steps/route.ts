@@ -13,6 +13,7 @@ import {
   getClerkEmailAddresses,
   readableContentFilterFor,
 } from "../../../_auth";
+import { stepsForUser } from "../../../_stepView";
 import { createSubmitContent } from "../../../_submitWrite";
 
 export async function GET(
@@ -55,12 +56,20 @@ export async function GET(
     // admins and customers got "Unauthorized" for projects they could see in
     // the list.
     const ctx = await getAccessContextForUserId(userId);
+    const viewer = {
+      ctx,
+      submit: dbSubmit,
+      getEmailAddresses: () => getClerkEmailAddresses(userId),
+    };
     if (canReadAllSubmitContent(ctx, "steps")) {
       const steps = await Step.find({ submitId: id })
         .sort({ order: 1, _id: 1 })
         .exec();
       return NextResponse.json(
-        { success: true, data: { steps } },
+        {
+          success: true,
+          data: { steps: await stepsForUser(viewer, steps) },
+        },
         { status: 200 }
       );
     }
@@ -84,7 +93,7 @@ export async function GET(
       .exec();
 
     return NextResponse.json(
-      { success: true, data: { steps } },
+      { success: true, data: { steps: await stepsForUser(viewer, steps) } },
       { status: 200 }
     );
   } catch (error) {

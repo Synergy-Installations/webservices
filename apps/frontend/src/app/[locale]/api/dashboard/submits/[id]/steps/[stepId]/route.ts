@@ -11,7 +11,12 @@ import {
   ContentAccessShape,
   SubmitAccessShape,
 } from "@com.synergy/frontend-backend-dashboard/access";
-import { json, userCanReadContent } from "../../../../_auth";
+import {
+  getAccessContextForUserId,
+  getClerkEmailAddresses,
+  json,
+  userCanReadContent,
+} from "../../../../_auth";
 import {
   failed,
   forbidden,
@@ -21,6 +26,7 @@ import {
 } from "../../../../_submitWrite";
 import { recordDeletion } from "../../../../_audit";
 import { clearDeletedCurrentStep } from "../../../../_currentStep";
+import { stepForUser } from "../../../../_stepView";
 
 /** 403 text for someone who may not delete this step. */
 const NO_DELETE_RIGHT =
@@ -74,10 +80,18 @@ export async function GET(
       );
     }
 
+    const view = await stepForUser(
+      {
+        ctx: await getAccessContextForUserId(userId),
+        submit,
+        getEmailAddresses: () => getClerkEmailAddresses(userId),
+      },
+      step
+    );
     return NextResponse.json(
       {
         success: true,
-        data: { step },
+        data: { step: view },
       },
       { status: 200 }
     );

@@ -13,6 +13,8 @@ export interface SubmitMemberUser {
   isProjectMember?: boolean;
   /** The customer who sent the Anfrage. */
   isCustomer?: boolean;
+  /** The company the Anfrage went to (SYNERGIE Montagen). */
+  isAssignedCompany?: boolean;
   /** Only for those who manage the members, and only without an account. */
   invitation?: { lastSentAt: string | null };
 }

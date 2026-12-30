@@ -139,6 +139,12 @@ const Person = ({
       .join("")
       .toUpperCase() || "?";
   const lastSentAt = member?.invitation?.lastSentAt;
+  // Who the person is for this Anfrage, besides their rights.
+  const role = member?.isAssignedCompany
+    ? "Zuständige Firma"
+    : member?.isCustomer
+      ? "Kunde – hat die Anfrage gestellt"
+      : null;
 
   return (
     <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -157,10 +163,20 @@ const Person = ({
             {user.emailAddress}
           </p>
         )}
+        {role && (
+          <p className="mt-0.5">
+            <span className="inline-flex items-center rounded-full bg-cyan-50 px-2 py-0.5 text-xs font-medium text-cyan-900">
+              {role}
+            </span>
+          </p>
+        )}
         <p className="text-sm text-gray-800">{mayDo}</p>
         {member && !member.hasAccount && (
           <p className="mt-0.5 text-sm text-amber-800">
-            Eingeladen, noch nicht angemeldet
+            {member.isCustomer && !lastSentAt
+              ? // Came in through the form, was never invited.
+                "Noch nicht angemeldet"
+              : "Eingeladen, noch nicht angemeldet"}
             {lastSentAt
               ? ` (E-Mail vom ${new Date(lastSentAt).toLocaleDateString("de-AT")})`
               : ""}
@@ -225,10 +241,22 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
   const { data: membersData } = useGetSubmitMembersQuery(submitId, {
     skip: !submitId,
   });
-  const isPending = (userUid: unknown) =>
-    membersData?.data?.users.some(
-      (user) => user._id === String(userUid) && !user.hasAccount
-    ) ?? false;
+  const memberInfo = (userUid: unknown) =>
+    membersData?.data?.users.find((user) => user._id === String(userUid));
+  // Not signed up yet. The customer of a form Anfrage was never invited,
+  // so there is no invitation to send again or to withdraw.
+  const isPending = (userUid: unknown) => {
+    const user = memberInfo(userUid);
+    return (
+      !!user &&
+      !user.hasAccount &&
+      !(user.isCustomer && !user.invitation?.lastSentAt)
+    );
+  };
+  // The customer sees the Anfrage through its e-mail address anyway, so
+  // "Entfernen" would change nothing; in steps, chats and vaults it does.
+  const mayRemove = (userUid: unknown) =>
+    kind !== null || !memberInfo(userUid)?.isCustomer;
 
   const [resendInvitation, { isLoading: isResending }] =
     useResendInvitationMutation();
@@ -817,7 +845,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                         </button>
                       </div>
                     )}
-                  {editMembers && (
+                  {editMembers && mayRemove(member.userUid) && (
                     <div className="mt-2 sm:ml-[52px]">
                       <button
                         type="button"

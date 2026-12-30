@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { chooseDatabaseName } from "./databaseName";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
@@ -17,12 +18,28 @@ interface MongooseCache {
 declare global {
   // eslint-disable-next-line no-var
   var mongoose: MongooseCache | undefined;
+  // eslint-disable-next-line no-var
+  var loggedDatabaseName: string | undefined;
 }
 
 let cached: MongooseCache = global.mongoose || { conn: null, promise: null };
 
 if (!cached) {
   cached = global.mongoose = { conn: null, promise: null };
+}
+
+/** Name of the connected database, for logs and scripts. */
+export function connectedDatabaseName(): string {
+  return mongoose.connection.name;
+}
+
+/** In development, once: which database this is. Never its address. */
+function logDatabaseName() {
+  if (process.env.NODE_ENV !== "development") return;
+  const name = connectedDatabaseName();
+  if (global.loggedDatabaseName === name) return;
+  global.loggedDatabaseName = name;
+  console.info(`MongoDB: database "${name}"`);
 }
 
 export async function dbConnect() {
@@ -32,8 +49,11 @@ export async function dbConnect() {
 
   if (!cached.promise) {
     cached.promise = mongoose
-      .connect(MONGODB_URI as string)
+      .connect(MONGODB_URI as string, {
+        dbName: chooseDatabaseName(process.env),
+      })
       .then((mongoose) => {
+        logDatabaseName();
         return mongoose;
       })
       .catch((error) => {

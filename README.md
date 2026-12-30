@@ -1,3 +1,30 @@
+# Synergie Webservices
+
+Website und Dashboard der SYNERGIE Montagen Riegler GmbH: Next.js in `apps/frontend`, Pakete in `packages/frontend`.
+
+## Welche Datenbank trifft was?
+
+Die Adresse in `MONGODB_URI` nennt die echte Datenbank. Die Auswahl steht in `packages/frontend/backend/dashboard/src/db/utils/databaseName.ts`:
+
+1. `MONGODB_DB`, wenn gesetzt. Gewinnt immer.
+2. In der Entwicklung (`NODE_ENV=development`) `dashboard-dev` auf demselben Server.
+3. Sonst die Datenbank aus `MONGODB_URI`.
+
+| Aufruf | Datenbank |
+|---|---|
+| Vercel, live und Vorschau | aus `MONGODB_URI` (**echt**) |
+| `pnpm dev` | `dashboard-dev`, der Name steht beim ersten Verbinden im Log |
+| `pnpm build` und `next start` am eigenen Rechner | aus `MONGODB_URI` (**echt**) |
+| `pnpm db:*` (Skripte in `scripts/`) | aus `MONGODB_URI` (**echt**), der Name steht am Anfang der Ausgabe |
+| `pnpm trigger:dev` | `dashboard-dev` |
+| Trigger.dev, veröffentlicht | aus dem dort gesetzten `MONGODB_URI` (**echt**) |
+
+- Ein Skript gegen die Entwicklungsdatenbank: `MONGODB_DB=dashboard-dev pnpm db:ensure-indexes`.
+- `dashboard-dev` ist am Anfang leer. Beim ersten Anmelden legt das Dashboard den Benutzer mit seinen Rechten aus Clerk an, Indizes und Regelwerk kommen mit dem Aufruf oben.
+- Die Skripte laufen ohne `NODE_ENV`. Steht `NODE_ENV=development` in der `.env.local`, gilt auch für sie Punkt 2.
+
+---
+
 # Turborepo Tailwind CSS starter
 
 This is an official starter Turborepo.

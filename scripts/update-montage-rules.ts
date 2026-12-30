@@ -4,7 +4,10 @@
  * times / horizon stay intact. Run with the app env loaded:
  *   pnpm db:update-rules
  */
-import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import {
+  connectedDatabaseName,
+  dbConnect,
+} from "@com.synergy/frontend-backend-dashboard/mongodb";
 import MontageSettings, {
   MONTAGE_SETTINGS_ID,
 } from "@com.synergy/frontend-backend-dashboard/settings";
@@ -15,6 +18,7 @@ import {
 
 async function main() {
   const mongoose = await dbConnect();
+  console.log(`Database: ${connectedDatabaseName()}`);
   console.log("Connected. Updating durationRules on the settings singleton…");
 
   const res = await MontageSettings.updateOne(

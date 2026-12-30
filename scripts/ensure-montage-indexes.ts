@@ -6,7 +6,10 @@
  *   pnpm db:ensure-indexes
  * (wired in the root package.json to `node --env-file=apps/frontend/.env.local`).
  */
-import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import {
+  connectedDatabaseName,
+  dbConnect,
+} from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOccupancy";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
@@ -15,6 +18,7 @@ import { seedMontageSettings } from "@com.synergy/frontend-backend-dashboard/mon
 
 async function main() {
   const mongoose = await dbConnect();
+  console.log(`Database: ${connectedDatabaseName()}`);
   console.log("Connected. Syncing indexes…");
 
   // syncIndexes creates missing indexes and drops obsolete ones — idempotent.

@@ -6,6 +6,7 @@
         "SENDGRID_API_KEY",
         "CLERK_SECRET_KEY",
         "MONGODB_URI",
+        "MONGODB_DB",
         "CLERK_WEBHOOK_SIGNING_SECRET",
         "STORAGE_ZONE_REGION",
         "STORAGE_ZONE_BASE_HOSTNAME",
@@ -49,6 +50,9 @@
     "lint": {},
     "type-check": {},
     "dev": {
+      "env": [
+        "MONGODB_DB"
+      ],
       "cache": false,
       "persistent": true
     },

@@ -14,7 +14,10 @@
  * Dry run by default (counts only, no addresses). To write:
  *   pnpm db:assign-default-members --apply
  */
-import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import {
+  connectedDatabaseName,
+  dbConnect,
+} from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import {
@@ -50,6 +53,7 @@ async function findUser(email: string): Promise<DefaultMemberUser | null> {
 
 async function main() {
   const mongoose = await dbConnect();
+  console.log(`Database: ${connectedDatabaseName()}`);
   console.log(apply ? "Connected. Writing (--apply)." : "Connected. Dry run.");
 
   const companyCache = new Map<string, DefaultMemberUser | null>();

@@ -6,7 +6,10 @@
  *     succeeds, the other throws SLOT_TAKEN.
  *  2. Confirming a hold whose day-docs are gone ⇒ HOLD_EXPIRED.
  */
-import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import {
+  connectedDatabaseName,
+  dbConnect,
+} from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOccupancy";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
@@ -28,6 +31,7 @@ async function cleanup(teamIds: any[]) {
 
 async function main() {
   const conn = await dbConnect();
+  console.log(`Database: ${connectedDatabaseName()}`);
   const ObjectId = conn.Types.ObjectId;
 
   // Ensure exactly one active team is our test team; deactivate is not needed

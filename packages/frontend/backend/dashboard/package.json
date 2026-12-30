@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "tsc --watch",
-    "build": "tsc"
+    "build": "tsc",
+    "type-check": "tsc --noEmit"
   },
   "exports": {
     "./team": "./src/db/models/team.ts",

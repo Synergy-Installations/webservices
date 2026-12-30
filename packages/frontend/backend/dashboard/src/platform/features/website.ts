@@ -112,10 +112,10 @@ export const WEBSITE_FEATURES = defineFeatures({
   },
   fundingInfo: {
     name: "Hinweise zu Förderungen",
-    description: "Aktuelle Förderungen mit Quelle und Stand.",
+    description:
+      "Das Büro pflegt eine Liste, der Berater zeigt Freigegebenes mit Stand.",
     startsOn: false,
     knownTo: "office",
     effects: ["customers"],
-    inProgress: true,
   },
 });

@@ -7,6 +7,7 @@ import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platfor
 import {
   BarChart3,
   CalendarDays,
+  HandCoins,
   Handshake,
   History,
   LayoutGrid,
@@ -88,6 +89,14 @@ const OFFICE: readonly MenuEntry[] = [
     href: "/dashboard/partner",
     icon: Handshake,
     feature: "dealers",
+    allowed: (viewer) => viewer.canManageOffers,
+  },
+  {
+    key: "funding",
+    label: "Förderungen",
+    href: "/dashboard/foerderungen",
+    icon: HandCoins,
+    feature: "fundingInfo",
     allowed: (viewer) => viewer.canManageOffers,
   },
   {

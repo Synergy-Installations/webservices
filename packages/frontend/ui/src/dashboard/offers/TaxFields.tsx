@@ -12,10 +12,13 @@ const OWN = "own";
 export const TaxFields = ({
   tax,
   error,
+  paper = "dem Angebot",
   onChange,
 }: {
   tax: Tax;
   error?: string;
+  /** Where the reason is printed. */
+  paper?: string;
   onChange: (tax: Tax) => void;
 }) => {
   const known =
@@ -47,7 +50,7 @@ export const TaxFields = ({
       />
       {tax.rate === 0 && !known && (
         <TextField
-          label="Grund, steht auf dem Angebot"
+          label={`Grund, steht auf ${paper}`}
           value={tax.reason}
           maxLength={200}
           error={error}

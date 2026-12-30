@@ -591,9 +591,6 @@ export const formatInvoiceNumber = (
     .filter(Boolean)
     .join("-");
 
-export const isNumberPrefix = (prefix: string): boolean =>
-  /^[A-Za-z0-9]{0,8}$/.test(prefix.trim());
-
 /** Last day to pay. */
 export function dueDay(issuedOn: string, paymentDays: number): string {
   const date = new Date(`${issuedOn}T00:00:00Z`);
@@ -617,6 +614,12 @@ export const invoiceName = ({
   content,
 }: Pick<Invoice, "number" | "content">): string =>
   `${INVOICE_KINDS[content.kind]} ${number ?? "(Entwurf)"}`;
+
+export const invoiceFilename = ({
+  number,
+  content,
+}: Pick<Invoice, "number" | "content">): string =>
+  `${INVOICE_KINDS[content.kind]} ${number ?? "Entwurf"}.pdf`;
 
 /** Everything of an invoice with the opposite sign. */
 export const cancellationOf = (

@@ -1,3 +1,4 @@
+import { isNumberPrefix } from "../numberPrefix";
 import { defineFeatures } from "./definition";
 
 /** „Abschluss“ */
@@ -12,11 +13,31 @@ export const CLOSING_FEATURES = defineFeatures({
   invoiceDrafts: {
     name: "Rechnungsentwürfe",
     description:
-      "Aus dem Angebot und den Zusatzleistungen entsteht ein Entwurf.",
+      "Aus dem Angebot und dem, was gemacht wurde, entsteht ein Entwurf. Verschickt wird nichts von selbst.",
     startsOn: false,
     requires: "projectClosing",
     knownTo: "office",
-    inProgress: true,
+    fields: {
+      numberPrefix: {
+        type: "text",
+        label: "Rechnungsnummern beginnen mit",
+        help: "Höchstens 8 Buchstaben oder Ziffern. Bitte anders als bei Rechnungen, die Sie woanders schreiben, damit keine Nummer zweimal vorkommt.",
+        maxLength: 8,
+        standard: "RE",
+      },
+      paymentDays: {
+        type: "number",
+        label: "Zahlungsziel",
+        unit: "Tage",
+        min: 0,
+        max: 90,
+        standard: 14,
+      },
+    },
+    check: ({ numberPrefix }: { numberPrefix: string }) =>
+      isNumberPrefix(numberPrefix)
+        ? null
+        : "Rechnungsnummern dürfen nur mit Buchstaben oder Ziffern beginnen.",
   },
   evaluation: {
     name: "Auswertung",

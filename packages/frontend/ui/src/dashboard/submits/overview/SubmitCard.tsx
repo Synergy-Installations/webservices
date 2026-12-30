@@ -1,0 +1,89 @@
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import { CalendarDays, Loader2, MapPin, Trash2 } from "lucide-react";
+import { getSubmitFormInputValueByUid } from "../submitFilters";
+import { receivedLabel } from "../submitOverview";
+
+/**
+ * One Anfrage on the overview: project title (else the customer's name),
+ * customer, address and when it came in. The whole card opens the project;
+ * the coloured top edge is the colour of its status.
+ */
+export const SubmitCard = ({
+  submit,
+  fallbackLabel,
+  color,
+  canDelete,
+  isDeleting,
+  onDelete,
+}: {
+  submit: any;
+  /** Number shown for Anfragen without title and name. */
+  fallbackLabel: number;
+  color: string;
+  canDelete: boolean;
+  isDeleting: boolean;
+  onDelete: () => void;
+}) => {
+  const customerName = getSubmitFormInputValueByUid(submit, "submit-form-name");
+  const address = getSubmitFormInputValueByUid(
+    submit,
+    "submit-form-textarea-address"
+  );
+  const received = receivedLabel(submit);
+  const heading = submit?.title || customerName || `Projekt ${fallbackLabel}`;
+  const subtitle = submit?.title ? customerName : "";
+
+  return (
+    <article
+      className="group relative flex min-h-[8.5rem] flex-col rounded-xl border border-t-4 border-synergy-light-grey bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-within:ring-2 focus-within:ring-synergy-light-blue/30"
+      style={{ borderTopColor: color }}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <Link
+          href={`/dashboard/submits/${submit._id}/steps`}
+          className="min-w-0 font-semibold text-gray-900 after:absolute after:inset-0 after:rounded-xl focus:outline-none group-hover:text-synergy-light-blue"
+        >
+          <span className="line-clamp-2 break-words">{heading}</span>
+        </Link>
+        {canDelete && (
+          <button
+            type="button"
+            onClick={onDelete}
+            disabled={isDeleting}
+            title="Anfrage löschen"
+            aria-label={`Anfrage „${heading}“ löschen`}
+            className="relative z-10 -mr-1 -mt-1 shrink-0 rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-200 disabled:cursor-wait"
+          >
+            {isDeleting ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        )}
+      </div>
+      {subtitle && (
+        <p className="mt-0.5 truncate text-sm text-gray-600">{subtitle}</p>
+      )}
+      <div className="mt-auto space-y-1 pt-3 text-xs text-gray-500">
+        {address && (
+          <p className="flex items-start gap-1.5">
+            <MapPin
+              className="mt-0.5 h-3.5 w-3.5 shrink-0"
+              aria-hidden="true"
+            />
+            <span className="line-clamp-2">{address}</span>
+          </p>
+        )}
+        {received && (
+          <p className="flex items-center gap-1.5">
+            <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {received}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+};
+
+export default SubmitCard;

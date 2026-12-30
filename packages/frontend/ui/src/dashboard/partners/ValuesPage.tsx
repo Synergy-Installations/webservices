@@ -116,8 +116,8 @@ export const ValuesPage = () => {
   return (
     <>
       <p className="mb-3 max-w-prose text-sm text-gray-600">
-        Alle Preise sind netto und das, was es euch kostet. Der Aufschlag kommt
-        in der Kalkulation dazu. Was hier fehlt, sagt die Kalkulation.
+        Alle Preise sind netto: was es SYNERGIE kostet. Der Aufschlag kommt in
+        der Kalkulation dazu. Was hier fehlt, sagt die Kalkulation.
       </p>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <ActionButton icon={Download} onClick={download}>

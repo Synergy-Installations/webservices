@@ -30,7 +30,7 @@ describe("visibleSubmitTabs", () => {
   it("shows prices to the office and the customer only", () => {
     expect(extra(OFFICE, "offers")).toEqual(["Angebot"]);
     expect(extra(CREW, "offers", "offerAcceptOnline")).toEqual([]);
-    expect(extra(CUSTOMER, "offerAcceptOnline")).toEqual(["Angebot"]);
+    expect(extra(CUSTOMER, "offers")).toEqual(["Angebot"]);
     expect(extra(CUSTOMER)).toEqual([]);
   });
 

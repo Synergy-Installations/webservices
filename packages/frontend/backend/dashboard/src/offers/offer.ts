@@ -26,7 +26,7 @@ import {
   readCalculationInput,
 } from "./calculation";
 import { CUSTOMER_TYPES, CustomerType } from "./calculationValues";
-import { OfferLine, offerTotals, unitPriceOf } from "./lines";
+import { lineName, OfferLine, offerTotals, unitPriceOf } from "./lines";
 import type { PriceCheckResult } from "./priceCheck";
 
 export const OFFER_KINDS = {
@@ -447,7 +447,7 @@ export function releaseProblems(
   const named = (lines: OfferLine[]) =>
     lines
       .slice(0, 3)
-      .map(({ type, description }) => `„${type || description}“`)
+      .map((line) => `„${lineName(line)}“`)
       .join(", ") + (lines.length > 3 ? " …" : "");
   if (!content.lines.some((line) => !line.optional)) {
     problems.push("Es gibt noch keine Zeile, die zählt.");

@@ -47,6 +47,14 @@ export interface OfferLine {
   fromClaude: boolean;
 }
 
+/** What the line is called in a list: the product, or else the work. */
+export const lineName = ({
+  articleId,
+  type,
+  description,
+}: Pick<OfferLine, "articleId" | "type" | "description">): string =>
+  (articleId && type) || description;
+
 /** What makes a price: an Einkaufspreis with Aufschlag, or typed by hand. */
 export const unitPriceOf = ({
   purchaseCents,

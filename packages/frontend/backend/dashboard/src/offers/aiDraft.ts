@@ -32,7 +32,7 @@ import {
   SURCHARGES,
   SurchargeKey,
 } from "./calculationValues";
-import { contentFromCalculation, HAND_LINE } from "./createContent";
+import { contentFromCalculation, GREETING, HAND_LINE } from "./createContent";
 import { OFFER_LIMITS, OFFER_TEXTS, OfferContent, OfferTexts } from "./offer";
 
 const listOf = (labels: Record<string, string>) =>
@@ -253,6 +253,7 @@ export function contentFromAiDraft(
   for (const key of Object.keys(draft.texts) as (keyof AiDraft["texts"])[]) {
     if (draft.texts[key]) texts[key] = draft.texts[key];
   }
+  if (draft.texts.intro) texts.intro = `${GREETING}\n${draft.texts.intro}`;
   return {
     ...content,
     texts,

@@ -1,6 +1,6 @@
 /**
  * The Stückliste out of an accepted offer: what has to be bought, without a
- * price. Pure; materialStore.ts stores it.
+ * price. Pure; billOfMaterialsStore.ts reads the offer.
  */
 import type { Offer } from "../offers/offer";
 import { todayInVienna } from "../platform/inputs";

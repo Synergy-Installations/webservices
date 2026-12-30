@@ -5,6 +5,7 @@ import type {
   MissingValue,
 } from "@com.synergy/frontend-backend-dashboard/offers/calculation";
 import {
+  lineName,
   lineNet,
   Margin,
 } from "@com.synergy/frontend-backend-dashboard/offers/lines";
@@ -161,7 +162,7 @@ export const CalculationResult = ({
             return (
               <li key={line.id} className="flex justify-between gap-3 py-1.5">
                 <span className="min-w-0 break-words text-gray-900">
-                  {line.type || line.description}
+                  {lineName(line)}
                 </span>
                 <span className="shrink-0 text-gray-900">
                   {net === null ? (

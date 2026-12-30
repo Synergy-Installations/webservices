@@ -198,6 +198,7 @@ describe("what Claude may decide", () => {
     expect(content.lines.every((line) => line.fromClaude)).toBe(true);
     expect(content.textsFromClaude).toBe(true);
     expect(content.texts).toMatchObject({
+      intro: "Guten Tag,\nDanke für Ihre Anfrage.",
       service: "Montage der Module",
       // Nothing from Claude: our own text stays.
       excluded: "Elektroinstallation (AC)",

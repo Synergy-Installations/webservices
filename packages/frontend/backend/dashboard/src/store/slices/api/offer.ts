@@ -74,6 +74,35 @@ const offersUrl = (submitId: string) => `dashboard/submits/${submitId}/offers`;
 const requestsUrl = (submitId: string) =>
   `dashboard/submits/${submitId}/material-requests`;
 
+/**
+ * Puts the answer of a change into the list at once, so that the next step
+ * starts from it. The list is loaded again all the same: a release also
+ * changes older versions.
+ */
+async function remember(
+  submitId: string,
+  queryFulfilled: Promise<{ data: Answer<Offer | { offer: unknown } | null> }>,
+  dispatch: (action: any) => unknown
+): Promise<void> {
+  try {
+    const { data } = (await queryFulfilled).data;
+    const offer = (data && "offer" in data ? data.offer : data) as Offer | null;
+    // The customer gets a different kind of offer: it has no content.
+    if (!offer?.content) return;
+    dispatch(
+      offerApi.util.updateQueryData("getSubmitOffers", { submitId }, (list) => {
+        if (list.data.view !== "office") return;
+        const { offers } = list.data;
+        const index = offers.findIndex(({ _id }) => _id === offer._id);
+        if (index < 0) offers.unshift(offer);
+        else offers[index] = offer;
+      })
+    );
+  } catch {
+    // The page says so.
+  }
+}
+
 /** A click on „Speichern“ or „Senden“ is never repeated by itself. */
 const once = { maxRetries: 0 };
 
@@ -109,6 +138,8 @@ export const offerApi = api.injectEndpoints({
         method: "POST",
         body,
       }),
+      onQueryStarted: ({ submitId }, { dispatch, queryFulfilled }) =>
+        remember(submitId, queryFulfilled, dispatch),
       invalidatesTags: ["Offers"],
     }),
     getDraftMessages: build.query<Answer<DraftMessage[]>, { submitId: string }>(
@@ -128,6 +159,8 @@ export const offerApi = api.injectEndpoints({
         method: "POST",
         body: { messageIds },
       }),
+      onQueryStarted: ({ submitId }, { dispatch, queryFulfilled }) =>
+        remember(submitId, queryFulfilled, dispatch),
       invalidatesTags: ["Offers"],
     }),
     saveOffer: build.mutation<
@@ -140,6 +173,8 @@ export const offerApi = api.injectEndpoints({
         method: "PUT",
         body,
       }),
+      onQueryStarted: ({ submitId }, { dispatch, queryFulfilled }) =>
+        remember(submitId, queryFulfilled, dispatch),
       invalidatesTags: ["Offers"],
     }),
     deleteOffer: build.mutation<Answer<null>, OfOffer>({
@@ -160,6 +195,8 @@ export const offerApi = api.injectEndpoints({
         method: "POST",
         body,
       }),
+      onQueryStarted: ({ submitId }, { dispatch, queryFulfilled }) =>
+        remember(submitId, queryFulfilled, dispatch),
       // The PDF is a file of the Anfrage.
       invalidatesTags: ["Offers", "Vaults", "Assets"],
     }),
@@ -179,6 +216,8 @@ export const offerApi = api.injectEndpoints({
         method: "POST",
         body,
       }),
+      onQueryStarted: ({ submitId }, { dispatch, queryFulfilled }) =>
+        remember(submitId, queryFulfilled, dispatch),
       invalidatesTags: ["Offers"],
     }),
 
@@ -188,7 +227,7 @@ export const offerApi = api.injectEndpoints({
         /** Postal code and town, for „Lieferort“. */
         place: string;
         /** The Stückliste of the Anfrage. */
-        material: MaterialLine[];
+        material: (MaterialLine & { _id: string })[];
       }>,
       { submitId: string }
     >({

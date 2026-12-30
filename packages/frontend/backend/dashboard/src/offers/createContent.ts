@@ -16,8 +16,10 @@ import { emptyContent, OfferContent, OfferTexts } from "./offer";
 
 const decimal = (value: number) => String(value).replace(".", ",");
 
-const INTRO =
-  "vielen Dank für Ihre Anfrage. Gern bieten wir Ihnen die folgenden Leistungen an:";
+export const GREETING = "Guten Tag,";
+
+const INTRO = `${GREETING}
+vielen Dank für Ihre Anfrage. Gern bieten wir Ihnen die folgenden Leistungen an:`;
 
 const VARIANT_TITLES: Record<OfferVariant, string> = {
   complete: "Photovoltaik-Anlage",

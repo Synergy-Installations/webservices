@@ -7,9 +7,17 @@ import type {
   CalculationInput,
   ChosenArticle,
 } from "@com.synergy/frontend-backend-dashboard/offers/calculation";
-import type { OfferLine } from "@com.synergy/frontend-backend-dashboard/offers/lines";
+import {
+  OfferLine,
+  unitPriceOf,
+} from "@com.synergy/frontend-backend-dashboard/offers/lines";
+import type { OfferContent } from "@com.synergy/frontend-backend-dashboard/offers/offer";
 import { HAND_LINE } from "@com.synergy/frontend-backend-dashboard/offers/createContent";
-import { centsToInput } from "@com.synergy/frontend-backend-dashboard/platform/money";
+import { readNumber } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import {
+  centsToInput,
+  parseEuro,
+} from "@com.synergy/frontend-backend-dashboard/platform/money";
 
 /** Numbers of the form, by their name in `CalculationInput`. */
 const NUMBERS = [
@@ -24,18 +32,17 @@ const NUMBERS = [
 ] as const;
 type NumberField = (typeof NUMBERS)[number];
 
-export interface CalculationDraft
-  extends Omit<
-    CalculationInput,
-    | NumberField
-    | "articles"
-    | "surcharges"
-    | "effort"
-    | "margins"
-    | "lineMargins"
-    | "externalCents"
-    | "kilometres"
-  > {
+export interface CalculationDraft extends Omit<
+  CalculationInput,
+  | NumberField
+  | "articles"
+  | "surcharges"
+  | "effort"
+  | "margins"
+  | "lineMargins"
+  | "externalCents"
+  | "kilometres"
+> {
   numbers: Record<NumberField, string>;
   articles: { articleId: string; quantity: string }[];
   surcharges: { key: string; metres: string }[];
@@ -88,11 +95,10 @@ export const bodyOf = ({ numbers, ...draft }: CalculationDraft) => ({
 });
 
 /** An offer line while it is edited. */
-export interface LineDraft
-  extends Omit<
-    OfferLine,
-    "quantity" | "unitCents" | "purchaseCents" | "markupPercent"
-  > {
+export interface LineDraft extends Omit<
+  OfferLine,
+  "quantity" | "unitCents" | "purchaseCents" | "markupPercent"
+> {
   quantity: string;
   unitCents: string;
   purchaseCents: string;
@@ -146,7 +152,9 @@ export function editLine(
   }
   if ("purchaseCents" in change) next.price = null;
   if (
-    Object.keys(change).some((key) => key !== "optional" && key !== "fromClaude")
+    Object.keys(change).some(
+      (key) => key !== "optional" && key !== "fromClaude"
+    )
   ) {
     next.fromClaude = false;
   }
@@ -168,3 +176,60 @@ export function moveLine<T extends { id: string; group: OfferGroup }>(
   [next[index], next[other]] = [next[other], next[index]];
   return next;
 }
+
+/** What is typed so far as a line, to add up; a typo counts as „no price“. */
+export function readLine(line: LineDraft): OfferLine {
+  const quantity = readNumber(line.quantity);
+  const purchaseCents = parseEuro(line.purchaseCents);
+  const markupPercent = readNumber(line.markupPercent);
+  return {
+    ...line,
+    quantity: quantity !== null && quantity > 0 ? quantity : 0,
+    purchaseCents,
+    markupPercent,
+    unitCents: unitPriceOf({
+      purchaseCents,
+      markupPercent,
+      unitCents: parseEuro(line.unitCents),
+    }),
+  };
+}
+
+/** The whole offer while it is edited. */
+export interface ContentDraft extends Omit<
+  OfferContent,
+  "lines" | "tolerancePercent" | "openQuestions"
+> {
+  lines: LineDraft[];
+  tolerancePercent: string;
+  /** One per line. */
+  openQuestions: string;
+}
+
+export const contentDraftOf = (content: OfferContent): ContentDraft => ({
+  ...content,
+  lines: content.lines.map(lineDraftOf),
+  tolerancePercent: numberText(content.tolerancePercent),
+  openQuestions: content.openQuestions.join("\n"),
+});
+
+/** What `parseOfferContent` gets, here and on the server. */
+export const contentBodyOf = (draft: ContentDraft) => ({
+  ...draft,
+  openQuestions: draft.openQuestions.split(/\r?\n/),
+});
+
+/** Open questions as a message to the customer, to copy. */
+export const questionsAsMessage = (questions: readonly string[]): string =>
+  [
+    "Guten Tag,",
+    questions.length === 1
+      ? "für Ihr Angebot brauchen wir noch eine Angabe von Ihnen:"
+      : "für Ihr Angebot brauchen wir noch ein paar Angaben von Ihnen:",
+    questions
+      .map((question, index) =>
+        questions.length === 1 ? question : `${index + 1}. ${question}`
+      )
+      .join("\n"),
+    "Vielen Dank!",
+  ].join("\n\n");

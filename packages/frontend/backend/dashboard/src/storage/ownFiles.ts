@@ -15,7 +15,8 @@ export function isFunnelUploadPath(
   return /^[\w.-]+$/.test(filename) && !/^\.+$/.test(filename);
 }
 
-const ASSET_HOST = "synergy-webservices-assets.b-cdn.net";
+/** Pull zone of the website; also has the pictures of the public pages. */
+export const ASSET_HOST = "synergy-webservices-assets.b-cdn.net";
 
 function ownHosts(): string[] {
   const pull = process.env.BUNNY_PULL_HOSTNAME?.trim();

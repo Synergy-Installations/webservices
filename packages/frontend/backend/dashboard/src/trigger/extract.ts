@@ -8,7 +8,7 @@ import {
   normalizeToPdf,
   pdfPageCount,
 } from "../shared/converter/converter";
-import { downloadFromBunny } from "../storage/bunny";
+import { readStoredFile } from "../storage/storedFiles";
 import {
   MAX_PDF_BYTES,
   MAX_PDF_PAGES,
@@ -137,7 +137,7 @@ export const extractFromDocument = task({
     const downloadedDocuments = await Promise.all(
       payloadDocuments.map(async (document) => {
         const { bytes: rawBytes, contentType: serverContentType } =
-          await downloadFromBunny(document.bunnyPath);
+          await readStoredFile(document.bunnyPath);
         const contentType =
           normalizeInputContentType(serverContentType, document.filename) ??
           normalizeInputContentType(document.contentType, document.filename) ??

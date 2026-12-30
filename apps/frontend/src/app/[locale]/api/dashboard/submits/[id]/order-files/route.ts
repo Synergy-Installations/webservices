@@ -15,7 +15,7 @@ import {
 } from "../../../_submitFiles";
 import { openSubmitForWrite } from "../../../_submitWrite";
 
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 /**
  * GET /api/dashboard/submits/:id/order-files?kind=&item=&file=&download=1

@@ -16,7 +16,7 @@ import {
   sendStoredFile,
 } from "../_submitFiles";
 
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 /**
  * GET /api/dashboard/contact-files?file=

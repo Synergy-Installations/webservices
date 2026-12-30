@@ -24,8 +24,8 @@ import {
   sendStoredFile,
 } from "../../../_submitFiles";
 
-/** Large videos take a while when they go through the server. */
-export const maxDuration = 300;
+/** Large videos take a while through the server; 60 s fit every hosting plan. */
+export const maxDuration = 60;
 
 /**
  * GET /api/dashboard/submits/:id/files?kind=&item=&file=&download=1

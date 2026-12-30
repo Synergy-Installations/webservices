@@ -144,6 +144,22 @@ describe("pv-konfigurator/anfrage", () => {
     expect(sendMail).not.toHaveBeenCalled();
   });
 
+  it("counts an Anfrage once, not again when it is stored", async () => {
+    await request();
+    expect(checkRateLimit.mock.calls.map(([route]) => route)).toEqual([
+      "pv-request",
+    ]);
+  });
+
+  it("stores nothing a program filled in, but a filled-in address field", async () => {
+    expect((await request({ extraNote: "x" })).status).toBe(200);
+    expect(createSubmit).not.toHaveBeenCalled();
+    expect((await request({ website: "https://example.com" })).status).toBe(
+      201
+    );
+    expect(createSubmit).toHaveBeenCalledOnce();
+  });
+
   it("does not count incomplete requests", async () => {
     expect((await request({ consent: false })).status).toBe(400);
     expect(checkRateLimit).not.toHaveBeenCalled();

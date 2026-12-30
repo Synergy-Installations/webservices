@@ -23,6 +23,7 @@ import {
   getSubmitUpdateRights,
   canSearchUsers,
   canCreateProjects,
+  canCreateSteps,
   canManageSubmitMembers,
   creatorContentRights,
 } from "../access";
@@ -907,6 +908,41 @@ describe("canCreateProjects", () => {
       expect(canCreateProjects(ctx({ accessRights }))).toBe(false);
     }
     expect(canCreateProjects(ctx({ montageTeamId: "team1" }))).toBe(false);
+  });
+});
+
+describe("canCreateSteps", () => {
+  const me = ctx({ dbUserId: "me" });
+  const office = ctx({ dbUserId: "me", accessRights: ["submit:*"] });
+  const submit = (...rights: string[]) => ({
+    members: [{ userUid: "me", rights }],
+  });
+
+  it("the customer may not, also not as a member with every right", () => {
+    expect(canCreateSteps(me, { members: [] }, true)).toBe(false);
+    expect(
+      canCreateSteps(me, submit("read", "write", "assignRights"), true)
+    ).toBe(false);
+  });
+
+  it("a Subfirma may with „Schreiben“, not without", () => {
+    expect(canCreateSteps(me, submit("read", "write"), false)).toBe(true);
+    expect(canCreateSteps(me, submit("read"), false)).toBe(false);
+    expect(canCreateSteps(me, submit("read", "assignRights"), false)).toBe(
+      false
+    );
+  });
+
+  it("„Projekte anlegen“ may where the person writes, admins everywhere", () => {
+    expect(canCreateSteps(office, submit("read", "write"), false)).toBe(true);
+    // Entered with the own e-mail address.
+    expect(canCreateSteps(office, { members: [] }, true)).toBe(true);
+    expect(canCreateSteps(office, { members: [] }, false)).toBe(false);
+    for (const accessRights of [["all:*"], ["all:steps"]]) {
+      expect(canCreateSteps(ctx({ accessRights }), { members: [] }, true)).toBe(
+        true
+      );
+    }
   });
 });
 

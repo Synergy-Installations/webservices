@@ -1,16 +1,10 @@
-import SubmitAssets from "@com.synergy/frontend-ui/SubmitAssets";
+import { redirect } from "next/navigation";
 
+/** Old address, still in bookmarks and mails: moved to „Dateien“. */
 export default function Page({
   params,
 }: {
-  params: { id: string; stepId: string };
-}): JSX.Element {
-  return (
-    <SubmitAssets
-      STORAGE_ZONE_REGION={process.env.STORAGE_ZONE_REGION}
-      STORAGE_ZONE_BASE_HOSTNAME={process.env.STORAGE_ZONE_BASE_HOSTNAME}
-      STORAGE_ZONE_NAME={process.env.STORAGE_ZONE_NAME}
-      params={params}
-    />
-  );
+  params: { locale: string; id: string };
+}) {
+  redirect(`/${params.locale}/dashboard/submits/${params.id}/vaults`);
 }

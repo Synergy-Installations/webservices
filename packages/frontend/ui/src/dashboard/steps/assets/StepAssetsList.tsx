@@ -1,13 +1,15 @@
 "use client";
 
-import {
-  useGetStepQuery,
-  useUpdateStepMutation,
-} from "@com.synergy/frontend-backend-dashboard/stepApi";
+import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
+import { useChangeStepFilesMutation } from "@com.synergy/frontend-backend-dashboard/assetApi";
+import { submitFileUrl } from "@com.synergy/frontend-backend-dashboard/storage/submitFiles";
 import { MutableRefObject, useEffect, useState } from "react";
 import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
 import FileUpload from "../../shared/file-upload/FileUpload";
-import { FileText } from "lucide-react";
+import { fileChanges } from "../../shared/file-upload/uploads";
+import { useUploadFiles } from "../../shared/file-upload/useUploadFiles";
+import FileImage from "../../shared/files/FileImage";
+import { Download, FileText } from "lucide-react";
 import { EmptyState } from "../../shared/page/EmptyState";
 import { focusRing } from "../../shared/page/classes";
 import type { SaveStep } from "../useStepEditing";
@@ -18,9 +20,6 @@ export interface StepAssetsListProps {
   isEditing: boolean;
   saveRef: MutableRefObject<SaveStep | null>;
   setIsUploading: (isUploading: boolean) => void;
-  STORAGE_ZONE_REGION: string | undefined;
-  STORAGE_ZONE_BASE_HOSTNAME: string | undefined;
-  STORAGE_ZONE_NAME: string | undefined;
 }
 
 /**
@@ -32,16 +31,17 @@ const StepAssetsForm = ({
   saveRef,
   setIsUploading,
   stored,
-  ...storageZone
 }: Omit<StepAssetsListProps, "isEditing"> & { stored: AssetInterface[] }) => {
-  const [updateStep] = useUpdateStepMutation();
-  const [assets, setAssets] = useState<AssetInterface[]>(stored);
+  const [changeFiles] = useChangeStepFilesMutation();
+  const [files, setFiles] = useUploadFiles(stored);
+  // What was there when the form opened: only the difference is saved, so
+  // files that others add in the meantime stay.
+  const [before] = useState(stored);
   // Files stored as "uploading" long ago never arrive: only wait for new ones.
-  const [storedPaths] = useState(
-    () => new Set(stored.map((asset) => asset.filePath))
-  );
-  const isUploading = assets.some(
-    (asset) => asset.status === "uploading" && !storedPaths.has(asset.filePath)
+  const isUploading = files.some(
+    (file) =>
+      file.status === "uploading" &&
+      !before.some((asset) => asset.filePath === file.filePath)
   );
 
   useEffect(() => {
@@ -51,11 +51,11 @@ const StepAssetsForm = ({
 
   useEffect(() => {
     saveRef.current = async () => {
-      const result = await updateStep({
-        _id: stepId,
-        submitId,
-        assets: assets.filter((asset) => asset.status !== "error"),
-      });
+      const changes = fileChanges(before, files);
+      if (!changes.addAssets.length && !changes.removeAssets.length) {
+        return true;
+      }
+      const result = await changeFiles({ submitId, stepId, ...changes });
       return !("error" in result);
     };
     return () => {
@@ -66,17 +66,25 @@ const StepAssetsForm = ({
   return (
     <FileUpload
       submitId={submitId}
-      stepId={stepId}
-      setAssets={(asset) =>
-        setAssets((prev) =>
-          typeof asset === "function"
-            ? // @ts-ignore FileUpload hands over all files at once
-              asset({ assets: prev }).assets
-            : [...prev, asset]
+      place={{ stepId }}
+      files={files}
+      setFiles={setFiles}
+      onRemove={(file) =>
+        setFiles((prev) =>
+          prev.filter((other) => other.filePath !== file.filePath)
         )
       }
-      assets={assets}
-      {...storageZone}
+      storedImage={(file, className) => (
+        <FileImage
+          file={{
+            submitId,
+            kind: "step",
+            itemId: stepId,
+            filePath: file.filePath,
+          }}
+          className={className}
+        />
+      )}
     />
   );
 };
@@ -85,8 +93,8 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
   const {
     params: { id: submitId, stepId },
     isEditing,
-    STORAGE_ZONE_NAME,
   } = props;
+  const place = { submitId, kind: "step", itemId: stepId } as const;
 
   const {
     data: step,
@@ -143,74 +151,46 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
                       ? "Hochgeladen"
                       : file.status === "error" && "Fehler beim Hochladen"}
                 </p>
-                <button
-                  type="button"
+                <a
+                  href={submitFileUrl(
+                    { ...place, filePath: file.filePath },
+                    { download: true }
+                  )}
                   aria-label={`„${file.name}“ herunterladen`}
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-gray-100 ${focusRing}`}
-                  onClick={() => {
-                    fetch(
-                      `https://${STORAGE_ZONE_NAME}.b-cdn.net${file.filePath}`,
-                      {
-                        method: "GET",
-                        headers: {
-                          "Content-Type": file.type,
-                        },
-                      }
-                    )
-                      .then((response) => response.blob())
-                      .then((blob) => {
-                        // Create blob link to download
-                        const url = window.URL.createObjectURL(blob);
-
-                        const link = document.createElement("a");
-                        link.href = url;
-                        link.setAttribute("download", file.name);
-
-                        // Append to html link element page
-                        document.body.appendChild(link);
-
-                        // Start download
-                        link.click();
-
-                        // Clean up and remove the link
-                        link.parentNode?.removeChild(link);
-                      });
-                  }}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
                 >
-                  <svg
-                    className="w-6 h-6 text-gray-500 dark:text-gray-400"
-                    aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      fill="currentColor"
-                      d="M18,9h-2c-0.6,0-1,0.4-1,1s0.4,1,1,1h2c0.6,0,1,0.4,1,1v7c0,0.6-0.4,1-1,1H6c-0.6,0-1-0.4-1-1v-7c0-0.6,0.4-1,1-1h2c0.6,0,1-0.4,1-1S8.6,9,8,9H6c-1.7,0-3,1.3-3,3v7c0,1.7,1.3,3,3,3h12c1.7,0,3-1.3,3-3v-7C21,10.3,19.7,9,18,9z M8.3,14.7l3,3c0.2,0.2,0.4,0.3,0.7,0.3c0.3,0,0.5-0.1,0.7-0.3l3-3c0.4-0.4,0.4-1,0-1.4c-0.4-0.4-1-0.4-1.4,0L13,14.6V3c0-0.6-0.4-1-1-1s-1,0.4-1,1v11.6l-1.3-1.3c-0.4-0.4-1-0.4-1.4,0C7.9,13.7,7.9,14.3,8.3,14.7z"
-                    ></path>
-                  </svg>
-                </button>
+                  <Download className="h-5 w-5" aria-hidden="true" />
+                </a>
               </div>
               <div className="flex items-center w-full">
                 <div className="grid lg:flex gap-2 items-center">
-                  {file.type.startsWith("image/") ? (
-                    <img
-                      src={`https://${STORAGE_ZONE_NAME}.b-cdn.net${file.filePath}`}
-                      alt=""
-                      className="max-w-40"
-                    />
-                  ) : (
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      className="h-10"
-                      id="file"
+                  {file.type?.startsWith("image/") ? (
+                    <a
+                      href={submitFileUrl({
+                        ...place,
+                        filePath: file.filePath,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`„${file.name}“ ansehen (neuer Tab)`}
+                      className={`rounded-lg ${focusRing}`}
                     >
-                      <path
-                        fill="#000000"
-                        d="M20,8.94a1.31,1.31,0,0,0-.06-.27l0-.09a1.07,1.07,0,0,0-.19-.28h0l-6-6h0a1.07,1.07,0,0,0-.28-.19l-.09,0L13.06,2H7A3,3,0,0,0,4,5V19a3,3,0,0,0,3,3H17a3,3,0,0,0,3-3V9S20,9,20,8.94ZM14,5.41,16.59,8H14ZM18,19a1,1,0,0,1-1,1H7a1,1,0,0,1-1-1V5A1,1,0,0,1,7,4h5V9a1,1,0,0,0,1,1h5Z"
-                      ></path>
-                    </svg>
+                      <FileImage
+                        file={{ ...place, filePath: file.filePath }}
+                        className="max-w-40 rounded-lg"
+                        fallback={
+                          <FileText
+                            className="h-10 w-10 text-gray-500"
+                            aria-hidden="true"
+                          />
+                        }
+                      />
+                    </a>
+                  ) : (
+                    <FileText
+                      className="h-10 w-10 shrink-0 text-gray-500"
+                      aria-hidden="true"
+                    />
                   )}
                   <p className="text-sm text-gray-500 dark:text-gray-400">
                     {file.name}

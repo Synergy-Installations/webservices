@@ -9,6 +9,8 @@
  * browser. Same flow as the LLM upload in llm-file-extraction.
  */
 
+import { VisitorError, serverMessage } from "../utils/serverMessage";
+
 export type UploadGrant = {
   token: string;
   uploadUrl: string;
@@ -21,7 +23,7 @@ export type UploadGrant = {
 
 export async function requestUploadGrant(
   tokenUrl: string,
-  body: Record<string, unknown>,
+  body: Record<string, unknown>
 ): Promise<UploadGrant> {
   const response = await fetch(tokenUrl, {
     method: "POST",
@@ -29,6 +31,9 @@ export async function requestUploadGrant(
     body: JSON.stringify(body),
   });
   if (!response.ok) {
+    // E.g. the limit for uploads: the server has a sentence for the visitor.
+    const reason = await serverMessage(response);
+    if (reason) throw new VisitorError(reason);
     throw new Error(`upload token ${response.status}`);
   }
   return (await response.json()) as UploadGrant;
@@ -36,7 +41,7 @@ export async function requestUploadGrant(
 
 export async function putFileWithGrant(
   grant: UploadGrant,
-  file: Blob,
+  file: Blob
 ): Promise<void> {
   const response = await fetch(buildUploadUrl(grant.uploadUrl, grant.path), {
     method: "PUT",
@@ -49,11 +54,6 @@ export async function putFileWithGrant(
   if (!response.ok) {
     throw new Error(`upload ${response.status}`);
   }
-}
-
-/** Public download URL of an uploaded file on the pull zone. */
-export function buildDownloadUrl(pullHostName: string, path: string): string {
-  return `${pullHostName.trim().replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
 }
 
 function buildUploadUrl(uploadUrl: string, path: string): string {

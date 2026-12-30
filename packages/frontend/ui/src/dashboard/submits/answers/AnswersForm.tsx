@@ -7,7 +7,11 @@ import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
 import { buttonClasses } from "../../shared/page/classes";
 import { EmptyState } from "../../shared/page/EmptyState";
 import { FormErrorBoundary } from "./FormErrorBoundary";
-import { mergeEditedAnswers } from "./readAnswers";
+import {
+  mergeEditedAnswers,
+  withFileAddresses,
+  withoutFileAddresses,
+} from "./readAnswers";
 
 const FORM_CONFIG = {
   format: {
@@ -38,7 +42,7 @@ export const AnswersForm = ({
 }) => {
   // The answers when the form was opened: a reload in the background must
   // not reset what was typed.
-  const [stored] = useState(() => data ?? {});
+  const [stored] = useState(() => withFileAddresses(data, submitId));
   const edited = useRef<Record<string, any> | null>(null);
   const [isBroken, setIsBroken] = useState(false);
   const [updateSubmit, { isLoading, isError }] = useUpdateSubmitMutation();
@@ -51,7 +55,7 @@ export const AnswersForm = ({
     if (!edited.current) return;
     const result = await updateSubmit({
       _id: submitId,
-      data: mergeEditedAnswers(stored, edited.current),
+      data: withoutFileAddresses(mergeEditedAnswers(stored, edited.current)),
     });
     if (!("error" in result)) onSaved();
   };

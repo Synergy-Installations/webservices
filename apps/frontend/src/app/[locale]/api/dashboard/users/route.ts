@@ -2,6 +2,7 @@ import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import { funnelUserUpsert } from "@com.synergy/frontend-backend-dashboard/funnelUser";
 import { NextRequest, NextResponse } from "next/server";
+import { limitReached } from "../../../../../lib/publicForms/responses";
 
 /**
  * Pre-create the Mongo user during the funnel sign-up (before the Clerk
@@ -14,7 +15,10 @@ import { NextRequest, NextResponse } from "next/server";
  * a user: an existing one stays untouched, and the answer is the same either
  * way, without an id.
  */
-export async function POST(req: NextRequest) {
+export async function POST(
+  req: NextRequest,
+  { params }: { params: { locale: string } }
+) {
   const body = await req.json().catch(() => ({}));
   const upsert = funnelUserUpsert(body);
   if (!upsert) {
@@ -23,6 +27,9 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
+
+  const limited = await limitReached("funnel-user", req, params.locale);
+  if (limited) return limited;
 
   await dbConnect();
   try {

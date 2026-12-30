@@ -17,6 +17,9 @@ import {
   Users,
 } from "lucide-react";
 
+/** /dashboard with the form „Neue Anfrage“ open. */
+export const NEW_SUBMIT_HREF = "/dashboard?neu=1";
+
 export interface MenuViewer {
   isAdmin: boolean;
   isMontageAdmin: boolean;

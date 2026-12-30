@@ -13,13 +13,17 @@ import {
   SUBMIT_SOURCE_LABELS,
   submitSourceOf,
 } from "@com.synergy/frontend-backend-dashboard/submitSources";
+import {
+  answerFilePath,
+  submitFileUrl,
+} from "@com.synergy/frontend-backend-dashboard/storage/submitFiles";
 import { manualDetailRows } from "../manualSubmitDisplay";
 import { getSubmitCreatedAt, getSubmitServices } from "../submitFilters";
 
 export interface AnswerFile {
   name: string;
-  /** null: no safe link known. */
-  url: string | null;
+  /** null: it did not arrive, or we do not know the place. */
+  filePath: string | null;
 }
 
 export interface AnswerRow {
@@ -81,15 +85,13 @@ const optionsText = (options: unknown): string =>
         .join(", ")
     : "";
 
-/** Only https links: the list comes from the browser of the customer. */
+/** The list comes from the browser of the customer: only our own folders. */
 const filesOf = (files: unknown): AnswerFile[] =>
   (Array.isArray(files) ? files : [])
     .filter((file) => text(file?.name))
     .map((file) => ({
       name: text(file.name),
-      url: /^https:\/\//i.test(text(file.downloadUrl))
-        ? text(file.downloadUrl)
-        : null,
+      filePath: answerFilePath(file),
     }));
 
 /** Parts of `selected` that are no answer of their own. */
@@ -284,6 +286,58 @@ const FORM_TYPES = new Set([
   "text",
   "textarea",
 ]);
+
+/** The answers with every stored file changed by `change`. */
+const mapFiles = (data: unknown, change: (file: any) => any): any =>
+  Object.fromEntries(
+    Object.entries((data ?? {}) as Record<string, any>).map(
+      ([key, question]) => {
+        if (!question?.form || typeof question.form !== "object") {
+          return [key, question];
+        }
+        const form = Object.fromEntries(
+          Object.entries(question.form as Record<string, any>).map(
+            ([formKey, entry]) => {
+              const files = entry?.selected?.selectedFiles;
+              return [
+                formKey,
+                Array.isArray(files) && files.length
+                  ? {
+                      ...entry,
+                      selected: {
+                        ...entry.selected,
+                        selectedFiles: files.map(change),
+                      },
+                    }
+                  : entry,
+              ];
+            }
+          )
+        );
+        return [key, { ...question, form }];
+      }
+    )
+  );
+
+/**
+ * The answers for the form: its pictures and downloads use `localUrl`, which
+ * is only good on the device of the customer. Here it becomes the address
+ * that checks the login.
+ */
+export const withFileAddresses = (data: unknown, submitId: string) =>
+  mapFiles(data, (file) => {
+    const filePath = answerFilePath(file);
+    return {
+      ...file,
+      localUrl: filePath
+        ? submitFileUrl({ submitId, kind: "answers", filePath })
+        : undefined,
+    };
+  });
+
+/** The answers as they are stored, without addresses of this page. */
+export const withoutFileAddresses = (data: Record<string, any>) =>
+  mapFiles(data, ({ localUrl: _localUrl, ...file }) => file);
 
 /**
  * What „Speichern“ sends: the edited answers, plus the answers the form

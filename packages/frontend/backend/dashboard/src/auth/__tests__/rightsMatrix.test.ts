@@ -3,6 +3,7 @@ import {
   AccessContext,
   canBookSubmit,
   canCreateProjects,
+  canCreateSteps,
   canManageOffers,
   canManageSubmitMembers,
   canReadAllSubmitContent,
@@ -150,6 +151,11 @@ const ACTIONS: Record<string, { check: Check; allowed: Role[] }> = {
   "in der Anfrage schreiben": {
     check: (ctx, role) => canWriteSubmit(ctx, SUBMIT, "steps", emailsOf(role)),
     allowed: ["Geschäftsführung", "Subfirma im Projekt", "Kunde"],
+  },
+  "Schritte anlegen": {
+    check: async (ctx, role) =>
+      canCreateSteps(ctx, SUBMIT, await isSubmitOwner(SUBMIT, emailsOf(role))),
+    allowed: ["Geschäftsführung", "Subfirma im Projekt"],
   },
   "Stand der Anfrage ändern": {
     check: async (ctx, role) =>

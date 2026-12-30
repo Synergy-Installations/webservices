@@ -1,4 +1,8 @@
-import { ownFileUrl } from "@com.synergy/frontend-backend-dashboard/ownFiles";
+import {
+  answerFilePath,
+  isContactFormPath,
+  uploadedFileName,
+} from "@com.synergy/frontend-backend-dashboard/storage/submitFiles";
 import type {
   ContactForm,
   ContactFunnel,
@@ -67,30 +71,44 @@ export function confirmationMail(form: "contact" | "funnel"): Mail {
   };
 }
 
-function fileLink(link: string, text: string): string {
-  const url = ownFileUrl(link);
-  return url
-    ? `<a href="${escapeHtml(url)}" style="color: #0CC0DF;">${escapeHtml(text)}</a>`
-    : `${escapeHtml(text)} <em>(Link entfernt: fremde Adresse)</em>`;
-}
+/**
+ * A file in a mail leads to the dashboard, never to the file itself: a mail
+ * is passed on easily, and opening the file needs a login.
+ */
+const link = (href: string, text: string) =>
+  `<a href="${escapeHtml(href)}" style="color: #0CC0DF;">${escapeHtml(text)}</a>`;
 
 function fileList(files: UploadedFile[]): string {
   return files
     .filter((file) => file.status === "uploaded")
-    .map(
-      (file) =>
-        `<div style="margin: 5px 0; padding: 8px; background-color: #f8f9fa; border-radius: 4px;">📎 ${fileLink(file.downloadUrl, file.name)} (${(file.size / 1024).toFixed(1)} KB)</div>`
-    )
+    .map((file) => {
+      const path = answerFilePath(file);
+      const name =
+        path && isContactFormPath(path)
+          ? link(
+              `${DASHBOARD}/kontaktdateien?${new URLSearchParams({ file: path })}`,
+              file.name
+            )
+          : escapeHtml(file.name);
+      return `<div style="margin: 5px 0; padding: 8px; background-color: #f8f9fa; border-radius: 4px;">📎 ${name} (${(file.size / 1024).toFixed(1)} KB)</div>`;
+    })
     .join("");
 }
 
 /** The details of the contact form; goes to the office only. */
-export function contactOfficeMail({ to, message, formData }: ContactForm): Mail {
+export function contactOfficeMail({
+  to,
+  message,
+  formData,
+}: ContactForm): Mail {
   const rows: [string, string][] = [
     ["Name", escapeHtml(formData.name)],
     ["E-Mail", escapeHtml(to)],
     ["Telefon", escapeHtml(formData.phone)],
-    ["Ausgewählte Services", escapeHtml(formData.servicesSelection?.join(", "))],
+    [
+      "Ausgewählte Services",
+      escapeHtml(formData.servicesSelection?.join(", ")),
+    ],
     ["Unterlagen", fileList(formData.fileUpload ?? [])],
     ["Projektdetails", withLineBreaks(message ?? "")],
   ];
@@ -111,47 +129,46 @@ export function contactOfficeMail({ to, message, formData }: ContactForm): Mail 
 
 const FILE_FORM_TYPES = ["file-upload", "llm-file-extraction"];
 
-function fileNameOf(link: string): string {
-  const name = link.split("/").pop() || link;
-  try {
-    return decodeURIComponent(name);
-  } catch {
-    return name;
-  }
-}
-
-function funnelAnswer({ formType, selected }: FunnelForm): string {
+function funnelAnswer(
+  { formType, selected }: FunnelForm,
+  answersUrl: string
+): string {
   const values = (Array.isArray(selected) ? selected : [selected ?? ""]).map(
     String
   );
-  return FILE_FORM_TYPES.includes(formType ?? "")
-    ? values
-        .filter(Boolean)
-        .map((link) => fileLink(link, fileNameOf(link)))
-        .join("<br>")
-    : withLineBreaks(values.join(", "));
+  if (!FILE_FORM_TYPES.includes(formType ?? "")) {
+    return withLineBreaks(values.join(", "));
+  }
+  return values
+    .filter(Boolean)
+    .map((value) => {
+      const path = answerFilePath({ downloadUrl: value });
+      return path
+        ? link(answersUrl, uploadedFileName(path))
+        : escapeHtml(uploadedFileName(value));
+    })
+    .join("<br>");
 }
 
 /** The answers of the questionnaire; goes to the office only. */
 export function funnelOfficeMail({ submitId, formData }: ContactFunnel): Mail {
-  const cell = 'style="border: 1px solid #ddd; padding: 8px; text-align: left;"';
+  const cell =
+    'style="border: 1px solid #ddd; padding: 8px; text-align: left;"';
+  const project = submitId
+    ? `${DASHBOARD}/submits/${encodeURIComponent(submitId)}`
+    : null;
   const rows = formData
     .flatMap((question) => question.forms)
     .map(
       (form) =>
-        `<tr><td ${cell}>${escapeHtml(form.formTitle)}</td><td ${cell}>${funnelAnswer(form)}</td></tr>`
+        `<tr><td ${cell}>${escapeHtml(form.formTitle)}</td><td ${cell}>${funnelAnswer(form, project ? `${project}/angaben` : DASHBOARD)}</td></tr>`
     )
     .join("");
   return {
     subject: "Neue Anfrage über den Fragebogen",
     html: layout(
       "Neue Anfrage über den Fragebogen",
-      `${button(
-        submitId
-          ? `${DASHBOARD}/submits/${encodeURIComponent(submitId)}/steps`
-          : DASHBOARD,
-        "Zum Projekt"
-      )}
+      `${button(project ? `${project}/steps` : DASHBOARD, "Zum Projekt")}
       <table style="width: 100%; border-collapse: collapse;">
         <thead><tr><th ${cell}>Frage</th><th ${cell}>Ausgewählt</th></tr></thead>
         <tbody>${rows}</tbody>

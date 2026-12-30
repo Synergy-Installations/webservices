@@ -28,6 +28,7 @@ import { createSubmit } from "../../_createSubmit";
 import { failed, forbidden, readJsonBody } from "../../_submitWrite";
 import {
   checkLimitsFor,
+  clerkTimeLimit,
   resolveInvitee,
   sendInvitation,
 } from "../../_invitations";
@@ -151,11 +152,15 @@ async function inviteCustomer(args: {
       };
     }
 
-    const { user, userAuthId } = await resolveInvitee({
-      emailAddress: email,
-      firstName: input.firstName || null,
-      lastName: input.lastName || null,
-    });
+    const within = clerkTimeLimit();
+    const { user, userAuthId } = await resolveInvitee(
+      {
+        emailAddress: email,
+        firstName: input.firstName || null,
+        lastName: input.lastName || null,
+      },
+      within
+    );
     const rights = [...DEFAULT_MEMBER_RIGHTS];
     const members = addMemberRights(
       submit.members,
@@ -179,6 +184,7 @@ async function inviteCustomer(args: {
       kind,
       rights,
       now,
+      within,
     });
     return {
       status: kind === "invite" ? "invited" : "added",

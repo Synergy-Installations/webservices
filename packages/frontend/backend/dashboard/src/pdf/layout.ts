@@ -112,9 +112,11 @@ ${body}
 </html>`.toString();
 }
 
+// Chromium puts the footer into a flex row: without `flex: 1` it is only as wide
+// as its text.
 const FOOTER_CSS = `
 body { margin: 0; width: 100%; color: #4b5563; font: 7pt Arial, Helvetica, "Liberation Sans", sans-serif; }
-.foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; margin: 0 18mm; padding-top: 1.5mm; border-top: 0.1mm solid #d1d5db; }
+.foot { flex: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; margin: 0 18mm; padding-top: 1.5mm; border-top: 0.1mm solid #d1d5db; }
 .page { white-space: nowrap; }
 `;
 

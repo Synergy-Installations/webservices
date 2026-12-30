@@ -163,7 +163,11 @@ export const CalculationForm = ({
                   })
                 }
               />
-              <TextField label="Größe der Anlage" unit="kWp" {...number("kwp")} />
+              <TextField
+                label="Größe der Anlage"
+                unit="kWp"
+                {...number("kwp")}
+              />
               <TextField label="Zahl der Module" {...number("modules")} />
               {withWork && (
                 <SelectField
@@ -179,8 +183,7 @@ export const CalculationForm = ({
                   value={draft.handover ?? ""}
                   onChange={(value) =>
                     set({
-                      handover: (value ||
-                        null) as CalculationInput["handover"],
+                      handover: (value || null) as CalculationInput["handover"],
                     })
                   }
                 />

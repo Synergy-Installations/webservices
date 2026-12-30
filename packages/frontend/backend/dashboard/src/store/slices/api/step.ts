@@ -77,7 +77,8 @@ export const stepApi = api.injectEndpoints({
           body: body,
         };
       },
-      invalidatesTags: (post) => [{ type: "Steps", id: post?._id }],
+      // The title of the current step is the status of the Anfrage.
+      invalidatesTags: (post) => [{ type: "Steps", id: post?._id }, "Submits"],
     }),
     //     deleteItem: build.mutation<{ success: boolean; id: number }, number>({
     //       query(id) {

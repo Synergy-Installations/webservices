@@ -20,6 +20,7 @@ import {
 } from "../../_auth";
 import {
   attachAccountIds,
+  badRequest,
   failed,
   forbidden,
   notFound,
@@ -27,6 +28,9 @@ import {
   readJsonBody,
 } from "../../_submitWrite";
 import { setWithAudit } from "../../_audit";
+import { withCurrentStep } from "../../_currentStep";
+import Step from "@com.synergy/frontend-backend-dashboard/step";
+import { isStepOfSubmit } from "@com.synergy/frontend-backend-dashboard/currentStep";
 import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 
 export async function GET(
@@ -61,7 +65,10 @@ export async function GET(
 
     if (!userId) {
       if (submit.visibility === "public") {
-        return NextResponse.json({ success: true, data: submit });
+        return NextResponse.json({
+          success: true,
+          data: await withCurrentStep(submit),
+        });
       }
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
@@ -80,7 +87,10 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ success: true, data: submit });
+    return NextResponse.json({
+      success: true,
+      data: await withCurrentStep(submit),
+    });
   } catch (error) {
     console.error("Error fetching submit:", error);
     return new Response(JSON.stringify({ success: false, error: error }), {
@@ -121,8 +131,18 @@ export async function PUT(
         update.members as StoredMember[]
       );
     }
+    // Only a step of this very Anfrage can be its current step.
+    if (typeof update.currentStepId === "string") {
+      const step = await Step.findById(update.currentStepId, "submitId").lean<{
+        submitId?: unknown;
+      }>();
+      if (!isStepOfSubmit(step, gate.submitId)) {
+        return badRequest("Dieser Schritt gehört nicht zu dieser Anfrage.");
+      }
+    }
 
-    // Status, visibility, members and e-mail address go into the change log.
+    // Status, current step, visibility, members and e-mail address go into
+    // the change log.
     const filter = { _id: gate.submitId };
     if (
       Object.keys(update).length &&
@@ -136,7 +156,7 @@ export async function PUT(
     }
     const submit = await Submit.findOne(filter);
     if (!submit) return notFound();
-    return json({ success: true, data: submit });
+    return json({ success: true, data: await withCurrentStep(submit) });
   } catch (error) {
     return failed(error);
   }

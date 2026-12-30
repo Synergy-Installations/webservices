@@ -8,7 +8,9 @@ import {
   getSubmitFormInputValueByUid,
   getSubmitServices,
   getSubmitStatusFilterKey,
+  getSubmitStatusView,
   hasActiveSubmitFilters,
+  NO_CURRENT_STEP_LABEL,
   matchesSubmitSearch,
   normalizeSearchText,
   parseStoredSubmitFilters,
@@ -386,5 +388,90 @@ describe("parseStoredSubmitFilters", () => {
       ...stored,
       query: "x".repeat(200),
     });
+  });
+});
+
+describe("status = current step", () => {
+  const withStep = (title: string, color?: string, extra = {}) =>
+    makeSubmit({
+      currentStepId: "64b7f0c2a1b2c3d4e5f60711",
+      currentStep: {
+        _id: "64b7f0c2a1b2c3d4e5f60711",
+        title,
+        status: color ? { color } : null,
+      },
+      ...extra,
+    });
+
+  it("shows the title of the current step, with its colour", () => {
+    expect(getSubmitStatusView(withStep("Montage", "orange"))).toEqual({
+      label: "Montage",
+      color: "orange",
+      source: "step",
+    });
+    expect(getSubmitStatusView(withStep("Montage")).color).toBe(
+      "CornflowerBlue"
+    );
+  });
+
+  it("without a current step: the old status, else Kein Schritt aktiv", () => {
+    expect(getSubmitStatusView(makeSubmit())).toEqual({
+      label: "In Bearbeitung",
+      color: "CornflowerBlue",
+      source: "status",
+    });
+    expect(getSubmitStatusView(makeSubmit({ status: undefined }))).toEqual({
+      label: NO_CURRENT_STEP_LABEL,
+      color: "#9CA3AF",
+      source: "none",
+    });
+    // The server sends no currentStep if the step is gone.
+    expect(
+      getSubmitStatusView(
+        makeSubmit({
+          currentStepId: "64b7f0c2a1b2c3d4e5f60711",
+          currentStep: null,
+        })
+      ).source
+    ).toBe("status");
+  });
+
+  it("filters by the status as shown", () => {
+    const montageA = withStep("Montage", "orange", { _id: "a1" });
+    const montageB = withStep("Montage", "green", { _id: "a2" });
+    const planung = withStep("Planung", undefined, { _id: "a3" });
+    const alt = makeSubmit({ _id: "a4" });
+    const ohne = makeSubmit({ _id: "a5", status: undefined });
+    const all = [montageA, montageB, planung, alt, ohne];
+    const ids = (list: any[]) => list.map((submit) => submit._id);
+
+    // Same step title in two Anfragen: one filter entry.
+    expect(getSubmitStatusFilterKey(montageA)).toBe(
+      getSubmitStatusFilterKey(montageB)
+    );
+    expect(
+      ids(
+        filterSubmits(all, {
+          ...DEFAULT_SUBMIT_LIST_FILTERS,
+          status: getSubmitStatusFilterKey(montageA),
+        })
+      )
+    ).toEqual(["a1", "a2"]);
+    expect(
+      ids(
+        filterSubmits(all, {
+          ...DEFAULT_SUBMIT_LIST_FILTERS,
+          status: getSubmitStatusFilterKey(alt),
+        })
+      )
+    ).toEqual(["a4"]);
+    expect(
+      ids(
+        filterSubmits(all, {
+          ...DEFAULT_SUBMIT_LIST_FILTERS,
+          status: getSubmitStatusFilterKey(ohne),
+        })
+      )
+    ).toEqual(["a5"]);
   });
 });

@@ -74,6 +74,22 @@ describe("formatAuditValue", () => {
     expect(formatAuditValue("montageTeamId", UNKNOWN, refs)).toBe("Team …f60719");
     expect(formatAuditValue("montageTeamId", null, refs)).toBe("kein Team");
   });
+
+  it("names the current step by its title", () => {
+    const withSteps: AuditRefs = {
+      ...refs,
+      steps: { [TEAM]: { title: "Montage" } },
+    };
+    expect(formatAuditValue("currentStepId", TEAM, withSteps)).toBe("Montage");
+    expect(formatAuditValue("currentStepId", UNKNOWN, withSteps)).toBe(
+      "Schritt …f60719"
+    );
+    // Older answers without step names still show something.
+    expect(formatAuditValue("currentStepId", TEAM, refs)).toBe(
+      "Schritt …f6071b"
+    );
+    expect(formatAuditValue("currentStepId", null, refs)).toBe("kein Schritt");
+  });
 });
 
 describe("describeChange and describeEntry", () => {

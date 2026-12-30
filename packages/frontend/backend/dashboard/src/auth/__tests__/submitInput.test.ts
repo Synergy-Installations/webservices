@@ -235,4 +235,37 @@ describe("pickSubmitUpdate", () => {
     });
     expect(pickSubmitUpdate(body, none)).toEqual({});
   });
+
+  it("current step: same right as the status, null clears it", () => {
+    expect(
+      pickSubmitUpdate({ currentStepId: OTHER_ID }, { ...none, status: true })
+    ).toEqual({ currentStepId: OTHER_ID });
+    expect(
+      pickSubmitUpdate({ currentStepId: null }, { ...none, status: true })
+    ).toEqual({ currentStepId: null });
+    expect(
+      pickSubmitUpdate({ currentStepId: OTHER_ID }, { ...none, all: true })
+    ).toEqual({ currentStepId: OTHER_ID });
+    // The customer (content, members) cannot set it.
+    expect(
+      pickSubmitUpdate(
+        { currentStepId: OTHER_ID },
+        { ...none, content: true, members: true }
+      )
+    ).toEqual({});
+  });
+
+  it("current step: anything but an id or null is ignored, also for admins", () => {
+    for (const currentStepId of ["nope", 42, { $gt: "" }, undefined]) {
+      expect(
+        pickSubmitUpdate({ currentStepId }, { ...none, status: true })
+      ).toEqual({});
+      expect(
+        pickSubmitUpdate({ currentStepId }, { ...none, all: true })
+      ).toEqual({});
+    }
+    expect(
+      pickSubmitUpdate({ currentStep: { title: "x" } }, { ...none, all: true })
+    ).toEqual({});
+  });
 });

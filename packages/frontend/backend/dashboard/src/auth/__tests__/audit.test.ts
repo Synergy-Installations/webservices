@@ -274,7 +274,9 @@ describe("diffAudited — users", () => {
 
 describe("auditProjection", () => {
   it("lists the audited fields", () => {
-    expect(auditProjection("submit")).toBe("status visibility members emailAddress");
+    expect(auditProjection("submit")).toBe(
+      "status currentStepId visibility members emailAddress"
+    );
     expect(auditProjection("user")).toBe("accessRights montageTeamId");
   });
 });
@@ -381,5 +383,47 @@ describe("collectAuditRefs", () => {
     ]);
     expect(refs.userIds.sort()).toEqual([USER_A, USER_B, USER_C].sort());
     expect(refs.teamIds).toEqual([TEAM]);
+    expect(refs.stepIds).toEqual([]);
+  });
+
+  it("collects the steps named as current step", () => {
+    const refs = collectAuditRefs([
+      {
+        actor: { dbUserId: USER_A },
+        entityType: "submit",
+        entityId: USER_C,
+        changes: [{ field: "currentStepId", before: TEAM, after: USER_B }],
+      },
+    ]);
+    expect(refs.stepIds.sort()).toEqual([TEAM, USER_B].sort());
+  });
+});
+
+describe("diffAudited — current step", () => {
+  it("logs which step became the current one, as id", () => {
+    expect(
+      diffAudited(
+        "submit",
+        { currentStepId: null },
+        { currentStepId: { toString: () => USER_B } }
+      )
+    ).toEqual([{ field: "currentStepId", before: null, after: USER_B }]);
+    expect(
+      diffAudited(
+        "submit",
+        { currentStepId: USER_B },
+        { currentStepId: USER_B }
+      )
+    ).toEqual([]);
+    // A document without the field counts as "no current step".
+    expect(diffAudited("submit", {}, { currentStepId: null })).toEqual([]);
+  });
+
+  it("belongs to the status history, which is kept forever", () => {
+    expect(
+      isKeptForever("submit", [
+        { field: "currentStepId", before: null, after: USER_B },
+      ])
+    ).toBe(true);
   });
 });

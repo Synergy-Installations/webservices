@@ -6,6 +6,7 @@ import { clerkClient } from "@clerk/nextjs/server";
 import { getAuth } from "@clerk/nextjs/server"; // Ensure you have this package installed
 import { getAccessContextForUserId } from "../_auth";
 import { toObjectId } from "../_memberAccounts";
+import { withCurrentSteps } from "../_currentStep";
 
 export async function GET(req: NextRequest) {
   const { userId } = getAuth(req); // Get the authenticated user's ID from the session
@@ -31,7 +32,7 @@ export async function GET(req: NextRequest) {
     const ctx = await getAccessContextForUserId(user.id);
     // Montage-admins need every inquiry to plan Montagetermine.
     if (ctx.isMontageAdmin || ctx.accessRights.includes("all:submits")) {
-      const items = await Submit.find({});
+      const items = await withCurrentSteps(await Submit.find({}));
       return new Response(JSON.stringify({ success: true, data: items }), {
         status: 200,
         headers: {
@@ -43,7 +44,7 @@ export async function GET(req: NextRequest) {
       const emailAddresses = user.emailAddresses
         .filter((email) => email.verification?.status === "verified")
         .map((email) => email.emailAddress);
-      const items = await Submit.find({
+      const found = await Submit.find({
         $or: [
           // Members are stored with the Clerk id (userAuthId) and the Mongo
           // user id (userUid) — the old query compared userUid to the Clerk
@@ -58,6 +59,8 @@ export async function GET(req: NextRequest) {
           { emailAddress: { $in: emailAddresses } },
         ],
       });
+      // The status of each Anfrage is its current step (one query for all).
+      const items = await withCurrentSteps(found);
       return new Response(JSON.stringify({ success: true, data: items }), {
         status: 200,
         headers: {

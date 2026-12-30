@@ -2,7 +2,7 @@
 
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { CircleHelp } from "lucide-react";
-import { type ReactNode, useId } from "react";
+import type { ReactNode } from "react";
 import {
   type AdviserAnswer,
   type AdviserAnswers,
@@ -178,7 +178,6 @@ export const QuestionStep = ({
   onAnswer: (answer: AdviserAnswer | undefined) => void;
 }) => {
   const t = useAdviserTexts();
-  const id = useId();
   const question = questionOf(name);
   const answer = answers[name];
   const unsure = answer === UNSURE;
@@ -245,7 +244,6 @@ export const QuestionStep = ({
   return (
     <div className="mt-6 max-w-md space-y-3">
       <NumberField
-        key={id}
         label={t(`questions.${name}.title`)}
         labelHidden
         hint={t(

@@ -31,7 +31,7 @@ export const WEBSITE_FEATURES = defineFeatures({
   adviser: {
     name: "Berater",
     description:
-      "Besucher beantworten ein paar Fragen und bekommen eine erste Einschätzung.",
+      "Besucher beantworten ein paar Fragen und bekommen eine erste Einschätzung. Dazu mindestens einen Bereich darunter einschalten.",
     startsOn: false,
     knownTo: "office",
     effects: ["customers"],

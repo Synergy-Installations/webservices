@@ -4,8 +4,10 @@
  * answer; only „Meine Eingaben löschen“ does.
  */
 import {
+  type AdviserAnswer,
   type AdviserAnswers,
   type AdviserCase,
+  fuelOf,
   nextQuestion,
   parseAdviserCase,
   parseAnswer,
@@ -124,6 +126,20 @@ export const withTopic = (
     goal: asksForPath(topic, open) ? null : (goal ?? null),
   };
 };
+
+/**
+ * The state with one more answer. The yearly use is in the unit of the fuel,
+ * so 20,000 kWh of gas must not turn into 20,000 litres of oil.
+ */
+export function withAnswer(
+  state: AdviserState,
+  key: QuestionKey,
+  answer: AdviserAnswer | undefined
+): AdviserState {
+  const answers = { ...state.answers, [key]: answer };
+  if (fuelOf(answers) !== fuelOf(state.answers)) delete answers.fuelUse;
+  return { ...state, answers };
+}
 
 /** The finished case, null while something is missing. */
 export const caseOf = (state: AdviserState): AdviserCase | null =>

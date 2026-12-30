@@ -31,11 +31,13 @@ import {
   type AdviserState,
   type AdviserStep,
   caseOf,
+  firstOpenStep,
   isAnswered,
   NEW_STATE,
   stepAfter,
   stepBefore,
   stepsOf,
+  withAnswer,
   withTopic,
 } from "./state";
 import { ADVISER_TEXTS, useAdviserFormats, useAdviserTexts } from "./texts";
@@ -108,6 +110,8 @@ export const AdviserPage = ({
   /** Personal data is not stored in the browser. */
   const [contact, setContact] = useState(EMPTY_CONTACT);
   const [problem, setProblem] = useState<string | null>(null);
+  /** „Ändern“ in the result: one answer, then back to the result. */
+  const [returns, setReturns] = useState(false);
 
   const { step, details } = state;
   const finished = caseOf(state);
@@ -149,7 +153,12 @@ export const AdviserPage = ({
   const next = (): void => {
     const missing = problemOf();
     setProblem(missing);
-    if (!missing) edit({ step: stepAfter(state, open) });
+    if (missing) return;
+    const target = returns
+      ? firstOpenStep(state, open)
+      : stepAfter(state, open);
+    if (target === "result") setReturns(false);
+    edit({ step: target });
   };
 
   const send = async ({
@@ -216,6 +225,7 @@ export const AdviserPage = ({
             onRestart={() => {
               forgetStoredState();
               setContact(EMPTY_CONTACT);
+              setReturns(false);
               edit({ ...NEW_STATE, details });
             }}
           />
@@ -277,15 +287,25 @@ export const AdviserPage = ({
           />
         )}
         {isQuestion(step) && (
-          <QuestionStep
-            key={step}
-            name={step}
-            answers={state.answers}
-            labelledBy={titleId}
-            onAnswer={(answer) =>
-              edit({ answers: { ...state.answers, [step]: answer } })
-            }
-          />
+          <form
+            noValidate
+            onSubmit={(event) => {
+              // Enter in the field goes on, like the button below.
+              event.preventDefault();
+              next();
+            }}
+          >
+            <QuestionStep
+              key={step}
+              name={step}
+              answers={state.answers}
+              labelledBy={titleId}
+              onAnswer={(answer) => {
+                setProblem(null);
+                change((latest) => withAnswer(latest, step, answer));
+              }}
+            />
+          </form>
         )}
         {step === "result" && finished && (
           <ResultStep
@@ -293,7 +313,10 @@ export const AdviserPage = ({
             rates={rates}
             funding={funding}
             details={details}
-            onChangeAnswer={(target) => edit({ step: target })}
+            onChangeAnswer={(target) => {
+              setReturns(true);
+              edit({ step: target });
+            }}
           />
         )}
         {step === "contact" && (

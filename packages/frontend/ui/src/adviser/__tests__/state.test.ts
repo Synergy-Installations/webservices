@@ -10,6 +10,7 @@ import {
   stepAfter,
   stepBefore,
   stepsOf,
+  withAnswer,
   withTopic,
 } from "../state";
 
@@ -62,6 +63,17 @@ describe("steps of the Berater", () => {
     expect(back.step).toBe("pvKwp");
     expect(back.answers).toEqual({ pvKwp: 6 });
     expect(withTopic(back, "heating", ALL).answers).toEqual({ pvKwp: 6 });
+  });
+
+  it("does not carry the yearly use over to another fuel", () => {
+    const gas = {
+      ...start("heating"),
+      answers: { heating: "gas", fuelUse: 9 },
+    };
+    expect(withAnswer(gas, "livingArea", 120).answers.fuelUse).toBe(9);
+    expect(withAnswer(gas, "heating", "oil").answers).toEqual({
+      heating: "oil",
+    });
   });
 
   it("leads a business to people instead of questions", () => {

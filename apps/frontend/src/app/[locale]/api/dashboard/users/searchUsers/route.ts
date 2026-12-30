@@ -1,56 +1,39 @@
-import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { NextRequest } from "next/server";
-import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { getAuth } from "@clerk/nextjs/server"; // Ensure you have this package installed
 import User from "@com.synergy/frontend-backend-dashboard/user";
+import { canSearchUsers } from "@com.synergy/frontend-backend-dashboard/access";
+import { getCurrentUser, json } from "../../_auth";
 
+const escapeRegex = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Member picker: find users by first name, last name or e-mail.
+ *
+ * Only the office may search (`canSearchUsers`). Before, every logged-in
+ * account, customers included, got the names and e-mail addresses of other
+ * users from two letters on.
+ */
 export async function GET(req: NextRequest) {
-  const { userId } = getAuth(req); // Get the authenticated user's ID from the session
-
-  const { searchParams } = new URL(req.url);
-  const searchValue = searchParams.get("searchValue");
-
-  if (!userId) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
+  // getCurrentUser connects to the database.
+  const ctx = await getCurrentUser(req);
+  if (!ctx) return json({ success: false, error: "Unauthorized" }, 401);
+  if (!canSearchUsers(ctx)) {
+    return json({ success: false, error: "Forbidden" }, 403);
   }
 
-  await dbConnect();
+  const term = (req.nextUrl.searchParams.get("searchValue") ?? "")
+    .trim()
+    .slice(0, 100);
+  // An empty search used to return every user incl. rights and phone.
+  if (term.length < 2) return json({ success: true, data: [] });
 
   try {
-    // Uncomment to restrict access only to admins
-    // const accessRights = user.privateMetadata?.accessRights as
-    //   | string[]
-    //   | undefined;
-    // if (
-    //   accessRights?.includes("all:*") ||
-    //   accessRights?.includes("all:submits")
-    // ) {
-    const escapeRegex = (value: string) =>
-      value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-    const term = (searchValue ?? "").trim();
-    // An empty search used to return every user incl. rights and phone.
-    if (term.length < 2) {
-      return new Response(JSON.stringify({ success: true, data: [] }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-    const safeSearchValue = escapeRegex(term);
-
+    const pattern = escapeRegex(term);
     const users = await User.find({
       $or: [
-        { firstName: { $regex: safeSearchValue, $options: "i" } },
-        { lastName: { $regex: safeSearchValue, $options: "i" } },
-        { emailAddress: { $regex: safeSearchValue, $options: "i" } },
+        { firstName: { $regex: pattern, $options: "i" } },
+        { lastName: { $regex: pattern, $options: "i" } },
+        { emailAddress: { $regex: pattern, $options: "i" } },
       ],
     })
       // Only what the member picker shows — no rights, team or phone number.
@@ -63,30 +46,9 @@ export async function GET(req: NextRequest) {
       .limit(20)
       .lean();
 
-    return new Response(JSON.stringify({ success: true, data: users }), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    // } else {
-    //   return new Response(
-    //     JSON.stringify({ success: false, error: "Unauthorized" }),
-    //     {
-    //       status: 401,
-    //       headers: {
-    //         "Content-Type": "application/json",
-    //       },
-    //     }
-    //   );
-    // }
+    return json({ success: true, data: users });
   } catch (error) {
     console.error(error);
-    return new Response(JSON.stringify({ success: false }), {
-      status: 400,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
+    return json({ success: false }, 400);
   }
 }

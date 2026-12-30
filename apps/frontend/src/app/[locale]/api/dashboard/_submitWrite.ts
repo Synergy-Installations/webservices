@@ -12,6 +12,7 @@ import {
   canWriteContent,
   canWriteSubmit,
   ContentAccessShape,
+  creatorContentRights,
   SubmitAccessShape,
   SubmitContentKind,
 } from "@com.synergy/frontend-backend-dashboard/access";
@@ -159,8 +160,9 @@ export async function attachAccountIds(
 /**
  * Visibility and members for a new step, chat or vault. Admins (and the old
  * per-kind rights) set them as sent. Everyone else may choose public or
- * private and becomes the only member, with every right, so they can see
- * and manage what they created.
+ * private and becomes the only member, so they can see and write what they
+ * created. "Rechte zuteilen" only for who may hand out rights in the Submit
+ * (`creatorContentRights`): the customer cannot share it with others.
  */
 export async function initialContentAccess(
   gate: SubmitWriteGate,
@@ -178,7 +180,7 @@ export async function initialContentAccess(
       {
         userUid: gate.ctx.dbUserId,
         userAuthId: gate.ctx.userId,
-        rights: ["read", "write", "assignRights"],
+        rights: creatorContentRights(gate.ctx, gate.submit),
         modifiedAt: new Date(),
       },
     ],

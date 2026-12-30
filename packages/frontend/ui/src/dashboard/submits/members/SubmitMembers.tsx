@@ -6,6 +6,7 @@ import { SubmitSingle } from "@com.synergy/frontend-ui/SubmitSingle";
 import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
 import { SubmitAssetsList } from "@com.synergy/frontend-ui/SubmitAssetsList";
 import SumbitMembersRights from "./SumbitMembersRights";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import {
   useGetSubmitQuery,
   useUpdateSubmitMutation,
@@ -49,11 +50,15 @@ export const SubmitMembers = (props: SubmitMembersProps) => {
     },
   ] = useUpdateSubmitMutation();
 
-  console.log("saveSubmitToggle", saveSubmitToggle);
+  // "Edit" only for who may change something here (members: the project's
+  // admin or "Rechte zuteilen"; visibility: "Projekte anlegen").
+  const access = useAccess();
+  const mayEdit =
+    access.canManageSubmitMembers(submit?.data) ||
+    access.canChangeSubmitVisibility;
 
   const debouncedResetSaveEditSubmitToggle = debounce(() => {
     if (saveSubmitToggle && !isUpdateSubmitLoading.membersRights) {
-      console.log("debouncedResetSaveEditSubmitToggle");
       setSaveSubmitToggle(false);
       setEditSubmitToggle(false);
     } else {
@@ -71,14 +76,18 @@ export const SubmitMembers = (props: SubmitMembersProps) => {
         params={params}
       />
       <SingleSubmitTabs
-        SingleStepTabsEdit={{
-          saveStepToggle: saveSubmitToggle,
-          setSaveStepToggle: setSaveSubmitToggle,
-          editStepToggle: editSubmitToggle,
-          setEditStepToggle: setEditSubmitToggle,
-          isUpdateStepLoading: isUpdateSubmitLoading,
-          setIsUpdateStepLoading: setIsUpdateSubmitLoading,
-        }}
+        SingleStepTabsEdit={
+          mayEdit
+            ? {
+                saveStepToggle: saveSubmitToggle,
+                setSaveStepToggle: setSaveSubmitToggle,
+                editStepToggle: editSubmitToggle,
+                setEditStepToggle: setEditSubmitToggle,
+                isUpdateStepLoading: isUpdateSubmitLoading,
+                setIsUpdateStepLoading: setIsUpdateSubmitLoading,
+              }
+            : undefined
+        }
         params={params}
       />
       <SumbitMembersRights

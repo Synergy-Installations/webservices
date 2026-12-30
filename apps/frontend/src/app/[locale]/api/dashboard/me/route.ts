@@ -34,6 +34,7 @@ export async function GET(req: NextRequest) {
   return json({
     success: true,
     data: {
+      userId: ctx.userId,
       dbUserId: ctx.dbUserId,
       role: ctx.role,
       isAdmin: ctx.isAdmin,

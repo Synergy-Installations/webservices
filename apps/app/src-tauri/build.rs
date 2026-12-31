@@ -9,7 +9,7 @@ fn main() {
         "file_share",
     ]);
     // Debug builds may point the app at another address (see src/address.rs).
-    println!("cargo:rerun-if-env-changed=SYNERGIE_APP_URL");
+    println!("cargo:rerun-if-env-changed=TAURI_SYNERGIE_URL");
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
         .expect("Tauri-Bau fehlgeschlagen");
 }

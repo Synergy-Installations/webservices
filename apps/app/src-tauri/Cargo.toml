@@ -32,6 +32,7 @@ url = "2"
 # Push über FCM und APNs. Vor 1.0, darum genau festgelegt.
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 tauri-plugin-notifications = { version = "=0.4.6", default-features = false, features = ["push-notifications"] }
+tokio = { version = "1", features = ["time"] }
 
 [profile.release]
 codegen-units = 1

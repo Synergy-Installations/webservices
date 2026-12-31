@@ -5,14 +5,15 @@ use url::Url;
 const LIVE: &str = "https://www.synergie.cc/at-AT/dashboard";
 
 /// The dashboard. A debug build may be compiled for another address with
-/// `SYNERGIE_APP_URL` (a phone has no environment to read at run time);
-/// a release build always shows the live one.
+/// `TAURI_SYNERGIE_URL` (a phone has no environment to read at run time, and
+/// Xcode only passes on names that start with TAURI); a release build always
+/// shows the live one.
 pub fn start() -> Url {
-    let address = match option_env!("SYNERGIE_APP_URL") {
+    let address = match option_env!("TAURI_SYNERGIE_URL") {
         Some(other) if cfg!(debug_assertions) => other,
         _ => LIVE,
     };
-    Url::parse(address).expect("SYNERGIE_APP_URL ist keine Adresse")
+    Url::parse(address).expect("TAURI_SYNERGIE_URL ist keine Adresse")
 }
 
 /// The page in the normal browser where a person signs in for the app.

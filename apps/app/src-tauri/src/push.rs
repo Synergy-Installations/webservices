@@ -32,9 +32,16 @@ pub enum Registration {
 
 #[cfg(mobile)]
 mod imp {
-    use super::*;
+    use std::time::Duration;
+
     use tauri_plugin_device::DeviceExt;
     use tauri_plugin_notifications::{NotificationsExt, PermissionState};
+    use tokio::time::timeout;
+
+    use super::*;
+
+    /// The plugin's own limit does not hold on an iPhone.
+    const LONGEST: Duration = Duration::from_secs(20);
 
     const PLATFORM: &str = if cfg!(target_os = "ios") {
         "ios"

@@ -92,6 +92,9 @@ export const isUndecided = ({ state }: Pick<AssistantProposal, "state">) =>
 
 export const MAX_REASON = 300;
 
+/** Sent along with the call of a card, so the route knows where it is from. */
+export const PROPOSAL_HEADER = "X-Assistant-Proposal";
+
 /** Checks the body of the route that stores decisions. */
 export function readDecision(body: unknown): ProposalDecision | null {
   if (!isObject(body) || typeof body.id !== "string") return null;

@@ -27,11 +27,10 @@ pub enum Registration {
     /// A computer: the page calls `notice_show` when there is something new.
     #[cfg_attr(mobile, allow(dead_code))]
     Local,
+    #[cfg_attr(windows, allow(dead_code))]
     Denied,
     /// No Firebase or Apple key in this build, or no connection to them.
-    Unavailable {
-        reason: String,
-    },
+    Unavailable { reason: String },
 }
 
 #[derive(Deserialize)]

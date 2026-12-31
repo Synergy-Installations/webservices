@@ -6,6 +6,12 @@
  */
 import type { FeatureKey, NamedChange } from "../platform/features";
 import {
+  type AssistantText,
+  assistantTextChanges,
+  parseAssistantText,
+  readAssistantText,
+} from "./assistantText";
+import {
   fieldChanges,
   type FieldSetup,
   parseFieldSetup,
@@ -57,6 +63,7 @@ export interface SetupValues {
   roles: RoleSetup;
   texts: TextSetup;
   automations: RuleSetup;
+  assistant: AssistantText;
   /** Only of the operator. */
   starter: StarterSetup;
 }
@@ -134,6 +141,15 @@ export const SETUP_PARTS: {
     read: readRuleSetup,
     parse: parseRuleSetup,
     changes: ruleChanges,
+  },
+  assistant: {
+    name: "Wissen für den Assistenten",
+    feature: "assistantKnowledge",
+    // About this company only.
+    inPackage: false,
+    read: readAssistantText,
+    parse: parseAssistantText,
+    changes: assistantTextChanges,
   },
   starter: {
     name: "Startpaket für Firmen",

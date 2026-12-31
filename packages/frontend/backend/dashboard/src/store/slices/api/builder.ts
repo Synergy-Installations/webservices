@@ -19,6 +19,7 @@ const TAGS = {
   roles: "Roles",
   texts: "MailTexts",
   automations: "Automations",
+  assistant: "Settings",
   starter: "FeatureStandards",
 } as const satisfies Record<SetupPart, string>;
 

@@ -57,6 +57,13 @@ export const BUILDER_FEATURES = defineFeatures({
       },
     },
   },
+  assistantKnowledge: {
+    name: "Wissen für den Assistenten",
+    description:
+      "Sie schreiben auf, was der Assistent über Ihre Firma wissen soll.",
+    startsOn: false,
+    knownTo: "office",
+  },
   settingsHistory: {
     name: "Verlauf der Einstellungen",
     description:

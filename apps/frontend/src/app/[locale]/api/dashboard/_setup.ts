@@ -32,6 +32,7 @@ const AREAS: Record<HistoryArea, { type: AuditEntityType; id: string }> = {
   texts: { type: "mailText", id: "000000000000000000000035" },
   automations: { type: "automation", id: "000000000000000000000036" },
   starter: { type: "settings", id: "000000000000000000000037" },
+  assistant: { type: "settings", id: "000000000000000000000038" },
 };
 
 /** Entry in the Änderungsprotokoll for a change of a whole part. */

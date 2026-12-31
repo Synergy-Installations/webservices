@@ -787,3 +787,23 @@ describe("the history of the settings", () => {
     ).toBe(404);
   });
 });
+
+it("the text for the assistant is for administrators, up to 4,000 characters", async () => {
+  const save = async (text: string, who = as("olga"), version = 0) =>
+    call(
+      who,
+      await setupRoute(),
+      { part: "assistant" },
+      { body: { value: { text }, version } }
+    );
+  setSwitches("assistantKnowledge");
+  await forgetCaches();
+  expect((await save("Wir montieren.", as("otto"))).status).toBe(403);
+  expect((await save("x".repeat(4001))).body.fields).toHaveProperty("text");
+  expect((await save("Wir montieren.")).body.data.value).toEqual({
+    text: "Wir montieren.",
+  });
+  setSwitches();
+  await forgetCaches();
+  expect((await save("Neu", as("olga"), 1)).status).toBe(404);
+});

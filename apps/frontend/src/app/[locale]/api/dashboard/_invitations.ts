@@ -27,7 +27,10 @@ import { sendDashboardMail } from "@com.synergy/frontend-backend-dashboard/sendD
 import locales, {
   defaultLocale,
 } from "@com.synergy/frontend-shared-internationalization/variables";
-import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
+import {
+  companyIdentity,
+  linkOrigin,
+} from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { loadDbUser } from "./_auth";
 import { toObjectId } from "./_memberAccounts";
 
@@ -289,6 +292,7 @@ export async function sendInvitation(input: {
     rights: input.rights,
     actionUrl,
     projectUrl: links.projectUrl,
+    companyName: (await companyIdentity()).shortName,
   });
 
   let mailSent = false;

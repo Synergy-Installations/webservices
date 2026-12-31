@@ -17,6 +17,7 @@ import {
   releaseDraft,
   ReleaseResult,
 } from "../platform/release";
+import { companyIdentity } from "../platform/companyIdentity";
 import { PurchasePrice, withPrice } from "./article";
 import type { GoodsGroup } from "./groups";
 import {
@@ -218,7 +219,10 @@ export async function sendRequest(
   );
   if (!reserved) throw new RequestError("Die Anfrage wird gerade gesendet.");
   try {
-    await sendDashboardMail(request.email, buildRequestMail(request));
+    await sendDashboardMail(
+      request.email,
+      buildRequestMail(request, (await companyIdentity()).name)
+    );
   } catch (error) {
     console.error("MATERIAL_REQUEST_MAIL_FAILED", error);
     await MaterialRequestModel.updateOne(keyOf(key), {

@@ -215,12 +215,16 @@ const factsOf = ({ lines, text }: Sendable): [string, string][] => [
   ...(text.place ? [["Lieferort", text.place] as [string, string]] : []),
 ];
 
-export const buildRequestMail = (request: Sendable): MailContent =>
+export const buildRequestMail = (
+  request: Sendable,
+  /** Who asks. */
+  companyName: string
+): MailContent =>
   buildDashboardMail({
     subject: request.text.subject,
     paragraphs: [request.text.intro, request.text.outro].filter(Boolean),
     facts: factsOf(request),
-    footer: "Synergie Montagen. Antworten Sie bitte einfach auf diese E-Mail.",
+    footer: `${companyName}. Antworten Sie bitte einfach auf diese E-Mail.`,
   });
 
 /** The same as plain text, for a portal or a phone call. */

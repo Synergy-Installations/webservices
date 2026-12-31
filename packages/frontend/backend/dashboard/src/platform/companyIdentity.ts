@@ -18,6 +18,8 @@ import { isOperatorId } from "./tenant";
 export interface CompanyIdentity {
   isOperator: boolean;
   name: string;
+  /** In a sentence: „Das Team von …“, „Montage durch …“. */
+  shortName: string;
   /**
    * Where mails for the office go. Null if there is no address yet; never
    * the office of the operator for another company.
@@ -40,6 +42,7 @@ const MAILBOX = DEFAULT_COMPANY_EMAIL;
 const OPERATOR: CompanyIdentity = {
   isOperator: true,
   name: "Synergie Montagen",
+  shortName: "Synergie",
   office: MAILBOX,
   from: `"Synergie Montagen" <${MAILBOX}>`,
   replyTo: null,
@@ -68,6 +71,7 @@ export async function companyIdentity(): Promise<CompanyIdentity> {
   return {
     isOperator: false,
     name,
+    shortName: name,
     office,
     from: `"${senderName(name)}" <${MAILBOX}>`,
     replyTo: office,

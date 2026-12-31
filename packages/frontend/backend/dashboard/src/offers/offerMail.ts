@@ -11,14 +11,17 @@ export function buildOfferMail({
   offer,
   url,
   hasAccount,
+  companyName,
 }: {
   offer: CustomerOffer;
   url: string;
   hasAccount: boolean;
+  /** Whose offer it is. */
+  companyName: string;
 }): MailContent {
   const isEstimate = offer.kind === "estimate";
   return buildDashboardMail({
-    subject: `Ihr ${isEstimate ? "Richtwert" : "Angebot"} ${offer.number ?? ""} von Synergie Montagen`,
+    subject: `Ihr ${isEstimate ? "Richtwert" : "Angebot"} ${offer.number ?? ""} von ${companyName}`,
     paragraphs: [
       offer.version > 1
         ? `Ihr Angebot ist geändert. Es gilt jetzt Fassung ${offer.version}, die Fassung davor gilt nicht mehr.`

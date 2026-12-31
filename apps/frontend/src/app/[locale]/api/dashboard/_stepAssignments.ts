@@ -13,6 +13,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/participants";
 import { buildStepAssignmentMail } from "@com.synergy/frontend-backend-dashboard/stepAssignmentMail";
 import { sendDashboardMail } from "@com.synergy/frontend-backend-dashboard/sendDashboardMail";
+import { companyIdentity } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { toObjectIdString } from "@com.synergy/frontend-backend-dashboard/submitInput";
 
 interface NamedUser {
@@ -69,6 +70,7 @@ export async function sendStepAssignmentMails(input: {
 
     const links = dashboardLinks(input);
     const stepUrl = links.stepUrl(input.stepId);
+    const { shortName } = await companyIdentity();
     for (const user of users) {
       if (!user.emailAddress) continue;
       const id = String(user._id);
@@ -87,6 +89,7 @@ export async function sendStepAssignmentMails(input: {
         rights,
         actionUrl: hasAccount ? stepUrl : links.signUpUrl(stepUrl),
         hasAccount,
+        companyName: shortName,
       });
       try {
         await sendDashboardMail(user.emailAddress, mail);

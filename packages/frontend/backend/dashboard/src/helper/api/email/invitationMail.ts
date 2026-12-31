@@ -24,6 +24,8 @@ export interface InvitationMailInput {
   actionUrl: string;
   /** The project page; for people who already have an account. */
   projectUrl: string;
+  /** `shortName` of the company, if nobody's name is known. */
+  companyName: string;
 }
 
 export interface MailContent {
@@ -49,7 +51,7 @@ export function rightsLabel(rights: string[]): string {
 
 export function buildInvitationMail(input: InvitationMailInput): MailContent {
   const project = `„${input.projectName}“`;
-  const who = input.inviterName || "Das Team von Synergie";
+  const who = input.inviterName || `Das Team von ${input.companyName}`;
   const hello = input.inviteeName ? `Hallo ${input.inviteeName},` : "Hallo,";
   const rights = rightsLabel(input.rights);
   const isInvite = input.kind === "invite";

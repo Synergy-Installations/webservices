@@ -12,6 +12,7 @@ const base = {
   rights: ["read", "write"],
   actionUrl: "https://example.app/sign-up?x=1&y=2",
   projectUrl: "https://example.app/at-AT/dashboard/submits/abc/steps",
+  companyName: "Synergie",
 };
 
 describe("buildInvitationMail", () => {

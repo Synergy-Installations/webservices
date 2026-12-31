@@ -3,11 +3,21 @@ import CompanyModel from "../db/models/company";
 import { dbConnect } from "../db/utils/mongodb";
 import { clearCompanyCache, findCompanyDetails } from "../platform/companies";
 import { currentCompanyId } from "../platform/companyContext";
-import { OPERATOR_COMPANY } from "../platform/companyRules";
+import type { MailLook } from "../helper/api/email/mailLook";
+import {
+  COMPANY_BASE_DOMAIN,
+  OPERATOR_COMPANY,
+} from "../platform/companyRules";
 import { isOperatorId } from "../platform/tenant";
 import type { CheckedLogo } from "./logo";
 import { type CompanyColors, type CompanyLook, NO_LOOK } from "./look";
-import { LOGO_NAME, LOGO_TYPES, type LogoExtension } from "./logoAddress";
+import {
+  isLogoForMails,
+  LOGO_NAME,
+  LOGO_TYPES,
+  type LogoExtension,
+  logoPath,
+} from "./logoAddress";
 
 export async function loadLook(): Promise<CompanyLook> {
   return (await findCompanyDetails(currentCompanyId()))?.look ?? NO_LOOK;
@@ -21,6 +31,20 @@ export async function lookOrStandard(): Promise<CompanyLook> {
     console.error("COMPANY_LOOK_NOT_LOADED", error);
     return NO_LOOK;
   }
+}
+
+/**
+ * What a mail needs of it. The logo comes from the website of the operator:
+ * it works for everybody, also where the company has no own address.
+ */
+export async function mailLook(): Promise<MailLook> {
+  const { color, accentColor, logo } = await lookOrStandard();
+  const path = isLogoForMails(logo) && logoPath(currentCompanyId(), logo);
+  return {
+    color,
+    accentColor,
+    logoUrl: path ? `https://${COMPANY_BASE_DOMAIN}${path}` : null,
+  };
 }
 
 /** The operator has a document only once it changes something about itself. */

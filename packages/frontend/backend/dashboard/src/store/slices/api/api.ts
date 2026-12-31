@@ -6,6 +6,7 @@ import {
   type FetchBaseQueryError,
   retry,
 } from "@reduxjs/toolkit/query/react";
+import { asShownHere } from "../../../billing/planHint";
 import { companyHeaders } from "../../../platform/chosenCompany";
 import { isCompanyRefusal } from "../../../platform/companyRules";
 import { noteProblem } from "../../../platform/lastProblem";
@@ -42,6 +43,9 @@ type Query = BaseQueryFn<
 
 const baseQuery: Query = async (args, queryApi, extraOptions) => {
   const result = await plainQuery(args, queryApi, extraOptions);
+  if (result.error && "data" in result.error) {
+    result.error.data = asShownHere(result.error.data);
+  }
   if (result.error && !queryApi.signal.aborted) {
     noteProblem(typeof args === "string" ? { url: args } : args, result.error);
   }

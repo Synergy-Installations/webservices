@@ -1,8 +1,10 @@
 "use client";
 
-import { Camera, ImageOff, Loader2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Camera, ImageOff, Images, Loader2, X } from "lucide-react";
+import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import type { PhotoPurpose } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
+import { appInfo } from "../../app/app";
+import { useInApp } from "../../app/useInApp";
 import { FileImage } from "../shared/files/FileImage";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import { type UploadedPhoto, uploadPhoto } from "./photoUpload";
@@ -41,6 +43,9 @@ export const PhotoStrip = ({
 }) => {
   const t = useT();
   const input = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  // Android offers only the pictures when an app asks for several files.
+  const hasOwnCamera = useInApp() && appInfo()?.platform === "android";
   const [left, setLeft] = useState(0);
   const [hasFailed, setHasFailed] = useState(false);
   // A photo that is not saved with its entry yet can only be shown from here.
@@ -73,6 +78,12 @@ export const PhotoStrip = ({
       }
       setLeft((count) => count - 1);
     }
+  };
+
+  const addChosen = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    add(files);
   };
 
   if (!photos.length && !onAdd) return null;
@@ -124,12 +135,29 @@ export const PhotoStrip = ({
             accept="image/*"
             multiple
             className="hidden"
-            onChange={(event) => {
-              const files = Array.from(event.target.files ?? []);
-              event.target.value = "";
-              add(files);
-            }}
+            onChange={addChosen}
           />
+          {hasOwnCamera && (
+            <>
+              <input
+                ref={camera}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={addChosen}
+              />
+              <button
+                type="button"
+                disabled={left > 0}
+                onClick={() => camera.current?.click()}
+                className={buttonClasses(compact ? "quiet" : "secondary")}
+              >
+                <Camera className="h-4 w-4" aria-hidden="true" />
+                {t("Foto aufnehmen")}
+              </button>
+            </>
+          )}
           <button
             type="button"
             disabled={left > 0}
@@ -138,6 +166,8 @@ export const PhotoStrip = ({
           >
             {left > 0 ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : hasOwnCamera ? (
+              <Images className="h-4 w-4" aria-hidden="true" />
             ) : (
               <Camera className="h-4 w-4" aria-hidden="true" />
             )}

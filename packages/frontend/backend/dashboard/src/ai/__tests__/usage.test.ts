@@ -23,7 +23,13 @@ vi.mock("../../platform/featureStore", () => ({
   featureConfig: async () => ({ callsPerMonth: 10 }),
 }));
 
-import { aiUsageOverview, databaseMeter, monthBefore, monthOf } from "../usage";
+import {
+  aiUsageOverview,
+  costInMonth,
+  databaseMeter,
+  monthBefore,
+  monthOf,
+} from "../usage";
 
 const row = (month: string, feature: string, calls: number) => ({
   month,
@@ -58,6 +64,24 @@ describe("the monthly limit", () => {
     isFeatureOn.mockResolvedValue(false);
     expect(await databaseMeter.mayCall()).toBe(true);
   });
+
+  it("is not used up by visitors of the website", async () => {
+    rows.value = [
+      { feature: "offerAiDraft", calls: 9 },
+      { feature: "websiteAssistant", calls: 500 },
+      { feature: "dashboardAssistantCustomers", calls: 50 },
+    ];
+    expect(await databaseMeter.mayCall()).toBe(true);
+    rows.value.push({ feature: "dashboardAssistant", calls: 1 });
+    expect(await databaseMeter.mayCall()).toBe(false);
+  });
+});
+
+describe("costInMonth", () => {
+  it("adds up, also rows from before the cost was counted", async () => {
+    rows.value = [{ cost: 120 }, {}, { cost: 30 }];
+    expect(await costInMonth(["dashboardAssistant"])).toBe(150);
+  });
 });
 
 describe("record", () => {
@@ -65,7 +89,10 @@ describe("record", () => {
     feature: "offerAiDraft",
     ok: false,
     inputTokens: 5,
+    cacheWriteTokens: 7,
+    cacheReadTokens: 8,
     outputTokens: 6,
+    cost: 3,
   };
 
   it("adds to the month, also if two start it at once", async () => {
@@ -78,9 +105,26 @@ describe("record", () => {
       feature: "offerAiDraft",
     });
     expect(update).toEqual({
-      $inc: { calls: 1, failed: 1, inputTokens: 5, outputTokens: 6 },
+      $inc: {
+        calls: 1,
+        failed: 1,
+        inputTokens: 5,
+        cacheWriteTokens: 7,
+        cacheReadTokens: 8,
+        outputTokens: 6,
+        cost: 3,
+      },
     });
     expect(options).toEqual({ upsert: true });
+  });
+
+  it("counts a further round of a question only with its cost", async () => {
+    await databaseMeter.record({ ...call, ok: true, followUp: true });
+    expect(updateOne.mock.calls[0][1].$inc).toMatchObject({
+      calls: 0,
+      failed: 0,
+      cost: 3,
+    });
   });
 });
 
@@ -104,5 +148,27 @@ describe("aiUsageOverview", () => {
       "Angebot mit Claude vorbereiten",
     ]);
     expect(months[1].rows[0].name).toBe("goneFunction");
+  });
+
+  it("shows the cost where it was counted, old rows stay readable", async () => {
+    rows.value = [
+      {
+        ...row("2027-01", "websiteAssistant", 8),
+        cacheWriteTokens: 300,
+        cacheReadTokens: 4000,
+        cost: 90,
+      },
+      row("2027-01", "offerAiDraft", 2),
+      row("2026-12", "offerAiDraft", 3),
+    ];
+    const { months, limitCalls } = await aiUsageOverview(
+      new Date("2027-01-10T12:00:00Z")
+    );
+    expect(limitCalls).toBe(2);
+    expect(months.map(({ cost }) => cost)).toEqual([90, null]);
+    expect(months[0].rows.map(({ tokens, cost }) => [tokens, cost])).toEqual([
+      [5500, 90],
+      [1200, null],
+    ]);
   });
 });

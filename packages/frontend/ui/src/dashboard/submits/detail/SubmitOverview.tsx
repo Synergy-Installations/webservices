@@ -17,6 +17,7 @@ import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/us
 import { useState } from "react";
 import { ActionButton } from "../../offers/fields";
 import { CustomerStart } from "../../portal/customer/CustomerStart";
+import { AssistantSlot } from "../../assistant/AssistantProvider";
 import { Card } from "../../shared/page/Card";
 import { focusRing, linkClasses } from "../../shared/page/classes";
 import { DetailList } from "../../shared/page/DetailList";
@@ -138,6 +139,7 @@ export const SubmitOverview = ({
             </Card>
           </div>
           <div className="contents lg:flex lg:flex-col lg:gap-4">
+            <AssistantSlot className="order-2" />
             {role === "office" && isOn("customerView") && (
               <ActionButton
                 className="order-last lg:order-first"

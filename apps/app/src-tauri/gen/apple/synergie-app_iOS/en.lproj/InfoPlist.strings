@@ -1,0 +1,3 @@
+NSCameraUsageDescription = "So that you can add photos from the site straight to the project.";
+NSMicrophoneUsageDescription = "So that videos from the site have sound too.";
+NSPhotoLibraryAddUsageDescription = "So that you can save photos from a project to your photo library.";

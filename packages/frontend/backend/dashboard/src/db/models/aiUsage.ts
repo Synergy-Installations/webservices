@@ -14,8 +14,14 @@ export interface AiUsageInterface extends Document<Types.ObjectId> {
   calls: number;
   /** Calls without a usable answer; part of `calls`. */
   failed: number;
+  /** Without what came from or went into the cache. */
   inputTokens: number;
   outputTokens: number;
+  /** These three are missing in rows from before 2027. */
+  cacheWriteTokens?: number;
+  cacheReadTokens?: number;
+  /** In tenths of a cent, see ai/prices.ts. */
+  cost?: number;
 }
 
 const count = { type: Number, required: true, default: 0, min: 0 };
@@ -27,6 +33,9 @@ const AiUsageSchema = new Schema<AiUsageInterface>({
   failed: count,
   inputTokens: count,
   outputTokens: count,
+  cacheWriteTokens: { type: Number, min: 0 },
+  cacheReadTokens: { type: Number, min: 0 },
+  cost: { type: Number, min: 0 },
 });
 
 AiUsageSchema.index({ tenantId: 1, month: 1, feature: 1 }, { unique: true });

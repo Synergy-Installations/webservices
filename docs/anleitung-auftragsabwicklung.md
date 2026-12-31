@@ -130,10 +130,16 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 - **Deutsch oder Englisch:** Bei „Firmendaten“ unter „Sprache“ wählst du die Sprache für alle in der Firma. Jeder kann für sich etwas anderes nehmen: rechts oben auf die vier Quadrate neben dem Bild und dann auf „English“ oder „Deutsch“. Danach kommen auch die E-Mails in dieser Sprache. PDFs bleiben auf Deutsch, ebenso alles, was jemand geschrieben hat.
 - **„Personen“:** Wer in deiner Firma mitarbeitet. Hier lädst du jemanden ein, änderst Rechte oder entfernst jemanden. Wer entfernt ist, sieht sofort nichts mehr. Ein Administrator bleibt immer übrig.
 - **„Adressen“:** Die eigene Internet-Adresse der Firma. Was beim Domain-Anbieter einzutragen ist, steht dort zum Kopieren.
-- **„Claude“:** Wie oft Claude in diesem und im letzten Monat gefragt wurde. Die Obergrenze für einen Monat stellst du bei „Funktionen“ ein.
+- **„Claude“:** Wie oft Claude in diesem und im letzten Monat gefragt wurde und was das ungefähr gekostet hat, in Dollar und für jede Funktion einzeln. Die Obergrenze für einen Monat stellst du bei „Funktionen“ ein.
 - **Mehrere Firmen:** Mit „Eigene Bereiche für Firmen“ (bei „Funktionen“) bekommen Subfirmen und Geschäftskunden einen eigenen Bereich. Keine Firma sieht etwas von einer anderen, auch ihr nichts von ihnen. Wer zu mehreren Firmen gehört, wechselt oben auf der Seite. Wer nur bei einem Projekt einer anderen Firma mitmacht, findet es wie immer bei „Alle Anfragen“, mit dem Namen der Firma dabei.
 - **Logo und Farben:** Unten bei „Firmendaten“, sobald „Eigene Bereiche für Firmen“ eingeschaltet ist. Sie gelten im Dashboard, in E-Mails und auf PDFs. Wählst du nichts, bleibt alles, wie es ist.
 - **Abos:** Mit „Abos und Abrechnung“ (auch bei „Funktionen“) zahlen andere Firmen für ihren Bereich. Unter „Betreiber“ → „Abos“ legst du Pakete, Preise und Gutscheine an und siehst, welche Firma was hat. Bei „Auf Rechnung“ bekommst du eine E-Mail, wenn eine Rechnung zu schreiben ist, und trägst dort die Zahlung ein. Unter „Umsatz“ steht, was hereinkommt. Die Firmen selbst wählen und kündigen unter „Einstellungen“ → „Abo“. Zahlt eine Firma lange nicht, kann sie nur noch lesen. Gelöscht wird nichts.
+
+Bei „Funktionen“ gibt es auch die Gruppe „Assistent“: einen für Besucher der Website und einen für das Dashboard. Beide sind am Anfang aus. Jeder hat eigene Grenzen, zum Beispiel höchstens so viele Dollar im Monat. Ist eine Grenze erreicht, antwortet er nicht mehr, alles andere geht weiter.
+
+**Der Assistent auf der Website:** Eingeschaltet steht rechts unten auf jeder Seite „Fragen?“ statt des WhatsApp-Knopfs. Er sagt, dass er eine KI ist, antwortet aus dem, was auf der Website steht, und führt zu PV-Konfigurator, Energieberater, Kontakt, Telefon und WhatsApp. Preise nennt er nur als Richtwert aus dem PV-Konfigurator und dem Energieberater. Von Anfragen, Kunden und Angeboten weiß er nichts. Möchte jemand ein Angebot, füllt er ein kurzes Formular aus, abschicken muss es der Besucher selbst. Diese Anfrage kommt wie jede andere bei dir an, mit der Herkunft „Assistent“. Ist er aus, ausgelastet oder nicht erreichbar, steht dort wieder der WhatsApp-Knopf.
+
+**Die App „Synergie“:** Dasselbe Dashboard als Programm für Handy und Computer. Dafür gibt es bei „Funktionen“ die Gruppe „App“. Mit „App für Handy und Computer“ kann sich jeder mit seinem Konto auch in der App anmelden: „Im Browser anmelden“ → „In der App weiter“. Links aus unseren E-Mails öffnen am Handy gleich die App, auch die mit der Adresse einer Firma (`firma.synergie.cc`). Nur eigene Domains wie `portal.firma.at` öffnen im Browser. Wer zu mehreren Firmen gehört, wechselt oben in der Leiste. Preise und Pakete zeigt die App nicht, das verlangen Apple und Google. Mit „Mitteilungen aufs Handy“ meldet die App, was sich jede Person unter „Persönliche Einstellungen“ → „Mitteilungen“ ausgesucht hat. Am Bildschirm steht nur, dass es etwas Neues gibt, nie ein Name.
 
 **Firmen anlegen:** „Verwaltung“ → „Betreiber“ → „Firmen“ → „Neue Firma“. Die erste Person bekommt eine Einladung und richtet den Rest selbst ein. Du siehst von jeder Firma nur Zahlen, zum Beispiel wie viele Projekte sie hat. Klick auf eine Firma, um sie auf „Nur lesen“ zu stellen oder zu schließen. Den Grund gibst du dazu an.
 
@@ -351,9 +357,26 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 - „Mehr“ → „Doppelte finden“ zeigt Kontakte, die dieselbe Person sein könnten. Zusammengeführtes lässt sich beim Kontakt wieder trennen.
 - Fragt jemand, was ihr gespeichert habt, oder will gelöscht werden: beim Kontakt „Mehr“ → „Datenschutz“. Dort steht auch, was wegen einer Rechnung bleiben muss.
 
+## 17. Assistent im Dashboard
+
+Der Assistent sieht für dich nach und bereitet vor, was du sagst. Du findest ihn auf der „Übersicht“ einer Anfrage, auf allen anderen Seiten mit dem Knopf „Assistent“ unten rechts. Er weiß, welche Seite offen ist.
+
+- **Fragen:** „Was ist als Nächstes zu tun?“, „Was ist neu seit gestern?“, „Wann ist die Montage bei Huber?“ Er sieht nur, was du selbst auch sehen darfst.
+- **Alle Bereiche:** Projekte, Termine, Aufgaben, Kontakte, Angebote, Rechnungen, Subfirmen, Fragebögen, Personen und Einstellungen. Auch „Wie mache ich …?“ beantwortet er, aus der Hilfe.
+- **Erledigen:** „Reservier nächste Woche einen Termin“, „Leg zwei Aufgaben an“, „Trag ein: heute 7 bis 15:30, zu zweit“, „Schreib der Kundin, dass …“. Er legt dir dafür eine Karte vor. **Erst wenn du auf „Ausführen“ klickst, geschieht etwas.** Vorher kannst du Text, Ort oder Person auf der Karte noch ändern. Bei Terminen steht dabei, wer eine E-Mail bekommt.
+- **Dateien einsortieren:** Zieh Dateien in das Fenster oder tippe auf die Büroklammer, am Handy auch für Fotos. „Einsortieren“ schlägt für jede einen Ort und einen Namen vor. „Alle ausführen“ legt sie ab. Was noch nicht einsortiert ist, bleibt über dem Eingabefeld stehen, bis du es ablegst oder verwirfst.
+- **Neue Anfrage:** Kopier eine Nachricht hinein und schreib „Leg daraus eine Anfrage an“.
+- **Wichtige Karten:** Freigeben, versenden, Einstellungen ändern oder das Paket wechseln steht immer allein auf einer Karte. Darauf steht, was geschieht, wen es betrifft und ob du es zurücknehmen kannst. Beim Löschen, bei Rechten, beim Einladen und beim Entfernen von Personen fragt sie nach dem ersten Klick noch einmal.
+- **Das macht er nie:** Karte oder Bankdaten eintragen, ein Abo abschließen oder kündigen, jemandem Zugang für Hilfe geben, einen Schutz ausschalten, eine Firma schließen, für andere annehmen oder unterschreiben. Er sagt dir aber, wo es geht.
+
+Jede Anfrage hat ihr eigenes Gespräch, und nur du siehst deines. „Neues Gespräch“ fängt von vorne an. Nach 30 Tagen ohne Nachricht wird es gelöscht. Unter „Einstellungen“ → „Claude“ kannst du aufschreiben, wie ihr arbeitet („Montage nie am Freitag“). Daran hält er sich bei deinem Büro und deinen Monteuren. Telefonnummern, E-Mail-Adressen, IBAN und UID bekommt Claude nicht. Was in Dateien und Bildern steht, sieht es so, wie es ist.
+
+Einschalten: „Einstellungen“ → „Funktionen“ → „Assistent“, getrennt für Büro, Montageteams, Kunden und Subfirmen. Im „Änderungsprotokoll“ steht bei solchen Änderungen „über den Assistenten“.
+
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
 - Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
+- Der Assistent verschiebt keine Dateien, die schon in einem Ordner liegen, und liest keine Word- oder Excel-Dateien.
 - Zahlungen kommen nicht von selbst von der Bank. Du liest den Kontoauszug ein.
 - Antworten der Händler kommen nicht von selbst ins Dashboard. Du trägst die Preise ein.

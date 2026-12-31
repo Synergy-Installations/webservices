@@ -1,6 +1,5 @@
 /**
- * The ways out of the dashboard for „Mitteilungen“: mail, and the app once
- * there is one. What is told to whom, and when, is decided in notify.ts;
+ * The ways out of the dashboard for „Mitteilungen“: mail and the app. What is told to whom, and when, is decided in notify.ts;
  * here it only goes out. Server only.
  */
 import User from "../db/models/user";
@@ -15,7 +14,10 @@ export interface Delivery {
   /** Mongo `User._id`. */
   userId: string;
   /** One, or several that were collected. Newest first. */
-  notices: readonly (Pick<NoticeText, "occasion" | "text" | "path"> & {
+  notices: readonly (Pick<
+    NoticeText,
+    "occasion" | "text" | "path" | "phone"
+  > & {
     projectName: string | null;
   })[];
 }

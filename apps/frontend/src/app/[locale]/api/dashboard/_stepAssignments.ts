@@ -28,8 +28,8 @@ interface NamedUser {
 
 /**
  * Mail to everyone newly added to a step ("Sie wurden dem Schritt …
- * zugewiesen"), with a link to the step — for people without an account
- * to the registration first. Not to who added them. Runs after the change
+ * zugewiesen"), with a link to the step — for people without an account to the
+ * registration first. Not to who added them. Runs after the change
  * is stored and never fails the request: errors go to the server log.
  */
 export async function sendStepAssignmentMails(input: {
@@ -48,7 +48,6 @@ export async function sendStepAssignmentMails(input: {
       input.assignedByDbUserId
     );
     if (!ids.length) return;
-
     const assignerId = toObjectIdString(input.assignedByDbUserId);
     const [users, step, submit, assigner] = await Promise.all([
       User.find(

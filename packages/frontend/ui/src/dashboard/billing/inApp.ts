@@ -1,3 +1,4 @@
+import { runsInApp } from "@com.synergy/frontend-backend-dashboard/billing/planHint";
 import { useEffect, useState } from "react";
 
 /**
@@ -5,10 +6,7 @@ import { useEffect, useState } from "react";
  * way to buy and no hint where to do that instead: only which plan runs and
  * what is used of it. The apps set this before the page loads.
  */
-export const useIsApp = (): boolean =>
-  useState(
-    () => typeof window !== "undefined" && "__SYNERGIE_APP__" in window
-  )[0];
+export const useIsApp = (): boolean => useState(runsInApp)[0];
 
 /**
  * The same for a page that the server already draws with prices, like the one

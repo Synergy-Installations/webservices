@@ -3,6 +3,10 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useGetCompanyAddressQuery } from "@com.synergy/frontend-backend-dashboard/api/companies";
+import {
+  PLAN_HINT,
+  runsInApp,
+} from "@com.synergy/frontend-backend-dashboard/billing/planHint";
 import { MAX_DOMAINS } from "@com.synergy/frontend-backend-dashboard/companies/domains";
 import { ActionButton } from "../offers/fields";
 import { DomainCard } from "./addresses/DomainCard";
@@ -47,9 +51,8 @@ export const AddressSettings = () => {
         />
       ) : !mayAddDomains ? (
         <p className="text-sm text-gray-600">
-          {t(
-            "Eigene Adressen sind in Ihrem Paket nicht enthalten. Ändern können Sie das bei „Abo“."
-          )}
+          {t("Eigene Adressen sind in Ihrem Paket nicht enthalten.")}
+          {!runsInApp() && ` ${t(PLAN_HINT)}`}
         </p>
       ) : !isReady ? (
         <p className="text-sm text-gray-600">

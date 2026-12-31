@@ -13,6 +13,9 @@ vi.setConfig({ testTimeout: 60_000 });
 const FOLDER = join(__dirname, "../../db/models");
 /** Not of one company: people, the companies, the price list. */
 const EVERYONE = [
+  // Of an account, not of a company; they go with the account.
+  "AppDevice",
+  "AppLoginCode",
   "BillingEvent",
   "Company",
   "Coupon",
@@ -105,6 +108,8 @@ describe("what a company has", () => {
       "Belegte Tage der Teams.dateKey",
       "Belegte Tage der Geräte.dateKey",
       "Abo.terms.url",
+      "Verbrauch der Texterkennung.cacheReadTokens",
+      "Verbrauch der Texterkennung.cacheWriteTokens",
       "Verbrauch der Texterkennung.inputTokens",
       "Verbrauch der Texterkennung.outputTokens",
     ];

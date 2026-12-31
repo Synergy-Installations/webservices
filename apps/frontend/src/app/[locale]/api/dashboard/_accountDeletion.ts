@@ -2,6 +2,9 @@ import { clerkClient } from "@clerk/nextjs/server";
 import AccessRequest from "@com.synergy/frontend-backend-dashboard/accessRequest";
 import Invitation from "@com.synergy/frontend-backend-dashboard/invitation";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import AppDevice from "@com.synergy/frontend-backend-dashboard/models/appDevice";
+import AssistantChat from "@com.synergy/frontend-backend-dashboard/models/assistantChat";
+import AssistantUpload from "@com.synergy/frontend-backend-dashboard/models/assistantUpload";
 import CompanyMember from "@com.synergy/frontend-backend-dashboard/models/companyMember";
 import MessageRead from "@com.synergy/frontend-backend-dashboard/models/messageRead";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/models/montageTeamApplication";
@@ -143,8 +146,11 @@ export async function forgetAccount(clerkUserId: string): Promise<boolean> {
       AccessRequest.deleteMany({ userUid: _id }),
       Invitation.deleteMany({ userUid: _id }),
       MontageTeamApplication.deleteMany({ userId: clerkUserId }),
+      AssistantChat.deleteMany({ ownerId: _id }),
+      AssistantUpload.deleteMany({ ownerId: _id }),
     ])
   );
+  await AppDevice.deleteMany({ dbUserId: _id });
   await User.deleteOne({ _id });
   return true;
 }

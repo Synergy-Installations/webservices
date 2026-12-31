@@ -7,6 +7,10 @@ import {
   useGetCompanySignInQuery,
 } from "@com.synergy/frontend-backend-dashboard/api/companySignIn";
 import {
+  PLAN_HINT,
+  runsInApp,
+} from "@com.synergy/frontend-backend-dashboard/billing/planHint";
+import {
   SIGN_IN_PROVIDERS,
   SIGN_IN_STAGES,
   type SignInProvider,
@@ -270,9 +274,8 @@ export const CompanySignIn = () => {
   if (!view.isInPlan && !view.domain) {
     return (
       <p className="text-sm text-gray-700">
-        {t(
-          "Das ist in Ihrem Paket nicht enthalten. Ändern können Sie es bei „Abo“."
-        )}
+        {t("Das ist in Ihrem Paket nicht enthalten.")}
+        {!runsInApp() && ` ${t(PLAN_HINT)}`}
       </p>
     );
   }

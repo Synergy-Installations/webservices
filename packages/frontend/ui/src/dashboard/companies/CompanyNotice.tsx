@@ -105,6 +105,7 @@ const LegalNotice = () => {
   return (
     <p
       role="status"
+      data-bottom-notice
       className="fixed inset-x-0 bottom-0 z-40 border-t border-cyan-200 bg-cyan-50 p-3 text-center text-sm text-cyan-900"
     >
       {t("Es gibt eine neue Fassung der Bedingungen.")}{" "}
@@ -124,6 +125,7 @@ const ClosingNotice = ({ deleteFrom }: { deleteFrom: string }) => {
   return (
     <p
       role="status"
+      data-bottom-notice
       className="fixed inset-x-0 bottom-0 z-40 border-t border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900"
     >
       {t(
@@ -155,10 +157,11 @@ export const CompanyStateNotice = () => {
   // The apps may not lead to anything one can buy.
   const mayPay =
     !me.awaitsRelease && me.isAdmin && !!me.features?.subscriptions && !isApp;
-  const needsPlan = state === "readOnly" && !!me.needsPlan;
+  const needsPlan = state === "readOnly" && !!me.needsPlan && !isApp;
   return (
     <p
       role="status"
+      data-bottom-notice
       className="fixed inset-x-0 bottom-0 z-40 border-t border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900"
     >
       {t(

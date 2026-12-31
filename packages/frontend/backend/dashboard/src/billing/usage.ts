@@ -60,16 +60,33 @@ async function openProjects(): Promise<number> {
   return Math.max(0, all - closed);
 }
 
+/**
+ * What was sent before costs less when it is sent again, and a little more
+ * the first time: parts of the price for new text (ai/prices.ts).
+ */
+const CACHE_WRITE = 1.25;
+const CACHE_READ = 0.05;
+
 /** Estimated from the length of the texts; the exact sum only Claude knows. */
 async function assistantDollars(): Promise<number> {
   const rows = await AiUsage.find({
     month: todayInVienna().slice(0, 7),
-  }).lean<{ inputTokens?: number; outputTokens?: number }[]>();
+  }).lean<
+    {
+      inputTokens?: number;
+      cacheWriteTokens?: number;
+      cacheReadTokens?: number;
+      outputTokens?: number;
+    }[]
+  >();
   const { inputDollars, outputDollars } = await featureConfig("subscriptions");
   const dollars = rows.reduce(
     (sum, row) =>
       sum +
-      ((row.inputTokens ?? 0) * inputDollars +
+      (((row.inputTokens ?? 0) +
+        (row.cacheWriteTokens ?? 0) * CACHE_WRITE +
+        (row.cacheReadTokens ?? 0) * CACHE_READ) *
+        inputDollars +
         (row.outputTokens ?? 0) * outputDollars) /
         1_000_000,
     0

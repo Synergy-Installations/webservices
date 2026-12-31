@@ -1,5 +1,6 @@
 /** The English of everything a page shows. Goes to the browser. */
 import type { Catalogue } from "../translate";
+import assistant from "./pages/assistant.json";
 import billing from "./pages/billing.json";
 import builder from "./pages/builder.json";
 import calendar from "./pages/calendar.json";
@@ -19,6 +20,7 @@ import shared from "./pages/shared.json";
 import steps from "./pages/steps.json";
 
 export const pageTexts: Catalogue = {
+  ...assistant,
   ...billing,
   ...builder,
   ...calendar,

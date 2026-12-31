@@ -27,6 +27,9 @@ const AGREED_KEYS = [
   ...["weeklyCheck", "failureReport", "pvConfigurator", "adviser"],
   ...["adviserHeatPump", "adviserStorage", "adviserRenovation"],
   ...["adviserTariff", "fundingInfo", "releaseSecondPerson", "aiLimit"],
+  ...["websiteAssistant", "dashboardAssistant", "dashboardAssistantCrew"],
+  ...["dashboardAssistantCustomers", "dashboardAssistantPartners"],
+  ...["appSignIn", "appPush"],
   ...["companies", "companyAddresses", "supportAccess"],
   "companyDashboardDomains",
   ...["menuEditor", "ownFields", "ownRoles", "mailTexts", "automations"],
@@ -144,6 +147,25 @@ describe("resolveFeatures", () => {
       offerAiDraft: { on: true },
     });
     expect(both.offerAiDraft.active).toBe(true);
+  });
+});
+
+describe("the assistant", () => {
+  it("is for nobody else unless the office has it", () => {
+    const others = {
+      dashboardAssistantCrew: { on: true },
+      dashboardAssistantCustomers: { on: true },
+      dashboardAssistantPartners: { on: true },
+    };
+    const without = resolveFeatures(others);
+    expect(without.dashboardAssistantCrew.active).toBe(false);
+    expect(without.dashboardAssistantCustomers.active).toBe(false);
+    expect(without.dashboardAssistantPartners.active).toBe(false);
+    const states = resolveFeatures({
+      ...others,
+      dashboardAssistant: { on: true },
+    });
+    expect(states.dashboardAssistantCustomers.active).toBe(true);
   });
 });
 

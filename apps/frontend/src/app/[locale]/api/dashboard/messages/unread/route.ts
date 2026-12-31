@@ -1,14 +1,7 @@
 import { NextRequest } from "next/server";
-import Chat from "@com.synergy/frontend-backend-dashboard/chat";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import MessageRead from "@com.synergy/frontend-backend-dashboard/models/messageRead";
-import Step from "@com.synergy/frontend-backend-dashboard/step";
-import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import {
-  type AccessContext,
-  canReadAllSubmitContent,
-  readableContentFilter,
-} from "@com.synergy/frontend-backend-dashboard/access";
+import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   countUnread,
   placeOf,
@@ -19,9 +12,8 @@ import {
 import { getClerkEmailAddresses, json, requireUser } from "../../_auth";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { requireFeature } from "../../_features";
-import { toObjectId } from "../../_memberAccounts";
 import { inOtherCompanies } from "../../_ownProjects";
-import { readableSubmitsFilter } from "../../_readableSubmits";
+import { inReadableSubmits, readablePlaces } from "../../_readableMessages";
 import { failed } from "../../_submitWrite";
 import { companyRoute } from "../../_company";
 
@@ -63,16 +55,12 @@ async function unreadFor(
   ctx: AccessContext,
   getEmailAddresses: () => Promise<string[]>
 ): Promise<UnreadBySubmit> {
-  const submits = await readableSubmitsFilter(ctx, getEmailAddresses);
-  const seesAllSubmits = !Object.keys(submits).length;
   const messages = await Message.find(
     {
       createdAt: { $gt: unreadSince(new Date()) },
       sentByUserId: { $ne: ctx.dbUserId },
       deletedAt: null,
-      ...(seesAllSubmits
-        ? {}
-        : { submitId: { $in: await Submit.distinct("_id", submits) } }),
+      ...(await inReadableSubmits(ctx, getEmailAddresses)),
     },
     "submitId stepId chatId createdAt"
   ).lean<UnreadMessage[]>();
@@ -84,27 +72,9 @@ async function unreadFor(
       { dbUserId: ctx.dbUserId, placeId: { $in: places } },
       "placeId readAt"
     ).lean<{ placeId: unknown; readAt: Date }[]>(),
-    canReadAllSubmitContent(ctx, "messages")
-      ? null
-      : readablePlaces(ctx, places),
+    readablePlaces(ctx, places),
   ]);
   return countUnread(messages, reads, readable);
-}
-
-/** Which of these conversations and steps the user may read. */
-async function readablePlaces(
-  ctx: AccessContext,
-  places: string[]
-): Promise<Set<string>> {
-  const filter = {
-    _id: { $in: places },
-    ...readableContentFilter(ctx, toObjectId),
-  };
-  const found = await Promise.all([
-    Chat.distinct("_id", filter),
-    Step.distinct("_id", filter),
-  ]);
-  return new Set(found.flat().map(String));
 }
 
 export const GET = companyRoute(handleGet);

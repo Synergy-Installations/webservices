@@ -19,6 +19,8 @@ export function operatorRoutes() {
     companyRoute: wrap,
     publicRoute: wrap,
     operatorRoute: wrap,
+    assistantRoute: wrap,
+    stayHere: <T>(req: T): T => req,
     companyOfPerson: async () => ({
       companyId: OPERATOR_COMPANY.id,
       byAddress: false,

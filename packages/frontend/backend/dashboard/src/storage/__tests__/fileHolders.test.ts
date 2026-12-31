@@ -15,6 +15,11 @@ const WITHOUT_FILES: Record<string, readonly string[]> = {
     "FileAccess.fileName",
   ],
   "The list of what has to go.": ["FileRemoval.filePath"],
+  "Which files a conversation can no longer show; it opens none.": [
+    "AssistantChat.goneFiles",
+  ],
+  "Waits to be sorted. Asked to go is only what was sorted and deleted there, or discarded.":
+    ["AssistantUpload.filePath"],
   "Asked on its own (isInOwnField): the fields have no fixed names.": [
     "CustomValues.values",
   ],

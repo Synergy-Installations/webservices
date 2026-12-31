@@ -1,4 +1,5 @@
 /** What ends when somebody no longer takes part. Server only. */
+import { leaveAssistant } from "../assistant/dashboard/leaving";
 import { hasAnyRight } from "../auth/access";
 import { membersById } from "../platform/companyMembers";
 import { dropNoticesOf } from "./noticeStore";
@@ -8,6 +9,7 @@ import { dropTasksOf } from "./taskStore";
 export async function leaveCompanyDaily(userId: string): Promise<void> {
   await dropTasksOf(userId);
   await dropNoticesOf(userId);
+  await leaveAssistant(userId);
 }
 
 /**

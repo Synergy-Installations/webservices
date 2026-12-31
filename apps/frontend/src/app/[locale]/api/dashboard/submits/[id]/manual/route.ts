@@ -55,7 +55,7 @@ interface StoredSubmit {
 /**
  * PUT: changes what the office typed in „Neue Anfrage“ (name, phone, address,
  * services, note, source) — admins and members with „Rechte zuteilen“, never
- * the customer. Who entered it and when stays.
+ * the customer. Who entered it and when stays, and so does what is not sent.
  *
  * `email` decides which customer sees the Anfrage, so only admins may send
  * it, together with `previousEmail`: the address they were asked about. The
@@ -89,6 +89,8 @@ async function handlePut(
     const before = normalizeEmailAddress(stored.emailAddress) ?? "";
     const sendsEmail = typeof body?.email === "string";
     const parsed = parseManualSubmitInput({
+      // What is not sent stays as it is.
+      ...stored.manual,
       ...body,
       // Changed elsewhere; a project name may stand in for a missing name.
       title: stored.title,

@@ -154,7 +154,10 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                 label={t("Dauer")}
                 value={t(workingDaysLabel(booking.workingDays?.length ?? 0))}
               />
-              <Row label={t("Leistung")} value={t(powerLabel(booking.kWp))} />
+              {/* That it is missing is a hint for the office only. */}
+              {(isAdmin || !!booking.kWp) && (
+                <Row label={t("Leistung")} value={t(powerLabel(booking.kWp))} />
+              )}
               {booking.components && booking.components.length > 0 && (
                 <Row
                   label={t("Komponenten")}

@@ -61,7 +61,7 @@
   "Unterschrieben: {}": "Signed: {1t}",
   "Vergleich mit dem Angebot": "Comparison with the quote",
   "Zuerst muss das Büro die Zusatzleistung prüfen und dem Kunden zeigen.": "First the office has to check the extra work and show it to the customer.",
-  "Zum Freigeben fehlt das Recht „Angebote und Unterlagen freigeben“.": "To release this you need the permission “Release quotes and documents”.",
+  "Zum Freigeben fehlt das Recht „Angebote, Rechnungen und Unterlagen freigeben“.": "To release this you need the permission “Release quotes, invoices and documents”.",
   "Zum Ändern fehlt das Recht „Angebote und Preise“.": "To change this you need the permission “Quotes and prices”.",
   "Zusage": "Acceptance",
   "Zusage von {} (im Dashboard)": "Acceptance by {} (in the dashboard)",

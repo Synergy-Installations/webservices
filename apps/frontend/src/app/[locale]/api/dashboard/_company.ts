@@ -34,6 +34,7 @@ import {
 import {
   acrossCompanies,
   currentCompanyId,
+  isAtOwnAddress,
   runAsCompany,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
 import {
@@ -62,6 +63,8 @@ import {
   mayTryInSample,
   NOT_IN_SAMPLE,
 } from "@com.synergy/frontend-backend-dashboard/portal/sampleRules";
+import { PROPOSAL_HEADER } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
+import { viaAssistant } from "@com.synergy/frontend-backend-dashboard/platform/viaAssistant";
 import { withoutMails } from "@com.synergy/frontend-backend-dashboard/platform/withoutMails";
 import { routeName } from "@com.synergy/frontend-backend-dashboard/operations/names";
 import { watched } from "@com.synergy/frontend-backend-dashboard/operations/watch";
@@ -82,6 +85,7 @@ import { runInLanguage } from "@com.synergy/frontend-backend-dashboard/language/
  * - `formRoute`: an own questionnaire, also without a login. The company
  *   stands in the path;
  * - `operatorRoute`: administration of the platform;
+ * - `assistantRoute`: the conversations with the assistant;
  * - `withoutCompany` (src/lib/company.ts): webhooks, feeds and fixed texts,
  *   which look after the company themselves.
  *
@@ -212,7 +216,9 @@ async function runIn(
     const refused = await lookAfterHelper(req, rules);
     if (refused) return refuse(refused);
     const tooMany = rules.costs && (await refuseTooMany(rules.costs, req));
-    return tooMany || work();
+    return (
+      tooMany || viaAssistant(req.headers.get(PROPOSAL_HEADER), () => work())
+    );
   };
   const name = routeName(req.method, req.nextUrl.pathname, params);
   return runAsCompany(company.id, () => watched(name, run), {
@@ -297,13 +303,16 @@ export function projectRoute<H extends Handler>(
   handler: H,
   rules: RouteRules = {},
   /** Only if the address names something else that belongs to a project. */
-  findCompanyOf: (params: Params) => Promise<string> = ({ id }) =>
-    companyOfProject(id)
+  findCompanyOf: (params: Params, req: NextRequest) => Promise<string> = ({
+    id,
+  }) => companyOfProject(id)
 ): Route<H> {
   return inItsLanguage<H>(async (...args) => {
     const params = paramsOf(args);
     const req = requestOf(args);
-    return runIn(await findCompanyOf(params), req, params, rules, async () => {
+    const companyId = await findCompanyOf(params, req);
+    if ((STAYS.get(req) ?? companyId) !== companyId) return notFound();
+    return runIn(companyId, req, params, rules, async () => {
       const isSample = await isSampleProject(params.id);
       if (isSample && !mayTryInSample(req.method, req.nextUrl.pathname)) {
         return json({ success: false, error: NOT_IN_SAMPLE }, 409);
@@ -330,7 +339,7 @@ const isSampleProject = async (submitId: unknown): Promise<boolean> =>
  * Only whose project it is, nothing about it. An unknown id counts as one of
  * the operator, where the route does not find it either and says so.
  */
-const companyOfProject = (submitId: unknown): Promise<string> =>
+export const companyOfProject = (submitId: unknown): Promise<string> =>
   ownerOf(Submit, submitId);
 
 /** For `access-requests/[requestId]`: a request belongs to its project. */
@@ -363,10 +372,44 @@ export function companyRoute<H extends Handler>(
   });
 }
 
+/**
+ * The assistant: what is said about a project (`?submitId=`) belongs to its
+ * company, with everything it costs, whatever company the tab is in. The
+ * general conversation belongs to the company the person works in.
+ */
+export function assistantRoute<H extends Handler>(
+  handler: H,
+  rules: RouteRules = {}
+): Route<H> {
+  const aboutProject = projectRoute(handler, rules, (_params, req) =>
+    companyOfProject(req.nextUrl.searchParams.get("submitId"))
+  );
+  const elsewhere = companyRoute(handler, rules);
+  return (...args) =>
+    requestOf(args).nextUrl.searchParams.has("submitId")
+      ? aboutProject(...args)
+      : elsewhere(...args);
+}
+
+/** Requests made by our own code while it answers another one. */
+const STAYS = new WeakMap<object, string>();
+
+/**
+ * For a route that is called from within another one (the tools of the
+ * assistant): it stays in the company of the frame instead of asking the tab
+ * again, and finds no project of another one. Rights are checked as always.
+ */
+export function stayHere(req: NextRequest): NextRequest {
+  STAYS.set(req, currentCompanyId());
+  return req;
+}
+
 /** Which company this request is about; see `chooseCompany`. */
 export async function companyOfPerson(
   req: NextRequest
 ): Promise<CompanyChoice & { isMember?: boolean }> {
+  const here = STAYS.get(req);
+  if (here) return { companyId: here, byAddress: isAtOwnAddress() };
   const { userId } = getAuth(req);
   const [addressCompanyId, companies] = await Promise.all([
     companyOfHost(req.headers.get("host")),

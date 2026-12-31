@@ -23,7 +23,8 @@ const DATABASE_TIMEOUT_MS = 3000;
 
 const ALLOWED: RateLimitDecision = { allowed: true, retryAfterSeconds: 0 };
 
-const countInMongo: CountHit = async (id, expiresAt) => {
+/** The counters all limits share, also those of the assistants. */
+export const countInMongo: CountHit = async (id, expiresAt) => {
   // Each company has its own limits: requests for one never block another.
   const _id = ownDocumentId(id);
   // Loaded here because the module throws without a configured database, and

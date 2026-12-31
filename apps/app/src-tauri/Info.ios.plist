@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>de</string>
+  <key>CFBundleDisplayName</key>
+  <string>Synergie</string>
+  <key>UIUserInterfaceStyle</key>
+  <string>Light</string>
+  <key>NSCameraUsageDescription</key>
+  <string>Damit Sie Fotos von der Baustelle direkt zum Projekt geben können.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Damit Videos von der Baustelle auch Ton haben.</string>
+  <key>NSPhotoLibraryAddUsageDescription</key>
+  <string>Damit Sie Fotos aus einem Projekt in Ihrer Mediathek sichern können.</string>
+</dict>
+</plist>

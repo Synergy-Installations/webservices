@@ -14,6 +14,7 @@ import { isFeatureKey } from "../platform/features";
 import { isFeatureOn } from "../platform/featureStore";
 import { PerCompany } from "../platform/perCompany";
 import { isOperatorId, OPERATOR_ID } from "../platform/tenant";
+import { PLAN_HINT_FOR_OTHERS } from "./planHint";
 import type { PlanLimits } from "./plans";
 import { connect, knownPlan } from "./planStore";
 import { GIGABYTE, type Room, ROOMS, roomText } from "./rooms";
@@ -127,6 +128,6 @@ export async function requireRoom(
   }
   return {
     room,
-    message: `Damit wäre die Grenze Ihres Pakets überschritten (${allowed(room, most)}). Ändern kann das ein Administrator unter „Einstellungen“ → „Abo“.`,
+    message: `Damit wäre die Grenze Ihres Pakets überschritten (${allowed(room, most)}). ${PLAN_HINT_FOR_OTHERS}`,
   };
 }

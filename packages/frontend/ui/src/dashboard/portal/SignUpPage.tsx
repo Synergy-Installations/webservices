@@ -15,6 +15,7 @@ import {
   type SignUpStep,
 } from "@com.synergy/frontend-backend-dashboard/portal/signUpRules";
 import { useRouter } from "@com.synergy/frontend-shared-internationalization/routing";
+import { useIsApp } from "../billing/inApp";
 import { PricingLink } from "../billing/PricingLink";
 import SubscriptionSection from "../billing/SubscriptionSection";
 import { openCompany } from "../companies/openCompany";
@@ -41,8 +42,10 @@ export const SignUpPage = () => {
   const { me } = useAccess();
   const { isOn, isLoading } = useFeatures();
   const asked = useSearchParams()?.get("schritt");
+  const isApp = useIsApp();
+  // The apps may not lead to anything one can buy.
   const steps = SIGN_UP_STEPS.filter(
-    ({ key }) => key !== "plan" || isOn("subscriptions")
+    ({ key }) => key !== "plan" || (isOn("subscriptions") && !isApp)
   );
   const step = steps.find(({ key }) => key === asked) ?? steps[0];
 

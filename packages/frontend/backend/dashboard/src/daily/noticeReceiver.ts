@@ -27,6 +27,8 @@ interface News {
    * Montageteam sees its appointments in the calendar. They get no name.
    */
   outside?: readonly string[];
+  /** Montagetermine: push/bookingNotices.ts tells the phones, and exactly. */
+  withoutPhones?: true;
 }
 
 const membersOfSubmit = async (
@@ -142,6 +144,7 @@ async function bookingNews(
     outside: crew
       .map(({ userId }) => userId)
       .filter((userId) => !office.includes(userId)),
+    withoutPhones: true,
   };
 }
 
@@ -228,11 +231,14 @@ export async function receiveNotice(event: PlatformEvent): Promise<void> {
   // Nobody is told what they did themselves.
   const others = (people: readonly string[]) =>
     people.filter((userId) => userId !== event.byUserId);
+  const { withoutPhones } = news;
   await announce({
+    withoutPhones,
     notices: [{ ...news.notice, submitId: event.submitId }],
     to: others(news.to),
   });
   await announce({
+    withoutPhones,
     notices: [{ ...news.notice, submitId: null }],
     to: others(news.outside ?? []),
   });

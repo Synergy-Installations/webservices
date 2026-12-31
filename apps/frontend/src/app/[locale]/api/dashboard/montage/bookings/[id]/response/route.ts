@@ -84,6 +84,7 @@ async function handlePost(
     const mails = await sendBookingMails(params.id, {
       kind: "declined",
       declined: { teamId, reason },
+      byUserId: ctx.userId,
       notes: [
         substitutes.length
           ? `An diesen Tagen frei: ${substitutes

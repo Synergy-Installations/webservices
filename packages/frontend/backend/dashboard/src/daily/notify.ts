@@ -2,7 +2,8 @@
  * The one door for everything people are told: it puts the notice behind
  * their bell and says who gets a mail now, as each of them wants it. While
  * „Mitteilungen“ is switched off nothing changes: everybody gets their mail
- * as always. Server only.
+ * as always, and with „Mitteilungen aufs Handy“ their phone tells them.
+ * Server only.
  */
 import { Types } from "mongoose";
 import { loadSetup } from "../builder/setupStore";
@@ -24,6 +25,8 @@ export interface Tell {
   to: readonly string[];
   /** Mostly one; all of the same occasion. */
   notices: readonly NoticeText[];
+  /** Their phones hear about it another way (`tellPhones`). */
+  withoutPhones?: boolean;
   now?: Date;
 }
 
@@ -68,6 +71,56 @@ async function store(
   });
 }
 
+/** Hands them to the phones of these people, all at once. Never throws. */
+async function toPhones(
+  people: ReadonlyMap<string, readonly NoticeText[]>
+): Promise<void> {
+  await Promise.all(
+    Array.from(people, ([userId, notices]) =>
+      deliver("app", {
+        userId,
+        // Names stay in the dashboard: the screen may be locked.
+        notices: notices.map((notice) => ({ ...notice, projectName: null })),
+      })
+    )
+  );
+}
+
+/**
+ * Only for the phones, for what has its mails and its people of its own: the
+ * Montagetermine. Everybody's settings count here, too. Never throws.
+ */
+export async function tellPhones({
+  to,
+  notices,
+  now = new Date(),
+}: Tell): Promise<void> {
+  const people = Array.from(new Set(to));
+  if (!people.length || !notices.length || areMailsOff()) return;
+  try {
+    if (!(await isFeatureOn("notificationCenter"))) {
+      return await toPhones(new Map(people.map((id) => [id, notices])));
+    }
+    const [settings, standards, digest] = await Promise.all([
+      settingsOf(people),
+      loadSetup("notices"),
+      digestTime(),
+    ]);
+    const wanted = people.map((id): [string, NoticeText[]] => [
+      id,
+      notices.filter(({ occasion, submitId }) => {
+        const own = settings.get(id)!;
+        const choice = choiceFor(occasion, standards, own);
+        return routeNotice({ choice, settings: own, submitId, digest, now })
+          .app;
+      }),
+    ]);
+    await toPhones(new Map(wanted.filter(([, own]) => own.length)));
+  } catch (error) {
+    console.error("PHONES_NOT_TOLD", notices[0].occasion, error);
+  }
+}
+
 /**
  * For mails the program always sent. Returns to whom the caller sends it
  * now; the others wanted it otherwise. Never throws: if something is wrong
@@ -76,6 +129,7 @@ async function store(
 export async function tell({
   to,
   notices,
+  withoutPhones = false,
   now = new Date(),
 }: Tell): Promise<Set<string>> {
   const people = Array.from(new Set(to));
@@ -85,14 +139,19 @@ export async function tell({
   // In the sample project nothing happened that anybody has to know.
   if (areMailsOff()) return new Set();
   try {
-    if (!(await isFeatureOn("notificationCenter"))) return everybody;
-    const [settings, standards, digest, names] = await Promise.all([
+    if (!(await isFeatureOn("notificationCenter"))) {
+      if (!withoutPhones) {
+        await toPhones(new Map(people.map((id) => [id, notices])));
+      }
+      return everybody;
+    }
+    const [settings, standards, digest] = await Promise.all([
       settingsOf(people),
       loadSetup("notices"),
       digestTime(),
-      projectNames(notices.flatMap(({ submitId }) => submitId ?? [])),
     ]);
     const mailNow = new Set<string>();
+    const forPhones = new Map<string, NoticeText[]>();
     for (const userId of people) {
       const own = settings.get(userId)!;
       const forApp: NoticeText[] = [];
@@ -108,16 +167,9 @@ export async function tell({
         if (route.app) forApp.push(notice);
         await store(userId, notice, route, now);
       }
-      if (forApp.length) {
-        await deliver("app", {
-          userId,
-          notices: forApp.map((notice) => ({
-            ...notice,
-            projectName: names.get(notice.submitId ?? "") ?? null,
-          })),
-        });
-      }
+      if (forApp.length && !withoutPhones) forPhones.set(userId, forApp);
     }
+    await toPhones(forPhones);
     return mailNow;
   } catch (error) {
     console.error("NOTICES_NOT_TOLD", first.occasion, error);

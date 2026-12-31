@@ -19,6 +19,8 @@ import Script from "next/script";
 import { getLocale } from "next-intl/server";
 import atCookieMessages from "@com.synergy/frontend-shared-internationalization/messages/at-AT.json";
 import enCookieMessages from "@com.synergy/frontend-shared-internationalization/messages/en.json";
+import AppGuard from "@com.synergy/frontend-ui/app/AppGuard";
+import OnWebsite from "@com.synergy/frontend-ui/app/OnWebsite";
 
 export function generateMetadata(): Metadata {
   const company = companyOfPage();
@@ -124,6 +126,7 @@ export default async function RootLayout({
         <html lang={locale} className="scroll-smooth">
           <body className="relative">
             {children}
+            <AppGuard />
             <Script id="ld-json" type="application/ld+json">
               {JSON.stringify({
                 "@context": "https://schema.org",
@@ -314,17 +317,19 @@ export default async function RootLayout({
               })}
             </Script>
           </body>
-          <CookieBanner
-            theme={{
-              "banner.footer": "bg-synergy-light-blue/10",
-              "banner.footer.reject-button": "rounded-lg",
-              "banner.footer.customize-button": "rounded-lg",
-              "banner.footer.accept-button":
-                "text-white rounded-lg !shadow-none bg-gradient-to-t from-synergy-light-blue via-synergy-light-blue/70 to-synergy-light-blue hover:from-synergy-light-blue hover:to-synergy-light-blue",
-            }}
-          />
-          <ConsentManagerDialog />
-          <GatedGoogleTag />
+          <OnWebsite>
+            <CookieBanner
+              theme={{
+                "banner.footer": "bg-synergy-light-blue/10",
+                "banner.footer.reject-button": "rounded-lg",
+                "banner.footer.customize-button": "rounded-lg",
+                "banner.footer.accept-button":
+                  "text-white rounded-lg !shadow-none bg-gradient-to-t from-synergy-light-blue via-synergy-light-blue/70 to-synergy-light-blue hover:from-synergy-light-blue hover:to-synergy-light-blue",
+              }}
+            />
+            <ConsentManagerDialog />
+            <GatedGoogleTag />
+          </OnWebsite>
         </html>
       </ClerkProvider>
     </ConsentManagerProvider>

@@ -52,7 +52,7 @@ export const ACCESS_RIGHT_LABELS: Record<KnownAccessRight, string> = {
   "all:status": "Anfrage-Status ändern",
   "submit:*": "Projekte anlegen",
   "offer:*": "Angebote und Preise",
-  "offer:release": "Angebote und Unterlagen freigeben",
+  "offer:release": "Angebote, Rechnungen und Unterlagen freigeben",
 };
 
 export interface AccessContext {

@@ -119,7 +119,8 @@ export async function openOffers(
 const NO_RIGHT: Record<OfferRight, string> = {
   read: "Zum Ansehen fehlt das Recht „Angebote und Preise“.",
   write: "Zum Ändern fehlt das Recht „Angebote und Preise“.",
-  release: "Zum Freigeben fehlt das Recht „Angebote und Unterlagen freigeben“.",
+  release:
+    "Zum Freigeben fehlt das Recht „Angebote, Rechnungen und Unterlagen freigeben“.",
 };
 
 /** Like `openOffers`, but only for the office with this right. */

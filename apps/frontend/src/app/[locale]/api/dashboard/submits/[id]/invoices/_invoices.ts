@@ -39,7 +39,7 @@ const RIGHTS: Record<
   release: {
     has: canRelease,
     missing:
-      "Zum Freigeben fehlt das Recht „Angebote und Unterlagen freigeben“.",
+      "Zum Freigeben fehlt das Recht „Angebote, Rechnungen und Unterlagen freigeben“.",
   },
 };
 

@@ -9,6 +9,7 @@ import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/us
 import { usePageTitle } from "../shared/page/usePageTitle";
 import { buttonClasses, linkClasses } from "../shared/page/classes";
 import {
+  auditAuthor,
   auditEntryHref,
   AuditEntryView,
   AuditRefs,
@@ -17,7 +18,6 @@ import {
   entityChoices,
   FIELD_LABELS,
   formatAuditDate,
-  personName,
 } from "./auditDisplay";
 import { useT } from "../shared/language/useT";
 import { apiPath } from "@com.synergy/frontend-backend-dashboard/language/languages";
@@ -214,7 +214,7 @@ export const AuditLogList = () => {
                 </p>
                 <p className="text-xs text-gray-500">
                   {formatAuditDate(entry.createdAt)} ·{" "}
-                  {personName(entry.actor?.dbUserId, refs, t)}
+                  {auditAuthor(entry, refs, t)}
                 </p>
               </div>
               <table className="mt-2 w-full text-left text-sm [&_td]:[overflow-wrap:anywhere]">
@@ -270,7 +270,7 @@ export const AuditLogList = () => {
 function Page({ children }: { children: React.ReactNode }) {
   const t = useT();
   return (
-    <div className="mx-auto mt-16 flex max-w-5xl flex-col gap-4 p-4">
+    <div className="mx-auto mt-16 flex max-w-5xl flex-col gap-4 p-4 pb-24">
       <div className="flex items-center gap-2">
         <History className="h-6 w-6 text-gray-500" aria-hidden="true" />
         <h1 className="text-2xl font-bold">{t("Änderungsprotokoll")}</h1>

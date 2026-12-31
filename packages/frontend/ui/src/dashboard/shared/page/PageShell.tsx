@@ -25,8 +25,9 @@ export const PageShell = ({
   usePageTitle(title);
   return (
     <div className="min-h-screen bg-gray-50 pt-14">
+      {/* Room at the end for the button of the assistant. */}
       <main
-        className={`mx-auto w-full break-words px-4 py-5 sm:px-6 sm:py-6 ${
+        className={`mx-auto w-full break-words px-4 pb-24 pt-5 sm:px-6 sm:pt-6 ${
           isWide ? "max-w-7xl" : "max-w-5xl"
         }`}
       >

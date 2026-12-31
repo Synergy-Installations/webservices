@@ -18,6 +18,7 @@ import {
   openForms,
   recordForm,
   toDetails,
+  withKnownPeople,
 } from "../_questionnaires";
 import { failed, notFound, readJsonBody } from "../_submitWrite";
 import { refuse } from "../settings/_settings";
@@ -37,7 +38,10 @@ async function handleGet(req: NextRequest) {
   }
 }
 
-/** A new one: { name, starter? } or a copy: { name, copyOf }. */
+/**
+ * A new one: { name, starter? }, a copy: { name, copyOf }, or with content the
+ * assistant prepared: { name, draft }.
+ */
 async function handlePost(req: NextRequest) {
   const gate = await openForms(req);
   if ("error" in gate) return gate.error;
@@ -46,6 +50,7 @@ async function handlePost(req: NextRequest) {
       name?: unknown;
       starter?: unknown;
       copyOf?: unknown;
+      draft?: unknown;
     } | null;
     const name = parseFormName(body?.name);
     if ("error" in name) return refuse({ name: name.error });
@@ -60,7 +65,11 @@ async function handlePost(req: NextRequest) {
       name: name.value,
       definition: original
         ? readDefinition(original.draft)
-        : starterDefinition(isStarterKey(body?.starter) ? body.starter : null),
+        : body?.draft
+          ? await withKnownPeople(readDefinition(body.draft))
+          : starterDefinition(
+              isStarterKey(body?.starter) ? body.starter : null
+            ),
       websites: original?.websites ?? websites,
     });
     await recordForm(gate.ctx, form, "create", [

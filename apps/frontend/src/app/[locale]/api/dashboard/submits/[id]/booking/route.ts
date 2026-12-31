@@ -172,7 +172,10 @@ async function handlePost(
       ? await rescheduleSubmit(input)
       : await scheduleSubmit(input);
     await emitPlaced(result, { submitId: params.id, byUserId: ctx.dbUserId });
-    return booked(result.bookingId, await sendPlacedMails(result));
+    return booked(
+      result.bookingId,
+      await sendPlacedMails(result, { byUserId: ctx.userId })
+    );
   } catch (error) {
     return bookingFailed(error);
   }

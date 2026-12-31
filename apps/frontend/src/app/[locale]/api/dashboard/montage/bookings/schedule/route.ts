@@ -29,7 +29,10 @@ async function handlePost(req: NextRequest) {
       submitId: plan.submitId,
       byUserId: gate.ctx.dbUserId,
     });
-    return booked(result.bookingId, await sendPlacedMails(result));
+    return booked(
+      result.bookingId,
+      await sendPlacedMails(result, { byUserId: gate.ctx.userId })
+    );
   } catch (error) {
     return bookingFailed(error);
   }

@@ -9,6 +9,9 @@ import { collectionsOfCompanies } from "../../utils/companyPlugin";
  * everyone; the code that reads them has to look after the rights itself.
  */
 const EVERYONE = [
+  // Of an account: which phone it uses, and signing in to the app.
+  "AppDevice",
+  "AppLoginCode",
   "BillingEvent",
   "Company",
   "Coupon",

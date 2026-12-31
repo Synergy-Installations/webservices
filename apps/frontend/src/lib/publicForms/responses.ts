@@ -64,6 +64,7 @@ const TOO_MANY: Record<FormRoute, Texts> = {
   "funnel-user": NOT_NOW,
   "pv-request": NOT_NOW,
   "adviser-request": NOT_NOW,
+  "assistant-request": NOT_NOW,
   // The questionnaire is already stored when its appointment is booked.
   "montage-booking": {
     de: "Ihre Anfrage ist gespeichert. Den Termin konnten wir gerade nicht buchen, wir melden uns bei Ihnen.",
@@ -71,6 +72,11 @@ const TOO_MANY: Record<FormRoute, Texts> = {
   },
   "upload-url": TOO_MANY_FILES,
   "form-upload": TOO_MANY_FILES,
+  "app-login": {
+    de: "Das waren gerade zu viele Versuche. Bitte versuchen Sie es in einer Stunde noch einmal.",
+    en: "Too many attempts. Please try again in an hour.",
+  },
+  "app-device": NOT_NOW,
   "funnel-extract": {
     de: "Die KI-Auswertung ist gerade ausgelastet. Bitte versuchen Sie es später noch einmal oder füllen Sie die Felder selbst aus.",
     en: "The AI analysis is busy right now. Please try again later or fill in the fields yourself.",

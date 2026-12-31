@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { AUDIT_ENTITY_TYPES } from "@com.synergy/frontend-backend-dashboard/audit";
 import {
+  auditAuthor,
   auditEntryHref,
   AuditEntryView,
   AuditRefs,
@@ -48,6 +49,16 @@ describe("personName", () => {
     expect(personName(UNKNOWN, refs)).toBe("Gelöschtes Konto (…f60719)");
     expect(personName("auth:user_old", refs)).toBe("Konto user_old");
     expect(personName(null, refs)).toBe("Unbekannt");
+  });
+});
+
+describe("auditAuthor", () => {
+  it("says when somebody confirmed a card of the assistant", () => {
+    const entry = { actor: { userId: "a", dbUserId: USER } } as AuditEntryView;
+    expect(auditAuthor(entry, refs)).toBe("Maria Muster");
+    expect(auditAuthor({ ...entry, via: "assistant" }, refs)).toBe(
+      "Maria Muster, über den Assistenten"
+    );
   });
 });
 

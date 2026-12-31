@@ -161,6 +161,19 @@ einer Überschrift wird groß geschrieben („Outgoing invoices“).
 | Kürzel                    | short name                | in der Adresse einer Firma                                   |
 | Auftragsverarbeitung      | data processing agreement |                                                              |
 
+## Assistent
+
+| Deutsch           | Englisch        | Anmerkung                                       |
+| ----------------- | --------------- | ----------------------------------------------- |
+| Assistent         | assistant       |                                                 |
+| Karte             | card            | was der Assistent vorschlägt                    |
+| ausführen         | confirm         | Knopf auf der Karte, „run“ nie                  |
+| verwerfen         | discard         |                                                 |
+| einsortieren      | sort            | neue Dateien an ihren Ort legen                 |
+| Betroffen ist …   | This affects …  | zweiter Satz auf Karten, die mehr Gewicht haben |
+| Rückgängig geht … | … can be undone | dritter Satz; „This cannot be undone.“          |
+| verschickt        | sent            |                                                 |
+
 ## Österreichische Namen
 
 Sie bleiben, weil sie so auf Papieren und bei Behörden stehen. Beim ersten Mal

@@ -9,6 +9,7 @@
  */
 import { randomBytes } from "node:crypto";
 import { companyLimits } from "../billing/limits";
+import { PLAN_HINT } from "../billing/planHint";
 import CompanyModel, {
   type CompanyDomain,
   type CompanyInterface,
@@ -75,8 +76,7 @@ const DOMAIN_ERRORS = {
     "Diese Adresse gehört schon zu einem anderen Bereich. Wenn sie Ihnen gehört, schreiben Sie bitte SYNERGIE.",
   ALREADY: "Diese Adresse steht schon in Ihrer Liste.",
   TOO_MANY: `Mehr als ${MAX_DOMAINS} eigene Adressen sind nicht möglich.`,
-  NOT_IN_PLAN:
-    "Eigene Adressen sind in Ihrem Paket nicht enthalten. Ändern können Sie das unter „Einstellungen“ → „Abo“.",
+  NOT_IN_PLAN: `Eigene Adressen sind in Ihrem Paket nicht enthalten. ${PLAN_HINT}`,
   NO_DASHBOARD:
     "Das Dashboard unter eigener Adresse ist noch nicht freigeschaltet. Bitte schreiben Sie SYNERGIE.",
   NO_PURPOSE: "Bitte mindestens eines auswählen: Fragebögen oder Dashboard.",

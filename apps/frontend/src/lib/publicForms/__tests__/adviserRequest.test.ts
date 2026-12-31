@@ -1,14 +1,14 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { sendMail, checkRateLimit, createSubmit, loadFeatures } = vi.hoisted(
-  () => ({
+const { sendMail, checkRateLimit, createSubmit, loadFeatures, noteFailure } =
+  vi.hoisted(() => ({
+    noteFailure: vi.fn(),
     loadFeatures: vi.fn(),
     sendMail: vi.fn(),
     checkRateLimit: vi.fn(),
     createSubmit: vi.fn(),
-  })
-);
+  }));
 vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
   (await import("../../dashboard/__tests__/operatorRoutes")).operatorRoutes()
 );
@@ -16,6 +16,9 @@ vi.mock("resend", () => ({
   Resend: class {
     emails = { send: sendMail };
   },
+}));
+vi.mock("@com.synergy/frontend-backend-dashboard/closing/noteFailure", () => ({
+  noteFailure,
 }));
 vi.mock("@com.synergy/frontend-backend-dashboard/rateLimit", () => ({
   checkRateLimit,
@@ -81,6 +84,7 @@ const ON = {
 };
 
 beforeEach(() => {
+  noteFailure.mockReset().mockResolvedValue(undefined);
   loadFeatures.mockReset().mockResolvedValue(resolveFeatures(ON));
   sendMail.mockReset().mockResolvedValue({ data: { id: "1" }, error: null });
   checkRateLimit
@@ -117,6 +121,17 @@ describe("energieberater/anfrage", () => {
     expect(mailTo("office@synergie.cc").text).toContain(TYPED);
     expect(mailTo(VISITOR).subject).toBe("Your enquiry to SYNERGIE");
     expect(JSON.stringify(mailTo(VISITOR))).not.toContain(TYPED);
+  });
+
+  it("keeps the Anfrage and notes it when an e-mail does not go out", async () => {
+    sendMail.mockResolvedValue({ data: null, error: { message: "down" } });
+    expect((await request()).status).toBe(201);
+    expect(noteFailure).toHaveBeenCalledTimes(2);
+    expect(noteFailure).toHaveBeenCalledWith(
+      "formMail",
+      expect.any(Error),
+      "65a1b2c3d4e5f60718293a4b"
+    );
   });
 
   it("is not there while the Berater or the product is switched off", async () => {

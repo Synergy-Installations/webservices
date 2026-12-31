@@ -3,6 +3,7 @@
  * page shows as well stands in pages/, once.
  */
 import type { Catalogue } from "../translate";
+import assistant from "./server/assistant.json";
 import billing from "./server/billing.json";
 import builder from "./server/builder.json";
 import calendar from "./server/calendar.json";
@@ -20,6 +21,7 @@ import shared from "./server/shared.json";
 import steps from "./server/steps.json";
 
 export const serverTexts: Catalogue = {
+  ...assistant,
   ...billing,
   ...builder,
   ...calendar,

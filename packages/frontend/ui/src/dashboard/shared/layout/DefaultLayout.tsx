@@ -16,6 +16,8 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import { notePage } from "@com.synergy/frontend-backend-dashboard/platform/lastProblem";
 import dynamic from "next/dynamic";
+import AppBridge from "../../../app/AppBridge";
+import { AssistantProvider } from "../../assistant/AssistantProvider";
 import {
   CompanyAccountNeeded,
   CompanyStateNotice,
@@ -25,6 +27,7 @@ import {
 } from "../../companies/CompanyNotice";
 import { CompanySwitcher } from "../../companies/CompanySwitcher";
 import { HeaderBrand, type HeaderCompany } from "../../companies/HeaderBrand";
+import { LinkedCompany } from "../../companies/LinkedCompany";
 import { SupportBanner } from "../../companies/SupportBanner";
 import { useCompanyLook } from "../../companies/useCompanyLook";
 import { useIsAtOperator } from "../../companies/useCompanyName";
@@ -390,12 +393,16 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
         </div>
       </aside>
 
-      <div
-        ref={content}
-        className={isHelping ? "pt-[var(--notice-height)]" : "contents"}
-      >
-        {props.children}
-      </div>
+      <AssistantProvider>
+        <div
+          ref={content}
+          className={isHelping ? "pt-[var(--notice-height)]" : "contents"}
+        >
+          {props.children}
+        </div>
+      </AssistantProvider>
+      <AppBridge />
+      <LinkedCompany />
       <CompanyStateNotice />
       {hasFailed && !isFetching && (
         <div

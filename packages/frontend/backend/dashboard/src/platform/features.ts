@@ -6,7 +6,10 @@
  * Ask on the server with `isFeatureOn` / `featureConfig` (featureStore.ts)
  * or `requireFeature` (routes), in the dashboard with `useFeatures`.
  */
+import { asWritten, type Translate } from "../language/translate";
 import { isObject, readNumber } from "./inputs";
+import { APP_FEATURES } from "./features/app";
+import { ASSISTANT_FEATURES } from "./features/assistant";
 import {
   audienceName,
   audienceOf,
@@ -46,6 +49,8 @@ const FEATURES = {
   ...CLOSING_FEATURES,
   ...DAILY_FEATURES,
   ...WEBSITE_FEATURES,
+  ...ASSISTANT_FEATURES,
+  ...APP_FEATURES,
   ...FORM_FEATURES,
   ...PORTAL_FEATURES,
   ...BUILDER_FEATURES,
@@ -71,6 +76,12 @@ export const FEATURE_GROUPS = [
   { key: "closing", name: "Abschluss", features: keysOf(CLOSING_FEATURES) },
   { key: "daily", name: "Alltag", features: keysOf(DAILY_FEATURES) },
   { key: "website", name: "Website", features: keysOf(WEBSITE_FEATURES) },
+  {
+    key: "assistant",
+    name: "Assistent",
+    features: keysOf(ASSISTANT_FEATURES),
+  },
+  { key: "app", name: "App", features: keysOf(APP_FEATURES) },
   { key: "forms", name: "Fragebögen", features: keysOf(FORM_FEATURES) },
   {
     key: "portal",
@@ -440,7 +451,8 @@ export function featureChanges(
   before: FeatureStates,
   values: Partial<Record<FeatureKey, StoredFeature>>,
   /** Of the company, for their names. */
-  ownRoles: readonly { id: string; name: string }[] = []
+  ownRoles: readonly { id: string; name: string }[] = [],
+  t: Translate = asWritten
 ): { changed: FeatureKey[]; changes: NamedChange[] } {
   const changed: FeatureKey[] = [];
   const changes: NamedChange[] = [];
@@ -470,7 +482,7 @@ export function featureChanges(
       next.hiddenFor,
     ].map((roles) =>
       roles?.length
-        ? roles.map((role) => audienceName(role, ownRoles)).join(", ")
+        ? roles.map((role) => t(audienceName(role, ownRoles))).join(", ")
         : null
     );
     if (

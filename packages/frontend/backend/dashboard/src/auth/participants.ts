@@ -5,7 +5,10 @@
 import { hasAnyRight, MemberAccessShape, STAFF_RIGHTS } from "./access";
 import { toObjectIdString } from "./submitInput";
 
-function readerIds(members: MemberAccessShape[] | null | undefined): string[] {
+/** Members who may read it, by Mongo user id. */
+export function readerIds(
+  members: MemberAccessShape[] | null | undefined
+): string[] {
   const ids: string[] = [];
   for (const member of members ?? []) {
     const id = toObjectIdString(member.userUid);

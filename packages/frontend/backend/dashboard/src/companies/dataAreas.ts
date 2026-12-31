@@ -19,6 +19,8 @@ import AccessRequest from "../db/models/accessRequest";
 import AiUsage from "../db/models/aiUsage";
 import Article from "../db/models/article";
 import Asset from "../db/models/asset";
+import AssistantChat from "../db/models/assistantChat";
+import AssistantUpload from "../db/models/assistantUpload";
 import AuditLog from "../db/models/auditLog";
 import AutomationRun from "../db/models/automationRun";
 import BillOfMaterials from "../db/models/billOfMaterials";
@@ -1215,6 +1217,22 @@ export const DATA_AREAS: readonly DataArea[] = [
     name: "Mitteilungen",
     export: {
       not: "Nur Hinweise an einzelne Personen auf etwas, das anderswo steht.",
+    },
+    end: "delete",
+  },
+  {
+    models: [AssistantChat],
+    name: "Gespräche mit dem Assistenten",
+    export: {
+      not: "Gehören der einzelnen Person und verschwinden nach 30 Tagen. Was daraus wurde, steht in den Projekten.",
+    },
+    end: "delete",
+  },
+  {
+    models: [AssistantUpload],
+    name: "Dateien beim Assistenten, noch nicht abgelegt",
+    export: {
+      not: "Sieht nur, wer sie hochgeladen hat, bis sie im Projekt liegen.",
     },
     end: "delete",
   },

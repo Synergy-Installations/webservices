@@ -242,8 +242,9 @@ async function answer(req: NextRequest, event: NextFetchEvent) {
 
 export const config = {
   matcher: [
-    // Exclude sitemap.xml from middleware to prevent locale redirect
-    "/((?!_next|sitemap\\.xml|robots\\.txt|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    // Exclude sitemap.xml from middleware to prevent locale redirect, and
+    // .well-known: phones ask there whether links may open in the app.
+    "/((?!_next|\\.well-known/|sitemap\\.xml|robots\\.txt|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     // Always run for API routes
     "/(api|trpc)(.*)",
   ],

@@ -30,6 +30,8 @@ export interface AuditEntryView {
   action: string;
   /** Name kept with the entry, e.g. the title of a deleted step. */
   label?: string | null;
+  /** Confirmed on a card of the assistant. */
+  via?: "assistant";
   changes: AuditChangeView[];
   createdAt: string;
   expiresAt: string | null;
@@ -307,6 +309,16 @@ export function describeEntry(
     ? `${entity} „${entry.label}“ ${verb}`
     : `${entity} ${verb}`;
 }
+
+/** Who did it: „Anna Muster, über den Assistenten“ */
+export const auditAuthor = (
+  entry: AuditEntryView,
+  refs: AuditRefs,
+  t: Translate = asWritten
+): string => {
+  const name = personName(entry.actor?.dbUserId, refs, t);
+  return entry.via === "assistant" ? t(`${name}, über den Assistenten`) : name;
+};
 
 const DATE_FORMAT = new Intl.DateTimeFormat("de-AT", {
   dateStyle: "medium",

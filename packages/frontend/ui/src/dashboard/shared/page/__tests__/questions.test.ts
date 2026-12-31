@@ -23,6 +23,10 @@ describe("questions and windows of the dashboard", () => {
   // A dialog of its own forgets the keyboard: use <ModalDialog>.
   it("open windows with the shared part", () => {
     expect(filesWith(/<dialog\b/)).toEqual(["shared/page/ModalDialog.tsx"]);
-    expect(filesWith(/fixed inset-0|aria-modal|role="dialog"/)).toEqual([]);
+    expect(filesWith(/fixed inset-0|aria-modal|role="dialog"/)).toEqual([
+      // No window over the page but a part of it: closed, it keeps what was
+      // typed, and next to it the page stays usable.
+      "assistant/AssistantProvider.tsx",
+    ]);
   });
 });

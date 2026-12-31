@@ -24,6 +24,7 @@ const WRAPPERS = [
   "publicRoute",
   "formRoute",
   "operatorRoute",
+  "assistantRoute",
   "withoutCompany",
 ];
 const METHODS = "GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS";
@@ -131,12 +132,40 @@ describe("routes", () => {
     ).toBeGreaterThan(0);
   });
 
+  it("conversations with the assistant belong to one company", () => {
+    const own = [
+      "DELETE dashboard/assistant",
+      "DELETE dashboard/assistant/files",
+      "GET dashboard/assistant",
+      "GET dashboard/assistant/files",
+      "GET dashboard/assistant/status",
+      "PATCH dashboard/assistant/files",
+      "POST dashboard/assistant",
+      "POST dashboard/assistant/decision",
+      "POST dashboard/assistant/files",
+      "POST dashboard/assistant/stop",
+    ];
+    expect(routesWith(({ wrapper }) => wrapper === "assistantRoute")).toEqual(
+      own
+    );
+    expect(
+      routesWith(({ route }) => route.startsWith("dashboard/assistant"))
+    ).toEqual(own);
+  });
+
   it("only these work without a login", () => {
     expect(routesWith(({ wrapper }) => wrapper === "publicRoute")).toEqual(
       [
         "GET funnel/montage/availability",
         "GET legal/[textId]",
         "GET sitemap.xml",
+        "GET website-assistent/status",
+        // The app gets its account for a code and its own secret.
+        "POST app/login/token",
+        // After signing out: only takes a phone away, by its secret address.
+        "DELETE app/devices",
+        "POST website-assistent",
+        "POST website-assistent/anfrage",
         // Browsers report what the content policy does not allow.
         "POST content-policy",
         "POST contact/submitForm",
@@ -176,6 +205,8 @@ describe("routes", () => {
     ).toEqual(
       [
         ["[locale]/llms.txt", '"fixedText"'],
+        [".well-known/apple-app-site-association", '"fixedText"'],
+        [".well-known/assetlinks.json", '"fixedText"'],
         ["webflow", '"fixedText"'],
         ["dashboard/users/webhooks", '"webhook"'],
         ["dashboard/billing/webhook", '"webhook"'],
@@ -250,7 +281,10 @@ describe("routes", () => {
       // Who am I, and where can I go?
       "GET dashboard/me",
       "GET dashboard/personal/account",
+      // The app: of their account, not of the company.
+      "POST app/login/code",
       "POST dashboard/company-sign-up",
+      "PUT app/devices",
     ]);
     // What an admin takes along at the end: only reading, asking for all of
     // it at once, wanting everything deleted, and asking SYNERGIE.
@@ -384,6 +418,7 @@ describe("pages", () => {
         "apps/frontend/src/app/[locale]/(landing-page)/energieberater/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/preise/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/pv-konfigurator/page.tsx",
+        "apps/frontend/src/app/[locale]/app-anmeldung/page.tsx",
         ...FORM_PAGES,
       ].sort()
     );

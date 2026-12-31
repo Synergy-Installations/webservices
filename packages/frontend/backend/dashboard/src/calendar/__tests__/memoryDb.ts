@@ -2,7 +2,7 @@
  * A small MongoDB in memory for tests about concurrent bookings: the real
  * models with their real unique indexes, and transactions that see a snapshot,
  * undo everything on an error and run again after a write conflict. Only the
- * calls and operators the calendar uses; anything else throws.
+ * calls and operators the tests use; anything else throws.
  */
 import mongoose, { Model } from "mongoose";
 import { vi } from "vitest";
@@ -104,18 +104,27 @@ const OPERATORS: Record<string, (values: any[], wanted: any) => boolean> = {
           : typeof v === wanted
     ),
   $not: (values, wanted) => !test(values, wanted),
+  $all: (values, list) => list.every((entry: any) => test(values, entry)),
   $elemMatch: (values, wanted) =>
     values.some(
-      (value) => value && !Array.isArray(value) && matches(value, wanted)
+      (v) =>
+        v &&
+        !Array.isArray(v) &&
+        (isOperators(wanted)
+          ? test([v], wanted)
+          : typeof v === "object" && matches(v, wanted))
     ),
   $regex: (values, wanted) =>
     values.some((value) => typeof value === "string" && wanted.test(value)),
 };
 
+/** What a value has to be; `$or` and `$and` join whole filters instead. */
 const isOperators = (value: any) =>
   !!value &&
   Object.getPrototypeOf(value) === Object.prototype &&
-  Object.keys(value).some((key) => key.startsWith("$"));
+  Object.keys(value).some(
+    (key) => key.startsWith("$") && key !== "$or" && key !== "$and"
+  );
 
 function test(values: any[], wanted: any): boolean {
   if (wanted instanceof RegExp) return OPERATORS.$regex(values, wanted);
@@ -147,6 +156,56 @@ export const matches = (doc: Doc, filter: Doc = {}): boolean =>
         : test(valuesAt(doc, key), wanted)
   );
 
+/** Only the fields a query asks for, or all but those it leaves out. */
+function project(doc: Doc, projection: Doc | undefined): Doc {
+  const paths = Object.entries(projection ?? {}).filter(
+    ([, value]) => typeof value === "number" || typeof value === "boolean"
+  );
+  if (!paths.length) return copy(doc);
+  const pick = (value: any, parts: string[]): any => {
+    if (!parts.length || value === undefined) return copy(value);
+    if (Array.isArray(value)) return value.map((entry) => pick(entry, parts));
+    if (!value || typeof value !== "object") return undefined;
+    const next = pick(value[parts[0]], parts.slice(1));
+    return next === undefined ? {} : { [parts[0]]: next };
+  };
+  const merge = (a: any, b: any): any =>
+    Array.isArray(a) && Array.isArray(b)
+      ? a.map((entry, index) => merge(entry, b[index]))
+      : isPlain(a) && isPlain(b)
+        ? Object.fromEntries(
+            Array.from(
+              new Set([...Object.keys(a), ...Object.keys(b)]),
+              (key) => [
+                key,
+                key in a && key in b
+                  ? merge(a[key], b[key])
+                  : (a[key] ?? b[key]),
+              ]
+            )
+          )
+        : a;
+  if (paths.some(([, value]) => value)) {
+    return paths
+      .filter(([, value]) => value)
+      .reduce<Doc>(
+        (result, [path]) => merge(result, pick(doc, path.split("."))),
+        projection?._id === 0 ? {} : { _id: doc._id }
+      );
+  }
+  const rest = copy(doc);
+  for (const [path] of paths) {
+    const parts = path.split(".");
+    const last = parts.pop() as string;
+    const holder = parts.reduce((at, part) => at?.[part], rest);
+    if (holder) delete holder[last];
+  }
+  return rest;
+}
+
+const isPlain = (value: any): boolean =>
+  !!value && Object.getPrototypeOf(value) === Object.prototype;
+
 /** `list.$[entry].field`: only `$set` of a field of the entries that fit. */
 function setInEntries(
   doc: Doc,
@@ -163,7 +222,12 @@ function setInEntries(
   }
 }
 
-function applyUpdate(doc: Doc, update: Doc, arrayFilters: Doc[] = []): Doc {
+function applyUpdate(
+  doc: Doc,
+  update: Doc,
+  arrayFilters: Doc[] = [],
+  filter: Doc = {}
+): Doc {
   const next = copy(doc);
   for (const [operator, fields] of Object.entries(update)) {
     for (const [path, value] of Object.entries(fields as Doc)) {
@@ -171,7 +235,7 @@ function applyUpdate(doc: Doc, update: Doc, arrayFilters: Doc[] = []): Doc {
         setInEntries(next, path, value, arrayFilters);
         continue;
       }
-      const parts = path.split(".");
+      const parts = positions(next, path, filter);
       const last = parts.pop() as string;
       const target = parts.reduce((at, part) => (at[part] ??= {}), next);
       if (operator === "$set") target[last] = copy(value);
@@ -182,12 +246,20 @@ function applyUpdate(doc: Doc, update: Doc, arrayFilters: Doc[] = []): Doc {
         if (known === undefined || plain(value) > plain(known)) {
           target[last] = copy(value);
         }
-      } else if (operator === "$push") {
-        target[last] = [...(target[last] ?? []), ...(value?.$each ?? [value])];
+      } else if (operator === "$push" || operator === "$addToSet") {
+        const added = (value?.$each ?? [value]).map(copy);
+        const known = target[last] ?? [];
+        target[last] = [
+          ...known,
+          ...(operator === "$push"
+            ? added
+            : added.filter(
+                (entry: any) => !known.some((had: any) => equals(had, entry))
+              )),
+        ];
       } else if (operator === "$pull") {
-        // Only conditions on the fields of an entry.
-        target[last] = (target[last] ?? []).filter(
-          (entry: Doc) => !matches(entry, value)
+        target[last] = (target[last] ?? []).filter((entry: any) =>
+          isPlain(value) ? !matches(entry, value) : !equals(entry, value)
         );
       } else if (operator !== "$setOnInsert") {
         throw new Error(`memoryDb: ${operator} is missing`);
@@ -195,6 +267,27 @@ function applyUpdate(doc: Doc, update: Doc, arrayFilters: Doc[] = []): Doc {
     }
   }
   return next;
+}
+
+/** `tasks.$.done`: the entry of the list the filter has found. */
+function positions(doc: Doc, path: string, filter: Doc): string[] {
+  const parts = path.split(".");
+  const at = parts.indexOf("$");
+  if (at < 0) return parts;
+  const list = parts.slice(0, at).join(".");
+  const [entries] = valuesAt(doc, list);
+  const own = Object.entries(filter).flatMap(([key, wanted]) =>
+    key === list && wanted?.$elemMatch
+      ? [wanted.$elemMatch]
+      : key.startsWith(`${list}.`)
+        ? [{ [key.slice(list.length + 1)]: wanted }]
+        : []
+  );
+  const index = (entries as Doc[]).findIndex((entry) =>
+    own.every((condition) => matches(entry, condition))
+  );
+  parts[at] = String(index);
+  return parts;
 }
 
 const isPath = (value: unknown): value is string =>
@@ -389,16 +482,23 @@ export class MemoryDb {
         }
         return 0;
       });
+      found = found.slice(options?.skip ?? 0);
       return options?.limit ? found.slice(0, options.limit) : found;
     };
     const update = (
       entries: [string, Doc][],
       change: Doc,
       session?: Session,
-      arrayFilters?: Doc[]
+      arrayFilters?: Doc[],
+      filter?: Doc
     ) => {
       for (const [id, doc] of entries) {
-        this.write(model, id, applyUpdate(doc, change, arrayFilters), session);
+        this.write(
+          model,
+          id,
+          applyUpdate(doc, change, arrayFilters, filter),
+          session
+        );
       }
       return {
         acknowledged: true,
@@ -430,13 +530,29 @@ export class MemoryDb {
       find: (filter: Doc, options: any) => ({
         toArray: async () => {
           await tick();
-          return find(filter, options).map(([, doc]) => copy(doc));
+          return find(filter, options).map(([, doc]) =>
+            project(doc, options?.projection)
+          );
         },
       }),
+      countDocuments: async (filter: Doc, options: any) => {
+        await tick();
+        return find(filter, options).length;
+      },
+      distinct: async (field: string, filter: Doc, options: any) => {
+        await tick();
+        const values = new Map<unknown, any>();
+        for (const [, doc] of find(filter, options)) {
+          for (const value of valuesAt(doc, field)) {
+            if (!Array.isArray(value)) values.set(plain(value), copy(value));
+          }
+        }
+        return Array.from(values.values());
+      },
       findOne: async (filter: Doc, options: any) => {
         await tick();
         const [first] = find(filter, options);
-        return first ? copy(first[1]) : null;
+        return first ? project(first[1], options?.projection) : null;
       },
       insertOne: async (doc: Doc, options: any) => {
         await tick();
@@ -464,25 +580,17 @@ export class MemoryDb {
           );
         },
       }),
-      countDocuments: async (filter: Doc, options: any) => {
-        await tick();
-        return find(filter, options).length;
-      },
-      distinct: async (path: string, filter: Doc, options: any) => {
-        await tick();
-        const values = find(filter, options)
-          .flatMap(([, doc]) => valuesAt(doc, path))
-          .filter((value) => !Array.isArray(value));
-        return values.filter(
-          (value, index) =>
-            values.findIndex((other) => equals(other, value)) === index
-        );
-      },
       updateOne: async (filter: Doc, change: Doc, options: any) => {
         await tick();
         const [first] = find(filter, options);
         if (!first && options?.upsert) return upsert(filter, change, options);
-        return update(first ? [first] : [], change, options?.session);
+        return update(
+          first ? [first] : [],
+          change,
+          options?.session,
+          options?.arrayFilters,
+          filter
+        );
       },
       updateMany: async (filter: Doc, change: Doc, options: any) => {
         await tick();
@@ -490,7 +598,8 @@ export class MemoryDb {
           find(filter, options),
           change,
           options?.session,
-          options?.arrayFilters
+          options?.arrayFilters,
+          filter
         );
       },
       findOneAndUpdate: async (filter: Doc, change: Doc, options: any) => {
@@ -503,10 +612,22 @@ export class MemoryDb {
             ? copy(this.view(name, options.session).get(String(upsertedId))!)
             : null;
         }
-        update([first], change, options?.session);
+        update(
+          [first],
+          change,
+          options?.session,
+          options?.arrayFilters,
+          filter
+        );
         return options?.returnDocument === "after"
           ? copy(this.view(name, options.session).get(first[0])!)
           : copy(first[1]);
+      },
+      findOneAndDelete: async (filter: Doc, options: any) => {
+        await tick();
+        const [first] = find(filter, options);
+        if (first) this.write(model, first[0], null, options?.session);
+        return first ? copy(first[1]) : null;
       },
       deleteOne: async (filter: Doc, options: any) => {
         await tick();

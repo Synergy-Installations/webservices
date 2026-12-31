@@ -4,6 +4,7 @@
  * there, not here. A test finds collections that are missing.
  */
 import { ADVISER_DELETION } from "../adviser/submitDeletion";
+import { ASSISTANT_DELETION } from "../assistant/submitDeletion";
 import { BUILDER_DELETION } from "../builder/submitDeletion";
 import { CALENDAR_DELETION } from "../calendar/submitDeletion";
 import { CLOSING_DELETION } from "../closing/submitDeletion";
@@ -28,6 +29,7 @@ export const SUBMIT_DELETION_STEPS: readonly DeletionStep[] = [
   ...MESSAGE_DELETION,
   ...CLOSING_DELETION,
   ...ADVISER_DELETION,
+  ...ASSISTANT_DELETION,
   ...BUILDER_DELETION,
   ...PORTAL_DELETION,
   ...DAILY_DELETION,

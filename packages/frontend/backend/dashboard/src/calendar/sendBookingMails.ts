@@ -28,10 +28,12 @@ import { workingGuests } from "../portal/assignmentStore";
 import { isFeatureOn } from "../platform/featureStore";
 import { isEmail } from "../platform/inputs";
 import { TimeLimitError, timeLimit } from "../platform/timeLimit";
+import { pushBooking } from "../push/bookingNotices";
 import {
   extractRequirements,
   labelsForCustomer,
 } from "../scheduling/capabilities";
+import { extractSubmitFields } from "../scheduling/submitFields";
 import {
   BookingMailKind,
   BookingView,
@@ -67,6 +69,8 @@ export interface BookingMailOptions {
   declined?: { teamId: string; reason: string };
   /** For the office, e.g. which teams could come instead. */
   notes?: string[];
+  /** Clerk id of who did it: gets no notification on the own phone. */
+  byUserId?: string;
 }
 
 export interface MailCount {
@@ -84,7 +88,19 @@ interface Mail {
   attachments: MailAttachment[];
 }
 
+/** The mails, and the notifications of the app (push/bookingNotices.ts). */
 export async function sendBookingMails(
+  bookingId: unknown,
+  options: BookingMailOptions
+): Promise<MailCount> {
+  const [count] = await Promise.all([
+    sendMails(bookingId, options),
+    pushBooking(String(bookingId), options),
+  ]);
+  return count;
+}
+
+async function sendMails(
   bookingId: unknown,
   options: BookingMailOptions
 ): Promise<MailCount> {
@@ -133,12 +149,39 @@ async function noteFailed(bookingId: unknown, error: unknown): Promise<void> {
   );
 }
 
+/**
+ * For a preview, before anything is booked: can the customer be reached, and
+ * which of these teams. The office always gets one. Null: no mails go out.
+ */
+export async function bookingMailAudience(
+  submitId: string,
+  teamIds: string[]
+): Promise<{ hasCustomer: boolean; teamIds: string[] } | null> {
+  if (!(await isFeatureOn("bookingMails"))) return null;
+  const submit = await Submit.findById(submitId)
+    .select({ emailAddress: 1, members: 1, data: 1, manual: 1 })
+    .lean<any>();
+  const company = await companyIdentity();
+  const [customers, teams] = await Promise.all([
+    customerAddresses(
+      { email: extractSubmitFields(submit).email },
+      submit,
+      company
+    ),
+    teamAddresses(teamIds, company),
+  ]);
+  return {
+    hasCustomer: customers.size > 0,
+    teamIds: teamIds.filter((id) => !!teams.get(id)?.size),
+  };
+}
+
 /** After planning or moving: which mail it is follows from the bookings. */
 export async function sendPlacedMails(
   { bookingId, previousId }: { bookingId: unknown; previousId?: unknown },
   options: Pick<
     BookingMailOptions,
-    "informCustomer" | "hideAddressFromCustomer"
+    "informCustomer" | "hideAddressFromCustomer" | "byUserId"
   > = {}
 ): Promise<MailCount> {
   return sendBookingMails(bookingId, {

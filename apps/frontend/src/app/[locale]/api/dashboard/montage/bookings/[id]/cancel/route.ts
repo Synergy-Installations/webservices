@@ -1,5 +1,4 @@
 import { NextRequest } from "next/server";
-import Booking from "@com.synergy/frontend-backend-dashboard/booking";
 import { cancelBooking } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import { sendBookingMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
 import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
@@ -10,6 +9,7 @@ import {
   bookingFailed,
   checkBookingId,
   informsCustomer,
+  mayCancel,
 } from "../../../_bookings";
 import { companyRoute } from "../../../../_company";
 
@@ -29,15 +29,7 @@ async function handlePost(
   const body = await readJsonBody(req);
 
   try {
-    if (!ctx.isMontageAdmin) {
-      const isOwnReservation = await Booking.exists({
-        _id: params.id,
-        status: "reserved",
-        teamIds: ctx.montageTeamId,
-        createdBy: ctx.userId,
-      });
-      if (!isOwnReservation) return forbidden();
-    }
+    if (!(await mayCancel(ctx, params.id))) return forbidden();
     const { wasActive, submitId } = await cancelBooking(params.id);
     if (wasActive) {
       await emitEvent("bookingCancelled", {
@@ -50,6 +42,7 @@ async function handlePost(
       ? await sendBookingMails(params.id, {
           kind: "cancelled",
           informCustomer: informsCustomer(body),
+          byUserId: ctx.userId,
         })
       : { sent: 0, failed: 0 };
     return booked(params.id, mails, 200);

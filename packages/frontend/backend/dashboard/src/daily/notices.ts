@@ -4,8 +4,10 @@
  * mail there was goes out at once, what is new only stands in the dashboard.
  */
 import type { Audience } from "../builder/audiences";
+import { asWritten, type Translate } from "../language/translate";
 import type { NamedChange } from "../platform/features";
 import { isDocumentId, isObject } from "../platform/inputs";
+import type { PhoneText } from "../push/notice";
 
 type For = "everyone" | "crew" | "office";
 
@@ -88,12 +90,8 @@ export const OCCASION_KEYS = Object.keys(OCCASIONS) as Occasion[];
 export const isOccasion = (value: unknown): value is Occasion =>
   typeof value === "string" && OCCASION_KEYS.includes(value as Occasion);
 
-/**
- * The app for the phone brings its own way to deliver
- * (daily/appChannel.ts). Set this to true along with it: then people can
- * choose it.
- */
-export const HAS_APP_CHANNEL: boolean = false;
+/** The app for the phone has its own way to deliver (daily/appChannel.ts). */
+export const HAS_APP_CHANNEL: boolean = true;
 
 export interface OccasionChoice {
   /** In the list behind the bell. */
@@ -232,11 +230,14 @@ export const occasionsFor = ({ base }: Pick<Audience, "base">): Occasion[] =>
 
 export function noticeStandardChanges(
   before: NoticeStandards,
-  after: NoticeStandards
+  after: NoticeStandards,
+  t: Translate = asWritten
 ): NamedChange[] {
   const words = (standards: NoticeStandards, key: Occasion): string => {
     const { dashboard, mail } = choiceFor(key, standards);
-    return `${dashboard ? "Glocke" : "Keine Glocke"}, E-Mail: ${MAIL_CHOICES[mail]}`;
+    return t(
+      `${dashboard ? "Glocke" : "Keine Glocke"}, E-Mail: ${MAIL_CHOICES[mail]}`
+    );
   };
   return OCCASION_KEYS.flatMap((key) => {
     const [from, to] = [words(before, key), words(after, key)];
@@ -368,6 +369,8 @@ export interface NoticeText {
    * conversation are one entry.
    */
   key: string;
+  /** What a locked phone shows, if the occasion does not say it exactly. */
+  phone?: PhoneText;
 }
 
 export interface NoticeRow extends Pick<

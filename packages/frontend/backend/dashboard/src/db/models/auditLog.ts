@@ -41,6 +41,8 @@ export interface AuditLogInterface extends Document<mongoose.Types.ObjectId> {
    * afterwards (the title of a deleted step); null otherwise.
    */
   label?: string | null;
+  /** The person confirmed a card of the assistant instead of using the page. */
+  via?: "assistant";
   changes: {
     field: AuditField;
     key?: string;
@@ -78,6 +80,7 @@ const AuditLogSchema = new Schema<AuditLogInterface>(
     },
     action: { type: String, enum: AUDIT_ACTIONS, required: true },
     label: { type: String, required: false, default: null },
+    via: { type: String, enum: ["assistant"], required: false },
     changes: {
       type: [AuditChangeSchema],
       required: true,

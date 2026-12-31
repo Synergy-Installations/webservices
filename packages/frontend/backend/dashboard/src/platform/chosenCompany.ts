@@ -7,6 +7,7 @@
  * it counts for new tabs and for links, which send no header. Neither gives
  * access, the server checks the membership every time.
  */
+import { apiPath } from "../language/languages";
 import { COMPANY_COOKIE, COMPANY_HEADER } from "./companyRules";
 
 const KEY = "firma";
@@ -87,3 +88,16 @@ export function companyHeaders(): Record<string, string> {
   const companyId = chosenCompany();
   return companyId ? { [COMPANY_HEADER]: companyId } : {};
 }
+
+/** `fetch` for those requests, answered in the language of the page. */
+export const companyFetch: typeof fetch = (input, init) => {
+  const headers = new Headers(init?.headers);
+  for (const [name, value] of Object.entries(companyHeaders())) {
+    headers.set(name, value);
+  }
+  const address =
+    typeof input === "string" && input.startsWith("/api/")
+      ? apiPath(input)
+      : input;
+  return fetch(address, { ...init, headers });
+};

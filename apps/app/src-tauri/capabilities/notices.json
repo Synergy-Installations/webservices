@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/remote-schema.json",
+  "identifier": "notices",
+  "description": "Damit das Dashboard erfährt, welche Mitteilung angeklickt wurde. Am Computer öffnet die App die Seite selbst.",
+  "platforms": ["iOS", "android"],
+  "windows": ["main"],
+  "local": false,
+  "remote": { "urls": ["https://www.synergie.cc/*"] },
+  "permissions": [
+    "notifications:allow-register-listener",
+    "notifications:allow-remove-listener",
+    "notifications:allow-set-click-listener-active"
+  ]
+}

@@ -1,6 +1,7 @@
 /**
- * In which language a mail goes to an address: what the person chose, else
- * the language of their company. Everybody else gets German. Server only.
+ * In which language somebody is told something, by mail or on the phone: what
+ * the person chose, else the language of their company. Everybody else gets
+ * German. Server only.
  */
 import { emailAddressFilter } from "../../../auth/funnelUser";
 import User from "../../../db/models/user";
@@ -19,29 +20,45 @@ import { companyLanguage } from "../../../platform/companyStore";
 import { isLanguage, type Language } from "../../../portal/personal";
 import type { MailContent } from "./invitationMail";
 
-/** Never fails the mail: whatever goes wrong here, it goes out in German. */
+const LANGUAGE_FIELDS = "language accessRights montageTeamId roleId";
+type Person = StoredUser & { language?: unknown };
+
+async function languageOfPerson(user: Person): Promise<Language> {
+  if (isLanguage(user.language)) return user.language;
+  const companies = (await membershipsOf(user)).map(
+    ({ companyId }) => companyId
+  );
+  if (!companies.length) return "de";
+  const here = currentCompanyId();
+  return runAsCompany(
+    companies.includes(here) ? here : companies[0],
+    companyLanguage
+  );
+}
+
+/** Whatever goes wrong here, it goes out in German. */
+export async function languageOfUser(userId: string): Promise<Language> {
+  try {
+    const user = await User.findById(userId, LANGUAGE_FIELDS).lean<Person>();
+    return user ? await languageOfPerson(user) : "de";
+  } catch (error) {
+    console.error("LANGUAGE_UNKNOWN", error);
+    return "de";
+  }
+}
+
+/** Never fails the mail, like `languageOfUser`. */
 export async function languageOfAddress(address: string): Promise<Language> {
   try {
     const user = await User.findOne(
       emailAddressFilter(address),
-      "language accessRights montageTeamId roleId"
-    ).lean<StoredUser & { language?: unknown }>();
-    if (isLanguage(user?.language)) return user.language;
-    if (!user) {
-      const { office } = await companyIdentity();
-      return office?.toLowerCase() === address.toLowerCase()
-        ? await companyLanguage()
-        : "de";
-    }
-    const companies = (await membershipsOf(user)).map(
-      ({ companyId }) => companyId
-    );
-    if (!companies.length) return "de";
-    const here = currentCompanyId();
-    return await runAsCompany(
-      companies.includes(here) ? here : companies[0],
-      companyLanguage
-    );
+      LANGUAGE_FIELDS
+    ).lean<Person>();
+    if (user) return await languageOfPerson(user);
+    const { office } = await companyIdentity();
+    return office?.toLowerCase() === address.toLowerCase()
+      ? await companyLanguage()
+      : "de";
   } catch (error) {
     console.error("MAIL_LANGUAGE_UNKNOWN", error);
     return "de";

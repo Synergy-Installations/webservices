@@ -247,12 +247,75 @@ const propertyOf = (node: ts.Node): string => {
   return "";
 };
 
+/**
+ * For the tools of the assistant, whose texts are nearly all for Claude: what
+ * people read there goes through `say`, or is the `status` of a tool. Finds
+ * where these texts stand: `say(LABELS[art])` leads to the list `LABELS`,
+ * `say(found.what)` to every `what: …` of the file.
+ */
+function saidIn(source: ts.SourceFile): (node: ts.Node) => boolean {
+  const values = new Map<string, ts.Expression[]>();
+  const properties = new Map<string, ts.Expression[]>();
+  const put = (into: typeof values, name: string, value: ts.Expression) =>
+    into.set(name, [...(into.get(name) ?? []), value]);
+  const calls: ts.CallExpression[] = [];
+  const look = (node: ts.Node): void => {
+    if (ts.isVariableDeclaration(node) && node.initializer) {
+      const { initializer, name } = node;
+      (name.getText().match(/\w+/g) ?? []).forEach((word) =>
+        put(values, word, initializer)
+      );
+    }
+    if (ts.isPropertyAssignment(node)) {
+      put(properties, node.name.getText(), node.initializer);
+    }
+    if (isTranslated(node)) calls.push(node);
+    ts.forEachChild(node, look);
+  };
+  look(source);
+
+  const said = new Set<ts.Node>();
+  const seen = new Set<ts.Node>();
+  const mark = (value: ts.Expression): void => {
+    if (seen.has(value)) return;
+    seen.add(value);
+    const isList =
+      ts.isObjectLiteralExpression(value) || ts.isArrayLiteralExpression(value);
+    if (isList || sentencesOf(value).length) said.add(value);
+    if (!isList) follow(value);
+  };
+  /** From what is said to where its words stand. */
+  const follow = (text: ts.Expression): void =>
+    valuesIn(text).forEach((value) => {
+      if (ts.isElementAccessExpression(value)) mark(value.expression);
+      else if (ts.isIdentifier(value)) values.get(value.text)?.forEach(mark);
+      else if (ts.isPropertyAccessExpression(value)) {
+        properties.get(value.name.text)?.forEach(mark);
+      } else if (
+        ts.isObjectLiteralExpression(value) ||
+        ts.isArrayLiteralExpression(value)
+      ) {
+        said.add(value);
+      }
+    });
+  properties.get("status")?.forEach(mark);
+  calls.forEach(({ arguments: [text] }) => text && follow(text));
+  return (node) => {
+    for (let at: ts.Node | undefined = node; at; at = at.parent) {
+      if (said.has(at)) return true;
+    }
+    return false;
+  };
+}
+
 /** Every text for people in a file, in the order of the code. */
 export function textsIn(
   path: string,
   code: string,
   /** Whether a text without `t` is one for people. */
-  isText: (text: string) => boolean = isGerman
+  isText: (text: string) => boolean = isGerman,
+  /** Only what goes through `say`, see `saidIn`. */
+  isForClaude = false
 ): FoundText[] {
   const source = ts.createSourceFile(
     path,
@@ -261,6 +324,7 @@ export function textsIn(
     true,
     path.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
   );
+  const isSaid = isForClaude ? saidIn(source) : () => true;
   const found: FoundText[] = [];
   const lineOf = (node: ts.Node) =>
     source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
@@ -292,7 +356,8 @@ export function textsIn(
     }
     if (literalOf(node) !== null || ts.isTemplateExpression(node)) {
       for (const text of sentencesOf(node as ts.Expression)) {
-        if (isText(text)) add(text, node, isOnPage(node) ? "page" : "text");
+        if (isText(text) && isSaid(node))
+          add(text, node, isOnPage(node) ? "page" : "text");
       }
       valuesIn(node as ts.Expression).forEach(visit);
       return;

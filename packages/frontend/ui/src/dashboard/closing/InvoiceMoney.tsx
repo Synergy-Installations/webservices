@@ -90,7 +90,7 @@ const SendCard = ({
         {!view.maySend ? (
           <p className="text-sm text-gray-600">
             {t(
-              "Verschicken darf nur, wer das Recht „Angebote und Unterlagen freigeben“ hat."
+              "Verschicken darf nur, wer das Recht „Angebote, Rechnungen und Unterlagen freigeben“ hat."
             )}
           </p>
         ) : isAsking ? (

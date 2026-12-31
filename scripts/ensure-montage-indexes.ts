@@ -1,6 +1,9 @@
 /**
  * Idempotent setup for the Montagekalender: builds the indexes that enforce
  * scheduling correctness and seeds the default Regelwerk settings document.
+ * Also the indexes of the assistant's conversations: one per person and
+ * Anfrage, deleted after 30 days. And those of the app: sign-in codes that
+ * are gone after two minutes, and the phones that get notifications.
  *
  * Run with the app's env loaded:
  *   pnpm db:ensure-indexes
@@ -13,6 +16,10 @@ import {
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOccupancy";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
+import AppDevice from "@com.synergy/frontend-backend-dashboard/models/appDevice";
+import AppLoginCode from "@com.synergy/frontend-backend-dashboard/models/appLoginCode";
+import AssistantChat from "@com.synergy/frontend-backend-dashboard/models/assistantChat";
+import AssistantUpload from "@com.synergy/frontend-backend-dashboard/models/assistantUpload";
 import AutomationRun from "@com.synergy/frontend-backend-dashboard/models/automationRun";
 import Contact from "@com.synergy/frontend-backend-dashboard/models/contact";
 import CustomValues from "@com.synergy/frontend-backend-dashboard/models/customValues";
@@ -78,6 +85,12 @@ async function main() {
     Equipment,
     EquipmentDay,
     MontageSettings,
+    // One conversation per person, Anfrage and company; also the switch to
+    // that: before there was only one company.
+    AssistantChat,
+    AssistantUpload,
+    AppLoginCode,
+    AppDevice,
     // Unique per company now; the old index without it goes.
     MontageTeamApplication,
     StepReminder,

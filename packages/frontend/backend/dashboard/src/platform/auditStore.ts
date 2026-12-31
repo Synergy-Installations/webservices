@@ -13,8 +13,10 @@ import {
   namedChanges,
   type NamedAuditField,
   parseAuditRetention,
+  RULE_ACTOR_ID,
 } from "../auth/audit";
 import { noteFailure } from "../closing/noteFailure";
+import { isViaAssistant } from "./viaAssistant";
 
 /**
  * Änderungsprotokoll: writes the entries. What is logged and how is decided
@@ -111,6 +113,10 @@ async function writeEntry(
     submitId: target.submitId ?? null,
     action,
     ...(label ? { label } : {}),
+    // A rule that follows from the click is still a rule.
+    ...(isViaAssistant() && actor.dbUserId !== RULE_ACTOR_ID
+      ? { via: "assistant" }
+      : {}),
     changes,
     createdAt,
     expiresAt: auditExpiresAt(

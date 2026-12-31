@@ -1,3 +1,12 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* On an iPhone an empty date field has no width of its own. */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"],
+  input[type="time"] {
+    min-width: 8.5rem;
+    min-height: 2.5rem;
+  }
+}

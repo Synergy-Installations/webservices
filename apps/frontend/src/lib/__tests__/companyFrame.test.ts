@@ -99,6 +99,9 @@ const ENTERS = [
   `${API}/_billing.ts`,
   `${API}/_company.ts`,
   `${API}/_ownProjects.ts`,
+  // The assistant: a question about a project in which the person is a guest
+  // of another company is answered there, if that company allows it.
+  `${API}/assistant/_elsewhere.ts`,
   `${SRC}/companies/forOperator.ts`,
   `${SRC}/billing/billingRuns.ts`,
   `${SRC}/billing/limits.ts`,

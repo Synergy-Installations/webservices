@@ -76,46 +76,43 @@ const addressesOf = (users: NamedUser[]): string[] =>
     new Set(users.map((user) => String(user.emailAddress).trim().toLowerCase()))
   );
 
-/**
- * Mails the participants of a step or chat about a new message: its members
- * who may read it and, for public ones, the members of the Anfrage who may
- * read it (`messageRecipientIds`) — never the sender. If nobody in the
- * office would learn of a message in a step (`officeMissesMessage`), the
- * admins get it too. Only people with an account: who has not signed up yet
- * gets the invitation first. One mail per person, so nobody sees the others'
- * addresses. "Jetzt antworten" opens the chat of the step or the chat group
- * on the site the message was sent from.
- */
-export const sendMessageNotification = async (
-  input: SendMessageNotificationInput
-): Promise<{ sent: number; failed: number }> => {
-  const nothing = { sent: 0, failed: 0 };
-  const isStep = !!input.stepId;
-  const placeId = input.stepId ?? input.chatId;
-  if (!placeId) return nothing;
+type MessagePlace = Pick<
+  SendMessageNotificationInput,
+  "submitId" | "stepId" | "chatId"
+>;
 
-  const placeModel = isStep ? Step : Chat;
+/**
+ * Who is told about a message in a step or chat: its members who may read it
+ * and, for public ones, the members of the Anfrage who may read it
+ * (`messageRecipientIds`) — never the sender. If nobody in the office would
+ * learn of a message in a step (`officeMissesMessage`), the admins are told
+ * too. Only people with an account: who has not signed up yet gets the
+ * invitation first. Null if the place does not exist.
+ */
+export async function findMessageAudience(
+  { submitId, stepId, chatId }: MessagePlace,
+  senderId: string | null
+) {
+  const placeId = stepId ?? chatId;
+  if (!placeId) return null;
+  const placeModel = stepId ? Step : Chat;
   const [place, submit] = await Promise.all([
     placeModel
-      .findOne(
-        { _id: placeId, submitId: input.submitId },
-        "title visibility members"
-      )
+      .findOne({ _id: placeId, submitId }, "title visibility members")
       .lean<{
         title?: string | null;
         visibility?: string;
         members?: MemberAccessShape[];
       }>(),
-    Submit.findById(input.submitId, `${SUBMIT_HEADING_FIELDS} members`).lean<{
+    Submit.findById(submitId, `${SUBMIT_HEADING_FIELDS} members`).lean<{
       title?: string | null;
       data?: unknown;
       manual?: unknown;
       members?: MemberAccessShape[];
     }>(),
   ]);
-  if (!place || !submit) return nothing;
+  if (!place || !submit) return null;
 
-  const senderId = toObjectIdString(input.message.sentByUserId);
   const recipientIds = messageRecipientIds({
     content: place,
     submitMembers: submit.members,
@@ -124,7 +121,7 @@ export const sendMessageNotification = async (
   const [participants, sender, members] = await Promise.all([
     User.find(
       { _id: { $in: recipientIds } },
-      "emailAddress createdUserAuthId"
+      "firstName lastName emailAddress createdUserAuthId"
     ).lean<NamedUser[]>(),
     senderId
       ? User.findById(
@@ -143,6 +140,26 @@ export const sendMessageNotification = async (
     })),
   });
   const admins = officeMisses ? await adminsWithAccount() : [];
+  return { placeId, place, submit, sender, recipients, admins };
+}
+
+/**
+ * Tells everybody `findMessageAudience` finds about a new message. One mail
+ * per person, so nobody sees the others' addresses. "Jetzt antworten" opens
+ * the chat of the step or the chat group on the site the message was sent
+ * from.
+ */
+export const sendMessageNotification = async (
+  input: SendMessageNotificationInput
+): Promise<{ sent: number; failed: number }> => {
+  const nothing = { sent: 0, failed: 0 };
+  const isStep = !!input.stepId;
+  const audience = await findMessageAudience(
+    input,
+    toObjectIdString(input.message.sentByUserId)
+  );
+  if (!audience) return nothing;
+  const { placeId, place, submit, sender, recipients, admins } = audience;
   if (!recipients.length && !admins.length) return nothing;
 
   const earlier = await Message.find({

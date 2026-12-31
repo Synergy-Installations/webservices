@@ -12,6 +12,7 @@ import {
   startSteps,
 } from "@com.synergy/frontend-backend-dashboard/portal/startSteps";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import { useIsApp } from "../billing/inApp";
 import { ActionButton, ProblemText } from "../offers/fields";
 import { settingsProblem } from "../settings/settingsProblem";
 import { Card } from "../shared/page/Card";
@@ -32,7 +33,12 @@ export const StartTile = ({ className = "" }: { className?: string }) => {
   const [dismiss, dismissing] = useDismissStartMutation();
   const [makeSample, making] = useMakeSampleMutation();
   const [problem, setProblem] = useState<string | null>(null);
-  const list = data?.data;
+  const isApp = useIsApp();
+  // The apps may not lead to anything one can buy.
+  const list = data?.data && {
+    ...data.data,
+    done: isApp ? { ...data.data.done, plan: undefined } : data.data.done,
+  };
   if (!list || list.isDismissed || isStartOver(list)) return null;
 
   const run = async (work: () => Promise<{ error?: unknown }>) => {

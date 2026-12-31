@@ -36,7 +36,7 @@ export const AssistantKnowledge = () => {
           />
           <p className="mt-2 text-sm text-gray-600">
             {t(
-              "Der Text wird gespeichert. Der Assistent liest ihn, sobald es ihn in Ihrem Dashboard gibt."
+              "Der Assistent von Büro und Montageteam nutzt den Text für seine Antworten. Kunden und andere Firmen bekommen ihn nicht."
             )}
           </p>
           <SaveRow {...draft.row} />

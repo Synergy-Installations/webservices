@@ -451,6 +451,30 @@ const LABELS: Record<(typeof KINDS)[number], string> = {
   foerderung: "Förderung",
 };
 
+/** Whole texts, because the word order differs in English. */
+const TITLES: Record<(typeof KINDS)[number], string> = {
+  anfrage: "Anfrage löschen",
+  schritt: "Schritt löschen",
+  aufgabe: "Aufgabe löschen",
+  nachricht: "Nachricht löschen",
+  datei: "Datei löschen",
+  angebotsentwurf: "Angebotsentwurf löschen",
+  rechnungsentwurf: "Rechnungsentwurf löschen",
+  zahlung: "Zahlung löschen",
+  unterlage: "Unterlage löschen",
+  materialzeile: "Materialzeile löschen",
+  arbeitszeit: "Arbeitszeit löschen",
+  zusatzleistung: "Zusatzleistung löschen",
+  abnahmeprotokoll: "Abnahmeprotokoll löschen",
+  einladung: "Einladung löschen",
+  freie_aufgabe: "Aufgabe löschen",
+  qualifikation: "Qualifikation löschen",
+  fragebogen: "Fragebogen löschen",
+  pv_konfigurator: "PV-Konfigurator löschen",
+  vorlage: "Vorlage löschen",
+  foerderung: "Förderung löschen",
+};
+
 export const remove = proposeTool({
   name: "loeschen",
   description:
@@ -496,7 +520,7 @@ export const remove = proposeTool({
           );
     }
     return weighty({
-      title: say(`${LABELS[art]} löschen`, "Karte"),
+      title: say(TITLES[art]),
       verb: say("Löschen"),
       lines: cardLines(
         !!submitId && (await projectLine(context, submitId)),

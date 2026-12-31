@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { mailBrand } from "../../../../../lib/publicForms/brand";
 import {
   confirmationMail,
   contactOfficeMail,
@@ -27,10 +28,11 @@ async function handlePost(
   const noConfirmation = await limitReached("contact-form", req, params.locale);
 
   try {
+    const brand = await mailBrand();
     await sendFormMails(
       form.to,
-      contactOfficeMail(form),
-      noConfirmation ? null : confirmationMail("contact")
+      contactOfficeMail(form, brand),
+      noConfirmation ? null : confirmationMail("contact", brand)
     );
   } catch (error) {
     console.error("Contact form:", error);

@@ -8,21 +8,54 @@ export interface CalendarSlot {
   workingDays: string[];
 }
 
-const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-const MONTHS = [
-  "Januar",
-  "Februar",
-  "März",
-  "April",
-  "Mai",
-  "Juni",
-  "Juli",
-  "August",
-  "September",
-  "Oktober",
-  "November",
-  "Dezember",
-];
+const TEXTS = {
+  de: {
+    weekdays: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+    months: [
+      "Januar",
+      "Februar",
+      "März",
+      "April",
+      "Mai",
+      "Juni",
+      "Juli",
+      "August",
+      "September",
+      "Oktober",
+      "November",
+      "Dezember",
+    ],
+    previous: "Vorheriger Monat",
+    next: "Nächster Monat",
+    start: "Montagebeginn",
+    part: "Teil der Montagedauer",
+    days: "Montagedauer",
+    free: "verfügbar",
+  },
+  en: {
+    weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+    months: [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ],
+    previous: "Previous month",
+    next: "Next month",
+    start: "First day",
+    part: "Part of the work",
+    days: "Days of work",
+    free: "available",
+  },
+} as const;
 
 const ymd = (y: number, m: number, d: number) =>
   `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -43,11 +76,15 @@ export function MontageSlotCalendar({
   slots,
   chosen,
   onPick,
+  language = "de",
 }: {
   slots: CalendarSlot[];
   chosen?: string | null;
   onPick: (slot: CalendarSlot) => void;
+  /** Own questionnaires can be in English. */
+  language?: keyof typeof TEXTS;
 }) {
+  const texts = TEXTS[language];
   const slotByStart = useMemo(() => {
     const map = new Map<string, CalendarSlot>();
     slots.forEach((s) => map.set(s.startDate, s));
@@ -103,25 +140,25 @@ export function MontageSlotCalendar({
             type="button"
             onClick={() => shift(-1)}
             className="rounded px-2 py-1 text-gray-500 hover:bg-gray-100"
-            aria-label="Vorheriger Monat"
+            aria-label={texts.previous}
           >
             ‹
           </button>
           <span className="text-sm font-medium">
-            {MONTHS[month.m]} {month.y}
+            {texts.months[month.m]} {month.y}
           </span>
           <button
             type="button"
             onClick={() => shift(1)}
             className="rounded px-2 py-1 text-gray-500 hover:bg-gray-100"
-            aria-label="Nächster Monat"
+            aria-label={texts.next}
           >
             ›
           </button>
         </div>
 
         <div className="grid grid-cols-7 gap-1 text-center text-xs text-gray-400">
-          {WEEKDAYS.map((w) => (
+          {texts.weekdays.map((w) => (
             <div key={w}>{w}</div>
           ))}
         </div>
@@ -141,8 +178,8 @@ export function MontageSlotCalendar({
                 title={
                   inRange
                     ? isStart
-                      ? "Montagebeginn"
-                      : "Teil der Montagedauer"
+                      ? texts.start
+                      : texts.part
                     : undefined
                 }
                 className={`aspect-square rounded text-sm transition-colors ${
@@ -165,15 +202,15 @@ export function MontageSlotCalendar({
       <div className="mx-auto mt-2 flex max-w-sm items-center justify-center gap-4 text-xs text-gray-500">
         <span className="inline-flex items-center gap-1">
           <span className="inline-block h-3 w-3 rounded bg-synergy-light-blue ring-2 ring-synergy-light-blue ring-offset-1" />
-          Montagebeginn
+          {texts.start}
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="inline-block h-3 w-3 rounded bg-synergy-light-blue/60" />
-          Montagedauer
+          {texts.days}
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="inline-block h-3 w-3 rounded bg-synergy-light-blue/10" />
-          verfügbar
+          {texts.free}
         </span>
       </div>
     </div>

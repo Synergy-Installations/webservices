@@ -25,6 +25,7 @@
     "./builder/*": "./src/dashboard/builder/*.tsx",
     "./billing/*": "./src/dashboard/billing/*.tsx",
     "./forms/*": "./src/dashboard/forms/*.tsx",
+    "./ownForms/*": "./src/ownForms/*.tsx",
     "./portal/*": "./src/dashboard/portal/*.tsx",
     "./daily/*": "./src/dashboard/daily/*.tsx",
     "./adviser/*": "./src/adviser/*.tsx",

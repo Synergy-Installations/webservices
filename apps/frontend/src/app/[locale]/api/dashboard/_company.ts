@@ -19,6 +19,7 @@ import {
   isNewVisit,
   runningSupport,
 } from "@com.synergy/frontend-backend-dashboard/companies/supportStore";
+import { companyOfFormPath } from "@com.synergy/frontend-backend-dashboard/forms/formAddress";
 import {
   areCompaniesOn,
   companyOfHost,
@@ -64,6 +65,8 @@ import { getCurrentUser, json, loadDbUser } from "./_auth";
  * - `companyRoute`: everything else in the dashboard;
  * - `publicRoute`: without a login. The company of the address, else the
  *   operator;
+ * - `formRoute`: an own questionnaire, also without a login. The company
+ *   stands in the path;
  * - `operatorRoute`: administration of the platform;
  * - `withoutCompany` (src/lib/company.ts): webhooks, feeds and fixed texts,
  *   which look after the company themselves.
@@ -331,6 +334,25 @@ export function publicRoute<H extends Handler>(
       { ...rules, isPublic: true },
       () => handler(...args)
     );
+  };
+}
+
+/**
+ * What belongs to an own questionnaire: `[company]` in the path says whose it
+ * is, because most of them open on the website of the operator. Under the
+ * address of a company only its own are there.
+ */
+export function formRoute<H extends Handler>(handler: H): Route<H> {
+  return async (...args) => {
+    const req = requestOf(args);
+    const { params } = args[1] as { params: Params };
+    const companyId = await companyOfFormPath(
+      String(params.company),
+      req.headers.get("host")
+    );
+    return companyId
+      ? runIn(companyId, req, { isPublic: true }, () => handler(...args))
+      : notFound();
   };
 }
 

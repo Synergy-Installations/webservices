@@ -226,7 +226,8 @@ function readQuestion(
     required:
       kind === "contact"
         ? true
-        : kind === "note"
+        : // Some weeks no day is free; the Anfrage must arrive anyway.
+          kind === "note" || kind === "montage"
           ? false
           : value.required === true,
     showIf: readCondition(value.showIf),
@@ -335,6 +336,30 @@ export function readDefinition(value: unknown): QuestionnaireDefinition {
     sourceName: written(input.sourceName, 80),
   };
 }
+
+/** What a visitor gets: nothing about who receives it and what happens then. */
+export type ShownDefinition = Pick<
+  QuestionnaireDefinition,
+  "language" | "title" | "intro" | "pages" | "look" | "buttons" | "after"
+>;
+
+export const forVisitors = ({
+  language,
+  title,
+  intro,
+  pages,
+  look,
+  buttons,
+  after,
+}: QuestionnaireDefinition): ShownDefinition => ({
+  language,
+  title,
+  intro,
+  pages,
+  look,
+  buttons,
+  after,
+});
 
 export const questionsOf = (
   definition: Pick<QuestionnaireDefinition, "pages">

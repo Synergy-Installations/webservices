@@ -250,6 +250,7 @@ const QuestionnaireRefSchema = new Schema<QuestionnaireRef>(
     id: { type: String, required: true },
     version: { type: Number, required: true },
     name: { type: String, default: "" },
+    visit: { type: String, default: "" },
   },
   { _id: false }
 );

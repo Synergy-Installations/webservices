@@ -406,3 +406,24 @@ export const plainAnswersOfData = (data: unknown): PlainAnswers =>
       plainAnswer({ kind }, answer),
     ])
   );
+
+const textOf = (value: unknown): string =>
+  typeof value === "string" || typeof value === "number" ? `${value}` : "";
+
+/** Question and answer as text, for the mail to the office. */
+export function answerRows(data: StoredAnswers): [string, string][] {
+  return Object.values(data).flatMap((page) =>
+    Object.values(page.form).flatMap((form): [string, string][] => {
+      const { selected } = form;
+      const lists = [selected.selectedOptions, selected.selectedFiles].flatMap(
+        (list) => (Array.isArray(list) ? list : [])
+      );
+      const value =
+        lists
+          .map((entry) => (isObject(entry) ? textOf(entry.name) : textOf(entry)))
+          .filter(Boolean)
+          .join(", ") || textOf(selected.inputValue);
+      return value ? [[form.title, value]] : [];
+    })
+  );
+}

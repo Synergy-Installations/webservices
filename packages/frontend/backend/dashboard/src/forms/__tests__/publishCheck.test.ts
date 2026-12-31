@@ -105,7 +105,11 @@ describe("publishProblems", () => {
         },
         contactPage,
       ])
-    ).toHaveLength(2);
+    ).toEqual([
+      expect.stringContaining("Montagetermine kann der Kunde nur wählen"),
+      expect.stringContaining("„Eigene PV-Konfiguratoren“"),
+      expect.stringContaining("fehlt die Adresse der Baustelle"),
+    ]);
   });
 });
 

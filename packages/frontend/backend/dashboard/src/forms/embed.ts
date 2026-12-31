@@ -3,12 +3,18 @@
  * the header that says so, and the code to copy. Pure, also for the
  * middleware.
  */
-import { readText } from "../platform/inputs";
+import { isObject, readText } from "../platform/inputs";
 
 /** Pages with this first part open without a login, see addressRules.ts. */
 export const FORM_PATH = "f";
 /** The slim version, only the questionnaire. */
 export const EMBED_PATH = "einbetten";
+
+/** Routes a questionnaire asks; the locale only is the way to them. */
+export const FORM_API = "/at-AT/api/forms";
+
+/** Set by the middleware for these pages: the language of the questionnaire. */
+export const FORM_HEADER = "x-own-form";
 
 export const formPath = (company: string, slug: string): string =>
   `/${FORM_PATH}/${company}/${slug}`;
@@ -74,6 +80,24 @@ export const NO_FRAMES = framePolicy([]);
 /** Messages between the questionnaire and the page around it. */
 export const EMBED_MESSAGE = "synergie-fragebogen";
 
+/** What the frame tells the page around it. */
+export interface FrameMessage {
+  type: typeof EMBED_MESSAGE;
+  height: number;
+  /** A new page began: go up to where the questionnaire starts. */
+  top: boolean;
+}
+
+/** Does a website that may show the questionnaire ask for its height? */
+export const isAsking = (
+  message: { origin: string; data: unknown },
+  origins: readonly string[]
+): boolean =>
+  origins.includes(message.origin) &&
+  isObject(message.data) &&
+  message.data.type === EMBED_MESSAGE &&
+  message.data.ask === true;
+
 const escapeAttribute = (value: string): string =>
   value
     .replace(/&/g, "&amp;")
@@ -103,16 +127,19 @@ export function scriptCode(address: string, title: string, id: string): string {
 <script>
 (function () {
   var frame = document.getElementById("${name}");
+  var isThere = false, tries = 0;
   window.addEventListener("message", function (event) {
     if (event.origin !== "${origin}" || event.source !== frame.contentWindow) return;
     var data = event.data;
     if (!data || data.type !== "${EMBED_MESSAGE}") return;
+    isThere = true;
     if (data.height > 0 && data.height < 20000) frame.style.height = Math.ceil(data.height) + "px";
     if (data.top && frame.getBoundingClientRect().top < 0) frame.scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  function ask() { frame.contentWindow.postMessage({ type: "${EMBED_MESSAGE}", ask: true }, "${origin}"); }
-  frame.addEventListener("load", ask);
-  ask();
+  var timer = setInterval(function () {
+    if (isThere || ++tries > 60) return clearInterval(timer);
+    frame.contentWindow.postMessage({ type: "${EMBED_MESSAGE}", ask: true }, "${origin}");
+  }, 500);
 })();
 </script>`;
 }

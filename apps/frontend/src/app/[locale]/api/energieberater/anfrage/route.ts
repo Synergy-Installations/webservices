@@ -20,6 +20,7 @@ import { loadFeatures } from "@com.synergy/frontend-backend-dashboard/platform/f
 import { parseContact } from "@com.synergy/frontend-backend-dashboard/pvContact";
 import german from "@com.synergy/frontend-shared-internationalization/messages/at-AT.json";
 import english from "@com.synergy/frontend-shared-internationalization/messages/en.json";
+import { mailBrand } from "../../../../../lib/publicForms/brand";
 import {
   limitReached,
   readForm,
@@ -89,15 +90,19 @@ async function handlePost(req: NextRequest) {
     return refuse("Not saved", 500);
   }
 
-  const site = await siteOrigin();
+  const [site, brand] = await Promise.all([siteOrigin(), mailBrand()]);
   const results = await Promise.allSettled([
     sendToOffice(
-      adviserOfficeMail({ request, contact, submitId, site }, texts),
+      adviserOfficeMail({ request, contact, submitId, site, brand }, texts),
       contact.email
     ),
     sendFormMail(
       contact.email,
-      adviserVisitorMail({ request, submitId, site }, textsIn(locale), locale)
+      adviserVisitorMail(
+        { request, submitId, site, brand },
+        textsIn(locale),
+        locale
+      )
     ),
   ]);
   for (const result of results) {

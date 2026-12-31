@@ -28,8 +28,10 @@ const plain = (value: any): any =>
       ? value.getTime()
       : value;
 const equals = (a: any, b: any) => plain(a) === plain(b);
-const copy = (value: any): any =>
-  value instanceof mongoose.Types.ObjectId ||
+const copy = (given: any): any => {
+  // The driver stores a Map as an object, too.
+  const value = given instanceof Map ? Object.fromEntries(given) : given;
+  return value instanceof mongoose.Types.ObjectId ||
   value instanceof mongoose.mongo.Binary ||
   Buffer.isBuffer(value)
     ? value
@@ -52,6 +54,7 @@ const copy = (value: any): any =>
                   ])
                 )
               : value;
+};
 
 function valuesAt(doc: Doc, path: string): any[] {
   return path.split(".").reduce<any[]>(

@@ -18,6 +18,26 @@ export async function publicPage<T>(
 }
 
 /**
+ * What the page of an own questionnaire reads: from the company that stands
+ * in its address, like its routes (`formRoute`). Null if there is no such
+ * company, or it takes no Anfragen right now.
+ */
+export async function formPage<T>(
+  company: string,
+  work: () => T | PromiseLike<T>
+): Promise<T | null> {
+  const [{ companyOfFormPath }, { findCompany }] = await Promise.all([
+    import("@com.synergy/frontend-backend-dashboard/forms/formAddress"),
+    import("@com.synergy/frontend-backend-dashboard/platform/companies"),
+  ]);
+  const companyId = await companyOfFormPath(company, headers().get("host"));
+  const found = companyId && (await findCompany(companyId));
+  return found && found.state === "active"
+    ? runAsCompany(found.id, work)
+    : null;
+}
+
+/**
  * For the few routes without a company of their own; all others take a
  * wrapper from api/dashboard/_company.ts. The route opens the frame itself
  * once it knows which one, any access before that throws. Which routes do so

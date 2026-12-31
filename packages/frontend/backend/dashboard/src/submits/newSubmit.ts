@@ -20,6 +20,8 @@ export interface QuestionnaireRef {
   version: number;
   /** Shown as „Eingegangen über“, as it was called then. */
   name: string;
+  /** Random number of the visit: sending twice makes one Anfrage. */
+  visit: string;
 }
 
 export interface NewSubmitInput {

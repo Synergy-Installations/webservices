@@ -31,6 +31,21 @@ export async function companyOfForms(name: string): Promise<string | null> {
   );
 }
 
+/**
+ * The same for a request: under the address of a company only its own. Null
+ * for everything else.
+ */
+export async function companyOfFormPath(
+  name: string,
+  host: string | null | undefined
+): Promise<string | null> {
+  const [companyId, ofHost] = await Promise.all([
+    companyOfForms(name),
+    companyOfHost(host),
+  ]);
+  return !companyId || (ofHost && ofHost !== companyId) ? null : companyId;
+}
+
 /** The name of the company of the frame in these addresses. */
 export async function companyInForms(): Promise<string> {
   const companyId = currentCompanyId();

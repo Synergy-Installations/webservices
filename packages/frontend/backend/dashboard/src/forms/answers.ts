@@ -309,12 +309,15 @@ export interface CheckedAnswers {
   answers: Record<string, FormAnswer>;
 }
 
-/** Everything at once, on the server or before „Absenden“. */
-export function checkAnswers(
+/**
+ * What can be read of the answers so far, whatever is still missing: for
+ * looking something up before it is sent. `errors` only of what was shown.
+ */
+export function sortAnswers(
   definition: Pick<QuestionnaireDefinition, "pages">,
   input: unknown,
   rules: AnswerRules
-): { value: CheckedAnswers } | { errors: AnswerErrors } {
+): CheckedAnswers & { errors: AnswerErrors } {
   const sent = isObject(input) ? input : {};
   const clean: Record<string, FormAnswer> = {};
   const errors: Record<string, AnswerErrors> = {};
@@ -331,17 +334,25 @@ export function checkAnswers(
     {},
     ...visible.map(({ key }) => errors[key] ?? {})
   ) as AnswerErrors;
-  if (Object.keys(wrong).length) return { errors: wrong };
   return {
-    value: {
-      shown,
-      answers: Object.fromEntries(
-        visible
-          .filter(({ key }) => key in clean)
-          .map(({ key }) => [key, clean[key]])
-      ),
-    },
+    shown,
+    answers: Object.fromEntries(
+      visible
+        .filter(({ key }) => key in clean)
+        .map(({ key }) => [key, clean[key]])
+    ),
+    errors: wrong,
   };
+}
+
+/** Everything at once, on the server or before „Absenden“. */
+export function checkAnswers(
+  definition: Pick<QuestionnaireDefinition, "pages">,
+  input: unknown,
+  rules: AnswerRules
+): { value: CheckedAnswers } | { errors: AnswerErrors } {
+  const { errors, ...value } = sortAnswers(definition, input, rules);
+  return Object.keys(errors).length ? { errors } : { value };
 }
 
 /** Who sent it, from the contact question or the fields assigned to it. */

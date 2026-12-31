@@ -150,6 +150,20 @@ export function publishProblems(
     fields.add(question.coreField);
   }
 
+  const montage = questions.find((question) => question.kind === "montage");
+  if (
+    montage &&
+    !questions.some((question) => question.coreField === "address")
+  ) {
+    add(
+      "Für den Montagetermin fehlt die Adresse der Baustelle. Fügen Sie die Frage „Adresse“ als Pflicht dazu.",
+      {
+        page: findQuestion(definition, montage.key)!.page.key,
+        question: montage.key,
+      }
+    );
+  }
+
   // --- What nobody may get around ------------------------------------------
   const pagesWith = (test: (question: FormQuestion) => boolean) =>
     new Set(

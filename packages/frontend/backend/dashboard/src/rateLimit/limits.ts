@@ -21,6 +21,13 @@ export const RATE_LIMITS = {
   "upload-url": { perSenderPerHour: 40, allPerDay: 1000 },
   "form-upload": { perSenderPerHour: 60, allPerDay: 1000 },
   "funnel-extract": { perSenderPerHour: 10, allPerDay: 100 },
+  // Own questionnaires, for all of a company together. How many Anfragen a day
+  // one of them takes, the company sets itself (platform/features/forms.ts).
+  "own-form-submit": { perSenderPerHour: 15, allPerDay: 5000 },
+  "own-form-mail": { perSenderPerHour: 5, allPerDay: 500 },
+  "own-form-upload": { perSenderPerHour: 60, allPerDay: 2000 },
+  "own-form-look-up": { perSenderPerHour: 300, allPerDay: 10_000 },
+  "own-form-count": { perSenderPerHour: 400, allPerDay: 20_000 },
   // Settings of a company: mails to people, looking up its domains.
   "company-invitation": { perSenderPerHour: 40, allPerDay: 200 },
   "company-domain": { perSenderPerHour: 60, allPerDay: 300 },

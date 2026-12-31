@@ -22,10 +22,17 @@ const WRAPPERS = [
   "projectRoute",
   "companyRoute",
   "publicRoute",
+  "formRoute",
   "operatorRoute",
   "withoutCompany",
 ];
 const METHODS = "GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS";
+
+/** They read it through lib/publicForms/ownFormPage.ts. */
+const FORM_PAGES = [
+  "apps/frontend/src/app/[locale]/f/[company]/[slug]/einbetten/page.tsx",
+  "apps/frontend/src/app/[locale]/f/[company]/[slug]/page.tsx",
+];
 
 /** Without the start they all share. */
 const nameOf = (file: string): string =>
@@ -144,6 +151,18 @@ describe("routes", () => {
     );
   });
 
+  it("the company in the path counts for own questionnaires only", () => {
+    const own = [
+      "GET forms/[company]/[slug]/frame",
+      "POST forms/[company]/[slug]/count",
+      "POST forms/[company]/[slug]/dates",
+      "POST forms/[company]/[slug]/submit",
+      "POST forms/[company]/[slug]/upload",
+    ];
+    expect(routesWith(({ wrapper }) => wrapper === "formRoute")).toEqual(own);
+    expect(routesWith(({ route }) => /^forms\//.test(route))).toEqual(own);
+  });
+
   it("only these look after the company themselves", () => {
     expect(
       all
@@ -258,11 +277,19 @@ describe("pages", () => {
       [
         "apps/frontend/src/app/[locale]/(landing-page)/energieberater/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/pv-konfigurator/page.tsx",
+        ...FORM_PAGES,
       ].sort()
     );
     for (const page of reading) {
-      expect(codeOf(page), short(page)).toMatch(/\bpublicPage\(/);
+      const isForm = FORM_PAGES.includes(short(page));
+      if (!isForm) {
+        expect(codeOf(page), short(page)).toMatch(/\bpublicPage\(/);
+      }
     }
+    // Pages of questionnaires: from the company in their address.
+    expect(
+      codeOf(join(APP, "lib/publicForms/ownFormPage.ts"))
+    ).toMatch(/loadFormPage = \([^)]*\)[^=]*=>\s*formPage\(company,/);
   });
 
   it("no code runs on the server without a route or page", () => {

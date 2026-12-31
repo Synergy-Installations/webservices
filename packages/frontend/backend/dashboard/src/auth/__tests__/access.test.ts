@@ -11,6 +11,7 @@ import {
   isReadableContent,
   normalizeAccessRights,
   readableContentFilter,
+  mayWriteInSubmit,
   memberRightsFor,
   canWriteAllSubmitContent,
   isSubmitOwner,
@@ -421,6 +422,20 @@ describe("isSubmitOwner", () => {
       false
     );
     expect(await isSubmitOwner({}, noEmails)).toBe(false);
+  });
+});
+
+describe("mayWriteInSubmit", () => {
+  it("decides for the pages like canWriteSubmit", () => {
+    const with_ = (...rights: string[]) => ({
+      members: [{ userAuthId: "user_1", rights }],
+    });
+    expect(mayWriteInSubmit(ctx(), with_("read"), "chats", false)).toBe(false);
+    expect(mayWriteInSubmit(ctx(), with_("read"), "chats", true)).toBe(true);
+    expect(mayWriteInSubmit(ctx(), with_("write"), "vaults", false)).toBe(true);
+    expect(
+      mayWriteInSubmit(ctx({ accessRights: ["all:*"] }), {}, "chats", false)
+    ).toBe(true);
   });
 });
 

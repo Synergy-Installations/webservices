@@ -3,7 +3,10 @@ import {
   useAddChatMutation,
   useGetChatsQuery,
 } from "@com.synergy/frontend-backend-dashboard/chatApi";
-import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import {
+  Link,
+  useRouter,
+} from "@com.synergy/frontend-shared-internationalization/routing";
 import { ChevronRight, MessageSquare, Plus } from "lucide-react";
 import { Types } from "mongoose";
 import { useState } from "react";
@@ -11,6 +14,7 @@ import { UnreadBadge } from "../messages/UnreadBadge";
 import { useUnread } from "../messages/useUnread";
 import { EmptyState } from "../shared/page/EmptyState";
 import { buttonClasses } from "../shared/page/classes";
+import { useSubmitPage } from "../submits/detail/useSubmitPage";
 import { CreateContentForm } from "../submits/members/CreateContentForm";
 
 /* eslint-disable-next-line */
@@ -21,7 +25,10 @@ export interface StepsListProps {
   activeId?: string;
 }
 
-/** The conversations of an Anfrage; „Neue Unterhaltung“ opens the form. */
+/**
+ * The conversations of an Anfrage; „Neue Unterhaltung“ opens the form, and
+ * then the new one.
+ */
 export const ChatsList = (props: StepsListProps) => {
   const {
     params: { id: submitId },
@@ -45,20 +52,22 @@ export const ChatsList = (props: StepsListProps) => {
   const [addChat] = useAddChatMutation();
   const [isCreating, setIsCreating] = useState(false);
   const unread = useUnread();
+  const { mayStart } = useSubmitPage(submitId);
+  const router = useRouter();
 
   const list = chats?.data?.chats ?? [];
 
   return (
     <div className={`flex min-h-0 flex-1 flex-col ${className}`}>
-      <div className="flex shrink-0 items-center justify-between gap-2 px-4 py-2">
+      <div className="flex min-h-[60px] shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-2">
         <h2 className="text-base font-semibold text-gray-900">
           Unterhaltungen
         </h2>
-        {!isCreating && !error && (
+        {!isCreating && !error && mayStart("chats") && (
           <button
             type="button"
             onClick={() => setIsCreating(true)}
-            className={buttonClasses("secondary", "!px-3")}
+            className={buttonClasses("secondary", "whitespace-nowrap !px-3")}
           >
             <Plus className="h-5 w-5" aria-hidden="true" />
             Neue Unterhaltung
@@ -72,14 +81,17 @@ export const ChatsList = (props: StepsListProps) => {
             submitId={submitId}
             label="Worum geht es?"
             placeholder="z. B. Fragen zum Termin"
-            create={(content) =>
-              addChat({
+            create={async (content) => {
+              const created: any = await addChat({
                 submitId: new Types.ObjectId(submitId),
                 order: list.length + 1,
                 description: "",
                 ...content,
-              }).unwrap()
-            }
+              }).unwrap();
+              router.push(
+                `/dashboard/submits/${submitId}/chats/${created.data._id}/messages`
+              );
+            }}
             onClose={() => setIsCreating(false)}
             failedText="Die Unterhaltung konnte nicht angelegt werden."
             className="mx-4 mb-3 bg-gray-50 p-3"

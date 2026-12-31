@@ -9,6 +9,7 @@
  */
 import { Types } from "mongoose";
 import type { MemberAccessShape } from "../auth/access";
+import { emailAddressRegex } from "../auth/invitations";
 import Booking from "../db/models/booking";
 import Step from "../db/models/step";
 import Submit from "../db/models/submit";
@@ -106,7 +107,7 @@ export async function buildPersonalFeed(
         $or: [
           ...asMember(user),
           ...(user.verifications?.emailAddress && user.emailAddress
-            ? [{ emailAddress: user.emailAddress }]
+            ? [{ emailAddress: emailAddressRegex(user.emailAddress) }]
             : []),
         ],
       },

@@ -142,19 +142,10 @@ async function syncUserFromClerk(userId: string, existingDoc: any | null) {
       },
       { new: true, sort: { createdAt: -1 } }
     ).lean<any>();
-    if (adopted) {
-      existing = adopted;
-      // Memberships stored with the Mongo user id (invitations) get the
-      // Clerk id too.
-      await linkMemberEntries(
-        String(adopted._id),
-        userId,
-        primaryEmail.emailAddress
-      );
-    }
+    if (adopted) existing = adopted;
   }
 
-  return User.findOneAndUpdate(
+  const saved = await User.findOneAndUpdate(
     { createdUserAuthId: userId },
     {
       $set: {
@@ -174,6 +165,17 @@ async function syncUserFromClerk(userId: string, existingDoc: any | null) {
     },
     { upsert: true, new: true }
   ).lean<any>();
+  // Memberships stored with the Mongo user id (invitations) get the Clerk id
+  // too, also those of another user that was made for the same address, e.g.
+  // by an invitation after the account was there.
+  if (emailVerified && primaryEmail?.emailAddress) {
+    await linkMemberEntries(
+      String(saved._id),
+      userId,
+      primaryEmail.emailAddress
+    );
+  }
+  return saved;
 }
 
 /**

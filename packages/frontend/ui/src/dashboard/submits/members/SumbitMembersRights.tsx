@@ -328,6 +328,8 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     submitId: new Types.ObjectId(submitId),
     visibility: submit?.visibility,
     members: submit?.members,
+    // What was there before: the server says if somebody else changed it.
+    previousMembers: submit?.members,
   });
 
   // Same id as above: the step, vault or chat being edited, else the Submit.
@@ -347,6 +349,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
       ...prev,
       visibility: submit?.visibility,
       members: submit?.members,
+      previousMembers: submit?.members,
     }));
   }, [submit]);
 
@@ -365,6 +368,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
         ...prev,
         visibility: submit?.visibility,
         members: submit?.members,
+        previousMembers: submit?.members,
       }));
     }
   }, [editSubmitToggle]);
@@ -380,14 +384,16 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
       _id: editSubmit._id,
       submitId: editSubmit.submitId,
       ...(mayChangeVisibility ? { visibility: editSubmit.visibility } : {}),
-      ...(mayManageMembers ? { members } : {}),
+      ...(mayManageMembers
+        ? { members, previousMembers: editSubmit.previousMembers ?? [] }
+        : {}),
     });
     if (result?.error) {
       setSaveError(invitationErrorMessage(result.error));
       return false;
     }
     isSaved.current = true;
-    setEditSubmit((prev) => ({ ...prev, members }));
+    setEditSubmit((prev) => ({ ...prev, members, previousMembers: members }));
     return true;
   };
 

@@ -10,7 +10,7 @@
  * sees that the job is over.
  */
 import mongoose, { type ClientSession, Types } from "mongoose";
-import type { AccessContext } from "../auth/access";
+import type { AccessContext, MemberAccessShape } from "../auth/access";
 import GuestAssignment, {
   type GuestAssignmentInterface,
 } from "../db/models/guestAssignment";
@@ -350,6 +350,48 @@ export async function endJob(
 }
 
 /* The member list of the project ------------------------------------- */
+
+/**
+ * Lets somebody into the project or takes them out. The list is stored as a
+ * whole, so it is read and written in one go: what somebody else saves at the
+ * same moment stays. `change` gets the list as it is now and may run more
+ * than once; null leaves everything as it is.
+ *
+ * Returns the list as it is afterwards, or null if the project is gone.
+ */
+export async function changeMembers(
+  submitId: string,
+  change: (
+    members: MemberAccessShape[]
+  ) => readonly Record<string, unknown>[] | null,
+  actor: Actor
+): Promise<MemberAccessShape[] | null> {
+  const result = await inTransaction(async (session) => {
+    const submit = await Submit.findById(submitId, "members")
+      .session(session)
+      .lean<{ members?: MemberAccessShape[] }>();
+    if (!submit) return null;
+    const before = submit.members ?? [];
+    const after = change(before) as MemberAccessShape[] | null;
+    if (!after) return { before, after: before };
+    await Submit.updateOne(
+      { _id: submitId },
+      { $set: { members: after } },
+      { session, runValidators: true }
+    );
+    return { before, after };
+  });
+  if (!result) return null;
+  const { before, after } = result;
+  if (after !== before) {
+    await recordMemberChanges(
+      [{ entityType: "submit", entityId: submitId, before, after }],
+      submitId,
+      actor
+    );
+  }
+  return after;
+}
 
 /** Whom an ended job must keep out of this project. */
 async function formerGuests(submitId: string): Promise<Set<string>> {

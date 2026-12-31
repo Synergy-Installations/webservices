@@ -24,7 +24,7 @@ import { loadCompany } from "@com.synergy/frontend-backend-dashboard/platform/co
 import Submit, {
   type ProjectCompanyView,
 } from "@com.synergy/frontend-backend-dashboard/submit";
-import { readableSubmitsFilter } from "./_readableSubmits";
+import { bySender, readableSubmitsFilter } from "./_readableSubmits";
 
 /** Whose project it is, for lists that show several. */
 export type ProjectCompany = Pick<CompanySummary, "id" | "name">;
@@ -170,10 +170,7 @@ export async function projectsAsOwnCustomer(
   const here = currentCompanyId();
   const open = new Set(await openCompanyIds());
   const found = await acrossCompanies("ownProjects", () =>
-    Submit.find(
-      { emailAddress: { $in: [...emailAddresses] } },
-      "tenantId emailAddress"
-    )
+    Submit.find({ $or: bySender(emailAddresses) }, "tenantId emailAddress")
       .sort({ createdAt: -1 })
       .limit(200)
       .lean<{ _id: unknown; tenantId?: string; emailAddress: string }[]>()

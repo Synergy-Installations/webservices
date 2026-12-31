@@ -608,6 +608,25 @@ export async function isSubmitOwner(
 }
 
 /**
+ * The rule of `canWriteSubmit` without the lookup of the addresses: the pages
+ * know already whether the user is the customer.
+ */
+export function mayWriteInSubmit(
+  ctx: Pick<AccessContext, "userId" | "dbUserId" | "accessRights">,
+  submit: Pick<SubmitAccessShape, "members">,
+  kind: SubmitContentKind,
+  /** The customer who sent the Submit (isSubmitOwner). */
+  isCustomer: boolean
+): boolean {
+  if (isCustomer || canWriteAllSubmitContent(ctx, kind)) return true;
+  const rights = memberRightsFor(submit.members, ctx);
+  return (
+    rights.includes("write") ||
+    LEGACY_MEMBER_WRITE_RIGHTS[kind].some((right) => rights.includes(right))
+  );
+}
+
+/**
  * May the user write in this Submit at all — create steps, chats and vaults,
  * post messages, upload files? Admins and the old per-kind rights, members of
  * the Submit with "write" (or the old "write:chats" / "write:vaults"), and
@@ -620,15 +639,10 @@ export async function canWriteSubmit(
   kind: SubmitContentKind,
   getEmailAddresses: () => Promise<string[]>
 ): Promise<boolean> {
-  if (canWriteAllSubmitContent(ctx, kind)) return true;
-  const rights = memberRightsFor(submit.members, ctx);
-  if (
-    rights.includes("write") ||
-    LEGACY_MEMBER_WRITE_RIGHTS[kind].some((right) => rights.includes(right))
-  ) {
-    return true;
-  }
-  return isSubmitOwner(submit, getEmailAddresses);
+  return (
+    mayWriteInSubmit(ctx, submit, kind, false) ||
+    isSubmitOwner(submit, getEmailAddresses)
+  );
 }
 
 /**

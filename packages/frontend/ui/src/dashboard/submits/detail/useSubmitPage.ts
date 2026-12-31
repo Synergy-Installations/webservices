@@ -67,6 +67,9 @@ export function useSubmitPage(submitId: string) {
     isOnTeam: role === "office" || role === "crew",
     /** May change title and answers. */
     mayEdit,
+    /** May start conversations („chats“) and folders („vaults“). */
+    mayStart: (kind: "chats" | "vaults") =>
+      access.canWriteSubmit(submit, kind, isCustomer),
     /** May look after the order: material, papers, extra work. */
     mayManage: access.canManageOrder(submit),
     /** As before: the title is changed by the office only. */

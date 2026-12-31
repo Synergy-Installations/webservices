@@ -10,6 +10,10 @@ import {
   isSubmitOwner,
 } from "@com.synergy/frontend-backend-dashboard/access";
 import {
+  membersChangedSince,
+  sameMembers,
+} from "@com.synergy/frontend-backend-dashboard/participants";
+import {
   emailAddressFromBody,
   pickSubmitUpdate,
   StoredMember,
@@ -26,6 +30,7 @@ import {
   failed,
   forbidden,
   guestPart,
+  MEMBERS_CHANGED,
   notFound,
   openSubmitForWrite,
   readJsonBody,
@@ -57,6 +62,7 @@ import {
   settleCustomerCompany,
 } from "@com.synergy/frontend-backend-dashboard/portal/customerCompany";
 import {
+  changeMembers,
   settleGuests,
   withoutFormerGuests,
 } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
@@ -170,8 +176,12 @@ async function handlePut(
       const emailAddress = emailAddressFromBody(body, stored?.data);
       if (emailAddress !== undefined) update.emailAddress = emailAddress;
     }
-    if (Array.isArray(update.members)) {
-      update.members = await attachAccountIds(update.members as StoredMember[]);
+    const newMembers = Array.isArray(update.members)
+      ? await attachAccountIds(update.members as StoredMember[])
+      : null;
+    delete update.members;
+    if (newMembers && membersChangedSince(body, gate.submit.members)) {
+      return json({ success: false, error: MEMBERS_CHANGED }, 409);
     }
     // Only a step of this very Anfrage can be its current step.
     if (typeof update.currentStepId === "string") {
@@ -183,19 +193,34 @@ async function handlePut(
       }
     }
 
-    if (Array.isArray(update.members)) {
+    if (newMembers) {
       // The list may be older than the end of a job (portal/assignmentStore).
-      const members = update.members as StoredMember[];
-      const current = await withoutFormerGuests(gate.submitId, members);
-      if (current.length < members.length) {
+      const current = await withoutFormerGuests(gate.submitId, newMembers);
+      if (current.length < newMembers.length) {
         return json({ success: false, error: FORMER_GUEST }, 409);
       }
       await leaveSubmitContent(
         gate.submitId,
         gate.submit,
-        update.members as StoredMember[],
+        newMembers,
         gate.ctx
       );
+      let isOutdated = false;
+      const saved = await changeMembers(
+        gate.submitId,
+        (now) => {
+          isOutdated = !sameMembers(now, gate.submit.members);
+          return isOutdated
+            ? null
+            : newMembers.map((member) => ({ ...member }));
+        },
+        gate.ctx
+      );
+      if (!saved) return notFound();
+      if (isOutdated) {
+        return json({ success: false, error: MEMBERS_CHANGED }, 409);
+      }
+      await settleGuests(gate.submitId, gate.ctx);
     }
 
     // „Kunden informieren“: the step is saved on its own, and only if it
@@ -233,8 +258,7 @@ async function handlePut(
       }
     }
 
-    // Status, current step, members and e-mail address go into the change
-    // log.
+    // Status, current step and e-mail address go into the change log.
     if (Object.keys(update).length) {
       const before = await setWithAudit(Submit, filter, update, gate.ctx, {
         entityType: "submit",
@@ -242,9 +266,6 @@ async function handlePut(
         submitId: gate.submitId,
       });
       if (!before) return notFound();
-      if (Array.isArray(update.members)) {
-        await settleGuests(gate.submitId, gate.ctx);
-      }
       if ("emailAddress" in update) {
         await settleCustomerCompany(
           gate.submitId,
@@ -262,9 +283,16 @@ async function handlePut(
     }
     const submit = await Submit.findOne(filter);
     if (!submit) return notFound();
+    // Some may change the step without being let in, and somebody may just
+    // have taken themselves out: like the page, only for those who may read.
+    const mayRead = await canReadSubmit(
+      gate.ctx,
+      submit,
+      gate.getEmailAddresses
+    );
     return json({
       success: true,
-      data: await withCurrentStep(submit),
+      ...(mayRead ? { data: await withCurrentStep(submit) } : {}),
       ...(customerMail ? { customerMail } : {}),
     });
   } catch (error) {

@@ -147,10 +147,30 @@ export const matches = (doc: Doc, filter: Doc = {}): boolean =>
         : test(valuesAt(doc, key), wanted)
   );
 
-function applyUpdate(doc: Doc, update: Doc): Doc {
+/** `list.$[entry].field`: only `$set` of a field of the entries that fit. */
+function setInEntries(
+  doc: Doc,
+  path: string,
+  value: unknown,
+  arrayFilters: Doc[]
+): void {
+  const [, list, name, field] = /^(\w+)\.\$\[(\w+)\]\.(\w+)$/.exec(path)!;
+  const wanted = arrayFilters.find((filter) =>
+    Object.keys(filter).every((key) => key.startsWith(`${name}.`))
+  )!;
+  for (const entry of doc[list] ?? []) {
+    if (matches({ [name]: entry }, wanted)) entry[field] = copy(value);
+  }
+}
+
+function applyUpdate(doc: Doc, update: Doc, arrayFilters: Doc[] = []): Doc {
   const next = copy(doc);
   for (const [operator, fields] of Object.entries(update)) {
     for (const [path, value] of Object.entries(fields as Doc)) {
+      if (operator === "$set" && path.includes(".$[")) {
+        setInEntries(next, path, value, arrayFilters);
+        continue;
+      }
       const parts = path.split(".");
       const last = parts.pop() as string;
       const target = parts.reduce((at, part) => (at[part] ??= {}), next);
@@ -369,10 +389,11 @@ export class MemoryDb {
     const update = (
       entries: [string, Doc][],
       change: Doc,
-      session?: Session
+      session?: Session,
+      arrayFilters?: Doc[]
     ) => {
       for (const [id, doc] of entries) {
-        this.write(model, id, applyUpdate(doc, change), session);
+        this.write(model, id, applyUpdate(doc, change, arrayFilters), session);
       }
       return {
         acknowledged: true,
@@ -460,7 +481,12 @@ export class MemoryDb {
       },
       updateMany: async (filter: Doc, change: Doc, options: any) => {
         await tick();
-        return update(find(filter, options), change, options?.session);
+        return update(
+          find(filter, options),
+          change,
+          options?.session,
+          options?.arrayFilters
+        );
       },
       findOneAndUpdate: async (filter: Doc, change: Doc, options: any) => {
         await tick();

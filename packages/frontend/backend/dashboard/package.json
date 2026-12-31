@@ -52,6 +52,8 @@
     "./defaultMembers": "./src/submits/defaultMembers.ts",
     "./submitSources": "./src/submits/submitSources.ts",
     "./newSubmit": "./src/submits/newSubmit.ts",
+    "./submitContents": "./src/submits/submitContents.ts",
+    "./submitContentStore": "./src/submits/submitContentStore.ts",
     "./messageDraft": "./src/submits/messageDraft.ts",
     "./readMessageDraft": "./src/submits/readMessageDraft.ts",
     "./participants": "./src/auth/participants.ts",

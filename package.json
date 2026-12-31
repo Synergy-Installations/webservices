@@ -12,6 +12,7 @@
     "db:update-rules": "node --env-file=apps/frontend/.env.local --import tsx scripts/update-montage-rules.ts",
     "db:assign-default-members": "node --env-file=apps/frontend/.env.local --import tsx scripts/assign-default-submit-members.ts",
     "db:assign-company": "node --env-file=apps/frontend/.env.local --import tsx scripts/assign-company.ts",
+    "db:count-leftovers": "node --env-file=apps/frontend/.env.local --import tsx scripts/count-leftovers.ts",
     "submit": "bash scripts/submit-for-review.sh",
     "trigger:dev": "trigger dev",
     "trigger:deploy": "trigger deploy",

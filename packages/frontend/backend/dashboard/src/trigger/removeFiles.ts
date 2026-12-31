@@ -1,8 +1,8 @@
 import { logger, schedules } from "@trigger.dev/sdk/v3";
 
 /**
- * Every night: takes the files of deleted messages out of the storage. They
- * could not be opened any more since the message was deleted. Needs
+ * Every night: takes the files of deleted messages and Anfragen out of the
+ * storage. They could not be opened any more since then. Needs
  * MONGODB_URI and, like the cleanup of the questionnaire,
  * BUNNY_STORAGE_ZONE, BUNNY_STORAGE_REGION and BUNNY_STORAGE_ACCESS_KEY;
  * without them the files wait.

@@ -30,7 +30,7 @@ import {
   openSubmitForWrite,
   readJsonBody,
 } from "../../_submitWrite";
-import { setWithAudit } from "../../_audit";
+import { recordChanges, setWithAudit } from "../../_audit";
 import {
   asksForCustomerMail,
   mailCustomerAboutStep,
@@ -40,6 +40,12 @@ import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { isStepOfSubmit } from "@com.synergy/frontend-backend-dashboard/currentStep";
 import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import { DeletionRefused } from "@com.synergy/frontend-backend-dashboard/platform/deletionStep";
+import {
+  formatDay,
+  todayInVienna,
+} from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { contentsText } from "@com.synergy/frontend-backend-dashboard/submitContents";
+import { countContents } from "@com.synergy/frontend-backend-dashboard/submitContentStore";
 import type { CustomerMailResult } from "@com.synergy/frontend-backend-dashboard/mail/stepChangeMail";
 import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { leaveSubmitContent } from "../../_memberAccounts";
@@ -280,10 +286,31 @@ async function handleDelete(
   if (!isValidObjectId(submitId)) return notFound();
 
   try {
+    const [before, contents] = await Promise.all([
+      Submit.findById(submitId, "createdAt").lean<{ createdAt: Date }>(),
+      countContents(submitId),
+    ]);
+    if (!before) return notFound();
     // With all its content (platform/submitDeletion.ts). Also frees the
     // Montagekalender: bookings + occupied team-days.
     const submit = await deleteSubmitWithBookings(submitId);
     if (submit.deletedSubmit === 0) return notFound();
+    // The entry outlives the Anfrage: nothing about the customer is in it.
+    const day = formatDay(todayInVienna(new Date(before.createdAt)));
+    await recordChanges(
+      gate.ctx,
+      { entityType: "submit", entityId: submitId, submitId },
+      "delete",
+      "value",
+      [
+        {
+          key: "Inhalt",
+          before: contentsText(contents) || "ohne Inhalt",
+          after: null,
+        },
+      ],
+      `eingegangen am ${day}`
+    );
     return json({ success: true, data: submit });
   } catch (error) {
     // Something in it has to be kept, e.g. an invoice: nothing was deleted.

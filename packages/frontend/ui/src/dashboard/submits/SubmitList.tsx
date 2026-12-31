@@ -208,12 +208,6 @@ export const SubmitList = (props: SubmitListProps) => {
       1 || 1;
 
   const onDelete = (item: any) => {
-    if (
-      !window.confirm(
-        "Anfrage wirklich löschen? Ein geplanter Montagetermin wird dabei ebenfalls gelöscht und die Tage werden wieder frei."
-      )
-    )
-      return;
     setDeletedSubmitId(item._id);
     deleteSubmit(item._id);
   };

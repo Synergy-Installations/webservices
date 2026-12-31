@@ -2,13 +2,14 @@ import { Document, Schema, Types } from "mongoose";
 import { defineModel } from "../utils/defineModel";
 
 /**
- * A file nobody needs any more, until the nightly run has taken it out of
- * the storage (storage/fileRemoval.ts). It outlives the Anfrage on purpose:
- * the promise to delete the file holds without it.
+ * A file nobody needs any more, or all files of a deleted Anfrage, until the
+ * nightly run has taken them out of the storage (storage/fileRemoval.ts). It
+ * outlives the Anfrage on purpose: the promise to delete the files holds
+ * without it.
  */
 export interface FileRemovalInterface extends Document<Types.ObjectId> {
   tenantId: string;
-  /** Without a slash in front. */
+  /** Without a slash in front; one at the end: a whole Anfrage. */
   filePath: string;
   askedAt: Date;
 }

@@ -774,8 +774,8 @@ export async function cancelBooking(
  * in the Montagekalender: its bookings (confirmed and cancelled — they carry
  * the customer's contact data) and all team-day docs (booking days and open
  * holds), so the days become bookable again. One transaction, so a failure
- * never leaves orphaned slots or a half-deleted inquiry. Uploaded files stay
- * in the storage.
+ * never leaves orphaned slots or a half-deleted inquiry. Its uploaded files
+ * go in the night after (storage/fileRemoval.ts).
  */
 export async function deleteSubmitWithBookings(submitId: string): Promise<{
   deletedSubmit: number;

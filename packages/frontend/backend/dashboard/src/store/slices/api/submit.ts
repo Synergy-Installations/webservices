@@ -7,6 +7,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/submit";
 import type { ManualSubmitCreated } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import type { MessageDraft } from "@com.synergy/frontend-backend-dashboard/messageDraft";
+import type { SubmitContents } from "@com.synergy/frontend-backend-dashboard/submitContents";
 
 type SubmitResponse = { success: boolean; data: SubmitInterface };
 
@@ -99,6 +100,15 @@ export const submitApi = api.injectEndpoints({
       query: (id) => `dashboard/submits/${id}`,
       providesTags: (_post, _err, id) => [{ type: "Submits", id }],
     }),
+    /** What would go with it: asked before it is deleted. */
+    getSubmitContents: build.query<
+      { success: boolean; data: SubmitContents },
+      string
+    >({
+      query: (id) => `dashboard/submits/${id}/contents`,
+      // Counted anew each time somebody asks.
+      keepUnusedDataFor: 0,
+    }),
     updateSubmit: build.mutation<any, Partial<any>>({
       query(data) {
         const { _id, ...body } = data;
@@ -149,6 +159,7 @@ export const {
   useReadMessageDraftMutation,
   useGetSubmitsQuery,
   useGetSubmitQuery,
+  useGetSubmitContentsQuery,
   useUpdateSubmitMutation,
   useDeleteSubmitMutation,
   //   useDeleteItemMutation,

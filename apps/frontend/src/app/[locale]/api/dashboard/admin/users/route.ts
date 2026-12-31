@@ -92,6 +92,7 @@ async function handleGet(req: NextRequest) {
         ...user,
         accessRights: member?.accessRights ?? [],
         montageTeamId: member?.montageTeamId ?? null,
+        roleId: member?.roleId ?? null,
       };
     }),
   });

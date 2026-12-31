@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import type { Section } from "../../shared/sections/section";
 
 export const rollen: Section = {
@@ -6,4 +7,5 @@ export const rollen: Section = {
   description: "Legen Sie fest, was Büro, Montage und andere dürfen.",
   allowed: ({ isAdmin }) => isAdmin,
   feature: "ownRoles",
+  Content: lazy(() => import("../../builder/RolesEditor")),
 };

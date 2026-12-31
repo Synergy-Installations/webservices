@@ -23,12 +23,20 @@ import {
   parseMenuSetup,
   readMenuSetup,
 } from "./lists";
+import {
+  type OwnRole,
+  parseRoleSetup,
+  readRoleSetup,
+  roleChanges,
+  type RoleSetup,
+} from "./roles";
 
 export interface SetupValues {
   /** Only of the operator: what other companies start with. */
   standards: FeatureStandards;
   menu: MenuSetup;
   customFields: FieldSetup;
+  roles: RoleSetup;
 }
 export type SetupPart = keyof SetupValues;
 
@@ -50,8 +58,8 @@ export interface SetupDefinition<T> {
   read: (stored: unknown) => T;
   /** Strict, for what a page sends. */
   parse: (body: unknown) => { value: T } | { errors: SetupErrors };
-  /** What changed, ready to read. */
-  changes: (before: T, after: T) => NamedChange[];
+  /** What changed, ready to read. `roles`: names for who sees what. */
+  changes: (before: T, after: T, roles: readonly OwnRole[]) => NamedChange[];
 }
 
 export const SETUP_PARTS: {
@@ -80,6 +88,14 @@ export const SETUP_PARTS: {
     read: readFieldSetup,
     parse: parseFieldSetup,
     changes: fieldChanges,
+  },
+  roles: {
+    name: "Rollen",
+    feature: "ownRoles",
+    inPackage: true,
+    read: readRoleSetup,
+    parse: parseRoleSetup,
+    changes: roleChanges,
   },
 };
 

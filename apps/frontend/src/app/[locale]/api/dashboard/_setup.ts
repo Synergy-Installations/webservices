@@ -6,10 +6,11 @@ import {
   type Change,
   type HistoryArea,
 } from "@com.synergy/frontend-backend-dashboard/builder/history";
+import type { ChangedPerson } from "@com.synergy/frontend-backend-dashboard/builder/rolePeople";
 import { saveSetup } from "@com.synergy/frontend-backend-dashboard/builder/saveSetup";
 import type { SetupPart } from "@com.synergy/frontend-backend-dashboard/builder/setupParts";
 import { readStoredSetup } from "@com.synergy/frontend-backend-dashboard/builder/setupStore";
-import { recordChanges } from "./_audit";
+import { recordAudit, recordChanges } from "./_audit";
 import { json } from "./_auth";
 import { failed, readJsonBody } from "./_submitWrite";
 import { refuse } from "./settings/_settings";
@@ -27,6 +28,7 @@ const AREAS: Record<HistoryArea, { type: AuditEntityType; id: string }> = {
   standards: { type: "settings", id: "000000000000000000000031" },
   menu: { type: "menu", id: "000000000000000000000032" },
   customFields: { type: "customField", id: "000000000000000000000033" },
+  roles: { type: "role", id: "000000000000000000000034" },
 };
 
 /** Entry in the Änderungsprotokoll for a change of a whole part. */
@@ -45,6 +47,22 @@ export const recordArea = (
     changes,
     note ? `${areaName(area)} – ${note}` : areaName(area)
   );
+
+/** People whose rights changed along with their role. */
+export async function recordPeople(
+  ctx: AccessContext,
+  people: readonly ChangedPerson[] = []
+): Promise<void> {
+  for (const { userId, before, after } of people) {
+    await recordAudit(
+      ctx,
+      { entityType: "user", entityId: userId },
+      "update",
+      { accessRights: before },
+      { accessRights: after }
+    );
+  }
+}
 
 export const actorOf = (ctx: AccessContext) => ({
   dbUserId: ctx.dbUserId,
@@ -80,8 +98,9 @@ export async function putSetup(
         409
       );
     }
-    const { value, version, changes } = answer.saved;
+    const { value, version, changes, people } = answer.saved;
     await recordArea(ctx, part, changes);
+    await recordPeople(ctx, people);
     return json({ success: true, data: { value, version } });
   } catch (error) {
     return failed(error);

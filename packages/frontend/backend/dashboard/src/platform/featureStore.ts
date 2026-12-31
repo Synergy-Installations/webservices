@@ -119,6 +119,16 @@ export async function readFeatures(): Promise<FeatureStates> {
     : withPlatformFeatures(own, await loadPlatform());
 }
 
+/** The roles of the company, if one of them is named here. */
+async function ownRolesIn(states: readonly { hiddenFor?: string[] }[]) {
+  const isNamed = states.some((state) =>
+    state?.hiddenFor?.some((key) => key.startsWith("role:"))
+  );
+  if (!isNamed) return [];
+  const { loadSetup } = await import("../builder/setupStore");
+  return (await loadSetup("roles")).roles;
+}
+
 /**
  * Stores what changed and says what that was, for the Änderungsprotokoll.
  * Only the changed functions are written, so two people can save two groups
@@ -132,7 +142,11 @@ export async function saveFeatures(
   const open = Object.fromEntries(
     Object.entries(values).filter(([key]) => !before[key as FeatureKey].blocked)
   );
-  const { changed, changes } = featureChanges(before, open);
+  const { changed, changes } = featureChanges(
+    before,
+    open,
+    await ownRolesIn([...Object.values(before), ...Object.values(open)])
+  );
   if (changed.length) {
     await FeatureSettings.updateOne(
       { _id: ownDocumentId(FEATURE_SETTINGS_ID) },

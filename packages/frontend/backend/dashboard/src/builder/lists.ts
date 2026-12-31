@@ -192,7 +192,9 @@ export function arranged<T extends { key: string; label: string }>(
 /** For the Änderungsprotokoll: one line for each list and role. */
 export function menuChanges(
   before: MenuSetup,
-  after: MenuSetup
+  after: MenuSetup,
+  /** Of the company, for their names. */
+  ownRoles: readonly { id: string; name: string }[] = []
 ): NamedChange[] {
   const describe = (
     list: ListKey,
@@ -224,7 +226,7 @@ export function menuChanges(
         ? []
         : [
             {
-              key: `${LISTS[list]} – ${role === EVERYONE ? "Alle" : audienceName(role)}`,
+              key: `${LISTS[list]} – ${role === EVERYONE ? "Alle" : audienceName(role, ownRoles)}`,
               before: old,
               after: next,
             },

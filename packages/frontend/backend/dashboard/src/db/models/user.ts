@@ -25,6 +25,8 @@ export interface UserInterface extends Document<string> {
   accessRights: string[];
   /** Set when the user's rights were first copied over from Clerk. */
   accessRightsSyncedAt: Date | null;
+  /** „Eigene Rollen“ of the operator the rights came from. */
+  roleId?: string | null;
   /** Montageteam the user belongs to as Monteur (set by an admin). */
   montageTeamId: mongoose.Types.ObjectId | null;
 }
@@ -47,6 +49,7 @@ const UserSchema = new Schema<UserInterface>({
   createdUserAuthId: { type: String, required: false },
   accessRights: { type: [String], required: true, default: [] },
   accessRightsSyncedAt: { type: Date, required: false, default: null },
+  roleId: { type: String, required: false, default: null },
   montageTeamId: {
     type: Schema.Types.ObjectId,
     ref: "Team",

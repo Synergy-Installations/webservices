@@ -66,6 +66,11 @@ export interface AccessContext {
    */
   montageTeamId: string | null;
   role: DashboardRole;
+  /**
+   * The role of the company this person has („Eigene Rollen“), for what is
+   * shown to them. What they may do is in `accessRights`.
+   */
+  roleId?: string;
   isAdmin: boolean;
   isMontageAdmin: boolean;
   /**
@@ -119,6 +124,7 @@ export function deriveAccess(input: {
   montageTeamId?: string | null;
   /** Whether the referenced team still exists. */
   montageTeamExists?: boolean;
+  roleId?: string | null;
   /** Rights and team are those of this company. */
   company: CompanySummary;
 }): AccessContext {
@@ -142,6 +148,7 @@ export function deriveAccess(input: {
     accessRights,
     montageTeamId,
     role,
+    ...(input.roleId ? { roleId: input.roleId } : {}),
     isAdmin,
     isMontageAdmin,
     company: input.company,

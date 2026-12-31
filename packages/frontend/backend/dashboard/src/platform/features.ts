@@ -436,7 +436,9 @@ export interface NamedChange {
 /** What a save really changed, with the names of the settings page. */
 export function featureChanges(
   before: FeatureStates,
-  values: Partial<Record<FeatureKey, StoredFeature>>
+  values: Partial<Record<FeatureKey, StoredFeature>>,
+  /** Of the company, for their names. */
+  ownRoles: readonly { id: string; name: string }[] = []
 ): { changed: FeatureKey[]; changes: NamedChange[] } {
   const changed: FeatureKey[] = [];
   const changes: NamedChange[] = [];
@@ -465,7 +467,9 @@ export function featureChanges(
       before[key].hiddenFor,
       next.hiddenFor,
     ].map((roles) =>
-      roles?.length ? roles.map((role) => audienceName(role)).join(", ") : null
+      roles?.length
+        ? roles.map((role) => audienceName(role, ownRoles)).join(", ")
+        : null
     );
     if (
       JSON.stringify(before[key].hiddenFor ?? []) !==

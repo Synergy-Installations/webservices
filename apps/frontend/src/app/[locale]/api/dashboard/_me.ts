@@ -30,7 +30,10 @@ export async function loadMe(ctx: AccessContext) {
       .lean(),
     loadFeatures(),
   ]);
-  const arrangement = await arrangementFor(ctx, features.menuEditor.active);
+  // Without „Eigene Rollen“ everybody is what their rights make them.
+  const { roleId, ...plain } = ctx;
+  const viewer = roleId && features.ownRoles.active ? ctx : plain;
+  const arrangement = await arrangementFor(viewer, features.menuEditor.active);
   return {
     userId: ctx.userId,
     dbUserId: ctx.dbUserId,
@@ -41,7 +44,7 @@ export async function loadMe(ctx: AccessContext) {
     company: ctx.company,
     montageTeam: team ?? null,
     application: application ?? null,
-    features: featuresFor(ctx, features),
+    features: featuresFor(viewer, features),
     ...(arrangement ? { arrangement } : {}),
   };
 }

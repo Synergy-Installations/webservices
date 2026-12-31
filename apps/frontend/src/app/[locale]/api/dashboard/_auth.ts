@@ -78,6 +78,7 @@ export async function getAccessContextForUserId(
     accessRights: member?.accessRights ?? [],
     montageTeamId,
     montageTeamExists,
+    roleId: member?.roleId,
     company,
   });
 }

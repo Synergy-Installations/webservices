@@ -21,7 +21,8 @@ import {
   type SetupPart,
   type SetupValues,
 } from "./setupParts";
-import { readStoredSetup, writeSetup } from "./setupStore";
+import { type ChangedPerson, checkRoles, followRoles } from "./rolePeople";
+import { loadSetup, readStoredSetup, writeSetup } from "./setupStore";
 
 export interface SetupActor {
   /** Mongo `User._id`; null for what happens by itself. */
@@ -30,7 +31,15 @@ export interface SetupActor {
 }
 
 export type SaveAnswer<P extends SetupPart = SetupPart> =
-  | { saved: { value: SetupValues[P]; version: number; changes: Change[] } }
+  | {
+      saved: {
+        value: SetupValues[P];
+        version: number;
+        changes: Change[];
+        /** Whose rights changed along with it. */
+        people?: ChangedPerson[];
+      };
+    }
   | { errors: SetupErrors }
   /** Somebody saved meanwhile. */
   | { conflict: true };
@@ -42,8 +51,12 @@ interface Follow<T> {
     after: T,
     actor: SetupActor
   ) => Promise<SetupErrors | null>;
-  /** After it is saved. */
-  after?: (before: T, after: T, actor: SetupActor) => Promise<void>;
+  /** After it is saved. Answers with the people whose rights changed. */
+  after?: (
+    before: T,
+    after: T,
+    actor: SetupActor
+  ) => Promise<ChangedPerson[] | void>;
 }
 
 const FOLLOWS: { [P in SetupPart]?: Follow<SetupValues[P]> } = {
@@ -51,6 +64,11 @@ const FOLLOWS: { [P in SetupPart]?: Follow<SetupValues[P]> } = {
     check: async (before, after) => typeErrors(before, after),
     after: async (before, after) =>
       deleteFieldValues(removedFields(before, after).map(({ id }) => id)),
+  },
+  roles: {
+    check: (before, after, actor) =>
+      checkRoles(before, after, actor.accessRights),
+    after: followRoles,
   },
 };
 
@@ -78,7 +96,8 @@ export async function saveSetup<P extends SetupPart>(
   const errors = await follow?.check?.(stored.value, parsed.value, actor);
   if (errors) return { errors };
 
-  const changes = definition.changes(stored.value, parsed.value);
+  const { roles } = await loadSetup("roles");
+  const changes = definition.changes(stored.value, parsed.value, roles);
   if (JSON.stringify(stored.value) === JSON.stringify(parsed.value)) {
     return { saved: { ...stored, changes: [] } };
   }
@@ -93,11 +112,21 @@ export async function saveSetup<P extends SetupPart>(
     by: actor.dbUserId,
     restoredFrom,
   });
-  await follow?.after?.(stored.value, parsed.value, actor);
+  const people = await follow?.after?.(stored.value, parsed.value, actor);
   return {
-    saved: { value: parsed.value, version: version + 1, changes },
+    saved: {
+      value: parsed.value,
+      version: version + 1,
+      changes,
+      ...(people?.length ? { people } : {}),
+    },
   };
 }
+
+/** What was written, or why not. */
+export type Replaced =
+  | { changes: Change[]; people?: ChangedPerson[] }
+  | { errors: SetupErrors };
 
 /** Writes a whole part, whatever is there now: going back, or a package. */
 export async function replaceArea(
@@ -105,7 +134,7 @@ export async function replaceArea(
   value: unknown,
   actor: SetupActor,
   restoredFrom: string | null = null
-): Promise<{ changes: Change[] } | { errors: SetupErrors }> {
+): Promise<Replaced> {
   if (isOtherArea(area)) {
     const changes = await withHistory(
       area,
@@ -125,7 +154,10 @@ export async function replaceArea(
       SETUP_PARTS[area].read(value),
       { version, actor, restoredFrom }
     );
-    if ("saved" in answer) return { changes: answer.saved.changes };
+    if ("saved" in answer) {
+      const { changes, people } = answer.saved;
+      return { changes, people };
+    }
     if ("errors" in answer) return answer;
     if (attempt === 1) {
       return { errors: { [area]: "Gerade speichert jemand anderer." } };
@@ -137,10 +169,7 @@ export async function replaceArea(
 export async function restoreVersion(
   id: string,
   actor: SetupActor
-): Promise<
-  | ({ area: HistoryArea } & ({ changes: Change[] } | { errors: SetupErrors }))
-  | null
-> {
+): Promise<({ area: HistoryArea } & Replaced) | null> {
   const version = await findVersion(id);
   if (!version) return null;
   const { area, value } = version;

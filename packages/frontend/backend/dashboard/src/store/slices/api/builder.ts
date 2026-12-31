@@ -9,6 +9,7 @@ const TAGS = {
   standards: "FeatureStandards",
   menu: "MenuSettings",
   customFields: "CustomFields",
+  roles: "Roles",
 } as const satisfies Record<SetupPart, string>;
 
 const urlOf = (part: SetupPart): string =>
@@ -48,6 +49,10 @@ export const builderApi = api.injectEndpoints({
         "SettingsHistory",
         ...(part === "customFields"
           ? (["CustomFields", { type: "Submits", id: "LIST" }] as const)
+          : []),
+        // Everybody with a changed role has other rights now.
+        ...(part === "roles"
+          ? ([{ type: "MontageUsers", id: "LIST" }] as const)
           : []),
       ],
     }),

@@ -22,7 +22,6 @@ export const BUILDER_FEATURES = defineFeatures({
       "Sie legen Rollen mit Namen und Rechten an und teilen sie Personen zu.",
     startsOn: false,
     knownTo: "office",
-    inProgress: true,
   },
   mailTexts: {
     name: "Eigene Texte",

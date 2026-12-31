@@ -131,6 +131,8 @@ beforeAll(async () => {
     "companySetup",
     "customValues",
     "featureSettings",
+    "montageTeamApplication",
+    "personalSetup",
     "settingsVersion",
     "team",
   ];
@@ -339,7 +341,9 @@ describe("own fields", () => {
   it("tasks are for the team, never for the customer", async () => {
     const task = { of: "task", step: STEP, task: "t1" };
     const saved = await write("mario", { notiz: "Leiter mit" }, task);
-    expect(saved.body.data?.values ?? saved).toEqual({ t1: { notiz: "Leiter mit" } });
+    expect(saved.body.data?.values ?? saved).toEqual({
+      t1: { notiz: "Leiter mit" },
+    });
     const query = `?of=task&step=${STEP}`;
     expect((await read("karl", query)).status).toBe(403);
     expect(
@@ -377,5 +381,98 @@ describe("own fields", () => {
     expect(saved.status).toBe(200);
     const [stored] = Array.from(db.of("CustomValues").values());
     expect(stored.values).toEqual({ intern: "Vorsicht" });
+  });
+});
+
+describe("own roles", () => {
+  const role = {
+    id: "planung",
+    name: "Planung",
+    description: "",
+    rights: ["all:submits", "montage:*"],
+  };
+  const userRoute = () => import(`${API}/admin/users/[id]/route`);
+  const change = async (who: Person, target: Person, body: object) =>
+    call(
+      as(who),
+      await userRoute(),
+      { id: PEOPLE[target]._id },
+      {
+        body,
+        method: "PATCH",
+      }
+    );
+  const saveRoles = async (roles: object[], version: number) =>
+    call(
+      as("olga"),
+      await setupRoute(),
+      { part: "roles" },
+      {
+        body: { value: { roles }, version },
+      }
+    );
+
+  beforeEach(async () => {
+    setSwitches("ownRoles", "menuEditor");
+    await forgetCaches();
+    expect((await saveRoles([role], 0)).status).toBe(200);
+  });
+
+  it("bring their rights, and follow when the role changes", async () => {
+    const given = await change("olga", "otto", { roleId: "planung" });
+    expect(given.body.data).toMatchObject({
+      roleId: "planung",
+      accessRights: role.rights,
+    });
+    await saveRoles([{ ...role, rights: ["all:submits"] }], 1);
+    const user = db.of("User").get(PEOPLE.otto._id)!;
+    expect(user.accessRights).toEqual(["all:submits"]);
+    // In the Änderungsprotokoll of the person as well.
+    const entries = Array.from(db.of("AuditLog").values());
+    expect(
+      entries.filter(
+        (entry) =>
+          entry.entityType === "user" &&
+          String(entry.entityId) === PEOPLE.otto._id
+      ).length
+    ).toBe(3);
+  });
+
+  it("a tick by hand takes the person out of the role", async () => {
+    await change("olga", "otto", { roleId: "planung" });
+    const changed = await change("olga", "otto", {
+      accessRights: ["all:submits"],
+    });
+    expect(changed.body.data.roleId).toBeNull();
+  });
+
+  it("are given by administrators, never to the last one of them", async () => {
+    expect((await change("otto", "mario", { roleId: "planung" })).status).toBe(
+      403
+    );
+    expect(
+      (await change("olga", "olga", { roleId: "planung" })).body.error
+    ).toBe("LAST_ADMIN");
+    expect((await change("olga", "otto", { roleId: "weg" })).status).toBe(404);
+  });
+
+  it("decide what is shown", async () => {
+    await change("olga", "otto", { roleId: "planung" });
+    const hidden = { hidden: ["offers"], order: [], names: {} };
+    await call(
+      as("olga"),
+      await setupRoute(),
+      { part: "menu" },
+      {
+        body: { value: { menu: { "role:planung": hidden } }, version: 0 },
+      }
+    );
+    const me = await import(`${API}/me/route`);
+    const read = async () =>
+      (await call(as("otto"), me, {})).body.data.arrangement?.menu;
+    expect(await read()).toMatchObject({ hidden: ["offers"] });
+    setSwitches("menuEditor");
+    await forgetCaches();
+    expect((await read())?.hidden ?? []).toEqual([]);
   });
 });

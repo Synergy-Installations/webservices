@@ -12,6 +12,7 @@ import { DAY_MS } from "../rateLimit/window";
 import { type HistoryMessage, isUnanswered } from "./history";
 import {
   applyEdits,
+  asksTwice,
   type AssistantProposal,
   type ProposalDecision,
   type ProposalDraft,
@@ -160,6 +161,9 @@ export async function decideProposal(
     const edited = applyEdits(card, decision.values);
     if ("error" in edited) return { problem: edited.error };
     Object.assign(card, edited);
+    if (asksTwice(card) && !decision.confirmed) {
+      return { problem: "Bitte noch einmal bestätigen." };
+    }
   }
   const next: StoredProposal = {
     id: stored.id,

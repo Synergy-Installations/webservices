@@ -77,8 +77,12 @@ export interface AssistantSession {
   stop(): void;
   retry(): Promise<void>;
   reset(): Promise<void>;
-  /** Carries out a card, with changed lines by field. */
-  run(id: string, values?: Record<string, string>): Promise<void>;
+  /** Carries out a card, with changed lines by field and the second click. */
+  run(
+    id: string,
+    values?: Record<string, string>,
+    confirmed?: boolean
+  ): Promise<void>;
   /** Several cards, one after the other. */
   runAll(
     cards: readonly { id: string; values?: Record<string, string> }[]
@@ -305,7 +309,8 @@ export function createSession({
 
   async function runCard(
     id: string,
-    values?: Record<string, string>
+    values?: Record<string, string>,
+    confirmed = false
   ): Promise<void> {
     if (!transport.decide) return;
     const showProblem = (reason: string) =>
@@ -320,6 +325,7 @@ export function createSession({
         id,
         to: "running",
         ...(values && Object.keys(values).length ? { values } : {}),
+        ...(confirmed ? { confirmed } : {}),
       });
     } catch {
       decided = { problem: "Keine Verbindung. Es wurde nichts geändert." };
@@ -345,6 +351,7 @@ export function createSession({
     // Claude should hear of it; the card itself is already right.
     await report().catch(() => report().catch(() => {}));
     if (result.ok) onExecuted?.(final, result.data);
+    else if (result.isPartly) onExecuted?.(final);
   }
 
   return {

@@ -144,6 +144,7 @@ export async function runAssistant<Context>({
   const shelf = files ?? fileShelf(undefined, filesIn(messages));
   const history = [...messages];
   const tools = toolDefinitions(assistant.tools);
+  const toolNames = new Set(tools.map(({ name }) => name));
 
   let proposalNumber = nextProposal;
 
@@ -234,7 +235,7 @@ export async function runAssistant<Context>({
             },
           ],
           cache_control: { type: "ephemeral" },
-          messages: await toRequestMessages(history, shelf),
+          messages: await toRequestMessages(history, shelf, toolNames),
           ...(tools.length
             ? {
                 tools,
@@ -436,6 +437,9 @@ export async function runAssistant<Context>({
         [];
       const say = (text: string) => blocks.push({ type: "text", text });
       if (outcome.text) say(outcome.text);
+      outcome.opened?.forEach((name) =>
+        blocks.push({ type: "tool_reference", tool_name: name })
+      );
       if (ids.length) {
         say(
           `Der Person zur Bestätigung vorgelegt: ${ids.join(", ")}. Es ist noch nichts geändert.`

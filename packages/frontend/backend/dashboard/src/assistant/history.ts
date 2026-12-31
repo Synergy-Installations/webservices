@@ -9,7 +9,11 @@ import type { FileBlock, FileShelf } from "./files";
 
 type ApiBlock = Anthropic.Beta.BetaContentBlockParam;
 type ToolResult = Omit<Anthropic.Beta.BetaToolResultBlockParam, "content"> & {
-  content: (Anthropic.Beta.BetaTextBlockParam | FileBlock)[];
+  content: (
+    | Anthropic.Beta.BetaTextBlockParam
+    | Anthropic.Beta.BetaToolReferenceBlockParam
+    | FileBlock
+  )[];
 };
 export type HistoryBlock =
   | Exclude<ApiBlock, { type: "tool_result" }>
@@ -128,10 +132,28 @@ export const filesIn = (messages: readonly HistoryMessage[]): FileBlock[] =>
     )
   );
 
+/**
+ * What a call answered, without tools that are gone since then: the API
+ * refuses a conversation that names a tool it does not get.
+ */
+const withoutLostTools = (
+  { content }: ToolResult,
+  tools: ReadonlySet<string>
+): ToolResult["content"] => {
+  const kept = content.filter(
+    (part) => part.type !== "tool_reference" || tools.has(part.tool_name)
+  );
+  return kept.length
+    ? kept
+    : [{ type: "text", text: "Diese Werkzeuge gibt es nicht mehr." }];
+};
+
 /** The history for a request, with the content of the files. */
 export async function toRequestMessages(
   messages: readonly HistoryMessage[],
-  shelf: FileShelf
+  shelf: FileShelf,
+  /** Names of the tools the request has. */
+  tools: ReadonlySet<string> = new Set()
 ): Promise<Anthropic.Beta.BetaMessageParam[]> {
   const partOf = async <T extends { type: string }>(part: T | FileBlock) =>
     part.type === "assistant_file" ? shelf.contentOf(part as FileBlock) : part;
@@ -143,7 +165,9 @@ export async function toRequestMessages(
           block.type === "tool_result"
             ? {
                 ...block,
-                content: await Promise.all(block.content.map(partOf)),
+                content: await Promise.all(
+                  withoutLostTools(block, tools).map(partOf)
+                ),
               }
             : partOf(block)
         )

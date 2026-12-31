@@ -7,9 +7,12 @@
  * `proposalAction`, and only the click of a person calls the route, with
  * their login; the route checks their rights as always.
  *
- * Never on this list: releasing, sending or accepting offers, invoices and
- * papers, deleting, inviting, members, visibility, settings. A test guards it.
+ * What releases, sends, deletes or changes rights and settings has a `weight`
+ * and stands on a card of its own that says what it means. Never on this list:
+ * means of payment, bank data, access for help, switching a protection off,
+ * closing a company, accepting an offer for somebody. A test guards both.
  */
+import type { ProposalRouteEntry } from "./proposalWeight";
 
 const PLANNING = [
   "submitId",
@@ -22,6 +25,47 @@ const PLANNING = [
   "equipmentIds",
   "informCustomer",
 ] as const;
+
+const CONTACT = [
+  "kind",
+  "firstName",
+  "lastName",
+  "companyName",
+  "emails",
+  "phones",
+  "addresses",
+  "people",
+  "note",
+  "tags",
+] as const;
+
+const removal = <P extends string>(path: P) =>
+  ({ method: "DELETE", path, fields: [], weight: "two" }) as const;
+
+/**
+ * The parts of the Baukasten a company arranges itself, one by one: those of
+ * the operator („standards“, „starter“) are not among them.
+ */
+const setupRoute = <P extends string, W extends "one" | "two">(
+  part: P,
+  weight: W
+) =>
+  ({
+    method: "PUT",
+    path: `settings/setup/${part}`,
+    fields: ["value", "version"],
+    weight,
+  }) as const;
+const SETUP_ROUTES = {
+  setup_menu: setupRoute("menu", "one"),
+  setup_customFields: setupRoute("customFields", "one"),
+  setup_roles: setupRoute("roles", "two"),
+  setup_texts: setupRoute("texts", "one"),
+  setup_automations: setupRoute("automations", "one"),
+  setup_assistant: setupRoute("assistant", "one"),
+  setup_forms: setupRoute("forms", "one"),
+  setup_notices: setupRoute("notices", "one"),
+} as const;
 
 export const PROPOSAL_ROUTES = {
   /** Plan or, with `reservedUntil`, reserve the Montage. */
@@ -189,15 +233,508 @@ export const PROPOSAL_ROUTES = {
     path: "submits/[submitId]/handover",
     fields: ["revision", "items"],
   },
-} as const satisfies Record<
-  string,
-  {
-    method: "POST" | "PUT" | "PATCH";
-    /** Below /api/dashboard/, like the folders of the routes. */
-    path: string;
-    fields: readonly string[];
-  }
->;
+
+  /* Money. ---------------------------------------------------------- */
+  invoiceDraft: {
+    method: "POST",
+    path: "submits/[submitId]/invoices",
+    fields: ["from", "percent", "invoiceId"],
+  },
+  /** It gets its number and stays as it is. Nothing is sent. */
+  invoiceRelease: {
+    method: "POST",
+    path: "submits/[submitId]/invoices/[invoiceId]/action",
+    fields: ["action", "revision"],
+    fixed: { action: ["release"] },
+    weight: "one",
+  },
+  /** With a Stornorechnung; like deleting, there is no way back. */
+  invoiceCancel: {
+    method: "POST",
+    path: "submits/[submitId]/invoices/[invoiceId]/action",
+    fields: ["action", "reason"],
+    fixed: { action: ["cancel"] },
+    weight: "two",
+  },
+  invoiceSend: {
+    method: "POST",
+    path: "submits/[submitId]/invoices/[invoiceId]/send",
+    fields: ["to", "isByHand", "seen"],
+    weight: "one",
+  },
+  invoiceReminder: {
+    method: "POST",
+    path: "submits/[submitId]/invoices/[invoiceId]/reminder",
+    fields: ["kind", "to", "isByHand", "termDay"],
+    weight: "one",
+  },
+  payment: {
+    method: "POST",
+    path: "submits/[submitId]/invoices/[invoiceId]/payments",
+    fields: ["cents", "day", "note"],
+  },
+  /** The invoice of a Subfirma: nothing is paid by it, it only says so. */
+  incomingInvoice: {
+    method: "PATCH",
+    path: "incoming-invoices/[incomingId]",
+    fields: ["action", "text", "paidOn"],
+    fixed: { action: ["ask", "approve", "pay"] },
+    weight: "one",
+  },
+
+  /* Release: what somebody outside gets to see. ----------------------- */
+  offerRelease: {
+    method: "POST",
+    path: "submits/[submitId]/offers/[offerId]/action",
+    fields: ["action", "revision", "send"],
+    fixed: { action: ["release"] },
+    weight: "one",
+  },
+  offerOut: {
+    method: "POST",
+    path: "submits/[submitId]/offers/[offerId]/action",
+    fields: ["action"],
+    fixed: { action: ["send", "markSent", "withdraw"] },
+    weight: "one",
+  },
+  offerInside: {
+    method: "POST",
+    path: "submits/[submitId]/offers/[offerId]/action",
+    fields: ["action"],
+    fixed: { action: ["hold", "resume", "newVersion"] },
+  },
+  paperRelease: {
+    method: "PATCH",
+    path: "submits/[submitId]/papers/[paperId]",
+    fields: ["action", "revision"],
+    fixed: { action: ["release", "withdraw"] },
+    weight: "one",
+  },
+  handoverRelease: {
+    method: "PATCH",
+    path: "submits/[submitId]/handover",
+    fields: ["action", "revision"],
+    fixed: { action: ["release", "withdraw"] },
+    weight: "one",
+  },
+  projectClosing: {
+    method: "POST",
+    path: "submits/[submitId]/closing",
+    fields: ["action", "revision", "reason"],
+    fixed: { action: ["close", "reopen"] },
+    weight: "one",
+  },
+  stepShown: {
+    method: "PUT",
+    path: "submits/[submitId]/steps/[stepId]",
+    fields: ["visibility"],
+    fixed: { visibility: ["public", "private"] },
+    weight: "one",
+  },
+  chatShown: {
+    method: "PUT",
+    path: "submits/[submitId]/chats/[chatId]",
+    fields: ["visibility"],
+    fixed: { visibility: ["public", "private"] },
+    weight: "one",
+  },
+  folderShown: {
+    method: "PUT",
+    path: "submits/[submitId]/vaults/[vaultId]",
+    fields: ["visibility"],
+    fixed: { visibility: ["public", "private"] },
+    weight: "one",
+  },
+
+  /* Every day. ------------------------------------------------------- */
+  freeTask: {
+    method: "POST",
+    path: "tasks",
+    fields: ["title", "note", "submitId", "assigneeId", "dueDate", "repeat"],
+  },
+  freeTaskChange: {
+    method: "PATCH",
+    path: "tasks/[taskId]",
+    fields: [
+      "title",
+      "note",
+      "submitId",
+      "assigneeId",
+      "dueDate",
+      "repeat",
+      "revision",
+      "state",
+    ],
+  },
+  noticesRead: { method: "POST", path: "notices/read", fields: ["id", "all"] },
+  /** Only for the person themselves. */
+  projectMuted: {
+    method: "POST",
+    path: "notices/mute",
+    fields: ["submitId", "muted"],
+  },
+  contactNew: { method: "POST", path: "contacts", fields: CONTACT },
+  contactChange: {
+    method: "PUT",
+    path: "contacts/[contactId]",
+    fields: CONTACT,
+  },
+  contactsTogether: {
+    method: "POST",
+    path: "contacts/[contactId]/merge",
+    fields: ["others", "undo"],
+    weight: "one",
+  },
+  contactFields: {
+    method: "PUT",
+    path: "contacts/[contactId]/fields",
+    fields: ["values"],
+  },
+  projectFields: {
+    method: "PUT",
+    path: "submits/[submitId]/custom-fields",
+    fields: ["of", "step", "task", "values"],
+  },
+
+  /* Other companies, own people on their jobs. ------------------------- */
+  /** They get a mail, and the project once they accept. */
+  guestOffer: {
+    method: "POST",
+    path: "submits/[submitId]/guests",
+    fields: [
+      "guestCompanyId",
+      "emailAddress",
+      "scope",
+      "from",
+      "to",
+      "level",
+      "stepIds",
+      "vaultIds",
+      "requirements",
+      "amountCents",
+    ],
+    weight: "one",
+  },
+  guestAnswer: {
+    method: "PATCH",
+    path: "submits/[submitId]/guests/[guestId]",
+    fields: ["action", "text"],
+    fixed: { action: ["answer"] },
+    weight: "one",
+  },
+  /** Takes the project away from all of their people. */
+  guestEnd: {
+    method: "PATCH",
+    path: "submits/[submitId]/guests/[guestId]",
+    fields: ["action"],
+    fixed: { action: ["end"] },
+    weight: "two",
+  },
+  jobAnswer: {
+    method: "PATCH",
+    path: "jobs/[jobId]",
+    fields: ["action", "text"],
+    fixed: { action: ["accept", "decline", "ask"] },
+    weight: "one",
+  },
+  jobEnd: {
+    method: "PATCH",
+    path: "jobs/[jobId]",
+    fields: ["action"],
+    fixed: { action: ["end"] },
+    weight: "two",
+  },
+  /** Who of the own people gets into the project of the other company. */
+  jobPeople: {
+    method: "PUT",
+    path: "jobs/[jobId]/people",
+    fields: ["userIds"],
+    weight: "two",
+  },
+  jobInvoiceDraft: {
+    method: "POST",
+    path: "jobs/[jobId]/invoices",
+    fields: ["kind"],
+  },
+  jobInvoiceSend: {
+    method: "POST",
+    path: "jobs/[jobId]/invoices/[invoiceId]/action",
+    fields: ["action", "revision", "text"],
+    fixed: { action: ["send", "answer"] },
+    weight: "one",
+  },
+  availability: {
+    method: "PUT",
+    path: "crew/availability",
+    fields: ["week", "exceptions", "isShared"],
+  },
+  qualificationNew: {
+    method: "POST",
+    path: "crew/qualifications",
+    fields: ["kind", "name", "validUntil"],
+  },
+  qualificationChange: {
+    method: "PUT",
+    path: "crew/qualifications/[qualificationId]",
+    fields: ["kind", "name", "validUntil"],
+  },
+
+  /* Questionnaires and PV-Konfiguratoren. ------------------------------ */
+  /** A draft; nobody outside sees it. */
+  formNew: {
+    method: "POST",
+    path: "questionnaires",
+    fields: ["name", "starter", "copyOf", "draft"],
+  },
+  formChange: {
+    method: "PUT",
+    path: "questionnaires/[formId]",
+    fields: ["version", "draft", "name"],
+  },
+  formPublish: {
+    method: "POST",
+    path: "questionnaires/[formId]/publish",
+    fields: ["version"],
+    weight: "one",
+  },
+  formRetire: {
+    method: "POST",
+    path: "questionnaires/[formId]/retire",
+    fields: ["isRetired"],
+    weight: "one",
+  },
+  pvNew: {
+    method: "POST",
+    path: "pv-configurators",
+    fields: ["name", "copyOf"],
+  },
+  /** Counts at once wherever it is shown. */
+  pvChange: {
+    method: "PUT",
+    path: "pv-configurators/[configuratorId]",
+    fields: ["version", "name", "options"],
+    weight: "one",
+  },
+
+  /* Settings. ---------------------------------------------------------- */
+  ...SETUP_ROUTES,
+  /** Switches with their values, never a protection: see keptSwitches.ts. */
+  feature: {
+    method: "PUT",
+    path: "settings/features",
+    fields: ["group", "features"],
+    weight: "one",
+  },
+  /** Only what is named; the route refuses bank data here. */
+  company: {
+    method: "PATCH",
+    path: "settings/company",
+    fields: [
+      "name",
+      "street",
+      "postalCode",
+      "city",
+      "phone",
+      "email",
+      "web",
+      "registerNumber",
+      "registerCourt",
+    ],
+    weight: "one",
+  },
+  montageSettings: {
+    method: "PUT",
+    path: "settings/montage",
+    fields: [
+      "workingWeekdays",
+      "durationRules",
+      "surcharges",
+      "twoTeamHalving",
+      "bufferDays",
+      "leadBaseWeeks",
+      "leadHeavyWeeks",
+      "holdTtlMinutes",
+      "horizonDays",
+      "additionalNonWorkingDays",
+    ],
+    weight: "one",
+  },
+  /** Can bring back rights that were taken away. */
+  settingsBack: {
+    method: "POST",
+    path: "settings/history",
+    fields: ["id"],
+    weight: "two",
+  },
+  templateCopy: {
+    method: "POST",
+    path: "step-templates",
+    fields: ["copyOf"],
+  },
+  templateStandard: {
+    method: "PATCH",
+    path: "step-templates/[templateKey]",
+    fields: ["isStandard"],
+    fixed: { isStandard: [true] },
+    weight: "one",
+  },
+  templateChange: {
+    method: "PUT",
+    path: "step-templates/[templateKey]",
+    fields: ["name", "description", "steps", "version"],
+    weight: "one",
+  },
+
+  /* People and what they may do. --------------------------------------- */
+  personInvite: {
+    method: "POST",
+    path: "settings/people",
+    fields: [
+      "emailAddress",
+      "firstName",
+      "lastName",
+      "template",
+      "montageTeamId",
+    ],
+    weight: "two",
+  },
+  /** The same mail once more. */
+  personInviteAgain: {
+    method: "POST",
+    path: "settings/people/[personId]/invite",
+    fields: [],
+    weight: "one",
+  },
+  personRights: {
+    method: "PATCH",
+    path: "admin/users/[personId]",
+    fields: ["accessRights", "roleId", "montageTeamId"],
+    weight: "two",
+  },
+  personRemove: {
+    method: "DELETE",
+    path: "settings/people/[personId]",
+    fields: [],
+    weight: "two",
+  },
+  memberInvite: {
+    method: "POST",
+    path: "submits/[submitId]/invitations",
+    fields: ["emailAddress", "name", "rights"],
+    weight: "two",
+  },
+  memberInviteAgain: {
+    method: "POST",
+    path: "submits/[submitId]/invitations/[personId]",
+    fields: [],
+    weight: "one",
+  },
+  /** The whole list; the route compares it with the one of before. */
+  members: {
+    method: "PUT",
+    path: "submits/[submitId]",
+    fields: ["members", "previousMembers"],
+    weight: "two",
+  },
+  accessGrant: {
+    method: "POST",
+    path: "access-requests/[requestId]",
+    fields: ["decision"],
+    fixed: { decision: ["approve"] },
+    weight: "two",
+  },
+  accessRefuse: {
+    method: "POST",
+    path: "access-requests/[requestId]",
+    fields: ["decision"],
+    fixed: { decision: ["reject"] },
+    weight: "one",
+  },
+  teamNew: {
+    method: "POST",
+    path: "montage/teams",
+    fields: ["name", "color"],
+    weight: "one",
+  },
+  teamChange: {
+    method: "PATCH",
+    path: "montage/teams/[teamId]",
+    fields: ["name", "active"],
+    weight: "one",
+  },
+
+  /* Evaluation, signatures, subscription, help. ------------------------ */
+  checkNote: {
+    method: "POST",
+    path: "weekly-check",
+    fields: ["key", "kind", "until"],
+  },
+  acceptanceNew: {
+    method: "POST",
+    path: "submits/[submitId]/signatures/acceptances",
+    fields: ["day", "place", "people", "scope", "result", "remarks", "defects"],
+  },
+  /** PDF and mails of something that is signed. */
+  signedSend: {
+    method: "POST",
+    path: "submits/[submitId]/signatures/[signedId]/send",
+    fields: [],
+    weight: "one",
+  },
+  /** With the means of payment there are; ordering is for the page. */
+  planChange: {
+    method: "POST",
+    path: "subscription/change",
+    fields: ["planId", "interval", "persons", "at"],
+    weight: "one",
+  },
+  helpAsk: {
+    method: "POST",
+    path: "help",
+    fields: ["text", "page"],
+    weight: "one",
+  },
+  helpAnswer: {
+    method: "PUT",
+    path: "help/[requestId]",
+    fields: ["text"],
+    weight: "one",
+  },
+  /** Only at the operator: to somebody of another company. */
+  operatorHelp: {
+    method: "PUT",
+    path: "operator/help/[requestId]",
+    fields: ["text"],
+    weight: "one",
+  },
+
+  /* Deleting. ---------------------------------------------------------- */
+  remove_submit: removal("submits/[submitId]"),
+  remove_step: removal("submits/[submitId]/steps/[stepId]"),
+  remove_task: removal("submits/[submitId]/steps/[stepId]/tasks/[taskId]"),
+  remove_freeTask: removal("tasks/[taskId]"),
+  remove_message: removal("submits/[submitId]/messages/[messageId]"),
+  remove_asset: removal("submits/[submitId]/vaults/[vaultId]/assets/[assetId]"),
+  remove_offer: removal("submits/[submitId]/offers/[offerId]"),
+  remove_invoice: removal("submits/[submitId]/invoices/[invoiceId]"),
+  remove_payment: removal(
+    "submits/[submitId]/invoices/[invoiceId]/payments/[paymentId]"
+  ),
+  remove_paper: removal("submits/[submitId]/papers/[paperId]"),
+  remove_material: removal("submits/[submitId]/material/[lineId]"),
+  remove_workTime: removal("submits/[submitId]/work-times/[timeId]"),
+  remove_extraService: removal("submits/[submitId]/extra-services/[serviceId]"),
+  remove_acceptance: removal(
+    "submits/[submitId]/signatures/acceptances/[acceptanceId]"
+  ),
+  remove_invitation: removal("submits/[submitId]/invitations/[personId]"),
+  remove_jobInvoice: removal("jobs/[jobId]/invoices/[invoiceId]"),
+  remove_qualification: removal("crew/qualifications/[qualificationId]"),
+  remove_form: removal("questionnaires/[formId]"),
+  remove_pv: removal("pv-configurators/[configuratorId]"),
+  remove_template: removal("step-templates/[templateKey]"),
+  remove_funding: removal("funding/[fundingId]"),
+} as const satisfies Record<string, ProposalRouteEntry>;
 
 export type ProposalRoute = keyof typeof PROPOSAL_ROUTES;
 
@@ -212,7 +749,7 @@ type BodyOf<R extends ProposalRoute> = {
 
 /** What a click calls. */
 export interface ProposalAction {
-  method: "POST" | "PUT" | "PATCH";
+  method: ProposalRouteEntry["method"];
   /** "/api/dashboard/submits/…" */
   path: string;
   body: Record<string, unknown>;
@@ -252,18 +789,32 @@ export function proposalAction<R extends ProposalRoute>(
   return action;
 }
 
-/** Is this a call from the list, with no other field in the body? */
-export function isAllowedAction(action: ProposalAction): boolean {
-  return Object.values(PROPOSAL_ROUTES).some(({ method, path, fields }) => {
-    const pattern = path.replace(/\[\w+\]/g, ID).replace(/\//g, "\\/");
-    return (
-      method === action.method &&
-      new RegExp(`^${PREFIX.replace(/\//g, "\\/")}${pattern}$`).test(
-        action.path
-      ) &&
-      Object.keys(action.body).every((field) =>
-        (fields as readonly string[]).includes(field)
-      )
-    );
-  });
+/** The entry of the list a call belongs to, or null. */
+function entryOf(action: ProposalAction): ProposalRouteEntry | null {
+  const entries: ProposalRouteEntry[] = Object.values(PROPOSAL_ROUTES);
+  return (
+    entries.find(({ method, path, fields, fixed }) => {
+      const pattern = path.replace(/\[\w+\]/g, ID).replace(/\//g, "\\/");
+      return (
+        method === action.method &&
+        new RegExp(`^${PREFIX.replace(/\//g, "\\/")}${pattern}$`).test(
+          action.path
+        ) &&
+        Object.keys(action.body).every((field) => fields.includes(field)) &&
+        Object.entries(fixed ?? {}).every(([field, values]) =>
+          values.includes(action.body[field])
+        )
+      );
+    }) ?? null
+  );
 }
+
+/** Is this a call from the list, with no other field in the body? */
+export const isAllowedAction = (action: ProposalAction): boolean =>
+  !!entryOf(action);
+
+/** Null: an entry like any other. */
+export const weightOf = (
+  action: ProposalAction
+): NonNullable<ProposalRouteEntry["weight"]> | null =>
+  entryOf(action)?.weight ?? null;

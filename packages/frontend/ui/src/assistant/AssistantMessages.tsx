@@ -165,7 +165,7 @@ export const AssistantMessages = ({
                       key={part.proposals[0].id}
                       {...look}
                       proposals={part.proposals}
-                      onRun={(id, values) => void assistant.run(id, values)}
+                      onRun={(...card) => void assistant.run(...card)}
                       onRunAll={(cards) => void assistant.runAll(cards)}
                       onReject={(id) => void assistant.reject(id)}
                     />

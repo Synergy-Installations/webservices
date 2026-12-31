@@ -4,7 +4,11 @@
  * server and the browser.
  */
 import { isObject } from "../platform/inputs";
-import { isAllowedAction, type ProposalAction } from "./proposalRoutes";
+import {
+  isAllowedAction,
+  type ProposalAction,
+  weightOf,
+} from "./proposalRoutes";
 
 /** A line the person may change before confirming. */
 export interface LineEdit {
@@ -43,12 +47,28 @@ export interface ProposalLine {
   edit?: LineEdit;
 }
 
+/** What a card with a weight (proposalWeight.ts) means, a sentence for each. */
+export interface ProposalMeaning {
+  /** „Die Rechnung bekommt ihre Nummer und ist damit fertig.“ */
+  what: string;
+  /** Whom it concerns: „Der Kunde bekommt noch nichts.“ */
+  who: string;
+  /** „Rückgängig geht das nur mit einer Stornorechnung.“ */
+  undo: string;
+}
+
 /** What a tool of kind "propose" returns. */
 export interface ProposalDraft {
   /** „Termin reservieren“ */
   title: string;
   lines: ProposalLine[];
   action: ProposalAction;
+  /** Only with a weight, and then always. */
+  meaning?: ProposalMeaning;
+  /** On the button instead of „Ausführen“: „Freigeben“, „Löschen“. */
+  verb?: string;
+  /** Asks once more, also where the call alone would not: it takes away. */
+  twice?: true;
 }
 
 /**
@@ -73,6 +93,8 @@ export interface ProposalDecision {
   to: Exclude<ProposalState, "open">;
   /** Changed lines by `field`, only with "running". */
   values?: Record<string, string>;
+  /** Only with "running": the second click, where a card asks for one. */
+  confirmed?: boolean;
   /** Only with "failed". */
   reason?: string;
 }
@@ -116,20 +138,53 @@ export function readDecision(body: unknown): ProposalDecision | null {
     id: body.id.slice(0, 20),
     to,
     ...(Object.keys(values).length ? { values } : {}),
+    ...(to === "running" && body.confirmed === true ? { confirmed: true } : {}),
     ...(to === "failed" && typeof body.reason === "string"
       ? { reason: body.reason.slice(0, MAX_REASON) }
       : {}),
   };
 }
 
-/** All calls a card can lead to are on the list. */
-export const isAllowedDraft = ({ action, lines }: ProposalDraft): boolean =>
-  isAllowedAction(action) &&
-  lines.every(({ edit }) =>
+/** Does the card stand for itself, out of „Alle ausführen“? */
+export const isWeighty = ({
+  action,
+  twice,
+}: Pick<ProposalDraft, "action" | "twice">): boolean =>
+  !!twice || weightOf(action) !== null;
+
+/** Deleting and rights: the card asks once more. */
+export const asksTwice = ({
+  action,
+  twice,
+}: Pick<ProposalDraft, "action" | "twice">): boolean =>
+  !!twice || weightOf(action) === "two";
+
+/**
+ * All calls a card can lead to are on the list and weigh the same, and what
+ * weighs something is explained.
+ */
+export function isAllowedDraft({
+  action,
+  lines,
+  meaning,
+  twice,
+}: ProposalDraft): boolean {
+  if (!isAllowedAction(action)) return false;
+  const weight = weightOf(action);
+  if (
+    (weight || twice) &&
+    !(meaning?.what.trim() && meaning.who.trim() && meaning.undo.trim())
+  ) {
+    return false;
+  }
+  return lines.every(({ edit }) =>
     (edit?.options ?? []).every(
-      (option) => !option.action || isAllowedAction(option.action)
+      (option) =>
+        !option.action ||
+        (isAllowedAction(option.action) && weightOf(option.action) === weight)
     )
   );
+}
 
 /** Puts a value into a copy of the body; false if there is no such place. */
 function withField(

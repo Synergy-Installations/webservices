@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { KEPT_SWITCHES, touchesKeptSwitch } from "../keptSwitches";
 import {
   isAllowedAction,
   PROPOSAL_ROUTES,
   proposalAction,
+  type ProposalRoute,
+  weightOf,
 } from "../proposalRoutes";
+import type { ProposalRouteEntry } from "../proposalWeight";
 import {
   applyEdits,
+  asksTwice,
   isAllowedDraft,
   type ProposalDraft,
   readDecision,
@@ -50,38 +55,217 @@ describe("proposalAction", () => {
   });
 });
 
+type Entry = { route: ProposalRoute } & ProposalRouteEntry;
+const ENTRIES: Entry[] = (
+  Object.entries(PROPOSAL_ROUTES) as [ProposalRoute, ProposalRouteEntry][]
+).map(([route, entry]) => ({ route, ...entry }));
+/** What weighs more than an entry. The rest is one like any other. */
+const ONE_CLICK: readonly ProposalRoute[] = [
+  // Released, or sent to somebody.
+  "invoiceRelease",
+  "invoiceSend",
+  "invoiceReminder",
+  "incomingInvoice",
+  "offerRelease",
+  "offerOut",
+  "paperRelease",
+  "handoverRelease",
+  "projectClosing",
+  "stepShown",
+  "chatShown",
+  "folderShown",
+  "guestOffer",
+  "guestAnswer",
+  "jobAnswer",
+  "jobInvoiceSend",
+  "formPublish",
+  "formRetire",
+  "personInviteAgain",
+  "memberInviteAgain",
+  "signedSend",
+  "helpAsk",
+  "helpAnswer",
+  "operatorHelp",
+  // Counts for everybody in the company.
+  "contactsTogether",
+  "pvChange",
+  "setup_menu",
+  "setup_customFields",
+  "setup_texts",
+  "setup_automations",
+  "setup_assistant",
+  "setup_forms",
+  "setup_notices",
+  "feature",
+  "company",
+  "montageSettings",
+  "templateStandard",
+  "templateChange",
+  "teamNew",
+  "teamChange",
+  "planChange",
+  // Changes no right.
+  "accessRefuse",
+];
+/** Changes rights, or cannot be taken back; and every `remove_…`. */
+const TWO_CLICKS: readonly ProposalRoute[] = [
+  "invoiceCancel",
+  "guestEnd",
+  "jobEnd",
+  "jobPeople",
+  "setup_roles",
+  "settingsBack",
+  "personInvite",
+  "personRights",
+  "personRemove",
+  "memberInvite",
+  "members",
+  "accessGrant",
+];
+const isRemoval = ({ route }: Entry) => route.startsWith("remove_");
+
+/** A call as one of our tools would make it. */
+const callOf = ({ route, path, fields, fixed }: Entry, value?: unknown) =>
+  proposalAction(
+    route,
+    Object.fromEntries(
+      Array.from(path.matchAll(/\[(\w+)\]/g), ([, name]) => [name, ID])
+    ) as never,
+    Object.fromEntries(
+      fields.map((field) => [field, fixed?.[field]?.[0] ?? value ?? "x"])
+    )
+  );
+
 describe("the fixed list", () => {
-  it("has no way to rights, money or the customer's eyes", () => {
-    Object.values(PROPOSAL_ROUTES).forEach(({ method, path, fields }) => {
-      expect(["POST", "PUT", "PATCH"]).toContain(method);
-      expect(path).not.toMatch(
-        /settings|members|invitations|access-request|admin|users|invoices|action|answer|closing|partners|articles|release|webhook/
+  it("says for every call how much it weighs", () => {
+    const routesOf = (weight?: string) =>
+      ENTRIES.filter((entry) => entry.weight === weight).map(
+        ({ route }) => route
       );
-      // Offers only as a draft.
-      if (/offers/.test(path)) expect(path).toMatch(/\/draft$/);
-      for (const field of [
-        "members",
-        "visibility",
-        "action",
-        "release",
-        "inviteCustomer",
-        "removeAssets",
-        "removePhoto",
-      ]) {
-        expect(fields).not.toContain(field);
+    expect(routesOf("one").sort()).toEqual([...ONE_CLICK].sort());
+    expect(
+      ENTRIES.filter((entry) => entry.weight === "two" && !isRemoval(entry))
+        .map(({ route }) => route)
+        .sort()
+    ).toEqual([...TWO_CLICKS].sort());
+  });
+
+  it("deletes nothing without asking a second time", () => {
+    for (const entry of ENTRIES) {
+      if (entry.method === "DELETE" || isRemoval(entry)) {
+        expect([entry.route, entry.weight, entry.fields]).toEqual([
+          entry.route,
+          "two",
+          [],
+        ]);
       }
-    });
+      // A part that goes away is no field of another call.
+      expect(entry.fields).not.toContain("removeAssets");
+      expect(entry.fields).not.toContain("removePhoto");
+    }
+  });
+
+  it.each(ENTRIES.map((entry) => [entry.route, entry] as const))(
+    "%s weighs as much as it says, whatever its call looks like",
+    (_route, entry) => {
+      const action = callOf(entry);
+      expect(weightOf(action)).toBe(entry.weight ?? null);
+      expect(asksTwice({ action })).toBe(entry.weight === "two");
+    }
+  );
+
+  it("takes only the named words where a call can do several things", () => {
+    for (const { route, fields } of ENTRIES) {
+      for (const field of ["action", "decision", "visibility"]) {
+        if (!fields.includes(field)) continue;
+        const { fixed } = PROPOSAL_ROUTES[route] as ProposalRouteEntry;
+        expect([route, fixed?.[field]?.length]).not.toEqual([route, undefined]);
+      }
+    }
+    for (const action of ["accept", "decline"]) {
+      // Nobody accepts an offer for the customer.
+      expect(
+        isAllowedAction({
+          method: "POST",
+          path: `/api/dashboard/submits/${ID}/offers/${ID}/action`,
+          body: { action },
+        })
+      ).toBe(false);
+    }
+  });
+
+  it("does not weigh less because a field is missing", () => {
+    // Without its word a call is none of the list, or an entry like any other
+    // that changes nothing of what is protected.
+    expect(
+      isAllowedAction({
+        method: "POST",
+        path: `/api/dashboard/access-requests/${ID}`,
+        body: {},
+      })
+    ).toBe(false);
+    expect(
+      isAllowedAction({
+        method: "PATCH",
+        path: `/api/dashboard/submits/${ID}/guests/${ID}`,
+        body: { text: "Hallo" },
+      })
+    ).toBe(false);
+  });
+
+  it("never invites a customer beside something else, and leaves the address", () => {
+    for (const { route, fields } of ENTRIES) {
+      expect([route, fields.includes("inviteCustomer")]).toEqual([
+        route,
+        false,
+      ]);
+    }
     // Who sees an existing Anfrage hangs on its e-mail address.
     expect(PROPOSAL_ROUTES.submitDetails.fields).not.toContain("email");
   });
 
+  it("knows no bank data and no UID", () => {
+    for (const { route, fields } of ENTRIES) {
+      expect([
+        route,
+        fields.filter((field) =>
+          /iban|bic|bank|uid|vat|card|account/i.test(field)
+        ),
+      ]).toEqual([route, []]);
+    }
+  });
+
   it.each([
-    ["POST", `submits/${ID}/offers/${ID}/action`],
-    ["PATCH", `submits/${ID}/handover`],
-    ["PATCH", `submits/${ID}/papers/${ID}`],
-    ["POST", `submits/${ID}/invoices`],
-    ["PUT", "settings/features"],
-    ["DELETE", `submits/${ID}/steps/${ID}`],
+    // Means of payment, and what leads there.
+    ["POST", "subscription/order"],
+    ["POST", "subscription/portal"],
+    ["POST", "subscription/cancel"],
+    ["PUT", "subscription/invoice-data"],
+    ["POST", "subscription/simulation"],
+    // Access for help, closing a company, signing in.
+    ["POST", "settings/support"],
+    ["PUT", "settings/support"],
+    ["DELETE", "settings/support"],
+    ["POST", "settings/data/closing"],
+    ["POST", "settings/data/export"],
+    ["PUT", "settings/sign-in"],
+    ["PUT", "settings/address"],
+    ["PUT", "settings/look"],
+    ["PUT", "settings/legal"],
+    ["PUT", "settings/company"],
+    // Of the operator.
+    ["PUT", "settings/setup/standards"],
+    ["PUT", "settings/setup/starter"],
+    ["POST", "operator/companies"],
+    ["DELETE", `operator/companies/${ID}`],
+    ["PATCH", `operator/companies/${ID}`],
+    ["PUT", "operator/plans"],
+    ["PATCH", `operator/subscriptions/${ID}`],
+    // In the name of the customer, and of the person's own account.
+    ["POST", `submits/${ID}/offers/${ID}/answer`],
+    ["POST", `submits/${ID}/signatures/sign`],
+    ["DELETE", "personal/account"],
+    // Out of the path.
     ["POST", `submits/${ID}/steps/${ID}/tasks/../../../offers`],
     ["POST", `submits/${ID}/work-times?x=1`],
   ])("knows no %s %s", (method, path) => {
@@ -92,6 +276,42 @@ describe("the fixed list", () => {
         body: {},
       })
     ).toBe(false);
+  });
+
+  it("switches no protection off, whichever tool asks", () => {
+    const action = (features: object) =>
+      proposalAction("feature", {}, { group: "x", features });
+    const meaning = { what: "Aus.", who: "Alle.", undo: "Jederzeit." };
+    const draft = (features: object): ProposalDraft => ({
+      title: "Funktion",
+      lines: [],
+      meaning,
+      action: action(features),
+    });
+    expect(isAllowedDraft(draft({ tasks: { on: false } }))).toBe(true);
+    expect(KEPT_SWITCHES.length).toBeGreaterThan(5);
+    for (const key of KEPT_SWITCHES) {
+      expect([
+        key,
+        touchesKeptSwitch(action({ tasks: { on: true }, [key]: {} })),
+      ]).toEqual([key, true]);
+    }
+    expect(KEPT_SWITCHES).toEqual(
+      expect.arrayContaining(["settingsHistory", "singleSignOn", "appSignIn"])
+    );
+    // Without a list of switches nobody knows what it would do.
+    expect(touchesKeptSwitch(proposalAction("feature", {}, {}))).toBe(true);
+  });
+
+  it("wants three sentences from whatever weighs something", () => {
+    const action = proposalAction("remove_submit", { submitId: ID });
+    const draft = { title: "Löschen", lines: [], action };
+    const meaning = { what: "Weg.", who: "Alle.", undo: "Nein." };
+    expect(isAllowedDraft(draft)).toBe(false);
+    expect(
+      isAllowedDraft({ ...draft, meaning: { ...meaning, undo: " " } })
+    ).toBe(false);
+    expect(isAllowedDraft({ ...draft, meaning })).toBe(true);
   });
 
   it("is not fooled by another host", () => {

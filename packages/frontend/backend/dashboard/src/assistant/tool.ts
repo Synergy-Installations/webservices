@@ -9,6 +9,7 @@ import { TimeLimitError, timeLimit } from "../platform/timeLimit";
 import type { AssistantCard } from "./events";
 import type { AssistantFile } from "./files";
 import { isAllowedDraft, type ProposalDraft } from "./proposals";
+import { touchesKeptSwitch } from "./keptSwitches";
 import { withoutContactData } from "./redact";
 
 export interface ReadAnswer {
@@ -33,6 +34,11 @@ interface ToolOf<Input extends z.ZodType, Context, Answer> {
   /** While it runs, for the person: „Liest Nachrichten …“ */
   status: string;
   /**
+   * Claude gets to know this tool only when it opens this area (see
+   * `areaTool`). Until then it costs nothing. Missing: always there.
+   */
+  area?: string;
+  /**
    * Checks the rights of the person in `context` like the routes do. Throw a
    * ToolError for what Claude may know („Diese Anfrage gibt es nicht.“).
    */
@@ -43,7 +49,9 @@ export type AssistantTool<Context> =
   | (ToolOf<z.ZodType, Context, ReadAnswer> & { kind: "read" })
   | (ToolOf<z.ZodType, Context, ProposalDraft | ProposalDraft[]> & {
       kind: "propose";
-    });
+    })
+  /** Answers the names of tools that are there from now on. */
+  | (ToolOf<z.ZodType, Context, string[]> & { kind: "open" });
 
 /** A tool that looks something up. */
 export const readTool = <Input extends z.ZodType, Context>(
@@ -56,6 +64,50 @@ export const proposeTool = <Input extends z.ZodType, Context>(
   tool: ToolOf<Input, Context, ProposalDraft | ProposalDraft[]>
 ): AssistantTool<Context> =>
   ({ ...tool, kind: "propose" }) as AssistantTool<Context>;
+
+/** What an area is about, for Claude: „Rechnungen, Zahlungen, Mahnungen“. */
+export type AreaNames = Readonly<Record<string, string>>;
+
+/** The tool that opens areas. */
+export const AREA_TOOL = "bereich_oeffnen";
+
+/**
+ * Opens areas of the dashboard: their tools (`area`) are part of the request
+ * all the time, but the API shows them to Claude only from here on (tool
+ * search with `tool_reference`). So a question about one area does not pay
+ * for the tools of all the others, and what is cached stays valid.
+ */
+export function areaTool<Context>(
+  areas: AreaNames,
+  tools: readonly AssistantTool<Context>[]
+): AssistantTool<Context> {
+  const keys = Object.keys(areas).filter((key) =>
+    tools.some(({ area }) => area === key)
+  );
+  const input = z.object({
+    bereiche: z
+      .array(z.enum(keys as [string, ...string[]]))
+      .min(1)
+      .max(4)
+      .describe("Alle, die du für diese Frage brauchst, auf einmal"),
+  });
+  return {
+    kind: "open",
+    name: AREA_TOOL,
+    description: [
+      "Lädt die Werkzeuge eines Bereichs. Danach kannst du sie verwenden, auch in späteren Fragen. Öffne den Bereich ohne Rückfrage, sobald die Frage ihn berührt und noch kein Werkzeug dafür da ist. Bereiche:",
+      ...keys.map((key) => `- ${key}: ${areas[key]}`),
+    ].join("\n"),
+    input,
+    status: "Sieht nach, was es dafür gibt …",
+    run: async (wanted) => {
+      const { bereiche } = wanted as z.output<typeof input>;
+      return tools
+        .filter(({ area }) => !!area && bereiche.includes(area))
+        .map(({ name }) => name);
+    },
+  };
+}
 
 /** A sentence for Claude, who may try something else or explain it. */
 export class ToolError extends Error {
@@ -74,12 +126,13 @@ export const toolDefinitions = <Context>(
 ): Anthropic.Beta.BetaTool[] =>
   [...tools]
     .sort((a, b) => (a.name < b.name ? -1 : 1))
-    .map(({ name, description, input }) => {
+    .map(({ name, description, input, area }) => {
       const { $schema: _, ...schema } = z.toJSONSchema(input, { io: "input" });
       return {
         name,
         description,
         input_schema: schema as Anthropic.Beta.BetaTool.InputSchema,
+        ...(area ? { defer_loading: true } : {}),
       };
     });
 
@@ -89,6 +142,8 @@ export const MAX_RESULT_CHARS = 40_000;
 export interface ToolOutcome {
   /** What Claude reads. */
   text: string;
+  /** Names of tools Claude has from now on; stands alone. */
+  opened?: string[];
   isError: boolean;
   drafts: ProposalDraft[];
   files: AssistantFile[];
@@ -129,10 +184,19 @@ export async function runTool<Context>(
     if (tool.kind === "propose") {
       const answer = await within(() => tool.run(checked.data, context));
       const drafts = Array.isArray(answer) ? answer : [answer];
-      if (!drafts.every(isAllowedDraft)) {
+      if (
+        !drafts.every(isAllowedDraft) ||
+        drafts.some(({ action }) => touchesKeptSwitch(action))
+      ) {
         throw new Error(`${tool.name} proposed a call that is not on the list`);
       }
       return { ...noResult(""), isError: false, drafts };
+    }
+    if (tool.kind === "open") {
+      const opened = await within(() => tool.run(checked.data, context));
+      return opened.length
+        ? { ...noResult(""), isError: false, opened }
+        : noResult("Dafür gibt es hier keine Werkzeuge.");
     }
     const answer = await within(() => tool.run(checked.data, context));
     const full = asText(answer.data);

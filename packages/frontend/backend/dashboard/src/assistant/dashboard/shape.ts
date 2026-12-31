@@ -1,5 +1,6 @@
 /** How the tools of the dashboard shorten what they give to Claude — pure. */
 import { isDayKey, isObject } from "../../platform/inputs";
+import { formatCents } from "../../platform/money";
 
 /**
  * Without empty fields: they cost as much as full ones and say nothing.
@@ -58,6 +59,65 @@ export const dayLabel = (day: unknown): string | null =>
 export function spanLabel(from: unknown, to: unknown): string | null {
   const [start, end] = [dayLabel(from), dayLabel(to)];
   return !end || start === end ? start : `${start} bis ${end}`;
+}
+
+/**
+ * What nobody needs to answer a question and what Claude must not have:
+ * contact and bank data, addresses of files, keys, what belongs to the forms.
+ */
+const NOT_FOR_CLAUDE = new RegExp(
+  [
+    // Contact and bank data, whoever they belong to.
+    "e?mail(address(es)?|s|to|from)?$|phone|telephone|^(mobile|fax|uid|vatId|iban|bic|bank\\w*)$",
+    // Whoever has it gets in somewhere.
+    "token|secret|password|hash|apiKey|webhook|calendarLink|^drawing$",
+    // Files and pages: the tools for files name them their own way.
+    "url$|^(href|src|path|link|logo)$|filePath|storageZone",
+    // Of the database and the forms.
+    "^(__v|tenantId|revision|createdUserAuthId|clerkId|stripe\\w*|expiresAt|updatedAt|sort|order|color)$",
+  ].join("|"),
+  "i"
+);
+/** Pages of the dashboard are there to be linked, whatever they stand under. */
+const isOwnPage = (value: unknown): boolean =>
+  typeof value === "string" && /^\/dashboard(\/[\w/-]*)?$/.test(value);
+const MOMENT_TEXT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+const LONGEST_TEXT = 1_500;
+const LONGEST_LIST = 60;
+
+/**
+ * The answer of a route as Claude reads it: amounts and days ready to repeat,
+ * nothing of `NOT_FOR_CLAUDE`, long lists and texts cut. For routes whose
+ * answer needs no wording of its own.
+ */
+export function readable(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    const shown = value.slice(0, LONGEST_LIST).map(readable);
+    return value.length > LONGEST_LIST
+      ? [...shown, `… und ${value.length - LONGEST_LIST} weitere`]
+      : shown;
+  }
+  if (value instanceof Date) return momentLabel(value);
+  if (typeof value === "string") {
+    if (MOMENT_TEXT.test(value)) return momentLabel(value) ?? value;
+    return dayLabel(value) ?? shorten(value, LONGEST_TEXT);
+  }
+  if (!isObject(value)) return value;
+  return compact(
+    Object.fromEntries(
+      Object.entries(value)
+        .filter(([key, entry]) => !NOT_FOR_CLAUDE.test(key) || isOwnPage(entry))
+        .map(([key, entry]) => {
+          if (typeof entry === "number" && /cents$/i.test(key)) {
+            return [
+              key.replace(/_?cents$/i, "") || "betrag",
+              formatCents(entry),
+            ];
+          }
+          return [key === "_id" ? "id" : key, readable(entry)];
+        })
+    )
+  );
 }
 
 /** Longer texts end with „…“. */

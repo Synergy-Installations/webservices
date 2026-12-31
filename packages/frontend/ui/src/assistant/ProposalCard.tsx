@@ -3,8 +3,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Ban, Check, Loader2, TriangleAlert } from "lucide-react";
 import {
+  asksTwice,
   type AssistantProposal,
   isUndecided,
+  isWeighty,
   type ProposalLine,
   shownValue,
 } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
@@ -24,7 +26,8 @@ interface ProposalCardProps extends LookProps {
   proposal: AssistantProposal;
   edits: ProposalEdits;
   onEdit: (edits: ProposalEdits) => void;
-  onRun: () => void;
+  /** `confirmed`: with the second click, where the card asks for one. */
+  onRun: (confirmed: boolean) => void;
   onReject: () => void;
   /** Another card is being carried out. */
   isBlocked?: boolean;
@@ -32,7 +35,8 @@ interface ProposalCardProps extends LookProps {
 
 /**
  * What Claude proposes, for the person to confirm. Title and lines come from
- * our own code; nothing happens before „Ausführen“.
+ * our own code; nothing happens before „Ausführen“. What weighs more also
+ * says what it means, and deleting and rights ask once more.
  */
 export const ProposalCard = ({
   proposal,
@@ -45,9 +49,15 @@ export const ProposalCard = ({
 }: ProposalCardProps) => {
   const { texts, classes } = lookOf(look);
   const headingId = useId();
-  const { title, lines, state, reason } = proposal;
+  const { title, lines, state, reason, meaning, verb } = proposal;
   const isOpen = isUndecided(proposal);
   const isRunning = state === "running";
+  const isTwice = asksTwice(proposal);
+  const [isAsking, setIsAsking] = useState(false);
+  const yes = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (isAsking) yes.current?.focus();
+  }, [isAsking]);
 
   // The buttons go away when they are pressed. Whoever uses the keyboard
   // goes on at the result, not at the top of the page.
@@ -63,6 +73,7 @@ export const ProposalCard = ({
   }, [isRunning, state]);
   const press = (action: () => void) => () => {
     hadFocus.current = true;
+    setIsAsking(false);
     action();
   };
 
@@ -89,6 +100,11 @@ export const ProposalCard = ({
           />
         ))}
       </dl>
+      {meaning && (
+        <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-gray-900">
+          {[meaning.what, meaning.who, meaning.undo].join(" ")}
+        </p>
+      )}
       {/* Always there, so that a screen reader hears it change. */}
       <div role="status" className="text-sm">
         {state !== "open" && Icon && (
@@ -102,16 +118,18 @@ export const ProposalCard = ({
         )}
         {reason && <p className="mt-1 text-red-800">{reason}</p>}
       </div>
-      {isOpen && (
+      {isOpen && !isAsking && (
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             disabled={isBlocked}
             aria-describedby={headingId}
-            onClick={press(onRun)}
+            onClick={
+              isTwice ? () => setIsAsking(true) : press(() => onRun(false))
+            }
             className={classes.primary}
           >
-            {state === "failed" ? texts.again : texts.run}
+            {state === "failed" ? texts.again : (verb ?? texts.run)}
           </button>
           <button
             type="button"
@@ -122,6 +140,32 @@ export const ProposalCard = ({
           >
             {texts.reject}
           </button>
+        </div>
+      )}
+      {isOpen && isAsking && (
+        <div className="mt-3">
+          <p className="mb-2 text-sm font-medium text-gray-900">
+            {texts.really} {meaning?.undo}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              ref={yes}
+              type="button"
+              disabled={isBlocked}
+              aria-describedby={headingId}
+              onClick={press(() => onRun(true))}
+              className={classes.danger}
+            >
+              Ja, {(verb ?? texts.run).toLowerCase()}
+            </button>
+            <button
+              type="button"
+              onClick={press(() => {})}
+              className={classes.secondary}
+            >
+              {texts.keep}
+            </button>
+          </div>
         </div>
       )}
     </article>
@@ -194,12 +238,15 @@ const Line = ({
 
 interface ProposalGroupProps extends LookProps {
   proposals: readonly AssistantProposal[];
-  onRun: (id: string, values?: ProposalEdits) => void;
+  onRun: (id: string, values?: ProposalEdits, confirmed?: boolean) => void;
   onRunAll: (cards: { id: string; values?: ProposalEdits }[]) => void;
   onReject: (id: string) => void;
 }
 
-/** Cards that stand together; two or more can be confirmed at once. */
+/**
+ * Cards that stand together; two or more can be confirmed at once, but never
+ * one that weighs more: each of those takes its own click.
+ */
 export const ProposalGroup = ({
   proposals,
   onRun,
@@ -209,7 +256,9 @@ export const ProposalGroup = ({
 }: ProposalGroupProps) => {
   const { texts, classes } = lookOf(look);
   const [edits, setEdits] = useState<Record<string, ProposalEdits>>({});
-  const open = proposals.filter(isUndecided);
+  const open = proposals.filter(
+    (proposal) => isUndecided(proposal) && !isWeighty(proposal)
+  );
   const isBlocked = proposals.some(({ state }) => state === "running");
   const groupRef = useRef<HTMLDivElement>(null);
   return (
@@ -223,7 +272,9 @@ export const ProposalGroup = ({
           onEdit={(next) =>
             setEdits((current) => ({ ...current, [proposal.id]: next }))
           }
-          onRun={() => onRun(proposal.id, edits[proposal.id])}
+          onRun={(confirmed) =>
+            onRun(proposal.id, edits[proposal.id], confirmed)
+          }
           onReject={() => onReject(proposal.id)}
           isBlocked={isBlocked}
         />

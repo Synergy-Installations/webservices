@@ -35,6 +35,9 @@ export interface AssistantTexts {
   running: string;
   runAll: string;
   reject: string;
+  /** The second click, before the word on the button: „Wirklich löschen?“ */
+  really: string;
+  keep: string;
   states: Record<Exclude<ProposalState, "open">, string>;
   failures: Record<AssistantFailure, string>;
 }
@@ -58,6 +61,8 @@ export const GERMAN: AssistantTexts = {
   running: "Wird ausgeführt …",
   runAll: "Alle ausführen",
   reject: "Verwerfen",
+  really: "Wirklich?",
+  keep: "Doch nicht",
   states: {
     running: "Wird ausgeführt …",
     done: "Ausgeführt",
@@ -98,6 +103,8 @@ export const ENGLISH: AssistantTexts = {
   running: "In progress …",
   runAll: "Confirm all",
   reject: "Discard",
+  really: "Are you sure?",
+  keep: "No, keep it",
   states: {
     running: "In progress …",
     done: "Done",
@@ -137,6 +144,8 @@ export interface AssistantClasses {
   /** „Senden“, „Ausführen“ */
   primary: string;
   secondary: string;
+  /** The second click for deleting and rights. */
+  danger: string;
 }
 
 export const DASHBOARD_LOOK: AssistantClasses = {
@@ -153,6 +162,7 @@ export const DASHBOARD_LOOK: AssistantClasses = {
   field: inputClasses,
   primary: buttonClasses("primary"),
   secondary: buttonClasses("secondary"),
+  danger: buttonClasses("danger"),
 };
 
 /** What every part of the assistant takes. */

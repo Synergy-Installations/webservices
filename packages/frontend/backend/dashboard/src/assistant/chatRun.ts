@@ -41,6 +41,11 @@ export interface ChatQuestion {
   situation?: readonly string[];
   /** Foreign text to it: title and customer of the open Anfrage. */
   material?: string;
+  /**
+   * Foreign text that is the same for every question. It goes into the
+   * conversation once, and again only after somebody has changed it.
+   */
+  background?: string;
 }
 
 export interface ChatRequest<Context> {
@@ -90,7 +95,15 @@ async function addQuestion(
     } else files.push(block);
   }
   const news = newsOf(chat.news);
-  const material = [question.material, ...news.reasons]
+  const background = withoutContactData(question.background ?? "").trim();
+  const isKnown = chat.history.some(
+    ({ role, content }) =>
+      role === "user" &&
+      content.some(
+        (block) => block.type === "text" && block.text.includes(background)
+      )
+  );
+  const material = [!isKnown && background, question.material, ...news.reasons]
     .filter(Boolean)
     .join("\n\n");
   const messages = questionMessages(chat.history, {

@@ -7,6 +7,7 @@ import {
   type AssistantProposal,
   PROPOSAL_HEADER,
 } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
+import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { companyFetch } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 
 const NO_CONNECTION =
@@ -24,7 +25,24 @@ const isSentence = (value: unknown): value is string =>
 
 export type ExecutionResult =
   /** `data`: what the route answers, for a link to what is new. */
-  { ok: true; data?: unknown } | { ok: false; reason: string };
+  | { ok: true; data?: unknown }
+  /** `isPartly`: something has changed nevertheless, the page has to know. */
+  | { ok: false; reason: string; isPartly?: true };
+
+/**
+ * Some routes store what was asked and then say what did not work, mostly
+ * that a mail did not go out. The person has to read that.
+ */
+function problemIn(data: unknown): string | null {
+  if (!isObject(data)) return null;
+  const { problem, problems, mailSent, message } = data;
+  const said = [
+    problem,
+    ...(Array.isArray(problems) ? problems : []),
+    mailSent === false ? message : null,
+  ];
+  return said.find(isSentence) ?? null;
+}
 
 /**
  * Calls the route of a card with the login of the person. Anything that is
@@ -50,7 +68,10 @@ export async function executeProposal(
   }
   const answer = await response.json().catch(() => null);
   if (response.ok && answer?.success !== false) {
-    return { ok: true, data: answer?.data };
+    const problem = problemIn(answer?.data);
+    return problem
+      ? { ok: false, reason: problem, isPartly: true }
+      : { ok: true, data: answer?.data };
   }
   return {
     ok: false,

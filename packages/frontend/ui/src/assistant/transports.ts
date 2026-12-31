@@ -11,7 +11,7 @@ const JSON_HEADERS = { "Content-Type": "application/json" };
  * conversation of an Anfrage:
  *
  * - GET    url           → { success, data: ChatView }   (readChat)
- * - POST   url           { question: { text, …data } | null } → events (runChat)
+ * - POST   url           { question: { text, …data } | null, …always } → events (runChat)
  * - DELETE url           (resetChat)
  * - POST   url/stop      (stopChat)
  * - POST   url/decision  ProposalDecision → { success, data }  (decideProposal)
@@ -19,10 +19,13 @@ const JSON_HEADERS = { "Content-Type": "application/json" };
 export function storedTransport({
   url,
   submitId = null,
+  always = {},
   send = companyFetch,
 }: {
   url: string;
   submitId?: string | null;
+  /** Goes with every call that asks Claude, also with the next round. */
+  always?: Record<string, unknown>;
   send?: typeof fetch;
 }): AssistantTransport {
   const at = (path = "") =>
@@ -47,6 +50,7 @@ export function storedTransport({
     send: ({ question }, signal) =>
       send(at(), {
         ...post({
+          ...always,
           question: question && { ...question.data, text: question.text },
         }),
         credentials: "same-origin",

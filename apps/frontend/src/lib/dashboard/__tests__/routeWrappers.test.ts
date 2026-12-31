@@ -226,6 +226,9 @@ describe("routes", () => {
         "PUT dashboard/jobs/[jobId]/invoices/[invoiceId]",
         // Saying yes to the terms, which comes before ordering.
         "POST dashboard/settings/legal",
+        // Whoever leaves takes their data along.
+        "POST dashboard/settings/data",
+        "POST dashboard/settings/data/work",
       ].sort()
     );
     expect(routesWith(({ args }) => args.includes("always"))).toEqual([
@@ -237,9 +240,13 @@ describe("routes", () => {
       "GET dashboard/me",
       "POST dashboard/company-sign-up",
     ]);
-    // What an admin takes along at the end: only reading.
+    // What an admin takes along at the end: only reading, and asking for
+    // all of it at once, which changes nothing of the company either.
     const atTheEnd = routesWith(({ args }) => args.includes("inClosed"));
-    expect(atTheEnd.every((entry) => entry.startsWith("GET "))).toBe(true);
+    expect(atTheEnd.filter((entry) => !entry.startsWith("GET "))).toEqual([
+      "POST dashboard/settings/data",
+      "POST dashboard/settings/data/work",
+    ]);
     expect(atTheEnd).toEqual(
       [
         "GET dashboard/contact-files",
@@ -258,6 +265,10 @@ describe("routes", () => {
         "GET dashboard/submits/[id]/papers/[paperId]/pdf",
         "GET dashboard/submits/[id]/signatures",
         "GET dashboard/submits/[id]/signatures/[signedId]/pdf",
+        "GET dashboard/settings/data",
+        "GET dashboard/settings/data/[exportId]/[partId]",
+        "POST dashboard/settings/data",
+        "POST dashboard/settings/data/work",
       ].sort()
     );
   });
@@ -295,6 +306,9 @@ describe("somebody from SYNERGIE who was let in for help", () => {
         "PUT dashboard/jobs/[jobId]/invoices/[invoiceId]",
         // Only the company itself agrees to the terms.
         "POST dashboard/settings/legal",
+        // All of its data go to nobody else.
+        "POST dashboard/settings/data",
+        "POST dashboard/settings/data/work",
       ].sort()
     );
     // Whatever else changes something there needs it as well.

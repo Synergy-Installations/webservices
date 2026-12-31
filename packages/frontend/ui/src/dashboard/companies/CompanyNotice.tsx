@@ -130,6 +130,17 @@ export const CompanyStateNotice = () => {
           </Link>
         </>
       )}
+      {state === "closed" && me.isAdmin && !!me.features?.dataExport && (
+        <>
+          {" "}
+          <Link
+            href="/dashboard/einstellungen/daten"
+            className="font-semibold underline"
+          >
+            Daten holen
+          </Link>
+        </>
+      )}
     </p>
   );
 };

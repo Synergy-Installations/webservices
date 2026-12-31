@@ -33,6 +33,7 @@ export const regeln: Section = {
 ```
 
 - Die geplanten Bereiche gibt es schon. Es fehlt nur `Content` (Standard-Export einer Komponente ohne Eigenschaften). Name und Satz stehen auf der Seite, `Content` beginnt darunter.
+- Hat ein Bereich mehrere Teile mit eigenen Schaltern, steht statt `feature` die Liste `oneOf`: Er ist da, solange einer davon an ist.
 - Ohne `Content` steht dort „Daran wird noch gearbeitet“, solange der Schalter an ist. Ohne `Content` und ohne `feature` ist der Bereich nicht da.
 - Ein neuer Bereich kommt zusätzlich in die `index.ts` seines Ordners; dort steht die Reihenfolge.
 - Seiten unter einem Bereich, zum Beispiel `/dashboard/betreiber/firmen/<id>`, sind normale Seiten: `betreiber/firmen/[id]/page.tsx`. Sie stehen neben der Liste, wo sonst `Content` steht.

@@ -19,6 +19,7 @@ const PLACES: Record<string, string> = {
   extra: "Zusatzleistung",
   field: "Eigenes Feld",
   acceptance: "Abnahmeprotokoll",
+  export: "Daten mitnehmen",
 };
 export const placeOf = (kind: string): string => PLACES[kind] ?? "Datei";
 

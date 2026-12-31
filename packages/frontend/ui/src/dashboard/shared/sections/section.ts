@@ -18,6 +18,8 @@ export interface Section {
   allowed: (viewer: Viewer) => boolean;
   /** Only while this function is switched on. */
   feature?: FeatureKey;
+  /** Instead: as long as one of these is, because it has several parts. */
+  oneOf?: readonly FeatureKey[];
   /**
    * What stands there, loaded when it is opened: `lazy(() => import(…))`.
    * Without it nothing is built yet: the section says so while its function
@@ -32,8 +34,9 @@ export const visibleSections = (
   isOn: (feature: FeatureKey) => boolean
 ): Section[] =>
   sections.filter(
-    ({ allowed, feature, Content }) =>
-      allowed(viewer) && (feature ? isOn(feature) : !!Content)
+    ({ allowed, feature, oneOf, Content }) =>
+      allowed(viewer) &&
+      (oneOf ? oneOf.some(isOn) : feature ? isOn(feature) : !!Content)
   );
 
 /**

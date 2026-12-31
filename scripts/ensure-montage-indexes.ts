@@ -33,6 +33,7 @@ import InvoiceLetter from "@com.synergy/frontend-backend-dashboard/models/invoic
 import LegalConsent from "@com.synergy/frontend-backend-dashboard/models/legalConsent";
 import LegalText from "@com.synergy/frontend-backend-dashboard/models/legalText";
 import Task from "@com.synergy/frontend-backend-dashboard/models/task";
+import DataExport from "@com.synergy/frontend-backend-dashboard/models/dataExport";
 import StepReminder from "@com.synergy/frontend-backend-dashboard/models/stepReminder";
 import MontageSettings from "@com.synergy/frontend-backend-dashboard/settings";
 import { seedMontageSettings } from "@com.synergy/frontend-backend-dashboard/montageConfig";
@@ -76,6 +77,8 @@ async function main() {
     // One yes per company and version of the terms.
     LegalText,
     LegalConsent,
+    // One package with all data at a time.
+    DataExport,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

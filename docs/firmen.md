@@ -31,6 +31,7 @@ Der zweite Wert ist Pflicht. `"company"`: Das Feld `tenantId` kommt von selbst d
 - Eindeutige Indizes enthalten `tenantId`, außer der Schlüssel beginnt mit der Id eines Eintrags.
 - Einstellungen und Zähler mit fester `_id`: `ownDocumentId("things")`. Was im Speicher bleibt: `new PerCompany<T>()` (beide `B/platform/perCompany.ts`).
 - `.collection`, `estimatedDocumentCount`, `watch` und `mongoose.model` umgehen den Filter und sind verboten.
+- Jede Sammlung einer Firma steht in `DATA_AREAS` (`B/companies/dataAreas.ts`): was davon bei „Daten mitnehmen“ dabei ist und was beim Schließen der Firma damit geschieht. Ein Test findet, was fehlt.
 
 ## Eine neue Route
 
@@ -79,6 +80,7 @@ Nur mit einem dieser Gründe und nur an den Stellen, die `apps/frontend/src/lib/
 | `subscriptions`    | Was haben und zahlen die Firmen (für den Betreiber)?              | nein     |
 | `guestAssignments` | Welche Aufträge haben andere Firmen dieser gegeben?               | nein     |
 | `legalConsents`    | Welche Firma hat welcher Fassung der Bedingungen zugestimmt?      | nein     |
+| `dataExports`      | Welche Firma wartet auf ihre Daten (für den Hintergrund)?         | nein     |
 
 **Mitarbeiter ohne Team.** Kleine Firmen haben oft keine Montageteams. Wer zu einer Firma gehört und kein Team hat, gilt dort als Monteur (`AccessContext.worksHere`): Er sieht nur Projekte, zu denen er eingeladen ist, dort aber Schritte, Material und Unterlagen für die Baustelle, nie Preise. Beim Betreiber bleibt es dabei, dass ein Monteur ein Team hat.
 
@@ -121,7 +123,7 @@ Seite `/dashboard/betreiber/firmen`, Routen `API/operator/companies`, Zahlen aus
 - **Liste:** Name, Art, Zustand, Abo, Personen, Projekte, Speicher, zuletzt aktiv. Nur Zahlen. Es gibt keine Route, über die der Betreiber Projekte, Nachrichten, Kunden oder Preise einer anderen Firma öffnet.
 - **Anlegen:** `{ name, kind, slug, adminEmail }`; `kind` ist `subcontractor` oder `business`. Die Person mit dieser Adresse wird der erste Admin und bekommt eine Einladung, die sich wiederholen lässt.
 - **Zustand ändern:** immer mit Grund; er steht im Protokoll des Betreibers.
-- **Abo:** Der Name kommt aus `planNames(companyIds)` (`B/billing/operatorBilling.ts`). Ohne „Abos und Abrechnung“ antwortet sie leer.
+- **Abo:** Paket und Frist kommen aus `companyPlans(companyIds)` (`B/billing/operatorBilling.ts`). Ohne „Abos und Abrechnung“ antwortet sie leer.
 
 **Womit sie beginnt.** Die Schalter kommen aus den „Standards“ des Betreibers. Hat er für diese Art ein Startpaket hinterlegt, übernimmt die neue Firma daraus Menü, Felder, Rollen, Texte, Vorlagen und Regeln (`applyStarter` in `B/builder/packages.ts`). Danach gehört das der Firma: Ein neues Startpaket ändert bestehende Firmen nicht. Passt etwas nicht, wird es übersprungen, die Firma entsteht trotzdem.
 
@@ -183,6 +185,15 @@ Der Betreiber veröffentlicht unter „Betreiber“ → „Rechtliches“ Fassun
 - Die Administratoren bekommen je Fassung eine E-Mail (`tellCompanies`), gleich nach dem Veröffentlichen; wer dabei nicht drankam, mit dem täglichen Lauf.
 - Zu lesen sind die Texte für alle unter `/bedingungen/agb`, `/auftragsverarbeitung`, `/datenschutz` und `/dienste`, eine ältere Fassung mit `?fassung=<id>`.
 - `legalProblems` hält Abos und Rechtliches zusammen: Ohne beide Texte lässt sich `subscriptions` nicht einschalten, und solange es läuft, `legalDocuments` nicht ausschalten.
+
+## Daten mitnehmen (`dataExport`)
+
+„Einstellungen“ → „Daten“: Ein Administrator fordert alle Daten seiner Firma an, auch wenn sie nur lesen darf oder geschlossen ist. Er bekommt ZIP-Pakete: „Daten 1“ … mit einer Tabelle (CSV) und einer vollständigen Datei (JSON) je Bereich und einer Erklärung, „Dateien 1“ … mit den Dateien in einem Ordner je Projekt. Dateien über 25 MB stehen einzeln da.
+
+- `B/companies/dataAreas.ts` sagt je Sammlung, was dabei ist. Neue Felder sind von selbst in der JSON-Datei. Schlüssel, geheime Adressen und Ids anderer Dienste gehören in `without`; ein Test sucht nach verdächtigen Namen.
+- Namen zu Personen gibt es nur für Mitglieder der Firma und für Leute in ihren Projekten (`dataPeople.ts`).
+- Gearbeitet wird in Stücken (`dataPieces.ts`), die in eine Anfrage passen. `DataExport` merkt sich, wo es weitergeht, und wer gerade dran ist. Es arbeiten: der Job `data-export` bei Trigger.dev, die offene Seite und zur Not der tägliche Lauf der Website. Der Job braucht `MONGODB_URI`, `SMTP_*`, `UPLOAD_TOKEN_SECRET`, `BUNNY_UPLOAD_ENDPOINT`, `BUNNY_PRIVATE_HOSTNAME` und `BUNNY_PRIVATE_TOKEN_KEY`; gestartet wird er nur, wenn auf der Website `TRIGGER_SECRET_KEY` steht.
+- Der Link in der E-Mail führt auf die Seite. Geholt wird nur angemeldet und als Administrator dieser Firma, nie von jemandem, der zum Helfen da ist. Nach den Tagen am Schalter löscht der Betreiber die Pakete.
 
 ## Aussehen
 

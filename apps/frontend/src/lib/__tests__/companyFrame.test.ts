@@ -59,10 +59,14 @@ const ACROSS = [
   // The operator: which company said yes to its terms (list, taking back).
   [`${SRC}/companies/legalStore.ts`, "legalConsents"],
   [`${SRC}/companies/legalStore.ts`, "legalConsents"],
+  // The background: which company waits for its data. Then each in its own.
+  [`${SRC}/companies/dataExportStore.ts`, "dataExports"],
 ];
 
 /** Decides for which company something runs. */
 const ENTERS = [
+  // „Daten mitnehmen“: goes on in the company that asked for it.
+  `${SRC}/companies/dataExportStore.ts`,
   // The terms belong to the operator, and so do mails to the companies.
   `${SRC}/companies/adminMails.ts`,
   `${SRC}/companies/legalStore.ts`,

@@ -55,4 +55,24 @@ export const COMPANY_FEATURES = defineFeatures({
       },
     },
   },
+  dataExport: {
+    name: "Daten mitnehmen",
+    description:
+      "Administratoren jeder Firma holen sich alle Daten ihrer Firma als Pakete, auch wenn sie nur noch lesen darf oder geschlossen ist.",
+    startsOn: false,
+    knownTo: "office",
+    operatorOnly: true,
+    effects: ["mails"],
+    fields: {
+      days: {
+        type: "number",
+        label: "So lange lassen sich die Pakete holen",
+        help: "Danach werden sie gelöscht. Die Firma kann neue anfordern.",
+        unit: "Tage",
+        standard: 7,
+        min: 1,
+        max: 30,
+      },
+    },
+  },
 });

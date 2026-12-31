@@ -38,6 +38,8 @@ export const ACROSS_REASONS = {
   subscriptions: { mayWrite: false },
   /** The operator sees which company accepted which version of its terms. */
   legalConsents: { mayWrite: false },
+  /** Which companies wait for their data, or have a package that is over? */
+  dataExports: { mayWrite: false },
 } as const satisfies Record<string, { mayWrite: boolean }>;
 
 export type AcrossReason = keyof typeof ACROSS_REASONS;

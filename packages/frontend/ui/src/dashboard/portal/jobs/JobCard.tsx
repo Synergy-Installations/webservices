@@ -5,6 +5,7 @@ import {
   useAnswerJobMutation,
   useSetJobPeopleMutation,
 } from "@com.synergy/frontend-backend-dashboard/api/guestCompanies";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { formatCents } from "@com.synergy/frontend-backend-dashboard/platform/money";
 import {
   ASSIGNMENT_LEVELS,
@@ -120,6 +121,7 @@ export const JobCard = ({
   /** Nobody can answer for a company that does not exist yet. */
   isReadOnly?: boolean;
 }) => {
+  const { me } = useAccess();
   const [answer, { isLoading }] = useAnswerJobMutation();
   const [asking, setAsking] = useState<Ask>(null);
   const [text, setText] = useState("");
@@ -168,12 +170,21 @@ export const JobCard = ({
       <AssignmentNotes notes={job.notes} side="guest" other={job.owner.name} />
 
       {job.project && (
-        <Link
-          href={`/dashboard/submits/${job.project.id}`}
-          className={buttonClasses("secondary", "mt-3")}
-        >
-          {job.project.title}
-        </Link>
+        <div className="mt-3 text-sm text-gray-900">
+          <p>Projekt: {job.project.title}</p>
+          {me && job.people.includes(me.dbUserId) ? (
+            <Link
+              href={`/dashboard/submits/${job.project.id}`}
+              className={buttonClasses("secondary", "mt-2")}
+            >
+              Projekt öffnen
+            </Link>
+          ) : (
+            <p className="mt-1 text-gray-600">
+              Öffnen können es alle, die unten eingeteilt sind.
+            </p>
+          )}
+        </div>
       )}
       {job.state === "accepted" && (
         <JobPeople key={job.people.join()} job={job} people={people} />

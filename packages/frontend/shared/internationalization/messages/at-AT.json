@@ -7354,6 +7354,93 @@
       },
       "pvPageHint": "Noch nicht sicher, was zu Ihrem Haus passt? <link>Zum Energieberater</link>"
     },
+    "Assistant": {
+      "launcher": {
+        "label": "Fragen?",
+        "open": "Digitalen Assistenten öffnen"
+      },
+      "title": "Digitaler Assistent",
+      "subtitle": "von SYNERGIE, eine KI",
+      "close": "Schließen",
+      "restart": "Neu beginnen",
+      "loading": "Lädt …",
+      "loadFailed": "Der Assistent lässt sich gerade nicht öffnen.",
+      "welcome": "Ich bin der digitale Assistent von SYNERGIE, eine KI. Fragen Sie mich zu Photovoltaik, Speicher und unseren Leistungen.",
+      "notice": "Meine Antworten können falsch sein. Ihr Text geht an Anthropic (USA), dort entsteht die Antwort. Wir speichern das Gespräch nicht. Bitte schreiben Sie hier keine Kontaktdaten. <link>Datenschutz</link>",
+      "startQuestions": [
+        "Was macht SYNERGIE?",
+        "Was kostet eine Photovoltaikanlage ungefähr?",
+        "Wie arbeiten Sie mit Elektrikern und Installateuren zusammen?"
+      ],
+      "footer": "Antworten einer KI können falsch sein. <link>Datenschutz</link>",
+      "whatsapp": "WhatsApp",
+      "whatsappLabel": "Lieber mit einem Menschen schreiben: WhatsApp öffnen",
+      "newTab": "öffnet ein neues Fenster",
+      "ways": {
+        "pv-konfigurator": {
+          "title": "PV-Konfigurator",
+          "text": "Anlage selbst planen, mit Richtwert"
+        },
+        "energieberater": {
+          "title": "Energieberater",
+          "text": "Ein paar Fragen, eine erste Einschätzung"
+        },
+        "kontaktformular": {
+          "title": "Kontaktformular",
+          "text": "Wir melden uns innerhalb von 24 Stunden"
+        },
+        "montage-buchen": {
+          "title": "PV Montage buchen",
+          "text": "Für Betriebe: Projekt mit Unterlagen einreichen"
+        },
+        "telefon": {
+          "title": "Anrufen",
+          "text": "+43 664 244 87 42"
+        },
+        "whatsapp": {
+          "title": "WhatsApp",
+          "text": "Nachricht am Handy schreiben"
+        }
+      },
+      "funding": {
+        "title": "Quellen zu den Förderungen",
+        "asOf": "Stand {day}, ohne Gewähr"
+      },
+      "contact": {
+        "title": "Ihre Anfrage",
+        "intro": "Bitte prüfen Sie den Text und ergänzen Sie Ihre Kontaktdaten. Gesendet wird erst, wenn Sie auf „Anfrage senden“ tippen.",
+        "name": "Name oder Firma",
+        "email": "E-Mail",
+        "phone": "Telefon",
+        "address": "Ort des Projekts",
+        "addressPlaceholder": "Postleitzahl und Ort",
+        "message": "Ihr Anliegen",
+        "messageHint": "Vom Assistenten vorbereitet. Sie können alles ändern.",
+        "optional": "freiwillig",
+        "consent": "Ich bin einverstanden, dass SYNERGIE meine Angaben speichert, um meine Anfrage zu bearbeiten, und sich bei mir meldet. Das kann ich jederzeit widerrufen. Mehr dazu in der <link>Datenschutzerklärung</link>.",
+        "send": "Anfrage senden",
+        "sending": "Wird gesendet …",
+        "errors": {
+          "message": "Bitte schreiben Sie kurz, worum es geht.",
+          "name": "Bitte geben Sie Ihren Namen an.",
+          "email": "Bitte geben Sie eine gültige E-Mail-Adresse an.",
+          "phone": "Bitte geben Sie Ihre Telefonnummer an.",
+          "consent": "Bitte stimmen Sie zu, damit wir Ihre Anfrage bearbeiten dürfen.",
+          "send": "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie an office@synergie.cc."
+        },
+        "sentTitle": "Ihre Anfrage ist bei uns",
+        "sentText": "Wir melden uns innerhalb von 24 Stunden. Eine Bestätigung kommt per E-Mail."
+      },
+      "mail": {
+        "subject": "Ihre Anfrage bei SYNERGIE",
+        "greeting": "Guten Tag,",
+        "thanks": "vielen Dank für Ihre Anfrage. Wir sehen sie uns persönlich an und melden uns bei Ihnen.",
+        "account": "Sie können Ihre Anfrage auch online ansehen. Melden Sie sich dazu mit dieser E-Mail-Adresse an.",
+        "accountLink": "Anfrage ansehen",
+        "regards": "Freundliche Grüße",
+        "team": "Ihr SYNERGIE-Team"
+      }
+    },
     "Focus": {
       "Photovoltaic": {
         "Hero": {

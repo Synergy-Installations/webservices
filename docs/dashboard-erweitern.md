@@ -82,7 +82,7 @@ Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entsch
 - **Aus einem Ereignis:** ein Eintrag in `NEWS` (`B/daily/noticeReceiver.ts`) und der Name in `eventReceivers.ts`.
 - Anlässe mit Namen und Standard stehen in `OCCASIONS` (`B/daily/notices.ts`). Derselbe `key` ersetzt den älteren Eintrag, damit zehn Nachrichten eine Zeile sind. Im Text steht nie, was jemand geschrieben hat.
 - E-Mails an eine Adresse statt an eine Person (Büro, Händler, Kunden zu Angebot und Termin) gehen weiter direkt über `sendDashboardMail`.
-- **App:** `deliver(channel, delivery)` (`B/daily/deliver.ts`) kennt `"email"` und `"app"`. Die App trägt ihren Versand in `B/daily/appChannel.ts` ein und setzt `HAS_APP_CHANNEL` auf `true`; dann erscheint die Auswahl in den Einstellungen. In der Ruhezeit und bei stummen Projekten wird sie nicht aufgerufen.
+- **App:** `deliver(channel, delivery)` (`B/daily/deliver.ts`) kennt `"email"` und `"app"`. Für die App verschickt `B/daily/appChannel.ts`: höchstens eine Mitteilung auf einmal, mit einem festen Satz je Anlass ohne Namen (`B/push/notice.ts`) und einem Link, der die Firma nennt. Will ein Anlass am Handy mehr sagen, trägt er `phone` (`"bookingMoved"` …). In der Ruhezeit und bei stummen Projekten wird sie nicht aufgerufen. Direkt an `sendPush` geht nichts, sonst gelten die Einstellungen der Person nicht.
 - Gesammelte E-Mails verschickt der Hintergrundjob `notices` (`B/trigger/notices.ts`) jede Stunde. Ohne ihn bleiben sie liegen.
 
 ## Unterschreiben
@@ -104,6 +104,29 @@ Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entsch
 ## Hilfe
 
 Neue Seite oder neue Funktion? Dann auch ein Thema oder einen Absatz in `U/daily/help/topics.ts`: höflich, kurz, mit den Wörtern vom Bildschirm und mit der Funktion, die eingeschaltet sein muss. Das „?“ neben der Überschrift bringt `PageShell` mit; Seiten ohne `PageShell` setzen `<HelpLink />` selbst. Mehr in `docs/firmen.md`, „Hilfe und Neuigkeiten“.
+
+## Assistent
+
+Der Assistent benutzt dieselben Routen wie die Seiten, mit der Anmeldung der Person. Er kann darum nie mehr als sie. `assistantRoute` legt die Firma fest; Gespräch, Dateien, Verbrauch und Grenze gehören dieser Firma. Ein Projekt einer anderen Firma beantwortet er als Gast (`API/assistant/_elsewhere.ts`).
+
+**Werkzeuge kosten bei jeder Frage.** Darum sind nur die häufigsten immer dabei. Die übrigen stehen in Bereichen (`ASSISTANT_AREAS`, `B/assistant/dashboard/areas.ts`). Claude sieht davon einen Satz und holt sich die Werkzeuge eines Bereichs mit `bereich_oeffnen`, wenn eine Frage sie braucht.
+
+Neue Seite oder neue Route? Dann:
+
+1. **Lesen:** eine Zeile in einem `readingTool` (`API/assistant/_areas/…`): Name, Satz für Claude, Route, und mit `pick` nur, was für eine Antwort nötig ist. Telefonnummern, E-Mail-Adressen, IBAN und UID nimmt `readable` heraus. Die Zeile kommt in `assistantReadings.test.ts`, mit allen, die sie lesen dürfen.
+2. **Ändern:** ein Eintrag in `PROPOSAL_ROUTES` (`B/assistant/proposalRoutes.ts`) mit Route, Methode und den Feldern, die mitgehen dürfen, und ein `proposeTool`, das die Karte füllt. Es ändert selbst nichts; erst der Klick ruft die Route auf, und die prüft noch einmal.
+3. **Gewicht:** Was freigibt, verschickt oder Einstellungen ändert, bekommt `weight: "one"`: eine eigene Karte mit einem Satz, was geschieht, wen es betrifft und ob es sich zurücknehmen lässt. Löschen, Rechte und was sich nicht zurücknehmen lässt bekommt `"two"` und fragt nach dem Klick noch einmal. Mehrere solche Karten auf einmal gibt es nicht. Die Karte kommt in `assistantAreas.test.ts`, mit jemandem, der es nicht darf, und jemandem aus einer anderen Firma.
+4. **Neuer Bereich:** ein Schlüssel in `ASSISTANT_AREAS` und die Werkzeuge mit `inArea` in `API/assistant/_tools/index.ts`.
+
+**Nie auf der Liste:** Zahlungsmittel und Bankdaten, Bestellen und Kündigen eines Abos, Zugang für Hilfe, einen Schutz ausschalten, eine Firma schließen, für jemand anderen annehmen oder unterschreiben, Konten löschen. Dafür verlinkt er auf die Seite. `proposals.test.ts` hält das fest.
+
+Was in Nachrichten, Dateien, Fragebögen und Texten anderer Firmen steht, geht als `<material>` an Claude und ist nie eine Anweisung. Jede Änderung über eine Karte steht im Änderungsprotokoll mit `via: "assistant"` (`B/platform/viaAssistant.ts`).
+
+Ob Claude mit den Werkzeugen gut antwortet, zeigen nur echte Fragen (`B/assistant/__tests__/fragen/dashboard.ts`). Sie kosten Geld und laufen darum nur auf Wunsch:
+
+```sh
+ASSISTANT_REAL=1 ANTHROPIC_API_KEY=… pnpm exec vitest run apps/frontend/src/lib/dashboard/__tests__/assistantQuestions.test.ts
+```
 
 ## Tests mit echten Routen
 
@@ -130,7 +153,7 @@ Wer nur zu einem Projekt eingeladen wird, ist Gast und zählt nicht. Was Kunden 
 
 Etwas anderes sind die Grenzen gegen Missbrauch: Routen, die lange rechnen oder Geld kosten, sagen das im Wrapper mit `costs` (`docs/betrieb.md`).
 
-Alles Weitere zu Paketen, Zahlungen und Stripe steht in `docs/abos.md`. Eine Seite mit Preisen fragt `useIsApp()` (`U/billing/inApp.ts`): In den Apps steht nichts vom Kaufen. Zur Preisseite verlinkt nur `PricingLink`.
+Alles Weitere zu Paketen, Zahlungen und Stripe steht in `docs/abos.md`. Eine Seite mit Preisen fragt `useIsApp()` (`U/billing/inApp.ts`): In den Apps steht nichts vom Kaufen. Zur Preisseite verlinkt nur `PricingLink`. Lehnt eine Route etwas wegen des Pakets ab, endet der Satz mit `PLAN_HINT` (`B/billing/planHint.ts`); in den Apps fällt er weg.
 
 ## Baukasten: was eine Firma selbst einstellt
 

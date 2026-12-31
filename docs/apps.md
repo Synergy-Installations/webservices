@@ -23,6 +23,40 @@ normale Browser. Welche Adressen erlaubt sind, steht in `src/address.rs`.
 Dateien, Mitteilungen und Anmeldung stehen nur diesen Seiten offen: Tauri
 unterscheidet dabei nach der Domain, den Pfad prüft `src/lib.rs`.
 
+Die Kennung ist `cc.synergie.app`. Sie steht in `tauri.conf.json` und noch
+einmal in den Projekten für Android und iPhone; ein Test
+(`app/__tests__/devices.test.ts`) prüft, dass alle Stellen zusammenpassen. Für
+Handys und Computer ist jede Kennung ein eigenes Programm: Wer noch eine
+Test-App mit der früheren Kennung hat, löscht sie. Anmelden kann sie sich nicht
+mehr, weil der Browser jetzt an die neue zurückgibt.
+
+## Mehrere Firmen
+
+Es gibt eine App für alle Firmen. Sie bleibt immer auf `www.synergie.cc`, weil
+Rechte, Anmeldung und Speicher an dieser Adresse hängen.
+
+- **Wechseln** geht wie im Browser oben in der Leiste.
+- **Links unter `<firma>.synergie.cc`** öffnen die App. Aus der Adresse wird
+  dieselbe Seite auf `www.synergie.cc` mit `?firma=<kürzel>` (`at_home` in
+  `src/address.rs`, für Android zusätzlich `leadHome` in `MainActivity.kt`). Das
+  Dashboard wählt damit die Firma (`LinkedCompany.tsx`) und nimmt den Zusatz
+  wieder weg. Rechte gibt er keine: Wer nicht zur Firma gehört, bleibt, wo er
+  ist, und Projekte, bei denen jemand nur mitarbeitet, gehen trotzdem auf.
+- **Eigene Domains** wie `portal.firma.at` öffnen im Browser. Eine App muss ihre
+  Domains beim Bauen kennen.
+- **Mitteilungen** tragen die Firma auf demselben Weg.
+
+## Was die App nicht zeigt
+
+Apple und Google erlauben keine Preise, keine Knöpfe zum Kaufen und keinen
+Hinweis, wo man stattdessen kauft. In der App fehlen darum die Preisseite, das
+Wählen und Ändern des Pakets, der Punkt „Paket wählen“ für neue Firmen, das
+Hilfe-Thema zum Abo und der Bereich „Abo“ beim Assistenten. Unter
+„Einstellungen“ → „Abo“ steht nur, welches Paket läuft und was verbraucht ist.
+Wer etwas Neues baut, fragt `useIsApp()` (`dashboard/billing/inApp.ts`). Sätze
+von der Schnittstelle, die auf das Abo verweisen, enden mit einem Satz aus
+`billing/planHint.ts`; in der App wird er weggelassen.
+
 ## Bauen und ausprobieren
 
 Einmal nötig: Rust (`rustup`), für iPhone Xcode mit `xcodegen` und
@@ -83,6 +117,22 @@ Ob die Links bereit sind, zeigen `/.well-known/apple-app-site-association` und
 `/.well-known/assetlinks.json`: ohne Wert kommt 404. In `ANDROID_CERT_SHA256`
 gehört auch das Zertifikat, mit dem Google Play die App selbst signiert (Play
 Console → „App-Signatur“).
+
+**Für die Adressen der Firmen** (`*.synergie.cc`) lesen Apple und Google diese
+beiden Dateien unter `https://synergie.cc`, ohne `www`, und folgen dort keiner
+Weiterleitung. Leitet Vercel `synergie.cc` als Ganzes auf `www.synergie.cc` um,
+gehen die Links der Firmen nur im Browser auf. Auf Android 11 und älter gilt das
+dann auch für die Links von `www.synergie.cc`, weil dort alle Adressen auf
+einmal geprüft werden. Prüfen:
+
+```sh
+curl -sI https://synergie.cc/.well-known/assetlinks.json
+curl -sI https://synergie.cc/.well-known/apple-app-site-association
+```
+
+Beide müssen mit `200` antworten, nicht mit `307` oder `308`. Sonst in Vercel
+bei der Domain `synergie.cc` die Weiterleitung entfernen und stattdessen alles
+außer `/.well-known/` weiterleiten.
 
 ## Mit GitHub bauen
 
@@ -146,22 +196,29 @@ schreiben, dass sie nicht gelistet sein soll, und den Antrag bei Apple stellen
 - **Angaben zum Datenschutz:** Name, E-Mail, Fotos, Nachrichten und
   Gerätekennung für Mitteilungen, alles nur für die Funktion der App.
 - **Verschlüsselung:** die App nutzt nur übliche Verschlüsselung (HTTPS).
+- **Käufe (3.1.1, 3.1.3):** in der App gibt es nichts zu kaufen und keinen
+  Hinweis darauf, siehe „Was die App nicht zeigt“. Das Testkonto soll zu einer
+  Firma mit laufendem Paket gehören.
 
 Vorlage für die Hinweise:
 
-> The app is for customers, installers and staff of Synergie Montagen Riegler
-> GmbH. It shows their photovoltaic projects: messages, appointments, documents
-> and photos from the site. Native features: push notifications, badge, camera
-> upload, file preview, saving and sharing, offline screen. Please sign in with
-> the test account; tap “Im Browser anmelden”, then “In der App weiter”.
-> We would like to distribute the app unlisted.
+> The app is for installation companies, their staff, partners and customers. It
+> is published by Synergie Montagen Riegler GmbH and shows installation projects:
+> messages, appointments, documents and photos from the site. Native features:
+> push notifications, badge, camera upload, file preview, saving and sharing,
+> offline screen. Nothing can be bought in the app. Please sign in with the test
+> account; tap “Im Browser anmelden”, then “In der App weiter”. We would like to
+> distribute the app unlisted.
 
 ## So funktioniert die Anmeldung
 
 1. Die App erzeugt ein Geheimnis und öffnet `/app-anmeldung` mit dessen
    Prüfwert: am iPhone in Apples Anmeldefenster, auf Android in einem Tab über
    der App, am Computer im Browser.
-2. Die Person meldet sich an und bestätigt mit „In der App weiter“. Der Server
+2. Die Person meldet sich an, wie sie es im Browser gewohnt ist: mit Passwort,
+   mit Google oder Microsoft oder mit dem Konto ihrer Firma, je nachdem, was in
+   Clerk eingerichtet ist (`docs/anmeldung.md`). In der App selbst ginge das
+   nicht, Google sperrt eingebettete Fenster. Dann bestätigt sie mit „In der App weiter“. Der Server
    legt einen Code an: gespeichert nur als Prüfwert, zwei Minuten gültig, einmal
    verwendbar.
 3. Der Code kommt über `cc.synergie.app://` zurück. Die App tauscht Code
@@ -169,10 +226,14 @@ Vorlage für die Hinweise:
 
 ## So funktionieren die Mitteilungen
 
-- **Anlässe:** neue Nachricht, Termin neu, verschoben oder abgesagt, Team kann
-  nicht, Schritt zugeteilt.
+- **Anlässe:** dieselben wie bei „Mitteilungen“ im Dashboard (`daily/notify.ts`),
+  dazu genau, was mit einem Termin passiert ist. Die App ist dort ein Weg neben
+  E-Mail und Liste (`daily/appChannel.ts`).
 - **Empfänger:** nur, wer es im Dashboard lesen darf, und nie, wer es selbst
   ausgelöst hat.
+- **Einstellungen:** Jede Person wählt unter „Persönliche Einstellungen“ →
+  „Mitteilungen“, was aufs Handy kommt. Ruhezeiten und stumme Projekte gelten
+  auch hier.
 - **Text:** ohne Namen und Inhalt, weil er am gesperrten Bildschirm steht.
 - **Handys** bekommen sie über Apple und Google. Beim Abmelden wird das Gerät
   gelöscht, ebenso, wenn die App nicht mehr installiert ist.

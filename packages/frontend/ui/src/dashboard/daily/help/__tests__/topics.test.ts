@@ -81,7 +81,17 @@ describe("who sees which", () => {
       "ihr-angebot",
       "nachrichten",
       "konto",
+      "app",
+      "ihr-assistent",
     ]);
+  });
+
+  it("everybody reads about the assistant as they may use it", () => {
+    const about = (viewer: Viewer) =>
+      keys(viewer).filter((key) => key.includes("assistent"));
+    expect(about(CUSTOMER)).toEqual(["ihr-assistent"]);
+    expect(about(TEAM)).toEqual(["assistent-vor-ort"]);
+    expect(about(COMPANY)).toEqual(["assistent"]);
   });
 
   it("a Montageteam reads nothing about prices", () => {

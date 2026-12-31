@@ -13,7 +13,7 @@ export const APP_FEATURES = defineFeatures({
   appPush: {
     name: "Mitteilungen aufs Handy",
     description:
-      "Die App meldet neue Nachrichten, Termine und zugeteilte Schritte. Auf dem Bildschirm stehen dabei keine Namen und kein Inhalt.",
+      "Die App meldet Neues aufs Handy, je nachdem, was jede Person bei „Mitteilungen“ ausgewählt hat. Auf dem Bildschirm stehen dabei keine Namen und kein Inhalt.",
     startsOn: false,
     requires: "appSignIn",
     knownTo: "everyone",

@@ -196,10 +196,7 @@ mod tests {
             Some(good.into())
         );
         assert_eq!(code(&format!("https://anmeldung?code={good}")), None);
-        assert_eq!(
-            code(&format!("cc.synergie.app://andere?code={good}")),
-            None
-        );
+        assert_eq!(code(&format!("cc.synergie.app://andere?code={good}")), None);
         assert_eq!(code("cc.synergie.app://anmeldung"), None);
         assert_eq!(code("cc.synergie.app://anmeldung?code=kurz"), None);
         assert_eq!(

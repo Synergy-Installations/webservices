@@ -101,6 +101,10 @@ Eigene Listen („Alle Anfragen“, ungelesene Nachrichten, eigene Schritte, Zug
 
 Der Tab merkt sich seine Firma (`B/platform/chosenCompany.ts`) und schickt sie als Kopfzeile mit. `fetch` außerhalb des Stores braucht `companyHeaders()`. Einfache Links und Downloads kennen nur das Cookie; dort steht die Firma des Tabs, der zuletzt vorne war. Seiten eines Projekts fragen `submits/[id]/me`, wer die Person dort ist.
 
+Ein Link kann mit `?firma=<Kennung oder Kürzel>` sagen, um welche Firma es geht (`B/platform/companyLink.ts`). `LinkedCompany.tsx` wählt sie, wenn die Person dazugehört, und nimmt den Zusatz aus der Adresse. Das brauchen die Apps: Sie zeigen immer `www.synergie.cc`, auch wenn ein Link zu `<firma>.synergie.cc` sie öffnet (`docs/apps.md`).
+
+Der Assistent gehört immer zur Firma des Tabs: Gespräche, Dateien, Verbrauch und Grenze (`docs/dashboard-erweitern.md`, „Assistent“).
+
 `companyContext.ts` darf nie im Browser landen; ein Test prüft das.
 
 ## Schalter

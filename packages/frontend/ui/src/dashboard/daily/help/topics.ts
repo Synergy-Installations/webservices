@@ -53,6 +53,14 @@ const isOperatorAdmin = (viewer: Viewer) => viewer.isAdmin && viewer.isOperator;
 
 const PROJECT = "/dashboard/submits/*";
 
+const ASSISTANT_WORDS = "KI Claude Chat fragen Karte Ausführen";
+const ASSISTANT_CARDS: HelpPart = {
+  title: "Wenn er etwas eintragen soll",
+  text: [
+    "Er legt Ihnen eine Karte vor. Erst wenn Sie auf „Ausführen“ klicken, geschieht etwas. Vorher können Sie dort noch etwas ändern.",
+  ],
+};
+
 export const HELP_TOPICS: readonly HelpTopic[] = [
   // --- For customers
   {
@@ -262,6 +270,105 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         feature: "accountDeletion",
         text: [
           "Das geht unter „Persönliche Einstellungen“ → „Konto löschen“. Vorher steht dort, was mit Ihren Beiträgen geschieht.",
+        ],
+      },
+    ],
+  },
+  {
+    key: "app",
+    title: "Die App",
+    short: "Das Dashboard als Programm für Handy und Computer.",
+    group: "start",
+    allowed: everybody,
+    feature: "appSignIn",
+    pages: [],
+    words: "Synergie iPhone Android Windows Mac anmelden installieren",
+    parts: [
+      {
+        title: "In der App anmelden",
+        steps: [
+          "Öffnen Sie die App „Synergie“ und tippen Sie auf „Im Browser anmelden“.",
+          "Melden Sie sich dort an wie immer.",
+          "Tippen Sie auf „In der App weiter“.",
+        ],
+      },
+      {
+        title: "Mitteilungen aufs Handy",
+        feature: "appPush",
+        text: [
+          "Unter „Persönliche Einstellungen“ → „Mitteilungen“ wählen Sie, was aufs Handy kommt. Dort steht nur, dass es etwas Neues gibt, nie ein Name.",
+        ],
+      },
+    ],
+  },
+  {
+    key: "ihr-assistent",
+    title: "Der Assistent",
+    short: "Fragen zu Ihrem Projekt stellen.",
+    group: "start",
+    allowed: isCustomer,
+    feature: "dashboardAssistantCustomers",
+    pages: [],
+    words: ASSISTANT_WORDS,
+    parts: [
+      {
+        title: "Etwas fragen",
+        text: [
+          "Klicken Sie rechts unten auf „Assistent“ und fragen Sie, zum Beispiel: „Wann kommt das Montageteam?“ Er ist eine KI und sieht nur Ihr Projekt.",
+        ],
+      },
+      ASSISTANT_CARDS,
+    ],
+  },
+  {
+    key: "assistent-vor-ort",
+    title: "Der Assistent",
+    short:
+      "Fragen zu Terminen und Aufträgen stellen, Stunden eintragen lassen.",
+    group: "start",
+    allowed: isOnSite,
+    feature: "dashboardAssistantCrew",
+    pages: [],
+    words: ASSISTANT_WORDS,
+    parts: [
+      {
+        title: "Etwas fragen oder eintragen lassen",
+        text: [
+          "Klicken Sie rechts unten auf „Assistent“, zum Beispiel: „Wo bin ich morgen?“ oder „Trag heute 7 bis 15:30 ein.“ Er ist eine KI und sieht nur, was Sie selbst sehen dürfen.",
+        ],
+      },
+      ASSISTANT_CARDS,
+    ],
+  },
+  {
+    key: "assistent",
+    title: "Der Assistent",
+    short: "Nachfragen, vorbereiten und eintragen lassen.",
+    group: "start",
+    allowed: inOffice,
+    feature: "dashboardAssistant",
+    pages: [],
+    words: ASSISTANT_WORDS,
+    parts: [
+      {
+        title: "Etwas fragen",
+        text: [
+          "Klicken Sie rechts unten auf „Assistent“, zum Beispiel: „Was ist heute zu tun?“ oder „Welche Rechnungen sind offen?“ Er ist eine KI und sieht nur, was Sie selbst sehen dürfen.",
+        ],
+      },
+      ASSISTANT_CARDS,
+      {
+        title: "Wichtiges und Verbotenes",
+        text: [
+          "Freigeben, versenden und Einstellungen ändern steht immer allein auf einer Karte. Beim Löschen und bei Rechten fragt sie ein zweites Mal.",
+          "Bankdaten, Zahlungsmittel und den Zugang für Hilfe ändern nur Sie selbst. Er zeigt Ihnen, wo.",
+        ],
+      },
+      {
+        title: "Wie Ihre Firma arbeitet",
+        feature: "assistantKnowledge",
+        text: [
+          "Unter „Einstellungen“ → „Claude“ schreiben Administratoren auf, was er über die Firma wissen soll.",
         ],
       },
     ],

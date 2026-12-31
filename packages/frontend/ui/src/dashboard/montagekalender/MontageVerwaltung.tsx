@@ -18,6 +18,7 @@ import {
   useRejectApplicationMutation,
   useUpdateAdminUserMutation,
 } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
+import { usePageTitle } from "../shared/page/usePageTitle";
 import {
   CapabilityChips,
   useCapabilityCatalog,
@@ -36,6 +37,7 @@ type Tab = "antraege" | "teams" | "geraete" | "benutzer";
  * only) manage dashboard rights stored in MongoDB.
  */
 export const MontageVerwaltung = () => {
+  usePageTitle("Teams & Anträge");
   const { isLoading, isAdmin, isMontageAdmin } = useAccess();
   const [tab, setTab] = useState<Tab>("antraege");
   const { isOn } = useFeatures();

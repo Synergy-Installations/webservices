@@ -44,12 +44,11 @@ export const HeaderBrand = ({
           src="/frontend/landingPage/icons/Synergie-montagen-icon.svg"
           width={42}
           height={25}
-          alt="Logo"
+          alt=""
         />
       </div>
-      <div className="self-center inline-flex gap-1 text-xl font-semibold sm:text-2xl dark:text-white truncate">
+      <div className="self-center text-xl font-semibold sm:text-2xl dark:text-white truncate">
         Synergie
-        <span className="hidden xs:block lg:hidden xl:block">Webservices</span>
       </div>
     </>
   );

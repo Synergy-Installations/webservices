@@ -22,6 +22,11 @@ const BUTTON_VARIANTS = {
     "border border-gray-300 bg-white text-gray-800 hover:border-gray-400 hover:bg-gray-50",
   /** Rare actions: no border until the pointer is on it. */
   quiet: "text-gray-700 hover:bg-gray-100",
+  /**
+   * The same at the start of a line, below text: its words begin where the
+   * text above begins, not its invisible edge.
+   */
+  flush: "-ml-4 text-gray-700 hover:bg-gray-100",
   /** Deleting and cancelling. */
   danger: "border border-red-300 bg-white text-red-700 hover:bg-red-50",
 } as const;

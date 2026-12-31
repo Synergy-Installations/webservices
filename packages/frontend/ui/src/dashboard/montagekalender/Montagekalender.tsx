@@ -19,6 +19,7 @@ import {
 } from "date-fns";
 import { de } from "date-fns/locale";
 import { CalendarPlus, Ban, Link2 } from "lucide-react";
+import { usePageTitle } from "../shared/page/usePageTitle";
 import { CalendarSyncModal } from "./CalendarSyncModal";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
@@ -91,6 +92,7 @@ const startsAsList = () =>
 export interface MontagekalenderProps {}
 
 export const Montagekalender = (props: MontagekalenderProps) => {
+  usePageTitle("Montagekalender");
   const access = useAccess();
   if (access.isLoading) {
     return <p className="mt-16 p-4 text-sm text-gray-400">Wird geladen…</p>;

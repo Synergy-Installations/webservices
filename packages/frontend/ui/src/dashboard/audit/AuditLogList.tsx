@@ -6,6 +6,7 @@ import { History } from "lucide-react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { companyHeaders } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { usePageTitle } from "../shared/page/usePageTitle";
 import { linkClasses } from "../shared/page/classes";
 import {
   auditEntryHref,
@@ -36,6 +37,7 @@ interface AuditPage {
  * Read-only. `?submitId=<id>` opens it filtered to one Anfrage.
  */
 export const AuditLogList = () => {
+  usePageTitle("Änderungsprotokoll");
   const { isAdmin, isLoading: accessLoading } = useAccess();
   const { isOn } = useFeatures();
   const [entityType, setEntityType] = useState("");

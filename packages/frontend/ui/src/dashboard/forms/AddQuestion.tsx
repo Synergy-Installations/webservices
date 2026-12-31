@@ -59,7 +59,7 @@ export const AddQuestion = ({
   if (!isOpen) {
     return (
       <ActionButton
-        variant="quiet"
+        variant="flush"
         icon={Plus}
         disabled={!mayAddQuestion(definition)}
         onClick={() => setIsOpen(true)}

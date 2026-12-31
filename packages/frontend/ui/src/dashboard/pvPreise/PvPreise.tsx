@@ -9,6 +9,7 @@ import {
   useRemovePvPriceListMutation,
   useUploadPvPriceListMutation,
 } from "@com.synergy/frontend-backend-dashboard/pvPriceListApi";
+import { usePageTitle } from "../shared/page/usePageTitle";
 
 const FAILED = "Das hat nicht geklappt. Bitte noch einmal versuchen.";
 
@@ -29,6 +30,7 @@ const messageOf = (error: unknown): string => {
  * of the PV-Konfigurator. Prices are never shown here or on the website.
  */
 export const PvPreise = () => {
+  usePageTitle("Preise im PV-Konfigurator");
   const { isLoading, isAdmin } = useAccess();
   const {
     data,

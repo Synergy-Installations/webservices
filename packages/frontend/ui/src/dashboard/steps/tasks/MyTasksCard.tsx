@@ -133,7 +133,7 @@ export const MyTasksCard = ({
         <button
           type="button"
           onClick={() => setShowAll((all) => !all)}
-          className={buttonClasses("quiet", "mt-1")}
+          className={buttonClasses("flush", "mt-1")}
         >
           {showAll ? "Weniger anzeigen" : `Alle ${entries.length} anzeigen`}
         </button>

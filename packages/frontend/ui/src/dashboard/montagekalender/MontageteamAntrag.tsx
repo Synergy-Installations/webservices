@@ -9,6 +9,7 @@ import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useApplyAsTeamMutation } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
 import { extractRequirements } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
+import { usePageTitle } from "../shared/page/usePageTitle";
 import { buildCapabilityFunnel } from "../../shared/montage/capabilityFunnel";
 import { companyLabel } from "../companies/useCompanyName";
 import {
@@ -26,6 +27,7 @@ import {
  * their calendar.
  */
 export const MontageteamAntrag = () => {
+  usePageTitle("Montageteam");
   const { me, isLoading, role } = useAccess();
   const { user } = useUser();
   const messages: any = useMessages();

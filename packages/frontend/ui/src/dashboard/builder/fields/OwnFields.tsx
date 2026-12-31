@@ -286,7 +286,7 @@ export const TaskOwnFields = ({
         <button
           type="button"
           onClick={() => setIsEditing(true)}
-          className={buttonClasses("quiet", "-ml-4")}
+          className={buttonClasses("flush")}
         >
           <Pencil className="h-4 w-4" aria-hidden="true" />
           {filled.length ? "Angaben ändern" : "Angaben eintragen"}

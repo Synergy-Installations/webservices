@@ -78,7 +78,12 @@ const Row = ({ row }: { row: EvaluationRow }) => {
           )}
         </span>
         {row.items.length > 0 && (
-          <ActionButton variant="quiet" onClick={() => setIsOpen(!isOpen)}>
+          <ActionButton
+            variant="flush"
+            // On a wide screen it stands at the right edge instead.
+            className="-mr-4"
+            onClick={() => setIsOpen(!isOpen)}
+          >
             {isOpen
               ? "Zuklappen"
               : row.items[0].href

@@ -58,8 +58,7 @@ const Ticks = ({
     <fieldset className="text-sm text-gray-900">
       <legend className="flex items-center gap-2">{legend}</legend>
       <ActionButton
-        variant="quiet"
-        className="-ml-3"
+        variant="flush"
         onClick={() =>
           onChange(
             chosen.length === entries.length ? [] : entries.map(({ id }) => id)

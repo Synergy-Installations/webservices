@@ -85,11 +85,7 @@ const Row = ({ row, mayWrite }: { row: PaymentRow; mayWrite: boolean }) => {
       ) : (
         mayWrite &&
         isOpen && (
-          <ActionButton
-            variant="quiet"
-            className="-ml-3"
-            onClick={() => setIsEntering(true)}
-          >
+          <ActionButton variant="flush" onClick={() => setIsEntering(true)}>
             Zahlung eintragen
             <span className="sr-only">: {row.number}</span>
           </ActionButton>

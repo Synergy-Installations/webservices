@@ -302,7 +302,7 @@ const Running = ({ details }: { details: SubscriptionDetails }) => {
     </Question>
   ) : (
     <div>
-      <ActionButton variant="quiet" onClick={() => setIsOpen(true)}>
+      <ActionButton variant="flush" onClick={() => setIsOpen(true)}>
         Paket heute beenden
       </ActionButton>
     </div>

@@ -233,7 +233,7 @@ const Group = ({
       })}
       <div className="flex flex-wrap gap-2">
         <ActionButton
-          variant="quiet"
+          variant="flush"
           icon={Plus}
           onClick={() => add(newTest(questions))}
         >

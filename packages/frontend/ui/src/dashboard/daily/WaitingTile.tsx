@@ -48,7 +48,7 @@ export const WaitingTile = ({ className = "" }: { className?: string }) => {
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className={buttonClasses("quiet", "mt-1")}
+          className={buttonClasses("flush", "mt-1")}
         >
           Alle {waiting.length} anzeigen
         </button>

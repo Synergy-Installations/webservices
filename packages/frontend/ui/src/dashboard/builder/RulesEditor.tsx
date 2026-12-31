@@ -102,7 +102,7 @@ const RuleForm = ({
         />
       </Part>
       <AskFirst
-        className={buttonClasses("quiet", "!text-red-700")}
+        className={buttonClasses("flush", "!text-red-700")}
         question="Regel löschen?"
         yes="Ja, löschen"
         onYes={onRemove}

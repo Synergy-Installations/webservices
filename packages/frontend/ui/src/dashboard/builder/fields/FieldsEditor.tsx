@@ -411,7 +411,7 @@ const FieldSettings = ({
       )}
     </div>
     <AskFirst
-      className={buttonClasses("quiet", "!text-red-700")}
+      className={buttonClasses("flush", "!text-red-700")}
       question="Feld löschen? Was eingetragen war, bleibt vorerst erhalten."
       yes="Ja, löschen"
       onYes={onDelete}

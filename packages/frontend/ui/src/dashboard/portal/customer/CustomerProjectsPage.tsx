@@ -190,11 +190,7 @@ const ProjectRow = ({
             onDone={() => setIsOpen(false)}
           />
         ) : (
-          <ActionButton
-            variant="quiet"
-            className="-ml-3"
-            onClick={() => setIsOpen(true)}
-          >
+          <ActionButton variant="flush" onClick={() => setIsOpen(true)}>
             Nummer und Leute ändern
           </ActionButton>
         ))}

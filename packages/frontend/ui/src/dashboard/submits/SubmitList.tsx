@@ -9,6 +9,7 @@ import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/us
 import { useMessages } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@com.synergy/frontend-shared-internationalization/routing";
+import { usePageTitle } from "../shared/page/usePageTitle";
 import { NEW_SUBMIT_HREF } from "../shared/layout/menu";
 import { createQuestionElement } from "../../shared/funnel/utils/CreateElements";
 import { answerText } from "../orders/answerText";
@@ -78,6 +79,7 @@ const ListSkeleton = () => (
  * grouped by status.
  */
 export const SubmitList = (props: SubmitListProps) => {
+  usePageTitle("Übersicht");
   // Rights come from MongoDB (/api/dashboard/me), not from Clerk metadata.
   const { isAdmin, hasRight } = useAccess();
   const { viewer } = useViewer();

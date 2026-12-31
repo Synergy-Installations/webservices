@@ -43,7 +43,7 @@ export const PaperReader = ({
         <button
           type="button"
           onClick={onClose}
-          className={buttonClasses("quiet", "-ml-3 !px-3")}
+          className={buttonClasses("flush")}
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Alle Unterlagen

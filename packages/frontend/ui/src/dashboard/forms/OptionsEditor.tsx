@@ -190,7 +190,7 @@ export const OptionsEditor = ({
       </ul>
       {options.length < FORM_LIMITS.options && (
         <ActionButton
-          variant="quiet"
+          variant="flush"
           icon={Plus}
           className="mt-2"
           onClick={() => add()}

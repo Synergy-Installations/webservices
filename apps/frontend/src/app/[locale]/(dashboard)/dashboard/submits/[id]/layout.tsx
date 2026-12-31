@@ -1,5 +1,4 @@
 import "@com.synergy/frontend-ui/landingPageStyles.css";
-import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
@@ -12,11 +11,6 @@ import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
 import { SubmitAccessGate } from "@com.synergy/frontend-ui/SubmitAccessGate";
 
 const inter = Inter({ subsets: ["latin"] });
-
-export const metadata: Metadata = {
-  title: "",
-  description: "",
-};
 
 export default async function RootLayout({
   children,

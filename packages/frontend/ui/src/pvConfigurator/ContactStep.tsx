@@ -71,6 +71,7 @@ export const ContactStep = ({
   onChange,
   onSend,
   texts = "LandingPage.PvConfigurator",
+  isCompact = false,
 }: {
   value: ContactFormValue;
   onChange: (value: ContactFormValue) => void;
@@ -78,6 +79,11 @@ export const ContactStep = ({
   onSend: (value: ContactFormValue) => Promise<void>;
   /** Section of the messages with the texts under `contact`. */
   texts?: string;
+  /**
+   * For the chat: one narrow column, and first the message, which is already
+   * filled in and has to be there.
+   */
+  isCompact?: boolean;
 }) => {
   const t = useTranslations(texts);
   const [problem, setProblem] = useState<string | null>(null);
@@ -86,7 +92,10 @@ export const ContactStep = ({
   const send = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
     if (sending) return;
-    const missing = contactProblem(value) ?? (value.consent ? null : "consent");
+    const missing =
+      (isCompact && !value.message.trim() ? "message" : null) ??
+      contactProblem(value) ??
+      (value.consent ? null : "consent");
     setProblem(missing);
     if (missing) return;
     setSending(true);
@@ -129,33 +138,55 @@ export const ContactStep = ({
     </Field>
   );
 
+  const message = (
+    <Field
+      label={t("contact.message")}
+      optional={isCompact ? undefined : t("contact.optional")}
+      hint={t("contact.messageHint")}
+    >
+      {(id, hintId) => (
+        <textarea
+          id={id}
+          rows={isCompact ? 5 : 4}
+          maxLength={2000}
+          required={isCompact}
+          aria-invalid={problem === "message"}
+          aria-describedby={hintId}
+          value={value.message}
+          onChange={(event) =>
+            onChange({ ...value, message: event.target.value })
+          }
+          className={inputClass}
+        />
+      )}
+    </Field>
+  );
+
   return (
-    <form noValidate onSubmit={send} className="mt-8 space-y-5">
-      <div className="grid gap-5 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
+    <form
+      noValidate
+      onSubmit={send}
+      className={isCompact ? "relative space-y-4" : "mt-8 space-y-5"}
+    >
+      {isCompact && message}
+      <div
+        className={
+          isCompact
+            ? "space-y-4"
+            : "grid gap-5 sm:grid-cols-[repeat(2,minmax(0,1fr))]"
+        }
+      >
         {text("name", "text", "name")}
         {text("email", "email", "email")}
         {text("phone", "tel", "tel")}
-        {text("address", "text", "street-address", true)}
-      </div>
-      <Field
-        label={t("contact.message")}
-        optional={t("contact.optional")}
-        hint={t("contact.messageHint")}
-      >
-        {(id, hintId) => (
-          <textarea
-            id={id}
-            rows={4}
-            maxLength={2000}
-            aria-describedby={hintId}
-            value={value.message}
-            onChange={(event) =>
-              onChange({ ...value, message: event.target.value })
-            }
-            className={inputClass}
-          />
+        {text(
+          "address",
+          "text",
+          isCompact ? "address-level2" : "street-address",
+          true
         )}
-      </Field>
+      </div>
+      {!isCompact && message}
       <div aria-hidden="true" className="absolute -left-[9999px]">
         <input
           type="text"
@@ -196,7 +227,7 @@ export const ContactStep = ({
       <button
         type="submit"
         disabled={sending}
-        className={clsx(primaryButton, "w-full sm:w-auto")}
+        className={clsx(primaryButton, "w-full", !isCompact && "sm:w-auto")}
       >
         {t(sending ? "contact.sending" : "contact.send")}
       </button>

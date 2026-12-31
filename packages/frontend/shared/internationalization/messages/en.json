@@ -8864,14 +8864,14 @@
       "close": "Close",
       "restart": "Start over",
       "loading": "Loading …",
-      "loadFailed": "The assistant cannot be opened right now.",
+      "working": "Looking it up …",
       "welcome": "I am the digital assistant of SYNERGIE, an AI. Ask me about photovoltaics, battery storage and our services.",
       "notice": "My answers can be wrong. Your text is sent to Anthropic (USA), where the answer is written. We do not store the conversation. Please do not enter contact details here. <link>Privacy policy</link>",
-      "startQuestions": [
-        "What does SYNERGIE do?",
-        "Roughly what does a photovoltaic system cost?",
-        "How do you work with electricians and installers?"
-      ],
+      "startQuestions": {
+        "services": "What does SYNERGIE do?",
+        "costs": "Roughly what does a photovoltaic system cost?",
+        "companies": "How do you work with electricians and installers?"
+      },
       "footer": "Answers from an AI can be wrong. <link>Privacy policy</link>",
       "whatsapp": "WhatsApp",
       "whatsappLabel": "Rather write to a person: open WhatsApp",

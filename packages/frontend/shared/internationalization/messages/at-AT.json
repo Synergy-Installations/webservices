@@ -7364,14 +7364,14 @@
       "close": "Schließen",
       "restart": "Neu beginnen",
       "loading": "Lädt …",
-      "loadFailed": "Der Assistent lässt sich gerade nicht öffnen.",
+      "working": "Sieht nach …",
       "welcome": "Ich bin der digitale Assistent von SYNERGIE, eine KI. Fragen Sie mich zu Photovoltaik, Speicher und unseren Leistungen.",
       "notice": "Meine Antworten können falsch sein. Ihr Text geht an Anthropic (USA), dort entsteht die Antwort. Wir speichern das Gespräch nicht. Bitte schreiben Sie hier keine Kontaktdaten. <link>Datenschutz</link>",
-      "startQuestions": [
-        "Was macht SYNERGIE?",
-        "Was kostet eine Photovoltaikanlage ungefähr?",
-        "Wie arbeiten Sie mit Elektrikern und Installateuren zusammen?"
-      ],
+      "startQuestions": {
+        "services": "Was macht SYNERGIE?",
+        "costs": "Was kostet eine Photovoltaikanlage ungefähr?",
+        "companies": "Wie arbeiten Sie mit Elektrikern und Installateuren zusammen?"
+      },
       "footer": "Antworten einer KI können falsch sein. <link>Datenschutz</link>",
       "whatsapp": "WhatsApp",
       "whatsappLabel": "Lieber mit einem Menschen schreiben: WhatsApp öffnen",

@@ -4,6 +4,8 @@ Für Entwickler. Mehrere Firmen arbeiten im selben Dashboard auf derselben Daten
 
 **Wörter.** _Betreiber_ (`operator`) ist SYNERGIE selbst, _Firma_ (`company`) jede andere mit eigenem Bereich, _Gast_ (`guest`), wer nur an einem Projekt teilnimmt. In der Datenbank heißt das Feld `tenantId`. Der Betreiber hat dort `"synergie"`; Einträge ohne das Feld sind aus der Zeit davor und gehören ihm auch.
 
+Wo sich neue Funktionen eintragen (Schalter, Bereiche der Einstellungen, Ereignisse, Grenzen), steht in `docs/dashboard-erweitern.md`.
+
 Die Pfade unten gelten ab `packages/frontend/backend/dashboard/src` (B) und `apps/frontend/src/app/[locale]/api/dashboard` (API).
 
 ## Der Rahmen
@@ -92,7 +94,7 @@ Der Tab merkt sich seine Firma (`B/platform/chosenCompany.ts`) und schickt sie a
 
 ## Firmen anlegen
 
-Der Schalter „Eigene Bereiche für Firmen“ (`companies`) ist am Anfang aus. Dann kann niemand Firmen anlegen oder wechseln.
+Der Schalter „Eigene Bereiche für Firmen“ (`companies`) ist am Anfang aus. Dann kann niemand Firmen anlegen oder wechseln. Er gehört wie alles mit `operatorOnly` zur Plattform: Der Betreiber schaltet, und es gilt in jeder Firma.
 
 - `GET /api/dashboard/operator/companies`: alle Firmen mit Zustand, ohne Inhalte.
 - `POST /api/dashboard/operator/companies` mit `{ name, kind, slug, adminEmail }`; `kind` ist `subcontractor` oder `business`. Die Person mit dieser Adresse wird der erste Admin und bekommt eine Einladung.

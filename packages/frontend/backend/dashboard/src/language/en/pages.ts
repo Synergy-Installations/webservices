@@ -1,0 +1,39 @@
+/** The English of everything a page shows. Goes to the browser. */
+import type { Catalogue } from "../translate";
+import billing from "./pages/billing.json";
+import builder from "./pages/builder.json";
+import calendar from "./pages/calendar.json";
+import companies from "./pages/companies.json";
+import daily from "./pages/daily.json";
+import documents from "./pages/documents.json";
+import enquiries from "./pages/enquiries.json";
+import funding from "./pages/funding.json";
+import invoices from "./pages/invoices.json";
+import material from "./pages/material.json";
+import offers from "./pages/offers.json";
+import partners from "./pages/partners.json";
+import people from "./pages/people.json";
+import questionnaires from "./pages/questionnaires.json";
+import settings from "./pages/settings.json";
+import shared from "./pages/shared.json";
+import steps from "./pages/steps.json";
+
+export const pageTexts: Catalogue = {
+  ...billing,
+  ...builder,
+  ...calendar,
+  ...companies,
+  ...daily,
+  ...documents,
+  ...enquiries,
+  ...funding,
+  ...invoices,
+  ...material,
+  ...offers,
+  ...partners,
+  ...people,
+  ...questionnaires,
+  ...settings,
+  ...shared,
+  ...steps,
+};

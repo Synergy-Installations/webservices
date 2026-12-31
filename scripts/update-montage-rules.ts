@@ -4,7 +4,10 @@
  * times / horizon stay intact. Run with the app env loaded:
  *   pnpm db:update-rules
  */
-import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import {
+  connectedDatabaseName,
+  dbConnect,
+} from "@com.synergy/frontend-backend-dashboard/mongodb";
 import MontageSettings, {
   MONTAGE_SETTINGS_ID,
 } from "@com.synergy/frontend-backend-dashboard/settings";
@@ -12,9 +15,12 @@ import {
   DEFAULT_MONTAGE_CONFIG,
   clearConfigCache,
 } from "@com.synergy/frontend-backend-dashboard/montageConfig";
+import { runAsCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { OPERATOR_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 
 async function main() {
   const mongoose = await dbConnect();
+  console.log(`Database: ${connectedDatabaseName()}`);
   console.log("Connected. Updating durationRules on the settings singleton…");
 
   const res = await MontageSettings.updateOne(
@@ -36,7 +42,8 @@ async function main() {
   await mongoose.disconnect();
 }
 
-main().catch((err) => {
+// Only the operator, like everything from before there were companies.
+runAsCompany(OPERATOR_ID, main).catch((err) => {
   console.error(err);
   process.exit(1);
 });

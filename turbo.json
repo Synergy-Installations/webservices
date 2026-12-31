@@ -4,9 +4,9 @@
     "build": {
       "env": [
         "SENDGRID_API_KEY",
-        "STORAGE_ZONE_ACCESS_KEY",
         "CLERK_SECRET_KEY",
         "MONGODB_URI",
+        "MONGODB_DB",
         "CLERK_WEBHOOK_SIGNING_SECRET",
         "STORAGE_ZONE_REGION",
         "STORAGE_ZONE_BASE_HOSTNAME",
@@ -21,34 +21,37 @@
         "NEXT_PUBLIC_C15T_URL",
         "RESEND_API_KEY",
         "UPLOAD_TOKEN_SECRET",
+        "RATE_LIMIT_SALT",
         "BUNNY_STORAGE_ZONE",
         "BUNNY_STORAGE_REGION",
         "BUNNY_STORAGE_ACCESS_KEY",
         "BUNNY_PULL_HOSTNAME",
+        "BUNNY_PRIVATE_HOSTNAME",
+        "BUNNY_PRIVATE_TOKEN_KEY",
         "BUNNY_UPLOAD_ENDPOINT",
         "GOTENBERG_URL",
         "GOTENBERG_API_KEY",
         "TRIGGER_PROJECT_REF",
         "TRIGGER_SECRET_KEY",
         "ANTHROPIC_API_KEY",
-        "ANTHROPIC_EXTRACTION_MODEL"
+        "ANTHROPIC_EXTRACTION_MODEL",
+        "VERCEL_API_TOKEN",
+        "VERCEL_PROJECT_ID",
+        "VERCEL_TEAM_ID",
+        "STRIPE_SECRET_KEY",
+        "STRIPE_WEBHOOK_SECRET",
+        "CRON_SECRET",
+        "CSP_ENFORCE",
+        "SLOW_QUERY_MS"
       ],
-      "dependsOn": [
-        "^build"
-      ],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        ".env*"
-      ],
-      "outputs": [
-        "dist/**",
-        ".next/**",
-        "!.next/cache/**"
-      ]
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "lint": {},
     "type-check": {},
     "dev": {
+      "env": ["MONGODB_DB", "BILLING_SIMULATED"],
       "cache": false,
       "persistent": true
     },

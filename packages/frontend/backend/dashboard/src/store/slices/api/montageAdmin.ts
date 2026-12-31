@@ -9,6 +9,8 @@ export interface TeamApplication {
   phone: string;
   memberCount?: number;
   note?: string;
+  /** Components the team can install (funnel option uids). */
+  capabilities?: string[];
   status: "pending" | "approved" | "rejected";
   teamId?: string | null;
   reviewedAt?: string | null;
@@ -23,6 +25,8 @@ export interface AdminUser {
   emailAddress: string;
   accessRights: string[];
   montageTeamId: string | null;
+  /** „Eigene Rollen“; null: rights set by hand. */
+  roleId?: string | null;
   createdUserAuthId?: string | null;
   createdAt?: string;
 }
@@ -69,6 +73,7 @@ export const montageAdminApi = api.injectEndpoints({
         phone: string;
         memberCount?: number;
         note?: string;
+        capabilities: string[];
       }
     >({
       // Errors here are answers (403/409…), not flakiness — never retry.
@@ -149,7 +154,12 @@ export const montageAdminApi = api.injectEndpoints({
     }),
     updateAdminUser: build.mutation<
       { success: boolean; data: AdminUser },
-      { id: string; accessRights?: string[]; montageTeamId?: string | null }
+      {
+        id: string;
+        accessRights?: string[];
+        montageTeamId?: string | null;
+        roleId?: string | null;
+      }
     >({
       // Errors here are answers (403/409…), not flakiness — never retry.
       extraOptions: { maxRetries: 0 },

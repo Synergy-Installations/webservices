@@ -1,0 +1,38 @@
+/**
+ * The English of what only the server says: errors, mails, notices. What a
+ * page shows as well stands in pages/, once.
+ */
+import type { Catalogue } from "../translate";
+import billing from "./server/billing.json";
+import builder from "./server/builder.json";
+import calendar from "./server/calendar.json";
+import companies from "./server/companies.json";
+import daily from "./server/daily.json";
+import enquiries from "./server/enquiries.json";
+import invoices from "./server/invoices.json";
+import material from "./server/material.json";
+import offers from "./server/offers.json";
+import partners from "./server/partners.json";
+import people from "./server/people.json";
+import questionnaires from "./server/questionnaires.json";
+import settings from "./server/settings.json";
+import shared from "./server/shared.json";
+import steps from "./server/steps.json";
+
+export const serverTexts: Catalogue = {
+  ...billing,
+  ...builder,
+  ...calendar,
+  ...companies,
+  ...daily,
+  ...enquiries,
+  ...invoices,
+  ...material,
+  ...offers,
+  ...partners,
+  ...people,
+  ...questionnaires,
+  ...settings,
+  ...shared,
+  ...steps,
+};

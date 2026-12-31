@@ -205,6 +205,7 @@ export const DefaultProductCard = (props: DefaultProductCardProps) => {
               {/* #1 */}
               {getProductBoxKeys("boxesBottom").map((boxKey, index) => (
                 <div
+                  key={boxKey}
                   className="relative p-5 before:opacity-0 hover:before:opacity-20 before:absolute before:inset-0 before:rounded before:bg-gradient-to-tr before:from-synergy-light-blue before:to-synergy-light-blue/25 before:shadow-xl before:transition-all before:duration-150 before:ease-in-out"
                   // data-aos="fade-up"
                   // key={index}

@@ -1,0 +1,209 @@
+# Das Dashboard erweitern: Schalter, Bereiche, Ereignisse, Grenzen
+
+Für Entwickler. Wo eine neue Funktion sich einträgt, damit sie überall dazugehört. Jede Stelle ist eine kleine Datei für sich; so ändern zwei Aufträge nie dieselbe.
+
+Die Pfade gelten ab `packages/frontend/backend/dashboard/src` (B), `packages/frontend/ui/src/dashboard` (U) und `apps/frontend/src/app/[locale]/api/dashboard` (API). Neue Themen haben ihren Ordner schon in den `exports` beider `package.json`: `companies`, `builder`, `billing`, `forms`, `portal`, `daily`. Tags für den Store (`api.ts`) und Arten im Änderungsprotokoll (`B/auth/audit.ts`, deutsche Namen in `U/audit/auditDisplay.ts`) sind ebenfalls angelegt.
+
+## Schalter
+
+Je Thema eine Datei in `B/platform/features/`. Alles startet mit `startsOn: false`. `inProgress: true` zeigt „Noch in Arbeit“; die Zeile kommt weg, wenn die Funktion fertig ist.
+
+`operatorOnly: true` heißt: Es geht um die Plattform. Nur der Betreiber schaltet, und es gilt in jeder Firma. `isFeatureOn`, `requireFeature` und `useFeatures` berücksichtigen das von selbst.
+
+## Bereich in den Einstellungen, Betreiber-Seite, persönliche Seite
+
+Drei Listen mit derselben Bauart (`Section` in `U/shared/sections/section.ts`):
+
+| Seite                                    | Ordner                 |
+| ---------------------------------------- | ---------------------- |
+| `/dashboard/einstellungen/<key>`         | `U/settings/sections/` |
+| `/dashboard/betreiber/<key>`             | `U/operator/sections/` |
+| `/dashboard/ich/<key>` (für jede Person) | `U/personal/sections/` |
+
+```ts
+export const regeln: Section = {
+  key: "regeln",
+  name: "Regeln",
+  description:
+    "Wenn etwas passiert, erledigt das Dashboard den nächsten Schritt.",
+  allowed: ({ isAdmin }) => isAdmin,
+  feature: "automations",
+  Content: lazy(() => import("../../builder/RulesEditor")),
+};
+```
+
+- Die geplanten Bereiche gibt es schon. Es fehlt nur `Content` (Standard-Export einer Komponente ohne Eigenschaften). Name und Satz stehen auf der Seite, `Content` beginnt darunter.
+- Hat ein Bereich mehrere Teile mit eigenen Schaltern, steht statt `feature` die Liste `oneOf`: Er ist da, solange einer davon an ist.
+- Ohne `Content` steht dort „Daran wird noch gearbeitet“, solange der Schalter an ist. Ohne `Content` und ohne `feature` ist der Bereich nicht da.
+- Ein neuer Bereich kommt zusätzlich in die `index.ts` seines Ordners; dort steht die Reihenfolge.
+- Seiten unter einem Bereich, zum Beispiel `/dashboard/betreiber/firmen/<id>`, sind normale Seiten: `betreiber/firmen/[id]/page.tsx`. Sie stehen neben der Liste, wo sonst `Content` steht.
+- `allowed` entscheidet nur, was man sieht. Die Rechte prüfen die Routen. Routen des Betreibers liegen unter `API/operator/` und nehmen `operatorRoute`.
+- Das Menü zeigt „Einstellungen“ und „Betreiber“, sobald jemand mindestens einen Bereich davon hat, das Personen-Menü ebenso „Persönliche Einstellungen“.
+
+## Ereignisse
+
+`B/platform/eventNames.ts` zählt auf, was passieren kann, mit deutschen Namen und den Kennungen, die mitkommen. Empfänger tragen sich in `B/platform/eventReceivers.ts` ein:
+
+```ts
+{
+  name: "automations",
+  events: "all", // oder ["offerAccepted", "taskDone"]
+  feature: "automations",
+  receive: async (event) =>
+    (await import("../builder/runAutomations")).runAutomations(event),
+}
+```
+
+- Empfänger laufen in der Firma, in der es passiert ist, nach dem Speichern. Alle zusammen haben 10 Sekunden.
+- Scheitert einer, merkt die Person nichts davon; es steht im Fehlerbericht.
+- Ein Ereignis enthält nur Kennungen. Den Rest liest der Empfänger selbst.
+- Ein neues Ereignis: in `eventNames.ts` eintragen, nach dem Speichern `await emitEvent("name", { submitId, byUserId, … })` aufrufen, die Stelle in `events.test.ts` ergänzen. Nie innerhalb einer Transaktion.
+- Rechnungen an andere Firmen (`Invoice.isForJob`) lösen keine Ereignisse aus: Ihr `submitId` ist ein Auftrag, kein Projekt der eigenen Firma.
+
+## Rechnungen und Geld
+
+- Eine freigegebene Rechnung ändert sich nie. Was danach kommt, steht daneben: Zahlungen in `payment`, Verschicktes in `invoiceLetter`. Gerechnet wird in `B/closing/payments.ts`, gelesen und geschrieben in `paymentStore.ts`.
+- `Invoice.paidAt` setzt nur `paymentStore.ts`. Sobald alles da ist, kommt einmal `invoicePaid`.
+- Der Kontoauszug (`B/closing/bankStatement.ts`) wird bei jedem Schritt neu mitgeschickt und nicht gespeichert. Gegen doppeltes Einlesen steht bei der Zahlung nur ein Abdruck der Zeile.
+- Der QR-Code entsteht in `B/pdf/qrCode.ts` ohne Bibliothek, der Inhalt in `B/closing/transferCode.ts`.
+
+## Auswertung
+
+- Gezählt wird in `B/closing/evaluation.ts` (nur rechnen), gelesen in `evaluationData.ts`. Eine neue Frage ist ein weiterer Abschnitt mit Zeilen aus `evaluationRow({ key, label, amount, unit, … })`.
+- Vergleich und CSV kommen von selbst dazu. Dafür braucht jede Zeile einen festen `key` und eine Zahl in `amount`.
+- `evaluate` bekommt nur die Anfragen, die die Person lesen darf. Alles andere, etwa Rechnungen und Stunden, zählt nur, wenn seine Anfrage dabei ist.
+
+## Mitteilungen
+
+Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entscheidet sich für jede Person, ob es hinter der Glocke steht, ob eine E-Mail sofort oder gesammelt kommt und ob gerade Ruhezeit ist.
+
+- **Ohne eigene E-Mail:** `await announce({ to, notices: [{ occasion, text, path, submitId, key }] })`. Wer eine E-Mail möchte, bekommt den Satz mit einem Link.
+- **Mit eigener E-Mail:** `const mailNow = await tell({ to, notices })` und die E-Mail dann nur an diese Personen schicken. Ist „Mitteilungen“ aus, sind das alle: Es bleibt wie früher (`noticeRoutes.test.ts` vergleicht das).
+- **Aus einem Ereignis:** ein Eintrag in `NEWS` (`B/daily/noticeReceiver.ts`) und der Name in `eventReceivers.ts`.
+- Anlässe mit Namen und Standard stehen in `OCCASIONS` (`B/daily/notices.ts`). Derselbe `key` ersetzt den älteren Eintrag, damit zehn Nachrichten eine Zeile sind. Im Text steht nie, was jemand geschrieben hat.
+- E-Mails an eine Adresse statt an eine Person (Büro, Händler, Kunden zu Angebot und Termin) gehen weiter direkt über `sendDashboardMail`.
+- **App:** `deliver(channel, delivery)` (`B/daily/deliver.ts`) kennt `"email"` und `"app"`. Die App trägt ihren Versand in `B/daily/appChannel.ts` ein und setzt `HAS_APP_CHANNEL` auf `true`; dann erscheint die Auswahl in den Einstellungen. In der Ruhezeit und bei stummen Projekten wird sie nicht aufgerufen.
+- Gesammelte E-Mails verschickt der Hintergrundjob `notices` (`B/trigger/notices.ts`) jede Stunde. Ohne ihn bleiben sie liegen.
+
+## Unterschreiben
+
+`documents/signatures.ts`: Was unterschrieben wird, steht als `SignedContent` noch einmal vollständig im `SignedDocument`, samt Prüfsumme. Die Seite zeigt genau das, das PDF entsteht nur daraus. Danach lässt das Modell keine Änderung mehr zu, außer das PDF einmal einzutragen. Eine weitere Art kommt in `SIGNED_KINDS`, `SIDES_OF` und `openSignable` (`signatures/_signatures.ts`), in der Oberfläche genügt `<SignPanel kind=… itemId=… />`. PDF, Mappe, Aufgaben und E-Mail macht `finishSigned.ts`. Es läuft nach dem Speichern der Unterschrift und darf scheitern.
+
+## Dateien löschen
+
+- Der Speicher-Schlüssel ist nur im Hintergrundjob, nie im Dashboard. Soll eine Datei weg, dann `await askForRemoval([filePath])` (`B/storage/fileRemoval.ts`), bevor der letzte Eintrag dazu verschwindet.
+- Jede Nacht löscht der Job `remove-files` (`B/trigger/removeFiles.ts`), was nirgends mehr vorkommt. Er braucht `MONGODB_URI`, `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_REGION` und `BUNNY_STORAGE_ACCESS_KEY`. Fehlen sie, warten die Dateien.
+- Wer eine Anfrage löscht, braucht nichts dazuzutun: `B/storage/submitDeletion.ts` merkt ihren ganzen Ordner vor, auch was hochgeladen und nie gespeichert wurde. In der Nacht darauf sieht der Job nach, ob die Anfrage wirklich weg ist, und lässt stehen, was woanders noch verwendet wird. Er fasst nur Ordner von Anfragen der eigenen Firma an, nie die Uploads der Fragebögen oder die Bilder der Website.
+- Merkt sich etwas Neues den Pfad einer Datei, gehört es in die Liste `HOLDERS` derselben Datei. Sonst geht die Datei mit einer Nachricht verloren, an der sie auch hing. `fileHolders.test.ts` findet Felder, die fehlen: entweder in `HOLDERS` eintragen oder dort mit dem Grund, warum keine Datei drinsteht.
+- `pnpm db:count-leftovers` zählt je Firma, was früher gelöschte Anfragen zurückgelassen haben. Es ändert nichts.
+
+## Suche
+
+`B/daily/searchIndex.ts` hält je Anfrage, Kontakt und Datei einen Eintrag mit den Wörtern darin. `projectRoute` merkt nach jeder Änderung vor, dass eine Anfrage neu gelesen werden muss (`markForSearch`); wer außerhalb einer solchen Route etwas an einer Anfrage ändert, ruft das selbst auf. Neue Inhalte: in `searchIndex.ts` lesen und in `searchStore.ts` sagen, wer sie finden darf. Jede Suche prüft die Rechte beim Finden, nicht beim Speichern.
+
+## Hilfe
+
+Neue Seite oder neue Funktion? Dann auch ein Thema oder einen Absatz in `U/daily/help/topics.ts`: höflich, kurz, mit den Wörtern vom Bildschirm und mit der Funktion, die eingeschaltet sein muss. Das Englische kommt dazu (siehe „Zwei Sprachen“). Das „?“ neben der Überschrift bringt `PageShell` mit; Seiten ohne `PageShell` setzen `<HelpLink />` selbst. Mehr in `docs/firmen.md`, „Hilfe und Neuigkeiten“.
+
+## Zwei Sprachen
+
+Das Dashboard gibt es auf Deutsch (`/at-AT/…`) und Englisch (`/en/…`). Der deutsche Text steht im Code und ist zugleich der Schlüssel; das Englische dazu steht in `B/language/en/`. Auf deutschen Seiten wird nichts nachgeschlagen und nichts geladen.
+
+```tsx
+const t = useT(); // U/shared/language/useT.ts, nur in "use client"
+<h1>{t("Meine Firma")}</h1>
+<p>{t(`Noch ${days} Tage`)}</p>
+```
+
+**Neuer Text, drei Schritte:**
+
+1. In `t(…)` setzen, dort wo er angezeigt wird. Namen in Listen (`OFFER_STATUS`) und Sätze aus reinen Funktionen bleiben deutsch und kommen erst in der Seite durch `t` (`t(OFFER_STATUS[status])`, `t.all(OFFER_STATUS)` für eine Auswahl). Was Routen als `error` oder `fields` antworten, übersetzt der Wrapper.
+2. Eine Zeile in `en/pages/<Bereich>.json`, oder in `en/server/<Bereich>.json`, wenn ihn nur der Server sagt. Die Wörter dafür stehen in `docs/begriffe.md`.
+3. `pnpm exec vitest run apps/frontend/src/lib/__tests__/language.test.ts`. Der Test nennt jeden Text ohne `t`, ohne Englisch oder ohne Verwendung, mit Datei und Zeile.
+
+**Nie durch `t`:** was jemand geschrieben hat (Projekte, Schritte, eigene Felder, Rollen, Nachrichten, Fragebögen, Pakete), und nichts, was gespeichert wird. Kann man einen Namen von uns überschreiben, hilft `ourWords(text, unsere, t)`: Übersetzt wird nur, solange er noch unverändert ist.
+
+**Sätze mit Werten** passen als Muster auf den fertigen Satz. Ein Name bleibt, wie er ist.
+
+| Im Katalog                          | Heißt                                                            |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| `"Noch {} Tage": "{} days left"`    | der Reihe nach                                                   |
+| `"Von {} an {}": "To {2} from {1}"` | nach Nummer; nicht mit `{}` mischen                              |
+| `"Status: {}": "Status: {1t}"`      | der Wert ist selbst ein Text von uns                             |
+| `"Es fehlt: {}": "Missing: {1l}"`   | eine Liste von uns, mit Beistrich getrennt                       |
+| `"Fällig am {}": "Due on {1d}"`     | ein Tag oder Monat in Worten                                     |
+| `"Anlage#Datei": "Attachment"`      | zweite Bedeutung: `t("Anlage", "Datei")`, im Muster `{1t#Datei}` |
+
+- Immer ganze Sätze. `${count} ${count === 1 ? "Tag" : "Tage"} offen` ist einer, der Test macht daraus zwei Muster. Aus Stücken zusammengesetzte Sätze lassen sich nicht übersetzen.
+- Ein Link mitten im Satz: `inParts(t("Mehr in der <1>Hilfe</1>."), (words) => <Link …>{words}</Link>)`.
+- Mischt eine reine Funktion unsere Wörter mit denen von Leuten, bekommt sie `t: Translate = asWritten` als letztes Argument. Auf dem Server gibt es dafür `say(…)` (`B/language/serverLanguage.ts`).
+- Adressen der API im Browser außerhalb von RTK Query: `apiPath("/api/…")`, sonst antwortet der Server deutsch.
+- Zahlen und Tage in Ziffern bleiben gleich (31.12.2026, 1.234,50 €).
+
+**Mails und Mitteilungen** gehen in der Sprache hinaus, die für den Empfänger gilt: eigene Wahl, sonst die seiner Firma (`inTheirLanguage`, `B/helper/api/email/mailLanguage.ts`). Wer kein Konto hat, bekommt Deutsch. Eine neue Mail baut ihren Inhalt deshalb mit `inTheirWords(({ t, link }) => …)` (`mailLayout.ts`): Sätze mit `t`, Adressen mit `link`, Worte von Leuten mit `typed`.
+
+**Auf Deutsch bleiben** in dieser Runde: PDFs und Briefe, Tabellen für Excel, Kalender-Dateien, Anweisungen an Claude, fertige Vorlagen (Schritte, Fragebögen, Mails an Kunden) und der Text von Seiten der Website. Jede Ausnahme steht mit ihrem Grund in `apps/frontend/src/lib/__tests__/germanOnly.ts`. Eine neue Ausnahme nur, wenn der Text wirklich nie auf einer englischen Seite steht.
+
+## Tests mit echten Routen
+
+`apps/frontend/src/lib/dashboard/__tests__/dailyWorld.ts` baut zwei Firmen mit Personen und Projekten im Speicher auf. `world.call("mario", route, params, { body })` ruft eine echte Route als diese Person auf. So lässt sich zeigen, dass niemand sieht, was er nicht sehen darf.
+
+## Grenzen
+
+`B/billing/limits.ts`: `companyLimits()` sagt, was eine Firma nach ihrem Paket darf, `requireRoom(room, amount)`, ob noch Platz ist. Unbegrenzt ist alles für den Betreiber, für Firmen ohne Paket (außer sie haben sich selbst angelegt, siehe `docs/abos.md`) und solange „Abos“ ausgeschaltet ist. In Routen, nach den Rechten und vor dem Speichern:
+
+```ts
+const full = await refuseWithoutRoom("projects");
+if (full) return full;
+```
+
+| Grenze           | Wird gefragt                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| `users`          | wenn jemand zum ersten Mal Rechte oder ein Team bekommt (`admin/users/[id]`, Antrag eines Montageteams) |
+| `projects`       | „Neue Anfrage“ von Hand                                                                                 |
+| `storage`        | beim Hochladen im Dashboard, `amount` in Bytes                                                          |
+| `assistant`      | vor jedem Aufruf von Claude über `askClaude`                                                            |
+| `questionnaires` | beim Anlegen, Kopieren und Zurückholen eines Fragebogens (`docs/frageboegen.md`)                        |
+
+Wer nur zu einem Projekt eingeladen wird, ist Gast und zählt nicht. Was Kunden von außen schicken (Fragebögen der Website samt Dateien), wird nie abgelehnt, sonst ginge es der Firma verloren. `companyLimits()` sagt auch, ob eine eigene Domain (`ownDomain`) und Single Sign-on (`singleSignOn`) dabei sind und welche Funktionen das Paket erlaubt (`features`, `null` heißt alle).
+
+Etwas anderes sind die Grenzen gegen Missbrauch: Routen, die lange rechnen oder Geld kosten, sagen das im Wrapper mit `costs` (`docs/betrieb.md`).
+
+Alles Weitere zu Paketen, Zahlungen und Stripe steht in `docs/abos.md`. Eine Seite mit Preisen fragt `useIsApp()` (`U/billing/inApp.ts`): In den Apps steht nichts vom Kaufen. Zur Preisseite verlinkt nur `PricingLink`.
+
+## Baukasten: was eine Firma selbst einstellt
+
+Alles, was eine Firma selbst einrichtet, hat dieselbe Bauart. Ein **Teil** ist ein Eintrag in `SETUP_PARTS` (`B/builder/setupParts.ts`) mit einem toleranten Leser (`read`), einer Prüfung (`parse`) und den Änderungen in Worten (`changes`). Dazu je eine Zeile in `TAGS` (`B/store/slices/api/builder.ts`) und `AREAS` (`API/_setup.ts`). Danach kann der Teil alles, was die anderen können: speichern mit Schutz vor gleichzeitigem Ändern, Änderungsprotokoll, Verlauf mit Zurückholen, und mit `inPackage: true` geht er in der Datei für andere Firmen mit.
+
+- **Lesen am Server:** `await loadSetup("menu")` (`B/builder/setupStore.ts`), eine halbe Minute im Speicher. Fehlt die Datenbank, gilt der Standard.
+- **Seite:** `useSetupDraft("menu")` liefert `value`, `change`, `errors` und `row` für `<SaveRow {...draft.row} />`. Links ändern, rechts ansehen: `<WithPreview preview={…}>`.
+- **Prüfen gegen die Datenbank, Folgen eines Speicherns:** `FOLLOWS` in `B/builder/saveSetup.ts`.
+- **Was in der Datei nicht mitgeht oder beim Übernehmen nichts überschreibt:** `B/builder/exchange.ts`. Personen, Schlüssel, Kunden, Firmendaten und Preise gehen nie mit.
+
+| Teil            | Wo                                  | So hängt man sich an                                                                                                                                  |
+| --------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Startseite      | `U/builder/homeTiles.ts`            | eine Kachel in `HOME_TILES`, ihr Name in `B/builder/listNames.ts`                                                                                     |
+| Menü, Reiter    | `B/builder/listNames.ts`            | neue Punkte dort benennen, dann lassen sie sich umbenennen und ausblenden                                                                             |
+| Eigene Felder   | `B/builder/customFields.ts`         | Werte nur über `customValueStore.ts` und `readValue`/`parseValues`; Eingabe `U/builder/fields/FieldInput.tsx`. `"contact"` ist als Ziel schon da      |
+| Rollen          | `B/builder/roles.ts`                | Rollen geben Rechte und ordnen die Ansicht; geprüft werden immer die Rechte, nie die Rolle                                                            |
+| Texte           | `B/builder/texts.ts`                | Eintrag mit Standard und Platzhaltern; `await ownText("key")` als letztes Argument der E-Mail                                                         |
+| Regeln          | `B/builder/rules.ts`                | siehe unten                                                                                                                                           |
+| Vorlagen        | `B/templates/templateDefinition.ts` | Bedingungen fragen nach eigenen Feldern und nach Antworten: `answersByKey` (`B/builder/answerValues.ts`) gibt sie nach dem Schlüssel der Frage zurück |
+| Verlauf         | `B/builder/history.ts`              | ältere Einstellungen: `OTHER_AREAS`, beim Speichern `withHistory(…)`                                                                                  |
+| Startpaket      | `B/builder/packages.ts`             | `applyStarter(company)` läuft nach dem Anlegen einer Firma                                                                                            |
+| Text für Claude | `B/builder/assistantText.ts`        | `(await loadSetup("assistant")).text`; nur Wissen, nie eine Anweisung mit Rechten                                                                     |
+
+Rollen und ausgeblendete Funktionen ändern nur, was man sieht. Wer etwas darf, entscheiden weiter die Rechte in den Routen.
+
+**Vorgaben des Betreibers.** Funktionen gelten in Ebenen: Standard im Programm, Vorgabe des Betreibers je Art der Firma, Abo, Wahl der Firma (`resolveFeatures`). `state.blocked` sagt, warum eine Firma etwas nicht ändern kann. Das Abo kommt aus `companyLimits().features` (`null` heißt alles). `companyLimits()` darf deshalb selbst nie `loadFeatures()` aufrufen.
+
+## Regeln
+
+`B/builder/rules.ts` beschreibt sie (rein, auch im Browser), `runAutomations.ts` führt sie aus, `ruleActions.ts` ist die vollständige Liste dessen, was sie tun können. Eine Regel gibt nichts frei, löscht nichts und ändert keine Rechte; so soll es bleiben.
+
+- **Sofort:** Empfänger von `emitEvent`. **Später:** die Aufgabe `automations` läuft stündlich je Firma und findet mit `pastEvents.ts` heraus, was vor so vielen Tagen passiert ist. Ein neues Ereignis braucht dort eine Zeile.
+- **Einmal je Anlass:** Vor dem Ausführen kommt ein Eintrag in `AutomationRun`, eindeutig je Regel und Anlass.
+- **Bremsen:** höchstens drei Regeln hintereinander, keine löst sich selbst aus, Obergrenze je Stunde (Einstellung der Funktion). Was gebremst wird, steht bei der Regel unter „Bisher ausgelöst“.
+- **Neue Aktion:** Typ, Leser, Prüfung und Worte in `rules.ts`, Ausführung in `ruleActions.ts`, Eingabe in `U/builder/rules/ActionsEditor.tsx`.
+- **Mitteilungen** gehen über `notifyPeople` (`B/builder/notifyPeople.ts`), heute als E-Mail. Andere Wege kommen dort dazu.
+- Im Änderungsprotokoll steht als Person „Automatische Regel“ (`RULE_ACTOR_ID`). Code außerhalb der Routen schreibt über `B/platform/auditStore.ts` hinein.

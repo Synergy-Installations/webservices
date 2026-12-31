@@ -1,20 +1,19 @@
 "use client";
 
+import { VisitorError, serverMessage } from "../../../shared/utils/serverMessage";
 import { useMessages, useTranslations } from "next-intl";
 import { useState, useCallback } from "react";
 import {
   Link,
   useRouter,
 } from "@com.synergy/frontend-shared-internationalization/routing";
+import { OwnImage } from "../../../shared/upload/ownFile";
+import {
+  putFileWithGrant,
+  requestUploadGrant,
+} from "../../../shared/upload/tokenUpload";
 
-/* eslint-disable-next-line */
-export interface FormProps {
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
-}
-
-export const Form = (props: FormProps) => {
-  const { STORAGE_ZONE_ACCESS_KEY } = props;
-
+export const Form = () => {
   const t = useTranslations("LandingPage.ContactUs.Form");
   const router = useRouter();
 
@@ -75,7 +74,6 @@ export const Form = (props: FormProps) => {
               region: element.region || "",
               hostname: element.hostname || "storage.bunnycdn.com",
               storageZoneName: element.storageZoneName || "",
-              accessKey: STORAGE_ZONE_ACCESS_KEY || "",
               maxFileSize: element.maxFileSize || 10485760, // 10MB default
               allowedTypes: Array.isArray(element.allowedTypes)
                 ? element.allowedTypes
@@ -161,7 +159,24 @@ export const Form = (props: FormProps) => {
           return;
         }
 
-        const fileName = `/user-upload/contact-form/${elementKey}/synergy-upload-${Math.random().toString(36).substring(2, 7)}-${file.name}`;
+        // Placeholder until the API has assigned the storage path.
+        let uid = `pending-${Math.random().toString(36).substring(2, 9)}`;
+
+        const updateFile = (fileUid: string, patch: Record<string, unknown>) =>
+          setFormElements((prev: any) => {
+            const updatedElements = { ...prev };
+            const formElement = updatedElements[elementKey];
+            const fileIndex = formElement.value.findIndex(
+              (f: any) => f.uid === fileUid,
+            );
+            if (fileIndex !== -1) {
+              formElement.value[fileIndex] = {
+                ...formElement.value[fileIndex],
+                ...patch,
+              };
+            }
+            return updatedElements;
+          });
 
         setFormElements((prev: any) => {
           const updatedElements = { ...prev };
@@ -170,73 +185,47 @@ export const Form = (props: FormProps) => {
           formElement.value = [
             ...formElement.value,
             {
-              uid: fileName,
+              uid,
               name: file.name,
               size: file.size,
               type: file.type,
               localUrl: URL.createObjectURL(file),
               status: "uploading",
-              downloadUrl: `${element.uploadConfig.pullHostName ? `${element.uploadConfig.pullHostName}.` : ""}${fileName}`,
+              downloadUrl: "",
             },
           ];
           return updatedElements;
         });
 
-        // Upload file
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const binaryStr = reader.result;
-
-          const hostname = element.uploadConfig.region
-            ? `${element.uploadConfig.region}.${element.uploadConfig.hostname}`
-            : element.uploadConfig.hostname;
-
+        // Upload via short-lived token; the Bunny storage key stays in the
+        // Bunny Edge Script and never reaches the browser.
+        void (async () => {
           try {
-            const response = await fetch(
-              `https://${hostname}/${element.uploadConfig.storageZoneName}${fileName}`,
+            const grant = await requestUploadGrant(
+              "/api/storage/upload-token",
               {
-                method: "PUT",
-                headers: {
-                  AccessKey: STORAGE_ZONE_ACCESS_KEY || "",
-                  "Content-Type": "application/octet-stream",
-                },
-                body: binaryStr,
+                filename: file.name,
+                contentType: file.type,
+                size: file.size,
+                area: "contact-form",
+                scopeKey: elementKey,
               },
             );
+            const placeholder = uid;
+            uid = `/${grant.path}`;
+            // The path, no address: only the office can open the file.
+            updateFile(placeholder, { uid, downloadUrl: uid });
 
-            setFormElements((prev: any) => {
-              const updatedElements = { ...prev };
-              const formElement = updatedElements[elementKey];
-
-              const fileIndex = formElement.value.findIndex(
-                (f: any) => f.uid === fileName,
-              );
-
-              if (fileIndex !== -1) {
-                formElement.value[fileIndex].status = response.ok
-                  ? "uploaded"
-                  : "error";
-              }
-              return updatedElements;
-            });
+            await putFileWithGrant(grant, file);
+            updateFile(uid, { status: "uploaded" });
           } catch (error) {
             console.error("File upload failed:", error);
-            setFormElements((prev: any) => {
-              const updatedElements = { ...prev };
-              const formElement = updatedElements[elementKey];
-
-              const fileIndex = formElement.value.findIndex(
-                (f: any) => f.uid === fileName,
-              );
-
-              if (fileIndex !== -1) {
-                formElement.value[fileIndex].status = "error";
-              }
-              return updatedElements;
+            updateFile(uid, {
+              status: "error",
+              errorText: error instanceof VisitorError ? error.message : "",
             });
           }
-        };
-        reader.readAsArrayBuffer(file);
+        })();
       });
     };
   }, []);
@@ -310,7 +299,7 @@ export const Form = (props: FormProps) => {
       method: "POST",
       body: JSON.stringify(body),
     })
-      .then((res) => {
+      .then(async (res) => {
         if (res.status == 200) {
           setButtonStatusText({
             fatal: false,
@@ -320,10 +309,13 @@ export const Form = (props: FormProps) => {
           // Weiter zur Bestätigungsseite „Ja, hat geklappt!“
           router.push("/danke");
         } else {
+          // Grenze erreicht oder Eingabe ungültig: Der Server nennt den Grund,
+          // und das Absenden bleibt möglich.
+          const reason = await serverMessage(res);
           setButtonStatusText({
             fatal: true,
-            disabled: true,
-            text: t("copy.messages.error"),
+            disabled: !reason,
+            text: reason ?? t("copy.messages.error"),
           });
         }
         // setButtonStatusText({
@@ -575,17 +567,14 @@ export const Form = (props: FormProps) => {
                           className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
                         >
                           <div className="flex items-center space-x-3">
-                            {file.type.startsWith("image/") ? (
-                              <img
-                                src={
-                                  file.status === "uploaded"
-                                    ? file.downloadUrl
-                                    : file.localUrl
-                                }
-                                alt={file.name}
-                                className="w-10 h-10 object-cover rounded"
-                              />
-                            ) : (
+                            <OwnImage
+                              src={
+                                file.type.startsWith("image/")
+                                  ? file.localUrl
+                                  : undefined
+                              }
+                              className="w-10 h-10 object-cover rounded"
+                              fallback={
                               <svg
                                 className="w-10 h-10 text-gray-400"
                                 fill="currentColor"
@@ -593,7 +582,8 @@ export const Form = (props: FormProps) => {
                               >
                                 <path d="M20,8.94a1.31,1.31,0,0,0-.06-.27l0-.09a1.07,1.07,0,0,0-.19-.28h0l-6-6h0a1.07,1.07,0,0,0-.28-.19l-.09,0L13.06,2H7A3,3,0,0,0,4,5V19a3,3,0,0,0,3,3H17a3,3,0,0,0,3-3V9S20,9,20,8.94ZM14,5.41,16.59,8H14ZM18,19a1,1,0,0,1-1,1H7a1,1,0,0,1-1-1V5A1,1,0,0,1,7,4h5V9a1,1,0,0,0,1,1h5Z" />
                               </svg>
-                            )}
+                              }
+                            />
                             <div>
                               <p className="text-sm font-medium text-synergy-dark-grey">
                                 {file.name}
@@ -622,7 +612,8 @@ export const Form = (props: FormProps) => {
                                   ? t("copy.fileStatus.uploading")
                                   : file.status === "uploaded"
                                     ? t("copy.fileStatus.uploaded")
-                                    : t("copy.fileStatus.error")}
+                                    : file.errorText ||
+                                      t("copy.fileStatus.error")}
                               </span>
                             </div>
                             <button

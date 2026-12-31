@@ -5,16 +5,33 @@ import flowbite from "flowbite-react/tailwind";
 /**@ts-ignore */
 import flattenColorPalette from "tailwindcss/lib/util/flattenColorPalette";
 
+/**
+ * A colour that a company can replace in its dashboard
+ * (backend/dashboard/src/companies/look.ts sets the variables). Everywhere
+ * else, and without a choice, it is the one given here.
+ */
+const brand = (name: string | number, standard: string) =>
+  `rgb(var(--brand-${name}, ${standard}) / <alpha-value>)`;
+
 // We want each package to be responsible for its own content.
 const config: Omit<Config, "content"> = {
   theme: {
     extend: {
       colors: {
         // Markenfarben laut SYNERGIE Brand Guideline (inconcepts)
-        "synergy-light-blue": "#23B9D6",
+        "synergy-light-blue": brand("accent", "35 185 214"),
         "synergy-light-grey": "#E3E3E3",
         "synergy-dark-grey": "#3C3C3B",
         "synergy-mid-grey": "#B2B2B2",
+        // Same colours as in Tailwind.
+        cyan: {
+          50: brand(50, "236 254 255"),
+          100: brand(100, "207 250 254"),
+          700: brand(700, "14 116 144"),
+          800: brand(800, "21 94 117"),
+          900: brand(900, "22 78 99"),
+          950: brand(950, "8 51 68"),
+        },
       },
       screens: {
         xs: "520px",
@@ -178,7 +195,10 @@ const config: Omit<Config, "content"> = {
 function addVariablesForColors({ addBase, theme }: any) {
   let allColors = flattenColorPalette(theme("colors"));
   let newVars = Object.fromEntries(
-    Object.entries(allColors).map(([key, val]) => [`--${key}`, val])
+    Object.entries(allColors).map(([key, val]) => [
+      `--${key}`,
+      typeof val === "string" ? val.replace(" / <alpha-value>", "") : val,
+    ])
   );
 
   addBase({

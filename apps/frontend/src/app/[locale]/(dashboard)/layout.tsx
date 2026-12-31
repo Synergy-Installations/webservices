@@ -6,15 +6,18 @@ import { getMessages } from "next-intl/server";
 import { Provider } from "react-redux";
 import { store } from "@com.synergy/frontend-backend-dashboard/store";
 import { StoreProvider } from "@com.synergy/frontend-backend-dashboard/StoreProvider";
+import { LanguageProvider } from "@com.synergy/frontend-ui/language/LanguageProvider";
 import { DefaultLayout } from "@com.synergy/frontend-ui/DashboardDefaultLayout";
+import { companyOfPage } from "../../../lib/address/page";
 import { createTheme, Flowbite } from "flowbite-react";
 
 const inter = Inter({ subsets: ["latin"] });
 
-export const metadata: Metadata = {
-  title: "",
+/** The pages put their own title in front of it (usePageTitle). */
+export const generateMetadata = (): Metadata => ({
+  title: companyOfPage()?.name ?? "Synergie",
   description: "",
-};
+});
 
 export default async function RootLayout({
   children,
@@ -26,6 +29,7 @@ export default async function RootLayout({
   // Providing all messages to the client
   // side is the easiest way to get started
   const messages = await getMessages();
+  const company = companyOfPage();
 
   const customTheme = createTheme({
     theme: {
@@ -57,7 +61,19 @@ export default async function RootLayout({
     <NextIntlClientProvider messages={messages}>
       <StoreProvider>
         <Flowbite theme={customTheme}>
-          <DefaultLayout>{children}</DefaultLayout>
+          <LanguageProvider locale={locale}>
+            <DefaultLayout
+              company={
+                company && {
+                  id: company.id,
+                  name: company.name,
+                  logo: company.look.logo,
+                }
+              }
+            >
+              {children}
+            </DefaultLayout>
+          </LanguageProvider>
         </Flowbite>
       </StoreProvider>
     </NextIntlClientProvider>

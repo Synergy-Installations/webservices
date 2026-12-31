@@ -55,7 +55,7 @@ export const DefaultDropdown = (props: DefaultDropdownProps) => {
         aria-expanded={dropdownOpen}
         onClick={handleClick}
       >
-        <span className="sr-only">Show submenu for "{title}"</span>
+        <span className="sr-only">Show submenu for &quot;{title}&quot;</span>
         <svg
           className="fill-gray-400"
           xmlns="http://www.w3.org/2000/svg"

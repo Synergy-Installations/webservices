@@ -4,9 +4,18 @@ import { NextRequest } from "next/server";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { clerkClient } from "@clerk/nextjs/server";
 import { getAuth } from "@clerk/nextjs/server"; // Ensure you have this package installed
+import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
 import { getAccessContextForUserId } from "../_auth";
+import { listFromOtherCompanies } from "../_ownProjects";
+import { readableSubmitsFilter } from "../_readableSubmits";
+import { withCurrentSteps } from "../_currentStep";
+import { withListFields } from "../_customFields";
+import { createSubmit } from "../_createSubmit";
+import { limitReached } from "../../../../../lib/publicForms/responses";
+import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
+import { companyRoute, publicRoute } from "../_company";
 
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const { userId } = getAuth(req); // Get the authenticated user's ID from the session
 
   if (!userId) {
@@ -28,37 +37,33 @@ export async function GET(req: NextRequest) {
 
   try {
     const ctx = await getAccessContextForUserId(user.id);
-    // Montage-admins need every inquiry to plan Montagetermine.
-    if (ctx.isMontageAdmin || ctx.accessRights.includes("all:submits")) {
-      const items = await Submit.find({});
-      return new Response(JSON.stringify({ success: true, data: items }), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-    } else {
-      // Only *verified* addresses may claim an inquiry by e-mail.
-      const emailAddresses = user.emailAddresses
+    // Only *verified* addresses may claim an inquiry by e-mail.
+    const getEmailAddresses = async () =>
+      user.emailAddresses
         .filter((email) => email.verification?.status === "verified")
         .map((email) => email.emailAddress);
-      const items = await Submit.find({
-        $or: [
-          // Members are stored with the Clerk id (userAuthId) and the Mongo
-          // user id (userUid) — the old query compared userUid to the Clerk
-          // id and therefore never matched.
-          { "members.userAuthId": userId },
-          { "members.userUid": ctx.dbUserId },
-          { emailAddress: { $in: emailAddresses } },
-        ],
-      });
-      return new Response(JSON.stringify({ success: true, data: items }), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-    }
+    // The status of each Anfrage is its current step (one query for all).
+    const list = async (viewer: AccessContext) =>
+      withListFields(
+        await withCurrentSteps(
+          await Submit.find(
+            await readableSubmitsFilter(viewer, getEmailAddresses)
+          )
+        ),
+        viewer,
+        getEmailAddresses
+      );
+    const [own, elsewhere] = await Promise.all([
+      list(ctx),
+      listFromOtherCompanies(ctx, getEmailAddresses, list),
+    ]);
+    const items = [...own, ...elsewhere];
+    return new Response(JSON.stringify({ success: true, data: items }), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
   } catch (error) {
     console.error(error);
     return new Response(JSON.stringify({ success: false }), {
@@ -74,35 +79,39 @@ export async function GET(req: NextRequest) {
  * Create an inquiry. Unauthenticated on purpose (the website funnel), so only
  * the inquiry's own content is accepted — never `members`, ids or timestamps,
  * which previously let anyone create a Submit with themselves as member.
- * `visibility` may only be set by users who may create projects.
+ * Never `visibility` either: an Anfrage is never public (see canReadSubmit).
+ * Nor the old free-text `status`: the status of an Anfrage is its current
+ * step (`currentStepId`), at first the first step of its template.
+ * The e-mail address is required here (the model allows none for Anfragen
+ * entered by hand, see submits/manual).
  */
-export async function POST(req: NextRequest) {
-  await dbConnect();
-
+async function handlePost(
+  req: NextRequest,
+  { params }: { params: { locale: string } }
+) {
   try {
     const body = await req.json();
-    const data: Record<string, unknown> = {
-      data: body?.data,
-      emailAddress: body?.emailAddress,
-      ...(typeof body?.title === "string" ? { title: body.title } : {}),
-      ...(body?.status && typeof body.status === "object"
-        ? { status: body.status }
-        : {}),
-    };
-
-    const { userId } = getAuth(req);
-    if (userId && body?.visibility !== undefined) {
-      const ctx = await getAccessContextForUserId(userId);
-      if (
-        ctx.accessRights.includes("all:*") ||
-        ctx.accessRights.includes("submit:*")
-      ) {
-        data.visibility = body.visibility === "public" ? "public" : "private";
-      }
+    if (typeof body?.emailAddress !== "string" || !body.emailAddress.trim()) {
+      return new Response(
+        JSON.stringify({ success: false, error: "E-Mail-Adresse fehlt." }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
     }
+    const limited = await limitReached("funnel-submit", req, params.locale);
+    if (limited) return limited;
 
-    const item = await Submit.create(data);
-    return new Response(JSON.stringify({ success: true, data: item }), {
+    await dbConnect();
+    // Members, steps and `source` like every new Anfrage (_createSubmit).
+    const { _id } = await createSubmit({
+      source: "funnel",
+      data: body?.data,
+      emailAddress: body.emailAddress,
+      title: typeof body?.title === "string" ? body.title : null,
+      person: customerFromForm(body?.data),
+    });
+    // Only the id: the funnel needs nothing else, and the members would
+    // tell whether the e-mail address has an account.
+    return new Response(JSON.stringify({ success: true, data: { _id } }), {
       status: 201,
       headers: {
         "Content-Type": "application/json",
@@ -117,3 +126,6 @@ export async function POST(req: NextRequest) {
     });
   }
 }
+
+export const GET = companyRoute(handleGet, { inClosed: true });
+export const POST = publicRoute(handlePost);

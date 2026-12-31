@@ -1,0 +1,238 @@
+/**
+ * Reads the first sheet of an Excel file (.xlsx) as the text of a CSV file,
+ * so everything that reads a list keeps working (material/priceSource.ts).
+ * Runs in the browser; import it only when a file is opened, because of the
+ * unpacking.
+ *
+ * Only what stands in the cells: formulas give their last result, nothing in
+ * the file is executed or loaded.
+ */
+import { strFromU8, unzipSync } from "fflate";
+import { TABLE_LIMITS } from "../material/priceSource";
+
+/** A small file can unpack to a huge one. */
+const MAX_UNPACKED = 40_000_000;
+
+export const isSpreadsheet = (filename: string): boolean =>
+  /\.xlsx$/i.test(filename);
+
+export const NOT_READABLE =
+  "Diese Datei lässt sich nicht lesen. Bitte in Excel mit „Speichern unter“ als „Excel-Arbeitsmappe (.xlsx)“ oder als CSV speichern.";
+
+type Sheet = { text: string } | { error: string };
+
+const ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+};
+
+const decode = (xml: string): string =>
+  xml.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, name: string) => {
+    if (!name.startsWith("#")) return ENTITIES[name] ?? whole;
+    const code = /^#x/i.test(name)
+      ? parseInt(name.slice(2), 16)
+      : parseInt(name.slice(1), 10);
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+  });
+
+const attribute = (tag: string, name: string): string | null => {
+  const found = new RegExp(`(?:^|\\s)(?:\\w+:)?${name}\\s*=\\s*"([^"]*)"`).exec(
+    tag
+  );
+  return found ? decode(found[1]) : null;
+};
+
+/** Every `<name …>…</name>` with its attributes; also under a prefix. */
+function elements(
+  xml: string,
+  name: string
+): { head: string; inner: string }[] {
+  const pattern = new RegExp(
+    `<(?:\\w+:)?${name}(\\s[^>]*?)?(?:/>|>([\\s\\S]*?)</(?:\\w+:)?${name}>)`,
+    "g"
+  );
+  return Array.from(xml.matchAll(pattern), ([, head = "", inner = ""]) => ({
+    head,
+    inner,
+  }));
+}
+
+/** The text of a cell or shared string; not how it is pronounced. */
+const textIn = (xml: string): string =>
+  elements(xml.replace(/<(?:\w+:)?rPh[\s\S]*?<\/(?:\w+:)?rPh>/g, ""), "t")
+    .map(({ inner }) => decode(inner))
+    .join("");
+
+/** „BC12“ → 54 */
+function columnOf(reference: string | null): number | null {
+  const letters = /^([A-Z]{1,3})\d+$/i.exec(reference ?? "")?.[1];
+  return letters
+    ? Array.from(letters.toUpperCase()).reduce(
+        (sum, letter) => sum * 26 + letter.charCodeAt(0) - 64,
+        0
+      ) - 1
+    : null;
+}
+
+/** Which looks of a cell show its number as a day. */
+function dateStyles(xml: string): Set<number> {
+  const own = new Map(
+    elements(xml, "numFmt").map(({ head }) => [
+      Number(attribute(head, "numFmtId")),
+      attribute(head, "formatCode") ?? "",
+    ])
+  );
+  const isDate = (id: number): boolean => {
+    if ((id >= 14 && id <= 17) || id === 22) return true;
+    const code = (own.get(id) ?? "").replace(/"[^"]*"|\\.|\[[^\]]*\]/g, "");
+    return /[dy]/i.test(code);
+  };
+  const looks = elements(xml, "cellXfs")[0]?.inner ?? "";
+  return new Set(
+    elements(looks, "xf").flatMap(({ head }, index) =>
+      isDate(Number(attribute(head, "numFmtId"))) ? [index] : []
+    )
+  );
+}
+
+const DAY_MS = 86_400_000;
+
+/** Excel counts days, from 1900 (with a leap day too much) or from 1904. */
+function dayOf(serial: number, from1904: boolean): string {
+  const start = from1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30);
+  const [year, month, day] = new Date(start + Math.floor(serial) * DAY_MS)
+    .toISOString()
+    .slice(0, 10)
+    .split("-");
+  return `${day}.${month}.${year}`;
+}
+
+/** Without the crumbs of a calculator, with a decimal comma. */
+const numberText = (value: number): string => {
+  const [digits, exponent] = String(Number(value.toPrecision(15))).split("e");
+  return exponent
+    ? value.toLocaleString("de-AT", {
+        useGrouping: false,
+        maximumFractionDigits: 10,
+      })
+    : digits.replace(".", ",");
+};
+
+const quoted = (text: string): string =>
+  /[";\n\r\t]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+
+/** The bytes of an .xlsx file as CSV text, or a sentence. */
+export function readSpreadsheet(bytes: Uint8Array): Sheet {
+  let files: Record<string, string>;
+  try {
+    let size = 0;
+    const unpacked = unzipSync(bytes, {
+      filter: ({ name, originalSize }) => {
+        const wanted =
+          /^xl\/(workbook\.xml|sharedStrings\.xml|styles\.xml|_rels\/workbook\.xml\.rels|worksheets\/[^/]+\.xml)$/i.test(
+            name
+          );
+        if (wanted) size += originalSize;
+        if (size > MAX_UNPACKED) throw new Error("TOO_LARGE");
+        return wanted;
+      },
+    });
+    files = Object.fromEntries(
+      Object.entries(unpacked).map(([name, content]) => [
+        name.toLowerCase(),
+        strFromU8(content),
+      ])
+    );
+  } catch (error) {
+    return {
+      error:
+        (error as Error).message === "TOO_LARGE"
+          ? "Die Datei ist zu groß. Bitte in Teilen einlesen."
+          : NOT_READABLE,
+    };
+  }
+
+  const workbook = files["xl/workbook.xml"];
+  if (!workbook) return { error: NOT_READABLE };
+  const targets = new Map(
+    elements(files["xl/_rels/workbook.xml.rels"] ?? "", "Relationship").map(
+      ({ head }) => [
+        attribute(head, "Id"),
+        (attribute(head, "Target") ?? "")
+          .replace(/^\/?(xl\/)?/i, "xl/")
+          .toLowerCase(),
+      ]
+    )
+  );
+  const sheets = elements(workbook, "sheet")
+    .filter(({ head }) => (attribute(head, "state") ?? "visible") === "visible")
+    .flatMap(({ head }) => {
+      const path = targets.get(attribute(head, "id")) ?? "";
+      return files[path] ? [files[path]] : [];
+    });
+  const shared = elements(files["xl/sharedstrings.xml"] ?? "", "si").map(
+    ({ inner }) => textIn(inner)
+  );
+  const dates = dateStyles(files["xl/styles.xml"] ?? "");
+  const from1904 = /date1904\s*=\s*"(1|true)"/i.test(workbook);
+
+  const cellText = ({ head, inner }: { head: string; inner: string }) => {
+    const type = attribute(head, "t") ?? "n";
+    if (type === "inlineStr") return textIn(inner);
+    const value = decode(elements(inner, "v")[0]?.inner ?? "");
+    if (type === "s") return shared[Number(value)] ?? "";
+    if (type === "b") return value === "1" ? "ja" : "nein";
+    if (type === "e") return "";
+    if (type === "str" || value === "") return value;
+    if (type === "d") {
+      const [year, month, day] = value.slice(0, 10).split("-");
+      return `${day}.${month}.${year}`;
+    }
+    const number = Number(value);
+    if (!Number.isFinite(number)) return value;
+    return dates.has(Number(attribute(head, "s") ?? 0))
+      ? dayOf(number, from1904)
+      : numberText(number);
+  };
+
+  for (const sheet of sheets.length
+    ? sheets
+    : Object.entries(files)
+        .filter(([name]) => name.startsWith("xl/worksheets/"))
+        .map(([, content]) => content)) {
+    const rows: string[] = [];
+    let isFilled = false;
+    let next = 0;
+    for (const { head, inner } of elements(sheet, "row")) {
+      const at = Number(attribute(head, "r") ?? next + 1) - 1;
+      // Empty rows are left out of the file; the numbers have to stay right.
+      while (next < at && rows.length <= TABLE_LIMITS.rows * 2) {
+        rows.push("");
+        next++;
+      }
+      if (rows.length > TABLE_LIMITS.rows * 2) {
+        return { error: "Die Liste ist zu lang. Bitte in Teilen einlesen." };
+      }
+      const cells: string[] = [];
+      for (const cell of elements(inner, "c")) {
+        const column = columnOf(attribute(cell.head, "r")) ?? cells.length;
+        const text = cellText(cell).trim();
+        if (column >= 200) {
+          if (text) return { error: "Die Liste hat zu viele Spalten." };
+          continue;
+        }
+        while (cells.length < column) cells.push("");
+        cells[column] = quoted(text);
+        isFilled ||= !!text;
+      }
+      while (cells.length && !cells[cells.length - 1]) cells.pop();
+      rows.push(cells.join(";"));
+      next++;
+    }
+    if (isFilled) return { text: rows.join("\n") };
+  }
+  return { error: "In der Datei steht nichts." };
+}

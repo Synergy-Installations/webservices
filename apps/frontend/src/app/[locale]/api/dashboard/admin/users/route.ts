@@ -1,8 +1,14 @@
 import { NextRequest } from "next/server";
 import { isValidObjectId } from "mongoose";
 import User from "@com.synergy/frontend-backend-dashboard/user";
-import { normalizeAccessRights } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  listMembers,
+  membersById,
+  membersOfTeams,
+} from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
+import { ownPeopleFilter } from "@com.synergy/frontend-backend-dashboard/platform/people";
 import { requireUser, json } from "../../_auth";
+import { companyRoute } from "../../_company";
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 500;
@@ -12,7 +18,8 @@ function escapeRegex(value: string) {
 }
 
 /**
- * Admin user list (rights + Montageteam). Query params:
+ * Admin user list (rights + Montageteam), of the people of this company.
+ * Query params:
  *   search  — matches name / e-mail (min. 2 chars)
  *   teamId  — members of one Montageteam
  *   scope   — "all" (every user) or "privileged" (default: only users with
@@ -21,7 +28,7 @@ function escapeRegex(value: string) {
  *   limit   — page size, max 500; `hasMore` tells whether more exist
  * Accessible to full admins and Montage-admins.
  */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   if (!gate.ctx.isAdmin && !gate.ctx.isMontageAdmin) {
@@ -38,20 +45,24 @@ export async function GET(req: NextRequest) {
     MAX_LIMIT
   );
 
-  const filter: Record<string, unknown> = {};
+  let filter: Record<string, unknown>;
   if (teamId) {
     if (!isValidObjectId(teamId)) return json({ success: true, data: [] });
-    filter.montageTeamId = teamId;
+    const members = await membersOfTeams([teamId]);
+    filter = { _id: { $in: members.map((member) => member.userId) } };
   } else if (search.length >= 2) {
     const rx = new RegExp(escapeRegex(search), "i");
-    filter.$or = [{ emailAddress: rx }, { firstName: rx }, { lastName: rx }];
+    filter = {
+      $and: [
+        await ownPeopleFilter(),
+        { $or: [{ emailAddress: rx }, { firstName: rx }, { lastName: rx }] },
+      ],
+    };
   } else if (scope === "privileged") {
-    filter.$or = [
-      { "accessRights.0": { $exists: true } },
-      // Rights typed by hand in Atlas as a plain string ("all:*").
-      { accessRights: { $type: "string", $ne: "" } },
-      { montageTeamId: { $ne: null } },
-    ];
+    const members = await listMembers();
+    filter = { _id: { $in: members.map((member) => member.userId) } };
+  } else {
+    filter = await ownPeopleFilter();
   }
 
   const users = await User.find(filter)
@@ -59,8 +70,6 @@ export async function GET(req: NextRequest) {
       firstName: 1,
       lastName: 1,
       emailAddress: 1,
-      accessRights: 1,
-      montageTeamId: 1,
       createdUserAuthId: 1,
       createdAt: 1,
     })
@@ -70,14 +79,23 @@ export async function GET(req: NextRequest) {
         : { lastName: 1, firstName: 1, _id: 1 }
     )
     .limit(limit + 1)
-    .lean();
+    .lean<{ _id: unknown }[]>();
 
+  const page = users.slice(0, limit);
+  const members = await membersById(page.map((user) => user._id));
   return json({
     success: true,
     hasMore: users.length > limit,
-    data: users.slice(0, limit).map((u: any) => ({
-      ...u,
-      accessRights: normalizeAccessRights(u.accessRights),
-    })),
+    data: page.map((user) => {
+      const member = members.get(String(user._id));
+      return {
+        ...user,
+        accessRights: member?.accessRights ?? [],
+        montageTeamId: member?.montageTeamId ?? null,
+        roleId: member?.roleId ?? null,
+      };
+    }),
   });
 }
+
+export const GET = companyRoute(handleGet);

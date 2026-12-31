@@ -3,7 +3,13 @@ import mongoose, { isValidObjectId } from "mongoose";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import User from "@com.synergy/frontend-backend-dashboard/user";
+import { requireRoom } from "@com.synergy/frontend-backend-dashboard/billing/limits";
+import {
+  joinTeam,
+  membersById,
+} from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import { requireMontageAdmin, json } from "../../../_auth";
+import { companyRoute } from "../../../../_company";
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -14,10 +20,12 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
  *                                         bookable right away (default false,
  *                                         so the crew can enter absences first)
  *   { mode: "existing", teamId }        → add the applicant to an existing Team
+ * The application's capabilities are copied to the new team, or merged into
+ * the existing team's capabilities.
  * Runs in one transaction so an application can never be approved twice and
  * the user never ends up half-assigned.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -51,6 +59,15 @@ export async function POST(
         const team = await Team.findById(body.teamId).session(session);
         if (!team) throw new HttpError(404, "TEAM_NOT_FOUND");
         teamId = team._id;
+        if (application.capabilities?.length) {
+          await Team.updateOne(
+            { _id: team._id },
+            {
+              $addToSet: { capabilities: { $each: application.capabilities } },
+            },
+            { session }
+          );
+        }
       } else {
         const name =
           typeof body?.name === "string" && body.name.trim()
@@ -58,21 +75,30 @@ export async function POST(
             : application.companyName;
         const color = HEX.test(body?.color) ? body.color : "#0CC0DF";
         const [team] = await Team.create(
-          [{ name, color, active: body?.activate === true }],
+          [
+            {
+              name,
+              color,
+              active: body?.activate === true,
+              capabilities: application.capabilities ?? [],
+            },
+          ],
           { session }
         );
         teamId = team._id;
       }
 
-      const user = await User.findOneAndUpdate(
-        { _id: application.dbUserId },
-        { $set: { montageTeamId: teamId } },
-        { session, new: true }
-      );
-      if (!user) throw new HttpError(404, "USER_NOT_FOUND");
-      // Guard against a silently dropped write (e.g. a stale schema): never
-      // mark the application approved unless the applicant really joined.
-      if (String(user.montageTeamId) !== String(teamId)) {
+      const applicant = String(application.dbUserId);
+      if (!(await User.exists({ _id: applicant }))) {
+        throw new HttpError(404, "USER_NOT_FOUND");
+      }
+      if (!(await membersById([applicant])).has(applicant)) {
+        const full = await requireRoom("users");
+        if (full) throw new HttpError(409, full.message);
+      }
+      // Never mark the application approved unless the applicant really
+      // joined.
+      if (!(await joinTeam(applicant, teamId, session))) {
         throw new HttpError(500, "MEMBERSHIP_NOT_SAVED");
       }
 
@@ -104,3 +130,5 @@ class HttpError extends Error {
     super(message);
   }
 }
+
+export const POST = companyRoute(handlePost);

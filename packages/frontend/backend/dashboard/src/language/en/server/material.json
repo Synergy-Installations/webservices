@@ -1,0 +1,15 @@
+{
+  "Antworten lassen sich erst eintragen, wenn die Anfrage gesendet ist.": "Answers can only be entered once the enquiry has been sent.",
+  "Den Artikel hat gerade jemand anderer geändert. Bitte die Seite neu laden und noch einmal versuchen.": "Somebody else has just changed this article. Please reload the page and try again.",
+  "Die Anfrage hat sich inzwischen geändert. Bitte neu laden und noch einmal versuchen.": "The enquiry has changed in the meantime. Please reload and try again.",
+  "Die Anfrage wird gerade gesendet.": "The enquiry is being sent at the moment.",
+  "Die E-Mail ließ sich nicht senden. Die Anfrage ist freigegeben, bitte noch einmal senden.": "The email could not be sent. The enquiry is released, please send it again.",
+  "Diese Anfrage gibt es nicht mehr. Bitte neu laden.": "This enquiry no longer exists. Please reload.",
+  "Diese Artikelnummer gibt es bei diesem Händler schon.": "This dealer already has this article number.",
+  "Diesen Händler gibt es nicht.": "This dealer does not exist.",
+  "Dieser Händler wird nicht per E-Mail angefragt.": "This dealer is not asked by email.",
+  "Einen der Händler gibt es nicht mehr. Bitte neu wählen.": "One of the dealers no longer exists. Please choose again.",
+  "Löschen lässt sich nur, was noch nicht weg ist.": "Only what has not been sent yet can be deleted.",
+  "Preise ohne Händler ({})": "Prices without a dealer ({})",
+  "Preise von {} ({})": "Prices from {} ({})"
+}

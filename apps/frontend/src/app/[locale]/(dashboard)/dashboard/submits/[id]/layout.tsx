@@ -1,5 +1,4 @@
 import "@com.synergy/frontend-ui/landingPageStyles.css";
-import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
@@ -9,13 +8,9 @@ import { StoreProvider } from "@com.synergy/frontend-backend-dashboard/StoreProv
 import { DefaultLayout } from "@com.synergy/frontend-ui/DashboardDefaultLayout";
 import { SubmitSingle } from "@com.synergy/frontend-ui/SubmitSingle";
 import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
+import { SubmitAccessGate } from "@com.synergy/frontend-ui/SubmitAccessGate";
 
 const inter = Inter({ subsets: ["latin"] });
-
-export const metadata: Metadata = {
-  title: "",
-  description: "",
-};
 
 export default async function RootLayout({
   children,
@@ -29,12 +24,14 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <div className="flex flex-col justify-between overflow-hidden h-screen">
+    // dvh: on a phone the browser bar would cover the end of the screen.
+    <div className="relative flex flex-col justify-between overflow-hidden h-[100dvh]">
       {/* <SubmitSingle
         params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
       /> */}
-      {children}
+      {/* Without access to the project: "Zugriff beantragen" instead of the
+          pages. */}
+      <SubmitAccessGate submitId={params.id}>{children}</SubmitAccessGate>
     </div>
   );
 }

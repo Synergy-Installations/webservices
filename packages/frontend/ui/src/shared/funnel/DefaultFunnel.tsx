@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import {
   useState,
   useReducer,
@@ -15,7 +16,6 @@ import { debounce } from "@com.synergy/frontend-ui/Debounce";
 import FileUpload from "@com.synergy/frontend-ui/FileUpload";
 import LlmFileExtraction from "@com.synergy/frontend-ui/llmFileExtraction";
 import Confetti from "react-dom-confetti";
-import Calendly from "@com.synergy/frontend-ui/Calendly";
 import Range from "@com.synergy/frontend-ui/Range";
 import { formatLocaleNumberToUniNumber } from "@com.synergy/frontend-ui/LocaleNumber";
 import {
@@ -42,6 +42,7 @@ import { TextInputForm } from "./forms/TextInputForm";
 import { SubmitButtonForm } from "./forms/SubmitButtonForm";
 import { CalculationForm } from "./forms/CalculationForm";
 import { MontageDatePickerForm } from "./forms/MontageDatePickerForm";
+import { PvConfiguratorForm } from "./forms/PvConfiguratorForm";
 import {
   type FunnelPrefillEntry,
   type FunnelPrefillResult,
@@ -90,7 +91,7 @@ const LEGAL_CONSENT_KEYS: LegalConsentKey[] = [
 const LEGAL_REQUIRE_UPLOAD_AUTH_TICK = true;
 const LEGAL_VISIBLE_CONSENT_KEYS = LEGAL_CONSENT_KEYS.filter(
   (consentKey) =>
-    consentKey !== "third_party_data" || LEGAL_REQUIRE_UPLOAD_AUTH_TICK,
+    consentKey !== "third_party_data" || LEGAL_REQUIRE_UPLOAD_AUTH_TICK
 );
 const LEGAL_CONSENT_STATIC_HINT =
   "Die hochgeladenen Dateien werden in unserem Auftrag in der EU (Bunny.net, Slowenien) gespeichert und nach spätestens 30 Tagen automatisch gelöscht. Details: Datenschutzerklärung. Es gelten unsere Nutzungsbedingungen.";
@@ -152,7 +153,6 @@ export type VerificationError = "incorrectCode" | "expiredCode" | "generic";
 
 export interface DefaultFunnelProps {
   questionElementsRaw: any;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
   config: {
     submitFunnel?(
       questionKey: string,
@@ -161,15 +161,15 @@ export interface DefaultFunnelProps {
       setQuestionElements: Dispatch<SetStateAction<Record<string, any>>>,
       getNextQuestionKey: (
         questionKey: string,
-        formKey: string,
-      ) => { status: string },
+        formKey: string
+      ) => { status: string }
     ): Promise<void>;
     auth?: {
       verifying: boolean;
       setVerifying: Dispatch<SetStateAction<boolean>>;
       /** Resolves to the error to display, or null when verification succeeded. */
       handleVerification?(
-        verificationCode: string,
+        verificationCode: string
       ): Promise<VerificationError | null>;
       /** Resolves to whether a new code could be sent. */
       handleResendCode?(): Promise<boolean>;
@@ -198,7 +198,6 @@ export interface DefaultFunnelProps {
 export const DefaultFunnel = (props: DefaultFunnelProps) => {
   const {
     questionElementsRaw,
-    STORAGE_ZONE_ACCESS_KEY,
     questionPresentation = "window",
     children,
   } = props;
@@ -224,7 +223,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
   const codeInputsRef = useRef<(HTMLInputElement | null)[]>([]);
   const funnelQuestionViewportRef = useRef<HTMLDivElement | null>(null);
   const questionTransitionTimersRef = useRef<ReturnType<typeof setTimeout>[]>(
-    [],
+    []
   );
   const [questionTransition, setQuestionTransition] =
     useState<QuestionTransitionState>({
@@ -249,13 +248,13 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       questionElementsRaw,
       format: { useKey, useStrings, useSelected, useUidAsKey },
     }),
-    [questionElementsRaw, useKey, useStrings, useSelected, useUidAsKey],
+    [questionElementsRaw, useKey, useStrings, useSelected, useUidAsKey]
   );
 
   const [questionElements, dispatch] = useReducer(
     funnelReducer,
     initArgs,
-    initFunnelState,
+    initFunnelState
   );
 
   /** Backward-compatible setState shim. Existing call sites (navigation,
@@ -265,7 +264,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
   const setQuestionElements = useCallback(
     (updater: SetStateAction<FunnelElements>) =>
       dispatch({ type: "SET", updater }),
-    [],
+    []
   );
 
   /** Always-current snapshot for stable (debounced) callbacks and the element hook. */
@@ -295,14 +294,14 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
             questionElements.__legalConsent?.consents?.[consentKey] === true;
           return acc;
         },
-        {} as Record<LegalConsentKey, boolean>,
+        {} as Record<LegalConsentKey, boolean>
       ),
-    [questionElements.__legalConsent?.consents],
+    [questionElements.__legalConsent?.consents]
   );
   const hasRequiredLegalConsents =
     legalConsentTextHashReady &&
     LEGAL_VISIBLE_CONSENT_KEYS.every(
-      (consentKey) => legalConsentValues[consentKey],
+      (consentKey) => legalConsentValues[consentKey]
     );
   const legalConsentDisabledReason = legalConsentTextHashReady
     ? "Bitte bestätigen Sie die Pflichtfelder."
@@ -321,7 +320,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
         policyVersions: LEGAL_POLICY_VERSIONS,
       });
     },
-    [legalConsentTextHash, legalConsentTextHashReady],
+    [legalConsentTextHash, legalConsentTextHashReady]
   );
 
   const { applyOptionSideEffects, removeOptionSideEffects } = useFunnelElements(
@@ -330,7 +329,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       questionElementsRef,
       questionElementsRaw,
       format: { useKey, useStrings, useSelected, useUidAsKey },
-    },
+    }
   );
 
   const firstQuestionKey = Object.keys(questionElements)[0] ?? null;
@@ -402,13 +401,13 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
     completedQuestions: number;
   } => {
     const visibleQuestionKeys = Object.keys(questionElements ?? {}).filter(
-      (questionKey) => isVisibleEntity(questionElements[questionKey]),
+      (questionKey) => isVisibleEntity(questionElements[questionKey])
     );
 
     return {
       totalQuestions: visibleQuestionKeys.length,
       completedQuestions: visibleQuestionKeys.filter((questionKey) =>
-        isQuestionComplete(questionElements[questionKey]),
+        isQuestionComplete(questionElements[questionKey])
       ).length,
     };
   };
@@ -422,16 +421,16 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       debounce(() => {
         const elements = questionElementsRef.current;
         const visibleQuestionKeys = Object.keys(elements ?? {}).filter(
-          (questionKey) => isVisibleEntity(elements[questionKey]),
+          (questionKey) => isVisibleEntity(elements[questionKey])
         );
         setQuestionCounts({
           totalQuestions: visibleQuestionKeys.length,
           completedQuestions: visibleQuestionKeys.filter((questionKey) =>
-            isQuestionComplete(elements[questionKey]),
+            isQuestionComplete(elements[questionKey])
           ).length,
         });
       }, 100),
-    [questionElementsRef],
+    [questionElementsRef]
   );
 
   /** Used for initial client render and is needed as countQuestions
@@ -472,16 +471,16 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       const currentQuestionKey =
         typeof window !== "undefined"
           ? (new URL(window.location.href).searchParams.get(
-              "currentQuestionId",
+              "currentQuestionId"
             ) ?? undefined)
           : undefined;
       const elements = questionElementsRef.current;
       if (!currentQuestionKey || !elements[currentQuestionKey]) return;
 
       const visibleFormKeys = Object.keys(
-        elements[currentQuestionKey].form,
+        elements[currentQuestionKey].form
       ).filter((fk) =>
-        shouldRenderFunnelForm(elements, currentQuestionKey, fk, true),
+        shouldRenderFunnelForm(elements, currentQuestionKey, fk, true)
       );
       const lastFormKey = visibleFormKeys[visibleFormKeys.length - 1];
       if (!lastFormKey) return;
@@ -523,7 +522,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
         });
       });
     },
-    [getScrollBehavior],
+    [getScrollBehavior]
   );
 
   const scrollToFunnelElement = useCallback(
@@ -537,7 +536,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
         });
       });
     },
-    [getScrollBehavior],
+    [getScrollBehavior]
   );
 
   const setWindowQuestionId = useCallback((questionKey: string) => {
@@ -553,7 +552,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
     (
       targetQuestionKey: string | undefined,
       direction: QuestionTransitionDirection,
-      currentQuestionKey?: string,
+      currentQuestionKey?: string
     ) => {
       if (!targetQuestionKey) return;
 
@@ -566,7 +565,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
         currentQuestionKey ??
         (typeof window !== "undefined"
           ? (new URL(window.location.href).searchParams.get(
-              "currentQuestionId",
+              "currentQuestionId"
             ) ?? undefined)
           : undefined);
 
@@ -590,7 +589,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       clearQuestionTransitionTimers();
       setQuestionTransitionHeight(
         funnelQuestionViewportRef.current?.getBoundingClientRect().height ??
-          null,
+          null
       );
       setQuestionTransition({
         phase: "rotating",
@@ -618,13 +617,13 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       scrollToFunnelElement,
       scrollToFunnelQuestionTop,
       setWindowQuestionId,
-    ],
+    ]
   );
 
   const getNextQuestionKey = (
     currentQuestionKey: string,
     formKey: string,
-    redirect: "next" | "previous" | "none" = "none",
+    redirect: "next" | "previous" | "none" = "none"
   ): { status: string } => {
     const questionKeys = Object.keys(questionElements);
     const currentQuestion = questionElements[currentQuestionKey];
@@ -635,7 +634,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
     const visibleQuestionKeys = getNavigationQuestionKeys(
       questionElements,
       currentQuestionKey,
-      extractionReviewEnabled,
+      extractionReviewEnabled
     );
     const currentVisibleQuestionIndex =
       visibleQuestionKeys.indexOf(currentQuestionKey);
@@ -643,7 +642,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       questionElements,
       currentQuestionKey,
       formKey,
-      extractionReviewEnabled,
+      extractionReviewEnabled
     );
     const currentVisibleFormIndex = visibleFormKeys.indexOf(formKey);
     const extractionReviewFlowActive =
@@ -656,7 +655,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
           questionElements,
           questionKey,
           questionKey === currentQuestionKey ? formKey : undefined,
-          extractionReviewEnabled,
+          extractionReviewEnabled
         ).forEach((formKey: string, formIndex: number) => {
           console.log(questionKey, formKey);
           console.log(
@@ -673,7 +672,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                     questionElements[questionKey].form[formKey].message.type ===
                       "error" ||
                     questionElements[questionKey].form[formKey].message.type ===
-                      "warning"))),
+                      "warning")))
             // questionElements[questionKey].form[formKey].message
           );
           if (
@@ -702,7 +701,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
               inRequiredGroup &&
               isRequiredGroupSatisfied(
                 questionElements[questionKey],
-                groupForm.requiredGroup,
+                groupForm.requiredGroup
               );
             if (
               /** Test the form for incorrect input only if the form is a required
@@ -766,7 +765,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
             ) {
               /** Correct input at current form, however, previous forms are not correct */
               console.log(
-                "correct input at form button got pressed, however, previous forms are not correct",
+                "correct input at form button got pressed, however, previous forms are not correct"
               );
               setQuestionElements((prev) => {
                 const updatedElements = { ...prev };
@@ -804,7 +803,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                   "success";
                 if (redirect === "next") {
                   markExtractionReviewed(
-                    updatedElements[questionKey].form[formKey],
+                    updatedElements[questionKey].form[formKey]
                   );
                 }
                 return updatedElements;
@@ -812,7 +811,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
             }
           }
         });
-      },
+      }
     );
 
     debouncedCountQuestionsAndSet();
@@ -861,7 +860,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
           "success";
         if (redirect === "next") {
           markExtractionReviewed(
-            updatedElements[currentQuestionKey].form[formKey],
+            updatedElements[currentQuestionKey].form[formKey]
           );
         }
         return updatedElements;
@@ -892,7 +891,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
             "about to update",
             currentQuestionKey,
             formKey,
-            questionElements[currentQuestionKey].form[formKey].message,
+            questionElements[currentQuestionKey].form[formKey].message
           );
           updatedElements[currentQuestionKey].form[formKey].message.text =
             questionElements[currentQuestionKey].form[
@@ -902,7 +901,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
             "success";
           if (redirect === "next") {
             markExtractionReviewed(
-              updatedElements[currentQuestionKey].form[formKey],
+              updatedElements[currentQuestionKey].form[formKey]
             );
           }
           return updatedElements;
@@ -927,7 +926,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
         "success";
       if (redirect === "next") {
         markExtractionReviewed(
-          updatedElements[currentQuestionKey].form[formKey],
+          updatedElements[currentQuestionKey].form[formKey]
         );
       }
       return updatedElements;
@@ -937,7 +936,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       transitionToQuestion(
         visibleQuestionKeys[currentVisibleQuestionIndex + 1],
         "next",
-        currentQuestionKey,
+        currentQuestionKey
       );
     } else if (redirect === "previous") {
       transitionToQuestion(
@@ -947,7 +946,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
             : 0
         ],
         "previous",
-        currentQuestionKey,
+        currentQuestionKey
       );
     }
     return { status: "success" };
@@ -972,7 +971,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       debounce((questionKey: string, formKey: string) => {
         getNextQuestionKeyRef.current(questionKey, formKey);
       }, 100),
-    [],
+    []
   );
 
   /** Writes `digits` into the code inputs starting at `startIndex` and focuses
@@ -993,7 +992,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
    * where keys overlap can neither drop digits nor jump focus backwards. */
   const handleKeyDownCode = (
     index: number,
-    event: React.KeyboardEvent<HTMLInputElement>,
+    event: React.KeyboardEvent<HTMLInputElement>
   ) => {
     if (/^\d$/.test(event.key)) {
       event.preventDefault();
@@ -1015,7 +1014,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
    * autofill which drops the whole code into a single input). */
   const handleChangeCode = (
     index: number,
-    event: React.ChangeEvent<HTMLInputElement>,
+    event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const digits = event.currentTarget.value.replace(/\D/g, "");
     event.currentTarget.value = "";
@@ -1092,7 +1091,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
           formKey,
           questionKeyLoop,
           formKeyLoop,
-          form.type,
+          form.type
         );
         if (
           /** Only calculate if the calling form is the one linked to the calculating form */
@@ -1111,7 +1110,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
           const inputValue = formatLocaleNumberToUniNumber(
             inputForm.selected.selectedValue,
             questionElements[questionKey].form[formKey].options.unit
-              .numberFormat,
+              .numberFormat
           );
           console.log("inputValue", inputValue);
           const formula = maths.formula.replace("x", inputValue.toString());
@@ -1140,7 +1139,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       debounce((questionKey: string, formKey: string) => {
         calculateFormsRef.current(questionKey, formKey);
       }, 100),
-    [],
+    []
   );
 
   const applyFunnelPrefill = useCallback(
@@ -1151,7 +1150,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
         fileUid: string;
         force?: boolean;
         userReviewed?: boolean;
-      },
+      }
     ): FunnelPrefillResult => {
       const aiPrefillDefaultLabel = t("ui.aiPrefill.defaultLabel");
       const thresholds = getExtractionThresholds(questionElements);
@@ -1184,7 +1183,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       debouncedCountQuestionsAndSet();
       return result;
     },
-    [debouncedCountQuestionsAndSet, questionElements, t],
+    [debouncedCountQuestionsAndSet, questionElements, t]
   );
 
   const removeFunnelPrefill = useCallback(
@@ -1197,7 +1196,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
         cardFormUid?: string;
         optionUid?: string;
         cardFieldKey?: string;
-      },
+      }
     ): void => {
       setQuestionElements((prev) => {
         const elements = cloneQuestionElements(prev);
@@ -1245,7 +1244,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
           elements,
           resolved.question.uid,
           resolved.form.uid,
-          resolved.form,
+          resolved.form
         );
 
         return elements;
@@ -1253,20 +1252,20 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
 
       debouncedCountQuestionsAndSet();
     },
-    [debouncedCountQuestionsAndSet],
+    [debouncedCountQuestionsAndSet]
   );
 
   const isQuestionSkippable = (questionKey: string): boolean => {
     const visibleForms = Object.entries(
-      questionElements[questionKey]?.form ?? {},
+      questionElements[questionKey]?.form ?? {}
     ).filter(
       ([_, form]: [string, any]) =>
-        form.defaultVisible === true && form.type !== "submit-button",
+        form.defaultVisible === true && form.type !== "submit-button"
     );
 
     const hasRequired = visibleForms.some(
       ([_, form]: [string, any]) =>
-        form.required === true || Boolean(form.requiredGroup),
+        form.required === true || Boolean(form.requiredGroup)
     );
     if (hasRequired) return false;
 
@@ -1297,6 +1296,9 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       if (form.type === "montage-datepicker") {
         return Boolean(form.selected?.montageStartDate);
       }
+      if (form.type === "pv-configurator") {
+        return Boolean(form.selected?.pvPlan);
+      }
       return false;
     });
 
@@ -1306,12 +1308,12 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
   const questionElementsToBeRendered = () => {
     // Helper to get the currentQuestionId from the URL if questionPresentation is "window"
     const visibleQuestionKeys = Object.keys(questionElements ?? {}).filter(
-      (questionKey: any) => isVisibleEntity(questionElements[questionKey]),
+      (questionKey: any) => isVisibleEntity(questionElements[questionKey])
     );
     let filteredQuestionKeys =
       getRenderableQuestionKeys(
         questionElements,
-        questionPresentation === "window",
+        questionPresentation === "window"
       ) ?? visibleQuestionKeys;
 
     if (questionPresentation === "window" && typeof window !== "undefined") {
@@ -1325,7 +1327,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
           (questionKey, index, questionKeys): questionKey is string =>
             Boolean(questionKey) &&
             visibleQuestionKeys.includes(questionKey as string) &&
-            questionKeys.indexOf(questionKey) === index,
+            questionKeys.indexOf(questionKey) === index
         );
 
         if (transitionQuestionKeys.length > 0) {
@@ -1339,7 +1341,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
         const keepCurrentQuestion =
           !isExtractionReviewFlowActive(questionElements) ||
           questionHasVisibleNonAiAcceptedForm(
-            questionElements[currentQuestionId],
+            questionElements[currentQuestionId]
           ) ||
           questionHasLlmFileExtraction(questionElements[currentQuestionId]);
 
@@ -1370,7 +1372,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
     const keepCurrentQuestion =
       !isExtractionReviewFlowActive(questionElements) ||
       questionHasVisibleNonAiAcceptedForm(
-        questionElements[currentQuestionId],
+        questionElements[currentQuestionId]
       ) ||
       questionHasLlmFileExtraction(questionElements[currentQuestionId]);
     if (keepCurrentQuestion) return;
@@ -1384,7 +1386,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
   const isQuestionTransitionActive = questionTransition.phase === "rotating";
   const showQuestionNavigationButtons = questionPresentation === "window";
   const overviewQuestionKeys = Object.keys(questionElements ?? {}).filter(
-    (questionKey) => isVisibleEntity(questionElements[questionKey]),
+    (questionKey) => isVisibleEntity(questionElements[questionKey])
   );
   const currentWindowQuestionKey =
     typeof window !== "undefined"
@@ -1397,7 +1399,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       : currentWindowQuestionKey;
   const activeOverviewQuestionIndex = Math.max(
     overviewQuestionKeys.indexOf(activeOverviewQuestionKey ?? ""),
-    0,
+    0
   );
   const getQuestionTransitionClassName = (questionKey: string): string => {
     if (!isQuestionTransitionActive) {
@@ -1415,7 +1417,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
       ? 0
       : Math.round(
           (questionCounts.completedQuestions / questionCounts.totalQuestions) *
-            100,
+            100
         );
   const questionTrackFillPercentage =
     questionCounts.totalQuestions <= 1
@@ -1426,12 +1428,12 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
           100,
           (questionCounts.completedQuestions /
             (questionCounts.totalQuestions - 1)) *
-            100,
+            100
         );
   const questionHasVisibleLlmExtractionForm = (questionKey: string): boolean =>
     Object.values(questionElements[questionKey]?.form ?? {}).some(
       (form: any) =>
-        isVisibleEntity(form) && form.type === "llm-file-extraction",
+        isVisibleEntity(form) && form.type === "llm-file-extraction"
     );
   return (
     <>
@@ -1485,10 +1487,10 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                       index === activeOverviewQuestionIndex);
                   const isComplete = isQuestionComplete(question);
                   const hasError = Object.values(
-                    questionElements[questionKey]?.form ?? {},
+                    questionElements[questionKey]?.form ?? {}
                   ).some(
                     (form: any) =>
-                      isVisibleEntity(form) && form.message?.type === "error",
+                      isVisibleEntity(form) && form.message?.type === "error"
                   );
                   const markerStateClassName = isCurrent
                     ? "funnel-progress-marker-current"
@@ -1519,7 +1521,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                           current: index + 1,
                           total: overviewQuestionKeys.length,
                           title: question?.title ?? "",
-                        },
+                        }
                       )}
                       onClick={() => {
                         const direction =
@@ -1598,8 +1600,8 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                       questionElements,
                       questionKey,
                       formKey,
-                      questionPresentation === "window",
-                    ),
+                      questionPresentation === "window"
+                    )
                   )
                   .map((formKey: any) => (
                     <section
@@ -1617,10 +1619,10 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                           {renderFormRequiredLabel(
                             questionElements[questionKey].form[formKey],
                             t("ui.formLabel.required"),
-                            t("ui.formLabel.optional"),
+                            t("ui.formLabel.optional")
                           )}
                           {renderExtractionHint(
-                            questionElements[questionKey].form[formKey],
+                            questionElements[questionKey].form[formKey]
                           )}
                         </div>
                         <div className="">
@@ -1754,9 +1756,6 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                 formKey={formKey}
                                 questionElements={questionElements}
                                 setQuestionElements={setQuestionElements}
-                                STORAGE_ZONE_ACCESS_KEY={
-                                  STORAGE_ZONE_ACCESS_KEY
-                                }
                               />
                             );
                           case "llm-file-extraction":
@@ -1766,9 +1765,6 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                 formKey={formKey}
                                 questionElements={questionElements}
                                 setQuestionElements={setQuestionElements}
-                                STORAGE_ZONE_ACCESS_KEY={
-                                  STORAGE_ZONE_ACCESS_KEY
-                                }
                                 applyFunnelPrefill={applyFunnelPrefill}
                                 removeFunnelPrefill={removeFunnelPrefill}
                                 analysisDisabled={!hasRequiredLegalConsents}
@@ -1784,18 +1780,6 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                 }
                               />
                             );
-                          case "calendly":
-                            return (
-                              <Calendly
-                                questionKey={questionKey}
-                                formKey={formKey}
-                                questionElements={questionElements}
-                                setQuestionElements={setQuestionElements}
-                                debouncedCountFormsAndSet={
-                                  debouncedCountQuestionsAndSet
-                                }
-                              />
-                            );
                           case "montage-datepicker":
                             return (
                               <MontageDatePickerForm
@@ -1806,6 +1790,17 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                 debouncedCountFormsAndSet={
                                   debouncedCountQuestionsAndSet
                                 }
+                              />
+                            );
+                          case "pv-configurator":
+                            return (
+                              <PvConfiguratorForm
+                                questionElements={questionElements}
+                                setQuestionElements={setQuestionElements}
+                                debouncedCountFormsAndSet={
+                                  debouncedCountQuestionsAndSet
+                                }
+                                useBrowserPlan={Boolean(submitFunnel)}
                               />
                             );
                           default:
@@ -1820,15 +1815,15 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                * column. */}
               {(() => {
                 const lastFormKey = Object.keys(
-                  questionElements[questionKey].form,
+                  questionElements[questionKey].form
                 )
                   .filter((formKey) =>
                     shouldRenderFunnelForm(
                       questionElements,
                       questionKey,
                       formKey,
-                      questionPresentation === "window",
-                    ),
+                      questionPresentation === "window"
+                    )
                   )
                   .at(-1);
                 if (
@@ -1844,14 +1839,14 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                     <div className="flex">
                       {getNavigationQuestionKeys(
                         questionElements,
-                        questionKey,
+                        questionKey
                       )[0] !== questionKey && (
                         <button
                           onClick={() => {
                             getNextQuestionKey(
                               questionKey,
                               lastFormKey,
-                              "previous",
+                              "previous"
                             );
                           }}
                           className="rounded-md bg-synergy-light-blue px-3 py-1 text-white transition-colors hover:bg-synergy-light-blue/90 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue focus:ring-offset-2"
@@ -2023,12 +2018,12 @@ function LegalAiTransparencyNotice() {
           <p className="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300">
             {LEGAL_AI_TRANSPARENCY_NOTICE.body} Weitere Informationen finden Sie
             in unserer{" "}
-            <a
+            <Link
               href="/datenschutz"
               className="font-medium text-synergy-light-blue underline-offset-4 hover:underline focus:outline-none focus:ring-2 focus:ring-synergy-light-blue focus:ring-offset-2"
             >
               Datenschutzerklärung
-            </a>
+            </Link>
             .
           </p>
         </div>
@@ -2218,8 +2213,11 @@ function fallbackStableHash(text: string): string {
 
 function FunnelQuestionTransitionStyles() {
   return (
-    <style>
-      {`
+    // Not as a text child: the server would escape the ">" in it, so the
+    // browser built the whole page a second time.
+    <style
+      dangerouslySetInnerHTML={{
+        __html: `
         @keyframes funnelQuestionExitNext {
           0% {
             opacity: 1;
@@ -2483,8 +2481,9 @@ function FunnelQuestionTransitionStyles() {
             transform: none;
           }
         }
-      `}
-    </style>
+      `,
+      }}
+    />
   );
 }
 

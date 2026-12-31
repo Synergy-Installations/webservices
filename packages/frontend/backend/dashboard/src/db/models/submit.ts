@@ -1,5 +1,12 @@
 import mongoose, { Schema, Document } from "mongoose";
+import { defineModel } from "../utils/defineModel";
 import { MembersRights } from "@com.synergy/frontend-backend-dashboard/membersTypes";
+import {
+  MANUAL_SUBMIT_SOURCES,
+  ManualSubmitEntry,
+} from "../../submits/manualSubmit";
+import type { QuestionnaireRef } from "../../submits/newSubmit";
+import { SUBMIT_SOURCES, SubmitSource } from "../../submits/submitSources";
 
 interface Option {
   text: string;
@@ -102,18 +109,62 @@ export interface GetSubmitsInterface {
 
 export interface GetSubmitInterface {
   success: boolean;
-  data: SubmitInterface;
+  data: SubmitInterface & {
+    company?: ProjectCompanyView;
+    /** Belongs to the company that is the customer, and counts as them. */
+    isForCustomer?: true;
+  };
+}
+
+/** Whose project it is, for the pages of the project. */
+export interface ProjectCompanyView {
+  id: string;
+  name: string;
+  /** How to reach its office; null for SYNERGIE, which stands in the page. */
+  contact: { name: string; phone: string; email: string } | null;
 }
 
 export interface SubmitInterface extends Document<string> {
   title: string;
   data: Record<string, QuestionElement>;
-  emailAddress: string;
+  /**
+   * The customer's address; with it they see the Anfrage after logging in.
+   * Always set by the funnel; an Anfrage entered by hand may have none.
+   */
+  emailAddress?: string;
+  /**
+   * What the office typed for an Anfrage entered by hand (WhatsApp, e-mail,
+   * in person); missing for funnel Anfragen. See submits/manualSubmit.ts.
+   */
+  manual?: ManualSubmitEntry | null;
+  /**
+   * Where the Anfrage came from (Funnel, PV-Konfigurator, entered by hand).
+   * Missing on old Anfragen: read it with submitSourceOf.
+   */
+  source?: SubmitSource;
+  /** The own questionnaire and its version, if it came from one. */
+  questionnaire?: QuestionnaireRef | null;
   createdAt: Date;
   assets?: AssetInterface[];
   status: SubmitStatusInterface;
+  /**
+   * The step the Anfrage is at right now; its title is the status of the
+   * Anfrage (see getSubmitStatusView in the dashboard UI). `status` above is
+   * the old free-text status: still stored on old Anfragen, but no longer
+   * written or shown.
+   */
+  currentStepId?: mongoose.Types.ObjectId | null;
   visibility: string;
   members?: MembersRights[];
+  /**
+   * The sample project of a new company (portal/sampleProject.ts): invented
+   * data, counts nowhere and never sends mails.
+   */
+  isSample?: boolean;
+  /** „Kontakte“: whose Anfrage it is (daily/contactStore.ts). */
+  contactId?: mongoose.Types.ObjectId | null;
+  /** „Suche“: missing while something in it is not found yet. */
+  searchIndexedAt?: Date | null;
 }
 
 const OptionSchema = new Schema<Option>({
@@ -189,15 +240,72 @@ const SubmitStatusSchema = new Schema<SubmitStatusInterface>({
   color: { type: String, required: true },
 });
 
+const ManualEntrySchema = new Schema<ManualSubmitEntry>(
+  {
+    firstName: { type: String, default: "" },
+    lastName: { type: String, default: "" },
+    phone: { type: String, default: "" },
+    address: { type: String, default: "" },
+    services: { type: [String], default: [] },
+    note: { type: String, default: "" },
+    source: { type: String, enum: MANUAL_SUBMIT_SOURCES, required: true },
+    createdBy: {
+      userId: { type: String, default: "" },
+      dbUserId: { type: String, default: "" },
+      name: { type: String, default: "" },
+    },
+  },
+  { _id: false }
+);
+
+const QuestionnaireRefSchema = new Schema<QuestionnaireRef>(
+  {
+    id: { type: String, required: true },
+    version: { type: Number, required: true },
+    name: { type: String, default: "" },
+    visit: { type: String, default: "" },
+  },
+  { _id: false }
+);
+
+/** Leaves the sample project out: for everything that counts or reminds. */
+export const NOT_SAMPLE = { isSample: { $ne: true } } as const;
+
 const SubmitSchema = new Schema<SubmitInterface>({
   title: { type: String, required: false },
   data: { type: Map, of: Schema.Types.Mixed, required: true },
-  emailAddress: { type: String, required: true },
+  // Required for funnel Anfragen by their route (POST /api/dashboard/submits).
+  emailAddress: { type: String, required: false },
+  manual: { type: ManualEntrySchema, required: false },
+  source: { type: String, enum: SUBMIT_SOURCES, required: false },
+  questionnaire: { type: QuestionnaireRefSchema, required: false },
   status: { type: SubmitStatusSchema, required: false },
+  currentStepId: {
+    type: Schema.Types.ObjectId,
+    ref: "Step",
+    required: false,
+    default: null,
+  },
   assets: { type: Array<AssetInterface>, required: false },
   createdAt: { type: Date, default: Date.now, required: true },
   visibility: { type: String, required: false, default: "private" },
   members: { type: Array<MembersRights>, required: false },
+  isSample: { type: Boolean, required: false },
+  contactId: { type: Schema.Types.ObjectId, required: false },
+  searchIndexedAt: { type: Date, required: false },
 });
 
-export default mongoose.models.Submit || mongoose.model("Submit", SubmitSchema);
+// The list of a company, and what a person takes part in anywhere.
+SubmitSchema.index({ tenantId: 1, createdAt: -1 });
+SubmitSchema.index({ "members.userAuthId": 1 });
+SubmitSchema.index({ "members.userUid": 1 });
+SubmitSchema.index({ emailAddress: 1 });
+// At most one sample project per company.
+SubmitSchema.index(
+  { tenantId: 1, isSample: 1 },
+  { unique: true, partialFilterExpression: { isSample: true } }
+);
+SubmitSchema.index({ tenantId: 1, contactId: 1 });
+SubmitSchema.index({ tenantId: 1, searchIndexedAt: 1, createdAt: -1 });
+
+export default defineModel<SubmitInterface>("Submit", "company", SubmitSchema);

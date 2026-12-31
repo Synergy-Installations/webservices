@@ -15,11 +15,15 @@ import { aside, label, p, q } from "framer-motion/client";
 import { useRouter } from "next/navigation";
 import { debounce } from "@com.synergy/frontend-ui/Debounce";
 import { useDropzone } from "react-dropzone";
+import {
+  VisitorError,
+  serverMessage,
+} from "../../../shared/utils/serverMessage";
 import FileUpload from "./upload/FileUpload";
 import Confetti from "react-dom-confetti";
-import Calendly from "./calendly/Calendly";
 import Range from "./range/Range";
 import { formatLocaleNumberToUniNumber } from "../../../shared/utils/numbers/LocaleNumber";
+import { usePlanText } from "../../../pvConfigurator/usePlanText";
 import {
   Description,
   Dialog,
@@ -27,7 +31,7 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/react";
-import { useSignUp, useUser, useSignIn, useClerk } from "@clerk/nextjs";
+import { useSignUp, useUser, useSignIn } from "@clerk/nextjs";
 import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
 import {
   PhoneCodeFactor,
@@ -44,11 +48,12 @@ import {
   createQuestionElement,
   createFormElement,
 } from "@com.synergy/frontend-ui/CreateElements";
+import { isEmailTakenError, signUpOrSignIn } from "./signUpOrSignIn";
+import { settleWithin } from "./settleWithin";
+import { accessAfterSending } from "./accessAfterSending";
 
 /* eslint-disable-next-line */
-export interface FunnelProps {
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
-}
+export interface FunnelProps {}
 
 type SubmitProgressStage =
   | "idle"
@@ -64,7 +69,8 @@ type SubmitProgressStep = Exclude<
   "idle" | "success" | "error"
 >;
 
-type AuthFlowResult = "redirecting" | "verifying";
+/** "staying": logged in as somebody else, e.g. the office for a customer. */
+type AuthFlowResult = "redirecting" | "verifying" | "staying";
 
 /**
  * The exact Clerk attempt the email code was sent for. Verifying against this
@@ -87,6 +93,9 @@ function getVerificationError(err: unknown): VerificationError {
   return "generic";
 }
 
+/** How long the login after sending may take before the visitor goes on. */
+const ACCESS_TIMEOUT_MS = 45_000;
+
 const submitProgressSteps: SubmitProgressStep[] = [
   "saving",
   "sendingEmail",
@@ -94,31 +103,52 @@ const submitProgressSteps: SubmitProgressStep[] = [
   "redirecting",
 ];
 
-/** Find the Montagekalender-picker start day the customer chose, if any. */
-function getMontageStartDate(questionElements: any): string | null {
+/**
+ * The Montagekalender-picker choice, if any: start day and the optionally
+ * preferred Montageteam.
+ */
+function getMontageChoice(
+  questionElements: any
+): { startDate: string; teamId: string | null } | null {
   for (const question of Object.values(questionElements ?? {}) as any[]) {
     for (const form of Object.values(question?.form ?? {}) as any[]) {
-      if (form?.type === "montage-datepicker" && form?.selected?.montageStartDate) {
-        return form.selected.montageStartDate as string;
+      if (
+        form?.type === "montage-datepicker" &&
+        form?.selected?.montageStartDate
+      ) {
+        return {
+          startDate: form.selected.montageStartDate as string,
+          teamId: (form.selected.montageTeamId as string | null) ?? null,
+        };
       }
     }
   }
   return null;
 }
 
-export const Funnel = (props: FunnelProps) => {
-  const { STORAGE_ZONE_ACCESS_KEY } = props;
+/** "Team A: Paneele, Speicher; Team B: Wallbox" for the confirmation e-mail. */
+function describeMontageAssignments(selected: any): string {
+  const list: { team: string; components: string[] }[] =
+    selected?.montageAssignments ?? [];
+  return list
+    .filter((a) => a.team)
+    .map((a) =>
+      a.components.length ? `${a.team}: ${a.components.join(", ")}` : a.team
+    )
+    .join("; ");
+}
 
+export const Funnel = (props: FunnelProps) => {
   const messages: any = useMessages();
+  const planText = usePlanText();
   const submitProgressT = useTranslations(
-    "LandingPage.ContactUs.Funnel.ui.submitProgress",
+    "LandingPage.ContactUs.Funnel.ui.submitProgress"
   );
   const {
     isLoaded: isSignUpLoaded,
     signUp,
     setActive: setActiveSignUp,
   } = useSignUp();
-  const { session } = useClerk();
   const { isSignedIn, user, isLoaded: isUserLoaded } = useUser();
   const [verifying, setVerifying] = useState(false);
   const {
@@ -129,11 +159,10 @@ export const Funnel = (props: FunnelProps) => {
   const router = useRouter();
   const locale = useLocale();
   const pendingVerificationRef = useRef<PendingVerification | null>(null);
-  // A ref (not state) so the verification handler always sees the id, even if
-  // the user verifies before a re-render happened
-  const signUpUserIdRef = useRef<string | null>(null);
   const [submitProgressStage, setSubmitProgressStage] =
     useState<SubmitProgressStage>("idle");
+  /** Replaces the general error text if the server names the reason. */
+  const [submitNotice, setSubmitNotice] = useState<string | null>(null);
 
   /**
    * The async auth handlers below can run from closures created on an earlier
@@ -151,7 +180,6 @@ export const Funnel = (props: FunnelProps) => {
     setActiveSignIn,
     isSignedIn,
     user,
-    session,
   });
   clerkRef.current = {
     isSignUpLoaded,
@@ -162,7 +190,6 @@ export const Funnel = (props: FunnelProps) => {
     setActiveSignIn,
     isSignedIn,
     user,
-    session,
   };
 
   /**
@@ -171,7 +198,10 @@ export const Funnel = (props: FunnelProps) => {
    */
   const waitForClerkReady = async (
     selector: () => boolean,
-    { timeoutMs = 10000, intervalMs = 100 }: { timeoutMs?: number; intervalMs?: number } = {},
+    {
+      timeoutMs = 10000,
+      intervalMs = 100,
+    }: { timeoutMs?: number; intervalMs?: number } = {}
   ): Promise<boolean> => {
     const start = Date.now();
     while (!selector()) {
@@ -188,87 +218,37 @@ export const Funnel = (props: FunnelProps) => {
   async function userAuthHandler(
     emailAddress: string,
     firstName: string,
-    phoneNumber: string,
+    phoneNumber: string
   ): Promise<AuthFlowResult> {
-    const { isSignedIn, user, session } = clerkRef.current;
-
-    console.log(
-      "checkparameters",
-      isSignedIn,
-      user,
-      user?.emailAddresses?.some(
-        (email) => email.emailAddress === emailAddress,
-      ),
+    const { isSignedIn, user } = clerkRef.current;
+    const next = accessAfterSending(
+      isSignedIn
+        ? (user?.emailAddresses ?? []).map((email) => email.emailAddress)
+        : null,
+      emailAddress
     );
-    /* User is signed-in and the email address matches the entered one, no need to sign in or up again
-     * and redirect to dashboard, if the email address does not match, sign out the user out
-     * because multiple sessions is not enabled.
-     */
-    if (isSignedIn) {
-      // E-Mail address matches with the current session
-      if (
-        user?.emailAddresses?.some(
-          (email) => email.emailAddress === emailAddress,
-        )
-      ) {
-        setSubmitProgressStage("redirecting");
-        router.push("/dashboard");
-        return "redirecting";
-      }
-      // E-Mail address does not match with the current session
-      else {
-        await session?.end();
-      }
+    if (next === "dashboard") {
+      setSubmitProgressStage("redirecting");
+      router.push("/dashboard");
+      return "redirecting";
     }
+    if (next === "stay") return "staying";
 
-    const res = await fetch(
-      `/api/dashboard/users/${encodeURIComponent(
-        emailAddress,
-      )}/userEmailAddressVerified?query=emailAddress`,
-      {
-        method: "GET",
-      },
-    );
-
-    if (!res.ok) {
-      throw new Error(`Could not check user verification (${res.status})`);
-    }
-
-    const responseBody: {
-      success: boolean;
-      userId: string | null;
-      userEmailAddressVerified: boolean;
-    } = await res.json();
-
-    if (!responseBody.success) {
-      throw new Error("Could not check user verification");
-    }
-
-    // If the userId exists, a user has been created previously, based on
-    // the verified status, we will sign up or in
-    signUpUserIdRef.current = responseBody.userId;
-
-    if (responseBody.userEmailAddressVerified) {
-      return signUserIn(emailAddress, firstName, phoneNumber);
-    }
-
-    return signUserUp(
-      emailAddress,
-      firstName,
-      phoneNumber,
-      responseBody.userId,
+    // Clerk decides whether the address already has an account (sign-up
+    // refused → sign in). Our own API never answers that question.
+    return signUpOrSignIn(
+      () => signUserUp(emailAddress, firstName, phoneNumber),
+      () => signUserIn(emailAddress, firstName, phoneNumber)
     );
   }
 
   async function signUserUp(
     emailAddress: string,
     firstName: string,
-    phoneNumber: string,
-    // userId is needed because useState might not update quickly enough
-    userId: string | null,
+    phoneNumber: string
   ): Promise<AuthFlowResult> {
     const ready = await waitForClerkReady(
-      () => clerkRef.current.isSignUpLoaded && !!clerkRef.current.signUp,
+      () => clerkRef.current.isSignUpLoaded && !!clerkRef.current.signUp
     );
     const { signUp } = clerkRef.current;
     if (!ready || !signUp) {
@@ -294,30 +274,31 @@ export const Funnel = (props: FunnelProps) => {
         resource: signedUpUser,
       };
 
-      if (userId == null) {
-        await fetch("/api/dashboard/users", {
-          method: "POST",
-          body: JSON.stringify({
-            status: signedUpUser.status,
-            emailAddress: emailAddress,
-            firstName: firstName,
-            phoneNumber: phoneNumber,
-          }),
-        }).then(async (res) => {
-          const responseBody = await res.json();
-          signUpUserIdRef.current = responseBody.data._id;
-          console.log("Successfully sent user to db", res);
-        });
-      }
+      // Keep name and phone number for the account. The server creates the
+      // user only if the address has none yet, links it after the e-mail
+      // code and never answers with an id.
+      await fetch("/api/dashboard/users", {
+        method: "POST",
+        body: JSON.stringify({
+          emailAddress: emailAddress,
+          firstName: firstName,
+          phoneNumber: phoneNumber,
+        }),
+      }).then((res) => {
+        console.log("Successfully sent user to db", res);
+      });
 
       // Set verifying to true to display second form and capture the OTP code
       setVerifying(true);
 
       return "verifying";
     } catch (err) {
-      // See https://clerk.com/docs/custom-flows/error-handling
+      // An address with an account is expected here: the caller signs in
+      // instead. See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
-      console.error("Error:", JSON.stringify(err, null, 2));
+      if (!isEmailTakenError(err)) {
+        console.error("Error:", JSON.stringify(err, null, 2));
+      }
       throw err;
     }
   }
@@ -325,10 +306,10 @@ export const Funnel = (props: FunnelProps) => {
   async function signUserIn(
     emailAddress: string,
     firstName: string,
-    phoneNumber: string,
+    phoneNumber: string
   ): Promise<AuthFlowResult> {
     const ready = await waitForClerkReady(
-      () => clerkRef.current.isSignInLoaded && !!clerkRef.current.signIn,
+      () => clerkRef.current.isSignInLoaded && !!clerkRef.current.signIn
     );
     const { signIn } = clerkRef.current;
     if (!ready || !signIn) {
@@ -344,7 +325,7 @@ export const Funnel = (props: FunnelProps) => {
 
       // Filter the returned array to find the 'email_code' entry
       const isEmailCodeFactor = (
-        factor: SignInFirstFactor,
+        factor: SignInFirstFactor
       ): factor is EmailCodeFactor => {
         return factor.strategy === "email_code";
       };
@@ -382,7 +363,7 @@ export const Funnel = (props: FunnelProps) => {
 
   /** Returns the error to show in the code dialog, or null on success. */
   async function handleVerification(
-    code: string,
+    code: string
   ): Promise<VerificationError | null> {
     const pendingVerification = pendingVerificationRef.current;
     if (!pendingVerification) return "generic";
@@ -393,12 +374,12 @@ export const Funnel = (props: FunnelProps) => {
     if (pendingVerification.type === "signIn") {
       return handleSignInVerification(
         pendingVerification.resource,
-        normalizedCode,
+        normalizedCode
       );
     }
     return handleSignUpVerification(
       pendingVerification.resource,
-      normalizedCode,
+      normalizedCode
     );
   }
 
@@ -427,7 +408,7 @@ export const Funnel = (props: FunnelProps) => {
 
   async function handleSignUpVerification(
     pendingSignUp: SignUpResource,
-    code: string,
+    code: string
   ): Promise<VerificationError | null> {
     const { setActiveSignUp } = clerkRef.current;
 
@@ -436,10 +417,8 @@ export const Funnel = (props: FunnelProps) => {
       const signUpAttempt = await pendingSignUp.attemptEmailAddressVerification(
         {
           code,
-        },
+        }
       );
-
-      // Use signUpAttempt.createdUserId to push the user id into db
 
       console.log("signUpAttempt", signUpAttempt);
 
@@ -448,19 +427,8 @@ export const Funnel = (props: FunnelProps) => {
       if (signUpAttempt.status === "complete") {
         await setActiveSignUp?.({ session: signUpAttempt.createdSessionId });
 
-        await fetch(`/api/dashboard/users/${signUpUserIdRef.current}`, {
-          method: "PUT",
-          body: JSON.stringify({
-            status: "complete",
-            verifications: {
-              emailAddress: true,
-            },
-            createdUserAuthId: signUpAttempt.createdUserId,
-          }),
-        }).then((res) => {
-          console.log("Successfully sent user to db", res);
-        });
-
+        // Nothing to send: the server links the user it created for this
+        // (now verified) address on the first dashboard request.
         pendingVerificationRef.current = null;
         router.push("/dashboard");
         return null;
@@ -480,7 +448,7 @@ export const Funnel = (props: FunnelProps) => {
 
   async function handleSignInVerification(
     pendingSignIn: SignInResource,
-    code: string,
+    code: string
   ): Promise<VerificationError | null> {
     const { setActiveSignIn } = clerkRef.current;
 
@@ -520,8 +488,8 @@ export const Funnel = (props: FunnelProps) => {
     setQuestionElements: Dispatch<SetStateAction<Record<string, any>>>,
     getNextQuestionKey: (
       questionKey: string,
-      formKey: string,
-    ) => { status: string },
+      formKey: string
+    ) => { status: string }
   ) => {
     console.log("submitFunnel", questionKey, questionElements);
 
@@ -530,7 +498,7 @@ export const Funnel = (props: FunnelProps) => {
     if (formStatus === "success") {
       const updateSubmitButtonMessage = (
         text: string,
-        type: "loading" | "success" | "error",
+        type: "loading" | "success" | "error"
       ) => {
         setQuestionElements((prev) => {
           const updatedElements = { ...prev };
@@ -542,14 +510,15 @@ export const Funnel = (props: FunnelProps) => {
 
       const getFormByUid = (uid: string) =>
         Object.values(questionElements[questionKey].form).find(
-          (form: any) => form.uid === uid,
+          (form: any) => form.uid === uid
         ) as any;
 
       /** Sets button to loading */
       updateSubmitButtonMessage(
         questionElements[questionKey].form[formKey].message.loadingMessage,
-        "loading",
+        "loading"
       );
+      setSubmitNotice(null);
       setSubmitProgressStage("saving");
 
       const body = {
@@ -566,12 +535,15 @@ export const Funnel = (props: FunnelProps) => {
                 .filter(
                   (key) =>
                     questionElements[questionKey].form[key].defaultVisible ==
-                    true,
+                    true
                 )
                 .map((formKey) => {
                   const form = question.form[formKey];
                   return {
-                    formTitle: form.selected?.questionTitle || form.title,
+                    formTitle:
+                      form.selected?.questionTitle ||
+                      form.title ||
+                      question.title,
                     formType: form.type,
                     selected:
                       form.type === "checkbox" ||
@@ -582,7 +554,8 @@ export const Funnel = (props: FunnelProps) => {
                           ? form.selected.selectedOptionsUid.map(
                               (optionKey: string) => {
                                 const option = form.options[optionKey];
-                                const values = form.selected.fields[optionKey] ?? {};
+                                const values =
+                                  form.selected.fields[optionKey] ?? {};
                                 const details = Object.keys(option.fields ?? {})
                                   .map((fieldKey: string) => {
                                     const field = option.fields[fieldKey];
@@ -590,7 +563,8 @@ export const Funnel = (props: FunnelProps) => {
                                     if (!raw) return null;
                                     let value: string;
                                     if (field.type === "choice") {
-                                      value = field.options?.[raw]?.title ?? raw;
+                                      value =
+                                        field.options?.[raw]?.title ?? raw;
                                     } else if (field.type === "split-range") {
                                       const end = Number(raw);
                                       value = `${field.endLabel} ${end}% / ${field.startLabel} ${100 - end}%`;
@@ -609,29 +583,37 @@ export const Funnel = (props: FunnelProps) => {
                                 return details.length > 0
                                   ? `${option.title} (${details.join(", ")})`
                                   : option.title;
-                              },
+                              }
                             )
                           : form.type === "range"
-                          ? `${form.selected.selectedValue} ${form.options.unit.value}`
-                          : form.type === "text" ||
-                              form.type === "number" ||
-                              form.type === "email" ||
-                              form.type === "tel" ||
-                              form.type === "textarea"
-                            ? form.selected.inputValue
-                            : form.type === "file-upload" ||
-                                form.type === "llm-file-extraction"
-                              ? form.selected.selectedFiles.map(
-                                  (file: { downloadUrl: string }) =>
-                                    file.downloadUrl,
-                                )
-                              : form.type === "calendly"
-                                ? `event: ${form.selected.scheduledEvent.event.uri}, invitee: ${form.selected.scheduledEvent.invitee.uri}`
-                                : form.type === "montage-datepicker"
-                                  ? form.selected?.montageStartDate
-                                    ? `Wunschtermin: ${form.selected.montageStartDate} (voraussichtlich ${form.selected.montageWorkingDays ?? "?"} Arbeitstage, bis ${form.selected.montageEndDate ?? "?"})`
-                                    : "Kein Wunschtermin gewählt"
-                                  : "N/A",
+                            ? `${form.selected.selectedValue} ${form.options.unit.value}`
+                            : form.type === "text" ||
+                                form.type === "number" ||
+                                form.type === "email" ||
+                                form.type === "tel" ||
+                                form.type === "textarea"
+                              ? form.selected.inputValue
+                              : form.type === "file-upload" ||
+                                  form.type === "llm-file-extraction"
+                                ? form.selected.selectedFiles.map(
+                                    (file: { downloadUrl: string }) =>
+                                      file.downloadUrl
+                                  )
+                                : form.type === "calendly"
+                                  ? `event: ${form.selected.scheduledEvent.event.uri}, invitee: ${form.selected.scheduledEvent.invitee.uri}`
+                                  : form.type === "montage-datepicker"
+                                    ? form.selected?.montageStartDate
+                                      ? `Wunschtermin: ${form.selected.montageStartDate} (voraussichtlich ${form.selected.montageWorkingDays ?? "?"} Arbeitstage, bis ${form.selected.montageEndDate ?? "?"})${
+                                          describeMontageAssignments(
+                                            form.selected
+                                          )
+                                            ? ` – Montageteams: ${describeMontageAssignments(form.selected)}`
+                                            : ""
+                                        }`
+                                      : "Kein Wunschtermin gewählt"
+                                    : form.type === "pv-configurator"
+                                      ? planText(form.selected?.pvPlan)
+                                      : "N/A",
                   };
                 }),
             };
@@ -720,15 +702,12 @@ export const Funnel = (props: FunnelProps) => {
           body: JSON.stringify({
             data: questionElements,
             emailAddress: body.to,
-            status: {
-              code: "waiting-for-approval",
-              message: "Anfrage eingegangen, warten auf Genehmigung",
-              color: "LimeGreen",
-            },
           }),
         });
 
         if (!res.ok) {
+          const reason = await serverMessage(res);
+          if (reason) throw new VisitorError(reason);
           throw new Error(`Submit could not be saved (${res.status})`);
         }
 
@@ -744,17 +723,21 @@ export const Funnel = (props: FunnelProps) => {
         // Confirm-on-submit for the Montagekalender picker: if the customer chose
         // a Wunschtermin, book it now that the Submit (inquiry) exists. Best-effort
         // — a conflict/failure never blocks the funnel submission.
-        const montageStartDate = getMontageStartDate(questionElements);
-        if (montageStartDate) {
+        const montageChoice = getMontageChoice(questionElements);
+        if (montageChoice) {
           try {
             const bookRes = await fetch("/api/funnel/montage/book", {
               method: "POST",
-              body: JSON.stringify({ submitId, startDate: montageStartDate }),
+              body: JSON.stringify({
+                submitId,
+                startDate: montageChoice.startDate,
+                teamId: montageChoice.teamId,
+              }),
             });
             if (!bookRes.ok) {
               console.warn(
                 "Montage booking could not be confirmed",
-                bookRes.status,
+                bookRes.status
               );
             }
           } catch (bookErr) {
@@ -773,8 +756,10 @@ export const Funnel = (props: FunnelProps) => {
           console.log("Successfully sent EMail", emailResponse);
 
           if (!emailResponse.ok) {
+            const reason = await serverMessage(emailResponse);
+            if (reason) throw new VisitorError(reason);
             throw new Error(
-              `Confirmation email could not be sent (${emailResponse.status})`,
+              `Confirmation email could not be sent (${emailResponse.status})`
             );
           }
         };
@@ -789,46 +774,59 @@ export const Funnel = (props: FunnelProps) => {
             updateSubmitButtonMessage(
               questionElements[questionKey].form[formKey].message
                 .successMessage,
-              "success",
+              "success"
             );
           })
           .catch((error) => {
             console.error("Error sending the E-Mail", error);
+            const reason = error instanceof VisitorError ? error.message : null;
+            setSubmitNotice(reason);
             updateSubmitButtonMessage(
-              questionElements[questionKey].form[formKey].message.errorMessage,
-              "error",
+              reason ??
+                questionElements[questionKey].form[formKey].message
+                  .errorMessage,
+              "error"
             );
             throw error;
           })
           .finally(() => {
             setSubmitProgressStage((currentStage) =>
-              currentStage === "sendingEmail"
-                ? "preparingAccess"
-                : currentStage,
+              currentStage === "sendingEmail" ? "preparingAccess" : currentStage
             );
           });
 
-        const authPromise = userAuthHandler(body.to, firstName, phoneNumber);
+        const authPromise = settleWithin(
+          userAuthHandler(body.to, firstName, phoneNumber),
+          ACCESS_TIMEOUT_MS,
+          () =>
+            (document.getElementById("clerk-captcha")?.offsetHeight ?? 0) > 0
+        );
         const [emailResult, authResult] = await Promise.allSettled([
           emailPromise,
           authPromise,
         ]);
 
+        // The Anfrage is stored. If only the login did not work, the visitor
+        // must not read that sending failed, or they send it twice; they can
+        // log in later from the confirmation mail.
+        const access =
+          authResult.status === "fulfilled" ? authResult.value : null;
         if (authResult.status === "rejected") {
-          throw authResult.reason;
+          console.error("Dashboard access", authResult.reason);
         }
 
-        if (authResult.value === "redirecting") {
+        if (access === "redirecting") {
           setSubmitProgressStage("redirecting");
           return;
         }
 
-        if (authResult.value === "verifying") {
+        if (access === "verifying") {
           setSubmitProgressStage("idle");
           return;
         }
 
         if (emailResult.status === "rejected") {
+          setSubmitNotice((notice) => notice ?? submitProgressT("savedOnly"));
           setSubmitProgressStage("error");
           return;
         }
@@ -838,9 +836,12 @@ export const Funnel = (props: FunnelProps) => {
         window.setTimeout(() => router.push(`/${locale}/danke`), 1500);
       } catch (error) {
         console.error("Error submitting funnel", error);
+        const reason = error instanceof VisitorError ? error.message : null;
+        setSubmitNotice(reason);
         updateSubmitButtonMessage(
-          questionElements[questionKey].form[formKey].message.errorMessage,
-          "error",
+          reason ??
+            questionElements[questionKey].form[formKey].message.errorMessage,
+          "error"
         );
         setSubmitProgressStage("error");
       }
@@ -851,7 +852,6 @@ export const Funnel = (props: FunnelProps) => {
     <>
       <DefaultFunnel
         questionElementsRaw={messages.LandingPage.ContactUs.Funnel.questions}
-        STORAGE_ZONE_ACCESS_KEY={STORAGE_ZONE_ACCESS_KEY}
         config={{
           submitFunnel: submitFunnel,
           auth: {
@@ -875,6 +875,7 @@ export const Funnel = (props: FunnelProps) => {
       />
       <SubmitProgressOverlay
         stage={submitProgressStage}
+        notice={submitNotice}
         t={submitProgressT}
         onClose={() => setSubmitProgressStage("idle")}
       />
@@ -884,10 +885,12 @@ export const Funnel = (props: FunnelProps) => {
 
 function SubmitProgressOverlay({
   stage,
+  notice,
   t,
   onClose,
 }: {
   stage: SubmitProgressStage;
+  notice: string | null;
   t: any;
   onClose: () => void;
 }) {
@@ -981,11 +984,13 @@ function SubmitProgressOverlay({
                   isError ? "text-red-700" : "text-slate-950"
                 }`}
               >
-                {t(`${stage}.label`)}
+                {isError && notice ? notice : t(`${stage}.label`)}
               </p>
-              <p className="mt-1 text-sm text-slate-600">
-                {t(`${stage}.description`)}
-              </p>
+              {!(isError && notice) && (
+                <p className="mt-1 text-sm text-slate-600">
+                  {t(`${stage}.description`)}
+                </p>
+              )}
             </div>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-4">

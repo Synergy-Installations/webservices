@@ -1,7 +1,9 @@
 import { NextRequest } from "next/server";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
+import { parseCapabilities } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import { requireUser } from "../../_auth";
 import { requireMontageAdmin, json } from "../_auth";
+import { companyRoute } from "../../_company";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -10,7 +12,7 @@ function str(value: unknown, max: number): string {
 }
 
 /** Admin: list applications (default: pending first, newest first). */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireMontageAdmin(req);
   if ("error" in gate) return gate.error;
 
@@ -27,7 +29,7 @@ export async function GET(req: NextRequest) {
 }
 
 /** Any logged-in user: apply to be registered as a Montageteam. */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
@@ -56,6 +58,16 @@ export async function POST(req: NextRequest) {
   if (memberCount !== undefined && (memberCount < 1 || memberCount > 100)) {
     return json({ success: false, error: "MISSING_FIELDS" }, 400);
   }
+  // What the team can install (funnel "Komponenten" option uids).
+  let capabilities: string[];
+  try {
+    capabilities = parseCapabilities(body?.capabilities);
+  } catch {
+    return json({ success: false, error: "MISSING_CAPABILITIES" }, 400);
+  }
+  if (capabilities.length === 0) {
+    return json({ success: false, error: "MISSING_CAPABILITIES" }, 400);
+  }
 
   try {
     const application = await MontageTeamApplication.create({
@@ -67,6 +79,7 @@ export async function POST(req: NextRequest) {
       phone,
       memberCount,
       note: note || undefined,
+      capabilities,
     });
     return json({ success: true, data: application }, 201);
   } catch (error: any) {
@@ -79,3 +92,6 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost);

@@ -1,3 +1,5 @@
+import { withoutCompany } from "../../../lib/company";
+
 /**
  * llms.txt – kurze Firmenbeschreibung für KI-Suchen (ChatGPT, Claude,
  * Perplexity …). Erreichbar unter https://synergie.cc/llms.txt
@@ -56,6 +58,7 @@ SYNERGIE arbeitet als Montage- und Projektpartner für Fachbetriebe: Ihr Kunde b
 - [Leistungen](https://synergie.cc/at-AT/leistungen): alle Leistungen im Detail, Projektfotos, Partner
 - [Referenzen](https://synergie.cc/at-AT/referenzen): Projektfotos, Partner und Kundenstimmen
 - [PV Montage buchen](https://synergie.cc/at-AT/contact-us-funnel): Projektunterlagen hochladen und Angebot anfragen
+- [PV-Konfigurator](https://synergie.cc/at-AT/pv-konfigurator): Photovoltaikanlage selbst planen, mit Ertrag, Ersparnis und unverbindlichem Richtwert für den Preis
 - [Über uns](https://synergie.cc/at-AT/about-us): Firma und Geschäftsführer
 - [Afrika](https://synergie.cc/at-AT/afrika): gemeinnütziger Verein Synergie Entwicklungs Arbeit (Projekte und Spendenkonto in Sambia) und – getrennt davon – das Unternehmen MaMwaRi Circular Farming Limited
 - [Kontakt](https://synergie.cc/at-AT/kontakt)
@@ -64,8 +67,10 @@ SYNERGIE arbeitet als Montage- und Projektpartner für Fachbetriebe: Ihr Kunde b
 
 export const dynamic = "force-static";
 
-export function GET() {
+function handleGet() {
   return new Response(TEXT, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }
+
+export const GET = withoutCompany("fixedText", handleGet);

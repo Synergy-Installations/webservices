@@ -175,6 +175,9 @@ importers:
       date-holidays:
         specifier: ^3.32.0
         version: 3.32.0
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       immer:
         specifier: ^10.0.3
         version: 10.1.1
@@ -199,6 +202,9 @@ importers:
       react-redux:
         specifier: ^9.2.0
         version: 9.2.0(@types/react@18.3.20)(react@18.3.1)(redux@5.0.1)
+      stripe:
+        specifier: ^23.4.0
+        version: 23.4.0(@types/node@20.17.32)
     devDependencies:
       '@com.synergy/frontend-shared-typescript-config':
         specifier: workspace:*
@@ -372,18 +378,12 @@ importers:
       next-intl:
         specifier: ^3.26.0
         version: 3.26.5(next@14.2.28)(react@18.3.1)
-      next-yandex-metrica:
-        specifier: ^1.1.2
-        version: 1.1.2(next@14.2.28)(react@18.3.1)
       react:
         specifier: ^18.2.0
         version: 18.3.1
       react-big-calendar:
         specifier: ^1.20.0
         version: 1.20.0(react-dom@18.3.1)(react@18.3.1)
-      react-calendly:
-        specifier: ^4.3.1
-        version: 4.3.1(react-dom@18.3.1)(react@18.3.1)
       react-dom-confetti:
         specifier: ^0.2.0
         version: 0.2.0(react@18.3.1)
@@ -8072,6 +8072,7 @@ packages:
   /eslint@9.39.4:
     resolution: {integrity: sha512-XoMjdBOwe/esVgEvLmNsD3IRHkm7fbKIUGvrleloJXUZgDHig2IPWNniv+GwjyJXzuNqVjlr5+4yVUZjycJwfQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
     peerDependencies:
       jiti: '*'
@@ -8391,6 +8392,10 @@ packages:
     dependencies:
       picomatch: 4.0.4
     dev: true
+
+  /fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+    dev: false
 
   /figures@3.2.0:
     resolution: {integrity: sha512-yaduQFRKLXYOGgEn6AZau90j3ggSOyiqXU0F9JZfeXYhNa+Jk4X+s45A2zg5jns87GAFa34BBm2kXw4XpNcbdg==}
@@ -10517,16 +10522,6 @@ packages:
       use-intl: 3.26.5(react@18.3.1)
     dev: false
 
-  /next-yandex-metrica@1.1.2(next@14.2.28)(react@18.3.1):
-    resolution: {integrity: sha512-gHlf3qTFY1PMyk/hqLwKKGkIs5XUa+ALQQb2xcTLR9PKxoD35O5eCzR34LRwgCtdMyHunQ1VSyn33E1l9AOWDA==}
-    peerDependencies:
-      next: '>=11.0.0'
-      react: '>=17.0.0'
-    dependencies:
-      next: 14.2.28(@opentelemetry/api@1.9.0)(react-dom@18.3.1)(react@18.3.1)
-      react: 18.3.1
-    dev: false
-
   /next@14.2.28(@opentelemetry/api@1.9.0)(react-dom@18.3.1)(react@18.3.1):
     resolution: {integrity: sha512-QLEIP/kYXynIxtcKB6vNjtWLVs3Y4Sb+EClTC/CSVzdLD1gIuItccpu/n1lhmduffI32iPGEK2cLLxxt28qgYA==}
     engines: {node: '>=18.17.0'}
@@ -11669,17 +11664,6 @@ packages:
       uncontrollable: 7.2.1(react@18.3.1)
     dev: false
 
-  /react-calendly@4.3.1(react-dom@18.3.1)(react@18.3.1):
-    resolution: {integrity: sha512-poyUH3NOUOlsotr8ho5WzbsbPuRAppaY+Jvu+C/PkwTP6WT807pNFI8+HrbbuRknXZbd75zpzysOJQvcu3P8Pg==}
-    engines: {node: '>=8', npm: '>=5'}
-    peerDependencies:
-      react: '>=16.8.0'
-      react-dom: '>=16.8.0'
-    dependencies:
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-    dev: false
-
   /react-dom-confetti@0.2.0(react@18.3.1):
     resolution: {integrity: sha512-+XRTi+WlCrcRN2dTjdEopOaPFtS7hpaHRRQ0sHiVRGqpchKz4QVh3i+6eLEEpNHYpN2VgPmhjvJ/vnjmUYhlIQ==}
     peerDependencies:
@@ -12723,6 +12707,18 @@ packages:
     resolution: {integrity: sha512-6fPc+R4ihwqP6N/aIv2f1gMH8lOVtWQHoqC4yK6oSDVVocumAsfCqjkXnqiYMhmMwS/mEHLp7Vehlt3ql6lEig==}
     engines: {node: '>=8'}
     dev: true
+
+  /stripe@23.4.0(@types/node@20.17.32):
+    resolution: {integrity: sha512-9TCSxe0M1pQheiq1CwF0at7AOLZn3FWQma5KOk3k239jNZRMbknTsMeNPQO2xCxXEzDAoYn9LNznScfroZq91A==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@types/node': '>=20'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
+    dependencies:
+      '@types/node': 20.17.32
+    dev: false
 
   /styled-jsx@5.1.1(react@18.3.1):
     resolution: {integrity: sha512-pW7uC1l4mBZ8ugbiZrcIsiIvVx1UmTfw7UkC3Um2tmfUq9Bhk8IiyEIPl6F8agHgjzku6j0xQEZbfA5uSgSaCw==}

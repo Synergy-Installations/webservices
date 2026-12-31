@@ -13,6 +13,9 @@ type PageKey =
   | "ueberUns"
   | "kontakt"
   | "montageBuchen"
+  | "pvKonfigurator"
+  | "energieberater"
+  | "preise"
   | "impressum"
   | "datenschutz"
   | "nutzungsbedingungen";
@@ -200,6 +203,42 @@ const PAGES: Record<
         "Book your PV installation online: upload project documents, check the details, send – reply within 24 hours. Material, planning, installation and project management from a single source.",
     },
   },
+  pvKonfigurator: {
+    de: {
+      title: "PV-Konfigurator: Photovoltaikanlage planen",
+      description:
+        "Photovoltaikanlage online planen: Strombedarf angeben, Dach auf dem Luftbild einzeichnen, Ertrag, Ersparnis und Richtwert für den Preis ansehen. Für Haus, Betrieb und Landwirtschaft in ganz Österreich.",
+    },
+    en: {
+      title: "PV configurator: plan your photovoltaic system",
+      description:
+        "Plan your photovoltaic system online: enter your power use, draw your roof on the aerial photo, see yield, savings and a guide price. For homes, businesses and farms throughout Austria.",
+    },
+  },
+  energieberater: {
+    de: {
+      title: "Energieberater: Was passt zu Ihrem Haus?",
+      description:
+        "Wärmepumpe, Stromspeicher, Sanierung oder dynamischer Stromtarif: ein paar Fragen beantworten und eine erste ehrliche Einschätzung mit Quellen ansehen. Ohne Anmeldung, für Häuser in ganz Österreich.",
+    },
+    en: {
+      title: "Energy adviser: what suits your home?",
+      description:
+        "Heat pump, battery storage, renovation or dynamic electricity tariff: answer a few questions and see a first honest estimate with its sources. No account needed, for homes throughout Austria.",
+    },
+  },
+  preise: {
+    de: {
+      title: "Preise für das Dashboard",
+      description:
+        "Pakete und Preise für Montagefirmen und ihre Kunden: Anfragen, Termine, Angebote und Baustellen an einem Ort. Monatlich oder jährlich, mit Vergleich.",
+    },
+    en: {
+      title: "Prices of the dashboard",
+      description:
+        "Plans and prices for installation companies and their customers: requests, appointments, offers and sites in one place. Monthly or yearly, with a comparison.",
+    },
+  },
   impressum: {
     de: {
       title: "Impressum",
@@ -270,7 +309,7 @@ export const siteMetadata = (locale?: string): Metadata => {
 export const pageMetadata = (
   key: PageKey,
   locale: string | undefined,
-  canonical: string,
+  canonical: string
 ): Metadata => {
   const p = PAGES[key][langOf(locale)];
   // Echte Adresse mit Sprachkürzel (ohne Umleitung) + Verknüpfung DE/EN,

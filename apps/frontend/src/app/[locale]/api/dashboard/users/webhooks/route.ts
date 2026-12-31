@@ -4,8 +4,28 @@ import { NextRequest } from "next/server";
 import { Webhook } from "svix";
 import { headers } from "next/headers";
 import { WebhookEvent } from "@clerk/nextjs/server";
+import { forgetAccount } from "../../_accountDeletion";
+import { organizationGone, settleAccount } from "../../_companySignIn";
+import { linkMemberEntries } from "../../_memberAccounts";
+import { withoutCompany } from "../../../../../../lib/company";
 
-export async function POST(req: Request) {
+/**
+ * An account through the connection of a company, or one that was taken away
+ * there. Directory Sync only sends this for somebody new.
+ */
+const hasCompanyAccount = (user: object): boolean => {
+  const { enterprise_accounts, saml_accounts } = user as {
+    enterprise_accounts?: unknown[];
+    saml_accounts?: unknown[];
+  };
+  return (
+    !!enterprise_accounts?.length ||
+    !!saml_accounts?.length ||
+    "deprovisioned" in user
+  );
+};
+
+async function handlePost(req: Request) {
   try {
     // You can find this in the Clerk Dashboard -> Webhooks -> choose the webhook
     const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SIGNING_SECRET;
@@ -82,10 +102,18 @@ export async function POST(req: Request) {
           { $set: { createdUserAuthId: evt.data.id } },
           { new: true, sort: { createdAt: -1 } }
         );
+        // Memberships stored with the Mongo user id (invitations) get the
+        // Clerk id too.
+        if (user) {
+          await linkMemberEntries(
+            String(user._id),
+            evt.data.id,
+            primary.email_address
+          );
+        }
       }
 
       if (user) {
-        console.log("User already exists, updating user...");
         // User already exists (got created using user.update?) which means the verification status of the req user might be outdated
         user = await User.findOneAndUpdate(
           { createdUserAuthId: evt.data.id },
@@ -116,7 +144,6 @@ export async function POST(req: Request) {
           { new: true }
         );
       } else {
-        console.log("User does not exist, creating new user...");
         user = await User.create({
           status:
             evt.data.email_addresses[0].verification?.status === "verified"
@@ -138,6 +165,7 @@ export async function POST(req: Request) {
         console.error("User not found");
         return new Response("User not created", { status: 404 });
       }
+      if (hasCompanyAccount(evt.data)) await settleAccount(evt.data.id);
     } else if (eventType === "user.updated") {
       // Handle user updated event
       const user = await User.findOneAndUpdate(
@@ -150,7 +178,11 @@ export async function POST(req: Request) {
           firstName: evt.data.first_name,
           lastName: evt.data.last_name,
           emailAddress: evt.data.email_addresses[0]?.email_address,
-          phoneNumber: evt.data.phone_numbers[0]?.phone_number,
+          // Only if the login has one: otherwise the person typed it in
+          // „Persönliche Einstellungen“.
+          ...(evt.data.phone_numbers[0]?.phone_number
+            ? { phoneNumber: evt.data.phone_numbers[0].phone_number }
+            : {}),
           verifications: {
             emailAddress:
               evt.data.email_addresses[0].verification?.status === "verified" ||
@@ -164,18 +196,24 @@ export async function POST(req: Request) {
         console.error("User not found");
         return new Response("User not found", { status: 404 });
       }
+      if (hasCompanyAccount(evt.data)) await settleAccount(evt.data.id);
     } else if (eventType === "user.deleted") {
-      // Handle user deleted event
-      const user = await User.findOneAndDelete({
-        createdUserAuthId: evt.data.id,
-      });
-      if (!user) {
-        console.error("User not found");
-        return new Response("User not found", { status: 404 });
-      }
+      // Handle user deleted event. Nobody is fine as well: whoever deletes
+      // their own account is gone here before Clerk says so.
+      if (evt.data.id) await forgetAccount(evt.data.id);
+    } else if (
+      eventType === "organizationMembership.created" ||
+      eventType === "organizationMembership.updated" ||
+      eventType === "organizationMembership.deleted"
+    ) {
+      // „Anmelden mit dem Firmenkonto“: looks up how it is now, so the
+      // message may come twice or late.
+      const accountId = evt.data.public_user_data?.user_id;
+      if (accountId) await settleAccount(accountId);
+    } else if (eventType === "organization.deleted") {
+      if (evt.data.id) await organizationGone(evt.data.id);
     } else {
       // Handle other events
-      console.log("Unhandled event type:", eventType);
       return new Response("Webhook received - Unhandled event type", {
         status: 400,
       });
@@ -187,6 +225,8 @@ export async function POST(req: Request) {
     return new Response("Error verifying webhook", { status: 400 });
   }
 }
+
+export const POST = withoutCompany("webhook", handlePost);
 
 // export async function GET(req: NextRequest) {
 //   await dbConnect();

@@ -8,7 +8,9 @@ import {
   normalizeToPdf,
   pdfPageCount,
 } from "../shared/converter/converter";
-import { downloadFromBunny } from "../storage/bunny";
+import { runAsCompany } from "../platform/companyContext";
+import { OPERATOR_ID } from "../platform/tenant";
+import { readStoredFile } from "../storage/storedFiles";
 import {
   MAX_PDF_BYTES,
   MAX_PDF_PAGES,
@@ -37,6 +39,8 @@ export type SkippedExtractionPart = {
 };
 
 export type ExtractPayload = {
+  /** Whose questionnaire it is; missing: the operator. */
+  companyId?: string;
   funnelSessionId: string;
   documents?: ExtractDocumentPayload[];
   bunnyPath?: string;
@@ -137,7 +141,9 @@ export const extractFromDocument = task({
     const downloadedDocuments = await Promise.all(
       payloadDocuments.map(async (document) => {
         const { bytes: rawBytes, contentType: serverContentType } =
-          await downloadFromBunny(document.bunnyPath);
+          await runAsCompany(payload.companyId ?? OPERATOR_ID, () =>
+            readStoredFile(document.bunnyPath)
+          );
         const contentType =
           normalizeInputContentType(serverContentType, document.filename) ??
           normalizeInputContentType(document.contentType, document.filename) ??
@@ -154,7 +160,7 @@ export const extractFromDocument = task({
           documentHash,
           sourceKind: "uploaded-document" as const,
         };
-      }),
+      })
     );
 
     metadata.set(
@@ -162,14 +168,14 @@ export const extractFromDocument = task({
       downloadedDocuments.map((document) => ({
         filename: document.filename,
         hash: document.documentHash,
-      })) as any,
+      })) as any
     );
     metadata.set(
       "uploadedContentTypes",
       downloadedDocuments.map((document) => ({
         filename: document.filename,
         contentType: document.contentType,
-      })) as any,
+      })) as any
     );
     metadata.set("step", "expand_email");
 
@@ -181,7 +187,7 @@ export const extractFromDocument = task({
         hash: document.documentHash,
         sourceKind: document.sourceKind,
         parentFilename: document.parentFilename,
-      })) as any,
+      })) as any
     );
     metadata.set(
       "contentTypes",
@@ -190,7 +196,7 @@ export const extractFromDocument = task({
         contentType: document.contentType,
         sourceKind: document.sourceKind,
         parentFilename: document.parentFilename,
-      })) as any,
+      })) as any
     );
     metadata.set("step", "normalize");
 
@@ -209,11 +215,11 @@ export const extractFromDocument = task({
 
     const pageCount = pdfDocuments.reduce(
       (total, document) => total + document.pageCount,
-      0,
+      0
     );
     if (pageCount > MAX_PDF_PAGES) {
       throw new Error(
-        `PDF bundle has ${pageCount} pages; max is ${MAX_PDF_PAGES}.`,
+        `PDF bundle has ${pageCount} pages; max is ${MAX_PDF_PAGES}.`
       );
     }
 
@@ -226,7 +232,7 @@ export const extractFromDocument = task({
               pdfDocuments
                 .map((document) => document.documentHash)
                 .sort()
-                .join("|"),
+                .join("|")
             )
             .digest("hex");
 
@@ -238,7 +244,7 @@ export const extractFromDocument = task({
       (document) => ({
         pdfBytes: document.pdf,
         filename: document.filename,
-      }),
+      })
     );
     const primary =
       extractionDocuments.length === 1
@@ -263,7 +269,7 @@ export const extractFromDocument = task({
 
     const documentText = (
       await Promise.all(
-        pdfDocuments.map((document) => extractTextFromPdf(document.pdf)),
+        pdfDocuments.map((document) => extractTextFromPdf(document.pdf))
       )
     ).join("\n\n");
     metadata.set("step", "score");
@@ -315,7 +321,7 @@ export const extractFromDocument = task({
 });
 
 function normalizePayloadDocuments(
-  payload: ExtractPayload,
+  payload: ExtractPayload
 ): ExtractDocumentPayload[] {
   if (payload.documents?.length) {
     return payload.documents;
@@ -335,7 +341,7 @@ function normalizePayloadDocuments(
 }
 
 async function expandEmailContainers(
-  documents: ExtractionInputDocument[],
+  documents: ExtractionInputDocument[]
 ): Promise<{
   documents: ExtractionInputDocument[];
   skippedParts: SkippedExtractionPart[];
@@ -359,7 +365,7 @@ async function expandEmailContainers(
 }
 
 async function normalizeDocumentsToPdfs(
-  documents: ExtractionInputDocument[],
+  documents: ExtractionInputDocument[]
 ): Promise<{
   documents: PdfExtractionInputDocument[];
   skippedParts: SkippedExtractionPart[];
@@ -421,18 +427,18 @@ function isEmailDocument(document: {
 }): boolean {
   const contentType = normalizeInputContentType(
     document.contentType,
-    document.filename,
+    document.filename
   );
 
   return Boolean(contentType && isEmailInputContentType(contentType));
 }
 
 async function parseEmailDocument(
-  document: ExtractionInputDocument,
+  document: ExtractionInputDocument
 ): Promise<ParsedEmail> {
   const contentType = normalizeInputContentType(
     document.contentType,
-    document.filename,
+    document.filename
   );
 
   try {
@@ -443,13 +449,13 @@ async function parseEmailDocument(
     return parseEmlEmail(document);
   } catch (error) {
     throw new Error(
-      `Could not parse email ${document.filename}: ${errorMessage(error)}`,
+      `Could not parse email ${document.filename}: ${errorMessage(error)}`
     );
   }
 }
 
 async function parseEmlEmail(
-  document: ExtractionInputDocument,
+  document: ExtractionInputDocument
 ): Promise<ParsedEmail> {
   const parsed = await simpleParser(document.rawBytes);
   const htmlText =
@@ -464,7 +470,7 @@ async function parseEmlEmail(
     date: parsed.date?.toISOString(),
     bodyText,
     attachments: parsed.attachments.map((attachment, index) =>
-      normalizeEmlAttachment(attachment, index),
+      normalizeEmlAttachment(attachment, index)
     ),
     skippedParts: [],
   };
@@ -536,7 +542,7 @@ function parseMsgEmail(document: ExtractionInputDocument): ParsedEmail {
 
 function buildEmailExpansionDocuments(
   parent: ExtractionInputDocument,
-  parsed: ParsedEmail,
+  parsed: ParsedEmail
 ): {
   documents: ExtractionInputDocument[];
   skippedParts: SkippedExtractionPart[];
@@ -549,7 +555,7 @@ function buildEmailExpansionDocuments(
     const originalFilename = attachmentFilename(attachment, index);
     const normalizedContentType = normalizeInputContentType(
       attachment.contentType,
-      originalFilename,
+      originalFilename
     );
     const summary: EmailAttachmentSummary = {
       originalFilename,
@@ -616,7 +622,7 @@ function buildEmailExpansionDocuments(
       parent.filename,
       originalFilename,
       index,
-      normalizedContentType,
+      normalizedContentType
     );
     summary.generatedFilename = generatedFilename;
     summary.contentType = normalizedContentType;
@@ -638,7 +644,7 @@ function buildEmailExpansionDocuments(
   const bodyText = buildEmailBodyText(
     parent.filename,
     parsed,
-    attachmentSummaries,
+    attachmentSummaries
   );
   const bodyBytes = Buffer.from(bodyText, "utf8");
 
@@ -663,7 +669,7 @@ function buildEmailExpansionDocuments(
 function buildEmailBodyText(
   parentFilename: string,
   parsed: ParsedEmail,
-  attachmentSummaries: EmailAttachmentSummary[],
+  attachmentSummaries: EmailAttachmentSummary[]
 ): string {
   const attachments =
     attachmentSummaries.length > 0
@@ -705,7 +711,7 @@ function buildEmailBodyText(
 
 function normalizeEmlAttachment(
   attachment: Attachment,
-  index: number,
+  index: number
 ): ParsedEmailAttachment {
   const bytes = Buffer.isBuffer(attachment.content)
     ? attachment.content
@@ -721,7 +727,7 @@ function normalizeEmlAttachment(
 }
 
 function formatMailparserAddress(
-  address: AddressObject | AddressObject[] | undefined,
+  address: AddressObject | AddressObject[] | undefined
 ): string | undefined {
   const addresses = Array.isArray(address) ? address : address ? [address] : [];
   const text = addresses
@@ -744,15 +750,15 @@ function formatMsgSender(data: FieldsData): string | undefined {
 
 function formatMsgRecipients(
   recipients: FieldsData[] | undefined,
-  type: "to" | "cc" | "bcc",
+  type: "to" | "cc" | "bcc"
 ): string | undefined {
   const text = (recipients ?? [])
     .filter((recipient) => recipient.recipType === type)
     .map((recipient) =>
       formatNameAndEmail(
         recipient.name,
-        recipient.smtpAddress ?? recipient.email,
-      ),
+        recipient.smtpAddress ?? recipient.email
+      )
     )
     .filter((entry): entry is string => Boolean(entry))
     .join(", ");
@@ -762,7 +768,7 @@ function formatMsgRecipients(
 
 function formatNameAndEmail(
   name: string | undefined,
-  email: string | undefined,
+  email: string | undefined
 ): string | undefined {
   const cleanName = name?.trim();
   const cleanEmail = email?.trim();
@@ -785,7 +791,7 @@ function msgAttachmentFilename(attachment: FieldsData, index: number): string {
 
 function attachmentFilename(
   attachment: ParsedEmailAttachment,
-  index: number,
+  index: number
 ): string {
   const filename =
     attachment.filename?.trim() ||
@@ -798,7 +804,7 @@ function emailAttachmentDocumentFilename(
   parentFilename: string,
   originalFilename: string,
   index: number,
-  contentType: string,
+  contentType: string
 ): string {
   const safeName = safeFilename(originalFilename);
   const filename = `${parentFilename}__attachment-${String(index + 1).padStart(2, "0")}-${safeName}`;
@@ -817,7 +823,7 @@ function safeFilename(filename: string): string {
 
 function ensureFilenameExtension(
   filename: string,
-  contentType?: string,
+  contentType?: string
 ): string {
   if (/\.[a-z0-9]+$/i.test(filename)) {
     return filename;
@@ -885,7 +891,7 @@ function htmlToText(html: string): string {
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/<\/(p|div|li|tr|h[1-6])>/gi, "\n")
       .replace(/<[^>]+>/g, " ")
-      .replace(/[ \t]+/g, " "),
+      .replace(/[ \t]+/g, " ")
   );
 }
 
@@ -907,7 +913,7 @@ function decodeBytes(bytes: Uint8Array | undefined): string {
 function bufferToArrayBuffer(buffer: Buffer): ArrayBuffer {
   return buffer.buffer.slice(
     buffer.byteOffset,
-    buffer.byteOffset + buffer.byteLength,
+    buffer.byteOffset + buffer.byteLength
   ) as ArrayBuffer;
 }
 

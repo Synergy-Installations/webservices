@@ -21,11 +21,11 @@
       },
       "functionality": {
         "title": "Funktional",
-        "description": "Ermöglichen erweiterte Funktionen wie die Online-Terminbuchung über Calendly."
+        "description": "Ermöglichen erweiterte Funktionen der Website. Derzeit setzen wir dafür keine Dienste ein."
       },
       "measurement": {
         "title": "Statistik & Analyse",
-        "description": "Helfen uns zu verstehen, wie die Website genutzt wird – über Google Analytics, den Google Tag Manager und Yandex Metrica."
+        "description": "Helfen uns zu verstehen, wie die Website genutzt wird – über Google Analytics und den Google Tag Manager."
       },
       "experience": {
         "title": "Erlebnis",
@@ -4036,7 +4036,7 @@
             "region": "",
             "hostname": "storage.bunnycdn.com",
             "storageZoneName": "synergy-webservices-assets",
-            "maxFileSize": 500000000,
+            "maxFileSize": 104857600,
             "allowedTypes": [],
             "pullHostName": "https://synergy-webservices-assets.b-cdn.net"
           }
@@ -4201,7 +4201,7 @@
             },
             "sendingEmail": {
               "label": "Bestätigung wird gesendet",
-              "description": "Wir senden Ihnen die Zusammenfassung Ihrer Anfrage per E-Mail."
+              "description": "Wir senden Ihnen eine Bestätigung per E-Mail."
             },
             "preparingAccess": {
               "label": "Zugang wird vorbereitet",
@@ -4225,6 +4225,7 @@
               "preparingAccess": "Zugang",
               "redirecting": "Weiterleitung"
             },
+            "savedOnly": "Ihre Anfrage ist gespeichert, Sie müssen nichts noch einmal senden. Nur die Bestätigung per E-Mail konnten wir gerade nicht schicken.",
             "closeButton": "Schließen"
           },
           "aiPrefill": {
@@ -4406,6 +4407,31 @@
               }
             }
           },
+          "project-pv-plan": {
+            "title": "Planen Sie Ihre Photovoltaikanlage",
+            "description": "Strombedarf angeben, Dach einzeichnen, Ergebnis ansehen. Ihre Planung füllt die passenden Fragen gleich mit aus.",
+            "version": "0.1.0",
+            "defaultVisible": "true",
+            "form": {
+              "project-pv-plan-configurator": {
+                "order": "1",
+                "type": "pv-configurator",
+                "required": "false",
+                "defaultVisible": "true",
+                "title": "",
+                "description": "",
+                "span": "2",
+                "message": {
+                  "text": "",
+                  "type": "info",
+                  "successMessage": "Danke für Ihre Planung",
+                  "requiredMessage": "Diese Eingabe ist verpflichtend",
+                  "checkPreviousFormsMessage": "Bitte beheben Sie alle Fehler in den vorherigen Formularen"
+                },
+                "options": {}
+              }
+            }
+          },
           "interested-standort": {
             "title": "Montagestandort",
             "description": "",
@@ -4505,7 +4531,7 @@
                 "type": "range",
                 "required": "true",
                 "defaultVisible": "true",
-                "title": "Neigung Montageuntergund",
+                "title": "Neigung Montageuntergrund",
                 "description": "(Dach, Hang)",
                 "localStorage": "false",
                 "span": "2",
@@ -5272,7 +5298,7 @@
             }
           },
           "interested-anlagenleistung": {
-            "title": "Analagenleistung",
+            "title": "Anlagenleistung",
             "description": "",
             "version": "0.1.0",
             "defaultVisible": "true",
@@ -5429,6 +5455,7 @@
               "interested-products-schnittstelle": {
                 "order": "1",
                 "type": "card-popup",
+                "montageCapability": "dienstleistungen",
                 "multiple": "false",
                 "required": "true",
                 "defaultVisible": "true",
@@ -5578,6 +5605,7 @@
               "interested-products-komponenten-cards": {
                 "order": "1",
                 "type": "card-popup",
+                "montageCapability": "komponenten",
                 "multiple": "true",
                 "required": "false",
                 "defaultVisible": "true",
@@ -6445,38 +6473,6 @@
                   "rows": "2"
                 }
               },
-              "submit-form-calendly": {
-                "order": "1",
-                "type": "calendly",
-                "required": "false",
-                "defaultVisible": "false",
-                "title": "",
-                "description": "",
-                "span": "2",
-                "message": {
-                  "text": "Buchen Sie nur dann einen Termin, wenn Sie Datum und Uhrzeit bereits kennen",
-                  "type": "info",
-                  "successMessage": "Danke für Ihre Eingabe",
-                  "requiredMessage": "Diese Eingabe ist verpflichtend",
-                  "checkPreviousFormsMessage": "Bitte beheben Sie alle Fehler in den vorherigen Formularen"
-                },
-                "options": {
-                  "embed": {
-                    "url": "https://calendly.com/office-synergiemontagen/pv-montage"
-                  },
-                  "prefill": {
-                    "email": {
-                      "formKey": "submit-form-email"
-                    },
-                    "name": {
-                      "formKey": "submit-form-name"
-                    },
-                    "phone": {
-                      "formKey": "submit-form-telephone"
-                    }
-                  }
-                }
-              },
               "submit-form-button": {
                 "order": "1",
                 "type": "submit-button",
@@ -6503,6 +6499,883 @@
           }
         }
       }
+    },
+    "PvConfigurator": {
+      "Page": {
+        "eyebrow": "PV-Konfigurator",
+        "title": "Photovoltaik mit Handschlag­qualität",
+        "description": "Strombedarf angeben, Dach einzeichnen, Ergebnis ansehen: So wissen Sie in wenigen Minuten, was eine Photovoltaikanlage bei Ihnen bringt und was sie ungefähr kostet."
+      },
+      "steps": {
+        "building": "Gebäude",
+        "consumption": "Strombedarf",
+        "roof": "Dach",
+        "result": "Ergebnis",
+        "contact": "Anfrage"
+      },
+      "nav": {
+        "label": "Schritte im PV-Konfigurator",
+        "progress": "Schritt {step} von {count}",
+        "back": "Zurück",
+        "next": "Weiter",
+        "toContact": "Angebot anfordern",
+        "apply": "In die Anfrage übernehmen",
+        "restart": "Neu beginnen"
+      },
+      "units": {
+        "kwh": "{value} kWh",
+        "kwp": "{value} kWp",
+        "m2": "{value} m²",
+        "metres": "{value} m",
+        "cent": "{value} ct/kWh",
+        "degrees": "{value}°"
+      },
+      "building": {
+        "title": "Wo soll der Strom entstehen?",
+        "intro": "Daraus schätzen wir Ihren Strombedarf. Im nächsten Schritt können Sie ihn anpassen.",
+        "situation": "Gebäude",
+        "missing": "Bitte wählen Sie zuerst das Gebäude aus.",
+        "postalCode": "Postleitzahl",
+        "postalCodeHint": "Freiwillig. Damit startet das Luftbild gleich in Ihrer Nähe (nur Österreich).",
+        "country": "Land",
+        "postalCodeOnly": "Freiwillig.",
+        "postalCodeRegion": "Daran sehen wir, ob wir bei Ihnen arbeiten.",
+        "outside": "In dieser Gegend arbeiten wir derzeit nicht. Sie können trotzdem weiterplanen und uns fragen."
+      },
+      "situations": {
+        "house": {
+          "title": "Einfamilien­haus",
+          "text": "auch Doppel- und Reihenhaus"
+        },
+        "apartment": {
+          "title": "Wohnung",
+          "text": "Balkon oder Terrasse"
+        },
+        "property": {
+          "title": "Mehrparteien­haus",
+          "text": "Wohnanlage, Hausverwaltung"
+        },
+        "business": {
+          "title": "Betrieb",
+          "text": "Gewerbe, Halle, Büro"
+        },
+        "farm": {
+          "title": "Landwirt­schaft",
+          "text": "Stall, Scheune, Freifläche"
+        },
+        "other": {
+          "title": "Anderes Gebäude",
+          "text": "Verein, Gemeinde, Carport"
+        }
+      },
+      "consumption": {
+        "title": "Wie viel Strom brauchen Sie?",
+        "intro": "Eine grobe Angabe reicht. Sie können jederzeit zurück und etwas ändern.",
+        "heating": "Heizen Sie mit Strom?",
+        "heatedArea": "Beheizte Fläche",
+        "heatDemand": "Heizwärmebedarf",
+        "heatDemandUnit": "kWh/m² im Jahr",
+        "heatDemandHint": "Steht im Energieausweis (HWB). Wenn Sie den Wert nicht kennen, wählen Sie den Zustand des Gebäudes.",
+        "heatingKwh": "Stromverbrauch der Heizung im Jahr",
+        "eCar": "Fahren Sie ein Elektroauto?",
+        "eCarKm": "Gefahrene Kilometer im Jahr",
+        "total": "Stromverbrauch im Jahr",
+        "totalHint": "Den bisherigen Verbrauch finden Sie auf der Stromrechnung. Zählen Sie Geplantes dazu.",
+        "estimate": "Unsere Schätzung: {value}",
+        "estimateParts": "Unsere Schätzung: {value} ({parts})",
+        "useEstimate": "Schätzung übernehmen",
+        "household": "Grundverbrauch {value}",
+        "heatingPart": "Heizung {value}",
+        "eCarPart": "Elektroauto {value}"
+      },
+      "heatings": {
+        "none": {
+          "title": "Nein",
+          "text": "Gas, Öl, Holz, Fernwärme"
+        },
+        "heatPump": {
+          "title": "Wärmepumpe",
+          "text": "ist schon da"
+        },
+        "heatPumpPlanned": {
+          "title": "Wärmepumpe",
+          "text": "ist geplant"
+        },
+        "electric": {
+          "title": "Elektro­heizung",
+          "text": "Infrarot, Nachtspeicher"
+        }
+      },
+      "heatDemands": {
+        "passive": "Passivhaus",
+        "lowEnergy": "Niedrigenergiehaus",
+        "new": "Neubau",
+        "renovated": "Saniert",
+        "unrenovated": "Nicht saniert"
+      },
+      "eCars": {
+        "no": "Nein",
+        "yes": "Ja",
+        "planned": "Ist geplant"
+      },
+      "roof": {
+        "title": "Wo kommen die Module hin?",
+        "intro": "Zeichnen Sie die Fläche auf dem Luftbild ein oder geben Sie die Größe selbst an. Jede Dachseite ist eine eigene Fläche.",
+        "area": "Fläche {number}",
+        "add": "Weitere Fläche anlegen",
+        "edit": "Fläche {number} bearbeiten",
+        "close": "Fläche {number} schließen",
+        "remove": "Fläche {number} löschen",
+        "active": "Mitrechnen",
+        "noSize": "Größe fehlt noch",
+        "crossed": "Linien überkreuzen sich",
+        "crossing": "Bei einer Fläche überkreuzen sich die Linien. Schieben Sie die Ecken bitte zurecht, damit die Größe stimmt.",
+        "missing": "Bitte geben Sie an, wie groß die Fläche ist.",
+        "allOff": "Bitte rechnen Sie mindestens eine Fläche mit.",
+        "mount": "Was für eine Fläche ist das?",
+        "covering": "Womit ist das Dach gedeckt?",
+        "size": "Wie groß ist die Fläche?",
+        "ways": {
+          "draw": "Auf dem Luftbild zeichnen",
+          "area": "Quadratmeter eingeben",
+          "modules": "Module zählen"
+        },
+        "areaM2": "Nutzbare Fläche",
+        "areaHint": "Ohne Dachfenster, Kamin und Randstreifen.",
+        "moduleCount": "Anzahl der Module",
+        "moduleWp": "Leistung je Modul",
+        "fits": "Hier passen rund {kwp} drauf.",
+        "direction": "Wohin schauen die Module?",
+        "degrees": "Genauer Winkel",
+        "turnAround": "Dach schaut zur anderen Seite",
+        "tilt": "Wie steil ist die Fläche?",
+        "tiltLabel": "Neigung",
+        "offMonths": "Monate ohne Ertrag",
+        "offMonthsHint": "Zum Beispiel, wenn im Winter Schnee auf den Modulen liegt.",
+        "introNoMap": "Geben Sie an, wie groß die Fläche ist. Jede Dachseite ist eine eigene Fläche.",
+        "noMap": "Das Luftbild gibt es nur für Österreich. Geben Sie die Maße bitte selbst ein.",
+        "module": "Welche Module möchten Sie?",
+        "moduleText": "{value} Watt je Modul",
+        "withModule": "Gerechnet mit {name}, {value} Watt je Modul."
+      },
+      "mounts": {
+        "pitched": "Schrägdach",
+        "flat": "Flachdach",
+        "facade": "Fassade",
+        "ground": "Freifläche",
+        "balcony": "Balkon"
+      },
+      "coverings": {
+        "tiles": "Ziegel",
+        "trapezoid": "Trapezblech",
+        "seam": "Blechfalz",
+        "corrugated": "Welleternit",
+        "slate": "Eternitschindel",
+        "bitumen": "Bitumen"
+      },
+      "directions": {
+        "south": "Süden",
+        "southWest": "Südwesten",
+        "west": "Westen",
+        "northWest": "Nordwesten",
+        "north": "Norden",
+        "northEast": "Nordosten",
+        "east": "Osten",
+        "southEast": "Südosten"
+      },
+      "directionsShort": {
+        "south": "S",
+        "southWest": "SW",
+        "west": "W",
+        "northWest": "NW",
+        "north": "N",
+        "northEast": "NO",
+        "east": "O",
+        "southEast": "SO"
+      },
+      "map": {
+        "label": "Luftbild zum Einzeichnen der Fläche",
+        "notice": "Das Luftbild kommt von basemap.at, dem Kartendienst der österreichischen Verwaltung. Beim Öffnen werden Ihre IP-Adresse und der gezeigte Ausschnitt dorthin übertragen.",
+        "open": "Luftbild öffnen",
+        "postalCode": "Postleitzahl",
+        "show": "Anzeigen",
+        "unknownPostalCode": "Diese Postleitzahl kennen wir nicht.",
+        "locate": "Mein Standort",
+        "locateError": "Ihr Standort ist nicht verfügbar. Geben Sie bitte die Postleitzahl ein.",
+        "outside": "Das Luftbild gibt es nur für Österreich. Geben Sie die Quadratmeter bitte selbst ein.",
+        "zoomIn": "Vergrößern",
+        "zoomOut": "Verkleinern",
+        "streets": "Straßennamen",
+        "find": "Suchen Sie Ihr Dach: Bild verschieben und mit + vergrößern.",
+        "draw": "Tippen Sie der Reihe nach auf die Ecken der Dachfläche.",
+        "close": "Weiter zur nächsten Ecke. Zum Abschluss auf „Fertig“ tippen.",
+        "drawn": "Passt die Fläche? Sie können die Ecken noch verschieben.",
+        "crossing": "Die Linien überkreuzen sich. Schieben Sie die Ecken bitte zurecht.",
+        "undo": "Letzte Ecke zurück",
+        "finish": "Fertig",
+        "redraw": "Neu zeichnen",
+        "unavailable": "Das Luftbild ist gerade nicht erreichbar. Geben Sie die Quadratmeter bitte selbst ein.",
+        "source": "Datenquelle: basemap.at"
+      },
+      "result": {
+        "title": "Das bringt Ihre Anlage",
+        "intro": "Verändern Sie Leistung und Speicher. Die Zahlen ändern sich sofort mit.",
+        "system": "Ihre Anlage",
+        "power": "Leistung",
+        "storage": "Speicher",
+        "suggestion": "Unser Vorschlag passt zu Ihrem Verbrauch und Ihrem Dach.",
+        "useSuggestion": "Zurück zum Vorschlag",
+        "autarky": "Unabhängigkeit vom Netz",
+        "autarkyText": "So viel Ihres Stroms kommt von der eigenen Anlage.",
+        "ownUse": "Eigenverbrauch",
+        "ownUseText": "So viel Ihres Solarstroms nutzen Sie selbst.",
+        "production": "Ertrag",
+        "consumption": "Verbrauch",
+        "bought": "Zukauf aus dem Netz",
+        "sold": "Verkauf ins Netz",
+        "perYear": "kWh im Jahr",
+        "noStorage": "Ohne Speicher",
+        "extras": "Was sollen wir noch für Sie machen?"
+      },
+      "months": {
+        "title": "Ertrag und Verbrauch übers Jahr",
+        "unit": "kWh je Monat",
+        "production": "Ertrag",
+        "consumption": "Verbrauch",
+        "month": "Monat",
+        "table": "Als Tabelle",
+        "chart": "Als Grafik"
+      },
+      "costs": {
+        "title": "Stromkosten mit und ohne Anlage",
+        "first": "Im ersten Jahr",
+        "years": "In {years} Jahren",
+        "without": "Ohne Anlage",
+        "with": "Mit Anlage",
+        "credit": "{value} Gutschrift",
+        "saved": "{value} weniger",
+        "assumptions": "Womit sollen wir rechnen?",
+        "purchase": "Strompreis heute",
+        "feedIn": "Einspeisevergütung",
+        "rise": "Teuerung beim Strompreis",
+        "risePerYear": "{value} % im Jahr",
+        "basis": "{name}: {source}, Stand {date}",
+        "basisAssumed": "{name}: {source}, Stand {date} (Annahme)"
+      },
+      "price": {
+        "title": "Was die Anlage ungefähr kostet",
+        "customer": "Sie fragen an als",
+        "private": "Privatperson",
+        "company": "Firma",
+        "withVat": "inklusive 20 % Umsatzsteuer",
+        "withoutVat": "ohne Umsatzsteuer",
+        "system": "Wechselrichter und Speicher",
+        "range": "{from} bis {to}",
+        "note": "Unverbindlicher Richtwert, kein Kostenvoranschlag. Den genauen Preis nennen wir Ihnen im persönlichen Angebot.",
+        "stand": "Preisstand {date}",
+        "payback": "Bezahlt sich nach etwa {from} bis {to} Jahren",
+        "paybackSame": "Bezahlt sich nach etwa {years} Jahren",
+        "paybackFrom": "Bezahlt sich frühestens nach {from} Jahren",
+        "paybackLate": "Bezahlt sich nicht innerhalb von {years} Jahren",
+        "subsidy": "Förderung, mit der Sie rechnen",
+        "subsidyHint": "Freiwillig. Förderungen ändern sich laufend. Im Angebot prüfen wir, welche für Sie infrage kommt.",
+        "loading": "Richtwert wird berechnet …",
+        "personal": "Preis im persönlichen Angebot",
+        "reasons": {
+          "noPrices": "Schicken Sie uns Ihre Planung. Wir nennen Ihnen den Preis im Angebot.",
+          "size": "Anlagen dieser Größe planen wir persönlich mit Ihnen.",
+          "roof": "Bei Fassade und Balkon hängt der Preis stark vom Gebäude ab.",
+          "noArea": "Geben Sie zuerst an, wie groß die Fläche ist.",
+          "error": "Der Richtwert ist gerade nicht abrufbar. Wir nennen Ihnen den Preis im Angebot.",
+          "hidden": "Schicken Sie uns Ihre Planung. Wir nennen Ihnen den Preis im Angebot.",
+          "region": "In Ihrer Gegend nennen wir Preise nur auf Anfrage."
+        },
+        "withVatOf": "inklusive {percent} % Umsatzsteuer",
+        "without": "Noch nicht im Preis enthalten: {names}."
+      },
+      "method": {
+        "title": "So rechnen wir",
+        "items": [
+          "Ertrag: 1.100 kWh je kWp im Jahr bei Südausrichtung und 30° Neigung. Andere Richtungen bringen weniger.",
+          "Platz: 0,23 kWp je m². Gezeichnete Flächen sind von oben gemessen.",
+          "Wärmepumpe: Aus 1 kWh Strom werden 3,5 kWh Wärme. Elektroauto: 20 kWh je 100 km.",
+          "Speicher: 90 % der Größe sind nutzbar. Module verlieren 0,5 % Leistung im Jahr.",
+          "Nicht eingerechnet sind Schatten, Wartung, Finanzierung und Steuern auf verkauften Strom.",
+          "Alle Werte sind Schätzungen. Im Angebot rechnen wir mit Ihrem echten Dach."
+        ],
+        "yield": "Ertrag: {value} kWh je kWp im Jahr bei Südausrichtung und 30° Neigung. Andere Richtungen bringen weniger.",
+        "ownUse": "Eigenverbrauch: {value} % des Ertrags, als feste Zahl angenommen."
+      },
+      "contact": {
+        "title": "Angebot anfordern",
+        "intro": "Wir sehen uns Ihre Planung persönlich an und melden uns bei Ihnen. Die Anfrage ist unverbindlich.",
+        "name": "Name oder Firma",
+        "email": "E-Mail",
+        "phone": "Telefon",
+        "address": "Adresse der Anlage",
+        "addressPlaceholder": "Straße, Hausnummer und Ort",
+        "message": "Was sollen wir noch wissen?",
+        "messageHint": "Fotos vom Dach und vom Zählerkasten können Sie uns danach per E-Mail schicken.",
+        "optional": "freiwillig",
+        "consent": "Ich stimme zu, dass SYNERGIE meine Angaben zur Bearbeitung meiner Anfrage speichert und mich dazu kontaktiert. Das kann ich jederzeit widerrufen. Mehr dazu in der <link>Datenschutzerklärung</link>.",
+        "send": "Anfrage senden",
+        "sending": "Wird gesendet …",
+        "errors": {
+          "name": "Bitte geben Sie Ihren Namen an.",
+          "email": "Bitte geben Sie eine gültige E-Mail-Adresse an.",
+          "phone": "Bitte geben Sie Ihre Telefonnummer an.",
+          "consent": "Bitte stimmen Sie zu, damit wir Ihre Anfrage bearbeiten dürfen.",
+          "send": "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie an office@synergie.cc."
+        }
+      },
+      "summary": {
+        "title": "Ihre Planung",
+        "empty": "Hier sehen Sie Ihre Angaben auf einen Blick.",
+        "labels": {
+          "building": "Gebäude",
+          "consumption": "Strombedarf",
+          "area": "Fläche {number}",
+          "system": "Anlage",
+          "production": "Ertrag",
+          "autarky": "Unabhängigkeit vom Netz",
+          "ownUse": "Eigenverbrauch",
+          "module": "Module",
+          "extras": "Zusätzlich gewünscht"
+        },
+        "perYear": "{value} im Jahr",
+        "including": "davon {parts}",
+        "heatings": {
+          "heatPump": "Wärmepumpe",
+          "heatPumpPlanned": "geplante Wärmepumpe",
+          "electric": "Elektroheizung"
+        },
+        "eCars": {
+          "yes": "Elektroauto",
+          "planned": "geplantes Elektroauto"
+        },
+        "withStorage": "{kwp} mit {storage} Speicher",
+        "withoutStorage": "{kwp} ohne Speicher",
+        "modules": "{count} Module mit {power} Wp",
+        "tilt": "{degrees}° Neigung",
+        "offMonths": "ohne Ertrag: {months}",
+        "inactive": "nicht eingerechnet"
+      },
+      "embedded": {
+        "open": "PV-Konfigurator öffnen",
+        "change": "Planung ändern",
+        "remove": "Planung entfernen",
+        "close": "PV-Konfigurator schließen",
+        "none": "Keine PV-Planung"
+      },
+      "mail": {
+        "subject": "Ihre PV-Anfrage bei SYNERGIE",
+        "greetingPlain": "Guten Tag,",
+        "thanks": "danke für Ihre Anfrage. Wir sehen uns Ihre Planung persönlich an und melden uns bei Ihnen.",
+        "price": "Richtwert",
+        "photos": "Fotos vom Dach und vom Zählerkasten helfen uns beim Angebot. Antworten Sie einfach auf diese E-Mail.",
+        "account": "Sie können Ihre Anfrage auch online ansehen. Melden Sie sich dafür mit dieser E-Mail-Adresse an.",
+        "accountLink": "Anfrage ansehen",
+        "regards": "Freundliche Grüße",
+        "team": "Ihr SYNERGIE-Team"
+      }
+    },
+    "Adviser": {
+      "Page": {
+        "eyebrow": "Energieberater",
+        "title": "Was passt zu Ihrem Haus?",
+        "description": "Ein paar Fragen, eine erste ehrliche Einschätzung. Ohne Anmeldung, und Ihre Kontaktdaten brauchen wir erst, wenn Sie etwas von uns möchten."
+      },
+      "nav": {
+        "label": "Energieberater",
+        "progress": "Schritt {step} von {count}",
+        "back": "Zurück",
+        "next": "Weiter",
+        "toPv": "Zum PV-Konfigurator",
+        "display": "Anzeige",
+        "short": "Kurz",
+        "details": "Alle Details",
+        "restart": "Meine Eingaben löschen",
+        "restartAsk": "Wirklich alles löschen?",
+        "restartYes": "Ja, löschen",
+        "restartNo": "Nein"
+      },
+      "start": {
+        "title": "Was beschäftigt Sie?",
+        "topic": "Ihr Thema",
+        "building": "Gebäude",
+        "buildingQuestion": "Um welches Gebäude geht es?",
+        "missing": "Bitte wählen Sie ein Thema und ein Gebäude."
+      },
+      "topics": {
+        "costs": {
+          "title": "Stromkosten senken",
+          "text": "Die Stromrechnung ist zu hoch."
+        },
+        "heating": {
+          "title": "Heizung erneuern",
+          "text": "Die Heizung ist alt oder teuer."
+        },
+        "power": {
+          "title": "Eigenen Strom erzeugen",
+          "text": "Strom vom eigenen Dach."
+        },
+        "storage": {
+          "title": "Speicher nachrüsten",
+          "text": "Photovoltaik ist schon da."
+        },
+        "renovation": {
+          "title": "Haus sanieren",
+          "text": "Dach, Wände oder Fenster sind alt."
+        },
+        "unsure": {
+          "title": "Weiß ich nicht",
+          "text": "Wir finden es gemeinsam heraus."
+        }
+      },
+      "buildings": {
+        "house": "Einfamilienhaus",
+        "row": "Reihen- oder Doppelhaus",
+        "apartments": "Wohnung oder Mehrparteienhaus",
+        "business": "Betrieb oder etwas anderes"
+      },
+      "products": {
+        "heat-pump": "Wärmepumpe",
+        "storage": "Stromspeicher",
+        "renovation": "Sanierung",
+        "tariff": "Dynamischer Stromtarif"
+      },
+      "path": {
+        "costs": {
+          "title": "Womit möchten Sie beginnen?",
+          "why": "Es gibt mehrere Wege zu niedrigeren Stromkosten. Wir sehen uns einen nach dem anderen an."
+        },
+        "unsure": {
+          "title": "Was stört Sie am meisten?",
+          "why": "So finden wir das Thema, das Ihnen am meisten bringt."
+        },
+        "missing": "Bitte wählen Sie eine Antwort."
+      },
+      "goals": {
+        "costs": {
+          "tariff": {
+            "title": "Strom dann nutzen, wenn er günstig ist",
+            "text": "Stromtarif, der sich nach der Börse richtet."
+          },
+          "storage": {
+            "title": "Mehr vom eigenen Sonnenstrom nutzen",
+            "text": "Speicher für eine Photovoltaikanlage, die schon da ist."
+          },
+          "pv": {
+            "title": "Eigenen Strom erzeugen",
+            "text": "Photovoltaikanlage planen."
+          }
+        },
+        "unsure": {
+          "heat-pump": {
+            "title": "Die Heizung ist alt oder teuer",
+            "text": "Wir sehen uns eine Wärmepumpe an."
+          },
+          "tariff": {
+            "title": "Die Stromrechnung ist hoch",
+            "text": "Wir sehen uns den Stromtarif an."
+          },
+          "renovation": {
+            "title": "Es ist kalt oder zieht",
+            "text": "Wir sehen uns die Dämmung an."
+          }
+        }
+      },
+      "contactInstead": {
+        "title": "Das sehen wir uns gemeinsam an",
+        "text": "Schreiben Sie uns kurz, worum es geht. Wir melden uns bei Ihnen.",
+        "link": "Zur Kontaktseite"
+      },
+      "why": "Warum fragen wir das?",
+      "unsure": "Weiß ich nicht",
+      "questions": {
+        "nothing": "Nichts davon",
+        "missing": "Bitte antworten Sie oder wählen Sie „Weiß ich nicht“.",
+        "outside": "Bitte geben Sie eine Zahl von {min} bis {max} ein.",
+        "special": {
+          "title": "Gibt es am Haus eine Besonderheit?",
+          "short": "Besonderheiten",
+          "why": "Für solche Häuser stimmen allgemeine Richtwerte nicht. Dann sehen wir uns das gemeinsam an.",
+          "options": {
+            "none": "Nein, nichts Besonderes",
+            "monument": "Es steht unter Denkmalschutz",
+            "damage": "Es gibt Schäden, oder die Statik ist unklar"
+          }
+        },
+        "constructionYear": {
+          "title": "Wann wurde das Haus gebaut?",
+          "short": "Baujahr",
+          "why": "Häuser aus derselben Zeit sind ähnlich gebaut und verlieren ähnlich viel Wärme.",
+          "hint": "Ungefähr reicht."
+        },
+        "livingArea": {
+          "title": "Wie groß ist die Wohnfläche?",
+          "short": "Wohnfläche",
+          "why": "Je größer die beheizte Fläche, desto mehr Wärme braucht das Haus.",
+          "hint": "Ungefähr reicht."
+        },
+        "heating": {
+          "title": "Womit heizen Sie heute?",
+          "short": "Heizung heute",
+          "why": "Damit vergleichen wir die Heizkosten von heute mit denen einer Wärmepumpe.",
+          "options": {
+            "gas": "Gas",
+            "oil": "Heizöl",
+            "other": "Etwas anderes"
+          }
+        },
+        "otherHeating": {
+          "title": "Womit genau?",
+          "short": "Genauer",
+          "why": "Jeder Brennstoff hat einen anderen Preis und enthält verschieden viel Energie.",
+          "options": {
+            "wood": "Pellets",
+            "electric": "Strom",
+            "district": "Fernwärme"
+          }
+        },
+        "fuelUse": {
+          "title": "Wie viel verbrauchen Sie zum Heizen im Jahr?",
+          "short": "Verbrauch zum Heizen",
+          "why": "Ihr Verbrauch ist die beste Grundlage. Er zeigt, wie viel Wärme das Haus wirklich braucht.",
+          "hint": {
+            "gas": "Steht in kWh auf der Jahresabrechnung.",
+            "oil": "So viele Liter tanken Sie im Schnitt pro Jahr.",
+            "wood": "Eine Tonne sind 1.000 kg.",
+            "electric": "Nur der Strom für die Heizung.",
+            "district": "Steht in kWh auf der Jahresabrechnung."
+          }
+        },
+        "insulation": {
+          "title": "Ist das Haus gedämmt?",
+          "short": "Dämmung",
+          "why": "Davon hängt ab, wie viel Wärme verloren geht.",
+          "options": {
+            "none": "Nein, so wie es gebaut wurde",
+            "partly": "Teilweise, zum Beispiel Dach oder Fenster",
+            "full": "Ja, Dach, Wände und Fenster"
+          }
+        },
+        "emission": {
+          "title": "Wie kommt die Wärme in die Räume?",
+          "short": "Wärme im Raum",
+          "why": "Eine Fußbodenheizung braucht weniger heißes Wasser. Die Wärmepumpe kommt dann mit weniger Strom aus.",
+          "options": {
+            "floor": "Fußboden- oder Wandheizung",
+            "radiators": "Heizkörper, oder beides"
+          }
+        },
+        "pvKwp": {
+          "title": "Wie groß ist Ihre Photovoltaikanlage?",
+          "short": "Photovoltaikanlage",
+          "why": "Der Speicher muss zur Anlage passen. Ist er zu groß, wird er selten voll.",
+          "hint": "Steht in kWp auf dem Angebot oder der Rechnung."
+        },
+        "pvAge": {
+          "title": "Wie alt ist die Anlage?",
+          "short": "Alter der Anlage",
+          "why": "Ältere Anlagen liefern etwas weniger Strom. Und ihr Wechselrichter passt nicht immer zu einem neuen Speicher.",
+          "options": {
+            "new": "Unter 5 Jahre",
+            "middle": "5 bis 12 Jahre",
+            "old": "Über 12 Jahre"
+          }
+        },
+        "powerUse": {
+          "title": "Wie viel Strom verbrauchen Sie im Jahr?",
+          "short": "Stromverbrauch",
+          "why": "Davon hängt ab, wie viel Strom Sie speichern oder verschieben können.",
+          "hint": "Steht in kWh auf der Stromrechnung. Den Zähler müssen Sie nicht ablesen."
+        },
+        "daytime": {
+          "title": "Ist untertags jemand zu Hause?",
+          "short": "Untertags zu Hause",
+          "why": "Wer untertags da ist, verbraucht mehr Sonnenstrom sofort. Ein Speicher bringt dann etwas weniger.",
+          "options": {
+            "home": "Meistens",
+            "mixed": "Unterschiedlich",
+            "away": "Selten"
+          }
+        },
+        "goal": {
+          "title": "Was ist Ihnen am wichtigsten?",
+          "short": "Ziel",
+          "why": "Danach richtet sich, womit Sie am besten beginnen.",
+          "options": {
+            "costs": "Heizkosten senken",
+            "comfort": "Angenehmer wohnen",
+            "heating": "Das Haus auf eine neue Heizung vorbereiten"
+          }
+        },
+        "done": {
+          "title": "Was ist schon gemacht?",
+          "short": "Schon gemacht",
+          "why": "Was erledigt ist, lassen wir aus. Sie können mehreres wählen.",
+          "options": {
+            "roof": "Dach oder oberste Decke gedämmt",
+            "walls": "Außenwände gedämmt",
+            "windows": "Fenster getauscht"
+          }
+        },
+        "shiftable": {
+          "title": "Was können Sie in günstige Stunden verschieben?",
+          "short": "Lässt sich verschieben",
+          "why": "Nur was Sie verschieben, bringt mit so einem Tarif einen Vorteil.",
+          "options": {
+            "big": "E-Auto, Wärmepumpe oder Warmwasser",
+            "appliances": "Waschmaschine, Geschirrspüler, Trockner",
+            "little": "Fast nichts"
+          }
+        },
+        "smartMeter": {
+          "title": "Haben Sie einen Smart Meter?",
+          "short": "Smart Meter",
+          "why": "Das ist der neue digitale Stromzähler. Ohne ihn kann nicht nach Stunden abgerechnet werden.",
+          "options": {
+            "yes": "Ja",
+            "no": "Nein"
+          }
+        }
+      },
+      "without": {
+        "heating": "Weiß ich nicht. Der Vergleich mit heute fehlt dann.",
+        "otherHeating": "Weiß ich nicht. Der Vergleich mit heute fehlt dann.",
+        "fuelUse": "Weiß ich nicht. Wir schätzen ihn aus Baujahr, Größe und Dämmung.",
+        "insulation": "Weiß ich nicht. Wir rechnen von nicht gedämmt bis teilweise gedämmt.",
+        "smartMeter": "Weiß ich nicht. Ihr Netzbetreiber sagt es Ihnen."
+      },
+      "assumedValue": "Weiß ich nicht. Wir rechnen mit: {value}",
+      "assumption": "Annahme von SYNERGIE, Stand {day}",
+      "source": "Quelle: {source}. Stand {day}",
+      "range": "{from} bis {to}",
+      "units": {
+        "m2": "m²",
+        "kwp": "kWp",
+        "kw": "kW",
+        "kwh": "kWh",
+        "kwhYear": "kWh im Jahr",
+        "litresYear": "Liter im Jahr",
+        "kgYear": "kg im Jahr",
+        "percent": "%"
+      },
+      "result": {
+        "title": "Ihre erste Einschätzung",
+        "estimate": "Einschätzung",
+        "noGuarantee": "Das ist eine erste Einschätzung aus Richtwerten, kein Angebot und keine Zusage.",
+        "togetherTitle": "Das sehen wir uns gemeinsam an",
+        "basis": "Worauf beruht das?",
+        "understood": "Das haben wir verstanden",
+        "assumed": "Annahme",
+        "change": "Ändern",
+        "changeLabel": "Ändern: {question}",
+        "goodToKnow": "Gut zu wissen",
+        "next": "Nächster Schritt",
+        "nextText": "Wir prüfen die Zahlen für Ihr Haus und melden uns persönlich. Die Anfrage ist unverbindlich.",
+        "toContact": "Anfrage senden"
+      },
+      "verdict": {
+        "heat-pump": {
+          "good": "Eine Wärmepumpe kann Ihre Heizkosten senken.",
+          "open": "Ob eine Wärmepumpe die Heizkosten senkt, hängt von Ihrem Haus ab.",
+          "unlikely": "Die Heizkosten werden mit einer Wärmepumpe derzeit kaum sinken."
+        },
+        "storage": {
+          "good": "Ein Speicher kann zu Ihrer Anlage passen.",
+          "open": "Ob ein Speicher passt, hängt von Ihrer Anlage ab.",
+          "unlikely": "Ein Speicher bringt Ihnen derzeit wenig."
+        },
+        "renovation": {
+          "good": "Eine Sanierung kann viel Heizenergie sparen.",
+          "open": "Ob eine Sanierung viel spart, hängt vom Zustand des Hauses ab.",
+          "unlikely": "Ihr Haus ist vermutlich schon gut gedämmt."
+        },
+        "tariff": {
+          "good": "Ein dynamischer Tarif kann sich für Sie auszahlen.",
+          "open": "Der Vorteil ist klein und nicht sicher.",
+          "unlikely": "Für Sie bringt ein dynamischer Tarif kaum etwas."
+        }
+      },
+      "together": {
+        "business": "Betriebe sind zu verschieden für allgemeine Richtwerte. Eine Zahl wäre hier nur geraten.",
+        "apartments": "In einem Mehrparteienhaus hängt die Heizung vom ganzen Gebäude ab. Eine Zahl für eine Wohnung wäre nur geraten.",
+        "monument": "Bei Denkmalschutz ist nicht alles erlaubt, und Richtwerte passen nicht. Eine Zahl wäre hier nur geraten.",
+        "damage": "Zuerst muss klar sein, was mit dem Gebäude los ist. Eine Zahl wäre hier nur geraten.",
+        "size": "Ihre Angaben liegen über dem, wofür unsere Richtwerte gelten. Hier rechnen wir lieber genau."
+      },
+      "figures": {
+        "heat": {
+          "title": "Wärme für das Haus",
+          "text": "So viel Wärme braucht Ihr Haus ungefähr. Warmwasser ist nur dabei, wenn es in Ihrem Verbrauch steckt."
+        },
+        "load": {
+          "title": "Größe der Wärmepumpe",
+          "text": "Grob geschätzt. Vor dem Kauf muss die Heizlast genau berechnet werden."
+        },
+        "heatPumpPower": {
+          "title": "Strom für die Wärmepumpe",
+          "text": "Die Wärme geteilt durch das, was die Wärmepumpe aus einer kWh Strom macht."
+        },
+        "costToday": {
+          "title": "Heizkosten heute",
+          "text": "Im Jahr, nur die Energie."
+        },
+        "costHeatPump": {
+          "title": "Heizkosten mit Wärmepumpe",
+          "text": "Im Jahr, nur der Strom."
+        },
+        "storageSize": {
+          "title": "Sinnvolle Größe",
+          "text": "So viel sollte der Speicher nutzbar speichern können."
+        },
+        "extraOwnUse": {
+          "title": "Mehr eigener Strom im Haus",
+          "text": "So viel Sonnenstrom verbrauchen Sie zusätzlich selbst, statt ihn einzuspeisen."
+        },
+        "storageBenefit": {
+          "title": "Ersparnis im Jahr",
+          "text": "Weniger gekaufter Strom, abzüglich dessen, was Sie nicht mehr einspeisen."
+        },
+        "wholeEnvelope": {
+          "title": "Weniger Heizenergie, wenn alles gemacht wird",
+          "text": "Vergleich eines Hauses dieser Bauzeit vor und nach einer Sanierung von Dach, Wänden, Fenstern und Keller."
+        },
+        "tariffAdvantage": {
+          "title": "Vorteil im Jahr",
+          "text": "Ein Minus heißt: Der Tarif kostet mehr, als er bringt."
+        },
+        "badWeek": {
+          "title": "Mehrkosten in einer teuren Woche",
+          "text": "So viel mehr zahlen Sie, wenn der Börsenpreis eine Woche lang hoch ist und Sie nichts verschieben."
+        }
+      },
+      "measures": {
+        "title": "In dieser Reihenfolge",
+        "saving": "spart {range} Heizenergie",
+        "roof": {
+          "title": "Dach oder oberste Decke dämmen",
+          "text": "Oft einfach zu machen."
+        },
+        "cellar": {
+          "title": "Kellerdecke dämmen",
+          "text": "Macht auch den Boden darüber wärmer."
+        },
+        "windows": {
+          "title": "Fenster tauschen",
+          "text": "Vor oder gleichzeitig mit den Wänden, damit die Anschlüsse passen."
+        },
+        "walls": {
+          "title": "Außenwände dämmen",
+          "text": "Bringt meistens am meisten."
+        },
+        "heating": {
+          "title": "Dann die Heizung erneuern",
+          "text": "Ein gedämmtes Haus braucht eine kleinere Heizung."
+        }
+      },
+      "hints": {
+        "useNarrows": "Mit Ihrem Jahresverbrauch wird die Einschätzung viel genauer. Er steht auf der Abrechnung.",
+        "envelopeFirst": "Ihr Haus braucht viel Wärme. Sehen Sie sich zuerst die Dämmung an, dann reicht eine kleinere Wärmepumpe.",
+        "test55": "So testen Sie es selbst: Stellen Sie an einem kalten Tag die Heizung auf höchstens 55 Grad. Werden alle Räume warm, passt das Haus zu einer Wärmepumpe.",
+        "runningCostsOnly": "Kosten für Kauf und Einbau sind hier nicht enthalten.",
+        "oldInverter": "Bei älteren Anlagen prüfen wir zuerst, ob der Wechselrichter zu einem Speicher passt.",
+        "noEmergencyPower": "Ein Speicher allein liefert bei einem Stromausfall keinen Strom. Dafür braucht es eine zusätzliche Notstromlösung.",
+        "littleSurplus": "Ihre Anlage ist im Verhältnis zum Verbrauch klein. Den Sonnenstrom verbrauchen Sie wahrscheinlich großteils sofort.",
+        "community": "In einem Mehrparteienhaus gehen diese Arbeiten nur gemeinsam mit den anderen.",
+        "newHouse": "Häuser ab 2000 sind meist schon gut gedämmt. Oft hilft es mehr, die Heizung richtig einzustellen.",
+        "notAdded": "Die Werte lassen sich nicht zusammenzählen. Jede Maßnahme spart von dem, was noch übrig ist.",
+        "renovationPlan": "Eine unabhängige Energieberatung Ihres Bundeslandes kann einen Sanierungsplan erstellen.",
+        "smartMeter": "Für so einen Tarif brauchen Sie einen Smart Meter. Den baut Ihr Netzbetreiber ein.",
+        "badWeekReserve": "In Wochen mit wenig Wind und Sonne kann der Preis stark steigen. Das sollten Sie sich leisten können.",
+        "noContractAdvice": "Das ist keine Rechts- oder Vertragsberatung. Lesen Sie die Bedingungen des Anbieters."
+      },
+      "basis": {
+        "typology": "Wärmebedarf von Häusern nach Baujahr, vor und nach einer Sanierung.",
+        "sharedWalls": "Gemeinsame Wände sparen Wärme. Wir nehmen die untere Hälfte der Werte für freistehende Häuser.",
+        "grossArea": "Wände und Stiegen zählen mit: {percent} % mehr als die Wohnfläche.",
+        "realUse": "In schlecht gedämmten Häusern wird im Schnitt {percent} % weniger Wärme verbraucht als berechnet.",
+        "energyContent": {
+          "oil": "Ein Liter Heizöl enthält {value} kWh.",
+          "wood": "Ein Kilogramm Pellets enthält {value} kWh."
+        },
+        "efficiency": "Von der eingesetzten Energie kommen {from} bis {to} % als Wärme an.",
+        "yearlyFactor": "In bewohnten älteren Häusern wurden aus 1 kWh Strom {from} bis {to} kWh Wärme, im Schnitt {mean}.",
+        "factorHalf": {
+          "floor": "Mit Fußbodenheizung nehmen wir die obere Hälfte davon: {from} bis {to}.",
+          "radiators": "Mit Heizkörpern nehmen wir die untere Hälfte davon: {from} bis {to}."
+        },
+        "fullLoad": "Die Wärme geteilt durch {from} bis {to} Stunden mit voller Leistung im Jahr.",
+        "suitability": "Geeignet ohne Umbau, wenn an kalten Tagen höchstens 55 Grad im Heizkreis reichen.",
+        "price": {
+          "electricityCt": "Strom kostet {value} Cent je kWh.",
+          "gasCt": "Gas kostet {value} Cent je kWh.",
+          "oilCt": "Heizöl kostet {value} Cent je Liter.",
+          "pelletsCt": "Pellets kosten {value} Cent je Kilogramm.",
+          "districtCt": "Fernwärme kostet {value} Cent je kWh.",
+          "feedInCt": "Für eingespeisten Strom bekommen Sie {value} Cent je kWh."
+        },
+        "priceSpread": "Preise sind je nach Vertrag verschieden. Wir zeigen {percent} % weniger und mehr.",
+        "storageSize": "Höchstens {to} kWh Speicher je kWp und je 1.000 kWh Verbrauch. Als untere Grenze nehmen wir {from} kWh an.",
+        "defaultPowerUse": "Ein Durchschnittshaushalt braucht {value} kWh Strom im Jahr.",
+        "storageModel": "Stunde für Stunde gerechnet, mit einem einfachen Modell für einen Haushalt in Österreich. Wir zeigen {percent} % weniger und mehr.",
+        "savings": "So viel Heizenergie sparen die einzelnen Bauteile erfahrungsgemäß.",
+        "order": "Zuerst die Gebäudehülle, dann die Heizung: Die neue Heizung kann dann kleiner sein.",
+        "innerOrder": "Die Reihenfolge von Dach, Fenstern, Wänden und Keller richtet sich nach Ihrem Ziel.",
+        "shiftable": {
+          "big": "{from} bis {to} % Ihres Stroms lassen sich verschieben.",
+          "appliances": "{from} bis {to} % Ihres Stroms lassen sich verschieben.",
+          "little": "{from} bis {to} % Ihres Stroms lassen sich verschieben."
+        },
+        "priceGap": "Jede verschobene kWh spart {from} bis {to} Cent. Abgeleitet aus einem Beispiel mit 50 bis 180 Euro im Jahr.",
+        "yearlyFee": "Der Tarif kostet {value} Euro Grundgebühr im Jahr zusätzlich.",
+        "badWeek": "In der jeweils teuersten Woche lag der Börsenpreis {from} bis {to} Cent je kWh über dem Jahresschnitt. Dazu kommen 20 % Umsatzsteuer.",
+        "smartMeter": "Abgerechnet wird nach Stunden. Das geht nur mit einem Smart Meter."
+      },
+      "funding": {
+        "title": "Mögliche Förderungen",
+        "note": "Ohne Gewähr, Stand {day}.",
+        "until": "Bis {day}",
+        "noDeadline": "Keine Frist angegeben",
+        "audience": "Für",
+        "requirements": "Voraussetzungen",
+        "combinable": "Kombinierbar",
+        "link": "Zur Förderstelle"
+      },
+      "contact": {
+        "title": "Anfrage senden",
+        "intro": "Wir sehen uns Ihre Angaben persönlich an und melden uns bei Ihnen. Die Anfrage ist unverbindlich.",
+        "name": "Name oder Firma",
+        "email": "E-Mail",
+        "phone": "Telefon",
+        "address": "Adresse des Gebäudes",
+        "addressPlaceholder": "Straße, Hausnummer und Ort",
+        "message": "Was sollen wir noch wissen?",
+        "messageHint": "Zum Beispiel, wann wir Sie am besten erreichen.",
+        "optional": "freiwillig",
+        "consent": "Ich stimme zu, dass SYNERGIE meine Angaben zur Bearbeitung meiner Anfrage speichert und mich dazu kontaktiert. Das kann ich jederzeit widerrufen. Mehr dazu in der <link>Datenschutzerklärung</link>.",
+        "send": "Anfrage senden",
+        "sending": "Wird gesendet …",
+        "errors": {
+          "name": "Bitte geben Sie Ihren Namen an.",
+          "email": "Bitte geben Sie eine gültige E-Mail-Adresse an.",
+          "phone": "Bitte geben Sie Ihre Telefonnummer an.",
+          "consent": "Bitte stimmen Sie zu, damit wir Ihre Anfrage bearbeiten dürfen.",
+          "send": "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie an office@synergie.cc."
+        }
+      },
+      "mail": {
+        "subject": "Ihre Anfrage bei SYNERGIE",
+        "greeting": "Guten Tag,",
+        "thanks": "danke für Ihre Anfrage. Wir sehen uns Ihre Angaben persönlich an und melden uns bei Ihnen.",
+        "account": "Sie können Ihre Anfrage auch online ansehen. Melden Sie sich dafür mit dieser E-Mail-Adresse an.",
+        "accountLink": "Anfrage ansehen",
+        "regards": "Freundliche Grüße",
+        "team": "Ihr SYNERGIE-Team"
+      },
+      "pvPageHint": "Noch nicht sicher, was zu Ihrem Haus passt? <link>Zum Energieberater</link>"
     },
     "Focus": {
       "Photovoltaic": {
@@ -8606,7 +9479,7 @@
     "Shared": {
       "SunWidget": {
         "text": "Photovoltaik Konfigurator",
-        "href": "https://synergie.solarmaker.com",
+        "href": "/pv-konfigurator",
         "ariaLabel": "Photovoltaik Konfigurator öffnen"
       },
       "Footer": {
@@ -9531,6 +10404,91 @@
         "cta": "Jetzt Partner werden"
       }
     },
+    "PlatformTerms": {
+      "version": "Fassung: {label}, gilt ab {day}",
+      "older": "Das ist eine ältere Fassung.",
+      "toCurrent": "Zur Fassung, die jetzt gilt",
+      "onlyGerman": "Diesen Text gibt es nur auf Deutsch.",
+      "service": "Dienst",
+      "purpose": "Wofür",
+      "place": "Wo die Daten liegen",
+      "openPdf": "PDF öffnen"
+    },
+    "Pricing": {
+      "eyebrow": "Für Firmen",
+      "title": "Preise",
+      "description": "Anfragen, Termine, Angebote und Baustellen an einem Ort. Für Montagefirmen und für Kunden mit mehreren Projekten.",
+      "inApp": "Diese Seite gibt es in der App nicht.",
+      "onlyGerman": "Die Beschreibungen der Pakete sind auf Deutsch.",
+      "kind": {
+        "label": "Was passt zu Ihnen?",
+        "subcontractor": "Handwerk und Montage",
+        "business": "Kunde mit mehreren Projekten"
+      },
+      "interval": {
+        "label": "Wie möchten Sie zahlen?",
+        "month": "Monatlich",
+        "year": "Jährlich",
+        "per": {
+          "month": "im Monat",
+          "year": "im Jahr"
+        }
+      },
+      "net": "Alle Preise sind netto, die Umsatzsteuer kommt dazu.",
+      "withoutPlan": "Sie können Ihre Firma gleich anlegen und das Paket später wählen: {days, plural, one {# Tag} other {# Tage}} geht es ohne.",
+      "free": "Kostenlos",
+      "onlyMonthly": "Nur monatlich",
+      "onlyYearly": "Nur jährlich",
+      "saving": "{amount} weniger als bei monatlicher Zahlung",
+      "trial": "{days, plural, one {# Tag} other {# Tage}} kostenlos testen",
+      "persons": "{count, plural, one {# Person} other {# Personen}}",
+      "anyPersons": "Beliebig viele Personen",
+      "morePerson": "Jede weitere Person {amount} {per}",
+      "signUp": "Firma anlegen",
+      "ask": "Anfragen",
+      "contact": "Noch Fragen? Schreiben Sie uns.",
+      "compare": {
+        "title": "Pakete im Vergleich",
+        "users": "Personen",
+        "projects": "Laufende Projekte",
+        "storage": "Speicher für Dateien",
+        "questionnaires": "Eigene Fragebögen",
+        "assistant": "Assistent im Monat",
+        "dollars": "bis {n} Dollar",
+        "ownDomain": "Eigene Internetadresse",
+        "singleSignOn": "Anmeldung mit dem Firmenkonto",
+        "unlimited": "ohne Grenze",
+        "yes": "ja",
+        "no": "nein"
+      },
+      "questionsTitle": "Häufige Fragen",
+      "questions": [
+        {
+          "q": "Kommt noch etwas dazu?",
+          "a": "Nur die Umsatzsteuer. Den ganzen Betrag sehen Sie, bevor Sie bestellen."
+        },
+        {
+          "q": "Wie bezahle ich?",
+          "a": "Mit Karte oder SEPA-Lastschrift. Ihre Rechnungen finden Sie im Dashboard beim Abo."
+        },
+        {
+          "q": "Kann ich das Paket wechseln?",
+          "a": "Ja, jederzeit. Ein größeres Paket gilt sofort, ein kleineres ab dem nächsten Zeitraum."
+        },
+        {
+          "q": "Wie kündige ich?",
+          "a": "Selbst im Dashboard, unter Einstellungen beim Abo. Das Paket läuft dann bis zum Ende der bezahlten Zeit."
+        },
+        {
+          "q": "Was geschieht danach mit unseren Daten?",
+          "a": "Sie sind noch da, und Sie können sie weiter ansehen. Von selbst wird nichts gelöscht."
+        },
+        {
+          "q": "Wer sieht unsere Daten?",
+          "a": "Ihre Leute und wen Sie einladen. SYNERGIE sieht Ihre Projekte, Kunden und Preise nur, wenn Sie uns für Hilfe kurz Zugang geben."
+        }
+      ]
+    },
     "Legal": {
       "Impressum": {
         "title": "Impressum",
@@ -9625,7 +10583,7 @@
       },
       "Datenschutz": {
         "title": "Datenschutzerklärung",
-        "updatedAt": "Stand: 29.05.2026",
+        "updatedAt": "Stand: 15.12.2026",
         "intro": {
           "block01": {
             "type": "paragraph",
@@ -9856,7 +10814,80 @@
             }
           },
           "section09": {
-            "title": "9. Weitere Empfänger",
+            "title": "9. PV-Konfigurator",
+            "blocks": {
+              "block01": {
+                "type": "paragraph",
+                "text": "Mit dem PV-Konfigurator können Sie eine Photovoltaikanlage planen, auf einer eigenen Seite oder im Fragebogen. Zum Planen brauchen Sie weder Ihren Namen noch Ihre Kontaktdaten anzugeben."
+              },
+              "block02": {
+                "type": "subheading",
+                "text": "9.1 Planung in Ihrem Browser"
+              },
+              "block03": {
+                "type": "paragraph",
+                "text": "Auf der Seite des PV-Konfigurators werden Ihre Angaben (z. B. Gebäudeart, Postleitzahl, Stromverbrauch, eingezeichnete Dachflächen) im Sitzungsspeicher Ihres Browsers (sessionStorage) abgelegt, damit sie beim Neuladen der Seite nicht verloren gehen. Dort bleiben sie, bis Sie den Browser-Tab schließen, „Neu beginnen“ wählen oder die Anfrage absenden. Ihren Namen und Ihre Kontaktdaten legen wir dort nicht ab."
+              },
+              "block04": {
+                "type": "paragraph",
+                "text": "Um den Richtwert für den Preis zu berechnen, sendet Ihr Browser die technischen Angaben zur Anlage an unseren Server. Postleitzahl und eingezeichnete Flächen sind nicht dabei. Wir verwenden diese Angaben nur für die Berechnung und speichern sie nicht."
+              },
+              "block05": {
+                "type": "paragraph",
+                "text": "<b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen auf Ihre Anfrage); für die Speicherung in Ihrem Browser § 165 Abs. 3 TKG 2021 (technisch notwendig für den von Ihnen gewünschten Dienst)."
+              },
+              "block06": {
+                "type": "subheading",
+                "text": "9.2 Luftbild von basemap.at"
+              },
+              "block07": {
+                "type": "paragraph",
+                "text": "Auf Wunsch können Sie Ihre Dachfläche auf einem Luftbild einzeichnen. Die Bilder und Straßennamen stammen von basemap.at, einem Projekt von geoland.at. Herausgeber sind die Stadt Wien und die österreichischen Länder."
+              },
+              "block08": {
+                "type": "paragraph",
+                "text": "Das Luftbild wird erst geladen, wenn Sie auf „Luftbild öffnen“ klicken. Ihr Browser ruft die Bilder dann direkt vom Server mapsneu.wien.gv.at ab. Dabei werden Ihre IP-Adresse, technische Angaben zu Ihrem Browser und der angezeigte Kartenausschnitt übertragen. Aus dem Ausschnitt kann sich die Lage Ihres Gebäudes ergeben. Auf die Verarbeitung durch den Betreiber haben wir keinen Einfluss. Informationen dazu finden Sie unter https://www.basemap.at."
+              },
+              "block09": {
+                "type": "paragraph",
+                "text": "Wenn Sie „Mein Standort“ wählen, fragt Ihr Browser Sie zuerst um Erlaubnis. Ihr Standort dient nur dazu, in Ihrem Browser den passenden Kartenausschnitt zu zeigen. An uns wird er nicht übermittelt."
+              },
+              "block10": {
+                "type": "paragraph",
+                "text": "<b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. a DSGVO (Einwilligung), die Sie mit dem Klick auf „Luftbild öffnen“ bzw. mit der Standortfreigabe in Ihrem Browser erteilen. Beides ist freiwillig: Sie können die Größe der Fläche auch selbst eingeben, dann wird keine Verbindung zu basemap.at aufgebaut. Ihre Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen, indem Sie das Luftbild nicht mehr öffnen oder die Standortfreigabe in Ihrem Browser zurücknehmen."
+              },
+              "block11": {
+                "type": "subheading",
+                "text": "9.3 Anfrage mit Ihrer Planung"
+              },
+              "block12": {
+                "type": "paragraph",
+                "text": "Erst wenn Sie eine Anfrage absenden, speichern wir Ihre Planung gemeinsam mit Ihren Kontaktdaten. Das gilt für die Anfrage im PV-Konfigurator und für den Fragebogen, wenn Sie die Planung dort übernommen haben. Wir speichern insbesondere:"
+              },
+              "block13": {
+                "type": "list",
+                "items": {
+                  "item01": "Ihren Namen, Ihre E-Mail-Adresse und Telefonnummer sowie, wenn Sie sie angeben, die Adresse der Anlage und Ihre Nachricht;",
+                  "item02": "Ihre Angaben zu Gebäude, Postleitzahl, Stromverbrauch und geplanter Anlage;",
+                  "item03": "die eingezeichneten Dachflächen samt ihrer Lage (Koordinaten)."
+                }
+              },
+              "block14": {
+                "type": "paragraph",
+                "text": "<b>Zweck:</b> Wir prüfen Ihre Planung, melden uns bei Ihnen und erstellen auf Wunsch ein Angebot. Bei einer Anfrage über den PV-Konfigurator erhalten Sie außerdem eine Bestätigung per E-Mail."
+              },
+              "block15": {
+                "type": "paragraph",
+                "text": "<b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) und, soweit Sie beim Absenden zugestimmt haben, Art. 6 Abs. 1 lit. a DSGVO (Einwilligung). Ihre Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen, formlos per E-Mail an uns."
+              },
+              "block16": {
+                "type": "paragraph",
+                "text": "<b>Speicherdauer:</b> wie bei jeder Anfrage, siehe Punkt 4."
+              }
+            }
+          },
+          "section10": {
+            "title": "10. Weitere Empfänger",
             "blocks": {
               "block01": {
                 "type": "paragraph",
@@ -9864,8 +10895,8 @@
               }
             }
           },
-          "section10": {
-            "title": "10. Ihre Rechte",
+          "section11": {
+            "title": "11. Ihre Rechte",
             "blocks": {
               "block01": {
                 "type": "paragraph",
@@ -9889,8 +10920,8 @@
               }
             }
           },
-          "section11": {
-            "title": "11. Automatisierte Entscheidungsfindung und Profiling",
+          "section12": {
+            "title": "12. Automatisierte Entscheidungsfindung und Profiling",
             "blocks": {
               "block01": {
                 "type": "paragraph",
@@ -9902,8 +10933,8 @@
               }
             }
           },
-          "section12": {
-            "title": "12. Aktualität und Änderung dieser Datenschutzerklärung",
+          "section13": {
+            "title": "13. Aktualität und Änderung dieser Datenschutzerklärung",
             "blocks": {
               "block01": {
                 "type": "paragraph",

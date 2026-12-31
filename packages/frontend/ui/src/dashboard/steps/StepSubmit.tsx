@@ -1,13 +1,11 @@
 "use client";
 
-import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
-import StepsList from "./StepsList";
-import SingleStepTabs from "./tabs/SingleStepTabs";
 import StepSingle from "./StepSingle";
-import { useEffect, useState } from "react";
-import { debounce } from "@com.synergy/frontend-ui/Debounce";
-import SubmitSingle from "../submits/SubmitSingle";
 import StepsListSidecar from "./layout/StepsListSidecar";
+import { OwnFields } from "../builder/fields/OwnFields";
+import { StepEditBar } from "./StepEditBar";
+import { StepTasks } from "./tasks/StepTasks";
+import { useStepEditing } from "./useStepEditing";
 
 /* eslint-disable-next-line */
 export interface StepSubmitProps {
@@ -15,71 +13,23 @@ export interface StepSubmitProps {
 }
 
 export interface IsUpdateStepLoadingState {
-  titleAndStatus?: boolean;
-  description?: boolean;
   membersRights?: boolean;
 }
 
-export const StepSubmit = (props: StepSubmitProps) => {
-  const { params } = props;
-
-  const [saveStepToggle, setSaveStepToggle] = useState<boolean>(false);
-  const [editStepToggle, setEditStepToggle] = useState<boolean>(false);
-  const [stepsListOpen, setStepsListOpen] = useState(false);
-  const [isUpdateStepLoading, setIsUpdateStepLoading] =
-    useState<IsUpdateStepLoadingState>({
-      titleAndStatus: false,
-      description: false,
-    });
-
-  console.log("saveStepToggle", saveStepToggle);
-
-  const debouncedResetSaveEditStepToggle = debounce(() => {
-    if (
-      saveStepToggle &&
-      !isUpdateStepLoading.titleAndStatus &&
-      !isUpdateStepLoading.description
-    ) {
-      console.log("debouncedResetSaveEditStepToggle");
-      setSaveStepToggle(false);
-      setEditStepToggle(false);
-    } else {
-      debouncedResetSaveEditStepToggle();
-    }
-  }, 100);
-
-  useEffect(() => {
-    debouncedResetSaveEditStepToggle();
-  }, [isUpdateStepLoading]);
+export const StepSubmit = ({ params }: StepSubmitProps) => {
+  const { bar, saveRef } = useStepEditing();
 
   return (
-    <StepsListSidecar
-      params={params}
-      stepsListOpen={stepsListOpen}
-      setStepsListOpen={setStepsListOpen}
-    >
-      <div className="w-full border-l border-gray-200">
-        <SingleStepTabs
-          SingleStepTabsEdit={{
-            saveStepToggle: saveStepToggle,
-            setSaveStepToggle: setSaveStepToggle,
-            editStepToggle: editStepToggle,
-            setEditStepToggle: setEditStepToggle,
-            isUpdateStepLoading: isUpdateStepLoading,
-            setIsUpdateStepLoading: setIsUpdateStepLoading,
-          }}
-          params={params}
+    <StepsListSidecar params={params}>
+      <StepEditBar params={params} part="edit" {...bar} />
+      {!bar.isEditing && <StepTasks params={params} />}
+      <StepSingle params={params} isEditing={bar.isEditing} saveRef={saveRef} />
+      {!bar.isEditing && (
+        <OwnFields
+          place={{ submitId: params.id, of: "step", stepId: params.stepId }}
+          className="mt-6 space-y-4"
         />
-        <StepSingle
-          saveStepToggle={saveStepToggle}
-          setSaveStepToggle={setSaveStepToggle}
-          editStepToggle={editStepToggle}
-          setEditStepToggle={setEditStepToggle}
-          isUpdateStepLoading={isUpdateStepLoading}
-          setIsUpdateStepLoading={setIsUpdateStepLoading}
-          params={params}
-        />
-      </div>
+      )}
     </StepsListSidecar>
   );
 };

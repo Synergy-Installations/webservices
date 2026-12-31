@@ -121,8 +121,8 @@ export const StepSettings = (props: StepSettingsProps) => {
   // }, [isUpdateStepMutationLoading]);
 
   return (
-    <div className={`flex flex-col gap-2 overflow-y-scroll h-full pb-48`}>
-      <div className="h-full overflow-y-scroll px-4 pb-4">
+    <div className="flex flex-col gap-2">
+      <div>
         {/* {isGetStepLoading ? (
           <div className="flex flex-col gap-2 animate-pulse px-4 pb-4">
             {Array.from({ length: 1 }).map((_, index) => (
@@ -179,7 +179,7 @@ export const StepSettings = (props: StepSettingsProps) => {
           setEditSubmitToggle={setEditStepToggle}
           isUpdateSubmitLoading={isUpdateStepLoading}
           setIsUpdateSubmitLoading={setIsUpdateStepLoading}
-          styles={{ containerClassName: "w-full mt-4" }}
+          styles={{ containerClassName: "w-full" }}
         />
       </div>
     </div>

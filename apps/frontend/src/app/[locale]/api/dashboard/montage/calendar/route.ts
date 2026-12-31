@@ -1,49 +1,114 @@
 import { NextRequest } from "next/server";
-import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
+import Equipment from "@com.synergy/frontend-backend-dashboard/models/equipment";
+import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOccupancy";
+import {
+  AccessContext,
+  canReadSubmit,
+  SubmitAccessShape,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  bookingForViewer,
+  calendarTeam,
+} from "@com.synergy/frontend-backend-dashboard/calendar/calendarScope";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { isDayKey } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { activeBookings } from "@com.synergy/frontend-backend-dashboard/scheduling/bookingState";
+import { getClerkEmailAddresses } from "../../_auth";
+import { badRequest, failed } from "../../_submitWrite";
 import { requireMontageViewer, json } from "../_auth";
+import { companyRoute } from "../../_company";
 
 /**
- * Confirmed bookings + blocks overlapping [from, to], plus the team list.
- * Admins see every team; a Monteur only ever sees their own team (the
- * `teamId` query param is ignored for them).
+ * Confirmed and reserved bookings + blocks overlapping [from, to], plus the
+ * team list. Admins see every team; a Monteur only ever gets their own team
+ * (the `teamId` query param is ignored for them). `canOpenSubmit`: may open
+ * the Anfrage behind the booking.
  */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireMontageViewer(req);
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
-  await dbConnect();
 
   const { searchParams } = new URL(req.url);
   const from = searchParams.get("from");
   const to = searchParams.get("to");
-  const teamId = ctx.isMontageAdmin
-    ? searchParams.get("teamId")
-    : ctx.montageTeamId;
-  if (!from || !to) {
-    return json({ success: false, error: "from and to required" }, 400);
+  if (!isDayKey(from) || !isDayKey(to)) {
+    return badRequest("from and to required");
   }
-
-  const teams = await Team.find(ctx.isMontageAdmin ? {} : { _id: teamId })
-    .sort({ name: 1 })
-    .lean();
-
-  const bookingQuery: Record<string, unknown> = {
-    status: "confirmed",
-    startDate: { $lte: to },
-    endDate: { $gte: from },
-  };
-  if (teamId) bookingQuery.teamIds = teamId;
-  const bookings = await Booking.find(bookingQuery).lean();
-
-  const blockQuery: Record<string, unknown> = {
-    type: "block",
-    dateKey: { $gte: from, $lte: to },
-  };
-  if (teamId) blockQuery.teamId = teamId;
-  const blocks = await TeamDayOccupancy.find(blockQuery).lean();
-
-  return json({ success: true, data: { teams, bookings, blocks } });
+  try {
+    const teamId = calendarTeam(ctx, searchParams.get("teamId"));
+    const [teams, bookings, blocks] = await Promise.all([
+      Team.find(ctx.isMontageAdmin ? {} : { _id: teamId })
+        .sort({ name: 1 })
+        .lean(),
+      Booking.find({
+        ...activeBookings(),
+        startDate: { $lte: to },
+        endDate: { $gte: from },
+        ...(teamId ? { teamIds: teamId } : {}),
+      }).lean<any[]>(),
+      TeamDayOccupancy.find({
+        type: "block",
+        dateKey: { $gte: from, $lte: to },
+        ...(teamId ? { teamId } : {}),
+      }).lean(),
+    ]);
+    const [openable, equipment, asksTeams] = await Promise.all([
+      openableSubmits(
+        ctx,
+        bookings.map((booking) => booking.inquiryId)
+      ),
+      equipmentOf(bookings),
+      isFeatureOn("teamConfirmation"),
+    ]);
+    return json({
+      success: true,
+      data: {
+        teams,
+        bookings: bookings.map((booking) => ({
+          ...bookingForViewer(ctx, booking),
+          // Switched off again: nobody is asked for an answer any more.
+          ...(asksTeams ? {} : { teamResponses: [] }),
+          canOpenSubmit: openable(booking.inquiryId),
+        })),
+        blocks,
+        equipment,
+      },
+    });
+  } catch (error) {
+    return failed(error);
+  }
 }
+
+async function openableSubmits(
+  ctx: AccessContext,
+  ids: unknown[]
+): Promise<(id: unknown) => boolean> {
+  if (ctx.isMontageAdmin) return () => true;
+  const submits = await Submit.find({ _id: { $in: ids } })
+    .select({ visibility: 1, emailAddress: 1, members: 1 })
+    .lean<(SubmitAccessShape & { _id: unknown })[]>();
+  let emails: Promise<string[]> | null = null;
+  const getEmails = () => (emails ??= getClerkEmailAddresses(ctx.userId));
+  const open = new Set<string>();
+  for (const submit of submits) {
+    if (await canReadSubmit(ctx, submit, getEmails)) {
+      open.add(String(submit._id));
+    }
+  }
+  return (id) => open.has(String(id));
+}
+
+/** Name and colour of what these bookings need. */
+async function equipmentOf(bookings: { equipmentIds?: unknown[] }[]) {
+  const ids = bookings.flatMap((booking) => booking.equipmentIds ?? []);
+  if (!ids.length || !(await isFeatureOn("equipment"))) return [];
+  return Equipment.find({ _id: { $in: ids } })
+    .select({ name: 1, color: 1 })
+    .lean();
+}
+
+export const GET = companyRoute(handleGet);

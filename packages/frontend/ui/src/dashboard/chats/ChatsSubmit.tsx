@@ -1,6 +1,8 @@
-import { SingleSubmitTabs } from "@com.synergy/frontend-ui/SingleSubmitTabs";
-import { SubmitSingle } from "@com.synergy/frontend-ui/SubmitSingle";
-import ChatsList from "@com.synergy/frontend-ui/ChatsList";
+"use client";
+import { MessageSquare } from "lucide-react";
+import { EmptyState } from "../shared/page/EmptyState";
+import ChatsListSidecar from "./layout/ChatsListSidecar";
+import { useT } from "../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface StepsSubmitProps {
@@ -12,18 +14,21 @@ export interface IsUpdateSubmitLoadingState {
   membersRights?: boolean;
 }
 
-export const ChatsSubmit = (props: StepsSubmitProps) => {
-  const { params } = props;
-
+export const ChatsSubmit = ({ params }: StepsSubmitProps) => {
+  const t = useT();
   return (
-    <>
-      <SubmitSingle
-        params={params}
-        STORAGE_ZONE_ACCESS_KEY={process.env.STORAGE_ZONE_ACCESS_KEY}
-      />
-      <SingleSubmitTabs params={params} />
-      <ChatsList className={""} params={params} />
-    </>
+    <ChatsListSidecar params={params}>
+      <div className="flex flex-1 items-center justify-center bg-gray-50">
+        <EmptyState
+          icon={MessageSquare}
+          title={t("Keine Unterhaltung geöffnet")}
+        >
+          {t(
+            "Wählen Sie links eine Unterhaltung aus oder legen Sie eine neue an."
+          )}
+        </EmptyState>
+      </div>
+    </ChatsListSidecar>
   );
 };
 

@@ -12,6 +12,12 @@ import { useDropzone } from "react-dropzone";
 import { useParams } from "next/navigation";
 import { useRealtimeRun } from "@trigger.dev/react-hooks";
 import { CircleHelp, Download, FileText, UploadCloud, X } from "lucide-react";
+import { OwnImage, saveOwnFile } from "../../../../shared/upload/ownFile";
+import {
+  VisitorError,
+  errorText,
+  serverMessage,
+} from "../../../../shared/utils/serverMessage";
 
 type UploadTokenResponse = {
   token: string;
@@ -143,7 +149,6 @@ export interface LLMFileExtractionProps {
   formKey: string;
   questionElements: any;
   setQuestionElements: any;
-  STORAGE_ZONE_ACCESS_KEY: string | undefined;
   applyFunnelPrefill?(
     prefill: Record<string, FunnelPrefillEntry>,
     context: {
@@ -302,8 +307,6 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
         return;
       }
 
-      const pullHostName = form.options.download.pullHostName;
-
       const uploadFile = async (file: File): Promise<void> => {
         const fingerprint = buildFileFingerprint(file);
 
@@ -350,6 +353,8 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
           );
 
           if (!tokenResponse.ok) {
+            const reason = await serverMessage(tokenResponse);
+            if (reason) throw new VisitorError(reason);
             throw new Error(
               `upload token ${tokenResponse.status}: ${await tokenResponse.text()}`,
             );
@@ -358,14 +363,12 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
           const { token, uploadUrl, path, contentType } =
             (await tokenResponse.json()) as UploadTokenResponse;
           const uploadContentType = contentType || file.type;
-          const downloadUrl = encodeURI(
-            `${pullHostName.replace(/\/$/, "")}/${path}`,
-          );
           currentFileUid = path;
 
           updateFile(temporaryFileUid, {
             uid: path,
-            downloadUrl,
+            // The path, no address: it opens only in the dashboard.
+            downloadUrl: `/${path}`,
             type: uploadContentType,
             status: "uploading",
           });
@@ -385,7 +388,7 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
         } catch (error) {
           updateFile(currentFileUid, {
             status: "error",
-            extractionError: String(error),
+            extractionError: errorText(error),
           });
           console.error("File upload failed", error);
         } finally {
@@ -397,7 +400,6 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
     },
     [
       disabled,
-      form.options.download.pullHostName,
       funnelSessionId,
       formKey,
       locale,
@@ -472,6 +474,8 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
         );
 
         if (!extractResponse.ok) {
+          const reason = await serverMessage(extractResponse);
+          if (reason) throw new VisitorError(reason);
           throw new Error(
             `extract ${extractResponse.status}: ${await extractResponse.text()}`,
           );
@@ -498,11 +502,12 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
               matchesExtractionDocument(file, document),
             ),
           (file) => ({
-            status: "error",
+            // Limit reached: the file is fine and can be analysed later.
+            status: error instanceof VisitorError ? "uploaded" : "error",
             extractionCompletedInSeconds: file.extractionStartedAt
               ? secondsSince(file.extractionStartedAt)
               : undefined,
-            extractionError: String(error),
+            extractionError: errorText(error),
           }),
         );
         console.error("File extraction failed", error);
@@ -607,23 +612,11 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
     setQuestionElements,
   ]);
 
-  const handleDownload = (url: string, name: string) => {
-    const proxyUrl = `/${locale}/api/download/file?url=${encodeURIComponent(url)}&name=${encodeURIComponent(name)}`;
-
-    const link = document.createElement("a");
-    link.href = proxyUrl;
-    link.download = name;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   const handleDownloadAll = async () => {
     const files = form.selected.selectedFiles as SelectedFile[];
     for (const file of files) {
-      const url = file.downloadUrl || file.localUrl;
-      if (url) {
-        handleDownload(url, file.name);
+      if (file.localUrl) {
+        saveOwnFile(file.localUrl, file.name);
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
     }
@@ -707,23 +700,19 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
             <div className="flex items-center justify-between w-full p-2 bg-gray-100 dark:bg-gray-800 rounded">
               <div className="grid sm:flex items-center sm:space-x-2 min-w-0">
                 <div className="flex items-center space-x-2 min-w-0">
-                  {file.type?.startsWith("image/") ? (
-                    <img
-                      src={
-                        file.downloadUrl
-                          ? `/${locale}/api/download/file?url=${encodeURIComponent(file.downloadUrl)}&name=${encodeURIComponent(file.name)}`
-                          : file.localUrl
-                      }
-                      alt=""
-                      className="h-10 w-10 object-cover rounded"
-                    />
-                  ) : (
-                    <FileText
-                      className="h-10 w-10 flex-none text-synergy-dark-grey dark:text-synergy-light-grey"
-                      aria-hidden="true"
-                      strokeWidth={1.6}
-                    />
-                  )}
+                  <OwnImage
+                    src={
+                      file.type?.startsWith("image/") ? file.localUrl : undefined
+                    }
+                    className="h-10 w-10 object-cover rounded"
+                    fallback={
+                      <FileText
+                        className="h-10 w-10 flex-none text-synergy-dark-grey dark:text-synergy-light-grey"
+                        aria-hidden="true"
+                        strokeWidth={1.6}
+                      />
+                    }
+                  />
                   <p className="text-sm text-gray-500 dark:text-gray-400 truncate max-w-[150px] sm:max-w-xs">
                     {file.name}
                   </p>
@@ -737,20 +726,19 @@ export const LlmFileExtraction = (props: LLMFileExtractionProps) => {
                 )}
               </div>
               <div className="flex items-center space-x-2">
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    handleDownload(
-                      file.downloadUrl || file.localUrl,
-                      file.name,
-                    );
-                  }}
-                  className="text-gray-500 hover:text-synergy-light-blue focus:outline-none focus:ring-2 focus:ring-synergy-light-blue focus:ring-offset-2 dark:text-gray-400 dark:hover:text-synergy-light-blue"
-                  title="Download"
-                >
-                  <Download className="h-6 w-6" aria-hidden="true" />
-                </button>
+                {file.localUrl && (
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      saveOwnFile(file.localUrl, file.name);
+                    }}
+                    className="text-gray-500 hover:text-synergy-light-blue focus:outline-none focus:ring-2 focus:ring-synergy-light-blue focus:ring-offset-2 dark:text-gray-400 dark:hover:text-synergy-light-blue"
+                    title="Download"
+                  >
+                    <Download className="h-6 w-6" aria-hidden="true" />
+                  </button>
+                )}
                 <button
                   className="text-gray-500 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue focus:ring-offset-2 dark:text-gray-400 dark:hover:text-red-500"
                   title="Delete"

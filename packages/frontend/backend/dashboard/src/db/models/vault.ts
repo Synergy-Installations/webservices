@@ -1,5 +1,6 @@
 import mongoose, { Document } from "mongoose";
-import { MembersRights } from "@com.synergy/frontend-backend-dashboard/membersTypes";
+import { defineModel } from "../utils/defineModel";
+import { MembersRights } from "../utils/types/members";
 
 interface DefaultResponse {
   success: boolean;
@@ -52,7 +53,7 @@ export interface VaultInterface extends Document<string> {
 
 const VaultSchema = new mongoose.Schema<VaultInterface>({
   order: { type: Number, required: true, default: 0 },
-  title: { type: String, required: true, default: "Unnamed Vault" },
+  title: { type: String, required: true, default: "Neuer Ordner" },
   description: {
     type: String,
     required: false,
@@ -72,4 +73,6 @@ const VaultSchema = new mongoose.Schema<VaultInterface>({
   members: { type: Array<MembersRights>, required: false },
 });
 
-export default mongoose.models.Vault || mongoose.model("Vault", VaultSchema);
+VaultSchema.index({ submitId: 1 });
+
+export default defineModel("Vault", "company", VaultSchema);

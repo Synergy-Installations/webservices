@@ -5,6 +5,9 @@ import {
   GetSubmitsInterface,
   SubmitInterface,
 } from "@com.synergy/frontend-backend-dashboard/submit";
+import type { ManualSubmitCreated } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
+import type { MessageDraft } from "@com.synergy/frontend-backend-dashboard/messageDraft";
+import type { SubmitContents } from "@com.synergy/frontend-backend-dashboard/submitContents";
 
 type SubmitResponse = { success: boolean; data: SubmitInterface };
 
@@ -47,9 +50,64 @@ export const submitApi = api.injectEndpoints({
       }),
       invalidatesTags: [{ type: "Submits", id: "LIST" }],
     }),
+    // „Neue Anfrage“: an Anfrage entered by hand (see manualSubmit.ts).
+    addManualSubmit: build.mutation<
+      { success: boolean; data: ManualSubmitCreated },
+      Record<string, unknown>
+    >({
+      // A 400/403 is an answer, and a retry could create it twice.
+      extraOptions: { maxRetries: 0 },
+      query: (body) => ({
+        url: `dashboard/submits/manual`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [{ type: "Submits", id: "LIST" }],
+    }),
+    /** Changes what was typed in „Neue Anfrage“ (see manualEdit.ts). */
+    updateManualSubmit: build.mutation<
+      { success: boolean; data: { oldCustomerStays: boolean } },
+      { submitId: string } & Record<string, unknown>
+    >({
+      query: ({ submitId, ...body }) => ({
+        url: `dashboard/submits/${submitId}/manual`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: (_result, _error, { submitId }) => [
+        { type: "Submits", id: submitId },
+        { type: "Submits", id: "LIST" },
+        // A Montagetermin has a copy of the contact data.
+        { type: "Calendar", id: "LIST" },
+        { type: "Bookings", id: "LIST" },
+      ],
+    }),
+    // „Nachricht einfügen“: values for the form out of a pasted message
+    // (see messageDraft.ts). Saves nothing.
+    readMessageDraft: build.mutation<
+      { success: boolean; data: MessageDraft },
+      { text: string }
+    >({
+      // Every try costs money; the office can press the button again.
+      extraOptions: { maxRetries: 0 },
+      query: (body) => ({
+        url: `dashboard/submits/manual/draft`,
+        method: "POST",
+        body,
+      }),
+    }),
     getSubmit: build.query<GetSubmitInterface, string>({
       query: (id) => `dashboard/submits/${id}`,
       providesTags: (_post, _err, id) => [{ type: "Submits", id }],
+    }),
+    /** What would go with it: asked before it is deleted. */
+    getSubmitContents: build.query<
+      { success: boolean; data: SubmitContents },
+      string
+    >({
+      query: (id) => `dashboard/submits/${id}/contents`,
+      // Counted anew each time somebody asks.
+      keepUnusedDataFor: 0,
     }),
     updateSubmit: build.mutation<any, Partial<any>>({
       query(data) {
@@ -96,8 +154,12 @@ export const submitApi = api.injectEndpoints({
 
 export const {
   useAddSubmitMutation,
+  useAddManualSubmitMutation,
+  useUpdateManualSubmitMutation,
+  useReadMessageDraftMutation,
   useGetSubmitsQuery,
   useGetSubmitQuery,
+  useGetSubmitContentsQuery,
   useUpdateSubmitMutation,
   useDeleteSubmitMutation,
   //   useDeleteItemMutation,

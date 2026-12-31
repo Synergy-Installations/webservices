@@ -1,4 +1,6 @@
-import mongoose, { Document, Schema } from "mongoose";
+import { Document, Schema } from "mongoose";
+import type { DurationSurcharges } from "../../scheduling/duration";
+import { defineModel } from "../utils/defineModel";
 
 /**
  * The Regelwerk (scheduling rules) as a single, editable configuration
@@ -19,6 +21,7 @@ export interface MontageSettingsInterface extends Document<string> {
   _id: string;
   workingWeekdays: number[]; // Luxon weekday numbers: 1=Mon … 7=Sun
   durationRules: DurationRule[]; // first match where kWp <= maxKwp (null = any)
+  surcharges?: DurationSurcharges; // days that difficult work adds
   twoTeamHalving: boolean; // 2 teams ⇒ ceil(daysPerTeam / teamCount)
   bufferDays: number;
   leadBaseWeeks: number; // no heavy material
@@ -36,10 +39,27 @@ const DurationRuleSchema = new Schema<DurationRule>(
   { _id: false }
 );
 
+const days = { type: Number, required: true, min: 0 };
+const SurchargesSchema = new Schema<DurationSurcharges>(
+  {
+    roofTypes: [{ _id: false, type: { type: String, required: true }, days }],
+    steepRoof: days,
+    steepFromDegrees: days,
+    highBuilding: days,
+    highFromMeters: days,
+    hardCabling: days,
+    storage: days,
+    wallbox: days,
+    dismantling: days,
+  },
+  { _id: false }
+);
+
 const MontageSettingsSchema = new Schema<MontageSettingsInterface>({
   _id: { type: String, required: true },
   workingWeekdays: { type: [Number], required: true, default: [1, 2, 3, 4, 5] },
   durationRules: { type: [DurationRuleSchema], required: true },
+  surcharges: { type: SurchargesSchema, required: false },
   twoTeamHalving: { type: Boolean, required: true, default: true },
   bufferDays: { type: Number, required: true, default: 0 },
   leadBaseWeeks: { type: Number, required: true, default: 2 },
@@ -51,5 +71,9 @@ const MontageSettingsSchema = new Schema<MontageSettingsInterface>({
 
 export const MONTAGE_SETTINGS_ID = "montageScheduling";
 
-export default mongoose.models.MontageSettings ||
-  mongoose.model("MontageSettings", MontageSettingsSchema, "settings");
+export default defineModel<MontageSettingsInterface>(
+  "MontageSettings",
+  "company",
+  MontageSettingsSchema,
+  "settings"
+);

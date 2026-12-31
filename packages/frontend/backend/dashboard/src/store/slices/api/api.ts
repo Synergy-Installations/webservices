@@ -1,20 +1,67 @@
-import { createApi, fetchBaseQuery, retry } from "@reduxjs/toolkit/query/react";
-import { RootState } from "@com.synergy/frontend-backend-dashboard/store";
+import {
+  type BaseQueryFn,
+  createApi,
+  type FetchArgs,
+  fetchBaseQuery,
+  type FetchBaseQueryError,
+  retry,
+} from "@reduxjs/toolkit/query/react";
+import { companyHeaders } from "../../../platform/chosenCompany";
+import { isCompanyRefusal } from "../../../platform/companyRules";
+import { noteProblem } from "../../../platform/lastProblem";
+import { maxRetriesFrom, shouldRetryRequest } from "./retryPolicy";
+import { apiPath } from "../../../language/languages";
 
-// Create our baseQuery instance
-const baseQuery = fetchBaseQuery({
-  baseUrl: "/api",
-  prepareHeaders: (headers, { getState }) => {
-    // By default, if we have a token in the store, let's use that for authenticated requests
-    // const token = (getState() as RootState).auth.token;
-    // if (token) {
-    //   headers.set("authentication", `Bearer ${token}`);
-    // }
-    // return headers;
-  },
+const queryBelow = (baseUrl: string) =>
+  fetchBaseQuery({
+    baseUrl,
+    prepareHeaders: (headers) => {
+      // Which company this tab works in; only if the person chose one.
+      for (const [name, value] of Object.entries(companyHeaders())) {
+        headers.set(name, value);
+      }
+      return headers;
+    },
+  });
+
+/** The answers come in the language of the page, see languages.ts. */
+const plainQueries = new Map<string, ReturnType<typeof queryBelow>>();
+const plainQuery: ReturnType<typeof queryBelow> = (...request) => {
+  const baseUrl = apiPath("/api");
+  const query = plainQueries.get(baseUrl) ?? queryBelow(baseUrl);
+  plainQueries.set(baseUrl, query);
+  return query(...request);
+};
+
+type Query = BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError,
+  { maxRetries?: number }
+>;
+
+const baseQuery: Query = async (args, queryApi, extraOptions) => {
+  const result = await plainQuery(args, queryApi, extraOptions);
+  if (result.error && !queryApi.signal.aborted) {
+    noteProblem(typeof args === "string" ? { url: args } : args, result.error);
+  }
+  // The person was taken out of the company meanwhile: asking again who they
+  // are makes the header say so (CompanyNotice).
+  if (
+    queryApi.endpoint !== "getMe" &&
+    isCompanyRefusal(result.error, "COMPANY_NOT_MEMBER")
+  ) {
+    queryApi.dispatch(api.util.invalidateTags([{ type: "Me", id: "SELF" }]));
+  }
+  return result;
+};
+
+// Network and server errors are repeated, "no access" or "not found" are not
+// (see retryPolicy.ts). `extraOptions: { maxRetries }` still works.
+const baseQueryWithRetry = retry(baseQuery, {
+  retryCondition: (error, _args, { attempt, extraOptions }) =>
+    shouldRetryRequest(error, attempt, maxRetriesFrom(extraOptions)),
 });
-
-const baseQueryWithRetry = retry(baseQuery, { maxRetries: 6 });
 
 /**
  * Create a base API to inject endpoints into elsewhere.
@@ -55,6 +102,68 @@ export const api = createApi({
     "TeamApplications",
     "MontageUsers",
     "CalendarSync",
+    "AccessRequests",
+    // Areas of the platform (see platform/features.ts). Everyone's tags are
+    // here already, so nobody has to change this list.
+    "Settings",
+    "Partners",
+    "Articles",
+    "MaterialRequests",
+    "Offers",
+    "MaterialLists",
+    "Tasks",
+    "StepTemplates",
+    "ExtraServices",
+    "WorkDocuments",
+    "HandoverFolder",
+    "Equipment",
+    "UnreadMessages",
+    "ProjectClosing",
+    "Invoices",
+    "Evaluation",
+    "WeeklyCheck",
+    "FailureReports",
+    // companies
+    "Companies",
+    "CompanyLook",
+    "CompanyPeople",
+    "CompanyAddresses",
+    "SupportAccess",
+    // builder
+    "FeatureStandards",
+    "MenuSettings",
+    "HomeTiles",
+    "CustomFields",
+    "Roles",
+    "MailTexts",
+    "Automations",
+    "SettingsHistory",
+    // billing
+    "Plans",
+    "Subscriptions",
+    "Revenue",
+    // forms
+    "Questionnaires",
+    "PvConfigurators",
+    // portal
+    "SingleSignOn",
+    "Assignments",
+    "Availability",
+    "Qualifications",
+    "Settlements",
+    "PersonalSettings",
+    // daily
+    "Contacts",
+    "Today",
+    "Search",
+    "Notifications",
+    "Signatures",
+    "Payments",
+    // for the end
+    "DataExports",
+    "HelpRequests",
+    "News",
+    "LegalTexts",
   ],
   /**
    * This api has endpoints injected in adjacent files,

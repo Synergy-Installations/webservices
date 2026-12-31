@@ -27,7 +27,7 @@ export const createQuestionElement = (
   convertVisiblityToTrue?: boolean,
   // useUidAsKey decides whether the element uid should be used for the uid and the randomly generated key should
   // use the uid to create a unique key; the use case is creating a new question element with the same uid and original key
-  useUidAsKey?: boolean,
+  useUidAsKey?: boolean
 ) => {
   const element = question;
   const questionKey: string = questionKeyRef;
@@ -82,6 +82,9 @@ export const createQuestionElement = (
             title: element.form[formKey].title,
             description: element.form[formKey].description,
             aiExtraction: element.form[formKey].aiExtraction ?? null,
+            /** Capability group ("komponenten", "dienstleistungen") a Montageteam
+             * declares with this question — see scheduling/capabilities.ts. */
+            montageCapability: element.form[formKey].montageCapability ?? null,
             extraction: createExtractionState(element.form[formKey]),
             from: useKey ? element.form[formKey].from : from || [],
             localStorage: useStrings
@@ -121,12 +124,12 @@ export const createQuestionElement = (
                     element.form[formKey].options[optionKey].addQuestion,
                   addForm: element.form[formKey].options[optionKey].addForm,
                   icon: createIconConfig(
-                    element.form[formKey].options[optionKey].icon,
+                    element.form[formKey].options[optionKey].icon
                   ),
                 };
                 return optionsAcc;
               },
-              {},
+              {}
             ),
             selected: {
               questionTitle: useSelected
@@ -163,6 +166,9 @@ export const createQuestionElement = (
             title: element.form[formKey].title,
             description: element.form[formKey].description,
             aiExtraction: element.form[formKey].aiExtraction ?? null,
+            /** Capability group ("komponenten", "dienstleistungen") a Montageteam
+             * declares with this question — see scheduling/capabilities.ts. */
+            montageCapability: element.form[formKey].montageCapability ?? null,
             extraction: createExtractionState(element.form[formKey]),
             localStorage: useStrings
               ? element.form[formKey].localStorage === "true"
@@ -197,12 +203,12 @@ export const createQuestionElement = (
                     element.form[formKey].options[optionKey].addQuestion,
                   addForm: element.form[formKey].options[optionKey].addForm,
                   icon: createIconConfig(
-                    element.form[formKey].options[optionKey].icon,
+                    element.form[formKey].options[optionKey].icon
                   ),
                 };
                 return optionsAcc;
               },
-              {},
+              {}
             ),
             selected: {
               questionTitle: useSelected
@@ -303,7 +309,7 @@ export const createQuestionElement = (
                         : labelKey,
                     value: useStrings
                       ? Number(
-                          element.form[formKey].options.labels[labelKey].value,
+                          element.form[formKey].options.labels[labelKey].value
                         )
                       : element.form[formKey].options.labels[labelKey].value,
                     align: element.form[formKey].options.labels[labelKey].align,
@@ -314,7 +320,7 @@ export const createQuestionElement = (
                   };
                   return lablesAcc;
                 },
-                {},
+                {}
               ),
             },
             selected: {
@@ -731,6 +737,49 @@ export const createQuestionElement = (
                 : null,
             },
           };
+        } else if (element.form[formKey].type === "pv-configurator") {
+          formAcc[
+            useKey
+              ? formKey
+              : `${useUidAsKey ? element.form[formKey].uid : formKey}-${Math.random().toString(36).substring(2, 7)}`
+          ] = {
+            order: useStrings
+              ? Number(element.form[formKey].order)
+              : element.form[formKey].order,
+            uid: useKey || useUidAsKey ? element.form[formKey].uid : formKey,
+            type: element.form[formKey].type,
+            required: useStrings
+              ? element.form[formKey].required === "true"
+              : element.form[formKey].required,
+            defaultVisible: useStrings
+              ? element.form[formKey].defaultVisible === "true"
+              : element.form[formKey].defaultVisible,
+            title: element.form[formKey].title,
+            description: element.form[formKey].description,
+            localStorage: useStrings
+              ? element.form[formKey].localStorage === "true"
+              : element.form[formKey].localStorage,
+            span: element.form[formKey].span,
+            from: useKey ? element.form[formKey].from : from || [],
+            message: {
+              text: element.form[formKey].message.text,
+              type: element.form[formKey].message.type,
+              requiredMessage: element.form[formKey].message.requiredMessage,
+              successMessage: element.form[formKey].message.successMessage,
+              checkPreviousFormsMessage:
+                element.form[formKey].message.checkPreviousFormsMessage,
+            },
+            options: {},
+            selected: {
+              questionTitle: useSelected
+                ? element.form[formKey].selected.questionTitle
+                : element.form[formKey].title,
+              /** The plan of the PV-Konfigurator (PvPlan), null = none */
+              pvPlan: useSelected
+                ? (element.form[formKey].selected?.pvPlan ?? null)
+                : null,
+            },
+          };
         } else if (element.form[formKey].type === "card-popup") {
           formAcc[
             useKey
@@ -754,6 +803,9 @@ export const createQuestionElement = (
             title: element.form[formKey].title,
             description: element.form[formKey].description,
             aiExtraction: element.form[formKey].aiExtraction ?? null,
+            /** Capability group ("komponenten", "dienstleistungen") a Montageteam
+             * declares with this question — see scheduling/capabilities.ts. */
+            montageCapability: element.form[formKey].montageCapability ?? null,
             extraction: createExtractionState(element.form[formKey]),
             from: useKey ? element.form[formKey].from : from || [],
             localStorage: useStrings
@@ -846,23 +898,25 @@ export const createQuestionElement = (
                           ? Object.keys(field.options).reduce(
                               (fieldOptsAcc: any, fieldOptKey: string) => {
                                 fieldOptsAcc[fieldOptKey] = {
-                                  uid: field.options[fieldOptKey].uid ?? fieldOptKey,
+                                  uid:
+                                    field.options[fieldOptKey].uid ??
+                                    fieldOptKey,
                                   title: field.options[fieldOptKey].title,
                                 };
                                 return fieldOptsAcc;
                               },
-                              {},
+                              {}
                             )
                           : null,
                       };
                       return fieldsAcc;
                     },
-                    {},
+                    {}
                   ),
                 };
                 return optionsAcc;
               },
-              {},
+              {}
             ),
             selected: {
               questionTitle: useSelected
@@ -883,7 +937,7 @@ export const createQuestionElement = (
         }
         return formAcc;
       },
-      {},
+      {}
     ),
   };
 };
@@ -900,7 +954,7 @@ export const createFormElement = (
   // this is used when we have selected value present and we want to use it
   useSelected: boolean,
   from?: Array<string> | null,
-  convertVisiblityToTrue?: boolean,
+  convertVisiblityToTrue?: boolean
 ) => {
   // console.log(
   //   "createFormElement",
@@ -971,7 +1025,7 @@ export const createFormElement = (
           };
           return optionsAcc;
         },
-        {},
+        {}
       ),
       selected: {
         questionTitle: useSelected
@@ -1033,7 +1087,7 @@ export const createFormElement = (
           };
           return optionsAcc;
         },
-        {},
+        {}
       ),
       selected: {
         questionTitle: useSelected
@@ -1130,7 +1184,7 @@ export const createFormElement = (
             };
             return lablesAcc;
           },
-          {},
+          {}
         ),
       },
       selected: {

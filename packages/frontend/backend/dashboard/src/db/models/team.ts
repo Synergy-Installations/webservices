@@ -16,6 +16,11 @@ export interface TeamInterface extends Document<string> {
   externalSyncError?: string | null;
   /** Booked days on which the external calendar reports the team as busy. */
   externalSyncConflicts: string[];
+  /**
+   * Components the team can install (funnel option uids, see
+   * scheduling/capabilities.ts). Empty = never matched automatically.
+   */
+  capabilities: string[];
 }
 
 export interface GetTeams {
@@ -34,6 +39,7 @@ const TeamSchema = new Schema<TeamInterface>({
   externalSyncedAt: { type: Date, required: false, default: null },
   externalSyncError: { type: String, required: false, default: null },
   externalSyncConflicts: { type: [String], required: true, default: [] },
+  capabilities: { type: [String], required: true, default: [] },
 });
 
 TeamSchema.index(
@@ -41,4 +47,4 @@ TeamSchema.index(
   { unique: true, partialFilterExpression: { icsToken: { $type: "string" } } }
 );
 
-export default defineModel<TeamInterface>("Team", TeamSchema);
+export default defineModel<TeamInterface>("Team", "company", TeamSchema);

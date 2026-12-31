@@ -3,6 +3,11 @@ import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { isValidObjectId } from "mongoose";
 import { scheduleSubmit } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { emitPlaced } from "@com.synergy/frontend-backend-dashboard/calendar/bookingEvents";
+import { sendPlacedMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { limitReached } from "../../../../../../lib/publicForms/responses";
+import { publicRoute } from "../../../dashboard/_company";
 
 /** The funnel books right after creating the Submit; allow some slack. */
 const FUNNEL_BOOKING_WINDOW_MS = 2 * 60 * 60 * 1000;
@@ -22,10 +27,17 @@ const json = (body: unknown, status = 200) =>
  * can ask the customer to re-pick. The booking is bound to the inquiry so it
  * appears on the admin calendar.
  */
-export async function POST(req: NextRequest) {
+async function handlePost(
+  req: NextRequest,
+  { params: { locale } }: { params: { locale: string } }
+) {
   await dbConnect();
+  // Switched off, only the office plans. The Anfrage itself is stored.
+  if (!(await isFeatureOn("customerSelfBooking"))) {
+    return json({ success: false, error: "NOT_BOOKABLE" }, 404);
+  }
   try {
-    const { submitId, startDate } = await req.json();
+    const { submitId, startDate, teamId } = await req.json();
     if (
       typeof submitId !== "string" ||
       typeof startDate !== "string" ||
@@ -48,11 +60,22 @@ export async function POST(req: NextRequest) {
     ) {
       return json({ success: false, error: "NOT_BOOKABLE" }, 403);
     }
+    const limited = await limitReached("montage-booking", req, locale);
+    if (limited) return limited;
     const result = await scheduleSubmit({
       submitId,
       startDate,
-      teamCount: 1,
+      // Optional Montageteam the customer would like; teams are otherwise
+      // matched to the Submit's components automatically.
+      preferredTeamId:
+        typeof teamId === "string" && isValidObjectId(teamId) ? teamId : null,
+      bookedBy: "customer",
       enforceBookingWindow: true,
+    });
+    await emitPlaced(result, { submitId, byUserId: null });
+    await sendPlacedMails(result, {
+      // Typed by a visitor whose e-mail address nobody has checked yet.
+      hideAddressFromCustomer: true,
     });
     return json({ success: true, data: { bookingId: result.bookingId } }, 201);
   } catch (error: any) {
@@ -65,3 +88,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = publicRoute(handlePost);

@@ -1,5 +1,6 @@
 import mongoose, { Document } from "mongoose";
-import { MembersRights } from "@com.synergy/frontend-backend-dashboard/membersTypes";
+import { defineModel } from "../utils/defineModel";
+import { MembersRights } from "../utils/types/members";
 
 interface DefaultResponse {
   success: boolean;
@@ -52,7 +53,7 @@ export interface ChatInterface extends Document<string> {
 
 const Chatschema = new mongoose.Schema<ChatInterface>({
   order: { type: Number, required: true, default: 0 },
-  title: { type: String, required: true, default: "Unnamed Chat" },
+  title: { type: String, required: true, default: "Neue Unterhaltung" },
   description: {
     type: String,
     required: false,
@@ -72,4 +73,6 @@ const Chatschema = new mongoose.Schema<ChatInterface>({
   members: { type: Array<MembersRights>, required: false },
 });
 
-export default mongoose.models.Chat || mongoose.model("Chat", Chatschema);
+Chatschema.index({ submitId: 1 });
+
+export default defineModel("Chat", "company", Chatschema);

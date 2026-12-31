@@ -2,6 +2,8 @@ import MontageSettings, {
   DurationRule,
   MONTAGE_SETTINGS_ID,
 } from "@com.synergy/frontend-backend-dashboard/settings";
+import { ownDocumentId, PerCompany } from "../platform/perCompany";
+import { DurationSurcharges, STANDARD_SURCHARGES } from "./duration";
 
 /**
  * The scheduling Regelwerk as a plain object (no Mongoose document methods),
@@ -10,6 +12,8 @@ import MontageSettings, {
 export interface MontageConfig {
   workingWeekdays: number[];
   durationRules: DurationRule[];
+  /** Days that difficult work adds; count with „Dauer nach Aufwand“. */
+  surcharges: DurationSurcharges;
   twoTeamHalving: boolean;
   bufferDays: number;
   leadBaseWeeks: number;
@@ -35,6 +39,7 @@ export const DEFAULT_MONTAGE_CONFIG: MontageConfig = {
     { maxKwp: 100, daysPerTeam: 7 }, // ab 75 kWp
     { maxKwp: null, daysPerTeam: 10 }, // ab 100 kWp
   ],
+  surcharges: STANDARD_SURCHARGES,
   twoTeamHalving: true,
   bufferDays: 0,
   leadBaseWeeks: 2,
@@ -49,14 +54,44 @@ export const DEFAULT_MONTAGE_CONFIG: MontageConfig = {
  * `$setOnInsert` so re-running never clobbers values Michael has since tuned.
  */
 export async function seedMontageSettings() {
+  const _id = ownDocumentId(MONTAGE_SETTINGS_ID);
   await MontageSettings.updateOne(
-    { _id: MONTAGE_SETTINGS_ID },
-    { $setOnInsert: { _id: MONTAGE_SETTINGS_ID, ...DEFAULT_MONTAGE_CONFIG } },
+    { _id },
+    { $setOnInsert: { _id, ...DEFAULT_MONTAGE_CONFIG } },
     { upsert: true }
   );
 }
 
-let cached: { value: MontageConfig; at: number } | null = null;
+/** Only the rules; a field an old document lacks counts as the standard. */
+function toConfig(doc: Partial<MontageConfig>): MontageConfig {
+  const standard = DEFAULT_MONTAGE_CONFIG;
+  return {
+    workingWeekdays: doc.workingWeekdays ?? standard.workingWeekdays,
+    durationRules: doc.durationRules?.length
+      ? doc.durationRules
+      : standard.durationRules,
+    surcharges: {
+      ...standard.surcharges,
+      ...doc.surcharges,
+      // Roofs the questionnaire got later count without a surcharge.
+      roofTypes: standard.surcharges.roofTypes.map(
+        (roof) =>
+          doc.surcharges?.roofTypes?.find(({ type }) => type === roof.type) ??
+          roof
+      ),
+    },
+    twoTeamHalving: doc.twoTeamHalving ?? standard.twoTeamHalving,
+    bufferDays: doc.bufferDays ?? standard.bufferDays,
+    leadBaseWeeks: doc.leadBaseWeeks ?? standard.leadBaseWeeks,
+    leadHeavyWeeks: doc.leadHeavyWeeks ?? standard.leadHeavyWeeks,
+    holdTtlMinutes: doc.holdTtlMinutes ?? standard.holdTtlMinutes,
+    horizonDays: doc.horizonDays ?? standard.horizonDays,
+    additionalNonWorkingDays:
+      doc.additionalNonWorkingDays ?? standard.additionalNonWorkingDays,
+  };
+}
+
+const cache = new PerCompany<{ value: MontageConfig; at: number }>();
 const CACHE_TTL_MS = 30_000;
 
 /**
@@ -64,33 +99,36 @@ const CACHE_TTL_MS = 30_000;
  * to the defaults if the settings document has not been seeded yet.
  */
 export async function getConfig(): Promise<MontageConfig> {
+  const cached = cache.get();
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
     return cached.value;
   }
 
-  const doc = await MontageSettings.findById(MONTAGE_SETTINGS_ID).lean<
-    MontageConfig & { _id: string }
-  >();
+  const doc = await MontageSettings.findById(
+    ownDocumentId(MONTAGE_SETTINGS_ID)
+  ).lean<MontageConfig & { _id: string }>();
 
-  const value: MontageConfig = doc
-    ? {
-        workingWeekdays: doc.workingWeekdays,
-        durationRules: doc.durationRules,
-        twoTeamHalving: doc.twoTeamHalving,
-        bufferDays: doc.bufferDays,
-        leadBaseWeeks: doc.leadBaseWeeks,
-        leadHeavyWeeks: doc.leadHeavyWeeks,
-        holdTtlMinutes: doc.holdTtlMinutes,
-        horizonDays: doc.horizonDays,
-        additionalNonWorkingDays: doc.additionalNonWorkingDays,
-      }
-    : DEFAULT_MONTAGE_CONFIG;
+  const value = doc ? toConfig(doc) : DEFAULT_MONTAGE_CONFIG;
 
-  cached = { value, at: Date.now() };
+  cache.set({ value, at: Date.now() });
   return value;
+}
+
+/**
+ * Stores the whole (checked) Regelwerk and returns the one it replaced. New
+ * bookings follow it; existing ones keep their days.
+ */
+export async function saveConfig(next: MontageConfig): Promise<MontageConfig> {
+  const before = await MontageSettings.findOneAndUpdate(
+    { _id: ownDocumentId(MONTAGE_SETTINGS_ID) },
+    { $set: next },
+    { upsert: true, new: false, runValidators: true }
+  ).lean<MontageConfig>();
+  clearConfigCache();
+  return before ? toConfig(before) : DEFAULT_MONTAGE_CONFIG;
 }
 
 /** Clear the in-process config cache (call after an admin edits the settings). */
 export function clearConfigCache() {
-  cached = null;
+  cache.clear();
 }

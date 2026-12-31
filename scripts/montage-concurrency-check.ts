@@ -6,7 +6,10 @@
  *     succeeds, the other throws SLOT_TAKEN.
  *  2. Confirming a hold whose day-docs are gone ⇒ HOLD_EXPIRED.
  */
-import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import {
+  connectedDatabaseName,
+  dbConnect,
+} from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOccupancy";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
@@ -14,6 +17,8 @@ import {
   createHold,
   confirmBooking,
 } from "@com.synergy/frontend-backend-dashboard/montageBooking";
+import { runAsCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { OPERATOR_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 
 const TEST_TEAM = "__concurrency_test__";
 const START = "2027-03-01"; // far-future Monday, avoids real data
@@ -28,6 +33,7 @@ async function cleanup(teamIds: any[]) {
 
 async function main() {
   const conn = await dbConnect();
+  console.log(`Database: ${connectedDatabaseName()}`);
   const ObjectId = conn.Types.ObjectId;
 
   // Ensure exactly one active team is our test team; deactivate is not needed
@@ -106,7 +112,8 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+// Only the operator, like everything from before there were companies.
+runAsCompany(OPERATOR_ID, main).catch((err) => {
   console.error(err);
   process.exit(1);
 });

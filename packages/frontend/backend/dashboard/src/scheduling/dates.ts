@@ -14,13 +14,17 @@ export const TZ = "Europe/Vienna";
 // which are not general work-free days).
 const hd = new Holidays("AT");
 
-export const todayKey = (): string =>
-  DateTime.now().setZone(TZ).toISODate()!;
+export const todayKey = (now: Date = new Date()): string =>
+  DateTime.fromJSDate(now).setZone(TZ).toISODate()!;
 
 const dt = (key: string): DateTime => DateTime.fromISO(key, { zone: TZ });
 
 export const addDays = (key: string, n: number): string =>
   dt(key).plus({ days: n }).toISODate()!;
+
+/** The moment a day is over in Austria. */
+export const endOfDay = (key: string): Date =>
+  dt(key).plus({ days: 1 }).startOf("day").toJSDate();
 
 const isWeekend = (key: string, cfg: MontageConfig): boolean =>
   !cfg.workingWeekdays.includes(dt(key).weekday);

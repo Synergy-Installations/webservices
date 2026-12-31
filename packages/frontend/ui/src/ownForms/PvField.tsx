@@ -1,8 +1,9 @@
 "use client";
 
-import { PencilRuler, Trash2 } from "lucide-react";
+import { clsx } from "clsx";
+import { PencilRuler, Trash2, X } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   type FormLanguage,
   type FormWords,
@@ -29,7 +30,11 @@ import {
   usePvTexts,
 } from "../pvConfigurator/fields";
 import { PvConfigurator } from "../pvConfigurator/PvConfigurator";
-import { type PvSetup, PvSetupProvider } from "../pvConfigurator/setup";
+import {
+  type PvSetup,
+  PvSetupProvider,
+  usePvSetup,
+} from "../pvConfigurator/setup";
 import type { PvStep } from "../pvConfigurator/steps";
 import type { PvServer } from "./pvServer";
 
@@ -42,10 +47,12 @@ const Planner = ({
   options,
   value,
   onChange,
+  onOpen,
 }: {
   options: ShownPvOptions | null;
   value: unknown;
   onChange: (value: PvPlan | null) => void;
+  onOpen?: (isOpen: boolean) => void;
 }) => {
   const t = usePvTexts();
   const formats = usePvFormats();
@@ -62,68 +69,96 @@ const Planner = ({
     onChange(next);
   };
 
-  if (isOpen && plan) {
-    return (
-      // Enter in a field belongs to the field, not to the questionnaire.
-      <div
-        onKeyDown={(event) => {
-          if (
-            event.key === "Enter" &&
-            event.target instanceof HTMLInputElement
-          ) {
-            event.preventDefault();
-          }
-        }}
-      >
-        <PvConfigurator
-          plan={plan}
-          onPlan={change}
-          step={step}
-          onStep={setStep}
-          onApply={() => setIsOpen(false)}
-        />
-      </div>
-    );
-  }
+  // Open and folded up replace each other: go on where the other one was.
+  const box = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
+  const { onShow } = usePvSetup();
+  useEffect(() => {
+    if (wasOpen.current === isOpen || !box.current) return;
+    wasOpen.current = isOpen;
+    box.current.focus({ preventScroll: true });
+    box.current.scrollIntoView({ block: "start" });
+    onShow?.(box.current);
+  }, [isOpen, onShow]);
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    onOpen?.(true);
+    return () => onOpen?.(false);
+  }, [isOpen, onOpen]);
+
   return (
-    <div className="rounded-2xl border-2 border-synergy-light-grey bg-white p-4 sm:p-5">
-      {plan && isDone && (
-        <dl className="mb-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[repeat(2,minmax(0,1fr))]">
-          {planRows(plan, t as Translate, formats).map((row) => (
-            <div key={row.key}>
-              <dt className="text-synergy-dark-grey/75">{row.label}</dt>
-              <dd className="font-bold text-synergy-dark-grey">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          className={isDone ? secondaryButton : primaryButton}
-          onClick={() => {
-            if (!plan) change(newPlan(options));
-            if (isDone) setStep("result");
-            setIsOpen(true);
-          }}
-        >
-          <PencilRuler aria-hidden="true" className="h-5 w-5" />
-          {t(plan ? "embedded.change" : "embedded.open")}
-        </button>
-        {plan && (
+    <div
+      ref={box}
+      tabIndex={-1}
+      className="scroll-mt-4 focus:outline-none"
+      // Enter in a field belongs to the field, not to the questionnaire.
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+          event.preventDefault();
+        }
+      }}
+    >
+      {isOpen && plan ? (
+        <>
           <button
             type="button"
-            className={secondaryButton}
-            onClick={() => {
-              change(null);
-              setStep("building");
-            }}
+            className={clsx(secondaryButton, "mb-4")}
+            onClick={() => setIsOpen(false)}
           >
-            <Trash2 aria-hidden="true" className="h-5 w-5" />
-            {t("embedded.remove")}
+            <X aria-hidden="true" className="h-5 w-5" />
+            {t("embedded.close")}
           </button>
-        )}
-      </div>
+          <PvConfigurator
+            plan={plan}
+            onPlan={change}
+            step={step}
+            onStep={setStep}
+            onApply={() => setIsOpen(false)}
+          />
+        </>
+      ) : (
+        <div className="rounded-2xl border-2 border-synergy-light-grey bg-white p-4 sm:p-5">
+          {plan && isDone && (
+            <dl className="mb-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[repeat(2,minmax(0,1fr))]">
+              {planRows(plan, t as Translate, formats).map((row) => (
+                <div key={row.key}>
+                  <dt className="text-synergy-dark-grey/75">{row.label}</dt>
+                  <dd className="font-bold text-synergy-dark-grey">
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              className={isDone ? secondaryButton : primaryButton}
+              onClick={() => {
+                if (!plan) change(newPlan(options));
+                if (isDone) setStep("result");
+                setIsOpen(true);
+              }}
+            >
+              <PencilRuler aria-hidden="true" className="h-5 w-5" />
+              {t(plan ? "embedded.change" : "embedded.open")}
+            </button>
+            {plan && (
+              <button
+                type="button"
+                className={secondaryButton}
+                onClick={() => {
+                  change(null);
+                  setStep("building");
+                }}
+              >
+                <Trash2 aria-hidden="true" className="h-5 w-5" />
+                {t("embedded.remove")}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -136,6 +171,7 @@ export const PvField = ({
   language,
   server,
   onShow,
+  onOpen,
 }: {
   /** Id of one of the company; "" is the standard one. */
   configurator: string;
@@ -145,6 +181,8 @@ export const PvField = ({
   language: FormLanguage;
   server: PvServer;
   onShow?: (element: HTMLElement) => void;
+  /** It has buttons of its own to go on with. */
+  onOpen?: (isOpen: boolean) => void;
 }) => {
   const { configurators, texts, askPrices, isTooNarrow } = server;
   const options = configurators[configurator] ?? null;
@@ -182,6 +220,7 @@ export const PvField = ({
           options={options}
           value={value}
           onChange={onChange}
+          onOpen={onOpen}
         />
       </PvSetupProvider>
     </NextIntlClientProvider>

@@ -65,6 +65,8 @@ export interface FieldContext {
   loadDates: () => Promise<CalendarSlot[]>;
   pv: PvServer | null;
   onShow?: (element: HTMLElement) => void;
+  /** Something with its own „Weiter“ is open: hide the one of the page. */
+  onOpen?: (isOpen: boolean) => void;
 }
 
 export interface FieldProps {
@@ -719,7 +721,7 @@ const Montage = (props: FieldProps) => (
 );
 
 const Pv = (props: FieldProps) => {
-  const { pv, words, language, onShow } = props.context;
+  const { pv, words, language, onShow, onOpen } = props.context;
   return (
     <Group {...props}>
       {pv && (
@@ -731,6 +733,7 @@ const Pv = (props: FieldProps) => {
           language={language}
           server={pv}
           onShow={onShow}
+          onOpen={onOpen}
         />
       )}
     </Group>

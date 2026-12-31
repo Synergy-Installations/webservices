@@ -97,6 +97,7 @@ export const FormRunner = ({
   const [errors, setErrors] = useState<AnswerErrors>({});
   const [problem, setProblem] = useState("");
   const [phase, setPhase] = useState<Phase>({ at: "questions" });
+  const [hasOpenPart, setHasOpenPart] = useState(false);
   const extraNote = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -167,6 +168,7 @@ export const FormRunner = ({
       server ? server.dates(answers) : Promise.resolve(trialDates(today)),
     pv,
     onShow,
+    onOpen: setHasOpenPart,
   };
 
   // A new page begins at its top, and screen readers hear its title. Also
@@ -386,7 +388,12 @@ export const FormRunner = ({
             >
               {problem}
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div
+              className={clsx(
+                "mt-6 flex-wrap items-center gap-3",
+                hasOpenPart ? "hidden" : "flex"
+              )}
+            >
               <button type="submit" className={mainButton}>
                 {words(isSending ? "sending" : isLast ? "send" : "next")}
               </button>

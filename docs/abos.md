@@ -8,7 +8,7 @@ Die Pfade gelten ab `packages/frontend/backend/dashboard/src` (B), `packages/fro
 
 Der Reihe nach. Jeder Schritt lässt sich später nachholen: Ohne Stripe geht „auf Rechnung“, ohne Schalter gibt es keine Grenzen.
 
-1. **Schalter:** „Einstellungen“ → „Funktionen“ → „Abos und Abrechnung“ (`subscriptions`). Er braucht „Eigene Bereiche für Firmen“ und gilt für die ganze Plattform. Dort stehen auch Fristen, E-Mails, Steuersatz, Steuertexte und die Bedingungen (Adresse und Stand).
+1. **Schalter:** „Einstellungen“ → „Funktionen“ → „Abos und Abrechnung“ (`subscriptions`). Er braucht „Eigene Bereiche für Firmen“ und gilt für die ganze Plattform. Dort stehen auch Fristen, E-Mails, Steuersatz und Steuertexte. Vorher müssen unter „Betreiber“ → „Rechtliches“ AGB und der Vertrag zur Auftragsverarbeitung veröffentlicht sein (`legalDocuments`, siehe `docs/firmen.md`); sonst lässt er sich nicht einschalten. Mit einer Bestellung nimmt die Firma beides an.
 2. **Pakete:** „Betreiber“ → „Abos“ → „Pakete“. Es gibt keine Preise im Code. Zuerst anlegen, dann „Zur Auswahl anbieten“.
 3. **Variablen** (nächster Abschnitt) in der Umgebung der Website eintragen.
 4. **Webhook** bei Stripe anlegen (weiter unten).

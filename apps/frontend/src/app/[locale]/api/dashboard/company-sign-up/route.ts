@@ -1,5 +1,11 @@
 import { NextRequest } from "next/server";
+import {
+  coversAll,
+  textsToAccept,
+  toLinks,
+} from "@com.synergy/frontend-backend-dashboard/companies/legalStore";
 import { isConfined } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import {
   signUpCompany,
   whyNoSignUp,
@@ -41,19 +47,35 @@ async function handleGet(req: NextRequest) {
     const code = await whyNoSignUp(gate.ctx.dbUserId, gate.emailAddresses);
     return json({
       success: true,
-      data: { problem: code && SIGN_UP_REFUSALS[code] },
+      data: {
+        problem: code && SIGN_UP_REFUSALS[code],
+        terms: toLinks(await textsToAccept(), req.nextUrl.origin),
+      },
     });
   } catch (error) {
     return failed(error);
   }
 }
 
-/** `{ name, kind, street, postalCode, city, uid }`; they are its admin. */
+/**
+ * `{ name, kind, street, postalCode, city, uid, textIds }`; they are its
+ * admin. `textIds` are the terms they said yes to.
+ */
 async function handlePost(req: NextRequest) {
   const gate = await open(req);
   if ("error" in gate) return gate.error;
-  const parsed = parseSignUp(await readJsonBody(req));
+  const body = await readJsonBody(req);
+  const parsed = parseSignUp(body);
   if ("errors" in parsed) return refuse(parsed.errors);
+  const textIds =
+    isObject(body) && Array.isArray(body.textIds)
+      ? body.textIds.map(String)
+      : [];
+  if (!(await coversAll(textIds))) {
+    return refuse({
+      terms: "Bitte die Bedingungen lesen und zustimmen.",
+    });
+  }
   const { allowed } = await checkRateLimit("company-sign-up", req.headers);
   if (!allowed) {
     return refuse({
@@ -65,7 +87,8 @@ async function handlePost(req: NextRequest) {
       gate.ctx,
       gate.emailAddresses,
       parsed.value,
-      req.nextUrl.origin
+      req.nextUrl.origin,
+      textIds
     );
     if ("refused" in made) return refused(made.refused);
     if ("error" in made) {

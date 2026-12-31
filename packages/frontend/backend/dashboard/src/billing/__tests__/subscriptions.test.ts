@@ -17,12 +17,14 @@ vi.mock("../../helper/api/email/sendDashboardMail", () => ({
   },
 }));
 
+import { clearLegalCache } from "../../companies/legalStore";
 import {
   clearCompanyCache,
   findCompany,
   listCompanies,
 } from "../../platform/companies";
 import { runAsCompany } from "../../platform/companyContext";
+import { clearFeatureCache } from "../../platform/featureStore";
 import { OPERATOR_ID } from "../../platform/tenant";
 import { fetchEvents, handleEvent, runDaily } from "../billingRuns";
 import { useGatewayInTests } from "../currentGateway";
@@ -181,6 +183,44 @@ describe("ordering", () => {
       );
       await savePlan(small.id, { visible: false });
       await expect(order(small)).rejects.toThrow(/nicht mehr/);
+    }));
+
+  it("says yes to the terms that are published, and keeps that", () =>
+    asHolz(async () => {
+      put(db, "FeatureSettings", {
+        _id: "features",
+        tenantId: "synergie",
+        features: {
+          companies: { on: true },
+          legalDocuments: { on: true },
+          subscriptions: { on: true },
+        },
+      });
+      await runAsCompany(OPERATOR_ID, async () => clearFeatureCache());
+      for (const kind of ["terms", "processing", "privacy"]) {
+        put(db, "LegalText", {
+          tenantId: "synergie",
+          kind,
+          label: "V1",
+          validFrom: "2027-01-01",
+          text: "Es gilt.",
+          publishedAt: START,
+        });
+      }
+      clearLegalCache();
+      await saveInvoiceData(INVOICE_DATA);
+      const { terms } = await subscriptionPage();
+      expect(terms.version).toBe("AGB (V1) und Auftragsverarbeitung (V1)");
+      expect(terms.links[0].url).toBe(
+        "https://synergie.cc/at-AT/bedingungen/agb"
+      );
+      await expect(order(small)).rejects.toThrow(/geändert/);
+      expect(db.all(await model("LegalConsent"))).toHaveLength(0);
+      await order(small, { termsVersion: terms.version });
+      expect(db.all(await model("LegalConsent"))).toMatchObject([
+        { tenantId: HOLZ, kind: "terms", acceptedBy: id(1) },
+        { tenantId: HOLZ, kind: "processing", acceptedBy: id(1) },
+      ]);
     }));
 
   it("orders once, however often somebody clicks", () =>

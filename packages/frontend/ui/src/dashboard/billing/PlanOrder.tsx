@@ -38,7 +38,7 @@ import {
 import { problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
 import { DetailList } from "../shared/page/DetailList";
-import { linkClasses } from "../shared/page/classes";
+import { LegalLinks } from "../companies/LegalLinks";
 import { InvoiceDataForm } from "./InvoiceDataForm";
 import { dayText } from "./texts";
 
@@ -338,20 +338,8 @@ export const PlanOrder = ({
                 onChange={setAccepted}
                 label={
                   <>
-                    Ich bestelle für {page.invoiceData.company} und bin mit den{" "}
-                    {terms.url ? (
-                      <a
-                        href={terms.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={linkClasses}
-                      >
-                        Bedingungen
-                      </a>
-                    ) : (
-                      "Bedingungen"
-                    )}
-                    {terms.version && ` (${terms.version})`} einverstanden.
+                    Ich bestelle für {page.invoiceData.company} und bin mit{" "}
+                    <LegalLinks links={terms.links} /> einverstanden.
                   </>
                 }
               />

@@ -11902,6 +11902,16 @@
         "cta": "Become a partner now"
       }
     },
+    "PlatformTerms": {
+      "version": "Version: {label}, valid from {day}",
+      "older": "This is an older version.",
+      "toCurrent": "Go to the current version",
+      "onlyGerman": "This text is only available in German.",
+      "service": "Service",
+      "purpose": "What for",
+      "place": "Where the data is stored",
+      "openPdf": "Open PDF"
+    },
     "Legal": {
       "Impressum": {
         "title": "Impressum",

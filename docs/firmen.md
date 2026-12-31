@@ -78,6 +78,7 @@ Nur mit einem dieser Gründe und nur an den Stellen, die `apps/frontend/src/lib/
 | `accountDeleted`   | Ein gelöschtes Konto verliert seine Zugehörigkeiten               | ja       |
 | `subscriptions`    | Was haben und zahlen die Firmen (für den Betreiber)?              | nein     |
 | `guestAssignments` | Welche Aufträge haben andere Firmen dieser gegeben?               | nein     |
+| `legalConsents`    | Welche Firma hat welcher Fassung der Bedingungen zugestimmt?      | nein     |
 
 **Mitarbeiter ohne Team.** Kleine Firmen haben oft keine Montageteams. Wer zu einer Firma gehört und kein Team hat, gilt dort als Monteur (`AccessContext.worksHere`): Er sieht nur Projekte, zu denen er eingeladen ist, dort aber Schritte, Material und Unterlagen für die Baustelle, nie Preise. Beim Betreiber bleibt es dabei, dass ein Monteur ein Team hat.
 
@@ -109,6 +110,7 @@ Alle sind am Anfang aus und gehören zur Plattform (`operatorOnly`): Der Betreib
 | `companyAddresses`        | `<slug>.synergie.cc` und eigene Domains                               | DNS für `*.synergie.cc`, für eigene Domains Vercel |
 | `companyDashboardDomains` | das Dashboard auch unter einer eigenen Domain                         | Clerk mit Satelliten-Domains                       |
 | `supportAccess`           | „Zugang für Hilfe“                                                    | nichts                                             |
+| `legalDocuments`          | AGB, Auftragsverarbeitung, Datenschutz und Dienste, mit Zustimmung    | die Texte selbst, geprüft                          |
 
 Diese schaltet jede Firma selbst, am Anfang sind auch sie aus: `guestCompanies`, `settlements`, `customerView`, `businessCustomers`, `personalProfile`, `personalCalendar`, `singleSignOn`. `companySignUp` gehört dem Betreiber.
 
@@ -171,6 +173,16 @@ Ein Admin der Firma lässt den Betreiber für 1, 3 oder 7 Tage hinein, „nur an
 - „Nur ansehen“ lehnt jede Änderung in der Hülle ab. Personen, Adressen und den Zugang selbst ändert auch mit „auch ändern“ nur die Firma.
 - Jeder Besuch steht im Protokoll der Firma: je Bereich und Projekt einmal in 30 Minuten, Änderungen immer.
 - Solange es läuft, steht oben auf jeder Seite ein gelber Balken (`U/companies/SupportBanner.tsx`).
+
+## Rechtliches (`legalDocuments`)
+
+Der Betreiber veröffentlicht unter „Betreiber“ → „Rechtliches“ Fassungen von vier Texten: AGB, Vertrag zur Auftragsverarbeitung, Datenschutz und die Liste der Dienste. Im Code steht keiner davon. Regeln in `B/companies/legal.ts`, Datenbank in `legalStore.ts`.
+
+- Eine Fassung ändert sich nie. Zurückziehen geht, solange niemand zugestimmt hat und kein eingeschaltetes Abo sie braucht.
+- AGB und Vertrag muss jede Firma annehmen: beim Anlegen, beim Bestellen oder unter „Einstellungen“ → „Rechtliches“. Bis dahin sehen ihre Administratoren unten einen Hinweis; gesperrt wird nichts. `LegalConsent` hält Fassung, Person und Zeitpunkt fest. Zustimmen kann nur die Firma selbst, auch wenn sie nur lesen darf.
+- Die Administratoren bekommen je Fassung eine E-Mail (`tellCompanies`), gleich nach dem Veröffentlichen; wer dabei nicht drankam, mit dem täglichen Lauf.
+- Zu lesen sind die Texte für alle unter `/bedingungen/agb`, `/auftragsverarbeitung`, `/datenschutz` und `/dienste`, eine ältere Fassung mit `?fassung=<id>`.
+- `legalProblems` hält Abos und Rechtliches zusammen: Ohne beide Texte lässt sich `subscriptions` nicht einschalten, und solange es läuft, `legalDocuments` nicht ausschalten.
 
 ## Aussehen
 

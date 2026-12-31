@@ -1,6 +1,9 @@
 /** Everything the page „Abo“ of a company shows. In its frame, server only. */
+import { legalNames } from "../companies/legal";
+import { textsToAccept, toLinks } from "../companies/legalStore";
 import { findCompany } from "../platform/companies";
 import { currentCompanyId } from "../platform/companyContext";
+import { OPERATOR_ORIGIN } from "../platform/companyIdentity";
 import { loadCompany } from "../platform/companyStore";
 import { billingGateway } from "./currentGateway";
 import { limitsOfPlan, UNLIMITED } from "./limits";
@@ -37,7 +40,9 @@ async function invoiceDataOf({
   };
 }
 
-export async function subscriptionPage(): Promise<SubscriptionPage> {
+export async function subscriptionPage(
+  requestOrigin = OPERATOR_ORIGIN
+): Promise<SubscriptionPage> {
   const { subscription, settings, now } = await settleSubscription();
   const company = await findCompany(currentCompanyId());
   const hasPlan = subscription.state !== "none";
@@ -51,6 +56,7 @@ export async function subscriptionPage(): Promise<SubscriptionPage> {
       billingGateway(),
       hasPlan ? null : ownLentPlan(),
     ]);
+  const links = toLinks(await textsToAccept(), requestOrigin);
   const counts = hasPlan ? plan : lent;
   const limits = counts
     ? limitsOfPlan(counts, hasPlan ? subscription.persons : 0)
@@ -84,10 +90,7 @@ export async function subscriptionPage(): Promise<SubscriptionPage> {
     ways: { stripe: !!gateway, invoice: subscription.mayPayByInvoice },
     mode: gateway?.mode ?? null,
     hasPortal: isAtService && !!subscription.subscriptionId,
-    terms: {
-      url: settings.termsUrl.trim(),
-      version: settings.termsVersion.trim(),
-    },
+    terms: { version: legalNames(links), links },
     mayTry: !subscription.hasHadTrial,
     trialNeedsPayment: settings.trialNeedsPayment,
     noticeDays: settings.noticeDays,

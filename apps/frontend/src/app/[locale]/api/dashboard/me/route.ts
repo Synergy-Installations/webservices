@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
 import { lacksPlan } from "@com.synergy/frontend-backend-dashboard/billing/withoutPlan";
+import { openTexts } from "@com.synergy/frontend-backend-dashboard/companies/legalStore";
 import { loadLook } from "@com.synergy/frontend-backend-dashboard/companies/lookStore";
 import {
   areCompaniesOn,
@@ -58,6 +59,7 @@ async function handleGet(req: NextRequest) {
         ? { awaitsRelease: true }
         : {}),
       ...((await needsPlan(ctx)) ? { needsPlan: true } : {}),
+      ...((await hasToAccept(ctx)) ? { hasToAccept: true } : {}),
       companies: await Promise.all(
         companies.map(async (company) => ({
           ...company,
@@ -86,6 +88,19 @@ async function needsPlan({ company }: AccessContext): Promise<boolean> {
     return await lacksPlan();
   } catch (error) {
     console.error("PLAN_NOT_READ", error);
+    return false;
+  }
+}
+
+/** Is there a version of the terms the company did not say yes to? */
+async function hasToAccept(ctx: AccessContext): Promise<boolean> {
+  if (!ctx.isAdmin || ctx.support || ctx.company.state === "closed") {
+    return false;
+  }
+  try {
+    return (await openTexts()).length > 0;
+  } catch (error) {
+    console.error("LEGAL_TEXTS_NOT_READ", error);
     return false;
   }
 }

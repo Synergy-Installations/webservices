@@ -78,12 +78,31 @@ export const CompanyAccountNeeded = () => {
   );
 };
 
+/** There is a new version of the terms, and an admin has to say yes. */
+const LegalNotice = () => (
+  <p
+    role="status"
+    className="fixed inset-x-0 bottom-0 z-40 border-t border-cyan-200 bg-cyan-50 p-3 text-center text-sm text-cyan-900"
+  >
+    Es gibt eine neue Fassung der Bedingungen.{" "}
+    <Link
+      href="/dashboard/einstellungen/rechtliches"
+      className="font-semibold underline"
+    >
+      Ansehen und zustimmen
+    </Link>
+  </p>
+);
+
 /** Says on every page that the company is read-only or closed. */
 export const CompanyStateNotice = () => {
   const me = useGetMeQuery().data?.data;
   const isApp = useIsApp();
   const state = me?.company?.state;
-  if (!state || state === "active") return null;
+  if (!state) return null;
+  if (state === "active") {
+    return me.hasToAccept && !me.awaitsRelease ? <LegalNotice /> : null;
+  }
   // The apps may not lead to anything one can buy.
   const mayPay =
     !me.awaitsRelease && me.isAdmin && !!me.features?.subscriptions && !isApp;

@@ -106,20 +106,6 @@ export const BILLING_FEATURES = defineFeatures({
         maxLength: 200,
         standard: "Leistung in Österreich nicht steuerbar",
       },
-      termsUrl: {
-        type: "text",
-        label: "Bedingungen für Abos: Adresse der Seite",
-        help: "Wird beim Bestellen verlinkt. Leer heißt: ohne Link.",
-        maxLength: 300,
-        standard: "",
-      },
-      termsVersion: {
-        type: "text",
-        label: "Stand der Bedingungen",
-        help: "Steht bei jeder Bestellung dabei, z. B. „Jänner 2027“.",
-        maxLength: 60,
-        standard: "",
-      },
       inputDollars: {
         type: "number",
         label: "Assistent: Kosten je Million gelesener Token",

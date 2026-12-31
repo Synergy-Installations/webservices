@@ -136,6 +136,8 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 
 **Firmen legen sich selbst an:** Mit „Firma selbst anlegen“ (bei „Funktionen“). Am Schalter stellst du ein, ob du jede zuerst freigibst. Wartet eine, steht das bei „Firmen“. Mit eingeschalteten Abos zählt auch „So lange geht es ohne Paket“ am Schalter: Danach kann die Firma nur noch lesen, bis sie eines wählt. Bei „Betreiber“ → „Firmen“ siehst du, bis wann das ist, und kannst mehr Zeit geben.
 
+**Rechtliches für Firmen:** Einschalten bei „Funktionen“ → „Rechtliches für Firmen“. Dann stehen unter „Betreiber“ → „Rechtliches“ vier Karten: AGB, Vertrag zur Auftragsverarbeitung, Datenschutz und Dienste. Mit „Neue Fassung“ fügst du einen Text ein oder lädst ein PDF hoch. Lass die Texte vorher prüfen: Nach dem Veröffentlichen ändern sie sich nicht mehr. Die anderen Firmen bekommen eine E-Mail und stimmen im Dashboard zu. Du siehst, wer schon zugestimmt hat. Abos lassen sich erst einschalten, wenn AGB und Vertrag da sind.
+
 **Eine Subfirma beauftragen:** Einschalten bei „Funktionen“ → „Subfirmen beauftragen“. Dann im Projekt auf „Personen“ → „Andere Firmen“ → „Subfirma einladen“. Du schreibst dazu, was zu tun ist, wann, und wenn ihr einen Betrag vereinbart habt, auch den. Die Firma nimmt an und teilt ihre Leute selbst ein. Sie sieht nur dieses Projekt und nie deine Preise. Mit „Beenden“ ist sie sofort draußen.
 
 **Rechnungen von Subfirmen:** Mit „Abrechnung mit Subfirmen“ schickt die Subfirma ihre Rechnung im Dashboard. Du findest sie unter „Verwaltung“ → „Eingangsrechnungen“: ansehen, bei Fragen „Rückfrage stellen“, sonst „Freigeben“. Nach dem Überweisen trägst du den Tag bei „Als bezahlt eintragen“ ein. Überwiesen wird im Dashboard nichts.

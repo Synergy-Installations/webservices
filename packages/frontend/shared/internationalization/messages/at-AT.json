@@ -10402,6 +10402,16 @@
         "cta": "Jetzt Partner werden"
       }
     },
+    "PlatformTerms": {
+      "version": "Fassung: {label}, gilt ab {day}",
+      "older": "Das ist eine ältere Fassung.",
+      "toCurrent": "Zur Fassung, die jetzt gilt",
+      "onlyGerman": "Diesen Text gibt es nur auf Deutsch.",
+      "service": "Dienst",
+      "purpose": "Wofür",
+      "place": "Wo die Daten liegen",
+      "openPdf": "PDF öffnen"
+    },
     "Legal": {
       "Impressum": {
         "title": "Impressum",

@@ -37,4 +37,22 @@ export const COMPANY_FEATURES = defineFeatures({
     knownTo: "office",
     operatorOnly: true,
   },
+  legalDocuments: {
+    name: "Rechtliches für Firmen",
+    description:
+      "Sie hinterlegen AGB, Vertrag zur Auftragsverarbeitung, Datenschutz und die Liste der Dienste. Firmen lesen sie und stimmen neuen Fassungen zu. Ohne AGB und Vertrag lassen sich Abos nicht einschalten.",
+    startsOn: false,
+    requires: "companies",
+    knownTo: "office",
+    operatorOnly: true,
+    effects: ["mails"],
+    fields: {
+      tellByMail: {
+        type: "yesNo",
+        label: "Firmen bei einer neuen Fassung eine E-Mail schicken",
+        help: "Nein heißt: Ihre Administratoren sehen es nur im Dashboard.",
+        standard: true,
+      },
+    },
+  },
 });

@@ -120,5 +120,14 @@ export async function runDaily(budgetMs = 45_000): Promise<DailyResult> {
       result.failed++;
     }
   }
+  // New versions of the terms: who was not told when they were published.
+  if (isOn) {
+    try {
+      const { tellCompanies } = await import("../companies/legalStore");
+      await tellCompanies(Math.max(0, budgetMs - (Date.now() - start)));
+    } catch (error) {
+      console.error("LEGAL_TEXTS_NOT_TOLD", error);
+    }
+  }
   return result;
 }

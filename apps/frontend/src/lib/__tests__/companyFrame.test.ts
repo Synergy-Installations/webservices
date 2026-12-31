@@ -56,10 +56,16 @@ const ACROSS = [
   [`${SRC}/billing/billingRuns.ts`, "subscriptions"],
   // Jobs others gave this company, or offered to a confirmed address.
   [`${SRC}/portal/guestJobs.ts`, "guestAssignments"],
+  // The operator: which company said yes to its terms (list, taking back).
+  [`${SRC}/companies/legalStore.ts`, "legalConsents"],
+  [`${SRC}/companies/legalStore.ts`, "legalConsents"],
 ];
 
 /** Decides for which company something runs. */
 const ENTERS = [
+  // The terms belong to the operator, and so do mails to the companies.
+  `${SRC}/companies/adminMails.ts`,
+  `${SRC}/companies/legalStore.ts`,
   "apps/frontend/src/lib/company.ts",
   // Subscriptions: the operator changes one company, the daily run and the
   // messages of the payment service each go to theirs. Mails to a company

@@ -6,6 +6,7 @@
 import BillingEvent from "../db/models/billingEvent";
 import SubscriptionModel from "../db/models/subscription";
 import SubscriptionPayment from "../db/models/subscriptionPayment";
+import { missingForSubscriptions } from "../companies/legalStore";
 import { type CompanyDetails, listCompanies } from "../platform/companies";
 import { acrossCompanies, runAsCompany } from "../platform/companyContext";
 import type { CompanySummary } from "../platform/companyRules";
@@ -162,14 +163,14 @@ export async function subscriptionsOverview(
         now
       );
     });
-  const { settings } = rules;
+  const missingTerms = await missingForSubscriptions();
   const runs = rows.flatMap(({ settledAt }) => settledAt ?? []).sort();
   return {
     rows,
     mode: gateway?.mode ?? null,
     problem: gatewayProblem()?.message ?? null,
     isWebhookReady: gateway?.mode === "simulated" || isWebhookReady(),
-    hasTerms: !!settings.termsUrl.trim() && !!settings.termsVersion.trim(),
+    missingTerms,
     lastRunAt: runs.at(-1) ?? null,
     lastEventAt: iso(lastEvent?.createdAt),
   };

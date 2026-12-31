@@ -2,12 +2,20 @@
 
 import { useState } from "react";
 import { useSignUpCompanyMutation } from "@com.synergy/frontend-backend-dashboard/api/companyStart";
+import type { LegalLink } from "@com.synergy/frontend-backend-dashboard/companies/legal";
 import {
   parseSignUp,
   SIGN_UP_KINDS,
   type SignUpInput,
 } from "@com.synergy/frontend-backend-dashboard/portal/signUpRules";
-import { ActionButton, Choice, ProblemText, TextField } from "../offers/fields";
+import { LegalLinks } from "../companies/LegalLinks";
+import {
+  ActionButton,
+  CheckField,
+  Choice,
+  ProblemText,
+  TextField,
+} from "../offers/fields";
 import {
   FIELDS_WRONG,
   type SettingsProblem,
@@ -26,12 +34,16 @@ const EMPTY: SignUpInput = {
 
 /** The first step: which company it is. Afterwards it exists. */
 export const SignUpForm = ({
+  terms,
   onDone,
 }: {
+  /** What they have to say yes to; empty if nothing is published. */
+  terms: readonly LegalLink[];
   onDone: (company: { id: string; awaitsRelease: boolean }) => void;
 }) => {
   const [signUp, { isLoading, isSuccess }] = useSignUpCompanyMutation();
   const [draft, setDraft] = useState(EMPTY);
+  const [accepted, setAccepted] = useState(false);
   const [problem, setProblem] = useState<SettingsProblem | null>(null);
   const errors = problem?.fields ?? {};
   const set = (field: keyof SignUpInput) => (value: string) =>
@@ -43,8 +55,18 @@ export const SignUpForm = ({
       setProblem({ message: FIELDS_WRONG, fields: parsed.errors });
       return;
     }
+    if (terms.length && !accepted) {
+      setProblem({
+        message: FIELDS_WRONG,
+        fields: { terms: "Bitte lesen und zustimmen." },
+      });
+      return;
+    }
     setProblem(null);
-    const result = await signUp(parsed.value);
+    const result = await signUp({
+      ...parsed.value,
+      textIds: terms.map(({ id }) => id),
+    });
     if ("error" in result) setProblem(settingsProblem(result.error));
     else onDone(result.data!.data);
   };
@@ -100,6 +122,21 @@ export const SignUpForm = ({
           onChange={set("uid")}
         />
       </div>
+      {terms.length > 0 && (
+        <div className="mt-3">
+          <CheckField
+            checked={accepted}
+            error={errors.terms}
+            onChange={setAccepted}
+            label={
+              <>
+                Ich lege die Firma mit der Berechtigung dazu an und stimme{" "}
+                <LegalLinks links={terms} /> zu.
+              </>
+            }
+          />
+        </div>
+      )}
       <ProblemText className="mt-3">{problem?.message}</ProblemText>
       <div className="mt-4">
         <ActionButton

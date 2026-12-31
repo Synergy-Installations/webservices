@@ -147,6 +147,7 @@ export const api = createApi({
     // for the end
     "DataExports",
     "HelpRequests",
+    "LegalTexts",
   ],
   /**
    * This api has endpoints injected in adjacent files,

@@ -9,6 +9,7 @@ import { randomInt } from "node:crypto";
 import type { ClientSession } from "mongoose";
 import type { AccessContext } from "../auth/access";
 import { applyStarter } from "../builder/packages";
+import { acceptTexts } from "../companies/legalStore";
 import CompanyModel from "../db/models/company";
 import User from "../db/models/user";
 import { dbConnect } from "../db/utils/mongodb";
@@ -63,7 +64,9 @@ export async function signUpCompany(
   person: Pick<AccessContext, "userId" | "dbUserId">,
   emailAddresses: readonly string[],
   value: SignUpInput,
-  requestOrigin: string
+  requestOrigin: string,
+  /** The terms they said yes to; the route checks that it is all of them. */
+  textIds: readonly string[] = []
 ): Promise<
   | { company: CompanyDetails }
   | { refused: SignUpRefusal }
@@ -108,9 +111,17 @@ export async function signUpCompany(
   const { id, name, kind } = company;
 
   const { street, postalCode, city, uid } = value;
-  await runAsCompany(id, () =>
-    saveCompany({ ...EMPTY_COMPANY, name, street, postalCode, city, uid })
-  );
+  await runAsCompany(id, async () => {
+    await saveCompany({
+      ...EMPTY_COMPANY,
+      name,
+      street,
+      postalCode,
+      city,
+      uid,
+    });
+    await acceptTexts(textIds, person.dbUserId);
+  });
   await runAsCompany(OPERATOR_ID, async () => {
     await applyStarter({ id, kind });
     await recordChanges(

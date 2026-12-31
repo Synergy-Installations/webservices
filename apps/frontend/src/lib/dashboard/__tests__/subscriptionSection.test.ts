@@ -118,7 +118,7 @@ const PAGE: SubscriptionPage = {
   ways: { stripe: true, invoice: false },
   mode: "test",
   hasPortal: true,
-  terms: { url: "", version: "" },
+  terms: { version: "", links: [] },
   mayTry: false,
   trialNeedsPayment: true,
   noticeDays: 30,

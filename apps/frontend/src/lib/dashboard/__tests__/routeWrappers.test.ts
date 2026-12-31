@@ -135,6 +135,7 @@ describe("routes", () => {
     expect(routesWith(({ wrapper }) => wrapper === "publicRoute")).toEqual(
       [
         "GET funnel/montage/availability",
+        "GET legal/[textId]",
         "GET sitemap.xml",
         "POST contact/submitForm",
         "POST contact/submitFunnel",
@@ -223,6 +224,8 @@ describe("routes", () => {
         "POST dashboard/jobs/[jobId]/invoices",
         "POST dashboard/jobs/[jobId]/invoices/[invoiceId]/action",
         "PUT dashboard/jobs/[jobId]/invoices/[invoiceId]",
+        // Saying yes to the terms, which comes before ordering.
+        "POST dashboard/settings/legal",
       ].sort()
     );
     expect(routesWith(({ args }) => args.includes("always"))).toEqual([
@@ -290,6 +293,8 @@ describe("somebody from SYNERGIE who was let in for help", () => {
         "POST dashboard/jobs/[jobId]/invoices",
         "POST dashboard/jobs/[jobId]/invoices/[invoiceId]/action",
         "PUT dashboard/jobs/[jobId]/invoices/[invoiceId]",
+        // Only the company itself agrees to the terms.
+        "POST dashboard/settings/legal",
       ].sort()
     );
     // Whatever else changes something there needs it as well.
@@ -319,6 +324,7 @@ describe("pages", () => {
     const reading = pages.filter((page) => pathTo(page, usesDatabase));
     expect(reading.map(short).sort()).toEqual(
       [
+        "apps/frontend/src/app/[locale]/(landing-page)/bedingungen/[art]/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/energieberater/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/pv-konfigurator/page.tsx",
         ...FORM_PAGES,

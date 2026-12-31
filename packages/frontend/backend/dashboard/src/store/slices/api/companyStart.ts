@@ -1,3 +1,4 @@
+import type { LegalLink } from "../../../companies/legal";
 import type { SignUpInput } from "../../../portal/signUpRules";
 import type { StartList } from "../../../portal/startSteps";
 import { api } from "./api";
@@ -11,12 +12,17 @@ const once = { maxRetries: 0 };
 export const companyStartApi = api.injectEndpoints({
   endpoints: (build) => ({
     /** May this person set up a company? A sentence if not. */
-    getSignUp: build.query<Answer<{ problem: string | null }>, void>({
+    getSignUp: build.query<
+      Answer<{ problem: string | null; terms: LegalLink[] }>,
+      void
+    >({
       query: () => ({ url: "dashboard/company-sign-up" }),
+      // The terms may have changed since somebody looked last.
+      keepUnusedDataFor: 0,
     }),
     signUpCompany: build.mutation<
       Answer<{ id: string; name: string; awaitsRelease: boolean }>,
-      SignUpInput
+      SignUpInput & { textIds: string[] }
     >({
       extraOptions: once,
       query: (body) => ({

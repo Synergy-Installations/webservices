@@ -78,6 +78,7 @@ const LABELS: Record<AuditEntityType, string> = {
   signature: "Unterschrift",
   payment: "Zahlung",
   dataExport: "Mitgenommene Daten",
+  legalText: "Rechtliches",
 };
 export const ENTITY_LABELS: Record<string, string> = LABELS;
 
@@ -101,6 +102,7 @@ const ENTITY_FEATURES: Partial<Record<AuditEntityType, FeatureKey>> = {
   signature: "signatures",
   payment: "paymentTracking",
   dataExport: "companies",
+  legalText: "legalDocuments",
 };
 
 /** What the filter offers: nothing of functions that are switched off. */

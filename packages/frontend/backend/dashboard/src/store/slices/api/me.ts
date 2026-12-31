@@ -79,6 +79,8 @@ export interface MeData {
   awaitsRelease?: true;
   /** The company can only read because it has no plan. */
   needsPlan?: true;
+  /** Admins: there is a version of the terms to accept („Rechtliches“). */
+  hasToAccept?: true;
   /** May switch between them (function on, and the address does not decide). */
   mayChooseCompany: boolean;
   montageTeam: {

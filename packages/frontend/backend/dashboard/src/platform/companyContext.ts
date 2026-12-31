@@ -36,6 +36,8 @@ export const ACROSS_REASONS = {
   guestAssignments: { mayWrite: false },
   /** The operator looks at the subscriptions and payments of all companies. */
   subscriptions: { mayWrite: false },
+  /** The operator sees which company accepted which version of its terms. */
+  legalConsents: { mayWrite: false },
 } as const satisfies Record<string, { mayWrite: boolean }>;
 
 export type AcrossReason = keyof typeof ACROSS_REASONS;

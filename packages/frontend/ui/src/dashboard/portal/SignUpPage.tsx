@@ -151,7 +151,12 @@ const FirstStep = () => {
     );
   }
   // The page is loaded again, now in the new company.
-  return <SignUpForm onDone={({ id }) => openCompany(id, at("look"))} />;
+  return (
+    <SignUpForm
+      terms={answer.terms}
+      onDone={({ id }) => openCompany(id, at("look"))}
+    />
+  );
 };
 
 const LaterStep = ({

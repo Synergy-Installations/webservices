@@ -9,6 +9,8 @@ import CompanyMember from "../../db/models/companyMember";
 import CompanySettings from "../../db/models/companySettings";
 import Coupon from "../../db/models/coupon";
 import FeatureSettings from "../../db/models/featureSettings";
+import LegalConsent from "../../db/models/legalConsent";
+import LegalText from "../../db/models/legalText";
 import Message from "../../db/models/message";
 import PlanModel from "../../db/models/plan";
 import ProjectClosing from "../../db/models/projectClosing";
@@ -19,6 +21,7 @@ import Submit from "../../db/models/submit";
 import Subscription from "../../db/models/subscription";
 import SubscriptionPayment from "../../db/models/subscriptionPayment";
 import User from "../../db/models/user";
+import { clearLegalCache } from "../../companies/legalStore";
 import { clearCompanyCache } from "../../platform/companies";
 import { runAsCompany } from "../../platform/companyContext";
 import { clearFeatureCache } from "../../platform/featureStore";
@@ -89,6 +92,8 @@ export function useBillingDb(): MemoryDb {
     CompanySettings,
     Coupon,
     FeatureSettings,
+    LegalConsent,
+    LegalText,
     Message,
     PlanModel,
     ProjectClosing,
@@ -127,6 +132,7 @@ export async function fillBillingDb(
   db.clear();
   clearCompanyCache();
   clearPlanCache();
+  clearLegalCache();
   for (const companyId of [OPERATOR_ID, HOLZ, DACH]) {
     await runAsCompany(companyId, () => {
       clearFeatureCache();

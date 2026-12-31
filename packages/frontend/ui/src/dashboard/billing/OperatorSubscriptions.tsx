@@ -54,9 +54,7 @@ const missingIn = (overview: SubscriptionsOverview): string[] =>
     overview.mode && !overview.isWebhookReady
       ? "Stripe kann sich noch nicht bei uns melden (STRIPE_WEBHOOK_SECRET fehlt). Bis dahin merken wir Zahlungen erst, wenn jemand die Seite „Abo“ öffnet, oder beim täglichen Lauf."
       : null,
-    overview.hasTerms
-      ? null
-      : "Es fehlen die Adresse oder der Stand der Bedingungen, die Firmen beim Bestellen annehmen.",
+    overview.missingTerms,
   ].filter((text): text is string => !!text);
 
 /** Setting it up, and what otherwise runs by itself. */

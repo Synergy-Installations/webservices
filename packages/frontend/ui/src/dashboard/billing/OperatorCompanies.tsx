@@ -436,7 +436,7 @@ const Details = ({ companyId }: { companyId: string }) => {
                 },
               ]
             : []),
-          ...(subscription.discount
+          ...(isRunning(subscription.state) && subscription.discount
             ? [
                 {
                   label: `Gutschein ${subscription.discount.code}`,

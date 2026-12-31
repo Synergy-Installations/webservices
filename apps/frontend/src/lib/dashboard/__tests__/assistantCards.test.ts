@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AuditLog from "@com.synergy/frontend-backend-dashboard/auditLog";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
+import Chat from "@com.synergy/frontend-backend-dashboard/chat";
+import { runInLanguage } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import BillOfMaterials from "@com.synergy/frontend-backend-dashboard/models/billOfMaterials";
 import ExtraService from "@com.synergy/frontend-backend-dashboard/models/extraService";
@@ -13,7 +15,10 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/montageDates";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import Team from "@com.synergy/frontend-backend-dashboard/team";
 import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOccupancy";
+import User from "@com.synergy/frontend-backend-dashboard/user";
+import Vault from "@com.synergy/frontend-backend-dashboard/vault";
 import { TOOLS } from "../../../app/[locale]/api/dashboard/assistant/_tools";
 import { OLDER_PROPOSALS } from "../testing/areas";
 import {
@@ -25,6 +30,7 @@ import {
   waitingFile,
 } from "../testing/assistant";
 import { click } from "../testing/click";
+import { germanOnCard } from "../testing/stillGerman";
 import {
   emailOf,
   IDS,
@@ -89,6 +95,9 @@ const everything = () =>
       TeamDayOccupancy,
     ].map((model) => db.all(model))
   );
+
+/** Titles and names people gave. */
+const named = () => [Chat, Vault, Team, User].map((model) => db.all(model));
 
 const stepNow = () =>
   Step.findById(IDS.steps.current).lean<any>() as Promise<any>;
@@ -238,6 +247,15 @@ describe("tools that propose", () => {
       }
       expect(everything()).toBe(before);
       expect(mails).toEqual([]);
+    });
+
+    it("speaks English on an English page", async () => {
+      const { full } = await makeCard(name);
+      const cards = await runInLanguage("en", () =>
+        cardsFor(allowed[0], name, full)
+      );
+      for (const card of cards)
+        expect(germanOnCard(card, [full, everything(), named()])).toEqual([]);
     });
 
     it("is refused by the route for everybody else, too", async () => {

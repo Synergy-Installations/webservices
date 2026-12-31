@@ -117,7 +117,7 @@ const t = useT(); // U/shared/language/useT.ts, nur in "use client"
 
 **Neuer Text, drei Schritte:**
 
-1. In `t(…)` setzen, dort wo er angezeigt wird. Namen in Listen (`OFFER_STATUS`) und Sätze aus reinen Funktionen bleiben deutsch und kommen erst in der Seite durch `t` (`t(OFFER_STATUS[status])`, `t.all(OFFER_STATUS)` für eine Auswahl). Was Routen als `error` oder `fields` antworten, übersetzt der Wrapper.
+1. In `t(…)` setzen, dort wo er angezeigt wird. Namen in Listen (`OFFER_STATUS`) und Sätze aus reinen Funktionen bleiben deutsch und kommen erst in der Seite durch `t` (`t(OFFER_STATUS[status])`, `t.all(OFFER_STATUS)` für eine Auswahl). Was Routen als `error` oder `fields` antworten, übersetzt der Wrapper, auch den Satz aus einem eigenen Fehler (`new OfferError("…")`).
 2. Eine Zeile in `en/pages/<Bereich>.json`, oder in `en/server/<Bereich>.json`, wenn ihn nur der Server sagt. Die Wörter dafür stehen in `docs/begriffe.md`.
 3. `pnpm exec vitest run apps/frontend/src/lib/__tests__/language.test.ts`. Der Test nennt jeden Text ohne `t`, ohne Englisch oder ohne Verwendung, mit Datei und Zeile.
 
@@ -140,7 +140,9 @@ const t = useT(); // U/shared/language/useT.ts, nur in "use client"
 - Adressen der API im Browser außerhalb von RTK Query: `apiPath("/api/…")`, sonst antwortet der Server deutsch.
 - Zahlen und Tage in Ziffern bleiben gleich (31.12.2026, 1.234,50 €).
 
-**Mails und Mitteilungen** gehen in der Sprache hinaus, die für den Empfänger gilt: eigene Wahl, sonst die seiner Firma (`inTheirLanguage`, `B/helper/api/email/mailLanguage.ts`). Wer kein Konto hat, bekommt Deutsch. Eine neue Mail baut ihren Inhalt deshalb mit `inTheirWords(({ t, link }) => …)` (`mailLayout.ts`): Sätze mit `t`, Adressen mit `link`, Worte von Leuten mit `typed`.
+**Mails und Mitteilungen** gehen in der Sprache hinaus, die für den Empfänger gilt: eigene Wahl, sonst die seiner Firma (`inTheirLanguage`, `B/helper/api/email/mailLanguage.ts`). Wer kein Konto hat, bekommt Deutsch. Auf dem Handy gilt dasselbe (`B/daily/appChannel.ts`). Eine neue Mail baut ihren Inhalt deshalb mit `inTheirWords(({ t, link }) => …)` (`mailLayout.ts`): Sätze mit `t`, Adressen mit `link`, Worte von Leuten mit `typed`.
+
+**Der Assistent:** Was auf einer Karte steht, geht durch `say`, wo die Karte entsteht: Titel, Knopf, Bezeichnungen, Bedeutung und Werte, die von uns sind. Listen von Änderungen bekommen `say` als letztes Argument (`definition.changes(before, value, roles, say)`). Eine Karte behält die Sprache, in der sie gemacht wurde. Beschreibungen der Werkzeuge und Anweisungen an Claude bleiben deutsch. Der Test kann beides nicht unterscheiden und prüft in diesen Dateien nur, was durch `say` geht, und den `status` eines Werkzeugs. Ein vergessenes `say` finden dafür `assistantCards.test.ts` und `assistantAreas.test.ts`: Sie machen jede Karte auch auf Englisch. Claude antwortet in der Sprache der Person, im Zweifel in der Sprache der Seite; die steht bei jeder Frage dabei, nicht in den festen Anweisungen (sonst gäbe es zwei Zwischenspeicher).
 
 **Auf Deutsch bleiben** in dieser Runde: PDFs und Briefe, Tabellen für Excel, Kalender-Dateien, Anweisungen an Claude, fertige Vorlagen (Schritte, Fragebögen, Mails an Kunden) und der Text von Seiten der Website. Jede Ausnahme steht mit ihrem Grund in `apps/frontend/src/lib/__tests__/germanOnly.ts`. Eine neue Ausnahme nur, wenn der Text wirklich nie auf einer englischen Seite steht.
 
@@ -192,7 +194,7 @@ Wer nur zu einem Projekt eingeladen wird, ist Gast und zählt nicht. Was Kunden 
 
 Etwas anderes sind die Grenzen gegen Missbrauch: Routen, die lange rechnen oder Geld kosten, sagen das im Wrapper mit `costs` (`docs/betrieb.md`).
 
-Alles Weitere zu Paketen, Zahlungen und Stripe steht in `docs/abos.md`. Eine Seite mit Preisen fragt `useIsApp()` (`U/billing/inApp.ts`): In den Apps steht nichts vom Kaufen. Zur Preisseite verlinkt nur `PricingLink`. Lehnt eine Route etwas wegen des Pakets ab, endet der Satz mit `PLAN_HINT` (`B/billing/planHint.ts`); in den Apps fällt er weg.
+Alles Weitere zu Paketen, Zahlungen und Stripe steht in `docs/abos.md`. Eine Seite mit Preisen fragt `useIsApp()` (`U/billing/inApp.ts`): In den Apps steht nichts vom Kaufen. Zur Preisseite verlinkt nur `PricingLink`. Lehnt eine Route etwas wegen des Pakets ab, endet der Satz mit `PLAN_HINT` (`B/billing/planHint.ts`); in den Apps fällt er weg, auch auf Englisch (`ENGLISH_PLAN_HINTS`, gleich wie im Katalog).
 
 ## Baukasten: was eine Firma selbst einstellt
 

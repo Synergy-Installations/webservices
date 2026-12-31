@@ -4,6 +4,7 @@ import {
   isWeighty,
   type ProposalDraft,
 } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
+import { runInLanguage } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { FEATURE_KEYS } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import { TOOLS } from "../../../app/[locale]/api/dashboard/assistant/_tools";
 import {
@@ -14,6 +15,7 @@ import {
   OLDER_PROPOSALS,
 } from "../testing/areas";
 import { type Seeds, seedsOf } from "../testing/areaSeeds";
+import { germanOnCard } from "../testing/stillGerman";
 import {
   createWorld,
   HOLZ,
@@ -102,6 +104,16 @@ const cardsOf = async (
 };
 const cardOf = async (...args: Parameters<typeof cardsOf>) =>
   (await cardsOf(...args))[0];
+
+/** Names, and what stands in a questionnaire: for customers, not of ours. */
+const THEIR_WORDS = [
+  "SYNERGIE Montagen",
+  "Passend zur Anfrage",
+  "Ihre Kontaktdaten",
+  "Kontakt",
+  "Möchten Sie uns noch etwas sagen?",
+  "Ich bin einverstanden, dass meine Angaben für die Bearbeitung meiner Anfrage verwendet werden.",
+];
 
 /** What is stored, without what every request leaves behind. */
 const stored = () =>
@@ -1012,6 +1024,14 @@ describe.each(
       undefined,
     ]);
     after?.();
+  });
+
+  it("speaks English on an English page", async () => {
+    const input = await inputOf(entry);
+    const card = await runInLanguage("en", () =>
+      cardOf(who, tool, input, options)
+    );
+    expect(germanOnCard(card, [input, stored(), THEIR_WORDS])).toEqual([]);
   });
 
   it("is refused for whoever may not, by the tool and by the route", async () => {

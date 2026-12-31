@@ -47,6 +47,8 @@ const ALLOWED = [
   /^platform\/(companyContext|companyIdentity|features|features\/[a-z]+|featureStore|inputs|money|numberPrefix|perCompany|provenance|tenant|timeLimit)\.ts$/i,
   /^billing\/limits\.ts$/,
   /^builder\/audiences\.ts$/,
+  // How a sentence is translated, without the words of the dashboard.
+  /^language\/(translate|days)\.ts$/,
   // Names of rights, without a database.
   /^auth\/access\.ts$/,
   /^db\/utils\/(databaseName|defineModel|mongodb)\.ts$/,

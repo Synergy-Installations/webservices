@@ -62,15 +62,16 @@ async function ask(
   person: Person | null,
   text: string,
   answers: FakeAnswer[],
-  submitId: string | undefined = IDS.submit
+  submitId: string | undefined = IDS.submit,
+  locale = "at-AT"
 ) {
   claude.current = fakeClaude(answers);
   const response = await POST(
-    requestOf(person, address(submitId), {
+    requestOf(person, `/${locale}${address(submitId)}`, {
       method: "POST",
       body: { question: { text, page: "/dashboard" } },
     }),
-    { params: { locale: "at-AT" } }
+    { params: { locale } }
   );
   return {
     status: response.status,
@@ -110,6 +111,30 @@ describe("a conversation in the dashboard", () => {
     expect(JSON.stringify(await chatOf("office", IDS.submit))).not.toContain(
       "Offen ist"
     );
+  });
+
+  it("speaks the language of the page, with the same instructions", async () => {
+    const inBoth = [];
+    for (const locale of ["at-AT", "en"]) {
+      const answers = [
+        { calls: [{ name: "schritte_lesen" }] },
+        { text: "Xyz." },
+      ];
+      inBoth.push(await ask("crew", "Xyz?", answers, IDS.submit, locale));
+    }
+    const [german, english] = inBoth.map(({ events, requests }) => ({
+      status: events.flatMap((event) =>
+        event.type === "status" ? [event.text] : []
+      ),
+      // What Anthropic keeps in its cache, for everybody together.
+      kept: JSON.stringify([requests[0].tools, requests[0].system]),
+      asked: JSON.stringify(requests[0].messages),
+    }));
+    expect(german.status).toContain("Liest die Schritte …");
+    expect(english.status).toContain("Reading the steps …");
+    expect(english.kept).toBe(german.kept);
+    expect(german.asked).toContain("Sprache der Seite: Deutsch.");
+    expect(english.asked).toContain("Sprache der Seite: Englisch.");
   });
 
   it("does not run a tool of another side", async () => {

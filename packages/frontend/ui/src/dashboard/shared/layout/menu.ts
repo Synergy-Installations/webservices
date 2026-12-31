@@ -19,6 +19,10 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import {
+  arranged,
+  type ListSetup,
+} from "@com.synergy/frontend-backend-dashboard/builder/lists";
 import { OPERATOR_SECTIONS } from "../../operator/sections";
 import { SETTINGS_SECTIONS } from "../../settings/sections";
 import { type Section, visibleSections } from "../sections/section";
@@ -135,6 +139,12 @@ const OFFICE: readonly MenuEntry[] = [
   },
 ];
 
+/** Everything that can stand in the menu, for „Menü und Startseite“. */
+export const MENU_ENTRIES: readonly MenuEntry[] = [...MAIN, ...OFFICE];
+
+export const isOfficeEntry = (key: string): boolean =>
+  OFFICE.some((entry) => entry.key === key);
+
 export interface DashboardMenu {
   main: MenuEntry[];
   /** Empty or at least two entries: a single one stands in `main`. */
@@ -143,14 +153,16 @@ export interface DashboardMenu {
 
 export function dashboardMenu(
   viewer: Viewer,
-  isOn: (feature: FeatureKey) => boolean
+  isOn: (feature: FeatureKey) => boolean,
+  /** How the company arranged it for this person. */
+  setup: ListSetup | null = null
 ): DashboardMenu {
   const visible = ({ feature, allowed, sections }: MenuEntry) =>
     (!allowed || allowed(viewer)) &&
     (!feature || isOn(feature)) &&
     (!sections || visibleSections(sections, viewer, isOn).length > 0);
-  const main = MAIN.filter(visible);
-  const office = OFFICE.filter(visible);
+  const main = arranged(MAIN.filter(visible), setup, "menu");
+  const office = arranged(OFFICE.filter(visible), setup, "menu");
   return office.length === 1
     ? { main: [...main, ...office], office: [] }
     : { main, office };

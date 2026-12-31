@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { withHistory } from "@com.synergy/frontend-backend-dashboard/builder/history";
 import {
   companyChanges,
   parseCompany,
@@ -30,12 +31,10 @@ async function handlePut(req: NextRequest) {
   const parsed = parseCompany(await readJsonBody(req));
   if ("errors" in parsed) return refuse(parsed.errors);
   try {
-    const before = await saveCompany(parsed.value);
-    await recordSettings(
-      gate.ctx,
-      "company",
-      companyChanges(before, parsed.value)
+    const changes = await withHistory("company", gate.ctx.dbUserId, async () =>
+      companyChanges(await saveCompany(parsed.value), parsed.value)
     );
+    await recordSettings(gate.ctx, "company", changes);
     return json({ success: true, data: await loadCompany() });
   } catch (error) {
     return failed(error);

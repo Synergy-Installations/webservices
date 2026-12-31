@@ -23,6 +23,8 @@ export interface Membership {
   companyId: string;
   accessRights: string[];
   montageTeamId: string | null;
+  /** „Eigene Rollen“ (builder/roles.ts); it says where the rights came from. */
+  roleId: string | null;
 }
 
 /**
@@ -32,39 +34,45 @@ export interface Membership {
 export const isAdminOfOperator = (user: StoredUser): boolean =>
   hasAnyRight(user.accessRights, ADMIN_RIGHTS);
 
+/** A member of the company of the frame. */
+export type HereMember = Omit<Membership, "companyId"> & { userId: string };
+
 /** The fields of a `User` document this needs. */
 interface StoredUser {
   _id: unknown;
   accessRights?: unknown;
   montageTeamId?: unknown;
+  roleId?: unknown;
 }
 
 const idOf = (value: unknown): string | null => (value ? String(value) : null);
 
 /**
- * Somebody belongs to the operator with a right or a team. Without both they
- * are a customer or guest, like everybody who only has an account.
+ * Somebody belongs to the operator with a right, a team or a role. Without
+ * all of them they are a customer or guest, like everybody who only has an account.
  */
 function operatorMembership(user: StoredUser): Membership | null {
   const accessRights = normalizeAccessRights(user.accessRights);
   const montageTeamId = idOf(user.montageTeamId);
-  return accessRights.length || montageTeamId
-    ? { companyId: OPERATOR_ID, accessRights, montageTeamId }
+  const roleId = idOf(user.roleId);
+  return accessRights.length || montageTeamId || roleId
+    ? { companyId: OPERATOR_ID, accessRights, montageTeamId, roleId }
     : null;
 }
 
 const fromMember = (
   member: Pick<
     CompanyMemberInterface,
-    "tenantId" | "accessRights" | "montageTeamId"
+    "tenantId" | "accessRights" | "montageTeamId" | "roleId"
   >
 ): Membership => ({
   companyId: member.tenantId,
   accessRights: normalizeAccessRights(member.accessRights),
   montageTeamId: idOf(member.montageTeamId),
+  roleId: idOf(member.roleId),
 });
 
-const MEMBER_FIELDS = "tenantId accessRights montageTeamId";
+const MEMBER_FIELDS = "tenantId accessRights montageTeamId roleId";
 
 /** Every company this person belongs to, the operator first, then by age. */
 export async function membershipsOf(user: StoredUser): Promise<Membership[]> {
@@ -112,6 +120,7 @@ function source(): {
             // Rights typed by hand in Atlas as a plain string ("all:*").
             { accessRights: { $type: "string", $ne: "" } },
             { montageTeamId: { $ne: null } },
+            { roleId: { $type: "string" } },
           ],
         },
       }
@@ -136,12 +145,12 @@ export function memberDocument(userId: string): {
 
 async function findMembers(
   filter: Record<string, unknown>
-): Promise<(Omit<Membership, "companyId"> & { userId: string })[]> {
+): Promise<HereMember[]> {
   const { model, idField, isMember } = source();
   const docs = await model
     .find(
       { $and: [isMember, filter] },
-      { [idField]: 1, accessRights: 1, montageTeamId: 1 }
+      { [idField]: 1, accessRights: 1, montageTeamId: 1, roleId: 1 }
     )
     // The longest here first: the first admin stands for the company.
     .sort({ createdAt: 1, _id: 1 })
@@ -150,6 +159,7 @@ async function findMembers(
     userId: String(doc[idField]),
     accessRights: normalizeAccessRights(doc.accessRights),
     montageTeamId: idOf(doc.montageTeamId),
+    roleId: idOf(doc.roleId),
   }));
 }
 
@@ -165,6 +175,22 @@ export const membersOfTeams = (teamIds: readonly unknown[]) =>
   teamIds.length
     ? findMembers({ montageTeamId: { $in: teamIds } })
     : Promise.resolve([]);
+
+/** Members with one of these roles of the company. */
+export const membersWithRoles = (roleIds: readonly string[]) =>
+  roleIds.length
+    ? findMembers({ roleId: { $in: roleIds } })
+    : Promise.resolve([]);
+
+/** Rights and role of a member, after a change of the role itself. */
+export async function setMemberRole(
+  userId: string,
+  roleId: string | null,
+  accessRights: string[]
+): Promise<void> {
+  const { model, filter } = memberDocument(userId);
+  await model.updateOne(filter, { $set: { roleId, accessRights } });
+}
 
 /** The members among these people, by Mongo `User._id`. */
 export async function membersById(
@@ -204,7 +230,7 @@ export async function joinTeam(
   // Not here yet, or left once: the rights of that time do not come back.
   await CompanyMember.updateOne(
     { userId },
-    { $set: { montageTeamId, accessRights: [], active: true } },
+    { $set: { montageTeamId, accessRights: [], roleId: null, active: true } },
     { upsert: true, session }
   );
   return true;

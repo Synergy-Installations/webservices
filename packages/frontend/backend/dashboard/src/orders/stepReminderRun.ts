@@ -22,6 +22,7 @@ import { emitEvent } from "../platform/events";
 import { todayInVienna } from "../platform/inputs";
 import { addDays, doneStepIds, OrderedStep } from "./stepDue";
 import { remindersByPerson } from "./stepReminder";
+import { ownText } from "../builder/ownText";
 
 interface StoredStep extends OrderedStep {
   title?: string;
@@ -166,17 +167,20 @@ export async function sendStepReminders(input: {
     try {
       await sendDashboardMail(
         user.emailAddress as string,
-        stepReminderMail({
-          name: user.firstName || user.lastName ? personLabel(user) : "",
-          items: items.map((item) => ({
-            projectName: submitHeading(submitById.get(item.submitId) ?? {}),
-            stepTitle: item.title,
-            dueDate: item.dueDate,
-            isOverdue: item.isOverdue,
-            url: linkTo(item.submitId).stepUrl(item._id),
-          })),
-          dashboardUrl: `${input.origin.replace(/\/+$/, "")}/at-AT/dashboard`,
-        })
+        stepReminderMail(
+          {
+            name: user.firstName || user.lastName ? personLabel(user) : "",
+            items: items.map((item) => ({
+              projectName: submitHeading(submitById.get(item.submitId) ?? {}),
+              stepTitle: item.title,
+              dueDate: item.dueDate,
+              isOverdue: item.isOverdue,
+              url: linkTo(item.submitId).stepUrl(item._id),
+            })),
+            dashboardUrl: `${input.origin.replace(/\/+$/, "")}/at-AT/dashboard`,
+          },
+          await ownText("stepReminder")
+        )
       );
       result.sent += 1;
     } catch (error) {

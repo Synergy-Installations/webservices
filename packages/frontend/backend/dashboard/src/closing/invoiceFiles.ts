@@ -1,4 +1,5 @@
 /** The PDF of an invoice. Server only. */
+import { ownBlocks } from "../builder/ownText";
 import { htmlToPdf } from "../pdf/htmlToPdf";
 import { documentFooter, documentPage } from "../pdf/layout";
 import { loadLogo } from "../pdf/logo";
@@ -6,7 +7,7 @@ import { loadCompany } from "../platform/companyStore";
 import { timeLimit } from "../platform/timeLimit";
 import { storeSubmitFile } from "../storage/storedFiles";
 import { Invoice, invoiceFilename, isIssued } from "./invoice";
-import { invoiceDocument } from "./invoicePdf";
+import { INVOICE_BLOCKS, invoiceDocument } from "./invoicePdf";
 import { noteInvoicePdf } from "./invoiceStore";
 
 async function renderInvoice(
@@ -18,7 +19,7 @@ async function renderInvoice(
   const logo = await loadLogo(company.logo, origin);
   return htmlToPdf({
     html: documentPage({
-      ...invoiceDocument(invoice, company),
+      ...invoiceDocument(invoice, company, await ownBlocks(INVOICE_BLOCKS)),
       company,
       logo,
     }),

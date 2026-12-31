@@ -68,6 +68,7 @@ const ENTERS = [
   `${SRC}/billing/subscriptionMail.ts`,
   `${SRC}/billing/subscriptionStore.ts`,
   `${SRC}/billing/subscriptionSync.ts`,
+  `${SRC}/builder/packages.ts`,
   `${SRC}/platform/companies.ts`,
   `${SRC}/platform/companyContext.ts`,
   `${SRC}/platform/eachCompany.ts`,

@@ -13,7 +13,9 @@ import {
   featureChanges,
   FeatureConfig,
   FeatureKey,
+  FeatureLayers,
   FeatureStates,
+  isPlatformFeature,
   NamedChange,
   resolveFeatures,
   StoredFeature,
@@ -33,17 +35,48 @@ async function read(): Promise<FeatureStates> {
   // the standard counts.
   const { dbConnect } = await import("../db/utils/mongodb");
   await dbConnect();
-  const doc = await FeatureSettings.findById(_id).lean<{
-    features?: unknown;
-  }>();
-  return resolveFeatures(doc?.features);
+  const [doc, layers] = await Promise.all([
+    FeatureSettings.findById(_id).lean<{ features?: unknown }>(),
+    layersHere(),
+  ]);
+  return resolveFeatures(doc?.features, layers);
 }
+
+/**
+ * What the operator and the subscription say about this company. The operator
+ * itself has neither.
+ */
+async function layersHere(): Promise<FeatureLayers> {
+  const companyId = currentCompanyId();
+  if (isOperatorId(companyId)) return {};
+  // Imported here: these ask for functions themselves.
+  const [{ findCompany }, { companyLimits }, { loadSetup }, { standardsOf }] =
+    await Promise.all([
+      import("./companies"),
+      import("../billing/limits"),
+      import("../builder/setupStore"),
+      import("../builder/featureStandards"),
+    ]);
+  const [company, limits, standards] = await Promise.all([
+    findCompany(companyId),
+    companyLimits(),
+    runAsCompany(OPERATOR_ID, () => loadSetup("standards")),
+  ]);
+  return {
+    standards: company ? standardsOf(standards, company.kind) : null,
+    plan: limits.features,
+  };
+}
+
+/** The switches of the operator, for what is about the whole platform. */
+const loadPlatform = (): Promise<FeatureStates> =>
+  runAsCompany(OPERATOR_ID, loadOwn);
 
 /** Every function with its switch and values, as they count here. */
 export async function loadFeatures(): Promise<FeatureStates> {
   const own = await loadOwn();
   if (isOperatorId(currentCompanyId())) return own;
-  return withPlatformFeatures(own, await runAsCompany(OPERATOR_ID, loadOwn));
+  return withPlatformFeatures(own, await loadPlatform());
 }
 
 /** The switches of the company of the frame. */
@@ -64,7 +97,11 @@ async function loadOwn(): Promise<FeatureStates> {
 
 /** Switched on, and so is everything it needs. */
 export async function isFeatureOn(key: FeatureKey): Promise<boolean> {
-  return (await loadFeatures())[key].active;
+  // Without a look at the company: what counts for it may depend on this.
+  const states = isPlatformFeature(key)
+    ? await loadPlatform()
+    : await loadFeatures();
+  return states[key].active;
 }
 
 /** The values of a function, e.g. `(await featureConfig("bookingHold")).holdDays`. */
@@ -76,19 +113,42 @@ export async function featureConfig<K extends FeatureKey>(
 
 /** For the settings page: as stored now, not from memory. */
 export async function readFeatures(): Promise<FeatureStates> {
-  return read();
+  const own = await read();
+  return isOperatorId(currentCompanyId())
+    ? own
+    : withPlatformFeatures(own, await loadPlatform());
+}
+
+/** The roles of the company, if one of them is named here. */
+async function ownRolesIn(states: readonly { hiddenFor?: string[] }[]) {
+  const isNamed = states.some((state) =>
+    state?.hiddenFor?.some((key) => key.startsWith("role:"))
+  );
+  if (!isNamed) return [];
+  const { loadSetup } = await import("../builder/setupStore");
+  return (await loadSetup("roles")).roles;
 }
 
 /**
  * Stores what changed and says what that was, for the Änderungsprotokoll.
  * Only the changed functions are written, so two people can save two groups
- * at the same time.
+ * at the same time. `isTry`: only says what would change.
  */
 export async function saveFeatures(
-  values: Partial<Record<FeatureKey, StoredFeature>>
+  values: Partial<Record<FeatureKey, StoredFeature>>,
+  isTry = false
 ): Promise<NamedChange[]> {
   const before = await read();
-  const { changed, changes } = featureChanges(before, values);
+  // What the operator or the subscription decides is not up to the company.
+  const open = Object.fromEntries(
+    Object.entries(values).filter(([key]) => !before[key as FeatureKey].blocked)
+  );
+  const { changed, changes } = featureChanges(
+    before,
+    open,
+    await ownRolesIn([...Object.values(before), ...Object.values(open)])
+  );
+  if (isTry) return changes;
   if (changed.length) {
     await FeatureSettings.updateOne(
       { _id: ownDocumentId(FEATURE_SETTINGS_ID) },

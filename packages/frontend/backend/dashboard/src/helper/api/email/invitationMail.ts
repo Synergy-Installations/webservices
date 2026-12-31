@@ -4,6 +4,10 @@
  * comes from users (names, project title) is escaped in the HTML part.
  */
 import type { InvitationKind } from "../../../auth/invitations";
+import { escapeHtml } from "./escapeHtml";
+import { buildOwnMail, type OwnText } from "./mailLayout";
+
+export { escapeHtml };
 
 const RIGHT_LABELS: Record<string, string> = {
   read: "Lesen",
@@ -34,22 +38,16 @@ export interface MailContent {
   html: string;
 }
 
-export function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 /** "Lesen, Schreiben" */
 export function rightsLabel(rights: string[]): string {
   const labels = rights.map((right) => RIGHT_LABELS[right]).filter(Boolean);
   return labels.length ? labels.join(", ") : "Lesen";
 }
 
-export function buildInvitationMail(input: InvitationMailInput): MailContent {
+export function buildInvitationMail(
+  input: InvitationMailInput,
+  own?: OwnText | null
+): MailContent {
   const project = `„${input.projectName}“`;
   const who = input.inviterName || `Das Team von ${input.companyName}`;
   const hello = input.inviteeName ? `Hallo ${input.inviteeName},` : "Hallo,";
@@ -71,6 +69,28 @@ export function buildInvitationMail(input: InvitationMailInput): MailContent {
     : "";
   const footer =
     "Sie kennen das Projekt nicht? Dann ignorieren Sie diese E-Mail einfach.";
+
+  if (own) {
+    return buildOwnMail(
+      own,
+      {
+        "empfaenger.name": input.inviteeName,
+        "absender.name": who,
+        "projekt.name": input.projectName,
+        rechte: rights,
+      },
+      {
+        button: { label: button, url: input.actionUrl },
+        afterButton: [
+          howTo,
+          ...(existingAccount
+            ? [`${existingAccount}\n${input.projectUrl}`]
+            : []),
+        ],
+        footer,
+      }
+    );
+  }
 
   return {
     subject,

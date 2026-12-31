@@ -11,6 +11,8 @@ export const ORDER_FILE_KINDS = [
   "paper",
   /** File of the Abschlussmappe (no `itemId`). */
   "handover",
+  /** File in an own field of the company (`itemId`: the Anfrage). */
+  "field",
 ] as const;
 export type OrderFileKind = (typeof ORDER_FILE_KINDS)[number];
 

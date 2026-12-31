@@ -8,8 +8,10 @@ import {
   featureDefinition,
   featuresFor,
   isFeatureKey,
+  isPlatformFeature,
   parseFeatureGroup,
   resolveFeatures,
+  whyOff,
   withPlatformFeatures,
 } from "../features";
 
@@ -28,6 +30,7 @@ const AGREED_KEYS = [
   ...["companies", "companyAddresses", "supportAccess"],
   "companyDashboardDomains",
   ...["menuEditor", "ownFields", "ownRoles", "mailTexts", "automations"],
+  ...["settingsHistory", "assistantKnowledge"],
   ...["subscriptions"],
   ...["questionnaires", "questionnaireEmbed", "ownPvConfigurators"],
   ...["companySignUp", "singleSignOn", "guestCompanies", "settlements"],
@@ -300,5 +303,108 @@ describe("featureChanges", () => {
         { key: "Termin reservieren: Erinnern", before: 2, after: 1 },
       ],
     });
+  });
+});
+
+describe("the layers of a function", () => {
+  const standards = {
+    offers: { on: true, config: {}, locked: false },
+    bookingMails: { on: false, config: {}, locked: true },
+    stepTasks: { on: true, config: {}, locked: true },
+    bookingHold: { on: true, config: { holdDays: 14 }, locked: false },
+  };
+
+  it("start with the standard of the operator, until the company chooses", () => {
+    const fresh = resolveFeatures(null, { standards });
+    expect(fresh.offers).toMatchObject({ on: true, active: true });
+    expect(fresh.bookingHold.config.holdDays).toBe(14);
+    const chosen = resolveFeatures(
+      {
+        offers: { on: false },
+        bookingHold: { on: true, config: { holdDays: 3 } },
+      },
+      { standards }
+    );
+    expect(chosen.offers.on).toBe(false);
+    expect(whyOff("offers", chosen)).toBe("Ausgeschaltet.");
+    expect(chosen.bookingHold.config.holdDays).toBe(3);
+  });
+
+  it("what the operator locked stays, whatever the company stored", () => {
+    const states = resolveFeatures(
+      { bookingMails: { on: true }, stepTasks: { on: false } },
+      { standards }
+    );
+    expect(states.bookingMails).toMatchObject({
+      active: false,
+      blocked: "operator",
+    });
+    expect(whyOff("bookingMails", states)).toBe("Vom Betreiber gesperrt.");
+    expect(states.stepTasks).toMatchObject({
+      active: true,
+      blocked: "operator",
+    });
+    expect(whyOff("stepTasks", states)).toBeNull();
+  });
+
+  it("the subscription goes above the switch, and says so", () => {
+    const states = resolveFeatures(
+      {
+        offers: { on: true },
+        offerAiDraft: { on: true },
+        dealers: { on: true },
+      },
+      { plan: ["offerAiDraft"] }
+    );
+    expect(states.offers).toMatchObject({
+      on: true,
+      active: false,
+      blocked: "plan",
+    });
+    expect(whyOff("offers", states)).toBe("Nicht in Ihrem Abo enthalten.");
+    // It is in the subscription, but what it needs is not.
+    expect(states.offerAiDraft.active).toBe(false);
+    expect(whyOff("offerAiDraft", states)).toBe(
+      "Wirkt erst, wenn auch „Angebote“ eingeschaltet ist."
+    );
+  });
+
+  it("no subscription takes away what protects, or decides about the platform", () => {
+    const states = resolveFeatures(null, { plan: [] });
+    expect(states.aiLimit.active).toBe(true);
+    expect(states.releaseSecondPerson.blocked).toBeUndefined();
+    expect(states.companies.blocked).toBeUndefined();
+  });
+
+  it("knows what depends on the operator alone", () => {
+    expect(isPlatformFeature("subscriptions")).toBe(true);
+    expect(isPlatformFeature("offers")).toBe(false);
+  });
+
+  it("hides a function from a role, never from administrators", () => {
+    const states = (menuEditor: boolean) =>
+      resolveFeatures({
+        menuEditor: { on: menuEditor },
+        stepTasks: { on: true, hiddenFor: ["crew", "role:bau", "nobody"] },
+      });
+    const person = (over: object) =>
+      deriveAccess({
+        userId: "user_1",
+        dbUserId: "db1",
+        company: OPERATOR_COMPANY,
+        ...over,
+      });
+    const crew = person({ montageTeamId: "team" });
+    const known = (ctx: object, on = true) =>
+      "stepTasks" in featuresFor(ctx as typeof crew, states(on));
+    expect(known(crew)).toBe(false);
+    // „Menü und Startseite anpassen“ is off: as before.
+    expect(known(crew, false)).toBe(true);
+    expect(known({ ...crew, roleId: "bau" })).toBe(false);
+    expect(known({ ...crew, roleId: "plan" })).toBe(true);
+    expect(known(person({ accessRights: ["all:submits"] }))).toBe(true);
+    expect(
+      known({ ...person({ accessRights: ["all:*"] }), roleId: "bau" })
+    ).toBe(true);
   });
 });

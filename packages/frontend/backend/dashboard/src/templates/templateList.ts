@@ -9,7 +9,7 @@ import { normalizeLabel } from "./normalizeLabel";
 import { STANDARD_TEMPLATE } from "./stepTemplates";
 import { STEP_PHASES } from "./stepTexts";
 import {
-  isTemplateCondition,
+  readStepCondition,
   TemplateDefinition,
   TemplateStepDefinition,
   TemplateTaskDefinition,
@@ -103,7 +103,7 @@ function parseTask(value: unknown): TemplateTaskDefinition | null {
   if (!title) return null;
   return {
     title,
-    when: isTemplateCondition(value.when) ? value.when : null,
+    when: readStepCondition(value.when),
     needsPhoto: value.needsPhoto === true,
   };
 }
@@ -158,6 +158,13 @@ export function parseTemplate(
     if (tasks.some((task) => task.title.length > TEMPLATE_LIMITS.title)) {
       return { error: `Eine Aufgabe bei „${title}“ ist zu lang.` };
     }
+    const isOpen = (entry: unknown) =>
+      isObject(entry) && isObject(entry.when) && !readStepCondition(entry.when);
+    if (isOpen(value) || (value.tasks as unknown[] | undefined)?.some(isOpen)) {
+      return {
+        error: `„${title}“: Bitte bei der Bedingung Feld und Wert wählen.`,
+      };
+    }
     const meaning = readText(value.meaning);
     const customer = readText(value.customer);
     if (
@@ -177,7 +184,7 @@ export function parseTemplate(
     steps.push({
       key,
       title,
-      when: isTemplateCondition(value.when) ? value.when : null,
+      when: readStepCondition(value.when),
       tasks,
       phase:
         typeof phase === "number" &&

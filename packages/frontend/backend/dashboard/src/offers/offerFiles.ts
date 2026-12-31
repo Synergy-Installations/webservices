@@ -6,6 +6,7 @@
  * read the prices for the customer.
  */
 import { Types } from "mongoose";
+import { ownBlocks } from "../builder/ownText";
 import Asset from "../db/models/asset";
 import User from "../db/models/user";
 import Vault from "../db/models/vault";
@@ -14,17 +15,23 @@ import { timeLimit } from "../platform/timeLimit";
 import { storeSubmitFile } from "../storage/storedFiles";
 import { offerForCustomer } from "./customerView";
 import { isReleased, Offer } from "./offer";
-import { offerDocument, offerFilename } from "./offerPdf";
+import { OFFER_BLOCKS, offerDocument, offerFilename } from "./offerPdf";
 import { notePdf, OfferError } from "./offerStore";
 
 const PDF = "application/pdf";
 export const OFFER_FOLDER = "Angebote";
 
 /** The same page for the preview of a draft and for the stored file. */
-export function renderOfferPdf(offer: Offer, origin: string): Promise<Buffer> {
+export async function renderOfferPdf(
+  offer: Offer,
+  origin: string
+): Promise<Buffer> {
   // Accepting online plays no role on paper.
   const view = offerForCustomer(offer, { acceptOnline: false });
-  return companyPdf({ origin, ...offerDocument(view) });
+  return companyPdf({
+    origin,
+    ...offerDocument(view, await ownBlocks(OFFER_BLOCKS)),
+  });
 }
 
 /** Stores the PDF; says in a sentence why if that fails. */

@@ -22,6 +22,7 @@ import {
 } from "../../../platform/companyMembers";
 import { buildMessageMail, MessageMailInput } from "./messageMail";
 import { sendDashboardMailEach } from "./sendDashboardMail";
+import { ownText } from "../../../builder/ownText";
 
 /** How many earlier messages the mail shows. */
 const EARLIER_MESSAGES = 5;
@@ -180,14 +181,15 @@ export const sendMessageNotification = async (
     replyUrl: isStep ? links.stepChatUrl(placeId) : links.chatUrl(placeId),
   };
 
+  const own = await ownText("message");
   const results = [
     await sendDashboardMailEach(
       addressesOf(recipients),
-      buildMessageMail(mail)
+      buildMessageMail(mail, own)
     ),
     await sendDashboardMailEach(
       addressesOf(admins),
-      buildMessageMail({ ...mail, toAdmins: true })
+      buildMessageMail({ ...mail, toAdmins: true }, own)
     ),
   ];
   return {

@@ -7,7 +7,11 @@
  * of delivery only if somebody ticks it.
  */
 import type { MailContent } from "../helper/api/email/invitationMail";
-import { buildDashboardMail } from "../helper/api/email/mailLayout";
+import { fillLine, plainText } from "../builder/textFormat";
+import {
+  buildDashboardMail,
+  type OwnText,
+} from "../helper/api/email/mailLayout";
 import {
   isDocumentId,
   isObject,
@@ -103,6 +107,29 @@ export const standardText = (lineCount: number): RequestText => ({
     "Bitte nennen Sie uns die Nettopreise je Einheit und wie lange sie gelten.",
   place: "",
 });
+
+/**
+ * The same in the words of the company: what it wrote above and below the
+ * list of the material.
+ */
+export function ownRequestText(
+  { subject, body, common }: OwnText,
+  lineCount: number
+): RequestText {
+  const values = {
+    ...common,
+    "material.anzahl":
+      lineCount === 1 ? "1 Position" : `${lineCount} Positionen`,
+  };
+  const [before, ...after] = body.split(/\{\{\s*material\.liste\s*\}\}/);
+  const { text } = REQUEST_LIMITS;
+  return {
+    subject: fillLine(subject, values).slice(0, REQUEST_LIMITS.subject),
+    intro: plainText(before, values).slice(0, text),
+    outro: plainText(after.join(""), values).slice(0, text),
+    place: "",
+  };
+}
 
 type Errors = Record<string, string>;
 

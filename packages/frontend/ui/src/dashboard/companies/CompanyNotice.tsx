@@ -6,6 +6,7 @@ import {
   COMPANY_REFUSALS,
   isCompanyRefusal,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { useIsApp } from "../billing/inApp";
 import { buttonClasses } from "../shared/page/classes";
 
@@ -60,12 +61,12 @@ export const CompanyStateNotice = () => {
       {mayPay && (
         <>
           {" "}
-          <a
+          <Link
             href="/dashboard/einstellungen/abo"
             className="font-semibold underline"
           >
             Zum Abo
-          </a>
+          </Link>
         </>
       )}
     </p>

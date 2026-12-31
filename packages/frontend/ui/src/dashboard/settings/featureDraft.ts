@@ -3,6 +3,7 @@ import {
   FEATURE_GROUPS,
   featureDefinition,
   FeatureKey,
+  FeatureState,
   FeatureStates,
   isFeatureOf,
   isFeatureKey,
@@ -29,6 +30,7 @@ export interface DraftFeature {
   on: boolean;
   /** Numbers as they are typed. */
   config: Record<string, string | boolean>;
+  hiddenFor?: string[];
 }
 export type FeatureDraft = Partial<Record<FeatureKey, DraftFeature>>;
 
@@ -38,20 +40,24 @@ export function draftOf(
   states: FeatureStates
 ): FeatureDraft {
   return Object.fromEntries(
-    group.features.map((key) => [
-      key,
-      {
-        on: states[key].on,
-        config: Object.fromEntries(
-          Object.entries(states[key].config).map(([name, value]) => [
-            name,
-            typeof value === "number" ? String(value).replace(".", ",") : value,
-          ])
-        ),
-      },
-    ])
+    group.features.map((key) => [key, draftOfFeature(states[key])])
   );
 }
+
+export const draftOfFeature = ({
+  on,
+  config,
+  hiddenFor,
+}: FeatureState): DraftFeature => ({
+  on,
+  config: Object.fromEntries(
+    Object.entries(config).map(([name, value]) => [
+      name,
+      typeof value === "number" ? String(value).replace(".", ",") : value,
+    ])
+  ),
+  ...(hiddenFor?.length ? { hiddenFor } : {}),
+});
 
 export const sameDraft = (a: FeatureDraft, b: FeatureDraft): boolean =>
   JSON.stringify(a) === JSON.stringify(b);

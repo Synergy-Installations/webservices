@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { IsUpdateSubmitLoadingState } from "@com.synergy/frontend-ui/StepsSubmit";
+import { useArrangement } from "../../builder/useArrangement";
 import { UnreadBadge } from "../../messages/UnreadBadge";
 import { useUnread, useUnreadUpdates } from "../../messages/useUnread";
 import { buttonClasses } from "../../shared/page/classes";
@@ -43,7 +44,12 @@ export const SingleSubmitTabs = ({
   const { canSeePrices } = useAccess();
   const { isOn } = useFeatures();
   const { isCustomer, isOnTeam } = useSubmitPage(id);
-  const tabs = visibleSubmitTabs({ canSeePrices, isCustomer, isOnTeam }, isOn);
+  const { tabs: setup } = useArrangement();
+  const tabs = visibleSubmitTabs(
+    { canSeePrices, isCustomer, isOnTeam },
+    isOn,
+    setup
+  );
   const listRef = useRef<HTMLUListElement>(null);
   const unread = useUnread();
   useUnreadUpdates();

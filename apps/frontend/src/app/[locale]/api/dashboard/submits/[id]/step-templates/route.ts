@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { canCreateProjects } from "@com.synergy/frontend-backend-dashboard/access";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { valuesForTemplate } from "@com.synergy/frontend-backend-dashboard/builder/templateValues";
 import { buildStepTemplate } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
 import {
   parseTemplateStepsInput,
@@ -60,9 +61,16 @@ async function handlePost(
     const access = await initialContentAccess(gate, {}, "steps");
     if ("error" in access) return access.error;
 
+    const values = await valuesForTemplate(
+      { ...answers, _id: gate.submitId },
+      input.template
+    );
     const result = await createTemplateSteps({
       submitId: gate.submitId,
-      template: buildStepTemplate(submitScopeOf(answers), input.template),
+      template: buildStepTemplate(
+        { ...submitScopeOf(answers), values },
+        input.template
+      ),
       stepKeys: input.stepKeys,
       access,
       actor: gate.ctx,

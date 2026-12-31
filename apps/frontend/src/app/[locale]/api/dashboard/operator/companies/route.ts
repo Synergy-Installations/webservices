@@ -5,6 +5,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/companies/forOperator";
 import { missingForHosting } from "@com.synergy/frontend-backend-dashboard/companies/outside";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import { applyStarter } from "@com.synergy/frontend-backend-dashboard/builder/packages";
 import {
   addressSwitches,
   areCompaniesOn,
@@ -97,6 +98,7 @@ async function handlePost(
       );
     }
     const { company } = created;
+    await applyStarter(company);
     await recordChanges(
       ctx,
       { entityType: "company", entityId: company.id },

@@ -135,6 +135,19 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 
 **Hilfe in einer anderen Firma:** Die Firma gibt dir unter Einstellungen → „Zugang für Hilfe“ für ein paar Tage Zugang. Dann steht bei ihr „In diesen Bereich wechseln“. Solange du dort bist, siehst du oben einen gelben Balken. Die Firma sieht jeden Besuch in ihrem Protokoll.
 
+### Das Dashboard anpassen
+
+Jede dieser Seiten gibt es erst, wenn du sie bei „Funktionen“ unter „Anpassen“ einschaltest. Links änderst du, rechts siehst du, wie es aussieht. Nichts gilt vor „Speichern“, und „Auf Standard zurücksetzen“ bringt den Anfang zurück.
+
+- **„Menü und Startseite“:** Punkte verschieben, umbenennen oder für eine Rolle ausblenden. Wer mag, ordnet seine eigene Startseite zusätzlich selbst.
+- **„Eigene Felder“:** Angaben, die dir bei Projekten, Schritten oder Aufgaben fehlen. Du bestimmst, wer sie sieht und wer sie ausfüllt.
+- **„Rollen“:** Ein Name für Rechte, die zusammengehören. Änderst du die Rolle, ändern sich die Rechte aller, die sie haben.
+- **„Texte“:** Was in E-Mails, Angeboten, Rechnungen und Protokollen steht. Mit „Testmail an mich“ siehst du es im eigenen Postfach.
+- **„Regeln“:** „Wenn das passiert, mach das.“ Fang mit einem Beispiel an, klick auf „Ausprobieren“ und schau, wie oft die Regel in den letzten 30 Tagen gelaufen wäre. Erst dann einschalten und speichern. Eine Regel gibt nie etwas frei und löscht nie etwas. Geht eine E-Mail an Kunden, fragt das Dashboard vorher nach.
+- **„Verlauf“:** Jede frühere Fassung der Einstellungen. „Wiederherstellen“ zeigt zuerst, was sich ändert. Unten lädst du die Einstellungen als Datei herunter oder übernimmst eine.
+
+Bei „Vorlagen für Schritte“ kannst du einen Schritt auch davon abhängig machen, was in einem eigenen Feld steht.
+
 Rechte für Mitarbeiter vergibst du unter „Teams & Anträge“ → „Benutzer & Rechte“. Bei „Vorlage“ wählst du „Geschäftsführung“, „Büro“, „Monteur“ oder „Subfirma“, siehst, was sich ändert, und klickst auf „Übernehmen“. Danach kannst du jeden Haken noch ändern. Einkaufspreise sieht nur, wer „Angebote und Preise“ oder das Recht zum Freigeben hat.
 
 Jede Änderung steht im „Änderungsprotokoll“, auch unter „Verwaltung“.

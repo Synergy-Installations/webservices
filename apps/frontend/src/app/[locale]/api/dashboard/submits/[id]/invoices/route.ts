@@ -32,6 +32,7 @@ import { badRequest, notFound, readJsonBody } from "../../../_submitWrite";
 import { closingFailed } from "../closing/_closing";
 import { answerWithInvoices, openInvoices, recordInvoice } from "./_invoices";
 import { projectRoute } from "../../../_company";
+import { ownStart } from "@com.synergy/frontend-backend-dashboard/builder/ownText";
 
 type Params = { params: { id: string } };
 
@@ -83,6 +84,12 @@ async function handlePost(req: NextRequest, { params }: Params) {
       recipient: recipientOf(submit),
       days: work.days,
       paymentDays,
+      intro: (
+        await ownStart("invoiceIntro", {
+          "kunde.name": recipientOf(submit).split("\n")[0],
+          "rechnung.titel": offer?.content.title,
+        })
+      )?.body,
     };
     const deductions = openDeductions(invoices);
 
@@ -102,7 +109,7 @@ async function handlePost(req: NextRequest, { params }: Params) {
         ({ _id, cancelledBy }) => _id === input.invoiceId && cancelledBy
       );
       if (!old) return badRequest("Diese Rechnung ist nicht storniert.");
-      content = correctedDraft(old, deductions);
+      content = correctedDraft(old, deductions, start.intro);
     } else if (input.from === "advance" || input.from === "partial") {
       if (!offer)
         return badRequest("Dafür braucht es ein angenommenes Angebot.");

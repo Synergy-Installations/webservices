@@ -1,5 +1,12 @@
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import { Building2, CalendarDays, Loader2, MapPin, Trash2 } from "lucide-react";
+import {
+  Building2,
+  CalendarDays,
+  Loader2,
+  MapPin,
+  Tag,
+  Trash2,
+} from "lucide-react";
 import { UnreadBadge } from "../../messages/UnreadBadge";
 import { getSubmitFormInputValueByUid } from "../submitFilters";
 import { receivedLabel } from "../submitOverview";
@@ -99,6 +106,16 @@ export const SubmitCard = ({
             />
             <span className="line-clamp-2">{address}</span>
           </p>
+        )}
+        {submit.own?.card.map(
+          ({ label, text }: { label: string; text: string }) => (
+            <p key={label} className="flex items-start gap-1.5">
+              <Tag className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="line-clamp-2 break-words">
+                {label}: {text}
+              </span>
+            </p>
+          )
         )}
         {received && (
           <p className="flex items-center gap-1.5">

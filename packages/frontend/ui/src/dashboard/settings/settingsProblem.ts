@@ -33,6 +33,10 @@ export function settingsProblem(
       fields: {},
     };
   }
+  // Somebody else saved meanwhile; the server says what to do.
+  if (answer?.status === 409 && !fields && typeof sentence === "string") {
+    return { message: sentence, fields: {} };
+  }
   if (
     (answer?.status === 400 || answer?.status === 409) &&
     fields &&

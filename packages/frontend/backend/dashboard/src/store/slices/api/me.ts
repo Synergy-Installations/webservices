@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { ListSetup } from "../../../builder/lists";
 import type { CompanyLook } from "../../../companies/look";
 import type { SupportGrant } from "../../../companies/supportRules";
 import type { CompanySummary } from "../../../platform/companyRules";
@@ -80,6 +81,17 @@ export interface MeData {
   } | null;
   /** Functions that are on and the user may know about; see useFeatures. */
   features?: KnownFeatures;
+  /** How the company and the person arranged menu, tabs and start page. */
+  arrangement?: Arrangement;
+}
+
+/** Null: as in the program. Empty while „Menü und Startseite“ is off. */
+export interface Arrangement {
+  menu: ListSetup | null;
+  tabs: ListSetup | null;
+  home: ListSetup | null;
+  /** The start page as this person wants it. */
+  ownHome: ListSetup | null;
 }
 
 type MeResponse = { success: boolean; data: MeData };

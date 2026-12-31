@@ -3,21 +3,24 @@ import {
   useDeleteSubmitMutation,
 } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { Filter, Plus, Search, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, Suspense, useEffect, useMemo, useState } from "react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { useMessages } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@com.synergy/frontend-shared-internationalization/routing";
 import { NEW_SUBMIT_HREF } from "../shared/layout/menu";
 import { createQuestionElement } from "../../shared/funnel/utils/CreateElements";
 import { answerText } from "../orders/answerText";
-import { MyTasksCard } from "../steps/tasks/MyTasksCard";
 import { useStepTexts } from "../steps/useStepTexts";
-import { AccessRequestsCard } from "../accessRequests/AccessRequestsCard";
+import { type HomeTile, tileRows, visibleTiles } from "../builder/homeTiles";
+import { useArrangement } from "../builder/useArrangement";
+import { useViewer } from "../shared/viewer";
 import {
   DEFAULT_SUBMIT_LIST_FILTERS,
   buildServiceFacets,
   filterSubmits,
+  getOwnFieldValues,
   getSubmitStatusView,
   hasActiveSubmitFilters,
   parseStoredSubmitFilters,
@@ -30,8 +33,8 @@ import {
 } from "./submitOverview";
 import { useUnread, useUnreadUpdates } from "../messages/useUnread";
 import { SubmitCard } from "./overview/SubmitCard";
+import { FacetSelect, inputClassName } from "./overview/FacetSelect";
 import { StatusCards } from "./overview/StatusCards";
-import { TeamApplicationsCard } from "./overview/TeamApplicationsCard";
 import { NewSubmitForm } from "./NewSubmitForm";
 /* eslint-disable-next-line */
 export interface SubmitListProps {}
@@ -49,9 +52,6 @@ const readStoredFilters = (): SubmitListFilters => {
     return DEFAULT_SUBMIT_LIST_FILTERS;
   }
 };
-
-const inputClassName =
-  "h-10 rounded-lg border border-synergy-light-grey bg-white text-sm text-gray-700 shadow-sm focus:border-synergy-light-blue focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30";
 
 const ListSkeleton = () => (
   <div role="status" className="flex animate-pulse flex-col gap-6">
@@ -77,7 +77,10 @@ const ListSkeleton = () => (
  */
 export const SubmitList = (props: SubmitListProps) => {
   // Rights come from MongoDB (/api/dashboard/me), not from Clerk metadata.
-  const { isAdmin, isMontageAdmin, hasRight } = useAccess();
+  const { isAdmin, hasRight } = useAccess();
+  const { viewer } = useViewer();
+  const { isOn } = useFeatures();
+  const { home, ownHome } = useArrangement();
   const canCreate = hasRight("all:*", "submit:*");
   const messages: any = useMessages();
   const unread = useUnread();
@@ -163,6 +166,11 @@ export const SubmitList = (props: SubmitListProps) => {
     [submitItems]
   );
 
+  const ownFacets = useMemo(
+    () => buildServiceFacets(submitItems, getOwnFieldValues),
+    [submitItems]
+  );
+
   const filteredSubmits = useMemo(
     () => filterSubmits(submitItems, filters),
     [filters, submitItems]
@@ -203,6 +211,208 @@ export const SubmitList = (props: SubmitListProps) => {
     setDeletedSubmitId(item._id);
     deleteSubmit(item._id);
   };
+
+  // The parts of the start page that are not tiles of their own.
+  const parts: Record<string, React.ReactNode> = {
+    status: submitItems.length > 0 && (
+      <StatusCards
+        items={allGroups.map((group) => ({
+          key: group.key,
+          label: group.label,
+          color: group.color,
+          count: group.submits.length,
+        }))}
+        total={submitItems.length}
+        selected={selectedStatus}
+        onSelect={(key) => setFilter("status", key)}
+      />
+    ),
+    submits: loaded && (
+      <>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="relative flex min-w-[16rem] flex-1 items-center">
+            <span className="sr-only">Anfragen durchsuchen</span>
+            <Search
+              className="pointer-events-none absolute left-3 h-4 w-4 text-gray-400"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={filters.query}
+              onChange={(event) => setFilter("query", event.target.value)}
+              placeholder="Suchen: Name, E-Mail, Telefon, Adresse, Projekt"
+              maxLength={200}
+              className={`${inputClassName} w-full pl-9 pr-3`}
+            />
+          </label>
+
+          <FacetSelect
+            label="Nach Leistung filtern"
+            all="Alle Leistungen"
+            gone="Gewählte Leistung (kommt nicht mehr vor)"
+            facets={serviceFacets}
+            value={filters.service}
+            onChange={(value) => setFilter("service", value)}
+          />
+          <FacetSelect
+            label="Nach eigenen Feldern filtern"
+            all="Eigene Felder: alle"
+            gone="Gewählter Wert (kommt nicht mehr vor)"
+            facets={ownFacets}
+            value={filters.own}
+            onChange={(value) => setFilter("own", value)}
+          />
+
+          <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
+            <label className="flex items-center gap-1">
+              <span>Eingang von</span>
+              <input
+                type="date"
+                value={filters.from}
+                max={filters.to || undefined}
+                onChange={(event) => setFilter("from", event.target.value)}
+                className={`${inputClassName} px-2`}
+              />
+            </label>
+            <label className="flex items-center gap-1">
+              <span>bis</span>
+              <input
+                type="date"
+                value={filters.to}
+                min={filters.from || undefined}
+                onChange={(event) => setFilter("to", event.target.value)}
+                className={`${inputClassName} px-2`}
+              />
+            </label>
+          </div>
+
+          {isFiltered && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm font-medium text-synergy-light-blue transition-colors hover:bg-synergy-light-grey focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+              Alle Filter zurücksetzen
+            </button>
+          )}
+        </div>
+
+        {filteredSubmits.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-synergy-light-grey bg-gray-50 p-8 text-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-gray-400 shadow-sm">
+              <Filter className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="font-semibold text-gray-900">
+                {!isFiltered || submitItems.length === 0
+                  ? "Noch keine Anfragen vorhanden."
+                  : "Keine Anfragen passen zu den gewählten Filtern."}
+              </p>
+              {isFiltered && submitItems.length > 0 && (
+                <p className="mt-1 text-sm text-gray-500">
+                  Ändern Sie die Suche oder setzen Sie die Filter zurück.
+                </p>
+              )}
+            </div>
+            {isFiltered && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1 rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-synergy-light-blue/90 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+                Filter zurücksetzen
+              </button>
+            )}
+          </div>
+        ) : (
+          groups.map((group, groupIndex) => {
+            // Without filters each status shows its newest cards first; with
+            // a search or filter every hit is shown.
+            const isExpanded = isFiltered || expandedGroups.includes(group.key);
+            const shown = isExpanded
+              ? group.submits
+              : group.submits.slice(0, GROUP_PREVIEW_COUNT);
+            const hidden = group.submits.length - shown.length;
+            const headingId = `status-group-${groupIndex}`;
+            return (
+              <section
+                key={group.key}
+                aria-labelledby={headingId}
+                className="flex flex-col gap-3"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <h2
+                    id={headingId}
+                    className="flex min-w-0 items-center gap-2 text-sm font-semibold text-gray-700"
+                  >
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: group.color }}
+                    ></span>
+                    <span className="truncate">{group.label}</span>
+                    <span className="rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-500">
+                      {group.submits.length}
+                    </span>
+                  </h2>
+                  {!isFiltered &&
+                    group.submits.length > GROUP_PREVIEW_COUNT && (
+                      <button
+                        type="button"
+                        onClick={() => toggleGroup(group.key)}
+                        className="shrink-0 text-sm font-medium text-synergy-light-blue hover:underline"
+                      >
+                        {isExpanded
+                          ? "Weniger anzeigen"
+                          : `Alle ${group.submits.length} anzeigen`}
+                      </button>
+                    )}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                  {shown.map((item: any) => (
+                    <SubmitCard
+                      key={item._id}
+                      submit={item}
+                      fallbackLabel={getSubmitFallbackLabel(item)}
+                      color={getSubmitStatusView(item).color}
+                      unread={unread.ofSubmit(item._id)}
+                      canDelete={isAdmin}
+                      isDeleting={
+                        isDeleteSubmitLoading && deletedSubmitId === item._id
+                      }
+                      problem={
+                        deleteError && deletedSubmitId === item._id
+                          ? answerText(
+                              deleteError,
+                              "Die Anfrage konnte nicht gelöscht werden. Bitte noch einmal versuchen."
+                            )
+                          : null
+                      }
+                      onDelete={() => onDelete(item)}
+                    />
+                  ))}
+                </div>
+                {hidden > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.key)}
+                    className="self-start text-sm font-medium text-gray-500 hover:text-synergy-light-blue"
+                  >
+                    + {hidden} weitere
+                  </button>
+                )}
+              </section>
+            );
+          })
+        )}
+      </>
+    ),
+  };
+  const smallTile = ({ key, Tile, isNarrow }: HomeTile) =>
+    Tile && (
+      <Tile key={key} className={isNarrow ? "lg:flex-1" : "lg:flex-[2]"} />
+    );
 
   return (
     <div className="mt-12 flex flex-col gap-6 p-4 lg:p-6">
@@ -248,228 +458,28 @@ export const SubmitList = (props: SubmitListProps) => {
       )}
       {isLoading && <ListSkeleton />}
 
-      {/* What waits for the user: shown only when there is something. */}
-      <div className="flex flex-col gap-3 empty:hidden lg:flex-row lg:items-start">
-        <MyTasksCard className="lg:flex-[2]" />
-        <AccessRequestsCard className="lg:flex-[2]" />
-        {isMontageAdmin && <TeamApplicationsCard className="lg:flex-1" />}
-      </div>
-
-      {submitItems.length > 0 && (
-        <StatusCards
-          items={allGroups.map((group) => ({
-            key: group.key,
-            label: group.label,
-            color: group.color,
-            count: group.submits.length,
-          }))}
-          total={submitItems.length}
-          selected={selectedStatus}
-          onSelect={(key) => setFilter("status", key)}
-        />
-      )}
-
-      {loaded && (
-        <>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="relative flex min-w-[16rem] flex-1 items-center">
-              <span className="sr-only">Anfragen durchsuchen</span>
-              <Search
-                className="pointer-events-none absolute left-3 h-4 w-4 text-gray-400"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={filters.query}
-                onChange={(event) => setFilter("query", event.target.value)}
-                placeholder="Suchen: Name, E-Mail, Telefon, Adresse, Projekt"
-                maxLength={200}
-                className={`${inputClassName} w-full pl-9 pr-3`}
-              />
-            </label>
-
-            {(serviceFacets.length > 0 || filters.service !== "all") && (
-              <label className="flex min-w-0 max-w-full items-center">
-                <span className="sr-only">Nach Leistung filtern</span>
-                <select
-                  value={filters.service}
-                  onChange={(event) => setFilter("service", event.target.value)}
-                  className={`${inputClassName} max-w-full py-0 pl-3 pr-8 ${
-                    filters.service === "all"
-                      ? ""
-                      : "border-synergy-light-blue ring-1 ring-synergy-light-blue"
-                  }`}
-                >
-                  <option value="all">Alle Leistungen</option>
-                  {filters.service !== "all" &&
-                    !serviceFacets.some((group) =>
-                      group.options.some(
-                        (option) => option.key === filters.service
-                      )
-                    ) && (
-                      <option value={filters.service}>
-                        Gewählte Leistung (kommt nicht mehr vor)
-                      </option>
-                    )}
-                  {serviceFacets.map((group) => (
-                    <optgroup key={group.group} label={group.group}>
-                      {group.options.map((option) => (
-                        <option key={option.key} value={option.key}>
-                          {option.label} ({option.count})
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
-              <label className="flex items-center gap-1">
-                <span>Eingang von</span>
-                <input
-                  type="date"
-                  value={filters.from}
-                  max={filters.to || undefined}
-                  onChange={(event) => setFilter("from", event.target.value)}
-                  className={`${inputClassName} px-2`}
-                />
-              </label>
-              <label className="flex items-center gap-1">
-                <span>bis</span>
-                <input
-                  type="date"
-                  value={filters.to}
-                  min={filters.from || undefined}
-                  onChange={(event) => setFilter("to", event.target.value)}
-                  className={`${inputClassName} px-2`}
-                />
-              </label>
-            </div>
-
-            {isFiltered && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm font-medium text-synergy-light-blue transition-colors hover:bg-synergy-light-grey focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-                Alle Filter zurücksetzen
-              </button>
-            )}
+      {tileRows(visibleTiles(viewer, isOn, home, ownHome)).map((row) => {
+        const [first] = row;
+        return first.size === "small" ? (
+          // What waits for the user: shown only when there is something.
+          <div
+            key={first.key}
+            className="flex flex-col gap-3 empty:hidden lg:flex-row lg:items-start"
+          >
+            <Suspense fallback={null}>{row.map(smallTile)}</Suspense>
           </div>
-
-          {filteredSubmits.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-synergy-light-grey bg-gray-50 p-8 text-center">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-gray-400 shadow-sm">
-                <Filter className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="font-semibold text-gray-900">
-                  {!isFiltered || submitItems.length === 0
-                    ? "Noch keine Anfragen vorhanden."
-                    : "Keine Anfragen passen zu den gewählten Filtern."}
-                </p>
-                {isFiltered && submitItems.length > 0 && (
-                  <p className="mt-1 text-sm text-gray-500">
-                    Ändern Sie die Suche oder setzen Sie die Filter zurück.
-                  </p>
-                )}
-              </div>
-              {isFiltered && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="inline-flex items-center gap-1 rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-synergy-light-blue/90 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                  Filter zurücksetzen
-                </button>
-              )}
-            </div>
-          ) : (
-            groups.map((group, groupIndex) => {
-              // Without filters each status shows its newest cards first; with
-              // a search or filter every hit is shown.
-              const isExpanded =
-                isFiltered || expandedGroups.includes(group.key);
-              const shown = isExpanded
-                ? group.submits
-                : group.submits.slice(0, GROUP_PREVIEW_COUNT);
-              const hidden = group.submits.length - shown.length;
-              const headingId = `status-group-${groupIndex}`;
-              return (
-                <section
-                  key={group.key}
-                  aria-labelledby={headingId}
-                  className="flex flex-col gap-3"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <h2
-                      id={headingId}
-                      className="flex min-w-0 items-center gap-2 text-sm font-semibold text-gray-700"
-                    >
-                      <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: group.color }}
-                      ></span>
-                      <span className="truncate">{group.label}</span>
-                      <span className="rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-500">
-                        {group.submits.length}
-                      </span>
-                    </h2>
-                    {!isFiltered &&
-                      group.submits.length > GROUP_PREVIEW_COUNT && (
-                        <button
-                          type="button"
-                          onClick={() => toggleGroup(group.key)}
-                          className="shrink-0 text-sm font-medium text-synergy-light-blue hover:underline"
-                        >
-                          {isExpanded
-                            ? "Weniger anzeigen"
-                            : `Alle ${group.submits.length} anzeigen`}
-                        </button>
-                      )}
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                    {shown.map((item: any) => (
-                      <SubmitCard
-                        key={item._id}
-                        submit={item}
-                        fallbackLabel={getSubmitFallbackLabel(item)}
-                        color={getSubmitStatusView(item).color}
-                        unread={unread.ofSubmit(item._id)}
-                        canDelete={isAdmin}
-                        isDeleting={
-                          isDeleteSubmitLoading && deletedSubmitId === item._id
-                        }
-                        problem={
-                          deleteError && deletedSubmitId === item._id
-                            ? answerText(
-                                deleteError,
-                                "Die Anfrage konnte nicht gelöscht werden. Bitte noch einmal versuchen."
-                              )
-                            : null
-                        }
-                        onDelete={() => onDelete(item)}
-                      />
-                    ))}
-                  </div>
-                  {hidden > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => toggleGroup(group.key)}
-                      className="self-start text-sm font-medium text-gray-500 hover:text-synergy-light-blue"
-                    >
-                      + {hidden} weitere
-                    </button>
-                  )}
-                </section>
-              );
-            })
-          )}
-        </>
-      )}
+        ) : (
+          <Fragment key={first.key}>
+            {first.Tile ? (
+              <Suspense fallback={null}>
+                <first.Tile />
+              </Suspense>
+            ) : (
+              parts[first.key]
+            )}
+          </Fragment>
+        );
+      })}
     </div>
   );
 };

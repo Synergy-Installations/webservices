@@ -33,6 +33,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { loadDbUser } from "./_auth";
 import { toObjectId } from "./_memberAccounts";
+import { ownText } from "@com.synergy/frontend-backend-dashboard/builder/ownText";
 
 /**
  * Database and mail side of inviting people into an Anfrage. The rules
@@ -284,16 +285,19 @@ export async function sendInvitation(input: {
     "firstName lastName emailAddress"
   ).lean<InviteeUser>();
 
-  const mail = buildInvitationMail({
-    kind: input.kind,
-    projectName: submitHeading(input.submit),
-    inviterName: personLabel(inviter),
-    inviteeName: inviteeName(input.user),
-    rights: input.rights,
-    actionUrl,
-    projectUrl: links.projectUrl,
-    companyName: (await companyIdentity()).shortName,
-  });
+  const mail = buildInvitationMail(
+    {
+      kind: input.kind,
+      projectName: submitHeading(input.submit),
+      inviterName: personLabel(inviter),
+      inviteeName: inviteeName(input.user),
+      rights: input.rights,
+      actionUrl,
+      projectUrl: links.projectUrl,
+      companyName: (await companyIdentity()).shortName,
+    },
+    await ownText(input.kind === "invite" ? "invitation" : "added")
+  );
 
   let mailSent = false;
   try {

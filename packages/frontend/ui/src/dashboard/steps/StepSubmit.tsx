@@ -2,6 +2,7 @@
 
 import StepSingle from "./StepSingle";
 import StepsListSidecar from "./layout/StepsListSidecar";
+import { OwnFields } from "../builder/fields/OwnFields";
 import { StepEditBar } from "./StepEditBar";
 import { StepTasks } from "./tasks/StepTasks";
 import { useStepEditing } from "./useStepEditing";
@@ -23,6 +24,12 @@ export const StepSubmit = ({ params }: StepSubmitProps) => {
       <StepEditBar params={params} part="edit" {...bar} />
       {!bar.isEditing && <StepTasks params={params} />}
       <StepSingle params={params} isEditing={bar.isEditing} saveRef={saveRef} />
+      {!bar.isEditing && (
+        <OwnFields
+          place={{ submitId: params.id, of: "step", stepId: params.stepId }}
+          className="mt-6 space-y-4"
+        />
+      )}
     </StepsListSidecar>
   );
 };

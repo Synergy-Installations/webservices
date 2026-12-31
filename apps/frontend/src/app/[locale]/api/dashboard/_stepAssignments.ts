@@ -15,6 +15,7 @@ import { buildStepAssignmentMail } from "@com.synergy/frontend-backend-dashboard
 import { sendDashboardMail } from "@com.synergy/frontend-backend-dashboard/sendDashboardMail";
 import { companyIdentity } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { toObjectIdString } from "@com.synergy/frontend-backend-dashboard/submitInput";
+import { ownText } from "@com.synergy/frontend-backend-dashboard/builder/ownText";
 
 interface NamedUser {
   _id: unknown;
@@ -71,6 +72,7 @@ export async function sendStepAssignmentMails(input: {
     const links = dashboardLinks(input);
     const stepUrl = links.stepUrl(input.stepId);
     const { shortName } = await companyIdentity();
+    const own = await ownText("stepAssignment");
     for (const user of users) {
       if (!user.emailAddress) continue;
       const id = String(user._id);
@@ -79,18 +81,21 @@ export async function sendStepAssignmentMails(input: {
           (member) => toObjectIdString(member.userUid) === id
         )?.rights ?? [];
       const hasAccount = !!user.createdUserAuthId;
-      const mail = buildStepAssignmentMail({
-        stepTitle: step.title ?? "",
-        projectName: submitHeading(submit),
-        assignerName: personLabel(assigner),
-        assigneeName: [user.firstName, user.lastName]
-          .filter((part) => part && part.trim())
-          .join(" "),
-        rights,
-        actionUrl: hasAccount ? stepUrl : links.signUpUrl(stepUrl),
-        hasAccount,
-        companyName: shortName,
-      });
+      const mail = buildStepAssignmentMail(
+        {
+          stepTitle: step.title ?? "",
+          projectName: submitHeading(submit),
+          assignerName: personLabel(assigner),
+          assigneeName: [user.firstName, user.lastName]
+            .filter((part) => part && part.trim())
+            .join(" "),
+          rights,
+          actionUrl: hasAccount ? stepUrl : links.signUpUrl(stepUrl),
+          hasAccount,
+          companyName: shortName,
+        },
+        own
+      );
       try {
         await sendDashboardMail(user.emailAddress, mail);
       } catch (error) {

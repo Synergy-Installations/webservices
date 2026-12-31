@@ -48,7 +48,10 @@ import {
   isFeatureOn,
 } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
-import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import {
+  formatDay,
+  todayInVienna,
+} from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import {
   personAuthor,
   Release,
@@ -68,6 +71,10 @@ import {
   openSubmitForWrite,
   SubmitWriteGate,
 } from "../../../_submitWrite";
+import {
+  ownStart,
+  ownText,
+} from "@com.synergy/frontend-backend-dashboard/builder/ownText";
 
 type OfferRight = "read" | "write" | "release";
 
@@ -241,14 +248,17 @@ export async function sendOffer(
     const url = offerUrl(links);
     await sendDashboardMail(
       to,
-      buildOfferMail({
-        offer: offerForCustomer(current, {
-          acceptOnline: await isFeatureOn("offerAcceptOnline"),
-        }),
-        url: hasAccount ? url : dashboardLinks(links).signUpUrl(url),
-        hasAccount,
-        companyName: (await companyIdentity()).name,
-      })
+      buildOfferMail(
+        {
+          offer: offerForCustomer(current, {
+            acceptOnline: await isFeatureOn("offerAcceptOnline"),
+          }),
+          url: hasAccount ? url : dashboardLinks(links).signUpUrl(url),
+          hasAccount,
+          companyName: (await companyIdentity()).name,
+        },
+        await ownText("offer")
+      )
     );
     const sent = await noteSent(key, personAuthor(ctx), to);
     await recordRelease(ctx, sent, current.release);
@@ -269,6 +279,24 @@ export async function sendOffer(
     };
   }
 }
+
+/** What a new offer begins with, if the company wrote it itself. */
+export const ownOfferIntro = async ({
+  recipient,
+  title,
+  validUntil,
+}: {
+  recipient: string;
+  title: string;
+  validUntil: string;
+}): Promise<string | undefined> =>
+  (
+    await ownStart("offerIntro", {
+      "kunde.name": recipient.split("\n")[0],
+      "angebot.titel": title,
+      "angebot.gueltig": formatDay(validUntil),
+    })
+  )?.body;
 
 export const emitOfferEvent = (
   name: "offerSent" | "offerAccepted" | "offerDeclined",
@@ -295,16 +323,19 @@ export async function sendAnswerMail(
     ]);
     await sendDashboardMail(
       office,
-      buildOfferAnswerMail({
-        number: offer.number,
-        answer,
-        project: submit ? submitHeading(submit) : "Projekt",
-        url: offerUrl({
-          origin: await linkOrigin(req.nextUrl.origin),
-          locale: linkLocale(locale),
-          submitId: offer.submitId,
-        }),
-      })
+      buildOfferAnswerMail(
+        {
+          number: offer.number,
+          answer,
+          project: submit ? submitHeading(submit) : "Projekt",
+          url: offerUrl({
+            origin: await linkOrigin(req.nextUrl.origin),
+            locale: linkLocale(locale),
+            submitId: offer.submitId,
+          }),
+        },
+        await ownText("offerAnswer")
+      )
     );
   } catch (error) {
     console.error("OFFER_ANSWER_MAIL_FAILED", error);

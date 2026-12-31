@@ -1,7 +1,11 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Check, ChevronDown, ListChecks, Loader2 } from "lucide-react";
+import { useGetCustomFieldsQuery } from "@com.synergy/frontend-backend-dashboard/api/customFields";
 import { useGetStepTemplatesQuery } from "@com.synergy/frontend-backend-dashboard/api/orderSteps";
+import { answersByKey } from "@com.synergy/frontend-backend-dashboard/builder/answerValues";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { valueSourcesOf } from "@com.synergy/frontend-backend-dashboard/templates/templateDefinition";
 import { useApplyStepTemplatesMutation } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import { buildStepTemplate } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
 import {
@@ -60,7 +64,28 @@ export const StepTemplatesPanel = ({
   const template =
     templates.find((entry) => entry.key === templateKey) ?? templates[0];
 
-  const scope = useMemo(() => submitScopeOf(submit), [submit]);
+  const { isOn } = useFeatures();
+  // Only if a condition of the Vorlage asks about them.
+  const { data: ownFields, isLoading: isLoadingFields } =
+    useGetCustomFieldsQuery(
+      { submitId, of: "project" },
+      {
+        skip:
+          !template ||
+          !isOn("ownFields") ||
+          !valueSourcesOf(template).has("field"),
+      }
+    );
+  const scope = useMemo(
+    () => ({
+      ...submitScopeOf(submit),
+      values: {
+        answer: answersByKey(submit),
+        field: ownFields?.data.values[submitId],
+      },
+    }),
+    [ownFields, submit, submitId]
+  );
   const rows = useMemo(
     () => compareWithSteps(buildStepTemplate(scope, template), stepTitles),
     [scope, stepTitles, template]
@@ -81,7 +106,8 @@ export const StepTemplatesPanel = ({
   };
 
   const create = async () => {
-    if (isLoading || isLoadingTemplates || !selected.length) return;
+    if (isLoading || isLoadingTemplates || isLoadingFields) return;
+    if (!selected.length) return;
     setNotice(null);
     const result = await applyTemplate({
       submitId,

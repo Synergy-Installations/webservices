@@ -4,6 +4,12 @@
  * classicTemplate.ts) and in the database, where the office changes it on
  * /dashboard/vorlagen.
  */
+import {
+  conditionHolds,
+  readValueCondition,
+  type ValueCondition,
+  type ValueSource,
+} from "../builder/valueConditions";
 import { joinGerman, SubmitScope, workOf } from "./scope";
 
 /** When a step or a task is needed. No condition: always. */
@@ -68,6 +74,24 @@ export const isTemplateCondition = (
 ): value is TemplateCondition =>
   typeof value === "string" && Object.keys(TEMPLATE_CONDITIONS).includes(value);
 
+/** One of the list above, or a question about an own field or an answer. */
+export type StepCondition = TemplateCondition | ValueCondition;
+
+/** As stored or sent; null: always. */
+export const readStepCondition = (value: unknown): StepCondition | null =>
+  isTemplateCondition(value) ? value : readValueCondition(value);
+
+/** „bei Zusatzarbeiten“, „wenn „Dach“ ist Flachdach“ */
+export const conditionLabel = (when: StepCondition): string =>
+  typeof when === "string"
+    ? TEMPLATE_CONDITIONS[when].label
+    : `wenn gilt: ${when.words}`;
+
+const conditionHint = (when: StepCondition): string =>
+  typeof when === "string"
+    ? TEMPLATE_CONDITIONS[when].hint
+    : `Vorgeschlagen, wenn gilt: ${when.words}.`;
+
 /**
  * Words in a task that are filled in for each Anfrage. A task whose word has
  * nothing to stand for is left out.
@@ -80,7 +104,7 @@ export const TEMPLATE_WORDS = {
 
 export interface TemplateTaskDefinition {
   title: string;
-  when?: TemplateCondition | null;
+  when?: StepCondition | null;
   /** The task is only complete with a photo. */
   needsPhoto?: boolean;
 }
@@ -89,7 +113,7 @@ export interface TemplateStepDefinition {
   /** Stays the same when the step is renamed. */
   key: string;
   title: string;
-  when?: TemplateCondition | null;
+  when?: StepCondition | null;
   tasks: readonly TemplateTaskDefinition[];
   /** Part of the work (STEP_PHASES), null if it fits none. */
   phase: number | null;
@@ -146,6 +170,18 @@ function conditionsOf(scope: SubmitScope): Record<TemplateCondition, boolean> {
   };
 }
 
+/** What the conditions of a Vorlage ask about besides the scope. */
+export const valueSourcesOf = (
+  template: Pick<TemplateDefinition, "steps">
+): Set<ValueSource> =>
+  new Set(
+    template.steps
+      .flatMap((step) => [step, ...step.tasks])
+      .flatMap(({ when }) =>
+        when && typeof when !== "string" ? when.from : []
+      )
+  );
+
 const fill = (text: string, word: string, value: string): string =>
   text.split(word).join(value);
 
@@ -173,28 +209,28 @@ export function buildSteps(
   template: Pick<TemplateDefinition, "steps">,
   scope: SubmitScope
 ): TemplateStep[] {
-  const holds = conditionsOf(scope);
+  const known = conditionsOf(scope);
+  const holds = (when: StepCondition) =>
+    typeof when === "string" ? known[when] : conditionHolds(when, scope.values);
   return template.steps.map((step) => {
     const tasks: string[] = [];
     const photoTasks: string[] = [];
     for (const task of step.tasks) {
-      if (task.when && !holds[task.when]) continue;
+      if (task.when && !holds(task.when)) continue;
       for (const title of taskTitles(task.title, scope)) {
         if (tasks.includes(title)) continue;
         tasks.push(title);
         if (task.needsPhoto) photoTasks.push(title);
       }
     }
-    const proposed = !step.when || holds[step.when];
+    const proposed = !step.when || holds(step.when);
     return {
       key: step.key,
       title: step.title,
       tasks,
       photoTasks,
       proposed,
-      ...(proposed || !step.when
-        ? {}
-        : { hint: TEMPLATE_CONDITIONS[step.when].hint }),
+      ...(proposed || !step.when ? {} : { hint: conditionHint(step.when) }),
     };
   });
 }

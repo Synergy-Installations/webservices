@@ -5,29 +5,45 @@
  */
 import type { StepText } from "../../../templates/stepTexts";
 import type { MailContent } from "./invitationMail";
-import { buildDashboardMail } from "./mailLayout";
+import { buildDashboardMail, buildOwnMail, type OwnText } from "./mailLayout";
 
-export function stepChangeMail(input: {
-  /** Title of the step that is current now. */
-  stepTitle: string;
-  text: Pick<StepText, "meaning" | "customer">;
-  /** Name of the customer; empty if unknown. */
-  customerName: string;
-  projectUrl: string;
-}): MailContent {
+export function stepChangeMail(
+  input: {
+    /** Title of the step that is current now. */
+    stepTitle: string;
+    text: Pick<StepText, "meaning" | "customer">;
+    /** Name of the customer; empty if unknown. */
+    customerName: string;
+    projectUrl: string;
+  },
+  own?: OwnText | null
+): MailContent {
   const title = input.stepTitle.trim();
-  return buildDashboardMail({
-    subject: `Ihr Projekt geht weiter: ${title}`,
-    name: input.customerName,
-    paragraphs: [
-      input.text.meaning
-        ? `Ihr Projekt ist jetzt beim Schritt „${title}“: ${input.text.meaning}`
-        : `Ihr Projekt ist jetzt beim Schritt „${title}“.`,
-      `Müssen Sie etwas tun? ${input.text.customer}`,
-    ],
+  const where = input.text.meaning
+    ? `Ihr Projekt ist jetzt beim Schritt „${title}“: ${input.text.meaning}`
+    : `Ihr Projekt ist jetzt beim Schritt „${title}“.`;
+  const fixed = {
     button: { label: "Zur Anfrage", url: input.projectUrl },
     footer:
       "Melden Sie sich mit dieser E-Mail-Adresse an, dann sehen Sie Ihr Projekt. Fragen? Antworten Sie einfach auf diese E-Mail.",
+  };
+  if (own) {
+    return buildOwnMail(
+      own,
+      {
+        "kunde.name": input.customerName,
+        "schritt.name": title,
+        "schritt.satz": where,
+        "schritt.aufgabe": input.text.customer,
+      },
+      fixed
+    );
+  }
+  return buildDashboardMail({
+    subject: `Ihr Projekt geht weiter: ${title}`,
+    name: input.customerName,
+    paragraphs: [where, `Müssen Sie etwas tun? ${input.text.customer}`],
+    ...fixed,
   });
 }
 

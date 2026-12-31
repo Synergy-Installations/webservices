@@ -8,7 +8,6 @@ export const BUILDER_FEATURES = defineFeatures({
       "Sie bestimmen, was im Menü und auf der Startseite steht und wer es sieht.",
     startsOn: false,
     knownTo: "everyone",
-    inProgress: true,
   },
   ownFields: {
     name: "Eigene Felder",
@@ -16,7 +15,6 @@ export const BUILDER_FEATURES = defineFeatures({
       "Projekte, Schritte und Aufgaben bekommen Angaben, die Sie selbst festlegen.",
     startsOn: false,
     knownTo: "everyone",
-    inProgress: true,
   },
   ownRoles: {
     name: "Eigene Rollen",
@@ -24,7 +22,6 @@ export const BUILDER_FEATURES = defineFeatures({
       "Sie legen Rollen mit Namen und Rechten an und teilen sie Personen zu.",
     startsOn: false,
     knownTo: "office",
-    inProgress: true,
   },
   mailTexts: {
     name: "Eigene Texte",
@@ -32,7 +29,6 @@ export const BUILDER_FEATURES = defineFeatures({
       "Sie schreiben die Texte in E-Mails, Angeboten, Rechnungen und Protokollen selbst.",
     startsOn: false,
     knownTo: "office",
-    inProgress: true,
   },
   automations: {
     name: "Regeln",
@@ -41,6 +37,38 @@ export const BUILDER_FEATURES = defineFeatures({
     startsOn: false,
     knownTo: "office",
     effects: ["mails"],
-    inProgress: true,
+    fields: {
+      hour: {
+        type: "number",
+        label: "Regeln, die einige Tage warten, laufen ab",
+        unit: "Uhr",
+        min: 0,
+        max: 20,
+        standard: 8,
+      },
+      perHour: {
+        type: "number",
+        label: "Höchstens",
+        unit: "Regeln pro Stunde",
+        help: "Schützt davor, dass eine falsche Regel sehr viele E-Mails schickt.",
+        min: 1,
+        max: 500,
+        standard: 50,
+      },
+    },
+  },
+  assistantKnowledge: {
+    name: "Wissen für den Assistenten",
+    description:
+      "Sie schreiben auf, was der Assistent über Ihre Firma wissen soll.",
+    startsOn: false,
+    knownTo: "office",
+  },
+  settingsHistory: {
+    name: "Verlauf der Einstellungen",
+    description:
+      "Sie sehen frühere Fassungen, holen eine zurück und nehmen Ihre Einstellungen als Datei mit.",
+    startsOn: false,
+    knownTo: "office",
   },
 });

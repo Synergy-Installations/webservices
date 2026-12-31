@@ -17,6 +17,7 @@ import {
   splitByNotes,
   weekdayOf,
 } from "./weeklyCheck";
+import { ownText } from "../builder/ownText";
 
 export interface WeeklyCheck {
   open: CheckEntry[];
@@ -104,7 +105,7 @@ export async function sendWeeklyCheck({
   }
   await sendDashboardMail(
     await officeAddress(recipient),
-    weeklyCheckMail(open, origin)
+    weeklyCheckMail(open, origin, await ownText("weeklyCheck"))
   );
   return { sent: true, entries: open.length };
 }

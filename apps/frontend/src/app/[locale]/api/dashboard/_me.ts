@@ -1,4 +1,5 @@
 import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
+import { arrangementFor } from "@com.synergy/frontend-backend-dashboard/builder/arrangement";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
 import { featuresFor } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import { loadFeatures } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
@@ -29,6 +30,10 @@ export async function loadMe(ctx: AccessContext) {
       .lean(),
     loadFeatures(),
   ]);
+  // Without „Eigene Rollen“ everybody is what their rights make them.
+  const { roleId, ...plain } = ctx;
+  const viewer = roleId && features.ownRoles.active ? ctx : plain;
+  const arrangement = await arrangementFor(viewer, features.menuEditor.active);
   return {
     userId: ctx.userId,
     dbUserId: ctx.dbUserId,
@@ -39,6 +44,7 @@ export async function loadMe(ctx: AccessContext) {
     company: ctx.company,
     montageTeam: team ?? null,
     application: application ?? null,
-    features: featuresFor(ctx, features),
+    features: featuresFor(viewer, features),
+    ...(arrangement ? { arrangement } : {}),
   };
 }

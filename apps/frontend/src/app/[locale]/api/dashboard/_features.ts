@@ -1,8 +1,12 @@
 import {
   FeatureKey,
   featureDefinition,
+  whyOff,
 } from "@com.synergy/frontend-backend-dashboard/platform/features";
-import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import {
+  isFeatureOn,
+  loadFeatures,
+} from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { json } from "./_auth";
 
 /**
@@ -19,10 +23,14 @@ export async function requireFeature(
   key: FeatureKey
 ): Promise<Response | null> {
   if (await isFeatureOn(key)) return null;
+  const states = await loadFeatures();
+  const { name } = featureDefinition(key);
   return json(
     {
       success: false,
-      error: `„${featureDefinition(key).name}“ ist ausgeschaltet.`,
+      error: states[key].blocked
+        ? `„${name}“ geht hier nicht: ${whyOff(key, states)}`
+        : `„${name}“ ist ausgeschaltet.`,
       code: "FEATURE_OFF",
     },
     404

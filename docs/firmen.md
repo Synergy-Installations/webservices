@@ -115,6 +115,8 @@ Seite `/dashboard/betreiber/firmen`, Routen `API/operator/companies`, Zahlen aus
 - **Zustand ändern:** immer mit Grund; er steht im Protokoll des Betreibers.
 - **Abo:** Der Name kommt aus `planNames(companyIds)` (`B/billing/operatorBilling.ts`). Ohne „Abos und Abrechnung“ antwortet sie leer.
 
+**Womit sie beginnt.** Die Schalter kommen aus den „Standards“ des Betreibers. Hat er für diese Art ein Startpaket hinterlegt, übernimmt die neue Firma daraus Menü, Felder, Rollen, Texte, Vorlagen und Regeln (`applyStarter` in `B/builder/packages.ts`). Danach gehört das der Firma: Ein neues Startpaket ändert bestehende Firmen nicht. Passt etwas nicht, wird es übersprungen, die Firma entsteht trotzdem.
+
 `GET /api/dashboard/me` liefert die Rechte in der jetzigen Firma, `company`, `companies`, `guestOf`, `look`, `support` und `mayChooseCompany`.
 
 ## Personen

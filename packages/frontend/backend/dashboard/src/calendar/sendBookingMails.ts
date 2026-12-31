@@ -37,8 +37,20 @@ import {
   teamMail,
 } from "./bookingMail";
 import { bookingCalendarFile } from "./bookingIcs";
+import { ownText } from "../builder/ownText";
+import type { TextKey } from "../builder/texts";
 
 export type { BookingMailKind } from "./bookingMail";
+
+/** „Eigene Texte“ of what the customer gets. */
+const CUSTOMER_TEXTS = {
+  booked: "appointmentBooked",
+  rescheduled: "appointmentRescheduled",
+  cancelled: "appointmentCancelled",
+  reserved: "appointmentReserved",
+  reminder: "appointmentReminder",
+  expired: "appointmentExpired",
+} as const satisfies Record<Exclude<BookingMailKind, "declined">, TextKey>;
 
 export interface BookingMailOptions {
   kind: BookingMailKind;
@@ -235,6 +247,7 @@ async function prepare(
       : null,
   });
 
+  const forTeams = await ownText("appointmentTeam");
   const mails: Mail[] = [];
   const add = (
     recipients: Iterable<string>,
@@ -265,7 +278,7 @@ async function prepare(
     };
     add(
       await customerAddresses(booking, submit, company),
-      customerMail(forCustomer),
+      customerMail(forCustomer, await ownText(CUSTOMER_TEXTS[kind])),
       forCustomer,
       true
     );
@@ -289,7 +302,7 @@ async function prepare(
               }
             : {}),
         });
-        add(recipients, teamMail(old, teamId), old);
+        add(recipients, teamMail(old, teamId, forTeams), old);
         continue;
       }
       const isNew =
@@ -302,11 +315,11 @@ async function prepare(
             previous: null,
           }
         : view;
-      add(recipients, teamMail(own, teamId), own);
+      add(recipients, teamMail(own, teamId, forTeams), own);
     }
   }
   if (!exchangedTeam && company.office) {
-    add([company.office], teamMail(view, null), view);
+    add([company.office], teamMail(view, null, forTeams), view);
   }
   return mails;
 }

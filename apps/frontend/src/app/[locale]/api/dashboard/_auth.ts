@@ -86,6 +86,7 @@ export async function getAccessContextForUserId(
     accessRights: member?.accessRights ?? (support ? ADMIN_RIGHTS : []),
     montageTeamId,
     montageTeamExists,
+    roleId: member?.roleId,
     company,
     support,
   });

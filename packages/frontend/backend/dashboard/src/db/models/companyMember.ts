@@ -15,6 +15,8 @@ export interface CompanyMemberInterface {
   /** Vocabulary: KNOWN_ACCESS_RIGHTS. They count only in this company. */
   accessRights: string[];
   montageTeamId: Types.ObjectId | null;
+  /** „Eigene Rollen“ the rights came from (builder/roles.ts). */
+  roleId?: string | null;
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -25,6 +27,7 @@ const CompanyMemberSchema = new Schema<CompanyMemberInterface>(
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     accessRights: { type: [String], required: true, default: [] },
     montageTeamId: { type: Schema.Types.ObjectId, ref: "Team", default: null },
+    roleId: { type: String, default: null },
     active: { type: Boolean, required: true, default: true },
   },
   { timestamps: true }

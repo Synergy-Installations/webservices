@@ -7,19 +7,28 @@ import {
   normalizeAccessRights,
 } from "@com.synergy/frontend-backend-dashboard/access";
 import {
+  mayGrant,
+  type OwnRole,
+  rightsWithRole,
+} from "@com.synergy/frontend-backend-dashboard/builder/roles";
+import { loadSetup } from "@com.synergy/frontend-backend-dashboard/builder/setupStore";
+import {
   hasOtherAdmin,
   memberDocument,
   membersById,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import { isOperatorId } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { requireUser, json } from "../../../_auth";
-import { setWithAudit } from "../../../_audit";
+import { recordChanges, setWithAudit } from "../../../_audit";
+import { requireFeature } from "../../../_features";
 import { refuseWithoutRoom } from "../../../_limits";
 import { companyRoute } from "../../../_company";
 
 /**
- * Change a user's rights / Montageteam. Body (both optional):
+ * Change a user's rights / Montageteam. Body (all optional):
  *   accessRights  — string[] from KNOWN_ACCESS_RIGHTS   (full admins only)
+ *   roleId        — a role of the company: its rights     (full admins only),
+ *                   null: keeps the rights, without a role
  *   montageTeamId — team id or null to remove            (Montage-admins)
  * Both count in this company only. In other companies than the operator the
  * person has to be a member already.
@@ -43,14 +52,27 @@ async function handlePatch(
   const update: Record<string, unknown> = {};
   const member = memberDocument(params.id);
 
-  if (body.accessRights !== undefined) {
+  let role: OwnRole | null = null;
+  if (body.roleId !== undefined) {
     if (!ctx.isAdmin) return json({ success: false, error: "Forbidden" }, 403);
-    if (!Array.isArray(body.accessRights)) {
+    const off = await requireFeature("ownRoles");
+    if (off) return off;
+    if (body.roleId !== null) {
+      const { roles } = await loadSetup("roles");
+      role = roles.find(({ id }) => id === body.roleId) ?? null;
+      if (!role) return json({ success: false, error: "ROLE_NOT_FOUND" }, 404);
+    }
+    update.roleId = role?.id ?? null;
+  }
+
+  if (role || body.accessRights !== undefined) {
+    if (!ctx.isAdmin) return json({ success: false, error: "Forbidden" }, 403);
+    if (!role && !Array.isArray(body.accessRights)) {
       return json({ success: false, error: "INVALID_RIGHTS" }, 400);
     }
     const target = await member.model
       .findOne(member.filter)
-      .select({ accessRights: 1 })
+      .select({ accessRights: 1, roleId: 1 })
       .lean<any>();
     if (!target) return json({ success: false, error: "Not found" }, 404);
 
@@ -58,8 +80,13 @@ async function handlePatch(
     // them (legacy rights copied over from Clerk); only *newly added* rights
     // must come from KNOWN_ACCESS_RIGHTS.
     const current = normalizeAccessRights(target.accessRights);
-    const next = normalizeAccessRights(body.accessRights);
+    const next = role
+      ? rightsWithRole(current, role)
+      : normalizeAccessRights(body.accessRights);
     const added = next.filter((r) => !current.includes(r));
+    if (!mayGrant(ctx.accessRights, added)) {
+      return json({ success: false, error: "Forbidden" }, 403);
+    }
     if (
       added.some((r) => !(KNOWN_ACCESS_RIGHTS as readonly string[]).includes(r))
     ) {
@@ -73,6 +100,8 @@ async function handlePatch(
       }
     }
     update.accessRights = next;
+    // Changed by hand: no longer what the role says.
+    if (!role && target.roleId) update.roleId = null;
     // The operator's rights once came from Clerk; now they never do again.
     if (isOperatorId(ctx.company.id)) update.accessRightsSyncedAt = new Date();
   }
@@ -113,6 +142,15 @@ async function handlePatch(
     { runValidators: false }
   );
   if (!found) return json({ success: false, error: "Not found" }, 404);
+  if (role) {
+    await recordChanges(
+      ctx,
+      { entityType: "user", entityId: params.id },
+      "update",
+      "value",
+      [{ key: "Rolle", before: null, after: role.name }]
+    );
+  }
 
   const [user, members] = await Promise.all([
     User.findById(params.id)
@@ -128,6 +166,7 @@ async function handlePatch(
       ...user,
       accessRights: saved?.accessRights ?? [],
       montageTeamId: saved?.montageTeamId ?? null,
+      roleId: saved?.roleId ?? null,
     },
   });
 }

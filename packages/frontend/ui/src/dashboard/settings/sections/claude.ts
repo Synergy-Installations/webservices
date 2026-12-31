@@ -6,5 +6,5 @@ export const claude: Section = {
   name: "Claude",
   description: "Wie oft Claude gefragt wurde.",
   allowed: ({ isAdmin }) => isAdmin,
-  Content: lazy(() => import("../AiUsage")),
+  Content: lazy(() => import("../ClaudeSettings")),
 };

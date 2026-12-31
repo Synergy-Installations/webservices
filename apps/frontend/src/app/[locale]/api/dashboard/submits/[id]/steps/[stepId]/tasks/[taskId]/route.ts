@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { deleteValues } from "@com.synergy/frontend-backend-dashboard/builder/customValueStore";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { parseOrderPhoto } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
@@ -112,6 +113,9 @@ async function handleDelete(req: NextRequest, { params }: Params) {
     await Step.updateOne(gate.filter, {
       $pull: { tasks: { id: params.taskId } },
     });
+    if (gate.step.tasks?.some(({ id }) => id === params.taskId)) {
+      await deleteValues("task", [params.taskId]);
+    }
     return answerWithStep(gate);
   } catch (error) {
     return failed(error);

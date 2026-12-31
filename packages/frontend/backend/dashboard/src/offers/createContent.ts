@@ -91,6 +91,8 @@ export const contentFromCalculation = (
   { lines }: Pick<Calculation, "lines">,
   start: Pick<OfferContent, "validUntil" | "recipient"> & {
     payment: string;
+    /** Written by the company; without: that of the program. */
+    intro?: string;
   }
 ): OfferContent =>
   emptyContent({
@@ -102,7 +104,11 @@ export const contentFromCalculation = (
     calculation: input,
     recipient: start.recipient,
     validUntil: start.validUntil,
-    texts: { ...textsFor(input), payment: start.payment },
+    texts: {
+      ...textsFor(input),
+      ...(start.intro === undefined ? {} : { intro: start.intro }),
+      payment: start.payment,
+    },
   });
 
 /** Lines of the office start with this; the calculation never makes such. */

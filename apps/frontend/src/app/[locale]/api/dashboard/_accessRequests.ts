@@ -28,6 +28,7 @@ import {
 import { sendDashboardMailEach } from "@com.synergy/frontend-backend-dashboard/sendDashboardMail";
 import { linkLocale } from "./_invitations";
 import { toObjectId } from "./_memberAccounts";
+import { ownText } from "@com.synergy/frontend-backend-dashboard/builder/ownText";
 
 /**
  * Database and mail side of the requests for access to an Anfrage. The
@@ -102,16 +103,19 @@ export async function notifyDeciders(input: {
       input.requesterEmail
     );
     if (!addresses.length) return 0;
-    const mail = buildAccessRequestMail({
-      projectName: submitHeading(input.submit),
-      requesterName: input.requesterName,
-      requesterEmail: input.requesterEmail,
-      message: input.message,
-      reviewUrl: accessRequestReviewUrl({
-        origin: await linkOrigin(input.req.nextUrl.origin),
-        locale: linkLocale(input.locale),
-      }),
-    });
+    const mail = buildAccessRequestMail(
+      {
+        projectName: submitHeading(input.submit),
+        requesterName: input.requesterName,
+        requesterEmail: input.requesterEmail,
+        message: input.message,
+        reviewUrl: accessRequestReviewUrl({
+          origin: await linkOrigin(input.req.nextUrl.origin),
+          locale: linkLocale(input.locale),
+        }),
+      },
+      await ownText("accessRequest")
+    );
     const { sent } = await sendDashboardMailEach(addresses, mail);
     return sent.length;
   } catch (error) {

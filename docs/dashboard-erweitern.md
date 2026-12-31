@@ -28,7 +28,7 @@ export const regeln: Section = {
     "Wenn etwas passiert, erledigt das Dashboard den nächsten Schritt.",
   allowed: ({ isAdmin }) => isAdmin,
   feature: "automations",
-  Content: lazy(() => import("../../builder/AutomationSettings")),
+  Content: lazy(() => import("../../builder/RulesEditor")),
 };
 ```
 
@@ -79,3 +79,40 @@ if (full) return full;
 Wer nur zu einem Projekt eingeladen wird, ist Gast und zählt nicht. Was Kunden von außen schicken (Fragebögen der Website samt Dateien), wird nie abgelehnt, sonst ginge es der Firma verloren. `companyLimits()` sagt auch, ob eine eigene Domain (`ownDomain`) und Single Sign-on (`singleSignOn`) dabei sind und welche Funktionen das Paket erlaubt (`features`, `null` heißt alle).
 
 Alles Weitere zu Paketen, Zahlungen und Stripe steht in `docs/abos.md`. Eine Seite mit Preisen fragt `useIsApp()` (`U/billing/inApp.ts`): In den Apps steht nichts vom Kaufen.
+
+## Baukasten: was eine Firma selbst einstellt
+
+Alles, was eine Firma selbst einrichtet, hat dieselbe Bauart. Ein **Teil** ist ein Eintrag in `SETUP_PARTS` (`B/builder/setupParts.ts`) mit einem toleranten Leser (`read`), einer Prüfung (`parse`) und den Änderungen in Worten (`changes`). Dazu je eine Zeile in `TAGS` (`B/store/slices/api/builder.ts`) und `AREAS` (`API/_setup.ts`). Danach kann der Teil alles, was die anderen können: speichern mit Schutz vor gleichzeitigem Ändern, Änderungsprotokoll, Verlauf mit Zurückholen, und mit `inPackage: true` geht er in der Datei für andere Firmen mit.
+
+- **Lesen am Server:** `await loadSetup("menu")` (`B/builder/setupStore.ts`), eine halbe Minute im Speicher. Fehlt die Datenbank, gilt der Standard.
+- **Seite:** `useSetupDraft("menu")` liefert `value`, `change`, `errors` und `row` für `<SaveRow {...draft.row} />`. Links ändern, rechts ansehen: `<WithPreview preview={…}>`.
+- **Prüfen gegen die Datenbank, Folgen eines Speicherns:** `FOLLOWS` in `B/builder/saveSetup.ts`.
+- **Was in der Datei nicht mitgeht oder beim Übernehmen nichts überschreibt:** `B/builder/exchange.ts`. Personen, Schlüssel, Kunden, Firmendaten und Preise gehen nie mit.
+
+| Teil            | Wo                                  | So hängt man sich an                                                                                                                                  |
+| --------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Startseite      | `U/builder/homeTiles.ts`            | eine Kachel in `HOME_TILES`, ihr Name in `B/builder/listNames.ts`                                                                                     |
+| Menü, Reiter    | `B/builder/listNames.ts`            | neue Punkte dort benennen, dann lassen sie sich umbenennen und ausblenden                                                                             |
+| Eigene Felder   | `B/builder/customFields.ts`         | Werte nur über `customValueStore.ts` und `readValue`/`parseValues`; Eingabe `U/builder/fields/FieldInput.tsx`. `"contact"` ist als Ziel schon da      |
+| Rollen          | `B/builder/roles.ts`                | Rollen geben Rechte und ordnen die Ansicht; geprüft werden immer die Rechte, nie die Rolle                                                            |
+| Texte           | `B/builder/texts.ts`                | Eintrag mit Standard und Platzhaltern; `await ownText("key")` als letztes Argument der E-Mail                                                         |
+| Regeln          | `B/builder/rules.ts`                | siehe unten                                                                                                                                           |
+| Vorlagen        | `B/templates/templateDefinition.ts` | Bedingungen fragen nach eigenen Feldern und nach Antworten: `answersByKey` (`B/builder/answerValues.ts`) gibt sie nach dem Schlüssel der Frage zurück |
+| Verlauf         | `B/builder/history.ts`              | ältere Einstellungen: `OTHER_AREAS`, beim Speichern `withHistory(…)`                                                                                  |
+| Startpaket      | `B/builder/packages.ts`             | `applyStarter(company)` läuft nach dem Anlegen einer Firma                                                                                            |
+| Text für Claude | `B/builder/assistantText.ts`        | `(await loadSetup("assistant")).text`; nur Wissen, nie eine Anweisung mit Rechten                                                                     |
+
+Rollen und ausgeblendete Funktionen ändern nur, was man sieht. Wer etwas darf, entscheiden weiter die Rechte in den Routen.
+
+**Vorgaben des Betreibers.** Funktionen gelten in Ebenen: Standard im Programm, Vorgabe des Betreibers je Art der Firma, Abo, Wahl der Firma (`resolveFeatures`). `state.blocked` sagt, warum eine Firma etwas nicht ändern kann. Das Abo kommt aus `companyLimits().features` (`null` heißt alles). `companyLimits()` darf deshalb selbst nie `loadFeatures()` aufrufen.
+
+## Regeln
+
+`B/builder/rules.ts` beschreibt sie (rein, auch im Browser), `runAutomations.ts` führt sie aus, `ruleActions.ts` ist die vollständige Liste dessen, was sie tun können. Eine Regel gibt nichts frei, löscht nichts und ändert keine Rechte; so soll es bleiben.
+
+- **Sofort:** Empfänger von `emitEvent`. **Später:** die Aufgabe `automations` läuft stündlich je Firma und findet mit `pastEvents.ts` heraus, was vor so vielen Tagen passiert ist. Ein neues Ereignis braucht dort eine Zeile.
+- **Einmal je Anlass:** Vor dem Ausführen kommt ein Eintrag in `AutomationRun`, eindeutig je Regel und Anlass.
+- **Bremsen:** höchstens drei Regeln hintereinander, keine löst sich selbst aus, Obergrenze je Stunde (Einstellung der Funktion). Was gebremst wird, steht bei der Regel unter „Bisher ausgelöst“.
+- **Neue Aktion:** Typ, Leser, Prüfung und Worte in `rules.ts`, Ausführung in `ruleActions.ts`, Eingabe in `U/builder/rules/ActionsEditor.tsx`.
+- **Mitteilungen** gehen über `notifyPeople` (`B/builder/notifyPeople.ts`), heute als E-Mail. Andere Wege kommen dort dazu.
+- Im Änderungsprotokoll steht als Person „Automatische Regel“ (`RULE_ACTOR_ID`). Code außerhalb der Routen schreibt über `B/platform/auditStore.ts` hinein.

@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { withHistory } from "@com.synergy/frontend-backend-dashboard/builder/history";
 import {
   clearConfigCache,
   DEFAULT_MONTAGE_CONFIG,
@@ -42,12 +43,10 @@ async function handlePut(req: NextRequest) {
   const parsed = parseMontageSettings(await readJsonBody(req));
   if ("errors" in parsed) return refuse(parsed.errors);
   try {
-    const before = await saveConfig(parsed.value);
-    await recordSettings(
-      gate.ctx,
-      "montage",
-      montageSettingsChanges(before, parsed.value)
+    const changes = await withHistory("montage", gate.ctx.dbUserId, async () =>
+      montageSettingsChanges(await saveConfig(parsed.value), parsed.value)
     );
+    await recordSettings(gate.ctx, "montage", changes);
     return await answer();
   } catch (error) {
     return failed(error);

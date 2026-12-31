@@ -39,7 +39,8 @@ const copy = (value: any): any =>
       : value instanceof Date
         ? new Date(value)
         : Array.isArray(value)
-          ? value.map(copy)
+          ? // Lists of Mongoose would make lists of their own again.
+            Array.from(value, copy)
           : typeof value?.toBSON === "function"
             ? // A part of a document, as the driver would store it.
               copy(value.toBSON())

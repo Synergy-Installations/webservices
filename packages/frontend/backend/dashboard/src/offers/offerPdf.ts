@@ -3,6 +3,7 @@
  * customer may see (customerView.ts). Pure; companyPdf adds letterhead and
  * footer.
  */
+import { ownBlock, type OwnBlocks } from "../builder/textBlocks";
 import { OFFER_GROUPS, OfferGroup, UNITS } from "../material/groups";
 import type { CompanyPdfInput } from "../pdf/companyPdf";
 import { Html, lines, markup } from "../pdf/html";
@@ -56,8 +57,12 @@ const rowOf = (line: CustomerLine, position: number) => [
 const section = (heading: string, text: string): Html | null =>
   text.trim() ? markup`<h2>${heading}</h2><p>${lines(text)}</p>` : null;
 
+/** „Schluss“ and „Fußnote“ of the company. */
+export const OFFER_BLOCKS = ["offerClosing", "offerFootnote"] as const;
+
 export function offerDocument(
-  offer: CustomerOffer
+  offer: CustomerOffer,
+  own: OwnBlocks = {}
 ): Omit<CompanyPdfInput, "origin"> {
   const { texts, totals, tax } = offer;
   const counted = offer.lines.filter((line) => !line.optional);
@@ -78,6 +83,12 @@ export function offerDocument(
     }
   );
   const note = kindNote(offer);
+  const values = {
+    "kunde.name": offer.recipient.split("\n")[0],
+    "angebot.nummer": offer.number,
+    "angebot.titel": offer.title,
+    "angebot.gueltig": formatDay(offer.validUntil),
+  };
   return {
     title: `${OFFER_KINDS[offer.kind]}${offer.number ? ` ${offer.number}` : " (Entwurf)"}`,
     recipient: offer.recipient.split("\n"),
@@ -118,6 +129,6 @@ ${
 ${section(OFFER_TEXTS.service.label, texts.service)}
 ${section(OFFER_TEXTS.excluded.label, texts.excluded)}
 ${section(OFFER_TEXTS.assumptions.label, texts.assumptions)}
-${section(OFFER_TEXTS.payment.label, texts.payment)}`,
+${section(OFFER_TEXTS.payment.label, texts.payment)}${ownBlock(own.offerClosing, values)}${ownBlock(own.offerFootnote, values, { small: true })}`,
   };
 }

@@ -18,6 +18,7 @@ import type { StepTask } from "@com.synergy/frontend-backend-dashboard/orders/st
 import { readExtraServices } from "@com.synergy/frontend-backend-dashboard/orders/workStore";
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
+import { findFieldFile } from "./_customFields";
 import { requireFeature } from "./_features";
 import { roleIn } from "./_order";
 import { filesForUser } from "./_projectFiles";
@@ -35,6 +36,7 @@ export const FILE_FEATURE: Record<OrderFileKind, FeatureKey> = {
   extra: "extraServices",
   paper: "workDocuments",
   handover: "handoverFolder",
+  field: "ownFields",
 };
 
 type OpenedStep = ContentAccessShape & { tasks?: StepTask[] };
@@ -72,6 +74,7 @@ export async function findOrderFile(
     const file = files.find((entry) => entry.filePath === filePath);
     return file ? { name: file.name || "Datei", filePath } : null;
   };
+  if (kind === "field") return findFieldFile(gate, filePath);
   const role = await roleIn(gate);
   if (role === "guest" && kind !== "task") return null;
 

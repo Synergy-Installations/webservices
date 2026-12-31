@@ -1,0 +1,57 @@
+/** Carries out a card: the only place where a proposal changes something. */
+import {
+  isAllowedAction,
+  type ProposalAction,
+} from "@com.synergy/frontend-backend-dashboard/assistant/proposalRoutes";
+import {
+  type AssistantProposal,
+  PROPOSAL_HEADER,
+} from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
+
+const NO_CONNECTION =
+  "Keine Verbindung. Bitte auf der Seite nachsehen, ob es geklappt hat.";
+const BY_STATUS: Record<number, string> = {
+  401: "Dafür fehlt Ihnen das Recht, oder Sie sind nicht mehr angemeldet.",
+  403: "Dafür fehlt Ihnen das Recht.",
+  404: "Das gibt es nicht mehr.",
+  409: "Der Stand hat sich inzwischen geändert. Bitte auf der Seite nachsehen.",
+};
+
+/** Some routes answer with a sentence for people, others with a code. */
+const isSentence = (value: unknown): value is string =>
+  typeof value === "string" && /^[A-ZÄÖÜ„].* .*[.!?]$/.test(value);
+
+export type ExecutionResult = { ok: true } | { ok: false; reason: string };
+
+/**
+ * Calls the route of a card with the login of the person. Anything that is
+ * not on the fixed list is refused here once more.
+ */
+export async function executeProposal(
+  { id, action }: { id: AssistantProposal["id"]; action: ProposalAction },
+  send: typeof fetch = fetch
+): Promise<ExecutionResult> {
+  if (!isAllowedAction(action)) {
+    return { ok: false, reason: "Das lässt sich hier nicht ausführen." };
+  }
+  let response: Response;
+  try {
+    response = await send(action.path, {
+      method: action.method,
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", [PROPOSAL_HEADER]: id },
+      body: JSON.stringify(action.body),
+    });
+  } catch {
+    return { ok: false, reason: NO_CONNECTION };
+  }
+  const answer = await response.json().catch(() => null);
+  if (response.ok && answer?.success !== false) return { ok: true };
+  return {
+    ok: false,
+    reason: isSentence(answer?.error)
+      ? answer.error
+      : (BY_STATUS[response.status] ??
+        "Das hat nicht geklappt. Bitte noch einmal versuchen."),
+  };
+}

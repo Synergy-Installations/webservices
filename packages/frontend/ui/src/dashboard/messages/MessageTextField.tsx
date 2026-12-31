@@ -8,10 +8,13 @@ import { sendsOnKey } from "./messageField";
  */
 export const MessageTextField = ({
   onSend,
+  look = inputClasses,
   className = "",
   ...props
 }: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "rows" | "onKeyDown"> & {
   onSend: () => void;
+  /** Replaces the standard look of a field. */
+  look?: string;
 }) => {
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -41,7 +44,7 @@ export const MessageTextField = ({
         event.preventDefault();
         onSend();
       }}
-      className={`${inputClasses} max-h-[10.25rem] resize-none ${className}`}
+      className={`${look} max-h-[10.25rem] resize-none ${className}`}
     />
   );
 };

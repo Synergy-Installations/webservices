@@ -128,6 +128,15 @@ const TOOL_NAME = "submit_extraction";
 export const MAX_PDF_BYTES = 32 * 1024 * 1024;
 export const MAX_PDF_PAGES = 100;
 
+/**
+ * The reading was tried out with `temperature: 0` and a tool Claude has to
+ * use. The API version the SDK sends by default no longer accepts the
+ * temperature, so these calls stay on the version they were built for.
+ */
+const EXTRACTION_OPTIONS = {
+  headers: { "anthropic-version": "2023-06-01" },
+};
+
 export async function extractFromPdf(opts: {
   pdfBytes: Buffer;
   filename: string;
@@ -177,7 +186,6 @@ export async function extractFromPdfs(opts: {
   const request = {
     model,
     max_tokens: 8192,
-    temperature: 0,
     // Grounded copy-out of PDF values into a forced tool schema needs little
     // reasoning depth; Sonnet 4.6 defaults to "high" effort.
     output_config: { effort: "low" as const },
@@ -212,15 +220,18 @@ export async function extractFromPdfs(opts: {
       },
     ],
   } satisfies Anthropic.Messages.MessageCreateParamsNonStreaming;
+  // Always the same reading of the same PDF. The types of the SDK no longer
+  // know `temperature`, see EXTRACTION_OPTIONS.
+  const sentRequest = { ...request, temperature: 0 };
 
   const message = opts.onPartialExtraction
     ? await streamExtraction({
       anthropic,
-      request,
+      request: sentRequest,
       config: opts.config,
       onPartialExtraction: opts.onPartialExtraction,
     })
-    : await anthropic.messages.create(request);
+    : await anthropic.messages.create(sentRequest, EXTRACTION_OPTIONS);
 
   const toolUse = message.content.find(
     (block): block is Anthropic.Messages.ToolUseBlock =>
@@ -255,6 +266,7 @@ async function streamExtraction(opts: {
   let publishedFields = new Set<string>();
   const stream = opts.anthropic.messages.stream(
     opts.request as Anthropic.Messages.MessageStreamParams,
+    EXTRACTION_OPTIONS,
   );
 
   stream.on("inputJson", (_partialJson, jsonSnapshot) => {

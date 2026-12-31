@@ -1,6 +1,7 @@
 "use client";
 
 import { useGetAiUsageQuery } from "@com.synergy/frontend-backend-dashboard/api/settings";
+import { formatDollars } from "@com.synergy/frontend-backend-dashboard/ai/prices";
 import type { AiUsageMonth } from "@com.synergy/frontend-backend-dashboard/ai/usage";
 import { Card } from "../shared/page/Card";
 import { SettingsLoading } from "./SettingsLoading";
@@ -15,6 +16,10 @@ const monthName = (month: string) =>
 
 const count = (value: number) => value.toLocaleString("de-DE");
 
+/** Null while nothing was counted, as in months from before. */
+const aboutDollars = (cost: number | null) =>
+  cost === null ? null : `ungefähr ${formatDollars(cost)}`;
+
 /** „Claude“: how often each function asked Claude, against the limit. */
 export const AiUsage = () => {
   const query = useGetAiUsageQuery();
@@ -26,9 +31,10 @@ export const AiUsage = () => {
       <p className="mb-4 max-w-prose text-sm text-gray-600">
         {data.limit === null
           ? `Diesen Monat: ${count(current.calls)} Aufrufe. Es gibt keine Obergrenze.`
-          : `Diesen Monat: ${count(current.calls)} von höchstens ${count(data.limit)} Aufrufen.`}{" "}
-        Die Obergrenze ändern Sie bei „Funktionen“ unter „Allgemein“. Was es
-        kostet, steht im Anthropic-Konto.
+          : `Diesen Monat: ${count(data.limitCalls)} von höchstens ${count(data.limit)} Aufrufen. Der Assistent auf der Website und der für Kunden, Montageteams und Subfirmen zählen hier nicht mit, sie haben eigene Grenzen.`}{" "}
+        Die Obergrenze ändern Sie bei „Funktionen“ unter „Allgemein“. Die
+        Beträge sind mit den Listenpreisen gerechnet und ungefähr. Genau steht
+        es im Anthropic-Konto.
       </p>
       <div className="flex flex-col gap-4">
         {data.months.map((month) => (
@@ -43,8 +49,13 @@ export const AiUsage = () => {
   );
 };
 
-const MonthCard = ({ month, rows }: AiUsageMonth) => (
+const MonthCard = ({ month, cost, rows }: AiUsageMonth) => (
   <Card title={monthName(month)}>
+    {cost !== null && (
+      <p className="mb-1 text-sm text-gray-600">
+        Zusammen {aboutDollars(cost)}
+      </p>
+    )}
     {rows.length === 0 ? (
       <p className="text-sm text-gray-600">Claude wurde nicht gefragt.</p>
     ) : (
@@ -59,7 +70,9 @@ const MonthCard = ({ month, rows }: AiUsageMonth) => (
               {count(row.calls)} {row.calls === 1 ? "Aufruf" : "Aufrufe"}
               {row.failed > 0 && `, davon ${count(row.failed)} ohne Ergebnis`}
               {" · "}
-              {count(row.inputTokens + row.outputTokens)} Tokens
+              {[`${count(row.tokens)} Tokens`, aboutDollars(row.cost)]
+                .filter(Boolean)
+                .join(" · ")}
             </span>
           </li>
         ))}

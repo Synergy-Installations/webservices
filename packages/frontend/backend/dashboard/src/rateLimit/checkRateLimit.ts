@@ -16,13 +16,13 @@ const DATABASE_TIMEOUT_MS = 3000;
 
 const ALLOWED: RateLimitDecision = { allowed: true, retryAfterSeconds: 0 };
 
-const countInMongo: CountHit = async (id, expiresAt) => {
+/** The counters all limits share, also those of the assistants. */
+export const countInMongo: CountHit = async (id, expiresAt) => {
   // Loaded here because the module throws without a configured database, and
   // that must not take the form down either.
   const { dbConnect } = await import("../db/utils/mongodb");
-  const { default: RateLimitCounter } = await import(
-    "../db/models/rateLimitCounter"
-  );
+  const { default: RateLimitCounter } =
+    await import("../db/models/rateLimitCounter");
   await dbConnect();
 
   const increment = async (): Promise<number> => {

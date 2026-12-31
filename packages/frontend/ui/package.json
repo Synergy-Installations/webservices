@@ -20,6 +20,7 @@
     "./evaluation/*": "./src/dashboard/evaluation/*.tsx",
     "./settings/*": "./src/dashboard/settings/*.tsx",
     "./adviser/*": "./src/adviser/*.tsx",
+    "./assistant/*": "./src/assistant/*.tsx",
     "./PageContainer": "./src/landingPage/contact/container/PageContainer.tsx",
     "./ServicesPopup": "./src/landingPage/home/hero/ServicesPopup.tsx",
     "./LocaleSwitcherSelect": "./src/landingPage/shared/translation/LocaleSwitcherSelect.tsx",

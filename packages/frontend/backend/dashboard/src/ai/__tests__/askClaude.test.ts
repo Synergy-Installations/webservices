@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { askClaude, ClaudeQuestion, material } from "../askClaude";
+import { NO_TOKENS } from "../prices";
 import type { AiCall, AiMeter } from "../usage";
 
 const SECRET = "Dach mit 40 Modulen";
@@ -32,6 +33,14 @@ const message = (over: Record<string, unknown> = {}) => ({
   },
   ...over,
 });
+/** 100 × 4 $ + 20 × 0.20 $ + 30 × 20 $ per million: 1,004 millionths. */
+const SPENT = {
+  inputTokens: 100,
+  cacheWriteTokens: 0,
+  cacheReadTokens: 20,
+  outputTokens: 30,
+  cost: 2,
+};
 const problem = (status: number, type: string, text = "Nope") => ({
   status,
   body: { type: "error", error: { type, message: text } },
@@ -72,9 +81,7 @@ describe("askClaude", () => {
       format: { type: "json_schema", schema: QUESTION.schema },
     });
     expect(requests[0].fallbacks).toBe("default");
-    expect(calls).toEqual([
-      { feature: "offerAiDraft", ok: true, inputTokens: 120, outputTokens: 30 },
-    ]);
+    expect(calls).toEqual([{ feature: "offerAiDraft", ok: true, ...SPENT }]);
   });
 
   it.each([
@@ -93,7 +100,7 @@ describe("askClaude", () => {
     });
     expect(requests).toHaveLength(1);
     expect(calls).toEqual([
-      { feature: "offerAiDraft", ok: false, inputTokens: 0, outputTokens: 0 },
+      { feature: "offerAiDraft", ok: false, ...NO_TOKENS },
     ]);
   });
 
@@ -114,14 +121,7 @@ describe("askClaude", () => {
     await expect(askClaude(QUESTION, deps)).rejects.toMatchObject({
       reason: "unreadable",
     });
-    expect(calls).toEqual([
-      {
-        feature: "offerAiDraft",
-        ok: false,
-        inputTokens: 120,
-        outputTokens: 30,
-      },
-    ]);
+    expect(calls).toEqual([{ feature: "offerAiDraft", ok: false, ...SPENT }]);
   });
 
   it("works on if counting fails", async () => {

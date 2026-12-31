@@ -43,6 +43,7 @@ import mongoose from "mongoose";
 import Booking from "../../db/models/booking";
 import CompanySetup from "../../db/models/companySetup";
 import Equipment from "../../db/models/equipment";
+import GuestAssignment from "../../db/models/guestAssignment";
 import MontageTeamApplication from "../../db/models/montageTeamApplication";
 import Submit from "../../db/models/submit";
 import Team from "../../db/models/team";
@@ -55,6 +56,7 @@ const db = useMemoryDb([
   Booking,
   CompanySetup,
   Equipment,
+  GuestAssignment,
   MontageTeamApplication,
   Submit,
   Team,
@@ -150,17 +152,36 @@ describe("sendBookingMails", () => {
   });
 
   it("writes as to the customer only to them and who is with them", async () => {
-    const [office, partner, fitter] = [oid(), oid(), oid()];
+    const [office, partner, fitter, seller, guest] = Array.from(
+      { length: 5 },
+      oid
+    );
     await User.collection.insertMany([
       { _id: office, emailAddress: "buero@example.com", montageTeamId: null },
       { _id: partner, emailAddress: "adam@example.com" },
       { _id: fitter, emailAddress: "max@example.com", montageTeamId: SUED },
+      {
+        _id: seller,
+        emailAddress: "vera@example.com",
+        accessRights: ["all:*"],
+      },
+      { _id: guest, emailAddress: "gast@example.com" },
     ]);
+    // Works here for a Subfirma: not the customer either.
+    await GuestAssignment.collection.insertOne({
+      _id: oid(),
+      submitId: SUBMIT,
+      kind: "job",
+      state: "accepted",
+      people: [{ userId: guest, since: new Date() }],
+    });
     await Submit.collection.updateOne(
       { _id: SUBMIT },
       {
         $set: {
-          members: [office, partner, fitter].map((userUid) => ({ userUid })),
+          members: [office, partner, fitter, seller, guest].map((userUid) => ({
+            userUid,
+          })),
           manual: { createdBy: { dbUserId: String(office) } },
         },
       }

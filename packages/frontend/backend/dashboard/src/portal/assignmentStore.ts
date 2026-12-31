@@ -508,3 +508,14 @@ export async function takesPartAs(
     "kind emailAddress"
   ).lean<Pick<StoredAssignment, "kind" | "emailAddress">>();
 }
+
+/** Who works in the project for a Subfirma right now, by Mongo `User._id`. */
+export async function workingGuests(submitId: unknown): Promise<Set<string>> {
+  const jobs = await GuestAssignment.find(
+    { submitId, state: "accepted", kind: "job" },
+    "people"
+  ).lean<Pick<StoredAssignment, "people">[]>();
+  return new Set(
+    jobs.flatMap(({ people }) => people.map(({ userId }) => String(userId)))
+  );
+}

@@ -83,7 +83,7 @@ const StepTaskSchema = new mongoose.Schema<StepTask>(
 
 const StepSchema = new mongoose.Schema<StepInterface>({
   order: { type: Number, required: true, default: 0 },
-  title: { type: String, required: true, default: "Unnamed step" },
+  title: { type: String, required: true, default: "Neuer Schritt" },
   description: {
     type: mongoose.Schema.Types.Mixed,
     required: false,

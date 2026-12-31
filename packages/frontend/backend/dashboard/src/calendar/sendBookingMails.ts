@@ -24,6 +24,7 @@ import {
 import { noteFailure } from "../closing/noteFailure";
 import { mailLook } from "../companies/lookStore";
 import { membersById, membersOfTeams } from "../platform/companyMembers";
+import { workingGuests } from "../portal/assignmentStore";
 import { isFeatureOn } from "../platform/featureStore";
 import { isEmail } from "../platform/inputs";
 import { TimeLimitError, timeLimit } from "../platform/timeLimit";
@@ -387,9 +388,9 @@ async function prepare(
 }
 
 /**
- * The customer and whoever is with them on the Anfrage. Not the person from
- * the office who wrote it down, and nobody from a Montageteam: they are members
- * too, but it is not their appointment.
+ * The customer and whoever is with them on the Anfrage. Not the person who
+ * wrote it down, and nobody who works for the company or for one of its
+ * Subfirmen: they are members too, but it is not their appointment.
  */
 async function customerAddresses(
   booking: any,
@@ -403,9 +404,12 @@ async function customerAddresses(
       (id: unknown) =>
         id && isValidObjectId(String(id)) && String(id) !== writtenDownBy
     );
-  const ofCompany = await membersById(memberIds);
+  const [ofCompany, guests] = await Promise.all([
+    membersById(memberIds),
+    memberIds.length ? workingGuests(booking.inquiryId) : new Set<string>(),
+  ]);
   const others = memberIds.filter(
-    (id: unknown) => !ofCompany.get(String(id))?.montageTeamId
+    (id: unknown) => !ofCompany.has(String(id)) && !guests.has(String(id))
   );
   const members = others.length
     ? await User.find({ _id: { $in: others } })

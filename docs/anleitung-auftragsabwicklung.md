@@ -126,6 +126,7 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 - **„Firmendaten“:** Was im Kopf und in der Fußzeile von PDFs steht.
 - **„Claude“:** Wie oft Claude in diesem und im letzten Monat gefragt wurde. Die Obergrenze für einen Monat stellst du bei „Funktionen“ ein.
 - **Mehrere Firmen:** Mit „Eigene Bereiche für Firmen“ (bei „Funktionen“) bekommen Subfirmen und Geschäftskunden einen eigenen Bereich. Keine Firma sieht etwas von einer anderen, auch ihr nichts von ihnen. Wer zu mehreren Firmen gehört, wechselt oben auf der Seite. Wer nur bei einem Projekt einer anderen Firma mitmacht, findet es wie immer bei „Alle Anfragen“, mit dem Namen der Firma dabei.
+- **Abos:** Mit „Abos und Abrechnung“ (auch bei „Funktionen“) zahlen andere Firmen für ihren Bereich. Unter „Betreiber“ → „Abos“ legst du Pakete, Preise und Gutscheine an und siehst, welche Firma was hat. Bei „Auf Rechnung“ bekommst du eine E-Mail, wenn eine Rechnung zu schreiben ist, und trägst dort die Zahlung ein. Unter „Umsatz“ steht, was hereinkommt. Die Firmen selbst wählen und kündigen unter „Einstellungen“ → „Abo“. Zahlt eine Firma lange nicht, kann sie nur noch lesen. Gelöscht wird nichts.
 
 Rechte für Mitarbeiter vergibst du unter „Teams & Anträge“ → „Benutzer & Rechte“. Bei „Vorlage“ wählst du „Geschäftsführung“, „Büro“, „Monteur“ oder „Subfirma“, siehst, was sich ändert, und klickst auf „Übernehmen“. Danach kannst du jeden Haken noch ändern. Einkaufspreise sieht nur, wer „Angebote und Preise“ oder das Recht zum Freigeben hat.
 

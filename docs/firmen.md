@@ -26,7 +26,7 @@ Eine Abfrage mit `await` im Rahmen fertig machen: Ein Rückruf, der erst später
 export default defineModel<Thing>("Thing", "company", ThingSchema);
 ```
 
-Der zweite Wert ist Pflicht. `"company"`: Das Feld `tenantId` kommt von selbst dazu. `"everyone"` gibt es nur für `User` und `Company`; wer sie liest, prüft die Rechte selbst.
+Der zweite Wert ist Pflicht. `"company"`: Das Feld `tenantId` kommt von selbst dazu. `"everyone"` gibt es nur für `User`, `Company` und für das, was dem Betreiber als Verkäufer gehört (`Plan`, `Coupon`, `BillingEvent`); wer sie liest, prüft die Rechte selbst.
 
 - Eindeutige Indizes enthalten `tenantId`, außer der Schlüssel beginnt mit der Id eines Eintrags.
 - Einstellungen und Zähler mit fester `_id`: `ownDocumentId("things")`. Was im Speicher bleibt: `new PerCompany<T>()` (beide `B/platform/perCompany.ts`).
@@ -46,7 +46,7 @@ export const GET = companyRoute(handleGet);
 | `companyRoute`   | der Rest des Dashboards                 | Adresse, dann Kopfzeile `x-company`, dann Cookie `firma`, dann die erste Zugehörigkeit, sonst Gast beim Betreiber |
 | `publicRoute`    | ohne Anmeldung: Website, Fragebögen     | Adresse, sonst Betreiber                                                                                          |
 | `operatorRoute`  | Verwaltung der Plattform                | Betreiber, nur seine Admins                                                                                       |
-| `withoutCompany` | Webhooks, Kalender-Adresse, feste Texte | keine; die Route öffnet den Rahmen selbst                                                                         |
+| `withoutCompany` | Webhooks, Kalender, Zeitplan, Festtexte | keine; die Route öffnet den Rahmen selbst                                                                         |
 
 Kopfzeile und Cookie zählen nur, wenn die Person dazugehört. Eine Kopfzeile für eine Firma, zu der sie nicht (mehr) gehört, wird mit `COMPANY_NOT_MEMBER` abgelehnt, nie still gewechselt. Die Regel ist `chooseCompany` in `B/platform/companyRules.ts`.
 
@@ -54,7 +54,7 @@ Die Hülle sagt nur, _wo_ eine Anfrage ist. Ob die Person das darf, prüft weite
 
 Seiten, die beim Laden aus der Datenbank lesen, nehmen `publicPage` (`apps/frontend/src/lib/company.ts`).
 
-**Zustand der Firma.** `active`: alles geht. `readOnly`: Lesen geht, Ändern wird abgelehnt (`COMPANY_READ_ONLY`). `closed`: nur Admins, nur die Routen für den Export (`COMPANY_CLOSED`). Ausnahmen stehen an der Route: `inReadOnly`, `inClosed`, `always`.
+**Zustand der Firma.** `active`: alles geht. `readOnly`: Lesen geht, Ändern wird abgelehnt (`COMPANY_READ_ONLY`). `closed`: nur Admins, nur die Routen für den Export (`COMPANY_CLOSED`). Ausnahmen stehen an der Route: `inReadOnly`, `inClosed`, `always`. Auch ein Abo stellt auf `readOnly`, wenn eine Zahlung lange offen oder das Paket zu Ende ist, und nach dem Bezahlen wieder auf `active` (`docs/abos.md`).
 
 ## Wer dazugehört
 
@@ -73,6 +73,7 @@ Nur mit einem dieser Gründe und nur an den Stellen, die `apps/frontend/src/lib/
 | `calendarFeed`   | Zu welchem Team gehört die geheime Kalender-Adresse?              | nein     |
 | `accountLink`    | Ein neues Konto übernimmt die Einträge seiner bestätigten Adresse | ja       |
 | `accountDeleted` | Ein gelöschtes Konto verliert seine Zugehörigkeiten               | ja       |
+| `subscriptions`  | Was haben und zahlen die Firmen (für den Betreiber)?              | nein     |
 
 Eigene Listen („Alle Anfragen“, ungelesene Nachrichten, eigene Schritte, Zugriffsanfragen) zeigen auch Projekte anderer Firmen, an denen die Person teilnimmt: `inOtherCompanies` und `listFromOtherCompanies` (`API/_ownProjects.ts`). Dort läuft die Liste als Gast, ohne irgendein Recht aus der eigenen Firma. Jeder Eintrag trägt `company: { id, name }`.
 

@@ -34,7 +34,10 @@
         "TRIGGER_PROJECT_REF",
         "TRIGGER_SECRET_KEY",
         "ANTHROPIC_API_KEY",
-        "ANTHROPIC_EXTRACTION_MODEL"
+        "ANTHROPIC_EXTRACTION_MODEL",
+        "STRIPE_SECRET_KEY",
+        "STRIPE_WEBHOOK_SECRET",
+        "CRON_SECRET"
       ],
       "dependsOn": [
         "^build"
@@ -53,7 +56,8 @@
     "type-check": {},
     "dev": {
       "env": [
-        "MONGODB_DB"
+        "MONGODB_DB",
+        "BILLING_SIMULATED"
       ],
       "cache": false,
       "persistent": true

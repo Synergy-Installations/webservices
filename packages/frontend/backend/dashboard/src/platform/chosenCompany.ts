@@ -10,6 +10,8 @@
 import { COMPANY_COOKIE, COMPANY_HEADER } from "./companyRules";
 
 const KEY = "firma";
+/** Whose choice it is: on a shared computer the next person starts afresh. */
+const PERSON_KEY = "firmaVon";
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
 
 function storage(): Storage | null {
@@ -50,11 +52,31 @@ export function rememberCompany(companyId: string): boolean {
   return chosenCompany() === companyId;
 }
 
+/** This person works in the company of this tab. */
+export function noteCompanyPerson(userId: string): void {
+  try {
+    storage()?.setItem(PERSON_KEY, userId);
+  } catch {
+    // Then the next person reads that they have no access, and goes on.
+  }
+}
+
+/** Did somebody else choose the company of this tab, before a new login? */
+export function isChoiceOfOther(userId: string): boolean {
+  try {
+    const person = storage()?.getItem(PERSON_KEY);
+    return !!person && person !== userId;
+  } catch {
+    return false;
+  }
+}
+
 /** Back to what the server chooses. */
 export function forgetCompany(): void {
   writeCookie("", 0);
   try {
     storage()?.removeItem(KEY);
+    storage()?.removeItem(PERSON_KEY);
   } catch {
     // Then there is nothing to forget.
   }

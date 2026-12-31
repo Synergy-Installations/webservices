@@ -10,7 +10,10 @@ import {
   useGetMeQuery,
 } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
-import { forgetCompany } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
+import {
+  forgetCompany,
+  noteCompanyPerson,
+} from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import { notePage } from "@com.synergy/frontend-backend-dashboard/platform/lastProblem";
 import dynamic from "next/dynamic";
 import {
@@ -78,6 +81,10 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
   const hasLostCompany = useLostCompany();
   const needsCompanyAccount = useNeedsCompanyAccount();
   const here = useGetMeQuery().data?.data;
+  const personId = here?.userId;
+  useEffect(() => {
+    if (personId) noteCompanyPerson(personId);
+  }, [personId]);
   const isHelping = !!here?.support;
   useCompanyLook(here?.look);
 

@@ -1,8 +1,12 @@
 "use client";
 
-import { useClerk } from "@clerk/nextjs";
+import { useEffect } from "react";
+import { useAuth, useClerk } from "@clerk/nextjs";
 import { useGetMeQuery } from "@com.synergy/frontend-backend-dashboard/meApi";
-import { forgetCompany } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
+import {
+  forgetCompany,
+  isChoiceOfOther,
+} from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import {
   COMPANY_REFUSALS,
   isCompanyRefusal,
@@ -20,27 +24,38 @@ export const useLostCompany = (): boolean =>
  * Instead of the page if the person was taken out of the company of this
  * tab. Nothing changes over silently: they go on themselves.
  */
-export const LostCompany = () => (
-  <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-    <h1 className="text-xl font-bold text-gray-900">
-      Hier haben Sie keinen Zugang mehr
-    </h1>
-    <p className="max-w-prose text-gray-700">
-      Sie gehören nicht mehr zu der Firma, in der Sie gerade gearbeitet haben.
-      Wenn das nicht stimmt, fragen Sie bitte in deren Büro nach.
-    </p>
-    <button
-      type="button"
-      onClick={() => {
-        forgetCompany();
-        window.location.assign("/dashboard");
-      }}
-      className={buttonClasses("primary")}
-    >
-      Zu meiner Übersicht
-    </button>
-  </main>
-);
+export const LostCompany = () => {
+  const { userId } = useAuth();
+  // Somebody else worked here before: this person never lost anything.
+  const isOfOther = !!userId && isChoiceOfOther(userId);
+  useEffect(() => {
+    if (!isOfOther) return;
+    forgetCompany();
+    window.location.reload();
+  }, [isOfOther]);
+  if (isOfOther) return null;
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
+      <h1 className="text-xl font-bold text-gray-900">
+        Hier haben Sie keinen Zugang mehr
+      </h1>
+      <p className="max-w-prose text-gray-700">
+        Sie gehören nicht mehr zu der Firma, in der Sie gerade gearbeitet haben.
+        Wenn das nicht stimmt, fragen Sie bitte in deren Büro nach.
+      </p>
+      <button
+        type="button"
+        onClick={() => {
+          forgetCompany();
+          window.location.assign("/dashboard");
+        }}
+        className={buttonClasses("primary")}
+      >
+        Zu meiner Übersicht
+      </button>
+    </main>
+  );
+};
 
 /** Does this company want the person to sign in with its own account? */
 export const useNeedsCompanyAccount = (): boolean =>

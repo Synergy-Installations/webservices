@@ -116,7 +116,6 @@ async function handlePost(req: Request) {
       }
 
       if (user) {
-        console.log("User already exists, updating user...");
         // User already exists (got created using user.update?) which means the verification status of the req user might be outdated
         user = await User.findOneAndUpdate(
           { createdUserAuthId: evt.data.id },
@@ -147,7 +146,6 @@ async function handlePost(req: Request) {
           { new: true }
         );
       } else {
-        console.log("User does not exist, creating new user...");
         user = await User.create({
           status:
             evt.data.email_addresses[0].verification?.status === "verified"
@@ -230,7 +228,6 @@ async function handlePost(req: Request) {
       if (evt.data.id) await organizationGone(evt.data.id);
     } else {
       // Handle other events
-      console.log("Unhandled event type:", eventType);
       return new Response("Webhook received - Unhandled event type", {
         status: 400,
       });

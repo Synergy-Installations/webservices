@@ -249,6 +249,18 @@ Auf der Seite **„Energieberater“** beantworten Besucher ein paar Fragen und 
 - **Anfragen:** Kommen wie alle anderen herein, mit eigenen Schritten. Unter „Alle Angaben“ siehst du die Antworten und genau die Zahlen, die der Kunde gesehen hat. „Annahme“ heißt: Der Kunde wusste es nicht.
 - **Förderungen:** Ist „Hinweise zu Förderungen“ eingeschaltet, gibt es im Menü „Förderungen“. Die Liste ist am Anfang leer. Trag nur ein, was du bei der Förderstelle nachgesehen hast. Die Website zeigt nur Freigegebenes. Nach der Frist verschwindet es dort von selbst.
 
+## 15. Was du jeden Tag brauchst
+
+Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen“ → „Alltag“).
+
+**Kontakte** (im Menü, für das Büro)
+
+- Jede Anfrage legt ihren Kontakt selbst an. Gleiche E-Mail-Adresse heißt gleicher Kontakt. Beim ersten Öffnen kommen auch die alten Anfragen dazu.
+- Beim Kontakt stehen alle Anfragen, Angebote, Rechnungen und die letzten Nachrichten. Notiz und Markierungen sieht nur das Büro.
+- „Mehr“ → „Liste einlesen“ nimmt Excel- und CSV-Dateien. Du siehst zuerst, was geschehen würde. Was schon da steht, wird nur ergänzt.
+- „Mehr“ → „Doppelte finden“ zeigt Kontakte, die dieselbe Person sein könnten. Zusammengeführtes lässt sich beim Kontakt wieder trennen.
+- Fragt jemand, was ihr gespeichert habt, oder will gelöscht werden: beim Kontakt „Mehr“ → „Datenschutz“. Dort steht auch, was wegen einer Rechnung bleiben muss.
+
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
@@ -257,4 +269,3 @@ Auf der Seite **„Energieberater“** beantworten Besucher ein paar Fragen und 
 - Die Abschlussmappe lässt sich nicht als eine einzige Datei herunterladen.
 - Das Dashboard verschickt keine Rechnungen und weiß nicht, ob sie bezahlt sind.
 - Antworten der Händler kommen nicht von selbst ins Dashboard. Du trägst die Preise ein.
-- Excel-Dateien liest „Preise einlesen“ nicht direkt. Speicher sie als CSV oder kopier die Zellen.

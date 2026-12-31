@@ -15,6 +15,7 @@ import type {
 import {
   canCreateSteps,
   canEditManualEntry,
+  canManageContacts,
   canManageContentAccess,
   canManageOffers,
   canManageOrder,
@@ -23,6 +24,7 @@ import {
   canManageSubmitMembers,
   canRelease,
   canSearchUsers,
+  canSeeContacts,
   canSeePrices,
   contentCapabilitiesFor,
   deriveAccess,
@@ -170,6 +172,9 @@ export function useAccess() {
     canManageOffers: !!ctx && canManageOffers(ctx),
     /** May release an offer, document or invoice. */
     canRelease: !!ctx && canRelease(ctx),
+    /** „Kontakte“: may read, and may change them. */
+    canSeeContacts: !!ctx && canSeeContacts(ctx),
+    canManageContacts: !!ctx && canManageContacts(ctx),
     /** May look up other users by name or e-mail (the office). */
     canSearchUsers: !!ctx && canSearchUsers(ctx),
     /** May change the members of this Submit and their rights. */

@@ -32,7 +32,6 @@ export const DAILY_FEATURES = defineFeatures({
       "Kunden und Firmen mit ihren Projekten, Angeboten, Rechnungen und Nachrichten an einem Ort.",
     startsOn: false,
     knownTo: "office",
-    inProgress: true,
   },
   notificationCenter: {
     name: "Mitteilungen",

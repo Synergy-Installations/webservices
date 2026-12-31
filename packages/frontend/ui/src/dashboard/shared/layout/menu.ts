@@ -6,6 +6,7 @@
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import {
   BarChart3,
+  BookUser,
   Building2,
   CalendarDays,
   HandCoins,
@@ -58,6 +59,14 @@ const MAIN: readonly MenuEntry[] = [
     icon: ReceiptText,
     feature: "offers",
     allowed: (viewer) => viewer.canSeePrices,
+  },
+  {
+    key: "contacts",
+    label: "Kontakte",
+    href: "/dashboard/kontakte",
+    icon: BookUser,
+    feature: "contacts",
+    allowed: (viewer) => viewer.canSeeContacts,
   },
   {
     key: "calendar",

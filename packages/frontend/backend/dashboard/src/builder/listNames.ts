@@ -9,6 +9,7 @@ export const ENTRY_NAMES: Record<ListKey, Record<string, string>> = {
   menu: {
     submits: "Alle Anfragen",
     offers: "Angebote",
+    contacts: "Kontakte",
     calendar: "Montagekalender",
     teams: "Teams & Anträge",
     teamSignup: "Als Montageteam registrieren",

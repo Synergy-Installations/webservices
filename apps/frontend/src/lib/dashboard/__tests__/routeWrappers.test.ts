@@ -213,9 +213,10 @@ describe("routes", () => {
 });
 
 describe("somebody from SYNERGIE who was let in for help", () => {
-  it("never changes who belongs to a company and where it is", () => {
+  it("never changes who belongs to a company and where it is, nor deletes a contact", () => {
     expect(routesWith(({ args }) => args.includes("ownOnly"))).toEqual(
       [
+        "DELETE dashboard/contacts/[contactId]/privacy",
         "DELETE dashboard/settings/address/domains/[id]",
         "DELETE dashboard/settings/people/[id]",
         "DELETE dashboard/settings/support",

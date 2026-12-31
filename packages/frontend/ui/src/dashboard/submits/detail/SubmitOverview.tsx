@@ -9,6 +9,10 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useGetSubmitMembersQuery } from "@com.synergy/frontend-backend-dashboard/membersApi";
+import {
+  OtherCompanyProject,
+  useAccess,
+} from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { Card } from "../../shared/page/Card";
 import { focusRing, linkClasses } from "../../shared/page/classes";
@@ -18,6 +22,7 @@ import { stepParticipants } from "../../steps/stepParticipants";
 import { keyFacts } from "../answers/readAnswers";
 import { getSubmitFormInputValueByUid } from "../submitFilters";
 import { AppointmentCard } from "./AppointmentCard";
+import { useContext } from "react";
 import { ContactCard } from "./ContactCard";
 import { NextStepCard } from "./NextStepCard";
 import { SubmitPage } from "./SubmitPage";
@@ -51,6 +56,9 @@ export const SubmitOverview = ({
     role,
   } = useSubmitPage(id);
   const { isOn } = useFeatures();
+  const { canSeeContacts } = useAccess();
+  // „Kontakte“ of the company the person works in, not of another one.
+  const isElsewhere = !!useContext(OtherCompanyProject);
   const { data: members } = useGetSubmitMembersQuery(id);
 
   const answer = (uid: string) => getSubmitFormInputValueByUid(submit, uid);
@@ -114,6 +122,14 @@ export const SubmitOverview = ({
               company={submit.company?.contact ?? undefined}
               isOffice={isOffice}
               isCustomer={isCustomer}
+              contactId={
+                isOn("contacts") &&
+                canSeeContacts &&
+                !isElsewhere &&
+                submit.contactId
+                  ? String(submit.contactId)
+                  : undefined
+              }
               className="order-2"
             />
             <Card title="Austausch" icon={FolderOpen} className="order-5">

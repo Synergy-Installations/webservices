@@ -1,6 +1,7 @@
 import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
+import { relinkSubmit } from "@com.synergy/frontend-backend-dashboard/daily/contactStore";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { getAuth } from "@clerk/nextjs/server";
 import {
@@ -208,6 +209,7 @@ async function handlePut(
         update.currentStepId,
         gate.ctx
       );
+      if ("emailAddress" in update) await relinkSubmit(gate.submitId);
     }
     const submit = await Submit.findOne(filter);
     if (!submit) return notFound();

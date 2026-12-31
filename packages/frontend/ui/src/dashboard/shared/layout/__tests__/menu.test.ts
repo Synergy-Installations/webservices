@@ -9,6 +9,7 @@ const NOBODY: Viewer = {
   canViewMontageCalendar: false,
   canSeePrices: false,
   canManageOffers: false,
+  canSeeContacts: false,
   canSearchUsers: false,
   canSignUpTeam: false,
 };
@@ -19,6 +20,7 @@ const ADMIN: Viewer = {
   canViewMontageCalendar: true,
   canSeePrices: true,
   canManageOffers: true,
+  canSeeContacts: true,
   canSearchUsers: true,
   canSignUpTeam: false,
 };
@@ -33,7 +35,7 @@ const labels = (viewer: Viewer, isOn: () => boolean) => {
 describe("dashboardMenu", () => {
   it("shows an administrator everything that is switched on", () => {
     expect(labels(ADMIN, on)).toEqual([
-      ["Alle Anfragen", "Angebote", "Montagekalender", "Teams & Anträge"],
+      ["Alle Anfragen", "Angebote", "Kontakte", "Montagekalender", "Teams & Anträge"],
       [
         "Partner & Preise",
         "Förderungen",

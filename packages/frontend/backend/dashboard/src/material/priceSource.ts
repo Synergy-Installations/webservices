@@ -157,7 +157,10 @@ export function readTable(
 }
 
 export const PRICE_SOURCES = {
-  file: { label: "Datei (CSV)", read: (content) => readTable(content) },
+  file: {
+    label: "Datei (Excel oder CSV)",
+    read: (content) => readTable(content),
+  },
   // Excel copies cells with tabs in between.
   paste: {
     label: "Aus Excel einfügen",

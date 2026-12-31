@@ -1,7 +1,6 @@
 "use client";
 
-import { Upload } from "lucide-react";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   useGetPartnersQuery,
   useGetPriceMappingQuery,
@@ -25,12 +24,11 @@ import {
   reuseMapping,
 } from "@com.synergy/frontend-backend-dashboard/material/priceImport";
 import {
-  decodeFile,
   PRICE_SOURCES,
   PriceSourceKey,
-  TABLE_LIMITS,
 } from "@com.synergy/frontend-backend-dashboard/material/priceSource";
 import { formatCents } from "@com.synergy/frontend-backend-dashboard/platform/money";
+import { ListFile } from "../daily/ListFile";
 import {
   ActionButton,
   Choice,
@@ -43,7 +41,6 @@ import {
 import { problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
 import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
-import { buttonClasses } from "../shared/page/classes";
 
 const KIND_LABELS = Object.fromEntries(
   Object.entries(PRICE_SOURCES).map(([key, { label }]) => [key, label])
@@ -79,7 +76,6 @@ export const PriceImport = () => {
   const [kind, setKind] = useState<PriceSourceKey>("file");
   const [content, setContent] = useState("");
   const [fileName, setFileName] = useState("");
-  const [fileProblem, setFileProblem] = useState<string | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping>(NO_MAPPING);
   const [defaults, setDefaults] = useState(START_DEFAULTS);
   const [provenance, setProvenance] = useState(newProvenance);
@@ -90,7 +86,6 @@ export const PriceImport = () => {
   const [send, { isLoading }] = useImportPricesMutation();
   const remembered = useGetPriceMappingQuery(partnerId || null).currentData
     ?.data;
-  const fileId = useId();
 
   const read = useMemo(
     () => (content.trim() ? PRICE_SOURCES[kind].read(content) : null),
@@ -113,29 +108,6 @@ export const PriceImport = () => {
     setAccepted([]);
     setProblem(null);
   }, [partnerId, kind, content, mapping, defaults, provenance]);
-
-  const openFile = async (file: File | undefined) => {
-    setResult(null);
-    setFileProblem(null);
-    if (!file) return;
-    if (/\.(xlsx?|ods|pdf)$/i.test(file.name)) {
-      setFileProblem(
-        "Diese Datei lässt sich nicht direkt lesen. Bitte in Excel mit „Speichern unter“ als CSV speichern oder die Zellen kopieren und einfügen."
-      );
-      return;
-    }
-    if (file.size > TABLE_LIMITS.content) {
-      setFileProblem("Die Datei ist zu groß. Bitte in Teilen einlesen.");
-      return;
-    }
-    try {
-      setContent(decodeFile(await file.arrayBuffer()));
-      setFileName(file.name);
-      setProvenance((before) => ({ ...before, source: file.name }));
-    } catch {
-      setFileProblem("Die Datei ließ sich nicht öffnen.");
-    }
-  };
 
   const request = {
     partnerId: partnerId || null,
@@ -210,39 +182,19 @@ export const PriceImport = () => {
               setKind(next);
               setContent("");
               setFileName("");
-              setFileProblem(null);
             }}
           />
           {kind === "file" ? (
-            <div>
-              <input
-                id={fileId}
-                type="file"
-                accept=".csv,.txt,.tsv,.xlsx,.xls,text/csv,text/plain"
-                className="peer sr-only"
-                onChange={(event) => {
-                  void openFile(event.target.files?.[0]);
-                  // The same file again, after it was corrected.
-                  event.target.value = "";
-                }}
-              />
-              <label
-                htmlFor={fileId}
-                className={buttonClasses(
-                  table ? "secondary" : "primary",
-                  "cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-700 peer-focus-visible:ring-offset-2"
-                )}
-              >
-                <Upload className="h-4 w-4" aria-hidden="true" />
-                {fileName ? "Andere Datei wählen" : "Datei wählen"}
-              </label>
-              {fileName && (
-                <span className="ml-3 break-all text-sm text-gray-900">
-                  {fileName}
-                </span>
-              )}
-              <ProblemText className="mt-2">{fileProblem}</ProblemText>
-            </div>
+            <ListFile
+              name={fileName}
+              isMain={!table}
+              onRead={(text, name) => {
+                setResult(null);
+                setContent(text);
+                setFileName(name);
+                setProvenance((before) => ({ ...before, source: name }));
+              }}
+            />
           ) : (
             <TextField
               label="Zellen aus Excel hier einfügen, am besten mit der Kopfzeile"

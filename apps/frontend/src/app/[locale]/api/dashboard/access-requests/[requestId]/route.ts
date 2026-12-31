@@ -26,7 +26,7 @@ import {
 } from "../../_submitWrite";
 import { InviteeUser, sendInvitation } from "../../_invitations";
 import { toObjectId } from "../../_memberAccounts";
-import { companyRoute } from "../../_company";
+import { companyOfAccessRequest, projectRoute } from "../../_company";
 
 type Params = { params: { requestId: string; locale?: string } };
 
@@ -174,4 +174,4 @@ async function handlePost(req: NextRequest, { params }: Params) {
   }
 }
 
-export const POST = companyRoute(handlePost);
+export const POST = projectRoute(handlePost, {}, companyOfAccessRequest);

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { History } from "lucide-react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { companyHeaders } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import {
   auditEntryHref,
   AuditEntryView,
@@ -66,7 +67,9 @@ export const AuditLogList = () => {
       if (submitId) params.set("submitId", submitId);
       if (cursor) params.set("cursor", cursor);
       try {
-        const res = await fetch(`/api/dashboard/admin/auditLog?${params}`);
+        const res = await fetch(`/api/dashboard/admin/auditLog?${params}`, {
+          headers: companyHeaders(),
+        });
         const body: AuditPage = await res.json();
         if (request !== latestRequest.current) return;
         if (!res.ok || !body.success) throw new Error(body.error);
@@ -111,8 +114,7 @@ export const AuditLogList = () => {
     <Page>
       <p className="text-sm text-gray-500">
         Wer hat wann Status, Rechte, Teams und Freigaben geändert – mit Wert
-        vorher und nachher. Einträge können nicht geändert oder gelöscht
-        werden.
+        vorher und nachher. Einträge können nicht geändert oder gelöscht werden.
       </p>
 
       <div className="flex flex-wrap items-end gap-3">
@@ -182,7 +184,10 @@ export const AuditLogList = () => {
                   {href && (
                     <>
                       {" · "}
-                      <Link href={href} className="text-blue-600 hover:underline">
+                      <Link
+                        href={href}
+                        className="text-blue-600 hover:underline"
+                      >
                         Anfrage öffnen
                       </Link>
                     </>
@@ -205,9 +210,14 @@ export const AuditLogList = () => {
                   {entry.changes.map((change, index) => {
                     const row = describeChange(change, refs, entry.entityType);
                     return (
-                      <tr key={index} className="border-t border-gray-100 align-top">
+                      <tr
+                        key={index}
+                        className="border-t border-gray-100 align-top"
+                      >
                         <td className="py-1 pe-3 text-gray-700">{row.label}</td>
-                        <td className="py-1 pe-3 text-gray-500">{row.before}</td>
+                        <td className="py-1 pe-3 text-gray-500">
+                          {row.before}
+                        </td>
                         <td className="py-1 text-gray-900">{row.after}</td>
                       </tr>
                     );

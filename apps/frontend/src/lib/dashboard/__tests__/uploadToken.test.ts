@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { OPERATOR_COMPANY } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
 
 const SUBMIT = "0123456789abcdef01234567";
@@ -54,9 +54,13 @@ vi.mock("../../../app/[locale]/api/dashboard/_auth", async () => {
   };
 });
 
-import { POST } from "../../../app/[locale]/api/dashboard/submits/[id]/upload-token/route";
+const route = () =>
+  import("../../../app/[locale]/api/dashboard/submits/[id]/upload-token/route");
+// Loading it is slow when everything runs at once.
+beforeAll(route, 30_000);
 
 const ask = async (place: Record<string, string>) => {
+  const { POST } = await route();
   return POST(
     new NextRequest("http://localhost/api", {
       method: "POST",

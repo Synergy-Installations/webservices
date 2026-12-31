@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
-import { json, requireUser } from "../_auth";
+import { getClerkEmailAddresses, json, requireUser } from "../_auth";
+import { listFromOtherCompanies } from "../_ownProjects";
 import { failed } from "../_submitWrite";
 import { listDecidableRequests } from "../_accessRequests";
 import { companyRoute } from "../_company";
@@ -16,10 +17,16 @@ async function handleGet(req: NextRequest) {
 
   try {
     await dbConnect();
-    return json({
-      success: true,
-      data: await listDecidableRequests(gate.ctx),
-    });
+    const { ctx } = gate;
+    const [own, elsewhere] = await Promise.all([
+      listDecidableRequests(ctx),
+      listFromOtherCompanies(
+        ctx,
+        () => getClerkEmailAddresses(ctx.userId),
+        listDecidableRequests
+      ),
+    ]);
+    return json({ success: true, data: [...own, ...elsewhere] });
   } catch (error) {
     return failed(error);
   }

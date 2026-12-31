@@ -111,6 +111,7 @@ export const SubmitOverview = ({
                 email: submit.emailAddress || answer("submit-form-email"),
                 address: answer("submit-form-textarea-address"),
               }}
+              company={submit.company?.contact ?? undefined}
               isOffice={isOffice}
               isCustomer={isCustomer}
               className="order-2"

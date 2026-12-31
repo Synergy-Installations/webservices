@@ -121,6 +121,9 @@ vi.mock("../../../app/[locale]/api/dashboard/_audit", () => ({
   recordAudit: async () => {},
   recordChanges: audit,
 }));
+vi.mock("../../../app/[locale]/api/dashboard/_ownProjects", () => ({
+  inOtherCompanies: async () => [],
+}));
 vi.mock("../../../app/[locale]/api/dashboard/_features", () => ({
   requireFeature: async () =>
     on.features ? null : Response.json({}, { status: 404 }),

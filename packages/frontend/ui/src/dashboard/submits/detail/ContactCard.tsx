@@ -97,15 +97,19 @@ const ContactBlock = ({
 
 /**
  * „Kontakt“: the office sees the customer. Everyone else first sees how to
- * reach SYNERGIE, then the details of the customer.
+ * reach the company (SYNERGIE, unless the project belongs to another one),
+ * then the details of the customer.
  */
 export const ContactCard = ({
   customer,
+  company = SYNERGIE_CONTACT,
   isOffice,
   isCustomer,
   className,
 }: {
   customer: Contact;
+  /** Whom to ask. */
+  company?: Omit<Contact, "address">;
   isOffice: boolean;
   isCustomer: boolean;
   className?: string;
@@ -117,9 +121,7 @@ export const ContactCard = ({
       icon={Phone}
       className={className}
     >
-      {!isOffice && (
-        <ContactBlock contact={{ ...SYNERGIE_CONTACT, address: "" }} />
-      )}
+      {!isOffice && <ContactBlock contact={{ ...company, address: "" }} />}
       {hasCustomer ? (
         <div className={isOffice ? "" : "mt-3 border-t border-gray-100 pt-3"}>
           <ContactBlock

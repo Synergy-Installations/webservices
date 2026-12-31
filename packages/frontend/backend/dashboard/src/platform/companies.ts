@@ -66,10 +66,12 @@ class ShortMemory<T> {
 
 const byId = new ShortMemory<CompanyDetails | null>();
 const byAddress = new ShortMemory<string | null>();
+const openIds = new ShortMemory<string[]>();
 
 export function clearCompanyCache(): void {
   byId.clear();
   byAddress.clear();
+  openIds.clear();
 }
 
 async function connect(): Promise<void> {
@@ -193,6 +195,10 @@ export async function companyIds(
     .lean<{ _id: string }[]>();
   return [OPERATOR_ID, ...docs.map((doc) => doc._id)];
 }
+
+/** Every company that is not closed; from memory, for lists. */
+export const openCompanyIds = (): Promise<string[]> =>
+  openIds.get("", () => companyIds(["active", "readOnly"]));
 
 /**
  * „Eigene Bereiche für Firmen“: only then companies can be created and

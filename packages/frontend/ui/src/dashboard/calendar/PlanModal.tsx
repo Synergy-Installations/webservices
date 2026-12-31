@@ -690,16 +690,19 @@ const SubmitSelect = ({
   const { data, isLoading, isError } = useGetSubmitsQuery(undefined);
   const options = useMemo<{ id: string; label: string }[]>(
     () =>
-      (Array.isArray(data?.data) ? data.data : []).map((submit: any) => {
-        const { customerName, address } = extractSubmitFields(submit);
-        return {
-          id: String(submit._id),
-          label:
-            [customerName, address].filter(Boolean).join(" · ") ||
-            submit.emailAddress ||
-            "Ohne Namen",
-        };
-      }),
+      (Array.isArray(data?.data) ? data.data : [])
+        // Projects of other companies are planned there.
+        .filter((submit: any) => !submit.company)
+        .map((submit: any) => {
+          const { customerName, address } = extractSubmitFields(submit);
+          return {
+            id: String(submit._id),
+            label:
+              [customerName, address].filter(Boolean).join(" · ") ||
+              submit.emailAddress ||
+              "Ohne Namen",
+          };
+        }),
     [data]
   );
   return (

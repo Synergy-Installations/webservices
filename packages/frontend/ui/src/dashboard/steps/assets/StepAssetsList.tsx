@@ -4,7 +4,7 @@ import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi
 import { useChangeStepFilesMutation } from "@com.synergy/frontend-backend-dashboard/assetApi";
 import { submitFileUrl } from "@com.synergy/frontend-backend-dashboard/storage/submitFiles";
 import { MutableRefObject, useEffect, useState } from "react";
-import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
+import type { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
 import FileUpload from "../../shared/file-upload/FileUpload";
 import { fileChanges } from "../../shared/file-upload/uploads";
 import { useUploadFiles } from "../../shared/file-upload/useUploadFiles";

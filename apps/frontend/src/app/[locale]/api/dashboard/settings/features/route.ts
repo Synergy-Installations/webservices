@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { parseFeatureGroup } from "@com.synergy/frontend-backend-dashboard/platform/features";
+import { isFeatureKey, isFeatureOf, parseFeatureGroup } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import {
   readFeatures,
   saveFeatures,
@@ -27,6 +27,16 @@ async function handlePut(req: NextRequest) {
 
   const parsed = parseFeatureGroup(await readJsonBody(req));
   if ("errors" in parsed) return refuse(parsed.errors);
+  const foreign = Object.keys(parsed.values).filter(
+    (key) => isFeatureKey(key) && !isFeatureOf(key, gate.ctx.company.id)
+  );
+  if (foreign.length) {
+    return refuse(
+      Object.fromEntries(
+        foreign.map((key) => [key, "Das schaltet nur der Betreiber."])
+      )
+    );
+  }
   try {
     const changes = await saveFeatures(parsed.values);
     await recordSettings(gate.ctx, "features", changes);

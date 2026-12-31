@@ -41,6 +41,7 @@ import { DeletionRefused } from "@com.synergy/frontend-backend-dashboard/platfor
 import type { CustomerMailResult } from "@com.synergy/frontend-backend-dashboard/mail/stepChangeMail";
 import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { leaveSubmitContent } from "../../_memberAccounts";
+import { companyOfProjectPage } from "../../_ownProjects";
 import { projectRoute } from "../../_company";
 
 async function handleGet(
@@ -92,10 +93,11 @@ async function handleGet(
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      data: await withCurrentStep(submit),
-    });
+    const [data, company] = await Promise.all([
+      withCurrentStep(submit),
+      companyOfProjectPage(ctx.company),
+    ]);
+    return NextResponse.json({ success: true, data: { ...data, company } });
   } catch (error) {
     console.error("Error fetching submit:", error);
     return new Response(JSON.stringify({ success: false, error: error }), {

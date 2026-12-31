@@ -118,6 +118,7 @@ export const AccessRequestsCard = ({
                   {request.requester.name && (
                     <>{request.requester.emailAddress} · </>
                   )}
+                  {request.company && <>{request.company.name} · </>}
                   {timeAgo(request.requestedAt, now)}
                 </p>
                 {request.message && (

@@ -257,6 +257,21 @@ export const COMPANY_REFUSALS = {
 } as const;
 export type CompanyRefusal = keyof typeof COMPANY_REFUSALS;
 
+/** Did the server refuse because of the company, not for lack of a right? */
+export function isCompanyRefusal(
+  /** Error of the store: `{ status, data }`. */
+  error: unknown,
+  code?: CompanyRefusal
+): boolean {
+  const data = isObject(error) ? error.data : null;
+  const given = isObject(data) ? data.code : null;
+  return (
+    typeof given === "string" &&
+    Object.prototype.hasOwnProperty.call(COMPANY_REFUSALS, given) &&
+    (!code || given === code)
+  );
+}
+
 /** Why this request does not work in this state; null if it does. */
 export function stateRefusal(
   state: CompanyState,

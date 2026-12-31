@@ -60,6 +60,7 @@ export const MyTasksCard = ({ className = "" }: { className?: string }) => {
                   </span>
                   <span className="block break-words text-sm text-gray-600">
                     {step.projectName}
+                    {step.company && ` · ${step.company.name}`}
                     {step.tasks.total > 0 &&
                       ` · ${step.tasks.done} von ${step.tasks.total} erledigt`}
                   </span>

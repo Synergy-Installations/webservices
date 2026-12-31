@@ -1,7 +1,8 @@
 import { NextRequest } from "next/server";
 import { getAuth } from "@clerk/nextjs/server";
-import { isValidObjectId } from "mongoose";
+import { isValidObjectId, type Model } from "mongoose";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import AccessRequest from "@com.synergy/frontend-backend-dashboard/accessRequest";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { isOperatorAdmin } from "@com.synergy/frontend-backend-dashboard/access";
 import {
@@ -56,6 +57,8 @@ type Handler = (...args: any[]) => Response | Promise<Response>;
 /** The exported method takes what the handler takes, so Next can check it. */
 type Route<H extends Handler> = (...args: Parameters<H>) => Promise<Response>;
 
+type Params = Record<string, unknown>;
+
 const requestOf = (args: unknown[]): NextRequest => args[0] as NextRequest;
 
 const refuse = (code: CompanyRefusal): Response =>
@@ -102,15 +105,15 @@ async function runIn(
 /** Everything under `submits/[id]`: the company of the project. */
 export function projectRoute<H extends Handler>(
   handler: H,
-  rules: StateRules = {}
+  rules: StateRules = {},
+  /** Only if the address names something else that belongs to a project. */
+  findCompanyOf: (params: Params) => Promise<string> = ({ id }) =>
+    companyOfProject(id)
 ): Route<H> {
   return async (...args) => {
-    const { params } = args[1] as { params: { id?: unknown } };
-    return runIn(
-      await companyOfProject(params.id),
-      requestOf(args),
-      rules,
-      () => handler(...args)
+    const { params } = args[1] as { params: Params };
+    return runIn(await findCompanyOf(params), requestOf(args), rules, () =>
+      handler(...args)
     );
   };
 }
@@ -119,15 +122,21 @@ export function projectRoute<H extends Handler>(
  * Only whose project it is, nothing about it. An unknown id counts as one of
  * the operator, where the route does not find it either and says so.
  */
-async function companyOfProject(submitId: unknown): Promise<string> {
-  if (typeof submitId !== "string" || !isValidObjectId(submitId)) {
-    return OPERATOR_ID;
-  }
+const companyOfProject = (submitId: unknown): Promise<string> =>
+  ownerOf(Submit, submitId);
+
+/** For `access-requests/[requestId]`: a request belongs to its project. */
+export const companyOfAccessRequest = ({
+  requestId,
+}: Params): Promise<string> => ownerOf(AccessRequest, requestId);
+
+async function ownerOf(model: Model<any>, id: unknown): Promise<string> {
+  if (typeof id !== "string" || !isValidObjectId(id)) return OPERATOR_ID;
   await dbConnect();
-  const submit = await acrossCompanies("projectCompany", () =>
-    Submit.findById(submitId, "tenantId").lean<{ tenantId?: string }>()
+  const found = await acrossCompanies("projectCompany", () =>
+    model.findById(id, "tenantId").lean<{ tenantId?: string }>()
   );
-  return submit?.tenantId ?? OPERATOR_ID;
+  return found?.tenantId ?? OPERATOR_ID;
 }
 
 /** Everything else in the dashboard: the company the person works in. */

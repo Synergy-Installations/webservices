@@ -1,4 +1,4 @@
-import { useGetMeQuery } from "../store/slices/api/me";
+import { useMe } from "../store/slices/api/me";
 import {
   FeatureConfig,
   FeatureKey,
@@ -14,7 +14,7 @@ const STANDARD = resolveFeatures(null);
  * shown: the routes check the switch themselves (`requireFeature`).
  */
 export function useFeatures() {
-  const { data, isLoading } = useGetMeQuery();
+  const { data, isLoading } = useMe();
   const known: KnownFeatures = data?.data?.features ?? {};
   return {
     /** Nothing counts as on before the answer is there. */

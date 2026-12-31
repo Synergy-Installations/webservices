@@ -108,7 +108,15 @@ export interface GetSubmitsInterface {
 
 export interface GetSubmitInterface {
   success: boolean;
-  data: SubmitInterface;
+  data: SubmitInterface & { company?: ProjectCompanyView };
+}
+
+/** Whose project it is, for the pages of the project. */
+export interface ProjectCompanyView {
+  id: string;
+  name: string;
+  /** How to reach its office; null for SYNERGIE, which stands in the page. */
+  contact: { name: string; phone: string; email: string } | null;
 }
 
 export interface SubmitInterface extends Document<string> {

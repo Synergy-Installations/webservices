@@ -4,11 +4,26 @@ import {
   featureDefinition,
   FeatureKey,
   FeatureStates,
+  isFeatureOf,
   isFeatureKey,
 } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import type { FeatureEffect } from "@com.synergy/frontend-backend-dashboard/platform/features/definition";
 
-export type FeatureGroup = (typeof FEATURE_GROUPS)[number];
+export interface FeatureGroup {
+  key: (typeof FEATURE_GROUPS)[number]["key"];
+  name: string;
+  features: readonly FeatureKey[];
+}
+
+/** The groups with what this company can switch itself. */
+export const featureGroupsOf = (companyId: string): FeatureGroup[] =>
+  FEATURE_GROUPS.map(({ key, name, features }) => ({
+    key,
+    name,
+    features: (features as readonly FeatureKey[]).filter((feature) =>
+      isFeatureOf(feature, companyId)
+    ),
+  })).filter(({ features }) => features.length);
 
 export interface DraftFeature {
   on: boolean;
@@ -23,7 +38,7 @@ export function draftOf(
   states: FeatureStates
 ): FeatureDraft {
   return Object.fromEntries(
-    (group.features as readonly FeatureKey[]).map((key) => [
+    group.features.map((key) => [
       key,
       {
         on: states[key].on,

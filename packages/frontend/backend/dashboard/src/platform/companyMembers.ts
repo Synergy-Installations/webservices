@@ -132,6 +132,8 @@ async function findMembers(
       { $and: [isMember, filter] },
       { [idField]: 1, accessRights: 1, montageTeamId: 1 }
     )
+    // The longest here first: the first admin stands for the company.
+    .sort({ createdAt: 1, _id: 1 })
     .lean<Record<string, unknown>[]>();
   return docs.map((doc) => ({
     userId: String(doc[idField]),

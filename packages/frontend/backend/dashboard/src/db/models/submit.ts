@@ -108,7 +108,11 @@ export interface GetSubmitsInterface {
 
 export interface GetSubmitInterface {
   success: boolean;
-  data: SubmitInterface & { company?: ProjectCompanyView };
+  data: SubmitInterface & {
+    company?: ProjectCompanyView;
+    /** Belongs to the company that is the customer, and counts as them. */
+    isForCustomer?: true;
+  };
 }
 
 /** Whose project it is, for the pages of the project. */

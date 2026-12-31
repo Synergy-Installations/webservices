@@ -43,13 +43,18 @@ async function handlePatch(req: NextRequest, { params }: Context) {
   try {
     if (action === "end") {
       const job = await endJob(filter, "owner", ctx);
-      await tellOtherSide(job, "endedByOwner", origin);
+      if (job.kind === "job") await tellOtherSide(job, "endedByOwner", origin);
     } else if (action === "answer") {
       const off = await requireFeature("guestCompanies");
       if (off) return off;
       const note = parseNote(text);
       if ("error" in note) return refuse({ text: note.error });
-      const job = await addNote(filter, "owner", note.value, ctx);
+      const job = await addNote(
+        { ...filter, kind: "job" },
+        "owner",
+        note.value,
+        ctx
+      );
       await tellOtherSide(job, "answered", origin, note.value);
     } else {
       return badRequest();

@@ -134,6 +134,52 @@ export async function letPeopleIn(
   return changes;
 }
 
+/**
+ * Into every step, conversation and folder somebody else is in, with the
+ * same reading rights there; what they may hand out they do not pass on.
+ */
+export async function followIntoContent(
+  submitId: unknown,
+  leaderId: string,
+  people: readonly PersonAccount[],
+  session: ClientSession
+): Promise<MemberChange[]> {
+  if (!people.length) return [];
+  const now = new Date();
+  const changes: MemberChange[] = [];
+  for (const { entityType, model } of PARTS) {
+    const contents = await (model as Model<any>)
+      .find({ submitId }, "members")
+      .session(session)
+      .lean<Content[]>();
+    for (const entry of contents) {
+      const leader = entry.members?.find(
+        ({ userUid }) => String(userUid ?? "") === leaderId
+      );
+      const missing = people.filter(
+        (person) => !isAmong(entry.members, person)
+      );
+      if (!leader || !missing.length) continue;
+      const rights = (leader.rights ?? []).filter((right) =>
+        ["read", "messages", "documents"].includes(right)
+      );
+      changes.push(
+        await saveMembers(
+          model,
+          entityType,
+          entry,
+          [
+            ...(entry.members ?? []),
+            ...missing.map((person) => entryFor(person, rights, now)),
+          ],
+          session
+        )
+      );
+    }
+  }
+  return changes;
+}
+
 /** Out of everything in the project, whoever let them in there. */
 export async function takePeopleOut(
   submit: Content,

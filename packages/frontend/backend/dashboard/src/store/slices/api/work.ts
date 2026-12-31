@@ -14,6 +14,9 @@ export type ExtraServiceRow = ExtraServiceInput &
   Partial<Pick<ExtraService, "state" | "reason" | "price">> & {
     mayEdit: boolean;
     createdByName?: string | null;
+    /** For a customer: agreed already, a second person has to. */
+    needsSecond?: boolean;
+    isMine?: boolean;
   };
 
 export type WorkTimeRow = WorkTimeInput & {

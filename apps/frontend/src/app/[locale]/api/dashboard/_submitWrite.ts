@@ -44,13 +44,14 @@ import {
   getClerkEmailAddresses,
   json,
 } from "./_auth";
+import { normalizeEmailAddress } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { recordAudit, setWithAudit } from "./_audit";
 import { linkLocale } from "./_invitations";
 import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { dropLostAssignees, findCustomerId } from "./_memberAccounts";
 import { sendStepAssignmentMails } from "./_stepAssignments";
 import { stepForUser } from "./_stepView";
-import { isGuestWorker } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
+import { takesPartAs } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
 
 /**
  * Shared checks for every route that writes into a Submit (the Submit
@@ -108,28 +109,34 @@ export interface SubmitWriteGate {
  * Anything else ends the request with 401 or 404.
  */
 /**
- * People of a Subfirma see the project they work in like a Monteur, as long
- * as the job runs. Whatever they are elsewhere, here they are nothing else.
+ * Takes part for another company (portal/assignmentStore.ts): as a worker of
+ * a Subfirma, or for the company that is the customer. Null for everybody
+ * who is here on their own.
  */
-async function withGuestWork(
+export async function guestPart(
   ctx: AccessContext,
   submitId: string,
-  { members }: SubmitAccessShape
-): Promise<AccessContext> {
-  const isAlready =
+  { members, emailAddress }: SubmitAccessShape
+): Promise<"job" | "customer" | null> {
+  if (
     ctx.montageTeamId ||
     ctx.worksHere ||
     ctx.isMontageAdmin ||
-    isOfficeStaff(ctx);
-  if (
-    isAlready ||
-    // Only looking on is no work on site.
-    !memberRightsFor(members, ctx).includes("write") ||
-    !(await isGuestWorker(submitId, ctx.dbUserId))
+    isOfficeStaff(ctx)
   ) {
-    return ctx;
+    return null;
   }
-  return { ...ctx, worksHere: true, role: "monteur" };
+  const rights = memberRightsFor(members, ctx);
+  if (!rights.includes("read")) return null;
+  const part = await takesPartAs(submitId, ctx.dbUserId);
+  if (part?.kind === "customer") {
+    // Only as long as it is the same customer.
+    return part.emailAddress === normalizeEmailAddress(emailAddress)
+      ? "customer"
+      : null;
+  }
+  // Only looking on is no work on site.
+  return part && rights.includes("write") ? "job" : null;
 }
 
 export async function openSubmitForWrite(
@@ -150,14 +157,22 @@ export async function openSubmitForWrite(
   ).lean<SubmitAccessShape>();
   if (!submit) return { error: notFound() };
 
-  const ctx = await withGuestWork(
-    await getAccessContextForUserId(userId),
-    submitId,
-    submit
-  );
+  const plain = await getAccessContextForUserId(userId);
+  const part = await guestPart(plain, submitId, submit);
+  const ctx: AccessContext =
+    // People of a Subfirma see the project like a Monteur, as long as the
+    // job runs. Whatever they are elsewhere, here they are nothing else.
+    part === "job" ? { ...plain, worksHere: true, role: "monteur" } : plain;
   let emailAddresses: Promise<string[]> | null = null;
   const getEmailAddresses = () => {
-    if (!emailAddresses) emailAddresses = getClerkEmailAddresses(userId);
+    if (!emailAddresses) {
+      emailAddresses = getClerkEmailAddresses(userId).then((own) =>
+        // For the company that is the customer: they count as the customer.
+        part === "customer" && submit.emailAddress
+          ? [...own, submit.emailAddress]
+          : own
+      );
+    }
     return emailAddresses;
   };
   const writeChecks = new Map<SubmitContentKind, Promise<boolean>>();

@@ -82,6 +82,15 @@ const MAIN: readonly MenuEntry[] = [
     allowed: (viewer) => viewer.hasJobs,
   },
   {
+    key: "customerProjects",
+    label: "Projekte bei anderen Firmen",
+    href: "/dashboard/meine-projekte",
+    icon: Building2,
+    feature: "businessCustomers",
+    // Who works in the company, not its customers.
+    allowed: (viewer) => !viewer.canSignUpTeam,
+  },
+  {
     key: "teamSignup",
     label: "Als Montageteam registrieren",
     href: "/dashboard/montageteam",

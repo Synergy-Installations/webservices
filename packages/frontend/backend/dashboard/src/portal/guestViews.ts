@@ -44,10 +44,15 @@ interface AssignmentBase {
 }
 
 export interface OwnerAssignment extends AssignmentBase {
+  /** Does a job here, or is the customer of the project. */
+  kind: "job" | "customer";
   /** Null until the company took the offer up. */
   company: { id: string; name: string } | null;
   emailAddress: string;
   people: { id: string; name: string }[];
+  /** Of a customer, for the papers. */
+  projectNumber?: string;
+  costCentre?: string;
 }
 
 export interface GuestJob extends AssignmentBase {
@@ -117,6 +122,10 @@ export async function ownerViews(
           : null;
       return {
         ...base(job, states, seesAmount),
+        kind: job.kind,
+        ...(job.kind === "customer"
+          ? { projectNumber: job.projectNumber, costCentre: job.costCentre }
+          : {}),
         company: guest ? { id: guest.id, name: guest.name } : null,
         emailAddress: job.emailAddress,
         people: job.people.map(({ userId }) => ({

@@ -157,3 +157,29 @@ export async function companyOfProjectPage({
     },
   };
 }
+
+/** Projects at other companies in which the person is the customer. */
+export async function projectsAsOwnCustomer(
+  /** Verified addresses only. */
+  emailAddresses: readonly string[]
+): Promise<{ submitId: string; companyId: string; emailAddress: string }[]> {
+  if (isConfined() || !emailAddresses.length) return [];
+  const here = currentCompanyId();
+  const open = new Set(await openCompanyIds());
+  const found = await acrossCompanies("ownProjects", () =>
+    Submit.find(
+      { emailAddress: { $in: [...emailAddresses] } },
+      "tenantId emailAddress"
+    )
+      .sort({ createdAt: -1 })
+      .limit(200)
+      .lean<{ _id: unknown; tenantId?: string; emailAddress: string }[]>()
+  );
+  return found
+    .map(({ _id, tenantId, emailAddress }) => ({
+      submitId: String(_id),
+      companyId: tenantId ?? OPERATOR_ID,
+      emailAddress,
+    }))
+    .filter(({ companyId }) => companyId !== here && open.has(companyId));
+}

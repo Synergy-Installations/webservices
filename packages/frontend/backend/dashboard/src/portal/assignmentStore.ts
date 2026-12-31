@@ -29,6 +29,7 @@ import {
   periodText,
 } from "./guestRules";
 import {
+  followIntoContent,
   isAmong,
   letPeopleIn,
   type MemberChange,
@@ -96,6 +97,7 @@ export const findAssignment = (filter: Record<string, unknown>) =>
 export async function knownGuestCompanies(): Promise<string[]> {
   await dbConnect();
   const ids: unknown[] = await GuestAssignment.distinct("guestCompanyId", {
+    kind: "job",
     acceptedAt: { $ne: null },
   });
   return ids.filter((id): id is string => typeof id === "string");
@@ -111,7 +113,11 @@ export async function offerJob(
   const target = input.guestCompanyId
     ? { guestCompanyId: input.guestCompanyId }
     : { emailAddress: input.emailAddress };
-  const isOpen = { submitId, state: { $in: ["offered", "accepted"] } };
+  const isOpen = {
+    submitId,
+    kind: "job",
+    state: { $in: ["offered", "accepted"] },
+  };
   if (await GuestAssignment.exists({ ...isOpen, ...target })) {
     throw new GuestProblem("ALREADY_THERE");
   }
@@ -239,7 +245,9 @@ export async function answerOffer(
 export async function setPeople(
   filter: Record<string, unknown>,
   userIds: readonly string[],
-  actor: Actor
+  actor: Actor,
+  /** People of a customer get into the content this person is in. */
+  customerId: string | null = null
 ): Promise<{ job: StoredAssignment; refused: string[] }> {
   const wanted = await accountsOf(userIds);
   const { job, refused, changes } = await inTransaction(async (session) => {
@@ -277,6 +285,11 @@ export async function setPeople(
         session
       ))
     );
+    if (job.kind === "customer" && customerId) {
+      changes.push(
+        ...(await followIntoContent(submit._id, customerId, stays, session))
+      );
+    }
     const now = new Date();
     const people = stays.map(({ userId }) => ({
       userId: new Types.ObjectId(userId),
@@ -439,14 +452,17 @@ export async function invitedByName(
   }
 }
 
-/** Does this person work in the project for a guest company right now? */
-export async function isGuestWorker(
+/** As what does this person take part for their company right now, if so? */
+export async function takesPartAs(
   submitId: string,
   dbUserId: string
-): Promise<boolean> {
-  return !!(await GuestAssignment.exists({
-    submitId,
-    state: "accepted",
-    "people.userId": new Types.ObjectId(dbUserId),
-  }));
+): Promise<Pick<StoredAssignment, "kind" | "emailAddress"> | null> {
+  return GuestAssignment.findOne(
+    {
+      submitId,
+      state: "accepted",
+      "people.userId": new Types.ObjectId(dbUserId),
+    },
+    "kind emailAddress"
+  ).lean<Pick<StoredAssignment, "kind" | "emailAddress">>();
 }

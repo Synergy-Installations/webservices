@@ -184,6 +184,7 @@ describe("routes", () => {
         "PUT dashboard/subscription/invoice-data",
         // Working for others costs nothing, and access can always be ended.
         "DELETE dashboard/crew/qualifications/[qualificationId]",
+        "DELETE dashboard/customer-projects/[projectId]",
         "PATCH dashboard/jobs/[jobId]",
         "PATCH dashboard/submits/[id]/guests/[guestId]",
         "POST dashboard/crew/qualifications",
@@ -227,16 +228,19 @@ describe("somebody from SYNERGIE who was let in for help", () => {
   it("never changes who belongs to a company and where it is", () => {
     expect(routesWith(({ args }) => args.includes("ownOnly"))).toEqual(
       [
+        "DELETE dashboard/customer-projects/[projectId]",
         "DELETE dashboard/settings/address/domains/[id]",
         "DELETE dashboard/settings/people/[id]",
         "DELETE dashboard/settings/support",
         "PATCH dashboard/admin/users/[id]",
         "PATCH dashboard/jobs/[jobId]",
+        "POST dashboard/customer-projects",
         "POST dashboard/settings/address/domains",
         "POST dashboard/settings/address/domains/[id]/check",
         "POST dashboard/settings/people",
         "POST dashboard/settings/people/[id]/invite",
         "POST dashboard/settings/support",
+        "PUT dashboard/customer-projects/[projectId]",
         "PUT dashboard/settings/address",
         "PUT dashboard/settings/address/domains/[id]",
         "PUT dashboard/jobs/[jobId]/people",

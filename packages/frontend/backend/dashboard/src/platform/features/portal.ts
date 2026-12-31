@@ -80,6 +80,72 @@ export const PORTAL_FEATURES = defineFeatures({
       },
     },
   },
+  customerView: {
+    name: "Startseite für Kunden",
+    description:
+      "Kunden sehen in ihrem Projekt zuerst, wo es steht, was als Nächstes kommt und was sie tun sollen.",
+    startsOn: false,
+    knownTo: "everyone",
+    effects: ["customers"],
+    fields: {
+      showState: {
+        type: "yesNo",
+        label: "Wo das Projekt steht",
+        standard: true,
+      },
+      showNext: {
+        type: "yesNo",
+        label: "Was als Nächstes kommt",
+        standard: true,
+      },
+      showNeeds: {
+        type: "yesNo",
+        label: "Was der Kunde tun soll",
+        help: "Zum Beispiel ein Angebot beantworten oder eine Nachricht lesen.",
+        standard: true,
+      },
+      showAppointment: {
+        type: "yesNo",
+        label: "Nächster Termin",
+        standard: true,
+      },
+      showContact: {
+        type: "yesNo",
+        label: "Ansprechperson",
+        standard: true,
+      },
+      showDocuments: {
+        type: "yesNo",
+        label: "Unterlagen",
+        standard: true,
+      },
+      showMessages: {
+        type: "yesNo",
+        label: "Nachrichten",
+        standard: true,
+      },
+    },
+  },
+  businessCustomers: {
+    name: "Projekte bei anderen Firmen",
+    description:
+      "Für Bauträger und Hausverwaltungen: alle Projekte, in denen Ihre Firma der Kunde ist, an einem Ort. Eigene Leute dürfen mitlesen und freigeben.",
+    startsOn: false,
+    requires: "companies",
+    knownTo: "everyone",
+    effects: ["customers"],
+    fields: {
+      twoFromEuros: {
+        type: "number",
+        label: "Zwei Personen geben frei ab",
+        help: "Gilt für Angebote (brutto). 0 heißt: eine Person genügt. Zusatzleistungen haben hier keinen Betrag, für sie braucht es dann immer zwei.",
+        unit: "€",
+        min: 0,
+        max: 10_000_000,
+        standard: 0,
+      },
+    },
+  },
   settlements: {
     name: "Abrechnung mit Subfirmen",
     description:

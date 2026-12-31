@@ -23,7 +23,11 @@ vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
 );
 vi.mock(
   "@com.synergy/frontend-backend-dashboard/portal/assignmentStore",
-  () => ({ isGuestWorker: async () => false })
+  () => ({ takesPartAs: async () => null })
+);
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/portal/customerCompany",
+  () => ({ settleCustomerCompany: async () => {} })
 );
 vi.mock("@clerk/nextjs/server", () => ({
   getAuth: () => ({ userId: "user_1" }),

@@ -30,6 +30,7 @@ const ACROSS = [
   [`${API}/_company.ts`, "projectCompany"],
   // Own lists also show projects in which the person takes part elsewhere.
   [`${API}/_ownProjects.ts`, "ownProjects"],
+  [`${API}/_ownProjects.ts`, "ownProjects"],
   // A new account takes over the entries made for its confirmed address.
   [`${API}/_memberAccounts.ts`, "accountLink"],
   // An account was deleted.
@@ -84,6 +85,11 @@ const ENTERS = [
   `${API}/guest-companies/[companyId]/availability/route.ts`,
   `${SRC}/portal/guestJobs.ts`,
   `${SRC}/portal/guestMails.ts`,
+  // The same for the company that is the customer: a stored link, or the
+  // confirmed address of the person who asks.
+  `${API}/customer-projects/_customerProjects.ts`,
+  `${API}/customer-projects/route.ts`,
+  `${SRC}/portal/customerCompany.ts`,
   `${SRC}/portal/guestViews.ts`,
   `${SRC}/scheduling/externalCalendar.ts`,
   `${SRC}/trigger/extract.ts`,

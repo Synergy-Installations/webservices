@@ -10,6 +10,9 @@ import {
 } from "lucide-react";
 import { useGetSubmitMembersQuery } from "@com.synergy/frontend-backend-dashboard/membersApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { useState } from "react";
+import { ActionButton } from "../../offers/fields";
+import { CustomerStart } from "../../portal/customer/CustomerStart";
 import { Card } from "../../shared/page/Card";
 import { focusRing, linkClasses } from "../../shared/page/classes";
 import { DetailList } from "../../shared/page/DetailList";
@@ -51,6 +54,7 @@ export const SubmitOverview = ({
     role,
   } = useSubmitPage(id);
   const { isOn } = useFeatures();
+  const [isPreview, setIsPreview] = useState(false);
   const { data: members } = useGetSubmitMembersQuery(id);
 
   const answer = (uid: string) => getSubmitFormInputValueByUid(submit, uid);
@@ -58,6 +62,24 @@ export const SubmitOverview = ({
     (step) => String(step._id) === progress.currentStepId
   );
   const facts = keyFacts(submit);
+
+  if (isOn("customerView") && !isProgressLoading && submit) {
+    if (isCustomer || isPreview) {
+      return (
+        <SubmitPage submitId={id}>
+          {isPreview && (
+            <div className="mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-between gap-2 text-sm text-gray-900">
+              So sieht es der Kunde.
+              <ActionButton onClick={() => setIsPreview(false)}>
+                Zurück zur Übersicht
+              </ActionButton>
+            </div>
+          )}
+          <CustomerStart submitId={id} />
+        </SubmitPage>
+      );
+    }
+  }
 
   return (
     <SubmitPage submitId={id}>
@@ -104,6 +126,14 @@ export const SubmitOverview = ({
             </Card>
           </div>
           <div className="contents lg:flex lg:flex-col lg:gap-4">
+            {role === "office" && isOn("customerView") && (
+              <ActionButton
+                className="order-last lg:order-first"
+                onClick={() => setIsPreview(true)}
+              >
+                Ansicht des Kunden
+              </ActionButton>
+            )}
             <ContactCard
               customer={{
                 name: answer("submit-form-name"),

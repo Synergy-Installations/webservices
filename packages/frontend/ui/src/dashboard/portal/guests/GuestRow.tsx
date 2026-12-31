@@ -38,6 +38,7 @@ export const GuestRow = ({
   const name = job.company?.name ?? job.emailAddress;
   const { text: state, tone } = assignmentLabel(job, "owner");
   const isOpen = job.state === "offered" || job.state === "accepted";
+  const isCustomer = job.kind === "customer";
 
   const run = async (
     change: { action: "end" } | { action: "answer"; text: string }
@@ -63,13 +64,30 @@ export const GuestRow = ({
         <h3 className="min-w-0 break-words font-semibold text-gray-900">
           {name}
         </h3>
-        <StatusBadge tone={tone}>{state}</StatusBadge>
+        <StatusBadge tone={tone}>
+          {isCustomer && isOpen ? "Ist der Kunde" : state}
+        </StatusBadge>
       </div>
-      <p className="mt-1 break-words text-sm text-gray-900">{job.scope}</p>
-      <p className="mt-1 text-sm text-gray-600">
-        {periodText(job)} · {ASSIGNMENT_LEVELS[job.level].name}
-        {job.amountCents !== null && ` · ${formatCents(job.amountCents)} netto`}
-      </p>
+      {isCustomer && (
+        <p className="mt-1 text-sm text-gray-600">
+          {[
+            job.projectNumber && `Projektnummer ${job.projectNumber}`,
+            job.costCentre && `Kostenstelle ${job.costCentre}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
+      {!isCustomer && (
+        <p className="mt-1 break-words text-sm text-gray-900">{job.scope}</p>
+      )}
+      {!isCustomer && (
+        <p className="mt-1 text-sm text-gray-600">
+          {periodText(job)} · {ASSIGNMENT_LEVELS[job.level].name}
+          {job.amountCents !== null &&
+            ` · ${formatCents(job.amountCents)} netto`}
+        </p>
+      )}
       {job.people.length > 0 && (
         <p className="mt-1 text-sm text-gray-600">
           {job.state === "accepted" ? "Dabei: " : "Waren dabei: "}
@@ -122,7 +140,9 @@ export const GuestRow = ({
           ) : (
             <ActionButton onClick={() => setIsEnding(true)}>
               {job.state === "accepted"
-                ? "Auftrag beenden"
+                ? isCustomer
+                  ? "Zugang der Firma beenden"
+                  : "Auftrag beenden"
                 : "Angebot zurückziehen"}
             </ActionButton>
           )}

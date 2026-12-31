@@ -33,6 +33,7 @@ async function lookUp<T>(
 
 /** Of this company, or offered to one of these addresses and not taken up. */
 const isOurs = (emailAddresses: readonly string[]) => ({
+  kind: "job",
   $or: [
     { guestCompanyId: currentCompanyId() },
     ...(emailAddresses.length ? [offeredTo(emailAddresses)] : []),
@@ -61,6 +62,7 @@ export async function jobsOfCompany(
 }
 
 const offeredTo = (emailAddresses: readonly string[]) => ({
+  kind: "job",
   guestCompanyId: null,
   state: "offered",
   emailAddress: {
@@ -96,6 +98,25 @@ export async function findJob(
   if (isHidden() || !isDocumentId(jobId)) return null;
   return lookUp({ _id: jobId, ...isOurs(emailAddresses) }, async (filter) =>
     GuestAssignment.findOne(filter).lean<StoredAssignment>()
+  );
+}
+
+/** Projects in which this company is the customer, the newest first. */
+export async function projectsAsCustomer(
+  jobId?: string
+): Promise<StoredAssignment[]> {
+  if (isHidden() || (jobId && !isDocumentId(jobId))) return [];
+  return lookUp(
+    {
+      kind: "customer",
+      state: "accepted",
+      guestCompanyId: currentCompanyId(),
+      ...(jobId ? { _id: jobId } : {}),
+    },
+    (filter) =>
+      GuestAssignment.find(filter)
+        .sort({ acceptedAt: -1 })
+        .lean<StoredAssignment[]>()
   );
 }
 

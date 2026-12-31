@@ -29,6 +29,7 @@ export async function endOverdueJobs(
   const { endAfterDays } = await featureConfig("guestCompanies");
   if (!endAfterDays) return 0;
   const jobs = await GuestAssignment.find({
+    kind: "job",
     state: { $in: ["offered", "accepted"] },
     to: { $lt: nextDay(todayInVienna(now), -endAfterDays) },
   }).lean<StoredAssignment[]>();

@@ -220,6 +220,8 @@ export const GUEST_REFUSALS = {
     "Mit dieser Firma haben Sie noch nicht gearbeitet. Bitte die E-Mail-Adresse eintragen.",
   AWAITS_RELEASE:
     "Ihre Firma wird gerade noch freigegeben. Danach können Sie Aufträge annehmen.",
+  OWNER_CLOSED: "Bei dieser Firma kann gerade nichts geändert werden.",
+  HAS_CUSTOMER: "Dieses Projekt gehört schon zu einer Firma.",
   TOO_MANY_NOTES:
     "Hier stehen schon sehr viele Nachrichten. Bitte rufen Sie einander an.",
 } as const;

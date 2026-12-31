@@ -24,6 +24,7 @@ import {
   badRequest,
   failed,
   forbidden,
+  guestPart,
   notFound,
   openSubmitForWrite,
   readJsonBody,
@@ -43,6 +44,11 @@ import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/com
 import { leaveSubmitContent } from "../../_memberAccounts";
 import { companyOfProjectPage } from "../../_ownProjects";
 import { projectRoute } from "../../_company";
+import { findCustomerId } from "../../_memberAccounts";
+import {
+  keepUpWithCustomer,
+  settleCustomerCompany,
+} from "@com.synergy/frontend-backend-dashboard/portal/customerCompany";
 import {
   settleGuests,
   withoutFormerGuests,
@@ -97,11 +103,25 @@ async function handleGet(
       );
     }
 
-    const [data, company] = await Promise.all([
+    const [data, company, part] = await Promise.all([
       withCurrentStep(submit),
       companyOfProjectPage(ctx.company),
+      guestPart(ctx, id, submit),
     ]);
-    return NextResponse.json({ success: true, data: { ...data, company } });
+    if (part === "customer") {
+      await findCustomerId(submit.emailAddress)
+        .then((customerId) => keepUpWithCustomer(id, customerId, ctx))
+        // The page itself is there without it.
+        .catch((error) => console.error("KEEP_UP_FAILED", id, error));
+    }
+    return NextResponse.json({
+      success: true,
+      data: {
+        ...data,
+        company,
+        ...(part === "customer" ? { isForCustomer: true } : {}),
+      },
+    });
   } catch (error) {
     console.error("Error fetching submit:", error);
     return new Response(JSON.stringify({ success: false, error: error }), {
@@ -217,6 +237,13 @@ async function handlePut(
       if (!before) return notFound();
       if (Array.isArray(update.members)) {
         await settleGuests(gate.submitId, gate.ctx);
+      }
+      if ("emailAddress" in update) {
+        await settleCustomerCompany(
+          gate.submitId,
+          update.emailAddress as string | null,
+          gate.ctx
+        );
       }
       await emitStepChange(
         gate.submitId,

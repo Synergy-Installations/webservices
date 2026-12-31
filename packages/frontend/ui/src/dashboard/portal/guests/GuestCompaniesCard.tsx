@@ -21,7 +21,15 @@ export const GuestCompaniesCard = ({ submitId }: { submitId: string }) => {
   if (!isActive && !jobs.length) return null;
 
   return (
-    <Card title="Subfirmen" icon={Handshake} className="mt-4">
+    <Card
+      title={
+        jobs.some(({ kind }) => kind === "customer")
+          ? "Andere Firmen"
+          : "Subfirmen"
+      }
+      icon={Handshake}
+      className="mt-4"
+    >
       {!query.data ? (
         <QueryState
           query={query}

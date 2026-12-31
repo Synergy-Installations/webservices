@@ -26,12 +26,14 @@ export function useSubmitPage(submitId: string) {
   // e-mail address the Anfrage came from.
   const customerEmail = String(submit?.emailAddress ?? "").toLowerCase();
   const isCustomer =
-    !!customerEmail &&
-    !!user?.emailAddresses?.some(
-      (email) =>
-        email.verification?.status === "verified" &&
-        email.emailAddress.toLowerCase() === customerEmail
-    );
+    // For the company that is the customer (portal/customerCompany.ts).
+    !!submit?.isForCustomer ||
+    (!!customerEmail &&
+      !!user?.emailAddresses?.some(
+        (email) =>
+          email.verification?.status === "verified" &&
+          email.emailAddress.toLowerCase() === customerEmail
+      ));
 
   // Same rule as canReadAllSubmitContent(…, "steps") on the server.
   const seesAllSteps = access.hasRight("all:*", "all:submits", "all:steps");

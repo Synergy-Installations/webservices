@@ -16,9 +16,8 @@ export const FeatureSettings = () => {
   return (
     <>
       <p className="mb-4 max-w-prose text-sm text-gray-600">
-        Hier schalten Sie Funktionen ein und aus. Beim Ausschalten geht nichts
-        verloren. Nach dem Speichern gilt es für alle, spätestens nach einer
-        halben Minute.
+        Beim Ausschalten geht nichts verloren. Nach dem Speichern gilt es für
+        alle, spätestens nach einer halben Minute.
       </p>
       <div className="flex flex-col gap-4">
         {groups.map((group) => (

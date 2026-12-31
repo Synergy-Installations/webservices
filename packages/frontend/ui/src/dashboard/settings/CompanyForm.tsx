@@ -82,8 +82,7 @@ const CompanyFields = ({ stored }: { stored: Company }) => {
   return (
     <>
       <p className="mb-4 max-w-prose text-sm text-gray-600">
-        Steht im Kopf und in der Fußzeile von Angeboten und anderen PDFs. Was
-        leer ist, erscheint dort nicht.
+        Was leer ist, erscheint dort nicht.
       </p>
       <div className="flex flex-col gap-4">
         {GROUPS.map(({ title, fields }) => (

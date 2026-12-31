@@ -119,7 +119,7 @@ Internes schreibst du deshalb nicht in die Notiz, sondern in einen Schritt, den 
 
 ## 9. Einstellungen
 
-Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche links oben, dann ganz unten. Das sehen nur Administratoren.
+Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche links oben, dann ganz unten. Das sehen nur Administratoren. Links wählst du den Bereich, am Handy oben bei „Bereich“.
 
 - **„Funktionen“:** Hier schaltest du ein und aus, was das Dashboard und die Website können, zum Beispiel ob Kunden ihren Termin selbst buchen. Danach auf „Speichern“. Beim Ausschalten geht nichts verloren. Steht „Noch in Arbeit“ dabei, lass es bitte ausgeschaltet.
 - **„Montagekalender“:** Arbeitstage, Dauer je Anlagengröße, Zuschläge nach Aufwand, Vorlauf und Betriebsurlaub. Bestehende Termine ändern sich dadurch nicht.

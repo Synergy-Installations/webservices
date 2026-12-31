@@ -137,8 +137,8 @@ const RulesForm = ({
   return (
     <>
       <p className="mb-4 max-w-prose text-sm text-gray-600">
-        Danach schlägt der Montagekalender Termine vor. Bestehende Termine
-        ändern sich dadurch nicht, die neuen Regeln gelten für neue Buchungen.
+        Bestehende Termine ändern sich dadurch nicht, die neuen Regeln gelten
+        für neue Buchungen.
       </p>
       <div className="flex flex-col gap-4">
         <Card title="Arbeitstage">

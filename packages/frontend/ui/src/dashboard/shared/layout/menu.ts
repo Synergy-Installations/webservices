@@ -6,6 +6,7 @@
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import {
   BarChart3,
+  Building2,
   CalendarDays,
   HandCoins,
   Handshake,
@@ -18,21 +19,13 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import { OPERATOR_SECTIONS } from "../../operator/sections";
+import { SETTINGS_SECTIONS } from "../../settings/sections";
+import { type Section, visibleSections } from "../sections/section";
+import type { Viewer } from "../viewer";
 
 /** /dashboard with the form „Neue Anfrage“ open. */
 export const NEW_SUBMIT_HREF = "/dashboard?neu=1";
-
-export interface MenuViewer {
-  isAdmin: boolean;
-  isMontageAdmin: boolean;
-  canViewMontageCalendar: boolean;
-  canSeePrices: boolean;
-  canManageOffers: boolean;
-  /** Belongs to the office. */
-  canSearchUsers: boolean;
-  /** Logged in, but not part of a Montageteam. */
-  canSignUpTeam: boolean;
-}
 
 export interface MenuEntry {
   key: string;
@@ -41,7 +34,9 @@ export interface MenuEntry {
   icon: LucideIcon;
   /** Only while this function is switched on. */
   feature?: FeatureKey;
-  allowed: (viewer: MenuViewer) => boolean;
+  allowed?: (viewer: Viewer) => boolean;
+  /** A page of sections: there while the person has one of them. */
+  sections?: readonly Section[];
 }
 
 /** What people open every day. */
@@ -51,7 +46,6 @@ const MAIN: readonly MenuEntry[] = [
     label: "Alle Anfragen",
     href: "/dashboard",
     icon: LayoutGrid,
-    allowed: () => true,
   },
   {
     key: "offers",
@@ -130,7 +124,14 @@ const OFFICE: readonly MenuEntry[] = [
     label: "Einstellungen",
     href: "/dashboard/einstellungen",
     icon: Settings,
-    allowed: (viewer) => viewer.isAdmin,
+    sections: SETTINGS_SECTIONS,
+  },
+  {
+    key: "operator",
+    label: "Betreiber",
+    href: "/dashboard/betreiber",
+    icon: Building2,
+    sections: OPERATOR_SECTIONS,
   },
 ];
 
@@ -141,11 +142,13 @@ export interface DashboardMenu {
 }
 
 export function dashboardMenu(
-  viewer: MenuViewer,
+  viewer: Viewer,
   isOn: (feature: FeatureKey) => boolean
 ): DashboardMenu {
-  const visible = ({ feature, allowed }: MenuEntry) =>
-    allowed(viewer) && (!feature || isOn(feature));
+  const visible = ({ feature, allowed, sections }: MenuEntry) =>
+    (!allowed || allowed(viewer)) &&
+    (!feature || isOn(feature)) &&
+    (!sections || visibleSections(sections, viewer, isOn).length > 0);
   const main = MAIN.filter(visible);
   const office = OFFICE.filter(visible);
   return office.length === 1

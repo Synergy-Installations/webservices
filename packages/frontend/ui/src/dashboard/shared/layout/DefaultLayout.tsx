@@ -16,6 +16,9 @@ import {
 import { CompanySwitcher } from "../../companies/CompanySwitcher";
 import { MenuBar, MenuList } from "./MainMenu";
 import { buttonClasses } from "../page/classes";
+import { PERSONAL_SECTIONS } from "../../personal/sections";
+import { visibleSections } from "../sections/section";
+import { useViewer } from "../viewer";
 import { NEW_SUBMIT_HREF } from "./menu";
 
 const UserButton = dynamic(
@@ -40,6 +43,9 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
     ? NEW_SUBMIT_HREF
     : "/contact-us-funnel";
   const { isOn } = useFeatures();
+  const { viewer } = useViewer();
+  const hasOwnSettings =
+    visibleSections(PERSONAL_SECTIONS, viewer, isOn).length > 0;
   const hasLostCompany = useLostCompany();
 
   const mobileNavTrigger = useRef<HTMLButtonElement>(null);
@@ -255,6 +261,18 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                           role="menuitem"
                         >
                           Preise im PV-Konfigurator
+                        </Link>
+                      </li>
+                    )}
+                    {hasOwnSettings && (
+                      <li>
+                        <Link
+                          href="/dashboard/ich"
+                          onClick={() => setUserNavOpen(false)}
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
+                          role="menuitem"
+                        >
+                          Persönliche Einstellungen
                         </Link>
                       </li>
                     )}

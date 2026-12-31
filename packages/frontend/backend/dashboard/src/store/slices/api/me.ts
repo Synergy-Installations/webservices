@@ -135,6 +135,8 @@ export function useAccess() {
     refetch,
     role: me?.role ?? "customer",
     isAdmin: !!me?.isAdmin,
+    /** Works in the area of the operator, see `isOperatorAdmin`. */
+    isOperator: !!ctx?.isOperator,
     isMontageAdmin: !!me?.isMontageAdmin,
     isMonteur: me?.role === "monteur",
     canViewMontageCalendar: me?.role === "admin" || me?.role === "monteur",

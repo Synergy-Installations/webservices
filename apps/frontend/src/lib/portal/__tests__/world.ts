@@ -162,6 +162,10 @@ export async function openWorld(): Promise<void> {
     await import("@com.synergy/frontend-backend-dashboard/platform/companies");
   features =
     await import("@com.synergy/frontend-backend-dashboard/platform/featureStore");
+  // Sums are beyond the database in memory: only counts of the operator.
+  for (const model of models) {
+    vi.spyOn(model, "aggregate").mockResolvedValue([] as never);
+  }
   // Several models share the collection „settings“; the last one gives the
   // name under which all of them are kept.
   db = useMemoryDb(
@@ -326,6 +330,8 @@ export interface Ask {
   company?: string;
   body?: unknown;
   headers?: Record<string, string>;
+  /** Below `dashboard/`, where the route looks at the address itself. */
+  path?: string;
 }
 
 export const request = (
@@ -352,7 +358,8 @@ export async function call(
   ask: Ask = {}
 ): Promise<{ status: number; body: any }> {
   const method = ask.method ?? (ask.body === undefined ? "GET" : "POST");
-  const response = await (route[method] as Method)(request("x", ask), {
+  const path = ask.path ?? (params.id ? `submits/${params.id}/steps/x` : "x");
+  const response = await (route[method] as Method)(request(path, ask), {
     params: { locale: "at-AT", ...params },
   });
   const text = await response.text();

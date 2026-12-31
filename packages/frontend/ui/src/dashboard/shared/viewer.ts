@@ -16,6 +16,8 @@ export interface Viewer {
   canSearchUsers: boolean;
   /** Logged in, but neither office nor Monteur. */
   canSignUpTeam: boolean;
+  /** Belongs to no company so far. */
+  isWithoutCompany: boolean;
 }
 
 export function useViewer(): { viewer: Viewer; isLoading: boolean } {
@@ -24,6 +26,7 @@ export function useViewer(): { viewer: Viewer; isLoading: boolean } {
     viewer: {
       ...access,
       canSignUpTeam: !!access.me && access.role === "customer",
+      isWithoutCompany: !!access.me && !access.me.companies.length,
     },
     isLoading: access.isLoading,
   };

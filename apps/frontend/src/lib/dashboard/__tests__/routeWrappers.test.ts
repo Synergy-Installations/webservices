@@ -187,8 +187,11 @@ describe("routes", () => {
     expect(routesWith(({ args }) => args.includes("always"))).toEqual([
       // Not letting SYNERGIE in any longer.
       "DELETE dashboard/settings/support",
+      // A company of one's own, whatever became of this one.
+      "GET dashboard/company-sign-up",
       // Who am I, and where can I go?
       "GET dashboard/me",
+      "POST dashboard/company-sign-up",
     ]);
     // What an admin takes along at the end: only reading.
     const atTheEnd = routesWith(({ args }) => args.includes("inClosed"));

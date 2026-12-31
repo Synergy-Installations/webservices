@@ -73,6 +73,9 @@ const ENTERS = [
   `${SRC}/platform/companyContext.ts`,
   `${SRC}/platform/eachCompany.ts`,
   `${SRC}/platform/featureStore.ts`,
+  // Somebody sets up a company: into the new one, and the notice to and from
+  // the operator.
+  `${SRC}/portal/signUp.ts`,
   `${SRC}/scheduling/externalCalendar.ts`,
   `${SRC}/trigger/extract.ts`,
   "scripts/assign-default-submit-members.ts",

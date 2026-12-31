@@ -7,7 +7,7 @@ import Asset from "../db/models/asset";
 import Message from "../db/models/message";
 import ProjectClosing from "../db/models/projectClosing";
 import Step from "../db/models/step";
-import Submit from "../db/models/submit";
+import Submit, { NOT_SAMPLE } from "../db/models/submit";
 import { listMembers } from "../platform/companyMembers";
 import { featureConfig } from "../platform/featureStore";
 import { todayInVienna } from "../platform/inputs";
@@ -53,7 +53,7 @@ export function noteUpload(size: number): void {
 /** Closed projects stay for ever and take no room. */
 async function openProjects(): Promise<number> {
   const [all, closed] = await Promise.all([
-    Submit.countDocuments({}),
+    Submit.countDocuments(NOT_SAMPLE),
     ProjectClosing.countDocuments({ closedAt: { $ne: null } }),
   ]);
   return Math.max(0, all - closed);

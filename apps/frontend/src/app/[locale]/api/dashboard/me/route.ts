@@ -49,6 +49,9 @@ async function handleGet(req: NextRequest) {
       ...me,
       look,
       ...(ctx.support ? { support: ctx.support } : {}),
+      ...((await findCompanyDetails(ctx.company.id))?.awaitsRelease
+        ? { awaitsRelease: true }
+        : {}),
       companies: await Promise.all(
         companies.map(async (company) => ({
           ...company,

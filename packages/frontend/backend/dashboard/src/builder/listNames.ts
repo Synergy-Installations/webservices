@@ -12,6 +12,7 @@ export const ENTRY_NAMES: Record<ListKey, Record<string, string>> = {
     calendar: "Montagekalender",
     teams: "Teams & Anträge",
     teamSignup: "Als Montageteam registrieren",
+    companySignUp: "Eigene Firma anlegen",
     partners: "Partner & Preise",
     funding: "Förderungen",
     evaluation: "Auswertung",
@@ -33,6 +34,7 @@ export const ENTRY_NAMES: Record<ListKey, Record<string, string>> = {
     people: "Personen",
   },
   home: {
+    start: "So geht’s los",
     myTasks: "Meine Aufgaben",
     unread: "Ungelesene Nachrichten",
     appointments: "Nächste Termine",

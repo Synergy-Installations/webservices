@@ -3,6 +3,7 @@ import { submitIdIn } from "../../../closing/failureKinds";
 import { noteFailure } from "../../../closing/noteFailure";
 import { companyIdentity } from "../../../platform/companyIdentity";
 import { mailLook } from "../../../companies/lookStore";
+import { areMailsOff } from "../../../platform/withoutMails";
 import type { MailContent } from "./invitationMail";
 import { withLook } from "./mailLook";
 
@@ -42,6 +43,7 @@ export async function sendDashboardMail(
   content: MailContent,
   attachments: MailAttachment[] = []
 ): Promise<void> {
+  if (areMailsOff()) return;
   try {
     const transporter = createTransport();
     const { headers, dress } = await sender();
@@ -72,6 +74,7 @@ export async function sendDashboardMailEach(
   addresses: string[],
   content: MailContent
 ): Promise<{ sent: string[]; failed: string[] }> {
+  if (areMailsOff()) return { sent: [], failed: [] };
   const transporter = createTransport();
   const { headers, dress } = await sender();
   const { html } = dress(content);

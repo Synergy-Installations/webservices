@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { STATE_NAMES } from "@com.synergy/frontend-backend-dashboard/companies/addressRules";
 import { formatUntil } from "@com.synergy/frontend-backend-dashboard/companies/supportRules";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
@@ -9,7 +9,11 @@ import {
   chosenCompany,
   rememberCompany,
 } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
-import { usePathname } from "@com.synergy/frontend-shared-internationalization/routing";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import {
+  Link,
+  usePathname,
+} from "@com.synergy/frontend-shared-internationalization/routing";
 import { useEffect, useState } from "react";
 import { focusRing } from "../shared/page/classes";
 import { CompanyMark } from "./CompanyMark";
@@ -21,6 +25,7 @@ import { openCompany } from "./openCompany";
  */
 export const CompanySwitcher = ({ className = "" }: { className?: string }) => {
   const { me } = useAccess();
+  const { isOn } = useFeatures();
   const pathname = usePathname();
   const [isBusy, setIsBusy] = useState(false);
   const mayChoose = !!me?.mayChooseCompany;
@@ -117,6 +122,17 @@ export const CompanySwitcher = ({ className = "" }: { className?: string }) => {
             </button>
           </MenuItem>
         ))}
+        {isOn("companySignUp") && (
+          <MenuItem>
+            <Link
+              href="/dashboard/firma-anlegen"
+              className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-cyan-700 data-[focus]:bg-gray-100"
+            >
+              <Plus className="h-5 w-5 shrink-0" aria-hidden="true" />
+              Eigene Firma anlegen
+            </Link>
+          </MenuItem>
+        )}
         {guestOf.length > 0 && (
           <div
             className={`px-3 py-2 text-sm text-gray-600 ${mayChoose ? "mt-1 border-t border-gray-100" : ""}`}

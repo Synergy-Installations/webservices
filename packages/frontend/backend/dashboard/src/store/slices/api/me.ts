@@ -69,6 +69,8 @@ export interface MeData {
    * many projects there are at other companies, and where to see them.
    */
   elsewhere?: { count: number; url: string };
+  /** The company signed up and waits for the operator; read-only until then. */
+  awaitsRelease?: true;
   /** May switch between them (function on, and the address does not decide). */
   mayChooseCompany: boolean;
   montageTeam: {

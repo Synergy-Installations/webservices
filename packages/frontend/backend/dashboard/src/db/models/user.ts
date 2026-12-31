@@ -29,6 +29,8 @@ export interface UserInterface extends Document<string> {
   roleId?: string | null;
   /** Montageteam the user belongs to as Monteur (set by an admin). */
   montageTeamId: mongoose.Types.ObjectId | null;
+  /** When they last set up a company of their own (portal/signUp.ts). */
+  companySignUpAt?: Date | null;
 }
 
 const UserSchema = new Schema<UserInterface>({
@@ -56,6 +58,7 @@ const UserSchema = new Schema<UserInterface>({
     required: false,
     default: null,
   },
+  companySignUpAt: { type: Date, required: false },
 });
 
 UserSchema.index({ createdUserAuthId: 1 });

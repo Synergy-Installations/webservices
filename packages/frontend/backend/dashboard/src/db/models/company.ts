@@ -48,6 +48,10 @@ export interface CompanyInterface {
   logoFile?: { type: string; bytes: Buffer } | null;
   /** When somebody of the company last worked here, to the hour. */
   lastActiveAt?: Date | null;
+  /** Set up by `createdBy` for themselves, not by the operator. */
+  signedUp?: boolean;
+  /** Signed up; read-only until the operator lets it in. */
+  awaitsRelease?: boolean;
   /** Mongo `User._id`. */
   createdBy: Types.ObjectId | null;
   createdAt: Date;
@@ -121,6 +125,8 @@ const CompanySchema = new Schema<CompanyInterface>(
       select: false,
     },
     lastActiveAt: { type: Date, default: null },
+    signedUp: { type: Boolean, required: false },
+    awaitsRelease: { type: Boolean, required: false },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
   },
   { timestamps: true }

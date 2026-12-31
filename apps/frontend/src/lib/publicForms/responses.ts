@@ -43,7 +43,7 @@ const TOO_MANY_FILES: Texts = {
 /** Without the limits of the dashboard, which has its own sentences. */
 type FormRoute = Exclude<
   RateLimitedRoute,
-  "company-invitation" | "company-domain"
+  "company-invitation" | "company-domain" | "company-sign-up"
 >;
 
 /** The forms show these sentences to the visitor. */

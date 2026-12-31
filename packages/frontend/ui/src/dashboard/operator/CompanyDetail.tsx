@@ -21,6 +21,7 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { openCompany } from "../companies/openCompany";
 import {
   ActionButton,
+  Hint,
   ProblemText,
   QueryState,
   Question,
@@ -85,6 +86,13 @@ const Company = ({ company }: { company: OpenedCompany }) => {
         </StatusBadge>
       </div>
 
+      {company.awaitsRelease && (
+        <Hint title="Wartet auf Ihre Freigabe">
+          Die Firma hat sich selbst angelegt und kann bis dahin nur lesen. Zum
+          Freigeben unten bei „Zustand ändern“ auf „{STATE_NAMES.active}“
+          stellen; die Firma bekommt dann eine E-Mail.
+        </Hint>
+      )}
       <Card title="Überblick">
         <DetailList
           rows={[

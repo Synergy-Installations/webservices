@@ -80,6 +80,15 @@ const MAIN: readonly MenuEntry[] = [
     icon: UserPlus,
     allowed: (viewer) => viewer.canSignUpTeam,
   },
+  {
+    key: "companySignUp",
+    label: "Eigene Firma anlegen",
+    href: "/dashboard/firma-anlegen",
+    icon: Building2,
+    feature: "companySignUp",
+    // Everybody else finds it where they change between companies.
+    allowed: (viewer) => viewer.isWithoutCompany,
+  },
 ];
 
 /** What the office needs now and then: together under „Verwaltung“. */

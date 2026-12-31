@@ -47,17 +47,18 @@ export const CompanyStateNotice = () => {
   const state = me?.company?.state;
   if (!state || state === "active") return null;
   // The apps may not lead to anything one can buy.
-  const mayPay = me.isAdmin && !!me.features?.subscriptions && !isApp;
+  const mayPay =
+    !me.awaitsRelease && me.isAdmin && !!me.features?.subscriptions && !isApp;
   return (
     <p
       role="status"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900"
     >
-      {
-        COMPANY_REFUSALS[
-          state === "closed" ? "COMPANY_CLOSED" : "COMPANY_READ_ONLY"
-        ]
-      }
+      {me.awaitsRelease
+        ? "Ihre Firma ist angelegt und wird gerade freigegeben. Bis dahin können Sie nur lesen."
+        : COMPANY_REFUSALS[
+            state === "closed" ? "COMPANY_CLOSED" : "COMPANY_READ_ONLY"
+          ]}
       {mayPay && (
         <>
           {" "}

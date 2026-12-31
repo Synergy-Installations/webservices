@@ -11,7 +11,22 @@ export const PORTAL_FEATURES = defineFeatures({
     knownTo: "everyone",
     operatorOnly: true,
     effects: ["customers"],
-    inProgress: true,
+    fields: {
+      maxPerPerson: {
+        type: "number",
+        label: "Eine Person darf höchstens",
+        unit: "Firmen anlegen",
+        min: 1,
+        max: 20,
+        standard: 2,
+      },
+      needsRelease: {
+        type: "yesNo",
+        label: "Neue Firmen erst freigeben",
+        help: "Bis dahin kann die Firma nur lesen. Freigeben können Sie bei „Betreiber“ unter „Firmen“.",
+        standard: false,
+      },
+    },
   },
   singleSignOn: {
     name: "Anmelden mit dem Firmenkonto",

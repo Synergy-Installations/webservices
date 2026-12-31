@@ -7,6 +7,7 @@ import { ChevronLeft, List, MapPin, MoreHorizontal, User } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { buttonClasses, focusRing } from "../shared/page/classes";
+import { SampleNote } from "../portal/SampleNote";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { addressLine } from "./detail/contactLinks";
 import { progressBadge } from "./detail/submitProgress";
@@ -204,6 +205,12 @@ export const SubmitSingle = ({
                 </Menu>
               )}
             </div>
+          </div>
+        )}
+
+        {submit?.isSample && (
+          <div className="mt-3">
+            <SampleNote submit={submit} />
           </div>
         )}
 

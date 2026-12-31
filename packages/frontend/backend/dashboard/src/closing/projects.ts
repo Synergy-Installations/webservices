@@ -9,7 +9,7 @@ import Booking from "../db/models/booking";
 import Message from "../db/models/message";
 import ProjectClosing from "../db/models/projectClosing";
 import Step from "../db/models/step";
-import Submit from "../db/models/submit";
+import Submit, { NOT_SAMPLE } from "../db/models/submit";
 import { dbConnect } from "../db/utils/mongodb";
 import type { Offer } from "../offers/offer";
 import { listOffers } from "../offers/offerStore";
@@ -62,7 +62,7 @@ export async function loadProjects(
 ): Promise<ProjectFacts[]> {
   await dbConnect();
   const submits = await Submit.find(
-    readable,
+    { $and: [readable, NOT_SAMPLE] },
     `${SUBMIT_HEADING_FIELDS} emailAddress source createdAt currentStepId`
   )
     .sort({ createdAt: -1 })

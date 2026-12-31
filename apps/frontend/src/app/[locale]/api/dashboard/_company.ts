@@ -52,6 +52,11 @@ import {
   isOperatorId,
   OPERATOR_ID,
 } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
+import {
+  mayTryInSample,
+  NOT_IN_SAMPLE,
+} from "@com.synergy/frontend-backend-dashboard/portal/sampleRules";
+import { withoutMails } from "@com.synergy/frontend-backend-dashboard/platform/withoutMails";
 import { recordChanges } from "./_audit";
 import { getCurrentUser, json, loadDbUser } from "./_auth";
 
@@ -217,11 +222,22 @@ export function projectRoute<H extends Handler>(
 ): Route<H> {
   return async (...args) => {
     const { params } = args[1] as { params: Params };
-    return runIn(await findCompanyOf(params), requestOf(args), rules, () =>
-      handler(...args)
-    );
+    const req = requestOf(args);
+    return runIn(await findCompanyOf(params), req, rules, async () => {
+      if (!(await isSampleProject(params.id))) return handler(...args);
+      return mayTryInSample(req.method, req.nextUrl.pathname)
+        ? withoutMails(() => handler(...args))
+        : json({ success: false, error: NOT_IN_SAMPLE }, 409);
+    });
   };
 }
+
+/** Asked in the company of the project; most projects are none. */
+const isSampleProject = async (submitId: unknown): Promise<boolean> =>
+  typeof submitId === "string" &&
+  isValidObjectId(submitId) &&
+  !isOperatorId(currentCompanyId()) &&
+  !!(await Submit.exists({ _id: submitId, isSample: true }));
 
 /**
  * Only whose project it is, nothing about it. An unknown id counts as one of

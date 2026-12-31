@@ -14,6 +14,7 @@ const CUSTOMER: Viewer = {
   canManageOffers: false,
   canSearchUsers: false,
   canSignUpTeam: true,
+  isWithoutCompany: true,
 };
 const OPERATOR: Viewer = { ...CUSTOMER, isAdmin: true, isMontageAdmin: true };
 const COMPANY: Viewer = { ...OPERATOR, isOperator: false };

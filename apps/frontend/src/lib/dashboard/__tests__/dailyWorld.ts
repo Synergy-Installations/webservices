@@ -3,7 +3,7 @@ import mongoose, { Types } from "mongoose";
 import { vi } from "vitest";
 import {
   type MemoryDb,
-  useMemoryDb,
+  useMemoryDb as memoryDbFor,
 } from "../../../../../../packages/frontend/backend/dashboard/src/calendar/__tests__/memoryDb";
 
 /**
@@ -397,5 +397,5 @@ export async function createWorld(): Promise<World> {
     import("@com.synergy/frontend-backend-dashboard/builder/setupStore"),
     import("@com.synergy/frontend-backend-dashboard/platform/companies"),
   ]);
-  return new World(useMemoryDb(models), context, features, setups, companies);
+  return new World(memoryDbFor(models), context, features, setups, companies);
 }

@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
+import { AUDIT_ENTITY_TYPES } from "@com.synergy/frontend-backend-dashboard/audit";
 import {
   auditEntryHref,
   AuditEntryView,
   AuditRefs,
   describeChange,
   describeEntry,
+  entityChoices,
   formatAuditDate,
   formatAuditValue,
   personName,
@@ -230,6 +232,20 @@ describe("changes with their own name", () => {
         refs
       )
     ).toBe("Einstellungen „Montagekalender“ geändert");
+  });
+});
+
+describe("entityChoices", () => {
+  const values = (isOn: () => boolean) =>
+    entityChoices(isOn).map(([value]) => value);
+
+  it("has a name for every kind of entry", () => {
+    expect(values(() => true).sort()).toEqual([...AUDIT_ENTITY_TYPES].sort());
+  });
+
+  it("leaves out what belongs to functions that are off", () => {
+    expect(values(() => false)).toContain("submit");
+    expect(values(() => false)).not.toContain("role");
   });
 });
 

@@ -57,6 +57,7 @@ export const regeln: Section = {
 - Scheitert einer, merkt die Person nichts davon; es steht im Fehlerbericht.
 - Ein Ereignis enthält nur Kennungen. Den Rest liest der Empfänger selbst.
 - Ein neues Ereignis: in `eventNames.ts` eintragen, nach dem Speichern `await emitEvent("name", { submitId, byUserId, … })` aufrufen, die Stelle in `events.test.ts` ergänzen. Nie innerhalb einer Transaktion.
+- Rechnungen an andere Firmen (`Invoice.isForJob`) lösen keine Ereignisse aus: Ihr `submitId` ist ein Auftrag, kein Projekt der eigenen Firma.
 - `invoicePaid` ist angelegt, wird aber noch nirgends ausgelöst.
 
 ## Grenzen

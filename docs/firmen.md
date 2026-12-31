@@ -64,18 +64,19 @@ Seiten, die beim Laden aus der Datenbank lesen, nehmen `publicPage` (`apps/front
 
 Nur mit einem dieser Gründe und nur an den Stellen, die `apps/frontend/src/lib/__tests__/companyFrame.test.ts` auflistet:
 
-| Grund            | Wofür                                                             | Schreibt |
-| ---------------- | ----------------------------------------------------------------- | -------- |
-| `projectCompany` | Zu welcher Firma gehört das Projekt der Adresse?                  | nein     |
-| `ownProjects`    | In welchen Firmen nimmt die Person an einem Projekt teil?         | nein     |
-| `memberships`    | Zu welchen Firmen gehört die Person?                              | nein     |
-| `peopleOfOthers` | Wer hat nur mit anderen Firmen zu tun (zum Weglassen)?            | nein     |
-| `calendarFeed`   | Zu welchem Team gehört die geheime Kalender-Adresse?              | nein     |
-| `supportAccess`  | Welche Firmen lassen den Betreiber gerade für Hilfe hinein?       | nein     |
-| `companyNumbers` | Zahlen für die Liste des Betreibers, nie Inhalte                  | nein     |
-| `accountLink`    | Ein neues Konto übernimmt die Einträge seiner bestätigten Adresse | ja       |
-| `accountDeleted` | Ein gelöschtes Konto verliert seine Zugehörigkeiten               | ja       |
-| `subscriptions`  | Was haben und zahlen die Firmen (für den Betreiber)?              | nein     |
+| Grund              | Wofür                                                             | Schreibt |
+| ------------------ | ----------------------------------------------------------------- | -------- |
+| `projectCompany`   | Zu welcher Firma gehört das Projekt der Adresse?                  | nein     |
+| `ownProjects`      | In welchen Firmen nimmt die Person an einem Projekt teil?         | nein     |
+| `memberships`      | Zu welchen Firmen gehört die Person?                              | nein     |
+| `peopleOfOthers`   | Wer hat nur mit anderen Firmen zu tun (zum Weglassen)?            | nein     |
+| `calendarFeed`     | Zu welchem Team gehört die geheime Kalender-Adresse?              | nein     |
+| `supportAccess`    | Welche Firmen lassen den Betreiber gerade für Hilfe hinein?       | nein     |
+| `companyNumbers`   | Zahlen für die Liste des Betreibers, nie Inhalte                  | nein     |
+| `accountLink`      | Ein neues Konto übernimmt die Einträge seiner bestätigten Adresse | ja       |
+| `accountDeleted`   | Ein gelöschtes Konto verliert seine Zugehörigkeiten               | ja       |
+| `subscriptions`    | Was haben und zahlen die Firmen (für den Betreiber)?              | nein     |
+| `guestAssignments` | Welche Aufträge haben andere Firmen dieser gegeben?               | nein     |
 
 **Mitarbeiter ohne Team.** Kleine Firmen haben oft keine Montageteams. Wer zu einer Firma gehört und kein Team hat, gilt dort als Monteur (`AccessContext.worksHere`): Er sieht nur Projekte, zu denen er eingeladen ist, dort aber Schritte, Material und Unterlagen für die Baustelle, nie Preise. Beim Betreiber bleibt es dabei, dass ein Monteur ein Team hat.
 
@@ -108,6 +109,8 @@ Alle sind am Anfang aus und gehören zur Plattform (`operatorOnly`): Der Betreib
 | `companyDashboardDomains` | das Dashboard auch unter einer eigenen Domain                         | Clerk mit Satelliten-Domains                       |
 | `supportAccess`           | „Zugang für Hilfe“                                                    | nichts                                             |
 
+Diese schaltet jede Firma selbst, am Anfang sind auch sie aus: `guestCompanies`, `settlements`, `customerView`, `businessCustomers`, `personalProfile`, `personalCalendar`, `singleSignOn`. `companySignUp` gehört dem Betreiber.
+
 ## Firmen verwalten (Betreiber)
 
 Seite `/dashboard/betreiber/firmen`, Routen `API/operator/companies`, Zahlen aus `B/companies/forOperator.ts`.
@@ -124,6 +127,39 @@ Seite `/dashboard/betreiber/firmen`, Routen `API/operator/companies`, Zahlen aus
 ## Personen
 
 Einstellungen → „Personen“ (`API/settings/people`), für jede Firma gleich: einladen, Vorlage oder einzelne Rechte, Montageteam, entfernen. Ein Admin bleibt immer übrig (`hasOtherAdmin`). Wer entfernt wird, verliert mit der nächsten Anfrage jeden Zugriff in dieser Firma; seine anderen Firmen bleiben.
+
+Einladen allein öffnet noch nichts, wenn die Firma „Nur noch mit dem Firmenkonto“ eingestellt hat (`docs/anmeldung.md`).
+
+## Selbst anlegen (`companySignUp`)
+
+Wer ein Konto hat, legt unter `/dashboard/firma-anlegen` seine Firma an und ist dort Admin (`B/portal/signUp.ts`, `API/company-sign-up`). Am Schalter stehen, wie viele eine Person anlegen darf und ob der Betreiber jede freigibt; bis dahin ist sie nur zum Lesen (`awaitsRelease`). Die Firma beginnt wie eine vom Betreiber angelegte, dazu mit einem Beispielprojekt, das keine E-Mails verschickt und sich löschen lässt (`isSample`). Die Kachel „So geht’s los“ zeigt die ersten Schritte.
+
+## Eine Firma im Projekt einer anderen (`guestCompanies`)
+
+Die Auftraggeberin bietet einer Firma in einem Projekt einen Auftrag an. Gespeichert ist er bei ihr (`GuestAssignment`, `kind: "job"`), Regeln in `B/portal/guestRules.ts`, Ablauf in `assignmentStore.ts` und `guestJobs.ts`.
+
+- **Zugang** entsteht erst, wenn die andere Firma annimmt. Sie teilt dann ihre eigenen Leute ein; jede Person wird Teilnehmer genau dieses Projekts mit den vereinbarten Rechten. Nie sieht jemand mehr, als im Auftrag steht.
+- **Ende:** von jeder der beiden Seiten. Verlässt jemand seine Firma, endet der Zugang dieser Person. Rechte, Schritte, Ordner und Gespräche sind im selben Moment weg.
+- **Preise** der Auftraggeberin gehen nie hinaus. Den vereinbarten Betrag sehen bei ihr nur Leute mit dem Recht auf Preise, drüben nur die Admins.
+- Route für die beauftragte Firma: `openGuestSide(req)`, dann `findJob(jobId, …)`. Beides fragt nie nach einer Firma, die von außen kommt. `atOwner(job, work)` arbeitet danach drüben, immer mit dem Filter dieses Auftrags.
+- `takesPartAs(submitId, userId)` sagt, ob jemand über eine andere Firma im Projekt ist.
+- **Verfügbarkeit und Nachweise** (`companyAvailability`, `qualifications`) pflegt die beauftragte Firma selbst; die Auftraggeberin sieht sie nur zu laufenden oder angebotenen Aufträgen. Die Hintergrundaufgabe `guest-companies` läuft täglich um 6:15 und erinnert an Offenes und Ablaufendes.
+
+## Abrechnung mit Subfirmen (`settlements`)
+
+- **Bei der Subfirma:** Unter „Aufträge“ → „Abrechnung“ entsteht aus eigenen Stunden, geprüften Zusatzleistungen und dem vereinbarten Betrag ein Entwurf (`B/portal/settlement.ts`). Es ist eine gewöhnliche Rechnung ihrer Firma (`Invoice` mit `isForJob`, `submitId` ist der Auftrag), mit eigenem Nummernkreis, Reverse Charge als Auswahl und Storno. Abrechnen geht auch nach dem Ende des Auftrags.
+- **Bei der Auftraggeberin:** Mit dem Senden entsteht eine Kopie (`IncomingInvoice`), die sich nie mehr ändert. Seite „Eingangsrechnungen“: prüfen, rückfragen, freigeben, als bezahlt eintragen. Sehen darf sie, wer Preise sieht; freigeben, wer freigeben darf. Überwiesen wird nichts.
+- Ein Projekt mit einer Eingangsrechnung lässt sich nicht löschen.
+
+## Kunden
+
+- **Startseite je Projekt (`customerView`):** Stand, nächster Schritt, was der Kunde tun muss, Termin, Ansprechperson, Unterlagen (`B/portal/customerView.ts`). Was gezeigt wird, steht am Schalter. Das Büro sieht sie mit „Ansicht des Kunden“.
+- **Firmen als Kunde (`businessCustomers`):** Eine Firma verbindet ein Projekt, bei dem ihre bestätigte Adresse als Kunde steht (`GuestAssignment`, `kind: "customer"`), und lässt eigene Leute dazu. Ab einem Betrag, der am Schalter steht, müssen zwei Personen ein Angebot annehmen.
+- Die Adresse, die im Projekt steht, behält immer Zugang. Ändert das Büro sie, endet die Verbindung.
+
+## Persönliche Einstellungen
+
+`personalProfile`: Name, Telefon, Bild, Sprache. `me.language` nennt die gewählte Sprache (`"de"`, `"en"` oder nichts). `personalCalendar`: eine geheime Kalender-Adresse je Person, `api/personal-calendar/<token>`.
 
 ## Zugang für Hilfe
 
@@ -226,6 +262,8 @@ Das Dashboard unter einer eigenen Domain braucht „Satellite Domains“ in eine
 - Ein neues Skript braucht einen Rahmen: `runAsCompany(OPERATOR_ID, main)`.
 
 ## Tests
+
+- `apps/frontend/src/lib/portal/__tests__/`: mehrere Firmen auf den echten Routen (`world.ts` baut sie auf): Anlegen, Aufträge, Kunden, Abrechnung, persönliche Einstellungen, Firmenkonto. Mit fremden Kennungen, falscher Firma in der Kopfzeile und beendeten Aufträgen.
 
 - `companyFrame.test.ts`: Stellen über Firmen hinweg, Wege am Filter vorbei, Browser.
 - `routeWrappers.test.ts`: jede Route in der richtigen Hülle. Eine neue öffentliche Route gehört dort in die Liste.

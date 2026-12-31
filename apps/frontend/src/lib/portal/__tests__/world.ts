@@ -5,7 +5,8 @@ import { NextRequest } from "next/server";
 import { vi } from "vitest";
 import {
   type MemoryDb,
-  useMemoryDb,
+  // Not a hook of React, whatever the name looks like.
+  useMemoryDb as startMemoryDb,
 } from "../../../../../../packages/frontend/backend/dashboard/src/calendar/__tests__/memoryDb";
 import { BACKEND } from "../../__tests__/sources";
 
@@ -214,7 +215,7 @@ export async function openWorld(): Promise<void> {
   }
   // Several models share the collection „settings“; the last one gives the
   // name under which all of them are kept.
-  db = useMemoryDb(
+  db = startMemoryDb(
     models.sort(
       (a, b) =>
         Number(a.modelName === "FeatureSettings") -

@@ -133,6 +133,16 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 
 **Firmen anlegen:** „Verwaltung“ → „Betreiber“ → „Firmen“ → „Neue Firma“. Die erste Person bekommt eine Einladung und richtet den Rest selbst ein. Du siehst von jeder Firma nur Zahlen, zum Beispiel wie viele Projekte sie hat. Klick auf eine Firma, um sie auf „Nur lesen“ zu stellen oder zu schließen. Den Grund gibst du dazu an.
 
+**Firmen legen sich selbst an:** Mit „Firma selbst anlegen“ (bei „Funktionen“). Am Schalter stellst du ein, ob du jede zuerst freigibst. Wartet eine, steht das bei „Firmen“.
+
+**Eine Subfirma beauftragen:** Einschalten bei „Funktionen“ → „Subfirmen beauftragen“. Dann im Projekt auf „Personen“ → „Andere Firmen“ → „Subfirma einladen“. Du schreibst dazu, was zu tun ist, wann, und wenn ihr einen Betrag vereinbart habt, auch den. Die Firma nimmt an und teilt ihre Leute selbst ein. Sie sieht nur dieses Projekt und nie deine Preise. Mit „Beenden“ ist sie sofort draußen.
+
+**Rechnungen von Subfirmen:** Mit „Abrechnung mit Subfirmen“ schickt die Subfirma ihre Rechnung im Dashboard. Du findest sie unter „Verwaltung“ → „Eingangsrechnungen“: ansehen, bei Fragen „Rückfrage stellen“, sonst „Freigeben“. Nach dem Überweisen trägst du den Tag bei „Als bezahlt eintragen“ ein. Überwiesen wird im Dashboard nichts.
+
+**Was der Kunde sieht:** Mit „Startseite für Kunden“ sieht dein Kunde beim Öffnen gleich, wie weit alles ist und was er tun muss. Im Projekt zeigt dir „Ansicht des Kunden“ genau diese Seite.
+
+**Anmelden mit dem Firmenkonto:** Firmen verbinden ihre eigene Anmeldung selbst, unter „Einstellungen“ → „Anmeldung“. Vorher muss es bei Clerk eingerichtet sein. Das macht Elias.
+
 **Hilfe in einer anderen Firma:** Die Firma gibt dir unter Einstellungen → „Zugang für Hilfe“ für ein paar Tage Zugang. Dann steht bei ihr „In diesen Bereich wechseln“. Solange du dort bist, siehst du oben einen gelben Balken. Die Firma sieht jeden Besuch in ihrem Protokoll.
 
 ### Das Dashboard anpassen
@@ -252,7 +262,6 @@ Auf der Seite **„Energieberater“** beantworten Besucher ein paar Fragen und 
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
-- Firmen können sich noch nicht selbst anmelden und kein Abo abschließen. Du legst sie an.
 - Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
 - Die Abschlussmappe lässt sich nicht als eine einzige Datei herunterladen.
 - Das Dashboard verschickt keine Rechnungen und weiß nicht, ob sie bezahlt sind.

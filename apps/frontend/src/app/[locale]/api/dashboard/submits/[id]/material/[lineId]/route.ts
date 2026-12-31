@@ -22,6 +22,7 @@ import {
   readJsonBody,
 } from "../../../../_submitWrite";
 import { answerWithMaterial } from "../_material";
+import { projectRoute } from "../../../../_company";
 
 type Params = { params: { id: string; lineId: string } };
 
@@ -30,7 +31,7 @@ type Params = { params: { id: string; lineId: string } };
  * how much was used ({ state, installed }); what it is and how much is
  * needed ({ name, quantity, unit, dealer, note }) only who writes the list.
  */
-export async function PATCH(req: NextRequest, { params }: Params) {
+async function handlePatch(req: NextRequest, { params }: Params) {
   const gate = await openOrder(
     req,
     params.id,
@@ -81,7 +82,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: Params) {
+async function handleDelete(req: NextRequest, { params }: Params) {
   const gate = await openOrder(
     req,
     params.id,
@@ -98,3 +99,6 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     return failed(error);
   }
 }
+
+export const PATCH = projectRoute(handlePatch);
+export const DELETE = projectRoute(handleDelete);

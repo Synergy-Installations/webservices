@@ -7,9 +7,10 @@ import {
 import { json, requireAdmin } from "../../_auth";
 import { failed, readJsonBody } from "../../_submitWrite";
 import { recordSettings, refuse } from "../_settings";
+import { companyRoute } from "../../_company";
 
 /** Which functions are on, with their values. Admins only. */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
   try {
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
 }
 
 /** Saves one group ({ group, features }); see parseFeatureGroup. */
-export async function PUT(req: NextRequest) {
+async function handlePut(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
 
@@ -34,3 +35,6 @@ export async function PUT(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const PUT = companyRoute(handlePut);

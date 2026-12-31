@@ -37,6 +37,7 @@ import {
   SubmitWriteGate,
 } from "../../../../_submitWrite";
 import { calculateNow, offerFailed, openOffice, recordOffer } from "../_offers";
+import { projectRoute } from "../../../../_company";
 
 export const maxDuration = 60;
 
@@ -94,7 +95,7 @@ async function open(req: NextRequest, submitId: string) {
 }
 
 /** The messages the office can give to Claude; none goes without a tick. */
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const opened = await open(req, params.id);
   if ("error" in opened) return opened.error;
   try {
@@ -105,7 +106,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 }
 
 /** { messageIds } → a new draft, written by Claude and marked as such. */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const opened = await open(req, params.id);
   if ("error" in opened) return opened.error;
   const { gate } = opened;
@@ -156,3 +157,6 @@ export async function POST(req: NextRequest, { params }: Params) {
     return json({ success: false, error: error.message }, error.status);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const POST = projectRoute(handlePost);

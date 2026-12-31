@@ -6,6 +6,16 @@ const { sendMail, checkRateLimit, trigger } = vi.hoisted(() => ({
   checkRateLimit: vi.fn(),
   trigger: vi.fn(),
 }));
+vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
+  (await import("../../dashboard/__tests__/operatorRoutes")).operatorRoutes()
+);
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/closing/noteFailure",
+  () => ({ noteFailure: vi.fn() })
+);
+vi.mock("@com.synergy/frontend-backend-dashboard/mongodb", () => ({
+  dbConnect: vi.fn(),
+}));
 vi.mock("resend", () => ({
   Resend: class {
     emails = { send: sendMail };

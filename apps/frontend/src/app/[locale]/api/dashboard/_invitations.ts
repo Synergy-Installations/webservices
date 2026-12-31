@@ -23,7 +23,8 @@ import { sendDashboardMail } from "@com.synergy/frontend-backend-dashboard/sendD
 import locales, {
   defaultLocale,
 } from "@com.synergy/frontend-shared-internationalization/variables";
-import { getAccessContextForUserId } from "./_auth";
+import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
+import { loadDbUser } from "./_auth";
 import { toObjectId } from "./_memberAccounts";
 
 /**
@@ -150,11 +151,8 @@ export async function resolveInvitee(
     ).lean<InviteeUser>();
     if (known) return { user: known, userAuthId: accountId };
     // Creates the Mongo user of the account; asks Clerk again.
-    const ctx = await within(() => getAccessContextForUserId(accountId));
-    const user = await User.findById(
-      ctx.dbUserId,
-      USER_FIELDS
-    ).lean<InviteeUser>();
+    const { _id } = await within(() => loadDbUser(accountId));
+    const user = await User.findById(_id, USER_FIELDS).lean<InviteeUser>();
     if (user) return { user, userAuthId: accountId };
   }
 
@@ -250,7 +248,7 @@ export async function sendInvitation(input: {
   const submitId = String(input.submit._id);
   const userUid = String(input.user._id);
   const links = invitationLinks({
-    origin: input.req.nextUrl.origin,
+    origin: await linkOrigin(input.req.nextUrl.origin),
     locale: linkLocale(input.locale),
     submitId,
   });

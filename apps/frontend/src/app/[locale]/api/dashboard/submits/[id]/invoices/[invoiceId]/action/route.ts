@@ -21,13 +21,14 @@ import {
   openInvoices,
   recordInvoiceRelease,
 } from "../../_invoices";
+import { projectRoute } from "../../../../../_company";
 
 /**
  * { action: "release", revision } gives the invoice its number;
  * { action: "cancel", reason } takes it back with a Stornorechnung. Both
  * send nothing to anybody.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string; invoiceId: string } }
 ) {
@@ -74,3 +75,5 @@ export async function POST(
     return closingFailed(error);
   }
 }
+
+export const POST = projectRoute(handlePost);

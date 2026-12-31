@@ -19,7 +19,8 @@ import {
 import { getClerkEmailAddresses, requireUser, json } from "../../../_auth";
 import { failed, notFound } from "../../../_submitWrite";
 import { findCustomerId, toObjectId } from "../../../_memberAccounts";
-import { isAssignedCompanyEmail } from "@com.synergy/frontend-backend-dashboard/defaultMembers";
+import { officeCheck } from "../../../_defaultMembers";
+import { projectRoute } from "../../../_company";
 
 type Params = { params: { id: string } };
 
@@ -33,7 +34,7 @@ type Params = { params: { id: string } };
  * customer and the office read an Anfrage (it is never public), so all of
  * them see the e-mail addresses.
  */
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const { id: submitId } = params;
   if (!isValidObjectId(submitId)) return notFound();
 
@@ -102,6 +103,7 @@ export async function GET(req: NextRequest, { params }: Params) {
       }[]
     >();
 
+    const isOffice = await officeCheck();
     const lastSent = new Map<string, Date | null>();
     if (showInvitations) {
       const invitations = await Invitation.find(
@@ -128,8 +130,8 @@ export async function GET(req: NextRequest, { params }: Params) {
             /** Member of the Anfrage itself (can be given steps). */
             isProjectMember: projectMemberIds.has(id),
             isCustomer: id === customerId,
-            /** The company the Anfrage went to (SYNERGIE Montagen). */
-            isAssignedCompany: isAssignedCompanyEmail(user.emailAddress),
+            /** The office the Anfrage went to. */
+            isAssignedCompany: isOffice(user),
             ...(showInvitations && !hasAccount
               ? { invitation: { lastSentAt: lastSent.get(id) ?? null } }
               : {}),
@@ -141,3 +143,5 @@ export async function GET(req: NextRequest, { params }: Params) {
     return failed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);

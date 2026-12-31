@@ -10,6 +10,8 @@ import type {
   ContentAccessShape,
   SubmitContentKind,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { currentCompanyId } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { isFileOfCompany } from "@com.synergy/frontend-backend-dashboard/storage/companyFolder";
 import {
   countsAsAccess,
   fileAccessUpdate,
@@ -211,6 +213,10 @@ export async function sendStoredFile(
   }
 ): Promise<Response> {
   const { file, download } = input;
+  // The path comes from the browser of whoever uploaded it.
+  if (!isFileOfCompany(file.filePath, currentCompanyId())) {
+    return fileMessage(FILE_GONE, 404);
+  }
   const range = req.headers.get("range");
   if (countsAsAccess(range)) {
     await logAccess({

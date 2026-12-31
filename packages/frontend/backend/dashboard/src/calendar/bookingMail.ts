@@ -49,10 +49,12 @@ export interface BookingView {
   /** For the office: something to look after. */
   notes?: string[];
   declined?: { team: string; reason: string } | null;
+  /** Whom to ask, and where the dashboard is (platform/companyIdentity.ts). */
+  company: string;
+  office: string;
+  site: string;
 }
 
-const OFFICE = "office@synergie.cc";
-const SITE = "https://synergie.cc";
 const LOGO =
   "https://synergy-webservices-assets.b-cdn.net/frontend/landingPage/icons/Flyer%20Synergie%20B2C%20v1.svg";
 const BRAND = "#0cc0df";
@@ -147,7 +149,7 @@ export function customerMail(view: BookingView): MailContent {
   const open = view.uncovered.length
     ? `Für ${view.uncovered.join(", ")} planen wir das passende Team noch ein, wir melden uns bei Ihnen.`
     : "";
-  const url = `${SITE}/dashboard/submits/${view.submitId}/montagekalender`;
+  const url = `${view.site}/dashboard/submits/${view.submitId}/montagekalender`;
   const hint =
     "Der Termin ist ein Richtwert. Abweichungen, z. B. durch das Wetter, sind möglich, wir informieren Sie rechtzeitig.";
   const subtitle = [
@@ -191,7 +193,7 @@ export function customerMail(view: BookingView): MailContent {
       isOver(view) ? "" : `Zum Montagetermin: ${url}`,
       isOver(view) ? "" : hint,
     ]),
-    html: layout({
+    html: layout(view, {
       preheader: `${range(view)} · ${dayCount(view)}`,
       eyebrow,
       title: range(view),
@@ -258,7 +260,7 @@ export function teamMail(
   ]
     .filter(Boolean)
     .join(" ");
-  const url = `${SITE}/dashboard/montagekalender`;
+  const url = `${view.site}/dashboard/montagekalender`;
   const urlLabel = asks ? "Termin bestätigen" : "Zum Montagekalender";
   const equipment = (view.equipment ?? []).join(", ");
   const power = view.kWp
@@ -340,7 +342,7 @@ export function teamMail(
       ]),
       `${urlLabel}: ${url}`,
     ]),
-    html: layout({
+    html: layout(view, {
       preheader: `${view.customerName ? `${view.customerName} · ` : ""}${range(view)}`,
       eyebrow,
       title: range(view),
@@ -433,19 +435,22 @@ const section = (title: string, body: string) => `
     </td>
   </tr>`;
 
-function layout({
-  preheader,
-  eyebrow,
-  title,
-  subtitle,
-  body,
-}: {
-  preheader: string;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  body: string;
-}): string {
+function layout(
+  view: BookingView,
+  {
+    preheader,
+    eyebrow,
+    title,
+    subtitle,
+    body,
+  }: {
+    preheader: string;
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    body: string;
+  }
+): string {
   return `<!doctype html>
 <html lang="de">
 <head>
@@ -477,8 +482,12 @@ function layout({
           <tr>
             <td style="padding:20px 32px;background:#f8fafc;border-top:1px solid #eef2f6;text-align:center;font-size:12px;line-height:18px;color:#64748b;">
               © ${new Date().getFullYear()} Synergie.cc – Alle Rechte vorbehalten.<br />
-              Fragen? Antworten Sie einfach auf diese E-Mail oder schreiben Sie an
-              <a href="mailto:${OFFICE}" style="color:#0e7490;">${OFFICE}</a>.
+              Fragen? Antworten Sie einfach auf diese E-Mail${
+                view.office
+                  ? ` oder schreiben Sie an
+              <a href="mailto:${e(view.office)}" style="color:#0e7490;">${e(view.office)}</a>`
+                  : ""
+              }.
             </td>
           </tr>
         </table>

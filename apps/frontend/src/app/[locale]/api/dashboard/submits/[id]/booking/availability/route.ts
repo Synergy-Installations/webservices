@@ -26,13 +26,14 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/scheduling/duration";
 import { requireUser, getClerkEmailAddresses, json } from "../../../../_auth";
 import { requireFeature } from "../../../../_features";
+import { projectRoute } from "../../../../_company";
 
 /**
  * Bookable start days for the customer's own Submit (dashboard self-booking).
  * Everything is derived from the saved Submit; `teamId` is the optional
  * preferred Montageteam. Also lists the teams that can do part of the job.
  */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -95,3 +96,5 @@ export async function GET(
     },
   });
 }
+
+export const GET = projectRoute(handleGet);

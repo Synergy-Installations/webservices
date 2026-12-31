@@ -13,11 +13,13 @@ export const montageCalendarSync = schedules.task({
   cron: "*/15 * * * *",
   maxDuration: 240,
   run: async () => {
-    const { dbConnect } = await import("../db/utils/mongodb");
     const { syncAllExternalCalendars } =
       await import("../scheduling/externalCalendar");
-    await dbConnect();
-    const results = await syncAllExternalCalendars();
+    const { forEachCompany } = await import("../platform/eachCompany");
+    const runs = await forEachCompany("montage-external-calendar-sync", () =>
+      syncAllExternalCalendars()
+    );
+    const results = runs.flatMap(({ result }) => result);
     for (const r of results) {
       if (r.ok) logger.info("synced", { teamId: r.teamId, ...r.result });
       else logger.warn("sync failed", { teamId: r.teamId, error: r.error });

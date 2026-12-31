@@ -16,6 +16,12 @@ import {
   sendDashboardMail,
 } from "../helper/api/email/sendDashboardMail";
 import type { MailContent } from "../helper/api/email/invitationMail";
+import {
+  type CompanyIdentity,
+  companyIdentity,
+  siteOrigin,
+} from "../platform/companyIdentity";
+import { membersById, membersOfTeams } from "../platform/companyMembers";
 import { isFeatureOn } from "../platform/featureStore";
 import { isEmail } from "../platform/inputs";
 import { timeLimit } from "../platform/timeLimit";
@@ -23,7 +29,6 @@ import {
   extractRequirements,
   labelsForCustomer,
 } from "../scheduling/capabilities";
-import { DEFAULT_COMPANY_EMAIL as OFFICE } from "../submits/defaultMembers";
 import {
   BookingMailKind,
   BookingView,
@@ -112,9 +117,13 @@ export async function sendPlacedMails(
 
 /* ---------------------------------------------------------------- data -- */
 
-const normalize = (value: unknown): string | null => {
+/** The office gets its own mail, not that of a customer or team. */
+const normalize = (
+  value: unknown,
+  { office }: CompanyIdentity
+): string | null => {
   const email = typeof value === "string" ? value.trim().toLowerCase() : "";
-  return isEmail(email) && email !== OFFICE ? email : null;
+  return isEmail(email) && email !== office?.toLowerCase() ? email : null;
 };
 
 async function prepare(
@@ -130,6 +139,8 @@ async function prepare(
   ]);
   if (!booking) return [];
 
+  const company = await companyIdentity();
+  const site = await siteOrigin();
   const { exchangedTeam } = options;
   const teamIds: string[] = (booking.teamIds ?? []).map(String);
   const oldTeamIds: string[] = exchangedTeam
@@ -143,7 +154,7 @@ async function prepare(
     Team.find({ _id: { $in: allTeamIds } })
       .select({ name: 1, color: 1 })
       .lean<any[]>(),
-    teamAddresses(allTeamIds),
+    teamAddresses(allTeamIds, company),
     loadEquipmentNames(booking, previous),
     isFeatureOn("teamConfirmation"),
   ]);
@@ -191,6 +202,9 @@ async function prepare(
     reservedUntil: source.reservedUntil,
     equipment: equipment.now,
     asksTeams,
+    company: company.name,
+    office: company.office ?? "",
+    site,
     ...change,
   });
   const moved =
@@ -246,7 +260,7 @@ async function prepare(
       uncovered: labelsForCustomer(view.uncovered),
     };
     add(
-      await customerAddresses(booking, submit),
+      await customerAddresses(booking, submit, company),
       customerMail(forCustomer),
       forCustomer,
       true
@@ -287,7 +301,9 @@ async function prepare(
       add(recipients, teamMail(own, teamId), own);
     }
   }
-  if (!exchangedTeam) add([OFFICE], teamMail(view, null), view);
+  if (!exchangedTeam && company.office) {
+    add([company.office], teamMail(view, null), view);
+  }
   return mails;
 }
 
@@ -298,7 +314,8 @@ async function prepare(
  */
 async function customerAddresses(
   booking: any,
-  submit: any
+  submit: any,
+  company: CompanyIdentity
 ): Promise<Set<string>> {
   const writtenDownBy = submit?.manual?.createdBy?.dbUserId;
   const memberIds = (submit?.members ?? [])
@@ -307,8 +324,12 @@ async function customerAddresses(
       (id: unknown) =>
         id && isValidObjectId(String(id)) && String(id) !== writtenDownBy
     );
-  const members = memberIds.length
-    ? await User.find({ _id: { $in: memberIds }, montageTeamId: null })
+  const ofCompany = await membersById(memberIds);
+  const others = memberIds.filter(
+    (id: unknown) => !ofCompany.get(String(id))?.montageTeamId
+  );
+  const members = others.length
+    ? await User.find({ _id: { $in: others } })
         .select({ emailAddress: 1 })
         .lean<any[]>()
     : [];
@@ -318,19 +339,23 @@ async function customerAddresses(
       submit?.emailAddress,
       ...members.map((user) => user.emailAddress),
     ]
-      .map(normalize)
+      .map((email) => normalize(email, company))
       .filter((email): email is string => !!email)
   );
 }
 
 /** Members of each team and the contact of its application. */
 async function teamAddresses(
-  teamIds: string[]
+  teamIds: string[],
+  company: CompanyIdentity
 ): Promise<Map<string, Set<string>>> {
+  const members = await membersOfTeams(teamIds);
   const [users, applications] = await Promise.all([
-    User.find({ montageTeamId: { $in: teamIds } })
-      .select({ emailAddress: 1, montageTeamId: 1 })
-      .lean<any[]>(),
+    members.length
+      ? User.find({ _id: { $in: members.map((member) => member.userId) } })
+          .select({ emailAddress: 1 })
+          .lean<any[]>()
+      : [],
     MontageTeamApplication.find({
       teamId: { $in: teamIds },
       status: "approved",
@@ -338,12 +363,18 @@ async function teamAddresses(
       .select({ email: 1, teamId: 1 })
       .lean<any[]>(),
   ]);
+  const addressOf = new Map(
+    users.map((user) => [String(user._id), user.emailAddress])
+  );
   const byTeam = new Map(teamIds.map((id) => [id, new Set<string>()]));
   for (const [teamId, address] of [
-    ...users.map((user) => [user.montageTeamId, user.emailAddress]),
+    ...members.map((member) => [
+      member.montageTeamId,
+      addressOf.get(member.userId),
+    ]),
     ...applications.map((entry) => [entry.teamId, entry.email]),
   ]) {
-    const email = normalize(address);
+    const email = normalize(address, company);
     if (email) byTeam.get(String(teamId))?.add(email);
   }
   return byTeam;

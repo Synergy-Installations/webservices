@@ -19,6 +19,7 @@ import {
   loadProject,
   openPaper,
 } from "../../_papers";
+import { projectRoute } from "../../../../../_company";
 
 export const maxDuration = 60;
 
@@ -26,7 +27,7 @@ export const maxDuration = 60;
  * „Entwurf mit Claude“: fills in the text sections nobody has written in yet
  * and lists what is missing. Stays a draft that the office checks.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string; paperId: string } }
 ) {
@@ -73,3 +74,5 @@ export async function POST(
     return json({ success: false, error: error.message }, error.status);
   }
 }
+
+export const POST = projectRoute(handlePost);

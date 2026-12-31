@@ -7,9 +7,10 @@ import { json } from "../_auth";
 import { failed, readJsonBody } from "../_submitWrite";
 import { refuse } from "../partners/_prices";
 import { openFunding, recordFunding } from "./_funding";
+import { companyRoute } from "../_company";
 
 /** Funding for the Berater on the website, also expired and unreleased. */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await openFunding(req);
   if ("error" in gate) return gate.error;
   try {
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await openFunding(req);
   if ("error" in gate) return gate.error;
   const parsed = parseFunding(await readJsonBody(req));
@@ -35,3 +36,6 @@ export async function POST(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost);

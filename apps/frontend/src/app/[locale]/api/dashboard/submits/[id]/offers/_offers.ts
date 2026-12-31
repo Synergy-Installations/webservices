@@ -7,7 +7,8 @@ import {
   canSeePrices,
   isSubmitOwner,
 } from "@com.synergy/frontend-backend-dashboard/access";
-import { DEFAULT_COMPANY_EMAIL } from "@com.synergy/frontend-backend-dashboard/defaultMembers";
+import { officeAddress } from "@com.synergy/frontend-backend-dashboard/closing/officeAddress";
+import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import {
   SUBMIT_HEADING_FIELDS,
   submitHeading,
@@ -267,8 +268,8 @@ export async function sendAnswerMail(
   locale: string
 ): Promise<void> {
   try {
-    const [company, submit] = await Promise.all([
-      loadCompany(),
+    const [office, submit] = await Promise.all([
+      officeAddress(),
       Submit.findById(offer.submitId, SUBMIT_HEADING_FIELDS).lean<{
         title?: string | null;
         data?: unknown;
@@ -276,13 +277,13 @@ export async function sendAnswerMail(
       }>(),
     ]);
     await sendDashboardMail(
-      company.email || DEFAULT_COMPANY_EMAIL,
+      office,
       buildOfferAnswerMail({
         number: offer.number,
         answer,
         project: submit ? submitHeading(submit) : "Projekt",
         url: offerUrl({
-          origin: req.nextUrl.origin,
+          origin: await linkOrigin(req.nextUrl.origin),
           locale: linkLocale(locale),
           submitId: offer.submitId,
         }),

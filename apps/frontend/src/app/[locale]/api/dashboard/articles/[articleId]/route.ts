@@ -14,9 +14,10 @@ import { json } from "../../_auth";
 import { failed, notFound, readJsonBody } from "../../_submitWrite";
 import { openPrices, refuse } from "../../partners/_prices";
 import { DUPLICATE_NUMBER, readArticleBody } from "../_articles";
+import { companyRoute } from "../../_company";
 
 /** A new price keeps the one it replaces (`withPrice`). */
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { articleId: string } }
 ) {
@@ -61,3 +62,5 @@ export async function PUT(
     return isDuplicate(error) ? refuse(DUPLICATE_NUMBER) : failed(error);
   }
 }
+
+export const PUT = companyRoute(handlePut);

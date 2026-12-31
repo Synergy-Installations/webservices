@@ -3,7 +3,9 @@ import mongoose, { isValidObjectId } from "mongoose";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import User from "@com.synergy/frontend-backend-dashboard/user";
+import { joinTeam } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import { requireMontageAdmin, json } from "../../../_auth";
+import { companyRoute } from "../../../../_company";
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -19,7 +21,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
  * Runs in one transaction so an application can never be approved twice and
  * the user never ends up half-assigned.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -82,15 +84,13 @@ export async function POST(
         teamId = team._id;
       }
 
-      const user = await User.findOneAndUpdate(
-        { _id: application.dbUserId },
-        { $set: { montageTeamId: teamId } },
-        { session, new: true }
-      );
-      if (!user) throw new HttpError(404, "USER_NOT_FOUND");
-      // Guard against a silently dropped write (e.g. a stale schema): never
-      // mark the application approved unless the applicant really joined.
-      if (String(user.montageTeamId) !== String(teamId)) {
+      const applicant = String(application.dbUserId);
+      if (!(await User.exists({ _id: applicant }))) {
+        throw new HttpError(404, "USER_NOT_FOUND");
+      }
+      // Never mark the application approved unless the applicant really
+      // joined.
+      if (!(await joinTeam(applicant, teamId, session))) {
         throw new HttpError(500, "MEMBERSHIP_NOT_SAVED");
       }
 
@@ -122,3 +122,5 @@ class HttpError extends Error {
     super(message);
   }
 }
+
+export const POST = companyRoute(handlePost);

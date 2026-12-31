@@ -7,6 +7,7 @@ import {
   savePriceList,
 } from "@com.synergy/frontend-backend-dashboard/pvPriceListStore";
 import { json, requireAdmin } from "../_auth";
+import { companyRoute } from "../_company";
 
 export const runtime = "nodejs";
 
@@ -28,12 +29,12 @@ async function answer(change?: () => Promise<void>): Promise<Response> {
   }
 }
 
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireAdmin(req);
   return "error" in gate ? gate.error : answer();
 }
 
-export async function PUT(req: NextRequest) {
+async function handlePut(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
 
@@ -44,7 +45,11 @@ export async function PUT(req: NextRequest) {
   return answer(() => savePriceList(result.list));
 }
 
-export async function DELETE(req: NextRequest) {
+async function handleDelete(req: NextRequest) {
   const gate = await requireAdmin(req);
   return "error" in gate ? gate.error : answer(removePriceList);
 }
+
+export const GET = companyRoute(handleGet);
+export const PUT = companyRoute(handlePut);
+export const DELETE = companyRoute(handleDelete);

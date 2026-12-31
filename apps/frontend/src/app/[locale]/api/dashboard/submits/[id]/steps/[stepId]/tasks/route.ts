@@ -20,6 +20,7 @@ import {
   forbidden,
   readJsonBody,
 } from "../../../../../_submitWrite";
+import { projectRoute } from "../../../../../_company";
 
 const TOO_MANY = `Höchstens ${TASK_LIMITS.tasks} Aufgaben je Schritt.`;
 
@@ -28,7 +29,7 @@ const TOO_MANY = `Höchstens ${TASK_LIMITS.tasks} Aufgaben je Schritt.`;
  * { fromDescription: true } the bullet lists in the text of the step as
  * tasks; other text stays.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string; stepId: string } }
 ) {
@@ -89,3 +90,5 @@ export async function POST(
     return failed(error);
   }
 }
+
+export const POST = projectRoute(handlePost);

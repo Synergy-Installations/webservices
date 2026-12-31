@@ -21,11 +21,12 @@ import {
   readJsonBody,
 } from "../../../_submitWrite";
 import { answerWithMaterial } from "./_material";
+import { projectRoute } from "../../../_company";
 
 type Params = { params: { id: string } };
 
 /** The material of an Anfrage, for the office and the Monteure. */
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const gate = await openOrder(req, params.id, "materialList", [
     "office",
     "crew",
@@ -42,7 +43,7 @@ export async function GET(req: NextRequest, { params }: Params) {
  * New lines: { lines: [...] } by hand or pasted (`origin: "pasted"`), or
  * { fromOffer: true } for what the accepted offer has and the list has not.
  */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const gate = await openOrder(req, params.id, "materialList", ["office"]);
   if ("error" in gate) return gate.error;
   if (!gate.mayManage) return forbidden(NO_ORDER_RIGHT);
@@ -94,3 +95,6 @@ export async function POST(req: NextRequest, { params }: Params) {
 
 const tooMany = () =>
   badRequest(`Es sind höchstens ${MATERIAL_LIMITS.lines} Zeilen möglich.`);
+
+export const GET = projectRoute(handleGet);
+export const POST = projectRoute(handlePost);

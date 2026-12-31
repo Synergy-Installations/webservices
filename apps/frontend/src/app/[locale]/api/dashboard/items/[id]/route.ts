@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, requireUser } from "../../_auth";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Item from "@com.synergy/frontend-backend-dashboard/item";
+import { companyRoute } from "../../_company";
 
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -30,7 +31,7 @@ export async function GET(
   }
 }
 
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -57,7 +58,7 @@ export async function PUT(
   }
 }
 
-export async function DELETE(
+async function handleDelete(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -79,3 +80,7 @@ export async function DELETE(
     return NextResponse.json({ success: false }, { status: 400 });
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const PUT = companyRoute(handlePut);
+export const DELETE = companyRoute(handleDelete);

@@ -20,6 +20,7 @@ import { getClerkEmailAddresses, json, requireUser } from "../_auth";
 import { requireFeature } from "../_features";
 import { readableSubmitsFilter } from "../_readableSubmits";
 import { badRequest, failed, forbidden, readJsonBody } from "../_submitWrite";
+import { companyRoute } from "../_company";
 
 async function open(
   req: NextRequest
@@ -43,7 +44,7 @@ const load = async (ctx: AccessContext): Promise<WeeklyCheck> =>
 const answer = async (ctx: AccessContext) =>
   json({ success: true, data: await load(ctx) });
 
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await open(req);
   if ("error" in gate) return gate.error;
   try {
@@ -54,7 +55,7 @@ export async function GET(req: NextRequest) {
 }
 
 /** { key, kind: "done" } or { key, kind: "ignore", until } */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await open(req);
   if ("error" in gate) return gate.error;
   const body = await readJsonBody(req);
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
 }
 
 /** { key }: shows a hidden entry again. */
-export async function DELETE(req: NextRequest) {
+async function handleDelete(req: NextRequest) {
   const gate = await open(req);
   if ("error" in gate) return gate.error;
   const body = await readJsonBody(req);
@@ -86,3 +87,7 @@ export async function DELETE(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost);
+export const DELETE = companyRoute(handleDelete);

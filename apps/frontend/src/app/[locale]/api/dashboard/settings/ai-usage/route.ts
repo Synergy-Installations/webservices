@@ -2,9 +2,10 @@ import { NextRequest } from "next/server";
 import { aiUsageOverview } from "@com.synergy/frontend-backend-dashboard/ai/usage";
 import { json, requireAdmin } from "../../_auth";
 import { failed } from "../../_submitWrite";
+import { companyRoute } from "../../_company";
 
 /** How often Claude was asked this month and last month. Admins only. */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
   try {
@@ -13,3 +14,5 @@ export async function GET(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);

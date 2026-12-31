@@ -4,9 +4,10 @@ import { parseWorkTime } from "@com.synergy/frontend-backend-dashboard/orders/wo
 import { openOrder } from "../../../_order";
 import { badRequest, failed, readJsonBody } from "../../../_submitWrite";
 import { answerWithWork } from "../work/_work";
+import { projectRoute } from "../../../_company";
 
 /** Writes down the hours of a day: Monteure and the office. */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -28,3 +29,5 @@ export async function POST(
     return failed(error);
   }
 }
+
+export const POST = projectRoute(handlePost);

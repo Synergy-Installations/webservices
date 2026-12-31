@@ -39,6 +39,7 @@ import {
   openSubmitForWrite,
   readJsonBody,
 } from "../../../_submitWrite";
+import { projectRoute } from "../../../_company";
 
 interface StoredSubmit {
   title?: string;
@@ -58,7 +59,7 @@ interface StoredSubmit {
  * old customer leaves the Anfrage, its steps, conversations and folders; the
  * new one takes part like in a new Anfrage. No mail goes out.
  */
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -242,3 +243,5 @@ async function revokeInvitations(
     )
   );
 }
+
+export const PUT = projectRoute(handlePut);

@@ -20,13 +20,14 @@ import {
 import { requireFeature } from "../../_features";
 import { readableSubmitsFilter } from "../../_readableSubmits";
 import { failed } from "../../_submitWrite";
+import { companyRoute } from "../../_company";
 
 /**
  * GET: how many messages the user has not read, by Anfrage, conversation and
  * step — once for the whole dashboard, whatever the number of Anfragen. Only
  * from what the user may read.
  */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
@@ -85,3 +86,5 @@ async function readablePlaces(
   ]);
   return new Set(found.flat().map(String));
 }
+
+export const GET = companyRoute(handleGet);

@@ -10,6 +10,7 @@ import { recordChanges } from "../../_audit";
 import { requireFeature } from "../../_features";
 import { badRequest, failed, readJsonBody } from "../../_submitWrite";
 import { json, requireMontageAdmin } from "../_auth";
+import { companyRoute } from "../../_company";
 
 /** Enough for the longest job. */
 const MAX_DAYS = 200;
@@ -18,7 +19,7 @@ const MAX_DAYS = 200;
  * All equipment. `?days=2027-01-12,…&submitId=…` adds on which of these days
  * each is taken by another Anfrage.
  */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireMontageAdmin(req);
   if ("error" in gate) return gate.error;
   const off = await requireFeature("equipment");
@@ -40,7 +41,7 @@ export async function GET(req: NextRequest) {
 }
 
 /** { name, color } */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await requireMontageAdmin(req);
   if ("error" in gate) return gate.error;
   const off = await requireFeature("equipment");
@@ -62,3 +63,6 @@ export async function POST(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost);

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { loadAdviser } from "@com.synergy/frontend-backend-dashboard/adviser/adviserStore";
 import AdviserPage from "@com.synergy/frontend-ui/adviser/AdviserPage";
+import { publicPage } from "../../../../lib/company";
 import { pageMetadata } from "../seo";
 
 export async function generateMetadata({
@@ -21,7 +22,7 @@ export async function generateMetadata({
 export const dynamic = "force-dynamic";
 
 export default async function Page(): Promise<JSX.Element> {
-  const adviser = await loadAdviser();
+  const adviser = await publicPage(loadAdviser);
   if (!adviser) notFound();
   const t = await getTranslations("LandingPage.Adviser.Page");
 

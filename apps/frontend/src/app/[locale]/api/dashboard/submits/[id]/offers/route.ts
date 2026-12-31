@@ -40,6 +40,7 @@ import {
   openOffice,
   recordOffer,
 } from "./_offers";
+import { projectRoute } from "../../../_company";
 
 type Params = { params: { id: string } };
 
@@ -55,7 +56,7 @@ const loadSubmit = (id: string) =>
  * The offers of an Anfrage. The office gets everything, with a start for the
  * calculation. The customer gets what customerView.ts allows, never a draft.
  */
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const opened = await openOffers(req, params.id);
   if ("error" in opened) return opened.error;
   try {
@@ -100,7 +101,7 @@ export async function GET(req: NextRequest, { params }: Params) {
  * A new draft: { from: "calculation", calculation }, { from: "empty" } or
  * { from: "copy", offerId }.
  */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const opened = await openOffice(req, params.id, "write");
   if ("error" in opened) return opened.error;
   const { ctx } = opened.gate;
@@ -159,3 +160,6 @@ export async function POST(req: NextRequest, { params }: Params) {
     return offerFailed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const POST = projectRoute(handlePost);

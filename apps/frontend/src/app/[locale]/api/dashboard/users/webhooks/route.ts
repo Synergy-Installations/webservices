@@ -4,9 +4,12 @@ import { NextRequest } from "next/server";
 import { Webhook } from "svix";
 import { headers } from "next/headers";
 import { WebhookEvent } from "@clerk/nextjs/server";
+import CompanyMember from "@com.synergy/frontend-backend-dashboard/models/companyMember";
+import { acrossCompanies } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
 import { linkMemberEntries } from "../../_memberAccounts";
+import { withoutCompany } from "../../../../../../lib/company";
 
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
   try {
     // You can find this in the Clerk Dashboard -> Webhooks -> choose the webhook
     const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SIGNING_SECRET;
@@ -183,6 +186,10 @@ export async function POST(req: Request) {
         console.error("User not found");
         return new Response("User not found", { status: 404 });
       }
+      // Whatever companies the person belonged to.
+      await acrossCompanies("accountDeleted", () =>
+        CompanyMember.deleteMany({ userId: user._id })
+      );
     } else {
       // Handle other events
       console.log("Unhandled event type:", eventType);
@@ -197,6 +204,8 @@ export async function POST(req: Request) {
     return new Response("Error verifying webhook", { status: 400 });
   }
 }
+
+export const POST = withoutCompany("webhook", handlePost);
 
 // export async function GET(req: NextRequest) {
 //   await dbConnect();

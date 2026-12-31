@@ -4,13 +4,14 @@ import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/mont
 import { featuresFor } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import { loadFeatures } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { requireUser, json } from "../_auth";
+import { companyRoute } from "../_company";
 
 /**
  * The current user's role + rights as stored in MongoDB. The dashboard UI uses
  * this (instead of Clerk publicMetadata) to decide what to show; every API
  * route still re-checks server-side.
  */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
@@ -50,3 +51,5 @@ export async function GET(req: NextRequest) {
     },
   });
 }
+
+export const GET = companyRoute(handleGet, { always: true });

@@ -14,6 +14,9 @@ import {
   SubmitAccessShape,
   SubmitContentKind,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { findCompany } from "@com.synergy/frontend-backend-dashboard/platform/companies";
+import { currentCompanyId } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { membershipHere } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import { linkMemberEntries, toObjectId } from "./_memberAccounts";
 
 /**
@@ -24,6 +27,9 @@ import { linkMemberEntries, toObjectId } from "./_memberAccounts";
  * the Mongo user, e.g. in local dev) the user is upserted and their legacy
  * `privateMetadata.accessRights` are copied from Clerk exactly once. From then
  * on rights are managed in the dashboard (MongoDB only).
+ *
+ * All rights are those in the company of the frame, which the wrapper of the
+ * route sets (_company.ts): an admin of one company is a guest in another.
  */
 export async function getCurrentUser(
   req: NextRequest
@@ -33,29 +39,46 @@ export async function getCurrentUser(
   return getAccessContextForUserId(userId);
 }
 
+/**
+ * The Mongo user of a Clerk account, created if it is missing. The only
+ * lookup that works without a company; it says nothing about rights.
+ */
+export async function loadDbUser(userId: string): Promise<any> {
+  await dbConnect();
+  const dbUser = await User.findOne({
+    createdUserAuthId: userId,
+  }).lean<any>();
+  return dbUser?.accessRightsSyncedAt
+    ? dbUser
+    : syncUserFromClerk(userId, dbUser);
+}
+
 /** Same as `getCurrentUser`, for code that already has the Clerk user id. */
 export async function getAccessContextForUserId(
   userId: string
 ): Promise<AccessContext> {
-  await dbConnect();
-
-  let dbUser = await User.findOne({ createdUserAuthId: userId }).lean<any>();
-
-  if (!dbUser || !dbUser.accessRightsSyncedAt) {
-    dbUser = await syncUserFromClerk(userId, dbUser);
-  }
+  // First, so that a missing company shows before anything is read.
+  const companyId = currentCompanyId();
+  const dbUser = await loadDbUser(userId);
+  const [company, member] = await Promise.all([
+    findCompany(companyId),
+    membershipHere(dbUser),
+  ]);
+  if (!company) throw new Error(`No such company: ${companyId}`);
 
   // Membership grants access; `team.active` only controls bookability.
-  const montageTeamExists = dbUser.montageTeamId
-    ? !!(await Team.exists({ _id: dbUser.montageTeamId }))
+  const montageTeamId = member?.montageTeamId ?? null;
+  const montageTeamExists = montageTeamId
+    ? !!(await Team.exists({ _id: montageTeamId }))
     : false;
 
   return deriveAccess({
     userId,
     dbUserId: String(dbUser._id),
-    accessRights: dbUser.accessRights,
-    montageTeamId: dbUser.montageTeamId ? String(dbUser.montageTeamId) : null,
+    accessRights: member?.accessRights ?? [],
+    montageTeamId,
     montageTeamExists,
+    company,
   });
 }
 

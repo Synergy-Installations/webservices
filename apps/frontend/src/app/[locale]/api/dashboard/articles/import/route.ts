@@ -11,6 +11,7 @@ import { recordChanges } from "../../_audit";
 import { json } from "../../_auth";
 import { badRequest, failed, readJsonBody } from "../../_submitWrite";
 import { openPrices } from "../../partners/_prices";
+import { companyRoute } from "../../_company";
 
 export const maxDuration = 60;
 
@@ -27,7 +28,7 @@ async function readPartner(
 }
 
 /** ?partnerId= → how the list of this dealer was read last time, or null. */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await openPrices(req, "write", ["dealers"]);
   if ("error" in gate) return gate.error;
   try {
@@ -49,7 +50,7 @@ export async function GET(req: NextRequest) {
  * apply }. Without `apply` it only answers what would change. Both read the
  * list again, so nothing is applied that was not in the list.
  */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await openPrices(req, "write", ["dealers"]);
   if ("error" in gate) return gate.error;
   const body = await readJsonBody(req);
@@ -92,3 +93,6 @@ export async function POST(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost);

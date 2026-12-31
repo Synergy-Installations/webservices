@@ -8,10 +8,11 @@ import { json } from "../../_auth";
 import { failed, notFound, readJsonBody } from "../../_submitWrite";
 import { refuse } from "../../partners/_prices";
 import { openFunding, recordFunding } from "../_funding";
+import { companyRoute } from "../../_company";
 
 type Context = { params: { fundingId: string } };
 
-export async function PUT(req: NextRequest, { params }: Context) {
+async function handlePut(req: NextRequest, { params }: Context) {
   const gate = await openFunding(req);
   if ("error" in gate) return gate.error;
   if (!isDocumentId(params.fundingId)) return notFound();
@@ -31,7 +32,7 @@ export async function PUT(req: NextRequest, { params }: Context) {
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: Context) {
+async function handleDelete(req: NextRequest, { params }: Context) {
   const gate = await openFunding(req);
   if ("error" in gate) return gate.error;
   if (!isDocumentId(params.fundingId)) return notFound();
@@ -46,3 +47,6 @@ export async function DELETE(req: NextRequest, { params }: Context) {
     return failed(error);
   }
 }
+
+export const PUT = companyRoute(handlePut);
+export const DELETE = companyRoute(handleDelete);

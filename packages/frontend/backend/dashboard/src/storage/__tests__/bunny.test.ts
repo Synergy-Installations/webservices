@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { OPERATOR_ID } from "../../platform/tenant";
 import {
   buildUserUploadPath,
   normalizeUploadContentType,
@@ -29,6 +30,7 @@ describe("sanitizeStorageSegment", () => {
 describe("buildUserUploadPath", () => {
   it("keeps the historic user-upload layout", () => {
     const path = buildUserUploadPath({
+      companyId: OPERATOR_ID,
       area: "dashboard",
       scopeKey: "665f1c2e9b1e8a0012345678-665f1c2e9b1e8a0087654321",
       filename: "Dach Foto.JPG",
@@ -40,11 +42,13 @@ describe("buildUserUploadPath", () => {
 
   it("produces paths that need no URL encoding and differ per call", () => {
     const a = buildUserUploadPath({
+      companyId: OPERATOR_ID,
       area: "funnel",
       scopeKey: "question 1/form#2",
       filename: "ä ö ü.png",
     });
     const b = buildUserUploadPath({
+      companyId: OPERATOR_ID,
       area: "funnel",
       scopeKey: "question 1/form#2",
       filename: "ä ö ü.png",

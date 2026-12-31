@@ -10,8 +10,9 @@ import { withCurrentSteps } from "../_currentStep";
 import { createSubmit } from "../_createSubmit";
 import { limitReached } from "../../../../../lib/publicForms/responses";
 import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
+import { companyRoute, publicRoute } from "../_company";
 
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const { userId } = getAuth(req); // Get the authenticated user's ID from the session
 
   if (!userId) {
@@ -68,7 +69,7 @@ export async function GET(req: NextRequest) {
  * The e-mail address is required here (the model allows none for Anfragen
  * entered by hand, see submits/manual).
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { locale: string } }
 ) {
@@ -109,3 +110,6 @@ export async function POST(
     });
   }
 }
+
+export const GET = companyRoute(handleGet, { inClosed: true });
+export const POST = publicRoute(handlePost);

@@ -45,7 +45,10 @@ export function bookingCalendarFile(
         description: description.filter(Boolean).join("\n"),
         sequence,
         isCancelled,
-        organizer: { name: "Synergie Montagen", email: "office@synergie.cc" },
+        // A calendar file needs an address here.
+        ...(view.office
+          ? { organizer: { name: view.company, email: view.office } }
+          : {}),
       },
     ],
     method

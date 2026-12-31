@@ -27,6 +27,7 @@ import type { MyStep } from "@com.synergy/frontend-backend-dashboard/api/orderSt
 import { getClerkEmailAddresses, json, requireUser } from "../../_auth";
 import { requireFeature } from "../../_features";
 import { failed } from "../../_submitWrite";
+import { companyRoute } from "../../_company";
 
 type AssignedStep = OrderedStep & {
   title?: string;
@@ -40,7 +41,7 @@ type AssignedStep = OrderedStep & {
  * „Meine Aufgaben“: the open steps the user is responsible for, in every
  * Anfrage they may read. Most urgent first.
  */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   const off = await requireFeature("stepTasks");
@@ -119,3 +120,5 @@ export async function GET(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);

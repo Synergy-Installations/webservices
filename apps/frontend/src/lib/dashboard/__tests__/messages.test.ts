@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { OPERATOR_COMPANY } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
 
 const SUBMIT = "0123456789abcdef01234567";
 const CHAT = "111111111111111111111111";
@@ -22,6 +23,9 @@ const { me, db, on, mail, audit, queries } = vi.hoisted(() => ({
   queries: vi.fn(),
 }));
 
+vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
+  (await import("./operatorRoutes")).operatorRoutes()
+);
 vi.mock("@clerk/nextjs/server", () => ({
   getAuth: () => ({ userId: "user_1" }),
 }));
@@ -133,6 +137,7 @@ vi.mock("../../../app/[locale]/api/dashboard/_auth", async () => {
     await import("@com.synergy/frontend-backend-dashboard/access");
   const getAccessContextForUserId = async (userId: string) =>
     deriveAccess({
+      company: OPERATOR_COMPANY,
       userId,
       dbUserId: "222222222222222222222222",
       accessRights: me.accessRights,

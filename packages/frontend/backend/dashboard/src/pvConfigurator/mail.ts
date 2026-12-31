@@ -30,6 +30,8 @@ export interface PvMailInput {
   /** The exact prices for the office; null if the list has none. */
   exact: PvExactPrice[] | null;
   submitId: string;
+  /** Where the dashboard is; without: the website of SYNERGIE. */
+  site?: string;
 }
 
 type Row = Pick<SummaryRow, "label" | "value">;
@@ -46,8 +48,8 @@ const escapeHtml = (text: string): string =>
 const htmlLines = (text: string): string =>
   escapeHtml(text).replace(/\r?\n/g, "<br>");
 
-export const submitLink = (submitId: string): string =>
-  `${SITE}/dashboard/submits/${encodeURIComponent(submitId)}/steps`;
+export const submitLink = (submitId: string, site = SITE): string =>
+  `${site}/dashboard/submits/${encodeURIComponent(submitId)}/steps`;
 
 export interface Section {
   title?: string;
@@ -141,7 +143,7 @@ const range = (
  * so nothing typed freely is repeated here: no message, no address, no name.
  */
 export function visitorMail(
-  { plan, guide, submitId }: PvMailInput,
+  { plan, guide, submitId, site }: PvMailInput,
   t: Translate,
   locale: string
 ): Mail {
@@ -166,7 +168,10 @@ export function visitorMail(
     { title: t("summary.title"), rows, note },
     { paragraphs: [t("mail.photos"), t("mail.account")] },
   ];
-  const button = { label: t("mail.accountLink"), href: submitLink(submitId) };
+  const button = {
+    label: t("mail.accountLink"),
+    href: submitLink(submitId, site),
+  };
   const closing = [t("mail.regards"), t("mail.team")];
   return {
     subject: t("mail.subject"),
@@ -191,7 +196,7 @@ export function submitTitle(plan: PvPlan, t: Translate): string {
 
 /** Everything for the office, always in German: pass the German texts. */
 export function officeMail(
-  { plan, contact, guide, exact, submitId }: PvMailInput,
+  { plan, contact, guide, exact, submitId, site }: PvMailInput,
   t: Translate
 ): Mail {
   const f = pvFormats("at-AT");
@@ -249,7 +254,7 @@ export function officeMail(
   ];
   const button = {
     label: "Anfrage im Dashboard öffnen",
-    href: submitLink(submitId),
+    href: submitLink(submitId, site),
   };
   return {
     subject: `Neue PV-Anfrage: ${contact.name}`,

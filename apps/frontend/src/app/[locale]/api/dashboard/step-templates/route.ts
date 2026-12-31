@@ -10,9 +10,10 @@ import { json, requireAdmin, requireUser } from "../_auth";
 import { requireFeature } from "../_features";
 import { badRequest, failed, forbidden, readJsonBody } from "../_submitWrite";
 import { recordTemplate } from "./_templates";
+import { companyRoute } from "../_company";
 
 /** The Vorlagen to choose from, for who may create steps with them. */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   if (!canCreateProjects(gate.ctx)) return forbidden();
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest) {
 }
 
 /** „Kopie anlegen“: { copyOf: key }. Admins only. */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
   const off = await requireFeature("stepTemplateEditor");
@@ -55,3 +56,6 @@ export async function POST(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost);

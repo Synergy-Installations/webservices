@@ -44,6 +44,7 @@ import {
 } from "./_auth";
 import { recordAudit, setWithAudit } from "./_audit";
 import { linkLocale } from "./_invitations";
+import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { dropLostAssignees, findCustomerId } from "./_memberAccounts";
 import { sendStepAssignmentMails } from "./_stepAssignments";
 import { stepForUser } from "./_stepView";
@@ -392,7 +393,7 @@ export async function createSubmitContent(
     // Who is given the new step right away gets a mail (not its creator).
     if (part === "steps") {
       await sendStepAssignmentMails({
-        origin: req.nextUrl.origin,
+        origin: await linkOrigin(req.nextUrl.origin),
         locale: linkLocale(locale),
         submitId: gate.submitId,
         stepId: String(content._id),
@@ -471,7 +472,7 @@ export async function updateSubmitContent(
     // Who is new in a step gets a mail with the link to it.
     if (membersChanged) {
       await sendStepAssignmentMails({
-        origin: req.nextUrl.origin,
+        origin: await linkOrigin(req.nextUrl.origin),
         locale: linkLocale(locale),
         submitId: gate.submitId,
         stepId: contentId,

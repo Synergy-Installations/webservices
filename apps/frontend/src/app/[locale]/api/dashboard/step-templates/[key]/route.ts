@@ -14,6 +14,7 @@ import { json, requireAdmin } from "../../_auth";
 import { requireFeature } from "../../_features";
 import { badRequest, failed, notFound, readJsonBody } from "../../_submitWrite";
 import { recordTemplate } from "../_templates";
+import { companyRoute } from "../../_company";
 
 type Params = { params: { key: string } };
 
@@ -37,7 +38,7 @@ async function open(req: NextRequest, key: string) {
  * one the page was opened with; if somebody saved since, nothing is written.
  * Steps of existing Anfragen do not change.
  */
-export async function PUT(req: NextRequest, { params }: Params) {
+async function handlePut(req: NextRequest, { params }: Params) {
   const gate = await open(req, params.key);
   if ("error" in gate) return gate.error;
   const { template } = gate;
@@ -68,7 +69,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
 }
 
 /** { isStandard: true }: new Anfragen get this Vorlage from now on. */
-export async function PATCH(req: NextRequest, { params }: Params) {
+async function handlePatch(req: NextRequest, { params }: Params) {
   const gate = await open(req, params.key);
   if ("error" in gate) return gate.error;
   const { template, templates } = gate;
@@ -95,7 +96,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
  * „Auf Standard zurücksetzen“ for a Vorlage of the program, „Löschen“ for a
  * copy. If it was the standard, the first one of the program is it again.
  */
-export async function DELETE(req: NextRequest, { params }: Params) {
+async function handleDelete(req: NextRequest, { params }: Params) {
   const gate = await open(req, params.key);
   if ("error" in gate) return gate.error;
   const { template } = gate;
@@ -114,3 +115,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     return failed(error);
   }
 }
+
+export const PUT = companyRoute(handlePut);
+export const PATCH = companyRoute(handlePatch);
+export const DELETE = companyRoute(handleDelete);

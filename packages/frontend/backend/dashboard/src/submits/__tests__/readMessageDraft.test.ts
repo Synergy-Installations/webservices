@@ -4,6 +4,13 @@ import { MANUAL_SERVICE_OPTIONS } from "../manualSubmit";
 import { ClaudeError } from "../../ai/askClaude";
 import { readMessageDraft } from "../readMessageDraft";
 
+vi.mock("../../db/utils/mongodb", () => ({ dbConnect: vi.fn() }));
+vi.mock("../../platform/companyContext", async (load) =>
+  (
+    await import("../../platform/__tests__/operatorByDefault")
+  ).operatorByDefault(load)
+);
+
 /** Counting is tested with askClaude. */
 const meter = { mayCall: async () => true, record: async () => undefined };
 

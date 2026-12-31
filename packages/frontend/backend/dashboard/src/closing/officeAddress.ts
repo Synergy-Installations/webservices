@@ -1,6 +1,15 @@
 import { loadCompany } from "../platform/companyStore";
-import { DEFAULT_COMPANY_EMAIL } from "../submits/defaultMembers";
+import { companyIdentity } from "../platform/companyIdentity";
 
-/** Who gets the mails for the office. Server only. */
-export const officeAddress = async (recipient: string): Promise<string> =>
-  recipient.trim() || (await loadCompany()).email || DEFAULT_COMPANY_EMAIL;
+/**
+ * Who gets the mails for the office: whom the settings page names, else the
+ * office of the company. Throws if there is no address at all. Server only.
+ */
+export async function officeAddress(recipient = ""): Promise<string> {
+  const address =
+    recipient.trim() ||
+    (await loadCompany()).email ||
+    (await companyIdentity()).office;
+  if (!address) throw new Error("NO_OFFICE_ADDRESS");
+  return address;
+}

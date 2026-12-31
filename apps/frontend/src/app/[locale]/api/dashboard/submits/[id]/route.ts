@@ -39,9 +39,11 @@ import { isStepOfSubmit } from "@com.synergy/frontend-backend-dashboard/currentS
 import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import { DeletionRefused } from "@com.synergy/frontend-backend-dashboard/platform/deletionStep";
 import type { CustomerMailResult } from "@com.synergy/frontend-backend-dashboard/mail/stepChangeMail";
+import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { leaveSubmitContent } from "../../_memberAccounts";
+import { projectRoute } from "../../_company";
 
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -105,7 +107,7 @@ export async function GET(
   }
 }
 
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { id: string; locale?: string } }
 ) {
@@ -180,7 +182,7 @@ export async function PUT(
       );
       if (moved) {
         customerMail = await mailCustomerAboutStep({
-          origin: req.nextUrl.origin,
+          origin: await linkOrigin(req.nextUrl.origin),
           locale: params.locale,
           submitId: gate.submitId,
           stepId: String(currentStepId),
@@ -212,7 +214,7 @@ export async function PUT(
   }
 }
 
-export async function DELETE(
+async function handleDelete(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -239,3 +241,7 @@ export async function DELETE(
     return failed(error);
   }
 }
+
+export const GET = projectRoute(handleGet, { inClosed: true });
+export const PUT = projectRoute(handlePut);
+export const DELETE = projectRoute(handleDelete);

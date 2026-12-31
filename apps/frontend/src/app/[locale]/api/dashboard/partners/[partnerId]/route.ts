@@ -9,9 +9,10 @@ import { recordChanges } from "../../_audit";
 import { json } from "../../_auth";
 import { failed, notFound, readJsonBody } from "../../_submitWrite";
 import { openPrices, refuse } from "../_prices";
+import { companyRoute } from "../../_company";
 
 /** Partners are never deleted, only switched off: old offers name them. */
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { partnerId: string } }
 ) {
@@ -43,3 +44,5 @@ export async function PUT(
     return failed(error);
   }
 }
+
+export const PUT = companyRoute(handlePut);

@@ -1,3 +1,5 @@
+import { withoutCompany } from "../../../lib/company";
+
 /**
  * llms.txt – kurze Firmenbeschreibung für KI-Suchen (ChatGPT, Claude,
  * Perplexity …). Erreichbar unter https://synergie.cc/llms.txt
@@ -65,8 +67,10 @@ SYNERGIE arbeitet als Montage- und Projektpartner für Fachbetriebe: Ihr Kunde b
 
 export const dynamic = "force-static";
 
-export function GET() {
+function handleGet() {
   return new Response(TEXT, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }
+
+export const GET = withoutCompany("fixedText", handleGet);

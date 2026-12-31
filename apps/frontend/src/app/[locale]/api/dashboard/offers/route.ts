@@ -15,12 +15,13 @@ import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { getClerkEmailAddresses, json } from "../_auth";
 import { failed } from "../_submitWrite";
 import { openPrices } from "../partners/_prices";
+import { companyRoute } from "../_company";
 
 /**
  * The newest version of every offer, for the menu page „Angebote“. Who may
  * not read all Anfragen only gets the offers of those they may read.
  */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const opened = await openPrices(req, "read", ["offers"]);
   if ("error" in opened) return opened.error;
   const { ctx } = opened;
@@ -63,3 +64,5 @@ export async function GET(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);

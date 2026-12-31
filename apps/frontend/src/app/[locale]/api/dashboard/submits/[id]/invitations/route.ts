@@ -23,6 +23,7 @@ import {
   resolveInvitee,
   sendInvitation,
 } from "../../../_invitations";
+import { projectRoute } from "../../../_company";
 
 type Params = { params: { id: string; locale?: string } };
 
@@ -34,7 +35,7 @@ type Params = { params: { id: string; locale?: string } };
  * and gets a sign-up link that leads into the project. Membership changes go
  * into the Änderungsprotokoll.
  */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const { id: submitId } = params;
   if (!isValidObjectId(submitId)) return notFound();
 
@@ -149,3 +150,5 @@ export async function POST(req: NextRequest, { params }: Params) {
     return failed(error);
   }
 }
+
+export const POST = projectRoute(handlePost);

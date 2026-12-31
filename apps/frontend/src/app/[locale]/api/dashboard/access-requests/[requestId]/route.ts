@@ -26,6 +26,7 @@ import {
 } from "../../_submitWrite";
 import { InviteeUser, sendInvitation } from "../../_invitations";
 import { toObjectId } from "../../_memberAccounts";
+import { companyRoute } from "../../_company";
 
 type Params = { params: { requestId: string; locale?: string } };
 
@@ -39,7 +40,7 @@ const ALREADY_DECIDED = "Dieser Antrag wurde schon entschieden.";
  * zum Projekt hinzugefügt". Declined, nobody is told — a mail would name the
  * project to someone who may not see it.
  */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const { requestId } = params;
   if (!isValidObjectId(requestId)) return notFound();
   const gate = await requireUser(req);
@@ -172,3 +173,5 @@ export async function POST(req: NextRequest, { params }: Params) {
     return failed(error);
   }
 }
+
+export const POST = companyRoute(handlePost);

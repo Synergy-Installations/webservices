@@ -32,6 +32,7 @@ import {
   resolveInvitee,
   sendInvitation,
 } from "../../_invitations";
+import { companyRoute } from "../../_company";
 
 type Params = { params: { locale?: string } };
 
@@ -47,7 +48,7 @@ type Params = { params: { locale?: string } };
  * without it no mail goes out. Answers 201 with the new id; a problem with
  * the invitation does not undo the Anfrage, it comes back as a message.
  */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
@@ -205,3 +206,5 @@ async function inviteCustomer(args: {
     };
   }
 }
+
+export const POST = companyRoute(handlePost);

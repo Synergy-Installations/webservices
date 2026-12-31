@@ -10,9 +10,10 @@ import { recordChanges } from "../../../../_audit";
 import { openOrder } from "../../../../_order";
 import { badRequest, forbidden, readJsonBody } from "../../../../_submitWrite";
 import { answerWithClosing, closingFailed } from "../_closing";
+import { projectRoute } from "../../../../_company";
 
 /** { decisions: [{ key, basis, choice, reason }] }: what is invoiced. */
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -58,3 +59,5 @@ export async function PUT(
     return closingFailed(error);
   }
 }
+
+export const PUT = projectRoute(handlePut);

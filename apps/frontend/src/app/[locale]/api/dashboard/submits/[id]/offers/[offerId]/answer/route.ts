@@ -14,12 +14,13 @@ import {
   recordOffer,
   sendAnswerMail,
 } from "../../_offers";
+import { projectRoute } from "../../../../../_company";
 
 /**
  * { accepted, name, reason, version, binding }. The customer answers online
  * if that is switched on; the office enters what it heard on the phone.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { locale: string; id: string; offerId: string } }
 ) {
@@ -69,3 +70,5 @@ export async function POST(
     return offerFailed(error);
   }
 }
+
+export const POST = projectRoute(handlePost);

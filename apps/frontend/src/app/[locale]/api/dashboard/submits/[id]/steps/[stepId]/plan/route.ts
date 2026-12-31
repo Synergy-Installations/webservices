@@ -22,6 +22,8 @@ import {
   forbidden,
   readJsonBody,
 } from "../../../../../_submitWrite";
+import { membersWithRights } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
+import { projectRoute } from "../../../../../_company";
 
 type Params = { params: { id: string; stepId: string } };
 
@@ -32,30 +34,31 @@ async function peopleFor(
   const memberIds = (gate.step.members ?? [])
     .map((member) => toObjectIdString(member.userUid))
     .filter((id): id is string => !!id);
-  const [customerId, users] = await Promise.all([
+  const [customerId, office] = await Promise.all([
     findCustomerId(gate.submit.emailAddress),
-    User.find(
-      {
-        $or: [
-          { _id: { $in: memberIds } },
-          { accessRights: { $in: STAFF_RIGHTS } },
-        ],
-      },
-      "firstName lastName emailAddress accessRights"
-    ).lean<
-      {
-        _id: unknown;
-        firstName?: string | null;
-        lastName?: string | null;
-        emailAddress?: string | null;
-        accessRights?: unknown;
-      }[]
-    >(),
+    membersWithRights(STAFF_RIGHTS),
   ]);
+  const rightsOf = new Map(
+    office.map((member) => [member.userId, member.accessRights])
+  );
+  const users = await User.find(
+    { _id: { $in: [...memberIds, ...Array.from(rightsOf.keys())] } },
+    "firstName lastName emailAddress"
+  ).lean<
+    {
+      _id: unknown;
+      firstName?: string | null;
+      lastName?: string | null;
+      emailAddress?: string | null;
+    }[]
+  >();
   return users
     .filter((user) =>
       mayBeAssignee(
-        { id: String(user._id), accessRights: user.accessRights },
+        {
+          id: String(user._id),
+          accessRights: rightsOf.get(String(user._id)),
+        },
         gate.step,
         customerId
       )
@@ -65,7 +68,7 @@ async function peopleFor(
 }
 
 /** The people to choose from, for who may change it. */
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const gate = await openStepTasks(req, params);
   if ("error" in gate) return gate.error;
   if (!gate.mayEdit) return forbidden(NO_TASK_EDIT_RIGHT);
@@ -77,7 +80,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 }
 
 /** Date and responsible person of a step: { dueDate?, assigneeId? }. */
-export async function PUT(req: NextRequest, { params }: Params) {
+async function handlePut(req: NextRequest, { params }: Params) {
   const gate = await openStepTasks(req, params);
   if ("error" in gate) return gate.error;
   if (!gate.mayEdit) return forbidden(NO_TASK_EDIT_RIGHT);
@@ -101,3 +104,6 @@ export async function PUT(req: NextRequest, { params }: Params) {
     return failed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const PUT = projectRoute(handlePut);

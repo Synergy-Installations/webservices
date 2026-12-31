@@ -13,6 +13,9 @@ const { checkRateLimit, createSubmit, updateUser, schedule } = vi.hoisted(
     };
   }
 );
+vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
+  (await import("../../dashboard/__tests__/operatorRoutes")).operatorRoutes()
+);
 vi.mock("@com.synergy/frontend-backend-dashboard/rateLimit", () => ({
   checkRateLimit,
 }));

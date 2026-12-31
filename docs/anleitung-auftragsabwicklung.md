@@ -246,7 +246,9 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 
 **Auswertung** (Menü → „Verwaltung“)
 
-- Offene Anfragen je Schritt, wie lange es dauert, Angebotsquote, Umsatz, Auslastung der Teams und woher die Anfragen kommen. Oben wählst du den Zeitraum.
+- Offene Anfragen je Schritt, Umsatz (angeboten, angenommen, verrechnet, bezahlt), Trefferquote, woher die Anfragen kommen, wie lange es dauert, Auslastung und Stunden der Teams.
+- Oben wählst du den Zeitraum und womit du vergleichst: mit dem Zeitraum davor oder mit dem Jahr davor. Bei jeder Zahl steht dann, wie sie vorher war.
+- „Für Excel speichern“ gibt dir alle Zahlen als CSV-Datei, mit jeder Anfrage dahinter.
 - „So gezählt“ erklärt jede Zahl, „Anfragen zeigen“ zeigt, wer dahintersteckt.
 
 **Prüfliste** (Menü → „Verwaltung“)

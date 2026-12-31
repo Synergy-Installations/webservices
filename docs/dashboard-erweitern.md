@@ -65,6 +65,12 @@ export const regeln: Section = {
 - Der Kontoauszug (`B/closing/bankStatement.ts`) wird bei jedem Schritt neu mitgeschickt und nicht gespeichert. Gegen doppeltes Einlesen steht bei der Zahlung nur ein Abdruck der Zeile.
 - Der QR-Code entsteht in `B/pdf/qrCode.ts` ohne Bibliothek, der Inhalt in `B/closing/transferCode.ts`.
 
+## Auswertung
+
+- Gezählt wird in `B/closing/evaluation.ts` (nur rechnen), gelesen in `evaluationData.ts`. Eine neue Frage ist ein weiterer Abschnitt mit Zeilen aus `evaluationRow({ key, label, amount, unit, … })`.
+- Vergleich und CSV kommen von selbst dazu. Dafür braucht jede Zeile einen festen `key` und eine Zahl in `amount`.
+- `evaluate` bekommt nur die Anfragen, die die Person lesen darf. Alles andere, etwa Rechnungen und Stunden, zählt nur, wenn seine Anfrage dabei ist.
+
 ## Mitteilungen
 
 Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entscheidet sich für jede Person, ob es hinter der Glocke steht, ob eine E-Mail sofort oder gesammelt kommt und ob gerade Ruhezeit ist.

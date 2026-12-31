@@ -7,7 +7,8 @@ import { dbConnect } from "../db/utils/mongodb";
 import { loadCandidateTeams } from "../scheduling/availability";
 import { getConfig } from "../scheduling/config";
 import { addDays, isWorkingDay } from "../scheduling/dates";
-import type { EvaluationRange, TeamDays } from "./evaluation";
+import type { TeamDays } from "./evaluation";
+import type { EvaluationRange } from "./evaluationRows";
 
 export async function loadTeamDays({
   from,

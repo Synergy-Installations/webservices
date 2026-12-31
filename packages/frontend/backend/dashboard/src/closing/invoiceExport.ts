@@ -27,7 +27,7 @@ export interface InvoiceExport {
 }
 
 /** Opens with the right letters in Excel. */
-const BOM = "\ufeff";
+export const BOM = "\ufeff";
 
 /**
  * A text for a CSV that is opened in Excel: quoted if it has to be, and

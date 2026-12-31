@@ -1,16 +1,25 @@
 "use client";
 
+import { Download } from "lucide-react";
 import { useState } from "react";
 import { useGetEvaluationQuery } from "@com.synergy/frontend-backend-dashboard/api/evaluation";
 import {
   EVALUATION_RANGES,
-  EvaluationRange,
-  EvaluationRangeKey,
-  EvaluationRow,
-  EvaluationSection,
+  type EvaluationRangeKey,
   parseRange,
   rangeOf,
 } from "@com.synergy/frontend-backend-dashboard/closing/evaluation";
+import {
+  comparedRange,
+  EVALUATION_COMPARISONS,
+  type EvaluationComparison,
+} from "@com.synergy/frontend-backend-dashboard/closing/evaluationCompare";
+import { evaluationCsv } from "@com.synergy/frontend-backend-dashboard/closing/evaluationCsv";
+import type {
+  EvaluationRange,
+  EvaluationRow,
+  EvaluationSection,
+} from "@com.synergy/frontend-backend-dashboard/closing/evaluationRows";
 import {
   formatDay,
   todayInVienna,
@@ -25,14 +34,17 @@ import {
 } from "../offers/fields";
 import { FeatureGate } from "../platform/FeatureGate";
 import { Card } from "../shared/page/Card";
+import { saveBlob } from "../shared/files/useDownload";
 import { linkClasses } from "../shared/page/classes";
 import { PageShell } from "../shared/page/PageShell";
 
 const EMPTY: Record<EvaluationSection["key"], string> = {
   steps: "Keine offene Anfrage.",
   duration: "Noch nichts abgeschlossen.",
+  stepDays: "In diesem Zeitraum hat keine Anfrage den Schritt gewechselt.",
+  hours: "In diesem Zeitraum hat niemand Arbeitszeit eingetragen.",
   quota: "In diesem Zeitraum wurde kein Angebot freigegeben.",
-  revenue: "In diesem Zeitraum gibt es keine Angebote.",
+  revenue: "In diesem Zeitraum gibt es keine Angebote und Rechnungen.",
   teams: "Es gibt noch keine Teams.",
   sources: "In diesem Zeitraum kam keine Anfrage.",
 };
@@ -55,7 +67,15 @@ const Row = ({ row }: { row: EvaluationRow }) => {
         />
       </div>
       <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 text-sm text-gray-600">
-        <span>{row.detail}</span>
+        <span>
+          {row.detail}
+          {row.before && (
+            <span className="block">
+              Davor: {row.before.value}
+              {row.before.change && ` (${row.before.change})`}
+            </span>
+          )}
+        </span>
         {row.items.length > 0 && (
           <ActionButton variant="quiet" onClick={() => setIsOpen(!isOpen)}>
             {isOpen ? "Zuklappen" : "Anfragen zeigen"}
@@ -110,14 +130,19 @@ const Evaluation = () => {
   const [key, setKey] = useState<EvaluationRangeKey>("year");
   const [own, setOwn] = useState<EvaluationRange>(() => rangeOf("year", today));
   const chosen = key === "own" ? own : rangeOf(key, today);
+  const [compare, setCompare] = useState<EvaluationComparison>("none");
   const range = parseRange(chosen.from, chosen.to);
   const isValid = "value" in range;
-  const query = useGetEvaluationQuery(chosen, { skip: !isValid });
+  const query = useGetEvaluationQuery(
+    { ...chosen, compare },
+    { skip: !isValid }
+  );
+  const compared = isValid ? comparedRange(chosen, compare) : null;
   // The numbers of the time before stay until the new ones are there.
   const sections = query.data?.data;
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField
           label="Zeitraum"
           options={EVALUATION_RANGES}
@@ -143,12 +168,40 @@ const Evaluation = () => {
             />
           </>
         )}
+        <SelectField
+          label="Vergleichen mit"
+          options={EVALUATION_COMPARISONS}
+          value={compare}
+          onChange={(next) => setCompare(next as EvaluationComparison)}
+        />
       </div>
       {isValid ? (
-        <p className="text-sm text-gray-600" role="status">
-          {formatDay(chosen.from)} bis {formatDay(chosen.to)}
-          {query.isFetching && sections && " – wird geladen …"}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="text-sm text-gray-600" role="status">
+            {formatDay(chosen.from)} bis {formatDay(chosen.to)}
+            {compared &&
+              `, davor ${formatDay(compared.from)} bis ${formatDay(compared.to)}`}
+            {query.isFetching && sections && " – wird geladen …"}
+          </p>
+          {sections && !query.isError && (
+            <ActionButton
+              icon={Download}
+              variant="secondary"
+              // Else the numbers would be of the time chosen before.
+              disabled={query.isFetching}
+              onClick={() =>
+                saveBlob(
+                  new Blob([evaluationCsv(sections, chosen, compared)], {
+                    type: "text/csv;charset=utf-8",
+                  }),
+                  `Auswertung ${chosen.from} bis ${chosen.to}.csv`
+                )
+              }
+            >
+              Für Excel speichern
+            </ActionButton>
+          )}
+        </div>
       ) : (
         <ProblemText>{range.error}</ProblemText>
       )}

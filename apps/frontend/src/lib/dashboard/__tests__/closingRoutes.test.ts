@@ -91,6 +91,12 @@ vi.mock("@com.synergy/frontend-backend-dashboard/closing/projects", () => ({
 vi.mock("@com.synergy/frontend-backend-dashboard/closing/teamDays", () => ({
   loadTeamDays: async () => [],
 }));
+vi.mock("@com.synergy/frontend-backend-dashboard/closing/evaluationData", () => ({
+  loadBilled: async () => [],
+  loadPaid: async () => [],
+  loadStays: async () => [],
+  loadTeamHours: async () => [],
+}));
 vi.mock(
   "@com.synergy/frontend-backend-dashboard/closing/weeklyCheckRun",
   () => ({ loadWeeklyCheck: async () => ({ open: [], hidden: [] }) })

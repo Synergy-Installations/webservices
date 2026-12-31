@@ -1,7 +1,8 @@
+import type { EvaluationComparison } from "../../../closing/evaluationCompare";
 import type {
   EvaluationRange,
   EvaluationSection,
-} from "../../../closing/evaluation";
+} from "../../../closing/evaluationRows";
 import { api } from "./api";
 
 /** „Auswertung“, for who manages Angebote und Preise. */
@@ -9,11 +10,11 @@ export const evaluationApi = api.injectEndpoints({
   endpoints: (build) => ({
     getEvaluation: build.query<
       { success: boolean; data: EvaluationSection[] },
-      EvaluationRange
+      EvaluationRange & { compare: EvaluationComparison }
     >({
       extraOptions: { maxRetries: 1 },
-      query: ({ from, to }) => ({
-        url: `dashboard/evaluation?from=${from}&to=${to}`,
+      query: ({ from, to, compare }) => ({
+        url: `dashboard/evaluation?from=${from}&to=${to}&compare=${compare}`,
       }),
       providesTags: ["Evaluation"],
     }),

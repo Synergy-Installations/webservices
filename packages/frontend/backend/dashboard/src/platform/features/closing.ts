@@ -55,7 +55,7 @@ export const CLOSING_FEATURES = defineFeatures({
   evaluation: {
     name: "Auswertung",
     description:
-      "Wie viele Anfragen offen sind, wie lange alles dauert und was aus den Angeboten wird.",
+      "Offene Anfragen, Umsatz, Trefferquote, Dauer und Stunden, für jeden Zeitraum und im Vergleich.",
     startsOn: false,
     knownTo: "office",
   },

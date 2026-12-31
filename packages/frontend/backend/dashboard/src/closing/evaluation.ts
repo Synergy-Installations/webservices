@@ -7,38 +7,25 @@ import { offerTotals } from "../offers/lines";
 import { formatDay, isDayKey } from "../platform/inputs";
 import { formatCents, sumCents } from "../platform/money";
 import { SUBMIT_SOURCE_LABELS, SubmitSource } from "../submits/submitSources";
+import {
+  amountText,
+  daysBetween,
+  dayWords,
+  type EvaluationItem,
+  evaluationItem as item,
+  type EvaluationRange,
+  type EvaluationRow,
+  evaluationRow as row,
+  type EvaluationSection,
+  hourWords,
+  inDays,
+  isIn,
+  median,
+  percentOf,
+  plusDays,
+  share,
+} from "./evaluationRows";
 import type { ProjectFacts } from "./projects";
-
-export interface EvaluationRange {
-  /** Both included, "YYYY-MM-DD". */
-  from: string;
-  to: string;
-}
-
-/** An Anfrage behind a number. */
-export interface EvaluationItem {
-  submitId: string;
-  title: string;
-  detail: string;
-}
-
-export interface EvaluationRow {
-  key: string;
-  label: string;
-  value: string;
-  detail: string;
-  /** Length of the bar, 0–1. */
-  share: number;
-  items: EvaluationItem[];
-}
-
-export interface EvaluationSection {
-  key: "steps" | "duration" | "quota" | "revenue" | "teams" | "sources";
-  title: string;
-  /** „So gezählt“ */
-  counted: string;
-  rows: EvaluationRow[];
-}
 
 export interface TeamDays {
   teamId: string;
@@ -49,20 +36,49 @@ export interface TeamDays {
   booked: { submitId: string; days: number }[];
 }
 
+/** An invoice with a number; a Stornorechnung takes its amount back. */
+export interface BilledInvoice {
+  submitId: string;
+  /** „Rechnung 2027-004“ */
+  name: string;
+  day: string;
+  netCents: number;
+}
+
+/** Money that came in, with its tax. */
+export interface PaidAmount {
+  submitId: string;
+  day: string;
+  cents: number;
+}
+
+/** How long an Anfrage was on a step it has left since. */
+export interface StepStay {
+  submitId: string;
+  step: string;
+  days: number;
+  /** Day it left the step for the last time. */
+  leftDay: string;
+}
+
+/** Hours on site, of all people together. */
+export interface TeamHours {
+  submitId: string;
+  /** null: nobody can tell which team it was. */
+  team: { id: string; name: string } | null;
+  day: string;
+  hours: number;
+}
+
 export const EVALUATION_RANGES = {
   month: "30 Tage",
   quarter: "90 Tage",
+  lastMonth: "Letzter Monat",
   year: "Dieses Jahr",
   lastYear: "Letztes Jahr",
   own: "Eigener Zeitraum",
 } as const;
 export type EvaluationRangeKey = keyof typeof EVALUATION_RANGES;
-
-const DAY_MS = 86_400_000;
-export const daysBetween = (from: string, to: string): number =>
-  Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
-const minusDays = (day: string, days: number): string =>
-  new Date(Date.parse(day) - days * DAY_MS).toISOString().slice(0, 10);
 
 export function rangeOf(
   key: Exclude<EvaluationRangeKey, "own">,
@@ -71,9 +87,13 @@ export function rangeOf(
   const year = Number(today.slice(0, 4));
   switch (key) {
     case "month":
-      return { from: minusDays(today, 29), to: today };
+      return { from: plusDays(today, -29), to: today };
     case "quarter":
-      return { from: minusDays(today, 89), to: today };
+      return { from: plusDays(today, -89), to: today };
+    case "lastMonth": {
+      const to = plusDays(`${today.slice(0, 7)}-01`, -1);
+      return { from: `${to.slice(0, 7)}-01`, to };
+    }
     case "year":
       return { from: `${year}-01-01`, to: today };
     case "lastYear":
@@ -97,29 +117,6 @@ export function parseRange(
   }
   return { value: { from, to } };
 }
-
-const isIn = (day: string | null, { from, to }: EvaluationRange): boolean =>
-  !!day && day >= from && day <= to;
-
-export const median = (values: readonly number[]): number | null => {
-  if (!values.length) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2
-    ? sorted[middle]
-    : (sorted[middle - 1] + sorted[middle]) / 2;
-};
-
-const number = (value: number): string =>
-  value.toLocaleString("de-AT", { maximumFractionDigits: 1 });
-export const dayWords = (days: number): string =>
-  days === 1 ? "1 Tag" : `${number(days)} Tage`;
-const inDays = (days: number): string =>
-  days === 1 ? "1 Tag" : `${number(days)} Tagen`;
-const percent = (part: number, whole: number): string =>
-  whole ? `${Math.round((part / whole) * 100)} %` : "–";
-const share = (part: number, whole: number): number =>
-  whole > 0 ? Math.min(Math.max(part / whole, 0), 1) : 0;
 
 type DayOf = (at: Date | string) => string;
 
@@ -163,12 +160,6 @@ export function countedOffer(
 
 type Counted = ProjectFacts & { offer: CountedOffer | null };
 
-const item = (project: ProjectFacts, detail: string): EvaluationItem => ({
-  submitId: project.submitId,
-  title: project.title,
-  detail,
-});
-
 const NO_STEP = "Noch ohne Schritt";
 
 function openSteps(
@@ -201,10 +192,11 @@ function openSteps(
       "Stand heute, egal welcher Zeitraum. Offen ist, was nicht abgeschlossen ist. Die Tage zählen, seit die Anfrage auf diesem Schritt steht. Steht dazu nichts im Protokoll, zählen sie ab dem Eingang.",
     rows: entries.map(([label, group]) => {
       const sorted = [...group].sort((a, b) => b.days - a.days);
-      return {
+      return row({
         key: label,
         label,
-        value: String(group.length),
+        amount: group.length,
+        unit: "count",
         detail: `im Mittel ${dayWords(
           median(group.map(({ days }) => days)) ?? 0
         )}, am längsten ${dayWords(sorted[0].days)}`,
@@ -212,7 +204,7 @@ function openSteps(
         items: sorted.map(({ project, days }) =>
           item(project, `seit ${inDays(days)}`)
         ),
-      };
+      });
     }),
   };
 }
@@ -247,6 +239,13 @@ const STAGES: {
   },
 ];
 
+const fromProjects = (count: number): string =>
+  count === 0
+    ? "nichts in diesem Zeitraum"
+    : count === 1
+      ? "aus einem Projekt"
+      : `aus ${count} Projekten`;
+
 function durations(
   projects: readonly Counted[],
   range: EvaluationRange,
@@ -276,24 +275,62 @@ function durations(
     title: "Wie lange es dauert",
     counted:
       "Kalendertage. Gezählt wird, was im Zeitraum fertig wurde. Das Mittel ist der mittlere Wert: die Hälfte war schneller, die Hälfte langsamer. Als Angebot zählt das erste freigegebene, als Montage der letzte geplante Montagetag.",
-    rows: stages.map(({ key, label, measured, middle }) => ({
-      key,
-      label,
-      value: middle === null ? "–" : dayWords(middle),
-      detail:
-        measured.length === 0
-          ? "nichts in diesem Zeitraum"
-          : measured.length === 1
-            ? "aus einem Projekt"
-            : `aus ${measured.length} Projekten`,
-      share: share(middle ?? 0, longest),
-      items: measured.map(({ project, days, start, end }) =>
-        item(
-          project,
-          `${dayWords(days)} (${formatDay(start)} bis ${formatDay(end)})`
-        )
-      ),
-    })),
+    rows: stages.map(({ key, label, measured, middle }) =>
+      row({
+        key,
+        label,
+        amount: middle,
+        unit: "days",
+        detail: fromProjects(measured.length),
+        share: share(middle ?? 0, longest),
+        items: measured.map(({ project, days, start, end }) =>
+          item(
+            project,
+            `${dayWords(days)} (${formatDay(start)} bis ${formatDay(end)})`,
+            days
+          )
+        ),
+      })
+    ),
+  };
+}
+
+function stepDays(
+  stays: readonly StepStay[],
+  projects: ReadonlyMap<string, ProjectFacts>,
+  range: EvaluationRange
+): EvaluationSection {
+  const groups = new Map<string, EvaluationItem[]>();
+  for (const { submitId, step, days, leftDay } of stays) {
+    const project = projects.get(submitId);
+    if (!project || !isIn(leftDay, range)) continue;
+    const detail = `${dayWords(days)}, bis ${formatDay(leftDay)}`;
+    groups.set(step, [
+      ...(groups.get(step) ?? []),
+      item(project, detail, days),
+    ]);
+  }
+  const rows = Array.from(groups, ([step, items]) => ({
+    step,
+    items: items.sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0)),
+    middle: median(items.map(({ amount }) => amount ?? 0)) ?? 0,
+  })).sort((a, b) => b.middle - a.middle || a.step.localeCompare(b.step, "de"));
+  return {
+    key: "stepDays",
+    title: "Dauer je Schritt",
+    counted:
+      "Kalendertage auf einem Schritt, auch wenn es mehrere Male war. Gezählt wird, was den Schritt im Zeitraum verlassen hat. Das Mittel ist der mittlere Wert. Grundlage ist das Protokoll. Der erste Schritt zählt ab dem Eingang.",
+    rows: rows.map(({ step, items, middle }) =>
+      row({
+        key: step,
+        label: step,
+        amount: middle,
+        unit: "days",
+        detail: fromProjects(items.length),
+        share: share(middle, rows[0].middle),
+        items,
+      })
+    ),
   };
 }
 
@@ -304,83 +341,180 @@ const offerItem = (project: WithOffer): EvaluationItem =>
     project,
     `${formatCents(project.offer.netCents)} netto, vom ${formatDay(
       project.offer.releasedDay
-    )}`
+    )}`,
+    project.offer.netCents
   );
 
 function quota(offered: readonly WithOffer[]): EvaluationSection {
-  const row = (
+  const part = (
     key: string,
     label: string,
     projects: readonly WithOffer[]
-  ): EvaluationRow => ({
-    key,
-    label,
-    value: percent(projects.length, offered.length),
-    detail: `${projects.length} von ${offered.length}`,
-    share: share(projects.length, offered.length),
-    items: projects.map(offerItem),
-  });
+  ): EvaluationRow =>
+    row({
+      key,
+      label,
+      amount: percentOf(projects.length, offered.length),
+      unit: "percent",
+      detail: `${projects.length} von ${offered.length}`,
+      share: share(projects.length, offered.length),
+      items: projects.map((project) => ({
+        ...offerItem(project),
+        amount: null,
+      })),
+    });
   const by = (answer: CountedOffer["answer"]) =>
     offered.filter(({ offer }) => offer.answer === answer);
   return {
     key: "quota",
-    title: "Angebotsquote",
+    title: "Trefferquote",
     counted:
       "Alle Angebote, die im Zeitraum freigegeben wurden, und was bis heute daraus wurde. Je Anfrage zählt ein Angebot: das angenommene, sonst das letzte. Zurückgezogene zählen nicht.",
     rows: offered.length
       ? [
-          row("accepted", "Angenommen", by("accepted")),
-          row("declined", "Abgelehnt", by("declined")),
-          row("open", "Ohne Antwort", by(null)),
+          part("accepted", "Angenommen", by("accepted")),
+          part("declined", "Abgelehnt", by("declined")),
+          part("open", "Ohne Antwort", by(null)),
         ]
       : [],
   };
 }
 
-function revenue(
-  offered: readonly WithOffer[],
-  accepted: readonly WithOffer[]
-): EvaluationSection {
-  const sum = (projects: readonly WithOffer[]) =>
-    sumCents(projects.map(({ offer }) => offer.netCents));
-  const offeredCents = sum(offered);
-  const acceptedCents = sum(accepted);
-  const most = Math.max(offeredCents, acceptedCents);
-  const row = (
-    key: string,
-    label: string,
-    cents: number,
-    projects: readonly WithOffer[]
-  ): EvaluationRow => ({
+interface Sum {
+  key: string;
+  label: string;
+  cents: number;
+  detail: string;
+  items: EvaluationItem[];
+}
+
+const offerSum = (
+  key: string,
+  label: string,
+  projects: readonly WithOffer[]
+): Sum => ({
+  key,
+  label,
+  cents: sumCents(projects.map(({ offer }) => offer.netCents)),
+  detail: projects.length === 1 ? "1 Angebot" : `${projects.length} Angebote`,
+  items: [...projects]
+    .sort((a, b) => b.offer.netCents - a.offer.netCents)
+    .map(offerItem),
+});
+
+/** One entry for each Anfrage, however many invoices or payments it has. */
+function moneySum(
+  key: string,
+  label: string,
+  entries: readonly { submitId: string; cents: number; words: string }[],
+  projects: ReadonlyMap<string, ProjectFacts>,
+  words: [one: string, many: string]
+): Sum {
+  const own = entries.filter(({ submitId }) => projects.has(submitId));
+  const bySubmit = new Map<string, typeof own>();
+  for (const entry of own) {
+    bySubmit.set(entry.submitId, [
+      ...(bySubmit.get(entry.submitId) ?? []),
+      entry,
+    ]);
+  }
+  return {
     key,
     label,
-    value: formatCents(cents),
-    detail: projects.length === 1 ? "1 Angebot" : `${projects.length} Angebote`,
-    share: share(cents, most),
-    items: [...projects]
-      .sort((a, b) => b.offer.netCents - a.offer.netCents)
-      .map(offerItem),
-  });
+    cents: sumCents(own.map(({ cents }) => cents)),
+    detail: own.length === 1 ? `1 ${words[0]}` : `${own.length} ${words[1]}`,
+    items: Array.from(bySubmit, ([submitId, parts]) => {
+      const cents = sumCents(parts.map((part) => part.cents));
+      return item(
+        projects.get(submitId)!,
+        `${formatCents(cents)}: ${parts.map((part) => part.words).join(", ")}`,
+        cents
+      );
+    }).sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0)),
+  };
+}
+
+function revenue(
+  offered: readonly WithOffer[],
+  accepted: readonly WithOffer[],
+  invoices: readonly BilledInvoice[] | null,
+  payments: readonly PaidAmount[] | null,
+  projects: ReadonlyMap<string, ProjectFacts>,
+  range: EvaluationRange
+): EvaluationSection {
+  const sums: Sum[] = [
+    offerSum("offered", "Angeboten", offered),
+    offerSum("accepted", "Angenommen", accepted),
+    ...(invoices
+      ? [
+          moneySum(
+            "billed",
+            "Verrechnet",
+            invoices
+              .filter(({ day }) => isIn(day, range))
+              .map(({ submitId, netCents, name }) => ({
+                submitId,
+                cents: netCents,
+                words: name,
+              })),
+            projects,
+            ["Rechnung", "Rechnungen"]
+          ),
+        ]
+      : []),
+    ...(payments
+      ? [
+          moneySum(
+            "paid",
+            "Bezahlt, mit Steuer",
+            payments
+              .filter(({ day }) => isIn(day, range))
+              .map(({ submitId, cents, day }) => ({
+                submitId,
+                cents,
+                words: formatDay(day),
+              })),
+            projects,
+            ["Zahlung", "Zahlungen"]
+          ),
+        ]
+      : []),
+  ];
+  const most = Math.max(...sums.map(({ cents }) => cents));
   return {
     key: "revenue",
-    title: "Umsatz netto",
-    counted:
-      "Angeboten: im Zeitraum freigegeben. Angenommen: im Zeitraum zugesagt, auch wenn das Angebot älter ist. Ohne Umsatzsteuer und ohne Zeilen „auf Wunsch“. Noch nicht verrechnet und nicht bezahlt.",
-    rows:
-      offered.length || accepted.length
+    title: "Umsatz",
+    counted: [
+      "Angeboten: im Zeitraum freigegeben. Angenommen: im Zeitraum zugesagt, auch wenn das Angebot älter ist. Beides ohne Umsatzsteuer und ohne Zeilen „auf Wunsch“.",
+      ...(invoices
         ? [
-            row("offered", "Angeboten", offeredCents, offered),
-            row("accepted", "Angenommen", acceptedCents, accepted),
+            "Verrechnet: Rechnungen mit Datum im Zeitraum, ohne Umsatzsteuer. Stornorechnungen sind abgezogen. Eine Schlussrechnung zählt ohne das, was vorher verrechnet wurde.",
           ]
-        : [],
+        : []),
+      ...(payments
+        ? ["Bezahlt: eingetragene Zahlungen im Zeitraum, mit Umsatzsteuer."]
+        : []),
+    ].join(" "),
+    rows: sums.some(({ items }) => items.length)
+      ? sums.map(({ key, label, cents, detail, items }) =>
+          row({
+            key,
+            label,
+            amount: cents,
+            unit: "cents",
+            detail,
+            share: share(cents, most),
+            items,
+          })
+        )
+      : [],
   };
 }
 
 function teamLoad(
   teams: readonly TeamDays[],
-  projects: readonly ProjectFacts[]
+  projects: ReadonlyMap<string, ProjectFacts>
 ): EvaluationSection {
-  const byId = new Map(projects.map((entry) => [entry.submitId, entry]));
   return {
     key: "teams",
     title: "Auslastung je Team",
@@ -388,20 +522,72 @@ function teamLoad(
       "Tage mit einer bestätigten Montage, geteilt durch die Arbeitstage im Zeitraum. Wochenenden, Feiertage und gesperrte Tage wie Urlaub zählen nicht.",
     rows: teams.map(({ teamId, name, available, booked }) => {
       const days = booked.reduce((sum, entry) => sum + entry.days, 0);
-      return {
+      return row({
         key: teamId,
         label: name,
-        value: percent(days, available),
+        amount: percentOf(days, available),
+        unit: "percent",
         detail: `${days} von ${inDays(available)}`,
         share: share(days, available),
         items: [...booked]
           .sort((a, b) => b.days - a.days)
           .flatMap((entry) => {
-            const project = byId.get(entry.submitId);
+            const project = projects.get(entry.submitId);
             return project ? [item(project, dayWords(entry.days))] : [];
           }),
-      };
+      });
     }),
+  };
+}
+
+const NO_TEAM = "Ohne Team";
+
+function teamHours(
+  entries: readonly TeamHours[],
+  projects: ReadonlyMap<string, ProjectFacts>,
+  range: EvaluationRange
+): EvaluationSection {
+  const groups = new Map<
+    string,
+    { label: string; bySubmit: Map<string, number>; days: Set<string> }
+  >();
+  for (const { submitId, team, day, hours } of entries) {
+    if (!projects.has(submitId) || !isIn(day, range)) continue;
+    const key = team?.id ?? "none";
+    const group = groups.get(key) ?? {
+      label: team?.name ?? NO_TEAM,
+      bySubmit: new Map<string, number>(),
+      days: new Set<string>(),
+    };
+    group.bySubmit.set(submitId, (group.bySubmit.get(submitId) ?? 0) + hours);
+    group.days.add(day);
+    groups.set(key, group);
+  }
+  const rows = Array.from(groups, ([key, { label, bySubmit, days }]) => ({
+    key,
+    label,
+    days: days.size,
+    hours: Array.from(bySubmit.values()).reduce((sum, own) => sum + own, 0),
+    items: Array.from(bySubmit, ([submitId, hours]) =>
+      item(projects.get(submitId)!, hourWords(hours), hours)
+    ).sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0)),
+  })).sort((a, b) => b.hours - a.hours);
+  return {
+    key: "hours",
+    title: "Stunden je Team",
+    counted:
+      "Eingetragene Arbeitszeiten vor Ort, alle Personen zusammen, ohne Pausen. Es zählt das Team, zu dem gehört, wer sie eingetragen hat. Hat das Büro sie eingetragen, zählt das Team, das an diesem Tag dort eingeplant war.",
+    rows: rows.map(({ key, label, days, hours, items }) =>
+      row({
+        key,
+        label,
+        amount: hours,
+        unit: "hours",
+        detail: days === 1 ? "an einem Tag" : `an ${inDays(days)}`,
+        share: share(hours, rows[0].hours),
+        items,
+      })
+    ),
   };
 }
 
@@ -426,38 +612,52 @@ function sources(
       const accepted = own.filter(
         ({ offer }) => offer?.answer === "accepted"
       ).length;
-      return {
+      return row({
         key,
         label: SUBMIT_SOURCE_LABELS[key],
-        value: String(own.length),
-        detail: `${percent(own.length, fresh.length)}, davon ${accepted} angenommen`,
+        amount: own.length,
+        unit: "count",
+        detail: `${amountText(percentOf(own.length, fresh.length), "percent")}, davon ${accepted} angenommen`,
         share: share(own.length, fresh.length),
         items: own.map((project) =>
           item(project, `vom ${formatDay(project.createdDay)}`)
         ),
-      };
+      });
     }),
   };
+}
+
+export interface EvaluationInput {
+  projects: readonly ProjectFacts[];
+  teams: readonly TeamDays[];
+  stays: readonly StepStay[];
+  /** null: the company does not use it, so there is nothing to ask. */
+  invoices: readonly BilledInvoice[] | null;
+  payments: readonly PaidAmount[] | null;
+  hours: readonly TeamHours[] | null;
+  range: EvaluationRange;
+  today: string;
+  /** Moment → day in Vienna. */
+  dayOf: DayOf;
 }
 
 export function evaluate({
   projects: facts,
   teams,
+  stays,
+  invoices,
+  payments,
+  hours,
   range,
   today,
   dayOf,
-}: {
-  projects: readonly ProjectFacts[];
-  teams: readonly TeamDays[];
-  range: EvaluationRange;
-  today: string;
-  /** Moment → day in Vienna. */
-  dayOf: DayOf;
-}): EvaluationSection[] {
+}: EvaluationInput): EvaluationSection[] {
   const projects: Counted[] = facts.map((project) => ({
     ...project,
     offer: countedOffer(project.offers, dayOf),
   }));
+  // Whatever is not in here belongs to an Anfrage the user may not read.
+  const byId = new Map(facts.map((project) => [project.submitId, project]));
   const withOffer = projects.filter(
     (project): project is WithOffer => project.offer !== null
   );
@@ -469,10 +669,12 @@ export function evaluate({
   );
   return [
     openSteps(projects, today),
-    durations(projects, range, today),
+    revenue(offered, accepted, invoices, payments, byId, range),
     quota(offered),
-    revenue(offered, accepted),
-    teamLoad(teams, facts),
     sources(projects, range),
+    durations(projects, range, today),
+    stepDays(stays, byId, range),
+    teamLoad(teams, byId),
+    ...(hours ? [teamHours(hours, byId, range)] : []),
   ];
 }

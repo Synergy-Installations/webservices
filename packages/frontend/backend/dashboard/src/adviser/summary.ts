@@ -244,7 +244,7 @@ export function requestRows(
   return {
     understood: understoodRows(request, t, f),
     estimate: estimateRows(
-      estimateFor(request, request.rates),
+      request.estimate?.result ?? estimateFor(request, request.rates),
       request.product,
       t,
       f

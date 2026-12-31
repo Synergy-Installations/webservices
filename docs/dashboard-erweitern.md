@@ -81,6 +81,12 @@ Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entsch
 
 `documents/signatures.ts`: Was unterschrieben wird, steht als `SignedContent` noch einmal vollständig im `SignedDocument`, samt Prüfsumme. Die Seite zeigt genau das, das PDF entsteht nur daraus. Danach lässt das Modell keine Änderung mehr zu, außer das PDF einmal einzutragen. Eine weitere Art kommt in `SIGNED_KINDS`, `SIDES_OF` und `openSignable` (`signatures/_signatures.ts`), in der Oberfläche genügt `<SignPanel kind=… itemId=… />`. PDF, Mappe, Aufgaben und E-Mail macht `finishSigned.ts`. Es läuft nach dem Speichern der Unterschrift und darf scheitern.
 
+## Dateien löschen
+
+- Der Speicher-Schlüssel ist nur im Hintergrundjob, nie im Dashboard. Soll eine Datei weg, dann `await askForRemoval([filePath])` (`B/storage/fileRemoval.ts`), bevor der letzte Eintrag dazu verschwindet.
+- Jede Nacht löscht der Job `remove-files` (`B/trigger/removeFiles.ts`), was nirgends mehr vorkommt. Er braucht `MONGODB_URI`, `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_REGION` und `BUNNY_STORAGE_ACCESS_KEY`. Fehlen sie, warten die Dateien.
+- Merkt sich etwas Neues den Pfad einer Datei, gehört es in die Liste `HOLDERS` derselben Datei. Sonst geht die Datei mit einer Nachricht verloren, an der sie auch hing.
+
 ## Suche
 
 `B/daily/searchIndex.ts` hält je Anfrage, Kontakt und Datei einen Eintrag mit den Wörtern darin. `projectRoute` merkt nach jeder Änderung vor, dass eine Anfrage neu gelesen werden muss (`markForSearch`); wer außerhalb einer solchen Route etwas an einer Anfrage ändert, ruft das selbst auf. Neue Inhalte: in `searchIndex.ts` lesen und in `searchStore.ts` sagen, wer sie finden darf. Jede Suche prüft die Rechte beim Finden, nicht beim Speichern.

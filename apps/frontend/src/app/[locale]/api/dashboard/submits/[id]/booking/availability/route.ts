@@ -3,7 +3,6 @@ import { isValidObjectId } from "mongoose";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { canBookSubmit } from "@com.synergy/frontend-backend-dashboard/access";
 import {
-  extractSubmitFields,
   extractWorkFacts,
 } from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
 import {
@@ -20,6 +19,7 @@ import {
 import { leadTimeWeeks } from "@com.synergy/frontend-backend-dashboard/montageRules";
 import { getConfig } from "@com.synergy/frontend-backend-dashboard/montageConfig";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { loadJobFields } from "@com.synergy/frontend-backend-dashboard/scheduling/jobFields";
 import {
   durationOptions,
   durationParts,
@@ -59,7 +59,7 @@ async function handleGet(
   const preferredTeamId = parseTeamId(
     new URL(req.url).searchParams.get("teamId")
   );
-  const fields = extractSubmitFields(submit);
+  const fields = await loadJobFields(submit);
   const requirements = extractRequirements(submit.data);
   const cfg = await getConfig();
 

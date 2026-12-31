@@ -134,6 +134,7 @@ const MODELS = [
   "extraService",
   "failure",
   "fileAccess",
+  "fileRemoval",
   "handoverFolder",
   "invitation",
   "invoice",

@@ -31,6 +31,14 @@ export const DAILY_FEATURES = defineFeatures({
     startsOn: false,
     knownTo: "office",
   },
+  fileLog: {
+    name: "Wer hat welche Datei geöffnet?",
+    description:
+      "Administratoren sehen im Änderungsprotokoll, wer in den letzten 90 Tagen welche Datei geöffnet hat.",
+    startsOn: false,
+    knownTo: "office",
+    inEveryPlan: true,
+  },
   notificationCenter: {
     name: "Mitteilungen",
     description:

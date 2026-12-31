@@ -22,6 +22,7 @@ import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/mont
 import Acceptance from "@com.synergy/frontend-backend-dashboard/models/acceptance";
 import SearchEntry from "@com.synergy/frontend-backend-dashboard/models/searchEntry";
 import SignedDocument from "@com.synergy/frontend-backend-dashboard/models/signedDocument";
+import FileRemoval from "@com.synergy/frontend-backend-dashboard/models/fileRemoval";
 import Notice from "@com.synergy/frontend-backend-dashboard/models/notice";
 import Payment from "@com.synergy/frontend-backend-dashboard/models/payment";
 import InvoiceLetter from "@com.synergy/frontend-backend-dashboard/models/invoiceLetter";
@@ -57,6 +58,7 @@ async function main() {
     SearchEntry,
     SignedDocument,
     Task,
+    FileRemoval,
     Notice,
     Payment,
     InvoiceLetter,

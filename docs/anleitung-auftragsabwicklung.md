@@ -71,7 +71,7 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 - **Nachricht zur Anfrage:** Im Projekt auf „Nachrichten“ → Unterhaltung anklicken → unten schreiben → „Senden“. Neue Nachrichten erscheinen von selbst. Am Handy kommst du mit „Alle Unterhaltungen“ zurück zur Liste.
 - **Neues Thema:** „Neue Unterhaltung“ → Name eintippen → wählen, wer es sehen darf: „Nur ich und das Büro“ oder „Alle bei dieser Anfrage“. „Alle“ heißt auch Kunde und Subfirmen. Bei „Neuer Ordner“ ist es genauso.
 - **Mehrere Zeilen:** Am Computer macht Umschalt und Enter eine neue Zeile, Enter allein sendet. Am Handy sendet nur der Knopf. Was du nicht fertig geschrieben hast, steht beim Zurückkommen noch da.
-- **Nachricht zurücknehmen:** neben deiner Nachricht auf den Papierkorb → „Löschen“. Die anderen sehen dann „Nachricht gelöscht“. Die E-Mail ist da schon verschickt. Dafür muss „Nachrichten löschen“ eingeschaltet sein (Punkt 9).
+- **Nachricht zurücknehmen:** neben deiner Nachricht auf den Papierkorb → „Löschen“. Die anderen sehen dann „Nachricht gelöscht“. Die E-Mail ist da schon verschickt. Angehängte Dateien kann niemand mehr öffnen, in der Nacht darauf sind sie ganz gelöscht. Dafür muss „Nachrichten löschen“ eingeschaltet sein (Punkt 9).
 - **Nachricht zu einem Schritt:** Schritt anklicken → „Nachrichten“ → schreiben → „Senden“. Alle anderen Teilnehmer mit Konto bekommen eine E-Mail. Schreibt ein Kunde oder eine Subfirma und niemand aus dem Büro nimmt am Schritt teil, bekommen die Admins die E-Mail.
 - **WhatsApp und Telefon:** Trag das Wichtigste als Nachricht im passenden Schritt nach. Zum Beispiel: „Telefonat mit dem Kunden: Montage erst ab 12. Jänner.“ So findet es später jeder.
 - **Datei in einer Nachricht:** Links neben dem Nachrichtenfeld auf „Anhang“ (die Büroklammer) → Datei wählen → „Senden“. Text brauchst du keinen.
@@ -86,7 +86,7 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 - Auf einen Tag klicken, dann auf „Ja, buchen“. Kunde, Montageteam und Büro bekommen eine E-Mail. Soll der Kunde keine bekommen, nimm vorher den Haken bei „Kunden informieren“ heraus.
 - Der Kunde kann seinen Termin hier auch selbst buchen und verschieben. Einen Termin, den du geplant hast, ändert nur ihr. Soll nur das Büro planen, schaltest du das bei den Einstellungen aus (Punkt 9).
 - Später gehen „Termin ändern“ und „Termin absagen“. Auch dabei bekommen alle eine E-Mail, beim Verschieben mit altem und neuem Termin.
-- Steht dort „Leistung fehlt“, ist die Dauer nur geschätzt. Trag die Leistung am besten zuerst ein.
+- Steht dort „Leistung fehlt“, ist die Dauer nur geschätzt. Trag die Leistung am besten zuerst ein. Hat der Kunde ein Angebot angenommen, zählt die Leistung aus dem Angebot.
 - Fehlt die Adresse? „Übersicht“ → „Alle Angaben ansehen“ → „Bearbeiten“ → Adresse eintragen → „Speichern“.
 - Alle Termine zusammen siehst du im Menü unter „Montagekalender“, als Kalender oder als Liste „Heute“, „Diese Woche“, „Später“. Ein Montageteam sieht dort nur die eigenen Termine, mit Adresse, Telefon und Unterlagen.
 
@@ -151,7 +151,7 @@ Bei „Vorlagen für Schritte“ kannst du einen Schritt auch davon abhängig ma
 
 Rechte für Mitarbeiter vergibst du unter „Teams & Anträge“ → „Benutzer & Rechte“. Bei „Vorlage“ wählst du „Geschäftsführung“, „Büro“, „Monteur“ oder „Subfirma“, siehst, was sich ändert, und klickst auf „Übernehmen“. Danach kannst du jeden Haken noch ändern. Einkaufspreise sieht nur, wer „Angebote und Preise“ oder das Recht zum Freigeben hat.
 
-Jede Änderung steht im „Änderungsprotokoll“, auch unter „Verwaltung“.
+Jede Änderung steht im „Änderungsprotokoll“, auch unter „Verwaltung“. Ist „Wer hat welche Datei geöffnet?“ eingeschaltet, führt dort ein Link zu dieser Liste. Sie reicht 90 Tage zurück.
 
 ## 10. Angebote und Preise
 
@@ -214,7 +214,7 @@ Ist „Unterschrift am Handy“ eingeschaltet (Punkt 9), geht das direkt auf der
 
 - Unten bei **„Abschlussmappe für den Kunden“** auf „Dateien auswählen“. Hak an, was hinein soll. Hochladen musst du nichts noch einmal. „Fehlt noch“ zeigt, wovon noch nichts da ist.
 - **„Für den Kunden freigeben“** zeigt dir zuerst jede Datei, die er sehen wird. Mit „Freigabe zurücknehmen“ verschwindet die Mappe bei ihm wieder.
-- Der Kunde öffnet die Dateien einzeln und bekommt ein Deckblatt mit Inhalt als PDF. Eine E-Mail geht dabei nicht hinaus.
+- Der Kunde öffnet die Dateien einzeln oder lädt mit „Alles herunterladen (ZIP)“ die ganze Mappe mit Deckblatt. Eine E-Mail geht dabei nicht hinaus.
 
 ## 13. Abschluss, Rechnung und Auswertung
 
@@ -313,6 +313,5 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
 - Firmen können sich noch nicht selbst anmelden und kein Abo abschließen. Du legst sie an.
 - Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
-- Die Abschlussmappe lässt sich nicht als eine einzige Datei herunterladen.
 - Zahlungen kommen nicht von selbst von der Bank. Du liest den Kontoauszug ein.
 - Antworten der Händler kommen nicht von selbst ins Dashboard. Du trägst die Preise ein.

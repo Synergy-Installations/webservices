@@ -34,7 +34,7 @@ const AGREED_KEYS = [
   ...["subscriptions"],
   ...["questionnaires", "questionnaireEmbed", "ownPvConfigurators"],
   ...["companySignUp", "singleSignOn", "guestCompanies", "settlements"],
-  ...["contacts", "todayPage", "globalSearch", "allTasks"],
+  ...["contacts", "todayPage", "globalSearch", "allTasks", "fileLog"],
   ...["notificationCenter", "signatures", "invoiceMails", "paymentTracking"],
 ];
 

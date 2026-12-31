@@ -94,6 +94,14 @@ export function isPathOfSubmit(value: unknown, submitId: string): boolean {
   );
 }
 
+/** A path that was given out for some Anfrage. */
+export function isProjectFilePath(value: unknown): value is string {
+  const submitId = areaPath(value)?.match(
+    /^user-upload\/dashboard\/([0-9a-f]{24})/i
+  )?.[1];
+  return !!submitId && isPathOfSubmit(value, submitId);
+}
+
 /** The path without the folder of a company, to see which area it is in. */
 function areaPath(value: unknown): string | null {
   const path = plainPath(value);

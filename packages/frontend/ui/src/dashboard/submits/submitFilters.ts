@@ -10,6 +10,7 @@ import {
   manualContactValue,
   manualServices,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
+import { isDoneStatusLabel } from "@com.synergy/frontend-backend-dashboard/closing/doneLabel";
 
 export type SubmitListFilters = {
   /** Free text: project title, customer name, e-mail, phone, address, id. */
@@ -85,13 +86,13 @@ export type SubmitStatusView = {
 };
 
 /**
- * The status of an Anfrage as the overview and the project page show it:
- * the title of its current step (colour from the step's own status, if
+ * The current step of an Anfrage as the project page shows it:
+ * the title of the step (colour from the step's own status, if
  * set), else "Kein Schritt aktiv". The server adds the current step as
  * `currentStep` (only a step of this very Anfrage that still exists). The
  * old free-text `status` some Anfragen still carry is ignored.
  */
-export const getSubmitStatusView = (item: any): SubmitStatusView => {
+export const getSubmitStepView = (item: any): SubmitStatusView => {
   const step = item?.currentStep;
   const title = typeof step?.title === "string" ? step.title.trim() : "";
   if (title) {
@@ -106,6 +107,23 @@ export const getSubmitStatusView = (item: any): SubmitStatusView => {
     color: NO_STATUS_COLOR,
     source: "none",
   };
+};
+
+/** Closed by the office, at whatever step the project was. */
+const CLOSED_VIEW: SubmitStatusView = {
+  label: "Abgeschlossen",
+  color: NO_STATUS_COLOR,
+  source: "step",
+};
+
+/**
+ * The status of an Anfrage as the overview shows it: its current step. A
+ * project the office closed earlier is not at that step any more; only a step
+ * that says itself that the work is over („Storniert“) says more.
+ */
+export const getSubmitStatusView = (item: any): SubmitStatusView => {
+  const step = getSubmitStepView(item);
+  return item?.isClosed && !isDoneStatusLabel(step.label) ? CLOSED_VIEW : step;
 };
 
 /**

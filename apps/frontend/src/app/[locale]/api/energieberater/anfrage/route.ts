@@ -11,6 +11,7 @@ import {
   adviserVisitorMail,
 } from "@com.synergy/frontend-backend-dashboard/adviser/mail";
 import { parseAdviserCase } from "@com.synergy/frontend-backend-dashboard/adviser/questions";
+import { requestOf } from "@com.synergy/frontend-backend-dashboard/adviser/result";
 import { attachAdviserRequest } from "@com.synergy/frontend-backend-dashboard/adviser/submitForm";
 import type { Translate } from "@com.synergy/frontend-backend-dashboard/adviser/summary";
 import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
@@ -68,8 +69,8 @@ async function handlePost(req: NextRequest) {
   const limited = await limitReached("adviser-request", req, locale);
   if (limited) return limited;
 
-  // The answers the server checked, with the prices it calculates with.
-  const request = { ...parsed, rates: adviserRates(features) };
+  // The answers the server checked, with the estimate it makes of them.
+  const request = requestOf(parsed, adviserRates(features));
   const { data } = body;
   attachAdviserRequest(data, request);
 

@@ -19,6 +19,13 @@ const contentOf = (
   isCustomer: boolean,
   maySetStep: boolean
 ): { title: string; text: string; button: string } => {
+  if (progress.isClosed) {
+    return {
+      title: "Projekt abgeschlossen",
+      text: isCustomer ? "Hier ist nichts mehr zu tun." : "",
+      button: progress.canOpenStep ? "Zum letzten Schritt" : "",
+    };
+  }
   if (progress.current) {
     return {
       title: progress.current,
@@ -109,7 +116,7 @@ export const NextStepCard = ({
         </p>
       )}
 
-      {progress.current && (
+      {progress.current && !progress.isClosed && (
         <dl className="mt-4 space-y-3 text-sm">
           {isCustomer && (
             <div>

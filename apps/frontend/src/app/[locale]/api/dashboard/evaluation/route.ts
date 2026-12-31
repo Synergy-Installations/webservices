@@ -18,6 +18,7 @@ import {
 import type { EvaluationRange } from "@com.synergy/frontend-backend-dashboard/closing/evaluationRows";
 import { loadProjects } from "@com.synergy/frontend-backend-dashboard/closing/projects";
 import { loadTeamDays } from "@com.synergy/frontend-backend-dashboard/closing/teamDays";
+import { loadJobMoney } from "@com.synergy/frontend-backend-dashboard/portal/jobMoneyStore";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { getClerkEmailAddresses, json } from "../_auth";
@@ -52,13 +53,14 @@ async function handleGet(req: NextRequest) {
       feature: Parameters<typeof isFeatureOn>[0],
       load: (time: EvaluationRange) => Promise<T>
     ) => ((await isFeatureOn(feature)) ? load(all) : null);
-    const [projects, invoices, payments, hours, teams, teamsBefore] =
+    const [projects, invoices, payments, jobs, hours, teams, teamsBefore] =
       await Promise.all([
         readableSubmitsFilter(ctx, () =>
           getClerkEmailAddresses(ctx.userId)
         ).then(loadProjects),
         ifOn("invoiceDrafts", loadBilled),
         ifOn("paymentTracking", loadPaid),
+        loadJobMoney(ctx),
         // Hours are entered with the Zusatzleistungen.
         ifOn("extraServices", loadTeamHours),
         loadTeamDays(range.value),
@@ -69,6 +71,7 @@ async function handleGet(req: NextRequest) {
       stays: await loadStays(projects),
       invoices,
       payments,
+      jobs,
       hours,
       today: todayInVienna(),
       dayOf: (at) => todayInVienna(new Date(at)),

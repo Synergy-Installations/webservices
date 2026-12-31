@@ -6,6 +6,7 @@ import type { Offer } from "../offers/offer";
 import { offerTotals } from "../offers/lines";
 import { formatDay, isDayKey } from "../platform/inputs";
 import { formatCents, sumCents } from "../platform/money";
+import { isOpenJobMoney, type JobMoney } from "../portal/jobMoney";
 import { SUBMIT_SOURCE_LABELS, SubmitSource } from "../submits/submitSources";
 import {
   amountText,
@@ -407,7 +408,7 @@ function moneySum(
   key: string,
   label: string,
   entries: readonly { submitId: string; cents: number; words: string }[],
-  projects: ReadonlyMap<string, ProjectFacts>,
+  projects: ReadonlyMap<string, Pick<ProjectFacts, "submitId" | "title">>,
   words: [one: string, many: string]
 ): Sum {
   const own = entries.filter(({ submitId }) => projects.has(submitId));
@@ -480,7 +481,6 @@ function revenue(
         ]
       : []),
   ];
-  const most = Math.max(...sums.map(({ cents }) => cents));
   return {
     key: "revenue",
     title: "Umsatz",
@@ -495,21 +495,87 @@ function revenue(
         ? ["Bezahlt: eingetragene Zahlungen im Zeitraum, mit Umsatzsteuer."]
         : []),
     ].join(" "),
-    rows: sums.some(({ items }) => items.length)
-      ? sums.map(({ key, label, cents, detail, items }) =>
-          row({
-            key,
-            label,
-            amount: cents,
-            unit: "cents",
-            detail,
-            share: share(cents, most),
-            items,
-          })
-        )
-      : [],
+    rows: sumRows(sums),
   };
 }
+
+function sumRows(sums: readonly Sum[]): EvaluationRow[] {
+  if (!sums.some(({ items }) => items.length)) return [];
+  const most = Math.max(...sums.map(({ cents }) => cents));
+  return sums.map(({ key, label, cents, detail, items }) =>
+    row({
+      key,
+      label,
+      amount: cents,
+      unit: "cents",
+      detail,
+      share: share(cents, most),
+      items,
+    })
+  );
+}
+
+/** Work for other companies: their projects are not in here. */
+function jobMoney(
+  money: readonly JobMoney[],
+  range: EvaluationRange
+): EvaluationSection {
+  const jobs = new Map(
+    money.map(({ jobId, customer, title }) => [
+      jobId,
+      { submitId: jobId, title: [customer, title].filter(Boolean).join(": ") },
+    ])
+  );
+  const sum = (
+    key: string,
+    label: string,
+    entries: readonly JobMoney[],
+    words: (entry: JobMoney) => string,
+    cents: (entry: JobMoney) => number = ({ grossCents }) => grossCents
+  ): Sum => {
+    const all = entries.map((entry) => ({
+      submitId: entry.jobId,
+      cents: cents(entry),
+      words: words(entry),
+    }));
+    const one = moneySum(key, label, all, jobs, ["Rechnung", "Rechnungen"]);
+    return {
+      ...one,
+      items: one.items.map((entry) => ({ ...entry, href: JOBS_PAGE })),
+    };
+  };
+  return {
+    key: "jobs",
+    title: "Für andere Firmen",
+    counted:
+      "Rechnungen für Aufträge anderer Firmen. Sie sind im Umsatz oben nicht dabei. Verrechnet: mit Datum im Zeitraum, ohne Umsatzsteuer, Stornorechnungen sind abgezogen. Bezahlt: im Zeitraum, mit Umsatzsteuer; das trägt die andere Firma ein. Offen: Stand heute, egal welcher Zeitraum, mit Umsatzsteuer.",
+    rows: sumRows([
+      sum(
+        "billed",
+        "Verrechnet",
+        money.filter(({ issuedOn }) => isIn(issuedOn, range)),
+        ({ name }) => name,
+        ({ netCents }) => netCents
+      ),
+      sum(
+        "paid",
+        "Bezahlt, mit Steuer",
+        money.filter(
+          ({ state, paidOn }) => state === "paid" && isIn(paidOn, range)
+        ),
+        ({ name, paidOn }) => `${name} am ${formatDay(paidOn!)}`
+      ),
+      sum(
+        "open",
+        "Offen, mit Steuer",
+        money.filter(isOpenJobMoney),
+        ({ name, dueDay }) => `${name}, zu zahlen bis ${formatDay(dueDay)}`
+      ),
+    ]),
+  };
+}
+
+const JOBS_PAGE = "/dashboard/auftraege";
 
 function teamLoad(
   teams: readonly TeamDays[],
@@ -634,6 +700,8 @@ export interface EvaluationInput {
   /** null: the company does not use it, so there is nothing to ask. */
   invoices: readonly BilledInvoice[] | null;
   payments: readonly PaidAmount[] | null;
+  /** Billed for jobs of other companies; without any there is no section. */
+  jobs?: readonly JobMoney[];
   hours: readonly TeamHours[] | null;
   range: EvaluationRange;
   today: string;
@@ -647,6 +715,7 @@ export function evaluate({
   stays,
   invoices,
   payments,
+  jobs = [],
   hours,
   range,
   today,
@@ -670,6 +739,7 @@ export function evaluate({
   return [
     openSteps(projects, today),
     revenue(offered, accepted, invoices, payments, byId, range),
+    ...(jobs.length ? [jobMoney(jobs, range)] : []),
     quota(offered),
     sources(projects, range),
     durations(projects, range, today),

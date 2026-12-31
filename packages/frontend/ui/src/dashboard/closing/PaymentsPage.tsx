@@ -22,6 +22,7 @@ import { PageShell } from "../shared/page/PageShell";
 import { BankImport } from "./BankImport";
 import { PaymentBadge } from "./PaymentBadge";
 import { PaymentForm } from "./PaymentForm";
+import { JobMoneyCard } from "./JobMoneyCard";
 
 const VIEWS = Object.keys(PAYMENT_VIEWS) as PaymentView[];
 const EMPTY: Record<PaymentView, string> = {
@@ -178,6 +179,7 @@ const Payments = () => {
           </ActionButton>
         )}
       </Card>
+      {data.jobs.length > 0 && <JobMoneyCard rows={data.jobs} />}
     </div>
   );
 };

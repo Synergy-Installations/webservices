@@ -47,6 +47,7 @@ Im Projekt beim Reiter „Schritte“ stehen alle Schritte untereinander. Ein Ha
 - **Schritt verschieben:** beim Schritt auf „Mehr“ → „Nach oben“ oder „Nach unten“.
 - **Vorlagen ändern:** „Einstellungen“ → „Vorlagen für Schritte“ → bei der Vorlage „Ändern“. Projekte, die es schon gibt, bleiben, wie sie sind. Mit „Auf Standard zurücksetzen“ gilt wieder die ursprüngliche.
 - **Schritt löschen:** Schritt anklicken → „Einstellungen“ → ganz unten „Schritt löschen“.
+- **Anfrage löschen** (nur Admins): auf der Startseite auf den Papierkorb der Karte. Dort steht zuerst, was mit gelöscht wird, zum Beispiel „12 Schritte, 3 Unterhaltungen, 8 Dateien“. Die Dateien sind in der Nacht darauf ganz weg. Im Änderungsprotokoll steht, wer gelöscht hat, aber nichts über den Kunden.
 
 ## 4. Leute ins Projekt holen
 
@@ -252,6 +253,7 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 - Hier stehen alle freigegebenen Rechnungen: überfällig, offen, bezahlt. „Zahlung eintragen“ geht auch für einen Teil.
 - **„Kontoauszug einlesen“:** Lade im Online-Banking die Umsätze als CSV oder Excel herunter und wähle die Datei. Das Dashboard schlägt vor, welcher Eingang zu welcher Rechnung gehört. Eingetragen wird nur, was du ankreuzt. Dieselbe Datei zweimal ist kein Problem.
 - Ist eine Rechnung überfällig, schlägt das Dashboard eine Zahlungserinnerung vor, später zwei Mahnungen. Sie gehen erst nach deinem Klick hinaus. Fristen und Mahnspesen: „Einstellungen“ → „Zahlungen“. Die Texte stehen unter „Texte“.
+- Arbeitest du für andere Firmen, steht darunter „Für andere Firmen“: deine Rechnungen an sie und ob sie bezahlt sind. Das trägt die andere Firma ein, hier kannst du nur nachsehen. In der Auswertung haben diese Rechnungen eigene Zeilen.
 - Auf neuen Rechnungen steht ein QR-Code. Der Kunde scannt ihn mit der App seiner Bank, dann ist die Überweisung schon ausgefüllt.
 
 **Auswertung** (Menü → „Verwaltung“)

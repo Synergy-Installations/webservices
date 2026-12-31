@@ -61,6 +61,8 @@ beforeAll(async () => {
     move: await import(`${api}/incoming-invoices/[incomingId]/route`),
     paper: await import(`${api}/incoming-invoices/[incomingId]/pdf/route`),
     jobs: await import(`${api}/jobs/route`),
+    payments: await import(`${api}/payments/route`),
+    evaluation: await import(`${api}/evaluation/route`),
   });
 }, 180_000);
 
@@ -468,5 +470,102 @@ describe("at the company it worked for", () => {
     as("dora");
     const { body } = await call(routes.jobs);
     expect(body.data.jobs[0].isBillable).toBe(true);
+  });
+});
+
+describe("the money from jobs, at the Subfirma", () => {
+  const moneyOn = {
+    companies: {},
+    offers: {},
+    projectClosing: {},
+    invoiceDrafts: {},
+    paymentTracking: {},
+    evaluation: {},
+  };
+  beforeEach(async () => {
+    await switchOn(DACH, moneyOn);
+    await switchOn(HOLZ, {
+      ...moneyOn,
+      guestCompanies: {},
+      settlements: {},
+    });
+  });
+  const payments = async (person: Person, more: object = {}) => {
+    as(person);
+    return call(routes.payments, {}, more);
+  };
+  const numbers = async (person: Person = "dora") => {
+    as(person);
+    const { status, body } = await call(
+      routes.evaluation,
+      {},
+      { path: "evaluation?from=2026-01-01&to=2027-12-31&compare=before" }
+    );
+    const section = body.data?.find(({ key }: any) => key === "jobs");
+    return {
+      status,
+      rows: section?.rows.map(({ key, amount, items }: any) => [
+        key,
+        amount,
+        items.length,
+      ]),
+    };
+  };
+
+  it("stands apart, with what the other company made of it", async () => {
+    const paper = await sent();
+    const { status, body } = await payments("dora");
+    expect(status).toBe(200);
+    expect(body.data.rows).toEqual([]);
+    expect(body.data.jobs).toMatchObject([
+      {
+        invoiceId: paper._id,
+        customer: "Holz Muster GmbH",
+        title: "Montage am Dach",
+        netCents: 40_000,
+        grossCents: 48_000,
+        state: "received",
+        paidOn: null,
+      },
+    ]);
+    // Nothing of the project it was for.
+    expect(JSON.stringify(body)).not.toContain("Projekt holz");
+    expect((await numbers()).rows).toEqual([
+      ["billed", 40_000, 1],
+      ["paid", 0, 0],
+      ["open", 48_000, 1],
+    ]);
+
+    await move({ action: "approve" });
+    await move({ action: "pay", paidOn: "2026-12-01" });
+    const paid = (await payments("dora")).body.data.jobs;
+    expect(paid).toMatchObject([{ state: "paid", paidOn: "2026-12-01" }]);
+    expect((await numbers()).rows).toEqual([
+      ["billed", 40_000, 1],
+      ["paid", 48_000, 1],
+      ["open", 0, 0],
+    ]);
+  });
+
+  it("takes a Storno back", async () => {
+    const paper = await sent();
+    await act(paper._id, { action: "cancel", reason: "Falsche Stunden" });
+    expect((await payments("dora")).body.data.jobs).toEqual([]);
+    expect((await numbers()).rows).toEqual([
+      ["billed", 0, 1],
+      ["paid", 0, 0],
+      ["open", 0, 0],
+    ]);
+  });
+
+  it("is for people who see prices, in that company only", async () => {
+    await sent();
+    expect((await payments("dirk")).status).toBe(403);
+    expect((await numbers("dirk")).status).toBe(403);
+    // Holz got the invoice: for it that is no income.
+    expect((await payments("hanna")).body.data.jobs).toEqual([]);
+    expect((await numbers("hanna")).rows).toBeUndefined();
+    const other = await payments("zita", { company: DACH });
+    expect([403, 404, 409]).toContain(other.status);
   });
 });

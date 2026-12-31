@@ -14,7 +14,7 @@ export const SubmitPage = ({
 }) => (
   <div className="relative h-full overflow-y-auto bg-gray-50">
     <SubmitSingle params={{ id: submitId }} />
-    <div className="sticky top-14 z-20">
+    <div className="sticky top-[calc(3.5rem+var(--notice-height,0px))] z-20">
       <SingleSubmitTabs params={{ id: submitId }} />
     </div>
     <main className="w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-6">

@@ -8,6 +8,8 @@ import {
   type CompanyState,
   companyAddress,
   normalizeHost,
+  parseSlug,
+  SLUG_LENGTH,
 } from "../platform/companyRules";
 import type { CompanyLook } from "./look";
 
@@ -80,6 +82,30 @@ export function companyOrigin(
 }
 
 /** A former slug that still leads somewhere. */
+const LETTERS: Record<string, string> = {
+  ä: "ae",
+  ö: "oe",
+  ü: "ue",
+  ß: "ss",
+};
+const LEGAL_FORMS =
+  /\b(gmbh|gesmbh|ges|mbh|co|kg|og|ag|eu|flexco|e u|m b h)\b/g;
+
+/** „Holz Müller GmbH“ → "holz-mueller"; "" if nothing useful is left. */
+export function suggestSlug(name: string): string {
+  const words = name
+    .toLowerCase()
+    .replace(/[äöüß]/g, (letter) => LETTERS[letter])
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(LEGAL_FORMS, " ")
+    .trim()
+    .split(/\s+/);
+  const slug = parseSlug(words.join("-").slice(0, SLUG_LENGTH.max));
+  return "value" in slug ? slug.value : "";
+}
+
 export interface FormerSlug {
   slug: string;
   until: Date;

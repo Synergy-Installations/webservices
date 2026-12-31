@@ -3,11 +3,10 @@
  * is in the file and not by its name. Server only.
  */
 import { createHash } from "node:crypto";
-import { type LogoExtension, LOGO_TYPES } from "./logoAddress";
+import { type LogoExtension, LOGO_TYPES, MAX_LOGO_BYTES } from "./logoAddress";
 import { cleanSvg } from "./svg";
 
-/** Larger is no logo; it also becomes part of every PDF. */
-export const MAX_LOGO_BYTES = 300_000;
+export { MAX_LOGO_BYTES };
 const MAX_PIXELS = 4000;
 
 export interface CheckedLogo {

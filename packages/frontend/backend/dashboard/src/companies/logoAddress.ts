@@ -8,6 +8,8 @@ export const LOGO_TYPES = {
   jpg: "image/jpeg",
   svg: "image/svg+xml",
 } as const;
+/** Larger is no logo; it also becomes part of every PDF. */
+export const MAX_LOGO_BYTES = 300_000;
 export type LogoExtension = keyof typeof LOGO_TYPES;
 
 /** Path of the logo, null without one. */

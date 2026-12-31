@@ -1,4 +1,6 @@
 import { createContext, useContext } from "react";
+import type { CompanyLook } from "../../../companies/look";
+import type { SupportGrant } from "../../../companies/supportRules";
 import type { CompanySummary } from "../../../platform/companyRules";
 import type { KnownFeatures } from "../../../platform/features";
 import { api } from "./api";
@@ -47,8 +49,17 @@ export interface MeData {
   accessRights: string[];
   /** The company this answer is about: rights, team and functions. */
   company: CompanySummary;
-  /** Every company the person belongs to, the operator first. */
-  companies: CompanySummary[];
+  /** Its logo and colours. Not in the answer about a project. */
+  look?: CompanyLook;
+  /** Let in for help, for as long as it says; not a member. */
+  support?: SupportGrant;
+  /**
+   * Every company the person belongs to, the operator first; at the end
+   * those that let them in for help. `logo`: see companies/logoAddress.ts.
+   */
+  companies: (CompanySummary & { logo?: string; support?: SupportGrant })[];
+  /** Companies where they only take part in projects. */
+  guestOf?: { id: string; name: string }[];
   /** May switch between them (function on, and the address does not decide). */
   mayChooseCompany: boolean;
   montageTeam: {

@@ -33,6 +33,11 @@
   "Kein Team für: {}": "No team for: {1t}",
   "Kommt bis dahin kein Auftrag, werden die Tage wieder frei.": "If no order arrives by then, the days become free again.",
   "Kommt bis dahin kein Auftrag, werden die Tage wieder frei. Im Montagekalender können Sie den Termin fix machen.": "If no order arrives by then, the days become free again. You can fix the appointment in the installation calendar.",
+  "Montageauftrag abgesagt": "Installation job cancelled",
+  "Montageauftrag verschoben": "Installation job moved",
+  "Neuer Montageauftrag": "New installation job",
+  "Reservierung aufgehoben": "Reservation cancelled",
+  "Reservierung endet am {}": "Reservation ends on {}",
   "Teams & Aufgaben": "Teams & tasks",
   "Unterstützung vor Ort": "Help on site",
   "Vielen Dank! Ihr Montagetermin ist fix eingeplant. Hier finden Sie alle Details auf einen Blick.": "Thank you! Your installation date is firmly planned. Here are all the details at a glance.",
@@ -41,5 +46,6 @@
   "Wer macht was": "Who does what",
   "Wir halten diese Tage bis einschließlich {} für Sie frei. Fix wird der Termin mit Ihrem Auftrag. Danach können die Tage wieder vergeben werden.": "We are keeping these days free for you up to and including {1d}. The appointment becomes fixed with your order. After that the days can be given to others again.",
   "Zum Montagetermin": "Go to the installation date",
-  "{} Teams": "{} teams"
+  "{} Teams": "{} teams",
+  "{} hat abgelehnt": "{} has declined"
 }

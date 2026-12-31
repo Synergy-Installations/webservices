@@ -207,7 +207,9 @@ const isForCode = (node: ts.Node): boolean =>
   ts.isTypeNode(node) ||
   (ts.isCaseClause(node.parent) && node.parent.expression === node) ||
   (ts.isPropertyAssignment(node.parent) && node.parent.name === node) ||
-  ts.isElementAccessExpression(node.parent) ||
+  // `{ a: "Text" }[key]`: only the key is code.
+  (ts.isElementAccessExpression(node.parent) &&
+    node.parent.argumentExpression === node) ||
   (ts.isBinaryExpression(node.parent) &&
     COMPARING.has(node.parent.operatorToken.kind)) ||
   (ts.isNewExpression(node) && /Error$/.test(node.expression.getText())) ||

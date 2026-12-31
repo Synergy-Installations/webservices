@@ -8,6 +8,7 @@
  */
 import { isObject, readNumber } from "./inputs";
 import { AccessContext, hasAnyRight, STAFF_RIGHTS } from "../auth/access";
+import { APP_FEATURES } from "./features/app";
 import { ASSISTANT_FEATURES } from "./features/assistant";
 import { CALENDAR_FEATURES } from "./features/calendar";
 import { CLOSING_FEATURES } from "./features/closing";
@@ -32,6 +33,7 @@ const FEATURES = {
   ...CLOSING_FEATURES,
   ...WEBSITE_FEATURES,
   ...ASSISTANT_FEATURES,
+  ...APP_FEATURES,
 };
 
 export type FeatureKey = keyof typeof FEATURES;
@@ -56,6 +58,7 @@ export const FEATURE_GROUPS = [
     name: "Assistent",
     features: keysOf(ASSISTANT_FEATURES),
   },
+  { key: "app", name: "App", features: keysOf(APP_FEATURES) },
   { key: "general", name: "Allgemein", features: keysOf(GENERAL_FEATURES) },
 ] as const satisfies readonly {
   key: string;

@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { saveOnDevice } from "../../../app/openLinks";
 import { problemOf } from "../../offers/problem";
 
 /** Saves something that is already here on the device. */
 export function saveBlob(blob: Blob, name: string): void {
+  if (saveOnDevice(blob, name)) return;
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

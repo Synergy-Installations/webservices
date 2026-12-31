@@ -1,4 +1,5 @@
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import AppDevice from "@com.synergy/frontend-backend-dashboard/models/appDevice";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import { NextRequest } from "next/server";
 import { Webhook } from "svix";
@@ -183,6 +184,7 @@ export async function POST(req: Request) {
         console.error("User not found");
         return new Response("User not found", { status: 404 });
       }
+      await AppDevice.deleteMany({ dbUserId: user._id });
     } else {
       // Handle other events
       console.log("Unhandled event type:", eventType);

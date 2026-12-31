@@ -33,6 +33,7 @@ export async function POST(
       ? await sendBookingMails(params.id, {
           kind: "cancelled",
           informCustomer: informsCustomer(body),
+          byUserId: ctx.userId,
         })
       : { sent: 0, failed: 0 };
     return booked(params.id, mails, 200);

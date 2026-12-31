@@ -21,6 +21,9 @@ export const RATE_LIMITS = {
   "montage-booking": { perSenderPerHour: 5, allPerDay: 100 },
   "upload-url": { perSenderPerHour: 40, allPerDay: 1000 },
   "form-upload": { perSenderPerHour: 60, allPerDay: 1000 },
+  // Signing in to the app, and an app that signs its phone off.
+  "app-login": { perSenderPerHour: 30, allPerDay: 2000 },
+  "app-device": { perSenderPerHour: 60, allPerDay: 2000 },
   "funnel-extract": { perSenderPerHour: 10, allPerDay: 100 },
 } as const;
 

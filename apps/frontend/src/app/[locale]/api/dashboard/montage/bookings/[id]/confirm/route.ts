@@ -22,7 +22,11 @@ export async function POST(
       .select({ inquiryId: 1 })
       .lean<{ inquiryId: unknown }>();
     if (!booking) return notFound();
-    const result = await confirmHold(String(booking.inquiryId));
+    const result = await confirmHold(
+      String(booking.inquiryId),
+      new Date(),
+      gate.ctx.userId
+    );
     return result.result === "expired" || result.result === "none"
       ? json({ success: false, error: "HOLD_EXPIRED" }, 409)
       : json({ success: true, data: result });

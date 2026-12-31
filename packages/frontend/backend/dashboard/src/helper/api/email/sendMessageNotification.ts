@@ -16,6 +16,8 @@ import {
 } from "../../../auth/participants";
 import { toObjectIdString } from "../../../auth/submitInput";
 import { messageText } from "../../../messages/message";
+import { noticeOf } from "../../../push/notice";
+import { sendPush } from "../../../push/sendPush";
 import { buildMessageMail, MessageMailInput } from "./messageMail";
 import { sendDashboardMailEach } from "./sendDashboardMail";
 
@@ -147,6 +149,12 @@ export const sendMessageNotification = async (
   const { placeId, place, submit, sender, recipients, admins } = audience;
   if (!recipients.length && !admins.length) return nothing;
 
+  const page = isStep ? `steps/${placeId}/chat` : `chats/${placeId}/messages`;
+  const phones = sendPush(
+    [...recipients, ...admins].map((user) => String(user._id)),
+    noticeOf("message", `/submits/${input.submitId}/${page}`)
+  );
+
   const earlier = await Message.find({
     [isStep ? "stepId" : "chatId"]: placeId,
     ...(input.message._id ? { _id: { $ne: input.message._id } } : {}),
@@ -194,6 +202,7 @@ export const sendMessageNotification = async (
       buildMessageMail({ ...mail, toAdmins: true })
     ),
   ];
+  await phones;
   return {
     sent: results.flatMap((result) => result.sent).length,
     failed: results.flatMap((result) => result.failed).length,

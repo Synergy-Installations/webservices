@@ -57,6 +57,11 @@ const TOO_MANY: Record<RateLimitedRoute, Texts> = {
   },
   "upload-url": TOO_MANY_FILES,
   "form-upload": TOO_MANY_FILES,
+  "app-login": {
+    de: "Das waren gerade zu viele Versuche. Bitte versuchen Sie es in einer Stunde noch einmal.",
+    en: "Too many attempts. Please try again in an hour.",
+  },
+  "app-device": NOT_NOW,
   "funnel-extract": {
     de: "Die KI-Auswertung ist gerade ausgelastet. Bitte versuchen Sie es später noch einmal oder füllen Sie die Felder selbst aus.",
     en: "The AI analysis is busy right now. Please try again later or fill in the fields yourself.",

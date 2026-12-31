@@ -19,6 +19,7 @@ import type { MailContent } from "../helper/api/email/invitationMail";
 import { isFeatureOn } from "../platform/featureStore";
 import { isEmail } from "../platform/inputs";
 import { timeLimit } from "../platform/timeLimit";
+import { pushBooking } from "../push/bookingNotices";
 import {
   extractRequirements,
   labelsForCustomer,
@@ -48,6 +49,8 @@ export interface BookingMailOptions {
   declined?: { teamId: string; reason: string };
   /** For the office, e.g. which teams could come instead. */
   notes?: string[];
+  /** Clerk id of who did it: gets no notification on the own phone. */
+  byUserId?: string;
 }
 
 export interface MailCount {
@@ -65,7 +68,19 @@ interface Mail {
   attachments: MailAttachment[];
 }
 
+/** The mails, and the notifications of the app (push/bookingNotices.ts). */
 export async function sendBookingMails(
+  bookingId: unknown,
+  options: BookingMailOptions
+): Promise<MailCount> {
+  const [count] = await Promise.all([
+    sendMails(bookingId, options),
+    pushBooking(String(bookingId), options),
+  ]);
+  return count;
+}
+
+async function sendMails(
   bookingId: unknown,
   options: BookingMailOptions
 ): Promise<MailCount> {
@@ -123,7 +138,7 @@ export async function sendPlacedMails(
   { bookingId, previousId }: { bookingId: unknown; previousId?: unknown },
   options: Pick<
     BookingMailOptions,
-    "informCustomer" | "hideAddressFromCustomer"
+    "informCustomer" | "hideAddressFromCustomer" | "byUserId"
   > = {}
 ): Promise<MailCount> {
   return sendBookingMails(bookingId, {

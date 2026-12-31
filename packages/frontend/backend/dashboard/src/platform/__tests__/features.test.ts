@@ -25,6 +25,7 @@ const AGREED_KEYS = [
   ...["adviserTariff", "fundingInfo", "releaseSecondPerson", "aiLimit"],
   ...["websiteAssistant", "dashboardAssistant", "dashboardAssistantCrew"],
   ...["dashboardAssistantCustomers", "dashboardAssistantPartners"],
+  ...["appSignIn", "appPush"],
 ];
 
 /** What the website and the dashboard could do before there were switches. */

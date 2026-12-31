@@ -1,0 +1,181 @@
+# Die Apps „Synergie Montagen“
+
+Für Windows, Mac, iPhone und Android. Die App zeigt das Dashboard von
+`www.synergie.cc` in einem eigenen Fenster. Dazu kommt, was ein Browser nicht
+kann: Mitteilungen, eine Zahl am Symbol, Dateien öffnen, sichern und teilen,
+eine Seite für „Keine Verbindung“. Ändert sich das Dashboard, ist die Änderung
+ohne neue App da.
+
+## Wo was liegt
+
+| Ordner                                                       | Inhalt                                              |
+| ------------------------------------------------------------ | --------------------------------------------------- |
+| `apps/app/start`                                             | Startseite in der App („Keine Verbindung“)          |
+| `apps/app/icon`                                              | Vorlagen für die Symbole                            |
+| `apps/app/src-tauri/src`                                     | Fenster, Adressen, Anmeldung, Dateien, Mitteilungen |
+| `apps/app/src-tauri/plugins/device`                          | Eigener Teil in Swift und Kotlin für die Handys     |
+| `apps/app/src-tauri/gen`                                     | Projekte für Xcode und Android Studio               |
+| `packages/frontend/ui/src/app`                               | Was das Dashboard in der App anders macht           |
+| `packages/frontend/backend/dashboard/src/app` und `src/push` | Anmeldung, Geräte, Versand der Mitteilungen         |
+
+Die App zeigt nur das Dashboard und die Anmeldung. Alles andere öffnet der
+normale Browser. Welche Adressen erlaubt sind, steht in `src/address.rs`.
+Dateien, Mitteilungen und Anmeldung stehen nur diesen Seiten offen: Tauri
+unterscheidet dabei nach der Domain, den Pfad prüft `src/lib.rs`.
+
+## Bauen und ausprobieren
+
+Einmal nötig: Rust (`rustup`), für iPhone Xcode mit `xcodegen` und
+`libimobiledevice` (über Homebrew), für Android das SDK mit Plattform 37, den
+Build-Tools 36.0.0 und dem NDK, dazu `JAVA_HOME`, `ANDROID_HOME` und `NDK_HOME`.
+Die Ziele für die Handys fügt `rustup target add` hinzu. Fertige iPhone-Bauten
+brauchen ab Xcode 27 einmal `rustup component add llvm-tools`, sonst fehlt beim
+Zusammenbauen `_init_plugin_device`. Dann im Ordner `apps/app`:
+
+```sh
+pnpm install
+pnpm tauri build --debug --bundles app              # Mac
+pnpm tauri build --debug --bundles nsis             # Windows
+pnpm tauri ios build --debug --target aarch64-sim   # iPhone-Simulator
+pnpm tauri android build --debug --apk              # Android, direkt installierbar
+cargo test --manifest-path src-tauri/Cargo.toml
+```
+
+- **Andere Adresse:** Debug-Bauten nehmen beim Bauen
+  `TAURI_SYNERGIE_URL=http://localhost:3000/at-AT/dashboard`. Fertige Programme
+  kennen nur `www.synergie.cc`. Im Android-Emulator leitet
+  `adb reverse tcp:3000 tcp:3000` weiter.
+- **Mac:** Der Rücksprung aus dem Browser geht erst, wenn die App in
+  „Programme“ liegt. Mitteilungen gehen nur aus einer signierten App, für
+  Versuche genügt `codesign --force --deep -s -`.
+- **Symbole neu erzeugen:** `pnpm tauri icon icon/icon.json`. Der Mac hat eine
+  eigene Vorlage mit Rand: `pnpm tauri icon icon/mac.svg -o /tmp/mac`, davon nur
+  `icon.icns` nach `src-tauri/icons` legen. Der erste Befehl legt auch Größen
+  an, die niemand braucht; nur die Dateien behalten, die es schon gibt.
+
+## Einschalten
+
+Im Dashboard unter „Verwaltung“ → „Einstellungen“ → „Funktionen“, Gruppe
+„App“:
+
+- **„App für Handy und Computer“** erlaubt das Anmelden in der App.
+- **„Mitteilungen aufs Handy“** verschickt Mitteilungen. Ohne die Schlüssel
+  unten bleibt es still.
+
+Danach einmal `pnpm db:ensure-indexes` ausführen. Das legt die Regeln für zwei
+Sammlungen an: `applogincodes` (Codes, nach zwei Minuten weg) und `appdevices`
+(Handys).
+
+### Umgebungsvariablen der Website
+
+Alle dürfen fehlen. Dann gibt es die jeweilige Funktion nicht, sonst ändert
+sich nichts.
+
+| Name                  | Inhalt                                                        | Wofür                                        |
+| --------------------- | ------------------------------------------------------------- | -------------------------------------------- |
+| `APPLE_TEAM_ID`       | Team-ID, 10 Zeichen                                           | Links öffnen in der iPhone-App; Mitteilungen |
+| `APNS_KEY`            | Inhalt der `.p8`-Datei für „Apple Push Notifications service“ | Mitteilungen aufs iPhone                     |
+| `APNS_KEY_ID`         | Key-ID dazu                                                   | Mitteilungen aufs iPhone                     |
+| `FCM_SERVICE_ACCOUNT` | Inhalt der JSON-Datei des Dienstkontos aus Firebase           | Mitteilungen auf Android                     |
+| `ANDROID_CERT_SHA256` | SHA-256 des Zertifikats, mehrere mit Komma                    | Links öffnen in der Android-App              |
+
+Ob die Links bereit sind, zeigen `/.well-known/apple-app-site-association` und
+`/.well-known/assetlinks.json`: ohne Wert kommt 404. In `ANDROID_CERT_SHA256`
+gehört auch das Zertifikat, mit dem Google Play die App selbst signiert (Play
+Console → „App-Signatur“).
+
+## Mit GitHub bauen
+
+„Actions“ → „App bauen“ → „Run workflow“. Die Programme liegen danach beim Lauf
+unter „Artifacts“. Veröffentlicht wird dabei nichts. Ohne Secrets sind sie
+unsigniert: Windows und Mac warnen beim Öffnen, Android und iPhone lassen sich
+so nicht installieren.
+
+Die Secrets gehören in die Umgebung `app` („Settings“ → „Environments“). Dort
+lässt sich auch festlegen, wer einen Lauf freigeben muss.
+
+| Secret                                                                     | Inhalt                                                                                               |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `APPLE_TEAM_ID`                                                            | Team-ID                                                                                              |
+| `APPLE_API_KEY`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER`                    | Schlüssel aus App Store Connect: Inhalt der `.p8`-Datei, Key-ID, Issuer-ID                           |
+| `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`                          | Mac: Zertifikat „Developer ID Application“ als `.p12`, mit `base64` umgewandelt, und sein Passwort   |
+| `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`       | Upload-Schlüssel: Keystore mit `base64` umgewandelt, Passwort (für Datei und Schlüssel gleich), Name |
+| `GOOGLE_SERVICES_JSON`                                                     | Inhalt von `google-services.json` aus Firebase für `cc.synergie.montagen`                            |
+| `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE` | Windows: Azure Artifact Signing                                                                      |
+| `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`                | Zugang dazu                                                                                          |
+
+Schlüssel, Zertifikate, `google-services.json` und `keystore.properties` kommen
+nie ins Repository, `apps/app/.gitignore` hält sie ab. Den Android-Schlüssel
+und Apples `.p8`-Dateien gut aufheben: Apple gibt sie nur einmal heraus.
+
+## Veröffentlichen
+
+Vor jeder neuen Fassung `version` in `apps/app/src-tauri/tauri.conf.json`
+erhöhen, die Stores nehmen keine Nummer zweimal.
+
+- **Windows und Mac:** zum Herunterladen anbieten, nicht über einen Store. Die
+  Anmeldung läuft im normalen Browser.
+- **Android:** die `.aab`-Datei in der Play Console hochladen. Für einen kleinen
+  Kreis reicht der interne Test.
+- **iPhone:** die `.ipa`-Datei mit „Transporter“ hochladen, zuerst über
+  TestFlight verteilen.
+
+### iPhone: nicht gelistete App
+
+Eine nicht gelistete App liegt im App Store, ist aber nur über ihren Link zu
+finden. Das passt für Programme, die sich an Kunden und Partner einer Firma
+richten. Ablauf: App wie üblich zur Prüfung einreichen, in den Hinweisen
+schreiben, dass sie nicht gelistet sein soll, und den Antrag bei Apple stellen
+(„Unlisted App Distribution“). Apple prüft sie wie jede andere:
+
+- **Anmeldung (4.0):** läuft in der App in Apples eigenem Anmeldefenster
+  (`ASWebAuthenticationSession`).
+- **Eigener Nutzen (4.2):** eine App darf nicht nur eine Website sein. In den
+  Hinweisen aufzählen, was sie kann: Mitteilungen, Zahl am Symbol, Fotos mit der
+  Kamera, Dateien ansehen, sichern und teilen, Seite ohne Verbindung.
+- **Anmelden mit anderen Konten (4.8):** bietet die Anmeldung zum Beispiel
+  Google an, verlangt Apple daneben eine gleichwertige Möglichkeit, die wenig
+  Daten verlangt, etwa „Mit Apple anmelden“. Einstellbar in Clerk.
+- **Konto löschen (5.1.1(v)):** wer in der App ein Konto anlegen kann, muss es
+  dort auch löschen können. In Clerk das Löschen durch die Nutzer erlauben,
+  dann steht es im Profil. Gibt es Gründe, etwas aufzubewahren, gehört das in
+  die Datenschutzerklärung.
+- **Testkonto:** eigenes Konto mit einem erfundenen Projekt, Zugangsdaten nur in
+  App Store Connect unter „App Review“ eintragen. Es darf keine Bestätigung per
+  E-Mail oder SMS verlangen.
+- **Angaben zum Datenschutz:** Name, E-Mail, Fotos, Nachrichten und
+  Gerätekennung für Mitteilungen, alles nur für die Funktion der App.
+- **Verschlüsselung:** die App nutzt nur übliche Verschlüsselung (HTTPS).
+
+Vorlage für die Hinweise:
+
+> The app is for customers, installers and staff of Synergie Montagen Riegler
+> GmbH. It shows their photovoltaic projects: messages, appointments, documents
+> and photos from the site. Native features: push notifications, badge, camera
+> upload, file preview, saving and sharing, offline screen. Please sign in with
+> the test account; tap “Im Browser anmelden”, then “In der App weiter”.
+> We would like to distribute the app unlisted.
+
+## So funktioniert die Anmeldung
+
+1. Die App erzeugt ein Geheimnis und öffnet `/app-anmeldung` mit dessen
+   Prüfwert: am iPhone in Apples Anmeldefenster, auf Android in einem Tab über
+   der App, am Computer im Browser.
+2. Die Person meldet sich an und bestätigt mit „In der App weiter“. Der Server
+   legt einen Code an: gespeichert nur als Prüfwert, zwei Minuten gültig, einmal
+   verwendbar.
+3. Der Code kommt über `cc.synergie.montagen://` zurück. Die App tauscht Code
+   und Geheimnis gegen ein Ticket, das 60 Sekunden gilt, und meldet damit an.
+
+## So funktionieren die Mitteilungen
+
+- **Anlässe:** neue Nachricht, Termin neu, verschoben oder abgesagt, Team kann
+  nicht, Schritt zugeteilt.
+- **Empfänger:** nur, wer es im Dashboard lesen darf, und nie, wer es selbst
+  ausgelöst hat.
+- **Text:** ohne Namen und Inhalt, weil er am gesperrten Bildschirm steht.
+- **Handys** bekommen sie über Apple und Google. Beim Abmelden wird das Gerät
+  gelöscht, ebenso, wenn die App nicht mehr installiert ist.
+- **Computer** zeigen neue Nachrichten, solange die App läuft, auch mit
+  geschlossenem Fenster am Mac. Dafür muss „Ungelesene Nachrichten“
+  eingeschaltet sein.

@@ -349,6 +349,7 @@ export class MemoryDb {
         }
         return 0;
       });
+      found = found.slice(options?.skip ?? 0);
       return options?.limit ? found.slice(0, options.limit) : found;
     };
     const update = (
@@ -448,6 +449,12 @@ export class MemoryDb {
         update([first], change, options?.session, filter);
         const view = this.view(name, options?.session);
         return copy(isAfter ? view.get(first[0]) : first[1]);
+      },
+      findOneAndDelete: async (filter: Doc, options: any) => {
+        await tick();
+        const [first] = find(filter, options);
+        if (first) this.write(model, first[0], null, options?.session);
+        return first ? copy(first[1]) : null;
       },
       deleteOne: async (filter: Doc, options: any) => {
         await tick();

@@ -11,6 +11,8 @@
 
 import { VisitorError, serverMessage } from "../utils/serverMessage";
 
+const RETRY_AFTER_MS = 1000;
+
 export type UploadGrant = {
   token: string;
   uploadUrl: string;
@@ -21,11 +23,28 @@ export type UploadGrant = {
   expiresAt: number;
 };
 
+/**
+ * Sends once more if the connection broke before an answer came, as it does
+ * on a building site; an answer, whatever it says, is final. Only for
+ * requests that may arrive twice: a second token is worth the same, and the
+ * same file goes to the same place.
+ */
+async function fetchTwice(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (error) {
+    // „Failed to fetch“; anything else would only happen again.
+    if (!(error instanceof TypeError)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS));
+    return fetch(url, init);
+  }
+}
+
 export async function requestUploadGrant(
   tokenUrl: string,
   body: Record<string, unknown>
 ): Promise<UploadGrant> {
-  const response = await fetch(tokenUrl, {
+  const response = await fetchTwice(tokenUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -43,14 +62,17 @@ export async function putFileWithGrant(
   grant: UploadGrant,
   file: Blob
 ): Promise<void> {
-  const response = await fetch(buildUploadUrl(grant.uploadUrl, grant.path), {
-    method: "PUT",
-    headers: {
-      "X-Upload-Token": grant.token,
-      "Content-Type": grant.contentType,
-    },
-    body: file,
-  });
+  const response = await fetchTwice(
+    buildUploadUrl(grant.uploadUrl, grant.path),
+    {
+      method: "PUT",
+      headers: {
+        "X-Upload-Token": grant.token,
+        "Content-Type": grant.contentType,
+      },
+      body: file,
+    }
+  );
   if (!response.ok) {
     throw new Error(`upload ${response.status}`);
   }

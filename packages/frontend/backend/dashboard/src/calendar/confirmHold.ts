@@ -34,12 +34,15 @@ export type ConfirmHoldResult =
 
 export async function confirmHold(
   submitId: string,
-  now: Date = new Date()
+  now: Date = new Date(),
+  /** Clerk id of who confirmed it, if somebody of us did. */
+  byUserId?: string
 ): Promise<ConfirmHoldResult> {
   const answer = await fixReservation(submitId, now);
   if (answer.result !== "confirmed") return answer;
   const { failed } = await sendBookingMails(answer.bookingId, {
     kind: "booked",
+    byUserId,
   });
   return { ...answer, mailsFailed: failed > 0 };
 }

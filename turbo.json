@@ -34,7 +34,12 @@
         "TRIGGER_PROJECT_REF",
         "TRIGGER_SECRET_KEY",
         "ANTHROPIC_API_KEY",
-        "ANTHROPIC_EXTRACTION_MODEL"
+        "ANTHROPIC_EXTRACTION_MODEL",
+        "APPLE_TEAM_ID",
+        "APNS_KEY",
+        "APNS_KEY_ID",
+        "FCM_SERVICE_ACCOUNT",
+        "ANDROID_CERT_SHA256"
       ],
       "dependsOn": [
         "^build"

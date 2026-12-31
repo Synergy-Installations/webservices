@@ -130,6 +130,8 @@ Bei „Funktionen“ gibt es auch die Gruppe „Assistent“: einen für Besuche
 
 **Der Assistent auf der Website:** Eingeschaltet steht rechts unten auf jeder Seite „Fragen?“ statt des WhatsApp-Knopfs. Er sagt, dass er eine KI ist, antwortet aus dem, was auf der Website steht, und führt zu PV-Konfigurator, Energieberater, Kontakt, Telefon und WhatsApp. Preise nennt er nur als Richtwert aus dem PV-Konfigurator und dem Energieberater. Von Anfragen, Kunden und Angeboten weiß er nichts. Möchte jemand ein Angebot, füllt er ein kurzes Formular aus, abschicken muss es der Besucher selbst. Diese Anfrage kommt wie jede andere bei dir an, mit der Herkunft „Assistent“. Ist er aus, ausgelastet oder nicht erreichbar, steht dort wieder der WhatsApp-Knopf.
 
+**Die App „Synergie Montagen“:** Dasselbe Dashboard als Programm für Handy und Computer. Dafür gibt es bei „Funktionen“ die Gruppe „App“. Mit „App für Handy und Computer“ kann sich jeder mit seinem Konto auch in der App anmelden: „Im Browser anmelden“ → „In der App weiter“. Mit „Mitteilungen aufs Handy“ meldet die App neue Nachrichten, Termine und zugeteilte Schritte. Am Bildschirm steht nur, dass es etwas Neues gibt, nie ein Name.
+
 Rechte für Mitarbeiter vergibst du unter „Teams & Anträge“ → „Benutzer & Rechte“. Bei „Vorlage“ wählst du „Geschäftsführung“, „Büro“, „Monteur“ oder „Subfirma“, siehst, was sich ändert, und klickst auf „Übernehmen“. Danach kannst du jeden Haken noch ändern. Einkaufspreise sieht nur, wer „Angebote und Preise“ oder das Recht zum Freigeben hat.
 
 Jede Änderung steht im „Änderungsprotokoll“, auch unter „Verwaltung“.

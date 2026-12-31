@@ -7,6 +7,8 @@
  *   "Noch {} Tage": "{} days left"
  *   "{} bis {}": "{1} to {2}"            by number, for another order
  *   "Status: {}": "Status: {1t}"         the value is a text of the code too
+ *   "Grenze {}": "Limit {1t#Platz}"      and has two meanings, see `hint`
+ *   "Es fehlt: {}": "Missing: {1l}"      a list of texts of the code
  *   "Fällig am {}": "Due on {1d}"        a day with its name in words
  *
  * So whole sentences made by a function or by the server find their words
@@ -45,7 +47,16 @@ export const ourWords = (
   t: Translate
 ): string => (Object.values(ours).includes(text) ? t(text) : text);
 
+/** „2 ohne Preis, 1 noch nicht geprüft“: a list of ours, part by part. */
+export const eachOf = (list: string, t: Translate): string =>
+  list
+    .split(", ")
+    .map((part) => t(part))
+    .join(", ");
+
 const HOLE = "{}";
+/** In the English text: `{}`, `{2}`, `{1t}`, `{1t#Hinweis}`. */
+const PLACE = /\{(\d*)([tdl]?)(?:#([^}]+))?\}/g;
 /** Texts and beginnings remembered at most. */
 const MANY = 4000;
 /** Patterns are sorted by so many letters of their beginning. */
@@ -112,24 +123,55 @@ export function translator(catalogue: Catalogue): Translate {
     let next = 0;
     // Once over the English text only: „{“ in a name is just a sign.
     return english.replace(
-      /\{(\d*)([td]?)\}/g,
-      (_whole, place: string, how: string) => {
+      PLACE,
+      (_whole, place: string, how: string, hint?: string) => {
         const value = values[place ? Number(place) - 1 : next++] ?? "";
-        if (how === "t") return translate(value);
+        if (how === "t") return translate(value, hint);
+        if (how === "l") return eachOf(value, result);
         return how === "d" ? translateDays(value) : value;
       }
     );
   };
 
-  function lookUp(text: string): string {
+  /**
+   * „Hilfe: Anfragen“ fits „Hilfe: {}“ and „{}: Anfragen“. Surely meant is
+   * the pattern whose values are known texts too, or only numbers.
+   */
+  const isSure = (english: string, values: string[]): boolean => {
+    let next = 0;
+    let isKnown = true;
+    english.replace(PLACE, (whole, place: string, how: string) => {
+      const value = values[place ? Number(place) - 1 : next++] ?? "";
+      isKnown &&=
+        !/[A-Za-zÄÖÜäöüß]/.test(value) ||
+        (how === "t" && isOurs(value)) ||
+        (how === "l" && value.split(", ").every(isOurs));
+      return whole;
+    });
+    return isKnown;
+  };
+
+  const isOurs = (text: string): boolean =>
+    texts.has(text) ||
+    patternsFor(text).some(({ matcher, english }) => {
+      const values = matcher.exec(text)?.slice(1);
+      return !!values && isSure(english, values);
+    });
+
+  function find(text: string): string | null {
     const exact = texts.get(text);
     if (exact !== undefined) return exact;
+    let closest: string | null = null;
     for (const { matcher, english } of patternsFor(text)) {
-      const found = matcher.exec(text);
-      if (found) return fill(english, found.slice(1));
+      const values = matcher.exec(text)?.slice(1);
+      if (!values) continue;
+      if (isSure(english, values)) return fill(english, values);
+      closest ??= fill(english, values);
     }
-    return translateDays(text);
+    return closest;
   }
+
+  const lookUp = (text: string): string => find(text) ?? translateDays(text);
 
   const known = new Map<string, string>();
   function translate(text: string, hint?: string): string {
@@ -146,7 +188,7 @@ export function translator(catalogue: Catalogue): Translate {
     return english;
   }
 
-  return Object.assign(
+  const result = Object.assign(
     (text: string | null | undefined, hint?: string) =>
       text ? translate(text, hint) : text,
     {
@@ -158,4 +200,5 @@ export function translator(catalogue: Catalogue): Translate {
             ),
     }
   ) as Translate;
+  return result;
 }

@@ -1,0 +1,9 @@
+{
+  "Einstellungen öffnen": "Open settings",
+  "Fragebogen „{}“: Tagesgrenze erreicht": "Questionnaire “{}”: daily limit reached",
+  "Neue Anfrage: {}": "New enquiry: {}",
+  "Sind das echte Anfragen, können Sie die Grenze bei den Einstellungen unter „Funktionen“ erhöhen. Sieht es nach Missbrauch aus, legen Sie den Fragebogen still.": "If these are real enquiries, you can raise the limit in the settings under “Features”. If it looks like misuse, retire the questionnaire.",
+  "Wenn Sie auf diese E-Mail antworten, schreiben Sie dem Kunden.": "If you reply to this email, you are writing to the customer.",
+  "heute sind über den Fragebogen „{}“ schon {} Anfragen gekommen. Weitere werden bis Mitternacht nicht angenommen.": "today {2} enquiries have already come in through the questionnaire “{1}”. No more will be accepted until midnight.",
+  "über den Fragebogen „{}“ ist eine neue Anfrage gekommen.": "a new enquiry has come in through the questionnaire “{}”."
+}

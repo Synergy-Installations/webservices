@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ClerkLoading, SignedIn, SignOutButton } from "@clerk/nextjs";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { forgetCompany } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import dynamic from "next/dynamic";
 import {
   CompanyStateNotice,
@@ -260,6 +261,8 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                     <li>
                       <SignOutButton>
                         <button
+                          // The next person in this browser may belong to others.
+                          onClick={forgetCompany}
                           className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
                           role="menuitem"
                         >

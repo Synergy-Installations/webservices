@@ -33,7 +33,8 @@ const B = "packages/frontend/backend/dashboard/src";
 /** Where each event is sent. A new place belongs in here. */
 const PLACES: Record<EventName, string[]> = {
   submitCreated: [`${API}/_createSubmit.ts`],
-  stepChanged: [`${API}/_currentStep.ts`],
+  // By a person, or by a rule.
+  stepChanged: [`${API}/_currentStep.ts`, `${B}/builder/ruleActions.ts`],
   taskDone: [`${PROJECT}/steps/[stepId]/tasks/[taskId]/route.ts`],
   stepOverdue: [`${B}/orders/stepReminderRun.ts`],
   messageCreated: [`${API}/_messages.ts`],

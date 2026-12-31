@@ -38,6 +38,11 @@ vi.mock(
   "@com.synergy/frontend-backend-dashboard/platform/featureStore",
   () => ({ isFeatureOn: async () => true })
 );
+// Every switch is on here; what the events set off is not the subject.
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/platform/eventReceivers",
+  () => ({ EVENT_RECEIVERS: [] })
+);
 vi.mock("@com.synergy/frontend-backend-dashboard/montageBooking", () => ({
   scheduleSubmit: schedule,
 }));

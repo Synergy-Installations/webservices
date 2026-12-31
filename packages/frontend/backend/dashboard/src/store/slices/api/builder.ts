@@ -1,6 +1,9 @@
 import type { ListSetup } from "../../../builder/lists";
+import type { RunView } from "../../../builder/ruleRuns";
+import type { Rule } from "../../../builder/rules";
 import type { SetupPart, StoredSetup } from "../../../builder/setupParts";
 import type { TextKey, TextWords } from "../../../builder/texts";
+import type { TryResult } from "../../../builder/tryRule";
 import { api } from "./api";
 import { meApi } from "./me";
 
@@ -12,6 +15,7 @@ const TAGS = {
   customFields: "CustomFields",
   roles: "Roles",
   texts: "MailTexts",
+  automations: "Automations",
 } as const satisfies Record<SetupPart, string>;
 
 const urlOf = (part: SetupPart): string =>
@@ -70,6 +74,24 @@ export const builderApi = api.injectEndpoints({
         body,
       }),
     }),
+    /** How often a rule would have run; changes nothing. */
+    tryRule: build.mutation<Answer<TryResult>, { rule: Rule }>({
+      extraOptions: { maxRetries: 0 },
+      query: (body) => ({
+        url: "dashboard/settings/automations/test",
+        method: "POST",
+        body,
+      }),
+    }),
+    getRuleRuns: build.query<Answer<RunView[]>, string>({
+      query: (rule) => ({
+        url: "dashboard/settings/automations/runs",
+        params: { rule },
+      }),
+      // It goes on without this page.
+      keepUnusedDataFor: 0,
+      providesTags: ["Automations"],
+    }),
     /** The start page of the person themselves. */
     saveOwnHome: build.mutation<Answer<ListSetup | null>, ListSetup>({
       extraOptions: { maxRetries: 0 },
@@ -101,4 +123,6 @@ export const {
   useSaveSetupMutation,
   useSaveOwnHomeMutation,
   useSendTestMailMutation,
+  useTryRuleMutation,
+  useGetRuleRunsQuery,
 } = builderApi;

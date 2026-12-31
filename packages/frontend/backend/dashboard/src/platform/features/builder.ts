@@ -37,6 +37,24 @@ export const BUILDER_FEATURES = defineFeatures({
     startsOn: false,
     knownTo: "office",
     effects: ["mails"],
-    inProgress: true,
+    fields: {
+      hour: {
+        type: "number",
+        label: "Regeln, die einige Tage warten, laufen ab",
+        unit: "Uhr",
+        min: 0,
+        max: 20,
+        standard: 8,
+      },
+      perHour: {
+        type: "number",
+        label: "Höchstens",
+        unit: "Regeln pro Stunde",
+        help: "Schützt davor, dass eine falsche Regel sehr viele E-Mails schickt.",
+        min: 1,
+        max: 500,
+        standard: 50,
+      },
+    },
   },
 });

@@ -3,7 +3,10 @@
  * entries of GET /api/dashboard/admin/auditLog into German labels.
  */
 import { ACCESS_RIGHT_LABELS } from "@com.synergy/frontend-backend-dashboard/access";
-import type { AuditEntityType } from "@com.synergy/frontend-backend-dashboard/audit";
+import {
+  type AuditEntityType,
+  RULE_ACTOR_ID,
+} from "@com.synergy/frontend-backend-dashboard/audit";
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 
 export interface AuditChangeView {
@@ -168,6 +171,7 @@ const EMPTY = "—";
 /** "Vorname Nachname", else the e-mail address, else a short id. */
 export function personName(id: string | null | undefined, refs: AuditRefs) {
   if (!id) return "Unbekannt";
+  if (id === RULE_ACTOR_ID) return "Automatische Regel";
   const person = refs.users[id];
   const name = [person?.firstName, person?.lastName]
     .filter((part) => part && part.trim())

@@ -51,6 +51,12 @@ export const AUDIT_ENTITY_TYPES = [
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 
 /**
+ * Who did it if no person did: a rule of the company („Regeln“). Looks like
+ * the id of a user, because every entry has one; no user has it.
+ */
+export const RULE_ACTOR_ID = "0000000000000000000000aa";
+
+/**
  * "create" = the entity was new; its starting values count as changes.
  * "delete" = the entity was removed; its last values go to null (see
  * `deletionChanges`) and the entry keeps its name as `label`.

@@ -136,6 +136,7 @@ beforeAll(async () => {
     "submit",
     "step",
     "auditLog",
+    "automationRun",
     "company",
     "companyMember",
     "companySetup",
@@ -143,6 +144,7 @@ beforeAll(async () => {
     "featureSettings",
     "montageTeamApplication",
     "personalSetup",
+    "projectClosing",
     "settingsVersion",
     "team",
   ];
@@ -561,5 +563,105 @@ describe("own texts", () => {
       404
     );
     expect(mails).toHaveLength(1);
+  });
+});
+
+describe("rules", () => {
+  const rule = {
+    id: "aufgabe",
+    name: "Aufgabe bei neuem Schritt",
+    isOn: true,
+    trigger: { kind: "event", event: "stepChanged" },
+    conditions: [{ kind: "person", is: true, personId: PEOPLE.otto._id }],
+    actions: [{ kind: "task", title: "Anrufen", needsPhoto: false }],
+  };
+  const save = async (rules: object[], who = as("olga"), version = 0) =>
+    call(
+      who,
+      await setupRoute(),
+      { part: "automations" },
+      { body: { value: { rules }, version } }
+    );
+  const test = async (who: ReturnType<typeof as>, asked: object) =>
+    call(
+      who,
+      await import(`${API}/settings/automations/test/route`),
+      {},
+      { body: { rule: asked }, method: "POST" }
+    );
+  const runs = async (who: ReturnType<typeof as>) =>
+    call(who, await import(`${API}/settings/automations/runs/route`), {});
+  const stepChanged = async () => {
+    const { emitEvent } =
+      await import("@com.synergy/frontend-backend-dashboard/platform/events");
+    await context.runAsCompany("synergie", () =>
+      emitEvent("stepChanged", {
+        submitId: PROJECT,
+        byUserId: null,
+        stepId: STEP,
+        previousStepId: null,
+      })
+    );
+  };
+  const tasks = () => db.of("Step").get(STEP)?.tasks ?? [];
+
+  beforeEach(async () => {
+    db.of("Submit").get(PROJECT)!.currentStepId = new Types.ObjectId(STEP);
+    setSwitches("automations", "stepTasks");
+    await forgetCaches();
+  });
+
+  it("run once they are saved, and say so afterwards", async () => {
+    expect((await save([rule])).status).toBe(200);
+    await forgetCaches();
+    await stepChanged();
+    expect(tasks().map(({ title }: { title: string }) => title)).toEqual([
+      "Foto",
+      "Anrufen",
+    ]);
+    const list = await runs(as("olga"));
+    expect(list.body.data).toEqual([
+      expect.objectContaining({ ruleId: "aufgabe", state: "done" }),
+    ]);
+    // The server decides since when a rule counts, not the browser.
+    const stored = await call(as("olga"), await setupRoute(), {
+      part: "automations",
+    });
+    expect(stored.body.data.value.rules[0].since).toMatch(/^20/);
+  });
+
+  it("are for administrators, with the function switched on", async () => {
+    expect((await save([rule], as("otto"))).status).toBe(403);
+    expect((await test(as("otto"), rule)).status).toBe(403);
+    expect((await runs(as("otto"))).status).toBe(403);
+    expect((await runs(as(null))).status).toBe(401);
+    // The other company has not switched it on.
+    expect((await runs(as("hanna", HOLZ))).status).toBe(404);
+    await save([rule]);
+    setSwitches("stepTasks");
+    await forgetCaches();
+    await stepChanged();
+    expect(tasks()).toHaveLength(1);
+    expect((await test(as("olga"), rule)).status).toBe(404);
+  });
+
+  it("trying one out needs only „Wenn“, and changes nothing", async () => {
+    const weekly = {
+      ...rule,
+      name: "",
+      actions: [],
+      trigger: { kind: "weekly", weekday: 1, each: "project" },
+    };
+    const answer = await test(as("olga"), weekly);
+    expect(answer.body.data).toMatchObject({ days: 30, isCut: false });
+    // Four or five Mondays, one open project.
+    expect([4, 5]).toContain(answer.body.data.count);
+    expect(db.of("AutomationRun").size).toBe(0);
+    const unfinished = await test(as("olga"), {
+      ...weekly,
+      conditions: [{ kind: "person", is: true, personId: "" }],
+    });
+    expect(unfinished.status).toBe(400);
+    expect(unfinished.body.fields).toHaveProperty(["conditions.0"]);
   });
 });

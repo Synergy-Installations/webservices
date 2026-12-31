@@ -22,6 +22,7 @@ import {
   type SetupValues,
 } from "./setupParts";
 import { type ChangedPerson, checkRoles, followRoles } from "./rolePeople";
+import { withSince } from "./rules";
 import { loadSetup, readStoredSetup, writeSetup } from "./setupStore";
 
 export interface SetupActor {
@@ -45,6 +46,8 @@ export type SaveAnswer<P extends SetupPart = SetupPart> =
   | { conflict: true };
 
 interface Follow<T> {
+  /** What the server fills in itself. */
+  complete?: (before: T, after: T) => T;
   /** What only the database knows; errors by field. */
   check?: (
     before: T,
@@ -70,6 +73,7 @@ const FOLLOWS: { [P in SetupPart]?: Follow<SetupValues[P]> } = {
       checkRoles(before, after, actor.accessRights),
     after: followRoles,
   },
+  automations: { complete: withSince },
 };
 
 export async function saveSetup<P extends SetupPart>(
@@ -93,29 +97,30 @@ export async function saveSetup<P extends SetupPart>(
   if (stored.version !== version) return { conflict: true };
 
   const follow = FOLLOWS[part] as Follow<SetupValues[P]> | undefined;
-  const errors = await follow?.check?.(stored.value, parsed.value, actor);
+  const next = follow?.complete?.(stored.value, parsed.value) ?? parsed.value;
+  const errors = await follow?.check?.(stored.value, next, actor);
   if (errors) return { errors };
 
   const { roles } = await loadSetup("roles");
-  const changes = definition.changes(stored.value, parsed.value, roles);
-  if (JSON.stringify(stored.value) === JSON.stringify(parsed.value)) {
+  const changes = definition.changes(stored.value, next, roles);
+  if (JSON.stringify(stored.value) === JSON.stringify(next)) {
     return { saved: { ...stored, changes: [] } };
   }
-  if (!(await writeSetup(part, parsed.value, version))) {
+  if (!(await writeSetup(part, next, version))) {
     return { conflict: true };
   }
   await keepVersion({
     area: part,
     before: stored.value,
-    after: parsed.value,
+    after: next,
     changes,
     by: actor.dbUserId,
     restoredFrom,
   });
-  const people = await follow?.after?.(stored.value, parsed.value, actor);
+  const people = await follow?.after?.(stored.value, next, actor);
   return {
     saved: {
-      value: parsed.value,
+      value: next,
       version: version + 1,
       changes,
       ...(people?.length ? { people } : {}),

@@ -2,15 +2,7 @@
  * Who wants to know what happens in the dashboard. Server only.
  *
  * A receiver is a file of its own in its area. Import what it does inside
- * `receive`, because this list is loaded with nearly every route:
- *
- *   {
- *     name: "automations",
- *     events: "all",
- *     feature: "automations",
- *     receive: async (event) =>
- *       (await import("../builder/runAutomations")).runAutomations(event),
- *   }
+ * `receive`, because this list is loaded with nearly every route.
  */
 import type { EventName, PlatformEvent } from "./eventNames";
 import type { FeatureKey } from "./features";
@@ -28,4 +20,12 @@ export interface EventReceiver {
   receive(event: PlatformEvent): Promise<unknown>;
 }
 
-export const EVENT_RECEIVERS: readonly EventReceiver[] = [];
+export const EVENT_RECEIVERS: readonly EventReceiver[] = [
+  {
+    name: "automations",
+    events: "all",
+    feature: "automations",
+    receive: async (event) =>
+      (await import("../builder/runAutomations")).runAutomations(event),
+  },
+];

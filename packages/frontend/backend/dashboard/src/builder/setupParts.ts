@@ -31,6 +31,13 @@ import {
   type RoleSetup,
 } from "./roles";
 import {
+  parseRuleSetup,
+  readRuleSetup,
+  ruleChanges,
+  type RuleSetup,
+  rulesForOthers,
+} from "./rules";
+import {
   parseTextSetup,
   readTextSetup,
   textChanges,
@@ -44,6 +51,7 @@ export interface SetupValues {
   customFields: FieldSetup;
   roles: RoleSetup;
   texts: TextSetup;
+  automations: RuleSetup;
 }
 export type SetupPart = keyof SetupValues;
 
@@ -61,6 +69,8 @@ export interface SetupDefinition<T> {
   feature: FeatureKey | null;
   /** Goes along when a setup is taken to another company. */
   inPackage: boolean;
+  /** Without what only makes sense here, e.g. people. */
+  forOthers?: (value: T) => T;
   /** Tolerant: what no longer fits is left out. Never throws. */
   read: (stored: unknown) => T;
   /** Strict, for what a page sends. */
@@ -111,6 +121,15 @@ export const SETUP_PARTS: {
     read: readTextSetup,
     parse: parseTextSetup,
     changes: textChanges,
+  },
+  automations: {
+    name: "Regeln",
+    feature: "automations",
+    inPackage: true,
+    forOthers: rulesForOthers,
+    read: readRuleSetup,
+    parse: parseRuleSetup,
+    changes: ruleChanges,
   },
 };
 

@@ -1,0 +1,373 @@
+/**
+ * What a rule can do. Server only. This is the whole list: nothing here
+ * releases, deletes or changes the rights of a login, and nothing may be
+ * added that does.
+ *
+ * Everything goes the same way as when a person does it: checked, in the
+ * Änderungsprotokoll (as „Automatische Regel“) and with its events.
+ */
+import { randomUUID } from "node:crypto";
+import {
+  addMemberRights,
+  DEFAULT_MEMBER_RIGHTS,
+  hasAllRights,
+} from "../auth/invitations";
+import { RULE_ACTOR_ID } from "../auth/audit";
+import { COMPANY_CONTENT_RIGHTS } from "../submits/defaultMembers";
+import { officeAddress } from "../closing/officeAddress";
+import { dashboardLinks } from "../auth/participants";
+import type { StoredMember } from "../auth/submitInput";
+import Step from "../db/models/step";
+import Submit from "../db/models/submit";
+import User from "../db/models/user";
+import { buildOwnMail } from "../helper/api/email/mailLayout";
+import { sendDashboardMail } from "../helper/api/email/sendDashboardMail";
+import { newTask, sortTasks, TASK_LIMITS } from "../orders/stepTasks";
+import {
+  type AuditActor,
+  recordChanges,
+  setWithAudit,
+} from "../platform/auditStore";
+import { backgroundOrigin } from "../platform/companyIdentity";
+import { membersById } from "../platform/companyMembers";
+import { emitEvent } from "../platform/events";
+import { isFeatureOn } from "../platform/featureStore";
+import { createTemplateSteps } from "../templates/createSteps";
+import { buildStepTemplate } from "../templates/stepTemplates";
+import { submitScopeOf } from "../templates/templateMatching";
+import { loadTemplates } from "../templates/templateStore";
+import { parseValues, readValue, valueText } from "./customFields";
+import { loadValues, saveValues } from "./customValueStore";
+import { notifyPeople } from "./notifyPeople";
+import { companyValues } from "./ownText";
+import type { RuleProject } from "./ruleFacts";
+import type { Rule, RuleAction } from "./rules";
+import { loadSetup } from "./setupStore";
+import { fillLine, type TextValues } from "./textFormat";
+
+export interface ActionResult {
+  ok: boolean;
+  /** For the list of the runs: no names, no addresses. */
+  text: string;
+}
+
+const done = (text: string): ActionResult => ({ ok: true, text });
+const failed = (text: string): ActionResult => ({ ok: false, text });
+
+const NO_PROJECT = failed("Dafür braucht es ein Projekt.");
+const NOT_A_MEMBER = failed("Die Person gehört nicht mehr zur Firma.");
+
+interface Context {
+  rule: Pick<Rule, "id" | "name">;
+  /** As it is now: an action before this one may have changed it. */
+  project: RuleProject | null;
+}
+
+const actorOf = ({ rule }: Context): AuditActor => ({
+  userId: `rule:${rule.id}`,
+  dbUserId: RULE_ACTOR_ID,
+});
+
+const valuesOf = (project: RuleProject | null): TextValues => ({
+  "kunde.name": project?.customerName,
+  "projekt.name": project?.heading,
+  "schritt.name": project?.facts.stepTitle,
+});
+
+/** Only somebody who belongs to the company right now. */
+async function memberAddress(personId: string): Promise<string | null> {
+  if (!(await membersById([personId])).has(personId)) return null;
+  const user = await User.findById(personId, "emailAddress").lean<{
+    emailAddress?: string;
+  }>();
+  return user?.emailAddress?.trim() || null;
+}
+
+async function linkOf(project: RuleProject | null): Promise<string> {
+  const origin = await backgroundOrigin();
+  return project
+    ? dashboardLinks({ origin, locale: "at-AT", submitId: project.submitId })
+        .projectUrl
+    : `${origin.replace(/\/+$/, "")}/at-AT/dashboard`;
+}
+
+type Runner<K extends RuleAction["kind"]> = (
+  action: Extract<RuleAction, { kind: K }>,
+  context: Context
+) => Promise<ActionResult>;
+
+const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
+  mail: async (action, { project, rule }) => {
+    const toCustomer = action.to === "customer";
+    if (toCustomer && !project) return NO_PROJECT;
+    if (toCustomer && !action.confirmed) return failed("Nicht bestätigt.");
+    const to = toCustomer
+      ? project?.customerAddress
+      : action.to === "office"
+        ? await officeAddress()
+        : await memberAddress(action.personId);
+    if (!to) {
+      return toCustomer
+        ? failed("Vom Kunden gibt es keine E-Mail-Adresse.")
+        : NOT_A_MEMBER;
+    }
+    await sendDashboardMail(
+      to,
+      buildOwnMail(
+        {
+          subject: action.subject,
+          body: action.body,
+          common: await companyValues(),
+        },
+        valuesOf(project),
+        {
+          button: {
+            label: project ? "Zum Projekt" : "Zum Dashboard",
+            url: await linkOf(project),
+          },
+          footer: toCustomer
+            ? "Melden Sie sich mit dieser E-Mail-Adresse an, dann sehen Sie Ihr Projekt. Fragen? Antworten Sie einfach auf diese E-Mail."
+            : `Diese E-Mail kommt von selbst: Regel „${rule.name}“.`,
+        }
+      )
+    );
+    return done(
+      toCustomer
+        ? "E-Mail an den Kunden gesendet."
+        : action.to === "office"
+          ? "E-Mail ans Büro gesendet."
+          : "E-Mail gesendet."
+    );
+  },
+
+  notify: async (action, { project, rule }) => {
+    const address =
+      action.to === "office"
+        ? await officeAddress()
+        : await memberAddress(action.personId);
+    if (!address) return NOT_A_MEMBER;
+    const sent = await notifyPeople({
+      addresses: [address],
+      text: fillLine(action.text, {
+        ...(await companyValues()),
+        ...valuesOf(project),
+      }),
+      url: await linkOf(project),
+      from: `Regel „${rule.name}“`,
+    });
+    return sent
+      ? done("Mitteilung gesendet.")
+      : failed("Die Mitteilung ließ sich nicht senden.");
+  },
+
+  task: async (action, { project }) => {
+    if (!project) return NO_PROJECT;
+    if (!(await isFeatureOn("stepTasks"))) {
+      return failed("Aufgaben sind ausgeschaltet.");
+    }
+    if (!project.currentStepId) {
+      return failed("Das Projekt hat noch keinen Schritt.");
+    }
+    const filter = { _id: project.currentStepId, submitId: project.submitId };
+    const step = await Step.findOne(filter, "tasks").lean<{
+      tasks?: { order: number }[];
+    }>();
+    const tasks = sortTasks(step?.tasks);
+    const title = fillLine(action.title, {
+      ...(await companyValues()),
+      ...valuesOf(project),
+    });
+    const { matchedCount } = await Step.updateOne(
+      {
+        ...filter,
+        [`tasks.${TASK_LIMITS.tasks - 1}`]: { $exists: false },
+      },
+      {
+        $push: {
+          tasks: newTask(
+            { title, needsPhoto: action.needsPhoto },
+            (tasks[tasks.length - 1]?.order ?? 0) + 1,
+            randomUUID()
+          ),
+        },
+      }
+    );
+    return matchedCount
+      ? done("Aufgabe angelegt.")
+      : failed("Der Schritt hat schon zu viele Aufgaben.");
+  },
+
+  addPerson: async ({ personId }, context) => {
+    const { project } = context;
+    if (!project) return NO_PROJECT;
+    if (!(await membersById([personId])).has(personId)) return NOT_A_MEMBER;
+    const { submitId, members } = project;
+    if (hasAllRights(members, personId, [...DEFAULT_MEMBER_RIGHTS])) {
+      return done("Die Person war schon dabei.");
+    }
+    const user = await User.findById(personId, "createdUserAuthId").lean<{
+      createdUserAuthId?: string | null;
+    }>();
+    // Read and write in this one project, like somebody invited by hand.
+    const isSaved = await setWithAudit(
+      Submit,
+      // Only if nobody changed the members meanwhile.
+      { _id: submitId, "members.userUid": { $ne: personId } },
+      {
+        members: addMemberRights(
+          members,
+          {
+            userUid: personId,
+            userAuthId: user?.createdUserAuthId ?? null,
+            rights: [...DEFAULT_MEMBER_RIGHTS],
+          },
+          new Date()
+        ),
+      },
+      actorOf(context),
+      { entityType: "submit", entityId: submitId, submitId }
+    );
+    return isSaved
+      ? done("Person hinzugefügt.")
+      : done("Die Person war schon dabei.");
+  },
+
+  nextStep: async (_action, context) => {
+    const { project } = context;
+    if (!project) return NO_PROJECT;
+    const { submitId, currentStepId } = project;
+    const steps = await Step.find({ submitId }, "order")
+      .sort({ order: 1, _id: 1 })
+      .lean<{ _id: unknown }[]>();
+    const ids = steps.map(({ _id }) => String(_id));
+    const next = ids[currentStepId ? ids.indexOf(currentStepId) + 1 : 0];
+    if (!next || (currentStepId && !ids.includes(currentStepId))) {
+      return failed("Es gibt keinen weiteren Schritt.");
+    }
+    const before = await setWithAudit(
+      Submit,
+      { _id: submitId, currentStepId },
+      { currentStepId: next },
+      actorOf(context),
+      { entityType: "submit", entityId: submitId, submitId }
+    );
+    if (!before) return failed("Der Schritt wurde gerade geändert.");
+    await emitEvent("stepChanged", {
+      submitId,
+      byUserId: null,
+      stepId: next,
+      previousStepId: currentStepId,
+    });
+    return done("Einen Schritt weiter gesetzt.");
+  },
+
+  setField: async (action, context) => {
+    const { project } = context;
+    if (!project) return NO_PROJECT;
+    if (!(await isFeatureOn("ownFields"))) {
+      return failed("Eigene Felder sind ausgeschaltet.");
+    }
+    const { fields } = await loadSetup("customFields");
+    const field = fields.find(
+      ({ id, target, isRetired }) =>
+        id === action.fieldId && target === "project" && !isRetired
+    );
+    if (!field || field.type === "file") {
+      return failed("Das Feld gibt es nicht mehr.");
+    }
+    const parsed = parseValues([field], "admin", {
+      [field.id]:
+        field.type === "choices" && action.value !== null
+          ? [action.value]
+          : action.value,
+    });
+    if ("errors" in parsed) {
+      return failed("Der Wert passt nicht mehr zum Feld.");
+    }
+    const { submitId } = project;
+    const stored = await loadValues("project", submitId);
+    await saveValues(
+      { target: "project", targetId: submitId, submitId },
+      parsed.values
+    );
+    await recordChanges(
+      actorOf(context),
+      { entityType: "submit", entityId: submitId, submitId },
+      "update",
+      "value",
+      [
+        {
+          key: field.label,
+          before: valueText(field, readValue(field, stored[field.id])) || null,
+          after: valueText(field, parsed.values[field.id]) || null,
+        },
+      ]
+    );
+    return done("Eigenes Feld gesetzt.");
+  },
+
+  template: async ({ templateKey }, context) => {
+    const { project } = context;
+    if (!project) return NO_PROJECT;
+    const template = (await loadTemplates()).find(
+      ({ key }) => key === templateKey
+    );
+    if (!template) return failed("Die Vorlage gibt es nicht mehr.");
+    const { submitId } = project;
+    const submit = await Submit.findById(submitId, "data manual").lean<{
+      data?: unknown;
+      manual?: unknown;
+    }>();
+    const steps = buildStepTemplate(submitScopeOf(submit ?? {}), template);
+    const now = new Date();
+    const { created } = await createTemplateSteps({
+      submitId,
+      template: steps,
+      stepKeys: steps.filter(({ proposed }) => proposed).map(({ key }) => key),
+      // Whoever runs the project works in its steps, too.
+      access: {
+        visibility: "private",
+        members: project.members
+          .filter(
+            ({ userUid, rights }) => userUid && rights?.includes("assignRights")
+          )
+          .map(
+            ({ userUid, userAuthId }): StoredMember => ({
+              userUid: String(userUid),
+              ...(userAuthId ? { userAuthId } : {}),
+              rights: [...COMPANY_CONTENT_RIGHTS],
+              modifiedAt: now,
+            })
+          ),
+      },
+      actor: actorOf(context),
+    });
+    return done(
+      created.length === 1
+        ? "1 Schritt angelegt."
+        : created.length
+          ? `${created.length} Schritte angelegt.`
+          : "Alle Schritte gab es schon."
+    );
+  },
+};
+
+/** Never throws: what went wrong is part of the answer. */
+export async function runAction(
+  action: RuleAction,
+  context: Context
+): Promise<ActionResult> {
+  try {
+    return await (RUNNERS[action.kind] as Runner<RuleAction["kind"]>)(
+      action as never,
+      context
+    );
+  } catch (error) {
+    console.error("RULE_ACTION_FAILED", context.rule.id, action.kind, error);
+    return failed(
+      action.kind === "mail" || action.kind === "notify"
+        ? "Die E-Mail ließ sich nicht senden."
+        : "Das hat nicht geklappt."
+    );
+  }
+}

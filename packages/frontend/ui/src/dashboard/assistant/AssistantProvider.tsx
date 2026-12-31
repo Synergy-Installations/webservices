@@ -186,7 +186,7 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
     >
       {/* The page makes room instead of lying under the panel. */}
       <div
-        className={`h-full ${isPanel ? "xl:pr-[25rem]" : ""} ${
+        className={`peer h-full ${isPanel ? "xl:pr-[25rem]" : ""} ${
           // For lists that end above the button (messages).
           layout === "button" ? "[--assistant-button:3.5rem]" : ""
         }`}
@@ -211,7 +211,8 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
           onClick={() => setIsOpen(true)}
           className={buttonClasses(
             "secondary",
-            `fixed right-4 z-30 !rounded-full !border-cyan-700 !text-cyan-800 shadow-lg ${
+            // On a phone the keyboard leaves no room next to a text field.
+            `peer-has-[:is(input,textarea):focus]:max-sm:hidden fixed right-4 z-30 !rounded-full !border-cyan-700 !text-cyan-800 shadow-lg ${
               isBottomBusy(page)
                 ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]"
                 : "bottom-[calc(1rem+env(safe-area-inset-bottom))]"

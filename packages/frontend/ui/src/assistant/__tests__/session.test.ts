@@ -332,6 +332,24 @@ describe("„Anhalten“", () => {
     expect(shown()[3]).toBe("< Gern.");
   });
 
+  it("a question after „Neues Gespräch“ waits until the old is deleted", async () => {
+    let deleted: () => void = () => {};
+    const { session, sent, ready, shown } = open(
+      [() => stream(text("Alt."), DONE), () => stream(text("Neu."), DONE)],
+      { reset: () => new Promise<void>((resolve) => (deleted = resolve)) }
+    );
+    session.ask({ text: "Eins" });
+    await ready();
+    void session.reset();
+    expect(shown()).toEqual([]);
+    session.ask({ text: "Zwei" });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(sent).toHaveLength(1);
+    deleted();
+    await ready();
+    expect(shown()).toEqual(["> Zwei", "< Neu."]);
+  });
+
   it("nothing is shown after the component is gone", async () => {
     const { session, shown } = open([() => stream(text("Zu spät"), DONE)]);
     session.ask({ text: "Hallo" });

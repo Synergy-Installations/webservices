@@ -126,7 +126,7 @@ export function createSession({
   const listeners = new Set<() => void>();
   let current: AbortController | null = null;
   let lastQuestion: AssistantQuestion | null = null;
-  /** The next question waits until the server knows of „Anhalten“. */
+  /** The next question waits for „Anhalten“ and „Neues Gespräch“. */
   let stopping: Promise<void> = Promise.resolve();
   let number = 0;
 
@@ -435,10 +435,13 @@ export function createSession({
       current = null;
       lastQuestion = null;
       set({ ...EMPTY });
+      const reset = transport.reset?.() ?? Promise.resolve();
+      // A question asked right away must not be deleted with the old ones.
+      stopping = reset.catch(() => {});
       try {
-        await transport.reset?.();
+        await reset;
       } catch {
-        fail("network", true);
+        if (snapshot.phase === "ready") fail("network", true);
       }
     },
 

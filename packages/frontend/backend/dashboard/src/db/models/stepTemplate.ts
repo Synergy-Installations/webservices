@@ -1,6 +1,6 @@
 import { Document, Schema, Types } from "mongoose";
 import {
-  TEMPLATE_CONDITIONS,
+  readStepCondition,
   TemplateStepDefinition,
   TemplateTaskDefinition,
 } from "../../templates/templateDefinition";
@@ -20,9 +20,11 @@ export interface StepTemplateInterface
   updatedAt: Date;
 }
 
+/** A key of TEMPLATE_CONDITIONS, or a question about an own field. */
 const whenField = {
-  type: String,
-  enum: [...Object.keys(TEMPLATE_CONDITIONS), null],
+  type: Schema.Types.Mixed,
+  validate: (value: unknown) =>
+    value === null || readStepCondition(value) !== null,
   required: false,
   default: null,
 };

@@ -1,4 +1,3 @@
-import type { CustomField } from "@com.synergy/frontend-backend-dashboard/builder/customFields";
 import {
   amountInput,
   CONDITION_KINDS,
@@ -28,18 +27,14 @@ import {
 import { X } from "lucide-react";
 import { focusRing, inputClasses } from "../../shared/page/classes";
 import { checkClasses } from "../formClasses";
-import { FieldValuePick, NumberInput, Pick } from "./RuleInputs";
+import { FieldTest, IS, SIZE } from "./FieldTest";
+import { NumberInput, Pick } from "./RuleInputs";
 import type { RuleChoices } from "./useRuleNames";
 
 const entries = <K extends string>(labels: Record<K, string>) =>
   Object.entries(labels) as [K, string][];
 const eventOptions = (events: readonly EventName[]) =>
   events.map((event) => [event, EVENT_LABELS[event]] as const);
-const SIZE = [
-  ["min", "mindestens"],
-  ["max", "höchstens"],
-] as const;
-
 /** „Wenn …“ */
 export const TriggerEditor = ({
   trigger,
@@ -115,36 +110,6 @@ export const TriggerEditor = ({
     )}
   </div>
 );
-
-const IS = [
-  ["is", "ist"],
-  ["isNot", "ist nicht"],
-] as const;
-const THERE = [
-  ["filled", "ist ausgefüllt"],
-  ["empty", "ist leer"],
-] as const;
-
-/** What one can ask about a field of this type. */
-function fieldQuestions({ type }: CustomField) {
-  switch (type) {
-    case "number":
-      return [["is", "ist genau"], ...SIZE, ...THERE] as const;
-    case "date":
-      return [
-        ["min", "ab"],
-        ["max", "bis"],
-        ["is", "ist genau am"],
-        ...THERE,
-      ] as const;
-    case "yesNo":
-      return [["is", "ist"], ...THERE] as const;
-    case "file":
-      return THERE;
-    default:
-      return [...IS, ...THERE] as const;
-  }
-}
 
 const ConditionInputs = ({
   condition,
@@ -284,45 +249,14 @@ const ConditionInputs = ({
           />
         </>
       );
-    case "field": {
-      const field = choices.fields.find(({ id }) => id === condition.fieldId);
+    case "field":
       return (
-        <>
-          <Pick
-            label="Feld"
-            value={condition.fieldId}
-            empty={condition.fieldId ? "Gibt es nicht mehr" : "Feld wählen"}
-            options={choices.fields.map(
-              ({ id, label }) => [id, label] as const
-            )}
-            onChange={(fieldId) => {
-              const next = choices.fields.find(({ id }) => id === fieldId);
-              onChange({
-                kind: "field",
-                fieldId,
-                op: next ? fieldQuestions(next)[0][0] : "is",
-                value: null,
-              });
-            }}
-          />
-          {field && (
-            <Pick
-              label="Vergleich"
-              value={condition.op}
-              options={fieldQuestions(field)}
-              onChange={(op) => onChange({ ...condition, op })}
-            />
-          )}
-          {field && !["filled", "empty"].includes(condition.op) && (
-            <FieldValuePick
-              field={field}
-              value={condition.value}
-              onChange={(value) => onChange({ ...condition, value })}
-            />
-          )}
-        </>
+        <FieldTest
+          fields={choices.fields}
+          test={condition}
+          onChange={(test) => onChange({ kind: "field", ...test })}
+        />
       );
-    }
   }
 };
 

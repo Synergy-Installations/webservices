@@ -21,6 +21,15 @@ import {
   type SubmitSource,
 } from "../submits/submitSources";
 import { brokenPlaceholders, placeholdersIn } from "./textFormat";
+import {
+  isCompleteTest,
+  type PlainValue,
+  readPlainValue,
+  readValueOp,
+  sameWords,
+  valueApplies,
+  type ValueTest,
+} from "./valueConditions";
 
 export const WEEKDAYS = {
   1: "Montag",
@@ -77,13 +86,7 @@ export type RuleCondition =
   | { kind: "offerAnswered"; is: boolean }
   /** Takes part in the project. */
   | { kind: "person"; is: boolean; personId: string }
-  | {
-      kind: "field";
-      fieldId: string;
-      op: "is" | "isNot" | "filled" | "empty" | "min" | "max";
-      /** As the field stores it; for „mehrere aus einer Liste“ one of them. */
-      value: string | number | boolean | null;
-    };
+  | ({ kind: "field"; fieldId: string } & ValueTest);
 export type ConditionKind = RuleCondition["kind"];
 
 export const CONDITION_KINDS: Record<ConditionKind, string> = {
@@ -113,7 +116,7 @@ export type RuleAction =
   | {
       kind: "setField";
       fieldId: string;
-      value: string | number | boolean | null;
+      value: PlainValue;
     }
   | { kind: "template"; templateKey: string };
 export type ActionKind = RuleAction["kind"];
@@ -181,15 +184,6 @@ const isKeyOf = <T extends object>(object: T, key: unknown): key is keyof T =>
 const oneOf = <T extends string>(value: unknown, all: readonly T[]): T =>
   all.includes(value as T) ? (value as T) : all[0];
 const idIn = (value: unknown) => (isDocumentId(value) ? value : "");
-const scalar = (value: unknown): string | number | boolean | null =>
-  typeof value === "string"
-    ? value.trim().slice(0, 300)
-    : typeof value === "number" && Number.isFinite(value)
-      ? value
-      : typeof value === "boolean"
-        ? value
-        : null;
-
 export function readTrigger(value: unknown): RuleTrigger {
   const input = isObject(value) ? value : {};
   const event = isKeyOf(EVENT_LABELS, input.event)
@@ -250,8 +244,8 @@ function readCondition(value: unknown): RuleCondition | null {
       return {
         kind: "field",
         fieldId: readText(value.fieldId).slice(0, 40),
-        op: oneOf(value.op, ["is", "isNot", "filled", "empty", "min", "max"]),
-        value: scalar(value.value),
+        op: readValueOp(value.op),
+        value: readPlainValue(value.value),
       };
     default:
       return null;
@@ -294,7 +288,7 @@ function readAction(value: unknown): RuleAction | null {
       return {
         kind: "setField",
         fieldId: readText(value.fieldId).slice(0, 40),
-        value: scalar(value.value),
+        value: readPlainValue(value.value),
       };
     case "template":
       return {
@@ -362,10 +356,7 @@ function conditionError(condition: RuleCondition): string | null {
       return condition.personId ? null : NEEDS_PERSON;
     case "field":
       if (!condition.fieldId) return "Bitte ein Feld wählen.";
-      return ["filled", "empty"].includes(condition.op) ||
-        (condition.value !== null && condition.value !== "")
-        ? null
-        : "Bitte einen Wert wählen.";
+      return isCompleteTest(condition) ? null : "Bitte einen Wert wählen.";
     default:
       return null;
   }
@@ -549,49 +540,6 @@ export interface RuleFacts {
   values: Readonly<Record<string, unknown>>;
 }
 
-const sameWords = (a: string, b: string) =>
-  a.trim().toLowerCase() === b.trim().toLowerCase();
-
-function fieldApplies(
-  { op, value }: Extract<RuleCondition, { kind: "field" }>,
-  stored: unknown
-): boolean {
-  const isEmpty =
-    stored === undefined ||
-    stored === null ||
-    stored === "" ||
-    (Array.isArray(stored) && !stored.length);
-  switch (op) {
-    case "filled":
-      return !isEmpty;
-    case "empty":
-      return isEmpty;
-    case "min":
-    case "max": {
-      const limit = readNumber(value);
-      // Days („2027-03-01“) compare as text.
-      const pair: [unknown, unknown] =
-        typeof stored === "number" ? [stored, limit] : [stored, value];
-      if (isEmpty || pair[1] === null || typeof pair[0] !== typeof pair[1]) {
-        return false;
-      }
-      return op === "min"
-        ? (pair[0] as number) >= (pair[1] as number)
-        : (pair[0] as number) <= (pair[1] as number);
-    }
-    default: {
-      const is = Array.isArray(stored)
-        ? stored.includes(value)
-        : typeof stored === "number"
-          ? stored === readNumber(value)
-          : typeof stored === "string" && typeof value === "string"
-            ? sameWords(stored, value)
-            : stored === value;
-      return op === "is" ? is : !is;
-    }
-  }
-}
-
 export function applies(condition: RuleCondition, facts: RuleFacts): boolean {
   switch (condition.kind) {
     case "source":
@@ -617,7 +565,7 @@ export function applies(condition: RuleCondition, facts: RuleFacts): boolean {
     case "person":
       return facts.personIds.includes(condition.personId) === condition.is;
     case "field":
-      return fieldApplies(condition, facts.values[condition.fieldId]);
+      return valueApplies(condition, facts.values[condition.fieldId]);
   }
 }
 

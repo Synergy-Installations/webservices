@@ -38,6 +38,7 @@ import { submitScopeOf } from "../templates/templateMatching";
 import { loadTemplates } from "../templates/templateStore";
 import { parseValues, readValue, valueText } from "./customFields";
 import { loadValues, saveValues } from "./customValueStore";
+import { loadProjectValues } from "./projectValues";
 import { notifyPeople } from "./notifyPeople";
 import { companyValues } from "./ownText";
 import type { RuleProject } from "./ruleFacts";
@@ -318,7 +319,14 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
       data?: unknown;
       manual?: unknown;
     }>();
-    const steps = buildStepTemplate(submitScopeOf(submit ?? {}), template);
+    const values = await loadProjectValues(
+      { ...submit, _id: submitId },
+      template
+    );
+    const steps = buildStepTemplate(
+      { ...submitScopeOf(submit ?? {}), values },
+      template
+    );
     const now = new Date();
     const { created } = await createTemplateSteps({
       submitId,

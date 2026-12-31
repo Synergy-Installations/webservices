@@ -4,6 +4,7 @@
  * is special. The steps of a Vorlage depend on it (stepTemplates.ts).
  */
 import type { AdviserProduct } from "../adviser/topics";
+import type { ProjectValues } from "../builder/valueConditions";
 
 /** Up to which point SYNERGIE installs, from little to everything. */
 export const HANDOVER_LEVELS = [
@@ -144,6 +145,8 @@ export interface SubmitScope {
   specialGround: boolean;
   /** Sent from the Berater on the website: its tasks (adviser/steps.ts). */
   advice?: AdviserProduct;
+  /** Own fields and answers by key, for conditions that ask about them. */
+  values?: ProjectValues;
 }
 
 export const EMPTY_SCOPE: SubmitScope = {

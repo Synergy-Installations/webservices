@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
+import android.webkit.URLUtil
+import android.webkit.WebView
 import androidx.activity.result.ActivityResult
 import androidx.core.content.FileProvider
 import app.tauri.annotation.ActivityCallback
@@ -16,6 +18,7 @@ import app.tauri.plugin.Plugin
 import java.io.File
 import java.io.IOException
 import kotlin.concurrent.thread
+import org.json.JSONObject
 
 @InvokeArg
 class FileArgs {
@@ -25,6 +28,20 @@ class FileArgs {
 
 @TauriPlugin
 class DevicePlugin(private val activity: Activity) : Plugin(activity) {
+
+    /**
+     * Ordinary download links: Android's web view only reports them. The page
+     * loads the file itself, because it has the session and can read `blob:`.
+     */
+    override fun load(webView: WebView) {
+        super.load(webView)
+        webView.setDownloadListener { url, _, disposition, mime, _ ->
+            val name = URLUtil.guessFileName(url, disposition, mime)
+            webView.evaluateJavascript(
+                "($SAVE_FROM_PAGE)(${JSONObject.quote(url)},${JSONObject.quote(name)})", null
+            )
+        }
+    }
 
     /** The system's "save as" dialog. */
     @Command
@@ -88,4 +105,17 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     private fun status(value: String) = JSObject().put("status", value)
+
+    private companion object {
+        const val SAVE_FROM_PAGE = """async (url, name) => {
+            const answer = await fetch(url);
+            if (!answer.ok) return;
+            const blob = await answer.blob();
+            const reader = new FileReader();
+            reader.onload = () => window.__TAURI_INTERNALS__.invoke("file_save", {
+                file: { name, mime: blob.type, content: reader.result.split(",")[1] ?? "" }
+            });
+            reader.readAsDataURL(blob);
+        }"""
+    }
 }

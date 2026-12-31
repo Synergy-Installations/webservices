@@ -19,6 +19,7 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_notifications::init());
 
     builder
+        .manage(files::Downloads::default())
         .manage(login::Login::default())
         .invoke_handler(tauri::generate_handler![
             login::login_start,
@@ -41,7 +42,8 @@ pub fn run() {
             }
 
             let window =
-                WebviewWindowBuilder::new(app, "main", WebviewUrl::External(address::start()));
+                WebviewWindowBuilder::new(app, "main", WebviewUrl::External(address::start()))
+                    .on_download(files::on_download);
             #[cfg(desktop)]
             let window = window
                 .title("Synergie Montagen")

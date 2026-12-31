@@ -37,6 +37,8 @@ export interface CompanyDetails extends CompanySummary {
   signedUp?: true;
   /** Read-only until the operator lets it in. */
   awaitsRelease?: true;
+  /** Members come in with the account of the company only. */
+  ownSignInOnly?: true;
 }
 
 const OPERATOR: CompanyDetails = {
@@ -100,6 +102,7 @@ const toDetails = (doc: CompanyInterface): CompanyDetails => ({
   createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
   ...(doc.signedUp ? { signedUp: true } : {}),
   ...(doc.awaitsRelease ? { awaitsRelease: true } : {}),
+  ...(doc.signIn?.only ? { ownSignInOnly: true } : {}),
 });
 
 /** The operator is always there, always active and always itself. */

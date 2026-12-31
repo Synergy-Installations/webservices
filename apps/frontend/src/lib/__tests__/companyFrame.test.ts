@@ -37,6 +37,8 @@ const ACROSS = [
   [`${API}/users/webhooks/route.ts`, "accountDeleted"],
   // Which companies does the person belong to?
   [`${SRC}/platform/companyMembers.ts`, "memberships"],
+  // The same, only those with the account of the company.
+  [`${SRC}/platform/companyMembers.ts`, "memberships"],
   // Leaves people out who only have to do with other companies.
   [`${SRC}/platform/people.ts`, "peopleOfOthers"],
   // The secret address of a calendar names the team only.
@@ -95,6 +97,9 @@ const ENTERS = [
   // that wrote it, and its arrival at the other.
   `${API}/incoming-invoices/[incomingId]/pdf/route.ts`,
   `${SRC}/portal/settlementStore.ts`,
+  // Clerk says who came to a company or left it: the company is the stored
+  // one of that organization, never one that a message names.
+  `${API}/_companySignIn.ts`,
   // The calendar of a person, wherever they take part.
   `${SRC}/portal/personalCalendar.ts`,
   `${SRC}/portal/guestViews.ts`,

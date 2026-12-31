@@ -6,6 +6,11 @@ import {
   type CompanyKind,
   type CompanyState,
 } from "../../platform/companyRules";
+import {
+  type CompanySignIn,
+  NEWCOMER_ROLES,
+  SIGN_IN_PROVIDERS,
+} from "../../portal/signInRules";
 import { defineModel } from "../utils/defineModel";
 
 export const DOMAIN_PURPOSES = ["dashboard", "website"] as const;
@@ -52,6 +57,13 @@ export interface CompanyInterface {
   signedUp?: boolean;
   /** Signed up; read-only until the operator lets it in. */
   awaitsRelease?: boolean;
+  /**
+   * The organization at Clerk, only there with „Anmelden mit dem
+   * Firmenkonto“ (portal/signInStore.ts). It holds the connection and who
+   * came through it; rights stay in `CompanyMember`.
+   */
+  clerkOrganizationId?: string | null;
+  signIn?: CompanySignIn | null;
   /** Mongo `User._id`. */
   createdBy: Types.ObjectId | null;
   createdAt: Date;
@@ -127,6 +139,32 @@ const CompanySchema = new Schema<CompanyInterface>(
     lastActiveAt: { type: Date, default: null },
     signedUp: { type: Boolean, required: false },
     awaitsRelease: { type: Boolean, required: false },
+    clerkOrganizationId: { type: String, required: false },
+    signIn: {
+      type: new Schema<CompanySignIn>(
+        {
+          domain: { type: String, required: true, lowercase: true },
+          token: { type: String, required: true },
+          provenAt: { type: Date, default: null },
+          provider: {
+            type: String,
+            enum: [...Object.keys(SIGN_IN_PROVIDERS), null],
+            default: null,
+          },
+          connectionId: { type: String, default: null },
+          acsUrl: { type: String, default: "" },
+          entityId: { type: String, default: "" },
+          metadataUrl: { type: String, default: "", maxlength: 1_000 },
+          hasMetadata: { type: Boolean, default: false },
+          isActive: { type: Boolean, default: false },
+          role: { type: String, enum: NEWCOMER_ROLES, default: "installer" },
+          only: { type: Boolean, default: false },
+          emergencyIds: { type: [Schema.Types.ObjectId], default: [] },
+        },
+        { _id: false }
+      ),
+      required: false,
+    },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
   },
   { timestamps: true }
@@ -143,6 +181,22 @@ CompanySchema.index(
   {
     unique: true,
     partialFilterExpression: { "domains.host": { $type: "string" } },
+  }
+);
+
+CompanySchema.index(
+  { clerkOrganizationId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { clerkOrganizationId: { $type: "string" } },
+  }
+);
+// Whoever proved a domain has it alone; typing one keeps nobody away.
+CompanySchema.index(
+  { "signIn.domain": 1 },
+  {
+    unique: true,
+    partialFilterExpression: { "signIn.provenAt": { $type: "date" } },
   }
 );
 

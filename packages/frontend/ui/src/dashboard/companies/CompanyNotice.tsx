@@ -1,5 +1,6 @@
 "use client";
 
+import { useClerk } from "@clerk/nextjs";
 import { useGetMeQuery } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { forgetCompany } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import {
@@ -39,6 +40,43 @@ export const LostCompany = () => (
     </button>
   </main>
 );
+
+/** Does this company want the person to sign in with its own account? */
+export const useNeedsCompanyAccount = (): boolean =>
+  isCompanyRefusal(useGetMeQuery().error, "COMPANY_SIGN_IN");
+
+/** Instead of the page: „Nur noch mit dem Firmenkonto“. */
+export const CompanyAccountNeeded = () => {
+  const { signOut } = useClerk();
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
+      <h1 className="text-xl font-bold text-gray-900">
+        Bitte mit dem Firmenkonto anmelden
+      </h1>
+      <p className="max-w-prose text-gray-700">
+        Ihre Firma lässt Sie nur damit hinein. Geben Sie bei der Anmeldung die
+        E-Mail-Adresse ein, die Sie in der Firma haben.
+      </p>
+      <button
+        type="button"
+        onClick={() => signOut({ redirectUrl: "/sign-in" })}
+        className={buttonClasses("primary")}
+      >
+        Abmelden und neu anmelden
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          forgetCompany();
+          window.location.assign("/dashboard");
+        }}
+        className={buttonClasses("quiet")}
+      >
+        Zu meiner Übersicht
+      </button>
+    </main>
+  );
+};
 
 /** Says on every page that the company is read-only or closed. */
 export const CompanyStateNotice = () => {

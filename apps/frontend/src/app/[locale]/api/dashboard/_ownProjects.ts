@@ -13,6 +13,7 @@ import {
   isConfined,
   runAsCompany,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { companiesByAccount } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import type { CompanySummary } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
 import {
   isOperatorId,
@@ -101,9 +102,11 @@ async function companiesElsewhere(
   getEmailAddresses: () => Promise<string[]>
 ): Promise<CompanySummary[]> {
   const here = currentCompanyId();
-  const open = (await openCompanyIds()).filter((id) => id !== here);
+  const others = (await openCompanyIds()).filter((id) => id !== here);
   // As long as there is only the operator nothing more is asked.
-  if (!open.length) return [];
+  if (!others.length) return [];
+  const closed = await companiesByAccount(ctx.dbUserId, "isShutOut");
+  const open = others.filter((id) => !closed.includes(id));
 
   const takesPart = await readableSubmitsFilter(
     asGuest(ctx, ctx.company),

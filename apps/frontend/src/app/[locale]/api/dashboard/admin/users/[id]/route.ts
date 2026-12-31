@@ -16,6 +16,7 @@ import {
   hasOtherAdmin,
   memberDocument,
   membersById,
+  settleSignIn,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import { isOperatorId } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { requireUser, json } from "../../../_auth";
@@ -142,6 +143,7 @@ async function handlePatch(
     { runValidators: false }
   );
   if (!found) return json({ success: false, error: "Not found" }, 404);
+  await settleSignIn();
   if (role) {
     await recordChanges(
       ctx,

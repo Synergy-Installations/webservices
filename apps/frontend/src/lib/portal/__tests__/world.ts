@@ -65,8 +65,29 @@ const emails = new Map<string, string[]>();
 /** Every call to Clerk that changes something there. */
 export const clerkCalls: { what: string; with: unknown }[] = [];
 
+/** Who signs in with the account of a company, and what they are in there. */
+export const companyAccounts = new Map<
+  string,
+  { connectionId: string; domain: string; organizationIds: string[] }
+>();
+
+/** Deleted at Clerk by hand. */
+export const goneOrganizations = new Set<string>();
+
 const account = (key: string) => ({
   id: key,
+  samlAccounts: companyAccounts.has(key)
+    ? [
+        {
+          active: true,
+          samlConnection: {
+            id: companyAccounts.get(key)!.connectionId,
+            domain: companyAccounts.get(key)!.domain,
+          },
+        },
+      ]
+    : [],
+  raw: null,
   firstName: null,
   lastName: null,
   emailAddresses: (emails.get(key) ?? []).map((emailAddress) => ({
@@ -101,6 +122,15 @@ export const clerk = {
           ),
       }),
       updateUser: note("updateUser"),
+      getOrganizationMembershipList: async ({
+        userId,
+      }: {
+        userId: string;
+      }) => ({
+        data: (companyAccounts.get(userId)?.organizationIds ?? []).map(
+          (organizationId) => ({ organization: { id: organizationId } })
+        ),
+      }),
     },
     invitations: {
       createInvitation: note("createInvitation", {
@@ -113,6 +143,22 @@ export const clerk = {
       createOrganization: note("createOrganization", { id: "org_1" }),
       createOrganizationMembership: note("createOrganizationMembership"),
       deleteOrganizationMembership: note("deleteOrganizationMembership"),
+      deleteOrganization: note("deleteOrganization"),
+      getOrganization: async ({ organizationId }: Record<string, string>) => {
+        if (goneOrganizations.has(organizationId)) {
+          throw Object.assign(new Error("Not found"), { status: 404 });
+        }
+        return { id: organizationId };
+      },
+    },
+    samlConnections: {
+      createSamlConnection: note("createSamlConnection", {
+        id: "samlc_1",
+        acsUrl: "https://login.example/acs",
+        spEntityId: "https://login.example/entity",
+      }),
+      updateSamlConnection: note("updateSamlConnection"),
+      deleteSamlConnection: note("deleteSamlConnection"),
     },
   }),
 };
@@ -245,6 +291,8 @@ export async function resetWorld(): Promise<void> {
   db.clear();
   mails.length = 0;
   clerkCalls.length = 0;
+  companyAccounts.clear();
+  goneOrganizations.clear();
   emails.clear();
   companies.clearCompanyCache();
   for (const [name, _id] of Object.entries(PEOPLE)) {

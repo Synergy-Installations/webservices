@@ -7,6 +7,7 @@
  * only.
  */
 import type { ClientSession, Model } from "mongoose";
+import CompanyModel, { type CompanyInterface } from "../db/models/company";
 import CompanyMember, {
   type CompanyMemberInterface,
 } from "../db/models/companyMember";
@@ -25,6 +26,8 @@ export interface Membership {
   montageTeamId: string | null;
   /** „Eigene Rollen“ (builder/roles.ts); it says where the rights came from. */
   roleId: string | null;
+  /** Has to sign in with the account of the company first. */
+  isShutOut?: true;
 }
 
 /**
@@ -63,18 +66,22 @@ function operatorMembership(user: StoredUser): Membership | null {
 const fromMember = (
   member: Pick<
     CompanyMemberInterface,
-    "tenantId" | "accessRights" | "montageTeamId" | "roleId"
+    "tenantId" | "accessRights" | "montageTeamId" | "roleId" | "isShutOut"
   >
 ): Membership => ({
   companyId: member.tenantId,
   accessRights: normalizeAccessRights(member.accessRights),
   montageTeamId: idOf(member.montageTeamId),
   roleId: idOf(member.roleId),
+  ...(member.isShutOut ? { isShutOut: true } : {}),
 });
 
-const MEMBER_FIELDS = "tenantId accessRights montageTeamId roleId";
+const MEMBER_FIELDS = "tenantId accessRights montageTeamId roleId isShutOut";
 
-/** Every company this person belongs to, the operator first, then by age. */
+/**
+ * Every company this person belongs to, the operator first, then by age.
+ * Those they cannot get into at the end.
+ */
 export async function membershipsOf(user: StoredUser): Promise<Membership[]> {
   const members = await acrossCompanies("memberships", () =>
     CompanyMember.find({ userId: user._id, active: true }, MEMBER_FIELDS)
@@ -86,7 +93,8 @@ export async function membershipsOf(user: StoredUser): Promise<Membership[]> {
     ...(operator ? [operator] : []),
     ...members
       .filter((member) => !isOperatorId(member.tenantId))
-      .map(fromMember),
+      .map(fromMember)
+      .sort((a, b) => Number(!!a.isShutOut) - Number(!!b.isShutOut)),
   ];
 }
 
@@ -96,11 +104,20 @@ export async function membershipHere(
 ): Promise<Membership | null> {
   if (isOperatorId(currentCompanyId())) return operatorMembership(user);
   const member = await CompanyMember.findOne(
-    { userId: user._id, active: true },
+    { userId: user._id, active: true, isShutOut: { $ne: true } },
     MEMBER_FIELDS
   ).lean<CompanyMemberInterface>();
   return member ? fromMember(member) : null;
 }
+
+/** A member of this company who did not come with its account. */
+export const isShutOutHere = async (user: StoredUser): Promise<boolean> =>
+  !isOperatorId(currentCompanyId()) &&
+  !!(await CompanyMember.exists({
+    userId: user._id,
+    active: true,
+    isShutOut: true,
+  }));
 
 /** Where the members of this company are stored. */
 function source(): {
@@ -190,6 +207,7 @@ export async function setMemberRole(
 ): Promise<void> {
   const { model, filter } = memberDocument(userId);
   await model.updateOne(filter, { $set: { roleId, accessRights } });
+  await settleSignIn();
 }
 
 /** The members among these people, by Mongo `User._id`. */
@@ -202,9 +220,17 @@ export async function membersById(
   return new Map(members.map(({ userId, ...member }) => [userId, member]));
 }
 
-/** Is there another full admin? The last one must not lose the right. */
+/**
+ * Is there another full admin? The last one must not lose the right. One who
+ * does not get in is none.
+ */
 export async function hasOtherAdmin(userId: string): Promise<boolean> {
-  const admins = await membersWithRights(ADMIN_RIGHTS);
+  const admins = isOperatorId(currentCompanyId())
+    ? await membersWithRights(ADMIN_RIGHTS)
+    : await findMembers({
+        accessRights: { $in: ADMIN_RIGHTS },
+        isShutOut: { $ne: true },
+      });
   return admins.some((admin) => admin.userId !== userId);
 }
 
@@ -233,6 +259,7 @@ export async function joinTeam(
     { $set: { montageTeamId, accessRights: [], roleId: null, active: true } },
     { upsert: true, session }
   );
+  await settleSignIn(session);
   return true;
 }
 
@@ -261,10 +288,15 @@ export async function addMember(
     { $set: { ...fields, active: true } },
     { upsert: true }
   );
+  await settleSignIn();
 }
 
 /** Takes rights and team; the person is a guest here at most. */
-export async function removeMember(userId: string): Promise<void> {
+export async function removeMember(
+  userId: string,
+  /** They lost the account of the company; see `mayReturn` of the model. */
+  { mayReturn = false }: { mayReturn?: boolean } = {}
+): Promise<void> {
   const none = { accessRights: [], montageTeamId: null };
   if (isOperatorId(currentCompanyId())) {
     await User.updateOne(
@@ -275,6 +307,164 @@ export async function removeMember(userId: string): Promise<void> {
   }
   await CompanyMember.updateOne(
     { userId },
-    { $set: { ...none, active: false } }
+    {
+      $set: {
+        ...none,
+        active: false,
+        ...(mayReturn ? { mayReturn } : {}),
+      },
+      $unset: {
+        viaCompany: 1,
+        isShutOut: 1,
+        ...(mayReturn ? {} : { mayReturn: 1 }),
+      },
+    }
+  );
+  await settleSignIn();
+}
+
+/* „Anmelden mit dem Firmenkonto“ -------------------------------------- */
+
+/**
+ * After members, rights or the rule changed: who has to come with the
+ * account of the company but never did is shut out, everybody else is not.
+ * At least one admin keeps another way in, the longest here if nobody chosen
+ * is left. Does nothing in companies without the rule.
+ */
+export async function settleSignIn(session?: ClientSession): Promise<void> {
+  const companyId = currentCompanyId();
+  if (isOperatorId(companyId)) return;
+  const company = await CompanyModel.findById(companyId, "signIn", {
+    session,
+  }).lean<Pick<CompanyInterface, "signIn">>();
+  if (!company?.signIn?.only) return;
+  const admins = (await membersWithRights(ADMIN_RIGHTS)).map(
+    ({ userId }) => userId
+  );
+  const chosen = company.signIn.emergencyIds.map(String);
+  const left = chosen.filter((id) => admins.includes(id));
+  const emergencyIds = left.length ? left : admins.slice(0, 1);
+  if (emergencyIds.join() !== chosen.join()) {
+    await CompanyModel.updateOne(
+      { _id: companyId },
+      { $set: { "signIn.emergencyIds": emergencyIds } },
+      { session }
+    );
+  }
+  await shutOut(emergencyIds, session);
+}
+
+/** Everybody but these and those who came with the account. */
+export async function shutOut(
+  emergencyIds: readonly string[],
+  session?: ClientSession
+): Promise<void> {
+  await CompanyMember.updateMany(
+    {
+      active: true,
+      viaCompany: { $ne: true },
+      userId: { $nin: emergencyIds },
+    },
+    { $set: { isShutOut: true } },
+    { session }
+  );
+  await CompanyMember.updateMany(
+    {
+      isShutOut: true,
+      $or: [{ viaCompany: true }, { userId: { $in: emergencyIds } }],
+    },
+    { $unset: { isShutOut: 1 } },
+    { session }
   );
 }
+
+/** The rule is gone: nobody is shut out any more. */
+export async function letEverybodyIn(): Promise<void> {
+  await CompanyMember.updateMany(
+    { isShutOut: true },
+    { $unset: { isShutOut: 1 } }
+  );
+}
+
+/** The company no longer has accounts: everybody is a member like before. */
+export async function forgetCompanyAccounts(): Promise<void> {
+  await letEverybodyIn();
+  await CompanyMember.updateMany(
+    { viaCompany: true },
+    { $unset: { viaCompany: 1 } }
+  );
+}
+
+/**
+ * Somebody came with the account of the company. "joined": a new member with
+ * these rights; "known": was one already, with the rights they have;
+ * "keptOut": an admin took them out, and only an admin brings them back.
+ */
+export async function joinViaCompany(
+  userId: string,
+  accessRights: string[],
+  /** Asked before somebody new becomes a member. */
+  hasRoom: () => Promise<boolean>
+): Promise<"joined" | "known" | "keptOut" | "noRoom"> {
+  const member = await CompanyMember.findOne(
+    { userId },
+    "active viaCompany isShutOut mayReturn"
+  ).lean<CompanyMemberInterface>();
+  if (member?.active) {
+    if (!member.viaCompany || member.isShutOut) {
+      await CompanyMember.updateOne(
+        { userId, active: true },
+        { $set: { viaCompany: true }, $unset: { isShutOut: 1 } }
+      );
+    }
+    return "known";
+  }
+  if (member && !member.mayReturn) return "keptOut";
+  if (!(await hasRoom())) return "noRoom";
+  await CompanyMember.updateOne(
+    // Two messages at once: the second finds a member, or fails and is sent
+    // again.
+    { userId, active: { $ne: true } },
+    {
+      $set: {
+        accessRights,
+        montageTeamId: null,
+        roleId: null,
+        active: true,
+        viaCompany: true,
+      },
+      $unset: { mayReturn: 1, isShutOut: 1 },
+    },
+    { upsert: true }
+  );
+  return "joined";
+}
+
+/** Does this member come with the account of the company? */
+export const comesViaCompany = async (userId: string): Promise<boolean> =>
+  !!(await CompanyMember.exists({ userId, active: true, viaCompany: true }));
+
+/** The members of this company who do, by Mongo `User._id`. */
+export const membersComingViaCompany = async (): Promise<Set<string>> =>
+  isOperatorId(currentCompanyId())
+    ? new Set()
+    : new Set(
+        (
+          await CompanyMember.distinct("userId", {
+            active: true,
+            viaCompany: true,
+          })
+        ).map(String)
+      );
+
+/**
+ * Companies this person belongs to through their account there, or is shut
+ * out of for want of one.
+ */
+export const companiesByAccount = (
+  userId: unknown,
+  how: "viaCompany" | "isShutOut"
+): Promise<string[]> =>
+  acrossCompanies("memberships", () =>
+    CompanyMember.distinct("tenantId", { userId, active: true, [how]: true })
+  );

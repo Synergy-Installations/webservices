@@ -7,8 +7,25 @@ import { WebhookEvent } from "@clerk/nextjs/server";
 import CompanyMember from "@com.synergy/frontend-backend-dashboard/models/companyMember";
 import PersonalSetup from "@com.synergy/frontend-backend-dashboard/models/personalSetup";
 import { acrossCompanies } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { organizationGone, settleAccount } from "../../_companySignIn";
 import { linkMemberEntries } from "../../_memberAccounts";
 import { withoutCompany } from "../../../../../../lib/company";
+
+/**
+ * An account through the connection of a company, or one that was taken away
+ * there. Directory Sync only sends this for somebody new.
+ */
+const hasCompanyAccount = (user: object): boolean => {
+  const { enterprise_accounts, saml_accounts } = user as {
+    enterprise_accounts?: unknown[];
+    saml_accounts?: unknown[];
+  };
+  return (
+    !!enterprise_accounts?.length ||
+    !!saml_accounts?.length ||
+    "deprovisioned" in user
+  );
+};
 
 async function handlePost(req: Request) {
   try {
@@ -152,6 +169,7 @@ async function handlePost(req: Request) {
         console.error("User not found");
         return new Response("User not created", { status: 404 });
       }
+      if (hasCompanyAccount(evt.data)) await settleAccount(evt.data.id);
     } else if (eventType === "user.updated") {
       // Handle user updated event
       const user = await User.findOneAndUpdate(
@@ -182,6 +200,7 @@ async function handlePost(req: Request) {
         console.error("User not found");
         return new Response("User not found", { status: 404 });
       }
+      if (hasCompanyAccount(evt.data)) await settleAccount(evt.data.id);
     } else if (eventType === "user.deleted") {
       // Handle user deleted event
       const user = await User.findOneAndDelete({
@@ -198,6 +217,17 @@ async function handlePost(req: Request) {
           PersonalSetup.deleteMany({ userId: user._id }),
         ])
       );
+    } else if (
+      eventType === "organizationMembership.created" ||
+      eventType === "organizationMembership.updated" ||
+      eventType === "organizationMembership.deleted"
+    ) {
+      // „Anmelden mit dem Firmenkonto“: looks up how it is now, so the
+      // message may come twice or late.
+      const accountId = evt.data.public_user_data?.user_id;
+      if (accountId) await settleAccount(accountId);
+    } else if (eventType === "organization.deleted") {
+      if (evt.data.id) await organizationGone(evt.data.id);
     } else {
       // Handle other events
       console.log("Unhandled event type:", eventType);

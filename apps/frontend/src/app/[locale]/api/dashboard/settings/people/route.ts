@@ -10,6 +10,7 @@ import Team from "@com.synergy/frontend-backend-dashboard/team";
 import { recordAudit } from "../../_audit";
 import { json, requireAdmin } from "../../_auth";
 import { companyRoute } from "../../_company";
+import { noticeCompanyAccount } from "../../_companySignIn";
 import { requireFeature } from "../../_features";
 import { resolveInvitee, sendCompanyInvitation } from "../../_invitations";
 import { refuseWithoutRoom } from "../../_limits";
@@ -76,6 +77,7 @@ async function handlePost(
       montageTeamId: value.montageTeamId,
     };
     await addMember(userId, given);
+    if (userAuthId) await noticeCompanyAccount(userAuthId);
     await recordAudit(
       ctx,
       { entityType: "user", entityId: userId },

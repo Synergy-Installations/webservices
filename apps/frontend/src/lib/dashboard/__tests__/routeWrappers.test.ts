@@ -252,6 +252,10 @@ describe("somebody from SYNERGIE who was let in for help", () => {
         "POST dashboard/settings/support",
         "PUT dashboard/customer-projects/[projectId]",
         "PUT dashboard/settings/address",
+        // How the people of the company sign in.
+        "DELETE dashboard/settings/sign-in",
+        "POST dashboard/settings/sign-in",
+        "PUT dashboard/settings/sign-in",
         "PUT dashboard/settings/address/domains/[id]",
         "PUT dashboard/jobs/[jobId]/people",
         // An invoice in the name of the company.

@@ -262,6 +262,8 @@ export interface StateRules {
 export const COMPANY_REFUSALS = {
   COMPANY_NOT_MEMBER:
     "In diesen Bereich dürfen Sie nicht mehr. Bitte laden Sie die Seite neu.",
+  COMPANY_SIGN_IN:
+    "Diese Firma lässt Sie nur mit dem Firmenkonto hinein. Bitte melden Sie sich ab und damit wieder an.",
   COMPANY_READ_ONLY:
     "Dieser Bereich ist gerade nur zum Lesen. Ändern ist im Moment nicht möglich.",
   COMPANY_CLOSED:

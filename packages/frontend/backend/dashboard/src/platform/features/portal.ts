@@ -33,8 +33,8 @@ export const PORTAL_FEATURES = defineFeatures({
     description:
       "Ihre Leute melden sich mit dem Konto an, das sie in der Firma schon haben, zum Beispiel von Microsoft.",
     startsOn: false,
+    requires: "companies",
     knownTo: "office",
-    inProgress: true,
   },
   guestCompanies: {
     name: "Subfirmen beauftragen",

@@ -10,9 +10,11 @@ import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/us
 import { forgetCompany } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import dynamic from "next/dynamic";
 import {
+  CompanyAccountNeeded,
   CompanyStateNotice,
   LostCompany,
   useLostCompany,
+  useNeedsCompanyAccount,
 } from "../../companies/CompanyNotice";
 import { CompanySwitcher } from "../../companies/CompanySwitcher";
 import { HeaderBrand, type HeaderCompany } from "../../companies/HeaderBrand";
@@ -58,6 +60,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
   const hasOwnSettings =
     visibleSections(PERSONAL_SECTIONS, viewer, isOn).length > 0;
   const hasLostCompany = useLostCompany();
+  const needsCompanyAccount = useNeedsCompanyAccount();
   const here = useGetMeQuery().data?.data;
   const isHelping = !!here?.support;
   useCompanyLook(here?.look);
@@ -105,6 +108,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
   });
 
   if (hasLostCompany) return <LostCompany />;
+  if (needsCompanyAccount) return <CompanyAccountNeeded />;
   return (
     <div
       className={`w-full h-full ${isHelping ? "[--notice-height:4rem] sm:[--notice-height:2.75rem]" : ""}`}

@@ -24,6 +24,7 @@ import {
   companyOfHost,
   findCompanies,
   findCompany,
+  findCompanyDetails,
   isSupportOn,
 } from "@com.synergy/frontend-backend-dashboard/platform/companies";
 import {
@@ -33,6 +34,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
 import {
   isAdminOfOperator,
+  isShutOutHere,
   membershipsOf,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import {
@@ -152,13 +154,28 @@ async function runIn(
       );
       if (refused) return refuse(refused);
     }
-    const refused = rules.isPublic ? null : await lookAfterHelper(req, rules);
+    if (rules.isPublic) return work();
+    if (await isWithoutCompanyAccount(req)) return refuse("COMPANY_SIGN_IN");
+    const refused = await lookAfterHelper(req, rules);
     return refused ? refuse(refused) : work();
   };
   return runAsCompany(company.id, run, {
     confined: !!domainOf,
     atOwnAddress: addressOf === company.id,
   });
+}
+
+/**
+ * „Nur noch mit dem Firmenkonto anmelden“: a member who did not come with it
+ * sees nothing of the company, not even as a participant of a project.
+ */
+async function isWithoutCompanyAccount(req: NextRequest): Promise<boolean> {
+  const { userId } = getAuth(req);
+  return (
+    !!userId &&
+    !!(await findCompanyDetails(currentCompanyId()))?.ownSignInOnly &&
+    (await isShutOutHere(await loadDbUser(userId)))
+  );
 }
 
 /**
@@ -318,9 +335,15 @@ export async function companiesOfPerson(
   dbUser: Parameters<typeof membershipsOf>[0]
 ): Promise<PersonCompany[]> {
   const memberships = await membershipsOf(dbUser);
-  const own = await findCompanies(
-    memberships.map(({ companyId }) => companyId)
+  const isShutOut = new Set(
+    memberships.flatMap(({ companyId, isShutOut }) =>
+      isShutOut ? [companyId] : []
+    )
   );
+  // Where they do not get in at the end: never where somebody starts.
+  const own = (
+    await findCompanies(memberships.map(({ companyId }) => companyId))
+  ).sort((a, b) => Number(isShutOut.has(a.id)) - Number(isShutOut.has(b.id)));
   if (!isAdminOfOperator(dbUser) || !(await isSupportOn())) return own;
   const lettingIn = await companiesLettingIn();
   const others = await findCompanies(

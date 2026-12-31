@@ -4,6 +4,10 @@ import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { parseOrderPhoto } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import {
+  askForRemoval,
+  pathsOf,
+} from "@com.synergy/frontend-backend-dashboard/storage/fileRemoval";
+import {
   parseTaskInput,
   swapTasks,
   TASK_LIMITS,
@@ -71,6 +75,9 @@ async function handlePatch(req: NextRequest, { params }: Params) {
     }
 
     if (typeof body.removePhoto === "string") {
+      await askForRemoval(
+        pathsOf(task.photos).filter((path) => path === body.removePhoto)
+      );
       await Step.updateOne(filter, {
         $pull: { "tasks.$.photos": { filePath: body.removePhoto } },
       });
@@ -110,10 +117,12 @@ async function handleDelete(req: NextRequest, { params }: Params) {
   if ("error" in gate) return gate.error;
   if (!gate.mayEdit) return forbidden(NO_TASK_EDIT_RIGHT);
   try {
+    const task = gate.step.tasks?.find(({ id }) => id === params.taskId);
+    await askForRemoval(pathsOf(task?.photos));
     await Step.updateOne(gate.filter, {
       $pull: { tasks: { id: params.taskId } },
     });
-    if (gate.step.tasks?.some(({ id }) => id === params.taskId)) {
+    if (task) {
       await deleteValues("task", [params.taskId]);
     }
     return answerWithStep(gate);

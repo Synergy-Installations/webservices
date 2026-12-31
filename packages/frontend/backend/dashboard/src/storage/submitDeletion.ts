@@ -1,6 +1,6 @@
 import FileRemoval from "../db/models/fileRemoval";
 import type { DeletionStep } from "../platform/deletionStep";
-import { askForProjectRemoval } from "./fileRemoval";
+import { askForAnswerRemoval, askForProjectRemoval } from "./fileRemoval";
 
 /**
  * The files of an Anfrage. Only written down here: the storage is no part of
@@ -9,6 +9,9 @@ import { askForProjectRemoval } from "./fileRemoval";
 export const FILE_DELETION: readonly DeletionStep[] = [
   {
     model: FileRemoval.modelName,
-    run: (submitId, session) => askForProjectRemoval(String(submitId), session),
+    run: async (submitId, session) => {
+      await askForProjectRemoval(String(submitId), session);
+      await askForAnswerRemoval(String(submitId), session);
+    },
   },
 ];

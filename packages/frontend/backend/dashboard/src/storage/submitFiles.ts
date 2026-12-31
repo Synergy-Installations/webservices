@@ -130,6 +130,12 @@ function isPublicFormPath(path: string): boolean {
 export const isContactFormPath = (path: string): boolean =>
   !!areaPath(path)?.startsWith("user-upload/contact-form/");
 
+/** Uploaded with a questionnaire, so an Anfrage may be all that names it. */
+export const isQuestionnaireFilePath = (value: unknown): value is string => {
+  const path = areaPath(value);
+  return !!path && isPublicFormPath(path) && !isContactFormPath(path);
+};
+
 /** „Plan.pdf“ of "…/synergy-upload-1a2b3c-Plan.pdf". */
 export function uploadedFileName(path: string): string {
   const name = path.split("/").pop() ?? "";

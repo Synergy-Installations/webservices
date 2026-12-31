@@ -8,6 +8,10 @@ import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import Asset from "@com.synergy/frontend-backend-dashboard/asset";
 import {
+  askForRemoval,
+  pathsOf,
+} from "@com.synergy/frontend-backend-dashboard/storage/fileRemoval";
+import {
   canManageContentAccess,
   ContentAccessShape,
   SubmitAccessShape,
@@ -213,8 +217,7 @@ async function handlePut(
 }
 
 /**
- * Deletes a step with its chat messages and files (the database entries;
- * files in the storage stay, like when a single file is deleted). Only who
+ * Deletes a step with its chat messages and files. Only who
  * may manage who sees the step: the project's admin and members of the step
  * with "Rechte zuteilen" — editing ("Bearbeiten") is not enough. If it was
  * the current step, the Anfrage has no current step afterwards. Both go into
@@ -232,13 +235,31 @@ async function handleDelete(
   try {
     const step = await Step.findOne(
       { _id: stepId, submitId },
-      "title visibility members tasks.id"
-    ).lean<ContentAccessShape & { title?: string; tasks?: { id: string }[] }>();
+      "title visibility members assets tasks.id tasks.photos"
+    ).lean<
+      ContentAccessShape & {
+        title?: string;
+        assets?: unknown;
+        tasks?: { id: string; photos?: unknown }[];
+      }
+    >();
     if (!step) return notFound();
     if (!canManageContentAccess(ctx, step, "steps")) {
       return forbidden(NO_DELETE_RIGHT);
     }
 
+    const [sent, stored] = await Promise.all([
+      Message.find({ submitId, stepId }, "assets").lean<
+        { assets?: unknown }[]
+      >(),
+      Asset.find({ submitId, stepId }, "asset").lean<{ asset?: unknown }[]>(),
+    ]);
+    await askForRemoval([
+      ...pathsOf(step.assets),
+      ...(step.tasks ?? []).flatMap(({ photos }) => pathsOf(photos)),
+      ...sent.flatMap(({ assets }) => pathsOf(assets)),
+      ...pathsOf(stored.map(({ asset }) => asset)),
+    ]);
     const removed = await Step.deleteOne({ _id: stepId, submitId });
     if (!removed.deletedCount) return notFound();
     const [messages] = await Promise.all([

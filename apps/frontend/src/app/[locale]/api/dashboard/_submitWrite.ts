@@ -35,6 +35,10 @@ import {
   toObjectIdString,
 } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import {
+  askForRemoval,
+  pathsOf,
+} from "@com.synergy/frontend-backend-dashboard/storage/fileRemoval";
+import {
   pickStepFileChanges,
   StepFileChanges,
   stepFileUpdates,
@@ -519,6 +523,15 @@ export async function updateSubmitContent(
       part === "steps" && Array.isArray(result.update.members);
     if (membersChanged) {
       await dropLostAssignees(gate.submitId, gate.submit.emailAddress);
+    }
+    if (result.files?.remove.length) {
+      const taken = result.files.remove;
+      const before = await model
+        .findOne(filter, "assets")
+        .lean<{ assets?: unknown }>();
+      await askForRemoval(
+        pathsOf(before?.assets).filter((path) => taken.includes(path))
+      );
     }
     for (const step of result.files ? stepFileUpdates(result.files) : []) {
       await model.updateOne({ ...step.filter, ...filter }, step.update);

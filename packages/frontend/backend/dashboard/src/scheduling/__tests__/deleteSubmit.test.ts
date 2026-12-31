@@ -22,6 +22,7 @@ const { deleted, session, model, issued } = vi.hoisted(() => {
         findOne: () => ({
           session: () => ({ lean: async () => issued.invoice }),
         }),
+        findById: () => ({ lean: async () => ({ data: {} }) }),
         deleteMany: remember,
         deleteOne: remember,
         // Files are only written down for the night after.

@@ -5,6 +5,7 @@ import {
   canManageContentAccess,
   ContentAccessShape,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { askForRemoval } from "@com.synergy/frontend-backend-dashboard/storage/fileRemoval";
 import { json } from "../../../../../../_auth";
 import {
   failed,
@@ -37,8 +38,9 @@ async function handleDelete(
     ).lean<ContentAccessShape>();
     const filter = { _id: assetId, vaultId, submitId };
     const asset = vault
-      ? await Asset.findOne(filter, "createdByUserId").lean<{
+      ? await Asset.findOne(filter, "createdByUserId asset").lean<{
           createdByUserId?: unknown;
+          asset?: { filePath?: string };
         }>()
       : null;
     if (!vault || !asset) return notFound();
@@ -52,6 +54,7 @@ async function handleDelete(
         (await mayDoInContent(gate, vault, "edit", "assets"));
     if (!allowed) return forbidden();
 
+    await askForRemoval([asset.asset?.filePath ?? []].flat());
     const result = await Asset.deleteOne(filter);
     return json({ success: true, data: result });
   } catch (error) {

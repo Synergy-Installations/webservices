@@ -24,8 +24,10 @@ import { currentCompanyId } from "../platform/companyContext";
 import { companyRoot, isFileOfCompany } from "./companyFolder";
 import { type FileStorage, isSafeName } from "./funnelUploadRetention";
 import {
+  answerFiles,
   isFolderOfSubmit,
   isProjectFilePath,
+  isQuestionnaireFilePath,
   submitOfPath,
 } from "./submitFiles";
 
@@ -53,6 +55,12 @@ export const HOLDERS: readonly [Model<any>, ...string[]][] = [
 
 const plain = (filePath: string) => filePath.replace(/^\/+/, "");
 
+/** The paths of a list of files as it is stored. */
+export const pathsOf = (files: unknown): string[] =>
+  (Array.isArray(files) ? files : []).flatMap((file) =>
+    typeof file?.filePath === "string" ? file.filePath : []
+  );
+
 /** A field takes only files that were uploaded for its own Anfrage. */
 async function isInOwnField(filePath: string): Promise<boolean> {
   const submitId = submitOfPath(filePath);
@@ -65,6 +73,29 @@ async function isInOwnField(filePath: string): Promise<boolean> {
         return typeof path === "string" && plain(path) === filePath;
       })
   );
+}
+
+/** So many Anfragen are read at once to look at their answers. */
+const ANSWERS_PAGE = 200;
+
+/**
+ * Every file the answers of an Anfrage of the company name. They have no
+ * fixed names, so the database cannot be asked for a path.
+ */
+async function filesInAnswers(): Promise<Set<string>> {
+  const found = new Set<string>();
+  let last: unknown = null;
+  for (;;) {
+    const page = await Submit.find(last ? { _id: { $gt: last } } : {}, "data")
+      .sort({ _id: 1 })
+      .limit(ANSWERS_PAGE)
+      .lean<{ _id: unknown; data?: unknown }[]>();
+    for (const { data } of page) {
+      for (const { filePath } of answerFiles(data)) found.add(plain(filePath));
+    }
+    if (page.length < ANSWERS_PAGE) return found;
+    last = page[page.length - 1]._id;
+  }
 }
 
 async function isStillUsed(filePath: string): Promise<boolean> {
@@ -80,20 +111,22 @@ async function isStillUsed(filePath: string): Promise<boolean> {
 
 /** Ours, and a file of an Anfrage: nothing else is ever deleted here. */
 const mayGo = (filePath: string) =>
-  isProjectFilePath(filePath) && isFileOfCompany(filePath, currentCompanyId());
+  (isProjectFilePath(filePath) || isQuestionnaireFilePath(filePath)) &&
+  isFileOfCompany(filePath, currentCompanyId());
 
 /**
  * Call it before the last mention of the files goes: a file that is still
  * used when the run comes simply stays.
  */
 export async function askForRemoval(
-  filePaths: readonly string[]
+  filePaths: readonly string[],
+  session?: ClientSession
 ): Promise<void> {
   for (const filePath of filePaths.map(plain).filter(mayGo)) {
     await FileRemoval.updateOne(
       { filePath },
       { $setOnInsert: { askedAt: new Date() } },
-      { upsert: true }
+      { upsert: true, session }
     );
   }
 }
@@ -117,6 +150,20 @@ export async function askForProjectRemoval(
     { $setOnInsert: { askedAt: new Date() } },
     { upsert: true, session }
   );
+}
+
+/**
+ * What the visitor sent with the questionnaire is not in the folder of the
+ * Anfrage. Call it while the Anfrage is still there.
+ */
+export async function askForAnswerRemoval(
+  submitId: string,
+  session: ClientSession
+): Promise<void> {
+  const submit = await Submit.findById(submitId, "data", { session }).lean<{
+    data?: unknown;
+  }>();
+  await askForRemoval(pathsOf(answerFiles(submit?.data)), session);
 }
 
 /** The Anfrage of an entry for a whole Anfrage of this company, or null. */
@@ -158,9 +205,17 @@ export async function removeWaitingFiles(
     }
   };
 
+  let inAnswers: Set<string> | null = null;
+  const isKept = async (filePath: string): Promise<boolean> => {
+    if (!mayGo(filePath) || (await isStillUsed(filePath))) return true;
+    if (!isQuestionnaireFilePath(filePath)) return false;
+    inAnswers ??= await filesInAnswers();
+    return inAnswers.has(filePath);
+  };
+
   /** False: something is left to do in the next night. */
   const removeFile = async (filePath: string): Promise<boolean> => {
-    if (!mayGo(filePath) || (await isStillUsed(filePath))) {
+    if (await isKept(filePath)) {
       result.kept++;
       return true;
     }

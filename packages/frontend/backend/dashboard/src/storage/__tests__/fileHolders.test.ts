@@ -18,7 +18,7 @@ const WITHOUT_FILES: Record<string, readonly string[]> = {
   "Asked on its own (isInOwnField): the fields have no fixed names.": [
     "CustomValues.values",
   ],
-  "Questionnaire uploads: other folders, never deleted from here.": [
+  "Asked on its own (filesInAnswers): the answers have no fixed names.": [
     "Submit.data",
     "Submit.data.$*",
   ],

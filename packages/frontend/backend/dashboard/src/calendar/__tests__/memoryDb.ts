@@ -184,6 +184,11 @@ function applyUpdate(doc: Doc, update: Doc, arrayFilters: Doc[] = []): Doc {
         }
       } else if (operator === "$push") {
         target[last] = [...(target[last] ?? []), ...(value?.$each ?? [value])];
+      } else if (operator === "$pull") {
+        // Only conditions on the fields of an entry.
+        target[last] = (target[last] ?? []).filter(
+          (entry: Doc) => !matches(entry, value)
+        );
       } else if (operator !== "$setOnInsert") {
         throw new Error(`memoryDb: ${operator} is missing`);
       }

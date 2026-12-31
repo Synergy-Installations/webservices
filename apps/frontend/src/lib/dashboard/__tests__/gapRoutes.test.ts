@@ -365,6 +365,68 @@ describe("a deleted project", () => {
     expect(world.list("FileRemoval")).toEqual([]);
   });
 
+  it("asks for the files of a step, too, but only for those in it", async () => {
+    const waiting = () => world.list("FileRemoval").map((row) => row.filePath);
+    const path = (name: string) => `${folder(PROJECT)}-${STEP}/${name}`;
+    const step = world.get("Step", STEP)!;
+    step.assets = ["a.pdf", "b.pdf"].map((name) => ({
+      name,
+      filePath: `/${path(name)}`,
+    }));
+    step.tasks = [
+      { id: "t1", title: "Foto", photos: [{ filePath: `/${path("c.jpg")}` }] },
+    ];
+    const params = { id: PROJECT, stepId: STEP };
+    const route = await import(`${API}/submits/[id]/steps/[stepId]/route`);
+    const foreign = `/${folder(OTHER_PROJECT)}/x.pdf`;
+    const taken = await world.call("olga", route, params, {
+      method: "PUT",
+      body: { removeAssets: [`/${path("a.pdf")}`, foreign] },
+    });
+    expect(taken.status).toBe(200);
+    expect(waiting()).toEqual([path("a.pdf")]);
+    const deleted = await world.call("olga", route, params, {
+      method: "DELETE",
+    });
+    expect(deleted.status).toBe(200);
+    expect(waiting()).toEqual(["a.pdf", "b.pdf", "c.jpg"].map(path));
+  });
+
+  /** What a visitor sent with the questionnaire. */
+  const answered = (...paths: string[]) => ({
+    1: {
+      form: {
+        photos: {
+          selected: {
+            selectedFiles: paths.map((path) => ({
+              name: "Dach.jpg",
+              downloadUrl: `https://files.example.com/${path}`,
+            })),
+          },
+        },
+      },
+    },
+  });
+
+  it("takes the files of the questionnaire along, unless another one names them", async () => {
+    const own = "user-upload/funnel/abc/synergy-upload-1a-Dach.jpg";
+    const read = "funnel-uploads/0a1b2c3d/17-Zaehler.pdf";
+    const shared = "user-upload/funnel/abc/synergy-upload-1b-Haus.jpg";
+    const contact = "user-upload/contact-form/synergy-upload-1c-Brief.pdf";
+    const foreign = `user-upload/firma/${HOLZ}/funnel/abc/synergy-upload-1d-x.jpg`;
+    const all = [own, read, shared, contact, foreign];
+    const storage = storageOf(all);
+    world.get("Submit", PROJECT)!.data = answered(...all);
+    world.get("Submit", OTHER_PROJECT)!.data = answered(shared);
+    expect((await remove("olga")).status).toBe(200);
+    expect(Array.from(storage.files)).toEqual(all);
+
+    const { gone, result } = await nightlyRun(storage);
+    expect(gone).toEqual([own, read]);
+    expect(result).toEqual({ removed: 2, kept: 1, failed: 0 });
+    expect(world.list("FileRemoval")).toEqual([]);
+  });
+
   it("leaves what is used somewhere else, and tries again", async () => {
     const kept = `${folder(PROJECT)}/synergy-upload-1a-Plan.pdf`;
     const own = `${folder(PROJECT)}/synergy-upload-1a-Weg.pdf`;

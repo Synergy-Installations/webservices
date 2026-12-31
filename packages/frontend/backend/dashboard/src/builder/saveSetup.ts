@@ -1,0 +1,147 @@
+/**
+ * Saves a part of what a company set up: checks it, writes it if nobody was
+ * faster, keeps the version and does what follows from it. Server only. The
+ * rights and the switch are up to the route.
+ */
+import { readFeatures } from "../platform/featureStore";
+import {
+  type Change,
+  findVersion,
+  type HistoryArea,
+  historyArea,
+  isOtherArea,
+  keepVersion,
+  withHistory,
+} from "./history";
+import {
+  SETUP_PARTS,
+  type SetupErrors,
+  type SetupPart,
+  type SetupValues,
+} from "./setupParts";
+import { readStoredSetup, writeSetup } from "./setupStore";
+
+export interface SetupActor {
+  /** Mongo `User._id`; null for what happens by itself. */
+  dbUserId: string | null;
+  accessRights: readonly string[];
+}
+
+export type SaveAnswer<P extends SetupPart = SetupPart> =
+  | { saved: { value: SetupValues[P]; version: number; changes: Change[] } }
+  | { errors: SetupErrors }
+  /** Somebody saved meanwhile. */
+  | { conflict: true };
+
+interface Follow<T> {
+  /** What only the database knows; errors by field. */
+  check?: (
+    before: T,
+    after: T,
+    actor: SetupActor
+  ) => Promise<SetupErrors | null>;
+  /** After it is saved. */
+  after?: (before: T, after: T, actor: SetupActor) => Promise<void>;
+}
+
+const FOLLOWS: { [P in SetupPart]?: Follow<SetupValues[P]> } = {};
+
+export async function saveSetup<P extends SetupPart>(
+  part: P,
+  body: unknown,
+  {
+    version,
+    actor,
+    restoredFrom = null,
+  }: {
+    /** The one the page was opened with. */
+    version: number;
+    actor: SetupActor;
+    restoredFrom?: string | null;
+  }
+): Promise<SaveAnswer<P>> {
+  const definition = SETUP_PARTS[part];
+  const parsed = definition.parse(body);
+  if ("errors" in parsed) return parsed;
+  const stored = await readStoredSetup(part);
+  if (stored.version !== version) return { conflict: true };
+
+  const follow = FOLLOWS[part] as Follow<SetupValues[P]> | undefined;
+  const errors = await follow?.check?.(stored.value, parsed.value, actor);
+  if (errors) return { errors };
+
+  const changes = definition.changes(stored.value, parsed.value);
+  if (JSON.stringify(stored.value) === JSON.stringify(parsed.value)) {
+    return { saved: { ...stored, changes: [] } };
+  }
+  if (!(await writeSetup(part, parsed.value, version))) {
+    return { conflict: true };
+  }
+  await keepVersion({
+    area: part,
+    before: stored.value,
+    after: parsed.value,
+    changes,
+    by: actor.dbUserId,
+    restoredFrom,
+  });
+  await follow?.after?.(stored.value, parsed.value, actor);
+  return {
+    saved: { value: parsed.value, version: version + 1, changes },
+  };
+}
+
+/** Writes a whole part, whatever is there now: going back, or a package. */
+export async function replaceArea(
+  area: HistoryArea,
+  value: unknown,
+  actor: SetupActor,
+  restoredFrom: string | null = null
+): Promise<{ changes: Change[] } | { errors: SetupErrors }> {
+  if (isOtherArea(area)) {
+    const changes = await withHistory(
+      area,
+      actor.dbUserId,
+      () => historyArea(area).write(value),
+      restoredFrom
+    );
+    return { changes: [...changes] };
+  }
+  // Two tries: somebody may save in between.
+  for (let attempt = 0; ; attempt++) {
+    const { version } = await readStoredSetup(area);
+    const answer = await saveSetup(
+      area,
+      // Through the tolerant reader first: an old version may hold something
+      // that is not allowed any more.
+      SETUP_PARTS[area].read(value),
+      { version, actor, restoredFrom }
+    );
+    if ("saved" in answer) return { changes: answer.saved.changes };
+    if ("errors" in answer) return answer;
+    if (attempt === 1) {
+      return { errors: { [area]: "Gerade speichert jemand anderer." } };
+    }
+  }
+}
+
+/** „Diese Fassung wiederherstellen“. Null: there is no such version. */
+export async function restoreVersion(
+  id: string,
+  actor: SetupActor
+): Promise<
+  | ({ area: HistoryArea } & ({ changes: Change[] } | { errors: SetupErrors }))
+  | null
+> {
+  const version = await findVersion(id);
+  if (!version) return null;
+  const { area, value } = version;
+  return { area, ...(await replaceArea(area, value, actor, id)) };
+}
+
+/** May this part be changed here right now? */
+export async function isAreaOpen(area: HistoryArea): Promise<boolean> {
+  if (isOtherArea(area)) return true;
+  const { feature } = SETUP_PARTS[area];
+  return !feature || (await readFeatures())[feature].active;
+}

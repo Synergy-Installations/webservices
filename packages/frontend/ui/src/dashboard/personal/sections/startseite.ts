@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import type { Section } from "../../shared/sections/section";
 
 export const startseite: Section = {
@@ -6,4 +7,5 @@ export const startseite: Section = {
   description: "Was auf Ihrer Startseite steht und in welcher Reihenfolge.",
   allowed: () => true,
   feature: "menuEditor",
+  Content: lazy(() => import("../../builder/OwnHomeEditor")),
 };

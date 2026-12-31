@@ -71,6 +71,8 @@ export interface FeatureDefinition {
    * and it then holds in every company.
    */
   operatorOnly?: true;
+  /** Protects the company or its data, so every subscription has it. */
+  inEveryPlan?: true;
   /**
    * Nothing behind it yet: the settings page says „Noch in Arbeit“. Remove
    * the line when the function works.

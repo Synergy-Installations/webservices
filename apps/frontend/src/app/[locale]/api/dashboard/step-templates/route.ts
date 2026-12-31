@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { withHistory } from "@com.synergy/frontend-backend-dashboard/builder/history";
 import { canCreateProjects } from "@com.synergy/frontend-backend-dashboard/access";
 import { templateChanges } from "@com.synergy/frontend-backend-dashboard/templates/templateList";
 import {
@@ -41,13 +42,13 @@ async function handlePost(req: NextRequest) {
       description: source.description,
       steps: source.steps,
     };
-    const key = await copyTemplate(content);
-    await recordTemplate(
-      gate.ctx,
-      "create",
-      content.name,
-      templateChanges(null, content)
-    );
+    const changes = templateChanges(null, content);
+    let key = "";
+    await withHistory("templates", gate.ctx.dbUserId, async () => {
+      key = await copyTemplate(content);
+      return changes;
+    });
+    await recordTemplate(gate.ctx, "create", content.name, changes);
     return json(
       { success: true, data: { key, templates: await readTemplates() } },
       201

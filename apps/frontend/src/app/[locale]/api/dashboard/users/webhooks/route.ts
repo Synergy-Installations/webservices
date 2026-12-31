@@ -5,6 +5,7 @@ import { Webhook } from "svix";
 import { headers } from "next/headers";
 import { WebhookEvent } from "@clerk/nextjs/server";
 import CompanyMember from "@com.synergy/frontend-backend-dashboard/models/companyMember";
+import PersonalSetup from "@com.synergy/frontend-backend-dashboard/models/personalSetup";
 import { acrossCompanies } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
 import { linkMemberEntries } from "../../_memberAccounts";
 import { withoutCompany } from "../../../../../../lib/company";
@@ -188,7 +189,10 @@ async function handlePost(req: Request) {
       }
       // Whatever companies the person belonged to.
       await acrossCompanies("accountDeleted", () =>
-        CompanyMember.deleteMany({ userId: user._id })
+        Promise.all([
+          CompanyMember.deleteMany({ userId: user._id }),
+          PersonalSetup.deleteMany({ userId: user._id }),
+        ])
       );
     } else {
       // Handle other events

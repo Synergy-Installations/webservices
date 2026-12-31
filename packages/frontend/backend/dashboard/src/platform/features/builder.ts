@@ -8,7 +8,6 @@ export const BUILDER_FEATURES = defineFeatures({
       "Sie bestimmen, was im Menü und auf der Startseite steht und wer es sieht.",
     startsOn: false,
     knownTo: "everyone",
-    inProgress: true,
   },
   ownFields: {
     name: "Eigene Felder",

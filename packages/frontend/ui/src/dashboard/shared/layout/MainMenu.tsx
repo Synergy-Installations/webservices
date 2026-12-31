@@ -8,6 +8,7 @@ import {
   usePathname,
 } from "@com.synergy/frontend-shared-internationalization/routing";
 import { ChevronDown, FolderCog } from "lucide-react";
+import { useArrangement } from "../../builder/useArrangement";
 import { useViewer } from "../viewer";
 import { activeEntry, dashboardMenu, MenuEntry } from "./menu";
 
@@ -18,7 +19,8 @@ function useMainMenu() {
     { status: "pending" },
     { skip: !viewer.isMontageAdmin }
   );
-  const menu = dashboardMenu(viewer, isOn);
+  const { menu: setup } = useArrangement();
+  const menu = dashboardMenu(viewer, isOn, setup);
   return {
     menu,
     active: activeEntry(usePathname(), menu),

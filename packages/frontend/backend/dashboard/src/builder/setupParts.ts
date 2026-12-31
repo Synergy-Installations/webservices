@@ -1,0 +1,78 @@
+/**
+ * The parts a company sets up for itself, with their readers and checks.
+ * Pure, for the server and the browser. A new part is one entry here: then
+ * it is stored, checked, logged, kept in „Verlauf“ and taken along in the
+ * package for other companies.
+ */
+import type { FeatureKey, NamedChange } from "../platform/features";
+import {
+  type FeatureStandards,
+  featureStandardChanges,
+  parseFeatureStandards,
+  readFeatureStandards,
+} from "./featureStandards";
+import {
+  menuChanges,
+  type MenuSetup,
+  parseMenuSetup,
+  readMenuSetup,
+} from "./lists";
+
+export interface SetupValues {
+  /** Only of the operator: what other companies start with. */
+  standards: FeatureStandards;
+  menu: MenuSetup;
+}
+export type SetupPart = keyof SetupValues;
+
+export interface StoredSetup<P extends SetupPart = SetupPart> {
+  value: SetupValues[P];
+  /** 0: nothing stored yet. */
+  version: number;
+}
+
+export type SetupErrors = Record<string, string>;
+
+export interface SetupDefinition<T> {
+  name: string;
+  /** Has to be switched on to change it; null: no switch. */
+  feature: FeatureKey | null;
+  /** Goes along when a setup is taken to another company. */
+  inPackage: boolean;
+  /** Tolerant: what no longer fits is left out. Never throws. */
+  read: (stored: unknown) => T;
+  /** Strict, for what a page sends. */
+  parse: (body: unknown) => { value: T } | { errors: SetupErrors };
+  /** What changed, ready to read. */
+  changes: (before: T, after: T) => NamedChange[];
+}
+
+export const SETUP_PARTS: {
+  [P in SetupPart]: SetupDefinition<SetupValues[P]>;
+} = {
+  standards: {
+    name: "Standards für Firmen",
+    feature: "companies",
+    inPackage: false,
+    read: readFeatureStandards,
+    parse: parseFeatureStandards,
+    changes: featureStandardChanges,
+  },
+  menu: {
+    name: "Menü und Startseite",
+    feature: "menuEditor",
+    inPackage: true,
+    read: readMenuSetup,
+    parse: parseMenuSetup,
+    changes: menuChanges,
+  },
+};
+
+export const isSetupPart = (value: unknown): value is SetupPart =>
+  typeof value === "string" &&
+  Object.prototype.hasOwnProperty.call(SETUP_PARTS, value);
+
+export const readSetup = <P extends SetupPart>(
+  part: P,
+  stored: unknown
+): SetupValues[P] => SETUP_PARTS[part].read(stored);

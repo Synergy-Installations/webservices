@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { withHistory } from "@com.synergy/frontend-backend-dashboard/builder/history";
 import {
   CODE_TEMPLATES,
   parseTemplate,
@@ -47,21 +48,25 @@ async function handlePut(req: NextRequest, { params }: Params) {
     const parsed = parseTemplate(body);
     if ("error" in parsed) return badRequest(parsed.error);
     const version = (body as { version?: unknown }).version;
-    if (
-      version !== template.version ||
-      !(await saveTemplate(template.key, parsed.value, template.version))
-    ) {
+    const changes = templateChanges(template, parsed.value);
+    let isSaved = version === template.version;
+    if (isSaved) {
+      await withHistory("templates", gate.ctx.dbUserId, async () => {
+        isSaved = await saveTemplate(
+          template.key,
+          parsed.value,
+          template.version
+        );
+        return isSaved ? changes : [];
+      });
+    }
+    if (!isSaved) {
       return json(
         { success: false, error: CHANGED_MEANWHILE, code: "CHANGED" },
         409
       );
     }
-    await recordTemplate(
-      gate.ctx,
-      "update",
-      parsed.value.name,
-      templateChanges(template, parsed.value)
-    );
+    await recordTemplate(gate.ctx, "update", parsed.value.name, changes);
     return json({ success: true, data: { templates: await readTemplates() } });
   } catch (error) {
     return failed(error);
@@ -77,14 +82,18 @@ async function handlePatch(req: NextRequest, { params }: Params) {
     const body = (await readJsonBody(req)) as { isStandard?: unknown } | null;
     if (body?.isStandard !== true) return badRequest();
     if (!template.isStandard) {
-      await setStandardTemplate(template.key);
-      await recordTemplate(gate.ctx, "update", template.name, [
+      const changes = [
         {
           key: "Standard für neue Anfragen",
           before: templates.find((entry) => entry.isStandard)?.name ?? null,
           after: template.name,
         },
-      ]);
+      ];
+      await withHistory("templates", gate.ctx.dbUserId, async () => {
+        await setStandardTemplate(template.key);
+        return changes;
+      });
+      await recordTemplate(gate.ctx, "update", template.name, changes);
     }
     return json({ success: true, data: { templates: await readTemplates() } });
   } catch (error) {
@@ -101,15 +110,21 @@ async function handleDelete(req: NextRequest, { params }: Params) {
   if ("error" in gate) return gate.error;
   const { template } = gate;
   try {
-    if (await removeTemplate(template.key)) {
-      const original = CODE_TEMPLATES.find((t) => t.key === template.key);
-      await recordTemplate(
-        gate.ctx,
-        original ? "update" : "delete",
-        template.name,
-        templateChanges(template, original ?? null)
-      );
-    }
+    const original = CODE_TEMPLATES.find((t) => t.key === template.key);
+    const changes = await withHistory(
+      "templates",
+      gate.ctx.dbUserId,
+      async () =>
+        (await removeTemplate(template.key))
+          ? templateChanges(template, original ?? null)
+          : []
+    );
+    await recordTemplate(
+      gate.ctx,
+      original ? "update" : "delete",
+      template.name,
+      changes
+    );
     return json({ success: true, data: { templates: await readTemplates() } });
   } catch (error) {
     return failed(error);

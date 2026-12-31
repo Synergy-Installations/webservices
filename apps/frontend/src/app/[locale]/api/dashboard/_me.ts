@@ -1,4 +1,5 @@
 import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
+import { arrangementFor } from "@com.synergy/frontend-backend-dashboard/builder/arrangement";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
 import { featuresFor } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import { loadFeatures } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
@@ -29,6 +30,7 @@ export async function loadMe(ctx: AccessContext) {
       .lean(),
     loadFeatures(),
   ]);
+  const arrangement = await arrangementFor(ctx, features.menuEditor.active);
   return {
     userId: ctx.userId,
     dbUserId: ctx.dbUserId,
@@ -40,5 +42,6 @@ export async function loadMe(ctx: AccessContext) {
     montageTeam: team ?? null,
     application: application ?? null,
     features: featuresFor(ctx, features),
+    ...(arrangement ? { arrangement } : {}),
   };
 }

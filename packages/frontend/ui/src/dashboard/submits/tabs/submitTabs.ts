@@ -4,6 +4,10 @@
  */
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import {
+  arranged,
+  type ListSetup,
+} from "@com.synergy/frontend-backend-dashboard/builder/lists";
+import {
   Boxes,
   CalendarDays,
   ClipboardList,
@@ -99,9 +103,16 @@ export const submitTab = (key: SubmitTabKey): SubmitTab =>
 
 export const visibleSubmitTabs = (
   viewer: SubmitTabViewer,
-  isOn: (feature: FeatureKey) => boolean
+  isOn: (feature: FeatureKey) => boolean,
+  /** How the company arranged them for this person. */
+  setup: ListSetup | null = null
 ): SubmitTab[] =>
-  SUBMIT_TABS.filter(
-    ({ features, allowed }) =>
-      (!features || features.some(isOn)) && (!allowed || allowed(viewer, isOn))
+  arranged(
+    SUBMIT_TABS.filter(
+      ({ features, allowed }) =>
+        (!features || features.some(isOn)) &&
+        (!allowed || allowed(viewer, isOn))
+    ),
+    setup,
+    "tabs"
   );

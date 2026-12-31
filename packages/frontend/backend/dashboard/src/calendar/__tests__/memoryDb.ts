@@ -33,7 +33,12 @@ const copy = (value: any): any =>
     : value instanceof Date
       ? new Date(value)
       : Array.isArray(value)
-        ? value.map(copy)
+        ? // Lists of Mongoose would make lists of their own again.
+          Array.from(value, (entry) =>
+            copy(
+              entry?.$isSingleNested || entry?.$__ ? entry.toObject() : entry
+            )
+          )
         : value && typeof value === "object"
           ? Object.fromEntries(
               Object.entries(value).map(([key, entry]) => [key, copy(entry)])

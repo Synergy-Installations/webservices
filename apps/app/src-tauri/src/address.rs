@@ -60,6 +60,31 @@ pub fn waiting_for(page: &Url) -> Url {
     url
 }
 
+/// The same after a page failed: says so at once and waits before trying again.
+pub fn waiting_after_failure(page: &Url) -> Url {
+    let mut url = waiting_for(page);
+    url.query_pairs_mut().append_pair("fehler", "1");
+    url
+}
+
+/// The page a person wanted when `url` failed. On the way there Clerk leads
+/// through an address of its own, which must not be where the app gets stuck.
+#[cfg(any(windows, target_os = "android", test))]
+pub fn wanted_behind(url: &Url) -> Option<Url> {
+    match target_of(url) {
+        Target::Page => Some(url.clone()),
+        Target::Part if url.scheme().starts_with("http") && !url.as_str().starts_with(LOCAL) => {
+            let next = url
+                .query_pairs()
+                .find(|(name, _)| name == "redirect_url")
+                .and_then(|(_, next)| Url::parse(&next).ok())
+                .filter(|next| target_of(next) == Target::Page);
+            Some(next.unwrap_or_else(start))
+        }
+        _ => None,
+    }
+}
+
 /// Address of the same site, also with the short name that leads to it.
 fn is_own(url: &Url) -> bool {
     let start = start();
@@ -197,5 +222,35 @@ mod tests {
         let waiting = waiting_for(&page);
         let (_, next) = waiting.query_pairs().next().unwrap();
         assert_eq!(next, page.as_str());
+    }
+
+    #[test]
+    fn a_failed_step_of_signing_in_leads_back_to_the_page() {
+        let behind = |url: &str| wanted_behind(&Url::parse(url).unwrap()).map(String::from);
+        let page = "https://www.synergie.cc/at-AT/dashboard/submits/1";
+        assert_eq!(behind(page).as_deref(), Some(page));
+        let clerk = "https://clerk.synergie.cc/v1/client/handshake?redirect_url=";
+        assert_eq!(
+            behind(&format!(
+                "{clerk}https%3A%2F%2Fwww.synergie.cc%2Fat-AT%2Fdashboard%2Fsubmits%2F1&x=1"
+            ))
+            .as_deref(),
+            Some(page)
+        );
+        // Never to an address that does not belong into the app.
+        for next in ["https%3A%2F%2Fexample.com%2Fat-AT%2Fdashboard", ""] {
+            assert_eq!(behind(&format!("{clerk}{next}")), Some(start().into()));
+        }
+        assert_eq!(behind(waiting_for(&start()).as_str()), None);
+        assert_eq!(behind("about:blank"), None);
+    }
+
+    #[test]
+    fn start_page_knows_about_a_failure() {
+        let waiting = waiting_after_failure(&start());
+        assert!(waiting.query_pairs().any(|(name, _)| name == "fehler"));
+        assert!(waiting
+            .query_pairs()
+            .any(|(_, next)| next == start().as_str()));
     }
 }

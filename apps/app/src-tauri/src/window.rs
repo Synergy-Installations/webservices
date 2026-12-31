@@ -158,7 +158,7 @@ fn expect<R: Runtime>(app: &AppHandle<R>, page: &Url) {
         let is_newest = pages.asked.load(Ordering::SeqCst) == turn;
         // Behind a proxy the page comes although we get no line ourselves.
         if is_newest && pages.came.load(Ordering::SeqCst) < turn {
-            go(&app, address::waiting_for(&page));
+            go(&app, address::waiting_after_failure(&page));
         }
     });
 }
@@ -188,11 +188,11 @@ fn on_page_load<R: Runtime>(window: &WebviewWindow<R>, load: &PageLoadPayload<'_
         PageLoadEvent::Finished => {
             // Android and Windows show a page of their own when one fails.
             #[cfg(any(windows, target_os = "android"))]
-            if address::target_of(load.url()) == Target::Page {
-                let (app, page) = (window.app_handle().clone(), load.url().clone());
+            if let Some(page) = address::wanted_behind(load.url()) {
+                let app = window.app_handle().clone();
                 let _ = window.eval_with_callback("location.protocol", move |protocol| {
                     if protocol.contains("chrome-error") {
-                        go(&app, address::waiting_for(&page));
+                        go(&app, address::waiting_after_failure(&page));
                     }
                 });
             }

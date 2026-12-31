@@ -224,6 +224,8 @@ export interface TaskRow {
   repeat: TaskRepeat | null;
   state: TaskState;
   photos: StoredFile[];
+  /** Came out of this Abnahmeprotokoll; there the photos open. */
+  acceptanceId: string | null;
   needsPhoto: boolean;
   mayEdit: boolean;
   mayTick: boolean;

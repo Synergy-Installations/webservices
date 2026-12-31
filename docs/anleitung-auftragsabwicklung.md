@@ -112,6 +112,7 @@ Das geht dazu, wenn du es bei den Einstellungen einschaltest (Punkt 9):
 | Material, Stunden, Unterlagen für Baustelle  | nein                            | als Montageteam  |
 | Zusatzleistungen                             | nur gezeigte, ohne Preis        | als Montageteam  |
 | Abschlussmappe                               | sobald freigegeben              | nein             |
+| Abnahmeprotokoll                             | sobald unterschrieben           | als Montageteam  |
 
 „Als Montageteam“ heißt: Das Konto ist bei „Teams & Anträge“ einem Montageteam zugeordnet und die Person steht im Projekt bei „Personen“.
 
@@ -198,6 +199,16 @@ Auch das schaltest du unter „Einstellungen“ → „Funktionen“ ein.
 - Reiter **„Unterlagen“** → „Anlegen“ bei „Arbeitsanweisung“, „Baustelleninfo“, „Montageübersicht“ oder „Arbeitsdokumentation“. Was das Projekt schon weiß, ist eingetragen. Fotos wählst du aus und schreibst dazu, was man sieht.
 - **„Texte schreiben lassen“:** Claude füllt nur leere Texte aus dem, was im Projekt steht. Was fehlt, steht oben unter „Bitte noch klären“. Name und Adresse bekommt Claude nicht. Lies alles durch.
 - **„Freigeben“:** Erst dann sieht das Montageteam die Unterlage, am Handy und als PDF. Danach ändert sie sich nicht mehr. Für Änderungen klickst du auf „Neue Fassung schreiben“.
+
+### Abnahmeprotokoll und Unterschrift
+
+Ist „Unterschrift am Handy“ eingeschaltet (Punkt 9), geht das direkt auf der Baustelle.
+
+- **Protokoll schreiben:** Reiter „Unterlagen“ → „Neues Protokoll“. Ort und Leistung stehen schon da. Bei „Mangel eintragen“ schreibst du dazu, was nicht passt, bis wann es behoben ist, und machst ein Foto.
+- **Unterschreiben:** „Weiter zum Unterschreiben“ zeigt das Protokoll noch einmal. Gib dem Kunden das Handy, dann unterschreibst du. Danach kann es niemand mehr ändern.
+- **Danach von selbst:** Beide bekommen das PDF per E-Mail, es liegt in der Abschlussmappe, und jeder Mangel ist eine Aufgabe. Klappt etwas davon nicht, steht es da. Mit „Mehr“ → „PDF noch einmal an beide senden“ versuchst du es wieder.
+- **Zusatzleistung:** Der Kunde unterschreibt in seiner Übersicht oder gleich auf deinem Handy: „Vor Ort“ → „Kunde unterschreibt hier“. Das geht, sobald das Büro sie geprüft und dem Kunden gezeigt hat.
+- Es ist eine einfache elektronische Unterschrift. Wo ein Gesetz die Schriftform verlangt, brauchst du weiter Papier.
 
 ### Für den Kunden
 

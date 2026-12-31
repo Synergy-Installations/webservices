@@ -19,7 +19,9 @@ import CustomValues from "@com.synergy/frontend-backend-dashboard/models/customV
 import Equipment from "@com.synergy/frontend-backend-dashboard/models/equipment";
 import EquipmentDay from "@com.synergy/frontend-backend-dashboard/models/equipmentDay";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
+import Acceptance from "@com.synergy/frontend-backend-dashboard/models/acceptance";
 import SearchEntry from "@com.synergy/frontend-backend-dashboard/models/searchEntry";
+import SignedDocument from "@com.synergy/frontend-backend-dashboard/models/signedDocument";
 import Notice from "@com.synergy/frontend-backend-dashboard/models/notice";
 import Task from "@com.synergy/frontend-backend-dashboard/models/task";
 import StepReminder from "@com.synergy/frontend-backend-dashboard/models/stepReminder";
@@ -49,7 +51,9 @@ async function main() {
     CustomValues,
     // One contact per e-mail address, and the words of the search.
     Contact,
+    Acceptance,
     SearchEntry,
+    SignedDocument,
     Task,
     Notice,
   ]) {

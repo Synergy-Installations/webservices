@@ -84,10 +84,11 @@ export const SUBMIT_TABS: readonly SubmitTab[] = [
     label: "Unterlagen",
     path: "/unterlagen",
     icon: ClipboardList,
-    features: ["workDocuments", "handoverFolder"],
-    // Customers only have the Abschlussmappe here.
+    features: ["workDocuments", "handoverFolder", "signatures"],
+    // Customers have the Abschlussmappe here, and what they signed.
     allowed: (viewer, isOn) =>
-      viewer.isOnTeam || (viewer.isCustomer && isOn("handoverFolder")),
+      viewer.isOnTeam ||
+      (viewer.isCustomer && (isOn("handoverFolder") || isOn("signatures"))),
   },
   {
     key: "appointment",

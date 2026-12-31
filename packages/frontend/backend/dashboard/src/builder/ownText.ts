@@ -6,7 +6,7 @@ import { isFeatureOn } from "../platform/featureStore";
 import { loadSetup } from "./setupStore";
 import { fillLine, plainText, type TextValues } from "./textFormat";
 import type { OwnBlocks } from "./textBlocks";
-import type { TextKey } from "./texts";
+import { standardWords, type TextKey } from "./texts";
 
 /** {{firma.…}}, in every text. */
 export async function companyValues(): Promise<Record<string, string>> {
@@ -35,6 +35,16 @@ export async function ownText(key: TextKey): Promise<OwnText | null> {
     return null;
   }
 }
+
+/**
+ * For mails that are only written as an own text: the words of the company,
+ * else the standard on the page „Eigene Texte“.
+ */
+export const companyWords = async (key: TextKey): Promise<OwnText> =>
+  (await ownText(key)) ?? {
+    ...standardWords(key),
+    common: await companyValues(),
+  };
 
 /** The parts of a paper a company wrote, for textBlocks.ts. */
 export async function ownBlocks(keys: readonly TextKey[]): Promise<OwnBlocks> {

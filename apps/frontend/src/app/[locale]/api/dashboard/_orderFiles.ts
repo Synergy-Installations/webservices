@@ -9,6 +9,10 @@ import {
   readHandover,
   readPapers,
 } from "@com.synergy/frontend-backend-dashboard/documents/paperStore";
+import {
+  findAcceptance,
+  findSigned,
+} from "@com.synergy/frontend-backend-dashboard/documents/signatureStore";
 import { readProjectFiles } from "@com.synergy/frontend-backend-dashboard/documents/projectFileStore";
 import type {
   OrderFileKind,
@@ -37,6 +41,8 @@ export const FILE_FEATURE: Record<OrderFileKind, FeatureKey> = {
   paper: "workDocuments",
   handover: "handoverFolder",
   field: "ownFields",
+  acceptance: "signatures",
+  signed: "signatures",
 };
 
 type OpenedStep = ContentAccessShape & { tasks?: StepTask[] };
@@ -100,6 +106,17 @@ export async function findOrderFile(
           ])
         : null;
     }
+    case "acceptance": {
+      const acceptance =
+        role === "customer"
+          ? null
+          : await findAcceptance(gate.submitId, itemId);
+      return find((acceptance?.defects ?? []).flatMap(({ photos }) => photos));
+    }
+    case "signed": {
+      const signed = await findSigned(gate.submitId, itemId);
+      return find(signed?.pdf ? [signed.pdf] : []);
+    }
     case "handover": {
       const folder = await readHandover(gate.submitId);
       const isIn = folder?.items.some((item) => item.filePath === filePath);
@@ -142,5 +159,6 @@ export async function refusePhotoUpload(
     gate.getEmailAddresses
   );
   if (!isOnTeam || !mayRead) return forbidden();
-  return (await requireFeature(FILE_FEATURE.extra)) ?? null;
+  const kind = purpose === "defect" ? "acceptance" : "extra";
+  return (await requireFeature(FILE_FEATURE[kind])) ?? null;
 }

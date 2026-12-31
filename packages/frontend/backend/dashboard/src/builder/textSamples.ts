@@ -30,7 +30,13 @@ import {
   standardText,
 } from "../material/materialRequest";
 import { buildOfferAnswerMail, buildOfferMail } from "../offers/offerMail";
-import { sampleValues, type TextKey, type TextWords } from "./texts";
+import { signedMail } from "../documents/signedMail";
+import {
+  sampleValues,
+  standardWords,
+  type TextKey,
+  type TextWords,
+} from "./texts";
 
 const SITE = "https://example.com";
 const DASHBOARD = `${SITE}/dashboard`;
@@ -82,6 +88,12 @@ const invitation = (kind: "invite" | "added") => (own: OwnText | null) =>
   );
 const appointment = (kind: BookingMailKind) => (own: OwnText | null) =>
   customerMail(booking(kind, own), own);
+
+/** For mails that have no other wording than the one on the page. */
+const asStandard = (key: TextKey): OwnText => ({
+  ...standardWords(key),
+  common: { "firma.name": companyOf(null) },
+});
 
 const LINES: RequestLine[] = [
   {
@@ -161,6 +173,17 @@ const SAMPLES: Partial<Record<TextKey, (own: OwnText | null) => MailContent>> =
     appointmentExpired: appointment("expired"),
     appointmentTeam: (own) =>
       teamMail({ ...booking("booked", own), asksTeams: true }, "a", own),
+    signedPaper: (own) =>
+      signedMail(
+        {
+          title: "Abnahmeprotokoll vom 01.03.2027",
+          project: PROJECT,
+          signedAt: "01.03.2027, 14:05 Uhr",
+          names: ["Eva Muster", "Max Muster"],
+          url: DASHBOARD,
+        },
+        own ?? asStandard("signedPaper")
+      ),
     stepAssignment: (own) =>
       buildStepAssignmentMail(
         {

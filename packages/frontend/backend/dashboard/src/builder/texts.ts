@@ -135,6 +135,21 @@ const PAPER = {
     sample: "Arbeitsdokumentation",
   },
 };
+const SIGNED = {
+  ...PROJECT,
+  "unterlage.name": {
+    label: "Was unterschrieben ist",
+    sample: "Abnahmeprotokoll vom 01.03.2027",
+  },
+  "unterschrift.zeit": {
+    label: "Wann unterschrieben",
+    sample: "01.03.2027, 14:05 Uhr",
+  },
+  "unterschrift.namen": {
+    label: "Wer unterschrieben hat",
+    sample: "Eva Muster, Max Muster",
+  },
+};
 const OFFER_ALWAYS = "Leistungen, Preise, Steuer und Gültigkeit";
 const INVOICE_ALWAYS =
   "Nummer, Datum, Leistungen, Steuer, Zahlungsziel und Kontodaten";
@@ -288,6 +303,19 @@ Die Reservierung für diese Tage ist abgelaufen, sie können wieder vergeben wer
       ...APPOINTMENT,
     },
     always: "Tage, Kunde, Adresse, Aufgaben und der Knopf zum Montagekalender",
+  },
+  signedPaper: {
+    name: "Unterschriebene Unterlage",
+    group: "customer",
+    when: "Wenn etwas am Bildschirm unterschrieben ist. Geht auch an Ihr Büro.",
+    subject: "Unterschrieben: {{unterlage.name}}",
+    body: `Guten Tag,
+
+anbei finden Sie „{{unterlage.name}}“ zum Projekt „{{projekt.name}}“.
+
+Unterschrieben von {{unterschrift.namen}} am {{unterschrift.zeit}}. Bitte heben Sie es gut auf.`,
+    placeholders: SIGNED,
+    always: "Das PDF mit den Unterschriften und der Knopf „Zur Anfrage“",
   },
   stepAssignment: {
     name: "Einem Schritt zugewiesen",
@@ -528,6 +556,20 @@ vielen Dank für Ihre Anfrage. Gern bieten wir Ihnen die folgenden Leistungen an
     "Klein am Ende.",
     PAPER,
     PAPER_ALWAYS
+  ),
+  acceptanceStatement: paper(
+    "Abnahmeprotokoll: Erklärung",
+    "Über den Unterschriften.",
+    { ...PROJECT, ...CUSTOMER },
+    "Ergebnis, Mängel, Namen, Ort und Zeit",
+    "Beide Seiten haben die Arbeit gemeinsam angesehen. Was oben steht, stimmt so."
+  ),
+  extraStatement: paper(
+    "Zusatzleistung: Erklärung",
+    "Über der Unterschrift des Kunden.",
+    { ...PROJECT, ...CUSTOMER },
+    "Was gemacht wurde, Name, Ort und Zeit",
+    "Ich bestätige, dass diese Arbeit so gemacht wurde."
   ),
   handoverIntro: paper(
     "Abschlussmappe: Einleitung",

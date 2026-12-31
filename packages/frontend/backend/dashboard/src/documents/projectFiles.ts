@@ -19,7 +19,8 @@ export type ProjectFileKind =
   | "task"
   | "extra"
   | "vault"
-  | "paper";
+  | "paper"
+  | "signed";
 
 export interface ProjectFile {
   kind: ProjectFileKind;
@@ -51,6 +52,8 @@ export interface FileSources {
   vaults: { _id: unknown; title: string; files: unknown[] }[];
   /** Released papers with their PDF. */
   papers: { _id: unknown; pdf?: unknown }[];
+  /** Signed on the screen, with their PDF. */
+  signed?: { _id: unknown; pdf?: unknown }[];
 }
 
 const FROM_QUESTIONNAIRE = "Fragebogen";
@@ -104,6 +107,9 @@ export function projectFiles(sources: FileSources): ProjectFile[] {
   for (const paper of sources.papers) {
     add("paper", paper._id, "Unterlagen", [paper.pdf]);
   }
+  for (const signed of sources.signed ?? []) {
+    add("signed", signed._id, "Unterschrieben", [signed.pdf]);
+  }
   return files;
 }
 
@@ -112,7 +118,10 @@ export function projectFileUrl(
   submitId: string,
   { kind, itemId, filePath }: Pick<ProjectFile, "kind" | "itemId" | "filePath">
 ): string {
-  return kind === "task" || kind === "extra" || kind === "paper"
+  return kind === "task" ||
+    kind === "extra" ||
+    kind === "paper" ||
+    kind === "signed"
     ? orderFileUrl({ submitId, kind, itemId, filePath })
     : submitFileUrl({ submitId, kind, itemId, filePath });
 }

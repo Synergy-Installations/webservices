@@ -54,6 +54,8 @@ vi.mock("../../db/models/invoice", () => model("invoice"));
 vi.mock("../../db/models/projectClosing", () => model("projectClosing"));
 vi.mock("../../db/models/checkNote", () => model("checkNote"));
 vi.mock("../../db/models/failure", () => model("failure"));
+vi.mock("../../db/models/acceptance", () => model("acceptance"));
+vi.mock("../../db/models/signedDocument", () => model("signedDocument"));
 vi.mock("../../db/models/searchEntry", () => model("searchEntry"));
 vi.mock("../../db/models/task", () => model("task"));
 vi.mock("../../db/models/notice", () => model("notice"));
@@ -90,6 +92,8 @@ describe("deleteSubmitWithBookings", () => {
         "chat",
         "extraService",
         "handoverFolder",
+        "acceptance",
+        "signedDocument",
         "fileAccess",
         "messageRead",
         "invitation",

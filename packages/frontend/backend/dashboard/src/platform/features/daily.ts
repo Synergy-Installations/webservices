@@ -77,8 +77,24 @@ export const DAILY_FEATURES = defineFeatures({
       "Kunden unterschreiben Abnahmeprotokoll und Zusatzleistungen direkt am Bildschirm.",
     startsOn: false,
     knownTo: "everyone",
-    effects: ["customers"],
-    inProgress: true,
+    effects: ["customers", "mails"],
+    fields: {
+      extraServices: {
+        type: "yesNo",
+        label: "Auch Zusatzleistungen unterschreiben lassen",
+        help: "Sonst genügt dem Kunden ein Klick auf „Bestätigen“.",
+        standard: true,
+      },
+      defectDays: {
+        type: "number",
+        label: "Mängel beheben innerhalb von",
+        unit: "Tagen",
+        min: 1,
+        max: 365,
+        standard: 14,
+        help: "Vorschlag im Abnahmeprotokoll, dort änderbar.",
+      },
+    },
   },
   invoiceMails: {
     name: "Rechnungen verschicken",

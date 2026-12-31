@@ -219,6 +219,7 @@ const toRow = (task: TaskInterface, ctx: AccessContext): RawRow => ({
   repeat: task.repeat ?? null,
   state: task.state,
   photos: task.photos ?? [],
+  acceptanceId: task.source ? String(task.source.id) : null,
   needsPhoto: false,
   mayEdit: canEditTask(ctx, task),
   mayTick: canTickTask(ctx, task),
@@ -359,6 +360,7 @@ function rowsOfStep(
       stepTitle,
       state: task.done ? "done" : "open",
       photos: [],
+      acceptanceId: null,
       needsPhoto: task.needsPhoto && !task.photos?.length,
       // Whoever sees the tasks of a step may tick them.
       mayTick: true,
@@ -379,6 +381,7 @@ function rowsOfStep(
       stepTitle: null,
       state: "open",
       photos: [],
+      acceptanceId: null,
       needsPhoto: false,
       mayTick: false,
       doneAt: null,

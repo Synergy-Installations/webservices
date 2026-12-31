@@ -71,6 +71,10 @@ Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entsch
 - **App:** `deliver(channel, delivery)` (`B/daily/deliver.ts`) kennt `"email"` und `"app"`. Die App trägt ihren Versand in `B/daily/appChannel.ts` ein und setzt `HAS_APP_CHANNEL` auf `true`; dann erscheint die Auswahl in den Einstellungen. In der Ruhezeit und bei stummen Projekten wird sie nicht aufgerufen.
 - Gesammelte E-Mails verschickt der Hintergrundjob `notices` (`B/trigger/notices.ts`) jede Stunde. Ohne ihn bleiben sie liegen.
 
+## Unterschreiben
+
+`documents/signatures.ts`: Was unterschrieben wird, steht als `SignedContent` noch einmal vollständig im `SignedDocument`, samt Prüfsumme. Die Seite zeigt genau das, das PDF entsteht nur daraus. Danach lässt das Modell keine Änderung mehr zu, außer das PDF einmal einzutragen. Eine weitere Art kommt in `SIGNED_KINDS`, `SIDES_OF` und `openSignable` (`signatures/_signatures.ts`), in der Oberfläche genügt `<SignPanel kind=… itemId=… />`. PDF, Mappe, Aufgaben und E-Mail macht `finishSigned.ts`. Es läuft nach dem Speichern der Unterschrift und darf scheitern.
+
 ## Suche
 
 `B/daily/searchIndex.ts` hält je Anfrage, Kontakt und Datei einen Eintrag mit den Wörtern darin. `projectRoute` merkt nach jeder Änderung vor, dass eine Anfrage neu gelesen werden muss (`markForSearch`); wer außerhalb einer solchen Route etwas an einer Anfrage ändert, ruft das selbst auf. Neue Inhalte: in `searchIndex.ts` lesen und in `searchStore.ts` sagen, wer sie finden darf. Jede Suche prüft die Rechte beim Finden, nicht beim Speichern.

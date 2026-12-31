@@ -12,6 +12,7 @@ import {
   type TaskInput,
   type TaskRow,
 } from "@com.synergy/frontend-backend-dashboard/daily/tasks";
+import { orderFileUrl } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import { useState } from "react";
 import {
   ActionButton,
@@ -21,6 +22,7 @@ import {
   TextField,
 } from "../offers/fields";
 import { problemOf } from "../offers/problem";
+import { PhotoStrip } from "../orders/PhotoStrip";
 import { buttonClasses } from "../shared/page/classes";
 import { ProjectPicker } from "./ProjectPicker";
 
@@ -135,6 +137,20 @@ export const TaskForm = ({
         error={errors.note}
         onChange={(note) => set({ note })}
       />
+      {task?.submitId && task.acceptanceId && (
+        <PhotoStrip
+          submitId={task.submitId}
+          photos={task.photos}
+          urlOf={(filePath) =>
+            orderFileUrl({
+              submitId: task.submitId!,
+              kind: "acceptance",
+              itemId: task.acceptanceId!,
+              filePath,
+            })
+          }
+        />
+      )}
       <ProblemText>{problem?.message}</ProblemText>
       <div className="flex flex-wrap items-center gap-2">
         <button

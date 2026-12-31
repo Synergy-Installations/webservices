@@ -191,12 +191,20 @@ export function extraStep(
   action: ExtraAction,
   actor: ExtraActor,
   service: Pick<ExtraService, "state" | "sharedAt" | "confirmed">,
-  input: { reason?: unknown; name?: string; now: Date }
+  input: {
+    reason?: unknown;
+    name?: string;
+    now: Date;
+    /** The customer signs on this very screen, whoever is logged in. */
+    isSigned?: boolean;
+  }
 ):
   | { filter: Record<string, unknown>; update: Partial<ExtraService> }
   | { error: string; isForbidden?: boolean } {
   if (action === "confirm") {
-    if (actor.role !== "customer") {
+    const isOnSite =
+      input.isSigned && (actor.role === "crew" || actor.mayManage);
+    if (actor.role !== "customer" && !isOnSite) {
       return { error: "Bestätigen kann nur der Kunde.", isForbidden: true };
     }
     if (service.confirmed) return { error: "Das ist schon bestätigt." };

@@ -172,6 +172,8 @@ describe("routes", () => {
         "POST dashboard/settings/support",
         // Not a change of the company: what somebody has read.
         "POST dashboard/submits/[id]/messages/read",
+        "POST dashboard/notices/read",
+        "POST dashboard/notices/mute",
         // Somebody has to be able to pay.
         "DELETE dashboard/subscription/cancel",
         "DELETE dashboard/subscription/change",
@@ -207,6 +209,8 @@ describe("routes", () => {
         "GET dashboard/submits/[id]/offers/[offerId]/pdf",
         "GET dashboard/submits/[id]/order-files",
         "GET dashboard/submits/[id]/papers/[paperId]/pdf",
+        "GET dashboard/submits/[id]/signatures",
+        "GET dashboard/submits/[id]/signatures/[signedId]/pdf",
       ].sort()
     );
   });

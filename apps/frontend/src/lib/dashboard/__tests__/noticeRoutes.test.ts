@@ -36,7 +36,11 @@ beforeAll(async () => {
   world = await createWorld();
 }, 60_000);
 
-const ON = { notificationCenter: true, taskReminders: true, stepTasks: true };
+const ON = {
+  notificationCenter: true,
+  taskReminders: true,
+  stepTasks: true,
+} as const;
 beforeEach(async () => {
   await world.reset();
   await world.setSwitches(ON);

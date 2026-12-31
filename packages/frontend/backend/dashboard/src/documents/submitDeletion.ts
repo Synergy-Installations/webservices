@@ -1,4 +1,6 @@
+import Acceptance from "../db/models/acceptance";
 import HandoverFolder from "../db/models/handoverFolder";
+import SignedDocument from "../db/models/signedDocument";
 import WorkDocument from "../db/models/workDocument";
 import { deleteBy, DeletionStep } from "../platform/deletionStep";
 
@@ -9,4 +11,6 @@ import { deleteBy, DeletionStep } from "../platform/deletionStep";
 export const DOCUMENT_DELETION: readonly DeletionStep[] = [
   deleteBy(WorkDocument),
   deleteBy(HandoverFolder),
+  deleteBy(Acceptance),
+  deleteBy(SignedDocument),
 ];

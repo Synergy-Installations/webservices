@@ -117,6 +117,7 @@ export const answers = (fields: Record<string, string>) => ({
 });
 
 const MODELS = [
+  "acceptance",
   "accessRequest",
   "asset",
   "auditLog",
@@ -156,6 +157,7 @@ const MODELS = [
   "projectClosing",
   "settings",
   "settingsVersion",
+  "signedDocument",
   "step",
   "stepReminder",
   "stepTemplate",

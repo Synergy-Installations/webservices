@@ -67,8 +67,8 @@ export interface FeatureDefinition {
   knownTo: FeatureAudience;
   effects?: readonly FeatureEffect[];
   /**
-   * About the platform, not about one company: only the operator sees and
-   * sets it.
+   * About the platform, not about one company: only the operator switches it,
+   * and it then holds in every company.
    */
   operatorOnly?: true;
   /**

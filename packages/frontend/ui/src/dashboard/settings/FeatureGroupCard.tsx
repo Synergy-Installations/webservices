@@ -73,7 +73,7 @@ export const FeatureGroupCard = ({
             key={key}
             feature={key}
             value={draft[key]!}
-            storedOn={states[key].on}
+            states={states}
             draft={draft}
             errors={problem?.fields ?? {}}
             onChange={(next) => change(key, next)}
@@ -98,22 +98,22 @@ export const FeatureGroupCard = ({
 const FeatureRow = ({
   feature,
   value,
-  storedOn,
+  states,
   draft,
   errors,
   onChange,
 }: {
   feature: FeatureKey;
   value: DraftFeature;
-  storedOn: boolean;
+  states: FeatureStates;
   draft: FeatureDraft;
   errors: SettingsProblem["fields"];
   onChange: (next: DraftFeature) => void;
 }) => {
   const id = useId();
   const definition = featureDefinition(feature);
-  const { effects, needs } = featureNotes(feature, storedOn, draft);
-  const isTurningOn = value.on && !storedOn;
+  const { effects, needs } = featureNotes(feature, states, draft);
+  const isTurningOn = value.on && !states[feature].on;
   const setField = (name: string, next: string | boolean) =>
     onChange({ ...value, config: { ...value.config, [name]: next } });
 

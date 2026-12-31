@@ -589,6 +589,23 @@ describe("the real routes", () => {
     expect((await ask("otto")).mayChooseCompany).toBe(false);
   });
 
+  it("switches of the operator hold in every company", async () => {
+    const { GET } = route.me;
+    const known = async (person: Person) => {
+      as(person);
+      return (await answer(await GET(request("me")))).body.data.features;
+    };
+    // A company cannot switch on for itself what is about the platform.
+    db.of(models.FeatureSettings.modelName).set(`features:${HOLZ}`, {
+      _id: `features:${HOLZ}`,
+      tenantId: HOLZ,
+      features: { offers: { on: true }, subscriptions: { on: true } },
+    });
+    expect(await known("hanna")).toMatchObject({ companies: {}, offers: {} });
+    expect(await known("hanna")).not.toHaveProperty("subscriptions");
+    expect(await known("karl")).not.toHaveProperty("companies");
+  });
+
   it("shows only the people of the own company", async () => {
     const { GET: users } = route.users;
     const { GET: search } = route.search;

@@ -50,6 +50,7 @@ const ENTERS = [
   `${SRC}/platform/companies.ts`,
   `${SRC}/platform/companyContext.ts`,
   `${SRC}/platform/eachCompany.ts`,
+  `${SRC}/platform/featureStore.ts`,
   `${SRC}/scheduling/externalCalendar.ts`,
   `${SRC}/trigger/extract.ts`,
   "scripts/assign-default-submit-members.ts",

@@ -17,8 +17,11 @@ import {
   NamedChange,
   resolveFeatures,
   StoredFeature,
+  withPlatformFeatures,
 } from "./features";
+import { currentCompanyId, runAsCompany } from "./companyContext";
 import { ownDocumentId, PerCompany } from "./perCompany";
+import { isOperatorId, OPERATOR_ID } from "./tenant";
 
 /** How long another server may still answer with the old state. */
 const CACHE_TTL_MS = 30_000;
@@ -36,8 +39,15 @@ async function read(): Promise<FeatureStates> {
   return resolveFeatures(doc?.features);
 }
 
-/** Every function with its switch and values. */
+/** Every function with its switch and values, as they count here. */
 export async function loadFeatures(): Promise<FeatureStates> {
+  const own = await loadOwn();
+  if (isOperatorId(currentCompanyId())) return own;
+  return withPlatformFeatures(own, await runAsCompany(OPERATOR_ID, loadOwn));
+}
+
+/** The switches of the company of the frame. */
+async function loadOwn(): Promise<FeatureStates> {
   // Outside of `try`: asking without a company is a mistake, not a problem of
   // the database.
   const cached = cache.get();

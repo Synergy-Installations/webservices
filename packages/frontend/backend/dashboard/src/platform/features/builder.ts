@@ -1,0 +1,46 @@
+import { defineFeatures } from "./definition";
+
+/** „Anpassen“: what a company sets up for itself. */
+export const BUILDER_FEATURES = defineFeatures({
+  menuEditor: {
+    name: "Menü und Startseite anpassen",
+    description:
+      "Sie bestimmen, was im Menü und auf der Startseite steht und wer es sieht.",
+    startsOn: false,
+    knownTo: "everyone",
+    inProgress: true,
+  },
+  ownFields: {
+    name: "Eigene Felder",
+    description:
+      "Projekte, Schritte und Aufgaben bekommen Angaben, die Sie selbst festlegen.",
+    startsOn: false,
+    knownTo: "everyone",
+    inProgress: true,
+  },
+  ownRoles: {
+    name: "Eigene Rollen",
+    description:
+      "Sie legen Rollen mit Namen und Rechten an und teilen sie Personen zu.",
+    startsOn: false,
+    knownTo: "office",
+    inProgress: true,
+  },
+  mailTexts: {
+    name: "Eigene Texte",
+    description:
+      "Sie schreiben die Texte in E-Mails, Angeboten, Rechnungen und Protokollen selbst.",
+    startsOn: false,
+    knownTo: "office",
+    inProgress: true,
+  },
+  automations: {
+    name: "Regeln",
+    description:
+      "Das Dashboard erledigt etwas von selbst, sobald etwas anderes passiert. Zum Beispiel legt es eine Aufgabe an, wenn ein Angebot angenommen ist.",
+    startsOn: false,
+    knownTo: "office",
+    effects: ["mails"],
+    inProgress: true,
+  },
+});

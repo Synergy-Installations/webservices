@@ -15,6 +15,7 @@ type PageKey =
   | "montageBuchen"
   | "pvKonfigurator"
   | "energieberater"
+  | "preise"
   | "impressum"
   | "datenschutz"
   | "nutzungsbedingungen";
@@ -224,6 +225,18 @@ const PAGES: Record<
       title: "Energy adviser: what suits your home?",
       description:
         "Heat pump, battery storage, renovation or dynamic electricity tariff: answer a few questions and see a first honest estimate with its sources. No account needed, for homes throughout Austria.",
+    },
+  },
+  preise: {
+    de: {
+      title: "Preise für das Dashboard",
+      description:
+        "Pakete und Preise für Montagefirmen und ihre Kunden: Anfragen, Termine, Angebote und Baustellen an einem Ort. Monatlich oder jährlich, mit Vergleich.",
+    },
+    en: {
+      title: "Prices of the dashboard",
+      description:
+        "Plans and prices for installation companies and their customers: requests, appointments, offers and sites in one place. Monthly or yearly, with a comparison.",
     },
   },
   impressum: {

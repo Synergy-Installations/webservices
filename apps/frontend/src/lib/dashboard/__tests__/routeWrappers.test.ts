@@ -364,6 +364,7 @@ describe("pages", () => {
       [
         "apps/frontend/src/app/[locale]/(landing-page)/bedingungen/[art]/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/energieberater/page.tsx",
+        "apps/frontend/src/app/[locale]/(landing-page)/preise/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/pv-konfigurator/page.tsx",
         ...FORM_PAGES,
       ].sort()

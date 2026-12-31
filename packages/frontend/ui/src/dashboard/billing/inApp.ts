@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * In the apps from the shops of Apple and Google there may be no prices, no
@@ -9,3 +9,15 @@ export const useIsApp = (): boolean =>
   useState(
     () => typeof window !== "undefined" && "__SYNERGIE_APP__" in window
   )[0];
+
+/**
+ * The same for a page that the server already draws with prices, like the one
+ * on the website: they go as soon as the page runs in an app. Links to it
+ * (PricingLink) are not there at all.
+ */
+export function useIsAppAfterLoad(): boolean {
+  const isApp = useIsApp();
+  const [isLoaded, setIsLoaded] = useState(false);
+  useEffect(() => setIsLoaded(true), []);
+  return isLoaded && isApp;
+}

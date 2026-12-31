@@ -133,4 +133,14 @@ export const BILLING_FEATURES = defineFeatures({
           ? "Die letzte E-Mail braucht weniger Tage als die Frist bis „nur lesen“."
           : null,
   },
+  pricingPage: {
+    name: "Preisseite",
+    description:
+      "Eine Seite auf synergie.cc mit den Paketen und Preisen aus „Betreiber“ → „Abos“, monatlich und jährlich. Es gibt sie erst, wenn ein sichtbares Paket einen Preis hat.",
+    startsOn: false,
+    requires: "subscriptions",
+    knownTo: "everyone",
+    operatorOnly: true,
+    effects: ["customers"],
+  },
 });

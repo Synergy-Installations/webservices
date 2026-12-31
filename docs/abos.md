@@ -93,6 +93,7 @@ Er läuft auf der Website und nicht bei Trigger.dev, weil der Schlüssel für ec
 - **Auf Rechnung:** Der Betreiber erlaubt es je Firma oder startet das Paket selbst, auch zu einem anderen Preis. Für jeden fälligen Betrag bekommt er die E-Mail „Bitte Rechnung schreiben“ und trägt die Zahlung ein. Stripe ist daran nicht beteiligt.
 - **Schalter aus:** keine Seiten, keine Grenzen, niemand bleibt wegen Geld gesperrt. Laufende Abos bei Stripe laufen dort weiter und müssen dort beendet werden.
 - **In der App** (`window.__SYNERGIE_APP__`) stehen nur Paket und Verbrauch, keine Preise, keine Knöpfe und kein Hinweis aufs Kaufen. Das verlangen die Regeln der App-Shops.
+- **Preisseite** (`pricingPage`): `synergie.cc/at-AT/preise` und `/en/preise`, aus den sichtbaren Paketen (`B/billing/pricing.ts`, `pricingStore.ts`, `U/billing/PricingPage.tsx`). Ohne sichtbares Paket mit einem Preis über 0 gibt es sie nicht, auch nicht in der Sitemap. Namen, Beschreibung und Punkte stehen so da, wie sie beim Paket eingetragen sind; alles andere in `LandingPage.Pricing` in beiden Sprachen. Die Punkte zu den Funktionen im Vergleich kommen aus „Funktionen“ beim Paket. Ändern sich Zahlungsarten oder Kündigung, gehören die häufigen Fragen dort geprüft. Der einzige Link im Dashboard ist `PricingLink`; er fehlt in der App.
 
 ## Was mit dem Steuerberater zu prüfen ist
 

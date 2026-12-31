@@ -136,6 +136,8 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 
 **Firmen legen sich selbst an:** Mit „Firma selbst anlegen“ (bei „Funktionen“). Am Schalter stellst du ein, ob du jede zuerst freigibst. Wartet eine, steht das bei „Firmen“. Mit eingeschalteten Abos zählt auch „So lange geht es ohne Paket“ am Schalter: Danach kann die Firma nur noch lesen, bis sie eines wählt. Bei „Betreiber“ → „Firmen“ siehst du, bis wann das ist, und kannst mehr Zeit geben.
 
+**Preise auf der Website:** Mit „Preisseite“ (bei „Funktionen“) stehen deine Pakete auf synergie.cc/at-AT/preise, monatlich und jährlich, mit Vergleich und häufigen Fragen. Die Seite gibt es erst, wenn bei „Betreiber“ → „Abos“ ein sichtbares Paket mit Preis steht. Änderst du dort einen Preis, stimmt er gleich auch auf der Website.
+
 **Rechtliches für Firmen:** Einschalten bei „Funktionen“ → „Rechtliches für Firmen“. Dann stehen unter „Betreiber“ → „Rechtliches“ vier Karten: AGB, Vertrag zur Auftragsverarbeitung, Datenschutz und Dienste. Mit „Neue Fassung“ fügst du einen Text ein oder lädst ein PDF hoch. Lass die Texte vorher prüfen: Nach dem Veröffentlichen ändern sie sich nicht mehr. Die anderen Firmen bekommen eine E-Mail und stimmen im Dashboard zu. Du siehst, wer schon zugestimmt hat. Abos lassen sich erst einschalten, wenn AGB und Vertrag da sind.
 
 **Alle Daten mitnehmen:** Einschalten bei „Funktionen“ → „Daten mitnehmen“. Dann gibt es unter „Einstellungen“ → „Daten“ den Knopf „Daten zusammenstellen“, bei dir und bei jeder anderen Firma. Du bekommst eine E-Mail, wenn alles bereit ist, und holst die Pakete auf derselben Seite. Es sind Tabellen für Excel und alle Dateien der Projekte.

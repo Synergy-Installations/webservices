@@ -46,7 +46,8 @@ const AGREED_KEYS = [
     "helpPages",
     "helpRequests",
     "news",
-    ],
+    "pricingPage",
+  ],
 ];
 
 /** What the website and the dashboard could do before there were switches. */

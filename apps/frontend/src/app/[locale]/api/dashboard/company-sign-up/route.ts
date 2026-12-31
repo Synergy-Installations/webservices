@@ -4,7 +4,12 @@ import {
   textsToAccept,
   toLinks,
 } from "@com.synergy/frontend-backend-dashboard/companies/legalStore";
-import { isConfined } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import {
+  isConfined,
+  runAsCompany,
+} from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { OPERATOR_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
+import { loadPricing } from "@com.synergy/frontend-backend-dashboard/billing/pricingStore";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import {
   signUpCompany,
@@ -50,6 +55,8 @@ async function handleGet(req: NextRequest) {
       data: {
         problem: code && SIGN_UP_REFUSALS[code],
         terms: toLinks(await textsToAccept(), req.nextUrl.origin),
+        // Is there a page with prices? The switch alone does not say so.
+        hasPrices: !!(await runAsCompany(OPERATOR_ID, loadPricing)),
       },
     });
   } catch (error) {

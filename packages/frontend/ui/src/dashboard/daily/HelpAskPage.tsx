@@ -131,7 +131,7 @@ const AskForm = ({ data }: { data: HelpRequestsPage }) => {
             )}
           </ul>
           <p className="mt-2 text-gray-600">
-            Nicht mit gehen Projekte, Kunden, Preise oder Nachrichten.
+            Projekte, Kunden, Preise und Nachrichten gehen nie mit.
           </p>
           {(place.page || place.problem) && (
             <CheckField

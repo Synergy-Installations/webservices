@@ -13,7 +13,12 @@ export const companyStartApi = api.injectEndpoints({
   endpoints: (build) => ({
     /** May this person set up a company? A sentence if not. */
     getSignUp: build.query<
-      Answer<{ problem: string | null; terms: LegalLink[] }>,
+      Answer<{
+        problem: string | null;
+        terms: LegalLink[];
+        /** The website has a page with the prices. */
+        hasPrices: boolean;
+      }>,
       void
     >({
       query: () => ({ url: "dashboard/company-sign-up" }),

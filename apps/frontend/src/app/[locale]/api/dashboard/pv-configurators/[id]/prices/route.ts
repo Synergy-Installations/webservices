@@ -65,5 +65,5 @@ async function store(
   }
 }
 
-export const PUT = companyRoute(handlePut);
+export const PUT = companyRoute(handlePut, { costs: "import" });
 export const DELETE = companyRoute(handleDelete);

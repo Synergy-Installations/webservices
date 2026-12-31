@@ -35,6 +35,31 @@ export const RATE_LIMITS = {
   // Somebody sets up a company of their own.
   "company-sign-up": { perSenderPerHour: 10, allPerDay: 50 },
   "company-domain": { perSenderPerHour: 60, allPerDay: 300 },
+  // Browsers report what the content policy does not allow.
+  "content-policy": { perSenderPerHour: 30, allPerDay: 1000 },
 } as const;
+
+/**
+ * What costs computing time or money inside the dashboard. A route names it
+ * in its wrapper, e.g. `companyRoute(handleGet, { costs: "search" })`; it is
+ * counted per person and per company. High enough that nobody meets it at
+ * work: it only stops a script or a page that asks in circles.
+ */
+export const COSTLY_LIMITS = {
+  search: { perSenderPerHour: 1500, allPerDay: 30_000 },
+  /** Numbers over all projects. */
+  overview: { perSenderPerHour: 400, allPerDay: 5000 },
+  pdf: { perSenderPerHour: 200, allPerDay: 2000 },
+  /** Many files or documents at once. */
+  export: { perSenderPerHour: 60, allPerDay: 500 },
+  import: { perSenderPerHour: 100, allPerDay: 500 },
+  /** Besides „Obergrenze für Claude“, which counts the month. */
+  ai: { perSenderPerHour: 60, allPerDay: 500 },
+  /** One for every photo. */
+  upload: { perSenderPerHour: 1500, allPerDay: 15_000 },
+  /** To customers and suppliers, and tests to oneself. */
+  mail: { perSenderPerHour: 100, allPerDay: 1000 },
+} as const;
+export type CostlyWork = keyof typeof COSTLY_LIMITS;
 
 export type RateLimitedRoute = keyof typeof RATE_LIMITS;

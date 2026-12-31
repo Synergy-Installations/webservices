@@ -127,6 +127,8 @@ StepSchema.index(
   }
 );
 // „Meine Aufgaben“ and the reminders.
+// The steps of a project; the unique one only has those of a template.
+StepSchema.index({ submitId: 1, order: 1 });
 StepSchema.index({ assigneeId: 1, dueDate: 1 });
 
 export default defineModel<StepInterface>("Step", "company", StepSchema);

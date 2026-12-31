@@ -88,6 +88,9 @@ MessageSchema.index(
 // For the unread messages of the last weeks.
 MessageSchema.index({ createdAt: 1 });
 MessageSchema.index({ submitId: 1, createdAt: -1 });
+// What was said in one place.
+MessageSchema.index({ chatId: 1, createdAt: 1 });
+MessageSchema.index({ stepId: 1, createdAt: 1 });
 
 export default defineModel<MessageInterface>(
   "Message",

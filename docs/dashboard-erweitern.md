@@ -123,6 +123,8 @@ if (full) return full;
 
 Wer nur zu einem Projekt eingeladen wird, ist Gast und zählt nicht. Was Kunden von außen schicken (Fragebögen der Website samt Dateien), wird nie abgelehnt, sonst ginge es der Firma verloren. `companyLimits()` sagt auch, ob eine eigene Domain (`ownDomain`) und Single Sign-on (`singleSignOn`) dabei sind und welche Funktionen das Paket erlaubt (`features`, `null` heißt alle).
 
+Etwas anderes sind die Grenzen gegen Missbrauch: Routen, die lange rechnen oder Geld kosten, sagen das im Wrapper mit `costs` (`docs/betrieb.md`).
+
 Alles Weitere zu Paketen, Zahlungen und Stripe steht in `docs/abos.md`. Eine Seite mit Preisen fragt `useIsApp()` (`U/billing/inApp.ts`): In den Apps steht nichts vom Kaufen.
 
 ## Baukasten: was eine Firma selbst einstellt

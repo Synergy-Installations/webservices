@@ -8,7 +8,14 @@ import { collectionsOfCompanies } from "../../utils/companyPlugin";
  * Whose documents a model has. People and the companies themselves belong to
  * everyone; the code that reads them has to look after the rights itself.
  */
-const EVERYONE = ["BillingEvent", "Company", "Coupon", "Plan", "User"];
+const EVERYONE = [
+  "BillingEvent",
+  "Company",
+  "Coupon",
+  "OperationNote",
+  "Plan",
+  "User",
+];
 
 /**
  * Unique across all companies on purpose: ids nobody can guess, or the

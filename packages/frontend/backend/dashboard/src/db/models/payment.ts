@@ -41,6 +41,7 @@ const PaymentSchema = new Schema<PaymentInterface>(
 
 PaymentSchema.index({ submitId: 1 });
 PaymentSchema.index({ invoiceId: 1, day: 1 });
+PaymentSchema.index({ tenantId: 1, day: 1 });
 // One line of a bank statement is entered once.
 PaymentSchema.index(
   { tenantId: 1, bankKey: 1 },

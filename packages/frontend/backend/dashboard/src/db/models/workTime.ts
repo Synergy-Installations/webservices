@@ -34,6 +34,8 @@ const WorkTimeSchema = new Schema<WorkTimeInterface>(
 );
 
 WorkTimeSchema.index({ submitId: 1, day: 1 });
+// The evaluation reads a stretch of time over all projects.
+WorkTimeSchema.index({ tenantId: 1, day: 1 });
 
 export default defineModel<WorkTimeInterface>(
   "WorkTime",

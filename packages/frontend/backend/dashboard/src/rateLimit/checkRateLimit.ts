@@ -1,6 +1,11 @@
 import { NoCompanyError } from "../platform/companyContext";
 import { ownDocumentId } from "../platform/perCompany";
-import { RATE_LIMITS, type RateLimitedRoute } from "./limits";
+import {
+  COSTLY_LIMITS,
+  type CostlyWork,
+  RATE_LIMITS,
+  type RateLimitedRoute,
+} from "./limits";
 import { hashSender, senderFromHeaders } from "./sender";
 import {
   DAY_MS,
@@ -59,17 +64,20 @@ async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   }
 }
 
+interface Limits {
+  perSenderPerHour: number;
+  allPerDay: number;
+}
+
 async function check(
-  route: RateLimitedRoute,
-  headers: Headers,
+  route: string,
+  { perSenderPerHour, allPerDay }: Limits,
+  sender: string | null,
   now: number,
   countHit: CountHit
 ): Promise<RateLimitDecision> {
-  const { perSenderPerHour, allPerDay } = RATE_LIMITS[route];
-
   // The sender comes first, so that one blocked sender does not use up the
   // daily limit of everybody else.
-  const sender = senderFromHeaders(headers);
   if (sender) {
     const hour = windowAt(now, HOUR_MS);
     const count = await countHit(
@@ -92,21 +100,42 @@ async function check(
   return decision;
 }
 
+interface Testing {
+  now?: number;
+  countHit?: CountHit;
+}
+
 /**
  * Counts one request and says whether it may go on. If the database does not
  * answer, the request goes on: a lost inquiry is worse than a missed limit.
  */
-export async function checkRateLimit(
+export const checkRateLimit = (
   route: RateLimitedRoute,
   headers: Headers,
-  {
-    now = Date.now(),
-    countHit = countInMongo,
-  }: { now?: number; countHit?: CountHit } = {}
+  testing?: Testing
+): Promise<RateLimitDecision> =>
+  checkLimits(route, RATE_LIMITS[route], senderFromHeaders(headers), testing);
+
+/**
+ * The same for work inside the dashboard. A whole office often has one
+ * address, so the person counts, not the connection.
+ */
+export const checkCostlyWork = (
+  work: CostlyWork,
+  personId: string,
+  testing?: Testing
+): Promise<RateLimitDecision> =>
+  checkLimits(`costs-${work}`, COSTLY_LIMITS[work], personId, testing);
+
+async function checkLimits(
+  route: string,
+  limits: Limits,
+  sender: string | null,
+  { now = Date.now(), countHit = countInMongo }: Testing = {}
 ): Promise<RateLimitDecision> {
   try {
     return await withTimeout(
-      check(route, headers, now, countHit),
+      check(route, limits, sender, now, countHit),
       DATABASE_TIMEOUT_MS
     );
   } catch (error) {

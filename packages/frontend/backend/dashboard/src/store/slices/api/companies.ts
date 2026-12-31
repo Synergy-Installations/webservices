@@ -11,6 +11,7 @@ import type {
   SupportGrant,
   SupportLevel,
 } from "../../../companies/supportRules";
+import type { OperationsPage } from "../../../operations/notes";
 import type { CompanyDetails } from "../../../platform/companies";
 import type {
   CompanyState,
@@ -277,6 +278,12 @@ export const companiesApi = api.injectEndpoints({
       query: () => ({ url: "dashboard/settings/support", method: "DELETE" }),
       invalidatesTags: ["SupportAccess"],
     }),
+    // --- „Betrieb“, for the operator
+    getOperations: build.query<Answer<OperationsPage>, void>({
+      query: () => ({ url: "dashboard/operator/operations" }),
+      // Goes on counting while the page is open.
+      keepUnusedDataFor: 0,
+    }),
   }),
 });
 
@@ -304,4 +311,5 @@ export const {
   useGetSupportAccessQuery,
   useGrantSupportAccessMutation,
   useEndSupportAccessMutation,
+  useGetOperationsQuery,
 } = companiesApi;

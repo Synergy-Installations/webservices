@@ -41,4 +41,4 @@ async function handlePost(req: NextRequest) {
   }
 }
 
-export const POST = companyRoute(handlePost);
+export const POST = companyRoute(handlePost, { costs: "ai" });

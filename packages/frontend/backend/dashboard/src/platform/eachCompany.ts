@@ -2,6 +2,7 @@
  * Background tasks run once for every company, each in its own frame. If it
  * fails for one, the others still get their turn. Server only.
  */
+import { noteOperations } from "../operations/notes";
 import { companyIds } from "./companies";
 import { runAsCompany } from "./companyContext";
 import type { CompanyState } from "./companyRules";
@@ -31,6 +32,9 @@ export async function forEachCompany<T>(
       done.push({ companyId, result });
     } catch (error) {
       console.error("COMPANY_TASK_FAILED", task, companyId, error);
+      await runAsCompany(companyId, () =>
+        noteOperations([{ kind: "background", name: task }])
+      );
       failed.push({ companyId, error });
     }
   }

@@ -62,5 +62,6 @@ const AssetSchema = new mongoose.Schema<AssetInterface>({
 });
 
 AssetSchema.index({ submitId: 1 });
+AssetSchema.index({ vaultId: 1, createdAt: 1 });
 
 export default defineModel("Asset", "company", AssetSchema);

@@ -1,5 +1,6 @@
 import type { Section } from "../../shared/sections/section";
 import { abos } from "./abos";
+import { betrieb } from "./betrieb";
 import { firmen } from "./firmen";
 import { hilfe } from "./hilfe";
 import { standards } from "./standards";
@@ -12,4 +13,5 @@ export const OPERATOR_SECTIONS: readonly Section[] = [
   abos,
   umsatz,
   hilfe,
+  betrieb,
 ];

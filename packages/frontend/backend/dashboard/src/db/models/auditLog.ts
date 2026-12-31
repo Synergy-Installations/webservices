@@ -99,6 +99,13 @@ const AuditLogSchema = new Schema<AuditLogInterface>(
 AuditLogSchema.index({ tenantId: 1, _id: -1 });
 AuditLogSchema.index({ entityType: 1, entityId: 1, _id: -1 });
 AuditLogSchema.index({ submitId: 1, _id: -1 });
+// The evaluation: when a project went on to which step.
+AuditLogSchema.index({
+  tenantId: 1,
+  entityType: 1,
+  "changes.field": 1,
+  createdAt: 1,
+});
 AuditLogSchema.index({ "actor.dbUserId": 1, _id: -1 });
 // Retention: MongoDB removes an entry once `expiresAt` has passed. Entries
 // whose `expiresAt` is null are never removed.

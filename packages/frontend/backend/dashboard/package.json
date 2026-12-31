@@ -26,6 +26,7 @@
     "./forms/*": "./src/forms/*.ts",
     "./portal/*": "./src/portal/*.ts",
     "./daily/*": "./src/daily/*.ts",
+    "./operations/*": "./src/operations/*.ts",
     "./pdf/*": "./src/pdf/*.ts",
     "./mail/*": "./src/helper/api/email/*.ts",
     "./models/*": "./src/db/models/*.ts",

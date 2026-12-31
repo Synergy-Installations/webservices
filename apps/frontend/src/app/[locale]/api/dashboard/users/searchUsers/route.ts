@@ -67,4 +67,4 @@ async function handleGet(req: NextRequest) {
   }
 }
 
-export const GET = companyRoute(handleGet);
+export const GET = companyRoute(handleGet, { costs: "search" });

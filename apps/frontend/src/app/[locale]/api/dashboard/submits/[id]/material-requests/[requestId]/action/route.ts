@@ -125,4 +125,4 @@ async function handlePost(
   }
 }
 
-export const POST = projectRoute(handlePost);
+export const POST = projectRoute(handlePost, { costs: "mail" });

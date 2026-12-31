@@ -157,7 +157,12 @@ function applyUpdate(doc: Doc, update: Doc): Doc {
       if (operator === "$set") target[last] = copy(value);
       else if (operator === "$unset") delete target[last];
       else if (operator === "$inc") target[last] = (target[last] ?? 0) + value;
-      else if (operator === "$push") {
+      else if (operator === "$max") {
+        const known = target[last];
+        if (known === undefined || plain(value) > plain(known)) {
+          target[last] = copy(value);
+        }
+      } else if (operator === "$push") {
         target[last] = [...(target[last] ?? []), ...(value?.$each ?? [value])];
       } else if (operator !== "$setOnInsert") {
         throw new Error(`memoryDb: ${operator} is missing`);

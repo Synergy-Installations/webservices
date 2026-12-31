@@ -95,4 +95,4 @@ async function handlePost(req: NextRequest) {
 }
 
 export const GET = companyRoute(handleGet);
-export const POST = companyRoute(handlePost);
+export const POST = companyRoute(handlePost, { costs: "import" });

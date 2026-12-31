@@ -66,4 +66,10 @@ export async function dbConnect() {
   return cached.conn;
 }
 
+/** Does the database answer? Asks for nothing that is in it. */
+export async function pingDatabase(): Promise<void> {
+  await dbConnect();
+  await mongoose.connection.db!.admin().ping();
+}
+
 export default dbConnect;

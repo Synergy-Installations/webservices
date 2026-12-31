@@ -173,4 +173,4 @@ async function handlePost(req: NextRequest, { params }: Params) {
 }
 
 export const GET = projectRoute(handleGet);
-export const POST = projectRoute(handlePost);
+export const POST = projectRoute(handlePost, { costs: "ai" });

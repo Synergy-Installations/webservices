@@ -53,6 +53,8 @@ FileAccessSchema.index(
   { submitId: 1, filePath: 1, dbUserId: 1, action: 1, day: 1 },
   { unique: true }
 );
+// The log, the newest first.
+FileAccessSchema.index({ tenantId: 1, _id: -1 });
 FileAccessSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export default defineModel<FileAccessInterface>(

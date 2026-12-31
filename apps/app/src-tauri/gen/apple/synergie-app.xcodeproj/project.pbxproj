@@ -19,6 +19,7 @@
 		EF7F272B14C9D6F9C45AB3C2 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FC3570375A88EAC2C54040DF /* CoreGraphics.framework */; };
 		FB15E88D7EA7A3A795F98944 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A3B03C6E04CE9869DEB59EB2 /* MetalKit.framework */; };
 		FC015300C8E90ACD076BE8D1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C987EC2CD42B59EB89036AEE /* Assets.xcassets */; };
+		7A10E1C2B3D4F5061728394A /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7A10E1C2B3D4F5061728394B /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -39,6 +40,8 @@
 		E62AE5352FA166B56382CEC1 /* synergie-app_iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "synergie-app_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E829B7E44FAEBCA5331FFB15 /* synergie-app_iOS.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = "synergie-app_iOS.entitlements"; sourceTree = "<group>"; };
 		FC3570375A88EAC2C54040DF /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		7A10E1C2B3D4F5061728394C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		7A10E1C2B3D4F5061728394D /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -146,6 +149,7 @@
 			isa = PBXGroup;
 			children = (
 				89744141813C4CED274D50B9 /* Info.plist */,
+				7A10E1C2B3D4F5061728394B /* InfoPlist.strings */,
 				E829B7E44FAEBCA5331FFB15 /* synergie-app_iOS.entitlements */,
 			);
 			name = "synergie-app_iOS";
@@ -187,6 +191,7 @@
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				de,
 				en,
 				Base,
 			);
@@ -210,6 +215,7 @@
 				FC015300C8E90ACD076BE8D1 /* Assets.xcassets in Resources */,
 				D84B77588CB52359E0BDFDE7 /* assets in Resources */,
 				1E878CC8936EE5D2727BC5D4 /* LaunchScreen.storyboard in Resources */,
+				7A10E1C2B3D4F5061728394A /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -249,6 +255,18 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		7A10E1C2B3D4F5061728394B /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				7A10E1C2B3D4F5061728394C /* de */,
+				7A10E1C2B3D4F5061728394D /* en */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		026401E5DA4431586C9093A7 /* debug */ = {

@@ -1,0 +1,3 @@
+NSCameraUsageDescription = "Damit Sie Fotos von der Baustelle direkt zum Projekt geben können.";
+NSMicrophoneUsageDescription = "Damit Videos von der Baustelle auch Ton haben.";
+NSPhotoLibraryAddUsageDescription = "Damit Sie Fotos aus einem Projekt in Ihrer Mediathek sichern können.";

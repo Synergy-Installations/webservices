@@ -30,6 +30,14 @@ Handys und Computer ist jede Kennung ein eigenes Programm: Wer noch eine
 Test-App mit der früheren Kennung hat, löscht sie. Anmelden kann sie sich nicht
 mehr, weil der Browser jetzt an die neue zurückgibt.
 
+**Sprache:** Das Dashboard und die Anmeldung in der App haben die Sprache der
+Seite. Was vom Gerät kommt, richtet sich nach dem Gerät: die Seite „Keine
+Verbindung“ (`start.js`), die Fragen nach Kamera, Mikrofon und Mediathek am
+iPhone (`gen/apple/synergie-app_iOS/*.lproj/InfoPlist.strings`, der deutsche Text
+steht auch in `Info.ios.plist`) und der Name der Mitteilungen in den
+Einstellungen von Android (`values-en/strings.xml`). Deutsch bleibt das Menü am
+Computer (`src/menu.rs`).
+
 ## Mehrere Firmen
 
 Es gibt eine App für alle Firmen. Sie bleibt immer auf `www.synergie.cc`, weil
@@ -234,7 +242,8 @@ Vorlage für die Hinweise:
 - **Einstellungen:** Jede Person wählt unter „Persönliche Einstellungen“ →
   „Mitteilungen“, was aufs Handy kommt. Ruhezeiten und stumme Projekte gelten
   auch hier.
-- **Text:** ohne Namen und Inhalt, weil er am gesperrten Bildschirm steht.
+- **Text:** ohne Namen und Inhalt, weil er am gesperrten Bildschirm steht. In
+  der Sprache der Person, wie eine E-Mail.
 - **Handys** bekommen sie über Apple und Google. Beim Abmelden wird das Gerät
   gelöscht, ebenso, wenn die App nicht mehr installiert ist.
 - **Computer** zeigen neue Nachrichten, solange die App läuft, auch mit

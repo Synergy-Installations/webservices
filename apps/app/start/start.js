@@ -10,6 +10,17 @@ const LONGEST = 10_000;
 // word when it fails.
 const LONGEST_PAGE = 30_000;
 
+// Before the dashboard is there, only the device knows a language.
+const isEnglish = navigator.language.startsWith("en");
+const TRY_AGAIN = isEnglish ? "Try again" : "Noch einmal";
+const ONE_MOMENT = isEnglish ? "One moment …" : "Einen Moment …";
+if (isEnglish) {
+  document.documentElement.lang = "en";
+  for (const element of document.querySelectorAll("[data-english]"))
+    element.textContent = element.dataset.english;
+}
+again.textContent = TRY_AGAIN;
+
 let timer;
 let isTrying = false;
 
@@ -38,11 +49,11 @@ async function go() {
     waitAndRetry(RETRY_AFTER);
   }
   isTrying = false;
-  again.textContent = "Noch einmal";
+  again.textContent = TRY_AGAIN;
 }
 
 again.addEventListener("click", () => {
-  again.textContent = "Einen Moment …";
+  again.textContent = ONE_MOMENT;
   go();
 });
 addEventListener("online", go);

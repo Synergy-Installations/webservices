@@ -21,7 +21,9 @@ const BY_STATUS: Record<number, string> = {
 const isSentence = (value: unknown): value is string =>
   typeof value === "string" && /^[A-ZÄÖÜ„].* .*[.!?]$/.test(value);
 
-export type ExecutionResult = { ok: true } | { ok: false; reason: string };
+export type ExecutionResult =
+  /** `data`: what the route answers, for a link to what is new. */
+  { ok: true; data?: unknown } | { ok: false; reason: string };
 
 /**
  * Calls the route of a card with the login of the person. Anything that is
@@ -46,7 +48,9 @@ export async function executeProposal(
     return { ok: false, reason: NO_CONNECTION };
   }
   const answer = await response.json().catch(() => null);
-  if (response.ok && answer?.success !== false) return { ok: true };
+  if (response.ok && answer?.success !== false) {
+    return { ok: true, data: answer?.data };
+  }
   return {
     ok: false,
     reason: isSentence(answer?.error)

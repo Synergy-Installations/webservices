@@ -438,11 +438,14 @@ const Details = ({ companyId }: { companyId: string }) => {
             ? [
                 {
                   label: t("Paket"),
-                  value: `${subscription.planName}, ${priceText(subscription.netCents, subscription.interval)}${
-                    subscription.persons
-                      ? `, ${subscription.persons} weitere Personen`
-                      : ""
-                  }`,
+                  value: [
+                    subscription.planName,
+                    t(priceText(subscription.netCents, subscription.interval)),
+                    subscription.persons > 0 &&
+                      t(`${subscription.persons} weitere Personen`),
+                  ]
+                    .filter(Boolean)
+                    .join(", "),
                 },
               ]
             : []),
@@ -450,7 +453,7 @@ const Details = ({ companyId }: { companyId: string }) => {
             ? [
                 {
                   label: t(`Gutschein ${subscription.discount.code}`),
-                  value: subscription.discount.text,
+                  value: t(subscription.discount.text),
                 },
               ]
             : []),
@@ -461,12 +464,12 @@ const Details = ({ companyId }: { companyId: string }) => {
             label: t("Rechnung an"),
             value: data.street
               ? `${data.company}\n${data.street}\n${data.postalCode} ${data.city}, ${data.country}\n${data.email}`
-              : "Noch keine Daten eingetragen",
+              : t("Noch keine Daten eingetragen"),
           },
           ...(data.uid
             ? [
                 {
-                  label: "UID-Nummer",
+                  label: t("UID-Nummer"),
                   value: `${data.uid} (${
                     {
                       none: t("nicht geprüft"),
@@ -486,13 +489,15 @@ const Details = ({ companyId }: { companyId: string }) => {
             label: t("Umsatzsteuer"),
             value: tax.percent
               ? `${String(tax.percent).replace(".", ",")} %`
-              : tax.note,
+              : t(tax.note),
           },
           ...(terms
             ? [
                 {
                   label: t("Bedingungen"),
-                  value: `${terms.version || t("ohne Stand")}, angenommen am ${dayText(terms.at)}${terms.by ? ` von ${terms.by}` : ""}`,
+                  value: t(
+                    `${terms.version || t("ohne Stand")}, angenommen am ${dayText(terms.at)}${terms.by ? ` von ${terms.by}` : ""}`
+                  ),
                 },
               ]
             : []),

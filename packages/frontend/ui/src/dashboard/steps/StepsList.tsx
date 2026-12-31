@@ -383,9 +383,7 @@ export const StepsList = ({
                     "mt-3 text-left max-sm:w-full"
                   )}
                 >
-                  {t("Mit „")}
-                  {startWith.title}
-                  {t("“ starten")}
+                  {t(`Mit „${startWith.title}“ starten`)}
                 </button>
               )}
             </div>

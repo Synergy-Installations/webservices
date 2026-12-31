@@ -8,6 +8,7 @@ import { dueDay, invoiceName, invoiceTotals } from "../closing/invoice";
 import { toInvoice } from "../closing/invoiceStore";
 import InvoiceModel, { type InvoiceInterface } from "../db/models/invoice";
 import { dbConnect } from "../db/utils/mongodb";
+import { say } from "../language/serverLanguage";
 import { isConfined } from "../platform/companyContext";
 import { jobsOfCompany } from "./guestJobs";
 import type { JobMoney } from "./jobMoney";
@@ -42,7 +43,7 @@ export async function loadJobMoney(ctx: AccessContext): Promise<JobMoney[]> {
     return {
       invoiceId: invoice._id,
       jobId: invoice.submitId,
-      name: invoiceName(invoice),
+      name: invoiceName(invoice, say),
       customer: content.recipient.split("\n")[0],
       title: content.title,
       issuedOn: issuedOn ?? "",

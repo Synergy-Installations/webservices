@@ -727,7 +727,7 @@ const SubmitSelect = ({
               t("Ohne Namen"),
           };
         }),
-    [data]
+    [data, t]
   );
   return (
     <label className="mb-3 block">

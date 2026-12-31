@@ -38,9 +38,6 @@ export interface ClosingCheck {
   path: string;
 }
 
-const count = (value: number, one: string, many: string): string =>
-  value === 1 ? `1 ${one}` : `${value} ${many}`;
-
 /**
  * The list before the closing. What belongs to a function that is switched
  * off is left out: nobody could do it.
@@ -71,14 +68,18 @@ export function closingChecks(
       "tasks",
       tasks.open === 0,
       tasks.total ? "Alle erledigt" : "Keine eingetragen",
-      count(tasks.open, "Aufgabe ist offen", "Aufgaben sind offen"),
+      tasks.open === 1
+        ? "1 Aufgabe ist offen"
+        : `${tasks.open} Aufgaben sind offen`,
       "/steps"
     );
     add(
       "photos",
       tasks.withoutPhoto === 0,
       "Alle da",
-      count(tasks.withoutPhoto, "Foto fehlt", "Fotos fehlen"),
+      tasks.withoutPhoto === 1
+        ? "1 Foto fehlt"
+        : `${tasks.withoutPhoto} Fotos fehlen`,
       "/steps"
     );
   }

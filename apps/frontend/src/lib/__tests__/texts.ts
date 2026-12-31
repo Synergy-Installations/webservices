@@ -113,14 +113,17 @@ export const hasWords = (text: string): boolean =>
   /[A-Za-zÄÖÜäöüß]{2}/.test(text.split(HOLE).join(" "));
 
 const SMALL_WORDS =
-  /(^|[^\wäöüß])(der|die|das|dem|den|des|ist|und|nicht|Sie|Ihre?[nmrs]?|ein|eine[mnrs]?|wird|werden|für|mit|von|vom|zu|zum|zur|noch|kein|keine[mnrs]?|auf|an|am|im|in|bei|nur|oder|bitte|gibt|hat|haben|sind|seit|bis|aus|alle[nmrs]?|als|wie|was|wer|wenn|schon|mehr|nach|vor|ohne|um|wir|man|es|sich|dass|kann|soll|muss|darf|wurde|neu|neue[mnrs]?|je|pro|über)(?![\wäöüß])/i;
+  /(^|[^\wäöüß])(der|die|das|dem|den|des|ist|und|nicht|Sie|Ihre?[nmrs]?|ein|eine[mnrs]?|wird|werden|für|mit|von|vom|zu|zum|zur|noch|kein|keine[mnrs]?|auf|an|am|im|in|bei|nur|oder|bitte|gibt|hat|haben|sind|seit|bis|aus|alle[nmrs]?|als|wie|was|wer|wenn|schon|mehr|nach|vor|ohne|um|wir|man|es|sich|dass|kann|soll|muss|darf|wurde|neu|neue[mnrs]?|je|pro|über|unter|ab|jede[mnrs]?|diese[mnrs]?|beim|ins|durch|gegen|hier|dort|nichts|etwas|weniger|heute|gestern|morgen|dann|ob|sondern|oben|unten|wieder|dabei|jetzt|gerade|sofort|gleich)(?![\wäöüß])/i;
+
+const HEADERS =
+  /^(Content|Cache|Accept|User|Retry|Last|X|Set|If|Idempotency|Stripe)-/;
 
 /**
  * Whether a text outside of `t` is one for people. It is a guess: German
  * signs, small German words, or one single word with a capital letter.
  */
 export function isGerman(raw: string): boolean {
-  const text = raw.split(HOLE).join(" ").trim();
+  const text = raw.split(HOLE).join(" ").trim().replace(/^\d+ /, "");
   if (
     !hasWords(text) ||
     /^https?:|^[\w.+-]+@[\w.-]+$|^\/|^#|^[.\w-]+\/[\w./*-]*$/.test(text)
@@ -128,9 +131,13 @@ export function isGerman(raw: string): boolean {
     return false;
   if (/[äöüÄÖÜß„“]/.test(text)) return true;
   if (/^[A-Z][a-z]+[.:!?…]?$/.test(text)) return true;
+  // „UID-Nummer“, „E-Mail“
+  if (/^[A-Z][A-Za-z]*-[A-Z][a-z]+$/.test(text)) return !HEADERS.test(text);
   if (!/\s/.test(text)) return false;
   return (
     SMALL_WORDS.test(text) ||
+    // „weitere Person“: a noun in the middle.
+    /(^|\s)[a-z]+ [A-Z][a-z]{2,}(?![\w/])/.test(text) ||
     /^[A-Z][a-z]+( [A-Za-z][a-z]+)*[.:!?…]?$/.test(text)
   );
 }
@@ -173,7 +180,12 @@ export interface FoundText {
   /** As in the catalogue: values are `{}`, a hint stands behind `#`. */
   text: string;
   line: number;
-  /** "t": goes through `t`. "page": stands between tags. */
+  /**
+   * The function or list of the file it stands in and the name it has there,
+   * e.g. `DEFINITIONS.body`.
+   */
+  within: string;
+  /** "t": goes through `t`. "page": stands on the page without it. */
   kind: "t" | "text" | "page";
 }
 
@@ -202,8 +214,43 @@ const isForCode = (node: ts.Node): boolean =>
   (ts.isCallExpression(node) && /^console\./.test(node.expression.getText())) ||
   (ts.isJsxAttribute(node) && /class/i.test(node.name.getText()));
 
+const nameOf = (statement: ts.Statement): string => {
+  if (ts.isVariableStatement(statement)) {
+    return statement.declarationList.declarations[0]?.name.getText() ?? "";
+  }
+  return ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)
+    ? (statement.name?.text ?? "")
+    : "";
+};
+
+/** Between tags or in the property of a tag: nothing translates it later. */
+const isOnPage = (node: ts.Node): boolean => {
+  for (let at = node.parent; at; at = at.parent) {
+    if (isTranslated(at)) return false;
+    if (ts.isJsxAttribute(at) || ts.isJsxExpression(at)) return true;
+    if (ts.isFunctionLike(at) || ts.isStatement(at)) return false;
+  }
+  return false;
+};
+
+/** The closest name in an object: `{ body: "…" }`. */
+const propertyOf = (node: ts.Node): string => {
+  for (let at = node.parent; at; at = at.parent) {
+    if (ts.isPropertyAssignment(at)) {
+      return at.name.getText().replace(/["']/g, "");
+    }
+    if (ts.isFunctionLike(at) || ts.isStatement(at)) return "";
+  }
+  return "";
+};
+
 /** Every text for people in a file, in the order of the code. */
-export function textsIn(path: string, code: string): FoundText[] {
+export function textsIn(
+  path: string,
+  code: string,
+  /** Whether a text without `t` is one for people. */
+  isText: (text: string) => boolean = isGerman
+): FoundText[] {
   const source = ts.createSourceFile(
     path,
     code,
@@ -214,6 +261,14 @@ export function textsIn(path: string, code: string): FoundText[] {
   const found: FoundText[] = [];
   const lineOf = (node: ts.Node) =>
     source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+  let statementName = "";
+  const add = (text: string, node: ts.Node, kind: FoundText["kind"]) =>
+    found.push({
+      text,
+      line: lineOf(node),
+      within: [statementName, propertyOf(node)].filter(Boolean).join("."),
+      kind,
+    });
   const visit = (node: ts.Node): void => {
     if (isTranslated(node)) {
       const [text, hint, ...rest] = node.arguments;
@@ -221,7 +276,7 @@ export function textsIn(path: string, code: string): FoundText[] {
       const mark =
         hint && ts.isStringLiteral(hint) && hint.text ? `#${hint.text}` : "";
       for (const sentence of sentencesOf(text)) {
-        found.push({ text: sentence + mark, line: lineOf(node), kind: "t" });
+        add(sentence + mark, node, "t");
       }
       [...valuesIn(text), ...rest].forEach(visit);
       return;
@@ -229,22 +284,21 @@ export function textsIn(path: string, code: string): FoundText[] {
     if (node.parent && isForCode(node)) return;
     if (ts.isJsxText(node)) {
       const text = node.text.replace(/\s+/g, " ").trim();
-      if (hasWords(text)) {
-        found.push({ text, line: lineOf(node), kind: "page" });
-      }
+      if (hasWords(text)) add(text, node, "page");
       return;
     }
     if (literalOf(node) !== null || ts.isTemplateExpression(node)) {
       for (const text of sentencesOf(node as ts.Expression)) {
-        if (isGerman(text)) {
-          found.push({ text, line: lineOf(node), kind: "text" });
-        }
+        if (isText(text)) add(text, node, isOnPage(node) ? "page" : "text");
       }
       valuesIn(node as ts.Expression).forEach(visit);
       return;
     }
     ts.forEachChild(node, visit);
   };
-  visit(source);
+  for (const statement of source.statements) {
+    statementName = nameOf(statement);
+    visit(statement);
+  }
   return found;
 }

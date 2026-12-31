@@ -119,7 +119,7 @@ export const SignUpForm = ({
         <TextField
           label={t("UID-Nummer (freiwillig)")}
           className="sm:col-span-3"
-          placeholder={t("ATU12345678")}
+          placeholder="ATU12345678"
           value={draft.uid}
           error={t(errors.uid)}
           onChange={set("uid")}

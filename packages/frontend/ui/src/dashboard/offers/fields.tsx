@@ -459,7 +459,7 @@ export const ProvenanceFields = ({
         onChange={(source) => onChange({ ...value, source })}
       />
       <TextField
-        label={t("Stand")}
+        label={t("Stand", "Quelle")}
         type="date"
         value={value.asOf}
         error={t(errors.asOf)}

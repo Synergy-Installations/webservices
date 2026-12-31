@@ -1776,7 +1776,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
             className="p-1.5 text-gray-500 rounded-sm cursor-pointer hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600"
             onClick={() => {
               const url = window.prompt(
-                "YouTube-Adresse eingeben:",
+                t("YouTube-Adresse eingeben:"),
                 "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
               );
               if (url) {

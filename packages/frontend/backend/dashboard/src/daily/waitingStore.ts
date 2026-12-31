@@ -208,7 +208,7 @@ export async function waitingFor(
     add(
       { kind: "invoiceRelease", id: invoice._id, submitId: invoice.submitId },
       {
-        detail: say(invoiceName(invoice)),
+        detail: invoiceName(invoice, say),
         path: `/dashboard/submits/${invoice.submitId}/abschluss`,
         since: iso(invoice.updatedAt),
       }

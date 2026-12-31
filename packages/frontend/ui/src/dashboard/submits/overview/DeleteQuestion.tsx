@@ -21,7 +21,7 @@ export const DeleteQuestion = ({
   const t = useT();
   const { data, isFetching } = useGetSubmitContentsQuery(submitId);
   const contents = data?.data;
-  const parts = contents ? contentsText(contents) : "";
+  const parts = contents ? contentsText(contents, t) : "";
   return (
     <div
       role="group"

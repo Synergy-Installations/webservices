@@ -165,7 +165,7 @@ export async function loadContactDetails(
       invoices.map(toInvoice).map((invoice) => ({
         _id: invoice._id,
         submitId: invoice.submitId,
-        name: invoiceName(invoice),
+        name: invoiceName(invoice, say),
         state: invoice.release.state,
         issuedOn: invoice.issuedOn,
         grossCents: invoiceTotals(invoice.content).due.grossCents,

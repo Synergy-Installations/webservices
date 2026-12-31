@@ -40,7 +40,7 @@ export const HelpInbox = () => {
       <Choice
         label={t("Welche Fragen?")}
         options={{
-          open: `Offen (${open.length})`,
+          open: t(`Offen (${open.length})`),
           all: t(`Alle (${all.length})`),
         }}
         value={shown}

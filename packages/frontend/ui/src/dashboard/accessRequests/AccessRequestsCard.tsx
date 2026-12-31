@@ -143,7 +143,10 @@ export const AccessRequestsCard = ({
                   className="inline-flex items-center gap-1 rounded-lg bg-cyan-700 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
-                  {t(busy === `${request._id}:approve` ? "…" : "Bestätigen")}
+                  {t(
+                    busy === `${request._id}:approve` ? "…" : "Bestätigen",
+                    "Antrag"
+                  )}
                 </button>
                 <button
                   type="button"

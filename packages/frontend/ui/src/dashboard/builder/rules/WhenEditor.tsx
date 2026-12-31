@@ -73,7 +73,7 @@ export const TriggerEditor = ({
       {trigger.kind === "after" && (
         <>
           <NumberInput
-            label={t("Tage")}
+            label={t("Tage", "Feld")}
             text={String(trigger.days || "")}
             unit={t("Tage nach")}
             read={(text) => {

@@ -85,7 +85,7 @@ export const InvoicesCard = ({
             >
               <span className="min-w-0 flex-1 basis-52 text-sm">
                 <span className="block break-words font-medium text-gray-900">
-                  {t(invoiceName(invoice))}
+                  {invoiceName(invoice, t)}
                 </span>
                 <span className="block break-words text-gray-600">
                   {[
@@ -113,7 +113,7 @@ export const InvoicesCard = ({
                   onClick={() => onOpen(invoice._id)}
                 >
                   {t("Öffnen")}
-                  <span className="sr-only">: {t(invoiceName(invoice))}</span>
+                  <span className="sr-only">: {invoiceName(invoice, t)}</span>
                 </ActionButton>
               </span>
             </li>

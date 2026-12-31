@@ -258,7 +258,7 @@ function MontagekalenderView({
       return out.filter((e) => e.resourceId === teamFilter);
     }
     return out;
-  }, [calRes, teamById, teamFilter, isAdmin]);
+  }, [calRes, teamById, teamFilter, isAdmin, t]);
 
   // What is open follows the calendar, so a saved change shows at once.
   const job = openJob && {

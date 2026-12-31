@@ -110,7 +110,7 @@ export const PlanForm = ({
   const limit = (room: Room) => (
     <TextField
       key={room}
-      label={t(LIMIT_FIELDS[room].label)}
+      label={t(LIMIT_FIELDS[room].label, "Platz")}
       unit={t(LIMIT_FIELDS[room].unit)}
       numeric
       placeholder={t("ohne Grenze")}
@@ -228,7 +228,7 @@ export const PlanForm = ({
               return (
                 <details key={key} className="border-t border-gray-100">
                   <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 text-sm text-gray-900">
-                    <span>{name}</span>
+                    <span>{t(name)}</span>
                     <span className="text-gray-600">
                       {t(`${count} von ${features.length}`)}
                     </span>

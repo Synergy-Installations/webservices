@@ -94,7 +94,7 @@ const LineItem = ({
           {line.detail && (
             <p className="break-words text-gray-600">{line.detail}</p>
           )}
-          <p className="text-gray-600">{t(lineWords(read))}</p>
+          <p className="text-gray-600">{lineWords(read, t)}</p>
           <p className="mt-1 flex flex-wrap gap-2 empty:hidden">
             {isWrong && (
               <StatusBadge tone="warning">{t("Bitte prüfen")}</StatusBadge>

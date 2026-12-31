@@ -12,10 +12,10 @@ import type {
 } from "@com.synergy/frontend-backend-dashboard/billing/pages";
 import {
   type BillingInterval,
-  INTERVALS,
   type Plan,
   PLAN_LIMITS,
   priceOf,
+  priceText,
 } from "@com.synergy/frontend-backend-dashboard/billing/plans";
 import {
   ROOMS,
@@ -50,23 +50,24 @@ const inDays = (days: number): string =>
 /** What is to pay, now and later. */
 const Amounts = ({ quote }: { quote: Quote }) => {
   const t = useT();
-  const per = INTERVALS[quote.interval].per;
+  const per = (cents: number) => t(priceText(cents, quote.interval));
   const { price, tax, discount, timing, trialDays } = quote;
   return (
     <DetailList
       rows={[
         {
           label: t("Paket"),
-          value: `${formatCents(price.baseCents)} ${per}`,
+          value: per(price.baseCents),
         },
         ...(price.persons
           ? [
               {
-                label:
+                label: t(
                   price.persons === 1
                     ? "1 weitere Person"
-                    : `${price.persons} weitere Personen`,
-                value: `${formatCents(price.netCents - price.baseCents)} ${per}`,
+                    : `${price.persons} weitere Personen`
+                ),
+                value: per(price.netCents - price.baseCents),
               },
             ]
           : []),
@@ -74,7 +75,7 @@ const Amounts = ({ quote }: { quote: Quote }) => {
           ? [
               {
                 label: t(`Gutschein ${discount.code}`),
-                value: `−${formatCents(discount.cents)} (${discount.text})`,
+                value: `−${formatCents(discount.cents)} (${t(discount.text)})`,
               },
             ]
           : []),
@@ -86,15 +87,11 @@ const Amounts = ({ quote }: { quote: Quote }) => {
           ),
           value: tax.percent
             ? formatCents(quote.taxCents)
-            : tax.note || "keine",
+            : t(tax.note || "keine"),
         },
         {
           label: t("Zusammen"),
-          value: (
-            <strong>
-              {formatCents(quote.grossCents)} {t(per)}
-            </strong>
-          ),
+          value: <strong>{per(quote.grossCents)}</strong>,
         },
         {
           label: t(
@@ -106,9 +103,11 @@ const Amounts = ({ quote }: { quote: Quote }) => {
           ),
           value:
             timing === "periodEnd" ? (
-              `Ab ${dayText(quote.at)}. Bis dahin bleibt alles, wie es ist.`
+              t(`Ab ${dayText(quote.at)}. Bis dahin bleibt alles, wie es ist.`)
             ) : trialDays ? (
-              `${trialDays} Tage kostenlos, die erste Zahlung kommt am ${inDays(trialDays)}. Bis dahin können Sie jederzeit kündigen.`
+              t(
+                `${trialDays} Tage kostenlos, die erste Zahlung kommt am ${inDays(trialDays)}. Bis dahin können Sie jederzeit kündigen.`
+              )
             ) : (
               <>
                 <strong>{formatCents(quote.dueCents)}</strong>

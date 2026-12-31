@@ -118,7 +118,7 @@ const RevenueSection = () => {
                 key={entry.companyId}
                 title={entry.companyName}
                 detail={entry.reason || t("Ohne Grund")}
-                value={entry.day ? `bis ${dayText(entry.day)}` : ""}
+                value={t(entry.day && `bis ${dayText(entry.day)}`) || ""}
               />
             ))}
           </ul>

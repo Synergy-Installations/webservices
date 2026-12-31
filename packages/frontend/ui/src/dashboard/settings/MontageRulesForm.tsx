@@ -306,7 +306,9 @@ const RulesForm = ({
             )}
             {numberInput(
               "holdTtlMinutes",
-              "Solange jemand gerade bucht, bekommt niemand anderer dieselben Tage."
+              t(
+                "Solange jemand gerade bucht, bekommt niemand anderer dieselben Tage."
+              )
             )}
           </div>
         </Card>

@@ -152,9 +152,9 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
               />
               <Row
                 label={t("Dauer")}
-                value={workingDaysLabel(booking.workingDays?.length ?? 0)}
+                value={t(workingDaysLabel(booking.workingDays?.length ?? 0))}
               />
-              <Row label={t("Leistung")} value={powerLabel(booking.kWp)} />
+              <Row label={t("Leistung")} value={t(powerLabel(booking.kWp))} />
               {booking.components && booking.components.length > 0 && (
                 <Row
                   label={t("Komponenten")}
@@ -195,7 +195,7 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                   />
                 )}
               </div>
-              {!reserved && <Row label={t("Status")} value="Bestätigt" />}
+              {!reserved && <Row label={t("Status")} value={t("Bestätigt")} />}
 
               {isAdmin && (
                 <div className="mt-3">

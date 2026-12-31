@@ -89,11 +89,11 @@ const Connection = ({
         rows={[
           {
             label: t("Letzte Meldung von Stripe"),
-            value: timeText(overview.lastEventAt),
+            value: t(timeText(overview.lastEventAt)),
           },
           {
             label: t("Letzter täglicher Lauf"),
-            value: timeText(overview.lastRunAt),
+            value: t(timeText(overview.lastRunAt)),
           },
         ]}
       />

@@ -220,7 +220,9 @@ const PaymentsCard = ({
               ? [
                   {
                     label: t("Zu viel bezahlt"),
-                    value: `${formatCents(balance.creditCents)}, bitte zurückzahlen oder klären`,
+                    value: t(
+                      `${formatCents(balance.creditCents)}, bitte zurückzahlen oder klären`
+                    ),
                   },
                 ]
               : []),

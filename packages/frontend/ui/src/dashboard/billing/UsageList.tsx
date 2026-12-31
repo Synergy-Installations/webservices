@@ -31,7 +31,7 @@ export const UsageList = ({
           <li key={room} className="py-3 first:pt-0 last:pb-0">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
               <span className="font-medium text-gray-900">
-                {t(ROOMS[room])}
+                {t(ROOMS[room], "Platz")}
                 {room === "assistant" && (
                   <span className="font-normal text-gray-600">
                     {" "}

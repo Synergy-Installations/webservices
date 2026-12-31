@@ -65,7 +65,7 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
   useEffect(() => setIsBuilding(pending > 0), [pending]);
 
   const pages = useMemo(
-    () => (isLongEnough ? findPages(query, viewer, isOn) : []),
+    () => (isLongEnough ? findPages(query, viewer, isOn, t) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- both are new objects each time
     [query, isLongEnough]
   );

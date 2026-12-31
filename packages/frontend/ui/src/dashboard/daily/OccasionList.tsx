@@ -65,8 +65,8 @@ export const OccasionList = ({
               label={t(`E-Mail: ${name}`)}
               hideLabel
               options={t.all({
-                now: "E-Mail sofort",
-                collected: "E-Mail gesammelt",
+                now: t("E-Mail sofort"),
+                collected: t("E-Mail gesammelt"),
                 off: MAIL_CHOICES.off,
               })}
               value={choice.mail}

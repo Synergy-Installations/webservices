@@ -40,9 +40,6 @@ const startWith = (rows: readonly BankSuggestion[]): Choices =>
     ])
   );
 
-const count = (number: number, one: string, many: string) =>
-  `${number} ${number === 1 ? one : many}`;
-
 const Line = ({
   line,
   choice,
@@ -157,7 +154,9 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
       return;
     }
     setResult(
-      `${count(sent.data!.data.applied ?? 0, t("Zahlung"), t("Zahlungen"))} eingetragen.`
+      sent.data!.data.applied === 1
+        ? "1 Zahlung eingetragen."
+        : `${sent.data!.data.applied ?? 0} Zahlungen eingetragen.`
     );
     setAnswer(null);
     setContent("");
@@ -166,7 +165,7 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
   const invoices = Object.fromEntries(
     (answer?.open ?? []).map((invoice) => [
       invoice.invoiceId,
-      `${invoice.number} · ${invoice.customer} · offen ${formatCents(invoice.openCents)}`,
+      `${invoice.number} · ${invoice.customer} · ${t(`offen ${formatCents(invoice.openCents)}`)}`,
     ])
   );
   const lines = (rows: readonly BankSuggestion[]) => (
@@ -261,11 +260,17 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
         <Card title={t("Passende Zahlungen")}>
           <p className="text-sm text-gray-600">
             {[
-              count(fresh.length, t("neuer Eingang"), t("neue Eingänge")),
+              t(
+                fresh.length === 1
+                  ? "1 neuer Eingang"
+                  : `${fresh.length} neue Eingänge`
+              ),
               known && t(`${known} schon eingetragen`),
               answer.skipped &&
                 t(
-                  `${count(answer.skipped, t("Zeile"), t("Zeilen"))} ohne Eingang`
+                  answer.skipped === 1
+                    ? "1 Zeile ohne Eingang"
+                    : `${answer.skipped} Zeilen ohne Eingang`
                 ),
             ]
               .filter(Boolean)
@@ -288,7 +293,9 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
                 {t(
                   withRest
                     ? "Andere Eingänge ausblenden"
-                    : `${count(rest.length, "anderen Eingang", t("andere Eingänge"))} zeigen`
+                    : rest.length === 1
+                      ? "1 anderen Eingang zeigen"
+                      : `${rest.length} andere Eingänge zeigen`
                 )}
               </ActionButton>
               {withRest && lines(rest)}
@@ -305,7 +312,9 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
             >
               {t(
                 ticked.length
-                  ? `${count(ticked.length, t("Zahlung"), t("Zahlungen"))} eintragen`
+                  ? ticked.length === 1
+                    ? "1 Zahlung eintragen"
+                    : `${ticked.length} Zahlungen eintragen`
                   : "Bitte Zahlungen ankreuzen"
               )}
             </ActionButton>

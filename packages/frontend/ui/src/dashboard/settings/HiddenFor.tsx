@@ -33,7 +33,7 @@ export const HiddenFor = ({
   const roles = useOwnRoles();
   if (!isOn("menuEditor")) return null;
   const { knownTo } = featureDefinition(feature);
-  const choices = audienceChoices(roles).filter(
+  const choices = audienceChoices(roles, t).filter(
     ({ key }) =>
       key !== "admin" &&
       (knownTo === "everyone" || key !== "customer") &&

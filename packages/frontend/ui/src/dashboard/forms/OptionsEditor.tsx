@@ -79,7 +79,9 @@ export const OptionsEditor = ({
 
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1 text-sm text-gray-900">{t("Antworten")}</legend>
+      <legend className="mb-1 text-sm text-gray-900">
+        {t("Antworten", "Auswahl")}
+      </legend>
       <ul className="flex flex-col gap-2">
         {options.map((option, index) => {
           const name = option.label.trim() || t(`Antwort ${index + 1}`);

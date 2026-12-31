@@ -158,8 +158,8 @@ const KindFields = ({
           help={t("Name und E-Mail werden immer verlangt.")}
           value={question.phone}
           options={{
-            optional: "fragen, freiwillig",
-            required: "fragen, Pflicht",
+            optional: t("fragen, freiwillig"),
+            required: t("fragen, Pflicht"),
             off: t("nicht fragen"),
           }}
           onChange={(phone) =>

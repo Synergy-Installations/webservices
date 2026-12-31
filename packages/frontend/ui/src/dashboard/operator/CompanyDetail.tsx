@@ -106,7 +106,7 @@ const Company = ({ company }: { company: OpenedCompany }) => {
                   },
                 ]
               : []),
-            ...numbersOf(company, new Date()),
+            ...numbersOf(company, new Date(), t),
           ]}
         />
       </Card>

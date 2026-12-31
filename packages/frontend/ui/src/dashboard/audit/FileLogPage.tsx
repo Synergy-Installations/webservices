@@ -133,7 +133,7 @@ const FileLog = () => {
   const t = useT();
   const given = useSearchParams().get("projekt");
   const [chosen, setChosen] = useState<Chosen>({
-    project: given ? { id: given, name: "dieses Projekt" } : null,
+    project: given ? { id: given, name: t("dieses Projekt") } : null,
     person: null,
   });
   const [older, setOlder] = useState<string[]>([]);

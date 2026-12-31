@@ -17,12 +17,16 @@ import { ActionButton } from "../offers/fields";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { useT } from "../shared/language/useT";
 
-/** What is counted: one of it, several of it. */
-const COUNTED: Record<Exclude<Room, "assistant">, [string, string]> = {
-  users: ["Person", "Personen"],
-  projects: ["laufendes Projekt", "laufende Projekte"],
-  storage: ["Speicher", "Speicher"],
-  questionnaires: ["Fragebogen", "Fragebögen"],
+/** „bis zu 3 Personen“ */
+const UP_TO: Record<Room, (amount: string, isOne: boolean) => string> = {
+  users: (amount, isOne) =>
+    isOne ? "bis zu 1 Person" : `bis zu ${amount} Personen`,
+  projects: (amount, isOne) =>
+    isOne ? "bis zu 1 laufendes Projekt" : `bis zu ${amount} laufende Projekte`,
+  storage: (amount) => `bis zu ${amount} Speicher`,
+  questionnaires: (amount, isOne) =>
+    isOne ? "bis zu 1 Fragebogen" : `bis zu ${amount} Fragebögen`,
+  assistant: (amount) => `Assistent bis ${amount} im Monat`,
 };
 
 /** „bis zu 5 GB Speicher“, for each limit of a plan. */
@@ -31,9 +35,7 @@ const limitTexts = ({ limits }: Plan): string[] => [
     const most = limits[room];
     if (most === null) return [];
     const amount = roomText(room, room === "storage" ? most * GIGABYTE : most);
-    if (room === "assistant") return [`Assistent bis ${amount} im Monat`];
-    const [one, several] = COUNTED[room];
-    return [`bis zu ${amount} ${most === 1 ? one : several}`];
+    return [UP_TO[room](amount, most === 1)];
   }),
   ...(limits.ownDomain ? ["Eigene Internetadresse"] : []),
   ...(limits.singleSignOn ? ["Anmeldung über die eigene Firma"] : []),
@@ -83,7 +85,7 @@ export const PlanList = ({
             <p className="mt-3 text-lg font-semibold text-gray-900">
               {price
                 ? price.netCents
-                  ? priceText(price.netCents, interval)
+                  ? t(priceText(price.netCents, interval))
                   : t("Kostenlos")
                 : t(`${INTERVALS[interval].name} nicht zu haben`)}
             </p>
@@ -102,9 +104,7 @@ export const PlanList = ({
               ))}
               {perPerson !== undefined && plan.limits.users !== null && (
                 <li className="pl-6 text-gray-600">
-                  {t(
-                    `Jede weitere Person ${formatCents(perPerson)} ${INTERVALS[interval].per}`
-                  )}
+                  {t(`Jede weitere Person ${priceText(perPerson, interval)}`)}
                 </li>
               )}
             </ul>

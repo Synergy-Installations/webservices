@@ -180,7 +180,7 @@ export const PriceImport = () => {
           />
           <Choice
             label={t("Woher kommt die Liste?")}
-            options={KIND_LABELS}
+            options={t.all(KIND_LABELS)}
             value={kind}
             onChange={(next) => {
               setKind(next);

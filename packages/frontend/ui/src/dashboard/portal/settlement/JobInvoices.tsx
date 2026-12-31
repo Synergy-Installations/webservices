@@ -326,7 +326,7 @@ export const JobInvoices = ({
                   className="flex min-h-[48px] w-full flex-wrap items-center justify-between gap-2 py-2 text-left text-sm hover:bg-gray-50"
                 >
                   <span className="font-medium text-gray-900">
-                    {t(invoiceName(invoice))}
+                    {invoiceName(invoice, t)}
                   </span>
                   <span className="flex items-center gap-2">
                     {formatCents(invoiceTotals(invoice.content).due.grossCents)}

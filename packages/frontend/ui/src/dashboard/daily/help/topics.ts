@@ -3,6 +3,10 @@
  * docs/anleitung-auftragsabwicklung.md. If a button gets another name, or
  * something works differently, the sentence here changes with it.
  */
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import type { Viewer } from "../../shared/viewer";
 
@@ -235,7 +239,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     group: "start",
     allowed: everybody,
     pages: ["/dashboard/user/profile", "/dashboard/ich"],
-    words: "Passwort E-Mail-Adresse Profil Sprache Kalender löschen abmelden",
+    words:
+      "Passwort E-Mail-Adresse Profil Sprache Englisch Kalender löschen abmelden",
     parts: [
       {
         title: "Passwort und E-Mail-Adresse",
@@ -248,6 +253,14 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         feature: "personalProfile",
         text: [
           "Das ändern Sie rechts oben unter „Persönliche Einstellungen“ → „Name, Telefon und Bild“.",
+        ],
+      },
+      {
+        title: "Deutsch oder Englisch",
+        feature: "personalProfile",
+        text: [
+          "Klicken Sie rechts oben auf die vier Quadrate neben Ihrem Bild und dann auf „English“ oder „Deutsch“. Auch E-Mails und Mitteilungen bekommen Sie dann in dieser Sprache.",
+          "PDFs sind immer auf Deutsch. Was jemand geschrieben hat, bleibt, wie es ist.",
         ],
       },
       {
@@ -1096,16 +1109,21 @@ export const helpTopics = (viewer: Viewer, isOn: IsOn): HelpTopic[] =>
   );
 
 /** Everything of a topic that is written there, for the search. */
-export const textOf = (topic: HelpTopic, isOn: IsOn): string[] => [
-  topic.title,
-  topic.short,
-  topic.words ?? "",
-  ...partsOf(topic, isOn).flatMap(({ title, steps = [], text = [] }) => [
-    title,
-    ...steps,
-    ...text,
-  ]),
-];
+export const textOf = (
+  topic: HelpTopic,
+  isOn: IsOn,
+  t: Translate = asWritten
+): string[] =>
+  [
+    topic.title,
+    topic.short,
+    topic.words ?? "",
+    ...partsOf(topic, isOn).flatMap(({ title, steps = [], text = [] }) => [
+      title,
+      ...steps,
+      ...text,
+    ]),
+  ].map((text) => t(text));
 
 /** How well a page fits an address: the number of parts, 0 if not at all. */
 function fit(page: string, path: string): number {

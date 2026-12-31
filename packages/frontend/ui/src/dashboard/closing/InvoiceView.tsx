@@ -58,7 +58,7 @@ export const InvoiceView = ({ invoice }: { invoice: Invoice }) => {
     <article className="flex flex-col gap-5 text-sm text-gray-900">
       <header>
         <h2 className="break-words text-xl font-bold">
-          {t(invoiceName(invoice))}
+          {invoiceName(invoice, t)}
         </h2>
         <p className="mt-1 break-words text-gray-600">
           {[
@@ -99,7 +99,7 @@ export const InvoiceView = ({ invoice }: { invoice: Invoice }) => {
                   <span className="block text-gray-600">{line.detail}</span>
                 )}
                 <span className="block text-gray-600">
-                  {t(lineWords(line))}
+                  {lineWords(line, t)}
                 </span>
               </span>
               <span className="font-medium">

@@ -417,7 +417,7 @@ class Search {
           InvoiceInterface[]
         >() as any,
       (invoice: any) => ({
-        title: say(invoiceName(invoice)),
+        title: invoiceName(invoice, say),
         page: "abschluss",
         at: invoice.updatedAt,
       })

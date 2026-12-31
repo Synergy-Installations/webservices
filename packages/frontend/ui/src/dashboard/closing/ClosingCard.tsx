@@ -5,6 +5,7 @@ import {
   useChangeClosingMutation,
 } from "@com.synergy/frontend-backend-dashboard/api/closing";
 import { CLOSING_LIMITS } from "@com.synergy/frontend-backend-dashboard/closing/closing";
+import { eachOf } from "@com.synergy/frontend-backend-dashboard/language/translate";
 import {
   formatDay,
   todayInVienna,
@@ -88,7 +89,7 @@ export const ClosingCard = ({
             <span className="min-w-0 flex-1 text-gray-900">
               <span className="font-medium">{t(check.label)}</span>
               <span className="block text-sm text-gray-600">
-                {t(check.text)}
+                {eachOf(check.text, t)}
               </span>
             </span>
             {!check.isDone && (
@@ -117,7 +118,15 @@ export const ClosingCard = ({
           {last.missing.length > 0 && (
             <span className="block">
               {t(
-                `Offen war: ${last.missing.map((words) => t(words)).join("; ")}`
+                `Offen war: ${last.missing
+                  .map((words) =>
+                    // „Zusatzleistungen: 2 ohne Preis, 1 noch nicht geprüft“
+                    words
+                      .split(": ")
+                      .map((part) => eachOf(part, t))
+                      .join(": ")
+                  )
+                  .join("; ")}`
               )}
             </span>
           )}

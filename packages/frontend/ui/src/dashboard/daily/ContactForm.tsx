@@ -244,7 +244,7 @@ export const ContactForm = ({
               [
                 ["name", t("Name"), "text"],
                 ["role", t("Aufgabe"), "text"],
-                ["email", "E-Mail", "email"],
+                ["email", t("E-Mail"), "email"],
                 ["phone", t("Telefon"), "tel"],
               ] as const
             ).map(([key, label, type]) => (

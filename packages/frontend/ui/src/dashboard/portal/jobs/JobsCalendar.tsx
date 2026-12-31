@@ -43,7 +43,7 @@ const Week = ({
       <div className="grid grid-cols-7 text-xs text-gray-600" aria-hidden>
         {WEEKDAYS.map((name, index) => (
           <span key={name}>
-            {name} {Number(nextDay(from, index).slice(8))}.
+            {t(name)} {Number(nextDay(from, index).slice(8))}.
           </span>
         ))}
       </div>

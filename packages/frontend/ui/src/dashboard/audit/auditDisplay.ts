@@ -297,7 +297,8 @@ export function describeEntry(
   refs: AuditRefs,
   t: Translate = asWritten
 ) {
-  const entity = t(ENTITY_LABELS[entry.entityType]) ?? entry.entityType;
+  const entity =
+    t(ENTITY_LABELS[entry.entityType], "Eintrag") ?? entry.entityType;
   const verb = t(ACTION_VERBS[entry.action] ?? "geändert");
   if (entry.entityType === "user") {
     return `${entity} ${personName(entry.entityId, refs, t)} ${verb}`;

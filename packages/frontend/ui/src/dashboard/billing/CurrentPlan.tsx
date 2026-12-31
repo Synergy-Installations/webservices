@@ -139,9 +139,11 @@ export const CurrentPlan = ({ page }: { page: SubscriptionPage }) => {
             rows={[
               {
                 label: t("Preis"),
-                value: subscription.netCents
-                  ? `${priceText(subscription.netCents, subscription.interval)} ohne Umsatzsteuer`
-                  : "Kostenlos",
+                value: t(
+                  subscription.netCents
+                    ? `${priceText(subscription.netCents, subscription.interval)} ohne Umsatzsteuer`
+                    : "Kostenlos"
+                ),
               },
               ...(subscription.persons
                 ? [
@@ -155,12 +157,12 @@ export const CurrentPlan = ({ page }: { page: SubscriptionPage }) => {
                 ? [
                     {
                       label: t(`Gutschein ${discount.code}`),
-                      value: discount.text,
+                      value: t(discount.text),
                     },
                   ]
                 : []),
               ...(payingText(page)
-                ? [{ label: t("Bezahlt mit"), value: payingText(page) }]
+                ? [{ label: t("Bezahlt mit"), value: t(payingText(page)) }]
                 : []),
             ]}
           />

@@ -99,7 +99,7 @@ export const MenuEditor = () => {
 
   const choices = [
     { key: EVERYONE, name: t("Alle") },
-    ...audienceChoices(roles),
+    ...audienceChoices(roles, t),
   ] as { key: ListAudience; name: string }[];
   const roleName = choices.find(({ key }) => key === role)?.name ?? "";
 

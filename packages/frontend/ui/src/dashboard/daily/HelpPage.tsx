@@ -70,7 +70,7 @@ const Topics = ({ canAsk }: { canAsk: boolean }) => {
   const [query, setQuery] = useState("");
   const all = helpTopics(viewer, isOn);
   const found = query.trim()
-    ? all.filter((topic) => textMatches(query, textOf(topic, isOn)))
+    ? all.filter((topic) => textMatches(query, textOf(topic, isOn, t)))
     : all;
   return (
     <div className="flex flex-col gap-4">

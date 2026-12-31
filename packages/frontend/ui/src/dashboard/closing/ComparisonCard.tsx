@@ -95,7 +95,7 @@ const DecisionForm = ({
     <div className="mt-2 space-y-3">
       <Choice
         label={t(`Wie soll „${row.name}“ in die Rechnung?`)}
-        options={choiceLabels(row)}
+        options={t.all(choiceLabels(row))}
         value={choice}
         onChange={setChoice}
       />

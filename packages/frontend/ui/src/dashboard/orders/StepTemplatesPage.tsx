@@ -74,7 +74,7 @@ const TemplateCard = ({
                   question: t(
                     `Neue Anfragen bekommen dann „${template.name}“. Bestehende bleiben, wie sie sind.`
                   ),
-                  yes: "Ja, verwenden",
+                  yes: t("Ja, verwenden"),
                 }
               : isOwn
                 ? {

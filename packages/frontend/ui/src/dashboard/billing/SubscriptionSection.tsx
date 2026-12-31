@@ -178,13 +178,13 @@ const InvoiceData = ({ page }: { page: SubscriptionPage }) => {
               label: t("Adresse"),
               value: `${data.company}\n${data.street}\n${data.postalCode} ${data.city}`,
             },
-            { label: "E-Mail", value: data.email },
-            ...(data.uid ? [{ label: "UID-Nummer", value: data.uid }] : []),
+            { label: t("E-Mail"), value: data.email },
+            ...(data.uid ? [{ label: t("UID-Nummer"), value: data.uid }] : []),
             {
               label: t("Umsatzsteuer"),
               value: tax.percent
                 ? `${String(tax.percent).replace(".", ",")} %`
-                : tax.note,
+                : t(tax.note),
             },
           ]}
         />

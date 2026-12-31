@@ -129,11 +129,11 @@ export const AfterPart = ({
           <div className="mt-2 flex flex-col gap-4">
             <TextField
               label={t("Betreff")}
-              placeholder={t(
+              placeholder={
                 language === "en"
                   ? "Your request to {company}"
                   : "Ihre Anfrage bei {company}"
-              )}
+              }
               help={t("{company} wird zum Namen Ihrer Firma.")}
               value={mail.subject}
               maxLength={FORM_LIMITS.title}

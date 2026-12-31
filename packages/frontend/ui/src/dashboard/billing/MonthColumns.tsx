@@ -96,7 +96,7 @@ export const MonthColumns = ({
               <tr>
                 {[
                   t("Monat"),
-                  "Bezahlt, netto",
+                  t("Bezahlt, netto"),
                   t("Firmen"),
                   t("Neu"),
                   t("Beendet"),

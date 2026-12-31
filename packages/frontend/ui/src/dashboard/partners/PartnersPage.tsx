@@ -44,7 +44,7 @@ export const PartnersPage = () => {
         <div className="mb-4">
           <Choice
             label={t("Bereich")}
-            options={LABELS}
+            options={t.all(LABELS)}
             value={open}
             onChange={show}
           />

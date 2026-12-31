@@ -222,7 +222,7 @@ export const OfferForm = ({
         <p className="mb-1">{t("Was dürfen die Leute der Firma?")}</p>
         <Choice
           label={t("Was dürfen die Leute der Firma?")}
-          options={LEVELS}
+          options={t.all(LEVELS)}
           value={level}
           onChange={setLevel}
         />

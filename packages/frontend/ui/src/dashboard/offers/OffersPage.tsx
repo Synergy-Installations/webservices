@@ -85,7 +85,7 @@ const OffersList = () => {
   const labels = Object.fromEntries(
     (Object.keys(FILTERS) as Filter[]).map((key) => [
       key,
-      `${FILTERS[key]} (${offers.filter(isShown[key]).length})`,
+      `${t(FILTERS[key])} (${offers.filter(isShown[key]).length})`,
     ])
   ) as Record<Filter, string>;
   return (

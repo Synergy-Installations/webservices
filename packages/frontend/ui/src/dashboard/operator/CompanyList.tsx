@@ -141,7 +141,7 @@ const CompanyRow = ({ company }: { company: ListedCompany }) => {
         </span>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-5">
-        {numbersOf(company, new Date()).map(({ label, value }) => (
+        {numbersOf(company, new Date(), t).map(({ label, value }) => (
           <div key={label} className="min-w-0">
             <dt className="text-gray-600">{t(label)}</dt>
             <dd className="break-words text-gray-900">{value}</dd>

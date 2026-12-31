@@ -23,7 +23,7 @@ import {
   gatewayItems,
   offeredPlans,
 } from "./planStore";
-import { type BillingInterval, INTERVALS, priceFrom } from "./plans";
+import { type BillingInterval, priceFrom } from "./plans";
 import {
   addDays,
   isLocked,
@@ -425,8 +425,12 @@ export const periodText = (
   planName: string,
   interval: BillingInterval,
   start: Date
-): string =>
-  `Paket ${planName}, ein ${INTERVALS[interval].next} ab ${formatDay(todayInVienna(start))}`;
+): string => {
+  const day = formatDay(todayInVienna(start));
+  return interval === "year"
+    ? `Paket ${planName}, ein Jahr ab ${day}`
+    : `Paket ${planName}, ein Monat ab ${day}`;
+};
 
 /**
  * An amount the operator writes an invoice about; the one that is there

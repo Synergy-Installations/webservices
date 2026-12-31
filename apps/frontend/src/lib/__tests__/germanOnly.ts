@@ -60,6 +60,7 @@ export const STANDARD_TEXTS = TEXT_KEYS.flatMap((key) => [
 
 /** Below packages/frontend/ui/src/dashboard. */
 export const GERMAN_PAGES: Record<string, string> = {
+  "../shared/montage/MontageSlotCalendar.tsx": "has both languages itself",
   "billing/PricingPage.tsx": WEBSITE,
   "billing/SubscriptionSection.tsx: bezahlt": CODE,
   "daily/help/topics.ts#HELP_TOPICS.key": CODE,

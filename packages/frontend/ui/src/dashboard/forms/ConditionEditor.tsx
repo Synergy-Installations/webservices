@@ -170,9 +170,7 @@ const Test = ({
 const newTest = (questions: readonly FormQuestion[]): AnswerTest | null => {
   // Usually it depends on the question right before.
   const question = questions.filter(({ kind }) => canBeAsked(kind)).at(-1);
-  return question
-    ? { ...firstTest(question), question: question.key }
-    : null;
+  return question ? { ...firstTest(question), question: question.key } : null;
 };
 
 const Group = ({
@@ -189,8 +187,7 @@ const Group = ({
 }) => {
   const put = (of: FormCondition[]) =>
     onChange(of.length ? { ...group, of } : null);
-  const add = (part: FormCondition | null) =>
-    part && put([...group.of, part]);
+  const add = (part: FormCondition | null) => part && put([...group.of, part]);
   return (
     <div
       role="group"
@@ -292,9 +289,7 @@ export const ConditionEditor = ({
       depth={1}
       questions={questions}
       onChange={(group) =>
-        onChange(
-          group?.of.length === 1 ? group.of[0] : group
-        )
+        onChange(group?.of.length === 1 ? group.of[0] : group)
       }
     />
   );

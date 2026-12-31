@@ -207,10 +207,7 @@ export const FormRunner = ({
       return;
     }
     try {
-      const result = await server.send(
-        answers,
-        extraNote.current?.value ?? ""
-      );
+      const result = await server.send(answers, extraNote.current?.value ?? "");
       if ("error" in result) {
         setPhase({ at: "questions" });
         if (Object.keys(result.fields).length) showErrors(result.fields);
@@ -296,7 +293,11 @@ export const FormRunner = ({
           <p className="mt-3 text-gray-700">{words("redirecting")}</p>
         )}
         {isHttpsAddress(after.url) && (
-          <a href={after.url} target="_top" className={clsx(mainButton, "mt-5")}>
+          <a
+            href={after.url}
+            target="_top"
+            className={clsx(mainButton, "mt-5")}
+          >
             {words("thanksButton")}
           </a>
         )}
@@ -377,10 +378,7 @@ export const FormRunner = ({
             <p
               id={`${id}-problem`}
               role="alert"
-              className={clsx(
-                "font-medium text-red-700",
-                problem && "mt-6"
-              )}
+              className={clsx("font-medium text-red-700", problem && "mt-6")}
             >
               {problem}
             </p>

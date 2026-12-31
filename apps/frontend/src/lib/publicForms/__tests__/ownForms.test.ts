@@ -216,15 +216,12 @@ async function visit() {
   const page = await openPage();
   expect(page).not.toBeNull();
   const { version } = visits.readVisit(page!.visit)!;
-  const token = visits.startVisit(
-    { id: formId, version },
-    Date.now() - 60_000
-  );
+  const token = visits.startVisit({ id: formId, version }, Date.now() - 60_000);
   const questions = page!.definition.pages.flatMap(
     ({ questions: list }) => list
   );
   const answers = Object.fromEntries(
-    questions.flatMap(({ key, kind, options }) => {
+    questions.flatMap(({ key, kind, options }): [string, unknown][] => {
       switch (kind) {
         case "contact":
           return [
@@ -371,9 +368,9 @@ describe("sending", () => {
   it("needs a visit of ours, some seconds, and our own page", async () => {
     const { visit: token, answers } = await visit();
     expect((await post("submit", { answers })).status).toBe(400);
-    expect(
-      (await post("submit", { visit: `${token}x`, answers })).status
-    ).toBe(400);
+    expect((await post("submit", { visit: `${token}x`, answers })).status).toBe(
+      400
+    );
     expect(
       (
         await post(
@@ -394,7 +391,10 @@ describe("sending", () => {
 
   it("says what is missing", async () => {
     const { visit: token } = await visit();
-    const { status, body } = await post("submit", { visit: token, answers: {} });
+    const { status, body } = await post("submit", {
+      visit: token,
+      answers: {},
+    });
     expect(status).toBe(400);
     expect(Object.keys(body.fields).length).toBeGreaterThan(1);
   });
@@ -425,9 +425,9 @@ describe("sending", () => {
     expect(stored()[0]).toMatchObject({ questionnaire: { version: 1 } });
     const later = await visit();
     await inHolz(() => store.retireForm(formId, true));
-    expect(
-      (await post("submit", { visit: later.visit, answers })).status
-    ).toBe(404);
+    expect((await post("submit", { visit: later.visit, answers })).status).toBe(
+      404
+    );
   });
 });
 

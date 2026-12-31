@@ -64,8 +64,7 @@ const KindFields = ({
               change({
                 kind: kind as QuestionKind,
                 several:
-                  kind === "multiple" ||
-                  (kind === "cards" && question.several),
+                  kind === "multiple" || (kind === "cards" && question.several),
               })
             }
           />

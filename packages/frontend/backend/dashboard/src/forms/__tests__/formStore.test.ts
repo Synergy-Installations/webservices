@@ -14,6 +14,7 @@ import {
   createForm,
   deleteForm,
   findOnlineForm,
+  listFormQuestions,
   loadDays,
   publishForm,
   retireForm,
@@ -93,6 +94,26 @@ describe("own questionnaires", () => {
       expect(await countForms()).toBe(0);
       const other = String((await create("Zweiter"))._id);
       expect(await deleteForm(other)).toBe(true);
+    }));
+});
+
+describe("questions for conditions elsewhere", () => {
+  it("are what visitors are asked, else the draft; not of a retired one", () =>
+    here(async () => {
+      const id = String((await create())._id);
+      const [draft] = await listFormQuestions();
+      expect(draft).toMatchObject({ id, name: "Kontakt" });
+      expect(draft.questions.length).toBeGreaterThan(0);
+
+      await publishForm(id, 1, "a");
+      await saveForm(id, 1, { draft: { ...definition, pages: [] } });
+      expect((await listFormQuestions())[0].questions).toEqual(draft.questions);
+
+      await runAsCompany(OTHER, async () => {
+        expect(await listFormQuestions()).toEqual([]);
+      });
+      await retireForm(id, true);
+      expect(await listFormQuestions()).toEqual([]);
     }));
 });
 

@@ -28,7 +28,8 @@ const CUSTOMER = {
     invitation:
       "The button lets you create a free account. There you can see how your request is going and write to us.",
     button: "Follow your request",
-    account: "You already have an account with this email address? Sign in here:",
+    account:
+      "You already have an account with this email address? Sign in here:",
     footer:
       "You did not send a request? Then somebody entered your address by mistake and you can delete this email.",
   },

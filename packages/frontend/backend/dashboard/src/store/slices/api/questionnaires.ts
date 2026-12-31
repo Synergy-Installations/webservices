@@ -2,6 +2,7 @@ import type { QuestionnaireDefinition } from "../../../forms/definition";
 import type {
   FormCompany,
   FormDetails,
+  FormQuestions,
   FormsContext,
   FormView,
 } from "../../../forms/formView";
@@ -157,6 +158,11 @@ export const questionnairesApi = api.injectEndpoints({
       }),
       keepUnusedDataFor: 30,
     }),
+    /** Of all questionnaires, for the conditions in the Vorlagen. */
+    getFormQuestions: build.query<Answer<FormQuestions[]>, void>({
+      query: () => ({ url: "dashboard/questionnaires/questions" }),
+      providesTags: ["Questionnaires"],
+    }),
     /** The questions an Anfrage was made with. */
     getSubmitQuestionnaire: build.query<
       Answer<QuestionnaireDefinition>,
@@ -179,5 +185,6 @@ export const {
   useRetireQuestionnaireMutation,
   useDeleteQuestionnaireMutation,
   useGetQuestionnaireNumbersQuery,
+  useGetFormQuestionsQuery,
   useGetSubmitQuestionnaireQuery,
 } = questionnairesApi;

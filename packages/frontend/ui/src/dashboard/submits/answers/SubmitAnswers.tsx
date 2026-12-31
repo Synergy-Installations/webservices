@@ -25,6 +25,7 @@ import { manualDetailRows, manualOriginText } from "../manualSubmitDisplay";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { AnswersForm } from "./AnswersForm";
 import { ManualEntryForm } from "./ManualEntryForm";
+import { OwnAnswersForm } from "./OwnAnswersForm";
 import { ConfiguratorCard } from "./configuratorViews";
 import { AnswerFile, answerFiles, answerSections } from "./readAnswers";
 
@@ -111,6 +112,15 @@ export const SubmitAnswers = ({
     !mayEditManual &&
     !configurators.length;
 
+  const editing = {
+    submitId: id,
+    onClose: () => setIsEditing(false),
+    onSaved: () => {
+      setIsEditing(false);
+      setSaved("Gespeichert.");
+    },
+  };
+
   const editButton = mayEdit && !isEditing && !isEditingManual && (
     <button
       type="button"
@@ -158,15 +168,12 @@ export const SubmitAnswers = ({
             <div className="h-40 rounded-xl bg-gray-200" />
           </div>
         ) : !submit ? null : isEditing ? (
-          <AnswersForm
-            submitId={id}
-            data={submit.data}
-            onClose={() => setIsEditing(false)}
-            onSaved={() => {
-              setIsEditing(false);
-              setSaved("Gespeichert.");
-            }}
-          />
+          // An own questionnaire has its own questions, not the website's.
+          source === "questionnaire" ? (
+            <OwnAnswersForm submit={submit} {...editing} />
+          ) : (
+            <AnswersForm data={submit.data} {...editing} />
+          )
         ) : isEmpty && !ownFields.length ? (
           <div className="rounded-xl border border-gray-200 bg-white">
             <EmptyState

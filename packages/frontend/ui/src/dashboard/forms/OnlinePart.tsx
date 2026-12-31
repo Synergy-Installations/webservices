@@ -41,35 +41,35 @@ export const ProblemList = ({
 }) => (
   <ul className="flex flex-col gap-1">
     {problems.map((problem) => (
-        <li
-          key={`${problem.page}-${problem.question}-${problem.text}`}
-          className="flex flex-wrap items-center gap-x-3 text-sm text-gray-900"
-        >
-          <span className="min-w-0 flex-1 basis-60 py-1">
-            {!problem.isBlocking && (
-              <span className="font-medium">Hinweis: </span>
-            )}
-            {problem.text}
-          </span>
-          {problem.part === "company" ? (
-            <Link
-              href={FORM_SETTINGS_HREF}
-              className={`${linkClasses} inline-flex min-h-[44px] items-center`}
-            >
-              Zu den Einstellungen
-            </Link>
-          ) : (
-            (problem.page || problem.part) && (
-              <button
-                type="button"
-                onClick={() => onOpen(problem)}
-                className={`${linkClasses} min-h-[44px]`}
-              >
-                Dorthin
-              </button>
-            )
+      <li
+        key={`${problem.page}-${problem.question}-${problem.text}`}
+        className="flex flex-wrap items-center gap-x-3 text-sm text-gray-900"
+      >
+        <span className="min-w-0 flex-1 basis-60 py-1">
+          {!problem.isBlocking && (
+            <span className="font-medium">Hinweis: </span>
           )}
-        </li>
+          {problem.text}
+        </span>
+        {problem.part === "company" ? (
+          <Link
+            href={FORM_SETTINGS_HREF}
+            className={`${linkClasses} inline-flex min-h-[44px] items-center`}
+          >
+            Zu den Einstellungen
+          </Link>
+        ) : (
+          (problem.page || problem.part) && (
+            <button
+              type="button"
+              onClick={() => onOpen(problem)}
+              className={`${linkClasses} min-h-[44px]`}
+            >
+              Dorthin
+            </button>
+          )
+        )}
+      </li>
     ))}
   </ul>
 );
@@ -84,9 +84,7 @@ const CheckCard = ({
   const isReady = !problems.some(({ isBlocking }) => isBlocking);
   return (
     <Card
-      title={
-        isReady ? "Der Fragebogen kann online gehen" : "Das fehlt noch"
-      }
+      title={isReady ? "Der Fragebogen kann online gehen" : "Das fehlt noch"}
       highlight={!isReady}
     >
       {problems.length ? (

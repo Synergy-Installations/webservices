@@ -32,8 +32,8 @@ const copy = (given: any): any => {
   // The driver stores a Map as an object, too.
   const value = given instanceof Map ? Object.fromEntries(given) : given;
   return value instanceof mongoose.Types.ObjectId ||
-  value instanceof mongoose.mongo.Binary ||
-  Buffer.isBuffer(value)
+    value instanceof mongoose.mongo.Binary ||
+    Buffer.isBuffer(value)
     ? value
     : typeof value?.toObject === "function"
       ? // A list or document that Mongoose made of an update.

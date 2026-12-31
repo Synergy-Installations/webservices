@@ -46,9 +46,7 @@ export function useUploads({
   ) => {
     const { key } = question;
     const free =
-      question.maxFiles -
-      alreadyThere -
-      (states[key]?.loading.length ?? 0);
+      question.maxFiles - alreadyThere - (states[key]?.loading.length ?? 0);
     const problems = files.flatMap((file) => {
       const problem = fileProblem(file, question.fileKinds, maxFileMb);
       return problem

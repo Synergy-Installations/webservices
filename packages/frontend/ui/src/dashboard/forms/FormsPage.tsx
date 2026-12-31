@@ -161,11 +161,7 @@ const Forms = () => {
   const [isNew, setIsNew] = useState(false);
   const answer = query.data?.data;
   const add = (
-    <ActionButton
-      variant="primary"
-      icon={Plus}
-      onClick={() => setIsNew(true)}
-    >
+    <ActionButton variant="primary" icon={Plus} onClick={() => setIsNew(true)}>
       Neuer Fragebogen
     </ActionButton>
   );

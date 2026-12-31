@@ -75,7 +75,8 @@ export function valueName(
   if (question?.kind === "date" && typeof value === "string") {
     return formatDay(value);
   }
-  const text = typeof value === "number" ? String(value).replace(".", ",") : value;
+  const text =
+    typeof value === "number" ? String(value).replace(".", ",") : value;
   return question?.unit ? `${text} ${question.unit}` : text;
 }
 

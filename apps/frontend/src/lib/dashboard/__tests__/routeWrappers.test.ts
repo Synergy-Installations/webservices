@@ -287,9 +287,9 @@ describe("pages", () => {
       }
     }
     // Pages of questionnaires: from the company in their address.
-    expect(
-      codeOf(join(APP, "lib/publicForms/ownFormPage.ts"))
-    ).toMatch(/loadFormPage = \([^)]*\)[^=]*=>\s*formPage\(company,/);
+    expect(codeOf(join(APP, "lib/publicForms/ownFormPage.ts"))).toMatch(
+      /loadFormPage = \([^)]*\)[^=]*=>\s*formPage\(company,/
+    );
   });
 
   it("no code runs on the server without a route or page", () => {

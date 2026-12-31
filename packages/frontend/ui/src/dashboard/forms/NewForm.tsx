@@ -99,11 +99,7 @@ export const NewForm = ({ onClose }: { onClose: () => void }) => {
           <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
             Anlegen
           </ActionButton>
-          <ActionButton
-            variant="quiet"
-            disabled={isLoading}
-            onClick={onClose}
-          >
+          <ActionButton variant="quiet" disabled={isLoading} onClick={onClose}>
             Abbrechen
           </ActionButton>
         </div>

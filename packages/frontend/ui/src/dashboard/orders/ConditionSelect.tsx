@@ -7,9 +7,19 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/templates/templateDefinition";
 import { FieldTest } from "../builder/rules/FieldTest";
 import { useProjectFields } from "../builder/rules/useProjectFields";
+import { AnswerCondition, useFormQuestions } from "../forms/AnswerCondition";
 import { inputClasses } from "../shared/page/classes";
 
 const OWN_FIELD = "field";
+const ANSWER = "answer";
+
+const NO_ANSWER_YET: StepCondition = {
+  from: "answer",
+  key: "",
+  op: "is",
+  value: null,
+  words: "",
+};
 
 /** When a step or a task of a Vorlage is proposed. */
 export const ConditionSelect = ({
@@ -22,6 +32,7 @@ export const ConditionSelect = ({
   onChange: (value: StepCondition | null) => void;
 }) => {
   const { fields, ...names } = useProjectFields();
+  const forms = useFormQuestions();
   const test = value && typeof value !== "string" ? value : null;
   const change = (next: ValueTest & { fieldId: string }) =>
     onChange({
@@ -37,11 +48,13 @@ export const ConditionSelect = ({
     <div className="min-w-0">
       <select
         aria-label={label}
-        value={test ? OWN_FIELD : ((value as string | null) ?? "")}
-        onChange={(event) =>
-          event.target.value === OWN_FIELD
+        value={test ? test.from : ((value as string | null) ?? "")}
+        onChange={({ target }) =>
+          target.value === OWN_FIELD
             ? change({ fieldId: "", op: "is", value: null })
-            : onChange((event.target.value || null) as TemplateCondition | null)
+            : target.value === ANSWER
+              ? onChange(NO_ANSWER_YET)
+              : onChange((target.value || null) as TemplateCondition | null)
         }
         className={inputClasses}
       >
@@ -53,11 +66,14 @@ export const ConditionSelect = ({
             </option>
           )
         )}
-        {(fields.length > 0 || test) && (
-          <option value={OWN_FIELD}>
-            {test?.from === "answer"
-              ? `wenn gilt: ${test.words}`
-              : "wenn ein eigenes Feld passt …"}
+        {(fields.length > 0 || test?.from === "field") && (
+          <option value={OWN_FIELD}>wenn ein eigenes Feld passt …</option>
+        )}
+        {(forms.length > 0 || test?.from === "answer") && (
+          <option value={ANSWER}>
+            {forms.length || !test?.words
+              ? "wenn eine Antwort im Fragebogen passt …"
+              : `wenn gilt: ${test.words}`}
           </option>
         )}
       </select>
@@ -67,6 +83,18 @@ export const ConditionSelect = ({
             fields={fields}
             test={{ fieldId: test.key, op: test.op, value: test.value }}
             onChange={change}
+          />
+        </div>
+      )}
+      {test?.from === "answer" && forms.length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm font-normal">
+          <AnswerCondition
+            forms={forms}
+            chosen={test.key}
+            test={test}
+            onChange={(key, { op, value: answer }, words) =>
+              onChange({ from: "answer", key, op, value: answer, words })
+            }
           />
         </div>
       )}

@@ -90,9 +90,7 @@ export const PageSettings = ({
                   <span className="sr-only">„Weiter zu“ entfernen</span>
                 </button>
               </div>
-              <p className="mb-1 mt-3">
-                {jump.if ? "wenn …" : "immer"}
-              </p>
+              <p className="mb-1 mt-3">{jump.if ? "wenn …" : "immer"}</p>
               <ConditionEditor
                 value={jump.if}
                 questions={questionsBefore(definition, { page: page.key })}

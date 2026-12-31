@@ -11,11 +11,10 @@ import { FormRunner, type FormRunnerProps } from "./FormRunner";
 import { formServer } from "./formServer";
 
 /** Everything the page of a questionnaire gets from the server. */
-export interface FormPageProps
-  extends Pick<
-    FormRunnerProps,
-    "definition" | "company" | "today" | "maxFileMb"
-  > {
+export interface FormPageProps extends Pick<
+  FormRunnerProps,
+  "definition" | "company" | "today" | "maxFileMb"
+> {
   /** Where its routes are. */
   api: string;
   /** Signed; says which version somebody began. See forms/visit.ts. */

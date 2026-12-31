@@ -363,6 +363,26 @@ export function buildSubmitData(
   return data;
 }
 
+/**
+ * The answers after somebody changed them. What is stored besides the
+ * questions of this questionnaire stays.
+ */
+export function editedData(
+  definition: QuestionnaireDefinition,
+  stored: unknown,
+  checked: CheckedAnswers
+): Record<string, unknown> {
+  const own = new Set(definition.pages.map(({ key }) => key));
+  return {
+    ...Object.fromEntries(
+      Object.entries(isObject(stored) ? stored : {}).filter(
+        ([key]) => !own.has(key)
+      )
+    ),
+    ...buildSubmitData(definition, checked),
+  };
+}
+
 const valuesOf = (value: unknown): unknown[] =>
   value instanceof Map
     ? Array.from(value.values())
@@ -420,7 +440,9 @@ export function answerRows(data: StoredAnswers): [string, string][] {
       );
       const value =
         lists
-          .map((entry) => (isObject(entry) ? textOf(entry.name) : textOf(entry)))
+          .map((entry) =>
+            isObject(entry) ? textOf(entry.name) : textOf(entry)
+          )
           .filter(Boolean)
           .join(", ") || textOf(selected.inputValue);
       return value ? [[form.title, value]] : [];

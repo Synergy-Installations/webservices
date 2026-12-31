@@ -57,6 +57,20 @@ export function submitSourceOf(submit: unknown): SubmitSource {
   return record.manual ? "manual" : "funnel";
 }
 
+/** For the office; an own questionnaire by its name. */
+export function submitSourceLabel(submit: unknown): string {
+  const source = submitSourceOf(submit);
+  const { questionnaire } = (submit ?? {}) as {
+    questionnaire?: { name?: unknown } | null;
+  };
+  return (
+    (source === "questionnaire" &&
+      typeof questionnaire?.name === "string" &&
+      questionnaire.name.trim()) ||
+    SUBMIT_SOURCE_LABELS[source]
+  );
+}
+
 /** What each configurator stores. */
 export interface ConfiguratorPayloads extends Record<
   `adviser-${AdviserProduct}`,

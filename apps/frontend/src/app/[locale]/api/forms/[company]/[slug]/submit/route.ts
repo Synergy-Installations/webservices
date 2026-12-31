@@ -137,13 +137,9 @@ const isStored = async (form: OnlineForm, visit: string): Promise<boolean> =>
 
 /** Whoever left the company in the meantime does not take part any more. */
 async function participantsOf(form: OnlineForm): Promise<DefaultMemberUser[]> {
-  const found = await Promise.all(
-    form.definition.participants.map(findPerson)
-  );
+  const found = await Promise.all(form.definition.participants.map(findPerson));
   return found.flatMap((entry) =>
-    entry
-      ? [{ userUid: entry.person._id, userAuthId: entry.userAuthId }]
-      : []
+    entry ? [{ userUid: entry.person._id, userAuthId: entry.userAuthId }] : []
   );
 }
 

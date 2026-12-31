@@ -11,8 +11,12 @@ import QuestionnaireVersion, {
   type QuestionnaireVersionInterface,
 } from "../db/models/questionnaireVersion";
 import { isDocumentId, todayInVienna } from "../platform/inputs";
-import { type QuestionnaireDefinition, readDefinition } from "./definition";
-import type { FormView } from "./formView";
+import {
+  type QuestionnaireDefinition,
+  questionsOf,
+  readDefinition,
+} from "./definition";
+import type { FormQuestions, FormView } from "./formView";
 import { freeSlug } from "./formView";
 import type { CountReport } from "./statistics";
 
@@ -41,6 +45,25 @@ export async function listForms(): Promise<FormView[]> {
     .sort({ updatedAt: -1 })
     .lean<QuestionnaireInterface[]>();
   return docs.map(toView);
+}
+
+/** What visitors are asked today; as long as it is not online, the draft. */
+export async function listFormQuestions(): Promise<FormQuestions[]> {
+  const docs = await QuestionnaireModel.find({ isRetired: { $ne: true } })
+    .sort({ name: 1 })
+    .lean<QuestionnaireInterface[]>();
+  return Promise.all(
+    docs.map(async (doc) => {
+      const id = String(doc._id);
+      const online =
+        doc.publishedVersion && (await loadVersion(id, doc.publishedVersion));
+      return {
+        id,
+        name: doc.name,
+        questions: questionsOf(online || readDefinition(doc.draft)),
+      };
+    })
+  );
 }
 
 export const findForm = async (

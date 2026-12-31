@@ -4,7 +4,10 @@ import type { FormFile } from "@com.synergy/frontend-backend-dashboard/forms/fil
 import type { AnswerErrors } from "@com.synergy/frontend-backend-dashboard/forms/answers";
 import type { CountReport } from "@com.synergy/frontend-backend-dashboard/forms/statistics";
 import type { CalendarSlot } from "../shared/montage/MontageSlotCalendar";
-import { putFileWithGrant, type UploadGrant } from "../shared/upload/tokenUpload";
+import {
+  putFileWithGrant,
+  type UploadGrant,
+} from "../shared/upload/tokenUpload";
 
 export type SendResult =
   | { montage: "booked" | "taken" | null }

@@ -140,7 +140,10 @@ export function contactOfficeMail(
       "Ausgewählte Services",
       escapeHtml(formData.servicesSelection?.join(", ")),
     ],
-    ["Unterlagen", fileList(formData.fileUpload ?? [], brand?.dashboard ?? DASHBOARD)],
+    [
+      "Unterlagen",
+      fileList(formData.fileUpload ?? [], brand?.dashboard ?? DASHBOARD),
+    ],
     ["Projektdetails", withLineBreaks(message ?? "")],
   ];
   return {

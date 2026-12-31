@@ -26,7 +26,10 @@ export const NumbersPart = ({ id }: { id: string }) => {
     { refetchOnMountOrArgChange: true }
   );
   const numbers = query.currentData?.data;
-  const most = Math.max(1, ...(numbers?.stopped.map((page) => page.shown) ?? []));
+  const most = Math.max(
+    1,
+    ...(numbers?.stopped.map((page) => page.shown) ?? [])
+  );
   return (
     <Card title="Zahlen">
       <ChoiceBar

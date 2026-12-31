@@ -65,7 +65,7 @@ export async function shownCompany() {
   return {
     name,
     color,
-    logo: logo ? logoPath(currentCompanyId(), logo) : "",
+    logo: logoPath(currentCompanyId(), logo) ?? "",
   };
 }
 

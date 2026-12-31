@@ -25,7 +25,9 @@ const VALID_MS = 7 * 24 * 60 * 60 * 1000;
 const secretOf = (): string => process.env.UPLOAD_TOKEN_SECRET?.trim() ?? "";
 
 const signatureOf = (payload: string, secret: string): Buffer =>
-  createHmac("sha256", secret).update(`questionnaire-visit:${payload}`).digest();
+  createHmac("sha256", secret)
+    .update(`questionnaire-visit:${payload}`)
+    .digest();
 
 export function startVisit(
   form: { id: string; version: number },

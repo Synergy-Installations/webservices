@@ -32,8 +32,10 @@ async function handlePost(req: NextRequest, { params }: Params) {
   const name = readText(body.filename).slice(0, 200);
   const size = typeof body.size === "number" ? Math.round(body.size) : 0;
   const type = readText(body.contentType);
-  const question = findQuestion(form.definition, readText(body.question))
-    ?.question;
+  const question = findQuestion(
+    form.definition,
+    readText(body.question)
+  )?.question;
   if (question?.kind !== "files" || !name) return refuseForm("Not valid");
   const problem = fileProblem(
     { name, size, type },

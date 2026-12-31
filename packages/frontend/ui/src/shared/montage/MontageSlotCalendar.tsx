@@ -176,11 +176,7 @@ export function MontageSlotCalendar({
                 disabled={!slot}
                 onClick={() => slot && onPick(slot)}
                 title={
-                  inRange
-                    ? isStart
-                      ? texts.start
-                      : texts.part
-                    : undefined
+                  inRange ? (isStart ? texts.start : texts.part) : undefined
                 }
                 className={`aspect-square rounded text-sm transition-colors ${
                   isStart

@@ -39,8 +39,8 @@ export const FormSettings = () => {
       {isOn("questionnaireEmbed") && (
         <Card title="Ihre Websites">
           <p className="mb-3 max-w-prose text-sm text-gray-600">
-            Nur auf diesen Websites können Fragebögen eingebettet werden. Welcher
-            Fragebogen wo steht, wählen Sie beim Fragebogen selbst.
+            Nur auf diesen Websites können Fragebögen eingebettet werden.
+            Welcher Fragebogen wo steht, wählen Sie beim Fragebogen selbst.
           </p>
           <ul className="flex flex-col gap-3">
             {websites.map((website, index) => (

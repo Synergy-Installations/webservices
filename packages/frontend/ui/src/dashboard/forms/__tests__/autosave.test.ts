@@ -1,9 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  createAutosave,
-  type SaveProblem,
-  type SaveState,
-} from "../autosave";
+import { createAutosave, type SaveProblem, type SaveState } from "../autosave";
 
 beforeEach(() => {
   vi.useFakeTimers();

@@ -1,6 +1,12 @@
 "use client";
 
-import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, Plus } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  Plus,
+} from "lucide-react";
 import { useEffect, useRef } from "react";
 import { valueName } from "@com.synergy/frontend-backend-dashboard/forms/conditionChoices";
 import {
@@ -280,7 +286,9 @@ export const QuestionsPart = ({
             <li
               key={page.key}
               className={`rounded-xl border bg-white shadow-sm ${
-                place.page === page.key ? "border-cyan-700/50" : "border-gray-200"
+                place.page === page.key
+                  ? "border-cyan-700/50"
+                  : "border-gray-200"
               }`}
             >
               <div className="flex flex-wrap items-center gap-x-1 p-2 sm:px-3">

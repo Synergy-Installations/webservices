@@ -1,7 +1,7 @@
 /** What the dashboard knows about a questionnaire, and its address. Pure. */
 import { suggestSlug } from "../companies/addressRules";
 import { readText } from "../platform/inputs";
-import type { QuestionnaireDefinition } from "./definition";
+import type { FormQuestion, QuestionnaireDefinition } from "./definition";
 
 export interface FormView {
   id: string;
@@ -20,6 +20,13 @@ export interface FormView {
 export interface FormDetails extends FormView {
   draft: QuestionnaireDefinition;
   draftVersion: number;
+}
+
+/** The questions of a questionnaire, for conditions outside of it. */
+export interface FormQuestions {
+  id: string;
+  name: string;
+  questions: FormQuestion[];
 }
 
 /** What is shown of the company in its questionnaires. */

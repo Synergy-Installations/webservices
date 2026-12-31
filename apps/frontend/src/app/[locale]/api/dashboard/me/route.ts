@@ -44,6 +44,7 @@ async function handleGet(req: NextRequest) {
     guestCompanies(ctx),
     projectsElsewhere(ctx, req),
   ]);
+  const company = await findCompanyDetails(ctx.company.id);
   // Under a domain that is not ours nothing of other companies.
   const companies = isConfined()
     ? everywhere.filter(({ id }) => id === ctx.company.id)
@@ -55,8 +56,9 @@ async function handleGet(req: NextRequest) {
       look,
       ...(person.language ? { language: person.language } : {}),
       ...(ctx.support ? { support: ctx.support } : {}),
-      ...((await findCompanyDetails(ctx.company.id))?.awaitsRelease
-        ? { awaitsRelease: true }
+      ...(company?.awaitsRelease ? { awaitsRelease: true } : {}),
+      ...(ctx.isAdmin && company?.deleteFrom
+        ? { deleteFrom: company.deleteFrom }
         : {}),
       ...((await needsPlan(ctx)) ? { needsPlan: true } : {}),
       ...((await hasToAccept(ctx)) ? { hasToAccept: true } : {}),

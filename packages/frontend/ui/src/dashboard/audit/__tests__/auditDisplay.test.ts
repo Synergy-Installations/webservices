@@ -45,7 +45,7 @@ describe("personName", () => {
   it("prefers the name, then the e-mail address, then a short id", () => {
     expect(personName(USER, refs)).toBe("Maria Muster");
     expect(personName("mailOnly", refs)).toBe("nur@mail.at");
-    expect(personName(UNKNOWN, refs)).toBe("Unbekannt (…f60719)");
+    expect(personName(UNKNOWN, refs)).toBe("Gelöschtes Konto (…f60719)");
     expect(personName("auth:user_old", refs)).toBe("Konto user_old");
     expect(personName(null, refs)).toBe("Unbekannt");
   });

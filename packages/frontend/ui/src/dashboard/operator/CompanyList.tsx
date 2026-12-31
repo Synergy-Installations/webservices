@@ -6,21 +6,17 @@ import {
   type ListedCompany,
   useGetCompaniesQuery,
 } from "@com.synergy/frontend-backend-dashboard/api/companies";
-import {
-  slugHost,
-  STATE_NAMES,
-} from "@com.synergy/frontend-backend-dashboard/companies/addressRules";
+import { slugHost } from "@com.synergy/frontend-backend-dashboard/companies/addressRules";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { ActionButton, Hint, QueryState, TextField } from "../offers/fields";
 import { focusRing } from "../shared/page/classes";
 import { EmptyState } from "../shared/page/EmptyState";
-import { StatusBadge } from "../shared/page/StatusBadge";
 import {
   findCompanies,
   KIND_NAMES,
   numbersOf,
-  STATE_TONES,
 } from "./companies/companyDisplay";
+import { CompanyBadge } from "./companies/CompanyBadge";
 import { NewCompanyForm } from "./companies/NewCompanyForm";
 
 /** „Firmen“ of the operator: all companies with counts, never contents. */
@@ -126,15 +122,7 @@ const CompanyRow = ({ company }: { company: ListedCompany }) => {
           </p>
         </div>
         <span className="flex shrink-0 items-center gap-3">
-          <StatusBadge
-            tone={
-              company.awaitsRelease ? "warning" : STATE_TONES[company.state]
-            }
-          >
-            {company.awaitsRelease
-              ? "Wartet auf Freigabe"
-              : STATE_NAMES[company.state]}
-          </StatusBadge>
+          <CompanyBadge company={company} />
           {!isOperator && (
             <ChevronRight
               className="h-5 w-5 text-gray-400"

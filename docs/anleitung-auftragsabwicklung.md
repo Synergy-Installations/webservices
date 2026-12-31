@@ -140,6 +140,10 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 
 **Alle Daten mitnehmen:** Einschalten bei „Funktionen“ → „Daten mitnehmen“. Dann gibt es unter „Einstellungen“ → „Daten“ den Knopf „Daten zusammenstellen“, bei dir und bei jeder anderen Firma. Du bekommst eine E-Mail, wenn alles bereit ist, und holst die Pakete auf derselben Seite. Es sind Tabellen für Excel und alle Dateien der Projekte.
 
+**Eine Firma schließt:** Mit „Firma schließen“ (bei „Funktionen“) kann eine Firma beantragen, dass ihre Daten gelöscht werden. Du bekommst eine E-Mail. 30 Tage lang kann sie es zurücknehmen. Danach öffnest du „Betreiber“ → „Firmen“ → die Firma. Ganz unten bei „Firma löschen“ siehst du, was gelöscht wird und was bleibt. Zum Löschen tippst du den Namen der Firma ein. Von selbst wird nie etwas gelöscht. Rechnungen bleiben sieben Jahre.
+
+**Sein Konto löschen:** Mit „Eigenes Konto löschen“ kann das jede Person selbst, bei ihren persönlichen Einstellungen. Nachrichten und Fotos bleiben im Projekt. Dort steht dann „Gelöschtes Konto“.
+
 **Eine Subfirma beauftragen:** Einschalten bei „Funktionen“ → „Subfirmen beauftragen“. Dann im Projekt auf „Personen“ → „Andere Firmen“ → „Subfirma einladen“. Du schreibst dazu, was zu tun ist, wann, und wenn ihr einen Betrag vereinbart habt, auch den. Die Firma nimmt an und teilt ihre Leute selbst ein. Sie sieht nur dieses Projekt und nie deine Preise. Mit „Beenden“ ist sie sofort draußen.
 
 **Rechnungen von Subfirmen:** Mit „Abrechnung mit Subfirmen“ schickt die Subfirma ihre Rechnung im Dashboard. Du findest sie unter „Verwaltung“ → „Eingangsrechnungen“: ansehen, bei Fragen „Rückfrage stellen“, sonst „Freigeben“. Nach dem Überweisen trägst du den Tag bei „Als bezahlt eintragen“ ein. Überwiesen wird im Dashboard nichts.

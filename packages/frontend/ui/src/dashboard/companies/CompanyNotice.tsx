@@ -9,6 +9,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { useIsApp } from "../billing/inApp";
+import { dayText } from "../billing/texts";
 import { buttonClasses } from "../shared/page/classes";
 
 /** Is the tab in a company the person no longer belongs to? */
@@ -94,12 +95,32 @@ const LegalNotice = () => (
   </p>
 );
 
+/** The admins asked for the company to be closed; one of them can stop it. */
+const ClosingNotice = ({ deleteFrom }: { deleteFrom: string }) => (
+  <p
+    role="status"
+    className="fixed inset-x-0 bottom-0 z-40 border-t border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900"
+  >
+    Ihre Firma wird geschlossen. Ab {dayText(deleteFrom)} werden die Daten
+    gelöscht.{" "}
+    <Link
+      href="/dashboard/einstellungen/daten"
+      className="font-semibold underline"
+    >
+      Ansehen oder zurücknehmen
+    </Link>
+  </p>
+);
+
 /** Says on every page that the company is read-only or closed. */
 export const CompanyStateNotice = () => {
   const me = useGetMeQuery().data?.data;
   const isApp = useIsApp();
   const state = me?.company?.state;
   if (!state) return null;
+  if (me.deleteFrom && me.isAdmin && me.features?.companyClosing) {
+    return <ClosingNotice deleteFrom={me.deleteFrom} />;
+  }
   if (state === "active") {
     return me.hasToAccept && !me.awaitsRelease ? <LegalNotice /> : null;
   }

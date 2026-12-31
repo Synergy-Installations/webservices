@@ -1,5 +1,6 @@
 import type { Section } from "../../shared/sections/section";
 import { kalender } from "./kalender";
+import { konto } from "./konto";
 import { mitteilungen } from "./mitteilungen";
 import { profil } from "./profil";
 import { sprache } from "./sprache";
@@ -12,4 +13,5 @@ export const PERSONAL_SECTIONS: readonly Section[] = [
   startseite,
   kalender,
   mitteilungen,
+  konto,
 ];

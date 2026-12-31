@@ -195,6 +195,21 @@ Der Betreiber veröffentlicht unter „Betreiber“ → „Rechtliches“ Fassun
 - Gearbeitet wird in Stücken (`dataPieces.ts`), die in eine Anfrage passen. `DataExport` merkt sich, wo es weitergeht, und wer gerade dran ist. Es arbeiten: der Job `data-export` bei Trigger.dev, die offene Seite und zur Not der tägliche Lauf der Website. Der Job braucht `MONGODB_URI`, `SMTP_*`, `UPLOAD_TOKEN_SECRET`, `BUNNY_UPLOAD_ENDPOINT`, `BUNNY_PRIVATE_HOSTNAME` und `BUNNY_PRIVATE_TOKEN_KEY`; gestartet wird er nur, wenn auf der Website `TRIGGER_SECRET_KEY` steht.
 - Der Link in der E-Mail führt auf die Seite. Geholt wird nur angemeldet und als Administrator dieser Firma, nie von jemandem, der zum Helfen da ist. Nach den Tagen am Schalter löscht der Betreiber die Pakete.
 
+## Firma schließen (`companyClosing`)
+
+1. Ein Administrator beantragt es bei „Einstellungen“ → „Daten“. Er sieht vorher, was gelöscht wird und was bleibt. Ein laufendes Abo muss gekündigt sein. Alle Administratoren und der Betreiber bekommen eine E-Mail.
+2. Die Bedenkzeit steht am Schalter (30 Tage). So lange arbeitet die Firma normal weiter, unten steht ein Hinweis, und jeder Administrator kann es zurücknehmen (`closingStore.ts`).
+3. Danach löscht der Betreiber auf der Seite der Firma: Liste ansehen, Namen der Firma eintippen. Nie von selbst. Die Seite ruft `deletion` so lange auf, bis alles weg ist (`B/companies/deletion.ts`); unterbrochen geht es beim nächsten Klick weiter.
+
+- Was geht und was bleibt, steht je Sammlung in `DATA_AREAS` (`end`). Freigegebene Rechnungen, Zahlungen, Mahnungen und Eingangsrechnungen bleiben bis zum Ende des siebten Jahres; danach lässt sich der Rest löschen. Abo, Rechnungen für das Abo und Zustimmungen gehören zur Buchhaltung des Betreibers.
+- Von der Firma bleiben Name und Adresse, damit niemand die Adresse übernimmt. Ihre Anmeldung bei Clerk und eigene Domains werden dort gelöscht, ihre Aufträge für andere enden.
+- Die Dateien löscht der nächtliche Job `remove-files` in den Ordnern der Firma (`companyFiles.ts`), außer den PDFs der aufbewahrten Rechnungen.
+- Das Änderungsprotokoll lässt sich sonst nie löschen. Nur im Rahmen `isBeingDeleted` von `runAsCompany` geht es mit seiner Firma.
+
+## Eigenes Konto löschen (`accountDeletion`)
+
+„Persönliche Einstellungen“ → „Konto löschen“. Der einzige Administrator einer Firma muss vorher übergeben oder das Schließen beantragen. Zuerst wird das Konto bei Clerk gelöscht, dann räumt `forgetAccount` (`API/_accountDeletion.ts`) auf: Zugehörigkeiten, Teilnahme an Projekten, Aufträge, Mitteilungen, Einladungen. Dasselbe macht der Webhook `user.deleted`, falls etwas dazwischenkommt oder das Konto bei Clerk gelöscht wurde. Beiträge gehören der Firma und bleiben; statt des Namens steht `DELETED_ACCOUNT`.
+
 ## Aussehen
 
 Einstellungen → „Firmendaten“ → „Logo und Farben“ (`B/companies/look.ts`, `logo.ts`, `svg.ts`, `lookStore.ts`).

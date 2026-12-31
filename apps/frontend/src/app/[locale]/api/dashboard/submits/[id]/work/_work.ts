@@ -1,3 +1,4 @@
+import { DELETED_ACCOUNT } from "@com.synergy/frontend-backend-dashboard/portal/accountRules";
 import { canSeePrices } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   extraServicesFor,
@@ -82,7 +83,7 @@ export async function answerWithWork(
         times: times.map((time) => ({
           ...omitFields(time, ["createdBy"]),
           mayEdit: mayEditWorkTime(actor, time),
-          createdByName: names.get(time.createdBy) ?? null,
+          createdByName: names.get(time.createdBy) ?? DELETED_ACCOUNT,
         })),
       },
     },

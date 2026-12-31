@@ -1,4 +1,5 @@
 /** Everything there is about one contact, for its page. Server only. */
+import { DELETED_ACCOUNT } from "../portal/accountRules";
 import type { Types } from "mongoose";
 import { type AccessContext, canSeePrices } from "../auth/access";
 import { submitHeading } from "../auth/invitations";
@@ -173,7 +174,7 @@ export async function loadContactDetails(
       submitId: String(message.submitId),
       stepId: message.stepId ? String(message.stepId) : null,
       chatId: message.stepId ? null : String(message.chatId ?? "") || null,
-      from: names.get(String(message.sentByUserId)) ?? "Jemand",
+      from: names.get(String(message.sentByUserId)) ?? DELETED_ACCOUNT,
       text: messageText(message),
       at: message.createdAt,
     })),

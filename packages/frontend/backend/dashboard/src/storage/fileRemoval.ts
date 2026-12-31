@@ -53,6 +53,19 @@ async function isStillUsed(filePath: string): Promise<boolean> {
   return false;
 }
 
+/** Every file that something of the company of the frame still needs. */
+export async function filesInUse(): Promise<Set<string>> {
+  const found = new Set<string>();
+  for (const [model, ...fields] of HOLDERS) {
+    for (const field of fields) {
+      for (const path of await model.distinct(field, {})) {
+        if (typeof path === "string") found.add(plain(path));
+      }
+    }
+  }
+  return found;
+}
+
 /** Ours, and a file of an Anfrage: nothing else is ever deleted here. */
 const mayGo = (filePath: string) =>
   isProjectFilePath(filePath) && isFileOfCompany(filePath, currentCompanyId());

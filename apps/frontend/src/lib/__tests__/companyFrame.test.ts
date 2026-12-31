@@ -34,7 +34,10 @@ const ACROSS = [
   // A new account takes over the entries made for its confirmed address.
   [`${API}/_memberAccounts.ts`, "accountLink"],
   // An account was deleted.
-  [`${API}/users/webhooks/route.ts`, "accountDeleted"],
+  [`${API}/_accountDeletion.ts`, "accountDeleted"],
+  [`${API}/_accountDeletion.ts`, "accountDeleted"],
+  // How many projects somebody leaves with it.
+  [`${API}/_accountDeletion.ts`, "ownProjects"],
   // Which companies does the person belong to?
   [`${SRC}/platform/companyMembers.ts`, "memberships"],
   // The same, only those with the account of the company.
@@ -67,6 +70,13 @@ const ACROSS = [
 const ENTERS = [
   // „Daten mitnehmen“: goes on in the company that asked for it.
   `${SRC}/companies/dataExportStore.ts`,
+  // An account goes: out of every company it belongs to.
+  `${API}/_accountDeletion.ts`,
+  // A company is closed for good: the operator deletes the one of the page,
+  // its files go at night, and the operator hears about it.
+  `${SRC}/companies/closingStore.ts`,
+  `${SRC}/companies/companyFiles.ts`,
+  `${SRC}/companies/deletion.ts`,
   // The terms belong to the operator, and so do mails to the companies.
   `${SRC}/companies/adminMails.ts`,
   `${SRC}/companies/legalStore.ts`,

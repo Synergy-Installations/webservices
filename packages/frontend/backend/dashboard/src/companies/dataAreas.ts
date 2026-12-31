@@ -105,6 +105,7 @@ import { QUALIFICATION_KINDS } from "../portal/guestRules";
 import { INCOMING_STATES } from "../portal/settlement";
 import { answerFiles, uploadedFileName } from "../storage/submitFiles";
 import { SUBMIT_SOURCE_LABELS } from "../submits/submitSources";
+import { KEPT_YEARS } from "./closing";
 import { memberRecords } from "./dataPeople";
 
 /** How a value reads in the table. Without: by what it is. */
@@ -154,14 +155,13 @@ export interface DataArea {
     | {
         /** Why it stays, and for how long. */
         keep: string;
-        /** Only these stay; the others go. */
-        only?: Record<string, unknown>;
+        /** These go nevertheless. */
+        except?: Record<string, unknown>;
         /** Goes once the time is over; else it belongs to the operator. */
         forYears?: true;
       };
 }
 
-export const KEPT_YEARS = 7;
 const INVOICES_STAY = `Rechnungen müssen ${KEPT_YEARS} Jahre aufbewahrt werden.`;
 const OPERATOR_BOOKS =
   "Gehört zur Buchhaltung von SYNERGIE: was diese Firma bestellt und bezahlt hat.";
@@ -402,7 +402,7 @@ export const DATA_AREAS: readonly DataArea[] = [
     },
     end: {
       keep: INVOICES_STAY,
-      only: { "release.state": { $ne: "draft" } },
+      except: { "release.state": "draft" },
       forYears: true,
     },
   },

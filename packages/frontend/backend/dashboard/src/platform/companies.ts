@@ -39,6 +39,10 @@ export interface CompanyDetails extends CompanySummary {
   awaitsRelease?: true;
   /** Members come in with the account of the company only. */
   ownSignInOnly?: true;
+  /** ISO: an admin wants it closed, and from then on it may be deleted. */
+  deleteFrom?: string;
+  /** ISO: the operator deleted what was in there; only the name is left. */
+  deletedAt?: string;
 }
 
 const OPERATOR: CompanyDetails = {
@@ -103,6 +107,12 @@ const toDetails = (doc: CompanyInterface): CompanyDetails => ({
   ...(doc.signedUp ? { signedUp: true } : {}),
   ...(doc.awaitsRelease ? { awaitsRelease: true } : {}),
   ...(doc.signIn?.only ? { ownSignInOnly: true } : {}),
+  ...(doc.closing && !doc.deletion
+    ? { deleteFrom: new Date(doc.closing.deleteFrom).toISOString() }
+    : {}),
+  ...(doc.deletion
+    ? { deletedAt: new Date(doc.deletion.startedAt).toISOString() }
+    : {}),
 });
 
 /** The operator is always there, always active and always itself. */

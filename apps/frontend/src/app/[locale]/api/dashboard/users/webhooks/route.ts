@@ -4,9 +4,7 @@ import { NextRequest } from "next/server";
 import { Webhook } from "svix";
 import { headers } from "next/headers";
 import { WebhookEvent } from "@clerk/nextjs/server";
-import CompanyMember from "@com.synergy/frontend-backend-dashboard/models/companyMember";
-import PersonalSetup from "@com.synergy/frontend-backend-dashboard/models/personalSetup";
-import { acrossCompanies } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { forgetAccount } from "../../_accountDeletion";
 import { organizationGone, settleAccount } from "../../_companySignIn";
 import { linkMemberEntries } from "../../_memberAccounts";
 import { withoutCompany } from "../../../../../../lib/company";
@@ -202,21 +200,9 @@ async function handlePost(req: Request) {
       }
       if (hasCompanyAccount(evt.data)) await settleAccount(evt.data.id);
     } else if (eventType === "user.deleted") {
-      // Handle user deleted event
-      const user = await User.findOneAndDelete({
-        createdUserAuthId: evt.data.id,
-      });
-      if (!user) {
-        console.error("User not found");
-        return new Response("User not found", { status: 404 });
-      }
-      // Whatever companies the person belonged to.
-      await acrossCompanies("accountDeleted", () =>
-        Promise.all([
-          CompanyMember.deleteMany({ userId: user._id }),
-          PersonalSetup.deleteMany({ userId: user._id }),
-        ])
-      );
+      // Handle user deleted event. Nobody is fine as well: whoever deletes
+      // their own account is gone here before Clerk says so.
+      if (evt.data.id) await forgetAccount(evt.data.id);
     } else if (
       eventType === "organizationMembership.created" ||
       eventType === "organizationMembership.updated" ||

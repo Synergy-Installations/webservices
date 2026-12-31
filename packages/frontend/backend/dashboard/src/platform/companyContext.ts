@@ -51,6 +51,8 @@ export type CompanyFrame =
       readonly confined?: boolean;
       /** The request came through an address of this company. */
       readonly atOwnAddress?: boolean;
+      /** Its data go for good; see `runAsCompany`. */
+      readonly isBeingDeleted?: boolean;
     }
   | { readonly across: AcrossReason; readonly mayWrite: boolean };
 
@@ -116,6 +118,9 @@ const COMPANY_ID = /^[A-Za-z0-9_-]{1,64}$/;
  *
  * `atOwnAddress`: also below synergie.cc („holz.synergie.cc“). The lists show
  * this company only, because the person came to it.
+ *
+ * `isBeingDeleted`: only for companies/deletion.ts. What otherwise nobody can
+ * delete, like the Änderungsprotokoll, goes together with its company.
  */
 export function runAsCompany<T>(
   companyId: string,
@@ -123,7 +128,12 @@ export function runAsCompany<T>(
   {
     confined = false,
     atOwnAddress = false,
-  }: { confined?: boolean; atOwnAddress?: boolean } = {}
+    isBeingDeleted = false,
+  }: {
+    confined?: boolean;
+    atOwnAddress?: boolean;
+    isBeingDeleted?: boolean;
+  } = {}
 ): Promise<T> {
   if (typeof companyId !== "string" || !COMPANY_ID.test(companyId)) {
     return Promise.reject(new NoCompanyError("Not a company id"));
@@ -133,6 +143,7 @@ export function runAsCompany<T>(
       companyId,
       ...(confined ? { confined } : {}),
       ...(atOwnAddress ? { atOwnAddress } : {}),
+      ...(isBeingDeleted ? { isBeingDeleted } : {}),
     },
     work
   );

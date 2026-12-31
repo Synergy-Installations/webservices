@@ -172,7 +172,7 @@ export const originOf = (
 export const supportOf = (companyId: string): Promise<SupportGrant | null> =>
   runAsCompany(companyId, () => runningSupport());
 
-/** The state before; null if there is no such company. */
+/** The state before; null if there is no such company any more. */
 export async function setCompanyState(
   companyId: string,
   state: CompanyState
@@ -181,7 +181,8 @@ export async function setCompanyState(
   await dbConnect();
   // Whatever the operator decided: nothing waits for them any more.
   const before = await CompanyModel.findOneAndUpdate(
-    { _id: companyId },
+    // A deleted one does not open again: there is nothing in it.
+    { _id: companyId, deletion: null },
     { $set: { state }, $unset: { awaitsRelease: "" } },
     { new: false }
   ).lean<{ state: CompanyState; awaitsRelease?: boolean }>();

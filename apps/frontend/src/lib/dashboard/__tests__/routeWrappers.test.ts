@@ -229,22 +229,30 @@ describe("routes", () => {
         // Whoever leaves takes their data along.
         "POST dashboard/settings/data",
         "POST dashboard/settings/data/work",
+        // Wants to be closed for good, or thinks again.
+        "DELETE dashboard/settings/data/closing",
+        "POST dashboard/settings/data/closing",
       ].sort()
     );
     expect(routesWith(({ args }) => args.includes("always"))).toEqual([
+      // Their own account, whatever became of the company.
+      "DELETE dashboard/personal/account",
       // Not letting SYNERGIE in any longer.
       "DELETE dashboard/settings/support",
       // A company of one's own, whatever became of this one.
       "GET dashboard/company-sign-up",
       // Who am I, and where can I go?
       "GET dashboard/me",
+      "GET dashboard/personal/account",
       "POST dashboard/company-sign-up",
     ]);
-    // What an admin takes along at the end: only reading, and asking for
-    // all of it at once, which changes nothing of the company either.
+    // What an admin takes along at the end: only reading, asking for all of
+    // it at once, and wanting everything deleted.
     const atTheEnd = routesWith(({ args }) => args.includes("inClosed"));
     expect(atTheEnd.filter((entry) => !entry.startsWith("GET "))).toEqual([
+      "DELETE dashboard/settings/data/closing",
       "POST dashboard/settings/data",
+      "POST dashboard/settings/data/closing",
       "POST dashboard/settings/data/work",
     ]);
     expect(atTheEnd).toEqual(
@@ -267,7 +275,10 @@ describe("routes", () => {
         "GET dashboard/submits/[id]/signatures/[signedId]/pdf",
         "GET dashboard/settings/data",
         "GET dashboard/settings/data/[exportId]/[partId]",
+        "GET dashboard/settings/data/closing",
+        "DELETE dashboard/settings/data/closing",
         "POST dashboard/settings/data",
+        "POST dashboard/settings/data/closing",
         "POST dashboard/settings/data/work",
       ].sort()
     );
@@ -309,6 +320,9 @@ describe("somebody from SYNERGIE who was let in for help", () => {
         // All of its data go to nobody else.
         "POST dashboard/settings/data",
         "POST dashboard/settings/data/work",
+        // And only the company itself closes the company.
+        "DELETE dashboard/settings/data/closing",
+        "POST dashboard/settings/data/closing",
       ].sort()
     );
     // Whatever else changes something there needs it as well.

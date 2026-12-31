@@ -75,4 +75,34 @@ export const COMPANY_FEATURES = defineFeatures({
       },
     },
   },
+  companyClosing: {
+    name: "Firma schließen",
+    description:
+      "Administratoren einer Firma beantragen, dass sie geschlossen wird. Nach einer Bedenkzeit löschen Sie die Daten auf der Seite der Firma, nie von selbst. Rechnungen bleiben, solange sie aufbewahrt werden müssen.",
+    startsOn: false,
+    requires: "companies",
+    knownTo: "office",
+    operatorOnly: true,
+    effects: ["mails"],
+    fields: {
+      days: {
+        type: "number",
+        label: "So lange kann es die Firma zurücknehmen",
+        help: "Gilt für neue Anträge. Vorher lässt sich nichts löschen.",
+        unit: "Tage",
+        standard: 30,
+        min: 7,
+        max: 90,
+      },
+    },
+  },
+  accountDeletion: {
+    name: "Eigenes Konto löschen",
+    description:
+      "Jede Person kann in ihren persönlichen Einstellungen ihr Konto löschen. Für Apps in den Stores von Apple und Google ist das vorgeschrieben.",
+    startsOn: false,
+    knownTo: "everyone",
+    operatorOnly: true,
+    effects: ["mails"],
+  },
 });

@@ -77,6 +77,8 @@ export interface MeData {
   elsewhere?: { count: number; url: string };
   /** The company signed up and waits for the operator; read-only until then. */
   awaitsRelease?: true;
+  /** ISO: the company is to be closed, and from then on may be deleted. */
+  deleteFrom?: string;
   /** The company can only read because it has no plan. */
   needsPlan?: true;
   /** Admins: there is a version of the terms to accept („Rechtliches“). */

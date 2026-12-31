@@ -118,12 +118,16 @@ export const TaskItem = ({
           {!hideProject && task.projectName && (
             <Link
               href={`/dashboard/submits/${task.submitId}`}
-              className={`break-words ${linkClasses}`}
+              className={`min-w-0 break-words ${linkClasses}`}
             >
               {task.projectName}
             </Link>
           )}
-          {task.stepTitle && <span>Schritt „{task.stepTitle}“</span>}
+          {task.stepTitle && (
+            <span className="min-w-0 break-words">
+              Schritt „{task.stepTitle}“
+            </span>
+          )}
           {task.needsPhoto && !isDone && <span>Foto fehlt noch</span>}
         </p>
         {problem && (

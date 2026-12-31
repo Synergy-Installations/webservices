@@ -190,7 +190,7 @@ export const MenuEditor = () => {
 };
 
 const TabsPreview = ({ labels }: { labels: string[] }) => (
-  <ul className="flex flex-wrap gap-x-4 border-b border-gray-200 bg-white px-3 text-sm">
+  <ul className="flex flex-wrap gap-x-4 border-b border-gray-200 bg-white !px-3 text-sm">
     {labels.map((label, index) => (
       <li
         key={label}

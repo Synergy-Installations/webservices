@@ -55,7 +55,9 @@ export const MaterialPaste = ({
             <tbody className="divide-y divide-gray-100">
               {lines.map((line, index) => (
                 <tr key={index}>
-                  <td className="break-words px-3 py-2">{line.name}</td>
+                  <td className="px-3 py-2 [overflow-wrap:anywhere]">
+                    {line.name}
+                  </td>
                   <td className="whitespace-nowrap px-3 py-2 text-right">
                     {amountText(line.quantity)} {UNITS[line.unit]}
                   </td>

@@ -42,7 +42,7 @@ const TemplateCard = ({
   return (
     <li className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="break-words text-base font-semibold text-gray-900">
+        <h2 className="min-w-0 break-words text-base font-semibold text-gray-900">
           {template.name}
         </h2>
         {template.isStandard && (

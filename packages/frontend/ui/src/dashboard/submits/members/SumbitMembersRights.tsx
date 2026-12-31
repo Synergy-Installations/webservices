@@ -47,6 +47,7 @@ import {
   useResendInvitationMutation,
   type SubmitMemberUser,
 } from "@com.synergy/frontend-backend-dashboard/membersApi";
+import { Question } from "../../offers/fields";
 import SubmitInvite from "./SubmitInvite";
 
 /* eslint-disable-next-line */
@@ -274,6 +275,9 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     text: string;
   } | null>(null);
 
+  /** Whose invitation is about to be withdrawn. */
+  const [askedInvitation, setAskedInvitation] = useState<string | null>(null);
+
   const onResendInvitation = async (userUid: string) => {
     setInvitationNotice(null);
     const result = await resendInvitation({ submitId, userUid });
@@ -285,18 +289,9 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
   };
 
   const onRemoveInvitation = async (userUid: string) => {
-    const user = membersData?.data?.users.find(
-      (entry) => entry._id === userUid
-    );
-    if (
-      !window.confirm(
-        `Einladung an ${user?.emailAddress ?? "diese Person"} zurückziehen? Die Person ist dann kein Mitglied mehr.`
-      )
-    ) {
-      return;
-    }
     setInvitationNotice(null);
     const result = await removeInvitation({ submitId, userUid });
+    setAskedInvitation(null);
     setInvitationNotice(
       "error" in result
         ? { ok: false, text: invitationErrorMessage(result.error) }
@@ -858,8 +853,24 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                       ))}
                     </fieldset>
                   )}
+                  {!editSubmitToggle && askedInvitation === uid && (
+                    <div className="mt-2 sm:ml-[52px]">
+                      <Question
+                        variant="danger"
+                        confirm="Ja, zurückziehen"
+                        isBusy={isRemoving}
+                        onConfirm={() => onRemoveInvitation(uid)}
+                        onCancel={() => setAskedInvitation(null)}
+                      >
+                        Einladung an{" "}
+                        {memberInfo(uid)?.emailAddress ?? "diese Person"}{" "}
+                        zurückziehen? Die Person ist dann nicht mehr dabei.
+                      </Question>
+                    </div>
+                  )}
                   {!editSubmitToggle &&
                     showInvitations &&
+                    askedInvitation !== uid &&
                     isPending(member.userUid) && (
                       <div className="mt-2 flex flex-wrap gap-2 sm:ml-[52px]">
                         <button
@@ -873,7 +884,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                         <button
                           type="button"
                           disabled={isResending || isRemoving}
-                          onClick={() => onRemoveInvitation(uid)}
+                          onClick={() => setAskedInvitation(uid)}
                           className={buttonClasses("danger", "!px-3")}
                         >
                           Einladung zurückziehen

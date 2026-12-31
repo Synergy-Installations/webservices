@@ -9,6 +9,8 @@ import {
   useRemovePvPriceListMutation,
   useUploadPvPriceListMutation,
 } from "@com.synergy/frontend-backend-dashboard/pvPriceListApi";
+import { AskFirst } from "../calendar/AskFirst";
+import { buttonClasses } from "../shared/page/classes";
 import { usePageTitle } from "../shared/page/usePageTitle";
 
 const FAILED = "Das hat nicht geklappt. Bitte noch einmal versuchen.";
@@ -81,13 +83,6 @@ export const PvPreise = () => {
   };
 
   const takeOffline = async () => {
-    if (
-      !window.confirm(
-        "Preise löschen? Der PV-Konfigurator zeigt dann keinen Richtwert mehr, sondern verspricht ein persönliches Angebot."
-      )
-    ) {
-      return;
-    }
     setMessage(null);
     try {
       await remove().unwrap();
@@ -146,7 +141,10 @@ export const PvPreise = () => {
 
       <div className="flex flex-wrap gap-3">
         <label
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-lg bg-synergy-light-blue px-4 py-2 text-sm font-bold text-white focus-within:ring-4 focus-within:ring-synergy-light-blue/40 ${busy ? "pointer-events-none opacity-60" : "hover:brightness-95"}`}
+          className={buttonClasses(
+            "primary",
+            `cursor-pointer focus-within:ring-2 focus-within:ring-cyan-700 focus-within:ring-offset-2 ${busy ? "pointer-events-none opacity-60" : ""}`
+          )}
         >
           <Upload className="h-4 w-4" aria-hidden="true" />
           {uploading ? "Wird hochgeladen…" : "Preisdatei hochladen"}
@@ -159,15 +157,16 @@ export const PvPreise = () => {
           />
         </label>
         {list && (
-          <button
-            type="button"
+          <AskFirst
             disabled={busy}
-            onClick={takeOffline}
-            className="inline-flex items-center gap-2 rounded-lg border border-synergy-light-grey px-4 py-2 text-sm font-semibold hover:bg-gray-50 disabled:opacity-60"
+            question="Preise löschen? Der PV-Konfigurator zeigt dann keinen Richtwert mehr, sondern verspricht ein persönliches Angebot."
+            yes="Ja, löschen"
+            onYes={takeOffline}
+            className={buttonClasses("secondary")}
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             Preise löschen
-          </button>
+          </AskFirst>
         )}
       </div>
       <p className="text-xs text-gray-600">

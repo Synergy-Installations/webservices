@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
-import { X } from "lucide-react";
-import { focusRing } from "../shared/page/classes";
+import { ModalWindow } from "../shared/page/ModalDialog";
 
 /** A sheet at the right edge; on a phone it takes the whole width. */
 export const SidePanel = ({
@@ -15,55 +13,15 @@ export const SidePanel = ({
   onClose: () => void;
   children: React.ReactNode;
   wide?: boolean;
-}) => {
-  const headingId = useId();
-  const close = useRef<HTMLButtonElement>(null);
-  const closeNow = useRef(onClose);
-  closeNow.current = onClose;
-
-  useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
-    close.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeNow.current();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      before?.focus?.();
-    };
-  }, []);
-
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={headingId}
-        className={`h-full w-full overflow-y-auto bg-white p-4 shadow-xl ${wide ? "max-w-lg" : "max-w-md"}`}
-      >
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2
-            id={headingId}
-            className="min-w-0 break-words text-lg font-semibold text-gray-900"
-          >
-            {title}
-          </h2>
-          <button
-            ref={close}
-            type="button"
-            onClick={onClose}
-            aria-label="Schließen"
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-};
+}) => (
+  <ModalWindow
+    title={title}
+    onClose={onClose}
+    className={`m-0 ms-auto h-dvh max-h-none w-full ${wide ? "max-w-lg" : "max-w-md"}`}
+  >
+    {children}
+  </ModalWindow>
+);
 
 /** „Arbeitstage   3“ */
 export const PanelRow = ({

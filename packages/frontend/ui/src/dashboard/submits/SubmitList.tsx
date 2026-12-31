@@ -293,7 +293,7 @@ export const SubmitList = (props: SubmitListProps) => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm font-medium text-synergy-light-blue transition-colors hover:bg-synergy-light-grey focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
+              className="inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm font-medium text-cyan-700 transition-colors hover:bg-synergy-light-grey focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
             >
               <X className="h-4 w-4" aria-hidden="true" />
               Alle Filter zurücksetzen
@@ -322,7 +322,7 @@ export const SubmitList = (props: SubmitListProps) => {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1 rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-synergy-light-blue/90 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
+                className="inline-flex items-center gap-1 rounded-lg bg-cyan-700 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
                 Filter zurücksetzen
@@ -364,7 +364,7 @@ export const SubmitList = (props: SubmitListProps) => {
                       <button
                         type="button"
                         onClick={() => toggleGroup(group.key)}
-                        className="shrink-0 text-sm font-medium text-synergy-light-blue hover:underline"
+                        className="shrink-0 text-sm font-medium text-cyan-700 hover:underline"
                       >
                         {isExpanded
                           ? "Weniger anzeigen"
@@ -400,7 +400,7 @@ export const SubmitList = (props: SubmitListProps) => {
                   <button
                     type="button"
                     onClick={() => toggleGroup(group.key)}
-                    className="self-start text-sm font-medium text-gray-500 hover:text-synergy-light-blue"
+                    className="self-start text-sm font-medium text-gray-500 hover:text-cyan-700"
                   >
                     + {hidden} weitere
                   </button>
@@ -433,7 +433,7 @@ export const SubmitList = (props: SubmitListProps) => {
           <button
             type="button"
             onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-synergy-light-blue px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-synergy-light-blue/90 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Neue Anfrage

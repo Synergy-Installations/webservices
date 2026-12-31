@@ -59,9 +59,9 @@ export const SubmitCard = ({
       <div className="flex items-start justify-between gap-2">
         <Link
           href={`/dashboard/submits/${submit._id}`}
-          className="min-w-0 font-semibold text-gray-900 after:absolute after:inset-0 after:rounded-xl focus:outline-none group-hover:text-synergy-light-blue"
+          className="min-w-0 font-semibold text-gray-900 after:absolute after:inset-0 after:rounded-xl focus:outline-none group-hover:text-cyan-700"
         >
-          <span className="line-clamp-2 break-words">{heading}</span>
+          <span className="line-clamp-2 min-w-0 break-words">{heading}</span>
         </Link>
         <UnreadBadge count={unread} className="ml-auto" />
         {canDelete && (
@@ -111,7 +111,7 @@ export const SubmitCard = ({
               aria-hidden="true"
             />
             <span className="sr-only">Firma: </span>
-            <span className="line-clamp-2 break-words">
+            <span className="line-clamp-2 min-w-0 break-words">
               {submit.company.name}
             </span>
           </p>
@@ -122,14 +122,14 @@ export const SubmitCard = ({
               className="mt-0.5 h-3.5 w-3.5 shrink-0"
               aria-hidden="true"
             />
-            <span className="line-clamp-2">{address}</span>
+            <span className="line-clamp-2 min-w-0 break-words">{address}</span>
           </p>
         )}
         {submit.own?.card.map(
           ({ label, text }: { label: string; text: string }) => (
             <p key={label} className="flex items-start gap-1.5">
               <Tag className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="line-clamp-2 break-words">
+              <span className="line-clamp-2 min-w-0 break-words">
                 {label}: {text}
               </span>
             </p>

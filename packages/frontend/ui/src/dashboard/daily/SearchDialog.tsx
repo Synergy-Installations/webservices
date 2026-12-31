@@ -14,9 +14,10 @@ import {
   useRouter,
 } from "@com.synergy/frontend-shared-internationalization/routing";
 import { Search, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { problemOf } from "../offers/problem";
 import { buttonClasses, focusRing } from "../shared/page/classes";
+import { ModalDialog } from "../shared/page/ModalDialog";
 import { useViewer } from "../shared/viewer";
 import { findPages } from "./searchPages";
 
@@ -48,9 +49,6 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
   const { isOn } = useFeatures();
   const router = useRouter();
   const id = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const closeNow = useRef(onClose);
-  closeNow.current = onClose;
 
   const [isBuilding, setIsBuilding] = useState(false);
   const { currentData, error, isFetching } = useSearchQuery(
@@ -63,13 +61,6 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
   const answer = currentData?.data;
   const pending = answer?.pending ?? 0;
   useEffect(() => setIsBuilding(pending > 0), [pending]);
-
-  // The browser keeps the focus inside, and Escape closes.
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
-  }, []);
 
   const pages = useMemo(
     () => (isLongEnough ? findPages(query, viewer, isOn) : []),
@@ -117,15 +108,10 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
     isLongEnough && kind !== "setting" && (isFetching || query !== text.trim());
 
   return (
-    <dialog
-      ref={dialog}
+    <ModalDialog
       aria-label="Suche"
-      // Comes late: by then the window can be open again.
-      onClose={() => dialog.current?.open || closeNow.current()}
-      onClick={(event) => {
-        // Next to the window.
-        if (event.target === dialog.current) closeNow.current();
-      }}
+      onClose={onClose}
+      closesOutside
       className="m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 shadow-xl backdrop:bg-black/40 sm:mx-auto sm:mt-[10vh] sm:h-auto sm:max-h-[75vh] sm:max-w-2xl sm:rounded-xl"
     >
       <div className="flex h-full max-h-[inherit] flex-col">
@@ -266,7 +252,7 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
           </div>
         </div>
       </div>
-    </dialog>
+    </ModalDialog>
   );
 };
 

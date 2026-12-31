@@ -25,12 +25,14 @@ export const PageShell = ({
   return (
     <div className="min-h-screen bg-gray-50 pt-14">
       <main
-        className={`mx-auto w-full px-4 py-5 sm:px-6 sm:py-6 ${
+        className={`mx-auto w-full break-words px-4 py-5 sm:px-6 sm:py-6 ${
           isWide ? "max-w-7xl" : "max-w-5xl"
         }`}
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+          <h1 className="min-w-0 break-words text-2xl font-bold text-gray-900">
+            {title}
+          </h1>
           {action}
           {intro && (
             <div className="w-full">

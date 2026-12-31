@@ -23,7 +23,7 @@ export const PaperPreview = ({
   const own = formatText(body, values);
   const text = own.length ? (
     <div
-      className={`space-y-2 rounded border border-cyan-200 bg-cyan-50 p-2 [&_ul]:list-disc [&_ul]:pl-4 ${
+      className={`space-y-2 rounded border border-cyan-200 bg-cyan-50 p-2 [&_ul]:list-disc [&_ul]:!pl-4 ${
         place === "foot" ? "text-[11px] text-gray-600" : "text-xs text-gray-900"
       }`}
     >

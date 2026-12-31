@@ -14,7 +14,7 @@ export const MenuPreview = ({
             {index === 1 && (
               <p className="mb-1 font-medium text-gray-600">Verwaltung</p>
             )}
-            <ul className="rounded-lg bg-white p-1 shadow-sm">
+            <ul className="rounded-lg bg-white !p-1 shadow-sm">
               {entries.map(({ key, label, icon: Icon }) => (
                 <li
                   key={key}

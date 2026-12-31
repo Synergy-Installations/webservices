@@ -78,7 +78,7 @@ const Company = ({ company }: { company: OpenedCompany }) => {
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="break-words text-xl font-semibold text-gray-900">
+        <h2 className="min-w-0 break-words text-xl font-semibold text-gray-900">
           {company.name}
         </h2>
         <StatusBadge tone={STATE_TONES[company.state]}>

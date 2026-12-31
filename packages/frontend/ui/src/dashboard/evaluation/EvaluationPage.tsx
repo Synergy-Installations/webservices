@@ -94,7 +94,7 @@ const Row = ({ row }: { row: EvaluationRow }) => {
         )}
       </div>
       {isOpen && (
-        <ul className="divide-y divide-gray-100 rounded-lg bg-gray-50 px-3">
+        <ul className="divide-y divide-gray-100 rounded-lg bg-gray-50 !px-3">
           {row.items.map((entry) => (
             <li
               key={entry.submitId}

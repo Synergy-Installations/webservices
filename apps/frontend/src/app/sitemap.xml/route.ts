@@ -1,5 +1,6 @@
 import { loadAdviser } from "@com.synergy/frontend-backend-dashboard/adviser/adviserStore";
 import { SITEMAP } from "./pages";
+import { publicRoute } from "../[locale]/api/dashboard/_company";
 
 /** Read for every visit: the Berater is only in it while it is switched on. */
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ const ADVISER = ["at-AT", "en"]
   )
   .join("");
 
-export async function GET(): Promise<Response> {
+async function handleGet(): Promise<Response> {
   const body = (await loadAdviser())
     ? SITEMAP.replace("</urlset>", `${ADVISER}</urlset>`)
     : SITEMAP;
@@ -27,3 +28,5 @@ export async function GET(): Promise<Response> {
     headers: { "Content-Type": "application/xml; charset=utf-8" },
   });
 }
+
+export const GET = publicRoute(handleGet);

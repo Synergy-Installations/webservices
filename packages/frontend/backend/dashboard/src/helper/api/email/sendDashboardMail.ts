@@ -1,14 +1,18 @@
 import nodemailer from "nodemailer";
 import { submitIdIn } from "../../../closing/failureKinds";
 import { noteFailure } from "../../../closing/noteFailure";
+import { companyIdentity } from "../../../platform/companyIdentity";
 import type { MailContent } from "./invitationMail";
 
 /**
  * Sender of every dashboard mail (invitations, step assignments, chat
- * notifications, access requests): the company's brand name, as on the
- * website, and its office mailbox, so replies reach the office.
+ * notifications, access requests): the name of the company this is about,
+ * and answers go to its office.
  */
-const MAIL_FROM = '"Synergie Montagen" <office@synergie.cc>';
+async function sender(): Promise<{ from: string; replyTo?: string }> {
+  const { from, replyTo } = await companyIdentity();
+  return { from, ...(replyTo ? { replyTo } : {}) };
+}
 
 export interface MailAttachment {
   /** „Angebot 2027-004.pdf“ */
@@ -29,8 +33,9 @@ export async function sendDashboardMail(
   attachments: MailAttachment[] = []
 ): Promise<void> {
   try {
-    await createTransport().sendMail({
-      from: MAIL_FROM,
+    const transporter = createTransport();
+    await transporter.sendMail({
+      ...(await sender()),
       to,
       subject: content.subject,
       text: content.text,
@@ -57,12 +62,13 @@ export async function sendDashboardMailEach(
   content: MailContent
 ): Promise<{ sent: string[]; failed: string[] }> {
   const transporter = createTransport();
+  const from = await sender();
   const sent: string[] = [];
   const failed: string[] = [];
   for (const to of addresses) {
     try {
       await transporter.sendMail({
-        from: MAIL_FROM,
+        ...from,
         to,
         subject: content.subject,
         text: content.text,

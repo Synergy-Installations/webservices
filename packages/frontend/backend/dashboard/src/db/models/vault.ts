@@ -1,4 +1,5 @@
 import mongoose, { Document } from "mongoose";
+import { defineModel } from "../utils/defineModel";
 import { MembersRights } from "../utils/types/members";
 
 interface DefaultResponse {
@@ -72,4 +73,4 @@ const VaultSchema = new mongoose.Schema<VaultInterface>({
   members: { type: Array<MembersRights>, required: false },
 });
 
-export default mongoose.models.Vault || mongoose.model("Vault", VaultSchema);
+export default defineModel("Vault", "company", VaultSchema);

@@ -13,6 +13,7 @@ import {
   readJsonBody,
 } from "../../../../_submitWrite";
 import { actorOf, answerWithWork } from "../../work/_work";
+import { projectRoute } from "../../../../_company";
 
 type Params = { params: { id: string; timeId: string } };
 
@@ -40,7 +41,7 @@ async function open(req: NextRequest, { params }: Params) {
   return { gate, filter };
 }
 
-export async function PATCH(req: NextRequest, context: Params) {
+async function handlePatch(req: NextRequest, context: Params) {
   const opened = await open(req, context);
   if ("error" in opened) return opened.error;
   try {
@@ -57,7 +58,7 @@ export async function PATCH(req: NextRequest, context: Params) {
   }
 }
 
-export async function DELETE(req: NextRequest, context: Params) {
+async function handleDelete(req: NextRequest, context: Params) {
   const opened = await open(req, context);
   if ("error" in opened) return opened.error;
   try {
@@ -67,3 +68,6 @@ export async function DELETE(req: NextRequest, context: Params) {
     return failed(error);
   }
 }
+
+export const PATCH = projectRoute(handlePatch);
+export const DELETE = projectRoute(handleDelete);

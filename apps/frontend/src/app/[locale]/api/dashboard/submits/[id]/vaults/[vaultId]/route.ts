@@ -7,8 +7,9 @@ import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { SubmitAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
 import { userCanReadContent } from "../../../../_auth";
 import { updateSubmitContent } from "../../../../_submitWrite";
+import { projectRoute } from "../../../../_company";
 
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string; vaultId: string } }
 ) {
@@ -73,6 +74,9 @@ export async function GET(
     );
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const PUT = projectRoute(handlePut);
 
 // export async function POST(
 //   req: NextRequest,
@@ -161,7 +165,7 @@ export async function GET(
 //   }
 // }
 
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { id: string; vaultId: string } }
 ) {

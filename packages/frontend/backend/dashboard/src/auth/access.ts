@@ -2,7 +2,9 @@
  * Dashboard authorization — pure, framework-free logic.
  *
  * Clerk is the identity provider only (who is logged in). *What* a user may do
- * lives in MongoDB on the `User` document:
+ * lives in MongoDB and counts in one company only: for the operator on the
+ * `User` document, for other companies on `CompanyMember`
+ * (platform/companyMembers.ts hides the difference). Both hold:
  *   - `accessRights`  — the existing string vocabulary ("all:*", "submit:*",
  *                       "montage:*", "offer:*", "all:submits", …)
  *   - `montageTeamId` — set once an admin approved the user as member of a
@@ -11,6 +13,9 @@
  * Route handlers resolve the current user via `getCurrentUser()` (apps/frontend
  * …/api/dashboard/_auth.ts) and then decide with the helpers below.
  */
+
+import type { CompanySummary } from "../platform/companyRules";
+import { isOperatorId } from "../platform/tenant";
 
 export type DashboardRole = "admin" | "monteur" | "customer";
 
@@ -63,6 +68,16 @@ export interface AccessContext {
   role: DashboardRole;
   isAdmin: boolean;
   isMontageAdmin: boolean;
+  /**
+   * The company all of the above counts in. Everywhere else the person is a
+   * guest or customer.
+   */
+  company: CompanySummary;
+  /**
+   * Belongs to the operator and is working in its area. False for its
+   * customers and guests. Not a right by itself: see `isOperatorAdmin`.
+   */
+  isOperator: boolean;
 }
 
 /** A right looks like "scope:action", e.g. "all:*" or "montage:*". */
@@ -104,6 +119,8 @@ export function deriveAccess(input: {
   montageTeamId?: string | null;
   /** Whether the referenced team still exists. */
   montageTeamExists?: boolean;
+  /** Rights and team are those of this company. */
+  company: CompanySummary;
 }): AccessContext {
   const accessRights = normalizeAccessRights(input.accessRights);
   const isAdmin = hasAnyRight(accessRights, ADMIN_RIGHTS);
@@ -127,8 +144,21 @@ export function deriveAccess(input: {
     role,
     isAdmin,
     isMontageAdmin,
+    company: input.company,
+    isOperator:
+      isOperatorId(input.company.id) &&
+      (accessRights.length > 0 || montageTeamId !== null),
   };
 }
+
+/**
+ * May create companies and look after the platform: full admins of the
+ * operator, while they are working there. It opens no data of other
+ * companies.
+ */
+export const isOperatorAdmin = (
+  ctx: Pick<AccessContext, "isAdmin" | "isOperator">
+): boolean => ctx.isOperator && ctx.isAdmin;
 
 /**
  * May search other users by name or e-mail (member picker): the office only.

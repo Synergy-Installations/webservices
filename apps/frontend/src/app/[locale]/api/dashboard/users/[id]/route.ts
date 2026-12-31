@@ -3,9 +3,14 @@ import { isValidObjectId } from "mongoose";
 import { getAuth } from "@clerk/nextjs/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import User from "@com.synergy/frontend-backend-dashboard/user";
-import { canSearchUsers } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  canSearchUsers,
+  isOperatorAdmin,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import { ownPeopleFilter } from "@com.synergy/frontend-backend-dashboard/platform/people";
 import { getAccessContextForUserId, getClerkEmailAddresses } from "../../_auth";
 import { linkMemberEntries } from "../../_memberAccounts";
+import { companyRoute } from "../../_company";
 
 /** Fields this route returns about a user. */
 const PUBLIC_FIELDS = { firstName: 1, lastName: 1, emailAddress: 1 } as const;
@@ -16,11 +21,12 @@ const PUBLIC_FIELDS = { firstName: 1, lastName: 1, emailAddress: 1 } as const;
  * verification state.
  *
  * Looking up other people is a search: only the office may do it
- * (`canSearchUsers`), everyone else only their own account. Member lists
+ * (`canSearchUsers`), everyone else only their own account. By id it finds
+ * the people of this company, by e-mail address anybody. Member lists
  * get names from /api/dashboard/submits/[id]/members, which only shows the
  * members of a project the user can open.
  */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -54,6 +60,9 @@ export async function GET(
     else if (isValidObjectId(id)) filter = { _id: id };
     else return NextResponse.json({ success: true, data: [] });
 
+    if (!isOwnAccount && query !== "emailAddress") {
+      filter = { $and: [filter, await ownPeopleFilter()] };
+    }
     const items = await User.find(filter)
       .select(PUBLIC_FIELDS)
       .limit(20)
@@ -70,12 +79,13 @@ export async function GET(
  * accepted any body, which would have let anyone grant themselves "all:*".
  *
  * Allowed:
- *  - admins: name / phone / status of any user
+ *  - admins of the operator: name / phone / status of any user (an account is
+ *    the same in every company, so no other admin may change it)
  *  - the funnel right after sign-up: linking the pre-created user document to
  *    the caller's own Clerk account, if its e-mail is one of the caller's
  *    verified addresses and it is not linked to someone else yet
  */
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -112,7 +122,7 @@ export async function PUT(
     }
 
     const ctx = await getAccessContextForUserId(userId);
-    if (!ctx.isAdmin) {
+    if (!isOperatorAdmin(ctx)) {
       const linkedToOther =
         target.createdUserAuthId && target.createdUserAuthId !== userId;
       const ownEmails = (await getClerkEmailAddresses(userId)).map((e) =>
@@ -165,3 +175,6 @@ export async function PUT(
     return NextResponse.json({ success: false }, { status: 400 });
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const PUT = companyRoute(handlePut);

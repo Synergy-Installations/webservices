@@ -1,6 +1,5 @@
 import { createTranslator } from "next-intl";
 import { NextRequest, NextResponse } from "next/server";
-import { Resend } from "resend";
 import { noteFailure } from "@com.synergy/frontend-backend-dashboard/closing/noteFailure";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { parseContact } from "@com.synergy/frontend-backend-dashboard/pvContact";
@@ -23,11 +22,15 @@ import english from "@com.synergy/frontend-shared-internationalization/messages/
 import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { storeConfiguratorPayload } from "@com.synergy/frontend-backend-dashboard/submitSources";
 import { limitReached } from "../../../../../lib/publicForms/responses";
+import {
+  sendFormMail,
+  sendToOffice,
+} from "../../../../../lib/publicForms/sendMail";
 import { createSubmit } from "../../dashboard/_createSubmit";
+import { siteOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
+import { publicRoute } from "../../dashboard/_company";
 
 export const runtime = "nodejs";
-
-const OFFICE = "office@synergie.cc";
 
 const textsIn = (locale: string): Translate =>
   createTranslator({
@@ -39,21 +42,11 @@ const textsIn = (locale: string): Translate =>
 const refuse = (error: string, status = 400) =>
   NextResponse.json({ success: false, error }, { status });
 
-async function send(to: string, mail: Mail, replyTo?: string): Promise<void> {
-  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
-    from: OFFICE,
-    to,
-    replyTo,
-    ...mail,
-  });
-  if (error) throw new Error(error.message);
-}
-
 /**
  * Public: an Anfrage from the PV-Konfigurator. It is stored first; prices and
  * e-mails are extras that never undo it, so nobody has to send it twice.
  */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   if (!(await isFeatureOn("pvConfigurator")))
     return refuse("Not available", 404);
   const body = await req.json().catch(() => null);
@@ -107,10 +100,11 @@ export async function POST(req: NextRequest) {
     guide: guidePrices(list, plan),
     exact: list && exactPrices(list, plan),
     submitId,
+    site: await siteOrigin(),
   };
   const results = await Promise.allSettled([
-    send(OFFICE, officeMail(input, texts), contact.email),
-    send(contact.email, visitorMail(input, textsIn(locale), locale)),
+    sendToOffice(officeMail(input, texts), contact.email),
+    sendFormMail(contact.email, visitorMail(input, textsIn(locale), locale)),
   ]);
   for (const result of results) {
     if (result.status === "rejected") {
@@ -120,3 +114,5 @@ export async function POST(req: NextRequest) {
   }
   return NextResponse.json({ success: true }, { status: 201 });
 }
+
+export const POST = publicRoute(handlePost);

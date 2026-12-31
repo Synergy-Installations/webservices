@@ -3,6 +3,7 @@ import CalculationValuesModel, {
   CALCULATION_VALUES_ID,
 } from "../db/models/calculationValues";
 import { dbConnect } from "../db/utils/mongodb";
+import { ownDocumentId } from "../platform/perCompany";
 import {
   CalculationValues,
   readValues,
@@ -13,7 +14,9 @@ import {
 export async function loadCalculationValues(): Promise<CalculationValues> {
   await dbConnect();
   return readValues(
-    await CalculationValuesModel.findById(CALCULATION_VALUES_ID).lean()
+    await CalculationValuesModel.findById(
+      ownDocumentId(CALCULATION_VALUES_ID)
+    ).lean()
   );
 }
 
@@ -30,7 +33,7 @@ export async function saveValueSection({
   const place = `provenance.${section}`;
   return readValues(
     await CalculationValuesModel.findOneAndUpdate(
-      { _id: CALCULATION_VALUES_ID },
+      { _id: ownDocumentId(CALCULATION_VALUES_ID) },
       {
         $set: {
           [section]: value,

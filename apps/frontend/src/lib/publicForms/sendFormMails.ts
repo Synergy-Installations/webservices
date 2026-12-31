@@ -1,18 +1,6 @@
 import { noteFailure } from "@com.synergy/frontend-backend-dashboard/closing/noteFailure";
-import { Resend } from "resend";
 import type { Mail } from "./mails";
-
-const OFFICE = "office@synergie.cc";
-
-async function send(to: string, mail: Mail, replyTo: string): Promise<void> {
-  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
-    from: OFFICE,
-    to,
-    replyTo,
-    ...mail,
-  });
-  if (error) throw new Error(`${error.name}: ${error.message}`);
-}
+import { formOffice, sendFormMail, sendToOffice } from "./sendMail";
 
 /**
  * Sends the details to the office and the fixed confirmation to the visitor.
@@ -28,14 +16,14 @@ export async function sendFormMails(
   confirmation: Mail | null
 ): Promise<void> {
   try {
-    await send(OFFICE, details, visitor);
+    await sendToOffice(details, visitor);
   } catch (error) {
     await noteFailure("formMail", error);
     throw error;
   }
   if (!confirmation) return;
   try {
-    await send(visitor, confirmation, OFFICE);
+    await sendFormMail(visitor, confirmation, await formOffice());
   } catch (error) {
     console.error("Form mails, confirmation:", error);
     await noteFailure("formMail", error);

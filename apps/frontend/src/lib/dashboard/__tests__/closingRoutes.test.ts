@@ -18,6 +18,9 @@ const ctx = () => ({
   accessRights: state.rights,
 });
 
+vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
+  (await import("./operatorRoutes")).operatorRoutes()
+);
 vi.mock("@com.synergy/frontend-backend-dashboard/mongodb", () => ({
   dbConnect: async () => {},
 }));

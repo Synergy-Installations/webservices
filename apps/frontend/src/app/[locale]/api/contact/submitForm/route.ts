@@ -10,11 +10,12 @@ import {
 } from "../../../../../lib/publicForms/responses";
 import { contactFormSchema } from "../../../../../lib/publicForms/schemas";
 import { sendFormMails } from "../../../../../lib/publicForms/sendFormMails";
+import { publicRoute } from "../../dashboard/_company";
 
 export const runtime = "nodejs";
 
 /** Public: the contact form. */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { locale: string } }
 ) {
@@ -37,3 +38,5 @@ export async function POST(
   }
   return NextResponse.json({ success: true });
 }
+
+export const POST = publicRoute(handlePost);

@@ -1,6 +1,5 @@
 import { Document, Schema, Types } from "mongoose";
 import type { ColumnMapping, ImportDefaults } from "../../material/priceImport";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -19,7 +18,6 @@ export interface PriceMappingInterface extends Document<Types.ObjectId> {
 
 const PriceMappingSchema = new Schema<PriceMappingInterface>(
   {
-    tenantId: tenantField,
     partnerId: { type: Schema.Types.ObjectId, ref: "Partner", default: null },
     mapping: { type: Schema.Types.Mixed, required: true },
     defaults: { type: Schema.Types.Mixed, required: true },
@@ -31,5 +29,6 @@ PriceMappingSchema.index({ tenantId: 1, partnerId: 1 }, { unique: true });
 
 export default defineModel<PriceMappingInterface>(
   "PriceMapping",
+  "company",
   PriceMappingSchema
 );

@@ -12,6 +12,7 @@ Stand: 09.12.2026, Branch `feat/audit-log`.
 | Neuer Schritt, Chat, Ablage | Startwerte von Sichtbarkeit und Mitgliedern (`action: "create"`) | `POST …/steps`, `…/chats`, `…/vaults` |
 | Benutzer | Rechte (`accessRights`), Montageteam (`montageTeamId`) | `PATCH /api/dashboard/admin/users/[id]` |
 | Einstellungen | jede geänderte Einstellung mit ihrem Namen (`field: "setting"`) | `PUT /api/dashboard/settings/features`, `…/montage`, `…/company` |
+| Neue Firma | Art, Kürzel und erster Admin (`field: "value"`, `entityType: "company"`), im Protokoll des Betreibers | `POST /api/dashboard/operator/companies` |
 | Partner, Artikel, Angebot, Unterlage, Rechnung, Gerät | was sich geändert hat, mit deutschem Namen (`field: "value"`), und die Freigabe (`field: "release"`) | Hilfsfunktion `recordChanges` in `_audit.ts` |
 
 - Bei `setting`, `value` und `release` ist `key` der Name, der angezeigt wird. Neue Bereiche brauchen deshalb kein eigenes Feld in `audit.ts`.
@@ -19,6 +20,7 @@ Stand: 09.12.2026, Branch `feat/audit-log`.
 - Ein Eintrag entsteht nur, wenn sich ein Wert wirklich ändert. Speichern ohne Änderung erzeugt keinen Eintrag.
 - Mitglieder: ein Eintrag pro Person (`key` = Benutzer-ID). `null` heißt „kein Mitglied".
 - Jeder Eintrag: `actor` (Clerk-ID und Mongo-ID), `entityType`, `entityId`, `submitId` (zugehörige Anfrage), `action`, `changes` (`field`, `key`, `before`, `after`), `createdAt`, `expiresAt`.
+- Jede Firma hat ihr eigenes Protokoll (siehe `firmen.md`).
 - Code: Regeln in `packages/frontend/backend/dashboard/src/auth/audit.ts` (mit Tests), Modell in `src/db/models/auditLog.ts`, Anbindung an die Routen in `apps/frontend/src/app/[locale]/api/dashboard/_audit.ts`.
 
 ## Was (noch) nicht protokolliert wird

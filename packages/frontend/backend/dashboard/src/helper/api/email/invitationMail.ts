@@ -70,15 +70,80 @@ export function buildInvitationMail(input: InvitationMailInput): MailContent {
   const footer =
     "Sie kennen das Projekt nicht? Dann ignorieren Sie diese E-Mail einfach.";
 
+  return {
+    subject,
+    ...invitationBody({
+      hello,
+      intro,
+      detail: `Ihre Rechte: ${rights}.`,
+      button,
+      actionUrl: input.actionUrl,
+      howTo,
+      existingAccount: existingAccount
+        ? { text: existingAccount, url: input.projectUrl }
+        : null,
+      footer,
+    }),
+  };
+}
+
+/** Invitation of the first admin of a company (`operator/companies`). */
+export function buildCompanyInvitationMail(input: {
+  companyName: string;
+  inviterName: string;
+  inviteeName: string;
+  /** Has a login: goes straight to the dashboard. */
+  hasAccount: boolean;
+  actionUrl: string;
+  dashboardUrl: string;
+}): MailContent {
+  const company = `„${input.companyName}“`;
+  const who = input.inviterName || "Das Team von Synergie";
+  return {
+    subject: `Ihr Bereich für ${company} ist eingerichtet`,
+    ...invitationBody({
+      hello: input.inviteeName ? `Hallo ${input.inviteeName},` : "Hallo,",
+      intro: `${who} hat für ${company} einen eigenen Bereich eingerichtet. Sie sind dort Administrator: Sie sehen alles und laden selbst weitere Personen ein.`,
+      detail: "Nur Personen, die Sie einladen, sehen Ihre Daten.",
+      button: input.hasAccount ? "Bereich öffnen" : "Einladung annehmen",
+      actionUrl: input.actionUrl,
+      howTo: input.hasAccount
+        ? "Melden Sie sich wie gewohnt an."
+        : "Mit dem Knopf legen Sie ein Konto an. Bitte nehmen Sie dafür genau diese E-Mail-Adresse.",
+      existingAccount: input.hasAccount
+        ? null
+        : {
+            text: "Sie haben schon ein Konto mit dieser E-Mail-Adresse? Dann melden Sie sich hier an:",
+            url: input.dashboardUrl,
+          },
+      footer:
+        "Sie wissen nichts davon? Dann ignorieren Sie diese E-Mail einfach.",
+    }),
+  };
+}
+
+/** Both invitations look the same. */
+function invitationBody(input: {
+  hello: string;
+  intro: string;
+  detail: string;
+  button: string;
+  actionUrl: string;
+  howTo: string;
+  existingAccount: { text: string; url: string } | null;
+  footer: string;
+}): Pick<MailContent, "text" | "html"> {
+  const { hello, intro, detail, button, howTo, existingAccount, footer } =
+    input;
   const text = [
     hello,
     "",
     intro,
-    `Ihre Rechte: ${rights}.`,
+    detail,
     "",
     `${button}: ${input.actionUrl}`,
     howTo,
-    ...(existingAccount ? ["", existingAccount, input.projectUrl] : []),
+    ...(existingAccount ? ["", existingAccount.text, existingAccount.url] : []),
     "",
     footer,
   ].join("\n");
@@ -88,18 +153,18 @@ export function buildInvitationMail(input: InvitationMailInput): MailContent {
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; color: #333;">
   <p style="font-size: 16px;">${e(hello)}</p>
   <p style="font-size: 16px;">${e(intro)}</p>
-  <p style="font-size: 14px; color: #555;">Ihre Rechte: ${e(rights)}.</p>
+  <p style="font-size: 14px; color: #555;">${e(detail)}</p>
   <p style="text-align: center; margin: 28px 0;">
     <a href="${e(input.actionUrl)}" style="display: inline-block; background-color: #1890ff; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-size: 16px;">${e(button)}</a>
   </p>
   <p style="font-size: 14px; color: #555;">${e(howTo)}</p>
   ${
     existingAccount
-      ? `<p style="font-size: 14px; color: #555;">${e(existingAccount)} <a href="${e(input.projectUrl)}">${e(input.projectUrl)}</a></p>`
+      ? `<p style="font-size: 14px; color: #555;">${e(existingAccount.text)} <a href="${e(existingAccount.url)}">${e(existingAccount.url)}</a></p>`
       : ""
   }
   <p style="font-size: 12px; color: #999; margin-top: 24px;">${e(footer)}</p>
 </div>`;
 
-  return { subject, text, html };
+  return { text, html };
 }

@@ -1,6 +1,5 @@
 import { Schema } from "mongoose";
 import type { CalculationValues } from "../../offers/calculationValues";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -20,7 +19,6 @@ const part = { type: Schema.Types.Mixed, required: false };
 const CalculationValuesSchema = new Schema<CalculationValuesInterface>(
   {
     _id: { type: String, required: true },
-    tenantId: tenantField,
     labour: part,
     surcharges: part,
     running: part,
@@ -38,6 +36,7 @@ export const CALCULATION_VALUES_ID = "calculationValues";
 
 export default defineModel<CalculationValuesInterface>(
   "CalculationValues",
+  "company",
   CalculationValuesSchema,
   "settings"
 );

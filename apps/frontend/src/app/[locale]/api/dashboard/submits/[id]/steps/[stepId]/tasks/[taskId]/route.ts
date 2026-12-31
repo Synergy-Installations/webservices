@@ -19,6 +19,7 @@ import {
   notFound,
   readJsonBody,
 } from "../../../../../../_submitWrite";
+import { projectRoute } from "../../../../../../_company";
 
 type Params = { params: { id: string; stepId: string; taskId: string } };
 
@@ -30,7 +31,7 @@ type Params = { params: { id: string; stepId: string; taskId: string } };
  * - { title, needsPhoto } or { move: "up" | "down" } need „Bearbeiten“.
  * Only this task is written, so nobody's tick gets lost.
  */
-export async function PATCH(req: NextRequest, { params }: Params) {
+async function handlePatch(req: NextRequest, { params }: Params) {
   const gate = await openStepTasks(req, params);
   if ("error" in gate) return gate.error;
   const task = gate.step.tasks?.find((entry) => entry.id === params.taskId);
@@ -94,7 +95,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: Params) {
+async function handleDelete(req: NextRequest, { params }: Params) {
   const gate = await openStepTasks(req, params);
   if ("error" in gate) return gate.error;
   if (!gate.mayEdit) return forbidden(NO_TASK_EDIT_RIGHT);
@@ -107,3 +108,6 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     return failed(error);
   }
 }
+
+export const PATCH = projectRoute(handlePatch);
+export const DELETE = projectRoute(handleDelete);

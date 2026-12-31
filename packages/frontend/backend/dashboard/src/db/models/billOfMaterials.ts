@@ -6,7 +6,6 @@ import {
   MATERIAL_TEXT_LIMITS,
   MaterialStatus,
 } from "../../material/materialStatus";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 import { provenanceFields } from "../utils/platformSchemas";
 
@@ -64,7 +63,6 @@ const LineSchema = new Schema<StoredMaterialLine>({
 
 const BillOfMaterialsSchema = new Schema<BillOfMaterialsInterface>(
   {
-    tenantId: tenantField,
     submitId: { type: Schema.Types.ObjectId, ref: "Submit", required: true },
     lines: { type: [LineSchema], required: true, default: [] },
   },
@@ -75,6 +73,7 @@ BillOfMaterialsSchema.index({ submitId: 1 }, { unique: true });
 
 export default defineModel<BillOfMaterialsInterface>(
   "BillOfMaterials",
+  "company",
   BillOfMaterialsSchema,
   "billsofmaterials"
 );

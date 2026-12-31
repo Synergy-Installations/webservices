@@ -14,6 +14,7 @@ import {
   sendStoredFile,
 } from "../../../_submitFiles";
 import { openSubmitForWrite } from "../../../_submitWrite";
+import { projectRoute } from "../../../_company";
 
 export const maxDuration = 60;
 
@@ -24,7 +25,7 @@ export const maxDuration = 60;
  * Abschlussmappe (address: `orderFileUrl`). Whoever may not see it gets the
  * same answer as if it did not exist.
  */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -61,3 +62,5 @@ export async function GET(
     download: query.get("download") === "1",
   });
 }
+
+export const GET = projectRoute(handleGet, { inClosed: true });

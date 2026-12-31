@@ -10,11 +10,12 @@ import { json } from "../../../../_auth";
 import { badRequest, readJsonBody } from "../../../../_submitWrite";
 import { refuse } from "../../../../partners/_prices";
 import { offerFailed, openOffice, recordOffer } from "../_offers";
+import { projectRoute } from "../../../../_company";
 
 type Params = { params: { id: string; offerId: string } };
 
 /** Saves a draft: { revision, content }. */
-export async function PUT(req: NextRequest, { params }: Params) {
+async function handlePut(req: NextRequest, { params }: Params) {
   const opened = await openOffice(req, params.id, "write", params.offerId);
   if ("error" in opened) return opened.error;
   const body = await readJsonBody(req);
@@ -37,7 +38,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
 }
 
 /** Only a draft; what was released stays. */
-export async function DELETE(req: NextRequest, { params }: Params) {
+async function handleDelete(req: NextRequest, { params }: Params) {
   const opened = await openOffice(req, params.id, "write", params.offerId);
   if ("error" in opened) return opened.error;
   try {
@@ -58,3 +59,6 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     return offerFailed(error);
   }
 }
+
+export const PUT = projectRoute(handlePut);
+export const DELETE = projectRoute(handleDelete);

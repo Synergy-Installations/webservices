@@ -13,6 +13,7 @@ import {
   notFound,
   openSubmitForWrite,
 } from "../../../../../../_submitWrite";
+import { projectRoute } from "../../../../../../_company";
 
 /**
  * Removes one file entry from a vault. Own files: whoever may upload into
@@ -21,7 +22,7 @@ import {
  * every logged-in account could delete any file of a public vault, and the
  * file was not checked against vault and Submit.
  */
-export async function DELETE(
+async function handleDelete(
   req: NextRequest,
   { params }: { params: { id: string; vaultId: string; assetId: string } }
 ) {
@@ -57,3 +58,5 @@ export async function DELETE(
     return failed(error);
   }
 }
+
+export const DELETE = projectRoute(handleDelete);

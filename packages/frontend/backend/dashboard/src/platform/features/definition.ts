@@ -67,6 +67,11 @@ export interface FeatureDefinition {
   knownTo: FeatureAudience;
   effects?: readonly FeatureEffect[];
   /**
+   * About the platform, not about one company: only the operator sees and
+   * sets it.
+   */
+  operatorOnly?: true;
+  /**
    * Nothing behind it yet: the settings page says „Noch in Arbeit“. Remove
    * the line when the function works.
    */

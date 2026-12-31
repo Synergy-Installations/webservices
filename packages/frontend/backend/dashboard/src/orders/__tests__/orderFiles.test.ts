@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { OPERATOR_ID } from "../../platform/tenant";
 import { buildUserUploadPath } from "../../storage/bunny";
 import { isUploadOfSubmit, parseOrderPhoto } from "../orderFiles";
 
 const SUBMIT = "a".repeat(24);
 const OTHER = "b".repeat(24);
 const path = (scopeKey: string, filename = "Dach Süd.jpg") =>
-  `/${buildUserUploadPath({ area: "dashboard", scopeKey, filename })}`;
+  `/${buildUserUploadPath({ companyId: OPERATOR_ID, area: "dashboard", scopeKey, filename })}`;
 
 describe("parseOrderPhoto", () => {
   it("takes photos uploaded to this Anfrage or one of its steps", () => {

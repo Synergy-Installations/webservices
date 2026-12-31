@@ -1,5 +1,4 @@
 import mongoose, { Document, Schema } from "mongoose";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -18,7 +17,6 @@ export interface EquipmentDayInterface extends Document<string> {
 }
 
 const EquipmentDaySchema = new Schema<EquipmentDayInterface>({
-  tenantId: tenantField,
   equipmentId: {
     type: Schema.Types.ObjectId,
     ref: "Equipment",
@@ -43,5 +41,6 @@ EquipmentDaySchema.index({ submitId: 1 });
 
 export default defineModel<EquipmentDayInterface>(
   "EquipmentDay",
+  "company",
   EquipmentDaySchema
 );

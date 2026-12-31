@@ -17,7 +17,6 @@ import {
   releaseDraft,
   ReleaseResult,
 } from "../platform/release";
-import { TENANT_ID } from "../platform/tenant";
 import { PurchasePrice, withPrice } from "./article";
 import type { GoodsGroup } from "./groups";
 import {
@@ -109,7 +108,6 @@ export async function createRequests(
   await dbConnect();
   const partners = await PartnerModel.find({
     _id: { $in: partnerIds },
-    tenantId: TENANT_ID,
     active: true,
   }).lean<PartnerInterface[]>();
   if (partners.length !== partnerIds.length) {
@@ -284,14 +282,12 @@ export async function answerRequest(
     const original = line.articleId
       ? await ArticleModel.findOne({
           _id: line.articleId,
-          tenantId: TENANT_ID,
         }).lean<ArticleInterface>()
       : null;
     const own =
       original && String(original.partnerId) === request.partnerId
         ? original
         : await ArticleModel.findOne({
-            tenantId: TENANT_ID,
             partnerId: request.partnerId,
             name: line.name,
             unit: line.unit,

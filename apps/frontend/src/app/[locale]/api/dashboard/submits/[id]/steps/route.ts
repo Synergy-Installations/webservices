@@ -15,8 +15,9 @@ import {
 } from "../../../_auth";
 import { stepsForUser } from "../../../_stepView";
 import { createSubmitContent } from "../../../_submitWrite";
+import { projectRoute } from "../../../_company";
 
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -107,7 +108,7 @@ export async function GET(
   }
 }
 
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string; locale?: string } }
 ) {
@@ -115,6 +116,9 @@ export async function POST(
   // and the login (see createSubmitContent).
   return createSubmitContent(req, params.id, Step, "steps", params.locale);
 }
+
+export const GET = projectRoute(handleGet);
+export const POST = projectRoute(handlePost);
 
 // export async function PUT(
 //   req: NextRequest,

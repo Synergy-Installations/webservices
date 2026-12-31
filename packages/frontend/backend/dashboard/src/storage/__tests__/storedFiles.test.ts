@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../../platform/companyContext", async (load) =>
+  (
+    await import("../../platform/__tests__/operatorByDefault")
+  ).operatorByDefault(load)
+);
 vi.hoisted(() => {
   process.env.BUNNY_UPLOAD_ENDPOINT = "https://upload.example.com";
 });

@@ -1,13 +1,14 @@
 import { NextRequest } from "next/server";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { buildTeamFeed } from "@com.synergy/frontend-backend-dashboard/montageExternalCalendar";
+import { withoutCompany } from "../../../../../../lib/company";
 
 /**
  * Public, token-protected ICS feed of one Montageteam's confirmed bookings —
  * subscribed to from Google / Apple / Outlook. No Clerk session: the secret
  * token in the URL is the credential (rotatable in the dashboard).
  */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { token: string; locale: string } }
 ) {
@@ -30,3 +31,5 @@ export async function GET(
     },
   });
 }
+
+export const GET = withoutCompany("calendarFeed", handleGet);

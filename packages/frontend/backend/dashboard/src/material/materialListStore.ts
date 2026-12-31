@@ -3,7 +3,6 @@ import BillOfMaterials, {
   BillOfMaterialsInterface,
 } from "../db/models/billOfMaterials";
 import Partner from "../db/models/partner";
-import { TENANT_ID } from "../platform/tenant";
 import { MATERIAL_LIMITS, MaterialLine } from "./billOfMaterials";
 import type { MaterialStatus } from "./materialStatus";
 
@@ -87,11 +86,10 @@ export async function removeMaterialLine(
 /** Dealers to choose from: the known ones and those written before. */
 export async function knownDealers(): Promise<string[]> {
   const [partners, written] = await Promise.all([
-    Partner.find(
-      { tenantId: TENANT_ID, kind: "dealer", active: true },
-      "name"
-    ).lean<{ name: string }[]>(),
-    BillOfMaterials.distinct("lines.dealer", { tenantId: TENANT_ID }),
+    Partner.find({ kind: "dealer", active: true }, "name").lean<
+      { name: string }[]
+    >(),
+    BillOfMaterials.distinct("lines.dealer", {}),
   ]);
   const names = [...partners.map((partner) => partner.name), ...written];
   return Array.from(new Set(names.filter(Boolean) as string[]))

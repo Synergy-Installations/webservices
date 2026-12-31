@@ -25,5 +25,6 @@ RateLimitCounterSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export default defineModel<RateLimitCounterInterface>(
   "RateLimitCounter",
+  "company",
   RateLimitCounterSchema
 );

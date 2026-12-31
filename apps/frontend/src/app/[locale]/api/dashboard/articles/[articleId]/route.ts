@@ -9,15 +9,15 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/material/articleStore";
 import { articleChanges } from "@com.synergy/frontend-backend-dashboard/material/changes";
 import { isDocumentId } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
-import { TENANT_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { recordChanges } from "../../_audit";
 import { json } from "../../_auth";
 import { failed, notFound, readJsonBody } from "../../_submitWrite";
 import { openPrices, refuse } from "../../partners/_prices";
 import { DUPLICATE_NUMBER, readArticleBody } from "../_articles";
+import { companyRoute } from "../../_company";
 
 /** A new price keeps the one it replaces (`withPrice`). */
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { articleId: string } }
 ) {
@@ -27,7 +27,7 @@ export async function PUT(
   try {
     const input = await readArticleBody(await readJsonBody(req));
     if ("error" in input) return input.error;
-    const filter = { _id: params.articleId, tenantId: TENANT_ID };
+    const filter = { _id: params.articleId };
     const doc = await Article.findOne(filter).lean<ArticleInterface>();
     if (!doc) return notFound();
     const before = toStoredArticle(doc);
@@ -62,3 +62,5 @@ export async function PUT(
     return isDuplicate(error) ? refuse(DUPLICATE_NUMBER) : failed(error);
   }
 }
+
+export const PUT = companyRoute(handlePut);

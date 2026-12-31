@@ -3,7 +3,6 @@ import type { StoredFile } from "../../auth/submitInput";
 import { PAPER_KIND_KEYS, PaperKind } from "../../documents/paperKinds";
 import { PAPER_LIMITS, PaperPhoto } from "../../documents/papers";
 import type { Release } from "../../platform/release";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 import { releaseSchema } from "../utils/platformSchemas";
 import { storedFileSchema } from "../utils/storedFileSchema";
@@ -31,7 +30,6 @@ export interface WorkDocumentInterface extends Document<Types.ObjectId> {
 
 const WorkDocumentSchema = new Schema<WorkDocumentInterface>(
   {
-    tenantId: tenantField,
     submitId: { type: Schema.Types.ObjectId, ref: "Submit", required: true },
     kind: { type: String, enum: PAPER_KIND_KEYS, required: true },
     values: { type: Schema.Types.Mixed, required: true, default: {} },
@@ -70,5 +68,6 @@ WorkDocumentSchema.index(
 
 export default defineModel<WorkDocumentInterface>(
   "WorkDocument",
+  "company",
   WorkDocumentSchema
 );

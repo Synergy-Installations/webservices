@@ -5,6 +5,7 @@
  * customer: reading them out is the whole task.
  */
 import { askClaude, ClaudeDeps } from "../ai/askClaude";
+import { companyIdentity } from "../platform/companyIdentity";
 import { MANUAL_SERVICE_OPTIONS } from "./manualSubmit";
 import { cleanMessageDraft, MessageDraft } from "./messageDraft";
 
@@ -71,5 +72,10 @@ export async function readMessageDraft(
     },
     deps
   );
-  return cleanMessageDraft(values, message);
+  const { isOperator, office } = await companyIdentity();
+  return cleanMessageDraft(
+    values,
+    message,
+    isOperator ? undefined : (address) => address === office?.toLowerCase()
+  );
 }

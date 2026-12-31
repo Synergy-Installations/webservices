@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { OPERATOR_COMPANY } from "../../platform/companyRules";
 import {
   deriveAccess,
   canManageTeamBlocks,
@@ -29,7 +30,12 @@ import {
 } from "../access";
 
 const ctx = (over: Partial<Parameters<typeof deriveAccess>[0]> = {}) =>
-  deriveAccess({ userId: "user_1", dbUserId: "db1", ...over });
+  deriveAccess({
+    userId: "user_1",
+    dbUserId: "db1",
+    company: OPERATOR_COMPANY,
+    ...over,
+  });
 
 const noEmails = async () => {
   throw new Error("should not be called");

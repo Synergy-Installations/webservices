@@ -15,14 +15,16 @@
  *                             — the public hostname mapped to the Edge Script
  */
 
+import { companyRoot } from "./companyFolder";
+
 const UPLOAD_ENDPOINT = process.env.BUNNY_UPLOAD_ENDPOINT;
 
 function publicBaseUrl(envName: string, value: string | undefined): string {
-    const trimmed = value?.trim().replace(/\/+$/, "");
-    if (!trimmed) {
-        throw new Error(`${envName} is not configured.`);
-    }
-    return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  const trimmed = value?.trim().replace(/\/+$/, "");
+  if (!trimmed) {
+    throw new Error(`${envName} is not configured.`);
+  }
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
 // --------------------------------------------------------------------------
@@ -30,15 +32,17 @@ function publicBaseUrl(envName: string, value: string | undefined): string {
 // --------------------------------------------------------------------------
 
 export function buildUploadPath(opts: {
-    funnelSessionId: string;
-    filename: string;
+  companyId: string;
+  funnelSessionId: string;
+  filename: string;
 }): string {
-    const safeName = opts.filename
-        .normalize("NFKD")
-        .replace(/[^\w.\-]/g, "_")
-        .slice(0, 200);
-    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-    return `funnel-uploads/${opts.funnelSessionId}/${stamp}-${safeName}`;
+  const safeName = opts.filename
+    .normalize("NFKD")
+    .replace(/[^\w.\-]/g, "_")
+    .slice(0, 200);
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const root = companyRoot("funnel-uploads", opts.companyId);
+  return `${root}${opts.funnelSessionId}/${stamp}-${safeName}`;
 }
 
 // --------------------------------------------------------------------------
@@ -50,8 +54,8 @@ export function buildUploadPath(opts: {
  * tighter cap than logged-in dashboard users.
  */
 export const USER_UPLOAD_MAX_BYTES = {
-    public: 100 * 1024 * 1024, // 100 MB
-    dashboard: 500 * 1024 * 1024, // 500 MB
+  public: 100 * 1024 * 1024, // 100 MB
+  dashboard: 500 * 1024 * 1024, // 500 MB
 } as const;
 
 export type UserUploadArea = "contact-form" | "funnel" | "dashboard";
@@ -63,41 +67,48 @@ export type UserUploadArea = "contact-form" | "funnel" | "dashboard";
  * "." or "..".
  */
 export function sanitizeStorageSegment(value: string, maxLength = 200): string {
-    const cleaned = value
-        .normalize("NFKD")
-        .replace(/[^\w.\-]/g, "_")
-        .replace(/^\.+/, "_")
-        .slice(0, maxLength);
-    return cleaned || "file";
+  const cleaned = value
+    .normalize("NFKD")
+    .replace(/[^\w.\-]/g, "_")
+    .replace(/^\.+/, "_")
+    .slice(0, maxLength);
+  return cleaned || "file";
 }
 
 /**
  * Storage path for a plain (non-LLM) upload. Keeps the historic layout so the
  * dashboard and existing download links keep working:
  *   user-upload/<area>/<scopeKey>/synergy-upload-<random>-<filename>
+ * (for other companies than the operator below their own folder, see
+ * companyFolder.ts).
  * Returned without a leading slash; the dashboard stores it as `/${path}`.
  */
 export function buildUserUploadPath(opts: {
-    area: UserUploadArea;
-    scopeKey: string;
-    filename: string;
+  companyId: string;
+  area: UserUploadArea;
+  scopeKey: string;
+  filename: string;
 }): string {
-    const random = new Uint8Array(6);
-    crypto.getRandomValues(random);
-    const suffix = Array.from(random, (b) => b.toString(16).padStart(2, "0")).join("");
-    return [
-        "user-upload",
-        opts.area,
-        sanitizeStorageSegment(opts.scopeKey, 120),
-        `synergy-upload-${suffix}-${sanitizeStorageSegment(opts.filename)}`,
-    ].join("/");
+  const random = new Uint8Array(6);
+  crypto.getRandomValues(random);
+  const suffix = Array.from(random, (b) =>
+    b.toString(16).padStart(2, "0")
+  ).join("");
+  return (
+    companyRoot("user-upload", opts.companyId) +
+    [
+      opts.area,
+      sanitizeStorageSegment(opts.scopeKey, 120),
+      `synergy-upload-${suffix}-${sanitizeStorageSegment(opts.filename)}`,
+    ].join("/")
+  );
 }
 
 const CONTENT_TYPE_PATTERN =
-    /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/;
+  /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/;
 const CONTENT_TYPE_ALIASES: Record<string, string> = {
-    "image/jpg": "image/jpeg",
-    "image/pjpeg": "image/jpeg",
+  "image/jpg": "image/jpeg",
+  "image/pjpeg": "image/jpeg",
 };
 
 /**
@@ -107,11 +118,14 @@ const CONTENT_TYPE_ALIASES: Record<string, string> = {
  * it with the signed token.
  */
 export function normalizeUploadContentType(
-    contentType: string | null | undefined,
+  contentType: string | null | undefined
 ): string {
-    const normalized = (contentType ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
-    const aliased = CONTENT_TYPE_ALIASES[normalized] ?? normalized;
-    return CONTENT_TYPE_PATTERN.test(aliased) ? aliased : "application/octet-stream";
+  const normalized =
+    (contentType ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
+  const aliased = CONTENT_TYPE_ALIASES[normalized] ?? normalized;
+  return CONTENT_TYPE_PATTERN.test(aliased)
+    ? aliased
+    : "application/octet-stream";
 }
 
 /**
@@ -119,5 +133,5 @@ export function normalizeUploadContentType(
  * configuration) to a public hostname like `upload.synergie.cc`.
  */
 export function uploadEndpoint(): string {
-    return publicBaseUrl("BUNNY_UPLOAD_ENDPOINT", UPLOAD_ENDPOINT);
+  return publicBaseUrl("BUNNY_UPLOAD_ENDPOINT", UPLOAD_ENDPOINT);
 }

@@ -15,6 +15,7 @@ import {
 } from "../../../../_submitWrite";
 import { getAuth } from "@clerk/nextjs/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
+import { projectRoute } from "../../../../_company";
 
 interface StoredMessage {
   sentByUserId: unknown;
@@ -28,7 +29,7 @@ interface StoredMessage {
  * DELETE: takes a message back. Its text and the list of its files are gone
  * for good; „Nachricht gelöscht“ stays. The own message, admins any.
  */
-export async function DELETE(
+async function handleDelete(
   req: NextRequest,
   { params }: { params: { id: string; messageId: string } }
 ) {
@@ -98,3 +99,5 @@ export async function DELETE(
     return failed(error);
   }
 }
+
+export const DELETE = projectRoute(handleDelete);

@@ -116,6 +116,7 @@
     "./counterSlice": "./src/store/slices/counter/counterSlice.ts",
     "./store": "./src/store/store.ts",
     "./item": "./src/db/models/item.ts",
+    "./companyPlugin": "./src/db/utils/companyPlugin.ts",
     "./mongodb": "./src/db/utils/mongodb.ts"
   },
   "devDependencies": {

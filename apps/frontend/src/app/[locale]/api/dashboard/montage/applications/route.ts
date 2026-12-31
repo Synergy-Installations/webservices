@@ -3,6 +3,7 @@ import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/mont
 import { parseCapabilities } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import { requireUser } from "../../_auth";
 import { requireMontageAdmin, json } from "../_auth";
+import { companyRoute } from "../../_company";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -11,7 +12,7 @@ function str(value: unknown, max: number): string {
 }
 
 /** Admin: list applications (default: pending first, newest first). */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireMontageAdmin(req);
   if ("error" in gate) return gate.error;
 
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
 }
 
 /** Any logged-in user: apply to be registered as a Montageteam. */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
@@ -91,3 +92,6 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost);

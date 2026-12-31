@@ -9,6 +9,14 @@ export const GENERAL_FEATURES = defineFeatures({
     startsOn: false,
     knownTo: "office",
   },
+  companies: {
+    name: "Eigene Bereiche für Firmen",
+    description:
+      "Subfirmen und Geschäftskunden bekommen einen eigenen, getrennten Bereich. Wer zu mehreren Firmen gehört, kann oben auf der Seite wechseln.",
+    startsOn: false,
+    knownTo: "office",
+    operatorOnly: true,
+  },
   aiLimit: {
     name: "Obergrenze für Claude",
     description:

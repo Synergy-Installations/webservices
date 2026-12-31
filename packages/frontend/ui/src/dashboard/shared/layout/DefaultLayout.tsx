@@ -6,7 +6,14 @@ import { useEffect, useRef, useState } from "react";
 import { ClerkLoading, SignedIn, SignOutButton } from "@clerk/nextjs";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { forgetCompany } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import dynamic from "next/dynamic";
+import {
+  CompanyStateNotice,
+  LostCompany,
+  useLostCompany,
+} from "../../companies/CompanyNotice";
+import { CompanySwitcher } from "../../companies/CompanySwitcher";
 import { MenuBar, MenuList } from "./MainMenu";
 import { buttonClasses } from "../page/classes";
 import { NEW_SUBMIT_HREF } from "./menu";
@@ -33,6 +40,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
     ? NEW_SUBMIT_HREF
     : "/contact-us-funnel";
   const { isOn } = useFeatures();
+  const hasLostCompany = useLostCompany();
 
   const mobileNavTrigger = useRef<HTMLButtonElement>(null);
   const mobileNav = useRef<HTMLDivElement>(null);
@@ -76,6 +84,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
     return () => document.removeEventListener("keydown", keyHandler);
   });
 
+  if (hasLostCompany) return <LostCompany />;
   return (
     <div className="w-full h-full">
       <nav className="fixed top-0 z-50 w-full bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
@@ -154,7 +163,8 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
             <div className="hidden lg:block">
               <MenuBar />
             </div>
-            <div className="flex items-center py-2">
+            <div className="flex min-w-0 items-center py-2">
+              <CompanySwitcher className="ms-3 max-w-[9rem] sm:max-w-[14rem]" />
               <div className="flex items-center ms-3">
                 <div className="flex items-center gap-2">
                   <button
@@ -251,6 +261,8 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                     <li>
                       <SignOutButton>
                         <button
+                          // The next person in this browser may belong to others.
+                          onClick={forgetCompany}
                           className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
                           role="menuitem"
                         >
@@ -279,6 +291,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
 
       {/* <div className="p-4 sm:pl-[272px] mt-14"> */}
       {props.children}
+      <CompanyStateNotice />
       {hasFailed && !isFetching && (
         <div
           role="alert"

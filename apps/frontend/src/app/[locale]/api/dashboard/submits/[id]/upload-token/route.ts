@@ -28,6 +28,8 @@ import {
   openSubmitForWrite,
   readJsonBody,
 } from "../../../_submitWrite";
+import { currentCompanyId } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { projectRoute } from "../../../_company";
 
 /**
  * POST /api/dashboard/submits/:id/upload-token
@@ -70,7 +72,7 @@ function placeOf(
   return null;
 }
 
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -113,6 +115,7 @@ export async function POST(
     }
 
     const path = buildUserUploadPath({
+      companyId: currentCompanyId(),
       area: "dashboard",
       scopeKey: body.stepId ? `${params.id}-${body.stepId}` : params.id,
       filename: body.filename,
@@ -128,3 +131,5 @@ export async function POST(
     return failed(error);
   }
 }
+
+export const POST = projectRoute(handlePost);

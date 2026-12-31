@@ -10,12 +10,13 @@ import {
   checkBookingId,
   informsCustomer,
 } from "../../../_bookings";
+import { companyRoute } from "../../../../_company";
 
 /**
  * Cancels an appointment: { informCustomer }. A Monteur may only give up what
  * they have reserved themselves.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -48,3 +49,5 @@ export async function POST(
     return bookingFailed(error);
   }
 }
+
+export const POST = companyRoute(handlePost);

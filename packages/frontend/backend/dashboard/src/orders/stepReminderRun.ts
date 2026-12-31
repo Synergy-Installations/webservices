@@ -17,6 +17,7 @@ import Submit from "../db/models/submit";
 import User from "../db/models/user";
 import { sendDashboardMail } from "../helper/api/email/sendDashboardMail";
 import { stepReminderMail } from "../helper/api/email/stepReminderMail";
+import { membersById } from "../platform/companyMembers";
 import { todayInVienna } from "../platform/inputs";
 import { addDays, doneStepIds, OrderedStep } from "./stepDue";
 import { remindersByPerson } from "./stepReminder";
@@ -99,18 +100,21 @@ export async function sendStepReminders(input: {
     input.daysBefore
   );
 
-  const users = await User.find(
-    { _id: { $in: Array.from(reminders.keys()) } },
-    "firstName lastName emailAddress accessRights"
-  ).lean<
-    {
-      _id: unknown;
-      firstName?: string | null;
-      lastName?: string | null;
-      emailAddress?: string | null;
-      accessRights?: unknown;
-    }[]
-  >();
+  const responsible = Array.from(reminders.keys());
+  const [users, members] = await Promise.all([
+    User.find(
+      { _id: { $in: responsible } },
+      "firstName lastName emailAddress"
+    ).lean<
+      {
+        _id: unknown;
+        firstName?: string | null;
+        lastName?: string | null;
+        emailAddress?: string | null;
+      }[]
+    >(),
+    membersById(responsible),
+  ]);
   const stepById = new Map(steps.map((step) => [String(step._id), step]));
   const result: ReminderRunResult = {
     people: 0,
@@ -129,7 +133,7 @@ export async function sendStepReminders(input: {
       const isCustomer =
         !!address && normalizeEmailAddress(submit?.emailAddress) === address;
       return mayBeAssignee(
-        { id: userId, accessRights: user.accessRights },
+        { id: userId, accessRights: members.get(userId)?.accessRights },
         stepById.get(item._id),
         isCustomer ? userId : null
       );

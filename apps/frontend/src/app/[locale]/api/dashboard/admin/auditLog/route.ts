@@ -9,6 +9,7 @@ import {
   parseAuditQuery,
 } from "@com.synergy/frontend-backend-dashboard/audit";
 import { json, requireAdmin } from "../../_auth";
+import { companyRoute } from "../../_company";
 
 /**
  * Änderungsprotokoll for full admins ("all:*"), newest first. Read-only on
@@ -21,7 +22,7 @@ import { json, requireAdmin } from "../../_auth";
  * `teams`, `steps`, keyed by id), so the list can show names instead of ids.
  * A deleted step keeps the title its deletion entry saved (`label`).
  */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
 
@@ -121,3 +122,5 @@ interface NamedStep {
   _id: unknown;
   title?: string | null;
 }
+
+export const GET = companyRoute(handleGet);

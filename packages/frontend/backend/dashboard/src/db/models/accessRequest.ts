@@ -84,5 +84,6 @@ AccessRequestSchema.index({ userUid: 1, status: 1 });
 
 export default defineModel<AccessRequestInterface>(
   "AccessRequest",
+  "company",
   AccessRequestSchema
 );

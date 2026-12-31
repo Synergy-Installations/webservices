@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { OPERATOR_COMPANY } from "../companyRules";
 import { deriveAccess } from "../../auth/access";
 import {
   FEATURE_GROUPS,
@@ -23,6 +24,7 @@ const AGREED_KEYS = [
   ...["weeklyCheck", "failureReport", "pvConfigurator", "adviser"],
   ...["adviserHeatPump", "adviserStorage", "adviserRenovation"],
   ...["adviserTariff", "fundingInfo", "releaseSecondPerson", "aiLimit"],
+  "companies",
 ];
 
 /** What the website and the dashboard could do before there were switches. */
@@ -128,7 +130,12 @@ describe("featuresFor", () => {
   const known = (over: Partial<Parameters<typeof deriveAccess>[0]>) =>
     Object.keys(
       featuresFor(
-        deriveAccess({ userId: "user_1", dbUserId: "db1", ...over }),
+        deriveAccess({
+          userId: "user_1",
+          dbUserId: "db1",
+          company: OPERATOR_COMPANY,
+          ...over,
+        }),
         everything
       )
     );
@@ -175,6 +182,7 @@ describe("featuresFor", () => {
 
   it("leaves out what is off", () => {
     const ctx = deriveAccess({
+      company: OPERATOR_COMPANY,
       userId: "user_1",
       dbUserId: "db1",
       accessRights: ["all:*"],

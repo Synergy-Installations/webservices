@@ -2,9 +2,10 @@ import { NextRequest } from "next/server";
 import { openOrder } from "../../../_order";
 import { failed } from "../../../_submitWrite";
 import { answerWithWork } from "./_work";
+import { projectRoute } from "../../../_company";
 
 /** Zusatzleistungen and hours of an Anfrage. */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -20,3 +21,5 @@ export async function GET(
     return failed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);

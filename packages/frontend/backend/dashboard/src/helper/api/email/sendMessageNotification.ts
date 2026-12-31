@@ -16,6 +16,10 @@ import {
 } from "../../../auth/participants";
 import { toObjectIdString } from "../../../auth/submitInput";
 import { messageText } from "../../../messages/message";
+import {
+  membersById,
+  membersWithRights,
+} from "../../../platform/companyMembers";
 import { buildMessageMail, MessageMailInput } from "./messageMail";
 import { sendDashboardMailEach } from "./sendDashboardMail";
 
@@ -47,7 +51,17 @@ interface NamedUser {
   lastName?: string | null;
   emailAddress?: string | null;
   createdUserAuthId?: string | null;
-  accessRights?: unknown;
+}
+
+async function adminsWithAccount(): Promise<NamedUser[]> {
+  const admins = await membersWithRights(ADMIN_RIGHTS);
+  const users = await User.find(
+    { _id: { $in: admins.map((admin) => admin.userId) } },
+    "emailAddress createdUserAuthId"
+  )
+    .limit(MAX_ADMINS)
+    .lean<NamedUser[]>();
+  return users.filter(canGetMail);
 }
 
 /** Only people with an account get the mail; the others are invited first. */
@@ -105,29 +119,28 @@ export const sendMessageNotification = async (
     submitMembers: submit.members,
     senderDbUserId: senderId,
   });
-  const [participants, sender] = await Promise.all([
+  const [participants, sender, members] = await Promise.all([
     User.find(
       { _id: { $in: recipientIds } },
-      "emailAddress createdUserAuthId accessRights"
+      "emailAddress createdUserAuthId"
     ).lean<NamedUser[]>(),
     senderId
       ? User.findById(
           senderId,
-          "firstName lastName emailAddress accessRights"
+          "firstName lastName emailAddress"
         ).lean<NamedUser>()
       : null,
+    membersById(senderId ? [...recipientIds, senderId] : recipientIds),
   ]);
   const recipients = participants.filter(canGetMail);
-  const admins = officeMissesMessage({ sender, recipients })
-    ? (
-        await User.find(
-          { accessRights: { $in: ADMIN_RIGHTS } },
-          "emailAddress createdUserAuthId"
-        )
-          .limit(MAX_ADMINS)
-          .lean<NamedUser[]>()
-      ).filter(canGetMail)
-    : [];
+  // Whoever is no member of this company is not its office.
+  const officeMisses = officeMissesMessage({
+    sender: senderId ? members.get(senderId) : null,
+    recipients: recipients.map((user) => ({
+      accessRights: members.get(String(user._id))?.accessRights,
+    })),
+  });
+  const admins = officeMisses ? await adminsWithAccount() : [];
   if (!recipients.length && !admins.length) return nothing;
 
   const earlier = await Message.find({

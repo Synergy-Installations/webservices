@@ -19,6 +19,7 @@ import { activeBookings } from "@com.synergy/frontend-backend-dashboard/scheduli
 import { getClerkEmailAddresses } from "../../_auth";
 import { badRequest, failed } from "../../_submitWrite";
 import { requireMontageViewer, json } from "../_auth";
+import { companyRoute } from "../../_company";
 
 /**
  * Confirmed and reserved bookings + blocks overlapping [from, to], plus the
@@ -26,7 +27,7 @@ import { requireMontageViewer, json } from "../_auth";
  * (the `teamId` query param is ignored for them). `canOpenSubmit`: may open
  * the Anfrage behind the booking.
  */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireMontageViewer(req);
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
@@ -109,3 +110,5 @@ async function equipmentOf(bookings: { equipmentIds?: unknown[] }[]) {
     .select({ name: 1, color: 1 })
     .lean();
 }
+
+export const GET = companyRoute(handleGet);

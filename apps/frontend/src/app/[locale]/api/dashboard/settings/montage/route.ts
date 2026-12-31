@@ -12,6 +12,7 @@ import {
 import { json, requireAdmin } from "../../_auth";
 import { failed, readJsonBody } from "../../_submitWrite";
 import { recordSettings, refuse } from "../_settings";
+import { companyRoute } from "../../_company";
 
 /** The Regelwerk of the Montagekalender, and the standard to go back to. */
 async function answer() {
@@ -23,7 +24,7 @@ async function answer() {
   });
 }
 
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
   try {
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest) {
 }
 
 /** Saves the whole Regelwerk. Existing bookings keep their days. */
-export async function PUT(req: NextRequest) {
+async function handlePut(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
 
@@ -52,3 +53,6 @@ export async function PUT(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const PUT = companyRoute(handlePut);

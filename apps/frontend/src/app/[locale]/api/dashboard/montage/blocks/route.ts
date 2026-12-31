@@ -3,6 +3,7 @@ import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { createBlock } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import { canManageTeamBlocks } from "@com.synergy/frontend-backend-dashboard/access";
 import { requireMontageViewer, json } from "../_auth";
+import { companyRoute } from "../../_company";
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_BLOCK_DAYS = 366;
@@ -11,7 +12,7 @@ const MAX_BLOCK_DAYS = 366;
  * Block a team over a date range (expands to working-day docs server-side).
  * Admins may block any team; Monteure only their own team.
  */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await requireMontageViewer(req);
   if ("error" in gate) return gate.error;
   await dbConnect();
@@ -50,3 +51,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = companyRoute(handlePost);

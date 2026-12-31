@@ -3,10 +3,13 @@ import { Types } from "mongoose";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import AccessRequest from "@com.synergy/frontend-backend-dashboard/accessRequest";
-import type {
-  AccessContext,
-  MemberAccessShape,
+import {
+  type AccessContext,
+  ADMIN_RIGHTS,
+  type MemberAccessShape,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
+import { membersWithRights } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import {
   ACCESS_REQUEST_LIMITS,
   AccessRequestListItem,
@@ -54,8 +57,8 @@ export function personName(person: PersonName | null | undefined): string {
 }
 
 /**
- * People who decide about requests for this Anfrage: full admins and the
- * members with "Rechte zuteilen" (`canManageSubmitMembers`).
+ * People who decide about requests for this Anfrage: full admins of its
+ * company and the members with "Rechte zuteilen" (`canManageSubmitMembers`).
  */
 async function deciders(
   submit: SubmitForRequests
@@ -69,7 +72,10 @@ async function deciders(
   const userIds = assigners
     .map((member) => (member.userUid == null ? "" : String(member.userUid)))
     .filter((id) => Types.ObjectId.isValid(id));
-  const who: Record<string, unknown>[] = [{ accessRights: "all:*" }];
+  const admins = await membersWithRights(ADMIN_RIGHTS);
+  const who: Record<string, unknown>[] = [
+    { _id: { $in: admins.map((admin) => admin.userId) } },
+  ];
   if (clerkIds.length) who.push({ createdUserAuthId: { $in: clerkIds } });
   if (userIds.length) who.push({ _id: { $in: userIds.map(toObjectId) } });
   return User.find({ $or: who }, "emailAddress createdUserAuthId")
@@ -102,7 +108,7 @@ export async function notifyDeciders(input: {
       requesterEmail: input.requesterEmail,
       message: input.message,
       reviewUrl: accessRequestReviewUrl({
-        origin: input.req.nextUrl.origin,
+        origin: await linkOrigin(input.req.nextUrl.origin),
         locale: linkLocale(input.locale),
       }),
     });

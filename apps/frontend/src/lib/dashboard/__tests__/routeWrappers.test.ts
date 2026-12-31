@@ -1,0 +1,224 @@
+import { basename, join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import {
+  APP,
+  BACKEND,
+  codeOf,
+  pathTo,
+  short,
+  sourcesIn,
+} from "../../__tests__/sources";
+
+/**
+ * Every route says for which company it runs (api/dashboard/_company.ts).
+ * A new route without a login, or one that works without a company, belongs
+ * into the lists here.
+ */
+
+// Reads a lot of files, which takes a while next to all the other tests.
+vi.setConfig({ testTimeout: 60_000 });
+
+const WRAPPERS = [
+  "projectRoute",
+  "companyRoute",
+  "publicRoute",
+  "operatorRoute",
+  "withoutCompany",
+];
+const METHODS = "GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS";
+
+/** Without the start they all share. */
+const nameOf = (file: string): string =>
+  short(file)
+    .replace("apps/frontend/src/app/", "")
+    .replace("[locale]/api/", "")
+    .replace("/route.ts", "");
+
+const files = sourcesIn(join(APP, "app"));
+const routes = files.filter((file) => /^route\.tsx?$/.test(basename(file)));
+
+/** `METHOD wrapper rest` for every method a route exports. */
+const exportsOf = (file: string) =>
+  Array.from(
+    codeOf(file).matchAll(
+      new RegExp(
+        `export const (${METHODS})\\s*=\\s*(\\w+)\\(([\\s\\S]*?)\\);`,
+        "g"
+      )
+    ),
+    ([, method, wrapper, args]) => ({ method, wrapper, args })
+  );
+const all = routes.flatMap((file) =>
+  exportsOf(file).map((found) => ({ route: nameOf(file), ...found }))
+);
+const routesWith = (test: (entry: (typeof all)[number]) => boolean) =>
+  all
+    .filter(test)
+    .map(({ method, route }) => `${method} ${route}`)
+    .sort();
+
+describe("routes", () => {
+  it("export every method through one of the wrappers", () => {
+    expect(routes.length).toBeGreaterThan(120);
+    const wrong: string[] = [];
+    for (const file of routes) {
+      const code = codeOf(file);
+      // Every way to export a method, also `export { x as GET }`.
+      const named = Array.from(
+        code.matchAll(
+          new RegExp(
+            `export\\s+(?:async\\s+)?(?:function\\*?|const|let|var)\\s+(${METHODS})\\b|\\bas\\s+(${METHODS})\\b|export\\s*\\{[^}]*\\b(${METHODS})\\b`,
+            "g"
+          )
+        )
+      );
+      const wrapped = exportsOf(file).filter(({ wrapper }) =>
+        WRAPPERS.includes(wrapper)
+      );
+      if (!wrapped.length || named.length !== wrapped.length) {
+        wrong.push(nameOf(file));
+      }
+      if (/export\s*(?:\*|default)/.test(code)) wrong.push(nameOf(file));
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("take the wrapper from where it is made", () => {
+    for (const file of routes) {
+      const code = codeOf(file);
+      for (const { wrapper } of exportsOf(file)) {
+        const source =
+          wrapper === "withoutCompany" ? /lib\/company"/ : /\/_company"/;
+        const line = code
+          .match(/import\s*\{[^}]*\}\s*from\s*"[^"]+"/g)
+          ?.find((entry) => new RegExp(`\\b${wrapper}\\b`).test(entry));
+        expect(line, nameOf(file)).toMatch(source);
+      }
+    }
+  });
+
+  it("everything about one project runs in its company", () => {
+    const project = all.filter(({ route }) =>
+      /^dashboard\/submits\/\[id\]/.test(route)
+    );
+    expect(project.length).toBeGreaterThan(60);
+    expect(project.filter(({ wrapper }) => wrapper !== "projectRoute")).toEqual(
+      []
+    );
+    // One address names a request instead of the project.
+    expect(
+      routesWith(
+        ({ wrapper, route }) =>
+          wrapper === "projectRoute" &&
+          !route.startsWith("dashboard/submits/[id]")
+      )
+    ).toEqual(["POST dashboard/access-requests/[requestId]"]);
+  });
+
+  it("the administration of the platform is for the operator only", () => {
+    expect(routesWith(({ wrapper }) => wrapper === "operatorRoute")).toEqual(
+      routesWith(({ route }) => route.startsWith("dashboard/operator/"))
+    );
+    expect(
+      routesWith(({ wrapper }) => wrapper === "operatorRoute").length
+    ).toBeGreaterThan(0);
+  });
+
+  it("only these work without a login", () => {
+    expect(routesWith(({ wrapper }) => wrapper === "publicRoute")).toEqual(
+      [
+        "GET funnel/montage/availability",
+        "GET sitemap.xml",
+        "POST contact/submitForm",
+        "POST contact/submitFunnel",
+        "POST dashboard/submits",
+        "POST dashboard/users",
+        "POST energieberater/anfrage",
+        "POST funnel/extract",
+        "POST funnel/montage/book",
+        "POST pv-konfigurator/anfrage",
+        "POST pv-konfigurator/richtwert",
+        "POST storage/generate_presigned_upload_url",
+        "POST storage/upload-token",
+      ].sort()
+    );
+  });
+
+  it("only these look after the company themselves", () => {
+    expect(
+      all
+        .filter(({ wrapper }) => wrapper === "withoutCompany")
+        .map(({ route, args }) => [route, args.split(",")[0].trim()])
+        .sort()
+    ).toEqual(
+      [
+        ["[locale]/llms.txt", '"fixedText"'],
+        ["webflow", '"fixedText"'],
+        ["dashboard/users/webhooks", '"webhook"'],
+        ["montage/ics/[token]", '"calendarFeed"'],
+      ].sort()
+    );
+  });
+
+  it("only these still work in a company that is read-only or closed", () => {
+    // Not a change of the company: what somebody has read.
+    expect(routesWith(({ args }) => args.includes("inReadOnly"))).toEqual([
+      "POST dashboard/submits/[id]/messages/read",
+    ]);
+    // Who am I, and where can I go?
+    expect(routesWith(({ args }) => args.includes("always"))).toEqual([
+      "GET dashboard/me",
+    ]);
+    // What an admin takes along at the end: only reading.
+    const atTheEnd = routesWith(({ args }) => args.includes("inClosed"));
+    expect(atTheEnd.every((entry) => entry.startsWith("GET "))).toBe(true);
+    expect(atTheEnd).toEqual(
+      [
+        "GET dashboard/contact-files",
+        "GET dashboard/submits",
+        "GET dashboard/submits/[id]",
+        "GET dashboard/submits/[id]/files",
+        "GET dashboard/submits/[id]/handover/pdf",
+        "GET dashboard/submits/[id]/invoices",
+        "GET dashboard/submits/[id]/invoices/[invoiceId]/export",
+        "GET dashboard/submits/[id]/invoices/[invoiceId]/pdf",
+        "GET dashboard/submits/[id]/offers/[offerId]/pdf",
+        "GET dashboard/submits/[id]/order-files",
+        "GET dashboard/submits/[id]/papers/[paperId]/pdf",
+      ].sort()
+    );
+  });
+});
+
+describe("pages", () => {
+  it("read the database only for the company of the address", () => {
+    const usesDatabase = (file: string) =>
+      file.startsWith(join(BACKEND, "db/")) ||
+      file === join(BACKEND, "platform/companyContext.ts");
+    const pages = files.filter(
+      (file) =>
+        /^(page|layout|template|loading|error|not-found|default|sitemap|robots|manifest|icon|opengraph-image)\.tsx?$/.test(
+          basename(file)
+        ) && !/^\s*["']use client["']/.test(codeOf(file))
+    );
+    expect(pages.length).toBeGreaterThan(50);
+    const reading = pages.filter((page) => pathTo(page, usesDatabase));
+    expect(reading.map(short).sort()).toEqual(
+      [
+        "apps/frontend/src/app/[locale]/(landing-page)/energieberater/page.tsx",
+        "apps/frontend/src/app/[locale]/(landing-page)/pv-konfigurator/page.tsx",
+      ].sort()
+    );
+    for (const page of reading) {
+      expect(codeOf(page), short(page)).toMatch(/\bpublicPage\(/);
+    }
+  });
+
+  it("no code runs on the server without a route or page", () => {
+    // Server actions would need a wrapper of their own.
+    const actions = [...sourcesIn(APP)].filter((file) =>
+      /^\s*["']use server["']/m.test(codeOf(file))
+    );
+    expect(actions.map(short)).toEqual([]);
+  });
+});

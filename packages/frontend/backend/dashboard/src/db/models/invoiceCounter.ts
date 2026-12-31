@@ -1,5 +1,4 @@
 import { Schema } from "mongoose";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -16,11 +15,11 @@ export interface InvoiceCounterInterface {
 
 const InvoiceCounterSchema = new Schema<InvoiceCounterInterface>({
   _id: { type: String, required: true },
-  tenantId: tenantField,
   value: { type: Number, required: true, default: 0, min: 0 },
 });
 
 export default defineModel<InvoiceCounterInterface>(
   "InvoiceCounter",
+  "company",
   InvoiceCounterSchema
 );

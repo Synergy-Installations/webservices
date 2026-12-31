@@ -10,12 +10,13 @@ import {
   placeIdOf,
 } from "../../../../_messages";
 import { badRequest, failed, readJsonBody } from "../../../../_submitWrite";
+import { projectRoute } from "../../../../_company";
 
 /**
  * POST { chatId or stepId, upTo }: the user has opened the conversation and
  * seen the messages up to `upTo` (time of the newest one on the screen).
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -53,3 +54,5 @@ export async function POST(
     return failed(error);
   }
 }
+
+export const POST = projectRoute(handlePost, { inReadOnly: true });

@@ -31,10 +31,11 @@ import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { badRequest, notFound, readJsonBody } from "../../../_submitWrite";
 import { closingFailed } from "../closing/_closing";
 import { answerWithInvoices, openInvoices, recordInvoice } from "./_invoices";
+import { projectRoute } from "../../../_company";
 
 type Params = { params: { id: string } };
 
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const gate = await openInvoices(req, params.id, "read");
   if ("error" in gate) return gate.error;
   try {
@@ -49,7 +50,7 @@ export async function GET(req: NextRequest, { params }: Params) {
  * percent }, { from: "partial" } or { from: "correct", invoiceId } after a
  * Storno.
  */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const gate = await openInvoices(req, params.id, "write");
   if ("error" in gate) return gate.error;
   const { submitId, ctx } = gate;
@@ -130,3 +131,6 @@ export async function POST(req: NextRequest, { params }: Params) {
     return closingFailed(error);
   }
 }
+
+export const GET = projectRoute(handleGet, { inClosed: true });
+export const POST = projectRoute(handlePost);

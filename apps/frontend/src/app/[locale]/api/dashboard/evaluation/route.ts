@@ -10,12 +10,13 @@ import { getClerkEmailAddresses, json } from "../_auth";
 import { openPrices } from "../partners/_prices";
 import { readableSubmitsFilter } from "../_readableSubmits";
 import { badRequest, failed } from "../_submitWrite";
+import { companyRoute } from "../_company";
 
 /**
  * ?from=…&to=…: the numbers of „Auswertung“, only about the Anfragen the
  * user may read. For who manages Angebote und Preise.
  */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await openPrices(req, "write", ["evaluation"]);
   if ("error" in gate) return gate.error;
   const { searchParams } = req.nextUrl;
@@ -43,3 +44,5 @@ export async function GET(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);

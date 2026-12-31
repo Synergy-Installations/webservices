@@ -108,7 +108,15 @@ export interface GetSubmitsInterface {
 
 export interface GetSubmitInterface {
   success: boolean;
-  data: SubmitInterface;
+  data: SubmitInterface & { company?: ProjectCompanyView };
+}
+
+/** Whose project it is, for the pages of the project. */
+export interface ProjectCompanyView {
+  id: string;
+  name: string;
+  /** How to reach its office; null for SYNERGIE, which stands in the page. */
+  contact: { name: string; phone: string; email: string } | null;
 }
 
 export interface SubmitInterface extends Document<string> {
@@ -254,4 +262,10 @@ const SubmitSchema = new Schema<SubmitInterface>({
   members: { type: Array<MembersRights>, required: false },
 });
 
-export default defineModel<SubmitInterface>("Submit", SubmitSchema);
+// The list of a company, and what a person takes part in anywhere.
+SubmitSchema.index({ tenantId: 1, createdAt: -1 });
+SubmitSchema.index({ "members.userAuthId": 1 });
+SubmitSchema.index({ "members.userUid": 1 });
+SubmitSchema.index({ emailAddress: 1 });
+
+export default defineModel<SubmitInterface>("Submit", "company", SubmitSchema);

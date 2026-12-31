@@ -41,6 +41,7 @@ import {
   recordRelease,
   sendOffer,
 } from "../../_offers";
+import { projectRoute } from "../../../../../_company";
 
 /** Making the PDF and sending the mail take their time. */
 export const maxDuration = 60;
@@ -221,7 +222,7 @@ const ACTIONS: Record<
 };
 
 /** { action, … } from the office, see ACTIONS. */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const body = await readJsonBody(req);
   if (!isObject(body) || !isKeyOf(ACTIONS, body.action)) return badRequest();
   const { right, run } = ACTIONS[body.action];
@@ -244,3 +245,5 @@ export async function POST(req: NextRequest, { params }: Params) {
     return offerFailed(error);
   }
 }
+
+export const POST = projectRoute(handlePost);

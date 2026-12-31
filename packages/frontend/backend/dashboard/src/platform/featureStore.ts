@@ -1,5 +1,6 @@
 /**
- * Reads and writes which functions are switched on. Server only.
+ * Reads and writes which functions are switched on in the company of the
+ * frame. Server only.
  *
  * Also for public routes and pages: it connects by itself. If the database
  * does not answer, the last known state counts, else the standard — the
@@ -17,17 +18,19 @@ import {
   resolveFeatures,
   StoredFeature,
 } from "./features";
+import { ownDocumentId, PerCompany } from "./perCompany";
 
 /** How long another server may still answer with the old state. */
 const CACHE_TTL_MS = 30_000;
-let cached: { value: FeatureStates; at: number } | null = null;
+const cache = new PerCompany<{ value: FeatureStates; at: number }>();
 
 async function read(): Promise<FeatureStates> {
+  const _id = ownDocumentId(FEATURE_SETTINGS_ID);
   // Imported here: without MONGODB_URI this module still loads (tests), and
   // the standard counts.
   const { dbConnect } = await import("../db/utils/mongodb");
   await dbConnect();
-  const doc = await FeatureSettings.findById(FEATURE_SETTINGS_ID).lean<{
+  const doc = await FeatureSettings.findById(_id).lean<{
     features?: unknown;
   }>();
   return resolveFeatures(doc?.features);
@@ -35,10 +38,14 @@ async function read(): Promise<FeatureStates> {
 
 /** Every function with its switch and values. */
 export async function loadFeatures(): Promise<FeatureStates> {
+  // Outside of `try`: asking without a company is a mistake, not a problem of
+  // the database.
+  const cached = cache.get();
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.value;
   try {
-    cached = { value: await read(), at: Date.now() };
-    return cached.value;
+    const value = await read();
+    cache.set({ value, at: Date.now() });
+    return value;
   } catch (error) {
     console.error("FEATURES_NOT_READ", error);
     return cached?.value ?? resolveFeatures(null);
@@ -74,7 +81,7 @@ export async function saveFeatures(
   const { changed, changes } = featureChanges(before, values);
   if (changed.length) {
     await FeatureSettings.updateOne(
-      { _id: FEATURE_SETTINGS_ID },
+      { _id: ownDocumentId(FEATURE_SETTINGS_ID) },
       {
         $set: {
           ...Object.fromEntries(
@@ -91,5 +98,5 @@ export async function saveFeatures(
 }
 
 export function clearFeatureCache(): void {
-  cached = null;
+  cache.clear();
 }

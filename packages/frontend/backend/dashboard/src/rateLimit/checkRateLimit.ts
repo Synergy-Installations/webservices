@@ -1,3 +1,5 @@
+import { NoCompanyError } from "../platform/companyContext";
+import { ownDocumentId } from "../platform/perCompany";
 import { RATE_LIMITS, type RateLimitedRoute } from "./limits";
 import { hashSender, senderFromHeaders } from "./sender";
 import {
@@ -17,17 +19,18 @@ const DATABASE_TIMEOUT_MS = 3000;
 const ALLOWED: RateLimitDecision = { allowed: true, retryAfterSeconds: 0 };
 
 const countInMongo: CountHit = async (id, expiresAt) => {
+  // Each company has its own limits: requests for one never block another.
+  const _id = ownDocumentId(id);
   // Loaded here because the module throws without a configured database, and
   // that must not take the form down either.
   const { dbConnect } = await import("../db/utils/mongodb");
-  const { default: RateLimitCounter } = await import(
-    "../db/models/rateLimitCounter"
-  );
+  const { default: RateLimitCounter } =
+    await import("../db/models/rateLimitCounter");
   await dbConnect();
 
   const increment = async (): Promise<number> => {
     const counter = await RateLimitCounter.findOneAndUpdate(
-      { _id: id },
+      { _id },
       { $inc: { count: 1 }, $setOnInsert: { expiresAt } },
       { upsert: true, new: true }
     ).lean<{ count: number }>();
@@ -107,6 +110,8 @@ export async function checkRateLimit(
       DATABASE_TIMEOUT_MS
     );
   } catch (error) {
+    // A mistake in the code, not a problem of the database.
+    if (error instanceof NoCompanyError) throw error;
     console.error(`Rate limit not available, ${route} goes on:`, error);
     return ALLOWED;
   }

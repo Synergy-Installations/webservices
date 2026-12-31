@@ -1,7 +1,6 @@
 import { Document, Schema, Types } from "mongoose";
 import { CLOSING_LIMITS, ClosingEntry } from "../../closing/closing";
 import { ComparisonDecision, DECISION_LIMITS } from "../../closing/comparison";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -47,7 +46,6 @@ const DecisionSchema = new Schema<ComparisonDecision>(
 
 const ProjectClosingSchema = new Schema<ProjectClosingInterface>(
   {
-    tenantId: tenantField,
     submitId: {
       type: Schema.Types.ObjectId,
       ref: "Submit",
@@ -64,5 +62,6 @@ const ProjectClosingSchema = new Schema<ProjectClosingInterface>(
 
 export default defineModel<ProjectClosingInterface>(
   "ProjectClosing",
+  "company",
   ProjectClosingSchema
 );

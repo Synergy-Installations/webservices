@@ -6,7 +6,6 @@ import AiUsage from "../db/models/aiUsage";
 import { featureDefinition, isFeatureKey } from "../platform/features";
 import { featureConfig, isFeatureOn } from "../platform/featureStore";
 import { todayInVienna } from "../platform/inputs";
-import { TENANT_ID } from "../platform/tenant";
 
 export interface AiCall {
   feature: string;
@@ -41,7 +40,7 @@ async function connect(): Promise<void> {
 
 export async function callsInMonth(month: string = monthOf()): Promise<number> {
   await connect();
-  const rows = await AiUsage.find({ tenantId: TENANT_ID, month })
+  const rows = await AiUsage.find({ month })
     .select({ calls: 1 })
     .lean<{ calls: number }[]>();
   return rows.reduce((sum, row) => sum + (row.calls ?? 0), 0);
@@ -58,7 +57,7 @@ export const databaseMeter: AiMeter = {
     await connect();
     const count = () =>
       AiUsage.updateOne(
-        { tenantId: TENANT_ID, month: monthOf(), feature },
+        { month: monthOf(), feature },
         {
           $inc: { calls: 1, failed: ok ? 0 : 1, inputTokens, outputTokens },
         },
@@ -105,7 +104,6 @@ export async function aiUsageOverview(
   const month = monthOf(now);
   const months = [month, monthBefore(month)];
   const rows = await AiUsage.find({
-    tenantId: TENANT_ID,
     month: { $in: months },
   }).lean<(Omit<AiUsageRow, "name"> & { month: string })[]>();
   return {

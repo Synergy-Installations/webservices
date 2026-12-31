@@ -268,6 +268,8 @@ export interface AccessRequestListItem {
   message: string;
   /** ISO date. */
   requestedAt: string;
+  /** Only if the project belongs to another company. */
+  company?: { id: string; name: string };
 }
 
 /** What the person asking gets back from GET/POST …/access-request. */

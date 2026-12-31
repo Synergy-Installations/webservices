@@ -1,0 +1,114 @@
+import {
+  type AccessContext,
+  deriveAccess,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  findCompanies,
+  openCompanyIds,
+} from "@com.synergy/frontend-backend-dashboard/platform/companies";
+import {
+  acrossCompanies,
+  currentCompanyId,
+  runAsCompany,
+} from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import type { CompanySummary } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
+import {
+  isOperatorId,
+  OPERATOR_ID,
+} from "@com.synergy/frontend-backend-dashboard/platform/tenant";
+import { companyIdentity } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
+import { loadCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyStore";
+import Submit, {
+  type ProjectCompanyView,
+} from "@com.synergy/frontend-backend-dashboard/submit";
+import { readableSubmitsFilter } from "./_readableSubmits";
+
+/** Whose project it is, for lists that show several. */
+export type ProjectCompany = Pick<CompanySummary, "id" | "name">;
+
+/**
+ * Own lists („Alle Anfragen“, unread messages, own steps) also show what the
+ * person takes part in at other companies: as a participant with „Lesen“ or
+ * as the customer with the confirmed e-mail address.
+ *
+ * `work` runs once in each of these companies, as a guest: no right the
+ * person has anywhere counts there, not even one in that company. Whoever
+ * wants to work with those switches to it.
+ */
+export async function inOtherCompanies<T>(
+  ctx: AccessContext,
+  /** Verified addresses only. */
+  getEmailAddresses: () => Promise<string[]>,
+  work: (guest: AccessContext) => Promise<T>
+): Promise<{ company: ProjectCompany; result: T }[]> {
+  const here = currentCompanyId();
+  const open = (await openCompanyIds()).filter((id) => id !== here);
+  // As long as there is only the operator nothing more is asked.
+  if (!open.length) return [];
+
+  const asGuest = (company: CompanySummary) =>
+    deriveAccess({
+      userId: ctx.userId,
+      dbUserId: ctx.dbUserId,
+      accessRights: [],
+      company,
+    });
+  const takesPart = await readableSubmitsFilter(
+    asGuest(ctx.company),
+    getEmailAddresses
+  );
+  const [named, old] = await acrossCompanies("ownProjects", () =>
+    Promise.all([
+      Submit.distinct("tenantId", takesPart),
+      // From before there were companies: belongs to the operator.
+      isOperatorId(here)
+        ? null
+        : Submit.exists({ $and: [takesPart, { tenantId: null }] }),
+    ])
+  );
+  const ids = new Set([...named.map(String), ...(old ? [OPERATOR_ID] : [])]);
+  const companies = await findCompanies(open.filter((id) => ids.has(id)));
+
+  return Promise.all(
+    companies.map(async (company) => ({
+      company: { id: company.id, name: company.name },
+      result: await runAsCompany(company.id, () => work(asGuest(company))),
+    }))
+  );
+}
+
+/** The entries of a list from other companies, each with its company. */
+export async function listFromOtherCompanies<T extends object>(
+  ctx: AccessContext,
+  getEmailAddresses: () => Promise<string[]>,
+  list: (guest: AccessContext) => Promise<T[]>
+): Promise<(T & { company: ProjectCompany })[]> {
+  const found = await inOtherCompanies(ctx, getEmailAddresses, list);
+  return found.flatMap(({ company, result }) =>
+    result.map((entry) => ({ ...entry, company }))
+  );
+}
+
+/**
+ * For the pages of a project: whose it is and whom to ask. The customer reads
+ * it, so only what the company puts on its papers anyway.
+ */
+export async function companyOfProjectPage({
+  id,
+  name,
+}: CompanySummary): Promise<ProjectCompanyView> {
+  if (isOperatorId(id)) return { id, name, contact: null };
+  const [letterhead, { name: shownName, office }] = await Promise.all([
+    loadCompany(),
+    companyIdentity(),
+  ]);
+  return {
+    id,
+    name,
+    contact: {
+      name: shownName,
+      phone: letterhead.phone,
+      email: letterhead.email || office || "",
+    },
+  };
+}

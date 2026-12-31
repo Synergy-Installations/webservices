@@ -1,19 +1,45 @@
-import { createApi, fetchBaseQuery, retry } from "@reduxjs/toolkit/query/react";
-import { RootState } from "@com.synergy/frontend-backend-dashboard/store";
+import {
+  type BaseQueryFn,
+  createApi,
+  type FetchArgs,
+  fetchBaseQuery,
+  type FetchBaseQueryError,
+  retry,
+} from "@reduxjs/toolkit/query/react";
+import { companyHeaders } from "../../../platform/chosenCompany";
+import { isCompanyRefusal } from "../../../platform/companyRules";
 import { maxRetriesFrom, shouldRetryRequest } from "./retryPolicy";
 
-// Create our baseQuery instance
-const baseQuery = fetchBaseQuery({
+const plainQuery = fetchBaseQuery({
   baseUrl: "/api",
-  prepareHeaders: (headers, { getState }) => {
-    // By default, if we have a token in the store, let's use that for authenticated requests
-    // const token = (getState() as RootState).auth.token;
-    // if (token) {
-    //   headers.set("authentication", `Bearer ${token}`);
-    // }
-    // return headers;
+  prepareHeaders: (headers) => {
+    // Which company this tab works in; only if the person chose one.
+    for (const [name, value] of Object.entries(companyHeaders())) {
+      headers.set(name, value);
+    }
+    return headers;
   },
 });
+
+type Query = BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError,
+  { maxRetries?: number }
+>;
+
+const baseQuery: Query = async (args, queryApi, extraOptions) => {
+  const result = await plainQuery(args, queryApi, extraOptions);
+  // The person was taken out of the company meanwhile: asking again who they
+  // are makes the header say so (CompanyNotice).
+  if (
+    queryApi.endpoint !== "getMe" &&
+    isCompanyRefusal(result.error, "COMPANY_NOT_MEMBER")
+  ) {
+    queryApi.dispatch(api.util.invalidateTags([{ type: "Me", id: "SELF" }]));
+  }
+  return result;
+};
 
 // Network and server errors are repeated, "no access" or "not found" are not
 // (see retryPolicy.ts). `extraOptions: { maxRetries }` still works.

@@ -68,7 +68,7 @@ export const FeatureGroupCard = ({
   return (
     <Card title={group.name}>
       <ul className="divide-y divide-gray-100">
-        {(group.features as readonly FeatureKey[]).map((key) => (
+        {group.features.map((key) => (
           <FeatureRow
             key={key}
             feature={key}

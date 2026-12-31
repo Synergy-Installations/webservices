@@ -1,3 +1,5 @@
+import { createContext, useContext } from "react";
+import type { CompanySummary } from "../../../platform/companyRules";
 import type { KnownFeatures } from "../../../platform/features";
 import { api } from "./api";
 import type {
@@ -43,6 +45,12 @@ export interface MeData {
   isAdmin: boolean;
   isMontageAdmin: boolean;
   accessRights: string[];
+  /** The company this answer is about: rights, team and functions. */
+  company: CompanySummary;
+  /** Every company the person belongs to, the operator first. */
+  companies: CompanySummary[];
+  /** May switch between them (function on, and the address does not decide). */
+  mayChooseCompany: boolean;
   montageTeam: {
     _id: string;
     name: string;
@@ -74,17 +82,38 @@ export const meApi = api.injectEndpoints({
       query: () => ({ url: "dashboard/me" }),
       providesTags: [{ type: "Me", id: "SELF" }],
     }),
+    /** The same in the company a project belongs to. */
+    getProjectMe: build.query<MeResponse, string>({
+      extraOptions: { maxRetries: 3 },
+      query: (submitId) => ({ url: `dashboard/submits/${submitId}/me` }),
+      providesTags: [{ type: "Me", id: "SELF" }],
+    }),
   }),
 });
 
-export const { useGetMeQuery } = meApi;
+export const { useGetMeQuery, useGetProjectMeQuery } = meApi;
+
+/**
+ * Id of the project whose pages are shown, if it belongs to another company
+ * than the one the person works in. Rights and functions are then those of
+ * that company (set by ProjectCompanyGate).
+ */
+export const OtherCompanyProject = createContext<string | null>(null);
+
+/** Who the person is where this part of the page is about. */
+export function useMe() {
+  const submitId = useContext(OtherCompanyProject);
+  const own = useGetMeQuery(undefined, { skip: !!submitId });
+  const there = useGetProjectMeQuery(submitId ?? "", { skip: !submitId });
+  return submitId ? there : own;
+}
 
 /**
  * Convenience hook for UI gating. Mirrors the server-side rules — purely
  * cosmetic, the API routes enforce the real permissions.
  */
 export function useAccess() {
-  const { data, isLoading, isFetching, isError, refetch } = useGetMeQuery();
+  const { data, isLoading, isFetching, isError, refetch } = useMe();
   const me = data?.data;
   const rights = me?.accessRights ?? [];
   // Same context the API routes build, so the UI can ask the same rules.
@@ -94,6 +123,7 @@ export function useAccess() {
         dbUserId: me.dbUserId,
         accessRights: me.accessRights,
         montageTeamId: me.montageTeam?._id ?? null,
+        company: me.company,
       })
     : null;
   return {

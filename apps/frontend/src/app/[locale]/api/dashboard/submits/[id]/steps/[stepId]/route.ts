@@ -27,12 +27,13 @@ import {
 import { recordDeletion } from "../../../../_audit";
 import { clearDeletedCurrentStep } from "../../../../_currentStep";
 import { stepForUser } from "../../../../_stepView";
+import { projectRoute } from "../../../../_company";
 
 /** 403 text for someone who may not delete this step. */
 const NO_DELETE_RIGHT =
   "Löschen dürfen nur der Admin und wer bei diesem Schritt „Rechte zuteilen“ hat.";
 
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string; stepId: string } }
 ) {
@@ -193,7 +194,7 @@ export async function GET(
 //   }
 // }
 
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { id: string; stepId: string; locale?: string } }
 ) {
@@ -218,7 +219,7 @@ export async function PUT(
  * the current step, the Anfrage has no current step afterwards. Both go into
  * the Änderungsprotokoll; the deletion entry keeps the step's title.
  */
-export async function DELETE(
+async function handleDelete(
   req: NextRequest,
   { params }: { params: { id: string; stepId: string } }
 ) {
@@ -260,3 +261,7 @@ export async function DELETE(
     return failed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const PUT = projectRoute(handlePut);
+export const DELETE = projectRoute(handleDelete);

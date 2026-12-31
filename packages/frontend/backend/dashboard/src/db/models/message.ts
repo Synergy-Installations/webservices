@@ -88,4 +88,8 @@ MessageSchema.index(
 // For the unread messages of the last weeks.
 MessageSchema.index({ createdAt: 1 });
 
-export default defineModel<MessageInterface>("Message", MessageSchema);
+export default defineModel<MessageInterface>(
+  "Message",
+  "company",
+  MessageSchema
+);

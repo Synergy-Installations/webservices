@@ -55,6 +55,7 @@ export const ENTITY_LABELS: Record<string, string> = {
   document: "Unterlage",
   invoice: "Rechnung",
   equipment: "Gerät",
+  company: "Firma",
 };
 
 export const FIELD_LABELS: Record<string, string> = {

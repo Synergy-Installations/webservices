@@ -15,8 +15,12 @@ import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOcc
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
 import Equipment from "@com.synergy/frontend-backend-dashboard/models/equipment";
 import EquipmentDay from "@com.synergy/frontend-backend-dashboard/models/equipmentDay";
+import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
+import StepReminder from "@com.synergy/frontend-backend-dashboard/models/stepReminder";
 import MontageSettings from "@com.synergy/frontend-backend-dashboard/settings";
 import { seedMontageSettings } from "@com.synergy/frontend-backend-dashboard/montageConfig";
+import { runAsCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { OPERATOR_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 
 async function main() {
   const mongoose = await dbConnect();
@@ -31,13 +35,16 @@ async function main() {
     Equipment,
     EquipmentDay,
     MontageSettings,
+    // Unique per company now; the old index without it goes.
+    MontageTeamApplication,
+    StepReminder,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);
   }
 
   console.log("Seeding default Regelwerk settings…");
-  await seedMontageSettings();
+  await runAsCompany(OPERATOR_ID, seedMontageSettings);
 
   console.log("Done.");
   await mongoose.disconnect();

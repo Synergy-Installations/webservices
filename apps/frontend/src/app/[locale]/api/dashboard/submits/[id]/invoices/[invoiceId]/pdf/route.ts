@@ -6,11 +6,12 @@ import { contentDisposition } from "@com.synergy/frontend-backend-dashboard/stor
 import { sendStoredFile } from "../../../../../_submitFiles";
 import { closingFailed } from "../../../closing/_closing";
 import { openInvoices } from "../../_invoices";
+import { projectRoute } from "../../../../../_company";
 
 export const maxDuration = 60;
 
 /** The invoice as a PDF to save; a draft says so on the page. */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string; invoiceId: string } }
 ) {
@@ -45,3 +46,5 @@ export async function GET(
     return closingFailed(error);
   }
 }
+
+export const GET = projectRoute(handleGet, { inClosed: true });

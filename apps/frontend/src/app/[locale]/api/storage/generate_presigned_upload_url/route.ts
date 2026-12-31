@@ -24,7 +24,9 @@ import {
 import { issueUploadToken } from "@com.synergy/frontend-backend-dashboard/uploadToken";
 import { FUNNEL_SESSION_ID_PATTERN } from "@com.synergy/frontend-backend-dashboard/ownFiles";
 import { normalizeInputContentType } from "@com.synergy/frontend-backend-dashboard/converter";
+import { currentCompanyId } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
 import { limitReached } from "../../../../../lib/publicForms/responses";
+import { publicRoute } from "../../dashboard/_company";
 
 export const runtime = "nodejs";
 
@@ -41,9 +43,9 @@ const Body = z.object({
 
 const TOKEN_TTL_SECONDS = 10 * 60; // 10 min
 
-export async function POST(
+async function handlePost(
   req: NextRequest,
-  { params }: { params: { locale: string } },
+  { params }: { params: { locale: string } }
 ) {
   let parsed: z.infer<typeof Body>;
   try {
@@ -51,19 +53,19 @@ export async function POST(
   } catch (err) {
     return NextResponse.json(
       { error: "invalid_body", detail: String(err) },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
   const contentType = normalizeInputContentType(
     parsed.contentType,
-    parsed.filename,
+    parsed.filename
   );
 
   if (!contentType) {
     return NextResponse.json(
       { error: "unsupported_content_type", contentType: parsed.contentType },
-      { status: 415 },
+      { status: 415 }
     );
   }
 
@@ -71,6 +73,7 @@ export async function POST(
   if (limited) return limited;
 
   const path = buildUploadPath({
+    companyId: currentCompanyId(),
     funnelSessionId: parsed.funnelSessionId,
     filename: parsed.filename,
   });
@@ -83,7 +86,7 @@ export async function POST(
       maxBytes: parsed.size,
       exp,
     },
-    process.env.UPLOAD_TOKEN_SECRET!,
+    process.env.UPLOAD_TOKEN_SECRET!
   );
 
   return NextResponse.json({
@@ -96,3 +99,5 @@ export async function POST(
     expiresAt: exp,
   });
 }
+
+export const POST = publicRoute(handlePost);

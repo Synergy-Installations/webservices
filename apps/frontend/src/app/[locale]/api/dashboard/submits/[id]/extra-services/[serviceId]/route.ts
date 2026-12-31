@@ -26,6 +26,7 @@ import {
   readJsonBody,
 } from "../../../../_submitWrite";
 import { actorOf, answerWithWork } from "../../work/_work";
+import { projectRoute } from "../../../../_company";
 
 type Params = { params: { id: string; serviceId: string } };
 
@@ -85,7 +86,7 @@ const recordStep = (
  * { action } moves it on (orders/extraServices.ts); with "check" the office
  * may send the { price } along. Anything else changes what was written down.
  */
-export async function PATCH(req: NextRequest, context: Params) {
+async function handlePatch(req: NextRequest, context: Params) {
   const opened = await open(req, context);
   if ("error" in opened) return opened.error;
   const { gate, service, filter } = opened;
@@ -155,7 +156,7 @@ export async function PATCH(req: NextRequest, context: Params) {
   }
 }
 
-export async function DELETE(req: NextRequest, context: Params) {
+async function handleDelete(req: NextRequest, context: Params) {
   const opened = await open(req, context);
   if ("error" in opened) return opened.error;
   const { gate, service, filter } = opened;
@@ -186,3 +187,6 @@ async function nameOf(dbUserId: string): Promise<string> {
   }>();
   return [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim();
 }
+
+export const PATCH = projectRoute(handlePatch);
+export const DELETE = projectRoute(handleDelete);

@@ -8,7 +8,9 @@ import {
   isFunnelUploadPath,
 } from "@com.synergy/frontend-backend-dashboard/ownFiles";
 import type { extractFromDocument } from "@com.synergy/frontend-backend-dashboard/trigger/extract";
+import { currentCompanyId } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
 import { limitReached } from "../../../../../lib/publicForms/responses";
+import { publicRoute } from "../../dashboard/_company";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -45,9 +47,9 @@ const Body = z
     });
   });
 
-export async function POST(
+async function handlePost(
   req: NextRequest,
-  { params }: { params: { locale: string } },
+  { params }: { params: { locale: string } }
 ) {
   let parsed: z.infer<typeof Body>;
 
@@ -56,7 +58,7 @@ export async function POST(
   } catch (err) {
     return NextResponse.json(
       { error: "invalid_body", detail: String(err) },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
@@ -69,9 +71,10 @@ export async function POST(
   ];
 
   // Only files that were uploaded in this questionnaire.
+  const companyId = currentCompanyId();
   if (
     !documents.every((document) =>
-      isFunnelUploadPath(document.bunnyPath, parsed.funnelSessionId),
+      isFunnelUploadPath(document.bunnyPath, parsed.funnelSessionId, companyId)
     )
   ) {
     return NextResponse.json({ error: "invalid_path" }, { status: 400 });
@@ -87,7 +90,7 @@ export async function POST(
   } catch (err) {
     return NextResponse.json(
       { error: "missing_extraction_config", detail: String(err) },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
@@ -100,7 +103,7 @@ export async function POST(
       documents
         .map((document) => document.bunnyPath)
         .sort()
-        .join("|"),
+        .join("|")
     )
     .digest("hex")
     .slice(0, 32);
@@ -108,12 +111,13 @@ export async function POST(
   const handle = await tasks.trigger<typeof extractFromDocument>(
     "extract-from-document",
     {
+      companyId,
       funnelSessionId: parsed.funnelSessionId,
       documents,
       extractionConfig,
       options: parsed.options,
     },
-    { idempotencyKey, idempotencyKeyTTL: "1h" },
+    { idempotencyKey, idempotencyKeyTTL: "1h" }
   );
 
   return NextResponse.json({
@@ -121,3 +125,5 @@ export async function POST(
     publicAccessToken: (handle as any).publicAccessToken,
   });
 }
+
+export const POST = publicRoute(handlePost);

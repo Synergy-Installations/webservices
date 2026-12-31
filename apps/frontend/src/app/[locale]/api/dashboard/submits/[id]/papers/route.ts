@@ -18,11 +18,12 @@ import {
   loadProject,
   openPapers,
 } from "./_papers";
+import { projectRoute } from "../../../_company";
 
 type Params = { params: { id: string } };
 
 /** Which papers there are; Monteure only learn of released ones. */
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const gate = await openPapers(req, params.id);
   if ("error" in gate) return gate.error;
   try {
@@ -33,7 +34,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 }
 
 /** { kind }: opens the draft, or starts one with what the project knows. */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const gate = await openPapers(req, params.id);
   if ("error" in gate) return gate.error;
   if (!gate.mayManage) return forbidden(NO_ORDER_RIGHT);
@@ -53,3 +54,6 @@ export async function POST(req: NextRequest, { params }: Params) {
     return failed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const POST = projectRoute(handlePost);

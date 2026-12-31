@@ -18,6 +18,7 @@ import {
   readJsonBody,
 } from "../../../_submitWrite";
 import { createTemplateSteps } from "../../../_stepTemplates";
+import { projectRoute } from "../../../_company";
 
 /** 403 text for who may not use templates in this Anfrage. */
 const NO_TEMPLATE_RIGHT =
@@ -32,7 +33,7 @@ const NO_TEMPLATE_RIGHT =
  * are like a step made by hand: only for their members, the creator takes
  * part. 201 with the new steps, 200 if all were there already.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -74,3 +75,5 @@ export async function POST(
     return failed(error);
   }
 }
+
+export const POST = projectRoute(handlePost);

@@ -6,15 +6,24 @@ import {
   KNOWN_ACCESS_RIGHTS,
   normalizeAccessRights,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  hasOtherAdmin,
+  memberDocument,
+  membersById,
+} from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
+import { isOperatorId } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { requireUser, json } from "../../../_auth";
 import { setWithAudit } from "../../../_audit";
+import { companyRoute } from "../../../_company";
 
 /**
  * Change a user's rights / Montageteam. Body (both optional):
  *   accessRights  — string[] from KNOWN_ACCESS_RIGHTS   (full admins only)
  *   montageTeamId — team id or null to remove            (Montage-admins)
+ * Both count in this company only. In other companies than the operator the
+ * person has to be a member already.
  */
-export async function PATCH(
+async function handlePatch(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -31,13 +40,15 @@ export async function PATCH(
   }
 
   const update: Record<string, unknown> = {};
+  const member = memberDocument(params.id);
 
   if (body.accessRights !== undefined) {
     if (!ctx.isAdmin) return json({ success: false, error: "Forbidden" }, 403);
     if (!Array.isArray(body.accessRights)) {
       return json({ success: false, error: "INVALID_RIGHTS" }, 400);
     }
-    const target = await User.findById(params.id)
+    const target = await member.model
+      .findOne(member.filter)
       .select({ accessRights: 1 })
       .lean<any>();
     if (!target) return json({ success: false, error: "Not found" }, 404);
@@ -56,16 +67,13 @@ export async function PATCH(
 
     // Never remove the last admin (incl. yourself) — nobody could undo it.
     if (current.includes("all:*") && !next.includes("all:*")) {
-      const otherAdmins = await User.countDocuments({
-        _id: { $ne: params.id },
-        accessRights: "all:*", // matches arrays and hand-typed strings
-      });
-      if (otherAdmins === 0) {
+      if (!(await hasOtherAdmin(params.id))) {
         return json({ success: false, error: "LAST_ADMIN" }, 400);
       }
     }
     update.accessRights = next;
-    update.accessRightsSyncedAt = new Date();
+    // The operator's rights once came from Clerk; now they never do again.
+    if (isOperatorId(ctx.company.id)) update.accessRightsSyncedAt = new Date();
   }
 
   if (body.montageTeamId !== undefined) {
@@ -90,8 +98,8 @@ export async function PATCH(
 
   // Rights and Montageteam (and with them the role) go into the change log.
   const found = await setWithAudit(
-    User,
-    { _id: params.id },
+    member.model,
+    member.filter,
     update,
     ctx,
     { entityType: "user", entityId: params.id },
@@ -99,18 +107,22 @@ export async function PATCH(
   );
   if (!found) return json({ success: false, error: "Not found" }, 404);
 
-  const user = await User.findById(params.id)
-    .select({
-      firstName: 1,
-      lastName: 1,
-      emailAddress: 1,
-      accessRights: 1,
-      montageTeamId: 1,
-    })
-    .lean<any>();
+  const [user, members] = await Promise.all([
+    User.findById(params.id)
+      .select({ firstName: 1, lastName: 1, emailAddress: 1 })
+      .lean<any>(),
+    membersById([params.id]),
+  ]);
   if (!user) return json({ success: false, error: "Not found" }, 404);
+  const saved = members.get(params.id);
   return json({
     success: true,
-    data: { ...user, accessRights: normalizeAccessRights(user.accessRights) },
+    data: {
+      ...user,
+      accessRights: saved?.accessRights ?? [],
+      montageTeamId: saved?.montageTeamId ?? null,
+    },
   });
 }
+
+export const PATCH = companyRoute(handlePatch);

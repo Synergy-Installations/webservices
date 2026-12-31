@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../companyContext", async (load) =>
+  (await import("./operatorByDefault")).operatorByDefault(load)
+);
 const { find, updateOne } = vi.hoisted(() => ({
   find: vi.fn(),
   updateOne: vi.fn(),

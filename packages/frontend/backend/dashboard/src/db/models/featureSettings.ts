@@ -1,5 +1,4 @@
 import { Schema } from "mongoose";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -17,7 +16,6 @@ export interface FeatureSettingsInterface {
 
 const FeatureSettingsSchema = new Schema<FeatureSettingsInterface>({
   _id: { type: String, required: true },
-  tenantId: tenantField,
   features: { type: Schema.Types.Mixed, required: true, default: {} },
   updatedAt: { type: Date, required: true },
 });
@@ -26,6 +24,7 @@ export const FEATURE_SETTINGS_ID = "features";
 
 export default defineModel<FeatureSettingsInterface>(
   "FeatureSettings",
+  "company",
   FeatureSettingsSchema,
   "settings"
 );

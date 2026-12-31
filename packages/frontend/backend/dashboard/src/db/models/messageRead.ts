@@ -1,5 +1,4 @@
 import { Document, Schema, Types } from "mongoose";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /** Up to when a person has read a conversation or the messages of a step. */
@@ -16,7 +15,6 @@ export interface MessageReadInterface extends Document<Types.ObjectId> {
 
 const MessageReadSchema = new Schema<MessageReadInterface>(
   {
-    tenantId: tenantField,
     submitId: { type: Schema.Types.ObjectId, required: true, ref: "Submit" },
     dbUserId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
     placeId: { type: Schema.Types.ObjectId, required: true },
@@ -30,6 +28,7 @@ MessageReadSchema.index({ submitId: 1 });
 
 export default defineModel<MessageReadInterface>(
   "MessageRead",
+  "company",
   MessageReadSchema,
   "messagereads"
 );

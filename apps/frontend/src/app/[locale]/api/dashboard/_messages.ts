@@ -27,6 +27,7 @@ import {
   readJsonBody,
   unauthorized,
 } from "./_submitWrite";
+import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { linkLocale } from "./_invitations";
 
 /** Where messages are written: a conversation or a step of an Anfrage. */
@@ -147,7 +148,7 @@ export async function postMessage(
     // The participants get a mail, not the sender.
     try {
       await sendMessageNotification({
-        origin: req.nextUrl.origin,
+        origin: await linkOrigin(req.nextUrl.origin),
         locale: linkLocale(locale),
         submitId,
         ...place,

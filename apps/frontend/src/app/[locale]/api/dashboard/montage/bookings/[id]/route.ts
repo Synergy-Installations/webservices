@@ -11,13 +11,14 @@ import { requireFeature } from "../../../_features";
 import { badRequest, readJsonBody } from "../../../_submitWrite";
 import { json, requireMontageAdmin } from "../../_auth";
 import { booked, bookingFailed, checkBookingId } from "../../_bookings";
+import { companyRoute } from "../../../_company";
 
 /**
  * Changes an appointment that keeps its days: { fromTeamId, toTeamId } gives
  * it to another team (both teams get a mail), { equipmentIds } sets the
  * equipment.
  */
-export async function PATCH(
+async function handlePatch(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -53,3 +54,5 @@ export async function PATCH(
     return bookingFailed(error);
   }
 }
+
+export const PATCH = companyRoute(handlePatch);

@@ -67,4 +67,8 @@ InvitationSchema.index({ submitId: 1, lastSentAt: -1 });
 InvitationSchema.index({ emailAddress: 1, lastSentAt: -1 });
 InvitationSchema.index({ userUid: 1, status: 1 });
 
-export default defineModel<InvitationInterface>("Invitation", InvitationSchema);
+export default defineModel<InvitationInterface>(
+  "Invitation",
+  "company",
+  InvitationSchema
+);

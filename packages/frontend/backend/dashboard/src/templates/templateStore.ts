@@ -5,7 +5,7 @@ import StepTemplateSettings, {
   STEP_TEMPLATE_SETTINGS_ID,
 } from "../db/models/stepTemplateSettings";
 import { isFeatureOn } from "../platform/featureStore";
-import { TENANT_ID } from "../platform/tenant";
+import { ownDocumentId } from "../platform/perCompany";
 import {
   StepText,
   StepTextEntry,
@@ -25,10 +25,12 @@ const FIELDS = "key name description steps version";
 /** Every Vorlage as stored, for the page where they are changed. */
 export async function readTemplates(): Promise<TemplateView[]> {
   const [stored, settings] = await Promise.all([
-    StepTemplate.find({ tenantId: TENANT_ID }, `${FIELDS} -_id`)
+    StepTemplate.find({}, `${FIELDS} -_id`)
       .sort({ createdAt: 1 })
       .lean<StoredTemplate[]>(),
-    StepTemplateSettings.findById(STEP_TEMPLATE_SETTINGS_ID).lean<{
+    StepTemplateSettings.findById(
+      ownDocumentId(STEP_TEMPLATE_SETTINGS_ID)
+    ).lean<{
       standardKey?: string | null;
     }>(),
   ]);
@@ -83,7 +85,7 @@ export async function saveTemplate(
     }
   }
   const { matchedCount } = await StepTemplate.updateOne(
-    { tenantId: TENANT_ID, key, version },
+    { key, version },
     { $set: { ...content }, $inc: { version: 1 } },
     { runValidators: true }
   );
@@ -103,7 +105,6 @@ export async function copyTemplate(content: TemplateContent): Promise<string> {
  */
 export async function removeTemplate(key: string): Promise<boolean> {
   const { deletedCount } = await StepTemplate.deleteOne({
-    tenantId: TENANT_ID,
     key,
   });
   return deletedCount > 0;
@@ -111,7 +112,7 @@ export async function removeTemplate(key: string): Promise<boolean> {
 
 export async function setStandardTemplate(key: string): Promise<void> {
   await StepTemplateSettings.updateOne(
-    { _id: STEP_TEMPLATE_SETTINGS_ID },
+    { _id: ownDocumentId(STEP_TEMPLATE_SETTINGS_ID) },
     { $set: { standardKey: key } },
     { upsert: true }
   );

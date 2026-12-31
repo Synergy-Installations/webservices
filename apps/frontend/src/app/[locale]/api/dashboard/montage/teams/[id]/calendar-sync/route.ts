@@ -10,6 +10,7 @@ import {
   syncTeamExternalCalendar,
 } from "@com.synergy/frontend-backend-dashboard/montageExternalCalendar";
 import { requireMontageViewer, json } from "../../../_auth";
+import { companyRoute } from "../../../../_company";
 
 type Params = { params: { id: string; locale: string } };
 
@@ -50,7 +51,7 @@ async function status(req: NextRequest, id: string, locale: string) {
 }
 
 /** Feed URL + import settings/status of the team (admin or own team). */
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const g = await gate(req, params.id);
   if ("error" in g) return g.error;
   try {
@@ -64,7 +65,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 }
 
 /** Save the import settings. Body: { externalCalendarUrl?, externalAllDayOnly? } */
-export async function PATCH(req: NextRequest, { params }: Params) {
+async function handlePatch(req: NextRequest, { params }: Params) {
   const g = await gate(req, params.id);
   if ("error" in g) return g.error;
 
@@ -113,7 +114,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 }
 
 /** Actions. Body: { action: "sync" | "rotate" } */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const g = await gate(req, params.id);
   if ("error" in g) return g.error;
 
@@ -141,3 +142,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     data: await status(req, params.id, params.locale),
   });
 }
+
+export const GET = companyRoute(handleGet);
+export const PATCH = companyRoute(handlePatch);
+export const POST = companyRoute(handlePost);

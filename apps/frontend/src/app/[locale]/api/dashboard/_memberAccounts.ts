@@ -20,6 +20,9 @@ import {
   removedMembers,
   withoutMembers,
 } from "@com.synergy/frontend-backend-dashboard/participants";
+import CompanyMember from "@com.synergy/frontend-backend-dashboard/models/companyMember";
+import { acrossCompanies } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { membersById } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import { setWithAudit } from "./_audit";
 
 /** Mongo user ids may be stored as string or ObjectId in member lists. */
@@ -32,7 +35,8 @@ export function toObjectId(id: string): unknown {
  * an invitation or the funnel). Member entries of that user, and of other
  * users created for the same (verified) e-mail address that no account has
  * taken over, get the Clerk id, so every check finds the member by either
- * id. Their open invitations count as accepted.
+ * id. Their open invitations count as accepted. What they belong to in any
+ * company goes over to the account.
  *
  * Never fails the sign-in: errors only go to the server log.
  */
@@ -58,20 +62,45 @@ export async function linkMemberEntries(
       clerkUserId,
       toObjectId
     );
-    await Promise.all(
-      [Submit, Step, Chat, Vault].map((model) =>
-        model.updateMany(filter, update, options)
-      )
-    );
-    await Invitation.updateMany(
-      {
-        userUid: { $in: Array.from(ids).map(toObjectId) },
-        status: "pending",
-      },
-      { $set: { status: "accepted" } }
-    );
+    // The address is confirmed, whichever company wrote to it.
+    await acrossCompanies("accountLink", async () => {
+      await Promise.all(
+        [Submit, Step, Chat, Vault].map((model) =>
+          model.updateMany(filter, update, options)
+        )
+      );
+      await Invitation.updateMany(
+        {
+          userUid: { $in: Array.from(ids).map(toObjectId) },
+          status: "pending",
+        },
+        { $set: { status: "accepted" } }
+      );
+      ids.delete(dbUserId);
+      await moveMemberships(Array.from(ids), dbUserId);
+    });
   } catch (error) {
     console.error("LINK_MEMBER_ENTRIES_FAILED", dbUserId, error);
+  }
+}
+
+/** Memberships of users that turned out to be the same person. */
+async function moveMemberships(from: string[], to: string): Promise<void> {
+  if (!from.length) return;
+  const members = await CompanyMember.find(
+    { userId: { $in: from }, active: true },
+    "_id"
+  ).lean<{ _id: unknown }[]>();
+  for (const member of members) {
+    try {
+      await CompanyMember.updateOne(
+        { _id: member._id },
+        { $set: { userId: to } }
+      );
+    } catch (error) {
+      // Already a member of this company with the account.
+      if ((error as { code?: unknown } | null)?.code !== 11000) throw error;
+    }
   }
 }
 
@@ -152,21 +181,22 @@ export async function dropLostAssignees(
     { _id: unknown; assigneeId: unknown; members?: MemberAccessShape[] }[]
   >();
   if (!steps.length) return;
-  const [customerId, users] = await Promise.all([
+  const assigneeIds = steps.map((step) => step.assigneeId);
+  const [customerId, users, members] = await Promise.all([
     findCustomerId(customerEmail),
-    User.find(
-      { _id: { $in: steps.map((step) => step.assigneeId) } },
-      "accessRights"
-    ).lean<{ _id: unknown; accessRights?: unknown }[]>(),
+    User.find({ _id: { $in: assigneeIds } }, "_id").lean<{ _id: unknown }[]>(),
+    membersById(assigneeIds),
   ]);
-  const rightsOf = new Map(
-    users.map((user) => [String(user._id), user.accessRights])
-  );
+  const exists = new Set(users.map((user) => String(user._id)));
   for (const step of steps) {
     const id = String(step.assigneeId);
     if (
-      rightsOf.has(id) &&
-      mayBeAssignee({ id, accessRights: rightsOf.get(id) }, step, customerId)
+      exists.has(id) &&
+      mayBeAssignee(
+        { id, accessRights: members.get(id)?.accessRights },
+        step,
+        customerId
+      )
     ) {
       continue;
     }

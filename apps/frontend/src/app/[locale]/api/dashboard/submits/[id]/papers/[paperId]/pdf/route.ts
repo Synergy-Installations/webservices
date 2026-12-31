@@ -5,11 +5,12 @@ import { openPaperPdf } from "@com.synergy/frontend-backend-dashboard/documents/
 import { pdfFailed, pdfResponse } from "../../../../../_pdf";
 import { sendStoredFile } from "../../../../../_submitFiles";
 import { openPaper } from "../../_papers";
+import { projectRoute } from "../../../../../_company";
 
 export const maxDuration = 60;
 
 /** The paper as a PDF; Monteure only get what was released. */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string; paperId: string } }
 ) {
@@ -34,3 +35,5 @@ export async function GET(
     return pdfFailed(error);
   }
 }
+
+export const GET = projectRoute(handleGet, { inClosed: true });

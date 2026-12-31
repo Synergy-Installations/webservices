@@ -2,8 +2,9 @@ import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Item from "@com.synergy/frontend-backend-dashboard/item";
 import { NextRequest } from "next/server";
 import { requireAdmin, requireUser } from "../_auth";
+import { companyRoute } from "../_company";
 
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   await dbConnect();
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
   await dbConnect();
@@ -49,3 +50,6 @@ export async function POST(req: NextRequest) {
     });
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost);

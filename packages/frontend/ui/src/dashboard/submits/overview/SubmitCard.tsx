@@ -1,5 +1,5 @@
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import { CalendarDays, Loader2, MapPin, Trash2 } from "lucide-react";
+import { Building2, CalendarDays, Loader2, MapPin, Trash2 } from "lucide-react";
 import { UnreadBadge } from "../../messages/UnreadBadge";
 import { getSubmitFormInputValueByUid } from "../submitFilters";
 import { receivedLabel } from "../submitOverview";
@@ -79,6 +79,18 @@ export const SubmitCard = ({
         <p className="mt-0.5 truncate text-sm text-gray-600">{subtitle}</p>
       )}
       <div className="mt-auto space-y-1 pt-3 text-xs text-gray-500">
+        {submit.company?.name && (
+          <p className="flex items-start gap-1.5 font-medium text-gray-700">
+            <Building2
+              className="mt-0.5 h-3.5 w-3.5 shrink-0"
+              aria-hidden="true"
+            />
+            <span className="sr-only">Firma: </span>
+            <span className="line-clamp-2 break-words">
+              {submit.company.name}
+            </span>
+          </p>
+        )}
         {address && (
           <p className="flex items-start gap-1.5">
             <MapPin

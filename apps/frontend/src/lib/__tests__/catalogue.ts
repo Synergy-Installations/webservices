@@ -4,10 +4,13 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
+import { FOR_CLAUDE } from "./germanOnly";
 import { APP, BACKEND, sourcesIn, textOf, UI } from "./sources";
 import { type FoundText, hasWords, isGerman, textsIn } from "./texts";
 
 const PAGES = join(UI, "dashboard");
+/** Shared with the website, or before the dashboard: named „../app/…“. */
+const BESIDE_PAGES = ["assistant", "app"].map((name) => join(UI, name));
 const ROUTES = join(APP, "app/[locale]/api/dashboard");
 const ENGLISH = join(BACKEND, "language/en");
 
@@ -18,7 +21,7 @@ export interface PlacedText extends FoundText {
   side: "page" | "server";
 }
 
-const wordsOf = (text: string): string[] =>
+export const wordsOf = (text: string): string[] =>
   text.match(/[A-Za-zÄÖÜäöüß]{3,}/g) ?? [];
 
 /**
@@ -44,11 +47,13 @@ const FOR_PROGRAMS =
 const read = (
   folder: string,
   side: PlacedText["side"],
-  isText: (text: string) => boolean
+  isText: (text: string) => boolean,
+  inside = folder
 ): PlacedText[] =>
-  sourcesIn(folder).flatMap((path) => {
+  sourcesIn(inside).flatMap((path) => {
     const file = relative(folder, path);
-    return textsIn(path, textOf(path), isText).map((found) => ({
+    const isForClaude = side === "server" && FOR_CLAUDE.test(file);
+    return textsIn(path, textOf(path), isText, isForClaude).map((found) => ({
       ...found,
       file,
       side,
@@ -67,7 +72,9 @@ export function allTexts(): Record<
       !FOR_PROGRAMS.test(text) &&
       wordsOf(text).some((word) => german.has(word)));
   return {
-    pages: read(PAGES, "page", isText),
+    pages: [PAGES, ...BESIDE_PAGES].flatMap((folder) =>
+      read(PAGES, "page", isText, folder)
+    ),
     backend: read(BACKEND, "server", isText),
     routes: read(ROUTES, "server", isText),
   };

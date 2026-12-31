@@ -1,4 +1,22 @@
 {
+  "Das geht nur bei freigegebenen Rechnungen.": "This is only possible for released invoices.",
+  "Das hat gerade schon jemand geschickt. Bitte die Seite neu laden.": "Somebody has just sent this. Please reload the page.",
+  "Das hat inzwischen jemand geändert. Bitte die Seite neu laden.": "Somebody has changed this in the meantime. Please reload the page.",
+  "Das ist schon verschickt. Bitte die Seite neu laden.": "This has already been sent. Please reload the page.",
+  "Die E-Mail ging nicht hinaus. Bitte die Adresse prüfen und noch einmal versuchen.": "The email was not sent. Please check the address and try again.",
+  "Die Rechnung hat sich inzwischen geändert. Bitte neu laden und noch einmal versuchen.": "The invoice has changed in the meantime. Please reload and try again.",
+  "Die Rechnung ist schon freigegeben. Daran ändert sich nichts mehr.": "The invoice has already been released. Nothing about it changes any more.",
+  "Die Rechnung ist schon storniert ({}).": "The invoice has already been cancelled ({}).",
+  "Die Rechnung {} ist schon freigegeben. Zum Öffnen bitte zuerst stornieren.": "Invoice {} has already been released. To reopen, please cancel it first.",
+  "Diese Rechnung gibt es nicht mehr. Bitte neu laden.": "This invoice no longer exists. Please reload.",
+  "Diese Rechnung ist nicht überfällig.": "This invoice is not overdue.",
+  "Diese Rechnung ist storniert und geht nicht mehr hinaus.": "This invoice has been cancelled and is no longer sent.",
+  "Diese Zahlung gibt es nicht mehr.": "This payment no longer exists.",
   "Diesen Vergleich gibt es nicht.": "This comparison does not exist.",
-  "Eine der Rechnungen ist inzwischen bezahlt, oder die Datei hat sich geändert. Bitte noch einmal prüfen lassen.": "One of the invoices has been paid in the meantime, or the file has changed. Please have it checked again."
+  "Eine der Rechnungen ist inzwischen bezahlt, oder die Datei hat sich geändert. Bitte noch einmal prüfen lassen.": "One of the invoices has been paid in the meantime, or the file has changed. Please have it checked again.",
+  "Löschen lässt sich nur ein Entwurf. Eine freigegebene Rechnung wird storniert.": "Only a draft can be deleted. A released invoice is cancelled.",
+  "Sie ist in der {} {} abgezogen. Bitte zuerst diese stornieren.": "It is deducted in {1t} {2}. Please cancel that one first.",
+  "Stornieren lässt sich nur eine freigegebene Rechnung.": "Only a released invoice can be cancelled.",
+  "Zahlungen gibt es nur bei freigegebenen Rechnungen.": "Payments are only possible for released invoices.",
+  "Zuerst das Projekt abschließen, dann die Rechnung freigeben.": "Complete the project first, then release the invoice."
 }

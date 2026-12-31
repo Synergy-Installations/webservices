@@ -57,8 +57,18 @@ export const STANDARD_TEXTS = TEXT_KEYS.flatMap((key) => [
   ...Object.values(sampleValues(key)),
 ]);
 
+/**
+ * The assistant in the dashboard: nearly every text there is for Claude and
+ * stays German. For people is only what goes through `say` and the `status`
+ * of a tool. That no card forgets it: assistantCards.test.ts, assistantAreas.test.ts.
+ */
+export const FOR_CLAUDE =
+  /^assistant\/(?!chatStore|proposals|dashboard\/startQuestions|files\/)/;
+
 /** Below packages/frontend/ui/src/dashboard. */
 export const GERMAN_PAGES: Record<string, string> = {
+  "../assistant/look.tsx": "shared with the website, with its own English",
+  "assistant/reload.ts": CODE,
   "billing/PricingPage.tsx": WEBSITE,
   "builder/TextsEditor.tsx#placeOnPaper": CODE,
   "offers/calculationDraft.ts#questionsAsMessage":
@@ -87,6 +97,7 @@ export const GERMAN_BACKEND: Record<string, string> = {
   "companies/outside.ts": CODE,
   "language/": "the words themselves",
   "adviser/": WEBSITE,
+  "websiteAssistant/": WEBSITE,
   "funnel-extraction/": WEBSITE,
   "pvConfigurator/mail.ts": WEBSITE,
   "pvConfigurator/summary.ts": WEBSITE,
@@ -104,6 +115,8 @@ export const GERMAN_BACKEND: Record<string, string> = {
   "platform/spreadsheet.ts: Id": CODE,
   "platform/spreadsheet.ts: Target": CODE,
   "pvConfigurator/answers.ts#roofCard": CODE,
+  "billing/planHint.ts#ENGLISH_PLAN_HINTS": "the English itself",
+  "forms/outline.ts": CLAUDE,
   "forms/edit.ts#TITLES": CONTENT,
   "forms/edit.ts: {} (Kopie)": COPIES,
   "billing/stripeGateway.ts: USt.": "on the invoice of Stripe",
@@ -162,7 +175,8 @@ export const GERMAN_BACKEND: Record<string, string> = {
   "documents/draftPaper.ts": CLAUDE,
   "pdf/layout.ts": PDF,
   "pdf/htmlToPdf.ts#htmlToPdf": CODE,
-  "ai/askClaude.ts#MATERIAL_RULE": CLAUDE,
+  "ai/material.ts": CLAUDE,
+  "assistant/run.ts": CLAUDE,
   "ai/company.ts": CLAUDE,
   "offers/aiDraft.ts": CLAUDE,
   "offers/aiMaterial.ts": CLAUDE,

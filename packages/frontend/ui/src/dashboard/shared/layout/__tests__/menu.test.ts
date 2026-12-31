@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Viewer } from "../../viewer";
-import { activeEntry, dashboardMenu } from "../menu";
+import { activeEntry, barMenu, dashboardMenu } from "../menu";
 
 const NOBODY: Viewer = {
   isAdmin: false,
@@ -50,6 +50,15 @@ describe("dashboardMenu", () => {
       ["Alle Anfragen", "Montagekalender", "Teams & Anträge"],
       ["Änderungsprotokoll", "Einstellungen"],
     ]);
+  });
+
+  it("puts what does not fit into the bar under „Mehr“", () => {
+    const names = (isOn: () => boolean) => {
+      const { bar, rest, restLabel } = barMenu(dashboardMenu(ADMIN, isOn));
+      return [bar.length, restLabel, rest[0].label];
+    };
+    expect(names(on)).toEqual([4, "Mehr", "Montagekalender"]);
+    expect(names(off)).toEqual([3, "Verwaltung", "Änderungsprotokoll"]);
   });
 
   it("shows „Betreiber“ only to the administrators of SYNERGIE", () => {

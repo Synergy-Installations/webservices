@@ -1,3 +1,4 @@
+import { markForSearch } from "@com.synergy/frontend-backend-dashboard/daily/searchIndex";
 import { NextRequest } from "next/server";
 import { getAuth } from "@clerk/nextjs/server";
 import { isValidObjectId, type Model } from "mongoose";
@@ -203,7 +204,14 @@ async function noteVisit(
   );
 }
 
-/** Everything under `submits/[id]`: the company of the project. */
+/** That somebody has read a message changes nothing that is searched. */
+const changesProject = (req: NextRequest): boolean =>
+  !isReadingMethod(req.method) && !req.nextUrl.pathname.endsWith("/read");
+
+/**
+ * Everything under `submits/[id]`: the company of the project. What was
+ * changed there is found by „Suche“ from the next search on.
+ */
 export function projectRoute<H extends Handler>(
   handler: H,
   rules: StateRules = {},
@@ -213,9 +221,14 @@ export function projectRoute<H extends Handler>(
 ): Route<H> {
   return async (...args) => {
     const { params } = args[1] as { params: Params };
-    return runIn(await findCompanyOf(params), requestOf(args), rules, () =>
-      handler(...args)
-    );
+    const req = requestOf(args);
+    return runIn(await findCompanyOf(params), req, rules, async () => {
+      const response = await handler(...args);
+      if (response.ok && changesProject(req) && isValidObjectId(params.id)) {
+        await markForSearch(String(params.id));
+      }
+      return response;
+    });
   };
 }
 

@@ -30,6 +30,7 @@ beforeAll(async () => {
 const SWITCHES = {
   todayPage: true,
   offers: true,
+  projectClosing: true,
   invoiceDrafts: true,
   extraServices: true,
   teamConfirmation: true,
@@ -106,12 +107,20 @@ describe("„Wartet auf Sie“", () => {
     extra(HOLZ_PROJECT, "Balken gehobelt", { tenantId: HOLZ });
     offer(PROJECT);
     offer(HOLZ_PROJECT, { tenantId: HOLZ });
+    world.put("Invoice", {
+      submitId: oid(OTHER_PROJECT),
+      release: { state: "draft", version: 1, log: [] },
+      content: { kind: "final", lines: [] },
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
     booking(PROJECT, "pending");
     booking(OTHER_PROJECT, "declined", { teamIds: [oid(id(41))] });
 
     expect((await waiting("olga")).sort()).toEqual([
       "extraCheck: Kabel getauscht",
       "extraCheck: Kamin versetzt",
+      "invoiceRelease: Schlussrechnung (Entwurf)",
       "offerRelease: Angebot (Entwurf)",
       "teamDeclined: 04.05.2999 bis 05.05.2999",
     ]);

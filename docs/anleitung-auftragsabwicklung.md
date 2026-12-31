@@ -260,6 +260,12 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 - „Lange nichts passiert“ zählt wie die Prüfliste.
 - Beides gibt es auch als Kacheln für die Startseite.
 
+**Suche** (die Lupe oben rechts, oder Strg/⌘ und K)
+
+- Ein Feld für alles: Anfragen, Kontakte, Nachrichten, Dateien, Schritte, Angebote, Rechnungen und Einstellungen. Jeder findet nur, was er auch öffnen darf.
+- Umlaute und ein falscher Buchstabe machen nichts. Mehrere Wörter machen es genauer, zum Beispiel „Müller Montage“.
+- Beim ersten Mal kommen die alten Anfragen nach und nach dazu. Das steht dann dort.
+
 **Kontakte** (im Menü, für das Büro)
 
 - Jede Anfrage legt ihren Kontakt selbst an. Gleiche E-Mail-Adresse heißt gleicher Kontakt. Beim ersten Öffnen kommen auch die alten Anfragen dazu.

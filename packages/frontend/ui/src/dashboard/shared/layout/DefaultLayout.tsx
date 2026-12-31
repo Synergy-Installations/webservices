@@ -19,6 +19,7 @@ import { HeaderBrand, type HeaderCompany } from "../../companies/HeaderBrand";
 import { SupportBanner } from "../../companies/SupportBanner";
 import { useCompanyLook } from "../../companies/useCompanyLook";
 import { useIsAtOperator } from "../../companies/useCompanyName";
+import { SearchButton } from "../../daily/SearchButton";
 import { MenuBar, MenuList } from "./MainMenu";
 import { buttonClasses } from "../page/classes";
 import { PERSONAL_SECTIONS } from "../../personal/sections";
@@ -172,6 +173,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
               <MenuBar />
             </div>
             <div className="flex min-w-0 items-center py-2">
+              <SearchButton />
               <CompanySwitcher className="ms-3 max-w-[10rem] sm:max-w-[14rem] lg:max-w-[9rem] xl:max-w-[14rem]" />
               <div className="flex items-center ms-3">
                 <div className="flex items-center gap-2">

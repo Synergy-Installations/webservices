@@ -151,6 +151,8 @@ export interface SubmitInterface extends Document<string> {
   members?: MembersRights[];
   /** „Kontakte“: whose Anfrage it is (daily/contactStore.ts). */
   contactId?: mongoose.Types.ObjectId | null;
+  /** „Suche“: missing while something in it is not found yet. */
+  searchIndexedAt?: Date | null;
 }
 
 const OptionSchema = new Schema<Option>({
@@ -263,6 +265,7 @@ const SubmitSchema = new Schema<SubmitInterface>({
   visibility: { type: String, required: false, default: "private" },
   members: { type: Array<MembersRights>, required: false },
   contactId: { type: Schema.Types.ObjectId, required: false },
+  searchIndexedAt: { type: Date, required: false },
 });
 
 // The list of a company, and what a person takes part in anywhere.
@@ -271,5 +274,6 @@ SubmitSchema.index({ "members.userAuthId": 1 });
 SubmitSchema.index({ "members.userUid": 1 });
 SubmitSchema.index({ emailAddress: 1 });
 SubmitSchema.index({ tenantId: 1, contactId: 1 });
+SubmitSchema.index({ tenantId: 1, searchIndexedAt: 1, createdAt: -1 });
 
 export default defineModel<SubmitInterface>("Submit", "company", SubmitSchema);

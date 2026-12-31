@@ -15,7 +15,6 @@ export const DAILY_FEATURES = defineFeatures({
       "Ein Feld oben auf der Seite durchsucht alles, was die Person sehen darf.",
     startsOn: false,
     knownTo: "everyone",
-    inProgress: true,
   },
   allTasks: {
     name: "Alle Aufgaben",

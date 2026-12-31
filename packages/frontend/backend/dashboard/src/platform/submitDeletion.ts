@@ -7,6 +7,7 @@ import { ADVISER_DELETION } from "../adviser/submitDeletion";
 import { BUILDER_DELETION } from "../builder/submitDeletion";
 import { CALENDAR_DELETION } from "../calendar/submitDeletion";
 import { CLOSING_DELETION } from "../closing/submitDeletion";
+import { DAILY_DELETION } from "../daily/submitDeletion";
 import { DOCUMENT_DELETION } from "../documents/submitDeletion";
 import { MATERIAL_DELETION } from "../material/submitDeletion";
 import { MESSAGE_DELETION } from "../messages/submitDeletion";
@@ -26,4 +27,5 @@ export const SUBMIT_DELETION_STEPS: readonly DeletionStep[] = [
   ...CLOSING_DELETION,
   ...ADVISER_DELETION,
   ...BUILDER_DELETION,
+  ...DAILY_DELETION,
 ];

@@ -10,7 +10,7 @@ import {
 import { ChevronDown, FolderCog } from "lucide-react";
 import { useArrangement } from "../../builder/useArrangement";
 import { useViewer } from "../viewer";
-import { activeEntry, dashboardMenu, MenuEntry } from "./menu";
+import { activeEntry, barMenu, dashboardMenu, MenuEntry } from "./menu";
 
 function useMainMenu() {
   const { viewer } = useViewer();
@@ -48,10 +48,11 @@ const barIconClasses = "me-2 h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400";
 /** The row at the top, on wide screens. */
 export const MenuBar = () => {
   const { menu, active, pendingCount } = useMainMenu();
-  const isOfficeActive = menu.office.some(({ key }) => key === active);
+  const { bar, rest, restLabel } = barMenu(menu);
+  const isRestActive = rest.some(({ key }) => key === active);
   return (
     <ul className="flex items-center gap-1 text-sm font-medium xl:gap-2">
-      {menu.main.map((entry) => (
+      {bar.map((entry) => (
         <li key={entry.key}>
           <Link
             href={entry.href}
@@ -64,24 +65,29 @@ export const MenuBar = () => {
           </Link>
         </li>
       ))}
-      {menu.office.length > 0 && (
+      {rest.length > 0 && (
         <li>
           <Menu>
-            <MenuButton className={barClasses(isOfficeActive)}>
+            <MenuButton className={barClasses(isRestActive)}>
               <FolderCog className={barIconClasses} aria-hidden="true" />
-              Verwaltung
+              {restLabel}
+              {rest.map((entry) => (
+                <Badge key={entry.key} entry={entry} count={pendingCount} />
+              ))}
               <ChevronDown className="ms-1 h-4 w-4" aria-hidden="true" />
             </MenuButton>
             <MenuItems
               anchor="bottom end"
               className="z-[60] mt-1 w-60 rounded-xl border border-gray-200 bg-white p-1 shadow-lg focus:outline-none"
             >
-              {menu.office.map((entry) => (
-                <OfficeItem
+              {rest.map((entry) => (
+                <RestItem
                   key={entry.key}
                   entry={entry}
                   isActive={entry.key === active}
-                />
+                >
+                  <Badge entry={entry} count={pendingCount} />
+                </RestItem>
               ))}
             </MenuItems>
           </Menu>
@@ -91,12 +97,14 @@ export const MenuBar = () => {
   );
 };
 
-const OfficeItem = ({
+const RestItem = ({
   entry,
   isActive,
+  children,
 }: {
   entry: MenuEntry;
   isActive: boolean;
+  children: React.ReactNode;
 }) => (
   <MenuItem>
     <Link
@@ -111,6 +119,7 @@ const OfficeItem = ({
         aria-hidden="true"
       />
       {entry.label}
+      {children}
     </Link>
   </MenuItem>
 );

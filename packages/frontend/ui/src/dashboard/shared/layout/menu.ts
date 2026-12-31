@@ -190,6 +190,23 @@ export function dashboardMenu(
     : { main, office };
 }
 
+/** More of them do not fit next to each other on a small laptop. */
+const BAR_LIMIT = 4;
+
+/** The row at the top: what does not fit joins „Verwaltung“ as „Mehr“. */
+export function barMenu({ main, office }: DashboardMenu): {
+  bar: MenuEntry[];
+  rest: MenuEntry[];
+  restLabel: string;
+} {
+  const hasMore = main.length > BAR_LIMIT;
+  return {
+    bar: hasMore ? main.slice(0, BAR_LIMIT) : main,
+    rest: hasMore ? [...main.slice(BAR_LIMIT), ...office] : office,
+    restLabel: hasMore ? "Mehr" : "Verwaltung",
+  };
+}
+
 /**
  * The entry the open page belongs to: the longest address that fits, so
  * „Teams & Anträge“ does not also mark the Montagekalender. Pages without an

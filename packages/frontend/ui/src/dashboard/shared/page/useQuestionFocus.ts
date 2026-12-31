@@ -10,11 +10,20 @@ import { useEffect, useRef } from "react";
 export function useQuestionFocus<T extends HTMLElement>() {
   const question = useRef<T>(null);
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
+    let before = document.activeElement as HTMLElement | null;
     const place = question.current?.parentElement;
     const index = Array.from(place?.children ?? []).indexOf(question.current!);
     question.current?.focus();
+    // A menu that was closed by the click gives the focus back to its button,
+    // but only after this. That button is also where it belongs afterwards.
+    const menuIsClosed = window.setTimeout(() => {
+      const active = document.activeElement as HTMLElement | null;
+      if (!question.current || question.current.contains(active)) return;
+      if (active !== document.body) before = active;
+      question.current.focus();
+    }, 60);
     return () => {
+      window.clearTimeout(menuIsClosed);
       // Somebody else has it already.
       if (document.activeElement && document.activeElement !== document.body) {
         return;

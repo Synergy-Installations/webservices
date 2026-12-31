@@ -24,7 +24,7 @@ export async function countContents(submitId: string): Promise<SubmitContents> {
     chats,
     offers,
     files:
-      files.filter(({ kind }) => kind !== "answers").length +
+      files.length +
       messages.reduce((sum, { assets }) => sum + (assets?.length ?? 0), 0),
     hasBooking: booking !== null,
   };

@@ -120,7 +120,8 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
     <dialog
       ref={dialog}
       aria-label="Suche"
-      onClose={() => closeNow.current()}
+      // Comes late: by then the window can be open again.
+      onClose={() => dialog.current?.open || closeNow.current()}
       onClick={(event) => {
         // Next to the window.
         if (event.target === dialog.current) closeNow.current();

@@ -1,10 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { OrderRole } from "@com.synergy/frontend-backend-dashboard/access";
 import type { ToolOutcome } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
 import {
   addDays,
   todayKey,
 } from "@com.synergy/frontend-backend-dashboard/montageDates";
-import { TOOLS } from "../../../app/[locale]/api/dashboard/assistant/_tools";
+import {
+  TOOLS,
+  toolsFor,
+} from "../../../app/[locale]/api/dashboard/assistant/_tools";
 import { GET as statusRoute } from "../../../app/[locale]/api/dashboard/assistant/status/route";
 import { runAs } from "../testing/assistant";
 import {
@@ -264,6 +268,46 @@ describe("reading tools", () => {
       expect(["anfragen_suchen", "meine_aufgaben"]).toContain(name);
       expect(answer.text).toMatch(/"(gefunden|anzahl)":0/);
     });
+  });
+
+  it("and cards are a small set for customers and partners", () => {
+    const COMMON = [
+      "anfrage_fuer_dateien",
+      "anfragen_suchen",
+      "datei_lesen",
+      "dateien_einsortieren",
+      "dokumente_auflisten",
+      "nachricht_schreiben",
+      "nachrichten_lesen",
+      "neue_dateien",
+      "personen_lesen",
+      "projekt_ueberblick",
+      "schritte_lesen",
+      "termine_lesen",
+    ];
+    const names = (role: OrderRole) =>
+      toolsFor(role)
+        .map(({ name }) => name)
+        .sort();
+    expect(names("customer")).toEqual(
+      [
+        ...COMMON,
+        "abschluss_lesen",
+        "angebote_lesen",
+        "arbeit_lesen",
+        "freie_tage",
+        "termin_waehlen",
+      ].sort()
+    );
+    expect(names("guest")).toEqual(
+      [
+        ...COMMON,
+        "aufgabe_aendern",
+        "aufgaben_anlegen",
+        "meine_aufgaben",
+        "schritt_planen",
+      ].sort()
+    );
   });
 
   it("keep prices from the office without the right to see them", async () => {

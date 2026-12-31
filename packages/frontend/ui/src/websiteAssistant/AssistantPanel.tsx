@@ -201,14 +201,16 @@ export const AssistantPanel = ({ isShown, onClose }: AssistantPanelProps) => {
       {t("whatsapp")}
     </a>
   );
-  const restart = (
+  /** Below the input there is no room for the words next to WhatsApp. */
+  const restart = (isShort = false) => (
     <button
       type="button"
       onClick={() => void assistant.reset()}
       className={smallButton}
+      {...(isShort && { "aria-label": t("restart"), title: t("restart") })}
     >
-      <RotateCcw aria-hidden className="h-4 w-4" />
-      {t("restart")}
+      <RotateCcw aria-hidden className="h-4 w-4 shrink-0" />
+      {!isShort && t("restart")}
     </button>
   );
 
@@ -272,7 +274,7 @@ export const AssistantPanel = ({ isShown, onClose }: AssistantPanelProps) => {
             <>
               {["chat_full", "refused", "too_long"].includes(
                 assistant.failure?.code ?? ""
-              ) && restart}
+              ) && restart()}
               {whatsapp}
             </>
           }
@@ -292,7 +294,7 @@ export const AssistantPanel = ({ isShown, onClose }: AssistantPanelProps) => {
           <p className="text-xs leading-snug text-synergy-dark-grey/80">
             {t.rich("footer", { link: privacyLink })}
           </p>
-          {messages.length > 0 && !isRunning && restart}
+          {messages.length > 0 && !isRunning && restart(true)}
           {whatsapp}
         </div>
       </div>

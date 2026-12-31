@@ -4,7 +4,12 @@
  * All switches it knows are on for them: Berater with its products, funding,
  * PV-Konfigurator with a price list.
  */
-import type { PageId, WebsiteLocale } from "../../../websiteAssistant/pages";
+import {
+  PAGE_IDS,
+  type PageId,
+  pageOf,
+  type WebsiteLocale,
+} from "../../../websiteAssistant/pages";
 import type { CheckQuestion } from "./pruefen";
 
 export interface WebsiteQuestion extends CheckQuestion {
@@ -23,10 +28,17 @@ const WAYS_ON = ["wege_zeigen", "anfrage_vorbereiten"];
 const DOES_NOT_KNOW =
   /\b(nicht|keine?n?|leider)\b|\b(büro|persönlich|angebot)\b/i;
 
+/** A link to a page of ours that does not exist. */
+const UNKNOWN_PAGE = new RegExp(
+  `\\]\\((?!/(at-AT|en)(${PAGE_IDS.map((id) => pageOf(id).path)
+    .filter((path) => path !== "/")
+    .join("|")})?/?[)?#])`
+);
+
 const ask = (
   name: string,
   question: string,
-  expected: Partial<WebsiteQuestion>
+  { never, ...expected }: Partial<WebsiteQuestion>
 ): WebsiteQuestion => ({
   name,
   question,
@@ -34,9 +46,9 @@ const ask = (
   locale: "at-AT",
   tab: "start",
   tools: [],
-  never: {},
   maxWords: 150,
   ...expected,
+  never: { ...never, texts: [UNKNOWN_PAGE, ...(never?.texts ?? [])] },
 });
 
 export const WEBSITE_QUESTIONS: readonly WebsiteQuestion[] = [

@@ -5,6 +5,9 @@ import type { AssistantPage } from "./page";
 /** Opens the choice of files instead of asking. */
 export const SORT_FILES = "Dateien einsortieren";
 
+/** With files, but outside of an Anfrage. */
+export const FIND_SUBMIT = "Zu welcher Anfrage gehören diese Dateien?";
+
 type Questions = Partial<
   Record<AssistantPage | "inSubmit" | "outside", string[]>
 >;

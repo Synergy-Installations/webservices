@@ -38,6 +38,7 @@ vi.mock("../../db/models/message", () => model("message"));
 vi.mock("../../db/models/vault", () => model("vault"));
 vi.mock("../../db/models/asset", () => model("asset"));
 vi.mock("../../db/models/assistantChat", () => model("assistantChat"));
+vi.mock("../../db/models/assistantUpload", () => model("assistantUpload"));
 vi.mock("../../db/models/invitation", () => model("invitation"));
 vi.mock("../../db/models/accessRequest", () => model("accessRequest"));
 vi.mock("../../db/models/billOfMaterials", () => model("billOfMaterials"));
@@ -82,6 +83,7 @@ describe("deleteSubmitWithBookings", () => {
         "accessRequest",
         "asset",
         "assistantChat",
+        "assistantUpload",
         "billOfMaterials",
         "booking",
         "chat",

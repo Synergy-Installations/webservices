@@ -13,8 +13,12 @@ import { MessageCircleQuestion } from "lucide-react";
 import { useGetAssistantStatusQuery } from "@com.synergy/frontend-backend-dashboard/api/assistant";
 import { placeOf } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/page";
 import { ASSISTANT_FEATURES } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/roles";
+import { SORT_FILES } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/startQuestions";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
-import { usePathname } from "@com.synergy/frontend-shared-internationalization/routing";
+import {
+  usePathname,
+  useRouter,
+} from "@com.synergy/frontend-shared-internationalization/routing";
 import { buttonClasses } from "../shared/page/classes";
 import {
   type AssistantLayout,
@@ -26,6 +30,7 @@ import {
 } from "./assistantLayout";
 import { Conversation } from "./Conversation";
 import { useIsWide } from "./useWindowWidth";
+import { useFiles } from "./useFiles";
 import { useTalk } from "./useTalk";
 
 interface SlotValue {
@@ -97,6 +102,32 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
     page: pathname,
     isShown: !!layout && layout !== "button",
   });
+  const files = useFiles(submitId, talk.wasShown);
+
+  // Files that were chosen to be sorted: the question goes out when they have
+  // arrived, in the Anfrage they belong to.
+  const [sortNext, setSortNext] = useState<{
+    submitId: string | null;
+    text: string;
+  } | null>(null);
+  useEffect(() => {
+    if (sortNext?.submitId !== submitId) return;
+    if (!talk.wasShown || talk.phase !== "ready" || files.isUploading) return;
+    const added = files.forQuestion(true);
+    if (!added.names.length) return;
+    setSortNext(null);
+    const { names, data, told } = added;
+    if (talk.ask({ text: sortNext.text, files: names, data })) told();
+  }, [files, sortNext, submitId, talk]);
+
+  const router = useRouter();
+  const goOnIn = (target: string, said = SORT_FILES) => {
+    if (files.list.length) {
+      setSortNext({ submitId: target, text: said });
+      files.assign(target);
+    }
+    router.push(`/dashboard/submits/${target}`);
+  };
 
   // Whoever talks on the overview and goes on to another tab keeps the
   // conversation in sight, if there is room beside the page. On a phone the
@@ -135,7 +166,11 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
       role={status.role}
       layout={layout}
       talk={talk}
+      files={files}
+      onSortNext={() => setSortNext({ submitId, text: SORT_FILES })}
+      onChooseSubmit={goOnIn}
       onAsk={() => {
+        setSortNext(null);
         isTalking.current = page === "overview";
       }}
       onOpen={() => setIsOpen(true)}

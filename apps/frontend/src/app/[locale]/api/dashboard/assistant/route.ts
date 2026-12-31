@@ -124,11 +124,11 @@ async function addedFiles(
   }
   const ids = texts(files);
   if (!ids.length) return NO_FILES;
+  const keys = await waitingKeys(context, submitId, ids);
+  if (!keys.length) return NO_FILES;
   const [waitingHere, answers] = await Promise.all([
     describeWaiting(context, submitId),
-    waitingKeys(context, submitId, ids).then((keys) =>
-      Promise.all(keys.map((key) => readableFile(context, key)))
-    ),
+    Promise.all(keys.map((key) => readableFile(context, key))),
   ]);
   const readable = answers.flatMap((answer) =>
     "file" in answer ? [answer.file] : []

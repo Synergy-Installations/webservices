@@ -10,6 +10,7 @@ import {
   useAssistant,
 } from "../../assistant/useAssistant";
 import { reloadPage } from "./reload";
+import { resultLink, type ResultLink } from "./resultLink";
 
 const URL = "/api/dashboard/assistant";
 
@@ -22,6 +23,8 @@ export interface Talk extends AssistantControls {
   /** Half-written question. */
   draft: string;
   setDraft: (text: string) => void;
+  /** To what the last card has made. */
+  result: ResultLink | null;
   /** It was on the screen and stays loaded. */
   wasShown: boolean;
 }
@@ -53,16 +56,26 @@ export function useTalk({
     () => (wasShown ? storedTransport({ url: URL, submitId }) : IDLE),
     [wasShown, submitId]
   );
+  const [result, setResult] = useState<(ResultLink & { of: string }) | null>(
+    null
+  );
   const controls = useAssistant({
     transport,
-    onExecuted: () => void dispatch(reloadPage()),
+    onExecuted: ({ action }, data) => {
+      dispatch(reloadPage());
+      const link = resultLink(action, data);
+      if (link) setResult({ ...link, of: name });
+    },
   });
 
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   return {
     ...controls,
-    ask: (question: AssistantQuestion) =>
-      controls.ask({ ...question, data: { ...question.data, page } }),
+    ask: (question: AssistantQuestion) => {
+      setResult(null);
+      return controls.ask({ ...question, data: { ...question.data, page } });
+    },
+    result: result?.of === name ? result : null,
     draft: drafts[name] ?? "",
     setDraft: (text) => setDrafts((current) => ({ ...current, [name]: text })),
     wasShown,

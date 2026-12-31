@@ -64,12 +64,12 @@ export const AssistantText = memo(function AssistantText({
           <ol
             key={index}
             start={block.start}
-            className="flex list-decimal flex-col gap-1 pl-6"
+            className="ml-6 flex list-decimal flex-col gap-1"
           >
             {items}
           </ol>
         ) : (
-          <ul key={index} className="flex list-disc flex-col gap-1 pl-5">
+          <ul key={index} className="ml-5 flex list-disc flex-col gap-1">
             {items}
           </ul>
         );

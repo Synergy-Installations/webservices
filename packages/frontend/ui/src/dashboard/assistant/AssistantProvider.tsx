@@ -185,7 +185,12 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
       value={{ layout: isInSlot ? layout : null, conversation }}
     >
       {/* The page makes room instead of lying under the panel. */}
-      <div className={`h-full ${isPanel ? "xl:pr-[25rem]" : ""}`}>
+      <div
+        className={`h-full ${isPanel ? "xl:pr-[25rem]" : ""} ${
+          // For lists that end above the button (messages).
+          layout === "button" ? "[--assistant-button:3.5rem]" : ""
+        }`}
+      >
         {children}
       </div>
 

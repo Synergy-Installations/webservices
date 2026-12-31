@@ -35,8 +35,13 @@ import {
   readRuleSetup,
   ruleChanges,
   type RuleSetup,
-  rulesForOthers,
 } from "./rules";
+import {
+  parseStarterSetup,
+  readStarterSetup,
+  starterChanges,
+  type StarterSetup,
+} from "./setupPackage";
 import {
   parseTextSetup,
   readTextSetup,
@@ -52,6 +57,8 @@ export interface SetupValues {
   roles: RoleSetup;
   texts: TextSetup;
   automations: RuleSetup;
+  /** Only of the operator. */
+  starter: StarterSetup;
 }
 export type SetupPart = keyof SetupValues;
 
@@ -69,8 +76,6 @@ export interface SetupDefinition<T> {
   feature: FeatureKey | null;
   /** Goes along when a setup is taken to another company. */
   inPackage: boolean;
-  /** Without what only makes sense here, e.g. people. */
-  forOthers?: (value: T) => T;
   /** Tolerant: what no longer fits is left out. Never throws. */
   read: (stored: unknown) => T;
   /** Strict, for what a page sends. */
@@ -126,12 +131,25 @@ export const SETUP_PARTS: {
     name: "Regeln",
     feature: "automations",
     inPackage: true,
-    forOthers: rulesForOthers,
     read: readRuleSetup,
     parse: parseRuleSetup,
     changes: ruleChanges,
   },
+  starter: {
+    name: "Startpaket für Firmen",
+    feature: "companies",
+    inPackage: false,
+    read: readStarterSetup,
+    parse: parseStarterSetup,
+    changes: starterChanges,
+  },
 };
+
+export const SETUP_PART_KEYS = Object.keys(SETUP_PARTS) as SetupPart[];
+
+/** They have routes of their own under operator/. */
+export const isOperatorPart = (part: SetupPart): boolean =>
+  part === "standards" || part === "starter";
 
 export const isSetupPart = (value: unknown): value is SetupPart =>
   typeof value === "string" &&

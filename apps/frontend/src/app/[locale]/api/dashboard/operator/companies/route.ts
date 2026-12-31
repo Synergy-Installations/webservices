@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
+import { applyStarter } from "@com.synergy/frontend-backend-dashboard/builder/packages";
 import {
   areCompaniesOn,
   createCompany,
@@ -80,6 +81,7 @@ async function handlePost(
       );
     }
     const { company } = created;
+    await applyStarter(company);
     await recordChanges(
       ctx,
       { entityType: "company", entityId: company.id },

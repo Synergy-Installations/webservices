@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import {
+  isOperatorPart,
   isSetupPart,
   SETUP_PARTS,
   type SetupPart,
@@ -16,8 +17,7 @@ type Params = { params: { part: string } };
 async function open(req: NextRequest, part: string) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate;
-  // The standards for other companies have a route of their own.
-  if (!isSetupPart(part) || part === "standards") return { error: notFound() };
+  if (!isSetupPart(part) || isOperatorPart(part)) return { error: notFound() };
   const { feature } = SETUP_PARTS[part];
   const off = feature && (await requireFeature(feature));
   return off ? { error: off } : { ctx: gate.ctx, part: part as SetupPart };

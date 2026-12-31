@@ -142,9 +142,13 @@ export async function readTemplateSetup(): Promise<TemplateSetup> {
   };
 }
 
-/** Writes them all; Vorlagen that are not in there are gone afterwards. */
+/**
+ * Writes them all; Vorlagen that are not in there are gone afterwards.
+ * `isTry`: only says what would change.
+ */
 export async function saveTemplateSetup(
-  value: unknown
+  value: unknown,
+  isTry = false
 ): Promise<{ key: string; before: unknown; after: unknown }[]> {
   const input = isObject(value) ? value : {};
   const before = await readTemplateSetup();
@@ -173,6 +177,7 @@ export async function saveTemplateSetup(
       continue;
     }
     note(old ?? null, content);
+    if (isTry) continue;
     await StepTemplate.updateOne(
       { key },
       { $set: content, $inc: { version: 1 } },
@@ -183,12 +188,12 @@ export async function saveTemplateSetup(
     if (next.some(({ key }) => key === old.key)) continue;
     const original = CODE_TEMPLATES.find(({ key }) => key === old.key);
     note(old, original ?? null);
-    await removeTemplate(old.key);
+    if (!isTry) await removeTemplate(old.key);
   }
   const all = await readTemplates();
   const standard = all.find(({ key }) => key === input.standardKey);
   if (standard && standard.key !== before.standardKey) {
-    await setStandardTemplate(standard.key);
+    if (!isTry) await setStandardTemplate(standard.key);
     changes.push({
       key: "Standard für neue Anfragen",
       before: before.standardKey,

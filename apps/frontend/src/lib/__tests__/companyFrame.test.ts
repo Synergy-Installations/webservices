@@ -47,6 +47,7 @@ const ENTERS = [
   "apps/frontend/src/lib/company.ts",
   `${API}/_company.ts`,
   `${API}/_ownProjects.ts`,
+  `${SRC}/builder/packages.ts`,
   `${SRC}/platform/companies.ts`,
   `${SRC}/platform/companyContext.ts`,
   `${SRC}/platform/eachCompany.ts`,

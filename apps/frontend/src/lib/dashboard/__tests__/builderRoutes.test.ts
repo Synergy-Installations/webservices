@@ -141,12 +141,17 @@ beforeAll(async () => {
     "companyMember",
     "companySetup",
     "customValues",
-    "featureSettings",
     "montageTeamApplication",
     "personalSetup",
     "projectClosing",
+    "settings",
     "settingsVersion",
+    "stepTemplate",
+    "stepTemplateSettings",
+    "companySettings",
     "team",
+    // Shares its collection with the other settings: the last one counts.
+    "featureSettings",
   ];
   const models = await Promise.all(
     names.map(
@@ -663,5 +668,122 @@ describe("rules", () => {
     });
     expect(unfinished.status).toBe(400);
     expect(unfinished.body.fields).toHaveProperty(["conditions.0"]);
+  });
+});
+
+describe("the history of the settings", () => {
+  const history = () => import(`${API}/settings/history/route`);
+  const packages = () => import(`${API}/settings/package/route`);
+  const hide = (...hidden: string[]) => ({
+    menu: { crew: { hidden, order: [], names: {} } },
+  });
+  const save = async (value: object, version: number) =>
+    call(
+      as("olga"),
+      await setupRoute(),
+      { part: "menu" },
+      { body: { value, version } }
+    );
+  const list = async (who = as("olga"), query = "") =>
+    call(who, await history(), {}, { query });
+  const restore = async (body: object, who = as("olga")) =>
+    call(who, await history(), {}, { body, method: "POST" });
+
+  beforeEach(async () => {
+    setSwitches("menuEditor", "settingsHistory");
+    await forgetCaches();
+    await save(hide("offers"), 0);
+    await save(hide("teams"), 1);
+  });
+
+  it("says who changed what, and brings a version back", async () => {
+    const { data } = (await list()).body;
+    expect(data.areas).toEqual([{ key: "menu", name: "Menü und Startseite" }]);
+    expect(data.people[PEOPLE.olga._id]).toBe("olga Muster");
+    const [now, before] = data.versions;
+    expect([now.isCurrent, before.isCurrent]).toEqual([true, false]);
+
+    const look = await restore({ id: before._id, isTry: true });
+    expect(look.body.data.changes).toHaveLength(1);
+    expect((await list()).body.data.versions).toHaveLength(3);
+
+    expect((await restore({ id: before._id })).status).toBe(200);
+    const stored = await call(as("olga"), await setupRoute(), { part: "menu" });
+    expect(stored.body.data.value.menu.crew.hidden).toEqual(["offers"]);
+    const [entry] = Array.from(db.of("AuditLog").values()).slice(-1);
+    expect(entry.label).toBe("Menü und Startseite – Fassung wiederhergestellt");
+  });
+
+  it("is for administrators, of this company, while it is on", async () => {
+    const { versions } = (await list()).body.data;
+    expect((await list(as("otto"))).status).toBe(403);
+    expect((await restore({ id: versions[1]._id }, as("otto"))).status).toBe(
+      403
+    );
+    expect((await list(as("hanna", HOLZ))).status).toBe(404);
+    // Of a function that is switched off nothing comes back.
+    setSwitches("settingsHistory");
+    await forgetCaches();
+    expect((await restore({ id: versions[1]._id })).status).toBe(409);
+    setSwitches();
+    await forgetCaches();
+    expect((await list()).status).toBe(404);
+  });
+
+  it("no version of another company", async () => {
+    const { versions } = (await list()).body.data;
+    db.of("FeatureSettings").set(`features:${HOLZ}`, {
+      _id: `features:${HOLZ}`,
+      tenantId: HOLZ,
+      features: {
+        menuEditor: { on: true, config: {} },
+        settingsHistory: { on: true, config: {} },
+      },
+    });
+    await forgetCaches();
+    const other = await list(as("hanna", HOLZ));
+    expect(other.status).toBe(200);
+    expect(other.body.data.versions).toEqual([]);
+    expect(
+      (await restore({ id: versions[1]._id }, as("hanna", HOLZ))).status
+    ).toBe(404);
+  });
+
+  it("the setup leaves as a file, for administrators only", async () => {
+    expect((await call(as("otto"), await packages(), {})).status).toBe(403);
+    const file = (await call(as("olga"), await packages(), {})).body.data;
+    expect(Object.keys(file.areas)).toContain("menu");
+    expect(file.areas).not.toHaveProperty("company");
+    const put = async (body: object, who = as("olga")) =>
+      call(who, await packages(), {}, { body, method: "POST" });
+    expect((await put({ package: file }, as("otto"))).status).toBe(403);
+    expect((await put({ package: { any: "thing" } })).status).toBe(400);
+    await save(hide(), 2);
+    const answer = await put({ package: file, areas: ["menu"] });
+    expect(answer.body.data.parts).toMatchObject([{ area: "menu" }]);
+    const stored = await call(as("olga"), await setupRoute(), { part: "menu" });
+    expect(stored.body.data.value.menu.crew.hidden).toEqual(["teams"]);
+  });
+
+  it("the Startpaket is up to the operator", async () => {
+    const starter = await import(`${API}/operator/starter/route`);
+    const put = (who: ReturnType<typeof as>) =>
+      call(
+        who,
+        starter,
+        {},
+        { body: { kind: "subcontractor", package: "own" } }
+      );
+    expect((await put(as("otto"))).status).toBe(403);
+    expect((await put(as("hanna", HOLZ))).status).toBeGreaterThanOrEqual(403);
+    const answer = await put(as("olga"));
+    expect(answer.body.data).toMatchObject({
+      subcontractor: { name: "Eigene Einstellungen" },
+      business: null,
+    });
+    // Not through the route of the companies.
+    expect(
+      (await call(as("olga"), await setupRoute(), { part: "starter" })).status
+    ).toBe(404);
   });
 });

@@ -132,10 +132,11 @@ async function ownRolesIn(states: readonly { hiddenFor?: string[] }[]) {
 /**
  * Stores what changed and says what that was, for the Änderungsprotokoll.
  * Only the changed functions are written, so two people can save two groups
- * at the same time.
+ * at the same time. `isTry`: only says what would change.
  */
 export async function saveFeatures(
-  values: Partial<Record<FeatureKey, StoredFeature>>
+  values: Partial<Record<FeatureKey, StoredFeature>>,
+  isTry = false
 ): Promise<NamedChange[]> {
   const before = await read();
   // What the operator or the subscription decides is not up to the company.
@@ -147,6 +148,7 @@ export async function saveFeatures(
     open,
     await ownRolesIn([...Object.values(before), ...Object.values(open)])
   );
+  if (isTry) return changes;
   if (changed.length) {
     await FeatureSettings.updateOne(
       { _id: ownDocumentId(FEATURE_SETTINGS_ID) },

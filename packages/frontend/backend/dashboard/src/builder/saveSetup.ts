@@ -4,10 +4,12 @@
  * rights and the switch are up to the route.
  */
 import { readFeatures } from "../platform/featureStore";
+import { restoredFields } from "./exchange";
 import { removedFields, typeErrors } from "./customFields";
 import { deleteFieldValues } from "./customValueStore";
 import {
   type Change,
+  differing,
   findVersion,
   type HistoryArea,
   historyArea,
@@ -54,6 +56,8 @@ interface Follow<T> {
     after: T,
     actor: SetupActor
   ) => Promise<SetupErrors | null>;
+  /** An old version becomes this, so that nothing gets lost. */
+  restore?: (before: T, old: T) => T;
   /** After it is saved. Answers with the people whose rights changed. */
   after?: (
     before: T,
@@ -65,6 +69,7 @@ interface Follow<T> {
 const FOLLOWS: { [P in SetupPart]?: Follow<SetupValues[P]> } = {
   customFields: {
     check: async (before, after) => typeErrors(before, after),
+    restore: restoredFields,
     after: async (before, after) =>
       deleteFieldValues(removedFields(before, after).map(({ id }) => id)),
   },
@@ -133,6 +138,51 @@ export type Replaced =
   | { changes: Change[]; people?: ChangedPerson[] }
   | { errors: SetupErrors };
 
+/**
+ * Through the tolerant reader: an old version, or a file, may hold something
+ * that is not allowed any more.
+ */
+function asItFits<P extends SetupPart>(
+  part: P,
+  before: SetupValues[P],
+  value: unknown,
+  isOldVersion: boolean
+): SetupValues[P] {
+  const read = SETUP_PARTS[part].read(value) as SetupValues[P];
+  const follow = FOLLOWS[part] as Follow<SetupValues[P]> | undefined;
+  return isOldVersion ? (follow?.restore?.(before, read) ?? read) : read;
+}
+
+/** What `replaceArea` would change, without writing anything. */
+export async function compareArea(
+  area: HistoryArea,
+  value: unknown,
+  actor: SetupActor,
+  isOldVersion = false
+): Promise<Replaced> {
+  if (isOtherArea(area)) {
+    return {
+      changes: differing(await historyArea(area).write(value, true)),
+    };
+  }
+  const { value: before } = await readStoredSetup(area);
+  const parsed = SETUP_PARTS[area].parse(
+    asItFits(area, before, value, isOldVersion)
+  );
+  if ("errors" in parsed) return parsed;
+  const follow = FOLLOWS[area] as Follow<unknown> | undefined;
+  const errors = await follow?.check?.(before, parsed.value, actor);
+  if (errors) return { errors };
+  const { roles } = await loadSetup("roles");
+  return {
+    changes: SETUP_PARTS[area].changes(
+      before as never,
+      parsed.value as never,
+      roles
+    ),
+  };
+}
+
 /** Writes a whole part, whatever is there now: going back, or a package. */
 export async function replaceArea(
   area: HistoryArea,
@@ -144,19 +194,17 @@ export async function replaceArea(
     const changes = await withHistory(
       area,
       actor.dbUserId,
-      () => historyArea(area).write(value),
+      () => historyArea(area).write(value, false),
       restoredFrom
     );
-    return { changes: [...changes] };
+    return { changes: differing(changes) };
   }
   // Two tries: somebody may save in between.
   for (let attempt = 0; ; attempt++) {
-    const { version } = await readStoredSetup(area);
+    const { value: before, version } = await readStoredSetup(area);
     const answer = await saveSetup(
       area,
-      // Through the tolerant reader first: an old version may hold something
-      // that is not allowed any more.
-      SETUP_PARTS[area].read(value),
+      asItFits(area, before, value, !!restoredFrom),
       { version, actor, restoredFrom }
     );
     if ("saved" in answer) {
@@ -170,15 +218,24 @@ export async function replaceArea(
   }
 }
 
-/** „Diese Fassung wiederherstellen“. Null: there is no such version. */
+/**
+ * „Diese Fassung wiederherstellen“, which is a new version itself. Null:
+ * there is no such version. `isTry`: only says what would change.
+ */
 export async function restoreVersion(
   id: string,
-  actor: SetupActor
+  actor: SetupActor,
+  isTry = false
 ): Promise<({ area: HistoryArea } & Replaced) | null> {
   const version = await findVersion(id);
   if (!version) return null;
   const { area, value } = version;
-  return { area, ...(await replaceArea(area, value, actor, id)) };
+  return {
+    area,
+    ...(isTry
+      ? await compareArea(area, value, actor, true)
+      : await replaceArea(area, value, actor, id)),
+  };
 }
 
 /** May this part be changed here right now? */

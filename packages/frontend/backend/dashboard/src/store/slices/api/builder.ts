@@ -4,6 +4,9 @@ import type { Rule } from "../../../builder/rules";
 import type { SetupPart, StoredSetup } from "../../../builder/setupParts";
 import type { TextKey, TextWords } from "../../../builder/texts";
 import type { TryResult } from "../../../builder/tryRule";
+import type { VersionView } from "../../../builder/history";
+import type { PackagePart, SetupPackage } from "../../../builder/setupPackage";
+import type { NewCompanyKind } from "../../../platform/companyRules";
 import { api } from "./api";
 import { meApi } from "./me";
 
@@ -16,12 +19,48 @@ const TAGS = {
   roles: "Roles",
   texts: "MailTexts",
   automations: "Automations",
+  starter: "FeatureStandards",
 } as const satisfies Record<SetupPart, string>;
 
 const urlOf = (part: SetupPart): string =>
   part === "standards"
     ? "dashboard/operator/standards"
     : `dashboard/settings/setup/${part}`;
+
+/** Everything a version or a file can change; "Me" holds what one sees. */
+const ALL_SETTINGS = [
+  { type: "Me", id: "SELF" },
+  "Settings",
+  "SettingsHistory",
+  "FeatureStandards",
+  "MenuSettings",
+  "CustomFields",
+  "Roles",
+  "MailTexts",
+  "Automations",
+  "StepTemplates",
+  "MontageUsers",
+  "Calendar",
+] as const;
+
+export interface HistoryPage {
+  versions: VersionView[];
+  hasMore: boolean;
+  areas: { key: string; name: string }[];
+  /** Names by id. */
+  people: Record<string, string>;
+}
+
+export interface PackageAnswer {
+  name: string;
+  madeAt: string;
+  parts: PackagePart[];
+}
+
+export type StarterOverview = Record<
+  NewCompanyKind,
+  { name: string; madeAt: string } | null
+>;
 
 /** What a company sets up for itself. Admins only; the routes check that. */
 export const builderApi = api.injectEndpoints({
@@ -92,6 +131,65 @@ export const builderApi = api.injectEndpoints({
       keepUnusedDataFor: 0,
       providesTags: ["Automations"],
     }),
+    getSettingsHistory: build.query<
+      Answer<HistoryPage>,
+      { area: string; before: string | null }
+    >({
+      query: ({ area, before }) => ({
+        url: "dashboard/settings/history",
+        params: { ...(area ? { area } : {}), ...(before ? { before } : {}) },
+      }),
+      providesTags: ["SettingsHistory"],
+    }),
+    /** „Diese Fassung wiederherstellen“; `isTry` only says what changes. */
+    restoreSettings: build.mutation<
+      Answer<{ changes: VersionView["changes"] }>,
+      { id: string; isTry: boolean }
+    >({
+      extraOptions: { maxRetries: 0 },
+      query: (body) => ({
+        url: "dashboard/settings/history",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (result, _error, { isTry }) =>
+        result && !isTry ? ALL_SETTINGS : [],
+    }),
+    /** The setup as a file. */
+    getSetupPackage: build.query<Answer<SetupPackage>, void>({
+      query: () => ({ url: "dashboard/settings/package" }),
+      keepUnusedDataFor: 0,
+    }),
+    applySetupPackage: build.mutation<
+      Answer<PackageAnswer>,
+      { package: unknown; areas?: string[]; isTry: boolean }
+    >({
+      extraOptions: { maxRetries: 0 },
+      query: (body) => ({
+        url: "dashboard/settings/package",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (result, _error, { isTry }) =>
+        result && !isTry ? ALL_SETTINGS : [],
+    }),
+    /** What new companies begin with; only for the operator. */
+    getStarter: build.query<Answer<StarterOverview>, void>({
+      query: () => ({ url: "dashboard/operator/starter" }),
+      providesTags: ["FeatureStandards"],
+    }),
+    saveStarter: build.mutation<
+      Answer<StarterOverview>,
+      { kind: NewCompanyKind; package: unknown }
+    >({
+      extraOptions: { maxRetries: 0 },
+      query: (body) => ({
+        url: "dashboard/operator/starter",
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["FeatureStandards", "SettingsHistory"],
+    }),
     /** The start page of the person themselves. */
     saveOwnHome: build.mutation<Answer<ListSetup | null>, ListSetup>({
       extraOptions: { maxRetries: 0 },
@@ -125,4 +223,10 @@ export const {
   useSendTestMailMutation,
   useTryRuleMutation,
   useGetRuleRunsQuery,
+  useGetSettingsHistoryQuery,
+  useRestoreSettingsMutation,
+  useLazyGetSetupPackageQuery,
+  useApplySetupPackageMutation,
+  useGetStarterQuery,
+  useSaveStarterMutation,
 } = builderApi;

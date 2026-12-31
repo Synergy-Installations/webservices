@@ -27,6 +27,7 @@ import { Card } from "../shared/page/Card";
 import { buttonClasses } from "../shared/page/classes";
 import { ChoiceBar } from "./ChoiceBar";
 import { checkClasses } from "./formClasses";
+import { StarterCard } from "./StarterCard";
 import { useSetupDraft } from "./useSetupDraft";
 import { WithPreview } from "./WithPreview";
 
@@ -151,6 +152,7 @@ export const StandardsEditor = () => {
           </AskFirst>
         )}
       </SaveRow>
+      <StarterCard kind={kind} />
     </>
   );
 };

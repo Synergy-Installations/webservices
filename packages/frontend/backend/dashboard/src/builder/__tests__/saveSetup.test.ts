@@ -5,6 +5,7 @@ vi.mock("../../db/utils/mongodb", () => ({ dbConnect: async () => undefined }));
 import { useMemoryDb } from "../../calendar/__tests__/memoryDb";
 import CompanyModel from "../../db/models/company";
 import CompanySetup from "../../db/models/companySetup";
+import CustomValues from "../../db/models/customValues";
 import FeatureSettings from "../../db/models/featureSettings";
 import SettingsVersion from "../../db/models/settingsVersion";
 import StepTemplate from "../../db/models/stepTemplate";
@@ -32,6 +33,7 @@ import { loadSetup, readStoredSetup } from "../setupStore";
 const db = useMemoryDb([
   CompanyModel,
   CompanySetup,
+  CustomValues,
   FeatureSettings,
   SettingsVersion,
   StepTemplate,
@@ -122,6 +124,57 @@ describe("saving a part of the setup", () => {
     expect(
       await inOperator(() => restoreVersion(version._id, actor))
     ).toBeNull();
+  });
+});
+
+describe("going back", () => {
+  const field = (id: string) => ({
+    id,
+    target: "project",
+    type: "text",
+    label: id,
+  });
+  const fieldsNow = async () =>
+    (await loadSetup("customFields")).fields.map(({ id, isRetired }) => [
+      id,
+      isRetired,
+    ]);
+
+  it("puts later fields away instead of deleting their values", async () => {
+    await inFirma(async () => {
+      await saveSetup(
+        "customFields",
+        { fields: [field("dach")] },
+        { version: 0, actor }
+      );
+      await saveSetup(
+        "customFields",
+        { fields: [field("dach"), field("zufahrt")] },
+        { version: 1, actor }
+      );
+      await CustomValues.create({
+        target: "project",
+        targetId: "0123456789abcdef01234567",
+        submitId: "0123456789abcdef01234567",
+        values: { zufahrt: "eng" },
+        updatedAt: new Date(),
+      });
+      const old = (await listVersions("customFields"))[1]._id;
+      // First only a look: nothing is written.
+      expect(await restoreVersion(old, actor, true)).toMatchObject({
+        changes: [expect.objectContaining({})],
+      });
+      expect(await fieldsNow()).toEqual([
+        ["dach", false],
+        ["zufahrt", false],
+      ]);
+      await restoreVersion(old, actor);
+      expect(await fieldsNow()).toEqual([
+        ["dach", false],
+        ["zufahrt", true],
+      ]);
+      expect(db.all(CustomValues)[0].values).toEqual({ zufahrt: "eng" });
+    });
   });
 });
 

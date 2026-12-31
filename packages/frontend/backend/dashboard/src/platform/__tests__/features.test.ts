@@ -29,6 +29,7 @@ const AGREED_KEYS = [
   ...["adviserTariff", "fundingInfo", "releaseSecondPerson", "aiLimit"],
   ...["companies", "companyAddresses", "supportAccess"],
   ...["menuEditor", "ownFields", "ownRoles", "mailTexts", "automations"],
+  ...["settingsHistory"],
   ...["subscriptions"],
   ...["questionnaires", "questionnaireEmbed", "ownPvConfigurators"],
   ...["companySignUp", "singleSignOn", "guestCompanies", "settlements"],

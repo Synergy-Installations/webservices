@@ -53,14 +53,24 @@ export interface Change {
   after: unknown;
 }
 
+/** Some parts list everything; only what is different counts. */
+export const differing = <T extends Change>(changes: readonly T[]): T[] =>
+  changes.filter(
+    ({ before, after }) =>
+      JSON.stringify(before ?? null) !== JSON.stringify(after ?? null)
+  );
+
 interface OtherArea {
   name: string;
   /** Goes along when a setup is taken to another company. */
   inPackage: boolean;
   /** Everything of it, as stored now. */
   read: () => Promise<unknown>;
-  /** Writes a whole one; what no longer fits is left as it is. */
-  write: (value: unknown) => Promise<Change[]>;
+  /**
+   * Writes a whole one; what no longer fits is left as it is. `isTry`: only
+   * says what would change.
+   */
+  write: (value: unknown, isTry: boolean) => Promise<Change[]>;
 }
 
 /** The settings there were before the „Baukasten“. */
@@ -78,7 +88,8 @@ const OTHER_AREAS = {
         })
       );
     },
-    write: async (value) => saveFeatures(readStoredFeatures(value)),
+    write: async (value, isTry) =>
+      saveFeatures(readStoredFeatures(value), isTry),
   },
   montage: {
     name: "Montagekalender",
@@ -87,14 +98,14 @@ const OTHER_AREAS = {
       clearConfigCache();
       return getConfig();
     },
-    write: async (value) => {
+    write: async (value, isTry) => {
       const parsed = parseMontageSettings({
         ...DEFAULT_MONTAGE_CONFIG,
         ...(isObject(value) ? value : {}),
       });
       if ("errors" in parsed) return [];
       return montageSettingsChanges(
-        await saveConfig(parsed.value),
+        isTry ? await getConfig() : await saveConfig(parsed.value),
         parsed.value
       );
     },
@@ -110,16 +121,19 @@ const OTHER_AREAS = {
     name: "Firmendaten",
     inPackage: false,
     read: loadCompany,
-    write: async (value) => {
+    write: async (value, isTry) => {
       const next = readCompany(value);
-      return companyChanges(await saveCompany(next), next);
+      return companyChanges(
+        isTry ? await loadCompany() : await saveCompany(next),
+        next
+      );
     },
   },
   calculation: {
     name: "Kalkulationswerte",
     inPackage: false,
     read: loadCalculationValues,
-    write: async (value) => {
+    write: async (value, isTry) => {
       const stored = isObject(value) ? value : {};
       const provenance = isObject(stored.provenance) ? stored.provenance : {};
       const changes: Change[] = [];
@@ -130,8 +144,12 @@ const OTHER_AREAS = {
           provenance: provenance[section],
         });
         if ("errors" in parsed) continue;
-        const before = await saveValueSection(parsed.value);
-        const after = await loadCalculationValues();
+        const before = isTry
+          ? await loadCalculationValues()
+          : await saveValueSection(parsed.value);
+        const after = isTry
+          ? { ...before, [section]: parsed.value.value }
+          : await loadCalculationValues();
         changes.push(...sectionChanges(section, before, after));
       }
       return changes;
@@ -260,7 +278,8 @@ export async function withHistory<T extends Change>(
   restoredFrom: string | null = null
 ): Promise<readonly T[]> {
   const before = await OTHER_AREAS[area].read();
-  const changes = await save();
+  const saved = await save();
+  const changes = differing(saved);
   if (changes.length) {
     await keepVersion({
       area,
@@ -271,7 +290,7 @@ export async function withHistory<T extends Change>(
       restoredFrom,
     });
   }
-  return changes;
+  return saved;
 }
 
 export interface VersionView {
@@ -283,17 +302,41 @@ export interface VersionView {
   changes: Change[];
   restoredFrom: string | null;
   isStart: boolean;
+  /** This is how it is now. */
+  isCurrent: boolean;
+}
+
+/** The parts that were changed at least once, with their names. */
+export async function historyAreas(): Promise<
+  { key: HistoryArea; name: string }[]
+> {
+  const areas: unknown[] = await SettingsVersion.distinct("area", {});
+  return areas
+    .filter(isHistoryArea)
+    .map((key) => ({ key, name: areaName(key) }))
+    .sort((a, b) => a.name.localeCompare(b.name, "de"));
 }
 
 /** The latest versions, without what stands in them. */
 export async function listVersions(
   area: HistoryArea | null,
-  limit = 60
+  { limit = 60, before = null }: { limit?: number; before?: Date | null } = {}
 ): Promise<VersionView[]> {
-  const found = await SettingsVersion.find(area ? { area } : {}, "-value")
+  const found = await SettingsVersion.find(
+    { ...(area ? { area } : {}), ...(before ? { at: { $lt: before } } : {}) },
+    "-value"
+  )
     .sort({ at: -1, _id: -1 })
     .limit(limit)
     .lean<Omit<SettingsVersionInterface, "value">[]>();
+  const newest = await Promise.all(
+    Array.from(new Set(found.map((version) => version.area))).map((one) =>
+      SettingsVersion.findOne({ area: one }, "_id")
+        .sort({ at: -1, _id: -1 })
+        .lean<{ _id: unknown }>()
+    )
+  );
+  const current = new Set(newest.map((version) => String(version?._id)));
   return found
     .filter((version) => isHistoryArea(version.area))
     .map((version) => ({
@@ -309,6 +352,7 @@ export async function listVersions(
       })),
       restoredFrom: version.restoredFrom ? String(version.restoredFrom) : null,
       isStart: version.isStart,
+      isCurrent: current.has(String(version._id)),
     }));
 }
 

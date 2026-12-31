@@ -57,4 +57,11 @@ export const BUILDER_FEATURES = defineFeatures({
       },
     },
   },
+  settingsHistory: {
+    name: "Verlauf der Einstellungen",
+    description:
+      "Sie sehen frühere Fassungen, holen eine zurück und nehmen Ihre Einstellungen als Datei mit.",
+    startsOn: false,
+    knownTo: "office",
+  },
 });

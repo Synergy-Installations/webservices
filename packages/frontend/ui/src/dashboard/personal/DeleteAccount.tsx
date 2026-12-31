@@ -59,7 +59,7 @@ const Decide = ({ page }: { page: AccountPage }) => {
     <div className="flex max-w-prose flex-col gap-4 text-sm text-gray-900">
       <div>
         <h3 className="font-semibold">Das wird gelöscht</h3>
-        <ul className="mt-1 list-disc pl-5">
+        <ul className="ml-5 mt-1 list-disc">
           <li>
             Ihre Anmeldung{page.emailAddress && ` (${page.emailAddress})`}, Ihr
             Name, Ihre Telefonnummer und Ihr Bild

@@ -16,6 +16,7 @@ import {
   formatDay,
   todayInVienna,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { LegalTextBody } from "../../companies/LegalTextBody";
 import {
   ActionButton,
   CheckField,
@@ -109,9 +110,9 @@ const Shown = ({ item }: { item: NewsView }) => (
             : "Zu sehen"}
       </StatusBadge>
     </p>
-    <p className="max-w-prose whitespace-pre-wrap break-words text-sm text-gray-900">
-      {item.text}
-    </p>
+    <div className="max-w-prose">
+      <LegalTextBody text={{ text: item.text, services: [] }} />
+    </div>
   </>
 );
 
@@ -153,7 +154,7 @@ const NewsForm = ({
       />
       <TextField
         label="Was ist neu?"
-        help="Kurz, und wo man es findet."
+        help="Kurz, und wo man es findet. „- “ am Anfang einer Zeile macht eine Liste."
         rows={5}
         maxLength={NEWS_LIMITS.text}
         value={input.text}

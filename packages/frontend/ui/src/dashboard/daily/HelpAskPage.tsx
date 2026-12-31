@@ -119,7 +119,7 @@ const AskForm = ({ data }: { data: HelpRequestsPage }) => {
         />
         <div className="rounded-lg bg-gray-50 p-3 text-sm text-gray-900">
           <p className="font-medium">Das geht mit:</p>
-          <ul className="mt-1 list-disc ps-5 text-gray-700">
+          <ul className="ml-5 mt-1 list-disc text-gray-700">
             <li>Ihr Name und Ihre Firma{me && `: ${me.company.name}`}</li>
             {withPlace && place.page && (
               <li className="break-all">

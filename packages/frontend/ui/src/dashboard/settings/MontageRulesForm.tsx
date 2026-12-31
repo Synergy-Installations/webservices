@@ -390,7 +390,7 @@ const ClosuresCard = ({
           Keine freien Tage eingetragen.
         </p>
       ) : (
-        <ul className="mb-3 divide-y divide-gray-100">
+        <ul className="!mb-3 divide-y divide-gray-100">
           {groupDays(days).map((period) => (
             <li
               key={period.from}

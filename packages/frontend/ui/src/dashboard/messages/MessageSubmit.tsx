@@ -283,7 +283,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
           </div>
         ) : (
           attachments.length > 0 && (
-            <ul className="mb-2 flex max-h-28 flex-col gap-1 overflow-y-auto">
+            <ul className="!mb-2 flex max-h-28 flex-col gap-1 overflow-y-auto">
               {attachments.map((asset, index) => (
                 <li
                   key={index}

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useGetNewsQuery } from "@com.synergy/frontend-backend-dashboard/api/help";
 import { formatDay } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import { LegalTextBody } from "../companies/LegalTextBody";
 import { QueryState } from "../offers/fields";
 import { Card } from "../shared/page/Card";
 import { buttonClasses } from "../shared/page/classes";
@@ -46,9 +47,9 @@ export const NewsPage = () => {
               <p className="-mt-2 mb-2 text-xs text-gray-600">
                 {formatDay(day)}
               </p>
-              <p className="max-w-prose whitespace-pre-wrap break-words text-sm text-gray-900">
-                {text}
-              </p>
+              <div className="max-w-prose">
+                <LegalTextBody text={{ text, services: [] }} />
+              </div>
             </Card>
           ))}
         </div>

@@ -132,6 +132,12 @@ const PlanCard = ({
   const { base, person } = costOf(plan, interval);
   const per = t(`interval.per.${interval}`);
   const saving = interval === "year" ? yearlySaving(plan) : null;
+  const persons =
+    plan.limits.users === null
+      ? t("anyPersons")
+      : t("persons", { count: plan.limits.users });
+  // Said below in any case, whatever was typed into the plan.
+  const points = plan.points.filter((point) => point.trim() !== persons);
   return (
     <li className="flex w-full max-w-sm flex-col rounded-2xl border border-synergy-light-grey bg-white p-6 shadow-sm sm:w-80">
       <h2
@@ -165,8 +171,8 @@ const PlanCard = ({
           <p>{t("trial", { days: plan.trialDays })}</p>
         )}
       </div>
-      <ul className="mb-6 mt-4 flex flex-col gap-2 text-sm text-synergy-dark-grey">
-        {plan.points.map((point) => (
+      <ul className="mt-4 flex flex-col gap-2 text-sm text-synergy-dark-grey">
+        {points.map((point) => (
           <li key={point} lang="de" className="flex gap-2">
             <Check
               className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700"
@@ -180,11 +186,7 @@ const PlanCard = ({
             className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700"
             aria-hidden="true"
           />
-          <span>
-            {plan.limits.users === null
-              ? t("anyPersons")
-              : t("persons", { count: plan.limits.users })}
-          </span>
+          <span>{persons}</span>
         </li>
         {base !== null &&
           person !== null &&
@@ -195,13 +197,15 @@ const PlanCard = ({
             </li>
           )}
       </ul>
-      <Link
-        href={canSignUp ? SIGN_UP : CONTACT}
-        className={buttonClasses("primary", "mt-auto w-full")}
-      >
-        {t(canSignUp ? "signUp" : "ask")}
-        <span className="sr-only">: {plan.name}</span>
-      </Link>
+      <div className="mt-auto pt-6">
+        <Link
+          href={canSignUp ? SIGN_UP : CONTACT}
+          className={buttonClasses("primary", "w-full")}
+        >
+          {t(canSignUp ? "signUp" : "ask")}
+          <span className="sr-only">: {plan.name}</span>
+        </Link>
+      </div>
     </li>
   );
 };

@@ -185,7 +185,7 @@ const Before = ({ entries }: { entries: ExportView[] }) => {
         {isOpen ? "Frühere ausblenden" : "Frühere anzeigen"}
       </ActionButton>
       {isOpen && (
-        <ul className="mt-2 list-disc pl-5 text-gray-600">
+        <ul className="ml-5 mt-2 list-disc text-gray-600">
           {entries.map((entry) => (
             <li key={entry.id}>
               {dayText(entry.askedAt)}

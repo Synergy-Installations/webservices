@@ -128,7 +128,7 @@ const Accept = ({ texts }: { texts: LegalPage["texts"] }) => {
   return (
     <Card title="Bitte ansehen und zustimmen" highlight>
       {texts.some(({ changes }) => changes) && (
-        <ul className="mb-3 ml-5 max-w-prose list-disc space-y-1 text-sm text-gray-900">
+        <ul className="!mb-3 ml-5 max-w-prose list-disc space-y-1 text-sm text-gray-900">
           {texts.map(
             ({ id, kind, changes }) =>
               changes && (

@@ -267,7 +267,7 @@ export const StepTemplatesPanel = ({
                 {isOpen && (
                   <ul
                     id={`${id}-tasks`}
-                    className="mb-2 ml-8 list-disc pl-4 text-sm text-gray-700"
+                    className="ml-12 list-disc text-sm text-gray-700"
                   >
                     {row.tasks.map((task) => (
                       <li key={task} className="break-words">

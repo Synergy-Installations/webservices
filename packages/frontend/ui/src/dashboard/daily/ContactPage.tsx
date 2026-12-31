@@ -396,7 +396,7 @@ const Privacy = ({
             Wenn jemand gelöscht werden will
           </h3>
           {report.projects.length > 0 && (
-            <ul className="mb-3 max-w-prose text-sm text-gray-900">
+            <ul className="!mb-3 max-w-prose text-sm text-gray-900">
               {report.projects.map((project) => (
                 <li key={project._id} className="py-1">
                   {project.title}, {project.day}:{" "}

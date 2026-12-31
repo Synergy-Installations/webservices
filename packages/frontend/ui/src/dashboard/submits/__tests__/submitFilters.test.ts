@@ -219,9 +219,9 @@ describe("getSubmitServices", () => {
 
   it("copes with missing or broken data", () => {
     expect(getSubmitServices({})).toEqual([]);
-    expect(getSubmitServices({ data: { a: null, b: { form: { c: null } } } })).toEqual(
-      []
-    );
+    expect(
+      getSubmitServices({ data: { a: null, b: { form: { c: null } } } })
+    ).toEqual([]);
   });
 });
 
@@ -236,7 +236,11 @@ describe("buildServiceFacets", () => {
       {
         group: "Komponenten",
         options: [
-          { key: serviceKey("Komponenten", "Paneele"), label: "Paneele", count: 2 },
+          {
+            key: serviceKey("Komponenten", "Paneele"),
+            label: "Paneele",
+            count: 2,
+          },
         ],
       },
       {
@@ -260,7 +264,9 @@ describe("buildServiceFacets", () => {
 
 describe("getSubmitCreatedAt", () => {
   it("uses createdAt and falls back to the time inside the MongoDB id", () => {
-    expect(getSubmitCreatedAt({ createdAt: at(10) })?.toISOString()).toBe(at(10));
+    expect(getSubmitCreatedAt({ createdAt: at(10) })?.toISOString()).toBe(
+      at(10)
+    );
     expect(
       getSubmitCreatedAt({ _id: "65a1b2c3d4e5f60718293a4b" })?.toISOString()
     ).toBe(new Date(0x65a1b2c3 * 1000).toISOString());
@@ -280,7 +286,10 @@ describe("getPeriod", () => {
 });
 
 describe("filterSubmits", () => {
-  const offen = makeSubmit({ _id: "000000000000000000000001", createdAt: at(9, 0, 0) });
+  const offen = makeSubmit({
+    _id: "000000000000000000000001",
+    createdAt: at(9, 0, 0),
+  });
   const fertig = makeSubmit({
     _id: "000000000000000000000002",
     createdAt: at(10, 23, 59),
@@ -306,13 +315,21 @@ describe("filterSubmits", () => {
 
   it("filters by status", () => {
     expect(
-      ids(filterSubmits(all, filters({ status: getSubmitStatusFilterKey(fertig) })))
+      ids(
+        filterSubmits(
+          all,
+          filters({ status: getSubmitStatusFilterKey(fertig) })
+        )
+      )
     ).toEqual([fertig._id]);
     // Without a current step they are all "Kein Schritt aktiv" (the old
     // status of `offen` no longer counts).
     expect(
       ids(
-        filterSubmits(all, filters({ status: getSubmitStatusFilterKey(ohneDatum) }))
+        filterSubmits(
+          all,
+          filters({ status: getSubmitStatusFilterKey(ohneDatum) })
+        )
       )
     ).toEqual([offen._id, ohneDatum._id, lateMarch._id]);
   });
@@ -378,7 +395,12 @@ describe("parseStoredSubmitFilters", () => {
     expect(parseStoredSubmitFilters("42")).toEqual(DEFAULT_SUBMIT_LIST_FILTERS);
     expect(
       parseStoredSubmitFilters(
-        JSON.stringify({ query: 5, status: "", service: null, from: "10.03.2026" })
+        JSON.stringify({
+          query: 5,
+          status: "",
+          service: null,
+          from: "10.03.2026",
+        })
       )
     ).toEqual(DEFAULT_SUBMIT_LIST_FILTERS);
   });

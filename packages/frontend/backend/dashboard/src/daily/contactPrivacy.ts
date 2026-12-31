@@ -11,6 +11,8 @@ import Booking from "../db/models/booking";
 import InvoiceModel, { type InvoiceInterface } from "../db/models/invoice";
 import Message from "../db/models/message";
 import OfferModel, { type OfferInterface } from "../db/models/offer";
+import Payment from "../db/models/payment";
+import SignedDocument from "../db/models/signedDocument";
 import Submit from "../db/models/submit";
 import User from "../db/models/user";
 import { answersText } from "../documents/answersText";
@@ -80,8 +82,16 @@ async function collect(contactId: string, contact: ContactData) {
         "createdUserAuthId"
       ).lean<{ _id: unknown; createdUserAuthId?: string | null }[]>()
     : [];
-  const [offers, invoices, messages, bookings, setup, values] =
-    await Promise.all([
+  const [
+    offers,
+    invoices,
+    messages,
+    bookings,
+    payments,
+    signed,
+    setup,
+    values,
+  ] = await Promise.all([
       OfferModel.find({
         submitId: { $in: ids },
         // Drafts were never sent, they say nothing the person gave.
@@ -110,6 +120,21 @@ async function collect(contactId: string, contact: ContactData) {
         { inquiryId: { $in: ids }, status: "confirmed" },
         "startDate endDate"
       ).lean<{ startDate: string; endDate: string }[]>(),
+      Payment.find({ submitId: { $in: ids } }, "day cents note")
+        .sort({ day: 1 })
+        .lean<{ day: string; cents: number; note?: string }[]>(),
+      SignedDocument.find(
+        { submitId: { $in: ids } },
+        "content.title signedAt signatures.name"
+      )
+        .sort({ signedAt: 1 })
+        .lean<
+          {
+            content: { title: string };
+            signedAt: Date;
+            signatures: { name: string }[];
+          }[]
+        >(),
       loadSetup("customFields"),
       loadValues("contact", contactId),
     ]);
@@ -119,6 +144,8 @@ async function collect(contactId: string, contact: ContactData) {
     invoices: invoices.map(toInvoice),
     messages: messages.filter(({ message }) => !!message),
     bookings,
+    payments,
+    signed,
     own: fieldsFor(setup, "contact", "admin").flatMap((field) => {
       const text = valueText(field, values[field.id]);
       return text ? [[field.label, text] as const] : [];
@@ -146,6 +173,8 @@ export async function privacyReport({
       { label: "Anfragen", count: found.submits.length },
       { label: "Angebote", count: found.offers.length },
       { label: "Rechnungen", count: found.invoices.length },
+      { label: "Zahlungen", count: found.payments.length },
+      { label: "Unterschriebenes", count: found.signed.length },
       { label: "Termine", count: found.bookings.length },
       { label: "Nachrichten von der Person", count: found.messages.length },
     ].filter(({ count }) => count > 0),
@@ -255,6 +284,38 @@ ${section(
         invoice.issuedOn ? formatDay(invoice.issuedOn) : "",
         invoiceName(invoice),
         formatCents(invoiceTotals(invoice.content).due.grossCents),
+      ]),
+    })
+)}
+${section(
+  "Zahlungen",
+  found.payments.length > 0 &&
+    table({
+      columns: [
+        { label: "Datum", width: "28mm" },
+        { label: "Angabe" },
+        { label: "Betrag", align: "right", width: "35mm" },
+      ],
+      rows: found.payments.map(({ day, note, cents }) => [
+        formatDay(day),
+        note ?? "",
+        formatCents(cents),
+      ]),
+    })
+)}
+${section(
+  "Unterschriebenes",
+  found.signed.length > 0 &&
+    table({
+      columns: [
+        { label: "Datum", width: "28mm" },
+        { label: "Unterlage" },
+        { label: "Unterschrieben von" },
+      ],
+      rows: found.signed.map(({ signedAt, content, signatures }) => [
+        dayOf(signedAt),
+        content.title,
+        signatures.map(({ name }) => name).join(", "),
       ]),
     })
 )}

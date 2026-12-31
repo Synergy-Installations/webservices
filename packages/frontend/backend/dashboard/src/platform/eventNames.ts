@@ -31,7 +31,6 @@ export interface EventData {
   bookingMoved: { bookingId: string; previousId: string };
   bookingCancelled: { bookingId: string };
   invoiceReleased: { invoiceId: string };
-  /** Nobody sends it yet. */
   invoicePaid: { invoiceId: string };
   projectClosed: object;
 }

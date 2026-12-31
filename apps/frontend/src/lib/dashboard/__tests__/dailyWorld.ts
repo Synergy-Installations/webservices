@@ -137,6 +137,8 @@ const MODELS = [
   "handoverFolder",
   "invitation",
   "invoice",
+  "invoiceLetter",
+  "payment",
   "billOfMaterials",
   "materialRequest",
   "article",

@@ -127,6 +127,15 @@ const INVOICE = {
     sample: "Photovoltaik-Anlage mit 10 kWp",
   },
 };
+/** What goes to the customer about an invoice. */
+const LETTER = {
+  ...INVOICE,
+  "rechnung.datum": { label: "Datum der Rechnung", sample: "01.03.2027" },
+  "zahlung.betrag": { label: "Was noch zu zahlen ist", sample: "1.200,00 €" },
+  "zahlung.bis": { label: "Zu zahlen bis", sample: "15.03.2027" },
+};
+const LETTER_ALWAYS =
+  "Das PDF der Rechnung, Betrag, Frist, Kontodaten und Verwendungszweck";
 const PAPER = {
   ...PROJECT,
   ...CUSTOMER,
@@ -316,6 +325,58 @@ anbei finden Sie „{{unterlage.name}}“ zum Projekt „{{projekt.name}}“.
 Unterschrieben von {{unterschrift.namen}} am {{unterschrift.zeit}}. Bitte heben Sie es gut auf.`,
     placeholders: SIGNED,
     always: "Das PDF mit den Unterschriften und der Knopf „Zur Anfrage“",
+  },
+  invoiceMail: {
+    name: "Rechnung",
+    group: "customer",
+    when: "Wenn Sie eine freigegebene Rechnung verschicken.",
+    subject: "Rechnung {{rechnung.nummer}}: {{rechnung.titel}}",
+    body: `Guten Tag,
+
+anbei finden Sie unsere Rechnung {{rechnung.nummer}} für „{{rechnung.titel}}“.
+
+Vielen Dank für Ihren Auftrag. Bei Fragen antworten Sie einfach auf diese E-Mail.`,
+    placeholders: LETTER,
+    always: LETTER_ALWAYS,
+  },
+  paymentReminder: {
+    name: "Zahlungserinnerung",
+    group: "customer",
+    when: "Wenn Sie an eine offene Rechnung erinnern.",
+    subject: "Erinnerung: Rechnung {{rechnung.nummer}}",
+    body: `Guten Tag,
+
+vielleicht ist es übersehen worden: Unsere Rechnung {{rechnung.nummer}} vom {{rechnung.datum}} ist noch offen.
+
+Bitte überweisen Sie {{zahlung.betrag}} bis {{zahlung.bis}}. Falls Sie schon bezahlt haben, ist diese E-Mail hinfällig. Vielen Dank!`,
+    placeholders: LETTER,
+    always: LETTER_ALWAYS,
+  },
+  firstDunning: {
+    name: "1. Mahnung",
+    group: "customer",
+    when: "Wenn auch nach der Erinnerung nichts gekommen ist.",
+    subject: "1. Mahnung: Rechnung {{rechnung.nummer}}",
+    body: `Guten Tag,
+
+unsere Rechnung {{rechnung.nummer}} vom {{rechnung.datum}} ist trotz Erinnerung noch nicht bezahlt.
+
+Bitte überweisen Sie {{zahlung.betrag}} bis {{zahlung.bis}}. Falls etwas nicht stimmt, melden Sie sich bitte bei uns.`,
+    placeholders: LETTER,
+    always: LETTER_ALWAYS,
+  },
+  secondDunning: {
+    name: "2. Mahnung",
+    group: "customer",
+    when: "Wenn auch nach der 1. Mahnung nichts gekommen ist.",
+    subject: "2. und letzte Mahnung: Rechnung {{rechnung.nummer}}",
+    body: `Guten Tag,
+
+unsere Rechnung {{rechnung.nummer}} vom {{rechnung.datum}} ist noch immer nicht bezahlt.
+
+Bitte überweisen Sie {{zahlung.betrag}} spätestens bis {{zahlung.bis}}. Danach müssen wir weitere Schritte prüfen. Falls Sie nicht alles auf einmal zahlen können, melden Sie sich bitte vorher bei uns.`,
+    placeholders: LETTER,
+    always: LETTER_ALWAYS,
   },
   stepAssignment: {
     name: "Einem Schritt zugewiesen",

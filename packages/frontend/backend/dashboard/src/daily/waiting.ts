@@ -9,6 +9,7 @@ export const WAITING_KINDS = {
   extraReturned: "Zusatzleistung ergänzen",
   offerRelease: "Angebot freigeben",
   invoiceRelease: "Rechnung freigeben",
+  paymentReminder: "An Zahlung erinnern",
 } as const;
 export type WaitingKind = keyof typeof WAITING_KINDS;
 

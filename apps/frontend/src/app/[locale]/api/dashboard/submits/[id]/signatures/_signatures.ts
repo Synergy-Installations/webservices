@@ -36,11 +36,11 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { personAuthor } from "@com.synergy/frontend-backend-dashboard/platform/release";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import User from "@com.synergy/frontend-backend-dashboard/user";
 import { json } from "../../../_auth";
 import { requireFeature } from "../../../_features";
 import { linkLocale } from "../../../_invitations";
 import { type OrderGate, openOrder } from "../../../_order";
+import { nameOf } from "../../../_people";
 import { forbidden, notFound } from "../../../_submitWrite";
 import { refuse } from "../../../partners/_prices";
 
@@ -100,14 +100,6 @@ export async function projectFacts(submitId: string) {
     components: fields.components,
     email: (submit?.emailAddress ?? fields.email).trim(),
   };
-}
-
-export async function nameOf(dbUserId: string): Promise<string> {
-  const user = await User.findById(dbUserId, "firstName lastName").lean<{
-    firstName?: string | null;
-    lastName?: string | null;
-  }>();
-  return [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim();
 }
 
 /** Everything of the Anfrage that is signed or waits for it. */

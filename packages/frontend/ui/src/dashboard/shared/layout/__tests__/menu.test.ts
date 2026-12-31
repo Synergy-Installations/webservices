@@ -37,6 +37,7 @@ describe("dashboardMenu", () => {
     expect(labels(ADMIN, on)).toEqual([
       ["Heute", "Alle Anfragen", "Aufgaben", "Angebote", "Kontakte", "Montagekalender", "Teams & Anträge"],
       [
+        "Zahlungen",
         "Partner & Preise",
         "Förderungen",
         "Auswertung",
@@ -69,7 +70,8 @@ describe("dashboardMenu", () => {
 
   it("shows the office no pages for administrators", () => {
     expect(labels(OFFICE, on)[1]).toEqual([
-      "Partner & Preise",
+      "Zahlungen",
+        "Partner & Preise",
       "Förderungen",
       "Auswertung",
       "Prüfliste",

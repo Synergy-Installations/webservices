@@ -15,6 +15,7 @@ export const ENTRY_NAMES: Record<ListKey, Record<string, string>> = {
     calendar: "Montagekalender",
     teams: "Teams & Anträge",
     teamSignup: "Als Montageteam registrieren",
+    payments: "Zahlungen",
     partners: "Partner & Preise",
     funding: "Förderungen",
     evaluation: "Auswertung",

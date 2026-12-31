@@ -4,6 +4,7 @@ import {
   InvoicesView,
   useCreateInvoiceMutation,
 } from "@com.synergy/frontend-backend-dashboard/api/invoice";
+import type { AccountsView } from "@com.synergy/frontend-backend-dashboard/api/payments";
 import {
   Invoice,
   invoiceName,
@@ -24,6 +25,7 @@ import {
 import { problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
 import { StatusBadge } from "../shared/page/StatusBadge";
+import { PaymentBadge } from "./PaymentBadge";
 
 export const InvoiceBadge = ({ invoice }: { invoice: Invoice }) =>
   invoice.cancelledBy ? (
@@ -38,11 +40,14 @@ export const InvoiceBadge = ({ invoice }: { invoice: Invoice }) =>
 export const InvoicesCard = ({
   submitId,
   data,
+  accounts,
   undecided,
   onOpen,
 }: {
   submitId: string;
   data: InvoicesView;
+  /** Payments, while they are switched on. */
+  accounts?: AccountsView;
   /** Deviations from the offer without a decision. */
   undecided: number;
   onOpen: (invoiceId: string) => void;
@@ -90,7 +95,15 @@ export const InvoicesCard = ({
                 </span>
               </span>
               <span className="flex items-center gap-2">
-                <InvoiceBadge invoice={invoice} />
+                {accounts?.tracks &&
+                accounts.accounts[invoice._id] &&
+                isValidInvoice(invoice) ? (
+                  <PaymentBadge
+                    state={accounts.accounts[invoice._id].balance.state}
+                  />
+                ) : (
+                  <InvoiceBadge invoice={invoice} />
+                )}
                 <ActionButton
                   variant="quiet"
                   onClick={() => onOpen(invoice._id)}

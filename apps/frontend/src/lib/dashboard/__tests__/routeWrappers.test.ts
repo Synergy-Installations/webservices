@@ -206,6 +206,7 @@ describe("routes", () => {
         "GET dashboard/submits/[id]/invoices",
         "GET dashboard/submits/[id]/invoices/[invoiceId]/export",
         "GET dashboard/submits/[id]/invoices/[invoiceId]/pdf",
+        "GET dashboard/submits/[id]/invoices/accounts",
         "GET dashboard/submits/[id]/offers/[offerId]/pdf",
         "GET dashboard/submits/[id]/order-files",
         "GET dashboard/submits/[id]/papers/[paperId]/pdf",

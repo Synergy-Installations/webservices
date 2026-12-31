@@ -30,6 +30,8 @@ import {
   standardText,
 } from "../material/materialRequest";
 import { buildOfferAnswerMail, buildOfferMail } from "../offers/offerMail";
+import { LETTER_TEXTS, letterMail } from "../closing/letterMail";
+import type { LetterKind } from "../closing/payments";
 import { signedMail } from "../documents/signedMail";
 import {
   sampleValues,
@@ -94,6 +96,33 @@ const asStandard = (key: TextKey): OwnText => ({
   ...standardWords(key),
   common: { "firma.name": companyOf(null) },
 });
+
+/** An invoice of 1.200 €, 200 € of it paid. */
+const letter = (kind: LetterKind) => (own: OwnText | null) =>
+  letterMail(
+    {
+      kind,
+      invoice: {
+        number: "2027-0012",
+        issuedOn: "2027-03-01",
+        content: {
+          title: "Photovoltaik-Anlage mit 10 kWp",
+          recipient: "Eva Muster",
+        },
+      },
+      balance: {
+        owedCents: 1_200_00,
+        paidCents: kind === "invoice" ? 0 : 200_00,
+        openCents: kind === "invoice" ? 1_200_00 : 1_000_00,
+        chargeCents: 0,
+        dueDay: "2027-03-15",
+      },
+      chargeCents: 0,
+      termDay: kind === "invoice" ? null : "2027-04-01",
+      account: { iban: "AT611904300234573201", bic: "" },
+    },
+    own ?? asStandard(LETTER_TEXTS[kind])
+  );
 
 const LINES: RequestLine[] = [
   {
@@ -184,6 +213,10 @@ const SAMPLES: Partial<Record<TextKey, (own: OwnText | null) => MailContent>> =
         },
         own ?? asStandard("signedPaper")
       ),
+    invoiceMail: letter("invoice"),
+    paymentReminder: letter("reminder"),
+    firstDunning: letter("first"),
+    secondDunning: letter("second"),
     stepAssignment: (own) =>
       buildStepAssignmentMail(
         {

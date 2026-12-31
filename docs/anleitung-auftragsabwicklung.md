@@ -233,8 +233,16 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 - Auf derselben Seite: „Rechnungsentwurf anlegen“. Der Entwurf nimmt die Zeilen, wie du sie entschieden hast. Anzahlungs- und Teilrechnungen findest du unter „Mehr“. Sie werden später von selbst abgezogen.
 - „Ansehen und freigeben“ sagt dir, was noch fehlt, zum Beispiel die Adresse, der Leistungszeitraum oder die UID-Nummer bei Reverse Charge.
 - Mit „Rechnung freigeben“ bekommt sie ihre Nummer und das heutige Datum. **Danach lässt sie sich nicht mehr ändern.** Ist etwas falsch: „Mehr“ → „Stornieren“, dann „Neue Rechnung daraus“.
-- Das Dashboard verschickt keine Rechnung. Du speicherst das PDF und schickst es selbst. „Für Excel“ gibt dir zwei Dateien: eine mit dem Kopf und eine mit den Zeilen.
+- „PDF speichern“ gibt dir die Rechnung als Datei. „Für Excel“ gibt dir zwei Dateien: eine mit dem Kopf und eine mit den Zeilen.
+- **Verschicken** (Funktion „Rechnungen verschicken“): Nach der Freigabe steht bei der Rechnung „An den Kunden schicken“. Du siehst die Adresse und bestätigst noch einmal, dann geht das PDF hinaus. Von selbst geht nichts. Hast du sie mit der Post geschickt, kannst du das vermerken.
 - Eine Anfrage mit freigegebener Rechnung lässt sich nicht mehr löschen, weil Rechnungen sieben Jahre aufbewahrt werden müssen.
+
+**Zahlungen** (Funktion „Zahlungen verfolgen“, Menü → „Verwaltung“)
+
+- Hier stehen alle freigegebenen Rechnungen: überfällig, offen, bezahlt. „Zahlung eintragen“ geht auch für einen Teil.
+- **„Kontoauszug einlesen“:** Lade im Online-Banking die Umsätze als CSV oder Excel herunter und wähle die Datei. Das Dashboard schlägt vor, welcher Eingang zu welcher Rechnung gehört. Eingetragen wird nur, was du ankreuzt. Dieselbe Datei zweimal ist kein Problem.
+- Ist eine Rechnung überfällig, schlägt das Dashboard eine Zahlungserinnerung vor, später zwei Mahnungen. Sie gehen erst nach deinem Klick hinaus. Fristen und Mahnspesen: „Einstellungen“ → „Zahlungen“. Die Texte stehen unter „Texte“.
+- Auf neuen Rechnungen steht ein QR-Code. Der Kunde scannt ihn mit der App seiner Bank, dann ist die Überweisung schon ausgefüllt.
 
 **Auswertung** (Menü → „Verwaltung“)
 
@@ -306,5 +314,5 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 - Firmen können sich noch nicht selbst anmelden und kein Abo abschließen. Du legst sie an.
 - Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
 - Die Abschlussmappe lässt sich nicht als eine einzige Datei herunterladen.
-- Das Dashboard verschickt keine Rechnungen und weiß nicht, ob sie bezahlt sind.
+- Zahlungen kommen nicht von selbst von der Bank. Du liest den Kontoauszug ein.
 - Antworten der Händler kommen nicht von selbst ins Dashboard. Du trägst die Preise ein.

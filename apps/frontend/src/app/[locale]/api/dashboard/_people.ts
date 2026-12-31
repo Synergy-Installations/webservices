@@ -67,3 +67,12 @@ export async function findPerson(
     }
   );
 }
+
+/** „Vorname Nachname“ of the user; empty without a name. */
+export async function nameOf(dbUserId: string): Promise<string> {
+  const user = await User.findById(dbUserId, "firstName lastName").lean<{
+    firstName?: string | null;
+    lastName?: string | null;
+  }>();
+  return [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim();
+}

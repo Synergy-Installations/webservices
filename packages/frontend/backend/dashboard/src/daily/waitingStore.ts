@@ -9,6 +9,8 @@ import {
 import { SUBMIT_HEADING_FIELDS, submitHeading } from "../auth/invitations";
 import { invoiceName } from "../closing/invoice";
 import { toInvoice } from "../closing/invoiceStore";
+import { LETTERS } from "../closing/payments";
+import { paymentRows } from "../closing/paymentStore";
 import BookingModel, { type BookingInterface } from "../db/models/booking";
 import ExtraServiceModel, {
   type ExtraServiceInterface,
@@ -22,6 +24,7 @@ import { toOffer } from "../offers/offerStore";
 import type { FeatureKey } from "../platform/features";
 import { isFeatureOn } from "../platform/featureStore";
 import { formatDay, todayInVienna } from "../platform/inputs";
+import { formatCents } from "../platform/money";
 import { activeBookings } from "../scheduling/bookingState";
 import {
   oneLine,
@@ -62,7 +65,7 @@ export async function waitingFor(
     read: () => Promise<T[]>
   ): Promise<T[]> => (allowed && (await isFeatureOn(feature)) ? read() : []);
 
-  const [bookings, extras, offers, invoices] = await Promise.all([
+  const [bookings, extras, offers, invoices, payments] = await Promise.all([
     when(
       ctx.isMontageAdmin || !!ctx.montageTeamId,
       "teamConfirmation",
@@ -103,6 +106,11 @@ export async function waitingFor(
         .sort({ updatedAt: -1 })
         .limit(WAITING_LIMIT)
         .lean<InvoiceInterface[]>()
+    ),
+    when(releases, "paymentTracking", async () =>
+      (await paymentRows(ctx, readable, { onlyOpen: true })).filter(
+        ({ balance, next }) => balance.state === "overdue" && next?.isDue
+      )
     ),
   ]);
 
@@ -194,6 +202,17 @@ export async function waitingFor(
         path: `/dashboard/submits/${invoice.submitId}/abschluss`,
         since: iso(invoice.updatedAt),
       }
+    );
+  }
+  for (const { submitId, invoiceId, number, balance, next, project } of payments) {
+    add(
+      { kind: "paymentReminder", id: invoiceId, submitId },
+      {
+        detail: `${LETTERS[next!.kind]} zu ${number}, offen ${formatCents(balance.openCents)}`,
+        path: `/dashboard/submits/${submitId}/abschluss?rechnung=${invoiceId}`,
+        since: `${next!.from}T00:00:00.000Z`,
+      },
+      project
     );
   }
   return sortWaiting(entries).slice(0, WAITING_LIMIT);

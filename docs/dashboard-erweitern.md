@@ -57,7 +57,13 @@ export const regeln: Section = {
 - Scheitert einer, merkt die Person nichts davon; es steht im Fehlerbericht.
 - Ein Ereignis enthält nur Kennungen. Den Rest liest der Empfänger selbst.
 - Ein neues Ereignis: in `eventNames.ts` eintragen, nach dem Speichern `await emitEvent("name", { submitId, byUserId, … })` aufrufen, die Stelle in `events.test.ts` ergänzen. Nie innerhalb einer Transaktion.
-- `invoicePaid` ist angelegt, wird aber noch nirgends ausgelöst.
+
+## Rechnungen und Geld
+
+- Eine freigegebene Rechnung ändert sich nie. Was danach kommt, steht daneben: Zahlungen in `payment`, Verschicktes in `invoiceLetter`. Gerechnet wird in `B/closing/payments.ts`, gelesen und geschrieben in `paymentStore.ts`.
+- `Invoice.paidAt` setzt nur `paymentStore.ts`. Sobald alles da ist, kommt einmal `invoicePaid`.
+- Der Kontoauszug (`B/closing/bankStatement.ts`) wird bei jedem Schritt neu mitgeschickt und nicht gespeichert. Gegen doppeltes Einlesen steht bei der Zahlung nur ein Abdruck der Zeile.
+- Der QR-Code entsteht in `B/pdf/qrCode.ts` ohne Bibliothek, der Inhalt in `B/closing/transferCode.ts`.
 
 ## Mitteilungen
 

@@ -23,6 +23,8 @@ import Acceptance from "@com.synergy/frontend-backend-dashboard/models/acceptanc
 import SearchEntry from "@com.synergy/frontend-backend-dashboard/models/searchEntry";
 import SignedDocument from "@com.synergy/frontend-backend-dashboard/models/signedDocument";
 import Notice from "@com.synergy/frontend-backend-dashboard/models/notice";
+import Payment from "@com.synergy/frontend-backend-dashboard/models/payment";
+import InvoiceLetter from "@com.synergy/frontend-backend-dashboard/models/invoiceLetter";
 import Task from "@com.synergy/frontend-backend-dashboard/models/task";
 import StepReminder from "@com.synergy/frontend-backend-dashboard/models/stepReminder";
 import MontageSettings from "@com.synergy/frontend-backend-dashboard/settings";
@@ -56,6 +58,8 @@ async function main() {
     SignedDocument,
     Task,
     Notice,
+    Payment,
+    InvoiceLetter,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

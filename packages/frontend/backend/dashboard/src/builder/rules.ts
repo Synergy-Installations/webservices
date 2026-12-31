@@ -42,13 +42,8 @@ export const WEEKDAYS = {
 } as const;
 export type Weekday = keyof typeof WEEKDAYS;
 
-/**
- * What a rule can wait for. „Rechnung bezahlt“ comes in as soon as something
- * sends it (platform/eventNames.ts).
- */
-export const RULE_EVENTS = (Object.keys(EVENT_LABELS) as EventName[]).filter(
-  (event) => event !== "invoicePaid"
-);
+/** What a rule can wait for. */
+export const RULE_EVENTS = Object.keys(EVENT_LABELS) as EventName[];
 
 /** Events whose day can still be found later (pastEvents.ts). */
 export const LATER_EVENTS = [
@@ -59,6 +54,7 @@ export const LATER_EVENTS = [
   "offerDeclined",
   "bookingCreated",
   "invoiceReleased",
+  "invoicePaid",
   "projectClosed",
 ] as const satisfies readonly EventName[];
 

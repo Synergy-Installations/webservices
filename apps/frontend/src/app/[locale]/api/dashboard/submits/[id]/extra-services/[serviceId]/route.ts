@@ -28,7 +28,7 @@ import {
   notFound,
   readJsonBody,
 } from "../../../../_submitWrite";
-import { nameOf } from "../../signatures/_signatures";
+import { nameOf } from "../../../../_people";
 import { actorOf, answerWithWork } from "../../work/_work";
 import { projectRoute } from "../../../../_company";
 

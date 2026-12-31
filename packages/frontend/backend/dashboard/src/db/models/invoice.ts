@@ -31,6 +31,8 @@ export interface InvoiceInterface
     Document<Types.ObjectId> {
   tenantId: string;
   submitId: Types.ObjectId;
+  /** When it was noted as completely paid (closing/paymentStore.ts). */
+  paidAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -138,6 +140,7 @@ const InvoiceSchema = new Schema<InvoiceInterface>(
       default: null,
     },
     revision: { type: Number, required: true, default: 0 },
+    paidAt: { type: Date, required: false, default: null },
   },
   { timestamps: true, minimize: false }
 );

@@ -5,6 +5,7 @@
  */
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import {
+  Banknote,
   BarChart3,
   BookUser,
   Building2,
@@ -115,6 +116,14 @@ const MAIN: readonly MenuEntry[] = [
 
 /** What the office needs now and then: together under „Verwaltung“. */
 const OFFICE: readonly MenuEntry[] = [
+  {
+    key: "payments",
+    label: "Zahlungen",
+    href: "/dashboard/zahlungen",
+    icon: Banknote,
+    feature: "paymentTracking",
+    allowed: (viewer) => viewer.canSeePrices,
+  },
   {
     key: "partners",
     label: "Partner & Preise",

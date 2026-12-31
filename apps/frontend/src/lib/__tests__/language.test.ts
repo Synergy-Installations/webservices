@@ -159,7 +159,8 @@ describe("where the language of the page is known", () => {
       )
       .filter(Boolean);
     expect(ways).toEqual([]);
-  });
+    // Follows every import of the dashboard: slow on a busy computer.
+  }, 60_000);
 
   it("loads the English words only on English pages", () => {
     const isEnglish = (file: string) =>

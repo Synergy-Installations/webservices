@@ -132,7 +132,7 @@ export const FUNDING_LABELS: Record<keyof FundingInput, string> = {
   requirements: "Voraussetzungen",
   combinable: "Kombinierbar mit",
   link: "Quelle",
-  asOf: "Stand",
+  asOf: "Nachgesehen am",
   products: "Zeigen bei",
   released: "Auf der Website zeigen",
 };

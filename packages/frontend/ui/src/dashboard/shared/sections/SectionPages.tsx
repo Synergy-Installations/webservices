@@ -128,10 +128,10 @@ const SectionBody = ({
   return (
     <section aria-labelledby={heading} hidden={isHidden}>
       <h2 id={heading} className="text-lg font-semibold text-gray-900">
-        {name}
+        {t(name)}
       </h2>
       <p className="mb-4 mt-1 max-w-prose text-sm text-gray-600">
-        {description}
+        {t(description)}
       </p>
       {Content ? (
         <Suspense fallback={<Loading />}>

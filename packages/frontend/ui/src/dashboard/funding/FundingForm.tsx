@@ -24,13 +24,10 @@ import {
   ProblemText,
   Question,
   TextField,
-} from "../../dashboard/offers/fields";
-import {
-  FIELDS_WRONG,
-  type Problem,
-  problemOf,
-} from "../../dashboard/offers/problem";
-import { Card } from "../../dashboard/shared/page/Card";
+} from "../offers/fields";
+import { FIELDS_WRONG, type Problem, problemOf } from "../offers/problem";
+import { useT } from "../shared/language/useT";
+import { Card } from "../shared/page/Card";
 
 const newFunding = (): FundingInput => ({
   agency: "",
@@ -54,6 +51,7 @@ export const FundingForm = ({
   funding: StoredFunding | null;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [draft, setDraft] = useState<FundingInput>(funding ?? newFunding);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [asksDelete, setAsksDelete] = useState(false);
@@ -65,10 +63,10 @@ export const FundingForm = ({
     value: FundingInput[K]
   ) => setDraft((before) => ({ ...before, [field]: value }));
   const text = (field: keyof typeof FUNDING_LIMITS) => ({
-    label: FUNDING_LABELS[field],
+    label: t(FUNDING_LABELS[field]),
     value: draft[field],
     maxLength: FUNDING_LIMITS[field],
-    error: errors[field],
+    error: t(errors[field]),
     onChange: (value: string) => set(field, value),
   });
   const toggle = (product: AdviserProduct, on: boolean) =>
@@ -103,32 +101,37 @@ export const FundingForm = ({
   };
 
   return (
-    <Card title={funding ? funding.measure : "Neue Förderung"} highlight>
+    <Card title={funding ? funding.measure : t("Neue Förderung")} highlight>
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         <TextField
           {...text("measure")}
-          placeholder="z. B. Speicher nachrüsten"
+          placeholder={t("z. B. Speicher nachrüsten")}
         />
-        <TextField {...text("agency")} placeholder="Wer zahlt sie aus?" />
-        <TextField {...text("audience")} placeholder="z. B. Privatpersonen" />
+        <TextField {...text("agency")} placeholder={t("Wer zahlt sie aus?")} />
+        <TextField
+          {...text("audience")}
+          placeholder={t("z. B. Privatpersonen")}
+        />
         <TextField
           {...text("amount")}
-          placeholder="z. B. bis 30 % der Kosten"
+          placeholder={t("z. B. bis 30 % der Kosten")}
         />
         <TextField
-          label={FUNDING_LABELS.validUntil}
+          label={t(FUNDING_LABELS.validUntil)}
           type="date"
-          help="Letzter Tag. Leer lassen, wenn es keine Frist gibt."
+          help={t("Letzter Tag. Leer lassen, wenn es keine Frist gibt.")}
           value={draft.validUntil ?? ""}
-          error={errors.validUntil}
+          error={t(errors.validUntil)}
           onChange={(value) => set("validUntil", value || null)}
         />
         <TextField
-          label={FUNDING_LABELS.asOf}
+          label={t(FUNDING_LABELS.asOf)}
           type="date"
-          help="Wann haben Sie die Seite der Förderstelle zuletzt angesehen?"
+          help={t(
+            "Wann haben Sie die Seite der Förderstelle zuletzt angesehen?"
+          )}
           value={draft.asOf}
-          error={errors.asOf}
+          error={t(errors.asOf)}
           onChange={(value) => set("asOf", value)}
         />
       </div>
@@ -139,33 +142,35 @@ export const FundingForm = ({
       </div>
       <fieldset className="mt-4">
         <legend className="text-sm text-gray-900">
-          {FUNDING_LABELS.products}
+          {t(FUNDING_LABELS.products)}
         </legend>
         <div className="grid sm:grid-cols-2">
           {ADVISER_PRODUCTS.map((product) => (
             <CheckField
               key={product}
-              label={FUNDING_PRODUCTS[product]}
+              label={t(FUNDING_PRODUCTS[product])}
               checked={draft.products.includes(product)}
               onChange={(on) => toggle(product, on)}
             />
           ))}
         </div>
-        <ProblemText>{errors.products}</ProblemText>
+        <ProblemText>{t(errors.products)}</ProblemText>
       </fieldset>
       <CheckField
-        label={FUNDING_LABELS.released}
-        help="Bitte nur, wenn Sie die Angaben bei der Förderstelle geprüft haben. Nach der Frist verschwindet sie von selbst."
+        label={t(FUNDING_LABELS.released)}
+        help={t(
+          "Bitte nur, wenn Sie die Angaben bei der Förderstelle geprüft haben. Nach der Frist verschwindet sie von selbst."
+        )}
         checked={draft.released}
         onChange={(on) => set("released", on)}
       />
-      <ProblemText className="mt-3">{problem?.message}</ProblemText>
+      <ProblemText className="mt-3">{t(problem?.message)}</ProblemText>
       <div className="mt-4 flex flex-wrap gap-2">
         <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-          Speichern
+          {t("Speichern")}
         </ActionButton>
         <ActionButton variant="quiet" disabled={isLoading} onClick={onClose}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
         {funding && !asksDelete && (
           <ActionButton
@@ -173,19 +178,21 @@ export const FundingForm = ({
             disabled={isLoading}
             onClick={() => setAsksDelete(true)}
           >
-            Löschen
+            {t("Löschen")}
           </ActionButton>
         )}
       </div>
       {asksDelete && (
         <div className="mt-3">
           <Question
-            confirm="Löschen"
+            confirm={t("Löschen")}
             isBusy={isRemoving}
             onConfirm={confirmDelete}
             onCancel={() => setAsksDelete(false)}
           >
-            Diese Förderung löschen? Sie verschwindet auch von der Website.
+            {t(
+              "Diese Förderung löschen? Sie verschwindet auch von der Website."
+            )}
           </Question>
         </div>
       )}

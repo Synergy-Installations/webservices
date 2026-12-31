@@ -99,6 +99,14 @@ describe("English", () => {
     expect(there("a b c")).toBe(back("a b c"));
   });
 
+  it("translates several texts in one line, part by part", () => {
+    expect(t("offen · Zebra · erledigt")).toBe("open · Zebra · done");
+    expect(t("offen, erledigt")).toBe("open, done");
+    expect(t("offen, Zebra")).toBe("offen, Zebra");
+    const joined = translator({ offen: "open", "{} · offen": "{1} is open" });
+    expect(joined("Zebra · offen")).toBe("Zebra is open");
+  });
+
   it("is not confused by signs in names", () => {
     for (const name of [
       "{}",

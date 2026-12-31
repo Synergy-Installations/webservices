@@ -17,7 +17,7 @@ Der Reihe nach. Jeder Schritt lässt sich später nachholen: Ohne Stripe geht �
    - Name, Adresse, UID und Logo für die Rechnungen, dazu der Nummernkreis.
    - „Billing“ → „Umsatzsicherung“ → „Wiederholungen“: nach dem letzten Versuch „Die Abonnementzahlung als überfällig belassen“, **nicht** „Abonnement kündigen“. Wann nur noch gelesen werden kann, entscheidet das Dashboard. Kündigt Stripe von selbst, muss die Firma neu bestellen. Wiederholungen für SEPA-Lastschriften schaltet man dort eigens ein.
    - E-Mails von Stripe zu fehlgeschlagenen Zahlungen und zum Ende der Probezeit ausschalten. Die schickt das Dashboard.
-6. Auf „Betreiber“ → „Abos“ ganz unten steht, was noch fehlt.
+6. Auf „Betreiber“ → „Abos“ steht oben, was noch fehlt.
 
 „Stripe Tax“ wird nicht verwendet, ebenso wenig die Kündigung und der Wechsel im Kundenportal. Das Portal richtet der Code selbst ein: nur Rechnungen und Zahlungsart.
 

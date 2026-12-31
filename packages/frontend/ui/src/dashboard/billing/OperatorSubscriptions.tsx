@@ -47,13 +47,9 @@ const timeText = (iso: string | null): string =>
       })}`
     : "Noch nie";
 
-/** What still has to be set up, and what otherwise runs by itself. */
-const Connection = ({ overview }: { overview: SubscriptionsOverview }) => {
-  const [check, { data, error, isLoading, originalArgs }] =
-    useCheckSubscriptionsMutation();
-  const events = data?.data.events;
-  const run = data?.data.run;
-  const missing = [
+/** What still has to be set up. */
+const missingIn = (overview: SubscriptionsOverview): string[] =>
+  [
     overview.problem,
     overview.mode && !overview.isWebhookReady
       ? "Stripe kann sich noch nicht bei uns melden (STRIPE_WEBHOOK_SECRET fehlt). Bis dahin merken wir Zahlungen erst, wenn jemand die Seite „Abo“ öffnet, oder beim täglichen Lauf."
@@ -61,7 +57,20 @@ const Connection = ({ overview }: { overview: SubscriptionsOverview }) => {
     overview.hasTerms
       ? null
       : "Es fehlen die Adresse oder der Stand der Bedingungen, die Firmen beim Bestellen annehmen.",
-  ].filter(Boolean);
+  ].filter((text): text is string => !!text);
+
+/** Setting it up, and what otherwise runs by itself. */
+const Connection = ({
+  overview,
+  missing,
+}: {
+  overview: SubscriptionsOverview;
+  missing: readonly string[];
+}) => {
+  const [check, { data, error, isLoading, originalArgs }] =
+    useCheckSubscriptionsMutation();
+  const events = data?.data.events;
+  const run = data?.data.run;
 
   return (
     <Card title="Verbindung und Regeln">
@@ -142,14 +151,17 @@ const OperatorSubscriptions = () => {
       />
     );
   }
+  const missing = missingIn(overview);
+  const connection = <Connection overview={overview} missing={missing} />;
   return (
     <div className="flex flex-col gap-4">
       <TestModeNotice mode={overview.mode} />
+      {missing.length > 0 && connection}
       <Choice label="Ansicht" options={TABS} value={tab} onChange={setTab} />
       {tab === "companies" && <OperatorCompanies rows={overview.rows} />}
       {tab === "plans" && <OperatorPlans />}
       {tab === "coupons" && <OperatorCoupons />}
-      <Connection overview={overview} />
+      {!missing.length && connection}
     </div>
   );
 };

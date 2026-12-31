@@ -3,6 +3,7 @@
  * by subscriptionMail.ts.
  */
 import { formatDay, todayInVienna } from "../platform/inputs";
+import { formatCents } from "../platform/money";
 import { type BillingInterval, priceText } from "./plans";
 import type { NoticeKind } from "./subscriptionRules";
 import {
@@ -141,3 +142,31 @@ export function buildBillingMail(
       "Diese E-Mail geht an die Administratoren der Firma und an die Adresse für Rechnungen.",
   });
 }
+
+/** To the operator: an amount „auf Rechnung“ is due, somebody has to send it. */
+export const buildInvoiceDueMail = ({
+  companyName,
+  text,
+  netCents,
+  taxCents,
+  url,
+}: {
+  companyName: string;
+  text: string;
+  netCents: number;
+  taxCents: number;
+  /** Page „Abos“. */
+  url: string;
+}): MailContent =>
+  buildDashboardMail({
+    subject: `Bitte Rechnung schreiben – ${companyName}`,
+    paragraphs: [
+      `${companyName} bezahlt auf Rechnung. Bitte schreiben Sie die Rechnung und tragen Sie die Zahlung ein, sobald sie da ist.`,
+    ],
+    facts: [
+      ["Wofür", text],
+      ["Ohne Umsatzsteuer", formatCents(netCents)],
+      ["Mit Umsatzsteuer", formatCents(netCents + taxCents)],
+    ],
+    button: { label: "Zu den Abos", url },
+  });

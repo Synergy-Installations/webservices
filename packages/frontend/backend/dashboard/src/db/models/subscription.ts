@@ -94,6 +94,8 @@ export interface SubscriptionInterface extends Document<Types.ObjectId> {
   revision: number;
   /** When the state was asked for that is stored here. */
   syncedAt: Date | null;
+  /** The last daily run that got through. */
+  settledAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -193,6 +195,7 @@ const SubscriptionSchema = new Schema<SubscriptionInterface>(
     notices: { type: [String], default: [] },
     revision: count,
     syncedAt: date,
+    settledAt: date,
   },
   { timestamps: true }
 );

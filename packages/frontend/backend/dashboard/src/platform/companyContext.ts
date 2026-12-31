@@ -28,6 +28,8 @@ export const ACROSS_REASONS = {
   accountDeleted: { mayWrite: true },
   /** The secret address of a calendar names the team, not the company. */
   calendarFeed: { mayWrite: false },
+  /** The operator looks at the subscriptions and payments of all companies. */
+  subscriptions: { mayWrite: false },
 } as const satisfies Record<string, { mayWrite: boolean }>;
 
 export type AcrossReason = keyof typeof ACROSS_REASONS;

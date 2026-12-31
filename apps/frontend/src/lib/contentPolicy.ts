@@ -47,6 +47,8 @@ const GOOGLE_DATA = [
   "https://www.google.com",
 ];
 const TOOLBAR = "https://vercel.live";
+/** Videos in the description of a step, see StepEditor.tsx. */
+const VIDEOS = ["https://www.youtube-nocookie.com", "https://www.youtube.com"];
 
 const originOf = (value: string | undefined): string | null => {
   if (!value) return null;
@@ -130,6 +132,7 @@ export function contentPolicy({
       ...clerk,
       CHALLENGES,
       "https://www.googletagmanager.com",
+      ...VIDEOS,
       ...toolbar,
     ],
     "object-src": ["'none'"],

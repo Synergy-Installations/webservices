@@ -42,6 +42,8 @@ describe("what pages may load", () => {
         "https://*.b-cdn.net",
       ])
     );
+    // Videos in the description of a step.
+    expect(of(live, "frame-src")).toContain("https://www.youtube-nocookie.com");
     // The map and the pictures of Clerk.
     expect(of(live, "img-src")).toContain("https:");
   });

@@ -256,7 +256,10 @@ describe("the chat", () => {
     routes.chat = () =>
       Promise.resolve(
         answer(
-          { type: "card", card: cardFor({ kind: "funding", sources: [source] }) },
+          {
+            type: "card",
+            card: cardFor({ kind: "funding", sources: [source] }),
+          },
           { type: "done" }
         )
       );

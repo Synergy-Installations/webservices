@@ -7,6 +7,7 @@ import { ClerkLoading, SignedIn, SignOutButton } from "@clerk/nextjs";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import dynamic from "next/dynamic";
+import AppBridge from "../../../app/AppBridge";
 import { MenuBar, MenuList } from "./MainMenu";
 import { buttonClasses } from "../page/classes";
 import { NEW_SUBMIT_HREF } from "./menu";
@@ -279,6 +280,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
 
       {/* <div className="p-4 sm:pl-[272px] mt-14"> */}
       {props.children}
+      <AppBridge />
       {hasFailed && !isFetching && (
         <div
           role="alert"

@@ -40,6 +40,7 @@ import {
 } from "../offers/fields";
 import { FIELDS_WRONG, Problem, problemOf } from "../offers/problem";
 import { SaveRow } from "../settings/SaveRow";
+import { saveBlob } from "../shared/files/useDownload";
 import { Card } from "../shared/page/Card";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { buttonClasses } from "../shared/page/classes";
@@ -73,17 +74,11 @@ export const ValuesPage = () => {
     );
   }
 
-  const download = () => {
-    const url = URL.createObjectURL(
-      new Blob([exampleValuesFile()], { type: "text/csv;charset=utf-8" })
+  const download = () =>
+    saveBlob(
+      new Blob([exampleValuesFile()], { type: "text/csv;charset=utf-8" }),
+      VALUES_FILE_NAME
     );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = VALUES_FILE_NAME;
-    link.click();
-    // Safari still reads it after the click.
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  };
 
   const openFile = async (file: File | undefined) => {
     if (!file) return;

@@ -169,7 +169,10 @@ export async function POST(
     const result = existing
       ? await rescheduleSubmit(input)
       : await scheduleSubmit(input);
-    return booked(result.bookingId, await sendPlacedMails(result));
+    return booked(
+      result.bookingId,
+      await sendPlacedMails(result, { byUserId: ctx.userId })
+    );
   } catch (error) {
     return bookingFailed(error);
   }

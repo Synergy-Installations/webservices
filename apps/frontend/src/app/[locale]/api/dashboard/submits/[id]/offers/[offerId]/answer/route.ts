@@ -53,7 +53,7 @@ export async function POST(
     // termin becomes fixed. The answer is stored by now, so a failure here
     // must not fail the request; the office can still fix it by hand.
     if (accepted) {
-      await confirmHold(params.id).catch((error) =>
+      await confirmHold(params.id, new Date(), gate.ctx.userId).catch((error) =>
         console.error("CONFIRM_HOLD_FAILED", params.id, error)
       );
     }

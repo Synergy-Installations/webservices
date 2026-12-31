@@ -17,7 +17,10 @@ export async function POST(req: NextRequest) {
   if ("error" in plan) return plan.error;
   try {
     const result = await rescheduleSubmit(plan);
-    return booked(result.bookingId, await sendPlacedMails(result));
+    return booked(
+      result.bookingId,
+      await sendPlacedMails(result, { byUserId: gate.ctx.userId })
+    );
   } catch (error) {
     return bookingFailed(error);
   }

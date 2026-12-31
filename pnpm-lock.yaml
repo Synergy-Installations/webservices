@@ -297,6 +297,9 @@ importers:
       '@react-input/number-format':
         specifier: ^2.0.3
         version: 2.0.3(@types/react@18.3.20)(react-dom@18.3.1)(react@18.3.1)
+      '@tauri-apps/api':
+        specifier: ^2.10
+        version: 2.13.0
       '@tiptap/extension-bold':
         specifier: ^2.11.7
         version: 2.11.7(@tiptap/core@2.11.7)
@@ -4115,6 +4118,10 @@ packages:
 
   /@tanstack/virtual-core@3.13.6:
     resolution: {integrity: sha512-cnQUeWnhNP8tJ4WsGcYiX24Gjkc9ALstLbHcBj1t3E7EimN6n6kHH+DPV4PpDnuw00NApQp+ViojMj1GRdwYQg==}
+    dev: false
+
+  /@tauri-apps/api@2.13.0:
+    resolution: {integrity: sha512-O0uLpOZcFxbHMtkSv8sE6WNTuoUu4pOHtKQn0R6GPAFNJaOgaFa+LrR3emw1jRWA9ebVC8PZUS3Q2p881yFNrA==}
     dev: false
 
   /@tauri-apps/cli-darwin-arm64@2.13.1:

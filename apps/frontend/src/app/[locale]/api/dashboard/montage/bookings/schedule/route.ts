@@ -23,7 +23,10 @@ export async function POST(req: NextRequest) {
     const result = reservedUntil
       ? await reserveSubmit({ ...wish, reservedUntil })
       : await scheduleSubmit(wish);
-    return booked(result.bookingId, await sendPlacedMails(result));
+    return booked(
+      result.bookingId,
+      await sendPlacedMails(result, { byUserId: gate.ctx.userId })
+    );
   } catch (error) {
     return bookingFailed(error);
   }

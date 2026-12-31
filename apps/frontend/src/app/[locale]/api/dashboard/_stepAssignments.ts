@@ -11,6 +11,8 @@ import {
   addedMemberIds,
   dashboardLinks,
 } from "@com.synergy/frontend-backend-dashboard/participants";
+import { noticeOf } from "@com.synergy/frontend-backend-dashboard/push/notice";
+import { sendPush } from "@com.synergy/frontend-backend-dashboard/push/sendPush";
 import { buildStepAssignmentMail } from "@com.synergy/frontend-backend-dashboard/stepAssignmentMail";
 import { sendDashboardMail } from "@com.synergy/frontend-backend-dashboard/sendDashboardMail";
 import { toObjectIdString } from "@com.synergy/frontend-backend-dashboard/submitInput";
@@ -24,8 +26,8 @@ interface NamedUser {
 }
 
 /**
- * Mail to everyone newly added to a step ("Sie wurden dem Schritt …
- * zugewiesen"), with a link to the step — for people without an account
+ * Mail (and a notification on the phone) to everyone newly added to a step
+ * ("Sie wurden dem Schritt … zugewiesen"), with a link to the step — for people without an account
  * to the registration first. Not to who added them. Runs after the change
  * is stored and never fails the request: errors go to the server log.
  */
@@ -45,6 +47,13 @@ export async function sendStepAssignmentMails(input: {
       input.assignedByDbUserId
     );
     if (!ids.length) return;
+    const phones = sendPush(
+      ids,
+      noticeOf(
+        "stepAssigned",
+        `/submits/${input.submitId}/steps/${input.stepId}/general`
+      )
+    );
 
     const assignerId = toObjectIdString(input.assignedByDbUserId);
     const [users, step, submit, assigner] = await Promise.all([
@@ -94,6 +103,7 @@ export async function sendStepAssignmentMails(input: {
         console.error("STEP_ASSIGNMENT_MAIL_FAILED", error);
       }
     }
+    await phones;
   } catch (error) {
     console.error("STEP_ASSIGNMENT_MAILS_FAILED", error);
   }

@@ -252,6 +252,7 @@ export class MemoryDb {
         }
         return 0;
       });
+      found = found.slice(options?.skip ?? 0);
       return options?.limit ? found.slice(0, options.limit) : found;
     };
     const update = (
@@ -298,11 +299,19 @@ export class MemoryDb {
       },
       updateOne: async (filter: Doc, change: Doc, options: any) => {
         await tick();
-        return update(
-          find(filter, options).slice(0, 1),
-          change,
-          options?.session
-        );
+        const [first] = find(filter, options);
+        if (!first && options?.upsert) {
+          const _id = new mongoose.Types.ObjectId();
+          const doc = { _id, ...filter, ...change.$setOnInsert };
+          this.write(
+            model,
+            String(_id),
+            applyUpdate(doc, change),
+            options.session
+          );
+          return { acknowledged: true, matchedCount: 0, upsertedId: _id };
+        }
+        return update(first ? [first] : [], change, options?.session);
       },
       updateMany: async (filter: Doc, change: Doc, options: any) => {
         await tick();
@@ -316,6 +325,12 @@ export class MemoryDb {
         return options?.returnDocument === "after"
           ? copy(this.of(name).get(first[0]))
           : copy(first[1]);
+      },
+      findOneAndDelete: async (filter: Doc, options: any) => {
+        await tick();
+        const [first] = find(filter, options);
+        if (first) this.write(model, first[0], null, options?.session);
+        return first ? copy(first[1]) : null;
       },
       deleteOne: async (filter: Doc, options: any) => {
         await tick();

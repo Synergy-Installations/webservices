@@ -47,6 +47,7 @@ export async function PATCH(
         : await sendBookingMails(params.id, {
             kind: "booked",
             exchangedTeam: { from: fromTeamId, to: toTeamId },
+            byUserId: gate.ctx.userId,
           });
     return booked(params.id, mails, 200);
   } catch (error) {

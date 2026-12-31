@@ -2,6 +2,18 @@
 
 import { useEffect, useRef } from "react";
 
+/** Where the element is, from the inside outwards: a few steps are enough. */
+const placesOf = (element: HTMLElement | null) => {
+  const places: { place: HTMLElement; index: number }[] = [];
+  let child = element;
+  while (child?.parentElement && places.length < 5) {
+    const place: HTMLElement = child.parentElement;
+    places.push({ place, index: Array.from(place.children).indexOf(child) });
+    child = place;
+  }
+  return places;
+};
+
 /**
  * For a question that appears in the page: it takes the focus, so that it is
  * read out and the keyboard goes on from there. When it is gone, the focus
@@ -11,8 +23,7 @@ export function useQuestionFocus<T extends HTMLElement>() {
   const question = useRef<T>(null);
   useEffect(() => {
     let before = document.activeElement as HTMLElement | null;
-    const place = question.current?.parentElement;
-    const index = Array.from(place?.children ?? []).indexOf(question.current!);
+    const places = placesOf(question.current);
     question.current?.focus();
     // A menu that was closed by the click gives the focus back to its button,
     // but only after this. That button is also where it belongs afterwards.
@@ -33,7 +44,10 @@ export function useQuestionFocus<T extends HTMLElement>() {
         return;
       }
       const buttons = "button:enabled, a[href]";
-      const instead = place?.children[index];
+      // What was around the question may be gone together with it.
+      const { place, index } =
+        places.find(({ place }) => place.isConnected) ?? {};
+      const instead = place?.children[index ?? 0];
       const next = instead?.matches(buttons)
         ? (instead as HTMLElement)
         : (instead?.querySelector<HTMLElement>(buttons) ??

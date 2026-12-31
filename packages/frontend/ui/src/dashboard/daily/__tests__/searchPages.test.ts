@@ -12,6 +12,8 @@ const CUSTOMER: Viewer = {
   canSeeContacts: false,
   canSearchUsers: false,
   canSignUpTeam: true,
+  isWithoutCompany: false,
+  hasJobs: false,
 };
 const ADMIN: Viewer = {
   ...CUSTOMER,

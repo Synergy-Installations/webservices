@@ -31,6 +31,14 @@ struct File {
 }
 
 impl<R: Runtime> Device<R> {
+    /// Shows the file; an app that cannot be found for it saves it instead.
+    pub async fn open_file(&self, path: PathBuf, mime: String) -> Result<Outcome> {
+        Ok(self
+            .0
+            .run_mobile_plugin_async("openFile", File { path, mime })
+            .await?)
+    }
+
     /// Asks where to keep the file and puts a copy there.
     pub async fn save_file(&self, path: PathBuf, mime: String) -> Result<Outcome> {
         Ok(self
@@ -46,6 +54,39 @@ impl<R: Runtime> Device<R> {
             .0
             .run_mobile_plugin_async("shareFile", File { path, mime })
             .await?)
+    }
+
+    /// Opens a page in the browser's own tab over the app.
+    #[cfg(target_os = "android")]
+    pub async fn open_tab(&self, url: &str) -> Result<()> {
+        #[derive(Serialize)]
+        struct Page<'a> {
+            url: &'a str,
+        }
+        Ok(self
+            .0
+            .run_mobile_plugin_async("openTab", Page { url })
+            .await?)
+    }
+
+    /// Shows the system's sheet for signing in and waits for the link with
+    /// `scheme` it ends with; `None` if the person closes it.
+    #[cfg(target_os = "ios")]
+    pub async fn sign_in(&self, url: &str, scheme: &str) -> Result<Option<String>> {
+        #[derive(Serialize)]
+        struct Page<'a> {
+            url: &'a str,
+            scheme: &'a str,
+        }
+        #[derive(Deserialize)]
+        struct Answer {
+            url: Option<String>,
+        }
+        Ok(self
+            .0
+            .run_mobile_plugin_async::<Answer>("signIn", Page { url, scheme })
+            .await?
+            .url)
     }
 
     /// Whether this build carries what push needs.

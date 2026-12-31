@@ -6,7 +6,7 @@ use std::{
 use serde::de::DeserializeOwned;
 use tauri::{plugin::PluginApi, AppHandle, Manager, Runtime};
 
-use crate::{Outcome, Result, Status};
+use crate::{Outcome, Result};
 
 pub fn init<R: Runtime, C: DeserializeOwned>(
     app: &AppHandle<R>,
@@ -39,9 +39,7 @@ impl<R: Runtime> Device<R> {
         let folder = self.0.path().download_dir()?;
         let name = path.file_name().unwrap_or_default();
         fs::copy(&path, free_path(&folder, Path::new(name)))?;
-        Ok(Outcome {
-            status: Status::Done,
-        })
+        Ok(Outcome::DONE)
     }
 
     /// A computer has no such sheet everywhere, so the file is saved.

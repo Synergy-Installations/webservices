@@ -5,8 +5,11 @@ fn main() {
         "login_take",
         "push_state",
         "push_register",
+        "file_open",
         "file_save",
         "file_share",
+        "badge_set",
+        "notice_show",
     ]);
     // Debug builds may point the app at another address (see src/address.rs).
     println!("cargo:rerun-if-env-changed=TAURI_SYNERGIE_URL");

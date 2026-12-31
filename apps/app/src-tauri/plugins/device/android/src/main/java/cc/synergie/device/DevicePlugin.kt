@@ -2,11 +2,15 @@ package cc.synergie.device
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
+import android.net.Uri
 import android.webkit.URLUtil
 import android.webkit.WebView
 import androidx.activity.result.ActivityResult
+import androidx.browser.customtabs.CustomTabsClient
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.FileProvider
 import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
@@ -26,6 +30,11 @@ class FileArgs {
     lateinit var mime: String
 }
 
+@InvokeArg
+class PageArgs {
+    lateinit var url: String
+}
+
 @TauriPlugin
 class DevicePlugin(private val activity: Activity) : Plugin(activity) {
 
@@ -40,6 +49,44 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
             webView.evaluateJavascript(
                 "($SAVE_FROM_PAGE)(${JSONObject.quote(url)},${JSONObject.quote(name)})", null
             )
+        }
+    }
+
+    /**
+     * A tab of the browser over the app, for signing in. It closes by itself
+     * when its link leads back. Without a browser that can do this, the
+     * normal one opens.
+     */
+    @Command
+    fun openTab(invoke: Invoke) {
+        val page = Uri.parse(invoke.parseArgs(PageArgs::class.java).url)
+        val browser = CustomTabsClient.getPackageName(activity, null)
+        try {
+            if (browser == null) {
+                activity.startActivity(Intent(Intent.ACTION_VIEW, page))
+            } else {
+                val tab = CustomTabsIntent.Builder().setShowTitle(true).build()
+                tab.intent.setPackage(browser)
+                tab.launchUrl(activity, page)
+            }
+            invoke.resolve()
+        } catch (error: ActivityNotFoundException) {
+            invoke.reject("There is no browser")
+        }
+    }
+
+    /** Shows the file in the app that this phone has for it. */
+    @Command
+    fun openFile(invoke: Invoke) {
+        val args = invoke.parseArgs(FileArgs::class.java)
+        val show = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uriOf(args.path), args.mime)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        try {
+            activity.startActivity(show)
+            invoke.resolve(status("done"))
+        } catch (error: ActivityNotFoundException) {
+            saveFile(invoke)
         }
     }
 
@@ -81,9 +128,7 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun shareFile(invoke: Invoke) {
         val args = invoke.parseArgs(FileArgs::class.java)
-        val uri = FileProvider.getUriForFile(
-            activity, "${activity.packageName}.fileprovider", File(args.path)
-        )
+        val uri = uriOf(args.path)
         val send = Intent(Intent.ACTION_SEND)
             .setType(args.mime)
             .putExtra(Intent.EXTRA_STREAM, uri)
@@ -103,6 +148,10 @@ class DevicePlugin(private val activity: Activity) : Plugin(activity) {
         val id = activity.resources.getIdentifier("google_app_id", "string", activity.packageName)
         invoke.resolve(JSObject().put("value", id != 0))
     }
+
+    /** An address that other apps may read the file from. */
+    private fun uriOf(path: String): Uri =
+        FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", File(path))
 
     private fun status(value: String) = JSObject().put("status", value)
 

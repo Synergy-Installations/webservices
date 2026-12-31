@@ -6,3 +6,13 @@ src-tauri/plugins/*/android/build
 src-tauri/plugins/*/permissions/schemas
 src-tauri/plugins/*/ios/.build
 src-tauri/plugins/*/ios/Package.resolved
+
+# Schlüssel und Zugänge: nie ins Repository, siehe docs/apps.md.
+google-services.json
+GoogleService-Info.plist
+keystore.properties
+*.jks
+*.keystore
+*.mobileprovision
+*.p12
+*.p8

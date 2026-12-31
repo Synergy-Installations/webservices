@@ -15,6 +15,9 @@ pub enum Error {
     #[cfg(mobile)]
     #[error(transparent)]
     Notifications(#[from] tauri_plugin_notifications::Error),
+    #[cfg(windows)]
+    #[error(transparent)]
+    Toast(#[from] tauri_winrt_notification::Error),
     #[error("no random numbers: {0}")]
     Random(#[from] getrandom::Error),
     #[error("the file did not arrive whole")]

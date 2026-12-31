@@ -57,5 +57,11 @@
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER).cc.synergie.montagen</string>
 		</dict>
 	</array>
+	<key>CFBundleDisplayName</key>
+	<string>Montagen</string>
+	<key>CFBundleSpokenName</key>
+	<string>Synergie Montagen</string>
+	<key>UIUserInterfaceStyle</key>
+	<string>Light</string>
 </dict>
 </plist>

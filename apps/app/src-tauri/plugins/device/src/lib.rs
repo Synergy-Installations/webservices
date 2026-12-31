@@ -45,6 +45,12 @@ pub struct Outcome {
     pub status: Status,
 }
 
+impl Outcome {
+    pub const DONE: Self = Self {
+        status: Status::Done,
+    };
+}
+
 pub trait DeviceExt<R: Runtime> {
     fn device(&self) -> &Device<R>;
 }

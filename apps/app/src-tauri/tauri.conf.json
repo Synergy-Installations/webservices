@@ -3,10 +3,15 @@
   "productName": "Synergie Montagen",
   "version": "0.1.0",
   "identifier": "cc.synergie.montagen",
-  "build": { "frontendDist": "../start" },
+  "build": {
+    "frontendDist": "../start"
+  },
   "app": {
     "windows": [],
-    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'", "capabilities": ["dashboard"] }
+    "security": {
+      "csp": "default-src 'self'; connect-src https://www.synergie.cc",
+      "capabilities": ["dashboard", "notices"]
+    }
   },
   "bundle": {
     "active": true,
@@ -19,13 +24,36 @@
       "icons/icon.ico"
     ],
     "category": "Business",
-    "iOS": { "minimumSystemVersion": "16.0" },
-    "android": { "minSdkVersion": 26 }
+    "publisher": "Synergie Montagen Riegler GmbH",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["German"]
+      }
+    },
+    "iOS": {
+      "minimumSystemVersion": "16.0"
+    },
+    "android": {
+      "minSdkVersion": 26
+    }
   },
   "plugins": {
     "deep-link": {
-      "mobile": [{ "scheme": ["cc.synergie.montagen"], "appLink": false }],
-      "desktop": { "schemes": ["cc.synergie.montagen"] }
+      "mobile": [
+        {
+          "scheme": ["cc.synergie.montagen"],
+          "appLink": false
+        },
+        {
+          "scheme": ["https"],
+          "host": "www.synergie.cc",
+          "pathPrefix": ["/at-AT/dashboard", "/en/dashboard"]
+        }
+      ],
+      "desktop": {
+        "schemes": ["cc.synergie.montagen"]
+      }
     }
   }
 }

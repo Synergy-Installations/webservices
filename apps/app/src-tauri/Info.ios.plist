@@ -4,6 +4,13 @@
 <dict>
   <key>CFBundleDevelopmentRegion</key>
   <string>de</string>
+  <!-- Under the icon there is only room for about twelve letters. -->
+  <key>CFBundleDisplayName</key>
+  <string>Montagen</string>
+  <key>CFBundleSpokenName</key>
+  <string>Synergie Montagen</string>
+  <key>UIUserInterfaceStyle</key>
+  <string>Light</string>
   <key>NSCameraUsageDescription</key>
   <string>Damit Sie Fotos von der Baustelle direkt zum Projekt geben können.</string>
   <key>NSMicrophoneUsageDescription</key>

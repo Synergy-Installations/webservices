@@ -1,4 +1,5 @@
-//! Sign-in through the normal browser (PKCE).
+//! Sign-in through the browser (PKCE): on a phone in the system's own sheet
+//! over the app, on a computer in the normal browser.
 //!
 //! The app makes a secret and opens the browser with only its hash. The
 //! browser sends a one-time code back through `cc.synergie.montagen://`. The
@@ -16,10 +17,9 @@ use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Manager, Runtime, State};
-use tauri_plugin_opener::OpenerExt;
 use url::Url;
 
-use crate::{address, error::Result};
+use crate::{address, error::Result, window};
 
 const SCHEME: &str = "cc.synergie.montagen";
 const HOST: &str = "anmeldung";
@@ -43,6 +43,15 @@ struct Pending {
 pub struct Returned {
     code: String,
     verifier: String,
+}
+
+/// Whether the person still has the browser open or has closed it already.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
+pub enum Browser {
+    Open,
+    Closed,
 }
 
 fn now() -> u64 {
@@ -77,22 +86,53 @@ fn code_in(link: &Url) -> Option<String> {
 }
 
 /// Keeps the code of a link and tells the page that it can pick it up.
-pub fn receive<R: Runtime>(app: &AppHandle<R>, links: &[Url]) {
-    let Some(code) = links.iter().find_map(code_in) else {
+pub fn receive<R: Runtime>(app: &AppHandle<R>, link: &Url) {
+    let Some(code) = code_in(link) else {
         return;
     };
     *app.state::<Login>().code.lock().unwrap() = Some(code);
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = window::main(app) {
         // Without the code: the page asks for it, and only our page may.
         let _ = window.eval("window.dispatchEvent(new Event('synergie:login'))");
-        #[cfg(desktop)]
-        let _ = window.set_focus();
     }
+    #[cfg(desktop)]
+    window::show(app);
+}
+
+#[cfg(desktop)]
+async fn open_browser<R: Runtime>(app: &AppHandle<R>, page: &Url) -> Result<Browser> {
+    use tauri_plugin_opener::OpenerExt;
+
+    app.opener().open_url(page.as_str(), None::<&str>)?;
+    Ok(Browser::Open)
+}
+
+#[cfg(target_os = "android")]
+async fn open_browser<R: Runtime>(app: &AppHandle<R>, page: &Url) -> Result<Browser> {
+    use tauri_plugin_device::DeviceExt;
+
+    app.device().open_tab(page.as_str()).await?;
+    Ok(Browser::Open)
+}
+
+/// iOS hands the link back itself, together with closing its sheet.
+#[cfg(target_os = "ios")]
+async fn open_browser<R: Runtime>(app: &AppHandle<R>, page: &Url) -> Result<Browser> {
+    use tauri_plugin_device::DeviceExt;
+
+    let link = app.device().sign_in(page.as_str(), SCHEME).await?;
+    if let Some(link) = link.and_then(|link| Url::parse(&link).ok()) {
+        receive(app, &link);
+    }
+    Ok(Browser::Closed)
 }
 
 /// Opens the browser for signing in.
 #[tauri::command]
-pub async fn login_start<R: Runtime>(app: AppHandle<R>, login: State<'_, Login>) -> Result<()> {
+pub async fn login_start<R: Runtime>(
+    app: AppHandle<R>,
+    login: State<'_, Login>,
+) -> Result<Browser> {
     let mut secret = [0u8; 32];
     getrandom::fill(&mut secret)?;
     let verifier = URL_SAFE_NO_PAD.encode(secret);
@@ -104,9 +144,7 @@ pub async fn login_start<R: Runtime>(app: AppHandle<R>, login: State<'_, Login>)
         started: now(),
     };
     fs::write(pending_file(&app)?, serde_json::to_vec(&pending)?)?;
-    app.opener()
-        .open_url(address::login(&challenge).as_str(), None::<&str>)?;
-    Ok(())
+    open_browser(&app, &address::login(&challenge)).await
 }
 
 /// Code and secret of a finished sign-in, once; `null` if there is none.

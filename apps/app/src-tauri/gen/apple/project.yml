@@ -62,6 +62,7 @@ targets:
       path: synergie-app_iOS/synergie-app_iOS.entitlements
       properties:
         aps-environment: development
+        com.apple.developer.associated-domains: ["applinks:www.synergie.cc"]
     scheme:
       environmentVariables:
         RUST_BACKTRACE: full

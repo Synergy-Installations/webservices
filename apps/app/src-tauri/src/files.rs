@@ -1,10 +1,10 @@
-//! Saving and passing on files. The page has already loaded them with its own
+//! Showing, saving and passing on files. The page has already loaded them with its own
 //! session, so no address or cookie ever leaves the web view.
 
 use std::{
     collections::HashMap,
     fs,
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::Mutex,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
@@ -81,6 +81,35 @@ fn put_down<R: Runtime>(app: &AppHandle<R>, file: &PageFile) -> Result<PathBuf> 
     Ok(path)
 }
 
+/// What a device only shows and never runs. Customers send in files too.
+fn is_harmless(path: &Path) -> bool {
+    const KINDS: [&str; 13] = [
+        "pdf", "jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "tif", "tiff", "mp4", "mov",
+        "txt",
+    ];
+    path.extension()
+        .is_some_and(|kind| KINDS.contains(&kind.to_string_lossy().to_lowercase().as_str()))
+}
+
+/// Shows a file with what the device has for it; others are saved.
+#[tauri::command]
+pub async fn file_open<R: Runtime>(app: AppHandle<R>, file: PageFile) -> Result<Outcome> {
+    let path = put_down(&app, &file)?;
+    if !is_harmless(&path) {
+        return Ok(app.device().save_file(path, file.mime).await?);
+    }
+    #[cfg(mobile)]
+    return Ok(app.device().open_file(path, file.mime).await?);
+    #[cfg(desktop)]
+    {
+        use tauri_plugin_opener::OpenerExt;
+
+        app.opener()
+            .open_path(path.to_string_lossy(), None::<&str>)?;
+        Ok(Outcome::DONE)
+    }
+}
+
 /// Lets the person choose where to keep the file; on a computer it goes to
 /// the downloads folder.
 #[tauri::command]
@@ -137,7 +166,7 @@ pub fn on_download<R: Runtime>(webview: Webview<R>, event: DownloadEvent<'_>) ->
 
 #[cfg(test)]
 mod tests {
-    use super::safe_name;
+    use super::*;
 
     #[test]
     fn keeps_normal_names() {
@@ -145,6 +174,20 @@ mod tests {
             safe_name("Angebot 12 – Müller.pdf"),
             "Angebot 12 – Müller.pdf"
         );
+    }
+
+    #[test]
+    fn runs_nothing() {
+        assert!(is_harmless(Path::new("Plan.PDF")));
+        for name in [
+            "Rechnung.pdf.exe",
+            "start.command",
+            "seite.html",
+            "plan.svg",
+            "pdf",
+        ] {
+            assert!(!is_harmless(Path::new(name)), "{name}");
+        }
     }
 
     #[test]

@@ -1,14 +1,107 @@
+import AuthenticationServices
+import QuickLook
 import SwiftRs
 import Tauri
 import UIKit
+import WebKit
 
 class FileArgs: Decodable {
   let path: String
   let mime: String
 }
 
-class DevicePlugin: Plugin, UIDocumentPickerDelegate {
+class SignInArgs: Decodable {
+  let url: String
+  let scheme: String
+}
+
+class DevicePlugin: Plugin, UIDocumentPickerDelegate, QLPreviewControllerDataSource,
+  ASWebAuthenticationPresentationContextProviding
+{
   private var saving: Invoke?
+  private var shown: URL?
+  private var session: ASWebAuthenticationSession?
+
+  @objc public override func load(webview: WKWebView) {
+    super.load(webview: webview)
+    webview.allowsBackForwardNavigationGestures = true
+    webview.allowsLinkPreview = false
+    // Tauri puts the page into the window only after this.
+    DispatchQueue.main.async { self.coverStatusBar(over: webview) }
+  }
+
+  /// The page scrolls up to the edge of the screen. Without a cover its text
+  /// runs through the clock, above the bar that stays in place.
+  private func coverStatusBar(over webview: WKWebView) {
+    guard let screen = webview.superview else { return }
+    let cover = UIView()
+    cover.backgroundColor = .white
+    cover.isUserInteractionEnabled = false
+    cover.translatesAutoresizingMaskIntoConstraints = false
+    screen.addSubview(cover)
+    NSLayoutConstraint.activate([
+      cover.topAnchor.constraint(equalTo: screen.topAnchor),
+      cover.leadingAnchor.constraint(equalTo: screen.leadingAnchor),
+      cover.trailingAnchor.constraint(equalTo: screen.trailingAnchor),
+      cover.bottomAnchor.constraint(equalTo: screen.safeAreaLayoutGuide.topAnchor),
+    ])
+  }
+
+  /// The system's own sheet for signing in, over the app. It shares its
+  /// session with Safari and hands back the link with our scheme.
+  @objc public func signIn(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(SignInArgs.self)
+    guard let url = URL(string: args.url) else {
+      invoke.reject("Not an address")
+      return
+    }
+    DispatchQueue.main.async {
+      self.session?.cancel()
+      let session = ASWebAuthenticationSession(url: url, callbackURLScheme: args.scheme) {
+        link, error in
+        self.session = nil
+        if let link = link {
+          invoke.resolve(["url": link.absoluteString])
+        } else if (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin {
+          invoke.resolve([:])
+        } else {
+          invoke.reject(error?.localizedDescription ?? "Signing in did not work")
+        }
+      }
+      session.presentationContextProvider = self
+      self.session = session
+      if !session.start() {
+        self.session = nil
+        invoke.reject("The sheet for signing in could not be opened")
+      }
+    }
+  }
+
+  func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+    return manager.viewController?.view.window ?? ASPresentationAnchor()
+  }
+
+  /// Shows a file over the app, with the system's own buttons for passing on.
+  @objc public func openFile(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(FileArgs.self)
+    present(invoke) {
+      self.shown = URL(fileURLWithPath: args.path)
+      let preview = QLPreviewController()
+      preview.dataSource = self
+      invoke.resolve(["status": "done"])
+      return preview
+    }
+  }
+
+  func numberOfPreviewItems(in controller: QLPreviewController) -> Int {
+    return shown == nil ? 0 : 1
+  }
+
+  func previewController(_ controller: QLPreviewController, previewItemAt index: Int)
+    -> QLPreviewItem
+  {
+    return shown! as NSURL
+  }
 
   /// The "save to Files" dialog.
   @objc public func saveFile(_ invoke: Invoke) throws {

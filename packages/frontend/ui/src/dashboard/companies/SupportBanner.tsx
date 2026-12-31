@@ -52,7 +52,7 @@ export const SupportBanner = ({ me }: { me: MeData }) => {
       className="flex h-[var(--notice-height)] items-center justify-center gap-3 bg-amber-300 px-3 text-sm text-gray-900"
     >
       <LifeBuoy className="hidden h-5 w-5 shrink-0 sm:block" aria-hidden />
-      <p className="min-w-0 leading-snug">
+      <p className="line-clamp-3 min-w-0 leading-snug">
         <span className="font-semibold">
           Sie sind als Hilfe bei {me.company.name}
         </span>{" "}

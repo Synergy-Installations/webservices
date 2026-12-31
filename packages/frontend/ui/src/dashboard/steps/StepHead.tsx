@@ -6,6 +6,7 @@ import {
   useRouter,
 } from "@com.synergy/frontend-shared-internationalization/routing";
 import { ChevronLeft } from "lucide-react";
+import { TeamName } from "../companies/TeamName";
 import { focusRing } from "../shared/page/classes";
 import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
 import { StepMenu } from "./StepMenu";
@@ -147,7 +148,7 @@ export const StepHead = ({
                   {isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?"}
                 </dt>
                 <dd className="text-base text-gray-700">
-                  {isCustomer ? "Das Team von SYNERGIE" : names}
+                  {isCustomer ? <TeamName /> : names}
                 </dd>
               </div>
             </dl>

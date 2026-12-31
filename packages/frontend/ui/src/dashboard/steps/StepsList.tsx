@@ -9,6 +9,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useState } from "react";
+import { TeamName } from "../companies/TeamName";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge } from "../shared/page/StatusBadge";
@@ -154,7 +155,7 @@ const CurrentStepCard = ({
               {isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?"}
             </dt>
             <dd className="text-base text-gray-700">
-              {isCustomer ? "Das Team von SYNERGIE" : names}
+              {isCustomer ? <TeamName /> : names}
             </dd>
           </div>
         )}

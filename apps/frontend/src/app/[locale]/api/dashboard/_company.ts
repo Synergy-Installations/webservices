@@ -4,20 +4,40 @@ import { isValidObjectId, type Model } from "mongoose";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import AccessRequest from "@com.synergy/frontend-backend-dashboard/accessRequest";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { isOperatorAdmin } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  type AccessContext,
+  isOperatorAdmin,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import { noteActivity } from "@com.synergy/frontend-backend-dashboard/companies/activity";
+import {
+  SUPPORT_REFUSALS,
+  type SupportGrant,
+  visitedArea,
+} from "@com.synergy/frontend-backend-dashboard/companies/supportRules";
+import {
+  companiesLettingIn,
+  isNewVisit,
+  runningSupport,
+} from "@com.synergy/frontend-backend-dashboard/companies/supportStore";
 import {
   areCompaniesOn,
   companyOfHost,
   findCompanies,
   findCompany,
+  isSupportOn,
 } from "@com.synergy/frontend-backend-dashboard/platform/companies";
 import {
   acrossCompanies,
+  currentCompanyId,
   runAsCompany,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
-import { membershipsOf } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
+import {
+  isAdminOfOperator,
+  membershipsOf,
+} from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import {
   chooseCompany,
+  companyAddress,
   COMPANY_COOKIE,
   COMPANY_HEADER,
   COMPANY_REFUSALS,
@@ -28,7 +48,11 @@ import {
   stateRefusal,
   type StateRules,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
-import { OPERATOR_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
+import {
+  isOperatorId,
+  OPERATOR_ID,
+} from "@com.synergy/frontend-backend-dashboard/platform/tenant";
+import { recordChanges } from "./_audit";
 import { getCurrentUser, json, loadDbUser } from "./_auth";
 
 /**
@@ -51,6 +75,11 @@ import { getCurrentUser, json, loadDbUser } from "./_auth";
  * they ask is still up to the route; `getCurrentUser` gives the rights in
  * this company. Nothing from outside (header, cookie, address, id) gives
  * access on its own.
+ *
+ * Two more things end here, so that no route can forget them:
+ * - under the own domain of a company there is nothing but that company;
+ * - an admin of the operator whom a company let in for help changes only
+ *   what they may, and every visit goes into the protocol of the company.
  */
 
 type Handler = (...args: any[]) => Response | Promise<Response>;
@@ -61,11 +90,14 @@ type Params = Record<string, unknown>;
 
 const requestOf = (args: unknown[]): NextRequest => args[0] as NextRequest;
 
-const refuse = (code: CompanyRefusal): Response =>
+const REFUSALS = { ...COMPANY_REFUSALS, ...SUPPORT_REFUSALS };
+type SupportRefusal = keyof typeof SUPPORT_REFUSALS;
+
+const refuse = (code: CompanyRefusal | SupportRefusal): Response =>
   json(
     {
       success: false,
-      error: COMPANY_REFUSALS[code],
+      error: REFUSALS[code],
       code,
     },
     403
@@ -74,16 +106,32 @@ const refuse = (code: CompanyRefusal): Response =>
 const notFound = (): Response =>
   json({ success: false, error: "Not found" }, 404);
 
+/**
+ * The company whose own domain this is: not below synergie.cc, so somebody
+ * else looks after its DNS. Null everywhere else.
+ */
+async function companyOfOwnDomain(req: NextRequest): Promise<string | null> {
+  const host = req.headers.get("host");
+  const address = companyAddress(host);
+  return address && "domain" in address ? companyOfHost(host) : null;
+}
+
 /** Runs the route in this company, if its state allows it. */
 async function runIn(
   companyId: string,
   req: NextRequest,
-  rules: StateRules,
+  rules: StateRules & {
+    /** Without a login: nobody is there as an admin or helper. */
+    isPublic?: true;
+  },
   work: () => Response | Promise<Response>
 ): Promise<Response> {
-  const company = await findCompany(companyId);
-  if (!company) return notFound();
-  return runAsCompany(company.id, async () => {
+  const [company, domainOf] = await Promise.all([
+    findCompany(companyId),
+    companyOfOwnDomain(req),
+  ]);
+  if (!company || (domainOf && domainOf !== company.id)) return notFound();
+  const run = async () => {
     if (company.state !== "active") {
       const refused = stateRefusal(
         company.state,
@@ -98,8 +146,61 @@ async function runIn(
       );
       if (refused) return refuse(refused);
     }
-    return work();
-  });
+    const refused = rules.isPublic ? null : await lookAfterHelper(req, rules);
+    return refused ? refuse(refused) : work();
+  };
+  return runAsCompany(company.id, run, { confined: !!domainOf });
+}
+
+/**
+ * For an admin of the operator whom this company let in (see
+ * companies/supportRules.ts): why they may not do this, else null. What
+ * they look at and change is written down before the route runs.
+ */
+async function lookAfterHelper(
+  req: NextRequest,
+  rules: StateRules
+): Promise<SupportRefusal | null> {
+  const { userId } = getAuth(req);
+  if (isOperatorId(currentCompanyId()) || !userId) return null;
+  if (!isAdminOfOperator(await loadDbUser(userId))) return null;
+  const ctx = await getCurrentUser(req);
+  if (!ctx?.support) return null;
+  const changes = !isReadingMethod(req.method);
+  if (changes && ctx.support.level !== "write") return "SUPPORT_READ_ONLY";
+  if (changes && rules.ownOnly) return "SUPPORT_NOT_ALLOWED";
+  if (!rules.always) await noteVisit(ctx, req, changes);
+  return null;
+}
+
+async function noteVisit(
+  ctx: AccessContext,
+  req: NextRequest,
+  changes: boolean
+): Promise<void> {
+  const support = await runningSupport();
+  if (!support) return;
+  const path = req.nextUrl.pathname;
+  const submitId = /\/submits\/([a-f0-9]{24})(?:\/|$)/i.exec(path)?.[1] ?? null;
+  const area = visitedArea(path);
+  const isWorthIt =
+    changes ||
+    (await isNewVisit(support.id, ctx.dbUserId, submitId ?? area.key));
+  if (!isWorthIt) return;
+  await recordChanges(
+    ctx,
+    { entityType: "supportAccess", entityId: support.id, submitId },
+    "update",
+    "value",
+    [
+      {
+        key: changes ? "Von SYNERGIE geändert" : "Von SYNERGIE angesehen",
+        before: null,
+        after: submitId ? "Ein Projekt" : area.name,
+      },
+    ],
+    "Zugang für Hilfe"
+  );
 }
 
 /** Everything under `submits/[id]`: the company of the project. */
@@ -148,6 +249,7 @@ export function companyRoute<H extends Handler>(
     const req = requestOf(args);
     const choice = await companyOfPerson(req);
     if ("refused" in choice) return refuse(choice.refused);
+    if (choice.isMember) await noteActivity(choice.companyId);
     return runIn(choice.companyId, req, rules, () => handler(...args));
   };
 }
@@ -155,7 +257,7 @@ export function companyRoute<H extends Handler>(
 /** Which company this request is about; see `chooseCompany`. */
 export async function companyOfPerson(
   req: NextRequest
-): Promise<CompanyChoice> {
+): Promise<CompanyChoice & { isMember?: boolean }> {
   const { userId } = getAuth(req);
   const [addressCompanyId, companies] = await Promise.all([
     companyOfHost(req.headers.get("host")),
@@ -164,7 +266,7 @@ export async function companyOfPerson(
   ]);
   const header = req.headers.get(COMPANY_HEADER);
   const cookie = req.cookies.get(COMPANY_COOKIE)?.value;
-  return chooseCompany({
+  const choice = chooseCompany({
     addressCompanyId,
     header: userId ? header : null,
     cookie: userId ? cookie : null,
@@ -172,14 +274,47 @@ export async function companyOfPerson(
     mayChoose:
       companies.length > 1 && !!(header || cookie) && (await areCompaniesOn()),
   });
+  return "refused" in choice
+    ? choice
+    : {
+        ...choice,
+        isMember: companies.some(
+          ({ id, support }) => id === choice.companyId && !support
+        ),
+      };
 }
 
-/** Every company a person belongs to, the operator first. */
+/** A company somebody can work in. */
+export interface PersonCompany extends CompanySummary {
+  /** No member: let in for help, for as long as it says. */
+  support?: SupportGrant;
+}
+
+/**
+ * Every company a person belongs to, the operator first; for its admins also
+ * those that let them in for help, at the end.
+ */
 export async function companiesOfPerson(
   dbUser: Parameters<typeof membershipsOf>[0]
-): Promise<CompanySummary[]> {
+): Promise<PersonCompany[]> {
   const memberships = await membershipsOf(dbUser);
-  return findCompanies(memberships.map(({ companyId }) => companyId));
+  const own = await findCompanies(
+    memberships.map(({ companyId }) => companyId)
+  );
+  if (!isAdminOfOperator(dbUser) || !(await isSupportOn())) return own;
+  const lettingIn = await companiesLettingIn();
+  const others = await findCompanies(
+    Array.from(lettingIn.keys()).filter(
+      (id) => !memberships.some(({ companyId }) => companyId === id)
+    )
+  );
+  return [
+    ...own,
+    ...others.map((company) => {
+      const { level, until } = lettingIn.get(company.id)!;
+      return { ...company, support: { level, until } };
+    }),
+  ];
 }
 
 /** Without a login: website, Funnel, Konfigurator. */
@@ -190,14 +325,23 @@ export function publicRoute<H extends Handler>(
   return async (...args) => {
     const req = requestOf(args);
     const companyId = await companyOfHost(req.headers.get("host"));
-    return runIn(companyId ?? OPERATOR_ID, req, rules, () => handler(...args));
+    return runIn(
+      companyId ?? OPERATOR_ID,
+      req,
+      { ...rules, isPublic: true },
+      () => handler(...args)
+    );
   };
 }
 
-/** Only admins of the operator, whatever company their tab is in. */
+/**
+ * Only admins of the operator, whatever company their tab is in. Not under
+ * the own domain of a company.
+ */
 export function operatorRoute<H extends Handler>(handler: H): Route<H> {
-  return (...args) =>
-    runAsCompany(OPERATOR_ID, async () => {
+  return async (...args) => {
+    if (await companyOfOwnDomain(requestOf(args))) return notFound();
+    return runAsCompany(OPERATOR_ID, async () => {
       const ctx = await getCurrentUser(requestOf(args));
       if (!ctx) return json({ success: false, error: "Unauthorized" }, 401);
       if (!isOperatorAdmin(ctx)) {
@@ -205,4 +349,5 @@ export function operatorRoute<H extends Handler>(handler: H): Route<H> {
       }
       return handler(...args);
     });
+  };
 }

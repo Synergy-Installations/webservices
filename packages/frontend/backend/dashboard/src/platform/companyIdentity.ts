@@ -7,7 +7,8 @@
 import User from "../db/models/user";
 import { ADMIN_RIGHTS } from "../auth/access";
 import { DEFAULT_COMPANY_EMAIL } from "../submits/defaultMembers";
-import { findCompanyDetails } from "./companies";
+import { companyOrigin } from "../companies/addressRules";
+import { addressSwitches, findCompanyDetails } from "./companies";
 import { currentCompanyId } from "./companyContext";
 import { membersWithRights } from "./companyMembers";
 import { loadCompany } from "./companyStore";
@@ -54,24 +55,23 @@ const senderName = (name: string): string =>
 
 export async function companyIdentity(): Promise<CompanyIdentity> {
   const companyId = currentCompanyId();
+  // Without the database: the contact form works whatever happens to it.
   if (isOperatorId(companyId)) return OPERATOR;
-  const [company, letterhead] = await Promise.all([
+  const [company, letterhead, isOn] = await Promise.all([
     findCompanyDetails(companyId),
     loadCompany(),
+    addressSwitches(),
   ]);
   if (!company) throw new Error(`No such company: ${companyId}`);
   const name = letterhead.name || company.name;
   const office = letterhead.email || (await firstAdminAddress());
-  const domain = company.domains.find(
-    ({ purpose, state }) => purpose === "dashboard" && state === "active"
-  );
   return {
     isOperator: false,
     name,
     office,
     from: `"${senderName(name)}" <${MAILBOX}>`,
     replyTo: office,
-    ownOrigin: domain ? `https://${domain.host}` : null,
+    ownOrigin: companyOrigin(company, isOn),
   };
 }
 

@@ -42,6 +42,7 @@ import {
   membersOfTeams,
 } from "../companyMembers";
 import { forEachCompany } from "../eachCompany";
+import { clearFeatureCache } from "../featureStore";
 import { ownPeopleFilter } from "../people";
 
 /** Everything that knows more than one company, on a database in memory. */
@@ -275,6 +276,15 @@ describe("how a company shows itself", () => {
 
   it("links lead to the own address, else where they led before", async () => {
     vi.stubEnv("DASHBOARD_ORIGIN", "");
+    const switchOn = async (...keys: string[]) => {
+      put("CompanySettings", {
+        _id: "features",
+        features: Object.fromEntries(
+          keys.map((key) => [key, { on: true, config: {} }])
+        ),
+      });
+      await runAsCompany("synergie", clearFeatureCache);
+    };
     const origins = (companyId: string) =>
       runAsCompany(companyId, () =>
         Promise.all([
@@ -283,16 +293,25 @@ describe("how a company shows itself", () => {
           backgroundOrigin(),
         ])
       );
-    expect(await origins(DACH)).toEqual(
-      Array(3).fill("https://kunden.dach.example")
-    );
-    for (const companyId of ["synergie", HOLZ]) {
-      expect(await origins(companyId)).toEqual([
-        "https://preview.example",
-        "https://synergie.cc",
-        "https://synergie.cc",
-      ]);
+    const asBefore = [
+      "https://preview.example",
+      "https://synergie.cc",
+      "https://synergie.cc",
+    ];
+    const all = (origin: string) => Array(3).fill(origin);
+    for (const companyId of ["synergie", HOLZ, DACH]) {
+      expect(await origins(companyId)).toEqual(asBefore);
     }
+
+    await switchOn("companies", "companyAddresses");
+    expect(await origins(HOLZ)).toEqual(all("https://holz.synergie.cc"));
+    expect(await origins(DACH)).toEqual(all("https://dach.synergie.cc"));
+
+    await switchOn("companies", "companyAddresses", "companyDashboardDomains");
+    expect(await origins(HOLZ)).toEqual(all("https://holz.synergie.cc"));
+    expect(await origins(DACH)).toEqual(all("https://kunden.dach.example"));
+    expect(await origins("synergie")).toEqual(asBefore);
+    await switchOn();
   });
 });
 

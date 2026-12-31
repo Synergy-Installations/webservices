@@ -48,6 +48,12 @@ export const OPERATOR_COMPANY: CompanySummary = {
 export const COMPANY_BASE_DOMAIN = "synergie.cc";
 const DEVELOPMENT_DOMAIN = "localhost";
 
+/** Other addresses of the operator; never the own domain of a company. */
+const OPERATOR_DOMAINS: readonly string[] = ["synergiemontagen.eco"];
+
+export const isBelow = (host: string, domain: string): boolean =>
+  host === domain || host.endsWith(`.${domain}`);
+
 export const SLUG_LENGTH = { min: 3, max: 40 } as const;
 
 /**
@@ -158,7 +164,8 @@ export function companyAddress(
 ): { slug: string } | { domain: string } | null {
   const name = normalizeHost(host);
   if (!name || /^[\d.]+$/.test(name)) return null;
-  if (name === "vercel.app" || name.endsWith(".vercel.app")) return null;
+  if (isBelow(name, "vercel.app")) return null;
+  if (OPERATOR_DOMAINS.some((domain) => isBelow(name, domain))) return null;
   for (const base of [COMPANY_BASE_DOMAIN, DEVELOPMENT_DOMAIN]) {
     if (name === base) return null;
     if (name.endsWith(`.${base}`)) {
@@ -245,6 +252,11 @@ export interface StateRules {
   inClosed?: true;
   /** Works for everybody in every state (who am I, which companies). */
   always?: true;
+  /**
+   * Only people of the company change this, never somebody it let in for
+   * help: people, addresses, the help itself.
+   */
+  ownOnly?: true;
 }
 
 export const COMPANY_REFUSALS = {

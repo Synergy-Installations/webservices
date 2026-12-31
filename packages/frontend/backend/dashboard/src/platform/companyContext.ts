@@ -28,12 +28,20 @@ export const ACROSS_REASONS = {
   accountDeleted: { mayWrite: true },
   /** The secret address of a calendar names the team, not the company. */
   calendarFeed: { mayWrite: false },
+  /** Which companies let the operator in for help right now? */
+  supportAccess: { mayWrite: false },
+  /** How many people, projects and bytes each company has. Never contents. */
+  companyNumbers: { mayWrite: false },
 } as const satisfies Record<string, { mayWrite: boolean }>;
 
 export type AcrossReason = keyof typeof ACROSS_REASONS;
 
 export type CompanyFrame =
-  | { readonly companyId: string }
+  | {
+      readonly companyId: string;
+      /** See `runAsCompany`. */
+      readonly confined?: boolean;
+    }
   | { readonly across: AcrossReason; readonly mayWrite: boolean };
 
 export class NoCompanyError extends Error {
@@ -89,15 +97,22 @@ function runIn<T>(
 
 const COMPANY_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
-/** Runs the work for this company: it sees and writes only its data. */
+/**
+ * Runs the work for this company: it sees and writes only its data.
+ *
+ * `confined`: the request came through a domain that is not ours. Whoever
+ * looks after its DNS could stand in for it, so nothing of other companies
+ * is shown there, not even in the own lists of a person.
+ */
 export function runAsCompany<T>(
   companyId: string,
-  work: () => T | PromiseLike<T>
+  work: () => T | PromiseLike<T>,
+  { confined = false }: { confined?: boolean } = {}
 ): Promise<T> {
   if (typeof companyId !== "string" || !COMPANY_ID.test(companyId)) {
     return Promise.reject(new NoCompanyError("Not a company id"));
   }
-  return runIn({ companyId }, work);
+  return runIn(confined ? { companyId, confined } : { companyId }, work);
 }
 
 /** Runs the work without the filter. Only for the reasons above. */
@@ -125,3 +140,9 @@ export function currentCompanyId(): string {
   if (!frame || !("companyId" in frame)) throw new NoCompanyError();
   return frame.companyId;
 }
+
+/** May this request only show the company it is in? */
+export const isConfined = (): boolean => {
+  const frame = companyFrame();
+  return !!frame && "companyId" in frame && !!frame.confined;
+};

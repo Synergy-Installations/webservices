@@ -5,6 +5,7 @@ import User from "@com.synergy/frontend-backend-dashboard/user";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import {
   AccessContext,
+  ADMIN_RIGHTS,
   canReadContent,
   canReadSubmit,
   ContentAccessShape,
@@ -14,9 +15,13 @@ import {
   SubmitAccessShape,
   SubmitContentKind,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { runningSupport } from "@com.synergy/frontend-backend-dashboard/companies/supportStore";
 import { findCompany } from "@com.synergy/frontend-backend-dashboard/platform/companies";
 import { currentCompanyId } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
-import { membershipHere } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
+import {
+  isAdminOfOperator,
+  membershipHere,
+} from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import { linkMemberEntries, toObjectId } from "./_memberAccounts";
 
 /**
@@ -65,6 +70,9 @@ export async function getAccessContextForUserId(
     membershipHere(dbUser),
   ]);
   if (!company) throw new Error(`No such company: ${companyId}`);
+  // Let in for help: sees what an admin of the company sees.
+  const support =
+    !member && isAdminOfOperator(dbUser) ? await runningSupport() : null;
 
   // Membership grants access; `team.active` only controls bookability.
   const montageTeamId = member?.montageTeamId ?? null;
@@ -75,10 +83,11 @@ export async function getAccessContextForUserId(
   return deriveAccess({
     userId,
     dbUserId: String(dbUser._id),
-    accessRights: member?.accessRights ?? [],
+    accessRights: member?.accessRights ?? (support ? ADMIN_RIGHTS : []),
     montageTeamId,
     montageTeamExists,
     company,
+    support,
   });
 }
 

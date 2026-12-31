@@ -12,6 +12,8 @@ import CompanyModel, {
   type CompanyInterface,
 } from "../db/models/company";
 import CompanyMember from "../db/models/companyMember";
+import type { AddressSwitches } from "../companies/addressRules";
+import { NO_LOOK } from "../companies/look";
 import {
   companyAddress,
   type CompanyState,
@@ -21,6 +23,7 @@ import {
   OPERATOR_COMPANY,
 } from "./companyRules";
 import { runAsCompany } from "./companyContext";
+import type { FeatureKey } from "./features";
 import { isFeatureOn } from "./featureStore";
 import { isOperatorId, OPERATOR_ID } from "./tenant";
 
@@ -31,8 +34,6 @@ export interface CompanyDetails extends CompanySummary {
   look: CompanyInterface["look"];
   createdAt: string | null;
 }
-
-const NO_LOOK = { logo: "", color: "", accentColor: "" };
 
 const OPERATOR: CompanyDetails = {
   ...OPERATOR_COMPANY,
@@ -147,7 +148,9 @@ export async function findCompanies(
 
 /**
  * The company whose address this is; null for the addresses of the operator
- * and for unknown ones. Grants nothing: it only says where somebody is.
+ * and for unknown ones. A former slug counts as long as it is kept: pages go
+ * on to the new address, a tab that is still open works until then. Grants
+ * nothing: it only says where somebody is.
  */
 export async function companyOfHost(
   host: string | null | undefined
@@ -157,18 +160,37 @@ export async function companyOfHost(
   const key = "slug" in address ? `/${address.slug}` : address.domain;
   return byAddress.get(key, async () => {
     await connect();
-    const doc = await CompanyModel.findOne(
-      "slug" in address
-        ? { slug: address.slug }
-        : {
-            domains: {
-              $elemMatch: { host: address.domain, state: "active" },
-            },
-          },
-      "_id"
-    ).lean<{ _id: string }>();
-    return doc?._id ?? null;
+    const find = async (filter: Record<string, unknown>) =>
+      (await CompanyModel.findOne(filter, "_id").lean<{ _id: string }>())
+        ?._id ?? null;
+    if ("slug" in address) {
+      return (
+        (await find({ slug: address.slug })) ??
+        (await find(hadSlug(address.slug)))
+      );
+    }
+    return find({
+      domains: { $elemMatch: { host: address.domain, state: "active" } },
+    });
   });
+}
+
+/** Companies whose former address still leads to them. */
+const hadSlug = (slug: string) => ({
+  formerSlugs: { $elemMatch: { slug, until: { $gt: new Date() } } },
+});
+
+/** Does another company have this slug, or had it until lately? */
+export async function isSlugTaken(
+  slug: string,
+  /** The company that wants it. */
+  exceptId: string | null
+): Promise<boolean> {
+  await connect();
+  return !!(await CompanyModel.exists({
+    $or: [{ slug }, hadSlug(slug)],
+    ...(exceptId ? { _id: { $ne: exceptId } } : {}),
+  }));
 }
 
 /** Every company, the operator first. As stored now, not from memory. */
@@ -200,12 +222,24 @@ export async function companyIds(
 export const openCompanyIds = (): Promise<string[]> =>
   openIds.get("", () => companyIds(["active", "readOnly"]));
 
+/** A switch of the platform, whatever the frame. */
+const isPlatformOn = (key: FeatureKey): Promise<boolean> =>
+  runAsCompany(OPERATOR_ID, () => isFeatureOn(key));
+
 /**
  * „Eigene Bereiche für Firmen“: only then companies can be created and
- * people can switch. A switch of the operator, whatever the frame.
+ * people can switch.
  */
-export const areCompaniesOn = (): Promise<boolean> =>
-  runAsCompany(OPERATOR_ID, () => isFeatureOn("companies"));
+export const areCompaniesOn = () => isPlatformOn("companies");
+
+/** „Zugang für Hilfe“: only then a company can let the operator in. */
+export const isSupportOn = () => isPlatformOn("supportAccess");
+
+/** Which own addresses count. */
+export const addressSwitches = async (): Promise<AddressSwitches> => ({
+  companyAddresses: await isPlatformOn("companyAddresses"),
+  companyDashboardDomains: await isPlatformOn("companyDashboardDomains"),
+});
 
 /**
  * A new company with its first admin, both or neither. "SLUG_TAKEN" if
@@ -215,7 +249,7 @@ export async function createCompany(
   input: Pick<NewCompanyInput, "name" | "kind" | "slug">,
   people: { adminUserId: string; createdBy: string }
 ): Promise<{ company: CompanyDetails } | { error: "SLUG_TAKEN" }> {
-  await connect();
+  if (await isSlugTaken(input.slug, null)) return { error: "SLUG_TAKEN" };
   const _id = newCompanyId();
   const session = await mongoose.startSession();
   try {

@@ -37,8 +37,17 @@ export interface CompanyInterface {
   state: CompanyState;
   /** `<slug>.synergie.cc`; the operator has none. */
   slug?: string;
+  /** Slugs from before that still lead here for a while. */
+  formerSlugs?: { slug: string; until: Date }[];
   domains: CompanyDomain[];
   look: { logo: string; color: string; accentColor: string };
+  /**
+   * The picture behind `look.logo`, which is its name. Only read when asked
+   * for by name („+logoFile“): it would be in every request otherwise.
+   */
+  logoFile?: { type: string; bytes: Buffer } | null;
+  /** When somebody of the company last worked here, to the hour. */
+  lastActiveAt?: Date | null;
   /** Mongo `User._id`. */
   createdBy: Types.ObjectId | null;
   createdAt: Date;
@@ -64,6 +73,18 @@ const CompanySchema = new Schema<CompanyInterface>(
     kind: { type: String, enum: COMPANY_KINDS, required: true },
     state: { type: String, enum: COMPANY_STATES, default: "active" },
     slug: { type: String, required: false, lowercase: true },
+    formerSlugs: {
+      type: [
+        new Schema(
+          {
+            slug: { type: String, required: true, lowercase: true },
+            until: { type: Date, required: true },
+          },
+          { _id: false }
+        ),
+      ],
+      default: [],
+    },
     domains: {
       type: [
         new Schema<CompanyDomain>(
@@ -88,6 +109,18 @@ const CompanySchema = new Schema<CompanyInterface>(
       ),
       default: () => ({}),
     },
+    logoFile: {
+      type: new Schema(
+        {
+          type: { type: String, required: true },
+          bytes: { type: Buffer, required: true },
+        },
+        { _id: false }
+      ),
+      default: undefined,
+      select: false,
+    },
+    lastActiveAt: { type: Date, default: null },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
   },
   { timestamps: true }
@@ -98,6 +131,7 @@ CompanySchema.index(
   { slug: 1 },
   { unique: true, partialFilterExpression: { slug: { $type: "string" } } }
 );
+CompanySchema.index({ "formerSlugs.slug": 1 });
 CompanySchema.index(
   { "domains.host": 1 },
   {

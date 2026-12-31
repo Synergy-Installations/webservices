@@ -9,6 +9,7 @@ import {
 import {
   acrossCompanies,
   currentCompanyId,
+  isConfined,
   runAsCompany,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
 import type { CompanySummary } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
@@ -41,6 +42,8 @@ export async function inOtherCompanies<T>(
   getEmailAddresses: () => Promise<string[]>,
   work: (guest: AccessContext) => Promise<T>
 ): Promise<{ company: ProjectCompany; result: T }[]> {
+  // Under a domain that is not ours nothing of other companies.
+  if (isConfined()) return [];
   const here = currentCompanyId();
   const open = (await openCompanyIds()).filter((id) => id !== here);
   // As long as there is only the operator nothing more is asked.

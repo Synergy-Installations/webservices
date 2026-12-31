@@ -525,7 +525,7 @@
   "{}, vom {}": "{}, of {}",
   "{}: Betreff": "{1t}: subject",
   "{}: Fassung vom {} ist wiederhergestellt.": "{1t}: the version of {2} has been restored.",
-  "{}: eingeschaltet": "{}: turned on",
+  "{}: eingeschaltet": "{1t}: turned on",
   "· Pflicht": "· required",
   "· wiederhergestellt": "· restored",
   "Über den Unterschriften.": "Above the signatures.",

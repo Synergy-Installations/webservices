@@ -21,6 +21,7 @@ import type {
 } from "./guestRules";
 import { invoicesOfJob, mayBeBilled, takesInvoices } from "./settlementStore";
 import type { Validity } from "./qualifications";
+import { say } from "../language/serverLanguage";
 
 export interface AssignmentNote {
   side: AssignmentSide;
@@ -133,7 +134,7 @@ export async function ownerViews(
         emailAddress: job.emailAddress,
         people: job.people.map(({ userId }) => ({
           id: String(userId),
-          name: names.get(String(userId)) || "Ohne Namen",
+          name: names.get(String(userId)) || say("Ohne Namen"),
         })),
       };
     })
@@ -178,5 +179,5 @@ const titleOf = async (submitId: unknown): Promise<string> => {
   const submit = await Submit.findById(submitId, SUBMIT_HEADING_FIELDS).lean<{
     _id: unknown;
   }>();
-  return submit ? submitHeading(submit as never) : "Projekt";
+  return submit ? submitHeading(submit as never) : say("Projekt");
 };

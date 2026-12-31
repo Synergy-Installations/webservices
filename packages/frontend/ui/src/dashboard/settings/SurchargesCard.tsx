@@ -10,6 +10,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/montageSettingsForm";
 import { Card } from "../shared/page/Card";
 import { NumberInput } from "./NumberInput";
+import { useT } from "../shared/language/useT";
 
 type SurchargeField = Surcharge | SurchargeLimit;
 
@@ -46,29 +47,31 @@ export const SurchargesCard = ({
   error?: string;
   onChange: (draft: SurchargesDraft) => void;
 }) => {
+  const t = useT();
   const days = (name: Surcharge, help?: string) => (
     <NumberInput
-      label={SURCHARGE_LABELS[name]}
-      unit="Tage"
-      help={help}
+      label={t(SURCHARGE_LABELS[name])}
+      unit={t("Tage")}
+      help={t(help)}
       value={draft[name]}
       onChange={(value) => onChange({ ...draft, [name]: value })}
     />
   );
   const limit = (name: SurchargeLimit) => (
     <NumberInput
-      label={SURCHARGE_LIMITS[name].label}
-      unit={SURCHARGE_LIMITS[name].unit}
+      label={t(SURCHARGE_LIMITS[name].label)}
+      unit={t(SURCHARGE_LIMITS[name].unit)}
       value={draft[name]}
       onChange={(value) => onChange({ ...draft, [name]: value })}
     />
   );
 
   return (
-    <Card title="Zuschläge nach Aufwand">
+    <Card title={t("Zuschläge nach Aufwand")}>
       <p className="mb-3 max-w-prose text-sm text-gray-600">
-        So viel länger braucht ein Team. Halbe Tage sind möglich (0,5), am Ende
-        wird auf ganze Tage aufgerundet. 0 heißt: zählt nicht.
+        {t(
+          "So viel länger braucht ein Team. Halbe Tage sind möglich (0,5), am Ende wird auf ganze Tage aufgerundet. 0 heißt: zählt nicht."
+        )}
       </p>
       <div className="flex flex-col gap-3">
         {days("steepRoof")}
@@ -79,25 +82,27 @@ export const SurchargesCard = ({
         {days("wallbox")}
         {days(
           "hardCabling",
-          "Danach fragt der Fragebogen nicht: Das Büro hakt es beim Planen an."
+          t(
+            "Danach fragt der Fragebogen nicht: Das Büro hakt es beim Planen an."
+          )
         )}
-        {days("dismantling", "Auch das hakt das Büro an.")}
+        {days("dismantling", t("Auch das hakt das Büro an."))}
       </div>
       <details className="mt-3 border-t border-gray-100 pt-3">
         <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-gray-900">
-          Nach Untergrund
+          {t("Nach Untergrund")}
         </summary>
         <p className="mb-3 text-sm text-gray-600">
-          Bei mehreren zählt der aufwendigste.
+          {t("Bei mehreren zählt der aufwendigste.")}
         </p>
         <div className="flex flex-col gap-3">
           {draft.roofTypes.map(({ type, days: value }) => (
             <NumberInput
               key={type}
               label={
-                ROOF_TYPES.find((roof) => roof.type === type)?.label ?? type
+                t(ROOF_TYPES.find((roof) => roof.type === type)?.label) ?? type
               }
-              unit="Tage"
+              unit={t("Tage")}
               value={value}
               onChange={(next) =>
                 onChange({

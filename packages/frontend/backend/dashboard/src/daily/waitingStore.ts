@@ -32,6 +32,7 @@ import {
   WAITING_LIMIT,
   type WaitingEntry,
 } from "./waiting";
+import { say } from "../language/serverLanguage";
 
 interface Project {
   _id: unknown;
@@ -163,13 +164,13 @@ export async function waitingFor(
         detail:
           booking.endDate === booking.startDate
             ? day
-            : `${day} bis ${formatDay(booking.endDate)}`,
+            : say(`${day} bis ${formatDay(booking.endDate)}`),
         path: ctx.isMontageAdmin
           ? `/dashboard/submits/${submitId}/montagekalender`
           : "/dashboard/montagekalender",
         since: iso(booking.createdAt),
       },
-      booking.customerName || "Montage"
+      booking.customerName || say("Montage")
     );
   }
   for (const extra of extras) {
@@ -196,7 +197,7 @@ export async function waitingFor(
     add(
       { kind: "offerRelease", id: offer._id, submitId: offer.submitId },
       {
-        detail: offerName(offer),
+        detail: say(offerName(offer)),
         path: `/dashboard/submits/${offer.submitId}/angebot`,
         since: iso(offer.updatedAt),
       }
@@ -207,7 +208,7 @@ export async function waitingFor(
     add(
       { kind: "invoiceRelease", id: invoice._id, submitId: invoice.submitId },
       {
-        detail: invoiceName(invoice),
+        detail: invoiceName(invoice, say),
         path: `/dashboard/submits/${invoice.submitId}/abschluss`,
         since: iso(invoice.updatedAt),
       }
@@ -224,7 +225,9 @@ export async function waitingFor(
     add(
       { kind: "paymentReminder", id: invoiceId, submitId },
       {
-        detail: `${LETTERS[next!.kind]} zu ${number}, offen ${formatCents(balance.openCents)}`,
+        detail: say(
+          `${LETTERS[next!.kind]} zu ${number}, offen ${formatCents(balance.openCents)}`
+        ),
         path: `/dashboard/submits/${submitId}/abschluss?rechnung=${invoiceId}`,
         since: `${next!.from}T00:00:00.000Z`,
       },

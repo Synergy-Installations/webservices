@@ -1,6 +1,7 @@
 /** The mails after an Anfrage from an own questionnaire. Pure. */
 import {
   buildDashboardMail,
+  mailAsWritten,
   type DashboardMail,
 } from "../helper/api/email/mailLayout";
 import type { FormMail } from "./definition";
@@ -74,7 +75,7 @@ export function customerMail(input: {
       : {}),
     footer: words.footer,
   };
-  return buildDashboardMail(content);
+  return mailAsWritten(content);
 }
 
 export function officeFormMail(input: {

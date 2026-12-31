@@ -6,6 +6,10 @@ import {
   NEW_COMPANY_KINDS,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
 import { dayText } from "../../billing/texts";
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 import type { StatusTone } from "../../shared/page/StatusBadge";
 import { fileSizeLabel } from "../../submits/assets/assetDisplay";
 
@@ -30,8 +34,12 @@ export const STATE_HELP: Record<CompanyState, string> = {
 };
 
 /** „heute“, „gestern“, „12.12.2026“ or „noch nie“. */
-export function lastActive(iso: string | null, now: Date): string {
-  if (!iso) return "noch nie";
+export function lastActive(
+  iso: string | null,
+  now: Date,
+  t: Translate = asWritten
+): string {
+  if (!iso) return t("noch nie");
   const day = (date: Date) =>
     date.toLocaleDateString("de-AT", {
       timeZone: "Europe/Vienna",
@@ -40,35 +48,38 @@ export function lastActive(iso: string | null, now: Date): string {
       year: "numeric",
     });
   const shown = day(new Date(iso));
-  if (shown === day(now)) return "heute";
+  if (shown === day(now)) return t("heute");
   if (shown === day(new Date(now.getTime() - 24 * 60 * 60 * 1000))) {
-    return "gestern";
+    return t("gestern");
   }
   return shown;
 }
 
 /** The plan, or how long it goes without one. */
-export const planText = ({
-  plan,
-  withoutPlan,
-}: Pick<ListedCompany, "plan" | "withoutPlan">): string =>
+export const planText = (
+  { plan, withoutPlan }: Pick<ListedCompany, "plan" | "withoutPlan">,
+  t: Translate = asWritten
+): string =>
   plan ??
-  (withoutPlan
-    ? withoutPlan.isLocked
-      ? `keines, seit ${dayText(withoutPlan.lockAt)} nur lesen`
-      : `keines, geht noch bis ${dayText(withoutPlan.lockAt)}`
-    : "keines");
+  t(
+    withoutPlan
+      ? withoutPlan.isLocked
+        ? `keines, seit ${dayText(withoutPlan.lockAt)} nur lesen`
+        : `keines, geht noch bis ${dayText(withoutPlan.lockAt)}`
+      : "keines"
+  );
 
 /** Label and value for each count; never anything out of the company. */
 export const numbersOf = (
   company: ListedCompany,
-  now: Date
+  now: Date,
+  t: Translate = asWritten
 ): { label: string; value: string }[] => [
-  { label: "Abo", value: planText(company) },
+  { label: "Abo", value: planText(company, t) },
   { label: "Personen", value: company.people.toLocaleString("de-AT") },
   { label: "Projekte", value: company.projects.toLocaleString("de-AT") },
   { label: "Speicher", value: fileSizeLabel(company.storage) },
-  { label: "Zuletzt aktiv", value: lastActive(company.lastActiveAt, now) },
+  { label: "Zuletzt aktiv", value: lastActive(company.lastActiveAt, now, t) },
 ];
 
 /** By name, address, kind, state or subscription; every word has to be there. */

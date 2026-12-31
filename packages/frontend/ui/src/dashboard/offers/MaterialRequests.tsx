@@ -40,6 +40,8 @@ import {
 import { problemOf } from "./problem";
 import { RequestCard } from "./RequestCard";
 import { linesOfMaterial, linesOfOffer } from "./requestLines";
+import { inParts } from "../shared/language/inParts";
+import { useT } from "../shared/language/useT";
 
 /** „Preise bei Händlern“: ask several dealers and compare what they say. */
 export const MaterialRequests = ({
@@ -49,24 +51,26 @@ export const MaterialRequests = ({
   submitId: string;
   offer: Offer | null;
 }) => {
+  const t = useT();
   const { canManageOffers } = useAccess();
   const query = useGetMaterialRequestsQuery({ submitId });
   const data = query.data?.data;
   const [isAsking, setIsAsking] = useState(false);
 
   return (
-    <Card title="Preise bei Händlern" icon={Store}>
+    <Card title={t("Preise bei Händlern")} icon={Store}>
       {!data ? (
         <QueryState
           query={query}
-          failed="Die Preisanfragen konnten nicht geladen werden."
+          failed={t("Die Preisanfragen konnten nicht geladen werden.")}
         />
       ) : (
         <div className="flex flex-col gap-5">
           {!data.requests.length && !isAsking && (
             <p className="text-sm text-gray-600">
-              Material bei mehreren Händlern anfragen und die Antworten als
-              Einkaufspreise eintragen. Den Namen des Kunden erfährt niemand.
+              {t(
+                "Material bei mehreren Händlern anfragen und die Antworten als Einkaufspreise eintragen. Den Namen des Kunden erfährt niemand."
+              )}
             </p>
           )}
           {data.requests.map((request) => (
@@ -89,7 +93,7 @@ export const MaterialRequests = ({
             ) : (
               <div>
                 <ActionButton icon={Plus} onClick={() => setIsAsking(true)}>
-                  Händler anfragen
+                  {t("Händler anfragen")}
                 </ActionButton>
               </div>
             ))}
@@ -100,12 +104,13 @@ export const MaterialRequests = ({
 };
 
 const Comparison = ({ requests }: { requests: readonly MaterialRequest[] }) => {
+  const t = useT();
   // One answer alone stands with its request.
   if (requests.filter(({ answer }) => answer).length < 2) return null;
   return (
-    <section aria-label="Vergleich">
+    <section aria-label={t("Vergleich")}>
       <h3 className="mb-1 text-sm font-semibold text-gray-900">
-        Antworten im Vergleich
+        {t("Antworten im Vergleich")}
       </h3>
       <ul className="divide-y divide-gray-100 text-sm">
         {compareAnswers(requests).map(({ line, offers, bestRequestId }) => (
@@ -113,7 +118,7 @@ const Comparison = ({ requests }: { requests: readonly MaterialRequest[] }) => {
             <p className="break-words text-gray-900">
               {line.name}{" "}
               <span className="text-gray-600">
-                ({numberText(line.quantity)} {UNITS[line.unit]})
+                ({numberText(line.quantity)} {t(UNITS[line.unit])})
               </span>
             </p>
             <p className="flex flex-wrap gap-x-4 text-gray-600">
@@ -127,7 +132,7 @@ const Comparison = ({ requests }: { requests: readonly MaterialRequest[] }) => {
                   }
                 >
                   {partnerName}: {formatCents(cents)}
-                  {requestId === bestRequestId && " (am günstigsten)"}
+                  {requestId === bestRequestId && t(" (am günstigsten)")}
                 </span>
               ))}
             </p>
@@ -150,6 +155,7 @@ const NewRequests = ({
   material: Parameters<typeof linesOfMaterial>[0];
   onClose: () => void;
 }) => {
+  const t = useT();
   const sources = useMemo(
     () => ({ offer: linesOfOffer(offer), material: linesOfMaterial(material) }),
     [offer, material]
@@ -179,11 +185,12 @@ const NewRequests = ({
     return (
       <div className="rounded-lg bg-gray-50 p-3 text-sm text-gray-900">
         <p>
-          Es gibt noch kein Material zum Anfragen. Legen Sie zuerst ein Angebot
-          mit Material an, auch wenn die Preise noch fehlen.
+          {t(
+            "Es gibt noch kein Material zum Anfragen. Legen Sie zuerst ein Angebot mit Material an, auch wenn die Preise noch fehlen."
+          )}
         </p>
         <ActionButton variant="flush" className="mt-2" onClick={onClose}>
-          Zurück
+          {t("Zurück")}
         </ActionButton>
       </div>
     );
@@ -192,10 +199,10 @@ const NewRequests = ({
     <div className="flex flex-col gap-4 rounded-lg bg-gray-50 p-3 sm:p-4">
       {sources.offer.length > 0 && sources.material.length > 0 && (
         <Choice
-          label="Woher kommen die Zeilen?"
+          label={t("Woher kommen die Zeilen?")}
           options={{
-            offer: offer ? `Aus ${offerName(offer)}` : "Aus dem Angebot",
-            material: "Aus der Stückliste",
+            offer: t(offer ? `Aus ${offerName(offer)}` : "Aus dem Angebot"),
+            material: t("Aus der Stückliste"),
           }}
           value={from}
           onChange={(next) => {
@@ -206,13 +213,13 @@ const NewRequests = ({
       )}
       <fieldset>
         <legend className="text-sm font-semibold text-gray-900">
-          Was wird gebraucht?
+          {t("Was wird gebraucht?")}
         </legend>
         {lines.map((line: RequestLine) => (
           <CheckField
             key={line.id}
             label={line.name}
-            help={`${numberText(line.quantity)} ${UNITS[line.unit]}`}
+            help={`${numberText(line.quantity)} ${t(UNITS[line.unit])}`}
             checked={!left.includes(line.id)}
             onChange={(on) =>
               setLeft((before) =>
@@ -226,12 +233,12 @@ const NewRequests = ({
       </fieldset>
       <fieldset>
         <legend className="text-sm font-semibold text-gray-900">
-          Wen fragen?
+          {t("Wen fragen?")}
         </legend>
         {!partnersQuery.data ? (
           <QueryState
             query={partnersQuery}
-            failed="Die Händler konnten nicht geladen werden."
+            failed={t("Die Händler konnten nicht geladen werden.")}
           />
         ) : partners.length ? (
           partners.map((partner: StoredPartner) => (
@@ -239,8 +246,8 @@ const NewRequests = ({
               key={partner._id}
               label={partner.name}
               help={[
-                REQUEST_CHANNELS[partner.requestChannel],
-                ...partner.goodsGroups.map((group) => GOODS_GROUPS[group]),
+                t(REQUEST_CHANNELS[partner.requestChannel]),
+                ...partner.goodsGroups.map((group) => t(GOODS_GROUPS[group])),
               ].join(", ")}
               checked={partnerIds.includes(partner._id)}
               onChange={(on) =>
@@ -254,15 +261,20 @@ const NewRequests = ({
           ))
         ) : (
           <p className="mt-1 text-sm text-gray-900">
-            Es gibt noch keine Händler. Sie werden unter{" "}
-            <Link href="/dashboard/partner" className={linkClasses}>
-              Partner & Preise
-            </Link>{" "}
-            angelegt.
+            {inParts(
+              t(
+                "Es gibt noch keine Händler. Sie werden unter <1>Partner & Preise</1> angelegt."
+              ),
+              (words) => (
+                <Link href="/dashboard/partner" className={linkClasses}>
+                  {words}
+                </Link>
+              )
+            )}
           </p>
         )}
       </fieldset>
-      <ProblemText>{problem}</ProblemText>
+      <ProblemText>{t(problem)}</ProblemText>
       <div className="flex flex-wrap gap-2">
         <ActionButton
           variant="primary"
@@ -270,12 +282,14 @@ const NewRequests = ({
           disabled={!chosen.length || !partnerIds.length}
           onClick={submit}
         >
-          {partnerIds.length > 1
-            ? `${partnerIds.length} Entwürfe schreiben`
-            : "Entwurf schreiben"}
+          {t(
+            partnerIds.length > 1
+              ? `${partnerIds.length} Entwürfe schreiben`
+              : "Entwurf schreiben"
+          )}
         </ActionButton>
         <ActionButton variant="quiet" disabled={isLoading} onClick={onClose}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </div>

@@ -18,8 +18,10 @@ import { SubmitTabPage } from "../submits/tabs/SubmitTabPage";
 import { MaterialForm } from "./MaterialForm";
 import { MaterialPaste } from "./MaterialPaste";
 import { MaterialRow } from "./MaterialRow";
+import { useT } from "../shared/language/useT";
 
 const Material = ({ submitId }: { submitId: string }) => {
+  const t = useT();
   const { data, isLoading, error, refetch } = useGetMaterialListQuery(
     submitId,
     { refetchOnMountOrArgChange: true, refetchOnFocus: true }
@@ -32,7 +34,7 @@ const Material = ({ submitId }: { submitId: string }) => {
   if (isLoading) {
     return (
       <div role="status" className="animate-pulse space-y-3">
-        <span className="sr-only">Wird geladen…</span>
+        <span className="sr-only">{t("Wird geladen…")}</span>
         <div className="h-8 w-40 rounded bg-gray-200" />
         <div className="h-48 rounded-xl bg-gray-200" />
       </div>
@@ -42,14 +44,14 @@ const Material = ({ submitId }: { submitId: string }) => {
     return (
       <EmptyState
         icon={Boxes}
-        title="Das Material konnte nicht geladen werden."
+        title={t("Das Material konnte nicht geladen werden.")}
         action={
           <button
             type="button"
             onClick={() => refetch()}
             className={buttonClasses("secondary")}
           >
-            Noch einmal versuchen
+            {t("Noch einmal versuchen")}
           </button>
         }
       />
@@ -80,7 +82,7 @@ const Material = ({ submitId }: { submitId: string }) => {
           onClick={() => save({ fromOffer: true })}
           className={buttonClasses(lines.length ? "secondary" : "primary")}
         >
-          Aus dem Angebot übernehmen ({fromOffer})
+          {t(`Aus dem Angebot übernehmen (${fromOffer})`)}
         </button>
       )}
       <button
@@ -91,7 +93,7 @@ const Material = ({ submitId }: { submitId: string }) => {
         )}
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
-        Material hinzufügen
+        {t("Material hinzufügen")}
       </button>
       <button
         type="button"
@@ -99,7 +101,7 @@ const Material = ({ submitId }: { submitId: string }) => {
         className={buttonClasses("secondary")}
       >
         <ClipboardPaste className="h-4 w-4" aria-hidden="true" />
-        Aus Tabelle einfügen
+        {t("Aus Tabelle einfügen")}
       </button>
     </div>
   );
@@ -109,7 +111,7 @@ const Material = ({ submitId }: { submitId: string }) => {
       {lines.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-lg font-semibold text-gray-900" role="status">
-            {hereLabel(lines)}
+            {t(hereLabel(lines))}
           </p>
           {(missing > 0 || showOpen) && missing < lines.length && (
             <button
@@ -118,7 +120,7 @@ const Material = ({ submitId }: { submitId: string }) => {
               onClick={() => setShowOpen((open) => !open)}
               className={buttonClasses("quiet", "text-cyan-700")}
             >
-              {showOpen ? "Alles zeigen" : "Nur was noch fehlt"}
+              {t(showOpen ? "Alles zeigen" : "Nur was noch fehlt")}
             </button>
           )}
         </div>
@@ -126,10 +128,16 @@ const Material = ({ submitId }: { submitId: string }) => {
 
       <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
         {lines.length === 0 && mode === null ? (
-          <EmptyState icon={Boxes} title="Noch kein Material" action={buttons}>
-            {mayManage
-              ? "Hier steht, was für dieses Projekt gebraucht wird und wo es liegt."
-              : "Sobald das Büro etwas einträgt, sehen Sie es hier."}
+          <EmptyState
+            icon={Boxes}
+            title={t("Noch kein Material")}
+            action={buttons}
+          >
+            {t(
+              mayManage
+                ? "Hier steht, was für dieses Projekt gebraucht wird und wo es liegt."
+                : "Sobald das Büro etwas einträgt, sehen Sie es hier."
+            )}
           </EmptyState>
         ) : (
           <ul className="divide-y divide-gray-100">
@@ -143,7 +151,9 @@ const Material = ({ submitId }: { submitId: string }) => {
               />
             ))}
             {shown.length === 0 && lines.length > 0 && (
-              <li className="p-4 text-sm text-gray-600">Alles ist da.</li>
+              <li className="p-4 text-sm text-gray-600">
+                {t("Alles ist da.")}
+              </li>
             )}
           </ul>
         )}
@@ -151,7 +161,7 @@ const Material = ({ submitId }: { submitId: string }) => {
 
       {problem && (
         <p role="alert" className="text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
       {mode === "form" && (

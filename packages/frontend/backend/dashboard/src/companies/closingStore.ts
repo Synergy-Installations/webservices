@@ -32,6 +32,7 @@ import {
 } from "./closing";
 import { DATA_AREAS, type DataArea } from "./dataAreas";
 import { DATA_PATH } from "./dataExportStore";
+import { say } from "../language/serverLanguage";
 
 export type StoredCompany = Pick<
   CompanyInterface,
@@ -107,7 +108,7 @@ export async function closingView({
   ).lean<Parameters<typeof personLabel>[0]>();
   return {
     askedAt: new Date(closing.askedAt).toISOString(),
-    askedBy: person ? personLabel(person) : DELETED_ACCOUNT,
+    askedBy: person ? personLabel(person) : say(DELETED_ACCOUNT),
     reason: closing.reason ?? "",
     deleteFrom: new Date(closing.deleteFrom).toISOString(),
   };

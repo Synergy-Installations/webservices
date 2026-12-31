@@ -25,6 +25,7 @@ import { json } from "../../../_auth";
 import type { OrderGate } from "../../../_order";
 import { namesOf } from "../../../_stepView";
 import { failed } from "../../../_submitWrite";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 
 /** Sentences for the user stay; everything else goes to the log. */
 export function closingFailed(error: unknown): Response {
@@ -66,7 +67,7 @@ export async function answerWithClosing(gate: OrderGate): Promise<Response> {
       isClosed: !!closedSince(closing.entries),
       entries: closing.entries.map(({ by, ...entry }) => ({
         ...entry,
-        byName: names.get(by) ?? DELETED_ACCOUNT,
+        byName: names.get(by) ?? say(DELETED_ACCOUNT),
       })),
       checks,
       prices: comparison && {

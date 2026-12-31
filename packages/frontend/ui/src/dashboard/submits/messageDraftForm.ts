@@ -10,6 +10,10 @@ import {
   emailAddressesIn,
   MessageDraft,
 } from "@com.synergy/frontend-backend-dashboard/messageDraft";
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 /** The fields of „Neue Anfrage“. */
 export interface NewSubmitFormState {
@@ -109,31 +113,37 @@ export function fillForm(
   return { form: next, filled, missing, kept };
 }
 
-const listed = (labels: readonly string[]): string =>
+const listed = (labels: readonly string[], t: Translate): string =>
   labels.length > 1
-    ? `${labels.slice(0, -1).join(", ")} und ${labels[labels.length - 1]}`
-    : labels.join("");
+    ? `${labels
+        .slice(0, -1)
+        .map((label) => t(label))
+        .join(", ")} ${t("und")} ${t(labels[labels.length - 1])}`
+    : labels.map((label) => t(label)).join("");
 
 /** What the office should know after „Formular ausfüllen“, line by line. */
 export function filledFormNotes(
   { filled, missing, kept }: FilledForm,
-  message: string
+  message: string,
+  t: Translate = asWritten
 ): string[] {
   const notes: string[] = [];
   if (filled.length) {
-    notes.push(`Ausgefüllt: ${listed(filled)}. Bitte alles prüfen.`);
+    notes.push(t(`Ausgefüllt: ${listed(filled, t)}. Bitte alles prüfen.`));
     if (missing.length) {
-      notes.push(`Nicht gefunden: ${listed(missing)}.`);
+      notes.push(t(`Nicht gefunden: ${listed(missing, t)}.`));
     }
   } else if (!kept.length) {
-    notes.push("In der Nachricht steht nichts für das Formular.");
+    notes.push(t("In der Nachricht steht nichts für das Formular."));
   }
   if (kept.length) {
-    notes.push(`Nicht geändert, weil schon ausgefüllt: ${listed(kept)}.`);
+    notes.push(t(`Nicht geändert, weil schon ausgefüllt: ${listed(kept, t)}.`));
   }
   if (emailAddressesIn(message).length > 1) {
     notes.push(
-      "In der Nachricht stehen mehrere E-Mail-Adressen. Bitte prüfen, ob die des Kunden eingetragen ist."
+      t(
+        "In der Nachricht stehen mehrere E-Mail-Adressen. Bitte prüfen, ob die des Kunden eingetragen ist."
+      )
     );
   }
   return notes;

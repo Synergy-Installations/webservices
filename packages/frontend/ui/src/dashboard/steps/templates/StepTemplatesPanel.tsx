@@ -25,6 +25,7 @@ import {
   taskCountText,
   templateErrorText,
 } from "./templateDisplay";
+import { useT } from "../../shared/language/useT";
 
 export interface StepTemplatesPanelProps {
   submitId: string;
@@ -46,6 +47,7 @@ export const StepTemplatesPanel = ({
   submit,
   stepTitles,
 }: StepTemplatesPanelProps) => {
+  const t = useT();
   const [applyTemplate, { isLoading }] = useApplyStepTemplatesMutation();
   // null: the proposal; else what the user ticked.
   const [picked, setPicked] = useState<string[] | null>(null);
@@ -133,12 +135,12 @@ export const StepTemplatesPanel = ({
           className="h-5 w-5 shrink-0 text-gray-500"
         />
         <h3 id="step-template-title" className="text-base font-bold">
-          Vorlage für diese Anfrage
+          {t("Vorlage für diese Anfrage")}
         </h3>
       </div>
       {templates.length > 1 && (
         <label className="mt-2 block text-sm font-medium text-gray-900 sm:max-w-sm">
-          <span className="mb-1 block">Welche Vorlage?</span>
+          <span className="mb-1 block">{t("Welche Vorlage?")}</span>
           <select
             value={template?.key ?? ""}
             onChange={(event) => {
@@ -157,9 +159,11 @@ export const StepTemplatesPanel = ({
         </label>
       )}
       <p className="mt-1 text-sm text-gray-600">
-        {hasSteps
-          ? "Haken Sie an, was noch fehlt. Schritte, die schon da sind, entstehen nicht doppelt."
-          : "Angehakt ist, was diese Anfrage braucht. Nehmen Sie weg, was nicht nötig ist, oder haken Sie mehr an."}
+        {t(
+          hasSteps
+            ? "Haken Sie an, was noch fehlt. Schritte, die schon da sind, entstehen nicht doppelt."
+            : "Angehakt ist, was diese Anfrage braucht. Nehmen Sie weg, was nicht nötig ist, oder haken Sie mehr an."
+        )}
       </p>
       <ul className="mt-1 text-xs text-gray-500">
         {scopeLines(scope).map((line) => (
@@ -176,12 +180,12 @@ export const StepTemplatesPanel = ({
               : "bg-green-50 text-green-800"
           }`}
         >
-          {notice.text}
+          {t(notice.text)}
         </p>
       )}
 
       <fieldset className="mt-3">
-        <legend className="sr-only">Schritte der Vorlage</legend>
+        <legend className="sr-only">{t("Schritte der Vorlage")}</legend>
         <ol className="flex flex-col gap-1">
           {rows.map((row) => {
             const id = `template-step-${row.key}`;
@@ -235,7 +239,10 @@ export const StepTemplatesPanel = ({
                       >
                         {row.title}
                         {row.exists && (
-                          <span className="font-normal"> · schon da</span>
+                          <span className="font-normal">
+                            {" "}
+                            {t("· schon da")}
+                          </span>
                         )}
                       </span>
                       {!row.exists && !row.proposed && row.hint && (
@@ -253,8 +260,11 @@ export const StepTemplatesPanel = ({
                       onClick={() => setOpenKey(isOpen ? null : row.key)}
                       className={`inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-lg px-2 text-xs text-gray-600 hover:text-gray-900 ${focusRing}`}
                     >
-                      {taskCountText(row.tasks.length)}
-                      <span className="sr-only"> von „{row.title}“</span>
+                      {t(taskCountText(row.tasks.length))}
+                      <span className="sr-only">
+                        {" "}
+                        {t(`von „${row.title}“`)}
+                      </span>
                       <ChevronDown
                         aria-hidden="true"
                         className={`h-4 w-4 transition-transform ${
@@ -294,7 +304,7 @@ export const StepTemplatesPanel = ({
         {isLoading && (
           <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
         )}
-        {createLabel(selected.length, hasSteps)}
+        {t(createLabel(selected.length, hasSteps))}
       </button>
     </section>
   );

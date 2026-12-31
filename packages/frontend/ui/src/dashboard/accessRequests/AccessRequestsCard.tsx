@@ -10,6 +10,8 @@ import {
   useGetAccessRequestsQuery,
 } from "@com.synergy/frontend-backend-dashboard/accessRequestApi";
 import { requestErrorText, timeAgo } from "./accessRequestDisplay";
+import { inParts } from "../shared/language/inParts";
+import { useT } from "../shared/language/useT";
 
 type Notice = { tone: "success" | "error"; text: string };
 
@@ -24,6 +26,7 @@ export const AccessRequestsCard = ({
 }: {
   className?: string;
 }) => {
+  const t = useT();
   const { data } = useGetAccessRequestsQuery();
   const [decide] = useDecideAccessRequestMutation();
   const [busy, setBusy] = useState<string | null>(null);
@@ -67,10 +70,10 @@ export const AccessRequestsCard = ({
             id="access-requests-title"
             className="text-base font-semibold text-gray-900"
           >
-            Anträge auf Zugriff
+            {t("Anträge auf Zugriff")}
           </h2>
           <p className="text-xs text-gray-600">
-            Bestätigt, darf die Person im Projekt lesen und schreiben.
+            {t("Bestätigt, darf die Person im Projekt lesen und schreiben.")}
           </p>
         </div>
         {requests.length > 0 && (
@@ -89,7 +92,7 @@ export const AccessRequestsCard = ({
               : "bg-red-50 text-red-700"
           }`}
         >
-          {notice.text}
+          {t(notice.text)}
         </p>
       )}
 
@@ -102,24 +105,29 @@ export const AccessRequestsCard = ({
             >
               <div className="min-w-0 text-sm">
                 <p className="text-gray-900">
-                  <span className="font-semibold">
-                    {request.requester.name || request.requester.emailAddress}
-                  </span>{" "}
-                  möchte im Projekt{" "}
-                  <Link
-                    href={`/dashboard/submits/${request.submitId}/steps`}
-                    className="font-medium text-cyan-700 hover:underline"
-                  >
-                    {request.projectName}
-                  </Link>{" "}
-                  mitarbeiten.
+                  {inParts(
+                    t(
+                      `<1>${request.requester.name || request.requester.emailAddress}</1> möchte im Projekt <2>${request.projectName}</2> mitarbeiten.`
+                    ),
+                    (name) => (
+                      <span className="font-semibold">{name}</span>
+                    ),
+                    (project) => (
+                      <Link
+                        href={`/dashboard/submits/${request.submitId}/steps`}
+                        className="font-medium text-cyan-700 hover:underline"
+                      >
+                        {project}
+                      </Link>
+                    )
+                  )}
                 </p>
                 <p className="mt-0.5 text-xs text-gray-500">
                   {request.requester.name && (
                     <>{request.requester.emailAddress} · </>
                   )}
                   {request.company && <>{request.company.name} · </>}
-                  {timeAgo(request.requestedAt, now)}
+                  {t(timeAgo(request.requestedAt, now))}
                 </p>
                 {request.message && (
                   <p className="mt-2 whitespace-pre-line border-l-2 border-amber-200 pl-2 text-gray-700">
@@ -135,7 +143,10 @@ export const AccessRequestsCard = ({
                   className="inline-flex items-center gap-1 rounded-lg bg-cyan-700 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
-                  {busy === `${request._id}:approve` ? "…" : "Bestätigen"}
+                  {t(
+                    busy === `${request._id}:approve` ? "…" : "Bestätigen",
+                    "Antrag"
+                  )}
                 </button>
                 <button
                   type="button"
@@ -144,7 +155,7 @@ export const AccessRequestsCard = ({
                   className="inline-flex items-center gap-1 rounded-lg border border-synergy-light-grey bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
-                  {busy === `${request._id}:reject` ? "…" : "Ablehnen"}
+                  {t(busy === `${request._id}:reject` ? "…" : "Ablehnen")}
                 </button>
               </div>
             </li>

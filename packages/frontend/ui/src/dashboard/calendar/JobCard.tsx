@@ -33,6 +33,7 @@ import { EquipmentPicker, takenOf, useEquipmentFor } from "./EquipmentPicker";
 import { MAILS_FAILED } from "./InformCustomer";
 import { PanelRow, SidePanel } from "./SidePanel";
 import { TeamAnswer } from "./TeamAnswer";
+import { useT } from "../shared/language/useT";
 
 type TeamLike = { _id: unknown; name: string; color?: string };
 type EquipmentLike = { _id: unknown; name: string; color: string };
@@ -47,25 +48,26 @@ export const BookingBadges = ({
   teamId: string;
   isOffice: boolean;
 }) => {
+  const t = useT();
   const reserved = reservedLabel(booking);
   const response = responseOf(booking.teamResponses, teamId);
   if (!reserved && !response) return null;
   return (
     <div className="flex flex-wrap gap-2">
-      {reserved && <StatusBadge tone="warning">{reserved}</StatusBadge>}
+      {reserved && <StatusBadge tone="warning">{t(reserved)}</StatusBadge>}
       {response?.status === "pending" && (
         <StatusBadge tone="info">
-          {isOffice ? "Team hat noch nicht geantwortet" : "Bitte bestätigen"}
+          {t(isOffice ? "Team hat noch nicht geantwortet" : "Bitte bestätigen")}
         </StatusBadge>
       )}
       {response?.status === "accepted" && (
         <StatusBadge tone="success">
-          {isOffice ? "Team hat zugesagt" : "Zugesagt"}
+          {t(isOffice ? "Team hat zugesagt" : "Zugesagt")}
         </StatusBadge>
       )}
       {response?.status === "declined" && (
         <StatusBadge tone="warning">
-          {isOffice ? "Team hat abgelehnt" : "Abgelehnt"}
+          {t(isOffice ? "Team hat abgelehnt" : "Abgelehnt")}
         </StatusBadge>
       )}
     </div>
@@ -74,6 +76,7 @@ export const BookingBadges = ({
 
 /** Address, telephone and documents, large enough to tap on a phone. */
 export const ContactLinks = ({ booking }: { booking: CalendarBooking }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   const line = `flex min-h-[44px] items-center gap-2 text-sm ${linkClasses}`;
   return (
@@ -101,7 +104,7 @@ export const ContactLinks = ({ booking }: { booking: CalendarBooking }) => {
           className={line}
         >
           <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
-          Unterlagen
+          {t("Unterlagen")}
         </Link>
       )}
     </>
@@ -129,6 +132,7 @@ export const JobCard = ({
   onChange: () => void;
   onClose: () => void;
 }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   const id = String(booking._id);
   const isReserved = booking.status === "reserved";
@@ -139,7 +143,11 @@ export const JobCard = ({
   const effort = booking.effort;
 
   return (
-    <SidePanel title={booking.customerName || "Termin"} onClose={onClose} wide>
+    <SidePanel
+      title={booking.customerName || t("Termin")}
+      onClose={onClose}
+      wide
+    >
       <div className="flex flex-col gap-4">
         <BookingBadges booking={booking} teamId={teamId} isOffice={isOffice} />
 
@@ -149,8 +157,9 @@ export const JobCard = ({
         {isOffice && isReserved && (
           <div className="text-sm text-gray-700">
             <p className="mb-2">
-              Hat der Kunde beauftragt? Sonst werden die Tage danach von selbst
-              frei.
+              {t(
+                "Hat der Kunde beauftragt? Sonst werden die Tage danach von selbst frei."
+              )}
             </p>
             <ConfirmReservation bookingId={id} />
           </div>
@@ -165,37 +174,42 @@ export const JobCard = ({
         )}
 
         <div>
-          <PanelRow label="Zeitraum">
+          <PanelRow label={t("Zeitraum")}>
             {formatDateKey(booking.startDate)} –{" "}
             {formatDateKey(booking.endDate)}
           </PanelRow>
-          <PanelRow label="Dauer">
-            {workingDaysLabel(booking.workingDays?.length ?? 0)}
+          <PanelRow label={t("Dauer")}>
+            {t(workingDaysLabel(booking.workingDays?.length ?? 0))}
           </PanelRow>
           {isOffice &&
             effort &&
             (effort.fixedDays || effort.parts.length > 0) && (
-              <PanelRow label="Aufwand">
+              <PanelRow label={t("Aufwand")}>
                 {effort.fixedDays
-                  ? "Vom Büro festgelegt"
+                  ? t("Vom Büro festgelegt")
                   : effort.parts
-                      .map((part) => `${part.label} + ${formatDays(part.days)}`)
+                      .map(
+                        (part) =>
+                          `${t(part.label)} + ${t(formatDays(part.days))}`
+                      )
                       .join(", ")}
               </PanelRow>
             )}
-          <PanelRow label="Leistung">{powerLabel(booking.kWp)}</PanelRow>
+          <PanelRow label={t("Leistung")}>
+            {t(powerLabel(booking.kWp))}
+          </PanelRow>
           {booking.components?.length > 0 && (
-            <PanelRow label="Komponenten">
+            <PanelRow label={t("Komponenten")}>
               {booking.components.join(", ")}
             </PanelRow>
           )}
           {ownEquipment.length > 0 && (
-            <PanelRow label="Geräte">
+            <PanelRow label={t("Geräte")}>
               {ownEquipment.map((entry) => entry.name).join(", ")}
             </PanelRow>
           )}
           {booking.email && (
-            <PanelRow label="E-Mail">
+            <PanelRow label={t("E-Mail")}>
               <a href={`mailto:${booking.email}`} className={linkClasses}>
                 {booking.email}
               </a>
@@ -214,9 +228,9 @@ export const JobCard = ({
             />
           </div>
         ) : (
-          <PanelRow label="Team">
+          <PanelRow label={t("Team")}>
             {teams.find((team) => String(team._id) === teamId)?.name ??
-              "Montageteam"}
+              t("Montageteam")}
           </PanelRow>
         )}
 
@@ -227,7 +241,7 @@ export const JobCard = ({
               onClick={onChange}
               className={buttonClasses("secondary")}
             >
-              Verschieben oder ändern
+              {t("Verschieben oder ändern")}
             </button>
             <CancelBooking
               bookingId={id}
@@ -248,7 +262,7 @@ export const JobCard = ({
         {isOffice && (
           <details className="border-t border-gray-100 pt-1">
             <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-gray-900">
-              Mehr
+              {t("Mehr")}
             </summary>
             <div className="flex flex-col gap-4 pb-4">
               <ExchangeTeam
@@ -266,7 +280,7 @@ export const JobCard = ({
               {isOn("teamConfirmation") && response?.status !== "accepted" && (
                 <div>
                   <p className="mb-2 text-sm text-gray-700">
-                    Das Team hat am Telefon geantwortet?
+                    {t("Das Team hat am Telefon geantwortet?")}
                   </p>
                   <TeamAnswer bookingId={id} teamId={teamId} />
                 </div>
@@ -291,6 +305,7 @@ const Declined = ({
   reason: string;
   onDone: () => void;
 }) => {
+  const t = useT();
   const { data, isLoading, isError } = useGetSubstitutesQuery(
     { id: bookingId, teamId },
     { refetchOnMountOrArgChange: true }
@@ -298,24 +313,28 @@ const Declined = ({
   const teams = data?.data ?? [];
   return (
     <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-      {reason && <p className="mb-2">Grund: {reason}</p>}
+      {reason && <p className="mb-2">{t(`Grund: ${reason}`)}</p>}
       {isLoading ? (
-        <p role="status">Freie Teams werden gesucht…</p>
+        <p role="status">{t("Freie Teams werden gesucht…")}</p>
       ) : isError ? (
-        <p>Freie Teams konnten nicht geladen werden.</p>
+        <p>{t("Freie Teams konnten nicht geladen werden.")}</p>
       ) : teams.length ? (
         <ExchangeTeam
           bookingId={bookingId}
           teamId={teamId}
-          label="An diesen Tagen frei"
+          label={t("An diesen Tagen frei")}
           options={teams.map(({ _id, name, lacks }) => ({
             _id,
-            label: lacks.length ? `${name} (ohne ${lacks.join(", ")})` : name,
+            label: lacks.length
+              ? t(`${name} (ohne ${lacks.join(", ")})`)
+              : name,
           }))}
           onDone={onDone}
         />
       ) : (
-        <p>An diesen Tagen ist kein anderes Team frei. Bitte verschieben.</p>
+        <p>
+          {t("An diesen Tagen ist kein anderes Team frei. Bitte verschieben.")}
+        </p>
       )}
     </div>
   );
@@ -334,6 +353,7 @@ const ExchangeTeam = ({
   label?: string;
   onDone: () => void;
 }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   const [exchange, { isLoading }] = useReassignBookingMutation();
   const [toTeamId, setToTeamId] = useState("");
@@ -349,10 +369,10 @@ const ExchangeTeam = ({
           onChange={(event) => setToTeamId(event.target.value)}
           className={inputClasses}
         >
-          <option value="">Bitte wählen</option>
+          <option value="">{t("Bitte wählen")}</option>
           {options.map((option) => (
             <option key={option._id} value={option._id}>
-              {option.label}
+              {t(option.label)}
             </option>
           ))}
         </select>
@@ -360,7 +380,7 @@ const ExchangeTeam = ({
       {toTeamId && (
         <div className="mt-2">
           {isOn("bookingMails") && (
-            <p className="mb-2">Beide Teams bekommen eine E-Mail.</p>
+            <p className="mb-2">{t("Beide Teams bekommen eine E-Mail.")}</p>
           )}
           <button
             type="button"
@@ -386,13 +406,13 @@ const ExchangeTeam = ({
             }}
             className={buttonClasses("secondary")}
           >
-            {isLoading ? "Einen Moment…" : "Team tauschen"}
+            {t(isLoading ? "Einen Moment…" : "Team tauschen")}
           </button>
         </div>
       )}
       {problem && (
         <p role="alert" className="mt-2 text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
     </div>
@@ -400,6 +420,7 @@ const ExchangeTeam = ({
 };
 
 const EditEquipment = ({ booking }: { booking: CalendarBooking }) => {
+  const t = useT();
   const [save, { isLoading: isSaving }] = useSetBookingEquipmentMutation();
   const stored = (booking.equipmentIds ?? []).map(String);
   const [chosen, setChosen] = useState(stored);
@@ -413,7 +434,7 @@ const EditEquipment = ({ booking }: { booking: CalendarBooking }) => {
   if (isError) {
     return (
       <p className="text-sm text-gray-700">
-        Die Geräte konnten nicht geladen werden.
+        {t("Die Geräte konnten nicht geladen werden.")}
       </p>
     );
   }
@@ -447,12 +468,12 @@ const EditEquipment = ({ booking }: { booking: CalendarBooking }) => {
           }}
           className={buttonClasses("secondary", "mt-2")}
         >
-          Geräte speichern
+          {t("Geräte speichern")}
         </button>
       )}
       {message && (
         <p role="alert" className="mt-2 text-red-700">
-          {message}
+          {t(message)}
         </p>
       )}
     </div>

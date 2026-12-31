@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { focusRing } from "./classes";
+import { useT } from "../language/useT";
 
 /**
  * A window over the page. The browser keeps the focus inside and closes it
@@ -67,6 +68,7 @@ export const ModalWindow = ({
   className?: string;
   children: React.ReactNode;
 }) => {
+  const t = useT();
   const headingId = useId();
   return (
     <ModalDialog
@@ -84,7 +86,7 @@ export const ModalWindow = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Schließen"
+          aria-label={t("Schließen")}
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
         >
           <X className="h-5 w-5" aria-hidden="true" />

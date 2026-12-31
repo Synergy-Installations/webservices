@@ -19,6 +19,7 @@ import { buttonClasses } from "../shared/page/classes";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { editOf, isChanged } from "./paperEdit";
 import { PaperSectionFields } from "./PaperSectionFields";
+import { useT } from "../shared/language/useT";
 
 /** Writes the draft of a paper and releases it. */
 export const PaperEditor = ({
@@ -30,6 +31,7 @@ export const PaperEditor = ({
   paper: PaperView;
   onClose: () => void;
 }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   // The newest answer of the server; what is typed stands in `edit`.
   const [paper, setPaper] = useState(opened);
@@ -99,17 +101,17 @@ export const PaperEditor = ({
           className={buttonClasses("flush")}
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Alle Unterlagen
+          {t("Alle Unterlagen")}
         </button>
-        <h2 className="text-lg font-semibold text-gray-900">{label}</h2>
+        <h2 className="text-lg font-semibold text-gray-900">{t(label)}</h2>
         <StatusBadge tone="warning">
-          Entwurf, Fassung {paper.version}
+          {t(`Entwurf, Fassung ${paper.version}`)}
         </StatusBadge>
       </div>
       {asks === "leave" && (
         <ConfirmRow
-          question="Es gibt Änderungen, die nicht gespeichert sind."
-          yes="Speichern und schließen"
+          question={t("Es gibt Änderungen, die nicht gespeichert sind.")}
+          yes={t("Speichern und schließen")}
           isBusy={saving.isLoading}
           onNo={() => setAsks(null)}
           onYes={async () => {
@@ -122,17 +124,17 @@ export const PaperEditor = ({
             onClick={onClose}
             className={buttonClasses("quiet", "mt-1 text-red-700")}
           >
-            Ohne Speichern schließen
+            {t("Ohne Speichern schließen")}
           </button>
         </ConfirmRow>
       )}
 
       {isOn("workDocumentAiDraft") && (
-        <Card title="Entwurf mit Claude" icon={Sparkles}>
+        <Card title={t("Entwurf mit Claude")} icon={Sparkles}>
           <p className="text-sm text-gray-700">
-            Claude schreibt die leeren Texte aus dem, was im Projekt steht, und
-            fragt nach, was fehlt. Name und Adresse bekommt Claude nicht. Bitte
-            alles prüfen.
+            {t(
+              "Claude schreibt die leeren Texte aus dem, was im Projekt steht, und fragt nach, was fehlt. Name und Adresse bekommt Claude nicht. Bitte alles prüfen."
+            )}
           </p>
           <button
             type="button"
@@ -146,12 +148,14 @@ export const PaperEditor = ({
             {drafting.isLoading && (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             )}
-            {drafting.isLoading ? "Claude schreibt…" : "Texte schreiben lassen"}
+            {t(
+              drafting.isLoading ? "Claude schreibt…" : "Texte schreiben lassen"
+            )}
           </button>
         </Card>
       )}
       {edit.questions.length > 0 && (
-        <Card title="Bitte noch klären" highlight>
+        <Card title={t("Bitte noch klären")} highlight>
           <ul className="space-y-1">
             {edit.questions.map((question) => (
               <li
@@ -159,7 +163,7 @@ export const PaperEditor = ({
                 className="flex items-center justify-between gap-3"
               >
                 <span className="min-w-0 break-words text-gray-900">
-                  {question}
+                  {t(question)}
                 </span>
                 <button
                   type="button"
@@ -174,13 +178,13 @@ export const PaperEditor = ({
                   className={buttonClasses("quiet", "shrink-0")}
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
-                  Geklärt
+                  {t("Geklärt")}
                 </button>
               </li>
             ))}
           </ul>
           <p className="mt-1 text-sm text-gray-600">
-            Das steht nicht auf der Unterlage.
+            {t("Das steht nicht auf der Unterlage.")}
           </p>
         </Card>
       )}
@@ -207,8 +211,10 @@ export const PaperEditor = ({
 
       {asks === "release" && (
         <ConfirmRow
-          question="Das Montageteam sieht dann diese Fassung. Sie ändert sich nicht mehr; für Änderungen gibt es eine neue Fassung."
-          yes="Ja, freigeben"
+          question={t(
+            "Das Montageteam sieht dann diese Fassung. Sie ändert sich nicht mehr; für Änderungen gibt es eine neue Fassung."
+          )}
+          yes={t("Ja, freigeben")}
           isBusy={deciding.isLoading}
           onNo={() => setAsks(null)}
           onYes={() =>
@@ -219,17 +225,21 @@ export const PaperEditor = ({
         >
           {edit.questions.length > 0 && (
             <p className="mt-1 text-sm text-amber-900">
-              {edit.questions.length === 1
-                ? "Eine Frage ist noch nicht geklärt."
-                : `${edit.questions.length} Fragen sind noch nicht geklärt.`}
+              {t(
+                edit.questions.length === 1
+                  ? "Eine Frage ist noch nicht geklärt."
+                  : `${edit.questions.length} Fragen sind noch nicht geklärt.`
+              )}
             </p>
           )}
         </ConfirmRow>
       )}
       {asks === "delete" && (
         <ConfirmRow
-          question="Diesen Entwurf löschen? Eine freigegebene Fassung bleibt."
-          yes="Ja, löschen"
+          question={t(
+            "Diesen Entwurf löschen? Eine freigegebene Fassung bleibt."
+          )}
+          yes={t("Ja, löschen")}
           isDanger
           isBusy={removing.isLoading}
           onNo={() => setAsks(null)}
@@ -241,7 +251,7 @@ export const PaperEditor = ({
           role="alert"
           className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
         >
-          {problem}
+          {t(problem)}
         </p>
       )}
       {asks === null && (
@@ -256,7 +266,7 @@ export const PaperEditor = ({
               {saving.isLoading && (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               )}
-              {hasChanges ? "Speichern" : "Gespeichert"}
+              {t(hasChanges ? "Speichern" : "Gespeichert")}
             </button>
           ) : (
             <button
@@ -265,7 +275,7 @@ export const PaperEditor = ({
               onClick={() => setAsks("release")}
               className={buttonClasses("primary", "max-sm:w-full")}
             >
-              Freigeben
+              {t("Freigeben")}
             </button>
           )}
           {!hasChanges && (
@@ -276,7 +286,7 @@ export const PaperEditor = ({
               className={buttonClasses("secondary")}
             >
               <FileText className="h-4 w-4" aria-hidden="true" />
-              PDF ansehen
+              {t("PDF ansehen")}
             </a>
           )}
           <button
@@ -285,7 +295,7 @@ export const PaperEditor = ({
             onClick={() => setAsks("delete")}
             className={buttonClasses("quiet", "text-red-700")}
           >
-            Entwurf löschen
+            {t("Entwurf löschen")}
           </button>
         </div>
       )}

@@ -12,6 +12,7 @@ import {
   withoutFileAddresses,
 } from "./readAnswers";
 import { ANSWERS_NOT_SAVED, SaveBar } from "./SaveBar";
+import { useT } from "../../shared/language/useT";
 
 const FORM_CONFIG = {
   format: {
@@ -40,6 +41,7 @@ export const AnswersForm = ({
   onClose: () => void;
   onSaved: () => void;
 }) => {
+  const t = useT();
   // The answers when the form was opened: a reload in the background must
   // not reset what was typed.
   const [stored] = useState(() => withFileAddresses(data, submitId));
@@ -67,9 +69,12 @@ export const AnswersForm = ({
         <FormErrorBoundary
           onError={() => setIsBroken(true)}
           fallback={
-            <EmptyState title="Diese Angaben lassen sich hier nicht bearbeiten">
-              Es ist nichts verloren gegangen. Mit „Abbrechen“ kommen Sie zurück
-              zu den Angaben.
+            <EmptyState
+              title={t("Diese Angaben lassen sich hier nicht bearbeiten")}
+            >
+              {t(
+                "Es ist nichts verloren gegangen. Mit „Abbrechen“ kommen Sie zurück zu den Angaben."
+              )}
             </EmptyState>
           }
         >
@@ -85,7 +90,7 @@ export const AnswersForm = ({
       </div>
 
       <SaveBar
-        problem={isError ? ANSWERS_NOT_SAVED : null}
+        problem={t(isError ? ANSWERS_NOT_SAVED : null)}
         isSaving={isLoading}
         onClose={onClose}
         onSave={isBroken ? null : save}

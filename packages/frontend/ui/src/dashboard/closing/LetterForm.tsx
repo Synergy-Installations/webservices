@@ -9,6 +9,7 @@ import { isEmail } from "@com.synergy/frontend-backend-dashboard/platform/inputs
 import { useState } from "react";
 import { CheckField, ProblemText, Question, TextField } from "../offers/fields";
 import { FIELDS_WRONG, problemOf, type Problem } from "../offers/problem";
+import { useT } from "../shared/language/useT";
 
 /** Asks once more before an invoice, a reminder or a Mahnung goes out. */
 export const LetterForm = ({
@@ -33,6 +34,7 @@ export const LetterForm = ({
   ) => Promise<{ error?: unknown }>;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [to, setTo] = useState(mailTo);
   const [isByHand, setIsByHand] = useState(false);
   const [termDay, setTermDay] = useState(suggested ?? "");
@@ -44,7 +46,7 @@ export const LetterForm = ({
     if (!isByHand && !isEmail(address)) {
       setProblem({
         message: FIELDS_WRONG,
-        fields: { to: "Bitte eine gültige E-Mail-Adresse eintragen." },
+        fields: { to: t("Bitte eine gültige E-Mail-Adresse eintragen.") },
       });
       return;
     }
@@ -59,7 +61,7 @@ export const LetterForm = ({
 
   return (
     <Question
-      confirm={isByHand ? "Vermerken" : `${name} jetzt schicken`}
+      confirm={t(isByHand ? "Vermerken" : `${name} jetzt schicken`)}
       isBusy={isBusy}
       onConfirm={run}
       onCancel={onClose}
@@ -69,21 +71,21 @@ export const LetterForm = ({
         <div className="grid gap-3 sm:grid-cols-2">
           {!isByHand && (
             <TextField
-              label="Geht an"
+              label={t("Geht an")}
               type="email"
               value={to}
               error={problem?.fields.to}
-              help={
+              help={t(
                 mailTo
                   ? undefined
                   : "Bei dieser Anfrage steht keine E-Mail-Adresse."
-              }
+              )}
               onChange={setTo}
             />
           )}
           {suggested !== undefined && (
             <TextField
-              label="Neue Frist"
+              label={t("Neue Frist")}
               type="date"
               value={termDay}
               error={problem?.fields.termDay}
@@ -92,11 +94,13 @@ export const LetterForm = ({
           )}
         </div>
         <CheckField
-          label="Schon selbst geschickt, z. B. mit der Post: hier nur vermerken"
+          label={t(
+            "Schon selbst geschickt, z. B. mit der Post: hier nur vermerken"
+          )}
           checked={isByHand}
           onChange={setIsByHand}
         />
-        <ProblemText>{problem?.message}</ProblemText>
+        <ProblemText>{t(problem?.message)}</ProblemText>
       </div>
     </Question>
   );

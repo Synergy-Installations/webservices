@@ -20,6 +20,7 @@ import { buttonClasses, focusRing } from "../shared/page/classes";
 import { ModalDialog } from "../shared/page/ModalDialog";
 import { useViewer } from "../shared/viewer";
 import { findPages } from "./searchPages";
+import { useT } from "../shared/language/useT";
 
 const WAIT_MS = 250;
 /** While projects are put into the index for the first time. */
@@ -39,6 +40,7 @@ const KINDS = Object.keys(SEARCH_KINDS) as SearchKind[];
 
 /** One field over everything the person may see. */
 export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
+  const t = useT();
   const [text, setText] = useState("");
   /** „Alle anzeigen“ of one kind. */
   const [kind, setKind] = useState<SearchKind | null>(null);
@@ -63,7 +65,7 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
   useEffect(() => setIsBuilding(pending > 0), [pending]);
 
   const pages = useMemo(
-    () => (isLongEnough ? findPages(query, viewer, isOn) : []),
+    () => (isLongEnough ? findPages(query, viewer, isOn, t) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- both are new objects each time
     [query, isLongEnough]
   );
@@ -109,7 +111,7 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
 
   return (
     <ModalDialog
-      aria-label="Suche"
+      aria-label={t("Suche")}
       onClose={onClose}
       closesOutside
       className="m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 shadow-xl backdrop:bg-black/40 sm:mx-auto sm:mt-[10vh] sm:h-auto sm:max-h-[75vh] sm:max-w-2xl sm:rounded-xl"
@@ -123,7 +125,7 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
           <input
             type="search"
             role="combobox"
-            aria-label="Wonach suchen Sie?"
+            aria-label={t("Wonach suchen Sie?")}
             aria-expanded={hits.length > 0}
             aria-controls={`${id}-list`}
             aria-autocomplete="list"
@@ -131,7 +133,7 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
             autoFocus
             autoComplete="off"
             maxLength={SEARCH_LIMITS.queryLength}
-            placeholder="Name, Ort, Nummer, Nachricht …"
+            placeholder={t("Name, Ort, Nummer, Nachricht …")}
             value={text}
             onChange={(event) => {
               setText(event.target.value);
@@ -143,7 +145,7 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Suche schließen"
+            aria-label={t("Suche schließen")}
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -157,37 +159,40 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
               onClick={() => setKind(null)}
               className={buttonClasses("quiet", "mb-1")}
             >
-              Wieder alles zeigen
+              {t("Wieder alles zeigen")}
             </button>
           )}
           <div role="status" className="px-2 text-sm text-gray-600">
             {!isLongEnough ? (
               <p className="py-3">
-                Mindestens zwei Zeichen. Mehrere Wörter machen es genauer.
+                {t(
+                  "Mindestens zwei Zeichen. Mehrere Wörter machen es genauer."
+                )}
               </p>
             ) : error ? (
-              <p className="py-3 text-red-700">{problemOf(error).message}</p>
+              <p className="py-3 text-red-700">{t(problemOf(error).message)}</p>
             ) : !hits.length ? (
               <p className="py-3">
-                {isWaiting ? "Wird gesucht…" : `Nichts gefunden zu „${query}“.`}
+                {t(
+                  isWaiting ? "Wird gesucht…" : `Nichts gefunden zu „${query}“.`
+                )}
               </p>
             ) : (
               answer?.isSimilar && (
                 <p className="py-2">
-                  Genau so steht es nirgends. Das klingt ähnlich:
+                  {t("Genau so steht es nirgends. Das klingt ähnlich:")}
                 </p>
               )
             )}
             {pending > 0 && isLongEnough && (
               <p className="py-2">
-                {pending === 1
-                  ? "Eine Anfrage kommt noch dazu"
-                  : `${pending} Anfragen kommen noch dazu`}
-                , einen Moment …
+                {t(
+                  `${pending === 1 ? "Eine Anfrage kommt noch dazu" : `${pending} Anfragen kommen noch dazu`}, einen Moment …`
+                )}
               </p>
             )}
           </div>
-          <div role="listbox" id={`${id}-list`} aria-label="Gefunden">
+          <div role="listbox" id={`${id}-list`} aria-label={t("Gefunden")}>
             {groups.map((group) => (
               <div
                 key={group.key}
@@ -200,7 +205,7 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
                     id={`${id}-${group.key}`}
                     className="py-2 text-sm font-semibold text-gray-600"
                   >
-                    {SEARCH_KINDS[group.key]}
+                    {t(SEARCH_KINDS[group.key])}
                   </h3>
                   {group.hasMore && (
                     <button
@@ -208,10 +213,10 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
                       onClick={() => setKind(group.key)}
                       className={buttonClasses("quiet")}
                     >
-                      Mehr
+                      {t("Mehr")}
                       <span className="sr-only">
                         {" "}
-                        aus {SEARCH_KINDS[group.key]}
+                        {t(`aus ${SEARCH_KINDS[group.key]}`)}
                       </span>
                     </button>
                   )}

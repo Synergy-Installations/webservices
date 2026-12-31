@@ -23,6 +23,7 @@ import { PhotoStrip } from "../orders/PhotoStrip";
 import { DetailList } from "../shared/page/DetailList";
 import { LoadState } from "./LoadState";
 import { SignaturePad } from "./SignaturePad";
+import { useT } from "../shared/language/useT";
 
 type Drawn = Partial<Record<SignatureSide, Stroke[]>>;
 type Names = Partial<Record<SignatureSide, string>>;
@@ -44,6 +45,7 @@ export const SignPanel = ({
   onDone: (result: SignaturesView) => void;
   onClose: () => void;
 }) => {
+  const t = useT();
   const about = { submitId, kind, itemId };
   const { data, isFetching, error, refetch } = useGetSigningQuery(about, {
     refetchOnMountOrArgChange: true,
@@ -57,8 +59,8 @@ export const SignPanel = ({
   if (error && !data) {
     return (
       <div className="space-y-3">
-        <ProblemText>{problemOf(error).message}</ProblemText>
-        <ActionButton onClick={onClose}>Zurück</ActionButton>
+        <ProblemText>{t(problemOf(error).message)}</ProblemText>
+        <ActionButton onClick={onClose}>{t("Zurück")}</ActionButton>
       </div>
     );
   }
@@ -97,7 +99,7 @@ export const SignPanel = ({
 
   return (
     <div className="space-y-5">
-      <section aria-label="Das wird unterschrieben" className="space-y-4">
+      <section aria-label={t("Das wird unterschrieben")} className="space-y-4">
         <h3 className="text-lg font-semibold text-gray-900">
           {view.content.title}
         </h3>
@@ -127,12 +129,12 @@ export const SignPanel = ({
           </div>
         ))}
       </section>
-      <section aria-label="Unterschriften" className="space-y-5">
+      <section aria-label={t("Unterschriften")} className="space-y-5">
         <p className="whitespace-pre-line border-t border-gray-200 pt-4 font-medium text-gray-900">
           {view.content.statement}
         </p>
         <TextField
-          label="Ort"
+          label={t("Ort")}
           value={shownPlace}
           maxLength={SIGNATURE_LIMITS.place}
           error={problem?.fields.place}
@@ -142,20 +144,20 @@ export const SignPanel = ({
           {view.sides.map((side) => (
             <div key={side} className="space-y-2">
               <TextField
-                label={
+                label={t(
                   view.sides.length > 1
                     ? `Name (${SIGNATURE_SIDES[side]})`
                     : "Ihr Name"
-                }
+                )}
                 value={nameOf(side)}
                 maxLength={SIGNATURE_LIMITS.name}
-                error={problem?.fields[side]}
+                error={t(problem?.fields[side])}
                 onChange={(name) =>
                   setNames((before) => ({ ...before, [side]: name }))
                 }
               />
               <SignaturePad
-                label={`Unterschrift ${SIGNATURE_SIDES[side]}`}
+                label={t(`Unterschrift ${SIGNATURE_SIDES[side]}`)}
                 strokes={drawn[side] ?? []}
                 disabled={signing.isLoading}
                 hasError={!!problem?.fields[side]}
@@ -167,9 +169,9 @@ export const SignPanel = ({
           ))}
         </div>
         <p className="text-sm text-gray-600">
-          {SIGNATURE_HINT} Danach lässt sich nichts mehr ändern.
+          {t(`${SIGNATURE_HINT} Danach lässt sich nichts mehr ändern.`)}
         </p>
-        <ProblemText>{problem?.message}</ProblemText>
+        <ProblemText>{t(problem?.message)}</ProblemText>
         <div className="flex flex-col gap-2 sm:flex-row">
           <ActionButton
             variant="primary"
@@ -178,10 +180,10 @@ export const SignPanel = ({
             disabled={!isComplete}
             onClick={save}
           >
-            Verbindlich unterschreiben
+            {t("Verbindlich unterschreiben")}
           </ActionButton>
           <ActionButton disabled={signing.isLoading} onClick={onClose}>
-            Zurück
+            {t("Zurück")}
           </ActionButton>
         </div>
       </section>

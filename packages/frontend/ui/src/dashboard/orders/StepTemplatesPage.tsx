@@ -16,6 +16,7 @@ import { StatusBadge } from "../shared/page/StatusBadge";
 import { answerText } from "./answerText";
 import { ConfirmRow } from "./ConfirmRow";
 import { TemplateEditor } from "./TemplateEditor";
+import { useT } from "../shared/language/useT";
 
 /** What the question asks: back to the start, or gone. */
 type Question = { key: string; kind: "reset" | "standard" };
@@ -37,6 +38,7 @@ const TemplateCard = ({
   onAsk: (question: Question | null) => void;
   onConfirm: () => void;
 }) => {
+  const t = useT();
   const isOwn = template.origin === "own";
   const count = template.steps.length;
   return (
@@ -46,12 +48,17 @@ const TemplateCard = ({
           {template.name}
         </h2>
         {template.isStandard && (
-          <StatusBadge tone="info">Für neue Anfragen</StatusBadge>
+          <StatusBadge tone="info">{t("Für neue Anfragen")}</StatusBadge>
         )}
-        {template.origin === "changed" && <StatusBadge>Geändert</StatusBadge>}
+        {template.origin === "changed" && (
+          <StatusBadge>{t("Geändert")}</StatusBadge>
+        )}
       </div>
       <p className="mt-1 text-sm text-gray-600">
-        {[count === 1 ? "1 Schritt" : `${count} Schritte`, template.description]
+        {[
+          t(count === 1 ? "1 Schritt" : `${count} Schritte`),
+          template.description,
+        ]
           .filter(Boolean)
           .join(" · ")}
       </p>
@@ -64,18 +71,23 @@ const TemplateCard = ({
             onYes={onConfirm}
             {...(question.kind === "standard"
               ? {
-                  question: `Neue Anfragen bekommen dann „${template.name}“. Bestehende bleiben, wie sie sind.`,
-                  yes: "Ja, verwenden",
+                  question: t(
+                    `Neue Anfragen bekommen dann „${template.name}“. Bestehende bleiben, wie sie sind.`
+                  ),
+                  yes: t("Ja, verwenden"),
                 }
               : isOwn
                 ? {
-                    question: `„${template.name}“ löschen? Schritte in bestehenden Anfragen bleiben.`,
-                    yes: "Ja, löschen",
+                    question: t(
+                      `„${template.name}“ löschen? Schritte in bestehenden Anfragen bleiben.`
+                    ),
+                    yes: t("Ja, löschen"),
                   }
                 : {
-                    question:
-                      "Alle Ihre Änderungen an dieser Vorlage gehen verloren. Schritte in bestehenden Anfragen bleiben.",
-                    yes: "Ja, zurücksetzen",
+                    question: t(
+                      "Alle Ihre Änderungen an dieser Vorlage gehen verloren. Schritte in bestehenden Anfragen bleiben."
+                    ),
+                    yes: t("Ja, zurücksetzen"),
                   })}
           />
         </div>
@@ -86,7 +98,7 @@ const TemplateCard = ({
             onClick={onEdit}
             className={buttonClasses("secondary")}
           >
-            Ändern
+            {t("Ändern")}
           </button>
           <button
             type="button"
@@ -94,7 +106,7 @@ const TemplateCard = ({
             onClick={onCopy}
             className={buttonClasses("quiet")}
           >
-            Kopie anlegen
+            {t("Kopie anlegen")}
           </button>
           {!template.isStandard && (
             <button
@@ -102,7 +114,7 @@ const TemplateCard = ({
               onClick={() => onAsk({ key: template.key, kind: "standard" })}
               className={buttonClasses("quiet")}
             >
-              Für neue Anfragen verwenden
+              {t("Für neue Anfragen verwenden")}
             </button>
           )}
           {template.origin !== "code" && (
@@ -111,7 +123,7 @@ const TemplateCard = ({
               onClick={() => onAsk({ key: template.key, kind: "reset" })}
               className={buttonClasses("quiet", "text-red-700")}
             >
-              {isOwn ? "Löschen" : "Auf Standard zurücksetzen"}
+              {t(isOwn ? "Löschen" : "Auf Standard zurücksetzen")}
             </button>
           )}
         </div>
@@ -121,6 +133,7 @@ const TemplateCard = ({
 };
 
 const Templates = () => {
+  const t = useT();
   const { data, isLoading, error, refetch } = useGetStepTemplatesQuery(
     undefined,
     { refetchOnMountOrArgChange: true }
@@ -146,21 +159,21 @@ const Templates = () => {
   if (isLoading) {
     return (
       <p role="status" className="text-sm text-gray-600">
-        Wird geladen…
+        {t("Wird geladen…")}
       </p>
     );
   }
   if (!data || error) {
     return (
       <EmptyState
-        title="Die Vorlagen konnten nicht geladen werden."
+        title={t("Die Vorlagen konnten nicht geladen werden.")}
         action={
           <button
             type="button"
             onClick={() => refetch()}
             className={buttonClasses("secondary")}
           >
-            Noch einmal versuchen
+            {t("Noch einmal versuchen")}
           </button>
         }
       />
@@ -171,7 +184,7 @@ const Templates = () => {
     <>
       {problem && (
         <p role="alert" className="mb-3 text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
       <ul className="space-y-3">
@@ -209,18 +222,23 @@ const Templates = () => {
 };
 
 /** /dashboard/vorlagen: the steps new Anfragen get. For admins. */
-export const StepTemplatesPage = () => (
-  <PageShell
-    title="Vorlagen für Schritte"
-    intro="Änderungen gelten für neue Anfragen und für „Mit Vorlage vergleichen“. Schritte in bestehenden Anfragen ändern sich nicht."
-  >
-    <FeatureGate
-      feature="stepTemplateEditor"
-      allowed={({ isAdmin }) => isAdmin}
+export const StepTemplatesPage = () => {
+  const t = useT();
+  return (
+    <PageShell
+      title={t("Vorlagen für Schritte")}
+      intro={t(
+        "Änderungen gelten für neue Anfragen und für „Mit Vorlage vergleichen“. Schritte in bestehenden Anfragen ändern sich nicht."
+      )}
     >
-      <Templates />
-    </FeatureGate>
-  </PageShell>
-);
+      <FeatureGate
+        feature="stepTemplateEditor"
+        allowed={({ isAdmin }) => isAdmin}
+      >
+        <Templates />
+      </FeatureGate>
+    </PageShell>
+  );
+};
 
 export default StepTemplatesPage;

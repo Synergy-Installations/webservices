@@ -7,6 +7,7 @@ import {
   EventProps,
   Views,
   View,
+  type Formats,
 } from "react-big-calendar";
 import {
   format,
@@ -55,6 +56,7 @@ import {
 import { formatDateKey } from "../../shared/montage/MontageSlotCalendar";
 
 import "react-big-calendar/lib/css/react-big-calendar.css";
+import { useLanguage, useT } from "../shared/language/useT";
 
 const localizer = dateFnsLocalizer({
   format,
@@ -63,6 +65,13 @@ const localizer = dateFnsLocalizer({
   getDay,
   locales: { de },
 });
+
+/** The hours look the same in both languages. */
+const CLOCK: Formats = {
+  timeGutterFormat: "HH:mm",
+  eventTimeRangeFormat: ({ start, end }, culture, local) =>
+    `${local!.format(start, "HH:mm", culture)} – ${local!.format(end, "HH:mm", culture)}`,
+};
 
 const toKey = (d: Date) => format(d, "yyyy-MM-dd");
 /** "YYYY-MM-DD" + hour → local Date (installs are shown as an 08–16 block). */
@@ -94,24 +103,28 @@ const startsAsList = () =>
 export interface MontagekalenderProps {}
 
 export const Montagekalender = (props: MontagekalenderProps) => {
-  usePageTitle("Montagekalender");
+  const t = useT();
+  usePageTitle(t("Montagekalender"));
   const access = useAccess();
   if (access.isLoading) {
-    return <p className="mt-16 p-4 text-sm text-gray-600">Wird geladen…</p>;
+    return (
+      <p className="mt-16 p-4 text-sm text-gray-600">{t("Wird geladen…")}</p>
+    );
   }
   if (!access.canViewMontageCalendar) {
     return (
       <div className="mx-auto mt-16 max-w-lg p-4 text-sm text-gray-600">
         <h1 className="mb-2 text-2xl font-bold text-gray-900">
-          Montagekalender
+          {t("Montagekalender")}
         </h1>
-        Der Montagekalender ist nur für Administratoren und freigegebene
-        Montageteams sichtbar.{" "}
+        {t(
+          "Der Montagekalender ist nur für Administratoren und freigegebene Montageteams sichtbar."
+        )}{" "}
         <Link
           href="/dashboard/montageteam"
           className="text-cyan-700 hover:underline"
         >
-          Als Montageteam registrieren
+          {t("Als Montageteam registrieren")}
         </Link>
       </div>
     );
@@ -139,6 +152,8 @@ function MontagekalenderView({
   ownTeamId?: string;
   ownTeamInactive?: boolean;
 }) {
+  const t = useT();
+  const language = useLanguage();
   const [view, setView] = useState<View>(Views.MONTH);
   const [date, setDate] = useState<Date>(new Date());
   const [teamFilter, setTeamFilter] = useState<string>("all");
@@ -207,7 +222,7 @@ function MontagekalenderView({
         for (const day of b.workingDays ?? []) {
           out.push({
             id: `${b._id}-${teamId}-${day}`,
-            title: `${eventPrefix(b, String(teamId), { isOffice: isAdmin })}${b.customerName || "Kunde"} · ${powerLabel(b.kWp)}`,
+            title: `${eventPrefix(b, String(teamId), { isOffice: isAdmin }, t)}${b.customerName || t("Kunde")} · ${t(powerLabel(b.kWp))}`,
             start: keyToDate(day, 8),
             end: keyToDate(day, 16),
             resourceId: String(teamId),
@@ -223,12 +238,13 @@ function MontagekalenderView({
     for (const bl of data.blocks as any[]) {
       out.push({
         id: `block-${bl._id}`,
-        title:
+        title: t(
           bl.source === "external"
             ? "Blockiert (eigener Kalender)"
             : bl.reason
               ? `Blockiert: ${bl.reason}`
-              : "Blockiert",
+              : "Blockiert"
+        ),
         start: keyToDate(bl.dateKey, 8),
         end: keyToDate(bl.dateKey, 16),
         resourceId: String(bl.teamId),
@@ -242,7 +258,7 @@ function MontagekalenderView({
       return out.filter((e) => e.resourceId === teamFilter);
     }
     return out;
-  }, [calRes, teamById, teamFilter, isAdmin]);
+  }, [calRes, teamById, teamFilter, isAdmin, t]);
 
   // What is open follows the calendar, so a saved change shows at once.
   const job = openJob && {
@@ -269,7 +285,7 @@ function MontagekalenderView({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <h1 className="text-2xl font-bold">
-            Montagekalender
+            {t("Montagekalender")}
             {!isAdmin && ownTeamName && (
               <span className="ml-2 text-base font-normal text-gray-500">
                 · {ownTeamName}
@@ -283,10 +299,10 @@ function MontagekalenderView({
             <select
               value={teamFilter}
               onChange={(e) => setTeamFilter(e.target.value)}
-              aria-label="Team"
+              aria-label={t("Team")}
               className={`${inputClasses} !w-auto`}
             >
-              <option value="all">Alle Teams</option>
+              <option value="all">{t("Alle Teams")}</option>
               {teams.map((t: any) => (
                 <option key={t._id} value={String(t._id)}>
                   {t.name}
@@ -300,14 +316,14 @@ function MontagekalenderView({
             disabled={teams.length === 0}
             className={buttonClasses("secondary")}
           >
-            <Link2 className="h-4 w-4" /> Kalender verbinden
+            <Link2 className="h-4 w-4" /> {t("Kalender verbinden")}
           </button>
           <button
             type="button"
             onClick={() => setBlockOpen(true)}
             className={buttonClasses("secondary")}
           >
-            <Ban className="h-4 w-4" /> Blockieren
+            <Ban className="h-4 w-4" /> {t("Blockieren")}
           </button>
           {isAdmin && (
             <button
@@ -315,30 +331,30 @@ function MontagekalenderView({
               onClick={() => setPlan({})}
               className={buttonClasses("primary")}
             >
-              <CalendarPlus className="h-4 w-4" /> Termin planen
+              <CalendarPlus className="h-4 w-4" /> {t("Termin planen")}
             </button>
           )}
         </div>
       </div>
 
       {!teamsLoaded && (
-        <p className="text-xs text-gray-600">Teams werden geladen…</p>
+        <p className="text-xs text-gray-600">{t("Teams werden geladen…")}</p>
       )}
       {isAdmin && teamsLoaded && teams.length === 0 && <TeamBootstrap />}
 
       {ownTeamInactive && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-          Ihr Team ist noch nicht für Kundenbuchungen freigeschaltet. Tragen Sie
-          bitte zuerst Ihre Abwesenheiten ein („Blockieren“ oder „Kalender
-          verbinden“) – das Büro schaltet Sie danach frei.
+          {t(
+            "Ihr Team ist noch nicht für Kundenbuchungen freigeschaltet. Tragen Sie bitte zuerst Ihre Abwesenheiten ein („Blockieren“ oder „Kalender verbinden“) – das Büro schaltet Sie danach frei."
+          )}
         </p>
       )}
 
-      <div role="group" aria-label="Ansicht" className="flex gap-2">
+      <div role="group" aria-label={t("Ansicht")} className="flex gap-2">
         {(
           [
-            ["Liste", true],
-            ["Kalender", false],
+            [t("Liste"), true],
+            [t("Kalender"), false],
           ] as const
         ).map(([label, isList]) => (
           <button
@@ -351,20 +367,20 @@ function MontagekalenderView({
               showsList === isList ? "!border-cyan-700 !bg-cyan-50" : ""
             )}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
 
       {calendar.isError && (
         <p role="alert" className="text-sm text-red-700">
-          Die Termine konnten nicht geladen werden.{" "}
+          {t("Die Termine konnten nicht geladen werden.")}{" "}
           <button
             type="button"
             onClick={() => calendar.refetch()}
             className={linkClasses}
           >
-            Noch einmal versuchen
+            {t("Noch einmal versuchen")}
           </button>
         </p>
       )}
@@ -388,7 +404,7 @@ function MontagekalenderView({
         ) : (
           !calendar.isError && (
             <p role="status" className="text-sm text-gray-600">
-              Termine werden geladen…
+              {t("Termine werden geladen…")}
             </p>
           )
         ))}
@@ -402,7 +418,9 @@ function MontagekalenderView({
         >
           <Calendar<CalEvent, { resourceId: string; resourceTitle: string }>
             localizer={localizer}
-            culture="de"
+            // Without words of its own for "en" date-fns writes English.
+            culture={language}
+            formats={CLOCK}
             events={events}
             view={view}
             onView={setView}
@@ -439,13 +457,13 @@ function MontagekalenderView({
                     },
             })}
             messages={{
-              today: "Heute",
-              previous: "Zurück",
-              next: "Weiter",
-              day: "Tag",
-              week: "Woche",
-              month: "Monat",
-              noEventsInRange: "Keine Termine in diesem Zeitraum.",
+              today: t("Heute"),
+              previous: t("Zurück"),
+              next: t("Weiter"),
+              day: t("Tag"),
+              week: t("Woche"),
+              month: t("Monat"),
+              noEventsInRange: t("Keine Termine in diesem Zeitraum."),
             }}
           />
         </div>
@@ -453,7 +471,7 @@ function MontagekalenderView({
 
       {!showsList && calendar.isFetching && (
         <p role="status" className="text-xs text-gray-600">
-          Kalender wird geladen…
+          {t("Kalender wird geladen…")}
         </p>
       )}
 
@@ -478,7 +496,9 @@ function MontagekalenderView({
       {openBlock && (
         <BlockCard
           block={openBlock}
-          team={teamById.get(String(openBlock.teamId))?.name ?? "Montageteam"}
+          team={
+            teamById.get(String(openBlock.teamId))?.name ?? t("Montageteam")
+          }
           onClose={() => setOpenBlock(null)}
         />
       )}
@@ -525,16 +545,18 @@ function BlockCard({
   team: string;
   onClose: () => void;
 }) {
+  const t = useT();
   const [deleteBlock, { isLoading, isError }] = useDeleteBlockMutation();
   return (
-    <SidePanel title="Blockierung" onClose={onClose}>
-      <PanelRow label="Team">{team}</PanelRow>
-      <PanelRow label="Tag">{formatDateKey(block.dateKey)}</PanelRow>
-      {block.reason && <PanelRow label="Grund">{block.reason}</PanelRow>}
+    <SidePanel title={t("Blockierung")} onClose={onClose}>
+      <PanelRow label={t("Team")}>{team}</PanelRow>
+      <PanelRow label={t("Tag")}>{formatDateKey(block.dateKey)}</PanelRow>
+      {block.reason && <PanelRow label={t("Grund")}>{block.reason}</PanelRow>}
       {block.source === "external" ? (
         <p className="mt-3 text-sm text-gray-600">
-          Dieser Tag kommt aus dem verbundenen Kalender des Teams. Zum Freigeben
-          den Termin dort löschen – die Änderung wird automatisch übernommen.
+          {t(
+            "Dieser Tag kommt aus dem verbundenen Kalender des Teams. Zum Freigeben den Termin dort löschen – die Änderung wird automatisch übernommen."
+          )}
         </p>
       ) : (
         <button
@@ -546,12 +568,12 @@ function BlockCard({
           }}
           className={buttonClasses("danger", "mt-3 w-full")}
         >
-          Blockierung aufheben
+          {t("Blockierung aufheben")}
         </button>
       )}
       {isError && (
         <p role="alert" className="mt-2 text-sm text-red-700">
-          Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.
+          {t("Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.")}
         </p>
       )}
     </SidePanel>
@@ -560,9 +582,10 @@ function BlockCard({
 
 /* ---------- Colour legend ---------- */
 function Legend({ teams }: { teams: any[] }) {
+  const t = useT();
   return (
     <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
-      <span className="font-medium text-gray-500">Legende:</span>
+      <span className="font-medium text-gray-500">{t("Legende:")}</span>
       {teams.map((t: any) => (
         <span key={t._id} className="inline-flex items-center gap-1">
           <span
@@ -577,11 +600,11 @@ function Legend({ teams }: { teams: any[] }) {
           className="inline-block h-3 w-3 rounded-sm"
           style={{ backgroundColor: "#9CA3AF" }}
         />
-        Blockiert
+        {t("Blockiert")}
       </span>
       <span className="inline-flex items-center gap-1">
         <span className="inline-block h-3 w-3 rounded-sm border-2 border-dashed border-gray-500" />
-        Reserviert
+        {t("Reserviert")}
       </span>
     </div>
   );
@@ -589,6 +612,7 @@ function Legend({ teams }: { teams: any[] }) {
 
 /* ---------- Team bootstrap (shown when no teams exist yet) ---------- */
 function TeamBootstrap() {
+  const t = useT();
   const [name, setName] = useState("");
   const [color, setColor] = useState("#0CC0DF");
   const [addTeam, { isLoading }] = useAddTeamMutation();
@@ -596,18 +620,18 @@ function TeamBootstrap() {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-synergy-light-grey bg-gray-50 p-3">
       <p className="text-sm font-medium text-gray-700">
-        Noch keine Montageteams. Legen Sie das erste Team an:
+        {t("Noch keine Montageteams. Legen Sie das erste Team an:")}
       </p>
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        aria-label="Name des Teams"
-        placeholder="Team-Name"
+        aria-label={t("Name des Teams")}
+        placeholder={t("Team-Name")}
         className={`${inputClasses} sm:!w-auto`}
       />
       <input
         type="color"
-        aria-label="Farbe des Teams"
+        aria-label={t("Farbe des Teams")}
         value={color}
         onChange={(e) => setColor(e.target.value)}
         className="h-9 w-12 rounded border border-synergy-light-grey"
@@ -621,7 +645,7 @@ function TeamBootstrap() {
         }}
         className={buttonClasses("primary")}
       >
-        Team anlegen
+        {t("Team anlegen")}
       </button>
     </div>
   );
@@ -629,6 +653,7 @@ function TeamBootstrap() {
 
 /* ---------- Block creation modal ---------- */
 function BlockModal({ teams, onClose }: { teams: any[]; onClose: () => void }) {
+  const t = useT();
   const [teamId, setTeamId] = useState(
     teams.length === 1 ? String(teams[0]._id) : ""
   );
@@ -639,15 +664,15 @@ function BlockModal({ teams, onClose }: { teams: any[]; onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <SidePanel title="Team blockieren" onClose={onClose}>
+    <SidePanel title={t("Team blockieren")} onClose={onClose}>
       <label className="mb-3 block text-sm font-medium text-gray-900">
-        Team
+        {t("Team")}
         <select
           value={teamId}
           onChange={(e) => setTeamId(e.target.value)}
           className={`mt-1 ${inputClasses}`}
         >
-          <option value="">Team auswählen…</option>
+          <option value="">{t("Team auswählen…")}</option>
           {teams.map((t: any) => (
             <option key={t._id} value={String(t._id)}>
               {t.name}
@@ -657,7 +682,7 @@ function BlockModal({ teams, onClose }: { teams: any[]; onClose: () => void }) {
       </label>
       <div className="mb-3 flex flex-wrap gap-2">
         <label className="min-w-0 flex-1 basis-36 text-sm font-medium text-gray-900">
-          Von
+          {t("Von")}
           <input
             type="date"
             value={from}
@@ -666,7 +691,7 @@ function BlockModal({ teams, onClose }: { teams: any[]; onClose: () => void }) {
           />
         </label>
         <label className="min-w-0 flex-1 basis-36 text-sm font-medium text-gray-900">
-          Bis
+          {t("Bis")}
           <input
             type="date"
             min={from || undefined}
@@ -677,11 +702,11 @@ function BlockModal({ teams, onClose }: { teams: any[]; onClose: () => void }) {
         </label>
       </div>
       <label className="mb-3 block text-sm font-medium text-gray-900">
-        Grund (freiwillig)
+        {t("Grund (freiwillig)")}
         <input
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder="z. B. Urlaub"
+          placeholder={t("z. B. Urlaub")}
           className={`mt-1 ${inputClasses}`}
         />
       </label>
@@ -705,11 +730,11 @@ function BlockModal({ teams, onClose }: { teams: any[]; onClose: () => void }) {
         }}
         className={buttonClasses("primary", "w-full")}
       >
-        Blockieren
+        {t("Blockieren")}
       </button>
       {error && (
         <p role="alert" className="mt-2 text-sm text-red-700">
-          {error}
+          {t(error)}
         </p>
       )}
     </SidePanel>

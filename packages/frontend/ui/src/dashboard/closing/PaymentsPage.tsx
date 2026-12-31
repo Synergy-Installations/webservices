@@ -23,6 +23,7 @@ import { BankImport } from "./BankImport";
 import { PaymentBadge } from "./PaymentBadge";
 import { PaymentForm } from "./PaymentForm";
 import { JobMoneyCard } from "./JobMoneyCard";
+import { useT } from "../shared/language/useT";
 
 const VIEWS = Object.keys(PAYMENT_VIEWS) as PaymentView[];
 const EMPTY: Record<PaymentView, string> = {
@@ -34,6 +35,7 @@ const EMPTY: Record<PaymentView, string> = {
 const STEP = 50;
 
 const Row = ({ row, mayWrite }: { row: PaymentRow; mayWrite: boolean }) => {
+  const t = useT();
   const [isEntering, setIsEntering] = useState(false);
   const { balance, next } = row;
   const isOpen = balance.openCents > 0;
@@ -49,16 +51,18 @@ const Row = ({ row, mayWrite }: { row: PaymentRow; mayWrite: boolean }) => {
           </Link>
           <p className="break-words text-gray-600">{row.project}</p>
           <p className="break-words text-gray-600">
-            {isOpen && balance.dueDay
-              ? `Zu zahlen bis ${formatDay(balance.dueDay)}`
-              : `Rechnung vom ${formatDay(row.issuedOn)}`}
+            {t(
+              isOpen && balance.dueDay
+                ? `Zu zahlen bis ${formatDay(balance.dueDay)}`
+                : `Rechnung vom ${formatDay(row.issuedOn)}`
+            )}
             {row.lastLetter &&
               row.lastLetter.kind !== "invoice" &&
-              ` · ${LETTERS[row.lastLetter.kind]} verschickt`}
+              t(` · ${LETTERS[row.lastLetter.kind]} verschickt`)}
           </p>
           {balance.state === "overdue" && next?.isDue && (
             <p className="font-medium text-amber-900">
-              Vorschlag: {LETTERS[next.kind]} schicken
+              {t(`Vorschlag: ${LETTERS[next.kind]} schicken`)}
             </p>
           )}
         </div>
@@ -86,7 +90,7 @@ const Row = ({ row, mayWrite }: { row: PaymentRow; mayWrite: boolean }) => {
         mayWrite &&
         isOpen && (
           <ActionButton variant="flush" onClick={() => setIsEntering(true)}>
-            Zahlung eintragen
+            {t("Zahlung eintragen")}
             <span className="sr-only">: {row.number}</span>
           </ActionButton>
         )
@@ -96,6 +100,7 @@ const Row = ({ row, mayWrite }: { row: PaymentRow; mayWrite: boolean }) => {
 };
 
 const Payments = () => {
+  const t = useT();
   const query = useGetPaymentsQuery(undefined, {
     refetchOnMountOrArgChange: true,
     refetchOnFocus: true,
@@ -108,7 +113,7 @@ const Payments = () => {
     return (
       <QueryState
         query={query}
-        failed="Die Zahlungen konnten nicht geladen werden."
+        failed={t("Die Zahlungen konnten nicht geladen werden.")}
       />
     );
   }
@@ -123,10 +128,11 @@ const Payments = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-gray-900">
-          Offen: <strong>{openSum(of.open)}</strong>
+          {t("Offen:")} <strong>{t(openSum(of.open))}</strong>
           {of.overdue.length > 0 && (
             <>
-              , davon überfällig: <strong>{openSum(of.overdue)}</strong>
+              {t(", davon überfällig:")}{" "}
+              <strong>{t(openSum(of.overdue))}</strong>
             </>
           )}
         </p>
@@ -136,18 +142,18 @@ const Payments = () => {
             variant={of.open.length ? "primary" : "secondary"}
             onClick={() => setIsImporting(true)}
           >
-            Kontoauszug einlesen
+            {t("Kontoauszug einlesen")}
           </ActionButton>
         )}
       </div>
-      <Card title="Rechnungen">
+      <Card title={t("Rechnungen")}>
         <Choice
-          label="Welche Rechnungen?"
+          label={t("Welche Rechnungen?")}
           options={
             Object.fromEntries(
               VIEWS.map((key) => [
                 key,
-                `${PAYMENT_VIEWS[key]} (${of[key].length})`,
+                `${t(PAYMENT_VIEWS[key])} (${of[key].length})`,
               ])
             ) as Record<PaymentView, string>
           }
@@ -164,14 +170,14 @@ const Payments = () => {
             ))}
           </ul>
         ) : (
-          <p className="mt-4 text-sm text-gray-600">{EMPTY[view]}</p>
+          <p className="mt-4 text-sm text-gray-600">{t(EMPTY[view])}</p>
         )}
         {rows.length > shown && (
           <ActionButton
             className="mt-3"
             onClick={() => setShown((count) => count + STEP)}
           >
-            Mehr zeigen
+            {t("Mehr zeigen")}
           </ActionButton>
         )}
       </Card>
@@ -181,15 +187,18 @@ const Payments = () => {
 };
 
 /** „Zahlungen“: every released invoice, and what of it is still open. */
-export const PaymentsPage = () => (
-  <FeatureGate
-    feature="paymentTracking"
-    allowed={({ canSeePrices }) => canSeePrices}
-  >
-    <PageShell title="Zahlungen">
-      <Payments />
-    </PageShell>
-  </FeatureGate>
-);
+export const PaymentsPage = () => {
+  const t = useT();
+  return (
+    <FeatureGate
+      feature="paymentTracking"
+      allowed={({ canSeePrices }) => canSeePrices}
+    >
+      <PageShell title={t("Zahlungen")}>
+        <Payments />
+      </PageShell>
+    </FeatureGate>
+  );
+};
 
 export default PaymentsPage;

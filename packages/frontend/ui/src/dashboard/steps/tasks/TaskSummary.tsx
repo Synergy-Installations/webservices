@@ -7,6 +7,7 @@ import {
   taskCountLabel,
 } from "@com.synergy/frontend-backend-dashboard/orders/stepTasks";
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { useT } from "../../shared/language/useT";
 
 export interface DueText {
   text: string;
@@ -33,12 +34,13 @@ export const TaskSummary = ({
   due: DueText | null;
   small?: boolean;
 }) => {
+  const t = useT();
   if (!Array.isArray(step?.tasks)) return null;
   const count = countTasks(step.tasks);
   if (!count.total && !due && !step.assigneeName) return null;
   const texts = [
-    count.total > 0 && taskCountLabel(count),
-    step.assigneeName && `Zuständig: ${step.assigneeName}`,
+    t((count.total > 0 && taskCountLabel(count)) || null),
+    step.assigneeName && t(`Zuständig: ${step.assigneeName}`),
   ].filter(Boolean);
   return (
     <p
@@ -48,7 +50,7 @@ export const TaskSummary = ({
     >
       {due && (
         <span className={due.isOverdue ? "font-semibold text-red-700" : ""}>
-          {due.text}
+          {t(due.text)}
         </span>
       )}
       {due && texts.length > 0 && " · "}

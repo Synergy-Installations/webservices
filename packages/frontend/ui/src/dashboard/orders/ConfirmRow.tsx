@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useId } from "react";
 import { buttonClasses } from "../shared/page/classes";
 import { onEscape, useQuestionFocus } from "../shared/page/useQuestionFocus";
+import { useT } from "../shared/language/useT";
 
 /**
  * A question in the page before something that cannot be undone or leaves
@@ -27,6 +28,7 @@ export const ConfirmRow = ({
   /** Between the question and the buttons. */
   children?: React.ReactNode;
 }) => {
+  const t = useT();
   const element = useQuestionFocus<HTMLDivElement>();
   const id = useId();
   return (
@@ -60,7 +62,7 @@ export const ConfirmRow = ({
           onClick={onNo}
           className={buttonClasses("secondary")}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
       </div>
     </div>

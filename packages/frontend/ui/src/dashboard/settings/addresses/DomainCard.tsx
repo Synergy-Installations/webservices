@@ -23,6 +23,7 @@ import { Card } from "../../shared/page/Card";
 import { StatusBadge, type StatusTone } from "../../shared/page/StatusBadge";
 import { settingsProblem } from "../settingsProblem";
 import { PurposeFields } from "./PurposeFields";
+import { useT } from "../../shared/language/useT";
 
 const TONES: Record<DomainStage, StatusTone> = {
   new: "neutral",
@@ -42,6 +43,7 @@ export const DomainCard = ({
   domain: DomainView;
   mayHaveDashboard: boolean;
 }) => {
+  const t = useT();
   const [check, { isLoading: isChecking }] = useCheckCompanyDomainMutation();
   const [savePurposes, { isLoading: isSaving }] =
     useSaveDomainPurposesMutation();
@@ -64,11 +66,11 @@ export const DomainCard = ({
 
   return (
     <Card title={host}>
-      <StatusBadge tone={TONES[status.stage]}>{status.label}</StatusBadge>
-      <p className="mt-2 max-w-prose text-sm text-gray-700">{status.text}</p>
+      <StatusBadge tone={TONES[status.stage]}>{t(status.label)}</StatusBadge>
+      <p className="mt-2 max-w-prose text-sm text-gray-700">{t(status.text)}</p>
       <details open={!isActive} className="mt-4">
         <summary className="cursor-pointer text-sm font-medium text-gray-900">
-          Einträge bei Ihrem Domain-Anbieter
+          {t("Einträge bei Ihrem Domain-Anbieter")}
         </summary>
         <ol className="mt-3 flex flex-col gap-3">
           {entries.map((entry) => (
@@ -77,7 +79,9 @@ export const DomainCard = ({
         </ol>
         {domain.hasMoreToCome && (
           <p className="mt-3 max-w-prose text-sm text-gray-600">
-            Nach dem ersten „Prüfen“ kommen hier noch weitere Einträge dazu.
+            {t(
+              "Nach dem ersten „Prüfen“ kommen hier noch weitere Einträge dazu."
+            )}
           </p>
         )}
       </details>
@@ -95,11 +99,11 @@ export const DomainCard = ({
         />
       </div>
 
-      <ProblemText className="mt-3">{problem}</ProblemText>
+      <ProblemText className="mt-3">{t(problem)}</ProblemText>
       {isAsking ? (
         <div className="mt-3">
           <Question
-            confirm="Ja, entfernen"
+            confirm={t("Ja, entfernen")}
             variant="danger"
             isBusy={isRemoving}
             onConfirm={async () => {
@@ -112,10 +116,11 @@ export const DomainCard = ({
             }}
             onCancel={() => setIsAsking(false)}
           >
-            <p className="font-semibold">{host} entfernen?</p>
+            <p className="font-semibold">{t(`${host} entfernen?`)}</p>
             <p className="mt-1">
-              Links mit dieser Adresse funktionieren dann sofort nicht mehr. Die
-              Einträge bei Ihrem Anbieter können Sie danach löschen.
+              {t(
+                "Links mit dieser Adresse funktionieren dann sofort nicht mehr. Die Einträge bei Ihrem Anbieter können Sie danach löschen."
+              )}
             </p>
           </Question>
         </div>
@@ -128,7 +133,7 @@ export const DomainCard = ({
             disabled={isBusy}
             onClick={look}
           >
-            Prüfen
+            {t("Prüfen")}
           </ActionButton>
           <ActionButton
             variant="quiet"
@@ -136,11 +141,11 @@ export const DomainCard = ({
             disabled={isBusy}
             onClick={() => setIsAsking(true)}
           >
-            Entfernen
+            {t("Entfernen")}
           </ActionButton>
           {domain.checkedAt && (
             <p className="text-sm text-gray-600">
-              Zuletzt geprüft: {formatUntil(domain.checkedAt)}
+              {t(`Zuletzt geprüft: ${formatUntil(domain.checkedAt)}`)}
             </p>
           )}
         </div>
@@ -149,32 +154,38 @@ export const DomainCard = ({
   );
 };
 
-const EntryRow = ({ entry }: { entry: DnsEntry }) => (
-  <li className="rounded-lg border border-gray-200 p-3 text-sm text-gray-900">
-    <p className="flex items-center gap-2 font-medium">
-      {entry.isDone ? (
-        <CheckCircle2 className="h-5 w-5 shrink-0 text-green-700" aria-hidden />
-      ) : (
-        <Circle className="h-5 w-5 shrink-0 text-gray-400" aria-hidden />
-      )}
-      {entry.why}
-      <span className="sr-only">
-        {entry.isDone ? " Ist da." : " Fehlt noch."}
-      </span>
-    </p>
-    <dl className="mt-2 flex flex-col gap-2">
-      <EntryValue label="Typ" text={entry.type} />
-      <EntryValue label="Name" text={entry.name} canCopy>
-        {entry.name !== entry.fullName && (
-          <span className="block text-gray-600">
-            Manche Anbieter wollen den ganzen Namen: {entry.fullName}
-          </span>
+const EntryRow = ({ entry }: { entry: DnsEntry }) => {
+  const t = useT();
+  return (
+    <li className="rounded-lg border border-gray-200 p-3 text-sm text-gray-900">
+      <p className="flex items-center gap-2 font-medium">
+        {entry.isDone ? (
+          <CheckCircle2
+            className="h-5 w-5 shrink-0 text-green-700"
+            aria-hidden
+          />
+        ) : (
+          <Circle className="h-5 w-5 shrink-0 text-gray-400" aria-hidden />
         )}
-      </EntryValue>
-      <EntryValue label="Wert" text={entry.value} canCopy />
-    </dl>
-  </li>
-);
+        {t(entry.why)}
+        <span className="sr-only">
+          {t(entry.isDone ? " Ist da." : " Fehlt noch.")}
+        </span>
+      </p>
+      <dl className="mt-2 flex flex-col gap-2">
+        <EntryValue label={t("Typ")} text={entry.type} />
+        <EntryValue label={t("Name")} text={entry.name} canCopy>
+          {entry.name !== entry.fullName && (
+            <span className="block text-gray-600">
+              {t(`Manche Anbieter wollen den ganzen Namen: ${entry.fullName}`)}
+            </span>
+          )}
+        </EntryValue>
+        <EntryValue label={t("Wert")} text={entry.value} canCopy />
+      </dl>
+    </li>
+  );
+};
 
 /** One line of a DNS entry or of what a provider asks for. */
 export const EntryValue = ({
@@ -187,22 +198,25 @@ export const EntryValue = ({
   text: string;
   canCopy?: boolean;
   children?: React.ReactNode;
-}) => (
-  <div className="grid gap-1 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center sm:gap-3">
-    <dt className="text-gray-600">{label}</dt>
-    <dd className="min-w-0 break-all">
-      <span className="font-mono">{text}</span>
-      {children}
-    </dd>
-    {canCopy && (
-      <dd>
-        <CopyButton text={text}>
-          Kopieren
-          <span className="sr-only">: {label}</span>
-        </CopyButton>
+}) => {
+  const t = useT();
+  return (
+    <div className="grid gap-1 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center sm:gap-3">
+      <dt className="text-gray-600">{label}</dt>
+      <dd className="min-w-0 break-all">
+        <span className="font-mono">{text}</span>
+        {children}
       </dd>
-    )}
-  </div>
-);
+      {canCopy && (
+        <dd>
+          <CopyButton text={text}>
+            {t("Kopieren")}
+            <span className="sr-only">: {label}</span>
+          </CopyButton>
+        </dd>
+      )}
+    </div>
+  );
+};
 
 export default DomainCard;

@@ -25,65 +25,73 @@ import { PageShell } from "../shared/page/PageShell";
 import { MyTasksCard } from "../steps/tasks/MyTasksCard";
 import { QuietTile } from "./QuietTile";
 import { WaitingTile } from "./WaitingTile";
+import { useT } from "../shared/language/useT";
 
 const nextDay = (day: string): string =>
   new Date(Date.parse(day) + 86_400_000).toISOString().slice(0, 10);
 
-const Appointment = ({ booking }: { booking: CalendarBooking }) => (
-  <li className="py-2.5">
-    <p className="break-words font-medium text-gray-900">
-      {booking.canOpenSubmit === false ? (
-        booking.customerName
-      ) : (
-        <Link
-          href={`/dashboard/submits/${booking.inquiryId}`}
-          className={`rounded underline decoration-gray-300 underline-offset-2 hover:decoration-gray-600 ${focusRing}`}
+const Appointment = ({ booking }: { booking: CalendarBooking }) => {
+  const t = useT();
+  return (
+    <li className="py-2.5">
+      <p className="break-words font-medium text-gray-900">
+        {booking.canOpenSubmit === false ? (
+          booking.customerName
+        ) : (
+          <Link
+            href={`/dashboard/submits/${booking.inquiryId}`}
+            className={`rounded underline decoration-gray-300 underline-offset-2 hover:decoration-gray-600 ${focusRing}`}
+          >
+            {booking.customerName || t("Montage")}
+          </Link>
+        )}
+        {booking.status === "reserved" && (
+          <span className="font-normal text-gray-600">
+            {" "}
+            {t("(reserviert)")}
+          </span>
+        )}
+      </p>
+      {booking.address && (
+        <a
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(booking.address)}`}
+          target="_blank"
+          rel="noreferrer"
+          className={`inline-flex items-start gap-1 py-1 text-sm ${linkClasses}`}
         >
-          {booking.customerName || "Montage"}
-        </Link>
+          <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 break-words">{booking.address}</span>
+          <span className="sr-only">{t("(öffnet die Karte)")}</span>
+        </a>
       )}
-      {booking.status === "reserved" && (
-        <span className="font-normal text-gray-600"> (reserviert)</span>
-      )}
-    </p>
-    {booking.address && (
-      <a
-        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(booking.address)}`}
-        target="_blank"
-        rel="noreferrer"
-        className={`inline-flex items-start gap-1 py-1 text-sm ${linkClasses}`}
-      >
-        <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="min-w-0 break-words">{booking.address}</span>
-        <span className="sr-only">(öffnet die Karte)</span>
-      </a>
-    )}
-  </li>
-);
+    </li>
+  );
+};
 
 const Appointments = () => {
+  const t = useT();
   const today = todayInVienna();
   const tomorrow = nextDay(today);
   const query = useGetCalendarQuery({ from: today, to: tomorrow });
   const bookings = query.data?.data.bookings;
   return (
     <Card
-      title="Termine"
+      title={t("Termine")}
       icon={CalendarDays}
       action={
         <Link
           href="/dashboard/montagekalender"
           className={`inline-block py-3 text-sm ${linkClasses}`}
         >
-          Kalender
+          {t("Kalender")}
         </Link>
       }
     >
       {bookings ? (
         <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           {[
-            { label: "Heute", day: today },
-            { label: "Morgen", day: tomorrow },
+            { label: t("Heute"), day: today },
+            { label: t("Morgen"), day: tomorrow },
           ].map(({ label, day }) => {
             const there = bookings.filter(
               ({ startDate, endDate }) => startDate <= day && endDate >= day
@@ -91,7 +99,7 @@ const Appointments = () => {
             return (
               <section key={day}>
                 <h3 className="text-sm font-semibold text-gray-700">
-                  {label}
+                  {t(label)}
                   <span className="font-normal text-gray-600">
                     , {formatDay(day)}
                   </span>
@@ -107,7 +115,7 @@ const Appointments = () => {
                   </ul>
                 ) : (
                   <p className="py-2.5 text-sm text-gray-600">
-                    Nichts geplant.
+                    {t("Nichts geplant.")}
                   </p>
                 )}
               </section>
@@ -117,7 +125,7 @@ const Appointments = () => {
       ) : (
         <QueryState
           query={query}
-          failed="Die Termine konnten nicht geladen werden."
+          failed={t("Die Termine konnten nicht geladen werden.")}
         />
       )}
     </Card>
@@ -126,6 +134,7 @@ const Appointments = () => {
 
 /** Without the calendar the page could be empty: then it says so. */
 const NothingOpen = () => {
+  const t = useT();
   const { canViewMontageCalendar } = useAccess();
   const { isOn } = useFeatures();
   const unread = useUnread();
@@ -148,26 +157,27 @@ const NothingOpen = () => {
   }
   if (!waiting.data) {
     return (
-      <Card title="Heute" className="lg:col-span-2">
+      <Card title={t("Heute")} className="lg:col-span-2">
         <QueryState
           query={waiting}
-          failed="Was heute ansteht, konnte nicht geladen werden."
+          failed={t("Was heute ansteht, konnte nicht geladen werden.")}
         />
       </Card>
     );
   }
   return waiting.data.data.waiting.length ? null : (
     <div className="rounded-xl border border-gray-200 bg-white lg:col-span-2">
-      <EmptyState icon={Coffee} title="Für heute ist nichts offen" />
+      <EmptyState icon={Coffee} title={t("Für heute ist nichts offen")} />
     </div>
   );
 };
 
 /** „Heute“: what somebody looks at in the morning. */
 export const TodayPage = () => {
+  const t = useT();
   const { canViewMontageCalendar, canSearchUsers } = useAccess();
   return (
-    <PageShell title="Heute">
+    <PageShell title={t("Heute")}>
       <FeatureGate
         feature="todayPage"
         allowed={canViewMontageCalendar || canSearchUsers}

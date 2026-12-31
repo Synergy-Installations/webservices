@@ -19,6 +19,7 @@ import { FileImage } from "../shared/files/FileImage";
 import { Card } from "../shared/page/Card";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import { StatusBadge } from "../shared/page/StatusBadge";
+import { useT } from "../shared/language/useT";
 
 /** A paper to read, on the phone without opening the PDF. */
 export const PaperReader = ({
@@ -32,6 +33,7 @@ export const PaperReader = ({
   onClose: () => void;
   onNewVersion: () => void;
 }) => {
+  const t = useT();
   const [decide, { isLoading, error }] = useDecidePaperMutation();
   const [isAsking, setIsAsking] = useState(false);
   const { label, sections, closing } = paperDefinition(paper.kind);
@@ -46,13 +48,15 @@ export const PaperReader = ({
           className={buttonClasses("flush")}
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Alle Unterlagen
+          {t("Alle Unterlagen")}
         </button>
-        <h2 className="text-lg font-semibold text-gray-900">{label}</h2>
+        <h2 className="text-lg font-semibold text-gray-900">{t(label)}</h2>
         <StatusBadge tone={isReleased ? "success" : "warning"}>
-          {isReleased && paper.releasedAt
-            ? `Freigegeben am ${formatDay(todayInVienna(new Date(paper.releasedAt)))}`
-            : "Entwurf"}
+          {t(
+            isReleased && paper.releasedAt
+              ? `Freigegeben am ${formatDay(todayInVienna(new Date(paper.releasedAt)))}`
+              : "Entwurf"
+          )}
         </StatusBadge>
       </div>
       <a
@@ -62,7 +66,7 @@ export const PaperReader = ({
         className={buttonClasses("primary", "max-sm:w-full")}
       >
         <FileText className="h-4 w-4" aria-hidden="true" />
-        PDF öffnen
+        {t("PDF öffnen")}
       </a>
       {sections.map((section) => {
         const filled = section.fields.filter(({ key }) => paper.values[key]);
@@ -71,7 +75,7 @@ export const PaperReader = ({
         );
         if (!filled.length && !photos.length) return null;
         return (
-          <Card key={section.key} title={section.title}>
+          <Card key={section.key} title={t(section.title)}>
             <dl className="space-y-2">
               {filled.map(({ key, label: name }) => (
                 <div key={key}>
@@ -82,7 +86,7 @@ export const PaperReader = ({
                         : "sr-only"
                     }
                   >
-                    {name}
+                    {t(name)}
                   </dt>
                   <dd className="whitespace-pre-line break-words text-gray-900">
                     {paper.values[key]}
@@ -105,7 +109,7 @@ export const PaperReader = ({
                         href={url}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label={`Foto ${caption || file.name} ansehen`}
+                        aria-label={t(`Foto ${caption || file.name} ansehen`)}
                         className={`block rounded-lg ${focusRing}`}
                       >
                         <FileImage
@@ -129,16 +133,16 @@ export const PaperReader = ({
           </Card>
         );
       })}
-      {closing && <p className="text-sm text-gray-600">{closing}</p>}
+      {closing && <p className="text-sm text-gray-600">{t(closing)}</p>}
       {error && (
         <p role="alert" className="text-sm text-red-700">
-          {answerText(error)}
+          {t(answerText(error))}
         </p>
       )}
       {isAsking && (
         <ConfirmRow
-          question="Das Montageteam sieht diese Unterlage dann nicht mehr."
-          yes="Ja, zurückziehen"
+          question={t("Das Montageteam sieht diese Unterlage dann nicht mehr.")}
+          yes={t("Ja, zurückziehen")}
           isBusy={isLoading}
           onNo={() => setIsAsking(false)}
           onYes={async () => {
@@ -160,7 +164,7 @@ export const PaperReader = ({
             onClick={onNewVersion}
             className={buttonClasses("secondary")}
           >
-            Neue Fassung schreiben
+            {t("Neue Fassung schreiben")}
           </button>
           {paper.mayRelease && (
             <button
@@ -168,7 +172,7 @@ export const PaperReader = ({
               onClick={() => setIsAsking(true)}
               className={buttonClasses("quiet")}
             >
-              Zurückziehen
+              {t("Zurückziehen")}
             </button>
           )}
         </div>

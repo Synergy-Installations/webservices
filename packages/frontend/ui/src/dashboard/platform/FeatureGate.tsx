@@ -6,6 +6,7 @@ import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/us
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { EmptyState } from "../shared/page/EmptyState";
 import { linkClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /**
  * Shows a page, tab or part only if its function is switched on:
@@ -27,6 +28,7 @@ export const FeatureGate = ({
   fallback?: React.ReactNode;
   children: React.ReactNode;
 }) => {
+  const t = useT();
   const access = useAccess();
   const { isLoading, isOn } = useFeatures();
   const wanted = typeof feature === "string" ? [feature] : feature;
@@ -34,7 +36,7 @@ export const FeatureGate = ({
   if (isLoading) {
     return fallback === undefined ? (
       <p role="status" className="px-4 py-8 text-sm text-gray-600">
-        Wird geladen…
+        {t("Wird geladen…")}
       </p>
     ) : (
       <>{fallback}</>
@@ -45,16 +47,18 @@ export const FeatureGate = ({
   if (fallback !== undefined) return <>{fallback}</>;
   return (
     <EmptyState
-      title="Diese Seite ist nicht verfügbar"
+      title={t("Diese Seite ist nicht verfügbar")}
       action={
         <Link href="/dashboard" className={linkClasses}>
-          Alle Anfragen
+          {t("Alle Anfragen")}
         </Link>
       }
     >
-      {access.isAdmin
-        ? "Die Funktion ist unter „Einstellungen“ ausgeschaltet."
-        : "Sie ist ausgeschaltet oder nicht für Sie freigegeben."}
+      {t(
+        access.isAdmin
+          ? "Die Funktion ist unter „Einstellungen“ ausgeschaltet."
+          : "Sie ist ausgeschaltet oder nicht für Sie freigegeben."
+      )}
     </EmptyState>
   );
 };

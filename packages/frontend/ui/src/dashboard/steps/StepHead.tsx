@@ -21,6 +21,7 @@ import {
   useStepsPage,
 } from "./useStepsPage";
 import { useStepTexts } from "./useStepTexts";
+import { useT } from "../shared/language/useT";
 
 const TONES: Record<StepState, StatusTone> = {
   done: "success",
@@ -40,6 +41,7 @@ export const StepHead = ({
   params: { id: string; stepId: string };
   compact?: boolean;
 }) => {
+  const t = useT();
   const router = useRouter();
   const {
     steps,
@@ -76,7 +78,7 @@ export const StepHead = ({
         className={`-ml-1 inline-flex min-h-[44px] items-center gap-0.5 rounded px-1 text-sm font-medium text-cyan-700 hover:text-cyan-900 hover:underline ${focusRing}`}
       >
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        Alle Schritte
+        {t("Alle Schritte")}
       </Link>
 
       {title ? (
@@ -92,7 +94,7 @@ export const StepHead = ({
               </h2>
               {state && (
                 <StatusBadge tone={TONES[state]}>
-                  {STEP_STATE_LABELS[state]}
+                  {t(STEP_STATE_LABELS[state])}
                 </StatusBadge>
               )}
             </div>
@@ -128,32 +130,34 @@ export const StepHead = ({
       <StepDeleteQuestion removal={removal} />
       {change.failed && (
         <p role="alert" className="mt-2 text-sm text-red-700">
-          Das hat nicht geklappt. Bitte noch einmal versuchen.
+          {t("Das hat nicht geklappt. Bitte noch einmal versuchen.")}
         </p>
       )}
       {(removal.error || move.error) && (
         <p role="alert" className="mt-2 text-sm text-red-700">
-          {removal.error || move.error}
+          {t(removal.error || move.error)}
         </p>
       )}
 
       {!compact && title && (
         <>
-          {text.meaning && <p className="mt-1 text-gray-700">{text.meaning}</p>}
+          {text.meaning && (
+            <p className="mt-1 text-gray-700">{t(text.meaning)}</p>
+          )}
           {message && <p className="mt-1 text-gray-700">{message}</p>}
           {(isCustomer || names) && (
             <dl className="mt-3 space-y-2 text-sm">
               {isCustomer && state === "current" && (
                 <div>
                   <dt className="font-semibold text-gray-900">
-                    Muss ich etwas tun?
+                    {t("Muss ich etwas tun?")}
                   </dt>
                   <dd className="text-base text-gray-700">{text.customer}</dd>
                 </div>
               )}
               <div>
                 <dt className="font-semibold text-gray-900">
-                  {isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?"}
+                  {t(isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?")}
                 </dt>
                 <dd className="text-base text-gray-700">
                   {isCustomer ? <TeamName /> : names}

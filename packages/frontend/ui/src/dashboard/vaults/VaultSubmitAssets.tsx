@@ -6,6 +6,7 @@ import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submi
 import { useGetVaultQuery } from "@com.synergy/frontend-backend-dashboard/vaultApi";
 import type { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
 import VaultsListSidecar from "./layout/VaultsListSidecar";
+import { useT } from "../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface VaultSubmitAssetsProps {
@@ -13,6 +14,7 @@ export interface VaultSubmitAssetsProps {
 }
 
 export const VaultSubmitAssets = (props: VaultSubmitAssetsProps) => {
+  const t = useT();
   const { params } = props;
 
   // Uploading needs "Dokumente" — the server checks the same.
@@ -33,8 +35,9 @@ export const VaultSubmitAssets = (props: VaultSubmitAssetsProps) => {
       <SingleVaultTabs params={params} />
       {!isRightsLoading && !mayUpload && (
         <p className="mb-4 text-sm text-gray-600">
-          Sie können die Dateien hier ansehen. Hochladen kann nur, wer dafür
-          freigeschaltet ist.
+          {t(
+            "Sie können die Dateien hier ansehen. Hochladen kann nur, wer dafür freigeschaltet ist."
+          )}
         </p>
       )}
       <SubmitAssetsList params={params} mayUpload={mayUpload} />

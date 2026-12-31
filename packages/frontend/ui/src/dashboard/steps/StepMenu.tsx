@@ -4,6 +4,7 @@ import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { ArrowDown, ArrowUp, MoreHorizontal, Trash2 } from "lucide-react";
 import { buttonClasses } from "../shared/page/classes";
 import type { MoveStep, SetCurrentStep } from "./useStepsPage";
+import { useT } from "../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface StepMenuProps {
@@ -45,11 +46,12 @@ export const StepMenu = ({
   onDelete,
   isDeleting = false,
 }: StepMenuProps) => {
+  const t = useT();
   const places = move
     ? (
         [
-          ["up", "Nach oben", ArrowUp, canMoveUp],
-          ["down", "Nach unten", ArrowDown, canMoveDown],
+          ["up", t("Nach oben"), ArrowUp, canMoveUp],
+          ["down", t("Nach unten"), ArrowDown, canMoveDown],
         ] as const
       ).filter(([, , , isPossible]) => isPossible)
     : [];
@@ -65,8 +67,8 @@ export const StepMenu = ({
         )}
       >
         <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
-        <span className="max-sm:sr-only">Mehr</span>
-        <span className="sr-only"> zu „{title}“</span>
+        <span className="max-sm:sr-only">{t("Mehr")}</span>
+        <span className="sr-only"> {t(`zu „${title}“`)}</span>
       </MenuButton>
       <MenuItems
         anchor="bottom end"
@@ -79,9 +81,11 @@ export const StepMenu = ({
               onClick={() => change.setCurrent(isCurrent ? null : stepId)}
               className={`${itemClasses} text-gray-800 data-[focus]:bg-gray-100`}
             >
-              {isCurrent
-                ? "Markierung „Läuft gerade“ entfernen"
-                : "Als aktuellen Schritt setzen"}
+              {t(
+                isCurrent
+                  ? "Markierung „Läuft gerade“ entfernen"
+                  : "Als aktuellen Schritt setzen"
+              )}
             </button>
           </MenuItem>
         )}
@@ -93,7 +97,7 @@ export const StepMenu = ({
               className={`${itemClasses} text-gray-800 data-[focus]:bg-gray-100`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {label}
+              {t(label)}
             </button>
           </MenuItem>
         ))}
@@ -105,7 +109,7 @@ export const StepMenu = ({
               className={`${itemClasses} text-red-700 data-[focus]:bg-red-50`}
             >
               <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Schritt löschen
+              {t("Schritt löschen")}
             </button>
           </MenuItem>
         )}

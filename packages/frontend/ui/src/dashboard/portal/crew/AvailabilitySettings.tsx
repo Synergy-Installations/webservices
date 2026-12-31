@@ -27,6 +27,7 @@ import {
 import { Card } from "../../shared/page/Card";
 import { DayStrip } from "./DayStrip";
 import { QualificationsCard } from "./QualificationsCard";
+import { useT } from "../../shared/language/useT";
 
 /** As typed: an empty field is no number yet. */
 interface Draft {
@@ -45,6 +46,7 @@ const draftOf = (value: Availability): Draft => ({
 const count = (text: string) => (/^\d+$/.test(text.trim()) ? Number(text) : -1);
 
 const Form = ({ stored }: { stored: OwnAvailability }) => {
+  const t = useT();
   const [save, { isLoading }] = useSaveAvailabilityMutation();
   const [draft, setDraft] = useState(() => draftOf(stored));
   const [problem, setProblem] = useState<SettingsProblem | null>(null);
@@ -84,12 +86,12 @@ const Form = ({ stored }: { stored: OwnAvailability }) => {
 
   return (
     <>
-      <Card title="Wie viele Leute haben Sie?">
+      <Card title={t("Wie viele Leute haben Sie?")}>
         <div className="grid grid-cols-4 gap-3 sm:grid-cols-7">
           {WEEKDAYS.map((name, day) => (
             <TextField
               key={name}
-              label={name}
+              label={t(name)}
               numeric
               value={draft.week[day]}
               onChange={(value) =>
@@ -103,7 +105,7 @@ const Form = ({ stored }: { stored: OwnAvailability }) => {
         <ProblemText className="mt-1">{problem?.fields.week}</ProblemText>
 
         <h3 className="mt-5 text-sm font-semibold text-gray-900">
-          Urlaub und andere Tage
+          {t("Urlaub und andere Tage")}
         </h3>
         <ul className="mt-2 space-y-3">
           {draft.exceptions.map((entry, index) => (
@@ -112,19 +114,19 @@ const Form = ({ stored }: { stored: OwnAvailability }) => {
               className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[1fr_1fr_6rem_auto]"
             >
               <TextField
-                label="Von"
+                label={t("Von")}
                 type="date"
                 value={entry.from}
                 onChange={(from) => setException(index, { from })}
               />
               <TextField
-                label="Bis"
+                label={t("Bis")}
                 type="date"
                 value={entry.to}
                 onChange={(to) => setException(index, { to })}
               />
               <TextField
-                label="Leute"
+                label={t("Leute")}
                 numeric
                 value={entry.crews}
                 onChange={(crews) => setException(index, { crews })}
@@ -138,7 +140,7 @@ const Form = ({ stored }: { stored: OwnAvailability }) => {
                   })
                 }
               >
-                Entfernen
+                {t("Entfernen")}
               </ActionButton>
             </li>
           ))}
@@ -156,32 +158,36 @@ const Form = ({ stored }: { stored: OwnAvailability }) => {
             })
           }
         >
-          Zeitraum hinzufügen
+          {t("Zeitraum hinzufügen")}
         </ActionButton>
 
         <div className="mt-4">
           <CheckField
-            label="Auftraggeber sehen, wann Sie Zeit haben"
-            help="Nur Firmen, für die Sie schon gearbeitet haben, und nur „frei“, „teilweise“ oder „voll“."
+            label={t("Auftraggeber sehen, wann Sie Zeit haben")}
+            help={t(
+              "Nur Firmen, für die Sie schon gearbeitet haben, und nur „frei“, „teilweise“ oder „voll“."
+            )}
             checked={draft.isShared}
             onChange={(isShared) => change({ isShared })}
           />
         </div>
-        <ProblemText className="mt-2">{problem?.message}</ProblemText>
+        <ProblemText className="mt-2">{t(problem?.message)}</ProblemText>
         <div className="mt-3 flex items-center gap-3">
           <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-            Speichern
+            {t("Speichern")}
           </ActionButton>
           <span role="status" className="text-sm text-gray-600">
-            {isSaved && "Gespeichert"}
+            {isSaved && t("Gespeichert")}
           </span>
         </div>
       </Card>
-      <Card title="So sehen es Ihre Auftraggeber">
+      <Card title={t("So sehen es Ihre Auftraggeber")}>
         {stored.isShared ? (
           <DayStrip days={stored.days} />
         ) : (
-          <p className="text-sm text-gray-600">Sie sehen im Moment nichts.</p>
+          <p className="text-sm text-gray-600">
+            {t("Sie sehen im Moment nichts.")}
+          </p>
         )}
       </Card>
     </>
@@ -190,6 +196,7 @@ const Form = ({ stored }: { stored: OwnAvailability }) => {
 
 /** „Verfügbarkeit“ on the settings page: people, holidays and proofs. */
 export const AvailabilitySettings = () => {
+  const t = useT();
   const query = useGetAvailabilityQuery();
   return (
     <div className="space-y-4">
@@ -198,7 +205,7 @@ export const AvailabilitySettings = () => {
       ) : (
         <QueryState
           query={query}
-          failed="Die Verfügbarkeit konnte nicht geladen werden."
+          failed={t("Die Verfügbarkeit konnte nicht geladen werden.")}
         />
       )}
       <QualificationsCard />

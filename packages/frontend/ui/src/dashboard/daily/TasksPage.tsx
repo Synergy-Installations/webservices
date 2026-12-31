@@ -36,6 +36,7 @@ import {
   STANDARD_VIEW,
   type TaskView,
 } from "./taskView";
+import { useT } from "../shared/language/useT";
 
 const STATES = Object.keys(TASK_STATES) as TaskState[];
 
@@ -46,16 +47,17 @@ const BoardCard = ({
   task: TaskRow;
   onOpen: (task: TaskRow) => void;
 }) => {
+  const t = useT();
   const { isBusy, setState } = useTaskState(task);
   return (
     <li className="rounded-lg border border-gray-200 bg-white pr-3 shadow-sm">
       <TaskItem task={task} onOpen={onOpen}>
         {task.kind === "task" && task.mayTick && (
           <SelectField
-            label={`Stand von „${task.title}“`}
+            label={t(`Stand von „${task.title}“`)}
             hideLabel
             className="mt-2 max-w-[12rem]"
-            options={TASK_STATES}
+            options={t.all(TASK_STATES)}
             value={task.state}
             disabled={isBusy}
             onChange={(state) => setState(state as TaskState)}
@@ -72,35 +74,43 @@ const Board = ({
 }: {
   rows: readonly TaskRow[];
   onOpen: (task: TaskRow) => void;
-}) => (
-  <div className="grid gap-4 md:grid-cols-3 md:items-start">
-    {STATES.map((state) => {
-      const there = rows.filter((row) => row.state === state);
-      return (
-        <section
-          key={state}
-          aria-label={TASK_STATES[state]}
-          className="rounded-xl bg-gray-100 p-3"
-        >
-          <h2 className="mb-2 text-sm font-semibold text-gray-700">
-            {TASK_STATES[state]}{" "}
-            <span className="font-normal text-gray-600">({there.length})</span>
-          </h2>
-          <ul className="space-y-2">
-            {there.map((task) => (
-              <BoardCard key={task.key} task={task} onOpen={onOpen} />
-            ))}
-          </ul>
-          {!there.length && (
-            <p className="px-1 py-2 text-sm text-gray-600">Nichts hier.</p>
-          )}
-        </section>
-      );
-    })}
-  </div>
-);
+}) => {
+  const t = useT();
+  return (
+    <div className="grid gap-4 md:grid-cols-3 md:items-start">
+      {STATES.map((state) => {
+        const there = rows.filter((row) => row.state === state);
+        return (
+          <section
+            key={state}
+            aria-label={t(TASK_STATES[state])}
+            className="rounded-xl bg-gray-100 p-3"
+          >
+            <h2 className="mb-2 text-sm font-semibold text-gray-700">
+              {t(TASK_STATES[state])}{" "}
+              <span className="font-normal text-gray-600">
+                ({there.length})
+              </span>
+            </h2>
+            <ul className="space-y-2">
+              {there.map((task) => (
+                <BoardCard key={task.key} task={task} onOpen={onOpen} />
+              ))}
+            </ul>
+            {!there.length && (
+              <p className="px-1 py-2 text-sm text-gray-600">
+                {t("Nichts hier.")}
+              </p>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+};
 
 const Tasks = ({ company }: { company: string }) => {
+  const t = useT();
   const [view, setView] = useState<TaskView>(STANDARD_VIEW);
   const [isReady, setIsReady] = useState(false);
   // Only the browser knows it: after the first drawing.
@@ -146,8 +156,8 @@ const Tasks = ({ company }: { company: string }) => {
     <>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <Choice
-          label="Ansicht"
-          options={{ list: "Liste", board: "Brett" }}
+          label={t("Ansicht")}
+          options={{ list: t("Liste"), board: t("Brett") }}
           value={layout}
           onChange={(next) => set({ layout: next })}
         />
@@ -156,16 +166,16 @@ const Tasks = ({ company }: { company: string }) => {
           icon={Plus}
           onClick={() => setOpen("new")}
         >
-          Neue Aufgabe
+          {t("Neue Aufgabe")}
         </ActionButton>
       </div>
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <SelectField
-          label="Von wem?"
+          label={t("Von wem?")}
           options={{
-            me: "Meine",
-            all: "Alle",
-            nobody: "Noch niemand zuständig",
+            me: t("Meine"),
+            all: t("Alle"),
+            nobody: t("Noch niemand zuständig"),
             ...(canSearchUsers
               ? Object.fromEntries(people.map(({ _id, name }) => [_id, name]))
               : {}),
@@ -174,14 +184,14 @@ const Tasks = ({ company }: { company: string }) => {
           onChange={(who) => set({ who })}
         />
         <SelectField
-          label="Bis wann?"
-          options={DUE_FILTERS}
+          label={t("Bis wann?")}
+          options={t.all(DUE_FILTERS)}
           value={view.due}
           onChange={(due) => set({ due: due as DueFilter })}
         />
         <SelectField
-          label="Wozu?"
-          options={PROJECT_FILTERS}
+          label={t("Wozu?")}
+          options={t.all(PROJECT_FILTERS)}
           value={view.project}
           onChange={(project) => set({ project: project as ProjectFilter })}
         />
@@ -189,7 +199,7 @@ const Tasks = ({ company }: { company: string }) => {
       {!rows ? (
         <QueryState
           query={query}
-          failed="Die Aufgaben konnten nicht geladen werden."
+          failed={t("Die Aufgaben konnten nicht geladen werden.")}
         />
       ) : isBoard ? (
         <Board rows={rows} onOpen={setOpen} />
@@ -206,13 +216,15 @@ const Tasks = ({ company }: { company: string }) => {
           ) : (
             <EmptyState
               icon={ListTodo}
-              title={isFiltered ? "Nichts mit dieser Auswahl" : "Nichts offen"}
+              title={t(
+                isFiltered ? "Nichts mit dieser Auswahl" : "Nichts offen"
+              )}
               action={
                 isFiltered && (
                   <ActionButton
                     onClick={() => set({ ...STANDARD_VIEW, layout })}
                   >
-                    Meine Aufgaben zeigen
+                    {t("Meine Aufgaben zeigen")}
                   </ActionButton>
                 )
               }
@@ -222,13 +234,13 @@ const Tasks = ({ company }: { company: string }) => {
       )}
       {query.currentData?.data.hasMore && (
         <p className="mt-3 text-sm text-gray-600">
-          Es gibt noch mehr. Mit der Auswahl oben wird die Liste kürzer.
+          {t("Es gibt noch mehr. Mit der Auswahl oben wird die Liste kürzer.")}
         </p>
       )}
       {!isBoard && (
         <div className="mt-2">
           <CheckField
-            label="Auch Erledigtes der letzten zwei Wochen"
+            label={t("Auch Erledigtes der letzten zwei Wochen")}
             checked={view.done}
             onChange={(done) => set({ done })}
           />
@@ -236,7 +248,7 @@ const Tasks = ({ company }: { company: string }) => {
       )}
       {open && (
         <SidePanel
-          title={open === "new" ? "Neue Aufgabe" : "Aufgabe"}
+          title={t(open === "new" ? "Neue Aufgabe" : "Aufgabe")}
           onClose={() => setOpen(null)}
           wide
         >
@@ -251,7 +263,7 @@ const Tasks = ({ company }: { company: string }) => {
                 {open.title}
               </p>
               <p className="whitespace-pre-wrap break-words">
-                {open.note || "Ohne Notiz."}
+                {open.note || t("Ohne Notiz.")}
               </p>
             </div>
           )}
@@ -263,9 +275,10 @@ const Tasks = ({ company }: { company: string }) => {
 
 /** „Alle Aufgaben“: over all projects, and those without one. */
 export const TasksPage = () => {
+  const t = useT();
   const { me, canViewMontageCalendar, canSearchUsers } = useAccess();
   return (
-    <PageShell title="Aufgaben">
+    <PageShell title={t("Aufgaben")}>
       <FeatureGate
         feature="allTasks"
         allowed={canViewMontageCalendar || canSearchUsers}

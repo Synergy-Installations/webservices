@@ -15,6 +15,7 @@ import { EmptyState } from "../shared/page/EmptyState";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import { useSubmitPage } from "../submits/detail/useSubmitPage";
 import { CreateContentForm } from "../submits/members/CreateContentForm";
+import { useT } from "../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface VaultsListProps {
@@ -27,6 +28,7 @@ export interface VaultsListProps {
  * folder.
  */
 export const VaultsList = (props: VaultsListProps) => {
+  const t = useT();
   const {
     params: { id: submitId },
     className = "",
@@ -55,7 +57,7 @@ export const VaultsList = (props: VaultsListProps) => {
   return (
     <div className={className}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-gray-900">Ordner</h2>
+        <h2 className="text-lg font-semibold text-gray-900">{t("Ordner")}</h2>
         {!isCreating && !error && mayStart("vaults") && (
           <button
             type="button"
@@ -63,7 +65,7 @@ export const VaultsList = (props: VaultsListProps) => {
             className={buttonClasses("secondary")}
           >
             <Plus className="h-5 w-5" aria-hidden="true" />
-            Neuer Ordner
+            {t("Neuer Ordner")}
           </button>
         )}
       </div>
@@ -71,8 +73,8 @@ export const VaultsList = (props: VaultsListProps) => {
       {isCreating && (
         <CreateContentForm
           submitId={submitId}
-          label="Wie soll der Ordner heißen?"
-          placeholder="z. B. Fotos vom Dach"
+          label={t("Wie soll der Ordner heißen?")}
+          placeholder={t("z. B. Fotos vom Dach")}
           create={async (content) => {
             const created: any = await addVault({
               submitId: new Types.ObjectId(submitId),
@@ -85,16 +87,17 @@ export const VaultsList = (props: VaultsListProps) => {
             );
           }}
           onClose={() => setIsCreating(false)}
-          failedText="Der Ordner konnte nicht angelegt werden."
+          failedText={t("Der Ordner konnte nicht angelegt werden.")}
           className="mb-4 max-w-md bg-white p-4 shadow-sm"
         />
       )}
 
       {error ? (
         <div role="alert">
-          <EmptyState title="Die Ordner konnten nicht geladen werden.">
-            Bitte laden Sie die Seite neu oder versuchen Sie es später noch
-            einmal.
+          <EmptyState title={t("Die Ordner konnten nicht geladen werden.")}>
+            {t(
+              "Bitte laden Sie die Seite neu oder versuchen Sie es später noch einmal."
+            )}
           </EmptyState>
         </div>
       ) : isGetVaultsLoading ? (
@@ -102,7 +105,7 @@ export const VaultsList = (props: VaultsListProps) => {
           role="status"
           className="grid animate-pulse gap-3 sm:grid-cols-2 lg:grid-cols-3"
         >
-          <span className="sr-only">Ordner werden geladen…</span>
+          <span className="sr-only">{t("Ordner werden geladen…")}</span>
           {Array.from({ length: 3 }).map((_, index) => (
             <div key={index} className="h-20 rounded-xl bg-gray-200" />
           ))}
@@ -110,10 +113,10 @@ export const VaultsList = (props: VaultsListProps) => {
       ) : list.length === 0 ? (
         !isCreating && (
           <div className="rounded-xl border border-gray-200 bg-white">
-            <EmptyState icon={FolderOpen} title="Noch keine Ordner">
-              Hierher gehören zum Beispiel Pläne, Fotos vom Dach und vom
-              Zählerkasten, Angebote und Rechnungen.
-              {mayStart("vaults") && " Legen Sie zuerst einen Ordner an."}
+            <EmptyState icon={FolderOpen} title={t("Noch keine Ordner")}>
+              {t(
+                `Hierher gehören zum Beispiel Pläne, Fotos vom Dach und vom Zählerkasten, Angebote und Rechnungen.${mayStart("vaults") ? " Legen Sie zuerst einen Ordner an." : ""}`
+              )}
             </EmptyState>
           </div>
         )

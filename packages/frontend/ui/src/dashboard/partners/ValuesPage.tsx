@@ -44,6 +44,7 @@ import { SaveRow } from "../settings/SaveRow";
 import { Card } from "../shared/page/Card";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { buttonClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /** Values out of a file, for one part of the page to put into its fields. */
 interface Filled {
@@ -58,6 +59,7 @@ interface Filled {
  * part saves itself. Delivered empty.
  */
 export const ValuesPage = () => {
+  const t = useT();
   const query = useGetCalculationValuesQuery();
   const companyName = useCompanyName();
   const values = query.data?.data;
@@ -70,7 +72,7 @@ export const ValuesPage = () => {
     return (
       <QueryState
         query={query}
-        failed="Die Kalkulationswerte konnten nicht geladen werden."
+        failed={t("Die Kalkulationswerte konnten nicht geladen werden.")}
       />
     );
   }
@@ -103,27 +105,28 @@ export const ValuesPage = () => {
       turn: (before?.turn ?? 0) + 1,
     }));
     setMessage(
-      `Eingetragen, aber noch nicht gespeichert: ${VALUE_SECTION_KEYS.filter(
-        (key) => sections[key]
+      t(
+        `Eingetragen, aber noch nicht gespeichert: ${VALUE_SECTION_KEYS.filter(
+          (key) => sections[key]
+        )
+          .map((key) => t(VALUE_SECTIONS[key].name))
+          .join(
+            ", "
+          )}.${unknown.length ? ` Nicht bekannt: ${unknown.slice(0, 5).join(", ")}.` : ""}`
       )
-        .map((key) => VALUE_SECTIONS[key].name)
-        .join(", ")}.${
-        unknown.length
-          ? ` Nicht bekannt: ${unknown.slice(0, 5).join(", ")}.`
-          : ""
-      }`
     );
   };
 
   return (
     <>
       <p className="mb-3 max-w-prose text-sm text-gray-600">
-        Alle Preise sind netto: was es {companyName} kostet. Der Aufschlag kommt
-        in der Kalkulation dazu. Was hier fehlt, sagt die Kalkulation.
+        {t(
+          `Alle Preise sind netto: was es ${companyName} kostet. Der Aufschlag kommt in der Kalkulation dazu. Was hier fehlt, sagt die Kalkulation.`
+        )}
       </p>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <ActionButton icon={Download} onClick={download}>
-          Leere Vorlage herunterladen
+          {t("Leere Vorlage herunterladen")}
         </ActionButton>
         <input
           id={fileId}
@@ -146,12 +149,12 @@ export const ValuesPage = () => {
           )}
         >
           <Upload className="h-4 w-4" aria-hidden="true" />
-          Ausgefüllte Vorlage einlesen
+          {t("Ausgefüllte Vorlage einlesen")}
         </label>
       </div>
-      <ProblemText className="mb-4">{problem}</ProblemText>
+      <ProblemText className="mb-4">{t(problem)}</ProblemText>
       <p role="status" className="mb-4 text-sm text-gray-900 empty:hidden">
-        {message}
+        {t(message)}
       </p>
       <div className="flex flex-col gap-4">
         {VALUE_SECTION_KEYS.map((section) => (
@@ -190,6 +193,7 @@ const SectionForm = ({
   filled: TypedValues | null;
   fileName: string;
 }) => {
+  const t = useT();
   const storedText = typedValues(section, values[section]);
   const storedProvenance = values.provenance[section];
   const [save, { isLoading }] = useSaveCalculationValuesMutation();
@@ -255,32 +259,34 @@ const SectionForm = ({
   const { name, help } = VALUE_SECTIONS[section];
   return (
     <Card
-      title={name}
+      title={t(name)}
       action={
         <ActionButton variant="quiet" onClick={() => setIsOpen(!isOpen)}>
-          {isOpen ? "Zuklappen" : isEmpty ? "Eintragen" : "Ändern"}
-          <span className="sr-only">: {name}</span>
+          {t(isOpen ? "Zuklappen" : isEmpty ? "Eintragen" : "Ändern")}
+          <span className="sr-only">: {t(name)}</span>
         </ActionButton>
       }
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600">
         {isEmpty ? (
-          <StatusBadge tone="warning">Noch leer</StatusBadge>
+          <StatusBadge tone="warning">{t("Noch leer")}</StatusBadge>
         ) : (
-          <StatusBadge tone="success">Eingetragen</StatusBadge>
+          <StatusBadge tone="success">{t("Eingetragen")}</StatusBadge>
         )}
         {storedProvenance && (
-          <span>{describeProvenance(storedProvenance)}</span>
+          <span>{t(describeProvenance(storedProvenance))}</span>
         )}
         {isDirty && !isOpen && (
-          <span className="font-medium text-amber-900">Nicht gespeichert</span>
+          <span className="font-medium text-amber-900">
+            {t("Nicht gespeichert")}
+          </span>
         )}
       </div>
       {isOpen && (
         <div className="mt-3">
-          <p className="mb-4 max-w-prose text-sm text-gray-600">{help}</p>
+          <p className="mb-4 max-w-prose text-sm text-gray-600">{t(help)}</p>
           <ProblemText className="mb-3">
-            {list && errors[list.list]}
+            {t(list && errors[list.list])}
           </ProblemText>
           <SectionFields
             section={section}
@@ -307,7 +313,7 @@ const SectionForm = ({
                   })
                 }
               >
-                {list.add}
+                {t(list.add)}
               </ActionButton>
             </div>
           )}
@@ -327,7 +333,7 @@ const SectionForm = ({
             isDirty={isDirty}
             isSaving={isLoading}
             isSaved={isSaved}
-            problem={problem?.message ?? null}
+            problem={t(problem?.message ?? null)}
             onSave={submit}
             onDiscard={() => {
               setTyped({ ...START[section], ...storedText });
@@ -371,6 +377,7 @@ const SectionFields = ({
   errors: Record<string, string | undefined>;
   onChange: (path: string, text: string) => void;
 }) => {
+  const t = useT();
   // Fields that belong together, in the order of `valueFields`.
   const groups: { key: string; fields: ReturnType<typeof valueFields> }[] = [];
   for (const field of valueFields(section, count)) {
@@ -386,12 +393,12 @@ const SectionFields = ({
         <div key={key}>
           {HEADINGS[key] && (
             <h3 className="mb-2 text-sm font-semibold text-gray-900">
-              {HEADINGS[key]}
+              {t(HEADINGS[key])}
               {(key === "tiers" || key === "roofs") &&
                 (typed.basis === "roof") !== (key === "roofs") && (
                   <span className="font-normal text-gray-600">
                     {" "}
-                    (zählt gerade nicht)
+                    {t("(zählt gerade nicht)")}
                   </span>
                 )}
             </h3>
@@ -401,17 +408,17 @@ const SectionFields = ({
               path === "basis" ? (
                 <SelectField
                   key={path}
-                  label={label}
-                  options={{ size: "Größe der Anlage", roof: "Dachart" }}
+                  label={t(label)}
+                  options={{ size: t("Größe der Anlage"), roof: t("Dachart") }}
                   value={typed[path] || "size"}
                   onChange={(text) => onChange(path, text)}
                 />
               ) : path.endsWith(".per") ? (
                 <SelectField
                   key={path}
-                  label={label}
+                  label={t(label)}
                   className="sm:col-span-2"
-                  options={{ kwp: "je kWp", flat: "pauschal" }}
+                  options={{ kwp: t("je kWp"), flat: "pauschal" }}
                   value={typed[path] || "kwp"}
                   onChange={(text) => onChange(path, text)}
                 />
@@ -421,12 +428,12 @@ const SectionFields = ({
                   label={
                     key === "private" || key === "company"
                       ? label.replace(/^.*?: /, "")
-                      : label
+                      : t(label)
                   }
                   numeric={!path.endsWith(".label")}
-                  unit={path.endsWith(".label") ? undefined : unit}
+                  unit={t(path.endsWith(".label") ? undefined : unit)}
                   value={typed[path] ?? ""}
-                  error={errors[path]}
+                  error={t(errors[path])}
                   onChange={(text) => onChange(path, text)}
                 />
               )

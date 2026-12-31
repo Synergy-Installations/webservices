@@ -3,6 +3,8 @@
 import { useState } from "react";
 import type { MonthRevenue } from "@com.synergy/frontend-backend-dashboard/billing/revenue";
 import { formatCents } from "@com.synergy/frontend-backend-dashboard/platform/money";
+import { useT } from "../shared/language/useT";
+import type { Translate } from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 /** "2026-12" → „Dez.“, with the year „Dezember 2026“. */
 const monthName = (month: string, isLong = false): string =>
@@ -11,11 +13,14 @@ const monthName = (month: string, isLong = false): string =>
     isLong ? { month: "long", year: "numeric" } : { month: "short" }
   );
 
-const detailOf = ({ companies, started, ended }: MonthRevenue): string =>
+const detailOf = (
+  { companies, started, ended }: MonthRevenue,
+  t: Translate
+): string =>
   [
-    companies === 1 ? "von 1 Firma" : `von ${companies} Firmen`,
-    started ? `${started} neu` : "",
-    ended ? `${ended} beendet` : "",
+    t(companies === 1 ? "von 1 Firma" : `von ${companies} Firmen`),
+    started ? t(`${started} neu`) : "",
+    ended ? t(`${ended} beendet`) : "",
   ]
     .filter(Boolean)
     .join(", ");
@@ -28,6 +33,7 @@ export const MonthColumns = ({
 }: {
   months: readonly MonthRevenue[];
 }) => {
+  const t = useT();
   const [pointed, setPointed] = useState<string | null>(null);
   const most = Math.max(1, ...months.map(({ netCents }) => netCents));
   const shown =
@@ -36,11 +42,11 @@ export const MonthColumns = ({
   return (
     <div>
       <p className="text-sm text-gray-600">
-        {monthName(shown.month, true)}{" "}
+        {t(monthName(shown.month, true))}{" "}
         <strong className="block text-xl font-semibold text-gray-900">
           {formatCents(shown.netCents)}
         </strong>
-        {detailOf(shown)}
+        {detailOf(shown, t)}
       </p>
       {/* The table below says the same. */}
       <div
@@ -76,29 +82,33 @@ export const MonthColumns = ({
             key={month}
             className={`flex-1 text-center ${index % 2 === months.length % 2 ? "invisible sm:visible" : ""}`}
           >
-            {monthName(month)}
+            {t(monthName(month))}
           </span>
         ))}
       </div>
       <details className="mt-3 text-sm">
         <summary className="flex min-h-[44px] cursor-pointer items-center text-gray-900">
-          Als Tabelle
+          {t("Als Tabelle")}
         </summary>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-gray-900">
             <thead className="text-gray-600">
               <tr>
-                {["Monat", "Bezahlt, netto", "Firmen", "Neu", "Beendet"].map(
-                  (name, index) => (
-                    <th
-                      key={name}
-                      scope="col"
-                      className={`whitespace-nowrap py-2 pr-4 font-normal last:pr-0 ${index ? "text-right" : ""}`}
-                    >
-                      {name}
-                    </th>
-                  )
-                )}
+                {[
+                  t("Monat"),
+                  t("Bezahlt, netto"),
+                  t("Firmen"),
+                  t("Neu"),
+                  t("Beendet"),
+                ].map((name, index) => (
+                  <th
+                    key={name}
+                    scope="col"
+                    className={`whitespace-nowrap py-2 pr-4 font-normal last:pr-0 ${index ? "text-right" : ""}`}
+                  >
+                    {name}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 tabular-nums">
@@ -108,7 +118,7 @@ export const MonthColumns = ({
                     scope="row"
                     className="whitespace-nowrap py-2 pr-4 font-normal"
                   >
-                    {monthName(entry.month, true)}
+                    {t(monthName(entry.month, true))}
                   </th>
                   <td className="whitespace-nowrap py-2 pr-4 text-right">
                     {formatCents(entry.netCents)}

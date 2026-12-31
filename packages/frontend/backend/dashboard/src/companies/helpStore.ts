@@ -11,7 +11,7 @@ import HelpRequest, {
 } from "../db/models/helpRequest";
 import User from "../db/models/user";
 import { dbConnect } from "../db/utils/mongodb";
-import { buildDashboardMail } from "../helper/api/email/mailLayout";
+import { buildDashboardMail, typed } from "../helper/api/email/mailLayout";
 import { sendDashboardMail } from "../helper/api/email/sendDashboardMail";
 import { findCompany } from "../platform/companies";
 import { acrossCompanies, runAsCompany } from "../platform/companyContext";
@@ -28,6 +28,7 @@ import type {
   HelpState,
 } from "./helpRules";
 import { runningSupport } from "./supportStore";
+import { say } from "../language/serverLanguage";
 
 const SHOWN = 50;
 /** More of them at once nobody works through. */
@@ -58,7 +59,7 @@ async function peopleOf(
 
 const nameOf = (people: Map<string, Person>, id: unknown): string => {
   const person = people.get(String(id));
-  return person ? personLabel(person) : DELETED_ACCOUNT;
+  return person ? personLabel(person) : say(DELETED_ACCOUNT);
 };
 
 const toView = (
@@ -259,7 +260,7 @@ async function tellPerson(
       [person.emailAddress],
       buildDashboardMail({
         subject: "Antwort auf Ihre Frage",
-        paragraphs: ["Wir haben Ihre Frage beantwortet:", text],
+        paragraphs: ["Wir haben Ihre Frage beantwortet:", typed(text)],
         button: {
           label: "Ansehen und antworten",
           url: `${origin}/at-AT/dashboard/hilfe/frage`,
@@ -284,7 +285,7 @@ export async function tellOperatorOffice(
         office,
         buildDashboardMail({
           subject: `Frage von „${company}“`,
-          paragraphs: [`Jemand von „${company}“ schreibt:`, text],
+          paragraphs: [`Jemand von „${company}“ schreibt:`, typed(text)],
           button: {
             label: "Antworten",
             url: `${await linkOrigin(requestOrigin)}/at-AT/dashboard/betreiber/hilfe`,

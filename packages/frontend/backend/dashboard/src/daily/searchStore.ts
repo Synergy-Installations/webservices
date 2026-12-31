@@ -53,6 +53,7 @@ import {
   type SearchKind,
   snippet,
 } from "./search";
+import { say } from "../language/serverLanguage";
 
 const toObjectId = (id: string) => new Types.ObjectId(id);
 const iso = (at: unknown): string =>
@@ -205,7 +206,7 @@ class Search {
       hits.set(id, {
         kind: "step",
         id,
-        title: step.title?.trim() || "Schritt ohne Titel",
+        title: step.title?.trim() || say("Schritt ohne Titel"),
         detail: [heading.title, task && task.title].filter(Boolean).join(" · "),
         path: `/dashboard/submits/${step.submitId}/steps/${id}/general`,
         at: iso(step.createdAt),
@@ -338,7 +339,7 @@ class Search {
       return {
         kind: "file" as const,
         id: String(entry._id),
-        title: entry.asset?.name ?? "Datei",
+        title: entry.asset?.name ?? say("Datei"),
         detail: [folders.get(String(entry.vaultId)), heading.title]
           .filter(Boolean)
           .join(" · "),
@@ -360,7 +361,7 @@ class Search {
       detail: [
         row.projectName,
         row.assigneeName,
-        row.state === "done" && TASK_STATES.done,
+        row.state === "done" && say(TASK_STATES.done),
       ]
         .filter(Boolean)
         .join(" · "),
@@ -402,7 +403,7 @@ class Search {
       (ids) =>
         OfferModel.find({ _id: { $in: ids } }).lean<OfferInterface[]>() as any,
       (offer: any) => ({
-        title: offerName(offer),
+        title: say(offerName(offer)),
         page: "angebot",
         at: offer.updatedAt,
       })
@@ -416,7 +417,7 @@ class Search {
           InvoiceInterface[]
         >() as any,
       (invoice: any) => ({
-        title: invoiceName(invoice),
+        title: invoiceName(invoice, say),
         page: "abschluss",
         at: invoice.updatedAt,
       })

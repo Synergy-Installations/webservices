@@ -49,6 +49,7 @@ import { dayOf, OFFER_TONES, releaseWords } from "./offerDisplay";
 import { OpenQuestions } from "./OpenQuestions";
 import { problemOf } from "./problem";
 import { useOfferPdf } from "./useOfferPdf";
+import { useT } from "../shared/language/useT";
 
 type Asking = "delete" | "withdraw" | "markSent" | "clearAnswer" | null;
 
@@ -73,6 +74,7 @@ export const OfferCard = ({
   onOpen: (offer: Offer) => void;
   onPreview: (offer: Offer) => void;
 }) => {
+  const t = useT();
   const { canManageOffers, canRelease } = useAccess();
   const { priceMaxAgeDays } = useFeatures().configOf("dealers");
   const [run, running] = useRunOfferActionMutation();
@@ -122,43 +124,43 @@ export const OfferCard = ({
 
   const actions: (MenuAction | false)[] = [
     status !== "draft" && {
-      label: "PDF speichern",
+      label: t("PDF speichern"),
       icon: Download,
       onClick: () => void savePdf(),
     },
     canRelease &&
       status === "released" && {
-        label: "Als gesendet eintragen",
+        label: t("Als gesendet eintragen"),
         icon: Send,
         onClick: () => setAsking("markSent"),
       },
     canManageOffers &&
       isOut && {
-        label: "Absage eintragen",
+        label: t("Absage eintragen"),
         icon: X,
         onClick: () => setAnswering(false),
       },
     canManageOffers &&
       isOut &&
       status !== "expired" && {
-        label: "Neue Fassung schreiben",
+        label: t("Neue Fassung schreiben"),
         icon: FilePlus2,
         onClick: () => void newVersion(),
       },
     canManageOffers && {
-      label: "Kopie als neues Angebot",
+      label: t("Kopie als neues Angebot"),
       icon: Copy,
       onClick: () => void copy(),
     },
     canManageOffers &&
       (isOut || status === "draft") && {
-        label: "Auf Eis legen",
+        label: t("Auf Eis legen"),
         icon: Pause,
         onClick: () => void simple("hold"),
       },
     canManageOffers &&
       !!answer && {
-        label: answer.accepted ? "Zusage entfernen" : "Absage entfernen",
+        label: t(answer.accepted ? "Zusage entfernen" : "Absage entfernen"),
         icon: Undo2,
         isDanger: true,
         onClick: () => setAsking("clearAnswer"),
@@ -166,14 +168,14 @@ export const OfferCard = ({
     canRelease &&
       ["released", "sent"].includes(release.state) &&
       !answer?.accepted && {
-        label: "Zurückziehen",
+        label: t("Zurückziehen"),
         icon: Ban,
         isDanger: true,
         onClick: () => setAsking("withdraw"),
       },
     canManageOffers &&
       release.state === "draft" && {
-        label: "Entwurf löschen",
+        label: t("Entwurf löschen"),
         icon: Trash2,
         isDanger: true,
         onClick: () => setAsking("delete"),
@@ -182,20 +184,20 @@ export const OfferCard = ({
 
   const attention = offerAttention(offer, { maxAgeDays: priceMaxAgeDays });
   const facts = [
-    OFFER_KINDS[content.kind],
-    status !== "draft" && releaseWords(release),
+    t(OFFER_KINDS[content.kind]),
+    t((status !== "draft" && releaseWords(release)) || null),
     status !== "accepted" &&
       status !== "withdrawn" &&
-      `gültig bis ${formatDay(content.validUntil)}`,
+      t(`gültig bis ${formatDay(content.validUntil)}`),
   ].filter(Boolean);
 
   return (
     <Card
-      title={offerName(offer)}
+      title={t(offerName(offer))}
       highlight={!["declined", "withdrawn"].includes(status)}
       action={
         <MoreMenu
-          about={offerName(offer)}
+          about={t(offerName(offer))}
           actions={actions}
           disabled={isBusy}
         />
@@ -207,31 +209,30 @@ export const OfferCard = ({
           <p className="mt-0.5 text-lg font-semibold text-gray-900">
             {formatCents(total.grossCents)}
             <span className="text-sm font-normal text-gray-600">
-              {content.tax.rate ? " mit USt" : " ohne USt"}
+              {t(content.tax.rate ? " mit USt" : " ohne USt")}
             </span>
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-gray-600">
             <StatusBadge tone={OFFER_TONES[status]}>
-              {OFFER_STATUS[status]}
+              {t(OFFER_STATUS[status])}
             </StatusBadge>
             <span>{facts.join(" · ")}</span>
           </div>
           {attention.length > 0 && (
             <p className="mt-2 text-sm text-amber-900">
-              {attention.map((entry) => ATTENTION[entry]).join(" · ")}
+              {attention.map((entry) => t(ATTENTION[entry])).join(" · ")}
             </p>
           )}
           {answer && (
             <p className="mt-2 whitespace-pre-line break-words text-sm text-gray-900">
-              {answer.accepted ? "Zusage" : "Absage"} von {answer.name} am{" "}
-              {dayOf(answer.at)}
-              {answer.online ? " im Dashboard" : ", vom Büro eingetragen"}
-              {answer.reason && `: ${answer.reason}`}
+              {t(
+                `${answer.accepted ? "Zusage" : "Absage"} von ${answer.name} am ${dayOf(answer.at)}${answer.online ? " im Dashboard" : ", vom Büro eingetragen"}${answer.reason ? `: ${answer.reason}` : ""}`
+              )}
             </p>
           )}
         </div>
 
-        <ProblemText>{problem ?? pdf.problem}</ProblemText>
+        <ProblemText>{t(problem ?? pdf.problem)}</ProblemText>
 
         {asking && (
           <OfferQuestion
@@ -271,12 +272,12 @@ export const OfferCard = ({
             <div className="flex flex-wrap gap-2">
               {status === "draft" && canManageOffers && (
                 <ActionButton variant="primary" onClick={() => onOpen(offer)}>
-                  Weiter bearbeiten
+                  {t("Weiter bearbeiten")}
                 </ActionButton>
               )}
               {status === "draft" && (
                 <ActionButton onClick={() => onPreview(offer)}>
-                  {canRelease ? "Ansehen und freigeben" : "Ansehen"}
+                  {t(canRelease ? "Ansehen und freigeben" : "Ansehen")}
                 </ActionButton>
               )}
               {status === "released" && canRelease && customerEmail && (
@@ -286,7 +287,7 @@ export const OfferCard = ({
                   isBusy={running.isLoading}
                   onClick={() => void simple("send")}
                 >
-                  An den Kunden senden
+                  {t("An den Kunden senden")}
                 </ActionButton>
               )}
               {status === "released" && !customerEmail && (
@@ -296,7 +297,7 @@ export const OfferCard = ({
                   isBusy={pdf.isBusy}
                   onClick={() => void savePdf()}
                 >
-                  PDF speichern
+                  {t("PDF speichern")}
                 </ActionButton>
               )}
               {isOut && canManageOffers && (
@@ -304,7 +305,7 @@ export const OfferCard = ({
                   variant={status === "sent" ? "primary" : "secondary"}
                   onClick={() => setAnswering(true)}
                 >
-                  Zusage eintragen
+                  {t("Zusage eintragen")}
                 </ActionButton>
               )}
               {status === "expired" && canManageOffers && (
@@ -314,7 +315,7 @@ export const OfferCard = ({
                   isBusy={running.isLoading}
                   onClick={() => void newVersion()}
                 >
-                  Neue Fassung schreiben
+                  {t("Neue Fassung schreiben")}
                 </ActionButton>
               )}
               {["declined", "withdrawn"].includes(status) &&
@@ -324,7 +325,7 @@ export const OfferCard = ({
                     isBusy={running.isLoading}
                     onClick={() => void newVersion()}
                   >
-                    Neue Fassung schreiben
+                    {t("Neue Fassung schreiben")}
                   </ActionButton>
                 )}
               {status === "onHold" && canManageOffers && (
@@ -334,7 +335,7 @@ export const OfferCard = ({
                   isBusy={running.isLoading}
                   onClick={() => void simple("resume")}
                 >
-                  Wieder aufnehmen
+                  {t("Wieder aufnehmen")}
                 </ActionButton>
               )}
             </div>
@@ -351,7 +352,7 @@ export const OfferCard = ({
         {older.length > 0 && (
           <details className="text-sm">
             <summary className="cursor-pointer py-2 font-medium text-cyan-700">
-              Frühere Fassungen ({older.length})
+              {t(`Frühere Fassungen (${older.length})`)}
             </summary>
             <ul className="divide-y divide-gray-100">
               {older.map((entry) => (
@@ -360,14 +361,15 @@ export const OfferCard = ({
                   className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-gray-900"
                 >
                   <span>
-                    Fassung {entry.release.version}:{" "}
-                    {formatCents(
-                      offerTotals(entry.content.lines, entry.content.tax)
-                        .grossCents
+                    {t(
+                      `Fassung ${entry.release.version}: ${formatCents(
+                        offerTotals(entry.content.lines, entry.content.tax)
+                          .grossCents
+                      )}`
                     )}
                     <span className="text-gray-600">
                       {" "}
-                      {OFFER_STATUS[offerStatus(entry)]}
+                      {t(OFFER_STATUS[offerStatus(entry)])}
                     </span>
                   </span>
                   <ActionButton
@@ -384,7 +386,7 @@ export const OfferCard = ({
                       )
                     }
                   >
-                    PDF
+                    {t("PDF")}
                   </ActionButton>
                 </li>
               ))}
@@ -409,41 +411,48 @@ const OfferQuestion = ({
   onConfirm: () => void;
   onCancel: () => void;
 }) => {
+  const t = useT();
   const texts: Record<
     Exclude<Asking, null>,
     { text: string; confirm: string; isDanger: boolean }
   > = {
     delete: {
-      text: "Den Entwurf löschen? Das lässt sich nicht rückgängig machen.",
-      confirm: "Entwurf löschen",
+      text: t("Den Entwurf löschen? Das lässt sich nicht rückgängig machen."),
+      confirm: t("Entwurf löschen"),
       isDanger: true,
     },
     withdraw: {
-      text: `${offerName(offer)} zurückziehen? Der Kunde sieht es dann nicht mehr und kann es nicht mehr annehmen. Eine E-Mail bekommt er nicht.`,
-      confirm: "Zurückziehen",
+      text: t(
+        `${offerName(offer)} zurückziehen? Der Kunde sieht es dann nicht mehr und kann es nicht mehr annehmen. Eine E-Mail bekommt er nicht.`
+      ),
+      confirm: t("Zurückziehen"),
       isDanger: true,
     },
     markSent: {
-      text: "Haben Sie dem Kunden das Angebot schon selbst geschickt oder gegeben?",
-      confirm: "Ja, als gesendet eintragen",
+      text: t(
+        "Haben Sie dem Kunden das Angebot schon selbst geschickt oder gegeben?"
+      ),
+      confirm: t("Ja, als gesendet eintragen"),
       isDanger: false,
     },
     clearAnswer: {
-      text: "Die Antwort des Kunden wieder entfernen? Das Angebot ist dann wieder offen.",
-      confirm: "Antwort entfernen",
+      text: t(
+        "Die Antwort des Kunden wieder entfernen? Das Angebot ist dann wieder offen."
+      ),
+      confirm: t("Antwort entfernen"),
       isDanger: true,
     },
   };
   const { text, confirm, isDanger } = texts[asking];
   return (
     <Question
-      confirm={confirm}
+      confirm={t(confirm)}
       variant={isDanger ? "danger" : "primary"}
       isBusy={isBusy}
       onConfirm={onConfirm}
       onCancel={onCancel}
     >
-      {text}
+      {t(text)}
     </Question>
   );
 };

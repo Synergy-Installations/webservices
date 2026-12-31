@@ -34,14 +34,25 @@ import { ConfirmRow } from "./ConfirmRow";
 import { ExtraServiceForm, type ExtraPhotos } from "./ExtraServiceForm";
 import { TextArea, TextField } from "./Field";
 import { PhotoStrip } from "./PhotoStrip";
+import { useT } from "../shared/language/useT";
+import { sourceWords } from "@com.synergy/frontend-backend-dashboard/platform/provenance";
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 /** „2 Personen, je 1,5 Stunden · Material: … · 10 km“ */
-export const extraFacts = (row: ExtraServiceRow): string =>
+export const extraFacts = (
+  row: ExtraServiceRow,
+  t: Translate = asWritten
+): string =>
   [
     row.hours > 0 &&
-      (row.persons === 1
-        ? hoursLabel(row.hours)
-        : `${row.persons} Personen, zusammen ${hoursLabel(extraHours(row))}`),
+      t(
+        row.persons === 1
+          ? hoursLabel(row.hours)
+          : `${row.persons} Personen, zusammen ${hoursLabel(extraHours(row))}`
+      ),
     row.km > 0 && `${amountText(row.km)} km`,
     row.performedBy,
   ]
@@ -81,6 +92,7 @@ export const ExtraServiceCard = ({
   /** Hands the customer the phone to sign. */
   maySign: boolean;
 }) => {
+  const t = useT();
   const [change, changing] = useChangeExtraServiceMutation();
   const [remove, removing] = useDeleteExtraServiceMutation();
   const [mode, setMode] = useState<Mode | null>(null);
@@ -121,7 +133,7 @@ export const ExtraServiceCard = ({
         />
         {problem && (
           <p role="alert" className="mt-2 text-sm text-red-700">
-            {problem}
+            {t(problem)}
           </p>
         )}
       </li>
@@ -134,48 +146,52 @@ export const ExtraServiceCard = ({
         <div className="min-w-0 flex-1 basis-60">
           <p className="text-sm text-gray-600">
             {formatDay(row.day)}
-            {row.createdByName && ` · eingetragen von ${row.createdByName}`}
+            {row.createdByName && t(` · eingetragen von ${row.createdByName}`)}
           </p>
           <p className="mt-0.5 whitespace-pre-line break-words font-medium text-gray-900">
             {row.what}
           </p>
           <p className="mt-0.5 break-words text-sm text-gray-700">
-            {extraFacts(row)}
+            {extraFacts(row, t)}
           </p>
           {row.material && (
             <p className="mt-0.5 whitespace-pre-line break-words text-sm text-gray-700">
-              Material: {row.material}
+              {t(`Material: ${row.material}`)}
             </p>
           )}
           {row.price && (
             <p className="mt-0.5 text-sm text-gray-700">
-              Preis netto: {formatCents(row.price.cents)}
-              {row.price.assumed && " (geschätzt)"}
+              {t(
+                `Preis netto: ${formatCents(row.price.cents)}${row.price.assumed ? " (geschätzt)" : ""}`
+              )}
               <span className="text-gray-500">
                 {" "}
-                · {row.price.source}, {formatDay(row.price.asOf)}
+                · {sourceWords(row.price.source, t)},{" "}
+                {formatDay(row.price.asOf)}
               </span>
             </p>
           )}
         </div>
         <StatusBadge tone={toneOf(row)}>
-          {extraStateLabel({
-            state: row.state ?? "checked",
-            sharedAt: row.sharedAt,
-            confirmed: row.confirmed,
-          })}
+          {t(
+            extraStateLabel({
+              state: row.state ?? "checked",
+              sharedAt: row.sharedAt,
+              confirmed: row.confirmed,
+            })
+          )}
         </StatusBadge>
       </div>
       {row.state === "returned" && row.reason && (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          Es fehlt noch: {row.reason}
+          {t(`Es fehlt noch: ${row.reason}`)}
         </p>
       )}
       {row.confirmed && (
         <p className="text-sm text-gray-600">
-          Vom Kunden bestätigt am{" "}
-          {formatDay(todayInVienna(new Date(row.confirmed.at)))}
-          {row.confirmed.name && ` (${row.confirmed.name})`}
+          {t(
+            `Vom Kunden bestätigt am ${formatDay(todayInVienna(new Date(row.confirmed.at)))}${row.confirmed.name ? ` (${row.confirmed.name})` : ""}`
+          )}
         </p>
       )}
       <PhotoStrip
@@ -202,12 +218,12 @@ export const ExtraServiceCard = ({
       )}
       {mode === "check" && (
         <ConfirmRow
-          question={
+          question={t(
             isChecked
               ? "Preis ändern"
               : "Stimmt das so? Dann zählt es für die Abrechnung."
-          }
-          yes={isChecked ? "Speichern" : "Ja, geprüft"}
+          )}
+          yes={t(isChecked ? "Speichern" : "Ja, geprüft")}
           isBusy={changing.isLoading}
           onNo={() => setMode(null)}
           onYes={() =>
@@ -220,11 +236,11 @@ export const ExtraServiceCard = ({
           {mayPrice && (
             <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-2">
               <TextField
-                label="Preis netto in Euro"
+                label={t("Preis netto in Euro")}
                 inputMode="decimal"
                 value={euro}
                 onChange={setEuro}
-                hint="Leer lassen, wenn es noch keinen gibt."
+                hint={t("Leer lassen, wenn es noch keinen gibt.")}
               />
               <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm text-gray-900 sm:mb-6">
                 <input
@@ -233,7 +249,7 @@ export const ExtraServiceCard = ({
                   onChange={(event) => setAssumed(event.target.checked)}
                   className="h-5 w-5 rounded border-gray-400 text-cyan-700 focus:ring-2 focus:ring-cyan-700"
                 />
-                Nur geschätzt
+                {t("Nur geschätzt")}
               </label>
             </div>
           )}
@@ -241,14 +257,14 @@ export const ExtraServiceCard = ({
       )}
       {mode === "return" && (
         <ConfirmRow
-          question="An das Montageteam zurückgeben"
-          yes="Zurückgeben"
+          question={t("An das Montageteam zurückgeben")}
+          yes={t("Zurückgeben")}
           isBusy={changing.isLoading}
           onNo={() => setMode(null)}
           onYes={() => save({ action: "return", reason })}
         >
           <TextArea
-            label="Was fehlt noch?"
+            label={t("Was fehlt noch?")}
             rows={2}
             value={reason}
             maxLength={EXTRA_LIMITS.reason}
@@ -259,8 +275,10 @@ export const ExtraServiceCard = ({
       )}
       {mode === "share" && (
         <ConfirmRow
-          question="Der Kunde sieht dann in seiner Übersicht: was gemacht wurde, Tag, Stunden, Material, Kilometer, wer es gemacht hat und die Fotos. Keinen Preis. Er kann es bestätigen."
-          yes="Ja, dem Kunden zeigen"
+          question={t(
+            "Der Kunde sieht dann in seiner Übersicht: was gemacht wurde, Tag, Stunden, Material, Kilometer, wer es gemacht hat und die Fotos. Keinen Preis. Er kann es bestätigen."
+          )}
+          yes={t("Ja, dem Kunden zeigen")}
           isBusy={changing.isLoading}
           onNo={() => setMode(null)}
           onYes={() => save({ action: "share" })}
@@ -268,8 +286,8 @@ export const ExtraServiceCard = ({
       )}
       {mode === "unshare" && (
         <ConfirmRow
-          question="Der Kunde sieht es dann nicht mehr."
-          yes="Ja, zurücknehmen"
+          question={t("Der Kunde sieht es dann nicht mehr.")}
+          yes={t("Ja, zurücknehmen")}
           isBusy={changing.isLoading}
           onNo={() => setMode(null)}
           onYes={() => save({ action: "unshare" })}
@@ -277,8 +295,8 @@ export const ExtraServiceCard = ({
       )}
       {mode === "delete" && (
         <ConfirmRow
-          question="Diese Zusatzleistung löschen?"
-          yes="Ja, löschen"
+          question={t("Diese Zusatzleistung löschen?")}
+          yes={t("Ja, löschen")}
           isDanger
           isBusy={removing.isLoading}
           onNo={() => setMode(null)}
@@ -292,7 +310,7 @@ export const ExtraServiceCard = ({
       )}
       {problem && (
         <p role="alert" className="text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
 
@@ -303,7 +321,7 @@ export const ExtraServiceCard = ({
           className={buttonClasses("primary")}
         >
           <PenLine className="h-4 w-4" aria-hidden="true" />
-          Kunde unterschreibt hier
+          {t("Kunde unterschreibt hier")}
         </button>
       )}
       {mode === null && (mayManage || row.mayEdit) && !row.confirmed && (
@@ -314,7 +332,7 @@ export const ExtraServiceCard = ({
               onClick={() => setMode("check")}
               className={buttonClasses("secondary")}
             >
-              Prüfen
+              {t("Prüfen")}
             </button>
           )}
           {mayManage && canStillChange && isChecked && (
@@ -323,7 +341,7 @@ export const ExtraServiceCard = ({
               onClick={() => setMode("share")}
               className={buttonClasses("secondary")}
             >
-              Dem Kunden zeigen
+              {t("Dem Kunden zeigen")}
             </button>
           )}
           {mayPrice && canStillChange && isChecked && (
@@ -332,7 +350,7 @@ export const ExtraServiceCard = ({
               onClick={() => setMode("check")}
               className={buttonClasses("quiet")}
             >
-              Preis ändern
+              {t("Preis ändern")}
             </button>
           )}
           {mayManage && canStillChange && row.state !== "returned" && (
@@ -341,7 +359,7 @@ export const ExtraServiceCard = ({
               onClick={() => setMode("return")}
               className={buttonClasses("quiet")}
             >
-              Zurückgeben
+              {t("Zurückgeben")}
             </button>
           )}
           {mayManage && !canStillChange && (
@@ -350,7 +368,7 @@ export const ExtraServiceCard = ({
               onClick={() => setMode("unshare")}
               className={buttonClasses("quiet")}
             >
-              Freigabe zurücknehmen
+              {t("Freigabe zurücknehmen")}
             </button>
           )}
           {row.mayEdit && (
@@ -360,14 +378,14 @@ export const ExtraServiceCard = ({
                 onClick={() => setMode("edit")}
                 className={buttonClasses("quiet")}
               >
-                Ändern
+                {t("Ändern")}
               </button>
               <button
                 type="button"
                 onClick={() => setMode("delete")}
                 className={buttonClasses("quiet", "text-red-700")}
               >
-                Löschen
+                {t("Löschen")}
               </button>
             </>
           )}

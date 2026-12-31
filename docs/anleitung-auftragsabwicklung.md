@@ -127,6 +127,7 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 - **„Funktionen“:** Hier schaltest du ein und aus, was das Dashboard und die Website können, zum Beispiel ob Kunden ihren Termin selbst buchen. Danach auf „Speichern“. Beim Ausschalten geht nichts verloren. Steht „Noch in Arbeit“ dabei, lass es bitte ausgeschaltet.
 - **„Montagekalender“:** Arbeitstage, Dauer je Anlagengröße, Zuschläge nach Aufwand, Vorlauf und Betriebsurlaub. Bestehende Termine ändern sich dadurch nicht.
 - **„Firmendaten“:** Was im Kopf und in der Fußzeile von PDFs steht.
+- **Deutsch oder Englisch:** Bei „Firmendaten“ unter „Sprache“ wählst du die Sprache für alle in der Firma. Jeder kann für sich etwas anderes nehmen: rechts oben auf die vier Quadrate neben dem Bild und dann auf „English“ oder „Deutsch“. Danach kommen auch die E-Mails in dieser Sprache. PDFs bleiben auf Deutsch, ebenso alles, was jemand geschrieben hat.
 - **„Personen“:** Wer in deiner Firma mitarbeitet. Hier lädst du jemanden ein, änderst Rechte oder entfernst jemanden. Wer entfernt ist, sieht sofort nichts mehr. Ein Administrator bleibt immer übrig.
 - **„Adressen“:** Die eigene Internet-Adresse der Firma. Was beim Domain-Anbieter einzutragen ist, steht dort zum Kopieren.
 - **„Claude“:** Wie oft Claude in diesem und im letzten Monat gefragt wurde. Die Obergrenze für einen Monat stellst du bei „Funktionen“ ein.

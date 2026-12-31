@@ -6,8 +6,14 @@
 import { fillLine, formatText } from "../builder/textFormat";
 import { COLOR_FIELDS } from "../companies/look";
 import { escapeHtml, MailContent } from "../helper/api/email/invitationMail";
-import type { OwnText } from "../helper/api/email/mailLayout";
+import {
+  GERMAN,
+  inTheirWords,
+  type MailWords,
+  type OwnText,
+} from "../helper/api/email/mailLayout";
 import type { MailLook } from "../helper/api/email/mailLook";
+import { asWritten, type Translate } from "../language/translate";
 
 export type BookingMailKind =
   | "booked"
@@ -64,6 +70,9 @@ export interface BookingView {
   look?: MailLook;
 }
 
+/** What is shown, and in which language. */
+type Shown = BookingView & { words: MailWords };
+
 const LOGO =
   "https://synergy-webservices-assets.b-cdn.net/frontend/landingPage/icons/Flyer%20Synergie%20B2C%20v1.svg";
 const BRAND = "#0cc0df";
@@ -71,82 +80,95 @@ const BRAND_END = "#0891b2";
 const e = (value: unknown) => escapeHtml(String(value ?? ""));
 
 /** "2026-12-07" → "Mo., 07.12.2026" */
-export function formatMailDay(key: string): string {
+export function formatMailDay(key: string, t: Translate = asWritten): string {
   const date = new Date(`${key}T12:00:00Z`);
   if (Number.isNaN(date.getTime())) return key;
-  return date.toLocaleDateString("de-AT", {
-    weekday: "short",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  return t(
+    date.toLocaleDateString("de-AT", {
+      weekday: "short",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      timeZone: "UTC",
+    })
+  );
 }
 
-const range = ({
-  startDate,
-  endDate,
-}: {
-  startDate: string;
-  endDate: string;
-}) =>
+const daysFrom = (
+  { startDate, endDate }: { startDate: string; endDate: string },
+  t: Translate
+) =>
   startDate === endDate
-    ? formatMailDay(startDate)
-    : `${formatMailDay(startDate)} – ${formatMailDay(endDate)}`;
+    ? formatMailDay(startDate, t)
+    : `${formatMailDay(startDate, t)} – ${formatMailDay(endDate, t)}`;
+const range = (view: Shown) => daysFrom(view, view.words.t);
 
-const dayCount = (view: BookingView) =>
-  `${view.workingDays.length} Arbeitstag${view.workingDays.length === 1 ? "" : "e"}`;
-const until = (view: BookingView) => formatMailDay(view.reservedUntil ?? "");
+const dayCount = ({ workingDays: { length }, words: { t } }: Shown) =>
+  t(length === 1 ? "1 Arbeitstag" : `${length} Arbeitstage`);
+const until = ({ reservedUntil, words: { t } }: Shown) =>
+  formatMailDay(reservedUntil ?? "", t);
 const mapsUrl = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
 /* ------------------------------------------------------------- customer -- */
 
-function customerWords(view: BookingView): {
+function customerWords(view: Shown): {
   subject: string;
   eyebrow: string;
   intro: string;
 } {
+  const { t } = view.words;
   const days = range(view);
   switch (view.kind) {
     case "rescheduled":
       return {
-        subject: `Ihr Montagetermin wurde geändert – ${days}`,
-        eyebrow: "Montagetermin geändert",
-        intro:
-          "Ihr Montagetermin wurde verschoben. Hier sind der neue Termin und alle Details.",
+        subject: t(`Ihr Montagetermin wurde geändert – ${days}`),
+        eyebrow: t("Montagetermin geändert"),
+        intro: t(
+          "Ihr Montagetermin wurde verschoben. Hier sind der neue Termin und alle Details."
+        ),
       };
     case "cancelled":
       return {
-        subject: `Ihr Montagetermin wurde abgesagt – ${days}`,
-        eyebrow: "Montagetermin abgesagt",
-        intro: `${view.isReservation ? "Der reservierte Montagetermin" : "Der Montagetermin"} an diesen Tagen findet nicht statt. Haben Sie Fragen dazu oder möchten Sie einen neuen Termin, antworten Sie einfach auf diese E-Mail.`,
+        subject: t(`Ihr Montagetermin wurde abgesagt – ${days}`),
+        eyebrow: t("Montagetermin abgesagt"),
+        intro: t(
+          view.isReservation
+            ? "Der reservierte Montagetermin an diesen Tagen findet nicht statt. Haben Sie Fragen dazu oder möchten Sie einen neuen Termin, antworten Sie einfach auf diese E-Mail."
+            : "Der Montagetermin an diesen Tagen findet nicht statt. Haben Sie Fragen dazu oder möchten Sie einen neuen Termin, antworten Sie einfach auf diese E-Mail."
+        ),
       };
     case "reserved":
       return {
-        subject: `Ihr Montagetermin ist reserviert bis ${until(view)}`,
-        eyebrow: `Reserviert bis ${until(view)}`,
-        intro: `Wir halten diese Tage bis einschließlich ${until(view)} für Sie frei. Fix wird der Termin mit Ihrem Auftrag. Danach können die Tage wieder vergeben werden.`,
+        subject: t(`Ihr Montagetermin ist reserviert bis ${until(view)}`),
+        eyebrow: t(`Reserviert bis ${until(view)}`),
+        intro: t(
+          `Wir halten diese Tage bis einschließlich ${until(view)} für Sie frei. Fix wird der Termin mit Ihrem Auftrag. Danach können die Tage wieder vergeben werden.`
+        ),
       };
     case "reminder":
       return {
-        subject: `Ihr reservierter Montagetermin: noch bis ${until(view)}`,
-        eyebrow: `Reserviert bis ${until(view)}`,
-        intro: `Ihr Montagetermin ist noch bis einschließlich ${until(view)} für Sie reserviert. Möchten Sie ihn behalten, geben Sie uns bitte bis dahin den Auftrag.`,
+        subject: t(`Ihr reservierter Montagetermin: noch bis ${until(view)}`),
+        eyebrow: t(`Reserviert bis ${until(view)}`),
+        intro: t(
+          `Ihr Montagetermin ist noch bis einschließlich ${until(view)} für Sie reserviert. Möchten Sie ihn behalten, geben Sie uns bitte bis dahin den Auftrag.`
+        ),
       };
     case "expired":
       return {
-        subject: `Ihr reservierter Montagetermin ist abgelaufen – ${days}`,
-        eyebrow: "Reservierung abgelaufen",
-        intro:
-          "Die Reservierung für diese Tage ist abgelaufen, sie können wieder vergeben werden. Möchten Sie weiterhin eine Montage, finden wir gern einen neuen Termin für Sie.",
+        subject: t(`Ihr reservierter Montagetermin ist abgelaufen – ${days}`),
+        eyebrow: t("Reservierung abgelaufen"),
+        intro: t(
+          "Die Reservierung für diese Tage ist abgelaufen, sie können wieder vergeben werden. Möchten Sie weiterhin eine Montage, finden wir gern einen neuen Termin für Sie."
+        ),
       };
     default:
       return {
-        subject: `Ihr Montagetermin ist bestätigt – ${days}`,
-        eyebrow: "Montagetermin bestätigt",
-        intro:
-          "Vielen Dank! Ihr Montagetermin ist fix eingeplant. Hier finden Sie alle Details auf einen Blick.",
+        subject: t(`Ihr Montagetermin ist bestätigt – ${days}`),
+        eyebrow: t("Montagetermin bestätigt"),
+        intro: t(
+          "Vielen Dank! Ihr Montagetermin ist fix eingeplant. Hier finden Sie alle Details auf einen Blick."
+        ),
       };
   }
 }
@@ -161,7 +183,7 @@ interface Words {
 
 function ownWords(
   own: OwnText,
-  view: BookingView,
+  view: Shown,
   more: Record<string, string>
 ): Words {
   const values = {
@@ -181,27 +203,39 @@ function ownWords(
   };
 }
 
-const isOver = (view: BookingView) =>
+const isOver = (view: Shown) =>
   view.kind === "cancelled" || view.kind === "expired";
 
-export function customerMail(
+export const customerMail = (
   view: BookingView,
   own?: OwnText | null
-): MailContent {
+): MailContent =>
+  own
+    ? forCustomer({ ...view, words: GERMAN }, own)
+    : inTheirWords((words) => forCustomer({ ...view, words }, null));
+
+function forCustomer(view: Shown, own: OwnText | null): MailContent {
+  const { t, link } = view.words;
   const { eyebrow, ...standard } = customerWords(view);
   const { subject, text, html }: Words = own
     ? ownWords(own, view, {})
     : {
         subject: standard.subject,
-        text: `Guten Tag,\n\n${standard.intro}`,
+        text: `${t("Guten Tag,")}\n\n${standard.intro}`,
         html: paragraph(standard.intro),
       };
   const open = view.uncovered.length
-    ? `Für ${view.uncovered.join(", ")} planen wir das passende Team noch ein, wir melden uns bei Ihnen.`
+    ? t(
+        `Für ${view.uncovered.join(", ")} planen wir das passende Team noch ein, wir melden uns bei Ihnen.`
+      )
     : "";
-  const url = `${view.site}/dashboard/submits/${view.submitId}/montagekalender`;
-  const hint =
-    "Der Termin ist ein Richtwert. Abweichungen, z. B. durch das Wetter, sind möglich, wir informieren Sie rechtzeitig.";
+  const url = link(
+    `${view.site}/dashboard/submits/${view.submitId}/montagekalender`
+  );
+  const hint = t(
+    "Der Termin ist ein Richtwert. Abweichungen, z. B. durch das Wetter, sind möglich, wir informieren Sie rechtzeitig."
+  );
+  const toAppointment = t("Zum Montagetermin");
   const subtitle = [
     dayCount(view),
     view.kWp ? `${view.kWp.toLocaleString("de-AT")} kWp` : "",
@@ -211,18 +245,18 @@ export function customerMail(
 
   const body = [
     html,
-    view.previous ? section("Bisher", oldDays(view.previous)) : "",
+    view.previous ? section(t("Bisher"), oldDays(view.previous, t)) : "",
     !isOver(view) && view.address
-      ? section("Montageort", addressBlock(view.address))
+      ? section(t("Montageort"), addressBlock(view.address))
       : "",
-    section("Arbeitstage", daysList(view.workingDays)),
+    section(t("Arbeitstage"), daysList(view.workingDays, t)),
     isOver(view)
       ? ""
       : section(
-          "Wer macht was",
-          `${teamTable(view.teams, null)}${open ? notice(open) : ""}`
+          t("Wer macht was"),
+          `${teamTable(view.teams, null, t)}${open ? notice(open) : ""}`
         ),
-    isOver(view) ? "" : button(view, url, "Zum Montagetermin"),
+    isOver(view) ? "" : button(view, url, toAppointment),
     isOver(view) ? "" : small(hint),
   ].join("");
   return {
@@ -230,16 +264,16 @@ export function customerMail(
     text: textOf([
       text,
       facts([
-        ["Termin", `${range(view)} (${dayCount(view)})`],
-        ["Bisher", view.previous ? range(view.previous) : ""],
-        ["Montageort", isOver(view) ? "" : view.address],
+        [t("Termin"), `${range(view)} (${dayCount(view)})`],
+        [t("Bisher"), view.previous ? daysFrom(view.previous, t) : ""],
+        [t("Montageort"), isOver(view) ? "" : view.address],
         [
-          "Team",
+          t("Team"),
           isOver(view) ? "" : view.teams.map((team) => team.name).join(", "),
         ],
       ]),
       isOver(view) ? "" : open,
-      isOver(view) ? "" : `Zum Montagetermin: ${url}`,
+      isOver(view) ? "" : `${toAppointment}: ${url}`,
       isOver(view) ? "" : hint,
     ]),
     html: layout(view, {
@@ -254,24 +288,27 @@ export function customerMail(
 
 /* ------------------------------------------------------- team and office -- */
 
-function teamWords(view: BookingView): { subject: string; eyebrow: string } {
+function teamWords(view: Shown): { subject: string; eyebrow: string } {
+  const { t } = view.words;
   const rest = `${view.customerName ? `${view.customerName}, ` : ""}${range(view)}`;
-  const eyebrow = {
-    booked: "Neuer Montageauftrag",
-    rescheduled: "Montageauftrag verschoben",
-    cancelled: view.isReservation
-      ? "Reservierung aufgehoben"
-      : "Montageauftrag abgesagt",
-    reserved: `Reserviert bis ${until(view)}`,
-    reminder: `Reservierung endet am ${until(view)}`,
-    expired: "Reservierung abgelaufen",
-    declined: `${view.declined?.team ?? "Montageteam"} hat abgelehnt`,
-  }[view.kind];
+  const eyebrow = t(
+    {
+      booked: "Neuer Montageauftrag",
+      rescheduled: "Montageauftrag verschoben",
+      cancelled: view.isReservation
+        ? "Reservierung aufgehoben"
+        : "Montageauftrag abgesagt",
+      reserved: `Reserviert bis ${until(view)}`,
+      reminder: `Reservierung endet am ${until(view)}`,
+      expired: "Reservierung abgelaufen",
+      declined: `${view.declined?.team ?? t("Montageteam")} hat abgelehnt`,
+    }[view.kind]
+  );
   return { eyebrow, subject: `${eyebrow}: ${rest}` };
 }
 
-function teamIntro(view: BookingView, isOffice: boolean): string {
-  switch (view.kind) {
+function teamIntro({ kind }: Shown, isOffice: boolean): string {
+  switch (kind) {
     case "cancelled":
       return isOffice
         ? "Die Tage sind wieder frei."
@@ -292,11 +329,21 @@ function teamIntro(view: BookingView, isOffice: boolean): string {
 }
 
 /** For a team; without `ownTeamId` the overview for the office. */
-export function teamMail(
+export const teamMail = (
   view: BookingView,
   ownTeamId: string | null,
   ownText?: OwnText | null
+): MailContent =>
+  ownText
+    ? forTeam({ ...view, words: GERMAN }, ownTeamId, ownText)
+    : inTheirWords((words) => forTeam({ ...view, words }, ownTeamId, null));
+
+function forTeam(
+  view: Shown,
+  ownTeamId: string | null,
+  ownText: OwnText | null
 ): MailContent {
+  const { t, link: inLanguage } = view.words;
   const { subject: standard, eyebrow } = teamWords(view);
   const isOffice = !ownTeamId;
   const own = view.teams.find((team) => team.id === ownTeamId);
@@ -309,19 +356,20 @@ export function teamMail(
     asks ? "Bitte sagen Sie im Montagekalender zu oder ab." : "",
   ]
     .filter(Boolean)
+    .map((sentence) => t(sentence))
     .join(" ");
   const { subject, text, html }: Words = ownText
     ? ownWords(ownText, view, { "termin.art": eyebrow, "termin.satz": intro })
     : { subject: standard, text: intro, html: intro ? paragraph(intro) : "" };
-  const url = `${view.site}/dashboard/montagekalender`;
-  const urlLabel = asks ? "Termin bestätigen" : "Zum Montagekalender";
+  const url = inLanguage(`${view.site}/dashboard/montagekalender`);
+  const urlLabel = t(asks ? "Termin bestätigen" : "Zum Montagekalender");
   const equipment = (view.equipment ?? []).join(", ");
   const power = view.kWp
     ? `${view.kWp.toLocaleString("de-AT")} kWp`
-    : "fehlt noch";
-  const notes = isOffice ? (view.notes ?? []) : [];
+    : t("fehlt noch");
+  const notes = isOffice ? (view.notes ?? []).map((note) => t(note)) : [];
   const open = view.uncovered.length
-    ? `Kein Team für: ${view.uncovered.join(", ")}`
+    ? t(`Kein Team für: ${view.uncovered.join(", ")}`)
     : "";
 
   const link = (href: string, text: string) =>
@@ -333,65 +381,68 @@ export function teamMail(
     </tr>`;
   const details = `
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-      ${row("Kunde", e(view.customerName || "–"))}
-      ${view.phone ? row("Telefon", link(`tel:${view.phone.replace(/\s/g, "")}`, view.phone)) : ""}
-      ${view.email ? row("E-Mail", link(`mailto:${view.email}`, view.email)) : ""}
-      ${row("Adresse", view.address ? link(mapsUrl(view.address), view.address) : "–")}
-      ${row("Leistung", e(power))}
-      ${equipment ? row("Geräte", e(equipment)) : ""}
+      ${row(t("Kunde"), e(view.customerName || "–"))}
+      ${view.phone ? row(t("Telefon"), link(`tel:${view.phone.replace(/\s/g, "")}`, view.phone)) : ""}
+      ${view.email ? row(t("E-Mail"), link(`mailto:${view.email}`, view.email)) : ""}
+      ${row(t("Adresse"), view.address ? link(mapsUrl(view.address), view.address) : "–")}
+      ${row(t("Leistung"), e(power))}
+      ${equipment ? row(t("Geräte"), e(equipment)) : ""}
     </table>`;
 
   const body = [
     html,
     view.declined?.reason
-      ? section("Grund", `<p style="${TEXT}">${e(view.declined.reason)}</p>`)
+      ? section(t("Grund"), `<p style="${TEXT}">${e(view.declined.reason)}</p>`)
       : "",
-    ...notes.map((note) => section("Bitte ansehen", notice(note))),
-    view.previous ? section("Bisher", oldDays(view.previous)) : "",
+    ...notes.map((note) => section(t("Bitte ansehen"), notice(note))),
+    view.previous ? section(t("Bisher"), oldDays(view.previous, t)) : "",
     own && !isOver(view)
       ? section(
-          "Ihre Aufgaben",
-          `<div style="padding:14px 16px;border-radius:12px;background:#ecfeff;border:1px solid #a5f3fc;">${chips(own.labels, true)}</div>`
+          t("Ihre Aufgaben"),
+          `<div style="padding:14px 16px;border-radius:12px;background:#ecfeff;border:1px solid #a5f3fc;">${chips(own.labels, t, true)}</div>`
         )
       : "",
-    section("Arbeitstage", daysList(view.workingDays)),
-    section("Auftrag", details),
+    section(t("Arbeitstage"), daysList(view.workingDays, t)),
+    section(t("Auftrag"), details),
     others.length && !isOver(view)
       ? section(
-          own ? "Weitere Teams vor Ort" : "Teams & Aufgaben",
-          teamTable(others, ownTeamId)
+          t(own ? "Weitere Teams vor Ort" : "Teams & Aufgaben"),
+          teamTable(others, ownTeamId, t)
         )
       : "",
-    open && !isOver(view) ? section("Noch offen", notice(open)) : "",
+    open && !isOver(view) ? section(t("Noch offen"), notice(open)) : "",
     button(view, url, urlLabel),
   ].join("");
 
   return {
-    subject: isOffice ? `[Montagekalender] ${subject}` : subject,
+    subject: isOffice ? `[${t("Montagekalender")}] ${subject}` : subject,
     text: textOf([
       `${eyebrow}: ${range(view)} (${dayCount(view)})`,
       text,
       ...notes,
       facts([
-        ["Grund", view.declined?.reason ?? ""],
-        ["Bisher", view.previous ? range(view.previous) : ""],
-        ["Arbeitstage", view.workingDays.map(formatMailDay).join(", ")],
-        ["Kunde", view.customerName],
-        ["Telefon", view.phone],
-        ["E-Mail", view.email],
-        ["Adresse", view.address],
-        ["Leistung", power],
-        ["Geräte", equipment],
-        ["Ihre Aufgaben", own?.labels.join(", ") ?? ""],
+        [t("Grund"), view.declined?.reason ?? ""],
+        [t("Bisher"), view.previous ? daysFrom(view.previous, t) : ""],
         [
-          own ? "Weitere Teams" : "Teams",
+          t("Arbeitstage"),
+          view.workingDays.map((day) => formatMailDay(day, t)).join(", "),
+        ],
+        [t("Kunde"), view.customerName],
+        [t("Telefon"), view.phone],
+        [t("E-Mail"), view.email],
+        [t("Adresse"), view.address],
+        [t("Leistung"), power],
+        [t("Geräte"), equipment],
+        [t("Ihre Aufgaben"), own?.labels.join(", ") ?? ""],
+        [
+          t(own ? "Weitere Teams" : "Teams"),
           others
             .map(({ name, labels }) =>
               labels.length ? `${name} (${labels.join(", ")})` : name
             )
             .join("; "),
         ],
-        ["Noch offen", isOver(view) ? "" : open],
+        [t("Noch offen"), isOver(view) ? "" : open],
       ]),
       `${urlLabel}: ${url}`,
     ]),
@@ -402,7 +453,7 @@ export function teamMail(
       subtitle: `${dayCount(view)} · ${
         own
           ? own.name
-          : `${view.teams.length} Team${view.teams.length === 1 ? "" : "s"}`
+          : t(view.teams.length === 1 ? "1 Team" : `${view.teams.length} Teams`)
       }`,
       body,
     }),
@@ -434,20 +485,23 @@ const small = (text: string) =>
 const notice = (text: string) =>
   `<p style="margin:12px 0 0;padding:12px 14px;border-radius:10px;background:#fff7ed;color:#9a3412;font-size:14px;line-height:20px;">${e(text)}</p>`;
 
-const oldDays = (previous: { startDate: string; endDate: string }) =>
-  `<p style="${TEXT}text-decoration:line-through;">${e(range(previous))}</p>`;
+const oldDays = (
+  previous: { startDate: string; endDate: string },
+  t: Translate
+) =>
+  `<p style="${TEXT}text-decoration:line-through;">${e(daysFrom(previous, t))}</p>`;
 
-const daysList = (days: string[]) =>
+const daysList = (days: string[], t: Translate) =>
   `<p style="margin:0;font-size:14px;line-height:22px;color:#334155;">${days
-    .map((day) => e(formatMailDay(day)))
+    .map((day) => e(formatMailDay(day, t)))
     .join(" · ")}</p>`;
 
 const addressBlock = (address: string) =>
   `<p style="margin:0;font-size:15px;line-height:22px;"><a href="${e(mapsUrl(address))}" style="color:#0e7490;text-decoration:underline;">${e(address)}</a></p>`;
 
-function chips(labels: string[], highlight = false): string {
+function chips(labels: string[], t: Translate, highlight = false): string {
   if (!labels.length) {
-    return `<span style="color:#64748b;font-size:13px;">Unterstützung vor Ort</span>`;
+    return `<span style="color:#64748b;font-size:13px;">${e(t("Unterstützung vor Ort"))}</span>`;
   }
   return labels
     .map(
@@ -461,7 +515,7 @@ function chips(labels: string[], highlight = false): string {
     .join("");
 }
 
-const teamTable = (teams: MailTeam[], ownTeamId: string | null) =>
+const teamTable = (teams: MailTeam[], ownTeamId: string | null, t: Translate) =>
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${teams
     .map(
       (team) => `
@@ -470,16 +524,16 @@ const teamTable = (teams: MailTeam[], ownTeamId: string | null) =>
           <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${/^#[0-9a-f]{6}$/i.test(team.color) ? team.color : BRAND};margin-right:8px;"></span>
           <strong style="font-size:15px;color:#0f172a;">${e(team.name)}</strong>
         </td>
-        <td style="padding:12px 0;border-top:1px solid #eef2f6;vertical-align:top;">${chips(team.labels, team.id === ownTeamId)}</td>
+        <td style="padding:12px 0;border-top:1px solid #eef2f6;vertical-align:top;">${chips(team.labels, t, team.id === ownTeamId)}</td>
       </tr>`
     )
     .join("")}</table>`;
 
 /** Colour of the head and the button. White text stands on it. */
-const brandOf = ({ look, isOperator }: BookingView): string =>
+const brandOf = ({ look, isOperator }: Shown): string =>
   look?.color || (isOperator ? BRAND : COLOR_FIELDS.color.standard);
 
-const button = (view: BookingView, href: string, label: string) => `
+const button = (view: Shown, href: string, label: string) => `
   <tr><td style="padding:0 32px 28px;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:4px auto 0;">
       <tr><td style="border-radius:10px;background:${brandOf(view)};">
@@ -497,7 +551,7 @@ const section = (title: string, body: string) => `
   </tr>`;
 
 /** Logo of the company, else its name. */
-const logoOf = ({ look, isOperator, company }: BookingView): string =>
+const logoOf = ({ look, isOperator, company }: Shown): string =>
   look?.logoUrl
     ? `<img src="${e(look.logoUrl)}" alt="${e(company)}" height="56" style="display:block;height:56px;width:auto;max-width:260px;border:0;" />`
     : isOperator
@@ -505,7 +559,7 @@ const logoOf = ({ look, isOperator, company }: BookingView): string =>
       : `<p style="margin:0;font-size:20px;line-height:28px;font-weight:bold;color:#0f172a;">${e(company)}</p>`;
 
 function layout(
-  view: BookingView,
+  view: Shown,
   {
     preheader,
     eyebrow,
@@ -523,8 +577,9 @@ function layout(
   const brand = brandOf(view);
   // Without colours of its own SYNERGIE keeps its two blues.
   const brandEnd = brand === BRAND ? BRAND_END : brand;
+  const { t } = view.words;
   return `<!doctype html>
-<html lang="de">
+<html lang="${view.words.language}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -553,13 +608,20 @@ function layout(
           ${body}
           <tr>
             <td style="padding:20px 32px;background:#f8fafc;border-top:1px solid #eef2f6;text-align:center;font-size:12px;line-height:18px;color:#64748b;">
-              © ${new Date().getFullYear()} ${view.isOperator ? "Synergie.cc" : e(view.company)} – Alle Rechte vorbehalten.<br />
-              Fragen? Antworten Sie einfach auf diese E-Mail${
+              © ${new Date().getFullYear()} ${view.isOperator ? "Synergie.cc" : e(view.company)} – ${e(t("Alle Rechte vorbehalten."))}<br />
+              ${
                 view.office
-                  ? ` oder schreiben Sie an
-              <a href="mailto:${e(view.office)}" style="color:#0e7490;">${e(view.office)}</a>`
-                  : ""
-              }.
+                  ? e(
+                      t(
+                        `Fragen? Antworten Sie einfach auf diese E-Mail oder schreiben Sie an ${view.office}.`
+                      )
+                    ).replace(
+                      ` ${e(view.office)}`,
+                      () => `
+              <a href="mailto:${e(view.office!)}" style="color:#0e7490;">${e(view.office!)}</a>`
+                    )
+                  : e(t("Fragen? Antworten Sie einfach auf diese E-Mail."))
+              }
             </td>
           </tr>
         </table>

@@ -5,6 +5,7 @@ import type { SaveStep, useStepEditing } from "../../steps/useStepEditing";
 import { EditActions } from "../../shared/page/EditActions";
 import { inputClasses } from "../../shared/page/classes";
 import SumbitMembersRights from "./SumbitMembersRights";
+import { useT } from "../../shared/language/useT";
 
 interface Content {
   title?: string;
@@ -38,6 +39,7 @@ const TitleForm = ({
   save: (changes: Content) => Promise<{ error?: unknown }>;
   saveRef: MutableRefObject<SaveStep | null>;
 }) => {
+  const t = useT();
   const [before] = useState({
     title: content?.title ?? "",
     description: content?.description ?? "",
@@ -71,7 +73,7 @@ const TitleForm = ({
         />
       </label>
       <label className="block text-sm font-medium text-gray-900">
-        Beschreibung (freiwillig)
+        {t("Beschreibung (freiwillig)")}
         <textarea
           rows={3}
           className={`${inputClasses} mt-1 font-normal`}
@@ -94,6 +96,7 @@ export const ContentSettings = ({
   update,
   editing: { bar, saveRef },
 }: ContentSettingsProps) => {
+  const t = useT();
   const saveTitle = useRef<SaveStep | null>(null);
   const saveRights = useRef<SaveStep | null>(null);
 
@@ -113,7 +116,7 @@ export const ContentSettings = ({
     <div className="max-w-3xl">
       {isLoading ? (
         <div role="status" className="animate-pulse space-y-3">
-          <span className="sr-only">Wird geladen…</span>
+          <span className="sr-only">{t("Wird geladen…")}</span>
           <div className="h-6 w-48 rounded-lg bg-gray-200" />
           <div className="h-20 rounded-xl bg-gray-200" />
         </div>

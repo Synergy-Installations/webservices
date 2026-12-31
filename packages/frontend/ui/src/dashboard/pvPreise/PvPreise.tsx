@@ -12,6 +12,7 @@ import {
 import { AskFirst } from "../calendar/AskFirst";
 import { buttonClasses } from "../shared/page/classes";
 import { usePageTitle } from "../shared/page/usePageTitle";
+import { useT } from "../shared/language/useT";
 
 const FAILED = "Das hat nicht geklappt. Bitte noch einmal versuchen.";
 
@@ -32,7 +33,8 @@ const messageOf = (error: unknown): string => {
  * of the PV-Konfigurator. Prices are never shown here or on the website.
  */
 export const PvPreise = () => {
-  usePageTitle("Preise im PV-Konfigurator");
+  const t = useT();
+  usePageTitle(t("Preise im PV-Konfigurator"));
   const { isLoading, isAdmin } = useAccess();
   const {
     data,
@@ -49,12 +51,14 @@ export const PvPreise = () => {
   const list = data?.data;
 
   if (isLoading) {
-    return <p className="mt-16 p-4 text-sm text-gray-500">Wird geladen…</p>;
+    return (
+      <p className="mt-16 p-4 text-sm text-gray-500">{t("Wird geladen…")}</p>
+    );
   }
   if (!isAdmin) {
     return (
       <p className="mt-16 p-4 text-sm text-gray-600">
-        Dieser Bereich ist nur für Administratoren.
+        {t("Dieser Bereich ist nur für Administratoren.")}
       </p>
     );
   }
@@ -67,12 +71,14 @@ export const PvPreise = () => {
     try {
       const content: unknown = JSON.parse(await file.text());
       await upload(content).unwrap();
-      setMessage({ text: "Die neuen Preise sind gespeichert.", ok: true });
+      setMessage({ text: t("Die neuen Preise sind gespeichert."), ok: true });
     } catch (error) {
       setMessage({
         text:
           error instanceof SyntaxError
-            ? "Das ist keine Preisdatei. Bitte die Datei prices.json auswählen."
+            ? t(
+                "Das ist keine Preisdatei. Bitte die Datei prices.json auswählen."
+              )
             : messageOf(error),
         ok: false,
       });
@@ -86,7 +92,7 @@ export const PvPreise = () => {
     setMessage(null);
     try {
       await remove().unwrap();
-      setMessage({ text: "Die Preise sind gelöscht.", ok: true });
+      setMessage({ text: t("Die Preise sind gelöscht."), ok: true });
     } catch (error) {
       setMessage({ text: messageOf(error), ok: false });
     }
@@ -95,43 +101,45 @@ export const PvPreise = () => {
   return (
     <div className="mx-auto mt-12 flex max-w-3xl flex-col gap-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Preise im PV-Konfigurator</h1>
+        <h1 className="text-2xl font-bold">{t("Preise im PV-Konfigurator")}</h1>
         <Link
           href="/pv-konfigurator"
           target="_blank"
           className="inline-flex items-center gap-1 text-sm text-synergy-dark-grey underline decoration-synergy-light-blue decoration-2 underline-offset-4"
         >
-          PV-Konfigurator ansehen
+          {t("PV-Konfigurator ansehen")}
           <ExternalLink className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
       <p className="text-sm text-gray-600">
-        Aus dieser Preisliste berechnet die Website den Richtwert. Besucher
-        sehen nur eine gerundete Spanne, nie die Liste selbst.
+        {t(
+          "Aus dieser Preisliste berechnet die Website den Richtwert. Besucher sehen nur eine gerundete Spanne, nie die Liste selbst."
+        )}
       </p>
 
       <div className="rounded-2xl border border-synergy-light-grey bg-white p-5 text-sm">
-        {listLoading && <p className="text-gray-500">Wird geladen…</p>}
-        {isError && <p className="text-red-700">{FAILED}</p>}
+        {listLoading && <p className="text-gray-500">{t("Wird geladen…")}</p>}
+        {isError && <p className="text-red-700">{t(FAILED)}</p>}
         {!listLoading && !isError && !list && (
           <p>
-            Noch keine Preise hochgeladen. Der PV-Konfigurator verspricht
-            deshalb ein persönliches Angebot statt eines Richtwerts.
+            {t(
+              "Noch keine Preise hochgeladen. Der PV-Konfigurator verspricht deshalb ein persönliches Angebot statt eines Richtwerts."
+            )}
           </p>
         )}
         {list && (
           <dl className="grid gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
             {[
-              ["Preisstand", day(list.stand)],
-              ["Hochgeladen am", day(list.uploadedAt)],
-              ["Systeme", list.systems.join(", ")],
+              [t("Preisstand"), day(list.stand)],
+              [t("Hochgeladen am"), day(list.uploadedAt)],
+              [t("Systeme"), list.systems.join(", ")],
               [
-                "Richtwert bis",
-                `${list.maxKwp} kWp und ${list.maxStorageKwh} kWh Speicher`,
+                t("Richtwert bis"),
+                t(`${list.maxKwp} kWp und ${list.maxStorageKwh} kWh Speicher`),
               ],
             ].map(([label, value]) => (
               <div key={label}>
-                <dt className="text-gray-600">{label}</dt>
+                <dt className="text-gray-600">{t(label)}</dt>
                 <dd className="font-semibold">{value}</dd>
               </div>
             ))}
@@ -147,7 +155,7 @@ export const PvPreise = () => {
           )}
         >
           <Upload className="h-4 w-4" aria-hidden="true" />
-          {uploading ? "Wird hochgeladen…" : "Preisdatei hochladen"}
+          {t(uploading ? "Wird hochgeladen…" : "Preisdatei hochladen")}
           <input
             type="file"
             accept=".json,application/json"
@@ -159,25 +167,27 @@ export const PvPreise = () => {
         {list && (
           <AskFirst
             disabled={busy}
-            question="Preise löschen? Der PV-Konfigurator zeigt dann keinen Richtwert mehr, sondern verspricht ein persönliches Angebot."
-            yes="Ja, löschen"
+            question={t(
+              "Preise löschen? Der PV-Konfigurator zeigt dann keinen Richtwert mehr, sondern verspricht ein persönliches Angebot."
+            )}
+            yes={t("Ja, löschen")}
             onYes={takeOffline}
             className={buttonClasses("secondary")}
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
-            Preise löschen
+            {t("Preise löschen")}
           </AskFirst>
         )}
       </div>
       <p className="text-xs text-gray-600">
-        Die Datei heißt prices.json. Eine neue Datei ersetzt die alte.
+        {t("Die Datei heißt prices.json. Eine neue Datei ersetzt die alte.")}
       </p>
       {message && (
         <p
           role="status"
           className={`rounded-lg px-4 py-3 text-sm ${message.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}
         >
-          {message.text}
+          {t(message.text)}
         </p>
       )}
     </div>

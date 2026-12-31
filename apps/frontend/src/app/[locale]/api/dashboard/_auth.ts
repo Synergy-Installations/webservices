@@ -15,6 +15,10 @@ import {
   SubmitAccessShape,
   SubmitContentKind,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  currentLanguage,
+  say,
+} from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { runningSupport } from "@com.synergy/frontend-backend-dashboard/companies/supportStore";
 import { findCompany } from "@com.synergy/frontend-backend-dashboard/platform/companies";
 import { currentCompanyId } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
@@ -259,8 +263,32 @@ export async function requireAdmin(
   return gate;
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+
+/**
+ * What the server says itself (`error`, `message` and the messages below
+ * `fields`) in the language of the request. Names in the data are
+ * translated by the page that shows them.
+ */
+function inItsLanguage(body: unknown): unknown {
+  if (currentLanguage() === "de" || !isRecord(body)) return body;
+  const inWords = (value: unknown) =>
+    typeof value === "string" ? say(value) : value;
+  const answer = { ...body };
+  for (const key of ["error", "message"]) {
+    if (key in answer) answer[key] = inWords(answer[key]);
+  }
+  if (isRecord(answer.fields)) {
+    answer.fields = Object.fromEntries(
+      Object.entries(answer.fields).map(([key, text]) => [key, inWords(text)])
+    );
+  }
+  return answer;
+}
+
 export function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
+  return new Response(JSON.stringify(inItsLanguage(body)), {
     status,
     headers: { "Content-Type": "application/json" },
   });

@@ -25,6 +25,7 @@ import { problemOf } from "../offers/problem";
 import { PhotoStrip } from "../orders/PhotoStrip";
 import { buttonClasses } from "../shared/page/classes";
 import { ProjectPicker } from "./ProjectPicker";
+import { useT } from "../shared/language/useT";
 
 /** A new task, or one that is there. */
 export const TaskForm = ({
@@ -37,6 +38,7 @@ export const TaskForm = ({
   submitId?: string;
   onDone: () => void;
 }) => {
+  const t = useT();
   const [input, setInput] = useState<TaskInput>(() =>
     task
       ? {
@@ -65,7 +67,7 @@ export const TaskForm = ({
   );
   // Somebody who may no longer be chosen still stands there.
   if (task?.assigneeId && input.assigneeId === task.assigneeId) {
-    names[task.assigneeId] ??= task.assigneeName ?? "Unbekannt";
+    names[task.assigneeId] ??= task.assigneeName ?? t("Unbekannt");
   }
   const errors = problem?.fields ?? {};
 
@@ -85,56 +87,56 @@ export const TaskForm = ({
       }}
     >
       <TextField
-        label="Was ist zu tun?"
+        label={t("Was ist zu tun?")}
         value={input.title}
-        error={errors.title}
+        error={t(errors.title)}
         autoFocus={!task}
         onChange={(title) => set({ title })}
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
-          label="Wer kümmert sich?"
-          empty="Noch niemand"
+          label={t("Wer kümmert sich?")}
+          empty={t("Noch niemand")}
           options={names}
           value={input.assigneeId ?? ""}
-          error={errors.assigneeId}
+          error={t(errors.assigneeId)}
           onChange={(id) => set({ assigneeId: id || null })}
         />
         <TextField
-          label="Bis wann?"
+          label={t("Bis wann?")}
           type="date"
           value={input.dueDate ?? ""}
-          error={errors.dueDate}
+          error={t(errors.dueDate)}
           onChange={(day) => set({ dueDate: day || null })}
         />
       </div>
       {!submitId && (
         <ProjectPicker
-          label="Zu welcher Anfrage? (wenn es eine gibt)"
+          label={t("Zu welcher Anfrage? (wenn es eine gibt)")}
           value={input.submitId}
-          error={errors.submitId}
+          error={t(errors.submitId)}
           onChange={(id) => set({ submitId: id })}
         />
       )}
       <SelectField
-        label="Wiederholen"
-        empty="Nein"
-        options={TASK_REPEATS}
+        label={t("Wiederholen")}
+        empty={t("Nein")}
+        options={t.all(TASK_REPEATS)}
         value={input.repeat ?? ""}
-        help={
+        help={t(
           input.repeat
             ? "Ist sie erledigt, kommt die nächste von selbst."
             : undefined
-        }
+        )}
         onChange={(repeat) =>
           set({ repeat: (repeat || null) as TaskInput["repeat"] })
         }
       />
       <TextField
-        label="Notiz"
+        label={t("Notiz")}
         rows={3}
         value={input.note}
-        error={errors.note}
+        error={t(errors.note)}
         onChange={(note) => set({ note })}
       />
       {task?.submitId && task.acceptanceId && (
@@ -151,31 +153,33 @@ export const TaskForm = ({
           }
         />
       )}
-      <ProblemText>{problem?.message}</ProblemText>
+      <ProblemText>{t(problem?.message)}</ProblemText>
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="submit"
           disabled={isBusy}
           className={buttonClasses("primary")}
         >
-          {isBusy
-            ? "Wird gespeichert…"
-            : task
-              ? "Speichern"
-              : "Aufgabe hinzufügen"}
+          {t(
+            isBusy
+              ? "Wird gespeichert…"
+              : task
+                ? "Speichern"
+                : "Aufgabe hinzufügen"
+          )}
         </button>
         <ActionButton variant="quiet" onClick={onDone}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
         {task && !isAsking && (
           <ActionButton variant="quiet" onClick={() => setIsAsking(true)}>
-            Löschen
+            {t("Löschen")}
           </ActionButton>
         )}
       </div>
       {task && isAsking && (
         <Question
-          confirm="Ja, löschen"
+          confirm={t("Ja, löschen")}
           isBusy={removing.isLoading}
           onCancel={() => setIsAsking(false)}
           onConfirm={async () => {
@@ -184,7 +188,7 @@ export const TaskForm = ({
             else onDone();
           }}
         >
-          Diese Aufgabe löschen? Das lässt sich nicht zurücknehmen.
+          {t("Diese Aufgabe löschen? Das lässt sich nicht zurücknehmen.")}
         </Question>
       )}
     </form>

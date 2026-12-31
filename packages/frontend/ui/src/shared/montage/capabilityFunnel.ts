@@ -1,4 +1,8 @@
 import { capabilityGroup } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 /** Team-perspective wording per capability group (customer wording otherwise). */
 const TEAM_WORDING: Record<string, { title: string; description: string }> = {
@@ -28,7 +32,10 @@ const FALLBACK_WORDING = {
  * extraction and follow-up questions are dropped — a team only says *what* it
  * can do. Re-derived from the live funnel config, so funnel changes carry over.
  */
-export function buildCapabilityFunnel(questions: unknown): Record<string, any> {
+export function buildCapabilityFunnel(
+  questions: unknown,
+  t: Translate = asWritten
+): Record<string, any> {
   const out: Record<string, any> = {};
   for (const [questionKey, question] of Object.entries(
     (questions ?? {}) as Record<string, any>
@@ -45,8 +52,8 @@ export function buildCapabilityFunnel(questions: unknown): Record<string, any> {
             multiple: "true",
             required: "false",
             defaultVisible: "true",
-            title: wording.title,
-            description: wording.description,
+            title: t(wording.title),
+            description: t(wording.description),
             aiExtraction: undefined,
             options: Object.fromEntries(
               Object.entries((form?.options ?? {}) as Record<string, any>).map(

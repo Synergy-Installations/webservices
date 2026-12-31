@@ -14,6 +14,7 @@ import { useAdviserFormats, useAdviserTexts } from "../../../adviser/texts";
 import { usePvFormats, usePvTexts } from "../../../pvConfigurator/fields";
 import { Card } from "../../shared/page/Card";
 import { DetailList } from "../../shared/page/DetailList";
+import { useT } from "../../shared/language/useT";
 
 /**
  * The PV plan as the customer saw it at the end of the PV-Konfigurator
@@ -22,13 +23,16 @@ import { DetailList } from "../../shared/page/DetailList";
 const PvPlanCard = ({ plan, title }: { plan: PvPlan; title: string }) => {
   const t = usePvTexts();
   const formats = usePvFormats();
+  const say = useT();
   const rows = planRows(plan, t as Translate, formats);
   return (
     <Card title={title} icon={Sun}>
       {rows.length ? (
         <DetailList rows={rows} />
       ) : (
-        <p className="text-gray-600">Der Plan enthält noch keine Flächen.</p>
+        <p className="text-gray-600">
+          {say("Der Plan enthält noch keine Flächen.")}
+        </p>
       )}
     </Card>
   );
@@ -45,6 +49,7 @@ const AdviserCard = ({
   request: AdviserRequest;
   title: string;
 }) => {
+  const t = useT();
   const { understood, estimate } = requestRows(
     request,
     useAdviserTexts(),
@@ -57,9 +62,9 @@ const AdviserCard = ({
         <DetailList rows={understood} />
       </div>
       <p className="mt-3 text-sm text-gray-600">
-        Erste Einschätzung aus Richtwerten
-        {request.estimate && ` vom ${formatDay(request.estimate.day)}`}, kein
-        Angebot.
+        {t(
+          `Erste Einschätzung aus Richtwerten${request.estimate ? ` vom ${formatDay(request.estimate.day)}` : ""}, kein Angebot.`
+        )}
       </p>
     </Card>
   );

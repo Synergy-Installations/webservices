@@ -11,6 +11,7 @@
  */
 import { isKeyOf, Unit, UNITS } from "../material/groups";
 import { CUSTOMER_TYPES, CustomerType } from "../offers/calculationValues";
+import { asWritten, type Translate } from "../language/translate";
 import type { Company } from "../platform/company";
 import {
   formatDay,
@@ -609,11 +610,10 @@ export const servicePeriod = ({
       ? formatDay(serviceFrom)
       : `${formatDay(serviceFrom)} bis ${formatDay(serviceTo)}`;
 
-export const invoiceName = ({
-  number,
-  content,
-}: Pick<Invoice, "number" | "content">): string =>
-  `${INVOICE_KINDS[content.kind]} ${number ?? "(Entwurf)"}`;
+export const invoiceName = (
+  { number, content }: Pick<Invoice, "number" | "content">,
+  t: Translate = asWritten
+): string => `${t(INVOICE_KINDS[content.kind])} ${number ?? t("(Entwurf)")}`;
 
 export const invoiceFilename = ({
   number,
@@ -649,10 +649,13 @@ export const formatQuantity = (quantity: number): string =>
   });
 
 /** „3 Stück à 120,00 €“ */
-export const lineWords = (line: InvoiceLine): string =>
-  `${formatQuantity(line.quantity)} ${UNITS[line.unit]}${
+export const lineWords = (
+  line: InvoiceLine,
+  t: Translate = asWritten
+): string =>
+  `${formatQuantity(line.quantity)} ${t(UNITS[line.unit])}${
     line.unitCents === null
-      ? ", Preis fehlt"
+      ? `, ${t("Preis fehlt")}`
       : line.unit === "flat" && line.quantity === 1
         ? ""
         : ` à ${formatCents(line.unitCents)}`

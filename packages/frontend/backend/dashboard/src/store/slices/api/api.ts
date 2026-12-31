@@ -10,17 +10,28 @@ import { companyHeaders } from "../../../platform/chosenCompany";
 import { isCompanyRefusal } from "../../../platform/companyRules";
 import { noteProblem } from "../../../platform/lastProblem";
 import { maxRetriesFrom, shouldRetryRequest } from "./retryPolicy";
+import { apiPath } from "../../../language/languages";
 
-const plainQuery = fetchBaseQuery({
-  baseUrl: "/api",
-  prepareHeaders: (headers) => {
-    // Which company this tab works in; only if the person chose one.
-    for (const [name, value] of Object.entries(companyHeaders())) {
-      headers.set(name, value);
-    }
-    return headers;
-  },
-});
+const queryBelow = (baseUrl: string) =>
+  fetchBaseQuery({
+    baseUrl,
+    prepareHeaders: (headers) => {
+      // Which company this tab works in; only if the person chose one.
+      for (const [name, value] of Object.entries(companyHeaders())) {
+        headers.set(name, value);
+      }
+      return headers;
+    },
+  });
+
+/** The answers come in the language of the page, see languages.ts. */
+const plainQueries = new Map<string, ReturnType<typeof queryBelow>>();
+const plainQuery: ReturnType<typeof queryBelow> = (...request) => {
+  const baseUrl = apiPath("/api");
+  const query = plainQueries.get(baseUrl) ?? queryBelow(baseUrl);
+  plainQueries.set(baseUrl, query);
+  return query(...request);
+};
 
 type Query = BaseQueryFn<
   string | FetchArgs,

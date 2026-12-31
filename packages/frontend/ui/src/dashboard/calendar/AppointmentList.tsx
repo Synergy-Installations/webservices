@@ -14,6 +14,7 @@ import {
 } from "./bookingTexts";
 import { BookingBadges, ContactLinks } from "./JobCard";
 import { TeamAnswer } from "./TeamAnswer";
+import { useT } from "../shared/language/useT";
 
 /**
  * „Heute, diese Woche, später“: the next appointments with what a Monteur
@@ -36,6 +37,7 @@ export const AppointmentList = ({
   isOffice: boolean;
   onOpen: (booking: CalendarBooking, teamId: string) => void;
 }) => {
+  const t = useT();
   const groups = useMemo(
     () =>
       groupAppointments(
@@ -51,7 +53,7 @@ export const AppointmentList = ({
   if (!groups.today.length && !groups.week.length && !groups.later.length) {
     return (
       <div className="rounded-xl border border-gray-200 bg-white">
-        <EmptyState icon={CalendarDays} title="Keine kommenden Termine" />
+        <EmptyState icon={CalendarDays} title={t("Keine kommenden Termine")} />
       </div>
     );
   }
@@ -59,15 +61,15 @@ export const AppointmentList = ({
     <div className="flex flex-col gap-6">
       {(
         [
-          ["Heute", groups.today],
-          ["Diese Woche", groups.week],
-          ["Später", groups.later],
+          [t("Heute"), groups.today],
+          [t("Diese Woche"), groups.week],
+          [t("Später"), groups.later],
         ] as const
       ).map(([title, list]) => (
         <section key={title} aria-label={title}>
           <h2 className="mb-2 text-lg font-semibold text-gray-900">{title}</h2>
           {list.length === 0 ? (
-            <p className="text-sm text-gray-600">Keine Termine.</p>
+            <p className="text-sm text-gray-600">{t("Keine Termine.")}</p>
           ) : (
             <ul className="grid gap-3 md:grid-cols-2">
               {list.map((booking) => {
@@ -96,7 +98,7 @@ export const AppointmentList = ({
                           ` – ${formatDateKey(booking.endDate)}`}
                       </p>
                       <p className="text-gray-900">
-                        {booking.customerName || "Kunde"}
+                        {booking.customerName || t("Kunde")}
                       </p>
                     </div>
                     <BookingBadges
@@ -106,14 +108,16 @@ export const AppointmentList = ({
                     />
                     <p className="text-sm text-gray-700">
                       {[
-                        workingDaysLabel(booking.workingDays.length),
-                        powerLabel(booking.kWp),
+                        t(workingDaysLabel(booking.workingDays.length)),
+                        t(powerLabel(booking.kWp)),
                         ...(scope ?? []),
                       ].join(" · ")}
                     </p>
                     {tools.length > 0 && (
                       <p className="text-sm text-gray-700">
-                        Geräte: {tools.map((entry) => entry.name).join(", ")}
+                        {t(
+                          `Geräte: ${tools.map((entry) => entry.name).join(", ")}`
+                        )}
                       </p>
                     )}
                     <div>
@@ -132,7 +136,7 @@ export const AppointmentList = ({
                         "mt-auto self-start"
                       )}
                     >
-                      Mehr
+                      {t("Mehr")}
                     </button>
                   </li>
                 );

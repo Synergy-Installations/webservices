@@ -23,6 +23,7 @@ import { TaskOwnFields } from "../../builder/fields/OwnFields";
 import { ConfirmRow } from "../../orders/ConfirmRow";
 import { PhotoStrip } from "../../orders/PhotoStrip";
 import { buttonClasses, inputClasses } from "../../shared/page/classes";
+import { useT } from "../../shared/language/useT";
 
 const itemClasses =
   "flex min-h-[44px] w-full items-center rounded-lg px-3 py-2 text-left text-sm text-gray-800 data-[focus]:bg-gray-100";
@@ -41,6 +42,7 @@ const TaskForm = ({
   onSave: (input: { title: string; needsPhoto: boolean }) => Promise<boolean>;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [title, setTitle] = useState(task?.title ?? "");
   const [needsPhoto, setNeedsPhoto] = useState(task?.needsPhoto ?? false);
   return (
@@ -55,7 +57,7 @@ const TaskForm = ({
       }}
     >
       <label className="block text-sm font-medium text-gray-900">
-        <span className="mb-1 block">Was ist zu tun?</span>
+        <span className="mb-1 block">{t("Was ist zu tun?")}</span>
         <input
           type="text"
           autoFocus
@@ -72,7 +74,7 @@ const TaskForm = ({
           onChange={(event) => setNeedsPhoto(event.target.checked)}
           className="h-5 w-5 rounded border-gray-400 text-cyan-700 focus:ring-2 focus:ring-cyan-700"
         />
-        Foto nötig
+        {t("Foto nötig")}
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <button
@@ -88,7 +90,7 @@ const TaskForm = ({
           onClick={onClose}
           className={buttonClasses("secondary")}
         >
-          {task ? "Abbrechen" : "Fertig"}
+          {t(task ? "Abbrechen" : "Fertig")}
         </button>
       </div>
     </form>
@@ -104,6 +106,7 @@ export const StepTasks = ({
 }: {
   params: { id: string; stepId: string };
 }) => {
+  const t = useT();
   const access = useAccess();
   const { data } = useGetStepQuery({ submitId, stepId });
   const [addTask, adding] = useAddTaskMutation();
@@ -146,15 +149,15 @@ export const StepTasks = ({
           className="flex items-center gap-2 text-base font-semibold text-gray-900"
         >
           <ListChecks className="h-5 w-5 text-gray-500" aria-hidden="true" />
-          Aufgaben
+          {t("Aufgaben")}
         </h3>
         <p className="text-sm text-gray-600">
-          {taskCountLabel(countTasks(tasks))}
+          {t(taskCountLabel(countTasks(tasks)))}
         </p>
       </div>
       {problem && (
         <p role="alert" className="mb-2 text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
 
@@ -164,7 +167,7 @@ export const StepTasks = ({
             {editId === task.id ? (
               <TaskForm
                 task={task}
-                submitLabel="Speichern"
+                submitLabel={t("Speichern")}
                 isSaving={changing.isLoading}
                 onClose={() => setEditId(null)}
                 onSave={async (change) => {
@@ -210,7 +213,7 @@ export const StepTasks = ({
                             task.done && task.doneByName,
                             task.needsPhoto &&
                               !task.photos?.length &&
-                              "Foto fehlt noch",
+                              t("Foto fehlt noch"),
                           ]
                             .filter(Boolean)
                             .join(" · ")}
@@ -227,7 +230,9 @@ export const StepTasks = ({
                           className="h-5 w-5"
                           aria-hidden="true"
                         />
-                        <span className="sr-only">Mehr zu „{task.title}“</span>
+                        <span className="sr-only">
+                          {t(`Mehr zu „${task.title}“`)}
+                        </span>
                       </MenuButton>
                       <MenuItems
                         anchor="bottom end"
@@ -239,7 +244,7 @@ export const StepTasks = ({
                             className={itemClasses}
                             onClick={() => setEditId(task.id)}
                           >
-                            Ändern
+                            {t("Ändern")}
                           </button>
                         </MenuItem>
                         {(["up", "down"] as const).map(
@@ -261,7 +266,9 @@ export const StepTasks = ({
                                     )
                                   }
                                 >
-                                  {move === "up" ? "Nach oben" : "Nach unten"}
+                                  {t(
+                                    move === "up" ? "Nach oben" : "Nach unten"
+                                  )}
                                 </button>
                               </MenuItem>
                             )
@@ -272,7 +279,7 @@ export const StepTasks = ({
                             className={`${itemClasses} !text-red-700`}
                             onClick={() => setDeleteId(task.id)}
                           >
-                            Löschen
+                            {t("Löschen")}
                           </button>
                         </MenuItem>
                       </MenuItems>
@@ -324,12 +331,10 @@ export const StepTasks = ({
                 {deleteId === task.id && (
                   <div className="pb-2">
                     <ConfirmRow
-                      question={`„${task.title}“ löschen?${
-                        task.photos?.length
-                          ? " Die Fotos verschwinden aus dem Schritt."
-                          : ""
-                      }`}
-                      yes="Ja, löschen"
+                      question={t(
+                        `„${task.title}“ löschen?${task.photos?.length ? " Die Fotos verschwinden aus dem Schritt." : ""}`
+                      )}
+                      yes={t("Ja, löschen")}
                       isDanger
                       isBusy={deleting.isLoading}
                       onNo={() => setDeleteId(null)}
@@ -348,7 +353,7 @@ export const StepTasks = ({
 
       {mayEdit && isAdding && (
         <TaskForm
-          submitLabel="Hinzufügen"
+          submitLabel={t("Hinzufügen")}
           isSaving={adding.isLoading}
           onClose={() => setIsAdding(false)}
           onSave={(input) => run(addTask({ ...ref, ...input }))}
@@ -363,7 +368,7 @@ export const StepTasks = ({
               className={buttonClasses("secondary")}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Aufgabe hinzufügen
+              {t("Aufgabe hinzufügen")}
             </button>
           )}
           {listInText > 0 && (
@@ -373,7 +378,7 @@ export const StepTasks = ({
               onClick={() => run(addTask({ ...ref, fromDescription: true }))}
               className={buttonClasses("quiet")}
             >
-              Liste in Aufgaben umwandeln
+              {t("Liste in Aufgaben umwandeln")}
             </button>
           )}
         </div>

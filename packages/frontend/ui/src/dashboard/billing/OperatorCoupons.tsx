@@ -28,10 +28,12 @@ import { FIELDS_WRONG, type Problem, problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
 import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge } from "../shared/page/StatusBadge";
+import { useT } from "../shared/language/useT";
 
 const EMPTY = { code: "", amount: "", months: "", lastDay: "", mostUses: "" };
 
 const CouponForm = ({ onDone }: { onDone: () => void }) => {
+  const t = useT();
   const [create, { isLoading }] = useCreateCouponMutation();
   const [draft, setDraft] = useState(EMPTY);
   const [kind, setKind] = useState<"percent" | "cents">("percent");
@@ -60,7 +62,7 @@ const CouponForm = ({ onDone }: { onDone: () => void }) => {
     <TextField
       {...more}
       value={draft[key]}
-      error={errors[key]}
+      error={t(errors[key])}
       onChange={(value) => setDraft({ ...draft, [key]: value })}
     />
   );
@@ -68,50 +70,50 @@ const CouponForm = ({ onDone }: { onDone: () => void }) => {
   return (
     <div className="mb-4 flex flex-col gap-3 rounded-lg bg-gray-50 p-3 sm:p-4">
       {field("code", {
-        label: "Code",
-        help: "Den gibt die Firma beim Bestellen ein.",
+        label: t("Code"),
+        help: t("Den gibt die Firma beim Bestellen ein."),
         maxLength: 30,
         autoFocus: true,
       })}
       <Choice
-        label="Wie viel weniger?"
-        options={{ percent: "Prozent", cents: "Betrag" }}
+        label={t("Wie viel weniger?")}
+        options={{ percent: t("Prozent"), cents: t("Betrag") }}
         value={kind}
         onChange={setKind}
       />
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
-          label="So viel weniger"
-          unit={kind === "percent" ? "%" : "Euro"}
+          label={t("So viel weniger")}
+          unit={t(kind === "percent" ? "%" : "Euro")}
           numeric
           value={draft.amount}
-          error={errors[kind] ?? errors.percent}
+          error={t(errors[kind] ?? errors.percent)}
           onChange={(amount) => setDraft({ ...draft, amount })}
         />
         {field("months", {
-          label: "Wie lange",
-          unit: "Monate",
+          label: t("Wie lange"),
+          unit: t("Monate"),
           numeric: true,
-          help: "Leer heißt: auf Dauer.",
+          help: t("Leer heißt: auf Dauer."),
         })}
         {field("lastDay", {
-          label: "Einlösen bis",
+          label: t("Einlösen bis"),
           type: "date",
-          help: "Leer heißt: ohne Ende.",
+          help: t("Leer heißt: ohne Ende."),
         })}
         {field("mostUses", {
-          label: "Wie oft einlösbar",
+          label: t("Wie oft einlösbar"),
           numeric: true,
-          help: "Leer heißt: beliebig oft.",
+          help: t("Leer heißt: beliebig oft."),
         })}
       </div>
-      <ProblemText>{problem?.message}</ProblemText>
+      <ProblemText>{t(problem?.message)}</ProblemText>
       <div className="flex flex-col gap-2 sm:flex-row">
         <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-          Gutschein anlegen
+          {t("Gutschein anlegen")}
         </ActionButton>
         <ActionButton disabled={isLoading} onClick={onDone}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </div>
@@ -119,6 +121,7 @@ const CouponForm = ({ onDone }: { onDone: () => void }) => {
 };
 
 const CouponLine = ({ coupon }: { coupon: Coupon }) => {
+  const t = useT();
   const [retire, { isLoading, error }] = useRetireCouponMutation();
   const isUsable = !couponProblem(coupon, todayInVienna());
   return (
@@ -129,7 +132,7 @@ const CouponLine = ({ coupon }: { coupon: Coupon }) => {
             {coupon.code}
           </span>
           <StatusBadge tone={isUsable ? "success" : "neutral"}>
-            {isUsable ? "Einlösbar" : "Nicht mehr einlösbar"}
+            {t(isUsable ? "Einlösbar" : "Nicht mehr einlösbar")}
           </StatusBadge>
         </span>
         <ActionButton
@@ -137,24 +140,27 @@ const CouponLine = ({ coupon }: { coupon: Coupon }) => {
           isBusy={isLoading}
           onClick={() => retire({ id: coupon.id, retired: !coupon.retired })}
         >
-          {coupon.retired ? "Wieder erlauben" : "Sperren"}
+          {t(coupon.retired ? "Wieder erlauben" : "Sperren")}
           <span className="sr-only">: {coupon.code}</span>
         </ActionButton>
       </div>
       <p className="text-gray-600">
         {[
-          couponText(coupon),
-          coupon.lastDay ? `bis ${formatDay(coupon.lastDay)}` : "ohne Ende",
-          `${coupon.used}${coupon.mostUses ? ` von ${coupon.mostUses}` : ""} Mal eingelöst`,
+          t(couponText(coupon)),
+          t(coupon.lastDay ? `bis ${formatDay(coupon.lastDay)}` : "ohne Ende"),
+          t(
+            `${coupon.used}${coupon.mostUses ? ` von ${coupon.mostUses}` : ""} Mal eingelöst`
+          ),
         ].join(" · ")}
       </p>
-      <ProblemText>{error && problemOf(error).message}</ProblemText>
+      <ProblemText>{t(error && problemOf(error).message)}</ProblemText>
     </li>
   );
 };
 
 /** Vouchers. A used one cannot be changed, only stopped. */
 export const OperatorCoupons = () => {
+  const t = useT();
   const query = useGetPlansQuery();
   const [isAdding, setIsAdding] = useState(false);
   const coupons = query.data?.data.coupons;
@@ -162,18 +168,18 @@ export const OperatorCoupons = () => {
     return (
       <QueryState
         query={query}
-        failed="Die Gutscheine konnten nicht geladen werden."
+        failed={t("Die Gutscheine konnten nicht geladen werden.")}
       />
     );
   }
   const add = (
     <ActionButton icon={Plus} onClick={() => setIsAdding(true)}>
-      Neuer Gutschein
+      {t("Neuer Gutschein")}
     </ActionButton>
   );
   return (
     <Card
-      title="Gutscheine"
+      title={t("Gutscheine")}
       action={coupons.length > 0 && !isAdding ? add : undefined}
     >
       {isAdding && <CouponForm onDone={() => setIsAdding(false)} />}
@@ -184,7 +190,9 @@ export const OperatorCoupons = () => {
           ))}
         </ul>
       ) : (
-        !isAdding && <EmptyState title="Noch keine Gutscheine" action={add} />
+        !isAdding && (
+          <EmptyState title={t("Noch keine Gutscheine")} action={add} />
+        )
       )}
     </Card>
   );

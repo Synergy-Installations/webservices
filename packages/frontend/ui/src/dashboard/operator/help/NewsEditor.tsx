@@ -32,12 +32,14 @@ import { SettingsLoading } from "../../settings/SettingsLoading";
 import { Card } from "../../shared/page/Card";
 import { EmptyState } from "../../shared/page/EmptyState";
 import { StatusBadge } from "../../shared/page/StatusBadge";
+import { useT } from "../../shared/language/useT";
 
 const FAILED =
   "Nicht gespeichert. Ihr Text steht noch da, bitte gleich noch einmal versuchen.";
 
 /** „Betreiber“ → „Neuigkeiten“: what stands under „Was ist neu“. */
 export const NewsEditor = () => {
+  const t = useT();
   const query = useGetAllNewsQuery();
   /** The entry that is open; "new" for one that does not exist yet. */
   const [open, setOpen] = useState<string | null>(null);
@@ -47,7 +49,7 @@ export const NewsEditor = () => {
   return (
     <div className="flex flex-col gap-4">
       {open === "new" ? (
-        <Card title="Neue Neuigkeit">
+        <Card title={t("Neue Neuigkeit")}>
           <NewsForm item={null} onClose={close} />
         </Card>
       ) : (
@@ -57,13 +59,13 @@ export const NewsEditor = () => {
             icon={Plus}
             onClick={() => setOpen("new")}
           >
-            Neuigkeit schreiben
+            {t("Neuigkeit schreiben")}
           </ActionButton>
         </div>
       )}
       {!news.length && open !== "new" && (
-        <EmptyState title="Noch keine Neuigkeiten.">
-          Schreiben Sie kurz, was neu ist und wo man es findet.
+        <EmptyState title={t("Noch keine Neuigkeiten.")}>
+          {t("Schreiben Sie kurz, was neu ist und wo man es findet.")}
         </EmptyState>
       )}
       {news.map((item) => (
@@ -73,7 +75,7 @@ export const NewsEditor = () => {
           action={
             open !== item.id && (
               <ActionButton variant="quiet" onClick={() => setOpen(item.id)}>
-                Ändern
+                {t("Ändern")}
                 <span className="sr-only">: {item.title}</span>
               </ActionButton>
             )
@@ -90,31 +92,36 @@ export const NewsEditor = () => {
   );
 };
 
-const Shown = ({ item }: { item: NewsView }) => (
-  <>
-    <p className="mb-2 flex flex-wrap items-center gap-2 text-sm text-gray-600">
-      {formatDay(item.day)}
-      <StatusBadge
-        tone={
-          !item.isPublished
-            ? "neutral"
-            : item.day > todayInVienna()
-              ? "info"
-              : "success"
-        }
-      >
-        {!item.isPublished
-          ? "Entwurf"
-          : item.day > todayInVienna()
-            ? "Erscheint an diesem Tag"
-            : "Zu sehen"}
-      </StatusBadge>
-    </p>
-    <div className="max-w-prose">
-      <LegalTextBody text={{ text: item.text, services: [] }} />
-    </div>
-  </>
-);
+const Shown = ({ item }: { item: NewsView }) => {
+  const t = useT();
+  return (
+    <>
+      <p className="mb-2 flex flex-wrap items-center gap-2 text-sm text-gray-600">
+        {formatDay(item.day)}
+        <StatusBadge
+          tone={
+            !item.isPublished
+              ? "neutral"
+              : item.day > todayInVienna()
+                ? "info"
+                : "success"
+          }
+        >
+          {t(
+            !item.isPublished
+              ? "Entwurf"
+              : item.day > todayInVienna()
+                ? "Erscheint an diesem Tag"
+                : "Zu sehen"
+          )}
+        </StatusBadge>
+      </p>
+      <div className="max-w-prose">
+        <LegalTextBody text={{ text: item.text, services: [] }} />
+      </div>
+    </>
+  );
+};
 
 const NewsForm = ({
   item,
@@ -123,6 +130,7 @@ const NewsForm = ({
   item: NewsView | null;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [save, { isLoading }] = useSaveNewsMutation();
   const [remove, { isLoading: isRemoving }] = useDeleteNewsMutation();
   const [input, setInput] = useState<NewsInput>({
@@ -146,15 +154,17 @@ const NewsForm = ({
   return (
     <div className="flex flex-col gap-3">
       <TextField
-        label="Überschrift"
+        label={t("Überschrift")}
         maxLength={NEWS_LIMITS.title}
         value={input.title}
         error={problem?.fields.title}
         onChange={(title) => set({ title })}
       />
       <TextField
-        label="Was ist neu?"
-        help="Kurz, und wo man es findet. „- “ am Anfang einer Zeile macht eine Liste."
+        label={t("Was ist neu?")}
+        help={t(
+          "Kurz, und wo man es findet. „- “ am Anfang einer Zeile macht eine Liste."
+        )}
         rows={5}
         maxLength={NEWS_LIMITS.text}
         value={input.text}
@@ -162,28 +172,30 @@ const NewsForm = ({
         onChange={(text) => set({ text })}
       />
       <TextField
-        label="Ab wann zu sehen"
+        label={t("Ab wann zu sehen")}
         type="date"
         value={input.day}
         error={problem?.fields.day}
         onChange={(day) => set({ day })}
       />
       <CheckField
-        label="Veröffentlichen"
-        help="Alle, die im Dashboard arbeiten, sehen es dann, auch in den anderen Firmen. Ohne Haken bleibt es ein Entwurf."
+        label={t("Veröffentlichen")}
+        help={t(
+          "Alle, die im Dashboard arbeiten, sehen es dann, auch in den anderen Firmen. Ohne Haken bleibt es ein Entwurf."
+        )}
         checked={input.isPublished}
         onChange={(isPublished) => set({ isPublished })}
       />
-      <ProblemText>{problem?.message}</ProblemText>
+      <ProblemText>{t(problem?.message)}</ProblemText>
       {isAsking && item ? (
         <Question
           variant="danger"
-          confirm="Ja, löschen"
+          confirm={t("Ja, löschen")}
           isBusy={isRemoving}
           onConfirm={async () => finish(await remove(item.id))}
           onCancel={() => setIsAsking(false)}
         >
-          „{item.title}“ löschen? Sie verschwindet bei allen.
+          {t(`„${item.title}“ löschen? Sie verschwindet bei allen.`)}
         </Question>
       ) : (
         <div className="flex flex-wrap gap-2">
@@ -194,10 +206,10 @@ const NewsForm = ({
               finish(await save({ id: item?.id ?? null, input }))
             }
           >
-            Speichern
+            {t("Speichern")}
           </ActionButton>
           <ActionButton disabled={isLoading} onClick={onClose}>
-            Abbrechen
+            {t("Abbrechen")}
           </ActionButton>
           {item && (
             <ActionButton
@@ -205,7 +217,7 @@ const NewsForm = ({
               disabled={isLoading}
               onClick={() => setIsAsking(true)}
             >
-              Löschen
+              {t("Löschen")}
             </ActionButton>
           )}
         </div>

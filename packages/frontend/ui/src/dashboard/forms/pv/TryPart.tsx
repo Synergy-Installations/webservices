@@ -13,6 +13,7 @@ import { PvField } from "../../../ownForms/PvField";
 import type { PvServer } from "../../../ownForms/pvServer";
 import { Hint } from "../../offers/fields";
 import { Card } from "../../shared/page/Card";
+import { useT } from "../../shared/language/useT";
 
 const NO_BUTTONS = {};
 
@@ -28,6 +29,7 @@ export const TryPart = ({
   options: PvOptions;
   isDirty: boolean;
 }) => {
+  const t = useT();
   const messages = useMessages();
   const [ask] = useAskPvPricesMutation();
   const [plan, setPlan] = useState<unknown>(null);
@@ -48,11 +50,11 @@ export const TryPart = ({
     [id, name, options, messages, askPrices]
   );
   return (
-    <Card title="Ausprobieren">
+    <Card title={t("Ausprobieren")}>
       <Hint>
-        Es entsteht keine Anfrage.
-        {isDirty &&
-          " Preise kommen aus dem, was gespeichert ist: Speichern Sie zuerst, wenn Sie daran etwas geändert haben."}
+        {t(
+          `Es entsteht keine Anfrage.${isDirty ? " Preise kommen aus dem, was gespeichert ist: Speichern Sie zuerst, wenn Sie daran etwas geändert haben." : ""}`
+        )}
       </Hint>
       <div className="mt-4 max-w-2xl">
         <PvField

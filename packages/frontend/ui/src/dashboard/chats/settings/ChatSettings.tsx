@@ -5,6 +5,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/chatApi";
 import { ContentSettings } from "../../submits/members/ContentSettings";
 import type { useStepEditing } from "../../steps/useStepEditing";
+import { useT } from "../../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface ChatSettingsProps {
@@ -13,6 +14,7 @@ export interface ChatSettingsProps {
 }
 
 export const ChatSettings = ({ params, editing }: ChatSettingsProps) => {
+  const t = useT();
   const [updateChat] = useUpdateChatMutation();
   const { data: chat, isLoading } = useGetChatQuery(
     { submitId: params.id, chatId: params.chatId },
@@ -28,7 +30,7 @@ export const ChatSettings = ({ params, editing }: ChatSettingsProps) => {
       <div className="px-4 py-5 sm:px-6">
         <ContentSettings
           params={params}
-          nameLabel="Name der Unterhaltung"
+          nameLabel={t("Name der Unterhaltung")}
           content={chat?.data.chat}
           isLoading={isLoading}
           update={updateChat}

@@ -12,9 +12,11 @@ import { EmptyState } from "../shared/page/EmptyState";
 import { PageShell } from "../shared/page/PageShell";
 import { noteNewsSeen } from "./help/unseenNews";
 import { useHelp } from "./help/useHelp";
+import { useT } from "../shared/language/useT";
 
 /** /dashboard/hilfe/neues: „Was ist neu“, written by SYNERGIE. */
 export const NewsPage = () => {
+  const t = useT();
   const { hasNews, hasTopics, canAsk, isLoading } = useHelp();
   const query = useGetNewsQuery(undefined, { skip: !hasNews });
   const news = query.data?.data;
@@ -24,21 +26,21 @@ export const NewsPage = () => {
   }, [newest]);
   return (
     <PageShell
-      title="Was ist neu"
+      title={t("Was ist neu")}
       action={
         (hasTopics || canAsk) && (
           <Link href="/dashboard/hilfe" className={buttonClasses("quiet")}>
-            Zur Hilfe
+            {t("Zur Hilfe")}
           </Link>
         )
       }
     >
       {!hasNews && !isLoading ? (
-        <EmptyState title="Hier gibt es keine Neuigkeiten." />
+        <EmptyState title={t("Hier gibt es keine Neuigkeiten.")} />
       ) : !news ? (
         <QueryState
           query={query}
-          failed="Die Neuigkeiten konnten nicht geladen werden."
+          failed={t("Die Neuigkeiten konnten nicht geladen werden.")}
         />
       ) : news.length ? (
         <div className="flex max-w-3xl flex-col gap-4">
@@ -54,7 +56,7 @@ export const NewsPage = () => {
           ))}
         </div>
       ) : (
-        <EmptyState title="Noch keine Neuigkeiten." />
+        <EmptyState title={t("Noch keine Neuigkeiten.")} />
       )}
     </PageShell>
   );

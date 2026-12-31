@@ -11,6 +11,7 @@ import _ from "lodash";
 import DOMPurify from "dompurify";
 import { inputClasses } from "../shared/page/classes";
 import type { SaveStep } from "./useStepEditing";
+import { useT } from "../shared/language/useT";
 
 /** The description as HTML; empty if there is none or it cannot be read. */
 const descriptionToHTML = (description: any): string => {
@@ -38,6 +39,7 @@ const StepForm = ({
   saveRef,
   step,
 }: Pick<StepSingleProps, "params" | "saveRef"> & { step: any }) => {
+  const t = useT();
   const [updateStep] = useUpdateStepMutation();
   const [title, setTitle] = useState<string>(step?.title ?? "");
   const [note, setNote] = useState<string>(step?.status?.message ?? "");
@@ -80,7 +82,7 @@ const StepForm = ({
   return (
     <div className="space-y-4">
       <label className="block text-sm font-medium text-gray-900">
-        <span className="mb-1 block">Name des Schritts</span>
+        <span className="mb-1 block">{t("Name des Schritts")}</span>
         <input
           type="text"
           className={inputClasses}
@@ -90,7 +92,8 @@ const StepForm = ({
       </label>
       <label className="block text-sm font-medium text-gray-900">
         <span className="mb-1 block">
-          Kurzer Hinweis <span className="font-normal">(freiwillig)</span>
+          {t("Kurzer Hinweis")}{" "}
+          <span className="font-normal">{t("(freiwillig)")}</span>
         </span>
         <input
           type="text"
@@ -100,7 +103,9 @@ const StepForm = ({
         />
       </label>
       <div>
-        <p className="mb-1 text-sm font-medium text-gray-900">Beschreibung</p>
+        <p className="mb-1 text-sm font-medium text-gray-900">
+          {t("Beschreibung")}
+        </p>
         <StepEditor content={step?.description || ""} onEditor={onEditor} />
       </div>
     </div>
@@ -108,6 +113,7 @@ const StepForm = ({
 };
 
 export const StepSingle = ({ params, isEditing, saveRef }: StepSingleProps) => {
+  const t = useT();
   const {
     data: step,
     isLoading: isGetStepLoading,
@@ -124,8 +130,9 @@ export const StepSingle = ({ params, isEditing, saveRef }: StepSingleProps) => {
   if (error) {
     return (
       <p role="alert" className="py-4 text-red-700">
-        Dieser Schritt konnte nicht geladen werden. Bitte laden Sie die Seite
-        neu oder versuchen Sie es später noch einmal.
+        {t(
+          "Dieser Schritt konnte nicht geladen werden. Bitte laden Sie die Seite neu oder versuchen Sie es später noch einmal."
+        )}
       </p>
     );
   }
@@ -133,7 +140,7 @@ export const StepSingle = ({ params, isEditing, saveRef }: StepSingleProps) => {
   if (isGetStepLoading) {
     return (
       <div role="status" className="max-w-md animate-pulse space-y-2.5 py-2">
-        <span className="sr-only">Beschreibung wird geladen…</span>
+        <span className="sr-only">{t("Beschreibung wird geladen…")}</span>
         <div className="h-3 rounded-full bg-gray-200" />
         <div className="h-3 w-5/6 rounded-full bg-gray-200" />
         <div className="h-3 w-2/3 rounded-full bg-gray-200" />
@@ -155,7 +162,7 @@ export const StepSingle = ({ params, isEditing, saveRef }: StepSingleProps) => {
     />
   ) : (
     <p className="text-gray-600">
-      Zu diesem Schritt gibt es noch keine Beschreibung.
+      {t("Zu diesem Schritt gibt es noch keine Beschreibung.")}
     </p>
   );
 };

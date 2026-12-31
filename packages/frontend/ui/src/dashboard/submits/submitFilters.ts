@@ -11,6 +11,10 @@ import {
   manualServices,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import { isDoneStatusLabel } from "@com.synergy/frontend-backend-dashboard/closing/doneLabel";
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 export type SubmitListFilters = {
   /** Free text: project title, customer name, e-mail, phone, address, id. */
@@ -108,6 +112,13 @@ export const getSubmitStepView = (item: any): SubmitStatusView => {
     source: "none",
   };
 };
+
+/** The words for the status: ours, or the title of the step as it is. */
+export const statusLabel = (
+  { label, source }: Pick<SubmitStatusView, "label" | "source">,
+  t: Translate
+): string =>
+  source === "none" || label === CLOSED_VIEW.label ? t(label) : label;
 
 /** Closed by the office, at whatever step the project was. */
 const CLOSED_VIEW: SubmitStatusView = {

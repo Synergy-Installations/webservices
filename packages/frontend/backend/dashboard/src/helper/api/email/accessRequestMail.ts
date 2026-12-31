@@ -6,7 +6,13 @@
  * title) is escaped in the HTML part.
  */
 import { escapeHtml, MailContent } from "./invitationMail";
-import { buildOwnMail, type OwnText } from "./mailLayout";
+import {
+  buildOwnMail,
+  GERMAN,
+  inTheirWords,
+  type MailWords,
+  type OwnText,
+} from "./mailLayout";
 
 export interface AccessRequestMailInput {
   /** As the dashboard shows it on top of the project. */
@@ -21,23 +27,36 @@ export interface AccessRequestMailInput {
   reviewUrl: string;
 }
 
-export function buildAccessRequestMail(
+export const buildAccessRequestMail = (
   input: AccessRequestMailInput,
   own?: OwnText | null
+): MailContent =>
+  own
+    ? accessRequestMail(input, own)
+    : inTheirWords((words) => accessRequestMail(input, null, words));
+
+function accessRequestMail(
+  input: AccessRequestMailInput,
+  own: OwnText | null,
+  { t, link }: MailWords = GERMAN
 ): MailContent {
   const project = `„${input.projectName}“`;
   const who = input.requesterName
     ? `${input.requesterName} (${input.requesterEmail})`
     : input.requesterEmail;
 
-  const subject = `Antrag auf Zugriff zum Projekt ${project}`;
-  const intro = `${who} möchte im Projekt ${project} mitarbeiten und beantragt Zugriff.`;
-  const note = input.message ? `Nachricht: „${input.message}“` : "";
-  const button = "Antrag ansehen";
-  const howTo =
-    "Auf der Übersicht im Dashboard bestätigen Sie den Antrag oder lehnen ihn ab. Bestätigt, darf die Person im Projekt lesen und schreiben.";
-  const footer =
-    "Sie bekommen diese E-Mail, weil Sie in diesem Projekt Rechte zuteilen dürfen. Sie kennen die Person nicht? Dann lehnen Sie den Antrag ab.";
+  const subject = t(`Antrag auf Zugriff zum Projekt ${project}`);
+  const intro = t(
+    `${who} möchte im Projekt ${project} mitarbeiten und beantragt Zugriff.`
+  );
+  const note = input.message ? t(`Nachricht: „${input.message}“`) : "";
+  const button = t("Antrag ansehen");
+  const howTo = t(
+    "Auf der Übersicht im Dashboard bestätigen Sie den Antrag oder lehnen ihn ab. Bestätigt, darf die Person im Projekt lesen und schreiben."
+  );
+  const footer = t(
+    "Sie bekommen diese E-Mail, weil Sie in diesem Projekt Rechte zuteilen dürfen. Sie kennen die Person nicht? Dann lehnen Sie den Antrag ab."
+  );
 
   if (own) {
     return buildOwnMail(
@@ -55,13 +74,14 @@ export function buildAccessRequestMail(
     );
   }
 
+  const url = link(input.reviewUrl);
   const text = [
-    "Hallo,",
+    t("Hallo,"),
     "",
     intro,
     ...(note ? ["", note] : []),
     "",
-    `${button}: ${input.reviewUrl}`,
+    `${button}: ${url}`,
     howTo,
     "",
     footer,
@@ -70,7 +90,7 @@ export function buildAccessRequestMail(
   const e = escapeHtml;
   const html = `
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; color: #333;">
-  <p style="font-size: 16px;">Hallo,</p>
+  <p style="font-size: 16px;">${e(t("Hallo,"))}</p>
   <p style="font-size: 16px;">${e(intro)}</p>
   ${
     note
@@ -78,7 +98,7 @@ export function buildAccessRequestMail(
       : ""
   }
   <p style="text-align: center; margin: 28px 0;">
-    <a href="${e(input.reviewUrl)}" style="display: inline-block; background-color: #1890ff; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-size: 16px;">${e(button)}</a>
+    <a href="${e(url)}" style="display: inline-block; background-color: #1890ff; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-size: 16px;">${e(button)}</a>
   </p>
   <p style="font-size: 14px; color: #555;">${e(howTo)}</p>
   <p style="font-size: 12px; color: #999; margin-top: 24px;">${e(footer)}</p>

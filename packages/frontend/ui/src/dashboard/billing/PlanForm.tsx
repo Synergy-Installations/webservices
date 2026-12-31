@@ -38,6 +38,7 @@ import {
   PRICE_FIELDS,
   type PriceField,
 } from "./planDraft";
+import { useT } from "../shared/language/useT";
 
 /** What a plan can include: not the functions only the operator has. */
 const GROUPS = FEATURE_GROUPS.map(({ key, name, features }) => ({
@@ -87,6 +88,7 @@ export const PlanForm = ({
   onDone: (text: string) => void;
   onCancel: () => void;
 }) => {
+  const t = useT();
   const [save, { isLoading }] = useSavePlanMutation();
   const [draft, setDraft] = useState<PlanDraft>(() => planDraftOf(plan));
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -102,18 +104,18 @@ export const PlanForm = ({
     setProblem(null);
     const result = await save({ id: plan?.id ?? null, plan: parsed.value });
     if ("error" in result) setProblem(problemOf(result.error));
-    else onDone(`„${parsed.value.name}“ ist gespeichert.`);
+    else onDone(t(`„${parsed.value.name}“ ist gespeichert.`));
   };
 
   const limit = (room: Room) => (
     <TextField
       key={room}
-      label={LIMIT_FIELDS[room].label}
-      unit={LIMIT_FIELDS[room].unit}
+      label={t(LIMIT_FIELDS[room].label, "Platz")}
+      unit={t(LIMIT_FIELDS[room].unit)}
       numeric
-      placeholder="ohne Grenze"
+      placeholder={t("ohne Grenze")}
       value={draft.limits[room]}
-      error={errors[`limits.${room}`]}
+      error={t(errors[`limits.${room}`])}
       onChange={(value) =>
         change({ limits: { ...draft.limits, [room]: value } })
       }
@@ -126,80 +128,84 @@ export const PlanForm = ({
     hasNewPrice(plan, parsed.value);
 
   return (
-    <Card title={plan ? `„${plan.name}“ ändern` : "Neues Paket"} highlight>
+    <Card title={t(plan ? `„${plan.name}“ ändern` : "Neues Paket")} highlight>
       <div className="flex flex-col gap-4">
         <TextField
-          label="Name"
+          label={t("Name")}
           maxLength={PLAN_LIMITS.name}
           value={draft.name}
-          error={errors.name}
+          error={t(errors.name)}
           onChange={(name) => change({ name })}
         />
         <TextField
-          label="Kurz gesagt"
+          label={t("Kurz gesagt")}
           maxLength={PLAN_LIMITS.description}
           value={draft.description}
-          error={errors.description}
+          error={t(errors.description)}
           onChange={(description) => change({ description })}
         />
         <TextField
-          label="Das ist dabei"
-          help="Ein Punkt je Zeile. Die Grenzen von unten kommen von selbst dazu."
+          label={t("Das ist dabei")}
+          help={t(
+            "Ein Punkt je Zeile. Die Grenzen von unten kommen von selbst dazu."
+          )}
           rows={4}
           value={draft.points}
-          error={errors.points}
+          error={t(errors.points)}
           onChange={(points) => change({ points })}
         />
 
         <Group
-          title="Preise"
-          help="In Euro ohne Umsatzsteuer. Leer heißt: gibt es nicht. 0 heißt: kostenlos."
+          title={t("Preise")}
+          help={t(
+            "In Euro ohne Umsatzsteuer. Leer heißt: gibt es nicht. 0 heißt: kostenlos."
+          )}
         >
           <div className="grid gap-3 sm:grid-cols-2">
             {(Object.keys(PRICE_FIELDS) as PriceField[]).map((key) => (
               <TextField
                 key={key}
-                label={PRICE_FIELDS[key]}
-                unit="Euro"
+                label={t(PRICE_FIELDS[key])}
+                unit={t("Euro")}
                 numeric
                 value={draft[key]}
-                error={errors[key]}
+                error={t(errors[key])}
                 onChange={(value) => change({ [key]: value })}
               />
             ))}
             <TextField
-              label="Kostenlos testen"
-              unit="Tage"
+              label={t("Kostenlos testen")}
+              unit={t("Tage")}
               numeric
               value={draft.trialDays}
-              error={errors.trialDays}
+              error={t(errors.trialDays)}
               onChange={(trialDays) => change({ trialDays })}
             />
           </div>
           {isPriceNew && (
             <div className="mt-3">
               <Hint>
-                Der neue Preis gilt für neue Bestellungen. Wer das Paket schon
-                hat ({companies}), zahlt weiter den alten Preis, bis Sie den
-                neuen ankündigen.
+                {t(
+                  `Der neue Preis gilt für neue Bestellungen. Wer das Paket schon hat (${companies}), zahlt weiter den alten Preis, bis Sie den neuen ankündigen.`
+                )}
               </Hint>
             </div>
           )}
         </Group>
 
-        <Group title="Grenzen" help="Leer heißt: ohne Grenze.">
+        <Group title={t("Grenzen")} help={t("Leer heißt: ohne Grenze.")}>
           <div className="grid gap-3 sm:grid-cols-2">
             {ROOM_KEYS.map(limit)}
           </div>
           <CheckField
-            label="Eigene Internetadresse"
+            label={t("Eigene Internetadresse")}
             checked={draft.limits.ownDomain}
             onChange={(ownDomain) =>
               change({ limits: { ...draft.limits, ownDomain } })
             }
           />
           <CheckField
-            label="Anmeldung über die eigene Firma (Single Sign-on)"
+            label={t("Anmeldung über die eigene Firma (Single Sign-on)")}
             checked={draft.limits.singleSignOn}
             onChange={(singleSignOn) =>
               change({ limits: { ...draft.limits, singleSignOn } })
@@ -207,9 +213,9 @@ export const PlanForm = ({
           />
         </Group>
 
-        <Group title="Funktionen">
+        <Group title={t("Funktionen")}>
           <CheckField
-            label="Alle Funktionen"
+            label={t("Alle Funktionen")}
             checked={draft.features === null}
             onChange={(all) => change({ features: all ? null : [] })}
           />
@@ -222,16 +228,16 @@ export const PlanForm = ({
               return (
                 <details key={key} className="border-t border-gray-100">
                   <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 text-sm text-gray-900">
-                    <span>{name}</span>
+                    <span>{t(name)}</span>
                     <span className="text-gray-600">
-                      {count} von {features.length}
+                      {t(`${count} von ${features.length}`)}
                     </span>
                   </summary>
                   <div className="pb-2">
                     {features.map((feature) => (
                       <CheckField
                         key={feature}
-                        label={featureDefinition(feature).name}
+                        label={t(featureDefinition(feature).name)}
                         checked={chosen.includes(feature)}
                         onChange={(on) =>
                           change({ features: toggled(chosen, feature, on) })
@@ -244,11 +250,11 @@ export const PlanForm = ({
             })}
         </Group>
 
-        <Group title="Für wen" error={errors.kinds}>
+        <Group title={t("Für wen")} error={t(errors.kinds)}>
           {(Object.keys(NEW_COMPANY_KINDS) as NewCompanyKind[]).map((kind) => (
             <CheckField
               key={kind}
-              label={NEW_COMPANY_KINDS[kind]}
+              label={t(NEW_COMPANY_KINDS[kind])}
               checked={draft.kinds.includes(kind)}
               onChange={(on) =>
                 change({ kinds: toggled(draft.kinds, kind, on) })
@@ -256,29 +262,29 @@ export const PlanForm = ({
             />
           ))}
           <CheckField
-            label="Zur Auswahl anbieten"
-            help="Sonst können nur Sie es bei einer Firma starten."
+            label={t("Zur Auswahl anbieten")}
+            help={t("Sonst können nur Sie es bei einer Firma starten.")}
             checked={draft.visible}
             onChange={(visible) => change({ visible })}
           />
           <TextField
-            label="Platz in der Liste"
-            help="Die kleinste Zahl steht vorne."
+            label={t("Platz in der Liste")}
+            help={t("Die kleinste Zahl steht vorne.")}
             numeric
             className="max-w-xs"
             value={draft.order}
-            error={errors.order}
+            error={t(errors.order)}
             onChange={(order) => change({ order })}
           />
         </Group>
 
-        <ProblemText>{problem?.message}</ProblemText>
+        <ProblemText>{t(problem?.message)}</ProblemText>
         <div className="flex flex-col gap-2 sm:flex-row">
           <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-            Speichern
+            {t("Speichern")}
           </ActionButton>
           <ActionButton disabled={isLoading} onClick={onCancel}>
-            Abbrechen
+            {t("Abbrechen")}
           </ActionButton>
         </div>
       </div>

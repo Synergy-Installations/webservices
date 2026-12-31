@@ -5,6 +5,7 @@ import {
   WEEKDAYS,
 } from "@com.synergy/frontend-backend-dashboard/portal/availability";
 import { formatDay } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { useT } from "../../shared/language/useT";
 
 const LOOK: Record<DayState, string> = {
   free: "border-green-300 bg-green-50 text-green-900",
@@ -18,12 +19,13 @@ export const DayStrip = ({
 }: {
   days: readonly { day: string; state: DayState }[];
 }) => {
+  const t = useT();
   if (!days.length) return null;
   return (
     <ol className="grid grid-cols-7 gap-1 text-center text-xs">
       {WEEKDAYS.map((name) => (
         <li key={name} aria-hidden className="text-gray-600">
-          {name}
+          {t(name)}
         </li>
       ))}
       {days.map(({ day, state }, index) => (
@@ -37,7 +39,7 @@ export const DayStrip = ({
           </span>
           <span className="sr-only">{formatDay(day)}: </span>
           {/* „teilweise“ does not fit on a phone. */}
-          <span className="sr-only sm:not-sr-only">{DAY_STATES[state]}</span>
+          <span className="sr-only sm:not-sr-only">{t(DAY_STATES[state])}</span>
         </li>
       ))}
     </ol>

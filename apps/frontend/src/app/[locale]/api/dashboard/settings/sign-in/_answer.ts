@@ -12,6 +12,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/portal/signInRules";
 import { loadSignIn } from "@com.synergy/frontend-backend-dashboard/portal/signInStore";
 import { json } from "../../_auth";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 
 interface StoredName {
   _id: unknown;
@@ -23,7 +24,7 @@ interface StoredName {
 const nameOf = (user: StoredName | undefined): string =>
   [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
   user?.emailAddress ||
-  "Unbekannt";
+  say("Unbekannt");
 
 /** What the card „Anmeldung“ shows. */
 async function loadSignInView(): Promise<SignInView> {

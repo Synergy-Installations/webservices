@@ -26,6 +26,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/forms/kinds";
 import { ActionButton } from "../offers/fields";
 import { focusRing } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 export const KIND_ICONS: Record<QuestionKind, LucideIcon> = {
   choice: ListChecks,
@@ -55,6 +56,7 @@ export const AddQuestion = ({
   hidden: readonly QuestionKind[];
   onAdd: (kind: QuestionKind) => void;
 }) => {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   if (!isOpen) {
     return (
@@ -64,7 +66,7 @@ export const AddQuestion = ({
         disabled={!mayAddQuestion(definition)}
         onClick={() => setIsOpen(true)}
       >
-        Frage hinzufügen
+        {t("Frage hinzufügen")}
       </ActionButton>
     );
   }
@@ -74,14 +76,14 @@ export const AddQuestion = ({
   return (
     <div
       role="group"
-      aria-label="Was möchten Sie fragen?"
+      aria-label={t("Was möchten Sie fragen?")}
       onKeyDown={(event) => {
         if (event.key === "Escape") setIsOpen(false);
       }}
       className="rounded-lg border border-cyan-700/40 bg-cyan-50/40 p-3"
     >
       <p className="mb-2 text-sm font-medium text-gray-900">
-        Was möchten Sie fragen?
+        {t("Was möchten Sie fragen?")}
       </p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {kinds.map((kind, index) => {
@@ -103,10 +105,10 @@ export const AddQuestion = ({
                 />
                 <span className="min-w-0">
                   <span className="block font-medium text-gray-900">
-                    {QUESTION_KINDS[kind].label}
+                    {t(QUESTION_KINDS[kind].label)}
                   </span>
                   <span className="block text-gray-600">
-                    {QUESTION_KINDS[kind].help}
+                    {t(QUESTION_KINDS[kind].help)}
                   </span>
                 </span>
               </button>
@@ -119,7 +121,7 @@ export const AddQuestion = ({
         className="mt-2"
         onClick={() => setIsOpen(false)}
       >
-        Abbrechen
+        {t("Abbrechen")}
       </ActionButton>
     </div>
   );

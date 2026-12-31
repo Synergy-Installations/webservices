@@ -37,6 +37,7 @@ import { Card } from "../shared/page/Card";
 import { saveBlob } from "../shared/files/useDownload";
 import { linkClasses } from "../shared/page/classes";
 import { PageShell } from "../shared/page/PageShell";
+import { useT } from "../shared/language/useT";
 
 const EMPTY: Record<EvaluationSection["key"], string> = {
   steps: "Keine offene Anfrage.",
@@ -50,15 +51,35 @@ const EMPTY: Record<EvaluationSection["key"], string> = {
   sources: "In diesem Zeitraum kam keine Anfrage.",
 };
 
-const Row = ({ row }: { row: EvaluationRow }) => {
+/** Their rows are named after steps and teams, all others by us. */
+const NAMED_BY_OTHERS: EvaluationSection["key"][] = [
+  "stepDays",
+  "teams",
+  "hours",
+];
+
+const Row = ({
+  row,
+  section,
+}: {
+  row: EvaluationRow;
+  section: EvaluationSection["key"];
+}) => {
+  const t = useT();
+  const label =
+    NAMED_BY_OTHERS.includes(section) && row.key !== "none"
+      ? row.label
+      : t(row.label);
   const [isOpen, setIsOpen] = useState(false);
   return (
     <li className="py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <span className="min-w-0 break-words font-medium text-gray-900">
-          {row.label}
+          {label}
         </span>
-        <span className="text-lg font-semibold text-gray-900">{row.value}</span>
+        <span className="text-lg font-semibold text-gray-900">
+          {t(row.value)}
+        </span>
       </div>
       {/* Says nothing the number does not say. */}
       <div aria-hidden="true" className="mt-1 h-2 rounded-full bg-gray-100">
@@ -69,11 +90,12 @@ const Row = ({ row }: { row: EvaluationRow }) => {
       </div>
       <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 text-sm text-gray-600">
         <span>
-          {row.detail}
+          {t(row.detail)}
           {row.before && (
             <span className="block">
-              Davor: {row.before.value}
-              {row.before.change && ` (${row.before.change})`}
+              {t(
+                `Davor: ${row.before.value}${row.before.change ? ` (${row.before.change})` : ""}`
+              )}
             </span>
           )}
         </span>
@@ -84,12 +106,14 @@ const Row = ({ row }: { row: EvaluationRow }) => {
             className="-mr-4"
             onClick={() => setIsOpen(!isOpen)}
           >
-            {isOpen
-              ? "Zuklappen"
-              : row.items[0].href
-                ? "Aufträge zeigen"
-                : "Anfragen zeigen"}
-            <span className="sr-only">: {row.label}</span>
+            {t(
+              isOpen
+                ? "Zuklappen"
+                : row.items[0].href
+                  ? "Aufträge zeigen"
+                  : "Anfragen zeigen"
+            )}
+            <span className="sr-only">: {label}</span>
           </ActionButton>
         )}
       </div>
@@ -106,7 +130,7 @@ const Row = ({ row }: { row: EvaluationRow }) => {
               >
                 {entry.title}
               </Link>
-              <span className="text-gray-600">{entry.detail}</span>
+              <span className="text-gray-600">{t(entry.detail)}</span>
             </li>
           ))}
         </ul>
@@ -115,27 +139,31 @@ const Row = ({ row }: { row: EvaluationRow }) => {
   );
 };
 
-const Section = ({ section }: { section: EvaluationSection }) => (
-  <Card title={section.title}>
-    {section.rows.length ? (
-      <ul className="divide-y divide-gray-100">
-        {section.rows.map((row) => (
-          <Row key={row.key} row={row} />
-        ))}
-      </ul>
-    ) : (
-      <p className="text-sm text-gray-600">{EMPTY[section.key]}</p>
-    )}
-    <details className="mt-1 text-sm text-gray-600">
-      <summary className="flex min-h-[44px] cursor-pointer items-center">
-        So gezählt
-      </summary>
-      <p>{section.counted}</p>
-    </details>
-  </Card>
-);
+const Section = ({ section }: { section: EvaluationSection }) => {
+  const t = useT();
+  return (
+    <Card title={t(section.title)}>
+      {section.rows.length ? (
+        <ul className="divide-y divide-gray-100">
+          {section.rows.map((row) => (
+            <Row key={row.key} row={row} section={section.key} />
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-gray-600">{t(EMPTY[section.key])}</p>
+      )}
+      <details className="mt-1 text-sm text-gray-600">
+        <summary className="flex min-h-[44px] cursor-pointer items-center">
+          {t("So gezählt")}
+        </summary>
+        <p>{t(section.counted)}</p>
+      </details>
+    </Card>
+  );
+};
 
 const Evaluation = () => {
+  const t = useT();
   const today = todayInVienna();
   const [key, setKey] = useState<EvaluationRangeKey>("year");
   const [own, setOwn] = useState<EvaluationRange>(() => rangeOf("year", today));
@@ -154,8 +182,8 @@ const Evaluation = () => {
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField
-          label="Zeitraum"
-          options={EVALUATION_RANGES}
+          label={t("Zeitraum")}
+          options={t.all(EVALUATION_RANGES)}
           value={key}
           onChange={(next) => {
             if (next === "own") setOwn(chosen);
@@ -165,13 +193,13 @@ const Evaluation = () => {
         {key === "own" && (
           <>
             <TextField
-              label="Von"
+              label={t("Von")}
               type="date"
               value={own.from}
               onChange={(from) => setOwn({ ...own, from })}
             />
             <TextField
-              label="Bis"
+              label={t("Bis")}
               type="date"
               value={own.to}
               onChange={(to) => setOwn({ ...own, to })}
@@ -179,8 +207,8 @@ const Evaluation = () => {
           </>
         )}
         <SelectField
-          label="Vergleichen mit"
-          options={EVALUATION_COMPARISONS}
+          label={t("Vergleichen mit")}
+          options={t.all(EVALUATION_COMPARISONS)}
           value={compare}
           onChange={(next) => setCompare(next as EvaluationComparison)}
         />
@@ -188,10 +216,9 @@ const Evaluation = () => {
       {isValid ? (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="text-sm text-gray-600" role="status">
-            {formatDay(chosen.from)} bis {formatDay(chosen.to)}
-            {compared &&
-              `, davor ${formatDay(compared.from)} bis ${formatDay(compared.to)}`}
-            {query.isFetching && sections && " – wird geladen …"}
+            {t(
+              `${formatDay(chosen.from)} bis ${formatDay(chosen.to)}${compared ? `, davor ${formatDay(compared.from)} bis ${formatDay(compared.to)}` : ""}${query.isFetching && sections ? " – wird geladen …" : ""}`
+            )}
           </p>
           {sections && !query.isError && (
             <ActionButton
@@ -204,16 +231,16 @@ const Evaluation = () => {
                   new Blob([evaluationCsv(sections, chosen, compared)], {
                     type: "text/csv;charset=utf-8",
                   }),
-                  `Auswertung ${chosen.from} bis ${chosen.to}.csv`
+                  t(`Auswertung ${chosen.from} bis ${chosen.to}.csv`)
                 )
               }
             >
-              Für Excel speichern
+              {t("Für Excel speichern")}
             </ActionButton>
           )}
         </div>
       ) : (
-        <ProblemText>{range.error}</ProblemText>
+        <ProblemText>{t(range.error)}</ProblemText>
       )}
       {sections && !query.isError ? (
         <div className="grid items-start gap-4 lg:grid-cols-2">
@@ -225,7 +252,7 @@ const Evaluation = () => {
         isValid && (
           <QueryState
             query={query}
-            failed="Die Zahlen konnten nicht geladen werden."
+            failed={t("Die Zahlen konnten nicht geladen werden.")}
           />
         )
       )}
@@ -234,15 +261,18 @@ const Evaluation = () => {
 };
 
 /** „Auswertung“: how the projects are going, in numbers. */
-export const EvaluationPage = () => (
-  <PageShell title="Auswertung">
-    <FeatureGate
-      feature="evaluation"
-      allowed={(access) => access.canManageOffers}
-    >
-      <Evaluation />
-    </FeatureGate>
-  </PageShell>
-);
+export const EvaluationPage = () => {
+  const t = useT();
+  return (
+    <PageShell title={t("Auswertung")}>
+      <FeatureGate
+        feature="evaluation"
+        allowed={(access) => access.canManageOffers}
+      >
+        <Evaluation />
+      </FeatureGate>
+    </PageShell>
+  );
+};
 
 export default EvaluationPage;

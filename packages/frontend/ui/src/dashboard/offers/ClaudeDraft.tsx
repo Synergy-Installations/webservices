@@ -11,6 +11,7 @@ import { Card } from "../shared/page/Card";
 import { ActionButton, CheckField, ProblemText, QueryState } from "./fields";
 import { dayOf } from "./offerDisplay";
 import { problemOf } from "./problem";
+import { useT } from "../shared/language/useT";
 
 const PREVIEW = 160;
 
@@ -24,6 +25,7 @@ export const ClaudeDraft = ({
   onDone: (offer: Offer) => void;
   onCancel: () => void;
 }) => {
+  const t = useT();
   const query = useGetDraftMessagesQuery({ submitId });
   const messages = query.data?.data;
   const [chosen, setChosen] = useState<string[]>([]);
@@ -38,23 +40,23 @@ export const ClaudeDraft = ({
   };
 
   return (
-    <Card title="Angebot mit Claude vorbereiten" icon={Sparkles} highlight>
+    <Card title={t("Angebot mit Claude vorbereiten")} icon={Sparkles} highlight>
       <div className="flex flex-col gap-4">
         <p className="max-w-prose text-sm text-gray-900">
-          Claude liest die Angaben, den PV-Plan und die Notiz dieser Anfrage und
-          schlägt Umfang, Artikel, Texte und offene Fragen vor. Die Preise
-          rechnet das Programm. Name, Adresse, Telefon und E-Mail des Kunden
-          werden vorher entfernt.
+          {t(
+            "Claude liest die Angaben, den PV-Plan und die Notiz dieser Anfrage und schlägt Umfang, Artikel, Texte und offene Fragen vor. Die Preise rechnet das Programm. Name, Adresse, Telefon und E-Mail des Kunden werden vorher entfernt."
+          )}
         </p>
         {messages ? (
           messages.length > 0 && (
             <fieldset>
               <legend className="text-sm font-semibold text-gray-900">
-                Auch diese Nachrichten lesen?
+                {t("Auch diese Nachrichten lesen?")}
               </legend>
               <p className="text-sm text-gray-600">
-                Bitte nur wählen, was fürs Angebot wichtig ist. Namen von
-                anderen Personen erkennt das Programm nicht.
+                {t(
+                  "Bitte nur wählen, was fürs Angebot wichtig ist. Namen von anderen Personen erkennt das Programm nicht."
+                )}
               </p>
               <div className="mt-1 max-h-80 overflow-y-auto">
                 {messages.map((message) => (
@@ -65,7 +67,9 @@ export const ClaudeDraft = ({
                         ? `${message.text.slice(0, PREVIEW)} …`
                         : message.text
                     }
-                    help={`${message.fromOffice ? "Büro oder Partner" : "Kunde"}, ${dayOf(message.createdAt)}`}
+                    help={t(
+                      `${message.fromOffice ? "Büro oder Partner" : "Kunde"}, ${dayOf(message.createdAt)}`
+                    )}
                     checked={chosen.includes(message._id)}
                     onChange={(on) =>
                       setChosen((before) =>
@@ -82,19 +86,21 @@ export const ClaudeDraft = ({
         ) : (
           <QueryState
             query={query}
-            failed="Die Nachrichten konnten nicht geladen werden. Es geht auch ohne sie."
+            failed={t(
+              "Die Nachrichten konnten nicht geladen werden. Es geht auch ohne sie."
+            )}
           />
         )}
-        <ProblemText>{problem}</ProblemText>
+        <ProblemText>{t(problem)}</ProblemText>
         <div className="flex flex-wrap items-center gap-2">
           <ActionButton variant="primary" isBusy={isLoading} onClick={start}>
-            Entwurf schreiben lassen
+            {t("Entwurf schreiben lassen")}
           </ActionButton>
           <ActionButton variant="quiet" disabled={isLoading} onClick={onCancel}>
-            Abbrechen
+            {t("Abbrechen")}
           </ActionButton>
           <span role="status" className="text-sm text-gray-600">
-            {isLoading && "Das dauert bis zu einer halben Minute."}
+            {isLoading && t("Das dauert bis zu einer halben Minute.")}
           </span>
         </div>
       </div>

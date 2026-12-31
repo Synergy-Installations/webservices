@@ -8,10 +8,7 @@
  */
 import type { MailContent } from "../helper/api/email/invitationMail";
 import { fillLine, plainText } from "../builder/textFormat";
-import {
-  buildDashboardMail,
-  type OwnText,
-} from "../helper/api/email/mailLayout";
+import { mailAsWritten, type OwnText } from "../helper/api/email/mailLayout";
 import {
   isDocumentId,
   isObject,
@@ -247,7 +244,7 @@ export const buildRequestMail = (
   /** Who asks. */
   companyName: string
 ): MailContent =>
-  buildDashboardMail({
+  mailAsWritten({
     subject: request.text.subject,
     paragraphs: [request.text.intro, request.text.outro].filter(Boolean),
     facts: factsOf(request),

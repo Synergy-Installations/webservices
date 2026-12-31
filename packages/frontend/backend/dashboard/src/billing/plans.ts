@@ -18,8 +18,8 @@ import {
 import { ROOMS, type Room } from "./rooms";
 
 export const INTERVALS = {
-  month: { name: "Monatlich", per: "im Monat", next: "Monat" },
-  year: { name: "Jährlich", per: "im Jahr", next: "Jahr" },
+  month: { name: "Monatlich", per: "im Monat" },
+  year: { name: "Jährlich", per: "im Jahr" },
 } as const;
 export type BillingInterval = keyof typeof INTERVALS;
 export const isInterval = (value: unknown): value is BillingInterval =>
@@ -247,7 +247,10 @@ export const perMonth = (
 export const priceText = (
   netCents: number,
   interval: BillingInterval
-): string => `${formatCents(netCents)} ${INTERVALS[interval].per}`;
+): string =>
+  interval === "year"
+    ? `${formatCents(netCents)} im Jahr`
+    : `${formatCents(netCents)} im Monat`;
 
 export function parseChoice(body: unknown): PlanChoice | null {
   const input = isObject(body) ? body : {};

@@ -24,6 +24,7 @@ import {
   companiesWithOwnProjects,
   countProjectsElsewhere,
 } from "../_ownProjects";
+import { companyLanguage } from "@com.synergy/frontend-backend-dashboard/platform/companyStore";
 
 /**
  * The current user's role + rights in the company they work in, and the
@@ -49,12 +50,17 @@ async function handleGet(req: NextRequest) {
   const companies = isConfined()
     ? everywhere.filter(({ id }) => id === ctx.company.id)
     : everywhere;
+  const worksHere = everywhere.some(
+    ({ id, support }) => id === ctx.company.id && !support
+  );
+  const language =
+    person.language ?? (worksHere ? await companyLanguage() : null);
   return json({
     success: true,
     data: {
       ...me,
       look,
-      ...(person.language ? { language: person.language } : {}),
+      ...(language ? { language } : {}),
       ...(ctx.support ? { support: ctx.support } : {}),
       ...(company?.awaitsRelease ? { awaitsRelease: true } : {}),
       ...(ctx.isAdmin && company?.deleteFrom

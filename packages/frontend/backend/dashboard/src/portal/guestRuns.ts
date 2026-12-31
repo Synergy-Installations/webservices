@@ -76,7 +76,7 @@ export async function remindOfQualifications(
   }
   await sendDashboardMail(
     office,
-    buildDashboardMail({
+    buildDashboardMail(({ t }) => ({
       subject:
         due.length === 1
           ? `${due[0].name} läuft ab`
@@ -86,13 +86,13 @@ export async function remindOfQualifications(
       ],
       facts: due.map(({ kind, name, validUntil }) => [
         name || QUALIFICATION_KINDS[kind],
-        untilText(validUntil),
+        t(untilText(validUntil)),
       ]),
       button: {
         label: "Eintragen",
         url: `${origin}/at-AT/dashboard/einstellungen/verfuegbarkeit`,
       },
-    })
+    }))
   );
   return due.length;
 }

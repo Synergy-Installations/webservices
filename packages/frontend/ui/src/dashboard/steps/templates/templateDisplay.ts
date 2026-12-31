@@ -40,8 +40,8 @@ export const initialSelection = (rows: readonly TemplateStepRow[]): string[] =>
 /** Text of the button that creates the ticked steps. */
 export const createLabel = (count: number, hasSteps: boolean): string => {
   if (!count) return "Keinen Schritt gewählt";
-  const steps = count === 1 ? "1 Schritt" : `${count} Schritte`;
-  return hasSteps ? `${steps} ergänzen` : `${steps} anlegen`;
+  if (count === 1) return hasSteps ? "1 Schritt ergänzen" : "1 Schritt anlegen";
+  return hasSteps ? `${count} Schritte ergänzen` : `${count} Schritte anlegen`;
 };
 
 /** "3 Aufgaben" of a step, to open its list. */

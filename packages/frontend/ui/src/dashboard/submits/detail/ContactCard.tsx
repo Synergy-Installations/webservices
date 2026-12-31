@@ -10,6 +10,7 @@ import {
   SYNERGIE_CONTACT,
   telHref,
 } from "./contactLinks";
+import { useT } from "../../shared/language/useT";
 
 export interface Contact {
   name: string;
@@ -61,6 +62,7 @@ const ContactBlock = ({
   heading?: string;
   contact: Contact;
 }) => {
+  const t = useT();
   const { name, phone, email, address } = contact;
   return (
     <div>
@@ -71,7 +73,7 @@ const ContactBlock = ({
       {phone && (
         <ContactLine
           icon={Phone}
-          label="Anrufen"
+          label={t("Anrufen")}
           value={phone}
           href={telHref(phone)}
         />
@@ -79,7 +81,7 @@ const ContactBlock = ({
       {email && (
         <ContactLine
           icon={Mail}
-          label="E-Mail schreiben"
+          label={t("E-Mail schreiben")}
           value={email}
           href={mailHref(email)}
         />
@@ -87,7 +89,7 @@ const ContactBlock = ({
       {address && (
         <ContactLine
           icon={MapPin}
-          label="Auf der Karte ansehen"
+          label={t("Auf der Karte ansehen")}
           value={addressLine(address)}
           href={mapsHref(address)}
         />
@@ -118,10 +120,11 @@ export const ContactCard = ({
   contactId?: string;
   className?: string;
 }) => {
+  const t = useT();
   const hasCustomer = Object.values(customer).some(Boolean);
   return (
     <Card
-      title={isOffice ? "Kontakt" : "Fragen? Wir sind für Sie da"}
+      title={t(isOffice ? "Kontakt" : "Fragen? Wir sind für Sie da")}
       icon={Phone}
       className={className}
     >
@@ -129,17 +132,18 @@ export const ContactCard = ({
       {hasCustomer ? (
         <div className={isOffice ? "" : "mt-3 border-t border-gray-100 pt-3"}>
           <ContactBlock
-            heading={
+            heading={t(
               isOffice ? undefined : isCustomer ? "Ihre Angaben" : "Kunde"
-            }
+            )}
             contact={customer}
           />
         </div>
       ) : (
         isOffice && (
           <p className="text-sm text-gray-600">
-            Noch keine Kontaktdaten. Sie können sie bei „Alle Angaben“
-            eintragen.
+            {t(
+              "Noch keine Kontaktdaten. Sie können sie bei „Alle Angaben“ eintragen."
+            )}
           </p>
         )
       )}
@@ -148,7 +152,7 @@ export const ContactCard = ({
           href={`/dashboard/kontakte/${contactId}`}
           className={`mt-2 inline-block py-1 text-sm ${linkClasses}`}
         >
-          Alles zu diesem Kontakt
+          {t("Alles zu diesem Kontakt")}
         </Link>
       )}
     </Card>

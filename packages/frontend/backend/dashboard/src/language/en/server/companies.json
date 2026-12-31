@@ -1,0 +1,17 @@
+{
+  "Bis {} bleibt alles, wie es ist, und jeder Administrator kann es zurücknehmen. Danach löschen wir die Daten. Das lässt sich nicht rückgängig machen.": "Everything stays as it is until {}, and every administrator can take it back. After that we delete the data. This cannot be undone.",
+  "Bis {} kann sie es zurücknehmen. Danach löschen Sie die Daten auf der Seite der Firma. Von selbst wird nichts gelöscht.": "It can take this back until {}. After that you delete the data on the page of the company. Nothing is deleted by itself.",
+  "Das ist nicht der Name der Firma.": "This is not the name of the company.",
+  "Die Firma „{}“ hat beantragt, ihren Bereich zu schließen.": "The company “{}” has asked to close its area.",
+  "Die Firma „{}“ hat das Schließen zurückgenommen. Sie müssen nichts tun.": "The company “{}” has taken back the closing. You do not have to do anything.",
+  "Holen Sie sich vorher Ihre Daten, auf derselben Seite.": "Collect your data first, on the same page.",
+  "Ihr eigenes Konto bleibt bestehen. Sie können es in Ihren persönlichen Einstellungen löschen.": "Your own account stays. You can delete it in your personal settings.",
+  "Rechnungen müssen aufbewahrt werden. Sie bleiben bis {} gespeichert, sind im Dashboard aber nicht mehr zu sehen.": "Invoices have to be kept. They stay stored until {}, but can no longer be seen in the dashboard.",
+  "Wir löschen jetzt die Daten der Firma „{}“, wie Sie es beantragt haben.": "We are now deleting the data of the company “{}”, as you asked us to.",
+  "{} hat beantragt, die Firma „{}“ im Dashboard zu schließen.": "{} has asked to close the company “{}” in the dashboard.",
+  "{} hat das Schließen der Firma „{}“ zurückgenommen. Es wird nichts gelöscht.": "{} has taken back the closing of the company “{}”. Nothing will be deleted.",
+  "„{}“ bleibt bestehen": "“{}” stays",
+  "„{}“ bleibt doch bestehen": "“{}” is staying after all",
+  "„{}“ ist geschlossen": "“{}” is closed",
+  "„{}“ möchte schließen": "“{}” would like to close"
+}

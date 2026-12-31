@@ -14,6 +14,7 @@ import {
 import { FormIcon } from "../../ownForms/icons";
 import { ActionButton } from "../offers/fields";
 import { buttonClasses, inputClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 export const IconButton = ({
   icon: Icon,
@@ -45,6 +46,7 @@ export const OptionsEditor = ({
   question: FormQuestion;
   onChange: (options: FormOption[]) => void;
 }) => {
+  const t = useT();
   const { options } = question;
   const isCards = question.kind === "cards";
   const meanings = meaningsOf(question.coreField);
@@ -77,10 +79,12 @@ export const OptionsEditor = ({
 
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1 text-sm text-gray-900">Antworten</legend>
+      <legend className="mb-1 text-sm text-gray-900">
+        {t("Antworten", "Auswahl")}
+      </legend>
       <ul className="flex flex-col gap-2">
         {options.map((option, index) => {
-          const name = option.label.trim() || `Antwort ${index + 1}`;
+          const name = option.label.trim() || t(`Antwort ${index + 1}`);
           return (
             <li
               key={option.key}
@@ -93,8 +97,8 @@ export const OptionsEditor = ({
                     else fields.current.delete(option.key);
                   }}
                   type="text"
-                  aria-label={`Antwort ${index + 1}`}
-                  placeholder={`Antwort ${index + 1}`}
+                  aria-label={t(`Antwort ${index + 1}`)}
+                  placeholder={t(`Antwort ${index + 1}`)}
                   maxLength={FORM_LIMITS.title}
                   value={option.label}
                   onChange={(event) =>
@@ -110,19 +114,19 @@ export const OptionsEditor = ({
                 />
                 <IconButton
                   icon={ArrowUp}
-                  label={`${name} nach oben`}
+                  label={t(`${name} nach oben`)}
                   disabled={index === 0}
                   onClick={() => move(index, -1)}
                 />
                 <IconButton
                   icon={ArrowDown}
-                  label={`${name} nach unten`}
+                  label={t(`${name} nach unten`)}
                   disabled={index === options.length - 1}
                   onClick={() => move(index, 1)}
                 />
                 <IconButton
                   icon={Trash2}
-                  label={`${name} löschen`}
+                  label={t(`${name} löschen`)}
                   onClick={() =>
                     onChange(options.filter(({ key }) => key !== option.key))
                   }
@@ -136,17 +140,17 @@ export const OptionsEditor = ({
                         <FormIcon name={option.icon} className="h-6 w-6" />
                       </span>
                       <select
-                        aria-label={`Bild für ${name}`}
+                        aria-label={t(`Bild für ${name}`)}
                         value={option.icon}
                         onChange={(event) =>
                           change(option.key, { icon: event.target.value })
                         }
                         className={inputClasses}
                       >
-                        <option value="">ohne Bild</option>
+                        <option value="">{t("ohne Bild")}</option>
                         {FORM_ICON_KEYS.map((key) => (
                           <option key={key} value={key}>
-                            {FORM_ICONS[key]}
+                            {t(FORM_ICONS[key])}
                           </option>
                         ))}
                       </select>
@@ -155,8 +159,8 @@ export const OptionsEditor = ({
                   {isCards && (
                     <input
                       type="text"
-                      aria-label={`Kleiner Text zu ${name}`}
-                      placeholder="Kleiner Text darunter (freiwillig)"
+                      aria-label={t(`Kleiner Text zu ${name}`)}
+                      placeholder={t("Kleiner Text darunter (freiwillig)")}
                       maxLength={300}
                       value={option.help}
                       onChange={(event) =>
@@ -167,17 +171,19 @@ export const OptionsEditor = ({
                   )}
                   {meanings.length > 0 && (
                     <select
-                      aria-label={`Wofür ${name} steht`}
+                      aria-label={t(`Wofür ${name} steht`)}
                       value={option.means}
                       onChange={(event) =>
                         change(option.key, { means: event.target.value })
                       }
                       className={`${inputClasses} sm:col-span-2`}
                     >
-                      <option value="">steht für nichts Bestimmtes</option>
+                      <option value="">
+                        {t("steht für nichts Bestimmtes")}
+                      </option>
                       {meanings.map(({ key, label }) => (
                         <option key={key} value={key}>
-                          steht für: {label}
+                          {t(`steht für: ${label}`)}
                         </option>
                       ))}
                     </select>
@@ -195,7 +201,7 @@ export const OptionsEditor = ({
           className="mt-2"
           onClick={() => add()}
         >
-          Antwort hinzufügen
+          {t("Antwort hinzufügen")}
         </ActionButton>
       )}
     </fieldset>

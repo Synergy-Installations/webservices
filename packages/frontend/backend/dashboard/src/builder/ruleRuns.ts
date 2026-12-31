@@ -5,6 +5,7 @@ import AutomationRun, {
 import Submit from "../db/models/submit";
 import { SUBMIT_HEADING_FIELDS, submitHeading } from "../auth/invitations";
 import type { ActionResult } from "./ruleActions";
+import { say } from "../language/serverLanguage";
 
 const HOUR_MS = 60 * 60 * 1000;
 /** Longer than any run may take: it was cut off. */
@@ -109,7 +110,7 @@ export async function listRuns(
       note: isLost ? "Wurde unterbrochen." : (run.note ?? ""),
       results: (run.results ?? []).map(({ ok, text }) => ({ ok, text })),
       submitId,
-      project: submitId ? (names.get(submitId) ?? "Projekt") : "",
+      project: submitId ? (names.get(submitId) ?? say("Projekt")) : "",
     };
   });
 }

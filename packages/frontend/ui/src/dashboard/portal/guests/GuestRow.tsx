@@ -22,6 +22,7 @@ import {
 import { settingsProblem } from "../../settings/settingsProblem";
 import { StatusBadge } from "../../shared/page/StatusBadge";
 import { AssignmentNotes } from "./AssignmentNotes";
+import { useT } from "../../shared/language/useT";
 
 /** One Subfirma of a project, as the company of the project sees it. */
 export const GuestRow = ({
@@ -31,6 +32,7 @@ export const GuestRow = ({
   submitId: string;
   job: OwnerAssignment;
 }) => {
+  const t = useT();
   const [update, { isLoading }] = useUpdateGuestMutation();
   const [isEnding, setIsEnding] = useState(false);
   const [text, setText] = useState("");
@@ -65,14 +67,14 @@ export const GuestRow = ({
           {name}
         </h3>
         <StatusBadge tone={tone}>
-          {isCustomer && isOpen ? "Ist der Kunde" : state}
+          {t(isCustomer && isOpen ? "Ist der Kunde" : state)}
         </StatusBadge>
       </div>
       {isCustomer && (
         <p className="mt-1 text-sm text-gray-600">
           {[
-            job.projectNumber && `Projektnummer ${job.projectNumber}`,
-            job.costCentre && `Kostenstelle ${job.costCentre}`,
+            job.projectNumber && t(`Projektnummer ${job.projectNumber}`),
+            job.costCentre && t(`Kostenstelle ${job.costCentre}`),
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -83,14 +85,14 @@ export const GuestRow = ({
       )}
       {!isCustomer && (
         <p className="mt-1 text-sm text-gray-600">
-          {periodText(job)} · {ASSIGNMENT_LEVELS[job.level].name}
+          {t(periodText(job))} · {t(ASSIGNMENT_LEVELS[job.level].name)}
           {job.amountCents !== null &&
-            ` · ${formatCents(job.amountCents)} netto`}
+            t(` · ${formatCents(job.amountCents)} netto`)}
         </p>
       )}
       {job.people.length > 0 && (
         <p className="mt-1 text-sm text-gray-600">
-          {job.state === "accepted" ? "Dabei: " : "Waren dabei: "}
+          {t(job.state === "accepted" ? "Dabei: " : "Waren dabei: ")}
           {job.people.map((person) => person.name).join(", ")}
         </p>
       )}
@@ -101,7 +103,7 @@ export const GuestRow = ({
               valid && (
                 <li key={kind}>
                   <StatusBadge tone={VALIDITY[valid].tone}>
-                    {QUALIFICATION_KINDS[kind]} {VALIDITY[valid].text}
+                    {t(QUALIFICATION_KINDS[kind])} {t(VALIDITY[valid].text)}
                   </StatusBadge>
                 </li>
               )
@@ -112,38 +114,42 @@ export const GuestRow = ({
       {hasOpenQuestion(job.state, job.notes) && (
         <div className="mt-3 space-y-3">
           <TextField
-            label="Ihre Antwort"
+            label={t("Ihre Antwort")}
             rows={3}
             value={text}
             onChange={setText}
           />
           <ActionButton variant="primary" isBusy={isLoading} onClick={answer}>
-            Antworten
+            {t("Antworten")}
           </ActionButton>
         </div>
       )}
-      <ProblemText className="mt-3">{problem}</ProblemText>
+      <ProblemText className="mt-3">{t(problem)}</ProblemText>
       {isOpen && (
         <div className="mt-3">
           {isEnding ? (
             <Question
-              confirm={job.state === "accepted" ? "Beenden" : "Zurückziehen"}
+              confirm={t(job.state === "accepted" ? "Beenden" : "Zurückziehen")}
               variant="danger"
               isBusy={isLoading}
               onConfirm={() => run({ action: "end" })}
               onCancel={() => setIsEnding(false)}
             >
-              {job.state === "accepted"
-                ? `Danach kommt niemand von ${name} mehr in dieses Projekt. Was die Leute gemacht haben, bleibt.`
-                : "Das Angebot gilt dann nicht mehr."}
+              {t(
+                job.state === "accepted"
+                  ? `Danach kommt niemand von ${name} mehr in dieses Projekt. Was die Leute gemacht haben, bleibt.`
+                  : "Das Angebot gilt dann nicht mehr."
+              )}
             </Question>
           ) : (
             <ActionButton onClick={() => setIsEnding(true)}>
-              {job.state === "accepted"
-                ? isCustomer
-                  ? "Zugang der Firma beenden"
-                  : "Auftrag beenden"
-                : "Angebot zurückziehen"}
+              {t(
+                job.state === "accepted"
+                  ? isCustomer
+                    ? "Zugang der Firma beenden"
+                    : "Auftrag beenden"
+                  : "Angebot zurückziehen"
+              )}
             </ActionButton>
           )}
         </div>

@@ -13,6 +13,7 @@ import {
 } from "../settings/settingsProblem";
 import { Card } from "../shared/page/Card";
 import { FORMS_HREF } from "./addresses";
+import { useT } from "../shared/language/useT";
 
 const FAILED =
   "Der Fragebogen konnte nicht angelegt werden. Bitte gleich noch einmal versuchen.";
@@ -24,13 +25,14 @@ const EMPTY = {
 
 /** A starter and a name, then the editor opens. */
 export const NewForm = ({ onClose }: { onClose: () => void }) => {
+  const t = useT();
   const router = useRouter();
   const [create, { isLoading }] = useCreateQuestionnaireMutation();
   const [starter, setStarter] = useState<StarterKey | "">("pv");
   /** Null: the name of the starter. */
   const [name, setName] = useState<string | null>(null);
   const [problem, setProblem] = useState<SettingsProblem | null>(null);
-  const shownName = name ?? (starter ? STARTERS[starter].name : "Fragebogen");
+  const shownName = name ?? t(starter ? STARTERS[starter].name : "Fragebogen");
 
   const submit = async () => {
     setProblem(null);
@@ -43,7 +45,7 @@ export const NewForm = ({ onClose }: { onClose: () => void }) => {
   };
 
   return (
-    <Card title="Neuer Fragebogen" className="mb-6">
+    <Card title={t("Neuer Fragebogen")} className="mb-6">
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -52,7 +54,7 @@ export const NewForm = ({ onClose }: { onClose: () => void }) => {
       >
         <fieldset>
           <legend className="mb-2 text-sm text-gray-900">
-            Womit möchten Sie beginnen? Sie können danach alles ändern.
+            {t("Womit möchten Sie beginnen? Sie können danach alles ändern.")}
           </legend>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {([...STARTER_KEYS, ""] as const).map((key) => {
@@ -75,9 +77,11 @@ export const NewForm = ({ onClose }: { onClose: () => void }) => {
                   />
                   <span className="min-w-0">
                     <span className="block font-medium text-gray-900">
-                      {title}
+                      {t(title)}
                     </span>
-                    <span className="block text-gray-600">{description}</span>
+                    <span className="block text-gray-600">
+                      {t(description)}
+                    </span>
                   </span>
                 </label>
               );
@@ -86,21 +90,21 @@ export const NewForm = ({ onClose }: { onClose: () => void }) => {
         </fieldset>
         <TextField
           className="mt-4 max-w-md"
-          label="Name (nur für Sie)"
+          label={t("Name (nur für Sie)")}
           value={shownName}
           maxLength={80}
           error={problem?.fields.name}
           onChange={setName}
         />
         <ProblemText className="mt-3">
-          {problem && !problem.fields.name ? problem.message : null}
+          {t(problem && !problem.fields.name ? problem.message : null)}
         </ProblemText>
         <div className="mt-4 flex flex-wrap gap-2">
           <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-            Anlegen
+            {t("Anlegen")}
           </ActionButton>
           <ActionButton variant="quiet" disabled={isLoading} onClick={onClose}>
-            Abbrechen
+            {t("Abbrechen")}
           </ActionButton>
         </div>
       </form>

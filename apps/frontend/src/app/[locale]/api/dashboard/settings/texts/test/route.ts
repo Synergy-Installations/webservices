@@ -54,7 +54,9 @@ async function handlePost(req: NextRequest) {
   }
   try {
     await sendDashboardMail(person.emailAddress, {
-      ...mail,
+      // Without `inWords`: a test shows the text as the customer gets it.
+      text: mail.text,
+      html: mail.html,
       subject: `Test: ${mail.subject}`,
     });
   } catch (error) {

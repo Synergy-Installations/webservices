@@ -19,6 +19,10 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/storage/submitFiles";
 import { manualDetailRows } from "../manualSubmitDisplay";
 import { getSubmitCreatedAt, getSubmitServices } from "../submitFilters";
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 export interface AnswerFile {
   name: string;
@@ -171,19 +175,22 @@ const byOrder = (a: [string, any], b: [string, any]): number =>
  * Titles that ask for something ("Geben Sie Ihre Kontaktdaten ein") do not
  * fit above the answers.
  */
-const sectionTitle = (question: any): string =>
+const sectionTitle = (question: any, t: Translate): string =>
   Object.values(question.form as Record<string, any>).some(
     (form) => form?.uid === "submit-form-name"
   )
-    ? "Kontaktdaten"
-    : text(question.title) || "Angaben";
+    ? t("Kontaktdaten")
+    : text(question.title) || t("Angaben");
 
 /**
  * The answers of the questionnaire, question by question. The result of a
  * configurator (e.g. the PV plan) is no answer to read here: it has its own
  * card (configuratorViews).
  */
-export function answerSections(data: unknown): AnswerSection[] {
+export function answerSections(
+  data: unknown,
+  t: Translate = asWritten
+): AnswerSection[] {
   const sections: AnswerSection[] = [];
   const configuratorForms = configuratorFormUids();
   for (const [key, question] of Object.entries(
@@ -191,7 +198,7 @@ export function answerSections(data: unknown): AnswerSection[] {
   )) {
     const forms = question?.form;
     if (!forms || typeof forms !== "object") continue;
-    const title = sectionTitle(question);
+    const title = sectionTitle(question, t);
     const rows: AnswerRow[] = [];
     for (const [formKey, form] of Object.entries(
       forms as Record<string, any>
@@ -232,7 +239,7 @@ const KEY_FACT_FORMS: readonly [uid: string, label: string][] = [
 ];
 
 /** "Das Wichtigste aus der Anfrage", without empty lines. */
-export function keyFacts(submit: any): KeyFact[] {
+export function keyFacts(submit: any, t: Translate = asWritten): KeyFact[] {
   const services = getSubmitServices(submit)
     .filter((service) => service.group === "Komponenten")
     .map((service) => service.label);
@@ -262,9 +269,11 @@ export function keyFacts(submit: any): KeyFact[] {
     },
     {
       label: "Eingegangen über",
-      value: isUsual ? "" : submitSourceLabel(submit),
+      value: isUsual ? "" : t(submitSourceLabel(submit)),
     },
-  ].filter((fact) => fact.value);
+  ]
+    .filter((fact) => fact.value)
+    .map(({ label, value }) => ({ label: t(label), value }));
 }
 
 /** The kinds of questions the form (createQuestionElement) can show. */

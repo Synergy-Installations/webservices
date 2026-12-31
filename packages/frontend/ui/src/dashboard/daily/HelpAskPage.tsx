@@ -36,6 +36,7 @@ import { HelpReply } from "./help/HelpReply";
 import { HELP_TONES } from "./help/helpState";
 import { HelpThread } from "./help/HelpThread";
 import { useHelp } from "./help/useHelp";
+import { useT } from "../shared/language/useT";
 
 const FAILED =
   "Das hat nicht geklappt. Ihr Text steht noch da, bitte gleich noch einmal versuchen.";
@@ -44,25 +45,28 @@ const SUPPORT = { days: 3, level: "read" } as const;
 
 /** /dashboard/hilfe/frage: asking SYNERGIE, and what it answered. */
 export const HelpAskPage = () => {
+  const t = useT();
   const { canAsk, isLoading } = useHelp();
   const query = useGetHelpRequestsQuery(undefined, { skip: !canAsk });
   const data = query.data?.data;
   return (
     <PageShell
-      title="SYNERGIE fragen"
-      intro="Etwas geht nicht, oder Sie haben einen Wunsch? Schreiben Sie uns."
+      title={t("SYNERGIE fragen")}
+      intro={t(
+        "Etwas geht nicht, oder Sie haben einen Wunsch? Schreiben Sie uns."
+      )}
       action={
         <Link href="/dashboard/hilfe" className={buttonClasses("quiet")}>
-          Zur Hilfe
+          {t("Zur Hilfe")}
         </Link>
       }
     >
       {!canAsk && !isLoading ? (
-        <EmptyState title="Fragen an SYNERGIE sind hier nicht möglich." />
+        <EmptyState title={t("Fragen an SYNERGIE sind hier nicht möglich.")} />
       ) : !data ? (
         <QueryState
           query={query}
-          failed="Ihre Fragen konnten nicht geladen werden."
+          failed={t("Ihre Fragen konnten nicht geladen werden.")}
         />
       ) : (
         <div className="flex max-w-3xl flex-col gap-4">
@@ -77,6 +81,7 @@ export const HelpAskPage = () => {
 };
 
 const AskForm = ({ data }: { data: HelpRequestsPage }) => {
+  const t = useT();
   const { me } = useAccess();
   const [ask, { isLoading }] = useAskForHelpMutation();
   const [text, setText] = useState("");
@@ -107,35 +112,39 @@ const AskForm = ({ data }: { data: HelpRequestsPage }) => {
   };
 
   return (
-    <Card title="Neue Frage">
+    <Card title={t("Neue Frage")}>
       <div className="flex flex-col gap-3">
         <TextField
-          label="Worum geht es?"
-          help="Was wollten Sie machen, und was ist passiert?"
+          label={t("Worum geht es?")}
+          help={t("Was wollten Sie machen, und was ist passiert?")}
           rows={5}
           maxLength={HELP_LIMITS.text}
           value={text}
           onChange={setText}
         />
         <div className="rounded-lg bg-gray-50 p-3 text-sm text-gray-900">
-          <p className="font-medium">Das geht mit:</p>
+          <p className="font-medium">{t("Das geht mit:")}</p>
           <ul className="ml-5 mt-1 list-disc text-gray-700">
-            <li>Ihr Name und Ihre Firma{me && `: ${me.company.name}`}</li>
+            <li>
+              {t(`Ihr Name und Ihre Firma${me ? `: ${me.company.name}` : ""}`)}
+            </li>
             {withPlace && place.page && (
               <li className="break-all">
-                Die Seite, auf der Sie waren: {place.page}
+                {t(`Die Seite, auf der Sie waren: ${place.page}`)}
               </li>
             )}
             {withPlace && place.problem && (
-              <li className="break-all">Der letzte Fehler: {place.problem}</li>
+              <li className="break-all">
+                {t(`Der letzte Fehler: ${place.problem}`)}
+              </li>
             )}
           </ul>
           <p className="mt-2 text-gray-600">
-            Projekte, Kunden, Preise und Nachrichten gehen nie mit.
+            {t("Projekte, Kunden, Preise und Nachrichten gehen nie mit.")}
           </p>
           {(place.page || place.problem) && (
             <CheckField
-              label="Seite und Fehler mitschicken"
+              label={t("Seite und Fehler mitschicken")}
               checked={withPlace}
               onChange={setWithPlace}
             />
@@ -143,18 +152,22 @@ const AskForm = ({ data }: { data: HelpRequestsPage }) => {
         </div>
         {data.canLetIn && (
           <CheckField
-            label="SYNERGIE darf 3 Tage lang hineinschauen"
-            help="Nur ansehen, nichts ändern. Jeder Besuch steht in Ihrem Änderungsprotokoll. Beenden können Sie es jederzeit unter „Einstellungen“ → „Zugang für Hilfe“."
+            label={t("SYNERGIE darf 3 Tage lang hineinschauen")}
+            help={t(
+              "Nur ansehen, nichts ändern. Jeder Besuch steht in Ihrem Änderungsprotokoll. Beenden können Sie es jederzeit unter „Einstellungen“ → „Zugang für Hilfe“."
+            )}
             checked={letsIn}
             onChange={setLetsIn}
           />
         )}
         {data.support && (
           <p className="text-sm text-gray-600">
-            SYNERGIE hat gerade Zugang, bis {formatUntil(data.support.until)}.
+            {t(
+              `SYNERGIE hat gerade Zugang, bis ${formatUntil(data.support.until)}.`
+            )}
           </p>
         )}
-        <ProblemText>{problem}</ProblemText>
+        <ProblemText>{t(problem)}</ProblemText>
         <div className="flex flex-wrap items-center gap-3">
           <ActionButton
             variant="primary"
@@ -162,11 +175,13 @@ const AskForm = ({ data }: { data: HelpRequestsPage }) => {
             disabled={!text.trim()}
             onClick={send}
           >
-            Frage senden
+            {t("Frage senden")}
           </ActionButton>
           <span role="status" className="text-sm text-gray-700">
             {isSent &&
-              "Ihre Frage ist da. Die Antwort kommt per E-Mail und steht hier."}
+              t(
+                "Ihre Frage ist da. Die Antwort kommt per E-Mail und steht hier."
+              )}
           </span>
         </div>
       </div>
@@ -175,19 +190,22 @@ const AskForm = ({ data }: { data: HelpRequestsPage }) => {
 };
 
 const OwnRequest = ({ request }: { request: HelpRequestView }) => {
+  const t = useT();
   const [change] = useContinueHelpRequestMutation();
   const { id, state, entries } = request;
   return (
     <Card
-      title={`Frage vom ${formatUntil(entries[0]?.at ?? request.lastAt)}`}
+      title={t(`Frage vom ${formatUntil(entries[0]?.at ?? request.lastAt)}`)}
       action={
-        <StatusBadge tone={HELP_TONES[state]}>{HELP_STATES[state]}</StatusBadge>
+        <StatusBadge tone={HELP_TONES[state]}>
+          {t(HELP_STATES[state])}
+        </StatusBadge>
       }
     >
       <HelpThread entries={entries} />
       <HelpReply
         state={state}
-        label="Noch etwas dazu schreiben"
+        label={t("Noch etwas dazu schreiben")}
         send={(what) => change({ id, ...what })}
       />
     </Card>

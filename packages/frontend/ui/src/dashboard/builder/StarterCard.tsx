@@ -14,9 +14,11 @@ import { Card } from "../shared/page/Card";
 import { buttonClasses } from "../shared/page/classes";
 import { FileButton } from "./FileButton";
 import { NO_SETUP_FILE, readSetupFile } from "./setupFile";
+import { useT } from "../shared/language/useT";
 
 /** „Startpaket“: menu, fields, roles, texts … a new company begins with. */
 export const StarterCard = ({ kind }: { kind: NewCompanyKind }) => {
+  const t = useT();
   const { data, isError } = useGetStarterQuery();
   const [save, { isLoading }] = useSaveStarterMutation();
   const [problem, setProblem] = useState<string | null>(null);
@@ -34,30 +36,34 @@ export const StarterCard = ({ kind }: { kind: NewCompanyKind }) => {
     }
   };
   return (
-    <Card title={`Startpaket: ${NEW_COMPANY_KINDS[kind]}`} className="mt-6">
+    <Card title={t(`Startpaket: ${NEW_COMPANY_KINDS[kind]}`)} className="mt-6">
       <p className="mb-3 max-w-prose text-sm text-gray-700">
-        Menü, eigene Felder, Rollen, Texte, Vorlagen und Regeln, mit denen eine
-        neue Firma beginnt. Sie kann alles davon ändern. Firmen, die es schon
-        gibt, bleiben, wie sie sind.
+        {t(
+          "Menü, eigene Felder, Rollen, Texte, Vorlagen und Regeln, mit denen eine neue Firma beginnt. Sie kann alles davon ändern. Firmen, die es schon gibt, bleiben, wie sie sind."
+        )}
       </p>
       <p className="mb-3 text-sm font-medium text-gray-900">
-        {isError
-          ? "Das Startpaket konnte nicht geladen werden."
-          : !data
-            ? "Wird geladen …"
-            : starter
-              ? `${starter.name}, vom ${formatDay(starter.madeAt.slice(0, 10))}`
-              : "Noch keines. Neue Firmen beginnen mit den Standards von oben."}
+        {t(
+          isError
+            ? "Das Startpaket konnte nicht geladen werden."
+            : !data
+              ? "Wird geladen …"
+              : starter
+                ? `${starter.name}, vom ${formatDay(starter.madeAt.slice(0, 10))}`
+                : "Noch keines. Neue Firmen beginnen mit den Standards von oben."
+        )}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <AskFirst
           disabled={isLoading}
           className={buttonClasses("secondary")}
-          question="Ihre Einstellungen von jetzt als Startpaket nehmen? Personen, Kunden und Preise sind nicht dabei."
-          yes="Ja, übernehmen"
+          question={t(
+            "Ihre Einstellungen von jetzt als Startpaket nehmen? Personen, Kunden und Preise sind nicht dabei."
+          )}
+          yes={t("Ja, übernehmen")}
           onYes={() => put("own")}
         >
-          Eigene Einstellungen nehmen
+          {t("Eigene Einstellungen nehmen")}
         </AskFirst>
         <FileButton
           accept=".json,application/json"
@@ -68,23 +74,23 @@ export const StarterCard = ({ kind }: { kind: NewCompanyKind }) => {
             else setProblem(NO_SETUP_FILE);
           }}
         >
-          Datei nehmen
+          {t("Datei nehmen")}
         </FileButton>
         {starter && (
           <AskFirst
             disabled={isLoading}
             className={buttonClasses("quiet", "!text-red-700")}
-            question="Startpaket entfernen?"
-            yes="Ja, entfernen"
+            question={t("Startpaket entfernen?")}
+            yes={t("Ja, entfernen")}
             onYes={() => put(null)}
           >
-            Entfernen
+            {t("Entfernen")}
           </AskFirst>
         )}
       </div>
       {problem && (
         <p role="alert" className="mt-3 text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
     </Card>

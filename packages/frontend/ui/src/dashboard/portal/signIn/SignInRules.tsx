@@ -16,6 +16,7 @@ import {
 } from "../../offers/fields";
 import { settingsProblem } from "../../settings/settingsProblem";
 import { Card } from "../../shared/page/Card";
+import { useT } from "../../shared/language/useT";
 
 const ROLES = Object.fromEntries(
   NEWCOMER_ROLES.map((role) => [role, RIGHTS_TEMPLATES[role].name])
@@ -24,6 +25,7 @@ const SHOWN = 5;
 
 /** Who comes in with the account of the company, and whether only so. */
 export const SignInRules = ({ view }: { view: SignInView }) => {
+  const t = useT();
   const [save, { isLoading, error, isSuccess }] =
     useSaveCompanySignInMutation();
   const [role, setRole] = useState<NewcomerRole>(view.role);
@@ -38,28 +40,30 @@ export const SignInRules = ({ view }: { view: SignInView }) => {
       hasCompanyAddress && emergencyIds.includes(id)
   );
   return (
-    <Card title="Wer hineinkommt">
+    <Card title={t("Wer hineinkommt")}>
       <div className="flex flex-col gap-4">
         <SelectField
-          label="Neue Leute sind"
+          label={t("Neue Leute sind")}
           value={role}
-          options={ROLES}
-          error={errors.role}
+          options={t.all(ROLES)}
+          error={t(errors.role)}
           onChange={(value) => setRole(value as NewcomerRole)}
         />
         <div>
           <CheckField
-            label="Nur noch mit dem Firmenkonto"
+            label={t("Nur noch mit dem Firmenkonto")}
             checked={only}
             onChange={setOnly}
           />
-          <ProblemText className="mt-1">{errors.only}</ProblemText>
+          <ProblemText className="mt-1">{t(errors.only)}</ProblemText>
         </div>
         {only && (
           <>
             <fieldset>
               <legend className="text-sm font-medium text-gray-900">
-                Notzugang: Diese Administratoren kommen auch anders hinein
+                {t(
+                  "Notzugang: Diese Administratoren kommen auch anders hinein"
+                )}
               </legend>
               {view.admins.map(({ id, name }) => (
                 <CheckField
@@ -73,31 +77,33 @@ export const SignInRules = ({ view }: { view: SignInView }) => {
                   }
                 />
               ))}
-              <ProblemText className="mt-1">{errors.emergencyIds}</ProblemText>
+              <ProblemText className="mt-1">
+                {t(errors.emergencyIds)}
+              </ProblemText>
               {needsProvider && (
                 <p className="mt-1 max-w-prose text-sm text-gray-600">
-                  Mit einer Adresse von {view.domain} braucht auch der Notzugang
-                  Ihren Anbieter. Sicherer ist eine Person mit einer anderen
-                  E-Mail-Adresse.
+                  {t(
+                    `Mit einer Adresse von ${view.domain} braucht auch der Notzugang Ihren Anbieter. Sicherer ist eine Person mit einer anderen E-Mail-Adresse.`
+                  )}
                 </p>
               )}
             </fieldset>
             {outside.length > 0 && (
               <p className="max-w-prose text-sm text-gray-900">
-                Noch nie damit angemeldet und dann draußen, bis sie es tun:{" "}
-                {outside
-                  .slice(0, SHOWN)
-                  .map(({ name }) => name)
-                  .join(", ")}
-                {outside.length > SHOWN &&
-                  ` und ${outside.length - SHOWN} weitere`}
-                .
+                {t(
+                  `Noch nie damit angemeldet und dann draußen, bis sie es tun: ${outside
+                    .slice(0, SHOWN)
+                    .map(({ name }) => name)
+                    .join(
+                      ", "
+                    )}${outside.length > SHOWN ? ` und ${outside.length - SHOWN} weitere` : ""}.`
+                )}
               </p>
             )}
           </>
         )}
         {problem && !Object.keys(errors).length && (
-          <ProblemText>{problem.message}</ProblemText>
+          <ProblemText>{t(problem.message)}</ProblemText>
         )}
         <div className="flex items-center gap-3">
           <ActionButton
@@ -105,10 +111,10 @@ export const SignInRules = ({ view }: { view: SignInView }) => {
             isBusy={isLoading}
             onClick={() => save({ role, only, emergencyIds })}
           >
-            Speichern
+            {t("Speichern")}
           </ActionButton>
           <p role="status" className="text-sm text-green-800">
-            {isSuccess && !isLoading ? "Gespeichert." : ""}
+            {t(isSuccess && !isLoading ? "Gespeichert." : "")}
           </p>
         </div>
       </div>

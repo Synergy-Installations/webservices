@@ -4,6 +4,10 @@
  */
 import type { SearchHit } from "@com.synergy/frontend-backend-dashboard/daily/search";
 import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
+import {
   featureDefinition,
   FEATURE_KEYS,
   type FeatureKey,
@@ -25,7 +29,8 @@ const FUNCTIONS = `${SETTINGS}/funktionen`;
 export function findPages(
   query: string,
   viewer: Viewer,
-  isOn: (feature: FeatureKey) => boolean
+  isOn: (feature: FeatureKey) => boolean,
+  t: Translate = asWritten
 ): SearchHit[] {
   const page = (
     path: string,
@@ -35,8 +40,8 @@ export function findPages(
   ): SearchHit & { about: string } => ({
     kind: "setting",
     id: `${path}#${title}`,
-    title,
-    detail,
+    title: t(title),
+    detail: t(detail),
     path,
     at: "",
     about,
@@ -48,7 +53,7 @@ export function findPages(
       page(href, label, "Seite")
     ),
     ...settings.map(({ key, name, description }) =>
-      page(`${SETTINGS}/${key}`, name, "Einstellungen", description)
+      page(`${SETTINGS}/${key}`, name, "Einstellungen", t(description))
     ),
     ...visibleSections(PERSONAL_SECTIONS, viewer, isOn).map(
       ({ key, name, description }) =>
@@ -56,7 +61,7 @@ export function findPages(
           `/dashboard/ich/${key}`,
           name,
           "Persönliche Einstellungen",
-          description
+          t(description)
         )
     ),
     ...(isOn("helpPages")
@@ -65,7 +70,7 @@ export function findPages(
             `/dashboard/hilfe/${topic.key}`,
             topic.title,
             "Hilfe",
-            textOf(topic, isOn).join(" ")
+            textOf(topic, isOn, t).join(" ")
           )
         )
       : []),
@@ -77,7 +82,7 @@ export function findPages(
             FUNCTIONS,
             name,
             "Einstellungen, Funktionen",
-            description
+            t(description)
           );
         })
       : []),

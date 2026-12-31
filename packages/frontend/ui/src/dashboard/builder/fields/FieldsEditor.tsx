@@ -31,6 +31,7 @@ import {
   withOptionLines,
 } from "./fieldDraft";
 import { FieldInput } from "./FieldInput";
+import { useT } from "../../shared/language/useT";
 
 const TARGETS = (Object.keys(FIELD_TARGETS) as FieldTarget[]).map((key) => ({
   key,
@@ -40,6 +41,7 @@ const PEOPLE = Object.keys(FIELD_PEOPLE) as FieldPerson[];
 
 /** „Eigene Felder“: what a company wants to know in its projects. */
 export const FieldsEditor = () => {
+  const t = useT();
   const draft = useSetupDraft("customFields");
   const [target, setTarget] = useState<FieldTarget>("project");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -73,9 +75,10 @@ export const FieldsEditor = () => {
   return (
     <>
       <ChoiceBar
-        label="Wozu die Felder gehören"
+        label={t("Wozu die Felder gehören")}
         choices={TARGETS.map((entry) => ({
           ...entry,
+          name: t(entry.name),
           mark: String(
             fields.filter(
               (field) => field.target === entry.key && !field.isRetired
@@ -92,7 +95,7 @@ export const FieldsEditor = () => {
         preview={
           shown.length ? (
             <div className="space-y-5">
-              {groupedFields(shown).map((group) => (
+              {groupedFields(shown, t).map((group) => (
                 <div key={group.title} className="space-y-3">
                   <p className="font-semibold text-gray-900">{group.title}</p>
                   {group.fields.map((field) => (
@@ -102,13 +105,13 @@ export const FieldsEditor = () => {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-600">Noch keine Felder.</p>
+            <p className="text-sm text-gray-600">{t("Noch keine Felder.")}</p>
           )
         }
       >
         {draft.errors.fields && (
           <p role="alert" className="mb-3 text-sm text-red-700">
-            {draft.errors.fields}
+            {t(draft.errors.fields)}
           </p>
         )}
         <ul className="flex flex-col gap-2">
@@ -135,10 +138,10 @@ export const FieldsEditor = () => {
                     <ChevronDown className="h-4 w-4 shrink-0" aria-hidden />
                   )}
                   <span className="min-w-0 break-words">
-                    {field.label || "Ohne Namen"}
+                    {field.label || t("Ohne Namen")}
                     <span className="block text-xs font-normal text-gray-600">
-                      {FIELD_TYPES[field.type]}
-                      {field.required && " · Pflicht"}
+                      {t(FIELD_TYPES[field.type])}
+                      {field.required && t(" · Pflicht")}
                     </span>
                   </span>
                 </button>
@@ -149,7 +152,9 @@ export const FieldsEditor = () => {
                   className={buttonClasses("quiet", "px-2.5")}
                 >
                   <ArrowUp className="h-4 w-4" aria-hidden="true" />
-                  <span className="sr-only">{field.label} nach oben</span>
+                  <span className="sr-only">
+                    {t(`${field.label} nach oben`)}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -158,7 +163,9 @@ export const FieldsEditor = () => {
                   className={buttonClasses("quiet", "px-2.5")}
                 >
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                  <span className="sr-only">{field.label} nach unten</span>
+                  <span className="sr-only">
+                    {t(`${field.label} nach unten`)}
+                  </span>
                 </button>
               </div>
               {Object.entries(draft.errors)
@@ -169,13 +176,13 @@ export const FieldsEditor = () => {
                     role="alert"
                     className="px-4 text-sm text-red-700"
                   >
-                    {message}
+                    {t(message)}
                   </p>
                 ))}
               {openId === field.id && (
                 <FieldSettings
                   field={field}
-                  groups={groupedFields(shown).map(({ title }) => title)}
+                  groups={groupedFields(shown, t).map(({ title }) => title)}
                   onChange={(part) => change(field.id, part)}
                   onDelete={() =>
                     // Never saved: nothing to keep.
@@ -191,7 +198,7 @@ export const FieldsEditor = () => {
 
         {fields.length < FIELD_LIMITS.fields && (
           <div className="mt-3 flex flex-wrap items-end gap-2">
-            <Field label="Neues Feld" className="min-w-[11rem]">
+            <Field label={t("Neues Feld")} className="min-w-[11rem]">
               <select
                 value={type}
                 onChange={(event) => setType(event.target.value as FieldType)}
@@ -199,7 +206,7 @@ export const FieldsEditor = () => {
               >
                 {fieldTypesOf(target).map((key) => (
                   <option key={key} value={key}>
-                    {FIELD_TYPES[key]}
+                    {t(FIELD_TYPES[key])}
                   </option>
                 ))}
               </select>
@@ -214,7 +221,7 @@ export const FieldsEditor = () => {
               className={buttonClasses("secondary")}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Hinzufügen
+              {t("Hinzufügen")}
             </button>
           </div>
         )}
@@ -222,10 +229,10 @@ export const FieldsEditor = () => {
         {retired.length > 0 && (
           <details className="mt-5">
             <summary className="min-h-[44px] cursor-pointer py-2 text-sm font-medium text-gray-900">
-              Gelöschte Felder ({retired.length})
+              {t(`Gelöschte Felder (${retired.length})`)}
             </summary>
             <p className="mb-2 text-sm text-gray-600">
-              Was eingetragen war, ist noch da.
+              {t("Was eingetragen war, ist noch da.")}
             </p>
             <ul className="flex flex-col gap-2">
               {retired.map((field) => (
@@ -241,17 +248,19 @@ export const FieldsEditor = () => {
                     onClick={() => change(field.id, { isRetired: false })}
                     className={buttonClasses("secondary")}
                   >
-                    Zurückholen
+                    {t("Zurückholen")}
                   </button>
                   <AskFirst
                     className={buttonClasses("quiet", "!text-red-700")}
-                    question={`„${field.label}“ und alles, was eingetragen war, nach dem Speichern löschen?`}
-                    yes="Ja, endgültig entfernen"
+                    question={t(
+                      `„${field.label}“ und alles, was eingetragen war, nach dem Speichern löschen?`
+                    )}
+                    yes={t("Ja, endgültig entfernen")}
                     onYes={() =>
                       setFields(fields.filter(({ id }) => id !== field.id))
                     }
                   >
-                    Endgültig entfernen
+                    {t("Endgültig entfernen")}
                   </AskFirst>
                 </li>
               ))}
@@ -281,38 +290,43 @@ const PeopleChecks = ({
   choices: readonly FieldPerson[];
   checked: readonly FieldPerson[];
   onChange: (checked: FieldPerson[]) => void;
-}) => (
-  <fieldset>
-    <legend className="text-sm font-medium text-gray-900">{legend}</legend>
-    {choices.length === 0 && (
-      <p className="py-2 text-sm text-gray-600">Nur Administratoren.</p>
-    )}
-    <div className="flex flex-wrap gap-x-5">
-      {choices.map((person) => (
-        <label
-          key={person}
-          className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-gray-900"
-        >
-          <input
-            type="checkbox"
-            checked={checked.includes(person)}
-            onChange={(event) =>
-              onChange(
-                PEOPLE.filter((other) =>
-                  other === person
-                    ? event.target.checked
-                    : checked.includes(other)
+}) => {
+  const t = useT();
+  return (
+    <fieldset>
+      <legend className="text-sm font-medium text-gray-900">{legend}</legend>
+      {choices.length === 0 && (
+        <p className="py-2 text-sm text-gray-600">
+          {t("Nur Administratoren.")}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-x-5">
+        {choices.map((person) => (
+          <label
+            key={person}
+            className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-gray-900"
+          >
+            <input
+              type="checkbox"
+              checked={checked.includes(person)}
+              onChange={(event) =>
+                onChange(
+                  PEOPLE.filter((other) =>
+                    other === person
+                      ? event.target.checked
+                      : checked.includes(other)
+                  )
                 )
-              )
-            }
-            className={checkClasses}
-          />
-          {FIELD_PEOPLE[person]}
-        </label>
-      ))}
-    </div>
-  </fieldset>
-);
+              }
+              className={checkClasses}
+            />
+            {t(FIELD_PEOPLE[person])}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+};
 
 const FieldSettings = ({
   field,
@@ -324,77 +338,81 @@ const FieldSettings = ({
   groups: readonly string[];
   onChange: (part: Partial<CustomField>) => void;
   onDelete: () => void;
-}) => (
-  <div className="mt-2 space-y-4 border-t border-gray-100 p-2 pt-4">
-    <TextField
-      label="Name"
-      value={field.label}
-      maxLength={FIELD_LIMITS.label}
-      onChange={(label) => onChange({ label })}
-    />
-    {(field.type === "choice" || field.type === "choices") && (
-      <Field label="Auswahl" hint="Eine Möglichkeit pro Zeile.">
-        <textarea
-          rows={4}
-          value={optionLines(field)}
-          onChange={(event) =>
-            onChange({ options: withOptionLines(field, event.target.value) })
-          }
-          className={`font-normal ${inputClasses}`}
-        />
-      </Field>
-    )}
-    {field.type === "number" && (
+}) => {
+  const t = useT();
+  return (
+    <div className="mt-2 space-y-4 border-t border-gray-100 p-2 pt-4">
       <TextField
-        label="Einheit"
-        hint="Steht hinter der Zahl, zum Beispiel kWp."
-        value={field.unit}
-        maxLength={FIELD_LIMITS.unit}
-        onChange={(unit) => onChange({ unit })}
+        label={t("Name")}
+        value={field.label}
+        maxLength={FIELD_LIMITS.label}
+        onChange={(label) => onChange({ label })}
       />
-    )}
-    <TextField
-      label="Hilfe"
-      hint="Ein kurzer Satz unter dem Feld (freiwillig)."
-      value={field.help}
-      maxLength={FIELD_LIMITS.help}
-      onChange={(help) => onChange({ help })}
-    />
-    <TextField
-      label="Überschrift"
-      hint="Felder mit derselben Überschrift stehen zusammen."
-      value={field.group}
-      maxLength={FIELD_LIMITS.group}
-      list={`groups-${field.id}`}
-      onChange={(group) => onChange({ group })}
-    />
-    <datalist id={`groups-${field.id}`}>
-      {groups.map((group) => (
-        <option key={group} value={group} />
-      ))}
-    </datalist>
-    <PeopleChecks
-      legend="Wer sieht es?"
-      choices={PEOPLE}
-      checked={field.seenBy}
-      onChange={(seenBy) =>
-        onChange({
-          seenBy,
-          changedBy: field.changedBy.filter((person) =>
-            seenBy.includes(person)
-          ),
-        })
-      }
-    />
-    <PeopleChecks
-      legend="Wer füllt es aus?"
-      choices={field.seenBy}
-      checked={field.changedBy}
-      onChange={(changedBy) => onChange({ changedBy })}
-    />
-    <div>
-      {[["required", "Muss ausgefüllt sein"] as const, ...listTicks(field)].map(
-        ([key, name]) => (
+      {(field.type === "choice" || field.type === "choices") && (
+        <Field label={t("Auswahl")} hint={t("Eine Möglichkeit pro Zeile.")}>
+          <textarea
+            rows={4}
+            value={optionLines(field)}
+            onChange={(event) =>
+              onChange({ options: withOptionLines(field, event.target.value) })
+            }
+            className={`font-normal ${inputClasses}`}
+          />
+        </Field>
+      )}
+      {field.type === "number" && (
+        <TextField
+          label={t("Einheit")}
+          hint={t("Steht hinter der Zahl, zum Beispiel kWp.")}
+          value={field.unit}
+          maxLength={FIELD_LIMITS.unit}
+          onChange={(unit) => onChange({ unit })}
+        />
+      )}
+      <TextField
+        label={t("Hilfe")}
+        hint={t("Ein kurzer Satz unter dem Feld (freiwillig).")}
+        value={field.help}
+        maxLength={FIELD_LIMITS.help}
+        onChange={(help) => onChange({ help })}
+      />
+      <TextField
+        label={t("Überschrift")}
+        hint={t("Felder mit derselben Überschrift stehen zusammen.")}
+        value={field.group}
+        maxLength={FIELD_LIMITS.group}
+        list={`groups-${field.id}`}
+        onChange={(group) => onChange({ group })}
+      />
+      <datalist id={`groups-${field.id}`}>
+        {groups.map((group) => (
+          <option key={group} value={group} />
+        ))}
+      </datalist>
+      <PeopleChecks
+        legend={t("Wer sieht es?")}
+        choices={PEOPLE}
+        checked={field.seenBy}
+        onChange={(seenBy) =>
+          onChange({
+            seenBy,
+            changedBy: field.changedBy.filter((person) =>
+              seenBy.includes(person)
+            ),
+          })
+        }
+      />
+      <PeopleChecks
+        legend={t("Wer füllt es aus?")}
+        choices={field.seenBy}
+        checked={field.changedBy}
+        onChange={(changedBy) => onChange({ changedBy })}
+      />
+      <div>
+        {[
+          ["required", t("Muss ausgefüllt sein")] as const,
+          ...listTicks(field),
+        ].map(([key, name]) => (
           <label
             key={key}
             className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-gray-900"
@@ -405,20 +423,22 @@ const FieldSettings = ({
               onChange={(event) => onChange({ [key]: event.target.checked })}
               className={checkClasses}
             />
-            {name}
+            {t(name)}
           </label>
-        )
-      )}
+        ))}
+      </div>
+      <AskFirst
+        className={buttonClasses("flush", "!text-red-700")}
+        question={t(
+          "Feld löschen? Was eingetragen war, bleibt vorerst erhalten."
+        )}
+        yes={t("Ja, löschen")}
+        onYes={onDelete}
+      >
+        {t("Feld löschen")}
+      </AskFirst>
     </div>
-    <AskFirst
-      className={buttonClasses("flush", "!text-red-700")}
-      question="Feld löschen? Was eingetragen war, bleibt vorerst erhalten."
-      yes="Ja, löschen"
-      onYes={onDelete}
-    >
-      Feld löschen
-    </AskFirst>
-  </div>
-);
+  );
+};
 
 export default FieldsEditor;

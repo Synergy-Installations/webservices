@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { Types } from "mongoose";
 import { useId, useState } from "react";
 import { buttonClasses, inputClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /** Name and, if wanted, a short note: a new step at the end of the list. */
 export const AddStepForm = ({
@@ -19,6 +20,7 @@ export const AddStepForm = ({
   primary: boolean;
   onClose: () => void;
 }) => {
+  const t = useT();
   const id = useId();
   const [title, setTitle] = useState("");
   const [note, setNote] = useState("");
@@ -54,18 +56,18 @@ export const AddStepForm = ({
         id={`${id}-heading`}
         className="text-base font-semibold text-gray-900"
       >
-        Neuer Schritt
+        {t("Neuer Schritt")}
       </h3>
       <label
         htmlFor={`${id}-title`}
         className="mb-1 mt-3 block text-sm font-medium text-gray-900"
       >
-        Wie heißt der Schritt?
+        {t("Wie heißt der Schritt?")}
       </label>
       <input
         id={`${id}-title`}
         className={inputClasses}
-        placeholder="z. B. Gerüst aufstellen"
+        placeholder={t("z. B. Gerüst aufstellen")}
         required
         autoFocus
         value={title}
@@ -75,18 +77,21 @@ export const AddStepForm = ({
         htmlFor={`${id}-note`}
         className="mb-1 mt-3 block text-sm font-medium text-gray-900"
       >
-        Kurzer Hinweis <span className="font-normal">(freiwillig)</span>
+        {t("Kurzer Hinweis")}{" "}
+        <span className="font-normal">{t("(freiwillig)")}</span>
       </label>
       <input
         id={`${id}-note`}
         className={inputClasses}
-        placeholder="z. B. Wartet auf die Zusage"
+        placeholder={t("z. B. Wartet auf die Zusage")}
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
       {failed && (
         <p role="alert" className="mt-3 text-sm text-red-700">
-          Der Schritt konnte nicht angelegt werden. Bitte noch einmal versuchen.
+          {t(
+            "Der Schritt konnte nicht angelegt werden. Bitte noch einmal versuchen."
+          )}
         </p>
       )}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -98,14 +103,14 @@ export const AddStepForm = ({
           {isLoading && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           )}
-          Schritt anlegen
+          {t("Schritt anlegen")}
         </button>
         <button
           type="button"
           onClick={onClose}
           className={buttonClasses("quiet")}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
       </div>
     </form>

@@ -7,6 +7,7 @@ import {
   labelsForCustomer,
   CapabilityOption,
 } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
+import { useT } from "../../dashboard/shared/language/useT";
 
 export interface TeamLike {
   _id: string;
@@ -85,28 +86,30 @@ export function TeamAssignmentList({
   teams,
   uncovered = [],
   highlightTeamId,
-  title = "Wer macht was",
+  title,
   forCustomer = false,
 }: {
   assignments: AssignmentLike[];
   teams: TeamLike[];
   uncovered?: string[];
   highlightTeamId?: string | null;
+  /** Null: no title. */
   title?: string | null;
   /** One „Speicher“, whichever question it came from. */
   forCustomer?: boolean;
 }) {
+  const t = useT();
   const label = useCapabilityLabel();
   const shown = (labels: string[]) =>
     forCustomer ? labelsForCustomer(labels) : labels;
-  const teamById = new Map(teams.map((t) => [String(t._id), t]));
+  const teamById = new Map(teams.map((team) => [String(team._id), team]));
   if (assignments.length === 0 && uncovered.length === 0) return null;
 
   return (
     <div>
-      {title && (
+      {title !== null && (
         <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
-          {title}
+          {title ?? t("Wer macht was")}
         </p>
       )}
       <ul className="divide-y divide-synergy-light-grey">
@@ -126,17 +129,17 @@ export function TeamAssignmentList({
                   className="inline-block h-2.5 w-2.5 rounded-full"
                   style={{ background: team?.color ?? "#0CC0DF" }}
                 />
-                {team?.name ?? "Montageteam"}
+                {team?.name ?? t("Montageteam")}
                 {own && (
                   <span className="text-xs font-normal text-synergy-light-blue">
-                    (Ihr Team)
+                    {t("(Ihr Team)")}
                   </span>
                 )}
               </span>
               <CapabilityChips
                 labels={labels}
                 highlight={own}
-                empty="Unterstützung vor Ort"
+                empty={t("Unterstützung vor Ort")}
               />
             </li>
           );
@@ -144,7 +147,7 @@ export function TeamAssignmentList({
       </ul>
       {uncovered.length > 0 && (
         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          Noch kein Team für: {shown(uncovered.map(label)).join(", ")}
+          {t(`Noch kein Team für: ${shown(uncovered.map(label)).join(", ")}`)}
         </p>
       )}
     </div>
@@ -160,7 +163,7 @@ export function TeamPreferenceSelect({
   value,
   onChange,
   requirements = [],
-  label = "Montageteam (optional)",
+  label,
 }: {
   teams: (TeamLike & { capabilities?: string[] })[];
   value: string;
@@ -168,24 +171,29 @@ export function TeamPreferenceSelect({
   requirements?: string[];
   label?: string;
 }) {
+  const t = useT();
   const capLabel = useCapabilityLabel();
-  const selected = teams.find((t) => String(t._id) === value);
+  const selected = teams.find((team) => String(team._id) === value);
   const relevant = (caps: string[] = []) =>
     requirements.length ? caps.filter((c) => requirements.includes(c)) : caps;
 
   return (
     <label className="flex flex-col gap-1 text-sm">
-      <span className="font-medium text-gray-600">{label}</span>
+      <span className="font-medium text-gray-600">
+        {label ?? t("Montageteam (optional)")}
+      </span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="rounded-lg border border-synergy-light-grey bg-white px-3 py-2 text-sm"
       >
-        <option value="">Automatisch – passendes Team wird gewählt</option>
-        {teams.map((t) => (
-          <option key={t._id} value={String(t._id)}>
-            {t.name} –{" "}
-            {labelsForCustomer(relevant(t.capabilities).map(capLabel)).join(
+        <option value="">
+          {t("Automatisch – passendes Team wird gewählt")}
+        </option>
+        {teams.map((team) => (
+          <option key={team._id} value={String(team._id)}>
+            {team.name} –{" "}
+            {labelsForCustomer(relevant(team.capabilities).map(capLabel)).join(
               ", "
             )}
           </option>
@@ -193,9 +201,11 @@ export function TeamPreferenceSelect({
       </select>
       {selected && (
         <span className="text-xs text-gray-500">
-          {requirements.some((r) => !(selected.capabilities ?? []).includes(r))
-            ? "Für die übrigen Komponenten wird automatisch ein weiteres Team eingeplant."
-            : "Dieses Team übernimmt alle gewählten Komponenten."}
+          {t(
+            requirements.some((r) => !(selected.capabilities ?? []).includes(r))
+              ? "Für die übrigen Komponenten wird automatisch ein weiteres Team eingeplant."
+              : "Dieses Team übernimmt alle gewählten Komponenten."
+          )}
         </span>
       )}
     </label>

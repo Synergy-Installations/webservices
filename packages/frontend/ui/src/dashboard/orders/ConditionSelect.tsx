@@ -9,6 +9,7 @@ import { FieldTest } from "../builder/rules/FieldTest";
 import { useProjectFields } from "../builder/rules/useProjectFields";
 import { AnswerCondition, useFormQuestions } from "../forms/AnswerCondition";
 import { inputClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 const OWN_FIELD = "field";
 const ANSWER = "answer";
@@ -31,6 +32,7 @@ export const ConditionSelect = ({
   label: string;
   onChange: (value: StepCondition | null) => void;
 }) => {
+  const t = useT();
   const { fields, ...names } = useProjectFields();
   const forms = useFormQuestions();
   const test = value && typeof value !== "string" ? value : null;
@@ -58,22 +60,26 @@ export const ConditionSelect = ({
         }
         className={inputClasses}
       >
-        <option value="">immer</option>
+        <option value="">{t("immer")}</option>
         {(Object.keys(TEMPLATE_CONDITIONS) as TemplateCondition[]).map(
           (key) => (
             <option key={key} value={key}>
-              {TEMPLATE_CONDITIONS[key].label}
+              {t(TEMPLATE_CONDITIONS[key].label)}
             </option>
           )
         )}
         {(fields.length > 0 || test?.from === "field") && (
-          <option value={OWN_FIELD}>wenn ein eigenes Feld passt …</option>
+          <option value={OWN_FIELD}>
+            {t("wenn ein eigenes Feld passt …")}
+          </option>
         )}
         {(forms.length > 0 || test?.from === "answer") && (
           <option value={ANSWER}>
-            {forms.length || !test?.words
-              ? "wenn eine Antwort im Fragebogen passt …"
-              : `wenn gilt: ${test.words}`}
+            {t(
+              forms.length || !test?.words
+                ? "wenn eine Antwort im Fragebogen passt …"
+                : `wenn gilt: ${test.words}`
+            )}
           </option>
         )}
       </select>

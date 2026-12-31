@@ -13,8 +13,10 @@ import { ActionButton, ProblemText, QueryState } from "../offers/fields";
 import { problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
 import { EmptyState } from "../shared/page/EmptyState";
+import { useT } from "../shared/language/useT";
 
 const Group = ({ group }: { group: DuplicateView }) => {
+  const t = useT();
   const [keep, setKeep] = useState(group.contacts[0]._id);
   const [merge, merging] = useMergeContactsMutation();
   const [apart, parting] = useKeepApartMutation();
@@ -24,10 +26,12 @@ const Group = ({ group }: { group: DuplicateView }) => {
   const say = (answer: { error?: unknown }) =>
     setProblem(answer.error ? problemOf(answer.error).message : null);
   return (
-    <Card title={DUPLICATE_REASONS[group.reason]}>
+    <Card title={t(DUPLICATE_REASONS[group.reason])}>
       <fieldset>
         <legend className="mb-1 text-sm text-gray-600">
-          Welcher Kontakt soll bleiben? Die Angaben der anderen kommen dazu.
+          {t(
+            "Welcher Kontakt soll bleiben? Die Angaben der anderen kommen dazu."
+          )}
         </legend>
         {group.contacts.map((contact) => (
           <label
@@ -52,7 +56,7 @@ const Group = ({ group }: { group: DuplicateView }) => {
           </label>
         ))}
       </fieldset>
-      <ProblemText className="mt-2">{problem}</ProblemText>
+      <ProblemText className="mt-2">{t(problem)}</ProblemText>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <ActionButton
           isBusy={merging.isLoading}
@@ -68,7 +72,7 @@ const Group = ({ group }: { group: DuplicateView }) => {
             )
           }
         >
-          Zusammenführen
+          {t("Zusammenführen")}
         </ActionButton>
         <ActionButton
           variant="quiet"
@@ -78,7 +82,7 @@ const Group = ({ group }: { group: DuplicateView }) => {
             say(await apart(group.contacts.map(({ _id }) => _id)))
           }
         >
-          Das sind verschiedene
+          {t("Das sind verschiedene")}
         </ActionButton>
       </div>
     </Card>
@@ -87,22 +91,25 @@ const Group = ({ group }: { group: DuplicateView }) => {
 
 /** Contacts that could be the same. Every merge can be taken back. */
 export const ContactDuplicates = ({ onClose }: { onClose: () => void }) => {
+  const t = useT();
   const query = useGetDuplicatesQuery();
   const data = query.data?.data;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="max-w-prose text-sm text-gray-600">
-          Zusammengeführte Kontakte lassen sich beim Kontakt wieder trennen.
+          {t(
+            "Zusammengeführte Kontakte lassen sich beim Kontakt wieder trennen."
+          )}
         </p>
         <ActionButton variant="quiet" onClick={onClose}>
-          Zurück zu den Kontakten
+          {t("Zurück zu den Kontakten")}
         </ActionButton>
       </div>
       {!data ? (
         <QueryState
           query={query}
-          failed="Die Kontakte konnten nicht verglichen werden."
+          failed={t("Die Kontakte konnten nicht verglichen werden.")}
         />
       ) : data.groups.length ? (
         data.groups.map((group) => (
@@ -112,7 +119,7 @@ export const ContactDuplicates = ({ onClose }: { onClose: () => void }) => {
           />
         ))
       ) : (
-        <EmptyState icon={Check} title="Keine doppelten Kontakte" />
+        <EmptyState icon={Check} title={t("Keine doppelten Kontakte")} />
       )}
     </div>
   );

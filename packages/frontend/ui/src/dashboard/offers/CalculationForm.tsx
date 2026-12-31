@@ -60,6 +60,7 @@ import {
 } from "./fields";
 import type { Problem } from "./problem";
 import { TaxFields } from "./TaxFields";
+import { useT } from "../shared/language/useT";
 
 const COMPONENTS = COMPONENT_KEYS;
 
@@ -82,6 +83,7 @@ export const CalculationForm = ({
   onSubmit: (calculation: unknown) => void;
   onCancel: () => void;
 }) => {
+  const t = useT();
   const valuesQuery = useGetCalculationValuesQuery();
   const articlesQuery = useGetArticlesQuery();
   const { priceMaxAgeDays } = useFeatures().configOf("dealers");
@@ -111,7 +113,7 @@ export const CalculationForm = ({
     return (
       <QueryState
         query={values ? articlesQuery : valuesQuery}
-        failed="Preise und Kalkulationswerte konnten nicht geladen werden."
+        failed={t("Preise und Kalkulationswerte konnten nicht geladen werden.")}
       />
     );
   }
@@ -135,27 +137,27 @@ export const CalculationForm = ({
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="flex min-w-0 flex-col gap-4">
-        <Card title="Was wird angeboten?">
+        <Card title={t("Was wird angeboten?")}>
           <div className="flex flex-col gap-4">
             <Choice
-              label="Was wird angeboten?"
-              options={OFFER_VARIANTS}
+              label={t("Was wird angeboten?")}
+              options={t.all(OFFER_VARIANTS)}
               value={draft.variant}
               onChange={(variant: OfferVariant) => set({ variant })}
             />
             <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
               <SelectField
-                label="Kunde"
-                options={CUSTOMER_TYPES}
+                label={t("Kunde")}
+                options={t.all(CUSTOMER_TYPES)}
                 value={draft.customerType}
                 onChange={(value) =>
                   set({ customerType: value as CustomerType })
                 }
               />
               <SelectField
-                label="Dachart"
-                empty="Nicht bekannt"
-                options={ROOF_TYPES}
+                label={t("Dachart")}
+                empty={t("Nicht bekannt")}
+                options={t.all(ROOF_TYPES)}
                 value={draft.roofType ?? ""}
                 onChange={(value) =>
                   set({
@@ -164,21 +166,23 @@ export const CalculationForm = ({
                 }
               />
               <TextField
-                label="Größe der Anlage"
+                label={t("Größe der Anlage")}
                 unit="kWp"
                 {...number("kwp")}
               />
-              <TextField label="Zahl der Module" {...number("modules")} />
+              <TextField label={t("Zahl der Module")} {...number("modules")} />
               {withWork && (
                 <SelectField
-                  label="Wir montieren bis"
-                  empty="Keine Montage am Dach"
+                  label={t("Wir montieren bis")}
+                  empty={t("Keine Montage am Dach")}
                   className="sm:col-span-2"
-                  options={Object.fromEntries(
-                    HANDOVER_LEVELS.map((level) => [
-                      level,
-                      HANDOVER_OPTIONS[level].label,
-                    ])
+                  options={t.all(
+                    Object.fromEntries(
+                      HANDOVER_LEVELS.map((level) => [
+                        level,
+                        HANDOVER_OPTIONS[level].label,
+                      ])
+                    )
                   )}
                   value={draft.handover ?? ""}
                   onChange={(value) =>
@@ -193,14 +197,16 @@ export const CalculationForm = ({
         </Card>
 
         {withMaterial && (
-          <Card title="Material">
+          <Card title={t("Material")}>
             <fieldset>
-              <legend className="text-sm text-gray-900">Wir liefern</legend>
+              <legend className="text-sm text-gray-900">
+                {t("Wir liefern")}
+              </legend>
               <div className="grid sm:grid-cols-2">
                 {COMPONENTS.map((key) => (
                   <CheckField
                     key={key}
-                    label={COMPONENT_LABELS[key]}
+                    label={t(COMPONENT_LABELS[key])}
                     checked={draft.components.includes(key)}
                     onChange={(on) =>
                       set({
@@ -224,7 +230,7 @@ export const CalculationForm = ({
         )}
 
         {withWork && (
-          <Card title="Aufpreise">
+          <Card title={t("Aufpreise")}>
             {(Object.keys(SURCHARGES) as (keyof typeof SURCHARGES)[]).map(
               (key) => {
                 const chosen = draft.surcharges.find(
@@ -233,7 +239,7 @@ export const CalculationForm = ({
                 return (
                   <div key={key}>
                     <CheckField
-                      label={SURCHARGES[key].label}
+                      label={t(SURCHARGES[key].label)}
                       checked={!!chosen}
                       onChange={(on) =>
                         set({
@@ -247,12 +253,12 @@ export const CalculationForm = ({
                     />
                     {chosen && SURCHARGES[key].needsLength && (
                       <TextField
-                        label="Länge"
+                        label={t("Länge")}
                         className="mb-2 ml-8 max-w-[10rem]"
                         numeric
                         unit="m"
                         value={chosen.metres}
-                        error={errors[`surcharges.${key}`]}
+                        error={t(errors[`surcharges.${key}`])}
                         onChange={(metres) =>
                           set({
                             surcharges: draft.surcharges.map((entry) =>
@@ -267,7 +273,7 @@ export const CalculationForm = ({
               }
             )}
             <h3 className="mb-1 mt-3 text-sm font-semibold text-gray-900">
-              Nach Aufwand geschätzt
+              {t("Nach Aufwand geschätzt")}
             </h3>
             {(
               Object.keys(
@@ -278,7 +284,7 @@ export const CalculationForm = ({
               return (
                 <div key={key}>
                   <CheckField
-                    label={EFFORT_SURCHARGES[key]}
+                    label={t(EFFORT_SURCHARGES[key])}
                     checked={!!chosen}
                     onChange={(on) =>
                       set({
@@ -290,12 +296,12 @@ export const CalculationForm = ({
                   />
                   {chosen && (
                     <TextField
-                      label="Preis für den Kunden, netto"
+                      label={t("Preis für den Kunden, netto")}
                       className="mb-2 ml-8 max-w-[14rem]"
                       numeric
                       unit="€"
                       value={chosen.cents}
-                      error={errors[`effort.${key}`]}
+                      error={t(errors[`effort.${key}`])}
                       onChange={(cents) =>
                         set({
                           effort: draft.effort.map((entry) =>
@@ -312,55 +318,58 @@ export const CalculationForm = ({
         )}
 
         {withWork && (
-          <Card title="Elektro, Fahrt und Organisation">
+          <Card title={t("Elektro, Fahrt und Organisation")}>
             <CheckField
-              label="Elektroinstallation (AC) mit Einreichung und Prüfbefund"
+              label={t(
+                "Elektroinstallation (AC) mit Einreichung und Prüfbefund"
+              )}
               checked={draft.electrical}
               onChange={(electrical) => set({ electrical })}
             />
             <CheckField
-              label="Lagerhaltung"
+              label={t("Lagerhaltung")}
               checked={draft.storage}
               onChange={(storage) => set({ storage })}
             />
             <CheckField
-              label="Projektmanagement"
+              label={t("Projektmanagement")}
               checked={draft.management}
               onChange={(management) => set({ management })}
             />
             <div className="mt-2 grid gap-x-4 gap-y-3 sm:grid-cols-2">
               <TextField
-                label="Fahrt je Tag, hin und zurück"
+                label={t("Fahrt je Tag, hin und zurück")}
                 unit="km"
                 {...number("kmPerDay")}
               />
-              <TextField label="Tage vor Ort" {...number("days")} />
-              <TextField label="Nächte" {...number("nights")} />
+              <TextField label={t("Tage vor Ort")} {...number("days")} />
+              <TextField label={t("Nächte")} {...number("nights")} />
               <TextField
-                label="Personen, die übernachten"
+                label={t("Personen, die übernachten")}
                 {...number("nightPersons")}
               />
             </div>
           </Card>
         )}
 
-        <Card title="Aufschläge">
+        <Card title={t("Aufschläge")}>
           <p className="mb-3 text-sm text-gray-600">
-            Leer: wie unter „Partner & Preise“ eingetragen. Für eine einzelne
-            Zeile ändern Sie den Aufschlag später im Angebot.
+            {t(
+              "Leer: wie unter „Partner & Preise“ eingetragen. Für eine einzelne Zeile ändern Sie den Aufschlag später im Angebot."
+            )}
           </p>
           <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
             {(Object.keys(OFFER_GROUPS) as OfferGroup[]).map((group) => (
               <TextField
                 key={group}
-                label={OFFER_GROUPS[group]}
+                label={t(OFFER_GROUPS[group])}
                 numeric
                 unit="%"
                 placeholder={numberText(
                   values.margins[draft.customerType][group]
                 )}
                 value={draft.margins[group] ?? ""}
-                error={errors[`margins.${group}`]}
+                error={t(errors[`margins.${group}`])}
                 onChange={(value) =>
                   set({ margins: { ...draft.margins, [group]: value } })
                 }
@@ -370,36 +379,36 @@ export const CalculationForm = ({
           <div className="mt-4">
             <TaxFields
               tax={draft.tax}
-              error={errors.tax}
+              error={t(errors.tax)}
               onChange={(tax) => set({ tax })}
             />
           </div>
         </Card>
 
         {withWork && (
-          <Card title="Reicht der Preis?">
+          <Card title={t("Reicht der Preis?")}>
             <p className="mb-3 text-sm text-gray-600">
-              Sieht nur das Büro. Die Fahrt von oben wird mitgerechnet.
+              {t("Sieht nur das Büro. Die Fahrt von oben wird mitgerechnet.")}
             </p>
             <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
               <TextField
-                label="Geplante Stunden je Person"
+                label={t("Geplante Stunden je Person")}
                 unit="h"
                 {...number("hours")}
               />
-              <TextField label="Personen" {...number("persons")} />
+              <TextField label={t("Personen")} {...number("persons")} />
               <TextField
-                label="Rechnungen von anderen, z. B. Kran"
+                label={t("Rechnungen von anderen, z. B. Kran")}
                 numeric
                 unit="€"
                 value={draft.externalCents}
-                error={errors.externalCents}
+                error={t(errors.externalCents)}
                 onChange={(externalCents) => set({ externalCents })}
               />
               <SelectField
-                label="Montagepartner"
-                empty="Wir machen es selbst"
-                options={PARTNER_SCOPES}
+                label={t("Montagepartner")}
+                empty={t("Wir machen es selbst")}
+                options={t.all(PARTNER_SCOPES)}
                 value={draft.partnerScope ?? ""}
                 onChange={(value) =>
                   set({
@@ -431,15 +440,17 @@ export const CalculationForm = ({
       </div>
 
       <div className="min-w-0 lg:sticky lg:top-[calc(8rem+var(--notice-height,0px))]">
-        <Card title="Ergebnis" highlight>
+        <Card title={t("Ergebnis")} highlight>
           {calculation && (
             <CalculationResult calculation={calculation} tax={input.tax} />
           )}
           <ProblemText className="mt-3">
-            {problem?.message ??
-              (wasTried && Object.keys(typedErrors).length
-                ? "Bitte die markierten Felder prüfen."
-                : null)}
+            {t(
+              problem?.message ??
+                (wasTried && Object.keys(typedErrors).length
+                  ? "Bitte die markierten Felder prüfen."
+                  : null)
+            )}
           </ProblemText>
           <div className="mt-4 flex flex-wrap gap-2">
             <ActionButton
@@ -453,7 +464,7 @@ export const CalculationForm = ({
               {submitLabel}
             </ActionButton>
             <ActionButton variant="quiet" disabled={isBusy} onClick={onCancel}>
-              Abbrechen
+              {t("Abbrechen")}
             </ActionButton>
           </div>
         </Card>
@@ -476,6 +487,7 @@ const ArticleChoice = ({
   errors: Record<string, string | undefined>;
   onChange: (articles: CalculationDraft["articles"]) => void;
 }) => {
+  const t = useT();
   const [goods, setGoods] = useState("");
   const [showAll, setShowAll] = useState(false);
   const chosen = draft.articles.flatMap((choice) => {
@@ -503,7 +515,7 @@ const ArticleChoice = ({
 
   return (
     <div className="mt-4">
-      <h3 className="text-sm font-semibold text-gray-900">Artikel</h3>
+      <h3 className="text-sm font-semibold text-gray-900">{t("Artikel")}</h3>
       {chosen.length > 0 && (
         <ul className="mt-2 divide-y divide-gray-100">
           {chosen.map(({ choice, article }) => {
@@ -516,20 +528,22 @@ const ArticleChoice = ({
                 <div className="min-w-0 flex-1 basis-48 text-sm">
                   <p className="break-words text-gray-900">{article.name}</p>
                   <p className="text-gray-600">
-                    {article.price
-                      ? `Einkauf ${formatCents(article.price.cents)}`
-                      : "Preis fehlt"}
+                    {t(
+                      article.price
+                        ? `Einkauf ${formatCents(article.price.cents)}`
+                        : "Preis fehlt"
+                    )}
                   </p>
                 </div>
                 <TextField
-                  label={`Menge von ${article.name}`}
+                  label={t(`Menge von ${article.name}`)}
                   hideLabel
                   numeric
                   className="w-32"
-                  unit={UNITS[article.unit]}
+                  unit={t(UNITS[article.unit])}
                   placeholder={numberText(usual)}
                   value={choice.quantity}
-                  error={errors[`articles.${article._id}`]}
+                  error={t(errors[`articles.${article._id}`])}
                   onChange={(quantity) =>
                     onChange(
                       draft.articles.map((entry) =>
@@ -551,7 +565,9 @@ const ArticleChoice = ({
                     )
                   }
                 >
-                  <span className="sr-only">{article.name} entfernen</span>
+                  <span className="sr-only">
+                    {t(`${article.name} entfernen`)}
+                  </span>
                 </ActionButton>
               </li>
             );
@@ -561,19 +577,21 @@ const ArticleChoice = ({
       {articles.length ? (
         <div className="mt-2 grid gap-x-4 gap-y-3 sm:grid-cols-2">
           <SelectField
-            label="Warengruppe"
-            empty="Alle"
-            options={Object.fromEntries(
-              Object.entries(GOODS_GROUPS).filter(([key]) =>
-                present.has(key as GoodsGroup)
+            label={t("Warengruppe")}
+            empty={t("Alle")}
+            options={t.all(
+              Object.fromEntries(
+                Object.entries(GOODS_GROUPS).filter(([key]) =>
+                  present.has(key as GoodsGroup)
+                )
               )
             )}
             value={goods}
             onChange={setGoods}
           />
           <SelectField
-            label="Artikel dazu"
-            empty={options.length ? "Bitte wählen" : "Nichts Passendes da"}
+            label={t("Artikel dazu")}
+            empty={t(options.length ? "Bitte wählen" : "Nichts Passendes da")}
             options={Object.fromEntries(
               options.map(({ _id, name }) => [_id, name])
             )}
@@ -589,16 +607,19 @@ const ArticleChoice = ({
               onClick={() => setShowAll(!showAll)}
               className={`${linkClasses} justify-self-start py-2 text-sm sm:col-span-2`}
             >
-              {showAll
-                ? "Nur zeigen, was zur Dachart passt"
-                : `Auch ${hidden} für andere Dächer zeigen`}
+              {t(
+                showAll
+                  ? "Nur zeigen, was zur Dachart passt"
+                  : `Auch ${hidden} für andere Dächer zeigen`
+              )}
             </button>
           )}
         </div>
       ) : (
         <p className="mt-1 text-sm text-gray-600">
-          Es gibt noch keine Artikel. Sie kommen unter „Partner & Preise“
-          herein.
+          {t(
+            "Es gibt noch keine Artikel. Sie kommen unter „Partner & Preise“ herein."
+          )}
         </p>
       )}
     </div>

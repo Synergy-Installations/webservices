@@ -9,6 +9,7 @@ import {
 import { Eraser } from "lucide-react";
 import { useRef, useState } from "react";
 import { buttonClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /** Closer than that is the same point; keeps the drawing small. */
 const MIN_STEP = 4;
@@ -43,6 +44,7 @@ export const SignaturePad = ({
   disabled?: boolean;
   onChange: (strokes: Stroke[]) => void;
 }) => {
+  const t = useT();
   const field = useRef<SVGSVGElement>(null);
   // The line that is being drawn right now; ends when the finger is lifted.
   const [line, setLine] = useState<Stroke | null>(null);
@@ -75,9 +77,9 @@ export const SignaturePad = ({
         <svg
           ref={field}
           role="img"
-          aria-label={`${label}: ${
-            isDrawn(strokes) ? "ist gezeichnet" : "noch leer, hier zeichnen"
-          }`}
+          aria-label={t(
+            `${label}: ${isDrawn(strokes) ? "ist gezeichnet" : "noch leer, hier zeichnen"}`
+          )}
           viewBox={`0 0 ${PAD.width} ${PAD.height}`}
           // The page must not scroll while somebody signs.
           className="block w-full cursor-crosshair touch-none select-none"
@@ -115,7 +117,7 @@ export const SignaturePad = ({
         </svg>
         {!shown.length && (
           <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-gray-500">
-            Hier mit dem Finger unterschreiben
+            {t("Hier mit dem Finger unterschreiben")}
           </span>
         )}
       </div>
@@ -126,7 +128,7 @@ export const SignaturePad = ({
           className={buttonClasses("flush", "mt-1")}
         >
           <Eraser className="h-4 w-4" aria-hidden="true" />
-          Neu zeichnen
+          {t("Neu zeichnen")}
           <span className="sr-only"> ({label})</span>
         </button>
       )}

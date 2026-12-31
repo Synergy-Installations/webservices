@@ -28,6 +28,7 @@ import { MessageTextField } from "./MessageTextField";
 import { useMessageDraft } from "./useMessageDraft";
 import { MESSAGES_POLL_MS, usePageVisible } from "./usePageVisible";
 import { useUnread } from "./useUnread";
+import { useT } from "../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface MessageSubmitProps {
@@ -48,6 +49,7 @@ const NEAR_END_PX = 80;
  * conversation.
  */
 export const MessageSubmit = (props: MessageSubmitProps) => {
+  const t = useT();
   const { style, params } = props;
   const { id: submitId, stepId, chatId } = params;
   // Same order as the API: a chat id wins over a step id.
@@ -199,7 +201,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
       >
         {isGetMessagesLoading ? (
           <div role="status" className="flex animate-pulse flex-col gap-3">
-            <span className="sr-only">Nachrichten werden geladen…</span>
+            <span className="sr-only">{t("Nachrichten werden geladen…")}</span>
             {["w-3/5", "w-1/2 self-end", "w-2/3", "w-2/5 self-end"].map(
               (shape) => (
                 <div
@@ -211,24 +213,33 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
           </div>
         ) : getMessagesError && !messages ? (
           <div role="alert">
-            <EmptyState title="Die Nachrichten konnten nicht geladen werden.">
-              Bitte laden Sie die Seite neu oder versuchen Sie es später noch
-              einmal.
+            <EmptyState
+              title={t("Die Nachrichten konnten nicht geladen werden.")}
+            >
+              {t(
+                "Bitte laden Sie die Seite neu oder versuchen Sie es später noch einmal."
+              )}
             </EmptyState>
           </div>
         ) : list.length === 0 ? (
-          <EmptyState icon={MessageSquare} title="Noch keine Nachrichten">
-            {mayWrite
-              ? "Schreiben Sie unten die erste Nachricht. Alle, die hier dabei sind, können sie lesen."
-              : "Sobald hier jemand schreibt, sehen Sie es an dieser Stelle."}
+          <EmptyState icon={MessageSquare} title={t("Noch keine Nachrichten")}>
+            {t(
+              mayWrite
+                ? "Schreiben Sie unten die erste Nachricht. Alle, die hier dabei sind, können sie lesen."
+                : "Sobald hier jemand schreibt, sehen Sie es an dieser Stelle."
+            )}
           </EmptyState>
         ) : (
-          <div role="log" aria-label="Nachrichten" className="flex flex-col">
+          <div
+            role="log"
+            aria-label={t("Nachrichten")}
+            className="flex flex-col"
+          >
             {groupByDay(list, new Date()).map((day) => (
-              <section key={day.key} aria-label={day.label}>
+              <section key={day.key} aria-label={t(day.label)}>
                 <h3 className="my-3 flex justify-center">
                   <span className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-700">
-                    {day.label}
+                    {t(day.label)}
                   </span>
                 </h3>
                 <ul className="flex flex-col gap-2">
@@ -253,8 +264,9 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
         <p
           className={`w-full shrink-0 border-t border-gray-200 bg-white p-4 text-center text-sm text-gray-600 ${style?.addMessageFormClassName ?? ""}`}
         >
-          Sie können hier mitlesen. Schreiben kann nur, wer dafür freigeschaltet
-          ist.
+          {t(
+            "Sie können hier mitlesen. Schreiben kann nur, wer dafür freigeschaltet ist."
+          )}
         </p>
       )}
       <form
@@ -266,8 +278,9 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
       >
         {addMessageError && (
           <p role="alert" className="mb-2 text-sm text-red-700">
-            Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es
-            noch einmal.
+            {t(
+              "Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es noch einmal."
+            )}
           </p>
         )}
 
@@ -302,7 +315,9 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
                     className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 ${focusRing}`}
                   >
                     <X className="h-5 w-5" aria-hidden="true" />
-                    <span className="sr-only">{asset.name} entfernen</span>
+                    <span className="sr-only">
+                      {t(`${asset.name} entfernen`)}
+                    </span>
                   </button>
                 </li>
               ))}
@@ -327,16 +342,16 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
               ) : (
                 <Paperclip className="h-5 w-5" aria-hidden="true" />
               )}
-              {isAttaching ? "Fertig" : "Anhang"}
+              {t(isAttaching ? "Fertig" : "Anhang")}
             </button>
           )}
           <label htmlFor={inputId} className="sr-only">
-            Ihre Nachricht
+            {t("Ihre Nachricht")}
           </label>
           <MessageTextField
             id={inputId}
             className="!w-auto min-w-0 flex-1"
-            placeholder="Nachricht schreiben…"
+            placeholder={t("Nachricht schreiben…")}
             autoComplete="off"
             value={text}
             readOnly={isLoading}
@@ -356,12 +371,12 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
             ) : (
               <Send className="h-5 w-5" aria-hidden="true" />
             )}
-            Senden
+            {t("Senden")}
           </button>
         </div>
         {isUploading && (
           <p role="status" className="mt-2 text-xs text-gray-600">
-            Ein Anhang wird noch hochgeladen. Danach können Sie senden.
+            {t("Ein Anhang wird noch hochgeladen. Danach können Sie senden.")}
           </p>
         )}
       </form>

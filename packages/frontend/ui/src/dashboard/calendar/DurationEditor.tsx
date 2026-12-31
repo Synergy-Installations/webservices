@@ -9,6 +9,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/scheduling/duration";
 import { inputClasses } from "../shared/page/classes";
 import { workingDaysLabel } from "./bookingTexts";
+import { useT } from "../shared/language/useT";
 
 /** What the office changed; undefined: as planned by the server. */
 export interface DurationChoice {
@@ -25,6 +26,7 @@ export const DurationEditor = ({
   duration: PlannedDuration;
   onChange: (choice: DurationChoice) => void;
 }) => {
+  const t = useT();
   const daysId = useId();
   const { options, factors, fixedDays } = duration;
   const current: DurationChoice = { factors, fixedDays: fixedDays ?? "" };
@@ -32,15 +34,15 @@ export const DurationEditor = ({
     <details className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm">
       <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 text-gray-900">
         <span>
-          Dauer: <strong>{workingDaysLabel(duration.days)}</strong>
+          {t("Dauer:")} <strong>{t(workingDaysLabel(duration.days))}</strong>
         </span>
         <span className="text-cyan-700 underline underline-offset-2">
-          {options ? "Ansehen und ändern" : "Warum?"}
+          {t(options ? "Ansehen und ändern" : "Warum?")}
         </span>
       </summary>
       <ul className="ml-5 list-disc pb-3 text-gray-700">
         {duration.lines.map((line) => (
-          <li key={line}>{line}</li>
+          <li key={line}>{t(line)}</li>
         ))}
       </ul>
       {options && (
@@ -65,15 +67,15 @@ export const DurationEditor = ({
                 className="h-5 w-5 shrink-0 accent-cyan-700"
               />
               <span>
-                {option.label}{" "}
+                {t(option.label)}{" "}
                 <span className="text-gray-600">
-                  (+ {formatDays(option.days)})
+                  (+ {t(formatDays(option.days))})
                 </span>
               </span>
             </label>
           ))}
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <label htmlFor={daysId}>Oder selbst festlegen</label>
+            <label htmlFor={daysId}>{t("Oder selbst festlegen")}</label>
             <input
               id={daysId}
               type="number"
@@ -96,7 +98,7 @@ export const DurationEditor = ({
               }}
               className={`${inputClasses} !w-20 text-right`}
             />
-            <span>Arbeitstage</span>
+            <span>{t("Arbeitstage")}</span>
           </div>
         </div>
       )}

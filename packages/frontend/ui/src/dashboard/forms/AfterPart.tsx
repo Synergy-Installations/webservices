@@ -11,6 +11,7 @@ import { standardText } from "@com.synergy/frontend-backend-dashboard/forms/text
 import { isEmail } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { CheckField, Choice, SelectField, TextField } from "../offers/fields";
 import { Card } from "../shared/page/Card";
+import { useT } from "../shared/language/useT";
 
 const addressesIn = (text: string): string[] =>
   Array.from(new Set(text.split(/[\s,;]+/).filter(Boolean)));
@@ -23,23 +24,24 @@ const Recipients = ({
   value: string[];
   onChange: (value: string[]) => void;
 }) => {
+  const t = useT();
   const [typed, setTyped] = useState(value.join("\n"));
   const addresses = addressesIn(typed);
   const wrong = addresses.find((address) => !isEmail(address));
   const tooMany = addresses.length > FORM_LIMITS.recipients;
   return (
     <TextField
-      label="Wer im Büro eine E-Mail bekommt"
-      help="Eine Adresse je Zeile. Leer: die Büro-Adresse Ihrer Firma."
+      label={t("Wer im Büro eine E-Mail bekommt")}
+      help={t("Eine Adresse je Zeile. Leer: die Büro-Adresse Ihrer Firma.")}
       rows={3}
       value={typed}
-      error={
+      error={t(
         tooMany
           ? `Höchstens ${FORM_LIMITS.recipients} Adressen.`
           : wrong && !typed.endsWith(wrong)
             ? `„${wrong}“ ist keine E-Mail-Adresse.`
             : undefined
-      }
+      )}
       onChange={(text) => {
         setTyped(text);
         onChange(addressesIn(text).slice(0, FORM_LIMITS.recipients));
@@ -58,6 +60,7 @@ export const AfterPart = ({
   choices: FormChoices;
   onChange: (patch: Partial<QuestionnaireDefinition>) => void;
 }) => {
+  const t = useT();
   const { after, mail, language } = definition;
   const changeAfter = (patch: Partial<AfterForm>) =>
     onChange({ after: { ...after, ...patch } });
@@ -66,25 +69,25 @@ export const AfterPart = ({
   const isRedirect = after.kind === "redirect";
   return (
     <div className="flex flex-col gap-4">
-      <Card title="Was der Kunde danach sieht">
+      <Card title={t("Was der Kunde danach sieht")}>
         <div className="flex flex-col gap-4">
           <Choice
-            label="Was der Kunde danach sieht"
-            options={{ thanks: "Dankeseite", redirect: "Weiterleitung" }}
+            label={t("Was der Kunde danach sieht")}
+            options={{ thanks: t("Dankeseite"), redirect: t("Weiterleitung") }}
             value={after.kind}
             onChange={(kind) => changeAfter({ kind })}
           />
           {!isRedirect && (
             <>
               <TextField
-                label="Überschrift"
+                label={t("Überschrift")}
                 placeholder={standardText(language, "thanksTitle")}
                 value={after.title}
                 maxLength={FORM_LIMITS.title}
                 onChange={(title) => changeAfter({ title })}
               />
               <TextField
-                label="Text"
+                label={t("Text")}
                 placeholder={standardText(language, "thanksText")}
                 rows={3}
                 value={after.text}
@@ -94,93 +97,97 @@ export const AfterPart = ({
             </>
           )}
           <TextField
-            label={
+            label={t(
               isRedirect
                 ? "Zu dieser Adresse"
                 : "Knopf zu dieser Adresse (freiwillig)"
-            }
+            )}
             placeholder="https://www.example.com/danke"
-            help={
+            help={t(
               isRedirect
                 ? "Der Kunde kommt nach dem Absenden gleich dorthin."
                 : undefined
-            }
-            error={
+            )}
+            error={t(
               after.url && !isHttpsAddress(after.url)
                 ? "Bitte eine Adresse, die mit https:// beginnt."
                 : undefined
-            }
+            )}
             value={after.url}
             maxLength={500}
             onChange={(url) => changeAfter({ url })}
           />
         </div>
       </Card>
-      <Card title="E-Mail an den Kunden">
+      <Card title={t("E-Mail an den Kunden")}>
         <CheckField
-          label="Nach dem Absenden eine E-Mail schicken"
+          label={t("Nach dem Absenden eine E-Mail schicken")}
           checked={mail.toCustomer}
           onChange={(toCustomer) => changeMail({ toCustomer })}
         />
         {mail.toCustomer && (
           <div className="mt-2 flex flex-col gap-4">
             <TextField
-              label="Betreff"
+              label={t("Betreff")}
               placeholder={
                 language === "en"
                   ? "Your request to {company}"
                   : "Ihre Anfrage bei {company}"
               }
-              help="{company} wird zum Namen Ihrer Firma."
+              help={t("{company} wird zum Namen Ihrer Firma.")}
               value={mail.subject}
               maxLength={FORM_LIMITS.title}
               onChange={(subject) => changeMail({ subject })}
             />
             <TextField
-              label="Text"
+              label={t("Text")}
               rows={4}
-              help="Leer: eine kurze Bestätigung."
+              help={t("Leer: eine kurze Bestätigung.")}
               value={mail.text}
               maxLength={FORM_LIMITS.text}
               onChange={(text) => changeMail({ text })}
             />
             <CheckField
-              label="Mit Einladung ins Dashboard"
-              help="Der Kunde legt sich mit einem Knopf ein Konto an und sieht dann, wie es weitergeht."
+              label={t("Mit Einladung ins Dashboard")}
+              help={t(
+                "Der Kunde legt sich mit einem Knopf ein Konto an und sieht dann, wie es weitergeht."
+              )}
               checked={mail.withInvitation}
               onChange={(withInvitation) => changeMail({ withInvitation })}
             />
           </div>
         )}
       </Card>
-      <Card title="Im Büro">
+      <Card title={t("Im Büro")}>
         <div className="flex flex-col gap-4">
           <Recipients
             value={definition.recipients}
             onChange={(recipients) => onChange({ recipients })}
           />
           <SelectField
-            label="Vorlage für die Schritte"
+            label={t("Vorlage für die Schritte")}
             value={definition.template}
-            empty="die Vorlage, die passt"
+            empty={t("die Vorlage, die passt")}
             options={Object.fromEntries(
               choices.templates.map(({ key, name }) => [key, name])
             )}
             onChange={(template) => onChange({ template })}
           />
           <TextField
-            label="Quelle"
-            help="Steht bei der Anfrage unter „Eingegangen über“ und in der Auswertung. Leer: der Name des Fragebogens."
+            label={t("Quelle")}
+            help={t(
+              "Steht bei der Anfrage unter „Eingegangen über“ und in der Auswertung. Leer: der Name des Fragebogens."
+            )}
             value={definition.sourceName}
             maxLength={80}
             onChange={(sourceName) => onChange({ sourceName })}
           />
           <fieldset>
             <legend className="text-sm text-gray-900">
-              Wer immer dabei ist
+              {t("Wer immer dabei ist")}
             </legend>
             <p className="text-sm text-gray-600">
-              Zusätzlich zu denen, die bei jeder Anfrage dabei sind.
+              {t("Zusätzlich zu denen, die bei jeder Anfrage dabei sind.")}
             </p>
             {choices.people.length ? (
               <ul className="mt-1 max-h-64 overflow-y-auto">
@@ -204,7 +211,7 @@ export const AfterPart = ({
               </ul>
             ) : (
               <p className="mt-1 text-sm text-gray-600">
-                Es gibt noch niemanden zum Auswählen.
+                {t("Es gibt noch niemanden zum Auswählen.")}
               </p>
             )}
           </fieldset>

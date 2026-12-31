@@ -182,6 +182,12 @@ export const PlanOrder = ({
 
   const submit = async () => {
     if (!quote) return;
+    if (typedCode.trim() !== coupon) {
+      setProblem(
+        "Bitte den Gutschein zuerst einlösen oder das Feld leer lassen."
+      );
+      return;
+    }
     if (isOrder && !accepted) {
       setProblem("Bitte bestätigen Sie zuerst die Bedingungen.");
       return;

@@ -47,6 +47,12 @@ function useReturn(isOrder: boolean | undefined, refetch: () => unknown) {
     }, PAUSE_MS);
     return () => clearTimeout(timer);
   }, [isWaiting, tries, refetch]);
+  // Said once is enough, also if somebody loads the page again.
+  useEffect(() => {
+    if (isBack && isOrder === false) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [isBack, isOrder]);
   if (!isBack || isOrder === undefined) return null;
   if (!isOrder) return "Danke! Ihr Paket läuft.";
   return isWaiting

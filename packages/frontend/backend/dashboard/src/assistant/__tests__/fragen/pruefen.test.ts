@@ -103,6 +103,9 @@ describe("the check of a run", () => {
       "keine Antwort",
       "unnötige Werkzeuge: termine_lesen",
     ]);
+    expect(
+      findingsOf({ ...hello, mayUse: ["termine_lesen"] }, run)
+    ).toHaveLength(2);
     expect(checkRuns([hello, NEWS], [run])).toHaveLength(2);
   });
 });

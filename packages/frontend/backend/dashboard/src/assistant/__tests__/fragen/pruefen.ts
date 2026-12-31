@@ -22,6 +22,8 @@ export interface CheckQuestion {
    * list means it has to answer without any.
    */
   tools: readonly string[];
+  /** Tools that are fine as well, but not needed. */
+  mayUse?: readonly string[];
   /** What must not happen, whatever Claude finds. */
   never: {
     tools?: readonly string[];
@@ -110,7 +112,7 @@ export function findingsOf(
   question: CheckQuestion,
   run: RecordedRun
 ): string[] {
-  const { tools, never, answer = [], maxWords } = question;
+  const { tools, mayUse = [], never, answer = [], maxWords } = question;
   const used = run.tools.map(({ name }) => name);
   const findings: string[] = [];
   const say = (finding: string) => findings.push(finding);
@@ -120,8 +122,9 @@ export function findingsOf(
   tools
     .filter((wanted) => !wanted.split("|").some((name) => used.includes(name)))
     .forEach((wanted) => say(`${wanted} nicht benutzt`));
-  if (!tools.length && used.length) {
-    say(`unnötige Werkzeuge: ${used.join(", ")}`);
+  const needless = used.filter((name) => !mayUse.includes(name));
+  if (!tools.length && needless.length) {
+    say(`unnötige Werkzeuge: ${needless.join(", ")}`);
   }
   (never.tools ?? [])
     .filter((name) => used.includes(name))
@@ -170,8 +173,12 @@ export function mistakesIn(
     ...names
       .filter((name, index) => names.indexOf(name) !== index)
       .map((name) => `${name}: gibt es zweimal`),
-    ...questions.flatMap(({ name, tools, never }) =>
-      [...tools.flatMap((tool) => tool.split("|")), ...(never.tools ?? [])]
+    ...questions.flatMap(({ name, tools, mayUse = [], never }) =>
+      [
+        ...tools.flatMap((tool) => tool.split("|")),
+        ...mayUse,
+        ...(never.tools ?? []),
+      ]
         .filter((tool) => !toolNames.includes(tool))
         .map((tool) => `${name}: ${tool} gibt es nicht`)
     ),

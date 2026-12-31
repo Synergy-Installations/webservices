@@ -21,6 +21,7 @@
     "./storage/*": "./src/storage/*.ts",
     "./ai/*": "./src/ai/*.ts",
     "./assistant/*": "./src/assistant/*.ts",
+    "./websiteAssistant/*": "./src/websiteAssistant/*.ts",
     "./pdf/*": "./src/pdf/*.ts",
     "./mail/*": "./src/helper/api/email/*.ts",
     "./models/*": "./src/db/models/*.ts",

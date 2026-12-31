@@ -128,6 +128,8 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 
 Bei „Funktionen“ gibt es auch die Gruppe „Assistent“: einen für Besucher der Website und einen für das Dashboard. Beide sind am Anfang aus. Jeder hat eigene Grenzen, zum Beispiel höchstens so viele Dollar im Monat. Ist eine Grenze erreicht, antwortet er nicht mehr, alles andere geht weiter.
 
+**Der Assistent auf der Website:** Eingeschaltet steht rechts unten auf jeder Seite „Fragen?“ statt des WhatsApp-Knopfs. Er sagt, dass er eine KI ist, antwortet aus dem, was auf der Website steht, und führt zu PV-Konfigurator, Energieberater, Kontakt, Telefon und WhatsApp. Preise nennt er nur als Richtwert aus dem PV-Konfigurator und dem Energieberater. Von Anfragen, Kunden und Angeboten weiß er nichts. Möchte jemand ein Angebot, füllt er ein kurzes Formular aus, abschicken muss es der Besucher selbst. Diese Anfrage kommt wie jede andere bei dir an, mit der Herkunft „Assistent“. Ist er aus, ausgelastet oder nicht erreichbar, steht dort wieder der WhatsApp-Knopf.
+
 Rechte für Mitarbeiter vergibst du unter „Teams & Anträge“ → „Benutzer & Rechte“. Bei „Vorlage“ wählst du „Geschäftsführung“, „Büro“, „Monteur“ oder „Subfirma“, siehst, was sich ändert, und klickst auf „Übernehmen“. Danach kannst du jeden Haken noch ändern. Einkaufspreise sieht nur, wer „Angebote und Preise“ oder das Recht zum Freigeben hat.
 
 Jede Änderung steht im „Änderungsprotokoll“, auch unter „Verwaltung“.

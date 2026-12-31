@@ -161,3 +161,18 @@ export function questionnaireWith(
   }
   return elements;
 }
+
+/**
+ * Takes out what the browser remembers from the questionnaire, e.g. a wish for
+ * a date typed there last week: for a form that shows all that it sends. Only
+ * the contact details stay. Changes `elements` in place.
+ */
+export function forgetRemembered(elements: FunnelElements): FunnelElements {
+  const own = Object.values(CONTACT_FORMS);
+  for (const { form: forms } of Object.values<any>(elements)) {
+    for (const form of Object.values<any>(forms ?? {})) {
+      if (form.localStorage && !own.includes(form.uid)) clearFormValue(form);
+    }
+  }
+  return elements;
+}

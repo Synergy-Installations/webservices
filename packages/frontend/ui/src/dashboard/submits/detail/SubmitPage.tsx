@@ -17,7 +17,7 @@ export const SubmitPage = ({
     <div className="sticky top-[calc(3.5rem+var(--notice-height,0px))] z-20">
       <SingleSubmitTabs params={{ id: submitId }} />
     </div>
-    <main className="w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
+    <main className="mx-auto w-full max-w-6xl break-words px-4 py-5 sm:px-6 sm:py-6">
       {children}
     </main>
   </div>

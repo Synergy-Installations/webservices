@@ -9,6 +9,7 @@ import type {
   PaymentErrors,
   PaymentRow,
 } from "../../../closing/payments";
+import type { JobMoney } from "../../../portal/jobMoney";
 import { api } from "./api";
 
 /** What is sent and paid of the invoices of one Anfrage. */
@@ -27,6 +28,8 @@ export interface AccountsView {
 
 export interface PaymentsView {
   rows: PaymentRow[];
+  /** Invoices to other companies, only to read. */
+  jobs: JobMoney[];
   mayWrite: boolean;
 }
 

@@ -81,6 +81,33 @@ export async function arrivedOf(
 }
 
 /**
+ * What became of the invoices of many jobs, by the id of the invoice: once
+ * for each company that gave them.
+ */
+export async function arrivedOfAll(
+  jobs: readonly StoredAssignment[]
+): Promise<Map<string, Pick<StoredIncoming, "state" | "paidOn">>> {
+  const byOwner = new Map<string, StoredAssignment[]>();
+  for (const job of jobs.filter(mayBeBilled)) {
+    byOwner.set(job.tenantId, [...(byOwner.get(job.tenantId) ?? []), job]);
+  }
+  const arrived = new Map<string, StoredIncoming>();
+  for (const own of Array.from(byOwner.values())) {
+    const found = await atOwner(own[0], () =>
+      IncomingInvoice.find(
+        {
+          guestCompanyId: own[0].guestCompanyId,
+          assignmentId: { $in: own.map(({ _id }) => _id) },
+        },
+        "invoiceId state paidOn"
+      ).lean<StoredIncoming[]>()
+    );
+    for (const entry of found) arrived.set(entry.invoiceId, entry);
+  }
+  return arrived;
+}
+
+/**
  * A draft out of what the own people wrote down and what was agreed. Only
  * their entries, and never what the other company charges for them.
  */

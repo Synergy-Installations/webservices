@@ -34,12 +34,12 @@ export const Card = ({
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2
           id={headingId}
-          className="flex items-center gap-2 text-base font-semibold text-gray-900"
+          className="flex min-w-0 items-center gap-2 text-base font-semibold text-gray-900"
         >
           {Icon && (
             <Icon className="h-5 w-5 shrink-0 text-gray-500" aria-hidden />
           )}
-          {title}
+          <span className="min-w-0 break-words">{title}</span>
         </h2>
         {/* Room to tap without a taller heading. */}
         {action && <div className="-my-3 shrink-0">{action}</div>}

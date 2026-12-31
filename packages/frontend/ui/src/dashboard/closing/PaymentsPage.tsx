@@ -22,6 +22,7 @@ import { PageShell } from "../shared/page/PageShell";
 import { BankImport } from "./BankImport";
 import { PaymentBadge } from "./PaymentBadge";
 import { PaymentForm } from "./PaymentForm";
+import { JobMoneyCard } from "./JobMoneyCard";
 
 const VIEWS = Object.keys(PAYMENT_VIEWS) as PaymentView[];
 const EMPTY: Record<PaymentView, string> = {
@@ -84,11 +85,7 @@ const Row = ({ row, mayWrite }: { row: PaymentRow; mayWrite: boolean }) => {
       ) : (
         mayWrite &&
         isOpen && (
-          <ActionButton
-            variant="quiet"
-            className="-ml-3"
-            onClick={() => setIsEntering(true)}
-          >
+          <ActionButton variant="flush" onClick={() => setIsEntering(true)}>
             Zahlung eintragen
             <span className="sr-only">: {row.number}</span>
           </ActionButton>
@@ -178,6 +175,7 @@ const Payments = () => {
           </ActionButton>
         )}
       </Card>
+      {data.jobs.length > 0 && <JobMoneyCard rows={data.jobs} />}
     </div>
   );
 };

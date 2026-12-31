@@ -118,9 +118,8 @@ export const InvoiceDetail = ({
     <div className="flex max-w-3xl flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ActionButton
-          variant="quiet"
+          variant="flush"
           icon={ArrowLeft}
-          className="-ml-3"
           onClick={() => {
             if (isEditing && isDirty) setAsking("leave");
             else if (!issued && isChecking && mayWrite) setIsChecking(false);

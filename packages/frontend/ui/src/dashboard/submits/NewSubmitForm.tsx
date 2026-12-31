@@ -81,7 +81,7 @@ export const NewSubmitForm = ({
           <button
             type="button"
             onClick={() => openSteps(created.id)}
-            className="inline-flex h-10 items-center rounded-lg bg-synergy-light-blue px-4 text-sm font-semibold text-white hover:bg-synergy-light-blue/90"
+            className="inline-flex h-10 items-center rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white hover:bg-cyan-800"
           >
             Zur Anfrage
           </button>
@@ -157,7 +157,7 @@ export const NewSubmitForm = ({
         <button
           type="submit"
           disabled={isLoading}
-          className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-synergy-light-blue px-4 text-sm font-semibold text-white transition-colors hover:bg-synergy-light-blue/90 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isLoading && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

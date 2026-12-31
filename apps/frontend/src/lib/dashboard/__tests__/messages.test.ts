@@ -324,7 +324,7 @@ describe("unread", () => {
       request("POST", { chatId: CHAT, upTo: "2026-01-10T08:00:00Z" }),
       { params: { id: SUBMIT } }
     );
-    expect(response.status).toBe(401);
+    expect(response.status).toBe(403);
     expect(db.reads).toHaveLength(0);
   });
 });

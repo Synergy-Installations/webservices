@@ -14,7 +14,7 @@ const MESSAGE_MAX_LENGTH = 500;
 const TONE = {
   ask: {
     icon: Lock,
-    ring: "bg-synergy-light-blue/10 text-synergy-light-blue",
+    ring: "bg-synergy-light-blue/10 text-cyan-700",
   },
   waiting: { icon: Clock, ring: "bg-amber-50 text-amber-600" },
   declined: { icon: XCircle, ring: "bg-red-50 text-red-600" },
@@ -90,7 +90,7 @@ export const AccessRequestPanel = ({
               <button
                 type="button"
                 onClick={onAccess}
-                className="inline-flex w-max items-center gap-2 rounded-lg bg-synergy-light-blue px-4 py-2 text-sm font-medium text-white hover:bg-synergy-light-blue/90 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
+                className="inline-flex w-max items-center gap-2 rounded-lg bg-cyan-700 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
               >
                 Projekt öffnen
               </button>
@@ -110,7 +110,7 @@ export const AccessRequestPanel = ({
                     placeholder="Zum Beispiel: Wer Sie sind und wobei Sie mitarbeiten."
                     className="rounded-lg border border-synergy-light-grey px-3 py-2 text-sm focus:border-synergy-light-blue focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
                   />
-                  <span className="self-end text-xs text-gray-400">
+                  <span className="self-end text-xs text-gray-600">
                     {message.length} / {MESSAGE_MAX_LENGTH}
                   </span>
                 </label>
@@ -122,7 +122,7 @@ export const AccessRequestPanel = ({
                 <button
                   type="submit"
                   disabled={isSending}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-synergy-light-blue px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-synergy-light-blue/90 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
                   {isSending ? "Wird gesendet…" : "Zugriff beantragen"}
@@ -133,10 +133,7 @@ export const AccessRequestPanel = ({
         )}
 
         <div className="mt-6 border-t border-synergy-light-grey pt-4 text-sm">
-          <Link
-            href="/dashboard"
-            className="text-synergy-light-blue hover:underline"
-          >
+          <Link href="/dashboard" className="text-cyan-700 hover:underline">
             Zur Übersicht
           </Link>
         </div>

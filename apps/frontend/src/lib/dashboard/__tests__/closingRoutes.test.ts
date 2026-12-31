@@ -66,6 +66,9 @@ vi.mock("@com.synergy/frontend-backend-dashboard/closing/closingStore", () => ({
     throw new Error("must not be reached");
   },
 }));
+vi.mock("@com.synergy/frontend-backend-dashboard/portal/jobMoneyStore", () => ({
+  loadJobMoney: async () => [],
+}));
 vi.mock("@com.synergy/frontend-backend-dashboard/closing/closingData", () => ({
   loadClosingFacts: async () => ({
     tasks: { total: 0, open: 0, withoutPhoto: 0 },

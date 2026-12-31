@@ -14,7 +14,7 @@ import { isBelow } from "./companyRules";
 import { membersWithRights } from "./companyMembers";
 import { loadCompany } from "./companyStore";
 import { isEmail } from "./inputs";
-import { isOperatorId } from "./tenant";
+import { isOperatorId, OPERATOR_ORIGIN } from "./tenant";
 
 export interface CompanyIdentity {
   isOperator: boolean;
@@ -34,8 +34,7 @@ export interface CompanyIdentity {
   ownOrigin: string | null;
 }
 
-/** Website and dashboard of the operator. */
-export const OPERATOR_ORIGIN = "https://synergie.cc";
+export { OPERATOR_ORIGIN };
 
 /** The mailbox behind SMTP and Resend; other senders would be refused. */
 const MAILBOX = DEFAULT_COMPANY_EMAIL;

@@ -293,7 +293,13 @@ export function formatAuditDate(value: string | Date): string {
   return Number.isNaN(date.getTime()) ? EMPTY : DATE_FORMAT.format(date);
 }
 
-/** Dashboard link to the Anfrage an entry is about; null for users. */
+/**
+ * Dashboard link to the Anfrage an entry is about; null for users and for the
+ * entry that says it was deleted.
+ */
 export function auditEntryHref(entry: AuditEntryView): string | null {
-  return entry.submitId ? `/dashboard/submits/${entry.submitId}` : null;
+  const isGone = entry.entityType === "submit" && entry.action === "delete";
+  return entry.submitId && !isGone
+    ? `/dashboard/submits/${entry.submitId}`
+    : null;
 }

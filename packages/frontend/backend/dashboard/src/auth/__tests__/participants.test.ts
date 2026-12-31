@@ -3,9 +3,11 @@ import {
   addedMemberIds,
   dashboardLinks,
   idsOutsideProject,
+  membersChangedSince,
   messageRecipientIds,
   officeMissesMessage,
   removedMembers,
+  sameMembers,
   withoutMembers,
 } from "../participants";
 
@@ -143,6 +145,36 @@ describe("withoutMembers", () => {
     expect(withoutMembers(undefined, [sub])).toBeNull();
     // Entries without ids are nobody in particular.
     expect(withoutMembers([{ rights: ["read"] }], [{ rights: [] }])).toBeNull();
+  });
+});
+
+describe("sameMembers", () => {
+  const admin = member(ADMIN, ["read", "write"]);
+  const sub = member(SUB, ["read"]);
+
+  it("compares people and rights, whatever the order and the kind of id", () => {
+    expect(
+      sameMembers(
+        [admin, sub],
+        [
+          { userUid: { _id: SUB }, userAuthId: "user_sub", rights: ["read"] },
+          member(ADMIN, ["write", "read"]),
+        ]
+      )
+    ).toBe(true);
+    expect(sameMembers(undefined, [])).toBe(true);
+    expect(sameMembers([admin, sub], [admin])).toBe(false);
+    expect(sameMembers([sub], [member(SUB, ["read", "write"])])).toBe(false);
+  });
+
+  it("says when a list somebody saves is out of date", () => {
+    expect(membersChangedSince({ previousMembers: [admin] }, [admin])).toBe(
+      false
+    );
+    expect(membersChangedSince({ previousMembers: [] }, [admin])).toBe(true);
+    // Pages that were open before this was asked do not say it.
+    expect(membersChangedSince({ members: [] }, [admin])).toBe(false);
+    expect(membersChangedSince(null, [admin])).toBe(false);
   });
 });
 

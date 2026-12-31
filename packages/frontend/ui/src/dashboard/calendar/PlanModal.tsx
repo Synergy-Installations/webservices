@@ -422,7 +422,7 @@ const PlanSteps = ({
                   onClick={() =>
                     setVisibleCount((count) => count + FIRST_SLOTS)
                   }
-                  className={buttonClasses("quiet", "mt-1")}
+                  className={buttonClasses("flush", "mt-1")}
                 >
                   Mehr Termine anzeigen ({slots.length - visibleCount} weitere)
                 </button>

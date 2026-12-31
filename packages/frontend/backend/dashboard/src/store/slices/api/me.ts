@@ -32,6 +32,7 @@ import {
   getSubmitUpdateRights,
   hasAnyRight,
   LEGACY_MEMBER_WRITE_RIGHTS,
+  mayWriteInSubmit,
   memberRightsFor,
 } from "../../../auth/access";
 
@@ -215,6 +216,12 @@ export function useAccess() {
      */
     canManageOrder: (submit: SubmitAccessShape | null | undefined) =>
       !!ctx && !!submit && canManageOrder(ctx, submit),
+    /** May start conversations and folders. */
+    canWriteSubmit: (
+      submit: Pick<SubmitAccessShape, "members"> | null | undefined,
+      kind: SubmitContentKind,
+      isCustomer: boolean
+    ) => !!ctx && !!submit && mayWriteInSubmit(ctx, submit, kind, isCustomer),
     /** May add steps; not the customer who sent the Anfrage. */
     canCreateSteps: (
       submit: Pick<SubmitAccessShape, "members"> | null | undefined,

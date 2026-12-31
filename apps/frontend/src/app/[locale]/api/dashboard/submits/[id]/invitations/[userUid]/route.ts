@@ -13,7 +13,6 @@ import {
   SUBMIT_HEADING_FIELDS,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { json, requireUser } from "../../../../_auth";
-import { setWithAudit } from "../../../../_audit";
 import { failed, notFound } from "../../../../_submitWrite";
 import {
   checkLimitsFor,
@@ -23,6 +22,7 @@ import {
 } from "../../../../_invitations";
 import { leaveSubmitContent, toObjectId } from "../../../../_memberAccounts";
 import { projectRoute } from "../../../../_company";
+import { changeMembers } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
 
 type Params = { params: { id: string; userUid: string; locale?: string } };
 
@@ -180,13 +180,17 @@ async function handleDelete(req: NextRequest, { params }: Params) {
     const submitId = params.id;
 
     if (member) {
-      const members = removeMember(submit.members, params.userUid);
-      await leaveSubmitContent(submitId, submit, members, ctx);
-      await setWithAudit(Submit, { _id: submitId }, { members }, ctx, {
-        entityType: "submit",
-        entityId: submitId,
+      await leaveSubmitContent(
         submitId,
-      });
+        submit,
+        removeMember(submit.members, params.userUid),
+        ctx
+      );
+      await changeMembers(
+        submitId,
+        (members) => removeMember(members, params.userUid),
+        ctx
+      );
     }
 
     const filter = {

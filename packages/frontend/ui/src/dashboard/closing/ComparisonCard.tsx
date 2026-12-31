@@ -308,7 +308,7 @@ export const ComparisonCard = ({
           </ul>
           {same.length > 0 && (
             <ActionButton
-              variant="quiet"
+              variant="flush"
               onClick={() => setShowsSame((shown) => !shown)}
             >
               {showsSame

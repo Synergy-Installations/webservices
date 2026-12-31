@@ -64,5 +64,5 @@ async function handleDelete(req: NextRequest, { params }: Params) {
   }
 }
 
-export const GET = companyRoute(handleGet);
+export const GET = companyRoute(handleGet, { costs: "export" });
 export const DELETE = companyRoute(handleDelete, { ownOnly: true });

@@ -4,7 +4,7 @@ import {
   toConfiguratorView,
 } from "@com.synergy/frontend-backend-dashboard/pvConfigurator/configuratorStore";
 import {
-  parsePriceList,
+  checkPriceList,
   type PvPriceList,
 } from "@com.synergy/frontend-backend-dashboard/pvPrices";
 import { hasPrices } from "@com.synergy/frontend-backend-dashboard/pvConfigurator/samplePriceList";
@@ -29,7 +29,7 @@ type Params = { params: { id: string } };
 async function handlePut(req: NextRequest, { params }: Params) {
   const gate = await openConfigurator(req, params.id);
   if ("error" in gate) return gate.error;
-  const result = parsePriceList(await readJsonBody(req));
+  const result = checkPriceList(await readJsonBody(req));
   if ("error" in result) {
     return json({ success: false, error: result.error }, 400);
   }
@@ -65,5 +65,5 @@ async function store(
   }
 }
 
-export const PUT = companyRoute(handlePut);
+export const PUT = companyRoute(handlePut, { costs: "import" });
 export const DELETE = companyRoute(handleDelete);

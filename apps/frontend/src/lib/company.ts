@@ -52,8 +52,41 @@ export function withoutCompany<
     | "calendarFeed"
     | "fixedText"
     | "address"
-    | "logo",
+    | "logo"
+    | "health",
   handler: H
 ): (...args: Parameters<H>) => Promise<Response> {
-  return async (...args) => handler(...args);
+  return async (...args) => {
+    try {
+      const response = await handler(...args);
+      if (response.status >= 500) await noteFailedRoute(args);
+      return response;
+    } catch (error) {
+      await noteFailedRoute(args);
+      throw error;
+    }
+  };
+}
+
+/** For „Betrieb“, under the operator: whose request it was is not known. */
+async function noteFailedRoute(args: unknown[]): Promise<void> {
+  const [request, context] = args as [
+    Request | undefined,
+    { params?: Record<string, unknown> } | undefined,
+  ];
+  if (!request?.url) return;
+  // Imported here, so that routes without a database can use this file.
+  const [{ noteOperations }, { routeName }] = await Promise.all([
+    import("@com.synergy/frontend-backend-dashboard/operations/notes"),
+    import("@com.synergy/frontend-backend-dashboard/operations/names"),
+  ]);
+  const { pathname } = new URL(request.url);
+  await runAsCompany(OPERATOR_ID, () =>
+    noteOperations([
+      {
+        kind: "error",
+        name: routeName(request.method, pathname, context?.params),
+      },
+    ])
+  );
 }

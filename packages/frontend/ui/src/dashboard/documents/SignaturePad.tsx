@@ -123,7 +123,7 @@ export const SignaturePad = ({
         <button
           type="button"
           onClick={() => onChange([])}
-          className={buttonClasses("quiet", "mt-1")}
+          className={buttonClasses("flush", "mt-1")}
         >
           <Eraser className="h-4 w-4" aria-hidden="true" />
           Neu zeichnen

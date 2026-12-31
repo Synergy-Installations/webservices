@@ -153,6 +153,12 @@ const InvoiceSchema = new Schema<InvoiceInterface>(
 
 InvoiceSchema.index({ submitId: 1, createdAt: -1 });
 InvoiceSchema.index({ tenantId: 1, issuedOn: -1 });
+// „Wartet auf Freigabe“, and what a company billed others for its work.
+InvoiceSchema.index({ tenantId: 1, "release.state": 1, updatedAt: -1 });
+InvoiceSchema.index(
+  { tenantId: 1, isForJob: 1, issuedOn: -1 },
+  { partialFilterExpression: { isForJob: true } }
+);
 // No number is given twice.
 InvoiceSchema.index(
   { tenantId: 1, number: 1 },

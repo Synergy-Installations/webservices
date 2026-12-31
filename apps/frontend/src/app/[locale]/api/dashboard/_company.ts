@@ -15,6 +15,8 @@ import {
   type SupportGrant,
   visitedArea,
 } from "@com.synergy/frontend-backend-dashboard/companies/supportRules";
+import { checkCostlyWork } from "@com.synergy/frontend-backend-dashboard/rateLimit";
+import type { CostlyWork } from "@com.synergy/frontend-backend-dashboard/rateLimits";
 import {
   companiesLettingIn,
   isNewVisit,
@@ -61,6 +63,8 @@ import {
   NOT_IN_SAMPLE,
 } from "@com.synergy/frontend-backend-dashboard/portal/sampleRules";
 import { withoutMails } from "@com.synergy/frontend-backend-dashboard/platform/withoutMails";
+import { routeName } from "@com.synergy/frontend-backend-dashboard/operations/names";
+import { watched } from "@com.synergy/frontend-backend-dashboard/operations/watch";
 import { recordChanges } from "./_audit";
 import { getCurrentUser, json, loadDbUser } from "./_auth";
 
@@ -87,10 +91,11 @@ import { getCurrentUser, json, loadDbUser } from "./_auth";
  * this company. Nothing from outside (header, cookie, address, id) gives
  * access on its own.
  *
- * Two more things end here, so that no route can forget them:
+ * Three more things end here, so that no route can forget them:
  * - under the own domain of a company there is nothing but that company;
  * - an admin of the operator whom a company let in for help changes only
- *   what they may, and every visit goes into the protocol of the company.
+ *   what they may, and every visit goes into the protocol of the company;
+ * - what fails or takes long is counted for „Betrieb“ (operations/).
  */
 
 type Handler = (...args: any[]) => Response | Promise<Response>;
@@ -99,7 +104,14 @@ type Route<H extends Handler> = (...args: Parameters<H>) => Promise<Response>;
 
 type Params = Record<string, unknown>;
 
+interface RouteRules extends StateRules {
+  /** Takes long or costs money: has a limit (rateLimit/limits.ts). */
+  costs?: CostlyWork;
+}
+
 const requestOf = (args: unknown[]): NextRequest => args[0] as NextRequest;
+const paramsOf = (args: unknown[]): Params =>
+  (args[1] as { params?: Params } | undefined)?.params ?? {};
 
 const REFUSALS = { ...COMPANY_REFUSALS, ...SUPPORT_REFUSALS };
 type SupportRefusal = keyof typeof SUPPORT_REFUSALS;
@@ -113,6 +125,31 @@ const refuse = (code: CompanyRefusal | SupportRefusal): Response =>
     },
     403
   );
+
+/** The 429 answer if this was too often, else null. */
+async function refuseTooMany(
+  work: CostlyWork,
+  req: NextRequest
+): Promise<Response | null> {
+  const { userId } = getAuth(req);
+  // The route answers 401; nobody uses up the limit from outside.
+  if (!userId) return null;
+  const { allowed, retryAfterSeconds } = await checkCostlyWork(work, userId);
+  if (allowed) return null;
+  const response = json(
+    {
+      success: false,
+      error:
+        retryAfterSeconds > 60 * 60
+          ? "Das war heute zu oft. Bitte versuchen Sie es morgen noch einmal."
+          : "Das war in kurzer Zeit zu oft. Bitte versuchen Sie es in einer Stunde noch einmal.",
+      code: "TOO_MANY",
+    },
+    429
+  );
+  response.headers.set("Retry-After", String(retryAfterSeconds));
+  return response;
+}
 
 const notFound = (): Response =>
   json({ success: false, error: "Not found" }, 404);
@@ -131,7 +168,8 @@ async function companyOfOwnDomain(req: NextRequest): Promise<string | null> {
 async function runIn(
   companyId: string,
   req: NextRequest,
-  rules: StateRules & {
+  params: Params,
+  rules: RouteRules & {
     /** Without a login: nobody is there as an admin or helper. */
     isPublic?: true;
   },
@@ -161,9 +199,12 @@ async function runIn(
     if (rules.isPublic) return work();
     if (await isWithoutCompanyAccount(req)) return refuse("COMPANY_SIGN_IN");
     const refused = await lookAfterHelper(req, rules);
-    return refused ? refuse(refused) : work();
+    if (refused) return refuse(refused);
+    const tooMany = rules.costs && (await refuseTooMany(rules.costs, req));
+    return tooMany || work();
   };
-  return runAsCompany(company.id, run, {
+  const name = routeName(req.method, req.nextUrl.pathname, params);
+  return runAsCompany(company.id, () => watched(name, run), {
     confined: !!domainOf,
     atOwnAddress: addressOf === company.id,
   });
@@ -243,15 +284,15 @@ const changesProject = (req: NextRequest): boolean =>
  */
 export function projectRoute<H extends Handler>(
   handler: H,
-  rules: StateRules = {},
+  rules: RouteRules = {},
   /** Only if the address names something else that belongs to a project. */
   findCompanyOf: (params: Params) => Promise<string> = ({ id }) =>
     companyOfProject(id)
 ): Route<H> {
   return async (...args) => {
-    const { params } = args[1] as { params: Params };
+    const params = paramsOf(args);
     const req = requestOf(args);
-    return runIn(await findCompanyOf(params), req, rules, async () => {
+    return runIn(await findCompanyOf(params), req, params, rules, async () => {
       const isSample = await isSampleProject(params.id);
       if (isSample && !mayTryInSample(req.method, req.nextUrl.pathname)) {
         return json({ success: false, error: NOT_IN_SAMPLE }, 409);
@@ -298,14 +339,16 @@ async function ownerOf(model: Model<any>, id: unknown): Promise<string> {
 /** Everything else in the dashboard: the company the person works in. */
 export function companyRoute<H extends Handler>(
   handler: H,
-  rules: StateRules = {}
+  rules: RouteRules = {}
 ): Route<H> {
   return async (...args) => {
     const req = requestOf(args);
     const choice = await companyOfPerson(req);
     if ("refused" in choice) return refuse(choice.refused);
     if (choice.isMember) await noteActivity(choice.companyId);
-    return runIn(choice.companyId, req, rules, () => handler(...args));
+    return runIn(choice.companyId, req, paramsOf(args), rules, () =>
+      handler(...args)
+    );
   };
 }
 
@@ -389,6 +432,7 @@ export function publicRoute<H extends Handler>(
     return runIn(
       companyId ?? OPERATOR_ID,
       req,
+      paramsOf(args),
       { ...rules, isPublic: true },
       () => handler(...args)
     );
@@ -403,13 +447,15 @@ export function publicRoute<H extends Handler>(
 export function formRoute<H extends Handler>(handler: H): Route<H> {
   return async (...args) => {
     const req = requestOf(args);
-    const { params } = args[1] as { params: Params };
+    const params = paramsOf(args);
     const companyId = await companyOfFormPath(
       String(params.company),
       req.headers.get("host")
     );
     return companyId
-      ? runIn(companyId, req, { isPublic: true }, () => handler(...args))
+      ? runIn(companyId, req, params, { isPublic: true }, () =>
+          handler(...args)
+        )
       : notFound();
   };
 }
@@ -420,14 +466,17 @@ export function formRoute<H extends Handler>(handler: H): Route<H> {
  */
 export function operatorRoute<H extends Handler>(handler: H): Route<H> {
   return async (...args) => {
-    if (await companyOfOwnDomain(requestOf(args))) return notFound();
-    return runAsCompany(OPERATOR_ID, async () => {
-      const ctx = await getCurrentUser(requestOf(args));
+    const req = requestOf(args);
+    if (await companyOfOwnDomain(req)) return notFound();
+    const name = routeName(req.method, req.nextUrl.pathname, paramsOf(args));
+    const run = async () => {
+      const ctx = await getCurrentUser(req);
       if (!ctx) return json({ success: false, error: "Unauthorized" }, 401);
       if (!isOperatorAdmin(ctx)) {
         return json({ success: false, error: "Forbidden" }, 403);
       }
       return handler(...args);
-    });
+    };
+    return runAsCompany(OPERATOR_ID, () => watched(name, run));
   };
 }

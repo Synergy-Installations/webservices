@@ -18,6 +18,7 @@ import {
   useRejectApplicationMutation,
   useUpdateAdminUserMutation,
 } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
+import { usePageTitle } from "../shared/page/usePageTitle";
 import {
   CapabilityChips,
   useCapabilityCatalog,
@@ -36,6 +37,7 @@ type Tab = "antraege" | "teams" | "geraete" | "benutzer";
  * only) manage dashboard rights stored in MongoDB.
  */
 export const MontageVerwaltung = () => {
+  usePageTitle("Teams & Anträge");
   const { isLoading, isAdmin, isMontageAdmin } = useAccess();
   const [tab, setTab] = useState<Tab>("antraege");
   const { isOn } = useFeatures();
@@ -46,7 +48,7 @@ export const MontageVerwaltung = () => {
   const pendingCount = pendingRes?.data?.length ?? 0;
 
   if (isLoading) {
-    return <p className="mt-16 p-4 text-sm text-gray-400">Wird geladen…</p>;
+    return <p className="mt-16 p-4 text-sm text-gray-600">Wird geladen…</p>;
   }
   if (!isMontageAdmin) {
     return (
@@ -57,18 +59,18 @@ export const MontageVerwaltung = () => {
   }
 
   return (
-    <div className="mx-auto mt-12 flex max-w-5xl flex-col gap-4 p-4">
+    <div className="mx-auto mt-12 flex max-w-5xl flex-col break-words gap-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Teams &amp; Anträge</h1>
         <Link
           href="/dashboard/montagekalender"
-          className="inline-flex items-center gap-1 text-sm text-synergy-light-blue hover:underline"
+          className="inline-flex items-center gap-1 text-sm text-cyan-700 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" /> Zum Montagekalender
         </Link>
       </div>
 
-      <div className="flex gap-1 border-b border-synergy-light-grey">
+      <div className="flex flex-wrap gap-1 border-b border-synergy-light-grey">
         <TabButton
           active={tab === "antraege"}
           onClick={() => setTab("antraege")}
@@ -115,7 +117,7 @@ export const MontageVerwaltung = () => {
 
 function ApplicationsTab() {
   const [showAll, setShowAll] = useState(false);
-  const { data, isFetching } = useGetApplicationsQuery(
+  const { data, isFetching, isError } = useGetApplicationsQuery(
     showAll ? undefined : { status: "pending" }
   );
   const applications = data?.data ?? [];
@@ -130,8 +132,9 @@ function ApplicationsTab() {
         />
         Auch bearbeitete Anträge anzeigen
       </label>
-      {isFetching && <p className="text-xs text-gray-400">Wird geladen…</p>}
-      {!isFetching && applications.length === 0 && (
+      {isFetching && <p className="text-xs text-gray-600">Wird geladen…</p>}
+      {isError && !isFetching && <LoadFailed />}
+      {!isFetching && !isError && applications.length === 0 && (
         <p className="text-sm text-gray-500">Keine offenen Anträge.</p>
       )}
       {applications.map((a) => (
@@ -160,13 +163,13 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
   return (
     <div className="rounded-xl border border-synergy-light-grey bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0 break-words">
           <p className="font-semibold">{a.companyName}</p>
           <p className="text-sm text-gray-600">
             {a.contactName} · {a.email} · {a.phone}
             {a.memberCount ? ` · ${a.memberCount} Monteure` : ""}
           </p>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-600">
             eingereicht am {new Date(a.createdAt).toLocaleDateString("de-AT")}
           </p>
           {a.note && <p className="mt-1 text-sm italic">„{a.note}“</p>}
@@ -209,11 +212,13 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                aria-label="Name des Teams"
                 placeholder="Team-Name"
                 className="rounded-lg border border-synergy-light-grey px-3 py-2"
               />
               <input
                 type="color"
+                aria-label="Farbe des Teams"
                 value={color}
                 onChange={(e) => setColor(e.target.value)}
                 className="h-9 w-12 rounded border border-synergy-light-grey"
@@ -227,7 +232,7 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
                 sofort für Kundenbuchungen freigeben
               </label>
               {!activate && (
-                <span className="w-full text-xs text-gray-400">
+                <span className="w-full text-xs text-gray-600">
                   Das Team sieht den Kalender sofort und kann Abwesenheiten
                   eintragen. Unter „Teams“ auf „aktiv“ stellen, sobald es
                   Termine bekommen soll.
@@ -236,6 +241,7 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
             </div>
           ) : (
             <select
+              aria-label="Team"
               value={teamId}
               onChange={(e) => setTeamId(e.target.value)}
               className="rounded-lg border border-synergy-light-grey px-3 py-2"
@@ -261,15 +267,16 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
                 );
                 if (res?.error) setError("Freigabe fehlgeschlagen.");
               }}
-              className="inline-flex items-center gap-1 rounded-lg bg-synergy-light-blue px-3 py-2 font-medium text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg bg-cyan-700 px-3 py-2 font-medium text-white disabled:opacity-50"
             >
               <Check className="h-4 w-4" /> Freigeben
             </button>
             <input
               value={rejectNote}
               onChange={(e) => setRejectNote(e.target.value)}
+              aria-label="Begründung (optional, sieht der Antragsteller)"
               placeholder="Begründung (optional, sieht der Antragsteller)"
-              className="min-w-[16rem] flex-1 rounded-lg border border-synergy-light-grey px-3 py-2"
+              className="min-w-0 flex-1 basis-64 rounded-lg border border-synergy-light-grey px-3 py-2"
             />
             <button
               type="button"
@@ -282,12 +289,16 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
                 });
                 if (res?.error) setError("Ablehnen fehlgeschlagen.");
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-red-300 px-3 py-2 font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-red-300 px-3 py-2 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
             >
               <X className="h-4 w-4" /> Ablehnen
             </button>
           </div>
-          {error && <p className="text-red-600">{error}</p>}
+          {error && (
+            <p role="alert" className="text-red-700">
+              {error}
+            </p>
+          )}
         </div>
       )}
       {!pending && a.reviewNote && (
@@ -316,7 +327,7 @@ function StatusBadge({ status }: { status: TeamApplication["status"] }) {
 /* ---------------------------------------------------------------- */
 
 function TeamsTab() {
-  const { data: teamsRes } = useGetTeamsQuery();
+  const { data: teamsRes, isLoading, isError } = useGetTeamsQuery();
   const teams = teamsRes?.data ?? [];
   const { data: usersRes } = useGetAdminUsersQuery({
     scope: "privileged",
@@ -344,6 +355,17 @@ function TeamsTab() {
 
   return (
     <div className="flex flex-col gap-3">
+      {isLoading && (
+        <p role="status" className="text-sm text-gray-600">
+          Wird geladen…
+        </p>
+      )}
+      {isError && <LoadFailed />}
+      {teamsRes && teams.length === 0 && (
+        <p className="text-sm text-gray-600">
+          Es gibt noch kein Team. Legen Sie unten das erste an.
+        </p>
+      )}
       {unmatched.length > 0 && (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
           {unmatched.length === 1
@@ -366,11 +388,13 @@ function TeamsTab() {
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
+          aria-label="Name des Teams"
           placeholder="Team-Name"
           className="rounded-lg border border-synergy-light-grey px-3 py-2"
         />
         <input
           type="color"
+          aria-label="Farbe des Teams"
           value={color}
           onChange={(e) => setColor(e.target.value)}
           className="h-9 w-12 rounded border border-synergy-light-grey"
@@ -382,7 +406,7 @@ function TeamsTab() {
             await addTeam({ name: name.trim(), color });
             setName("");
           }}
-          className="rounded-lg bg-synergy-light-blue px-3 py-2 font-medium text-white disabled:opacity-50"
+          className="rounded-lg bg-cyan-700 px-3 py-2 font-medium text-white disabled:opacity-50"
         >
           Team anlegen
         </button>
@@ -409,6 +433,7 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="color"
+          aria-label={`Farbe von „${team.name}“`}
           defaultValue={team.color}
           onBlur={(e) =>
             e.target.value !== team.color &&
@@ -417,13 +442,14 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
           className="h-8 w-10 rounded border border-synergy-light-grey"
         />
         <input
+          aria-label={`Name von „${team.name}“`}
           defaultValue={team.name}
           onBlur={(e) =>
             e.target.value.trim() &&
             e.target.value !== team.name &&
             updateTeam({ _id: String(team._id), name: e.target.value.trim() })
           }
-          className="rounded-lg border border-transparent px-2 py-1 font-semibold hover:border-synergy-light-grey"
+          className="min-w-0 rounded-lg border border-gray-300 px-2 py-1 font-semibold"
         />
         <label className="ml-auto flex items-center gap-1 text-gray-600">
           <input
@@ -447,7 +473,7 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
       <div className="mt-3">
         <p className="mb-1 text-xs font-medium text-gray-500">Mitglieder</p>
         {members.length === 0 && (
-          <p className="text-gray-400">Noch keine Mitglieder.</p>
+          <p className="text-gray-600">Noch keine Mitglieder.</p>
         )}
         <ul className="flex flex-col gap-1">
           {members.map((u) => (
@@ -455,16 +481,16 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
               key={u._id}
               className="flex flex-wrap items-center justify-between gap-2"
             >
-              <span>
+              <span className="min-w-0 break-words">
                 {displayName(u)}{" "}
-                <span className="text-gray-400">{u.emailAddress}</span>
+                <span className="text-gray-600">{u.emailAddress}</span>
               </span>
               <AskFirst
                 disabled={updatingUser}
                 question={`Aus „${team.name}“ entfernen?`}
                 yes="Ja, entfernen"
                 onYes={() => updateUser({ id: u._id, montageTeamId: null })}
-                className="inline-flex items-center gap-1 text-red-600 hover:underline"
+                className="inline-flex items-center gap-1 text-red-700 hover:underline"
               >
                 <UserMinus className="h-4 w-4" /> entfernen
               </AskFirst>
@@ -474,27 +500,28 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
       </div>
 
       <div className="mt-3">
-        <div className="flex items-center gap-2 rounded-lg border border-synergy-light-grey px-2">
-          <Search className="h-4 w-4 text-gray-400" />
+        <div className="flex items-center gap-2 rounded-lg border border-gray-400 px-2 focus-within:ring-2 focus-within:ring-cyan-700">
+          <Search className="h-4 w-4 text-gray-400" aria-hidden="true" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label={`Benutzer zu „${team.name}“ hinzufügen`}
             placeholder="Benutzer per Name oder E-Mail hinzufügen…"
-            className="w-full border-none py-2 text-sm focus:ring-0"
+            className="w-full border-none py-2 text-base focus:ring-0"
           />
         </div>
-        {searching && <p className="mt-1 text-xs text-gray-400">Suche…</p>}
+        {searching && <p className="mt-1 text-xs text-gray-600">Suche…</p>}
         {search.trim().length >= 2 && !searching && candidates.length === 0 && (
-          <p className="mt-1 text-xs text-gray-400">Kein Benutzer gefunden.</p>
+          <p className="mt-1 text-xs text-gray-600">Kein Benutzer gefunden.</p>
         )}
         <ul className="mt-1 flex flex-col gap-1">
           {candidates.map((u) => (
             <li key={u._id} className="flex items-center justify-between gap-2">
-              <span>
+              <span className="min-w-0 break-words">
                 {displayName(u)}{" "}
-                <span className="text-gray-400">{u.emailAddress}</span>
+                <span className="text-gray-600">{u.emailAddress}</span>
                 {u.montageTeamId && (
-                  <span className="ml-1 text-xs text-amber-600">
+                  <span className="ml-1 text-xs text-amber-700">
                     (in anderem Team)
                   </span>
                 )}
@@ -509,7 +536,7 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
                   });
                   setSearch("");
                 }}
-                className="text-synergy-light-blue hover:underline"
+                className="text-cyan-700 hover:underline"
               >
                 hinzufügen
               </button>
@@ -562,7 +589,7 @@ function CapabilityEditor({
       aria-pressed={on}
       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors ${
         on
-          ? "border-synergy-light-blue bg-synergy-light-blue text-white"
+          ? "border-cyan-700 bg-cyan-700 text-white"
           : "border-synergy-light-grey bg-white text-gray-600 hover:border-synergy-light-blue/50"
       }`}
     >
@@ -576,14 +603,14 @@ function CapabilityEditor({
       <p className="text-xs font-medium text-gray-500">
         Fähigkeiten{" "}
         {value.length === 0 && (
-          <span className="text-amber-600">
+          <span className="text-amber-700">
             (nichts gewählt – wird nicht automatisch eingeplant)
           </span>
         )}
       </p>
       {groups.map((g) => (
         <div key={g.group}>
-          <p className="mb-1 text-xs text-gray-400">{g.title}</p>
+          <p className="mb-1 text-xs text-gray-600">{g.title}</p>
           <div className="flex flex-wrap gap-1">
             {g.options.map((c) => chip(c.key, c.title, value.includes(c.key)))}
           </div>
@@ -619,7 +646,7 @@ function UsersTab() {
   const [sort, setSort] = useState<"newest" | "name">("newest");
   const [limit, setLimit] = useState(50);
   const searching = search.trim().length >= 2;
-  const { data, isFetching } = useGetAdminUsersQuery(
+  const { data, isFetching, isError } = useGetAdminUsersQuery(
     searching ? { search, sort, limit } : { scope, sort, limit }
   );
   const users = data?.data ?? [];
@@ -627,19 +654,21 @@ function UsersTab() {
   return (
     <div className="flex flex-col gap-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex min-w-[16rem] flex-1 items-center gap-2 rounded-lg border border-synergy-light-grey bg-white px-2">
-          <Search className="h-4 w-4 text-gray-400" />
+        <div className="flex min-w-0 basis-64 flex-1 items-center gap-2 rounded-lg border border-gray-400 bg-white px-2 focus-within:ring-2 focus-within:ring-cyan-700">
+          <Search className="h-4 w-4 text-gray-400" aria-hidden="true" />
           <input
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               setLimit(50);
             }}
+            aria-label="Benutzer suchen"
             placeholder="Benutzer suchen (Name oder E-Mail)…"
-            className="w-full border-none py-2 text-sm focus:ring-0"
+            className="w-full border-none py-2 text-base focus:ring-0"
           />
         </div>
         <select
+          aria-label="Welche Benutzer"
           value={scope}
           disabled={searching}
           onChange={(e) => {
@@ -652,6 +681,7 @@ function UsersTab() {
           <option value="privileged">Nur mit Rechten oder Team</option>
         </select>
         <select
+          aria-label="Reihenfolge"
           value={sort}
           onChange={(e) => setSort(e.target.value as "newest" | "name")}
           className="rounded-lg border border-synergy-light-grey px-3 py-2 text-sm"
@@ -660,8 +690,9 @@ function UsersTab() {
           <option value="name">Nach Name</option>
         </select>
       </div>
-      {isFetching && <p className="text-xs text-gray-400">Wird geladen…</p>}
-      {!isFetching && users.length === 0 && (
+      {isFetching && <p className="text-xs text-gray-600">Wird geladen…</p>}
+      {isError && !isFetching && <LoadFailed />}
+      {!isFetching && !isError && users.length === 0 && (
         <p className="text-gray-500">Keine Benutzer gefunden.</p>
       )}
       {users.map((u) => (
@@ -686,12 +717,10 @@ function UserRightsRow({ user, isSelf }: { user: AdminUser; isSelf: boolean }) {
     <div className="rounded-xl border border-synergy-light-grey bg-white p-3">
       <p className="font-medium">
         {displayName(user)}
-        {isSelf && (
-          <span className="ml-1 text-synergy-light-blue">(Sie)</span>
-        )}{" "}
-        <span className="font-normal text-gray-400">{user.emailAddress}</span>
+        {isSelf && <span className="ml-1 text-cyan-700">(Sie)</span>}{" "}
+        <span className="font-normal text-gray-600">{user.emailAddress}</span>
         {user.createdAt && (
-          <span className="ml-2 text-xs font-normal text-gray-400">
+          <span className="ml-2 text-xs font-normal text-gray-600">
             seit {new Date(user.createdAt).toLocaleDateString("de-AT")}
           </span>
         )}
@@ -715,10 +744,11 @@ function TabButton({
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
-      className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
+      className={`-mb-px min-h-[44px] border-b-2 px-3 py-2 text-sm font-medium ${
         active
-          ? "border-synergy-light-blue text-synergy-light-blue"
+          ? "border-synergy-light-blue text-cyan-700"
           : "border-transparent text-gray-500 hover:text-gray-700"
       }`}
     >
@@ -726,6 +756,12 @@ function TabButton({
     </button>
   );
 }
+
+const LoadFailed = () => (
+  <p role="alert" className="text-sm text-red-700">
+    Das konnte nicht geladen werden. Bitte laden Sie die Seite neu.
+  </p>
+);
 
 function displayName(u: AdminUser) {
   return [u.firstName, u.lastName].filter(Boolean).join(" ") || u.emailAddress;

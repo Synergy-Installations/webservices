@@ -69,5 +69,5 @@ async function handlePost(req: NextRequest) {
   }
 }
 
-export const GET = companyRoute(handleGet);
+export const GET = companyRoute(handleGet, { costs: "overview" });
 export const POST = companyRoute(handlePost);

@@ -136,6 +136,8 @@ describe("routes", () => {
       [
         "GET funnel/montage/availability",
         "GET sitemap.xml",
+        // Browsers report what the content policy does not allow.
+        "POST content-policy",
         "POST contact/submitForm",
         "POST contact/submitFunnel",
         "POST dashboard/submits",
@@ -182,6 +184,7 @@ describe("routes", () => {
         // The middleware asks what opens under an address.
         ["company-address", '"address"'],
         ["company-logo/[companyId]/[file]", '"logo"'],
+        ["health", '"health"'],
       ].sort()
     );
   });
@@ -301,6 +304,21 @@ describe("somebody from SYNERGIE who was let in for help", () => {
           !args.includes("ownOnly")
       )
     ).toEqual([]);
+  });
+
+  it("limit what is expensive: papers, packed files, reading files, Claude", () => {
+    const expensive = all.filter(
+      ({ route, method }) =>
+        /\/(pdf|zip|import|export|draft|reminder|send)$/.test(route) &&
+        // Only shows what is there already.
+        !(method === "GET" && /\/(import|draft)$/.test(route))
+    );
+    expect(expensive.length).toBeGreaterThan(15);
+    const unlimited = expensive
+      .filter(({ args }) => !/\bcosts: "\w+"/.test(args))
+      .map(({ route, method }) => `${method} ${route}`);
+    // Only the operator itself, once a month.
+    expect(unlimited).toEqual(["GET dashboard/operator/revenue/export"]);
   });
 });
 

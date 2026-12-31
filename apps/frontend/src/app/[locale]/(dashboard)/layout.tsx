@@ -12,10 +12,11 @@ import { createTheme, Flowbite } from "flowbite-react";
 
 const inter = Inter({ subsets: ["latin"] });
 
-export const metadata: Metadata = {
-  title: "",
+/** The pages put their own title in front of it (usePageTitle). */
+export const generateMetadata = (): Metadata => ({
+  title: companyOfPage()?.name ?? "Synergie",
   description: "",
-};
+});
 
 export default async function RootLayout({
   children,

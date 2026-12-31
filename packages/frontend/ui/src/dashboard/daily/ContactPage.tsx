@@ -330,7 +330,7 @@ const Privacy = ({
         {kept.length > 0 && (
           <>
             <p className="mt-3 text-sm text-gray-900">Das ist geblieben:</p>
-            <ul className="mt-1 list-disc pl-5 text-sm text-gray-900">
+            <ul className="ml-5 mt-1 list-disc text-sm text-gray-900">
               {kept.map(({ title, reason }, index) => (
                 <li key={index}>
                   {title}: <span className="text-gray-600">{reason}</span>

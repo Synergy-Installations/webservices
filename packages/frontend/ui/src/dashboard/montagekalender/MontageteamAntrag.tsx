@@ -9,6 +9,7 @@ import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useApplyAsTeamMutation } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
 import { extractRequirements } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
+import { usePageTitle } from "../shared/page/usePageTitle";
 import { buildCapabilityFunnel } from "../../shared/montage/capabilityFunnel";
 import { companyLabel } from "../companies/useCompanyName";
 import {
@@ -26,6 +27,7 @@ import {
  * their calendar.
  */
 export const MontageteamAntrag = () => {
+  usePageTitle("Montageteam");
   const { me, isLoading, role } = useAccess();
   const { user } = useUser();
   const messages: any = useMessages();
@@ -124,7 +126,7 @@ export const MontageteamAntrag = () => {
     >
       <h1 className="text-2xl font-bold">Montageteam</h1>
 
-      {isLoading && <p className="text-sm text-gray-400">Wird geladen…</p>}
+      {isLoading && <p className="text-sm text-gray-600">Wird geladen…</p>}
 
       {!isLoading && role === "monteur" && me?.montageTeam && (
         <StatusBox
@@ -145,7 +147,7 @@ export const MontageteamAntrag = () => {
           )}
           <Link
             href="/dashboard/montagekalender"
-            className="mt-3 inline-flex items-center gap-1 rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white hover:bg-synergy-light-blue/90"
+            className="mt-3 inline-flex items-center gap-1 rounded-lg bg-cyan-700 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-800"
           >
             <CalendarDays className="h-4 w-4" /> Zum Montagekalender
           </Link>
@@ -160,7 +162,7 @@ export const MontageteamAntrag = () => {
           Anträge von Montageteams prüfen Sie unter{" "}
           <Link
             href="/dashboard/montagekalender/verwaltung"
-            className="text-synergy-light-blue hover:underline"
+            className="text-cyan-700 hover:underline"
           >
             Montagekalender → Teams &amp; Anträge
           </Link>
@@ -303,7 +305,7 @@ export const MontageteamAntrag = () => {
             <button
               type="submit"
               disabled={sending}
-              className="rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white hover:bg-synergy-light-blue/90 disabled:opacity-50"
+              className="rounded-lg bg-cyan-700 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-800 disabled:opacity-50"
             >
               {sending ? "Wird gesendet…" : "Antrag senden"}
             </button>

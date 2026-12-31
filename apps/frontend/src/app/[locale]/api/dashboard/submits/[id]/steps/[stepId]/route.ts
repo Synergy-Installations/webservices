@@ -78,7 +78,7 @@ async function handleGet(
     if (!(await userCanReadContent(userId, submit, step, "steps"))) {
       return NextResponse.json(
         { success: false, error: "Unauthorized or not enough rights" },
-        { status: 401 }
+        { status: 403 }
       );
     }
 

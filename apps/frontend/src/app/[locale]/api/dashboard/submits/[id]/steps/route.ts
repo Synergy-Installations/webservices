@@ -81,7 +81,7 @@ async function handleGet(
     if (!allowed) {
       return NextResponse.json(
         { success: false, error: "Unauthorized or not enough rights" },
-        { status: 401 }
+        { status: 403 }
       );
     }
 

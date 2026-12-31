@@ -16,6 +16,7 @@ import { StatusBadge } from "../shared/page/StatusBadge";
 import { AddStepForm } from "./AddStepForm";
 import { AdvanceStep, CustomerMailNotice } from "./AdvanceStep";
 import { StepMark } from "./StepMark";
+import { StepDeleteQuestion } from "./StepDeleteQuestion";
 import { StepMenu } from "./StepMenu";
 import { stepParticipants } from "./stepParticipants";
 import {
@@ -433,7 +434,7 @@ export const StepsList = ({
                     canMoveDown={index < steps.length - 1}
                     onDelete={
                       mayDelete
-                        ? () => removal.remove(id, title, isCurrent)
+                        ? () => removal.ask({ stepId: id, title, isCurrent })
                         : null
                     }
                     isDeleting={removal.isDeleting}
@@ -456,26 +457,31 @@ export const StepsList = ({
                     count={unread.ofPlace(submitId, id)}
                     className={`absolute left-5 z-10 ${isCurrent ? "top-2" : "top-1"}`}
                   />
-                  {state === "current" ? (
-                    <CurrentStepCard
-                      href={href}
-                      step={step}
-                      names={names}
-                      isCustomer={isCustomer}
-                      menu={menu}
-                      next={next}
-                      change={change}
-                      customerEmail={String(submit?.emailAddress ?? "")}
-                    />
-                  ) : (
-                    <StepRow
-                      href={href}
-                      step={step}
-                      state={state}
-                      names={names}
-                      menu={menu}
-                    />
-                  )}
+                  <div className="min-w-0 flex-1">
+                    {state === "current" ? (
+                      <CurrentStepCard
+                        href={href}
+                        step={step}
+                        names={names}
+                        isCustomer={isCustomer}
+                        menu={menu}
+                        next={next}
+                        change={change}
+                        customerEmail={String(submit?.emailAddress ?? "")}
+                      />
+                    ) : (
+                      <StepRow
+                        href={href}
+                        step={step}
+                        state={state}
+                        names={names}
+                        menu={menu}
+                      />
+                    )}
+                    {removal.asked?.stepId === id && (
+                      <StepDeleteQuestion removal={removal} />
+                    )}
+                  </div>
                 </li>
               );
             })}

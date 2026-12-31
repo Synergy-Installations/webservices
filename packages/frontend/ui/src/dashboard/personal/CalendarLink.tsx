@@ -78,7 +78,7 @@ export const CalendarLink = () => {
             </Question>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <ActionButton variant="quiet" onClick={() => setAsked("new")}>
+              <ActionButton variant="flush" onClick={() => setAsked("new")}>
                 Neuen Link erstellen
               </ActionButton>
               <ActionButton variant="quiet" onClick={() => setAsked("none")}>

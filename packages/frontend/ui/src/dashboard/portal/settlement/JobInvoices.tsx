@@ -119,7 +119,7 @@ const OpenInvoice = ({
           </Question>
         ) : (
           <div className="flex flex-wrap gap-2">
-            <ActionButton variant="quiet" onClick={onClose}>
+            <ActionButton variant="flush" onClick={onClose}>
               Schließen
             </ActionButton>
             <ActionButton variant="quiet" onClick={() => setAsking("delete")}>

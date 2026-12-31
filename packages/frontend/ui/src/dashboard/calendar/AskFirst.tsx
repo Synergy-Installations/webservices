@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { buttonClasses } from "../shared/page/classes";
+import { onEscape, useQuestionFocus } from "../shared/page/useQuestionFocus";
 
 /** A button that asks right where it is before it does something. */
 export const AskFirst = ({
@@ -34,12 +35,7 @@ export const AskFirst = ({
     );
   }
   return (
-    <span
-      role="group"
-      aria-label={question}
-      className="flex flex-wrap items-center gap-2 text-sm text-gray-900"
-    >
-      {question}
+    <Asked question={question} onNo={() => setIsAsking(false)}>
       <button
         type="button"
         disabled={disabled}
@@ -58,6 +54,31 @@ export const AskFirst = ({
       >
         Abbrechen
       </button>
+    </Asked>
+  );
+};
+
+const Asked = ({
+  question,
+  onNo,
+  children,
+}: {
+  question: string;
+  onNo: () => void;
+  children: React.ReactNode;
+}) => {
+  const element = useQuestionFocus<HTMLSpanElement>();
+  return (
+    <span
+      ref={element}
+      role="group"
+      tabIndex={-1}
+      aria-label={question}
+      onKeyDown={onEscape(onNo)}
+      className="flex flex-wrap items-center gap-2 text-sm text-gray-900 focus:outline-none"
+    >
+      {question}
+      {children}
     </span>
   );
 };

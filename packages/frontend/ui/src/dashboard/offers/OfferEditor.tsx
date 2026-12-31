@@ -145,9 +145,8 @@ export const OfferEditor = ({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ActionButton
-          variant="quiet"
+          variant="flush"
           icon={ArrowLeft}
-          className="-ml-3"
           onClick={() => (isDirty ? setIsLeaving(true) : onClose())}
         >
           Alle Angebote

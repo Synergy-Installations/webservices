@@ -45,6 +45,7 @@ const EMPTY: Record<EvaluationSection["key"], string> = {
   hours: "In diesem Zeitraum hat niemand Arbeitszeit eingetragen.",
   quota: "In diesem Zeitraum wurde kein Angebot freigegeben.",
   revenue: "In diesem Zeitraum gibt es keine Angebote und Rechnungen.",
+  jobs: "In diesem Zeitraum gibt es keine Rechnungen an andere Firmen.",
   teams: "Es gibt noch keine Teams.",
   sources: "In diesem Zeitraum kam keine Anfrage.",
 };
@@ -77,21 +78,30 @@ const Row = ({ row }: { row: EvaluationRow }) => {
           )}
         </span>
         {row.items.length > 0 && (
-          <ActionButton variant="quiet" onClick={() => setIsOpen(!isOpen)}>
-            {isOpen ? "Zuklappen" : "Anfragen zeigen"}
+          <ActionButton
+            variant="flush"
+            // On a wide screen it stands at the right edge instead.
+            className="-mr-4"
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {isOpen
+              ? "Zuklappen"
+              : row.items[0].href
+                ? "Aufträge zeigen"
+                : "Anfragen zeigen"}
             <span className="sr-only">: {row.label}</span>
           </ActionButton>
         )}
       </div>
       {isOpen && (
-        <ul className="divide-y divide-gray-100 rounded-lg bg-gray-50 px-3">
+        <ul className="divide-y divide-gray-100 rounded-lg bg-gray-50 !px-3">
           {row.items.map((entry) => (
             <li
               key={entry.submitId}
               className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 py-2 text-sm"
             >
               <Link
-                href={`/dashboard/submits/${entry.submitId}`}
+                href={entry.href ?? `/dashboard/submits/${entry.submitId}`}
                 className={`min-w-0 break-words ${linkClasses}`}
               >
                 {entry.title}

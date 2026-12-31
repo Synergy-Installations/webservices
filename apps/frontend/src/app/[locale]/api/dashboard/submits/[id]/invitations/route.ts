@@ -11,7 +11,6 @@ import {
   SUBMIT_HEADING_FIELDS,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { json, requireUser } from "../../../_auth";
-import { setWithAudit } from "../../../_audit";
 import {
   badRequest,
   failed,
@@ -24,7 +23,10 @@ import {
   sendInvitation,
 } from "../../../_invitations";
 import { projectRoute } from "../../../_company";
-import { invitedByName } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
+import {
+  changeMembers,
+  invitedByName,
+} from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
 
 type Params = { params: { id: string; locale?: string } };
 
@@ -103,20 +105,20 @@ async function handlePost(req: NextRequest, { params }: Params) {
     // Membership first: the person shows up in the list even if the mail
     // does not go out (then "Erneut senden").
     await invitedByName(submitId, userUid);
-    const members = addMemberRights(
-      submit.members,
-      { userUid, userAuthId, rights: input.rights },
-      now
-    );
-    await setWithAudit(Submit, { _id: submitId }, { members }, ctx, {
-      entityType: "submit",
-      entityId: submitId,
+    const members = await changeMembers(
       submitId,
-    });
+      (current) =>
+        addMemberRights(
+          current,
+          { userUid, userAuthId, rights: input.rights },
+          now
+        ),
+      ctx
+    );
+    if (!members) return notFound();
     const rights =
-      (members.find((member) => String(member.userUid) === userUid)?.rights as
-        | string[]
-        | undefined) ?? input.rights;
+      members.find((member) => String(member.userUid) === userUid)?.rights ??
+      input.rights;
 
     const kind = userAuthId ? "added" : "invite";
     const { mailSent } = await sendInvitation({
@@ -135,7 +137,7 @@ async function handlePost(req: NextRequest, { params }: Params) {
       kind === "invite"
         ? mailSent
           ? `Einladung an ${email} gesendet.`
-          : `${email} ist eingetragen, aber die E-Mail ging nicht hinaus. Bitte später „Erneut senden“ drücken.`
+          : `${email} ist eingetragen, aber die E-Mail ging nicht hinaus. Bitte später „Einladung erneut senden“ drücken.`
         : mailSent
           ? `${email} ist jetzt Mitglied und wurde per E-Mail informiert.`
           : `${email} ist jetzt Mitglied. Die E-Mail an die Person ging aber nicht hinaus.`;
@@ -153,4 +155,4 @@ async function handlePost(req: NextRequest, { params }: Params) {
   }
 }
 
-export const POST = projectRoute(handlePost);
+export const POST = projectRoute(handlePost, { costs: "mail" });

@@ -337,7 +337,7 @@ export const CompanySignIn = () => {
           </Question>
         ) : (
           <div>
-            <ActionButton variant="quiet" onClick={() => setIsAsking(true)}>
+            <ActionButton variant="flush" onClick={() => setIsAsking(true)}>
               Alles entfernen
             </ActionButton>
           </div>

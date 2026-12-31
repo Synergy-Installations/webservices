@@ -2,7 +2,7 @@
 
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { Check, Copy, Loader2, LucideIcon, MoreHorizontal } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import {
   buttonClasses,
@@ -10,6 +10,7 @@ import {
   focusRing,
   inputClasses,
 } from "../shared/page/classes";
+import { onEscape, useQuestionFocus } from "../shared/page/useQuestionFocus";
 
 /** Parts of the forms of „Angebote“ and „Partner & Preise“. */
 
@@ -268,20 +269,18 @@ export const Question = ({
   onConfirm: () => void;
   onCancel: () => void;
 }) => {
-  const first = useRef<HTMLDivElement>(null);
-  useEffect(() => first.current?.focus(), []);
+  const element = useQuestionFocus<HTMLDivElement>();
+  const id = useId();
   return (
     <div
-      ref={first}
+      ref={element}
       role="group"
       tabIndex={-1}
-      aria-label="Bitte bestätigen"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && !isBusy) onCancel();
-      }}
+      aria-labelledby={id}
+      onKeyDown={onEscape(() => isBusy || onCancel())}
       className="rounded-lg bg-gray-50 p-3 text-sm text-gray-900 focus:outline-none sm:p-4"
     >
-      <div>{children}</div>
+      <div id={id}>{children}</div>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <ActionButton variant={variant} isBusy={isBusy} onClick={onConfirm}>
           {confirm}

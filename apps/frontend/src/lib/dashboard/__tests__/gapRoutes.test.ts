@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { FileStorage } from "@com.synergy/frontend-backend-dashboard/storage/funnelUploadRetention";
 import {
   createWorld,
   HOLZ,
@@ -6,6 +7,7 @@ import {
   id,
   oid,
   OTHER_PROJECT,
+  OTHER_STEP,
   PEOPLE,
   type Person,
   PROJECT,
@@ -249,6 +251,175 @@ describe("who opened which file", () => {
   });
 });
 
+/** The task of the night, and what it took out of the storage. */
+const nightlyRun = async (
+  storage: FileStorage,
+  company = "synergie"
+): Promise<{ gone: string[]; result: unknown }> => {
+  const { removeWaitingFiles } =
+    await import("@com.synergy/frontend-backend-dashboard/storage/fileRemoval");
+  const gone: string[] = [];
+  const result = await world.in(company, () =>
+    removeWaitingFiles({
+      list: storage.list,
+      remove: async (path) => {
+        await storage.remove(path);
+        gone.push(path);
+      },
+    })
+  );
+  return { gone, result };
+};
+
+/** A storage with these files, by their paths. */
+const storageOf = (paths: string[]) => {
+  const files = new Set(paths);
+  return {
+    files,
+    list: async (folder: string) => {
+      const names = new Map<string, boolean>();
+      for (const path of Array.from(files)) {
+        if (!path.startsWith(folder)) continue;
+        const [name, ...rest] = path.slice(folder.length).split("/");
+        names.set(name, rest.length > 0);
+      }
+      return Array.from(names, ([ObjectName, IsDirectory]) => ({
+        ObjectName,
+        IsDirectory,
+      }));
+    },
+    remove: async (path: string) => {
+      for (const file of Array.from(files)) {
+        if (path.endsWith("/") ? file.startsWith(path) : file === path) {
+          files.delete(file);
+        }
+      }
+    },
+  };
+};
+
+describe("a deleted project", () => {
+  const remove = async (who: Who, project = PROJECT) =>
+    world.call(
+      who,
+      await import(`${API}/submits/[id]/route`),
+      { id: project },
+      { method: "DELETE" }
+    );
+  const contents = async (who: Who, project = PROJECT) =>
+    world.call(who, await import(`${API}/submits/[id]/contents/route`), {
+      id: project,
+    });
+  const folder = (project: string) => `user-upload/dashboard/${project}`;
+
+  it("says before what goes with it, to admins only", async () => {
+    world.get("Step", STEP)!.assets = [fileOf("Plan.pdf")];
+    expect((await contents("otto")).status).toBe(403);
+    expect((await contents("karl")).status).toBe(403);
+    expect((await contents("hanna")).status).toBe(403);
+    expect((await contents("olga")).body.data).toEqual({
+      steps: 2,
+      chats: 0,
+      offers: 0,
+      files: 1,
+      hasBooking: false,
+    });
+  });
+
+  it("stands in the log without a word about the customer", async () => {
+    await remove("olga");
+    const [entry, ...others] = world
+      .list("AuditLog")
+      .filter(({ action }) => action === "delete");
+    expect(others).toEqual([]);
+    expect(entry).toMatchObject({ entityType: "submit" });
+    expect(String(entry.submitId)).toBe(PROJECT);
+    expect(entry.label).toMatch(/^eingegangen am \d\d\.\d\d\.\d{4}$/);
+    expect(entry.changes).toMatchObject([{ before: "2 Schritte" }]);
+    expect(JSON.stringify(entry)).not.toMatch(/karl/i);
+  });
+
+  it("takes its files with it in the night after", async () => {
+    const own = [
+      `${folder(PROJECT)}/synergy-upload-1a-Lose.pdf`,
+      `${folder(PROJECT)}-${STEP}/synergy-upload-1b-Plan.pdf`,
+      `${folder(PROJECT)}undefined/synergy-upload-1c-Alt.pdf`,
+    ];
+    const others = [
+      `${folder(OTHER_PROJECT)}/synergy-upload-1a-Bleibt.pdf`,
+      `user-upload/firma/${HOLZ}/dashboard/${PROJECT}/synergy-upload-1a-x.pdf`,
+      `user-upload/funnel/${PROJECT}/synergy-upload-1a-y.pdf`,
+      "website/logo.png",
+    ];
+    const storage = storageOf([...own, ...others]);
+    expect((await remove("otto")).status).toBe(403);
+    expect(world.list("FileRemoval")).toEqual([]);
+    expect((await remove("olga")).status).toBe(200);
+    expect(Array.from(storage.files)).toEqual([...own, ...others]);
+
+    // Another company has a look first: nothing of it is theirs.
+    expect((await nightlyRun(storage, HOLZ)).gone).toEqual([]);
+    const { result } = await nightlyRun(storage);
+    expect(result).toEqual({ removed: 3, kept: 0, failed: 0 });
+    expect(Array.from(storage.files)).toEqual(others);
+    expect(world.list("FileRemoval")).toEqual([]);
+  });
+
+  it("leaves what is used somewhere else, and tries again", async () => {
+    const kept = `${folder(PROJECT)}/synergy-upload-1a-Plan.pdf`;
+    const own = `${folder(PROJECT)}/synergy-upload-1a-Weg.pdf`;
+    const storage = storageOf([kept, own]);
+    world.get("Step", OTHER_STEP)!.assets = [
+      { name: "Plan.pdf", filePath: `/${kept}` },
+    ];
+    await remove("olga");
+    const down = {
+      list: async () => {
+        throw new Error("storage");
+      },
+      remove: storage.remove,
+    };
+    expect((await nightlyRun(down)).result).toMatchObject({ failed: 1 });
+    expect(world.list("FileRemoval")).toHaveLength(1);
+    expect((await nightlyRun(storage)).gone).toEqual([own]);
+    expect(Array.from(storage.files)).toEqual([kept]);
+    expect(world.list("FileRemoval")).toEqual([]);
+  });
+
+  it("of former times is only counted", async () => {
+    const lost = id(99);
+    const storage = storageOf([
+      `${folder(PROJECT)}/synergy-upload-1a-a.pdf`,
+      `${folder(lost)}/synergy-upload-1a-b.pdf`,
+      `${folder(lost)}-${STEP}/synergy-upload-1a-c.pdf`,
+      `user-upload/firma/${HOLZ}/dashboard/${lost}/synergy-upload-1a-d.pdf`,
+    ]);
+    world.put("Chat", { submitId: oid(lost), title: "Alt", members: [] });
+    const { countLeftovers } =
+      await import("@com.synergy/frontend-backend-dashboard/storage/leftovers");
+    expect(await world.in("synergie", () => countLeftovers(storage))).toEqual({
+      documents: { Chat: 1 },
+      storage: { projects: 1, files: 2 },
+    });
+    expect(await world.in(HOLZ, () => countLeftovers(null))).toEqual({
+      documents: {},
+      storage: null,
+    });
+    expect(world.list("Chat")).toHaveLength(1);
+    expect(storage.files.size).toBe(4);
+  });
+
+  it("keeps all files of a project that is there", async () => {
+    const storage = storageOf([`${folder(PROJECT)}/synergy-upload-1a-a.pdf`]);
+    world.put("FileRemoval", {
+      filePath: `${folder(PROJECT)}/`,
+      askedAt: new Date(),
+    });
+    expect((await nightlyRun(storage)).gone).toEqual([]);
+    expect(world.list("FileRemoval")).toEqual([]);
+  });
+});
+
 describe("the files of a deleted message", () => {
   const MESSAGE = id(70);
   const CHAT = id(71);
@@ -277,20 +448,13 @@ describe("the files of a deleted message", () => {
       { id: PROJECT, messageId: MESSAGE },
       { method: "DELETE" }
     );
-  const nightly = async (fails = false) => {
-    const { removeWaitingFiles } =
-      await import("@com.synergy/frontend-backend-dashboard/storage/fileRemoval");
-    const gone: string[] = [];
-    const result = await world.in("synergie", () =>
-      removeWaitingFiles({
-        remove: async (path) => {
-          if (fails) throw new Error("storage");
-          gone.push(path);
-        },
-      })
-    );
-    return { gone, result };
-  };
+  const nightly = (fails = false) =>
+    nightlyRun({
+      list: async () => [],
+      remove: async () => {
+        if (fails) throw new Error("storage");
+      },
+    });
 
   it("leave the storage in the night after", async () => {
     say(["Rechnung.pdf", "Foto.jpg"]);
@@ -316,6 +480,19 @@ describe("the files of a deleted message", () => {
     const { gone, result } = await nightly();
     expect(gone).toEqual([pathOf("Foto.jpg").slice(1)]);
     expect(result).toEqual({ removed: 1, kept: 2, failed: 0 });
+  });
+
+  it("stay if somebody put them into an own field", async () => {
+    say(["Plan.pdf", "Foto.jpg"]);
+    world.put("CustomValues", {
+      target: "step",
+      targetId: STEP,
+      submitId: oid(PROJECT),
+      values: { a1: "Text", b2: [fileOf("Plan.pdf")] },
+      updatedAt: new Date(),
+    });
+    await remove("karl");
+    expect((await nightly()).gone).toEqual([pathOf("Foto.jpg").slice(1)]);
   });
 
   it("are only touched if the message may be deleted and are our own", async () => {

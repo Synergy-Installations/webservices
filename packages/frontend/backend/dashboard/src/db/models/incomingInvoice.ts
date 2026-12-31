@@ -87,6 +87,8 @@ const IncomingInvoiceSchema = new Schema<IncomingInvoiceInterface>(
 IncomingInvoiceSchema.index({ tenantId: 1, invoiceId: 1 }, { unique: true });
 IncomingInvoiceSchema.index({ tenantId: 1, state: 1, createdAt: -1 });
 IncomingInvoiceSchema.index({ tenantId: 1, submitId: 1 });
+IncomingInvoiceSchema.index({ tenantId: 1, createdAt: -1 });
+IncomingInvoiceSchema.index({ assignmentId: 1 });
 
 export default defineModel<IncomingInvoiceInterface>(
   "IncomingInvoice",

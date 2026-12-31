@@ -74,33 +74,42 @@ export function isCustomerFilePath(value: unknown): value is string {
   );
 }
 
+/** Name of a folder below „dashboard/“: "<Anfrage>" or "<Anfrage>-<step>". */
+export const isFolderOfSubmit = (folder: string, submitId: string): boolean =>
+  /^[0-9a-f]{24}$/i.test(submitId) &&
+  (folder === submitId ||
+    folder.startsWith(`${submitId}-`) ||
+    // Early uploads without a step.
+    folder === `${submitId}undefined`);
+
 /**
  * Was this path given out for this Anfrage (upload-token route,
- * storeSubmitFile)? The folder is "<Anfrage>" or "<Anfrage>-<step>".
+ * storeSubmitFile)?
  */
 export function isPathOfSubmit(value: unknown, submitId: string): boolean {
   const path = areaPath(value);
-  if (!path || !/^[0-9a-f]{24}$/i.test(submitId)) return false;
+  if (!path) return false;
   const [root, area, folder, name, ...rest] = path.split("/");
   return (
     root === "user-upload" &&
     area === "dashboard" &&
     !!name &&
     rest.length === 0 &&
-    (folder === submitId ||
-      folder.startsWith(`${submitId}-`) ||
-      // Early uploads without a step.
-      folder === `${submitId}undefined`)
+    isFolderOfSubmit(folder, submitId)
   );
 }
 
-/** A path that was given out for some Anfrage. */
-export function isProjectFilePath(value: unknown): value is string {
+/** The Anfrage this path was given out for, or null. */
+export function submitOfPath(value: unknown): string | null {
   const submitId = areaPath(value)?.match(
     /^user-upload\/dashboard\/([0-9a-f]{24})/i
   )?.[1];
-  return !!submitId && isPathOfSubmit(value, submitId);
+  return submitId && isPathOfSubmit(value, submitId) ? submitId : null;
 }
+
+/** A path that was given out for some Anfrage. */
+export const isProjectFilePath = (value: unknown): value is string =>
+  submitOfPath(value) !== null;
 
 /** The path without the folder of a company, to see which area it is in. */
 function areaPath(value: unknown): string | null {

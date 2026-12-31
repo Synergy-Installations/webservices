@@ -198,6 +198,7 @@ describe("describeChange and describeEntry", () => {
 
   it("links to the Anfrage, not for users", () => {
     expect(auditEntryHref(entry())).toBe(`/dashboard/submits/${UNKNOWN}`);
+    expect(auditEntryHref(entry({ action: "delete" }))).toBeNull();
     expect(
       auditEntryHref(entry({ entityType: "user", submitId: null }))
     ).toBeNull();

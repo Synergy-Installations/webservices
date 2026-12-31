@@ -182,7 +182,7 @@ const NewRequests = ({
           Es gibt noch kein Material zum Anfragen. Legen Sie zuerst ein Angebot
           mit Material an, auch wenn die Preise noch fehlen.
         </p>
-        <ActionButton variant="quiet" className="mt-2" onClick={onClose}>
+        <ActionButton variant="flush" className="mt-2" onClick={onClose}>
           Zurück
         </ActionButton>
       </div>

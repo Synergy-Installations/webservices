@@ -4,6 +4,8 @@ import type { ClientSession, Model, Types } from "mongoose";
 export interface DeletionStep {
   /** Name of the model that is cleaned up. */
   model: string;
+  /** Where it is, to look for what was left behind (storage/leftovers.ts). */
+  source?: Model<any>;
   /**
    * Runs inside the transaction: use the session for every query, one after
    * the other, and send or delete nothing outside of the database here.
@@ -28,6 +30,7 @@ export const deleteBy = (
   field = "submitId"
 ): DeletionStep => ({
   model: model.modelName,
+  source: model,
   run: async (submitId, session) => {
     await model.deleteMany({ [field]: submitId }, { session });
   },

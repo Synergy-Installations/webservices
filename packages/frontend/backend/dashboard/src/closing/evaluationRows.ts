@@ -14,6 +14,8 @@ export interface EvaluationItem {
   detail: string;
   /** Its part of the number, in the unit of the row; null: it only counts. */
   amount: number | null;
+  /** Where it opens, if it is no Anfrage. */
+  href?: string;
 }
 
 export type EvaluationUnit = "count" | "percent" | "days" | "hours" | "cents";
@@ -38,6 +40,7 @@ export interface EvaluationSection {
   key:
     | "steps"
     | "revenue"
+    | "jobs"
     | "quota"
     | "sources"
     | "duration"

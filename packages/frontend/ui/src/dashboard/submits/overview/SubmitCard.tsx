@@ -7,9 +7,11 @@ import {
   Tag,
   Trash2,
 } from "lucide-react";
+import { useRef, useState } from "react";
 import { UnreadBadge } from "../../messages/UnreadBadge";
 import { getSubmitFormInputValueByUid } from "../submitFilters";
 import { receivedLabel } from "../submitOverview";
+import { DeleteQuestion } from "./DeleteQuestion";
 
 /**
  * One Anfrage on the overview: project title (else the customer's name),
@@ -38,6 +40,8 @@ export const SubmitCard = ({
   problem?: string | null;
   onDelete: () => void;
 }) => {
+  const [isAsking, setIsAsking] = useState(false);
+  const bin = useRef<HTMLButtonElement>(null);
   const customerName = getSubmitFormInputValueByUid(submit, "submit-form-name");
   const address = getSubmitFormInputValueByUid(
     submit,
@@ -55,19 +59,21 @@ export const SubmitCard = ({
       <div className="flex items-start justify-between gap-2">
         <Link
           href={`/dashboard/submits/${submit._id}`}
-          className="min-w-0 font-semibold text-gray-900 after:absolute after:inset-0 after:rounded-xl focus:outline-none group-hover:text-synergy-light-blue"
+          className="min-w-0 font-semibold text-gray-900 after:absolute after:inset-0 after:rounded-xl focus:outline-none group-hover:text-cyan-700"
         >
-          <span className="line-clamp-2 break-words">{heading}</span>
+          <span className="line-clamp-2 min-w-0 break-words">{heading}</span>
         </Link>
         <UnreadBadge count={unread} className="ml-auto" />
         {canDelete && (
           <button
+            ref={bin}
             type="button"
-            onClick={onDelete}
+            onClick={() => setIsAsking(true)}
+            aria-expanded={isAsking}
             disabled={isDeleting}
             title="Anfrage löschen"
             aria-label={`Anfrage „${heading}“ löschen`}
-            className="relative z-10 -mr-1 -mt-1 shrink-0 rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-200 disabled:cursor-wait"
+            className="relative z-10 -mr-1 -mt-1 shrink-0 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-200 disabled:cursor-wait"
           >
             {isDeleting ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -77,6 +83,18 @@ export const SubmitCard = ({
           </button>
         )}
       </div>
+      {isAsking && (
+        <DeleteQuestion
+          submitId={submit._id}
+          heading={heading}
+          isDeleting={isDeleting}
+          onDelete={onDelete}
+          onCancel={() => {
+            setIsAsking(false);
+            bin.current?.focus();
+          }}
+        />
+      )}
       {problem && (
         <p role="alert" className="mt-1 text-sm text-red-700">
           {problem}
@@ -93,7 +111,7 @@ export const SubmitCard = ({
               aria-hidden="true"
             />
             <span className="sr-only">Firma: </span>
-            <span className="line-clamp-2 break-words">
+            <span className="line-clamp-2 min-w-0 break-words">
               {submit.company.name}
             </span>
           </p>
@@ -104,14 +122,14 @@ export const SubmitCard = ({
               className="mt-0.5 h-3.5 w-3.5 shrink-0"
               aria-hidden="true"
             />
-            <span className="line-clamp-2">{address}</span>
+            <span className="line-clamp-2 min-w-0 break-words">{address}</span>
           </p>
         )}
         {submit.own?.card.map(
           ({ label, text }: { label: string; text: string }) => (
             <p key={label} className="flex items-start gap-1.5">
               <Tag className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="line-clamp-2 break-words">
+              <span className="line-clamp-2 min-w-0 break-words">
                 {label}: {text}
               </span>
             </p>

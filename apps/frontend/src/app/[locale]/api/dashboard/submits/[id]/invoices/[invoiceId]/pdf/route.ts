@@ -47,4 +47,4 @@ async function handleGet(
   }
 }
 
-export const GET = projectRoute(handleGet, { inClosed: true });
+export const GET = projectRoute(handleGet, { inClosed: true, costs: "pdf" });

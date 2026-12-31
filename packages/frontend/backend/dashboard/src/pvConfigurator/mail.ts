@@ -4,6 +4,7 @@
  * is up to the route.
  */
 import { inNameOf, type MailBrand } from "../helper/api/email/mailBrand";
+import { OPERATOR_ORIGIN } from "../platform/tenant";
 import type { PvContact } from "./contact";
 import { customerTypeOf, type PvPlan } from "./plan";
 import type { PvExactPrice, PvGuidePrices } from "./prices";
@@ -14,8 +15,6 @@ import {
   type SummaryRow,
   type Translate,
 } from "./summary";
-
-const SITE = "https://synergie.cc";
 
 export interface Mail {
   subject: string;
@@ -51,7 +50,7 @@ const escapeHtml = (text: string): string =>
 const htmlLines = (text: string): string =>
   escapeHtml(text).replace(/\r?\n/g, "<br>");
 
-export const submitLink = (submitId: string, site = SITE): string =>
+export const submitLink = (submitId: string, site = OPERATOR_ORIGIN): string =>
   `${site}/dashboard/submits/${encodeURIComponent(submitId)}/steps`;
 
 export interface Section {
@@ -72,7 +71,7 @@ export function layout(
 ): string {
   const color = brand?.color || "#23b9d6";
   const logo = !brand
-    ? `<img src="${SITE}/brand/synergie-logo-farbe.png" width="200" height="30" alt="SYNERGIE" style="display:block;border:0">`
+    ? `<img src="${OPERATOR_ORIGIN}/brand/synergie-logo-farbe.png" width="200" height="30" alt="SYNERGIE" style="display:block;border:0">`
     : brand.logoUrl
       ? `<img src="${escapeHtml(brand.logoUrl)}" height="48" alt="${escapeHtml(brand.name)}" style="display:block;border:0;height:48px;width:auto">`
       : `<strong style="font-size:20px">${escapeHtml(brand.name)}</strong>`;

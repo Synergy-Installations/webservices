@@ -24,6 +24,9 @@ const { deleted, session, model, issued } = vi.hoisted(() => {
         }),
         deleteMany: remember,
         deleteOne: remember,
+        // Files are only written down for the night after.
+        updateOne: (filter: any, _change: any, options: any) =>
+          remember(filter, options),
       },
     };
   };
@@ -73,11 +76,16 @@ vi.mock("../../db/models/signedDocument", () => model("signedDocument"));
 vi.mock("../../db/models/searchEntry", () => model("searchEntry"));
 vi.mock("../../db/models/task", () => model("task"));
 vi.mock("../../db/models/notice", () => model("notice"));
+vi.mock("../../db/models/fileRemoval", () => model("fileRemoval"));
 
 import mongoose from "mongoose";
+import { runAsCompany } from "../../platform/companyContext";
 import { DeletionRefused } from "../../platform/deletionStep";
 import { SUBMIT_DELETION_STEPS } from "../../platform/submitDeletion";
 import { deleteSubmitWithBookings } from "../booking";
+
+const deleteIt = () =>
+  runAsCompany("synergie", () => deleteSubmitWithBookings(ID));
 
 const ID = "65a1b2c3d4e5f60718293a4b";
 
@@ -94,7 +102,7 @@ beforeEach(() => {
 
 describe("deleteSubmitWithBookings", () => {
   it("leaves nothing of the Submit behind, in one transaction", async () => {
-    await expect(deleteSubmitWithBookings(ID)).resolves.toMatchObject({
+    await expect(deleteIt()).resolves.toMatchObject({
       deletedSubmit: 1,
     });
     const models = deleted.map((entry) => entry.model);
@@ -139,7 +147,7 @@ describe("deleteSubmitWithBookings", () => {
   it("keeps an Anfrage with a released invoice", async () => {
     issued.invoice = { _id: "invoice" };
     // Thrown inside of the transaction, so everything stays.
-    await expect(deleteSubmitWithBookings(ID)).rejects.toThrow(DeletionRefused);
+    await expect(deleteIt()).rejects.toThrow(DeletionRefused);
     const models = deleted.map((entry) => entry.model);
     expect(models).not.toContain("invoice");
     expect(models).not.toContain("submit");
@@ -147,7 +155,7 @@ describe("deleteSubmitWithBookings", () => {
 
   it("keeps an Anfrage with the invoice of a Subfirma", async () => {
     issued.incoming = { _id: "incoming" };
-    await expect(deleteSubmitWithBookings(ID)).rejects.toThrow(DeletionRefused);
+    await expect(deleteIt()).rejects.toThrow(DeletionRefused);
     expect(deleted.map((entry) => entry.model)).not.toContain("submit");
   });
 });

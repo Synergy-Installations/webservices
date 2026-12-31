@@ -16,7 +16,6 @@ import {
   SUBMIT_HEADING_FIELDS,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { json, requireUser } from "../../_auth";
-import { setWithAudit } from "../../_audit";
 import {
   badRequest,
   failed,
@@ -26,7 +25,10 @@ import {
 } from "../../_submitWrite";
 import { InviteeUser, sendInvitation } from "../../_invitations";
 import { toObjectId } from "../../_memberAccounts";
-import { invitedByName } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
+import {
+  changeMembers,
+  invitedByName,
+} from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
 import { companyOfAccessRequest, projectRoute } from "../../_company";
 
 type Params = { params: { requestId: string; locale?: string } };
@@ -114,22 +116,20 @@ async function handlePost(req: NextRequest, { params }: Params) {
 
     const submitId = String(request.submitId);
     const userUid = String(request.userUid);
-    let members: Record<string, unknown>[];
+    let members: MemberAccessShape[] | null;
     try {
       await invitedByName(submitId, userUid);
-      members = addMemberRights(
-        submit.members,
-        { userUid, userAuthId: request.userAuthId, rights },
-        now
+      members = await changeMembers(
+        submitId,
+        (current) =>
+          addMemberRights(
+            current,
+            { userUid, userAuthId: request.userAuthId, rights },
+            now
+          ),
+        ctx
       );
-      const found = await setWithAudit(
-        Submit,
-        { _id: request.submitId },
-        { members },
-        ctx,
-        { entityType: "submit", entityId: submitId, submitId }
-      );
-      if (!found) throw new Error("ACCESS_REQUEST_SUBMIT_GONE");
+      if (!members) throw new Error("ACCESS_REQUEST_SUBMIT_GONE");
     } catch (error) {
       // Not a member after all: the request stays open.
       await AccessRequest.updateOne(
@@ -147,9 +147,8 @@ async function handlePost(req: NextRequest, { params }: Params) {
     }
 
     const granted =
-      (members.find((member) => String(member.userUid) === userUid)?.rights as
-        | string[]
-        | undefined) ?? rights;
+      members.find((member) => String(member.userUid) === userUid)?.rights ??
+      rights;
     const { mailSent } = await sendInvitation({
       req,
       locale: params.locale,

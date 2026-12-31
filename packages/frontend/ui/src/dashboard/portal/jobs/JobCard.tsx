@@ -277,8 +277,8 @@ export const JobCard = ({
           </div>
         ) : (
           <ActionButton
-            variant="quiet"
-            className="-ml-3 mt-2"
+            variant="flush"
+            className="mt-2"
             onClick={() => setAsking("end")}
           >
             Auftrag beenden

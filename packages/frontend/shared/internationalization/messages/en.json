@@ -8128,6 +8128,8 @@
         "remove": "Delete area {number}",
         "active": "Include",
         "noSize": "Size still missing",
+        "crossed": "Lines cross each other",
+        "crossing": "The lines of one area cross each other. Please move the corners into place so that the size is right.",
         "missing": "Please tell us how large the area is.",
         "allOff": "Please include at least one area.",
         "mount": "What kind of area is it?",

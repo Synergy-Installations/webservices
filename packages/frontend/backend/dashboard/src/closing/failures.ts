@@ -7,6 +7,7 @@ import Failure from "../db/models/failure";
 import { dbConnect } from "../db/utils/mongodb";
 import { failureReportMail } from "../helper/api/email/officeMails";
 import { sendDashboardMail } from "../helper/api/email/sendDashboardMail";
+import { noteOperations } from "../operations/notes";
 import { isFeatureOn, readFeatures } from "../platform/featureStore";
 import { isDocumentId } from "../platform/inputs";
 import { failureCode, FailureKind } from "./failureKinds";
@@ -19,6 +20,7 @@ export async function storeFailure(
   error: unknown,
   submitId?: string | null
 ): Promise<void> {
+  await noteOperations([{ kind: "background", name: kind }]);
   if (!(await isFeatureOn("failureReport"))) return;
   await dbConnect();
   await Failure.create({

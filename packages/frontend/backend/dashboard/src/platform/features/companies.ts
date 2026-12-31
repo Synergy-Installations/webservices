@@ -37,4 +37,12 @@ export const COMPANY_FEATURES = defineFeatures({
     knownTo: "office",
     operatorOnly: true,
   },
+  operations: {
+    name: "Betrieb",
+    description:
+      "Zählt mit, in welcher Firma etwas nicht geklappt hat und welche Abfragen lange dauern. Nur Zahlen und Namen von Funktionen, nie Inhalte. Nach 30 Tagen ist alles wieder weg.",
+    startsOn: false,
+    knownTo: "office",
+    operatorOnly: true,
+  },
 });

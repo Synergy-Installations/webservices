@@ -156,9 +156,9 @@ const LineItem = ({
             />
           </div>
           <ActionButton
-            variant="quiet"
+            variant="flush"
             icon={Trash2}
-            className="-ml-3 mt-2"
+            className="mt-2"
             onClick={onRemove}
           >
             Zeile löschen
@@ -231,12 +231,7 @@ const DeductionItem = ({
         onChange={(taxCents) => onChange({ taxCents })}
       />
       <div>
-        <ActionButton
-          variant="quiet"
-          icon={Trash2}
-          className="-ml-3"
-          onClick={onRemove}
-        >
+        <ActionButton variant="flush" icon={Trash2} onClick={onRemove}>
           Abzug löschen
         </ActionButton>
       </div>

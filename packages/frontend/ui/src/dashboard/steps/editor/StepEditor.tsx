@@ -121,7 +121,9 @@ export const StepEditor = ({ content, onEditor }: StepEditorProps) => {
         editorProps={{
           attributes: {
             class:
-              "format block relative px-4 py-2 text-sm bg-white border-0 focus:ring-0 focus:outline-none rounded-b-lg",
+              // The website's styles take the room for the bullets away.
+              "format max-w-none break-words block relative px-4 py-2 text-sm bg-white border-0 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-cyan-700 rounded-b-lg [&_ul]:!pl-6",
+            "aria-label": "Beschreibung",
           },
         }}
       ></EditorProvider>

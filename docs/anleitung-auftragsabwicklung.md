@@ -40,13 +40,14 @@ Im Projekt beim Reiter „Schritte“ stehen alle Schritte untereinander. Ein Ha
 - **Weiterschalten:** Ist der Schritt fertig, klick bei ihm auf „Erledigt, weiter zu: …“ und dann auf „Ja, weiter“. Das ist der Stand des Auftrags. Alle im Projekt sehen ihn, auch der Kunde. Ist „Kunden per E-Mail informieren“ angehakt, bekommt der Kunde eine kurze E-Mail. Den Haken siehst du nur, wenn die Funktion eingeschaltet ist.
 - **Zu einem anderen Schritt springen:** beim richtigen Schritt auf „Mehr“ (am Handy die drei Punkte) → „Als aktuellen Schritt setzen“. Soll gerade gar kein Schritt laufen, klick beim aktuellen Schritt auf „Mehr“ → „Markierung ‚Läuft gerade‘ entfernen“.
 - **Von selbst:** Eine neue Anfrage aus dem Fragebogen hat gleich alle Schritte, von „Anfragebearbeitung“ bis „Abgeschlossen“. In den Schritten steht, was zu tun ist. Das ist nur ein Vorschlag: Du kannst Schritte ändern, löschen und dazugeben.
-- **Aus einer Vorlage:** Hat das Projekt noch keine Schritte, klick auf „Vorlage verwenden“. Bei der passenden steht „Empfohlen“. Klick dort auf „Schritte anlegen“.
+- **Aus einer Vorlage:** Hat das Projekt noch keine Schritte, klick auf „Vorlage verwenden“. Angehakt ist, was die Anfrage braucht. Nimm weg, was nicht nötig ist, oder hak mehr an. Dann klick unten auf den Knopf zum Anlegen.
 - **Fehlende ergänzen:** Klick unter den Schritten auf „Mit Vorlage vergleichen“. Du siehst, welche Schritte fehlen, und ergänzt sie mit einem Klick. Doppelt wird nichts angelegt.
 - **Eigener Schritt:** Unter den Schritten auf „Schritt hinzufügen“ → Namen eintippen → „Schritt anlegen“. Der Kunde sieht diesen Knopf nicht.
 - **Schritt ändern:** Schritt anklicken → bei „Beschreibung“ auf „Bearbeiten“ → Name oder Text ändern → „Speichern“. Mit „Abbrechen“ gehst du zurück, ohne zu speichern.
 - **Schritt verschieben:** beim Schritt auf „Mehr“ → „Nach oben“ oder „Nach unten“.
 - **Vorlagen ändern:** „Einstellungen“ → „Vorlagen für Schritte“ → bei der Vorlage „Ändern“. Projekte, die es schon gibt, bleiben, wie sie sind. Mit „Auf Standard zurücksetzen“ gilt wieder die ursprüngliche.
-- **Schritt löschen:** Schritt anklicken → „Einstellungen“ → ganz unten „Schritt löschen“.
+- **Schritt löschen:** Schritt anklicken → „Einstellungen“ → ganz unten „Schritt löschen“. Gefragt wird gleich an dieser Stelle, mit „Ja, löschen“ ist er weg.
+- **Anfrage löschen** (nur Admins): auf der Startseite auf den Papierkorb der Karte. Dort steht zuerst, was mit gelöscht wird, zum Beispiel „12 Schritte, 3 Unterhaltungen, 8 Dateien“. Die Dateien sind in der Nacht darauf ganz weg. Im Änderungsprotokoll steht, wer gelöscht hat, aber nichts über den Kunden.
 
 ## 4. Leute ins Projekt holen
 
@@ -54,6 +55,7 @@ Im Projekt beim Reiter „Schritte“ stehen alle Schritte untereinander. Ein Ha
 - „Lesen“ heißt: nur schauen. „Schreiben“ heißt: mitarbeiten. „Rechte zuteilen“ heißt: selbst Leute einladen und Rechte ändern. Das gibst du nur, wem du ganz vertraust.
 - Was jemand darf, steht bei jeder Person dabei, zum Beispiel „kann lesen und schreiben“. Zum Ändern: oben „Bearbeiten“ → bei der Person „Rechte im Detail“ → anhaken → unten „Speichern“.
 - Wer noch kein Konto hat, bekommt einen Link und legt kostenlos eines an. Bis dahin steht dort „Eingeladen, noch nicht angemeldet“. Mit „Einladung erneut senden“ geht die E-Mail noch einmal hinaus.
+- Steht beim Speichern, dass sich die Personen inzwischen geändert haben? Dann war jemand schneller. Lade die Seite neu und ändere es noch einmal. So geht nichts von der anderen Person verloren.
 - Bittet jemand selbst um Zugang, steht das bei „Alle Anfragen“ oben unter „Anträge auf Zugriff“. Dort klickst du auf „Bestätigen“ oder „Ablehnen“.
 
 ## 5. Schritte freigeben
@@ -69,7 +71,7 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 ## 6. Schreiben und Dateien ablegen
 
 - **Nachricht zur Anfrage:** Im Projekt auf „Nachrichten“ → Unterhaltung anklicken → unten schreiben → „Senden“. Neue Nachrichten erscheinen von selbst. Am Handy kommst du mit „Alle Unterhaltungen“ zurück zur Liste.
-- **Neues Thema:** „Neue Unterhaltung“ → Name eintippen → wählen, wer es sehen darf: „Nur ich und das Büro“ oder „Alle bei dieser Anfrage“. „Alle“ heißt auch Kunde und Subfirmen. Bei „Neuer Ordner“ ist es genauso.
+- **Neues Thema:** „Neue Unterhaltung“ → Name eintippen → wählen, wer es sehen darf: „Nur ich und das Büro“ oder „Alle bei dieser Anfrage“. „Alle“ heißt auch Kunde und Subfirmen. Danach ist die Unterhaltung gleich offen. Bei „Neuer Ordner“ ist es genauso.
 - **Mehrere Zeilen:** Am Computer macht Umschalt und Enter eine neue Zeile, Enter allein sendet. Am Handy sendet nur der Knopf. Was du nicht fertig geschrieben hast, steht beim Zurückkommen noch da.
 - **Nachricht zurücknehmen:** neben deiner Nachricht auf den Papierkorb → „Löschen“. Die anderen sehen dann „Nachricht gelöscht“. Die E-Mail ist da schon verschickt. Angehängte Dateien kann niemand mehr öffnen, in der Nacht darauf sind sie ganz gelöscht. Dafür muss „Nachrichten löschen“ eingeschaltet sein (Punkt 9).
 - **Nachricht zu einem Schritt:** Schritt anklicken → „Nachrichten“ → schreiben → „Senden“. Alle anderen Teilnehmer mit Konto bekommen eine E-Mail. Schreibt ein Kunde oder eine Subfirma und niemand aus dem Büro nimmt am Schritt teil, bekommen die Admins die E-Mail.
@@ -252,6 +254,7 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 - Hier stehen alle freigegebenen Rechnungen: überfällig, offen, bezahlt. „Zahlung eintragen“ geht auch für einen Teil.
 - **„Kontoauszug einlesen“:** Lade im Online-Banking die Umsätze als CSV oder Excel herunter und wähle die Datei. Das Dashboard schlägt vor, welcher Eingang zu welcher Rechnung gehört. Eingetragen wird nur, was du ankreuzt. Dieselbe Datei zweimal ist kein Problem.
 - Ist eine Rechnung überfällig, schlägt das Dashboard eine Zahlungserinnerung vor, später zwei Mahnungen. Sie gehen erst nach deinem Klick hinaus. Fristen und Mahnspesen: „Einstellungen“ → „Zahlungen“. Die Texte stehen unter „Texte“.
+- Arbeitest du für andere Firmen, steht darunter „Für andere Firmen“: deine Rechnungen an sie und ob sie bezahlt sind. Das trägt die andere Firma ein, hier kannst du nur nachsehen. In der Auswertung haben diese Rechnungen eigene Zeilen.
 - Auf neuen Rechnungen steht ein QR-Code. Der Kunde scannt ihn mit der App seiner Bank, dann ist die Überweisung schon ausgefüllt.
 
 **Auswertung** (Menü → „Verwaltung“)

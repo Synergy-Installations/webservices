@@ -256,7 +256,7 @@ const RulesForm = ({
                 });
                 change({ durationRules: rules });
               }}
-              className={buttonClasses("quiet", "-ml-4 mt-1")}
+              className={buttonClasses("flush", "mt-1")}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Größe hinzufügen

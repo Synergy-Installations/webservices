@@ -150,7 +150,7 @@ export const StepSingle = ({ params, isEditing, saveRef }: StepSingleProps) => {
   const descriptionHTML = descriptionToHTML(step?.data.step.description);
   return descriptionHTML ? (
     <div
-      className="format max-w-none break-words"
+      className="format max-w-none break-words [&_ul]:!pl-6"
       dangerouslySetInnerHTML={{ __html: descriptionHTML }}
     />
   ) : (

@@ -25,6 +25,7 @@ import {
 import {
   addedMemberIds,
   idsOutsideProject,
+  membersChangedSince,
 } from "@com.synergy/frontend-backend-dashboard/participants";
 import {
   pickContentAccess,
@@ -311,6 +312,11 @@ export async function buildContentUpdate(
     const access = pickContentAccess(body);
     if (access.visibility) update.visibility = access.visibility;
     if (access.members) {
+      if (membersChangedSince(body, content.members)) {
+        return {
+          error: json({ success: false, error: MEMBERS_CHANGED }, 409),
+        };
+      }
       const members = await attachAccountIds(access.members);
       if (await addsOutsiders(gate, content.members, members)) {
         return { error: badRequest(NOT_IN_PROJECT) };
@@ -326,6 +332,10 @@ export async function buildContentUpdate(
   }
   return { update, files };
 }
+
+/** 409 text when somebody else changed the people of it meanwhile. */
+export const MEMBERS_CHANGED =
+  "Die Personen wurden inzwischen von jemand anderem geändert. Bitte brechen Sie ab und machen Sie Ihre Änderung noch einmal.";
 
 /** 403 text when title, text, status or order change without the right. */
 export const NO_EDIT_RIGHT =

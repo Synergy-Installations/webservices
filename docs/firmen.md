@@ -149,6 +149,7 @@ Die Auftraggeberin bietet einer Firma in einem Projekt einen Auftrag an. Gespeic
 ## Abrechnung mit Subfirmen (`settlements`)
 
 - **Bei der Subfirma:** Unter „Aufträge“ → „Abrechnung“ entsteht aus eigenen Stunden, geprüften Zusatzleistungen und dem vereinbarten Betrag ein Entwurf (`B/portal/settlement.ts`). Es ist eine gewöhnliche Rechnung ihrer Firma (`Invoice` mit `isForJob`, `submitId` ist der Auftrag), mit eigenem Nummernkreis, Reverse Charge als Auswahl und Storno. Abrechnen geht auch nach dem Ende des Auftrags.
+- **Was davon offen ist**, liest `B/portal/jobMoneyStore.ts` für „Zahlungen“ und „Auswertung“: die Rechnungen aus der eigenen Firma, dazu nur den Stand aus der Eingangsrechnung der anderen (`arrivedOfAll`), festgehalten an der eigenen Kennung. Unter einer eigenen Domain bleibt der Abschnitt leer, wie „Aufträge“ auch.
 - **Bei der Auftraggeberin:** Mit dem Senden entsteht eine Kopie (`IncomingInvoice`), die sich nie mehr ändert. Seite „Eingangsrechnungen“: prüfen, rückfragen, freigeben, als bezahlt eintragen. Sehen darf sie, wer Preise sieht; freigeben, wer freigeben darf. Überwiesen wird nichts.
 - Ein Projekt mit einer Eingangsrechnung lässt sich nicht löschen.
 

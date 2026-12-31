@@ -70,4 +70,4 @@ async function handlePost(req: NextRequest) {
   return json({ success: true, data: { to: person.emailAddress } });
 }
 
-export const POST = companyRoute(handlePost);
+export const POST = companyRoute(handlePost, { costs: "mail" });

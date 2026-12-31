@@ -110,6 +110,8 @@ export function compareSections(
     return {
       ...section,
       rows: [...section.rows, ...gone].map((row) => {
+        // As of today as well.
+        if (section.key === "jobs" && row.key === "open") return row;
         const other = rows.find(({ key }) => key === row.key);
         const amount = other ? other.amount : nothing(row);
         return {

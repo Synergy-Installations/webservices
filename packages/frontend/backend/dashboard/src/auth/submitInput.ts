@@ -295,6 +295,8 @@ const SUBMIT_FIXED_FIELDS = [
   "status",
   // Not a field: asks for a mail to the customer (PUT …/submits/[id]).
   "notifyCustomer",
+  // Neither: what the members were when somebody began to change them.
+  "previousMembers",
   // Has a route of its own that keeps who entered it (submits/[id]/manual).
   "manual",
 ];

@@ -68,9 +68,8 @@ export const ReleasePreview = ({
     <div className="flex max-w-3xl flex-col gap-4">
       <div>
         <ActionButton
-          variant="quiet"
+          variant="flush"
           icon={ArrowLeft}
-          className="-ml-3"
           disabled={isLoading}
           onClick={onBack}
         >

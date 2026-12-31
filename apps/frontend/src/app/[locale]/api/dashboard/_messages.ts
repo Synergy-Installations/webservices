@@ -72,12 +72,7 @@ export async function openPlaceForRead(
   ]);
   if (!submit || !content) return { error: notFound() };
   if (!(await userCanReadContent(userId, submit, content, "messages"))) {
-    return {
-      error: json(
-        { success: false, error: "Unauthorized or not enough rights" },
-        401
-      ),
-    };
+    return { error: forbidden() };
   }
   return { submit, userId };
 }

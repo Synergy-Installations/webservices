@@ -27,6 +27,7 @@ import {
 } from "./lib/address/companyPages";
 import { answerForm, formRequest } from "./lib/address/formPages";
 import { findAddress, isAddressLookUp } from "./lib/address/findAddress";
+import { contentPolicy, setContentPolicy } from "./lib/contentPolicy";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -163,19 +164,43 @@ const returnOrigin = async (
   return {};
 };
 
+/** Each of these may be missing; Next needs their full names in the code. */
+const policyFor = (req: NextRequest): string =>
+  contentPolicy({
+    host: req.headers.get("host") ?? req.nextUrl.host,
+    clerkKey: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+    origins: {
+      upload: process.env.BUNNY_UPLOAD_ENDPOINT,
+      files: [
+        process.env.BUNNY_PULL_HOSTNAME,
+        process.env.BUNNY_PRIVATE_HOSTNAME,
+      ],
+      consent: process.env.NEXT_PUBLIC_C15T_URL,
+    },
+    isDevelopment: process.env.NODE_ENV === "development",
+    isPreview: process.env.VERCEL_ENV === "preview",
+  });
+
 /**
  * No page may be shown inside another website, neither the sign-in nor the
  * dashboard. Only the slim version of a questionnaire says where it may.
+ * What a page may load itself is in lib/contentPolicy.ts.
  */
 export default async function middleware(
   req: NextRequest,
   event: NextFetchEvent
 ) {
   const response = await answer(req, event);
-  if (response && !response.headers.has("Content-Security-Policy")) {
-    response.headers.set("Content-Security-Policy", NO_FRAMES);
-    response.headers.set("X-Frame-Options", "SAMEORIGIN");
-  }
+  if (!response) return response;
+  const { headers } = response;
+  const frames = headers.get("Content-Security-Policy");
+  if (!frames) headers.set("X-Frame-Options", "SAMEORIGIN");
+  setContentPolicy(
+    headers,
+    frames ?? NO_FRAMES,
+    isApiPath(req.nextUrl.pathname) ? null : policyFor(req),
+    process.env.CSP_ENFORCE === "true"
+  );
   return response;
 }
 

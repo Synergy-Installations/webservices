@@ -1,4 +1,5 @@
 import mongoose, { Model, Schema } from "mongoose";
+import { measureQueries } from "../../operations/slowQueries";
 import { companyPlugin, noteOwnership } from "./companyPlugin";
 
 /**
@@ -10,6 +11,7 @@ import { companyPlugin, noteOwnership } from "./companyPlugin";
 export type BelongsTo = "company" | "everyone";
 
 const withPlugin = new WeakSet<Schema>();
+const isMeasured = new WeakSet<Schema>();
 
 /**
  * Register a Mongoose model in a hot-reload-safe way.
@@ -34,6 +36,10 @@ export function defineModel<T>(
 ): Model<any> {
   if (process.env.NODE_ENV !== "production" && mongoose.models[name]) {
     mongoose.deleteModel(name);
+  }
+  if (!isMeasured.has(schema as Schema)) {
+    isMeasured.add(schema as Schema);
+    measureQueries(schema as Schema);
   }
   if (belongsTo === "company" && !withPlugin.has(schema as Schema)) {
     withPlugin.add(schema as Schema);

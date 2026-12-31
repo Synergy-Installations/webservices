@@ -31,6 +31,29 @@ import Notice from "@com.synergy/frontend-backend-dashboard/models/notice";
 import Payment from "@com.synergy/frontend-backend-dashboard/models/payment";
 import InvoiceLetter from "@com.synergy/frontend-backend-dashboard/models/invoiceLetter";
 import Task from "@com.synergy/frontend-backend-dashboard/models/task";
+import Asset from "@com.synergy/frontend-backend-dashboard/asset";
+import AuditLog from "@com.synergy/frontend-backend-dashboard/auditLog";
+import Chat from "@com.synergy/frontend-backend-dashboard/chat";
+import CheckNote from "@com.synergy/frontend-backend-dashboard/models/checkNote";
+import CompanyMember from "@com.synergy/frontend-backend-dashboard/models/companyMember";
+import Failure from "@com.synergy/frontend-backend-dashboard/models/failure";
+import FileAccess from "@com.synergy/frontend-backend-dashboard/models/fileAccess";
+import GuestAssignment from "@com.synergy/frontend-backend-dashboard/models/guestAssignment";
+import IncomingInvoice from "@com.synergy/frontend-backend-dashboard/models/incomingInvoice";
+import Invoice from "@com.synergy/frontend-backend-dashboard/models/invoice";
+import Message from "@com.synergy/frontend-backend-dashboard/message";
+import MessageRead from "@com.synergy/frontend-backend-dashboard/models/messageRead";
+import Offer from "@com.synergy/frontend-backend-dashboard/models/offer";
+import OperationNote from "@com.synergy/frontend-backend-dashboard/models/operationNote";
+import PersonalSetup from "@com.synergy/frontend-backend-dashboard/models/personalSetup";
+import Qualification from "@com.synergy/frontend-backend-dashboard/models/qualification";
+import SettingsVersion from "@com.synergy/frontend-backend-dashboard/models/settingsVersion";
+import Step from "@com.synergy/frontend-backend-dashboard/step";
+import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import SupportAccess from "@com.synergy/frontend-backend-dashboard/models/supportAccess";
+import Vault from "@com.synergy/frontend-backend-dashboard/vault";
+import WorkDocument from "@com.synergy/frontend-backend-dashboard/models/workDocument";
+import WorkTime from "@com.synergy/frontend-backend-dashboard/models/workTime";
 import StepReminder from "@com.synergy/frontend-backend-dashboard/models/stepReminder";
 import MontageSettings from "@com.synergy/frontend-backend-dashboard/settings";
 import { seedMontageSettings } from "@com.synergy/frontend-backend-dashboard/montageConfig";
@@ -74,6 +97,37 @@ async function main() {
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);
+  }
+
+  // Only adds what is missing: these are older, and somebody may have made an
+  // index of their own there.
+  for (const model of [
+    Submit,
+    Step,
+    Chat,
+    Message,
+    MessageRead,
+    Vault,
+    Asset,
+    AuditLog,
+    FileAccess,
+    Offer,
+    Invoice,
+    IncomingInvoice,
+    WorkTime,
+    WorkDocument,
+    CheckNote,
+    GuestAssignment,
+    Qualification,
+    CompanyMember,
+    PersonalSetup,
+    SettingsVersion,
+    SupportAccess,
+    Failure,
+    OperationNote,
+  ]) {
+    await model.createIndexes();
+    console.log(`  ${model.modelName}: has its indexes`);
   }
 
   console.log("Seeding default Regelwerk settings…");

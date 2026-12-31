@@ -71,7 +71,7 @@ export const SingleSubmitTabs = ({
   return (
     <div className="shrink-0 border-b border-gray-200 bg-white">
       {/* Same width and left edge as the header and the content. */}
-      <div className="w-full max-w-6xl md:flex md:items-center md:justify-between md:gap-4 md:pr-6">
+      <div className="mx-auto w-full max-w-6xl md:flex md:items-center md:justify-between md:gap-4 md:pr-6">
         <nav aria-label="Bereiche der Anfrage" className="min-w-0">
           <ul
             ref={listRef}

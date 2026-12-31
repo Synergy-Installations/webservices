@@ -92,7 +92,9 @@ Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entsch
 
 - Der Speicher-Schlüssel ist nur im Hintergrundjob, nie im Dashboard. Soll eine Datei weg, dann `await askForRemoval([filePath])` (`B/storage/fileRemoval.ts`), bevor der letzte Eintrag dazu verschwindet.
 - Jede Nacht löscht der Job `remove-files` (`B/trigger/removeFiles.ts`), was nirgends mehr vorkommt. Er braucht `MONGODB_URI`, `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_REGION` und `BUNNY_STORAGE_ACCESS_KEY`. Fehlen sie, warten die Dateien.
-- Merkt sich etwas Neues den Pfad einer Datei, gehört es in die Liste `HOLDERS` derselben Datei. Sonst geht die Datei mit einer Nachricht verloren, an der sie auch hing.
+- Wer eine Anfrage löscht, braucht nichts dazuzutun: `B/storage/submitDeletion.ts` merkt ihren ganzen Ordner vor, auch was hochgeladen und nie gespeichert wurde. In der Nacht darauf sieht der Job nach, ob die Anfrage wirklich weg ist, und lässt stehen, was woanders noch verwendet wird. Er fasst nur Ordner von Anfragen der eigenen Firma an, nie die Uploads der Fragebögen oder die Bilder der Website.
+- Merkt sich etwas Neues den Pfad einer Datei, gehört es in die Liste `HOLDERS` derselben Datei. Sonst geht die Datei mit einer Nachricht verloren, an der sie auch hing. `fileHolders.test.ts` findet Felder, die fehlen: entweder in `HOLDERS` eintragen oder dort mit dem Grund, warum keine Datei drinsteht.
+- `pnpm db:count-leftovers` zählt je Firma, was früher gelöschte Anfragen zurückgelassen haben. Es ändert nichts.
 
 ## Suche
 
@@ -120,6 +122,8 @@ if (full) return full;
 | `questionnaires` | beim Anlegen, Kopieren und Zurückholen eines Fragebogens (`docs/frageboegen.md`)                        |
 
 Wer nur zu einem Projekt eingeladen wird, ist Gast und zählt nicht. Was Kunden von außen schicken (Fragebögen der Website samt Dateien), wird nie abgelehnt, sonst ginge es der Firma verloren. `companyLimits()` sagt auch, ob eine eigene Domain (`ownDomain`) und Single Sign-on (`singleSignOn`) dabei sind und welche Funktionen das Paket erlaubt (`features`, `null` heißt alle).
+
+Etwas anderes sind die Grenzen gegen Missbrauch: Routen, die lange rechnen oder Geld kosten, sagen das im Wrapper mit `costs` (`docs/betrieb.md`).
 
 Alles Weitere zu Paketen, Zahlungen und Stripe steht in `docs/abos.md`. Eine Seite mit Preisen fragt `useIsApp()` (`U/billing/inApp.ts`): In den Apps steht nichts vom Kaufen.
 

@@ -6,7 +6,8 @@ import { History } from "lucide-react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { companyHeaders } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
-import { linkClasses } from "../shared/page/classes";
+import { usePageTitle } from "../shared/page/usePageTitle";
+import { buttonClasses, linkClasses } from "../shared/page/classes";
 import {
   auditEntryHref,
   AuditEntryView,
@@ -36,6 +37,7 @@ interface AuditPage {
  * Read-only. `?submitId=<id>` opens it filtered to one Anfrage.
  */
 export const AuditLogList = () => {
+  usePageTitle("Änderungsprotokoll");
   const { isAdmin, isLoading: accessLoading } = useAccess();
   const { isOn } = useFeatures();
   const [entityType, setEntityType] = useState("");
@@ -101,7 +103,7 @@ export const AuditLogList = () => {
   if (accessLoading) {
     return (
       <Page>
-        <p className="text-sm text-gray-400">Wird geladen…</p>
+        <p className="text-sm text-gray-600">Wird geladen…</p>
       </Page>
     );
   }
@@ -195,10 +197,7 @@ export const AuditLogList = () => {
                   {href && (
                     <>
                       {" · "}
-                      <Link
-                        href={href}
-                        className="text-blue-600 hover:underline"
-                      >
+                      <Link href={href} className={linkClasses}>
                         Anfrage öffnen
                       </Link>
                     </>
@@ -209,7 +208,7 @@ export const AuditLogList = () => {
                   {personName(entry.actor?.dbUserId, refs)}
                 </p>
               </div>
-              <table className="mt-2 w-full text-left text-sm">
+              <table className="mt-2 w-full text-left text-sm [&_td]:[overflow-wrap:anywhere]">
                 <thead className="text-xs text-gray-500">
                   <tr>
                     <th className="py-1 pe-3 font-normal">Was</th>
@@ -240,12 +239,12 @@ export const AuditLogList = () => {
         })}
       </ul>
 
-      {loading && <p className="text-sm text-gray-400">Wird geladen…</p>}
+      {loading && <p className="text-sm text-gray-600">Wird geladen…</p>}
       {!loading && nextCursor && (
         <button
           type="button"
           onClick={() => load(nextCursor)}
-          className="self-center rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50"
+          className={buttonClasses("secondary", "self-center")}
         >
           Ältere Einträge laden
         </button>

@@ -35,4 +35,4 @@ async function handleGet(
   }
 }
 
-export const GET = companyRoute(handleGet);
+export const GET = companyRoute(handleGet, { costs: "pdf" });

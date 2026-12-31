@@ -107,6 +107,8 @@ const ENTERS = [
   `${SRC}/trigger/extract.ts`,
   "scripts/assign-default-submit-members.ts",
   "scripts/ensure-montage-indexes.ts",
+  // Only the invented company of the load test, in dashboard-dev.
+  "scripts/load-test.ts",
   "scripts/montage-concurrency-check.ts",
   "scripts/update-montage-rules.ts",
 ];
@@ -155,10 +157,12 @@ describe("past the filter", () => {
   // The plugin only sees what goes through a model.
   const FORBIDDEN =
     /\.collection\b(?!\.collectionName)|\bestimatedDocumentCount\b|\.watch\(|\bconnection\s*\.\s*(?:db|collection|getClient)\b|\bmongoose\.model\s*(?:<[^>]*>)?\(|\.useDb\(/g;
-  /** Makes the models, and writes the company to old documents. */
+  /** Makes the models, writes the company to old documents, and the ping. */
   const ALLOWED = [
     `${SRC}/db/utils/companyPlugin.ts`,
     `${SRC}/db/utils/defineModel.ts`,
+    // Only whether it answers, for „health“.
+    `${SRC}/db/utils/mongodb.ts`,
     "scripts/assign-company.ts",
   ];
 

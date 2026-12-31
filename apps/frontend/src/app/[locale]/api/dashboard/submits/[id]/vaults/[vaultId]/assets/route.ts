@@ -67,7 +67,7 @@ async function handleGet(
     if (!(await userCanReadContent(userId, dbSubmit, vault, "assets"))) {
       return NextResponse.json(
         { success: false, error: "Unauthorized or not enough rights" },
-        { status: 401 }
+        { status: 403 }
       );
     }
 

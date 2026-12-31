@@ -1,8 +1,9 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useId } from "react";
 import { buttonClasses } from "../shared/page/classes";
+import { onEscape, useQuestionFocus } from "../shared/page/useQuestionFocus";
 
 /**
  * A question in the page before something that cannot be undone or leaves
@@ -26,23 +27,23 @@ export const ConfirmRow = ({
   /** Between the question and the buttons. */
   children?: React.ReactNode;
 }) => {
-  const confirm = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    confirm.current?.focus();
-  }, []);
+  const element = useQuestionFocus<HTMLDivElement>();
+  const id = useId();
   return (
     <div
+      ref={element}
       role="group"
-      className="rounded-lg bg-gray-50 p-3 sm:p-4"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && !isBusy) onNo();
-      }}
+      tabIndex={-1}
+      aria-labelledby={id}
+      className="rounded-lg bg-gray-50 p-3 focus:outline-none sm:p-4"
+      onKeyDown={onEscape(() => isBusy || onNo())}
     >
-      <div className="text-gray-900">{question}</div>
+      <div id={id} className="text-gray-900">
+        {question}
+      </div>
       {children}
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <button
-          ref={confirm}
           type="button"
           disabled={isBusy}
           onClick={onYes}

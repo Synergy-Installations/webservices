@@ -102,7 +102,7 @@ export const PageSettings = ({
         </ol>
         {jumps.length < FORM_LIMITS.jumps && (
           <ActionButton
-            variant="quiet"
+            variant="flush"
             icon={Plus}
             className="mt-2"
             onClick={() =>

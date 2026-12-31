@@ -269,8 +269,8 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
           {rest.length > 0 && answer.open.length > 0 && (
             <>
               <ActionButton
-                variant="quiet"
-                className="-ml-3 mt-2"
+                variant="flush"
+                className="mt-2"
                 onClick={() => setWithRest(!withRest)}
               >
                 {withRest

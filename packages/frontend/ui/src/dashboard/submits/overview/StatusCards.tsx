@@ -66,7 +66,7 @@ const StatusTile = ({
     onClick={onClick}
     className={`flex min-h-[5.5rem] flex-col justify-between rounded-xl border p-3 text-left shadow-sm transition focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30 ${
       selected
-        ? "border-synergy-light-blue bg-synergy-light-blue text-white"
+        ? "border-cyan-700 bg-cyan-700 text-white"
         : "border-synergy-light-grey bg-white text-gray-900 hover:border-synergy-light-blue/50 hover:shadow-md"
     }`}
   >

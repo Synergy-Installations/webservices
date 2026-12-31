@@ -70,7 +70,7 @@ export const StepsListSidecar = ({
     <div className="flex h-full flex-col bg-gray-50">
       <SubmitSingle params={{ id: params.id }} />
       <SingleSubmitTabs params={{ id: params.id }} />
-      <main className="flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 py-3 sm:px-6">
+      <main className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 py-3 sm:px-6">
         {body}
       </main>
     </div>

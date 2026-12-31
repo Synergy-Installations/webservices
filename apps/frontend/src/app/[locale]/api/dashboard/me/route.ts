@@ -63,10 +63,14 @@ async function handleGet(req: NextRequest) {
       ...((await needsPlan(ctx)) ? { needsPlan: true } : {}),
       ...((await hasToAccept(ctx)) ? { hasToAccept: true } : {}),
       companies: await Promise.all(
-        companies.map(async (company) => ({
-          ...company,
-          logo: (await findCompanyDetails(company.id))?.look.logo ?? "",
-        }))
+        companies.map(async (company) => {
+          const details = await findCompanyDetails(company.id);
+          return {
+            ...company,
+            logo: details?.look.logo ?? "",
+            ...(details?.slug ? { slug: details.slug } : {}),
+          };
+        })
       ),
       guestOf: projectsAt.filter(
         ({ id }) => !companies.some((company) => company.id === id)

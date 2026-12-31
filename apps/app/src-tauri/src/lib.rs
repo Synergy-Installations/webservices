@@ -1,4 +1,4 @@
-//! Synergie Montagen: the dashboard as an app.
+//! Synergie: the dashboard as an app.
 
 mod address;
 mod badge;
@@ -91,7 +91,7 @@ pub fn run() {
             Ok(())
         })
         .build(context)
-        .expect("Synergie Montagen konnte nicht starten")
+        .expect("Synergie konnte nicht starten")
         .run(|_app, _event| {
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Reopen { .. } = _event {

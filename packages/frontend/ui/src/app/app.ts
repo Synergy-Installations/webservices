@@ -1,5 +1,5 @@
 /**
- * The dashboard inside the app „Synergie Montagen“ (apps/app). In a normal
+ * The dashboard inside the app „Synergie“ (apps/app). In a normal
  * browser `appInfo` is empty and nothing in this folder does anything.
  */
 import { addPluginListener, invoke } from "@tauri-apps/api/core";

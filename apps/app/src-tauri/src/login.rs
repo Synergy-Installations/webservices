@@ -2,7 +2,7 @@
 //! over the app, on a computer in the normal browser.
 //!
 //! The app makes a secret and opens the browser with only its hash. The
-//! browser sends a one-time code back through `cc.synergie.montagen://`. The
+//! browser sends a one-time code back through `cc.synergie.app://`. The
 //! page then trades code and secret for a session; either one alone is
 //! worth nothing.
 
@@ -21,7 +21,7 @@ use url::Url;
 
 use crate::{address, error::Result, window};
 
-const SCHEME: &str = "cc.synergie.montagen";
+const SCHEME: &str = "cc.synergie.app";
 const HOST: &str = "anmeldung";
 /// How long a person may take in the browser.
 const VALID_FOR: Duration = Duration::from_secs(10 * 60);
@@ -192,18 +192,18 @@ mod tests {
     fn reads_the_code_of_our_own_link_only() {
         let good = "abcdefghijklmnopqrstuvwxyz-_0123";
         assert_eq!(
-            code(&format!("cc.synergie.montagen://anmeldung?code={good}")),
+            code(&format!("cc.synergie.app://anmeldung?code={good}")),
             Some(good.into())
         );
         assert_eq!(code(&format!("https://anmeldung?code={good}")), None);
         assert_eq!(
-            code(&format!("cc.synergie.montagen://andere?code={good}")),
+            code(&format!("cc.synergie.app://andere?code={good}")),
             None
         );
-        assert_eq!(code("cc.synergie.montagen://anmeldung"), None);
-        assert_eq!(code("cc.synergie.montagen://anmeldung?code=kurz"), None);
+        assert_eq!(code("cc.synergie.app://anmeldung"), None);
+        assert_eq!(code("cc.synergie.app://anmeldung?code=kurz"), None);
         assert_eq!(
-            code("cc.synergie.montagen://anmeldung?code=%3Cscript%3Eabcdefghijklmnop"),
+            code("cc.synergie.app://anmeldung?code=%3Cscript%3Eabcdefghijklmnop"),
             None
         );
     }

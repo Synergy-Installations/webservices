@@ -13,7 +13,7 @@ import {
 import type { PushNotice } from "./notice";
 
 /** Identifier of the app, see apps/app/src-tauri/tauri.conf.json. */
-const APP_ID = "cc.synergie.montagen";
+const APP_ID = "cc.synergie.app";
 const HOSTS = {
   store: "https://api.push.apple.com",
   /** Apps installed from Xcode. */

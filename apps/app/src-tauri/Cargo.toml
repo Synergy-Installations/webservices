@@ -4,7 +4,7 @@ members = ["plugins/device"]
 [package]
 name = "synergie-app"
 version = "0.1.0"
-description = "Synergie Montagen"
+description = "Synergie"
 edition = "2021"
 rust-version = "1.94"
 publish = false

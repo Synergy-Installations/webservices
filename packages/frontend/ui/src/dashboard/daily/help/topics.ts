@@ -963,7 +963,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     title: "Ihr Abo",
     short: "Paket wählen, zahlen und kündigen.",
     group: "company",
-    allowed: isAdminOfCompany,
+    allowed: (viewer) => isAdminOfCompany(viewer) && !viewer.isInApp,
     feature: "subscriptions",
     pages: ["/dashboard/einstellungen/abo"],
     words: "Paket Preis zahlen kündigen Rechnung Gutschein",

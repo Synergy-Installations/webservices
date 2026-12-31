@@ -129,7 +129,7 @@ export const CompanyStateNotice = () => {
   // The apps may not lead to anything one can buy.
   const mayPay =
     !me.awaitsRelease && me.isAdmin && !!me.features?.subscriptions && !isApp;
-  const needsPlan = state === "readOnly" && !!me.needsPlan;
+  const needsPlan = state === "readOnly" && !!me.needsPlan && !isApp;
   return (
     <p
       role="status"

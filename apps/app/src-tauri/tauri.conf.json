@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Synergie Montagen",
+  "productName": "Synergie",
   "version": "0.1.0",
-  "identifier": "cc.synergie.montagen",
+  "identifier": "cc.synergie.app",
   "build": {
     "frontendDist": "../start"
   },
@@ -42,17 +42,22 @@
     "deep-link": {
       "mobile": [
         {
-          "scheme": ["cc.synergie.montagen"],
+          "scheme": ["cc.synergie.app"],
           "appLink": false
         },
         {
           "scheme": ["https"],
           "host": "www.synergie.cc",
           "pathPrefix": ["/at-AT/dashboard", "/en/dashboard"]
+        },
+        {
+          "scheme": ["https"],
+          "host": "*.synergie.cc",
+          "pathPrefix": ["/at-AT/dashboard", "/en/dashboard"]
         }
       ],
       "desktop": {
-        "schemes": ["cc.synergie.montagen"]
+        "schemes": ["cc.synergie.app"]
       }
     }
   }

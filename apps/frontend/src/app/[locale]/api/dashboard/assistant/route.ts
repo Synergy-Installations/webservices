@@ -70,7 +70,12 @@ async function handlePost(
   const asked = question as Record<string, unknown> | null;
   const text = readText(asked?.text);
   const { submitId } = gate.place;
-  const context = toolContext(gate, { req, locale: params.locale, text });
+  const context = toolContext(gate, {
+    req,
+    locale: params.locale,
+    text,
+    isApp,
+  });
   return eventStream(async (emit) => {
     const [names, added, background] = await Promise.all([
       asked ? namesFor(gate) : "",

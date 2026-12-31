@@ -26,18 +26,18 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     #[cfg(target_os = "macos")]
     menu.append(&Submenu::with_items(
         app,
-        "Synergie Montagen",
+        "Synergie",
         true,
         &[
-            &PredefinedMenuItem::about(app, Some("Über Synergie Montagen"), None)?,
+            &PredefinedMenuItem::about(app, Some("Über Synergie"), None)?,
             &line()?,
             &PredefinedMenuItem::services(app, Some("Dienste"))?,
             &line()?,
-            &PredefinedMenuItem::hide(app, Some("Synergie Montagen ausblenden"))?,
+            &PredefinedMenuItem::hide(app, Some("Synergie ausblenden"))?,
             &PredefinedMenuItem::hide_others(app, Some("Andere ausblenden"))?,
             &PredefinedMenuItem::show_all(app, Some("Alle einblenden"))?,
             &line()?,
-            &PredefinedMenuItem::quit(app, Some("Synergie Montagen beenden"))?,
+            &PredefinedMenuItem::quit(app, Some("Synergie beenden"))?,
         ],
     )?)?;
 

@@ -100,9 +100,10 @@ describe("notifications about an appointment", () => {
     });
     expect(sent.flatMap(({ ids: to }) => to)).toHaveLength(3);
     expect(sent.map(({ link }) => link).sort()).toEqual([
-      "/at-AT/dashboard/montagekalender",
-      `/at-AT/dashboard/submits/${SUBMIT}/montagekalender`,
-      `/at-AT/dashboard/submits/${SUBMIT}/montagekalender`,
+      // A tap opens the company it is about.
+      "/at-AT/dashboard/montagekalender?firma=synergie",
+      `/at-AT/dashboard/submits/${SUBMIT}/montagekalender?firma=synergie`,
+      `/at-AT/dashboard/submits/${SUBMIT}/montagekalender?firma=synergie`,
     ]);
   });
 

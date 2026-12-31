@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { ADMIN_RIGHTS } from "@com.synergy/frontend-backend-dashboard/access";
 import { companyLimits } from "@com.synergy/frontend-backend-dashboard/billing/limits";
+import { PLAN_HINT } from "@com.synergy/frontend-backend-dashboard/billing/planHint";
 import { OutsideError } from "@com.synergy/frontend-backend-dashboard/companies/outside";
 import { companyIdentity } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import {
@@ -105,8 +106,7 @@ async function handlePost(req: NextRequest) {
   try {
     if (!(await companyLimits()).singleSignOn && body.action !== "pause") {
       return refuse({
-        domain:
-          "Das ist in Ihrem Paket nicht enthalten. Ändern können Sie es unter „Einstellungen“ → „Abo“.",
+        domain: `Das ist in Ihrem Paket nicht enthalten. ${PLAN_HINT}`,
       });
     }
     const { signIn } = await loadSignIn();

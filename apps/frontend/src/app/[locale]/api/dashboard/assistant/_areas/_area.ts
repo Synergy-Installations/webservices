@@ -40,7 +40,7 @@ export interface Reading {
   route: Handler;
   at: (input: ReadingInput, context: ToolContext) => Call;
   /** Only this of the answer, before it is made readable. */
-  pick?: (data: any, input: ReadingInput) => unknown;
+  pick?: (data: any, input: ReadingInput, context: ToolContext) => unknown;
   /**
    * As it is stored, because Claude sends it back changed: `pick` leaves out
    * what is not for Claude. Numbers and addresses in texts are taken out
@@ -104,7 +104,7 @@ export function readingTool({
       const wanted = asked as ReadingInput;
       const { route, at, pick, isRaw } = readings[wanted.was];
       const answer = await readRoute(context, route, at(wanted, context));
-      const data = pick ? pick(answer, wanted) : answer;
+      const data = pick ? pick(answer, wanted, context) : answer;
       const shown = isRaw ? data : readable(data);
       return { data: isEmpty(shown) ? NOTHING : shown };
     },

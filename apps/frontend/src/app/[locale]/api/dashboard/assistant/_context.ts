@@ -19,6 +19,8 @@ export interface ToolContext {
   submitId: string | null;
   /** The question as typed, with phone numbers and e-mail addresses. */
   question: string;
+  /** Asked in one of the apps: nothing about plans and buying. */
+  isApp: boolean;
   /** What was read for this answer already, by address. */
   seen: Map<string, Promise<unknown>>;
   /** The content of a file this person may open (`loadFileFor`). */

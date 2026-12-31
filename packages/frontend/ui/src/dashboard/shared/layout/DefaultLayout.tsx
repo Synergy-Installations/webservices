@@ -24,6 +24,7 @@ import {
 } from "../../companies/CompanyNotice";
 import { CompanySwitcher } from "../../companies/CompanySwitcher";
 import { HeaderBrand, type HeaderCompany } from "../../companies/HeaderBrand";
+import { LinkedCompany } from "../../companies/LinkedCompany";
 import { SupportBanner } from "../../companies/SupportBanner";
 import { useCompanyLook } from "../../companies/useCompanyLook";
 import { useIsAtOperator } from "../../companies/useCompanyName";
@@ -381,6 +382,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
         </div>
       </AssistantProvider>
       <AppBridge />
+      <LinkedCompany />
       <CompanyStateNotice />
       {hasFailed && !isFetching && (
         <div

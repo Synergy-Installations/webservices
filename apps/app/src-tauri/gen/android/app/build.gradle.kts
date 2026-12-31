@@ -25,10 +25,10 @@ val tauriProperties = Properties().apply {
 android {
     compileSdk = 37
     buildToolsVersion = "36.0.0"
-    namespace = "cc.synergie.montagen"
+    namespace = "cc.synergie.app"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "cc.synergie.montagen"
+        applicationId = "cc.synergie.app"
         minSdk = 26
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()

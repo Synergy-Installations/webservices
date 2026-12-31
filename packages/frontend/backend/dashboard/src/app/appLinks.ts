@@ -4,7 +4,7 @@
  */
 
 /** Identifier of the app, see apps/app/src-tauri/tauri.conf.json. */
-const APP_ID = "cc.synergie.montagen";
+const APP_ID = "cc.synergie.app";
 /** The same paths as in tauri.conf.json. */
 const PATHS = ["/at-AT/dashboard", "/en/dashboard"];
 

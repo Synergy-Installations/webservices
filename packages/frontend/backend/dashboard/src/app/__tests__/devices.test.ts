@@ -61,6 +61,61 @@ describe("phones", () => {
   });
 });
 
+const native = (path: string) =>
+  readFileSync(
+    new URL(`../../../../../../../apps/app/src-tauri/${path}`, import.meta.url),
+    "utf8"
+  );
+
+/** Tauri copies some of it from tauri.conf.json, but only while building. */
+describe("the files of the apps", () => {
+  const app = JSON.parse(native("tauri.conf.json"));
+  const manifest = native("gen/android/app/src/main/AndroidManifest.xml");
+
+  it("agree about name and identifier", () => {
+    expect([app.productName, app.identifier]).toEqual([
+      "Synergie",
+      "cc.synergie.app",
+    ]);
+    expect(native("gen/android/app/build.gradle.kts")).toContain(
+      `applicationId = "${app.identifier}"`
+    );
+    expect(native("gen/apple/project.yml")).toContain(
+      `PRODUCT_BUNDLE_IDENTIFIER: ${app.identifier}\n`
+    );
+    const project = native("gen/apple/synergie-app.xcodeproj/project.pbxproj");
+    const identifiers = Array.from(
+      project.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = "?([^";]+)"?;/g),
+      ([, identifier]) => identifier
+    );
+    expect(new Set(identifiers)).toEqual(new Set([app.identifier]));
+    // The browser sends the sign-in back to it.
+    const scheme = `"${app.identifier}"`;
+    expect(app.plugins["deep-link"].desktop.schemes).toEqual([app.identifier]);
+    expect(manifest).toContain(`android:scheme=${scheme}`);
+    expect(native("src/login.rs")).toContain(`SCHEME: &str = ${scheme}`);
+    expect(native("gen/apple/synergie-app_iOS/Info.plist")).toContain(
+      `<string>${app.identifier}</string>`
+    );
+  });
+
+  it("agree about the addresses that open in the app", () => {
+    const hosts = app.plugins["deep-link"].mobile.flatMap(
+      ({ host }: { host?: string }) => host ?? []
+    );
+    expect(hosts).toEqual(["www.synergie.cc", "*.synergie.cc"]);
+    for (const host of hosts) {
+      expect(manifest).toContain(`android:host="${host}"`);
+      for (const file of [
+        "gen/apple/project.yml",
+        "gen/apple/synergie-app_iOS/synergie-app_iOS.entitlements",
+      ]) {
+        expect(native(file)).toContain(`applinks:${host}`);
+      }
+    }
+  });
+});
+
 describe("links that open in the app", () => {
   it("are off until the value is set", () => {
     for (const value of [undefined, "", "abc"]) {
@@ -71,7 +126,7 @@ describe("links that open in the app", () => {
 
   it("are only those of the dashboard", () => {
     const text = JSON.stringify(appleAppLinks("ABCDE12345"));
-    expect(text).toContain('"ABCDE12345.cc.synergie.montagen"');
+    expect(text).toContain('"ABCDE12345.cc.synergie.app"');
     expect(text.match(/"\/":"[^"]+"/g)).toEqual([
       '"/":"/at-AT/dashboard"',
       '"/":"/at-AT/dashboard/*"',
@@ -81,15 +136,13 @@ describe("links that open in the app", () => {
   });
 
   it("are the same ones the app asks the phone for", () => {
-    const file = new URL(
-      "../../../../../../../apps/app/src-tauri/tauri.conf.json",
-      import.meta.url
-    );
-    const app = JSON.parse(readFileSync(file, "utf8"));
-    const [, web] = app.plugins["deep-link"].mobile;
+    const app = JSON.parse(native("tauri.conf.json"));
+    const [, ...web] = app.plugins["deep-link"].mobile;
     const text = JSON.stringify(appleAppLinks("ABCDE12345"));
-    expect(web.pathPrefix).toHaveLength(2);
-    for (const path of web.pathPrefix) expect(text).toContain(`"${path}/*"`);
+    for (const { pathPrefix } of web) {
+      expect(pathPrefix).toHaveLength(2);
+      for (const path of pathPrefix) expect(text).toContain(`"${path}/*"`);
+    }
     expect(text).toContain(`.${app.identifier}"`);
   });
 
@@ -99,7 +152,7 @@ describe("links that open in the app", () => {
     expect(androidAppLinks(`${one}, ${two},kaputt`)).toMatchObject([
       {
         target: {
-          package_name: "cc.synergie.montagen",
+          package_name: "cc.synergie.app",
           sha256_cert_fingerprints: [one, two.toUpperCase()],
         },
       },

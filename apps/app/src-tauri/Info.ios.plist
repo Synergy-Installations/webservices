@@ -4,11 +4,8 @@
 <dict>
   <key>CFBundleDevelopmentRegion</key>
   <string>de</string>
-  <!-- Under the icon there is only room for about twelve letters. -->
   <key>CFBundleDisplayName</key>
-  <string>Montagen</string>
-  <key>CFBundleSpokenName</key>
-  <string>Synergie Montagen</string>
+  <string>Synergie</string>
   <key>UIUserInterfaceStyle</key>
   <string>Light</string>
   <key>NSCameraUsageDescription</key>

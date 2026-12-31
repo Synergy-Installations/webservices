@@ -2,7 +2,7 @@
   "name": "synergie-app",
   "version": "0.1.0",
   "private": true,
-  "description": "Synergie Montagen für Windows, Mac, iPhone und Android. Ohne build, lint und dev: Vercel und die Prüfung bauen hier nichts.",
+  "description": "Synergie für Windows, Mac, iPhone und Android. Ohne build, lint und dev: Vercel und die Prüfung bauen hier nichts.",
   "scripts": {
     "tauri": "tauri"
   },

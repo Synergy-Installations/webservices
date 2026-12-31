@@ -1,6 +1,6 @@
 name: synergie-app
 options:
-  bundleIdPrefix: cc.synergie.montagen
+  bundleIdPrefix: cc.synergie.app
   deploymentTarget:
     iOS: 16.0
 fileGroups: [../../src]
@@ -10,8 +10,8 @@ configs:
 settingGroups:
   app:
     base:
-      PRODUCT_NAME: Synergie Montagen
-      PRODUCT_BUNDLE_IDENTIFIER: cc.synergie.montagen
+      PRODUCT_NAME: Synergie
+      PRODUCT_BUNDLE_IDENTIFIER: cc.synergie.app
 targetTemplates:
   app:
     type: application
@@ -62,7 +62,7 @@ targets:
       path: synergie-app_iOS/synergie-app_iOS.entitlements
       properties:
         aps-environment: development
-        com.apple.developer.associated-domains: ["applinks:www.synergie.cc"]
+        com.apple.developer.associated-domains: ["applinks:www.synergie.cc", "applinks:*.synergie.cc"]
     scheme:
       environmentVariables:
         RUST_BACKTRACE: full

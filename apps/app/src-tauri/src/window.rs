@@ -88,6 +88,7 @@ fn go<R: Runtime>(app: &AppHandle<R>, page: Url) {
 
 /// A link to the dashboard from a mail or a notification.
 pub fn open<R: Runtime>(app: &AppHandle<R>, page: Url) {
+    let page = address::at_home(page);
     if address::target_of(&page) != Target::Page {
         return;
     }
@@ -118,6 +119,11 @@ fn open_outside<R: Runtime>(app: &AppHandle<R>, url: &Url) {
 /// Whether the window may go to an address. Everything it may not show is
 /// passed on from here.
 fn on_navigation<R: Runtime>(app: &AppHandle<R>, url: &Url) -> bool {
+    let home = address::at_home(url.clone());
+    if home != *url {
+        go(app, home);
+        return false;
+    }
     match address::target_of(url) {
         Target::Page => {
             if *url == address::start() {
@@ -211,6 +217,7 @@ fn introduction() -> String {
 
 pub fn build<R: Runtime>(app: &App<R>, first: Option<Url>) -> tauri::Result<()> {
     let page = first
+        .map(address::at_home)
         .filter(|page| address::target_of(page) == Target::Page)
         .unwrap_or_else(address::start);
     let waiting = address::waiting_for(&page);
@@ -238,7 +245,7 @@ pub fn build<R: Runtime>(app: &App<R>, first: Option<Url>) -> tauri::Result<()> 
 
         let handle = app.handle().clone();
         window
-            .title("Synergie Montagen")
+            .title("Synergie")
             .inner_size(1280.0, 860.0)
             .min_inner_size(380.0, 560.0)
             .on_new_window(move |url, _| {

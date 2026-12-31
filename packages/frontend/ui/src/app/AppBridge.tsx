@@ -6,7 +6,7 @@ import { useInApp } from "./useInApp";
 const Bridge = dynamic(() => import("./Bridge"), { ssr: false });
 
 /**
- * What the dashboard does differently in the app „Synergie Montagen“. Once
+ * What the dashboard does differently in the app „Synergie“. Once
  * in the layout of the dashboard; in a browser it is nothing, not even
  * loaded.
  */

@@ -162,6 +162,22 @@ describe("the tools of a question", () => {
     );
     expect(answers[0]).toContain('"is_error":true');
   });
+
+  it("has no help about the subscription there either", async () => {
+    const topics = async (isApp: boolean) =>
+      (
+        await ask(
+          HANNA,
+          "Hilfe",
+          [reads("hilfe_lesen", { was: "themen" }), { text: "Bitte." }],
+          { isApp }
+        )
+      ).answers[0];
+    expect(await topics(false)).toContain("/dashboard/hilfe/abo");
+    const inApp = await topics(true);
+    expect(inApp).toContain("/dashboard/hilfe/");
+    expect(inApp).not.toContain("/dashboard/hilfe/abo");
+  });
 });
 
 describe("a company", () => {

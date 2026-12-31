@@ -7,6 +7,7 @@ import {
   type AssistantProposal,
   PROPOSAL_HEADER,
 } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
+import { asShownHere } from "@com.synergy/frontend-backend-dashboard/billing/planHint";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { companyFetch } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 
@@ -66,7 +67,7 @@ export async function executeProposal(
   } catch {
     return { ok: false, reason: NO_CONNECTION };
   }
-  const answer = await response.json().catch(() => null);
+  const answer = asShownHere(await response.json().catch(() => null));
   if (response.ok && answer?.success !== false) {
     const problem = problemIn(answer?.data);
     return problem

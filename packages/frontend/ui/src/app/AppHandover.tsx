@@ -35,7 +35,7 @@ const Confirm = ({ challenge, here }: { challenge: string; here: string }) => {
       });
       if (!response.ok) throw new Error(String(response.status));
       const { data } = await response.json();
-      const next = `cc.synergie.montagen://anmeldung?code=${encodeURIComponent(data.code)}`;
+      const next = `cc.synergie.app://anmeldung?code=${encodeURIComponent(data.code)}`;
       setLink(next);
       location.assign(next);
     } catch {
@@ -126,7 +126,7 @@ export const AppHandover = ({
         </Title>
         <p className="mt-3 text-gray-700">
           {isOn
-            ? "Öffnen Sie die App „Synergie Montagen“ und tippen Sie dort auf „Im Browser anmelden“."
+            ? "Öffnen Sie die App „Synergie“ und tippen Sie dort auf „Im Browser anmelden“."
             : "Die App ist gerade nicht freigeschaltet. Das Dashboard funktioniert wie immer im Browser."}
         </p>
       </Frame>

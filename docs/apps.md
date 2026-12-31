@@ -1,4 +1,4 @@
-# Die Apps „Synergie Montagen“
+# Die Apps „Synergie“
 
 Für Windows, Mac, iPhone und Android. Die App zeigt das Dashboard von
 `www.synergie.cc` in einem eigenen Fenster. Dazu kommt, was ein Browser nicht
@@ -100,7 +100,7 @@ lässt sich auch festlegen, wer einen Lauf freigeben muss.
 | `APPLE_API_KEY`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER`                    | Schlüssel aus App Store Connect: Inhalt der `.p8`-Datei, Key-ID, Issuer-ID                           |
 | `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`                          | Mac: Zertifikat „Developer ID Application“ als `.p12`, mit `base64` umgewandelt, und sein Passwort   |
 | `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`       | Upload-Schlüssel: Keystore mit `base64` umgewandelt, Passwort (für Datei und Schlüssel gleich), Name |
-| `GOOGLE_SERVICES_JSON`                                                     | Inhalt von `google-services.json` aus Firebase für `cc.synergie.montagen`                            |
+| `GOOGLE_SERVICES_JSON`                                                     | Inhalt von `google-services.json` aus Firebase für `cc.synergie.app`                                 |
 | `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE` | Windows: Azure Artifact Signing                                                                      |
 | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`                | Zugang dazu                                                                                          |
 
@@ -164,7 +164,7 @@ Vorlage für die Hinweise:
 2. Die Person meldet sich an und bestätigt mit „In der App weiter“. Der Server
    legt einen Code an: gespeichert nur als Prüfwert, zwei Minuten gültig, einmal
    verwendbar.
-3. Der Code kommt über `cc.synergie.montagen://` zurück. Die App tauscht Code
+3. Der Code kommt über `cc.synergie.app://` zurück. Die App tauscht Code
    und Geheimnis gegen ein Ticket, das 60 Sekunden gilt, und meldet damit an.
 
 ## So funktionieren die Mitteilungen

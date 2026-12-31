@@ -107,9 +107,7 @@ const InApp = () => {
         height={50}
         alt=""
       />
-      <h1 className="mt-6 text-2xl font-semibold text-gray-900">
-        Synergie Montagen
-      </h1>
+      <h1 className="mt-6 text-2xl font-semibold text-gray-900">Synergie</h1>
       {isWorking ? (
         <p role="status" className="mt-6 flex items-center gap-2 text-gray-700">
           <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
@@ -122,6 +120,12 @@ const InApp = () => {
               ? "Melden Sie sich im Browser an. Danach geht es hier von selbst weiter."
               : "Ihre Projekte, Nachrichten und Termine."}
           </p>
+          {state === "ready" && (
+            <p className="mt-2 text-sm text-gray-600">
+              Im Browser melden Sie sich an wie immer, auch mit einem anderen
+              Konto oder dem Ihrer Firma.
+            </p>
+          )}
           <button
             type="button"
             onClick={start}

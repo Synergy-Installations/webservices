@@ -1,4 +1,4 @@
-# Baut die Apps „Synergie Montagen“ (apps/app). Startet nur von Hand:
+# Baut die Apps „Synergie“ (apps/app). Startet nur von Hand:
 # GitHub → Actions → App bauen → Run workflow.
 #
 # Ohne Secrets entstehen unsignierte Programme zum Ausprobieren, mit Secrets
@@ -70,7 +70,7 @@ jobs:
           cargo install artifact-signing-cli --locked
           node -e '
             const { ENDPOINT, ACCOUNT, PROFILE } = process.env;
-            const args = ["-e", ENDPOINT, "-a", ACCOUNT, "-c", PROFILE, "-d", "Synergie Montagen", "%1"];
+            const args = ["-e", ENDPOINT, "-a", ACCOUNT, "-c", PROFILE, "-d", "Synergie", "%1"];
             const signCommand = { cmd: "artifact-signing-cli", args };
             process.stdout.write(JSON.stringify({ bundle: { windows: { signCommand } } }));
           ' > "$RUNNER_TEMP/signieren.json"

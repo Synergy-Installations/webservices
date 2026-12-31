@@ -99,7 +99,7 @@ describe("notifications to iPhones", () => {
     expect(server).toBe("store");
     expect(headers).toMatchObject({
       ":path": "/3/device/aa11",
-      "apns-topic": "cc.synergie.montagen",
+      "apns-topic": "cc.synergie.app",
       "apns-push-type": "alert",
     });
     expect(headers.authorization).toMatch(/^bearer .+\..+\..+$/);

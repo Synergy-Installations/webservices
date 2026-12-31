@@ -95,6 +95,8 @@ describe("who sees which", () => {
     expect(keys(OPERATOR)).toContain("betreiber");
     expect(keys(OPERATOR)).not.toContain("abo");
     expect(keys(COMPANY)).toContain("abo");
+    // The apps may not say where to buy something.
+    expect(keys({ ...COMPANY, isInApp: true })).not.toContain("abo");
     expect(keys(COMPANY)).not.toContain("betreiber");
     expect(keys(COMPANY)).not.toContain("website");
   });

@@ -11,6 +11,10 @@ const LOCAL: &str = if cfg!(any(windows, target_os = "android")) {
 } else {
     "tauri://localhost/"
 };
+/// Every company has its dashboard at `firma.synergie.cc` as well.
+const COMPANIES: &str = ".synergie.cc";
+/// Names of that kind that are no company.
+const NO_COMPANY: [&str; 3] = ["www", "clerk", "accounts"];
 /// Clerk checks here on the way to a page whether a session is still good.
 const CLERK: [&str; 2] = ["clerk.synergie.cc", "accounts.synergie.cc"];
 /// Clerk's check for robots runs in a frame, and on Apple's systems the app
@@ -104,6 +108,31 @@ fn without_locale(path: &str) -> &str {
     }
 }
 
+/// The company whose dashboard an address below synergie.cc shows.
+fn company_in(url: &Url) -> Option<&str> {
+    let name = url.host_str()?.strip_suffix(COMPANIES)?;
+    let is_company = !name.is_empty() && !name.contains('.') && !NO_COMPANY.contains(&name);
+    let is_page = without_locale(url.path()).split('/').next() == Some("dashboard");
+    (url.scheme() == "https" && url.port().is_none() && is_company && is_page).then_some(name)
+}
+
+/// The app shows one site, because its rights, its login and its memory belong
+/// to that. The page of a company opens there too, with a word to the dashboard
+/// which company is meant; it looks up itself whether the person belongs to it
+/// (`LinkedCompany.tsx`). A company's own domain is not ours: that opens in the
+/// browser.
+pub fn at_home(url: Url) -> Url {
+    let Some(company) = company_in(&url) else {
+        return url;
+    };
+    let mut home = start();
+    home.set_path(url.path());
+    home.set_query(url.query());
+    home.query_pairs_mut().append_pair("firma", company);
+    home.set_fragment(url.fragment());
+    home
+}
+
 pub fn target_of(url: &Url) -> Target {
     // A blob counts to the site that made it, but it is no page of it.
     if ["about", "blob"].contains(&url.scheme()) {
@@ -172,6 +201,43 @@ mod tests {
         ] {
             assert_eq!(target(url), Target::Outside, "{url}");
             assert!(!may_use_app(&Url::parse(url).unwrap()), "{url}");
+        }
+    }
+
+    #[test]
+    fn opens_the_page_of_a_company_at_home() {
+        let home = |url: &str| String::from(at_home(Url::parse(url).unwrap()));
+        assert_eq!(
+            home("https://muster.synergie.cc/at-AT/dashboard/submits/1?tab=chat#ende"),
+            "https://www.synergie.cc/at-AT/dashboard/submits/1?tab=chat&firma=muster#ende"
+        );
+        assert_eq!(
+            home("https://muster-bau.synergie.cc/dashboard"),
+            "https://www.synergie.cc/dashboard?firma=muster-bau"
+        );
+        // No company, no page of the dashboard or not ours: stays as it is.
+        for url in [
+            "https://www.synergie.cc/at-AT/dashboard",
+            "https://synergie.cc/at-AT/dashboard",
+            "https://clerk.synergie.cc/dashboard",
+            "https://a.muster.synergie.cc/at-AT/dashboard",
+            "https://muster.synergie.cc/at-AT/f/anfrage",
+            "https://muster.synergie.cc:8443/at-AT/dashboard",
+            "http://muster.synergie.cc/at-AT/dashboard",
+            "https://muster.synergie.cc.example.com/at-AT/dashboard",
+            "https://portal.example.com/at-AT/dashboard",
+        ] {
+            assert_eq!(home(url), url);
+        }
+    }
+
+    #[test]
+    fn other_addresses_of_companies_open_in_the_browser() {
+        for url in [
+            "https://muster.synergie.cc/at-AT/f/anfrage",
+            "https://portal.example.com/at-AT/dashboard/submits/1",
+        ] {
+            assert_eq!(target(url), Target::Outside, "{url}");
         }
     }
 

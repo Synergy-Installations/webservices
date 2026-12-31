@@ -66,9 +66,14 @@ export interface MeData {
   support?: SupportGrant;
   /**
    * Every company the person belongs to, the operator first; at the end
-   * those that let them in for help. `logo`: see companies/logoAddress.ts.
+   * those that let them in for help. `logo`: see companies/logoAddress.ts;
+   * `slug`: its address below synergie.cc, for links (platform/companyLink.ts).
    */
-  companies: (CompanySummary & { logo?: string; support?: SupportGrant })[];
+  companies: (CompanySummary & {
+    logo?: string;
+    slug?: string;
+    support?: SupportGrant;
+  })[];
   /** Companies where they only take part in projects. */
   guestOf?: { id: string; name: string }[];
   /**

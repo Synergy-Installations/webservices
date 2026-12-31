@@ -1,3 +1,4 @@
+import { runsInApp } from "@com.synergy/frontend-backend-dashboard/billing/planHint";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 
 /**
@@ -22,6 +23,8 @@ export interface Viewer {
   isWithoutCompany: boolean;
   /** Does jobs for other companies, or was offered one. */
   hasJobs: boolean;
+  /** In one of the apps: nothing there may lead to buying something. */
+  isInApp?: boolean;
 }
 
 export function useViewer(): { viewer: Viewer; isLoading: boolean } {
@@ -32,6 +35,7 @@ export function useViewer(): { viewer: Viewer; isLoading: boolean } {
       canSignUpTeam: !!access.me && access.role === "customer",
       isWithoutCompany: !!access.me && !access.me.companies.length,
       hasJobs: !!access.me?.hasJobs,
+      isInApp: runsInApp(),
     },
     isLoading: access.isLoading,
   };

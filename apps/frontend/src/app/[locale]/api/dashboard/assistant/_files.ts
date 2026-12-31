@@ -153,7 +153,12 @@ const loadFileFor = (context: ToolContext): LoadFile => {
 /** What the tools get to know for one answer. */
 export function toolContext(
   { ctx, role, place: { submitId } }: AssistantGate,
-  { req, locale, text }: { req: NextRequest; locale: string; text: string }
+  {
+    req,
+    locale,
+    text,
+    isApp = false,
+  }: { req: NextRequest; locale: string; text: string; isApp?: boolean }
 ): ToolContext {
   const context: ToolContext = {
     req,
@@ -162,6 +167,7 @@ export function toolContext(
     role,
     submitId,
     question: text,
+    isApp,
     seen: new Map(),
     loadFile: (file) => load(file),
   };

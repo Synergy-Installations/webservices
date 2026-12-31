@@ -448,8 +448,8 @@ export const readHelp = readingTool({
       text: "alle Themen der Hilfe",
       route: meRoute,
       at: () => ({ path: "me" }),
-      pick: (me) =>
-        topicsFor(me).map(({ key, title, short }) => ({
+      pick: (me, _input, context) =>
+        topicsFor(me, context).map(({ key, title, short }) => ({
           schluessel: key,
           titel: title,
           kurz: short,
@@ -461,9 +461,9 @@ export const readHelp = readingTool({
       text: "ein Thema ganz, `suche` ist sein Schlüssel",
       route: meRoute,
       at: () => ({ path: "me" }),
-      pick: (me, { suche }) => {
+      pick: (me, { suche }, context) => {
         const topic = needed(
-          topicsFor(me).find(({ key }) => key === suche),
+          topicsFor(me, context).find(({ key }) => key === suche),
           "Dieses Thema gibt es nicht."
         );
         return {
@@ -495,7 +495,7 @@ export const readHelp = readingTool({
 const isOnFor = (me: any) => (key: string) => !!me.features?.[key];
 
 /** The topics this person sees on the page „Hilfe“. */
-function topicsFor(me: any) {
+function topicsFor(me: any, { isApp }: ToolContext) {
   // As the page does it, see useAccess.
   const ctx = deriveAccess({
     userId: me.userId,
@@ -518,6 +518,7 @@ function topicsFor(me: any) {
       canSignUpTeam: me.role === "customer",
       isWithoutCompany: !me.companies?.length,
       hasJobs: !!me.hasJobs,
+      isInApp: isApp,
     },
     isOnFor(me)
   );

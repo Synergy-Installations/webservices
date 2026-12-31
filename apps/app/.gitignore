@@ -1,6 +1,7 @@
 src-tauri/target
 src-tauri/gen/schemas
 src-tauri/plugins/*/.tauri
+src-tauri/plugins/*/android/.tauri
 src-tauri/plugins/*/android/build
 src-tauri/plugins/*/permissions/schemas
 src-tauri/plugins/*/ios/.build

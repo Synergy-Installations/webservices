@@ -25,6 +25,7 @@ vi.mock("../sendPush", () => ({
 
 import { useMemoryDb } from "../../calendar/__tests__/memoryDb";
 import Booking from "../../db/models/booking";
+import GuestAssignment from "../../db/models/guestAssignment";
 import Submit from "../../db/models/submit";
 import User from "../../db/models/user";
 // Loaded late, so it has to be known before the first test.
@@ -38,6 +39,10 @@ const people = {
   monteurNord: { montageTeamId: NORD },
   monteurSued: { montageTeamId: SUED },
   office: { accessRights: ["montage:*"] },
+  /** Works here, but has nothing to do with appointments. */
+  sales: { accessRights: ["all:submits"] },
+  /** On the Anfrage for a Subfirma. */
+  helper: {},
   customer: {},
   /** On the Anfrage, but without „Lesen“. */
   guest: {},
@@ -86,8 +91,17 @@ beforeEach(async () => {
       { userUid: ids.guest, rights: [] },
       { userUid: ids.monteurNord, rights: ["read"] },
       { userUid: ids.office, rights: ["read"] },
+      { userUid: ids.sales, rights: ["read"] },
+      { userUid: ids.helper, rights: ["read"] },
     ],
   });
+  await GuestAssignment.collection.insertOne({
+    _id: oid(),
+    submitId: SUBMIT,
+    kind: "job",
+    state: "accepted",
+    people: [{ userId: ids.helper, since: new Date() }],
+  } as any);
 });
 
 describe("notifications about an appointment", () => {

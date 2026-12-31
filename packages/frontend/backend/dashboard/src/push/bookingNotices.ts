@@ -4,12 +4,7 @@
  * (calendar/sendBookingMails.ts), but independent of their switch.
  */
 import { isValidObjectId } from "mongoose";
-import {
-  hasAnyRight,
-  MemberAccessShape,
-  MONTAGE_ADMIN_RIGHTS,
-  STAFF_RIGHTS,
-} from "../auth/access";
+import { type MemberAccessShape, MONTAGE_ADMIN_RIGHTS } from "../auth/access";
 import { readerIds } from "../auth/participants";
 import type { BookingMailOptions } from "../calendar/sendBookingMails";
 import Booking from "../db/models/booking";
@@ -21,6 +16,7 @@ import {
   membersOfTeams,
   membersWithRights,
 } from "../platform/companyMembers";
+import { workingGuests } from "../portal/assignmentStore";
 import type { PhoneText } from "./notice";
 import { mayPush } from "./sendPush";
 
@@ -116,10 +112,13 @@ export async function pushBooking(
           }>()
         : null,
     ]);
-    const readers = readerIds(submit?.members);
-    const here = await membersById(readers);
-
     const submitId = String(booking.inquiryId);
+    const readers = readerIds(submit?.members);
+    const [here, guests] = await Promise.all([
+      membersById(readers),
+      readers.length ? workingGuests(submitId) : new Set<string>(),
+    ]);
+
     const project = `/dashboard/submits/${submitId}/montagekalender`;
     const told = new Set([String(doer?._id)]);
     const tell = (
@@ -160,15 +159,9 @@ export async function pushBooking(
         project
       ),
       tell(
-        // Somebody from the office is on the Anfrage too, a team as well:
-        // it is not their appointment.
-        readers.filter((id) => {
-          const member = here.get(id);
-          return (
-            !member?.montageTeamId &&
-            !hasAnyRight(member?.accessRights, STAFF_RIGHTS)
-          );
-        }),
+        // Whoever works for the company or for one of its Subfirmen is on the
+        // Anfrage too: it is not their appointment.
+        readers.filter((id) => !here.has(id) && !guests.has(id)),
         audiences.customer,
         project
       ),

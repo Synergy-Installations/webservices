@@ -44,7 +44,8 @@ export const GET = companyRoute(handleGet);
 | ---------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `projectRoute`   | alles unter `submits/[id]`              | die des Projekts                                                                                                  |
 | `companyRoute`   | der Rest des Dashboards                 | Adresse, dann Kopfzeile `x-company`, dann Cookie `firma`, dann die erste Zugehörigkeit, sonst Gast beim Betreiber |
-| `publicRoute`    | ohne Anmeldung: Website, Fragebögen     | Adresse, sonst Betreiber                                                                                          |
+| `publicRoute`    | ohne Anmeldung: Website                 | Adresse, sonst Betreiber                                                                                          |
+| `formRoute`      | ohne Anmeldung: eigene Fragebögen       | die in der Adresse des Fragebogens (`/f/<firma>/…`), nie eine andere                                              |
 | `operatorRoute`  | Verwaltung der Plattform                | Betreiber, nur seine Admins                                                                                       |
 | `withoutCompany` | Webhooks, Kalender, Zeitplan, Festtexte | keine; die Route öffnet den Rahmen selbst                                                                         |
 
@@ -52,7 +53,7 @@ Kopfzeile und Cookie zählen nur, wenn die Person dazugehört. Eine Kopfzeile f�
 
 Die Hülle sagt nur, _wo_ eine Anfrage ist. Ob die Person das darf, prüft weiter die Route: `getCurrentUser` liefert die Rechte in dieser Firma, dazu `ctx.company` und `ctx.isOperator`. Ein Admin der einen Firma ist in der anderen höchstens Gast. `isOperatorAdmin(ctx)` gilt für die Plattform und öffnet keine Inhalte anderer Firmen.
 
-Seiten, die beim Laden aus der Datenbank lesen, nehmen `publicPage` (`apps/frontend/src/lib/company.ts`).
+Seiten, die beim Laden aus der Datenbank lesen, nehmen `publicPage` (`apps/frontend/src/lib/company.ts`), Fragebögen `formPage`.
 
 **Zustand der Firma.** `active`: alles geht. `readOnly`: Lesen geht, Ändern wird abgelehnt (`COMPANY_READ_ONLY`). `closed`: nur Admins, nur die Routen für den Export (`COMPANY_CLOSED`). Ausnahmen stehen an der Route: `inReadOnly`, `inClosed`, `always`. Auch ein Abo stellt auf `readOnly`, wenn eine Zahlung lange offen oder das Paket zu Ende ist, und nach dem Bezahlen wieder auf `active` (`docs/abos.md`).
 
@@ -165,6 +166,7 @@ Die Middleware (`apps/frontend/src/middleware.ts`, Regeln in `apps/frontend/src/
 - Unter der Adresse einer Firma gibt es nur Anmeldung, Dashboard und Fragebögen (`/f/…`), nie die Website von SYNERGIE. `/` führt zum Dashboard.
 - Suchmaschinen bleiben draußen (`X-Robots-Tag`, `robots` in der Seite).
 - Unbekannte Adressen bekommen eine eigene Fehlerseite.
+- Keine Seite lässt sich in eine fremde Website einbauen (`frame-ancestors 'self'`), nur Fragebögen auf den eingetragenen Websites (`docs/frageboegen.md`).
 - Die Seiten erfahren die Firma mit `companyOfPage()` (`apps/frontend/src/lib/address/page.ts`). Die Kopfzeile dafür setzt nur die Middleware; was von außen kommt, wird gelöscht.
 - Die Adresse gibt nie Zugriff. Sie sagt nur, welche Firma gemeint ist; die Rechte prüfen die Routen.
 
@@ -214,7 +216,7 @@ Das Dashboard unter einer eigenen Domain braucht „Satellite Domains“ in eine
 ## Für weitere Aufgaben
 
 - **Abos:** `companyLimits().ownDomain` sagt, ob eine Firma eigene Domains haben darf. Den Zustand ändert `Company.state`.
-- **Fragebögen:** `/f/<firma>/<kürzel>` ist auf allen Adressen offen, die für Fragebögen gedacht sind. Auf einer Domain nur für Fragebögen gibt es kein Clerk: Die Seite darf keine Hooks von Clerk verwenden. Die Firma steht in `companyOfPage()`.
+- **Fragebögen:** `/f/<firma>/<kürzel>` ist auf allen Adressen offen, die für Fragebögen gedacht sind. Dort gibt es kein Clerk: Die Seite darf keine Hooks von Clerk verwenden. Alles Weitere steht in `docs/frageboegen.md`.
 - **Anmelden und Einrichten neuer Firmen:** `suggestSlug(name)` schlägt ein Kürzel vor. `LogoField`, `ColorFields` und `LookPreview` (`U/companies/look/`) und `InviteForm` (`U/settings/people/`) laufen auch einzeln.
 
 ## Skripte

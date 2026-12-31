@@ -249,6 +249,17 @@ Auf der Seite **„Energieberater“** beantworten Besucher ein paar Fragen und 
 - **Anfragen:** Kommen wie alle anderen herein, mit eigenen Schritten. Unter „Alle Angaben“ siehst du die Antworten und genau die Zahlen, die der Kunde gesehen hat. „Annahme“ heißt: Der Kunde wusste es nicht.
 - **Förderungen:** Ist „Hinweise zu Förderungen“ eingeschaltet, gibt es im Menü „Förderungen“. Die Liste ist am Anfang leer. Trag nur ein, was du bei der Förderstelle nachgesehen hast. Die Website zeigt nur Freigegebenes. Nach der Frist verschwindet es dort von selbst.
 
+## 15. Eigene Fragebögen
+
+Neben dem Fragebogen auf synergie.cc kannst du eigene bauen, zum Beispiel für eine Besichtigung oder eine Wärmepumpe. Der auf synergie.cc bleibt, wie er ist. Einschalten: Einstellungen → „Funktionen“ → „Eigene Fragebögen“. Danach steht im Menü „Fragebögen“.
+
+- **Einmal am Anfang:** Einstellungen → „Fragebögen“. Dort trägst du die Adresse deiner Datenschutzseite ein und die Websites, auf denen ein Fragebogen stehen darf.
+- **Bauen:** „Neuer Fragebogen“ → Vorlage wählen. Links änderst du Fragen, rechts siehst du sofort, wie es aussieht. „Ausprobieren“ schickt nichts ab. Gespeichert wird von selbst, aber online ist es erst mit „Veröffentlichen“. Fehlt etwas, steht es dort.
+- **Bedingungen:** Bei jeder Frage geht „Nur zeigen, wenn …“, bei jeder Seite „Weiter zu …“.
+- **Auf deiner Website:** Bei „Adresse & Website“ steht der Link und der Code zum Kopieren, mit Anleitung für WordPress, Wix, Webflow und Jimdo. Dazu muss „Fragebogen auf Ihrer Website“ eingeschaltet sein.
+- **Anfragen:** Kommen wie alle anderen herein. Unter „Zahlen“ siehst du, wie viele geöffnet, begonnen und abgeschickt haben und auf welcher Seite die anderen aufgehört haben.
+- **Eigene PV-Konfiguratoren:** Mit dem gleichnamigen Schalter baust du Fassungen mit deinen Modulen, Preisen und Texten. In den Fragebogen kommt einer mit der Frage „PV-Konfigurator“. Das Luftbild gibt es nur in Österreich, sonst tragen Kunden die Maße ein.
+
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.

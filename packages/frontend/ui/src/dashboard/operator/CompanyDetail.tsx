@@ -38,6 +38,7 @@ import {
   STATE_HELP,
   STATE_TONES,
 } from "./companies/companyDisplay";
+import { ExtraTimeForm } from "./companies/ExtraTimeForm";
 import { StateForm } from "./companies/StateForm";
 
 const LIST = "/dashboard/betreiber/firmen";
@@ -104,6 +105,11 @@ const Company = ({ company }: { company: OpenedCompany }) => {
           ]}
         />
       </Card>
+
+      <ExtraTimeForm
+        key={company.withoutPlan?.extraTimeUntil ?? ""}
+        company={company}
+      />
 
       <Card title="Zugang für Hilfe">
         {support ? (

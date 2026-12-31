@@ -133,7 +133,7 @@ Einladen allein öffnet noch nichts, wenn die Firma „Nur noch mit dem Firmenko
 
 ## Selbst anlegen (`companySignUp`)
 
-Wer ein Konto hat, legt unter `/dashboard/firma-anlegen` seine Firma an und ist dort Admin (`B/portal/signUp.ts`, `API/company-sign-up`). Am Schalter stehen, wie viele eine Person anlegen darf und ob der Betreiber jede freigibt; bis dahin ist sie nur zum Lesen (`awaitsRelease`). Die Firma beginnt wie eine vom Betreiber angelegte, dazu mit einem Beispielprojekt, das keine E-Mails verschickt und sich löschen lässt (`isSample`). Die Kachel „So geht’s los“ zeigt die ersten Schritte.
+Wer ein Konto hat, legt unter `/dashboard/firma-anlegen` seine Firma an und ist dort Admin (`B/portal/signUp.ts`, `API/company-sign-up`). Am Schalter stehen, wie viele eine Person anlegen darf und ob der Betreiber jede freigibt; bis dahin ist sie nur zum Lesen (`awaitsRelease`). Mit eingeschalteten Abos geht es ohne Paket nur eine Zeit lang (`withoutPlanDays`, siehe `docs/abos.md`). Die Firma beginnt wie eine vom Betreiber angelegte, dazu mit einem Beispielprojekt, das keine E-Mails verschickt und sich löschen lässt (`isSample`). Die Kachel „So geht’s los“ zeigt die ersten Schritte.
 
 ## Eine Firma im Projekt einer anderen (`guestCompanies`)
 

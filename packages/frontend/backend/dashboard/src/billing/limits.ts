@@ -2,7 +2,8 @@
  * What a company may use, by its subscription. Server only.
  *
  * The operator, everybody as long as „Abos“ is switched off, and companies
- * without a plan have no limits.
+ * without a plan have no limits. Only whoever set up a company alone gets
+ * those of the smallest plan until there is one (withoutPlan.ts).
  */
 import Subscription, {
   type SubscriptionInterface,
@@ -75,12 +76,13 @@ export async function companyLimits(): Promise<CompanyLimits> {
       {},
       "planId persons state"
     ).lean<Pick<SubscriptionInterface, "planId" | "persons" | "state">>();
-    const plan =
-      subscription && subscription.state !== "none"
-        ? await knownPlan(subscription.planId)
-        : null;
+    const hasPlan = !!subscription && subscription.state !== "none";
+    // Imported here: most have a plan, and it asks for functions itself.
+    const plan = hasPlan
+      ? await knownPlan(subscription.planId)
+      : await (await import("./withoutPlan")).ownLentPlan();
     const value = plan
-      ? limitsOfPlan(plan, subscription?.persons ?? 0)
+      ? limitsOfPlan(plan, hasPlan ? subscription.persons : 0)
       : UNLIMITED;
     memory.set({ value, at: Date.now() });
     return value;

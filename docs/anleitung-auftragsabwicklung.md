@@ -134,7 +134,7 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 
 **Firmen anlegen:** „Verwaltung“ → „Betreiber“ → „Firmen“ → „Neue Firma“. Die erste Person bekommt eine Einladung und richtet den Rest selbst ein. Du siehst von jeder Firma nur Zahlen, zum Beispiel wie viele Projekte sie hat. Klick auf eine Firma, um sie auf „Nur lesen“ zu stellen oder zu schließen. Den Grund gibst du dazu an.
 
-**Firmen legen sich selbst an:** Mit „Firma selbst anlegen“ (bei „Funktionen“). Am Schalter stellst du ein, ob du jede zuerst freigibst. Wartet eine, steht das bei „Firmen“.
+**Firmen legen sich selbst an:** Mit „Firma selbst anlegen“ (bei „Funktionen“). Am Schalter stellst du ein, ob du jede zuerst freigibst. Wartet eine, steht das bei „Firmen“. Mit eingeschalteten Abos zählt auch „So lange geht es ohne Paket“ am Schalter: Danach kann die Firma nur noch lesen, bis sie eines wählt. Bei „Betreiber“ → „Firmen“ siehst du, bis wann das ist, und kannst mehr Zeit geben.
 
 **Eine Subfirma beauftragen:** Einschalten bei „Funktionen“ → „Subfirmen beauftragen“. Dann im Projekt auf „Personen“ → „Andere Firmen“ → „Subfirma einladen“. Du schreibst dazu, was zu tun ist, wann, und wenn ihr einen Betrag vereinbart habt, auch den. Die Firma nimmt an und teilt ihre Leute selbst ein. Sie sieht nur dieses Projekt und nie deine Preise. Mit „Beenden“ ist sie sofort draußen.
 

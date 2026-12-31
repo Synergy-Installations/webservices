@@ -17,7 +17,7 @@ export const BILLING_FEATURES = defineFeatures({
         type: "number",
         label: "Firmen ohne Paket: nur lesen nach",
         unit: "Tagen",
-        help: "0 heißt: nie. Gezählt ab dem ersten Tag, an dem dieser Schalter ein ist.",
+        help: "0 heißt: nie. Gezählt ab dem ersten Tag, an dem dieser Schalter ein ist. Für Firmen, die sich selbst anlegen, gilt stattdessen die Frist bei „Firma selbst anlegen“.",
         min: 0,
         max: 365,
         standard: 0,

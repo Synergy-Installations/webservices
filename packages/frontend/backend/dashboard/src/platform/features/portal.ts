@@ -26,6 +26,15 @@ export const PORTAL_FEATURES = defineFeatures({
         help: "Bis dahin kann die Firma nur lesen. Freigeben können Sie bei „Betreiber“ unter „Firmen“.",
         standard: false,
       },
+      withoutPlanDays: {
+        type: "number",
+        label: "So lange geht es ohne Paket",
+        help: "Zählt nur, wenn „Abos und Abrechnung“ eingeschaltet ist und es ein sichtbares Paket gibt. So lange gelten die Grenzen des günstigsten Pakets, danach kann die Firma nur noch lesen. Mehr Zeit geben Sie einer Firma bei „Betreiber“ unter „Firmen“.",
+        unit: "Tage",
+        min: 1,
+        max: 365,
+        standard: 14,
+      },
     },
   },
   singleSignOn: {

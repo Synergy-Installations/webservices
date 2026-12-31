@@ -52,7 +52,13 @@ describe("sentences about a subscription", () => {
     expect(sentence({ state: "pastDue", lockAt, isLocked: true })).toMatch(
       /Sobald bezahlt ist/
     );
-    expect(sentence({ state: "none" })).toMatch(/noch kein Paket/);
+    expect(sentence({ state: "none" })).toMatch(/noch kein Paket.*ohne\.$/);
+    expect(statusSentence({ ...VIEW, state: "none", lockAt }, "Klein")).toMatch(
+      /^Sie haben noch kein Paket\. Bis 01\.03\.2027 .*„Klein“/
+    );
+    expect(sentence({ state: "none", lockAt, isLocked: true })).toMatch(
+      /fehlt ein Paket.*nur gelesen.*Aufträge/
+    );
   });
 
   it("never speak of money in the apps", () => {

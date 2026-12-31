@@ -17,7 +17,11 @@ vi.mock("../../helper/api/email/sendDashboardMail", () => ({
   },
 }));
 
-import { clearCompanyCache, findCompany } from "../../platform/companies";
+import {
+  clearCompanyCache,
+  findCompany,
+  listCompanies,
+} from "../../platform/companies";
 import { runAsCompany } from "../../platform/companyContext";
 import { OPERATOR_ID } from "../../platform/tenant";
 import { fetchEvents, handleEvent, runDaily } from "../billingRuns";
@@ -27,7 +31,7 @@ import {
   announceNewPrice,
   endSubscription,
   markPayment,
-  planNames,
+  companyPlans,
   plansPage,
   revenuePage,
   saveAgreement,
@@ -555,7 +559,11 @@ describe("the operator", () => {
   it("sees every company and what comes in", async () => {
     await asHolz(() => subscribe(small));
     await runAsCompany(DACH, () => startAgreed(choice(big)));
-    expect(await planNames([DACH, "unbekannt"])).toEqual({ [DACH]: big.name });
+    const companies = await listCompanies();
+    expect(await companyPlans(companies)).toMatchObject({
+      [DACH]: { plan: big.name, withoutPlan: null },
+      [HOLZ]: { plan: small.name, withoutPlan: null },
+    });
     const overview = await subscriptionsOverview();
     expect(
       overview.rows.map(({ company, subscription }) => [

@@ -77,6 +77,8 @@ export interface MeData {
   elsewhere?: { count: number; url: string };
   /** The company signed up and waits for the operator; read-only until then. */
   awaitsRelease?: true;
+  /** The company can only read because it has no plan. */
+  needsPlan?: true;
   /** May switch between them (function on, and the address does not decide). */
   mayChooseCompany: boolean;
   montageTeam: {

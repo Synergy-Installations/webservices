@@ -9,7 +9,7 @@
  */
 import CompanyModel, { type CompanyInterface } from "../db/models/company";
 import SubscriptionPayment from "../db/models/subscriptionPayment";
-import { clearCompanyCache } from "../platform/companies";
+import { clearCompanyCache, findCompanyDetails } from "../platform/companies";
 import { currentCompanyId, runAsCompany } from "../platform/companyContext";
 import { loadCompany } from "../platform/companyStore";
 import { formatDay, todayInVienna } from "../platform/inputs";
@@ -17,7 +17,12 @@ import { isOperatorId, OPERATOR_ID } from "../platform/tenant";
 import { discountOf } from "./coupons";
 import { billingGateway } from "./currentGateway";
 import type { BillingGateway, GatewayCustomer } from "./gateway";
-import { countCouponUse, findPlan, gatewayItems } from "./planStore";
+import {
+  countCouponUse,
+  findPlan,
+  gatewayItems,
+  offeredPlans,
+} from "./planStore";
 import { type BillingInterval, INTERVALS, priceFrom } from "./plans";
 import {
   addDays,
@@ -41,6 +46,7 @@ import {
 } from "./subscriptionStore";
 import { isTaxed, taxFor, withTax } from "./vat";
 import { checkUid } from "./vies";
+import { daysWithoutPlan, signUpDays } from "./withoutPlan";
 
 /* What the payment service needs to know ---------------------------- */
 
@@ -507,6 +513,32 @@ export async function releaseSubscription(): Promise<void> {
   }
 }
 
+/**
+ * How long this company may go on without a plan (see withoutPlan.ts), and
+ * from when on that counts.
+ */
+async function withoutPlan(
+  subscription: StoredSubscription,
+  settings: BillingSettings,
+  now: Date
+): Promise<{ subscription: StoredSubscription; settings: BillingSettings }> {
+  if (subscription.state !== "none") return { subscription, settings };
+  const company = await findCompanyDetails(currentCompanyId());
+  const { freeDays, hasBegun } = daysWithoutPlan(
+    company,
+    company?.signedUp ? await offeredPlans(company.kind) : [],
+    { freeDays: settings.freeDays, signUpDays: await signUpDays() }
+  );
+  const freeSince = hasBegun ? (subscription.freeSince ?? now) : null;
+  return {
+    subscription:
+      freeSince?.getTime() === subscription.freeSince?.getTime()
+        ? subscription
+        : (await changeSubscription({ freeSince })).subscription,
+    settings: { ...settings, freeDays },
+  };
+}
+
 /* All of it --------------------------------------------------------- */
 
 export interface Settled {
@@ -527,7 +559,7 @@ export async function settleSubscription({
   if (isOperatorId(currentCompanyId())) {
     throw new Error("The operator has no subscription");
   }
-  const settings = await billingSettings();
+  let settings = await billingSettings();
   const gateway = await billingGateway();
   let subscription = await ownSubscription();
   let now = today;
@@ -551,9 +583,7 @@ export async function settleSubscription({
   ) {
     subscription = await moveInvoicedOn(subscription, settings, now);
   }
-  if (subscription.state === "none" && !subscription.freeSince) {
-    ({ subscription } = await changeSubscription({ freeSince: now }));
-  }
+  ({ subscription, settings } = await withoutPlan(subscription, settings, now));
 
   const access = await applyAccess(subscription, settings, now);
   subscription = access.subscription;

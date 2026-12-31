@@ -5,6 +5,7 @@ import {
   type CompanyState,
   NEW_COMPANY_KINDS,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
+import { dayText } from "../../billing/texts";
 import type { StatusTone } from "../../shared/page/StatusBadge";
 import { fileSizeLabel } from "../../submits/assets/assetDisplay";
 
@@ -46,12 +47,24 @@ export function lastActive(iso: string | null, now: Date): string {
   return shown;
 }
 
+/** The plan, or how long it goes without one. */
+export const planText = ({
+  plan,
+  withoutPlan,
+}: Pick<ListedCompany, "plan" | "withoutPlan">): string =>
+  plan ??
+  (withoutPlan
+    ? withoutPlan.isLocked
+      ? `keines, seit ${dayText(withoutPlan.lockAt)} nur lesen`
+      : `keines, geht noch bis ${dayText(withoutPlan.lockAt)}`
+    : "keines");
+
 /** Label and value for each count; never anything out of the company. */
 export const numbersOf = (
   company: ListedCompany,
   now: Date
 ): { label: string; value: string }[] => [
-  { label: "Abo", value: company.plan ?? "keines" },
+  { label: "Abo", value: planText(company) },
   { label: "Personen", value: company.people.toLocaleString("de-AT") },
   { label: "Projekte", value: company.projects.toLocaleString("de-AT") },
   { label: "Speicher", value: fileSizeLabel(company.storage) },
@@ -71,7 +84,7 @@ export function findCompanies(
       ...company.domains.map(({ host }) => host),
       KIND_NAMES[company.kind],
       STATE_NAMES[company.state],
-      company.plan,
+      planText(company),
     ]
       .join(" ")
       .toLowerCase();

@@ -37,6 +37,9 @@ const OPEN = "Zum Abo";
 /** Said wherever somebody could fear for their data. */
 const NOTHING_LOST =
   "Ihre Daten bleiben erhalten, und Sie können sie jederzeit ansehen und herunterladen.";
+/** Working for others costs nothing, with or without a plan. */
+const JOBS_GO_ON =
+  "Aufträge, die Ihnen andere Firmen geben, können Sie weiterhin kostenlos annehmen und erledigen.";
 
 export function buildBillingMail(
   kind: BillingMailKind,
@@ -52,6 +55,16 @@ export function buildBillingMail(
       subject: `Bitte ein Paket wählen bis ${date}`,
       paragraphs: [
         `${companyName} arbeitet noch ohne Paket. Ab ${date} kann im Dashboard nur noch gelesen werden, bis Sie eines wählen.`,
+        JOBS_GO_ON,
+        NOTHING_LOST,
+      ],
+      button: "Paket wählen",
+    },
+    noPlan: {
+      subject: "Jetzt fehlt ein Paket",
+      paragraphs: [
+        `${companyName} hat noch kein Paket. Darum kann im Dashboard jetzt nur noch gelesen werden. Sobald Sie eines wählen, geht alles sofort weiter.`,
+        JOBS_GO_ON,
         NOTHING_LOST,
       ],
       button: "Paket wählen",

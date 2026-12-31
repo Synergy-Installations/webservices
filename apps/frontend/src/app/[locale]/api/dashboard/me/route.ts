@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
+import { lacksPlan } from "@com.synergy/frontend-backend-dashboard/billing/withoutPlan";
 import { loadLook } from "@com.synergy/frontend-backend-dashboard/companies/lookStore";
 import {
   areCompaniesOn,
@@ -56,6 +57,7 @@ async function handleGet(req: NextRequest) {
       ...((await findCompanyDetails(ctx.company.id))?.awaitsRelease
         ? { awaitsRelease: true }
         : {}),
+      ...((await needsPlan(ctx)) ? { needsPlan: true } : {}),
       companies: await Promise.all(
         companies.map(async (company) => ({
           ...company,
@@ -75,6 +77,17 @@ async function handleGet(req: NextRequest) {
         !(await companyOfHost(req.headers.get("host"))),
     },
   });
+}
+
+/** Why the company can only read. Nice to know, never an error. */
+async function needsPlan({ company }: AccessContext): Promise<boolean> {
+  if (company.state !== "readOnly") return false;
+  try {
+    return await lacksPlan();
+  } catch (error) {
+    console.error("PLAN_NOT_READ", error);
+    return false;
+  }
 }
 
 /** Where they only take part in projects. Nice to know, never an error. */

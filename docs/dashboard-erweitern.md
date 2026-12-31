@@ -104,7 +104,7 @@ Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entsch
 
 ## Grenzen
 
-`B/billing/limits.ts`: `companyLimits()` sagt, was eine Firma nach ihrem Paket darf, `requireRoom(room, amount)`, ob noch Platz ist. Unbegrenzt ist alles für den Betreiber, für Firmen ohne Paket und solange „Abos“ ausgeschaltet ist. In Routen, nach den Rechten und vor dem Speichern:
+`B/billing/limits.ts`: `companyLimits()` sagt, was eine Firma nach ihrem Paket darf, `requireRoom(room, amount)`, ob noch Platz ist. Unbegrenzt ist alles für den Betreiber, für Firmen ohne Paket (außer sie haben sich selbst angelegt, siehe `docs/abos.md`) und solange „Abos“ ausgeschaltet ist. In Routen, nach den Rechten und vor dem Speichern:
 
 ```ts
 const full = await refuseWithoutRoom("projects");

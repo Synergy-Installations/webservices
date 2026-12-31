@@ -17,6 +17,8 @@ export interface SubscriptionPage {
   subscription: SubscriptionView;
   /** The plan it runs on, also if nobody can choose it any more. */
   plan: Plan | null;
+  /** Without one: the plan whose limits count until then, if any do. */
+  lentPlanName: string | null;
   /** What can be chosen, in this order. */
   plans: Plan[];
   /** Nothing runs yet, so choosing means ordering. */

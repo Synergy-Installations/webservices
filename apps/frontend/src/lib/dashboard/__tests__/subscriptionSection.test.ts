@@ -76,6 +76,7 @@ const PAGE: SubscriptionPage = {
     startedAt: null,
   },
   plan: PLAN,
+  lentPlanName: null,
   plans: [PLAN],
   isOrder: false,
   usage: [{ room: "users", used: 5, most: 5 }],

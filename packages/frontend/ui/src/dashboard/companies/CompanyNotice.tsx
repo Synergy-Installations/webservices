@@ -87,6 +87,7 @@ export const CompanyStateNotice = () => {
   // The apps may not lead to anything one can buy.
   const mayPay =
     !me.awaitsRelease && me.isAdmin && !!me.features?.subscriptions && !isApp;
+  const needsPlan = state === "readOnly" && !!me.needsPlan;
   return (
     <p
       role="status"
@@ -94,9 +95,11 @@ export const CompanyStateNotice = () => {
     >
       {me.awaitsRelease
         ? "Ihre Firma ist angelegt und wird gerade freigegeben. Bis dahin können Sie nur lesen."
-        : COMPANY_REFUSALS[
-            state === "closed" ? "COMPANY_CLOSED" : "COMPANY_READ_ONLY"
-          ]}
+        : needsPlan
+          ? "Ihrer Firma fehlt ein Paket. Bis dahin können Sie nur lesen."
+          : COMPANY_REFUSALS[
+              state === "closed" ? "COMPANY_CLOSED" : "COMPANY_READ_ONLY"
+            ]}
       {mayPay && (
         <>
           {" "}
@@ -104,7 +107,7 @@ export const CompanyStateNotice = () => {
             href="/dashboard/einstellungen/abo"
             className="font-semibold underline"
           >
-            Zum Abo
+            {needsPlan ? "Paket wählen" : "Zum Abo"}
           </Link>
         </>
       )}

@@ -5,6 +5,8 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { runDaily } from "@com.synergy/frontend-backend-dashboard/billing/billingRuns";
+import * as me from "../../../app/[locale]/api/dashboard/me/route";
 import {
   all,
   as,
@@ -362,6 +364,53 @@ describe("answering", () => {
     setState(DACH, "readOnly");
     expect((await answer({ action: "accept" })).status).toBe(200);
     expect((await send(["dirk"])).status).toBe(200);
+  });
+
+  it("goes on for free when the time without a plan is over", async () => {
+    await switchOn(OPERATOR, {
+      companies: {},
+      companySignUp: { withoutPlanDays: 14 },
+      guestCompanies: NEEDS_NOTHING,
+      subscriptions: {},
+    });
+    get("Company", DACH)!.signedUp = true;
+    put("Plan", {
+      _id: id(80),
+      name: "Klein",
+      description: "",
+      points: [],
+      monthCents: 10_000,
+      yearCents: null,
+      personMonthCents: null,
+      personYearCents: null,
+      trialDays: 0,
+      limits: { users: 5, projects: 1 },
+      features: [],
+      kinds: ["subcontractor", "business"],
+      visible: true,
+      order: 1,
+      prices: [],
+    });
+    await offer();
+    const start = Date.now();
+    vi.useFakeTimers({ toFake: ["Date"], now: start });
+    try {
+      await runDaily();
+      vi.setSystemTime(start + 15 * 24 * 60 * 60 * 1000);
+      await runDaily();
+      expect(get("Company", DACH)!.state).toBe("readOnly");
+      as("dora");
+      const { body } = await call(me, {}, { company: DACH });
+      expect(body.data).toMatchObject({
+        company: { state: "readOnly" },
+        needsPlan: true,
+      });
+      expect((await answer({ action: "accept" })).status).toBe(200);
+      expect((await send(["dirk"])).status).toBe(200);
+      expect(await opens("dirk", PROJECTS.holz)).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("waits until the operator let the company in", async () => {

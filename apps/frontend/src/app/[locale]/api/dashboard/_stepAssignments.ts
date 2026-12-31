@@ -15,6 +15,7 @@ import { buildStepAssignmentMail } from "@com.synergy/frontend-backend-dashboard
 import { sendDashboardMail } from "@com.synergy/frontend-backend-dashboard/sendDashboardMail";
 import { companyIdentity } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { toObjectIdString } from "@com.synergy/frontend-backend-dashboard/submitInput";
+import { tell } from "@com.synergy/frontend-backend-dashboard/daily/notify";
 import { ownText } from "@com.synergy/frontend-backend-dashboard/builder/ownText";
 
 interface NamedUser {
@@ -73,9 +74,25 @@ export async function sendStepAssignmentMails(input: {
     const stepUrl = links.stepUrl(input.stepId);
     const { shortName } = await companyIdentity();
     const own = await ownText("stepAssignment");
+    const mailNow = await tell({
+      to: users
+        .filter((user) => user.createdUserAuthId)
+        .map((user) => String(user._id)),
+      notices: [
+        {
+          occasion: "stepAssigned",
+          text: `Sie sind jetzt bei „${step.title?.trim() || "einem Schritt"}“ dabei`,
+          path: `/dashboard/submits/${input.submitId}/steps/${input.stepId}/general`,
+          submitId: input.submitId,
+          key: `step:${input.stepId}`,
+        },
+      ],
+    });
     for (const user of users) {
       if (!user.emailAddress) continue;
       const id = String(user._id);
+      // Without an account the mail is the invitation: it always goes out.
+      if (user.createdUserAuthId && !mailNow.has(id)) continue;
       const rights =
         (input.after ?? []).find(
           (member) => toObjectIdString(member.userUid) === id

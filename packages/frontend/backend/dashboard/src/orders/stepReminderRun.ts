@@ -19,10 +19,11 @@ import { sendDashboardMail } from "../helper/api/email/sendDashboardMail";
 import { stepReminderMail } from "../helper/api/email/stepReminderMail";
 import { membersById } from "../platform/companyMembers";
 import { emitEvent } from "../platform/events";
-import { todayInVienna } from "../platform/inputs";
+import { formatDay, todayInVienna } from "../platform/inputs";
 import { addDays, doneStepIds, OrderedStep } from "./stepDue";
 import { remindersByPerson } from "./stepReminder";
 import { ownText } from "../builder/ownText";
+import { tell } from "../daily/notify";
 
 interface StoredStep extends OrderedStep {
   title?: string;
@@ -162,6 +163,21 @@ export async function sendStepReminders(input: {
         dueDate: item.dueDate,
       });
     }
+    const mailNow = await tell({
+      to: [userId],
+      notices: items.map((item) => ({
+        occasion: "due" as const,
+        text: item.isOverdue
+          ? `Überfällig seit ${formatDay(item.dueDate)}: ${item.title}`
+          : `Fällig am ${formatDay(item.dueDate)}: ${item.title}`,
+        path: `/dashboard/submits/${item.submitId}/steps/${item._id}/general`,
+        submitId: item.submitId,
+        about: item._id,
+        key: `due:${item._id}`,
+      })),
+      now,
+    });
+    if (!mailNow.has(userId)) continue;
     const linkTo = (submitId: string) =>
       dashboardLinks({ origin: input.origin, locale: "at-AT", submitId });
     try {

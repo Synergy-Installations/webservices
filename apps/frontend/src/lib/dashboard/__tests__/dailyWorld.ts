@@ -142,6 +142,7 @@ const MODELS = [
   "rateLimitCounter",
   "searchEntry",
   "task",
+  "notice",
   "equipmentDay",
   "supportAccess",
   "subscription",

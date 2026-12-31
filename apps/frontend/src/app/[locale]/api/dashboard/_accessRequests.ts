@@ -28,6 +28,7 @@ import {
 import { sendDashboardMailEach } from "@com.synergy/frontend-backend-dashboard/sendDashboardMail";
 import { linkLocale } from "./_invitations";
 import { toObjectId } from "./_memberAccounts";
+import { tell } from "@com.synergy/frontend-backend-dashboard/daily/notify";
 import { ownText } from "@com.synergy/frontend-backend-dashboard/builder/ownText";
 
 /**
@@ -63,7 +64,7 @@ export function personName(person: PersonName | null | undefined): string {
  */
 async function deciders(
   submit: SubmitForRequests
-): Promise<AccessRequestRecipient[]> {
+): Promise<(AccessRequestRecipient & { _id: unknown })[]> {
   const assigners = (submit.members ?? []).filter((member) =>
     (member.rights ?? []).includes("assignRights")
   );
@@ -81,7 +82,7 @@ async function deciders(
   if (userIds.length) who.push({ _id: { $in: userIds.map(toObjectId) } });
   return User.find({ $or: who }, "emailAddress createdUserAuthId")
     .limit(100)
-    .lean<AccessRequestRecipient[]>();
+    .lean<(AccessRequestRecipient & { _id: unknown })[]>();
 }
 
 /**
@@ -98,8 +99,24 @@ export async function notifyDeciders(input: {
   message: string;
 }): Promise<number> {
   try {
+    const people = await deciders(input.submit);
+    const isOne = (person: AccessRequestRecipient) =>
+      accessRequestRecipients([person], input.requesterEmail).length > 0;
+    const submitId = String(input.submit._id);
+    const mailNow = await tell({
+      to: people.filter(isOne).map(({ _id }) => String(_id)),
+      notices: [
+        {
+          occasion: "accessRequest",
+          text: `${input.requesterName || "Jemand"} möchte Zugang`,
+          path: "/dashboard",
+          submitId,
+          key: `access:${submitId}`,
+        },
+      ],
+    });
     const addresses = accessRequestRecipients(
-      await deciders(input.submit),
+      people.filter(({ _id }) => mailNow.has(String(_id))),
       input.requesterEmail
     );
     if (!addresses.length) return 0;

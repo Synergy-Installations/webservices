@@ -54,6 +54,9 @@ vi.mock("../../db/models/invoice", () => model("invoice"));
 vi.mock("../../db/models/projectClosing", () => model("projectClosing"));
 vi.mock("../../db/models/checkNote", () => model("checkNote"));
 vi.mock("../../db/models/failure", () => model("failure"));
+vi.mock("../../db/models/searchEntry", () => model("searchEntry"));
+vi.mock("../../db/models/task", () => model("task"));
+vi.mock("../../db/models/notice", () => model("notice"));
 
 import mongoose from "mongoose";
 import { DeletionRefused } from "../../platform/deletionStep";

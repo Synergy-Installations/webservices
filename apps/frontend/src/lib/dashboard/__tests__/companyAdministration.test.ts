@@ -182,6 +182,7 @@ beforeAll(async () => {
     import("@com.synergy/frontend-backend-dashboard/models/domainClaim"),
     import("@com.synergy/frontend-backend-dashboard/models/rateLimitCounter"),
     import("@com.synergy/frontend-backend-dashboard/models/task"),
+    import("@com.synergy/frontend-backend-dashboard/models/notice"),
   ]);
   db = useMemoryDb(models.map((entry) => entry.default as any));
 }, 60_000);

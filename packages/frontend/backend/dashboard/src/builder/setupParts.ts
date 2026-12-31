@@ -4,6 +4,11 @@
  * it is stored, checked, logged, kept in „Verlauf“ and taken along in the
  * package for other companies.
  */
+import {
+  noticeStandardChanges,
+  type NoticeStandards,
+  readNoticeStandards,
+} from "../daily/notices";
 import type { FeatureKey, NamedChange } from "../platform/features";
 import {
   type AssistantText,
@@ -64,6 +69,7 @@ export interface SetupValues {
   texts: TextSetup;
   automations: RuleSetup;
   assistant: AssistantText;
+  notices: NoticeStandards;
   /** Only of the operator. */
   starter: StarterSetup;
 }
@@ -150,6 +156,14 @@ export const SETUP_PARTS: {
     read: readAssistantText,
     parse: parseAssistantText,
     changes: assistantTextChanges,
+  },
+  notices: {
+    name: "Mitteilungen",
+    feature: "notificationCenter",
+    inPackage: true,
+    read: readNoticeStandards,
+    parse: (body) => ({ value: readNoticeStandards(body) }),
+    changes: noticeStandardChanges,
   },
   starter: {
     name: "Startpaket für Firmen",

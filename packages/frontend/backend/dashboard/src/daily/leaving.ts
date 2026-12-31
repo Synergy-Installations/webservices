@@ -1,11 +1,13 @@
 /** What ends when somebody no longer takes part. Server only. */
 import { hasAnyRight } from "../auth/access";
 import { membersById } from "../platform/companyMembers";
+import { dropNoticesOf } from "./noticeStore";
 import { dropTasksOf } from "./taskStore";
 
 /** They left the company of the frame. */
 export async function leaveCompanyDaily(userId: string): Promise<void> {
   await dropTasksOf(userId);
+  await dropNoticesOf(userId);
 }
 
 /**
@@ -21,5 +23,6 @@ export async function leaveProjectDaily(
     const rights = members.get(userId)?.accessRights;
     if (hasAnyRight(rights, ["all:*", "all:submits"])) continue;
     await dropTasksOf(userId, submitId);
+    await dropNoticesOf(userId, submitId);
   }
 }

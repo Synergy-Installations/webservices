@@ -1,6 +1,5 @@
 /**
- * A short message to people of the company. Today by mail; the
- * notifications of the dashboard take over here, the rules stay as they are.
+ * A short mail to people of the company, for the rules (ruleActions.ts).
  * Server only.
  */
 import { buildDashboardMail } from "../helper/api/email/mailLayout";

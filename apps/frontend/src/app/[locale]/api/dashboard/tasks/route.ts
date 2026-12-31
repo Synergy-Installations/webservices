@@ -12,7 +12,12 @@ import { json } from "../_auth";
 import { companyRoute } from "../_company";
 import { badRequest, failed, notFound, readJsonBody } from "../_submitWrite";
 import { refuse } from "../partners/_prices";
-import { openTasks, readableProject, refuseTask } from "./_tasks";
+import {
+  openTasks,
+  readableProject,
+  refuseTask,
+  tellAssignee,
+} from "./_tasks";
 
 /** ?who&due&project&done, and ?submitId for those of one Anfrage. */
 async function handleGet(req: NextRequest) {
@@ -45,6 +50,7 @@ async function handlePost(req: NextRequest) {
     const refused = await refuseTask(viewer, parsed.value);
     if (refused) return refuse(refused);
     const id = await createTask(parsed.value, viewer.ctx.dbUserId);
+    await tellAssignee(viewer, id, parsed.value);
     return json({ success: true, data: { _id: id } }, 201);
   } catch (error) {
     return failed(error);

@@ -266,6 +266,14 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 - Umlaute und ein falscher Buchstabe machen nichts. Mehrere Wörter machen es genauer, zum Beispiel „Müller Montage“.
 - Beim ersten Mal kommen die alten Anfragen nach und nach dazu. Das steht dann dort.
 
+**Mitteilungen** (die Glocke oben rechts, für alle mit Zugang)
+
+- Die Glocke zeigt, was neu ist: Nachrichten, Dateien, Termine, Aufgaben, Antworten auf Angebote. Ein Klick führt hin. Was jemand geschrieben hat, steht nicht in der Glocke, nur dass es etwas Neues gibt.
+- Jeder stellt für sich ein, was auch per E-Mail kommt: sofort, gesammelt (täglich oder wöchentlich) oder gar nicht. Das steht oben rechts unter „Persönliche Einstellungen“ → „Mitteilungen“, dort auch die Ruhezeit.
+- Mit der durchgestrichenen Glocke neben einem Eintrag wird ein Projekt stumm. Es steht dann nur noch in der Liste.
+- Ohne eigene Einstellung kommen die E-Mails wie bisher. Womit deine Leute beginnen, legst du unter „Einstellungen“ → „Mitteilungen“ fest.
+- E-Mails an die Büro-Adresse, an Händler und zu Montageterminen kommen immer.
+
 **Aufgaben** (im Menü, für Büro und Montageteams)
 
 - Alle Aufgaben aus allen Projekten, dazu Aufgaben ohne Projekt. Aus den Schritten steht da, was gerade läuft oder eine Frist oder eine Person hat.

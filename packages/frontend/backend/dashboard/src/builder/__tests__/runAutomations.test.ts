@@ -107,6 +107,8 @@ const runs = () =>
 beforeEach(async () => {
   db.clear();
   state.off.clear();
+  // Tested with its own routes (noticeRoutes.test.ts).
+  state.off.add("notificationCenter");
   state.perHour = 50;
   state.rules = [];
   state.fields = [];
@@ -166,7 +168,7 @@ describe("when something happens", () => {
     state.rules = [rule()];
     state.off.add("automations");
     await accepted();
-    state.off.clear();
+    state.off.delete("automations");
     state.rules = [
       rule({ conditions: [{ kind: "step", is: true, title: "Schritt 2" }] }),
     ];

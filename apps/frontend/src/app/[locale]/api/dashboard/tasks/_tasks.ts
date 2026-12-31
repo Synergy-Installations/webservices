@@ -6,6 +6,7 @@ import {
   isOfficeStaff,
   type SubmitAccessShape,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { announce } from "@com.synergy/frontend-backend-dashboard/daily/notify";
 import type { TaskInput } from "@com.synergy/frontend-backend-dashboard/daily/tasks";
 import type { TaskViewer } from "@com.synergy/frontend-backend-dashboard/daily/taskStore";
 import { personLabel } from "@com.synergy/frontend-backend-dashboard/invitations";
@@ -92,6 +93,25 @@ export async function peopleForTask(
   }
   return allowed;
 }
+
+/** Tells somebody that a task is theirs now; not who wrote it themselves. */
+export const tellAssignee = (
+  { ctx }: TaskViewer,
+  taskId: string,
+  { title, submitId, assigneeId }: TaskInput
+): Promise<void> =>
+  announce({
+    to: assigneeId && assigneeId !== ctx.dbUserId ? [assigneeId] : [],
+    notices: [
+      {
+        occasion: "taskAssigned",
+        text: `Für Sie: ${title}`,
+        path: `/dashboard/aufgaben?aufgabe=${taskId}`,
+        submitId,
+        key: `task:${taskId}`,
+      },
+    ],
+  }).catch((error) => console.error("TASK_NOT_TOLD", error));
 
 /** What is wrong with project or person, else null. */
 export async function refuseTask(

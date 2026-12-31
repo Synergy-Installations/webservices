@@ -70,7 +70,7 @@ export const messageApi = api.injectEndpoints({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["UnreadMessages"],
+      invalidatesTags: ["UnreadMessages", "Notifications"],
     }),
   }),
 });

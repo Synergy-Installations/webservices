@@ -26,7 +26,7 @@ import {
   readJsonBody,
 } from "../../_submitWrite";
 import { refuse } from "../../partners/_prices";
-import { openTasks, refuseTask } from "../_tasks";
+import { openTasks, refuseTask, tellAssignee } from "../_tasks";
 
 type Params = { params: { taskId: string } };
 
@@ -63,6 +63,9 @@ async function handlePatch(req: NextRequest, { params }: Params) {
     });
     if (refused) return refuse(refused);
     const isSaved = await saveTask(task, parsed.value, Number(body.revision));
+    if (isSaved && parsed.value.assigneeId !== String(task.assigneeId)) {
+      await tellAssignee(viewer, params.taskId, parsed.value);
+    }
     return isSaved
       ? json({ success: true })
       : json(

@@ -23,6 +23,7 @@ import {
 import { buildMessageMail, MessageMailInput } from "./messageMail";
 import { sendDashboardMailEach } from "./sendDashboardMail";
 import { ownText } from "../../../builder/ownText";
+import { tell } from "../../../daily/notify";
 
 /** How many earlier messages the mail shows. */
 const EARLIER_MESSAGES = 5;
@@ -181,14 +182,30 @@ export const sendMessageNotification = async (
     replyUrl: isStep ? links.stepChatUrl(placeId) : links.chatUrl(placeId),
   };
 
+  const mailNow = await tell({
+    to: [...recipients, ...admins].map((user) => String(user._id)),
+    notices: [
+      {
+        occasion: "message",
+        text: `Nachricht von ${mail.senderName} in „${mail.placeTitle || (isStep ? "Schritt" : "Chat")}“`,
+        path: `/dashboard/submits/${input.submitId}/${
+          isStep ? `steps/${placeId}/chat` : `chats/${placeId}/messages`
+        }`,
+        submitId: input.submitId,
+        about: placeId,
+        key: `message:${placeId}`,
+      },
+    ],
+  });
+  const wantsMail = (user: NamedUser) => mailNow.has(String(user._id));
   const own = await ownText("message");
   const results = [
     await sendDashboardMailEach(
-      addressesOf(recipients),
+      addressesOf(recipients.filter(wantsMail)),
       buildMessageMail(mail, own)
     ),
     await sendDashboardMailEach(
-      addressesOf(admins),
+      addressesOf(admins.filter(wantsMail)),
       buildMessageMail({ ...mail, toAdmins: true }, own)
     ),
   ];

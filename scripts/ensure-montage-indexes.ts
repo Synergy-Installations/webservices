@@ -20,6 +20,7 @@ import Equipment from "@com.synergy/frontend-backend-dashboard/models/equipment"
 import EquipmentDay from "@com.synergy/frontend-backend-dashboard/models/equipmentDay";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
 import SearchEntry from "@com.synergy/frontend-backend-dashboard/models/searchEntry";
+import Notice from "@com.synergy/frontend-backend-dashboard/models/notice";
 import Task from "@com.synergy/frontend-backend-dashboard/models/task";
 import StepReminder from "@com.synergy/frontend-backend-dashboard/models/stepReminder";
 import MontageSettings from "@com.synergy/frontend-backend-dashboard/settings";
@@ -50,6 +51,7 @@ async function main() {
     Contact,
     SearchEntry,
     Task,
+    Notice,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

@@ -5,6 +5,7 @@ import {
   mayBeAssignee,
   STAFF_RIGHTS,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { announce } from "@com.synergy/frontend-backend-dashboard/daily/notify";
 import { personLabel } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { parseStepPlan } from "@com.synergy/frontend-backend-dashboard/orders/stepDue";
 import { toObjectIdString } from "@com.synergy/frontend-backend-dashboard/submitInput";
@@ -97,7 +98,28 @@ async function handlePut(req: NextRequest, { params }: Params) {
       }
     }
     if (Object.keys(plan.value).length) {
-      await Step.updateOne(gate.filter, { $set: plan.value });
+      const before = await Step.findOneAndUpdate(gate.filter, {
+        $set: plan.value,
+      }).lean<{ title?: string; assigneeId?: unknown }>();
+      if (
+        before &&
+        assigneeId &&
+        assigneeId !== gate.ctx.dbUserId &&
+        assigneeId !== String(before.assigneeId)
+      ) {
+        await announce({
+          to: [assigneeId],
+          notices: [
+            {
+              occasion: "taskAssigned",
+              text: `Für Sie: ${before.title?.trim() || "ein Schritt"}`,
+              path: `/dashboard/submits/${params.id}/steps/${params.stepId}/general`,
+              submitId: params.id,
+              key: `assignee:${params.stepId}`,
+            },
+          ],
+        }).catch((error) => console.error("STEP_NOT_TOLD", error));
+      }
     }
     return answerWithStep(gate);
   } catch (error) {

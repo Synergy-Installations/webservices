@@ -59,6 +59,26 @@ export const regeln: Section = {
 - Ein neues Ereignis: in `eventNames.ts` eintragen, nach dem Speichern `await emitEvent("name", { submitId, byUserId, … })` aufrufen, die Stelle in `events.test.ts` ergänzen. Nie innerhalb einer Transaktion.
 - `invoicePaid` ist angelegt, wird aber noch nirgends ausgelöst.
 
+## Mitteilungen
+
+Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entscheidet sich für jede Person, ob es hinter der Glocke steht, ob eine E-Mail sofort oder gesammelt kommt und ob gerade Ruhezeit ist.
+
+- **Ohne eigene E-Mail:** `await announce({ to, notices: [{ occasion, text, path, submitId, key }] })`. Wer eine E-Mail möchte, bekommt den Satz mit einem Link.
+- **Mit eigener E-Mail:** `const mailNow = await tell({ to, notices })` und die E-Mail dann nur an diese Personen schicken. Ist „Mitteilungen“ aus, sind das alle: Es bleibt wie früher (`noticeRoutes.test.ts` vergleicht das).
+- **Aus einem Ereignis:** ein Eintrag in `NEWS` (`B/daily/noticeReceiver.ts`) und der Name in `eventReceivers.ts`.
+- Anlässe mit Namen und Standard stehen in `OCCASIONS` (`B/daily/notices.ts`). Derselbe `key` ersetzt den älteren Eintrag, damit zehn Nachrichten eine Zeile sind. Im Text steht nie, was jemand geschrieben hat.
+- E-Mails an eine Adresse statt an eine Person (Büro, Händler, Kunden zu Angebot und Termin) gehen weiter direkt über `sendDashboardMail`.
+- **App:** `deliver(channel, delivery)` (`B/daily/deliver.ts`) kennt `"email"` und `"app"`. Die App trägt ihren Versand in `B/daily/appChannel.ts` ein und setzt `HAS_APP_CHANNEL` auf `true`; dann erscheint die Auswahl in den Einstellungen. In der Ruhezeit und bei stummen Projekten wird sie nicht aufgerufen.
+- Gesammelte E-Mails verschickt der Hintergrundjob `notices` (`B/trigger/notices.ts`) jede Stunde. Ohne ihn bleiben sie liegen.
+
+## Suche
+
+`B/daily/searchIndex.ts` hält je Anfrage, Kontakt und Datei einen Eintrag mit den Wörtern darin. `projectRoute` merkt nach jeder Änderung vor, dass eine Anfrage neu gelesen werden muss (`markForSearch`); wer außerhalb einer solchen Route etwas an einer Anfrage ändert, ruft das selbst auf. Neue Inhalte: in `searchIndex.ts` lesen und in `searchStore.ts` sagen, wer sie finden darf. Jede Suche prüft die Rechte beim Finden, nicht beim Speichern.
+
+## Tests mit echten Routen
+
+`apps/frontend/src/lib/dashboard/__tests__/dailyWorld.ts` baut zwei Firmen mit Personen und Projekten im Speicher auf. `world.call("mario", route, params, { body })` ruft eine echte Route als diese Person auf. So lässt sich zeigen, dass niemand sieht, was er nicht sehen darf.
+
 ## Grenzen
 
 `B/billing/limits.ts`: `companyLimits()` sagt, was eine Firma nach ihrem Paket darf, `requireRoom(room, amount)`, ob noch Platz ist. Unbegrenzt ist alles für den Betreiber, für Firmen ohne Paket und solange „Abos“ ausgeschaltet ist. In Routen, nach den Rechten und vor dem Speichern:

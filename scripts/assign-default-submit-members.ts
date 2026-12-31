@@ -31,6 +31,8 @@ import {
   withDefaultMembers,
 } from "@com.synergy/frontend-backend-dashboard/defaultMembers";
 import type { MemberAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
+import { runAsCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { OPERATOR_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 
 const apply = process.argv.includes("--apply");
 
@@ -131,7 +133,8 @@ async function main() {
   await mongoose.disconnect();
 }
 
-main().catch((err) => {
+// Only the operator, like everything from before there were companies.
+runAsCompany(OPERATOR_ID, main).catch((err) => {
   console.error(err);
   process.exit(1);
 });

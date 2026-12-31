@@ -33,6 +33,13 @@ export const noteOwnership = (
   ownership.set(collection, belongsTo);
 };
 
+/** Of the models loaded so far, sorted. */
+export const collectionsOfCompanies = (): string[] =>
+  Array.from(ownership)
+    .filter(([, belongsTo]) => belongsTo === "company")
+    .map(([collection]) => collection)
+    .sort();
+
 const READS = ["find", "findOne", "countDocuments", "distinct"] as const;
 const DELETES = ["deleteOne", "deleteMany", "findOneAndDelete"] as const;
 const UPDATES = ["updateOne", "updateMany", "findOneAndUpdate"] as const;

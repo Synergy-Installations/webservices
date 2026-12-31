@@ -11,6 +11,7 @@
     "db:concurrency-check": "node --env-file=apps/frontend/.env.local --import tsx scripts/montage-concurrency-check.ts",
     "db:update-rules": "node --env-file=apps/frontend/.env.local --import tsx scripts/update-montage-rules.ts",
     "db:assign-default-members": "node --env-file=apps/frontend/.env.local --import tsx scripts/assign-default-submit-members.ts",
+    "db:assign-company": "node --env-file=apps/frontend/.env.local --import tsx scripts/assign-company.ts",
     "submit": "bash scripts/submit-for-review.sh",
     "trigger:dev": "trigger dev",
     "trigger:deploy": "trigger deploy",

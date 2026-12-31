@@ -15,6 +15,7 @@ import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOccupancy";
 import { TOOLS } from "../../../app/[locale]/api/dashboard/assistant/_tools";
+import { OLDER_PROPOSALS } from "../testing/areas";
 import {
   cardFor,
   cardsFor,
@@ -215,12 +216,8 @@ async function makeCard(name: string) {
 }
 
 describe("tools that propose", () => {
-  const names = TOOLS.filter(({ tool }) => tool.kind === "propose").map(
-    ({ tool }) => tool.name
-  );
-
-  it("all have a line in this test", () => {
-    expect(Object.keys(PROPOSING).sort()).toEqual([...names].sort());
+  it("all have a line in this test, or in assistantAreas.test.ts", () => {
+    expect(Object.keys(PROPOSING).sort()).toEqual([...OLDER_PROPOSALS].sort());
   });
 
   describe.each(Object.keys(PROPOSING))("%s", (name) => {

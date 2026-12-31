@@ -219,9 +219,9 @@ describe("the questions", () => {
 
   it("only ask for tools the side has", () => {
     DASHBOARD_QUESTIONS.forEach(({ name, role, tools }) => {
-      const own = toolsFor(
-        role === "partner" ? "guest" : (role as "office")
-      ).map((tool) => tool.name);
+      const own = toolsFor({
+        role: role === "partner" ? "guest" : (role as "office"),
+      }).map((tool) => tool.name);
       (tools ?? []).forEach((wanted) =>
         expect(
           wanted.split("|").some((tool) => own.includes(tool)),

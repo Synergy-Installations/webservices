@@ -255,6 +255,7 @@ export const readMaterial = readTool({
         anzahl: lines.length,
         nachStand: Object.fromEntries(states),
         zeilen: lines.map((line: any) => ({
+          kennung: line._id,
           was: line.name,
           menge: amount(line.quantity, line.unit),
           stand: MATERIAL_STATES[line.state as keyof typeof MATERIAL_STATES],
@@ -278,8 +279,14 @@ export const readWork = readTool({
   async run({ anfrage: named }, context: ToolContext) {
     const submitId = submitOf(context, named);
     const { times, services } = await readPart<{
-      times: (WorkTimeInput & { createdByName?: string | null })[];
-      services: (ExtraService & { createdByName?: string | null })[];
+      times: (WorkTimeInput & {
+        _id: string;
+        createdByName?: string | null;
+      })[];
+      services: (ExtraService & {
+        _id: string;
+        createdByName?: string | null;
+      })[];
     }>(context, workRoute, submitId, "work");
     const hours = (values: number[]) =>
       hoursLabel(roundHours(values.reduce((sum, value) => sum + value, 0)));
@@ -289,6 +296,7 @@ export const readWork = readTool({
         stundenZusammen: times.length ? hours(times.map(personHours)) : null,
         kmZusammen: times.reduce((sum, { km }) => sum + km, 0) || null,
         arbeitszeiten: times.slice(0, 80).map((time) => ({
+          kennung: time._id,
           tag: dayLabel(time.day),
           von: time.from,
           bis: time.to,
@@ -301,6 +309,7 @@ export const readWork = readTool({
           eingetragenVon: time.createdByName,
         })),
         zusatzleistungen: services.slice(0, 80).map((service) => ({
+          kennung: service._id,
           tag: dayLabel(service.day),
           was: service.what,
           stunden: hoursLabel(extraHours(service)),

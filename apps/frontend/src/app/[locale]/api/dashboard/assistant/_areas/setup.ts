@@ -1,0 +1,852 @@
+import { z } from "zod";
+import { ACCESS_RIGHT_LABELS } from "@com.synergy/frontend-backend-dashboard/access";
+import { KEPT_SWITCHES } from "@com.synergy/frontend-backend-dashboard/assistant/keptSwitches";
+import { proposalAction } from "@com.synergy/frontend-backend-dashboard/assistant/proposalRoutes";
+import { contactDataOf } from "@com.synergy/frontend-backend-dashboard/assistant/redact";
+import {
+  proposeTool,
+  ToolError,
+} from "@com.synergy/frontend-backend-dashboard/assistant/tool";
+import { audienceChoices } from "@com.synergy/frontend-backend-dashboard/builder/audiences";
+import {
+  FIELD_PEOPLE,
+  FIELD_TARGETS,
+  FIELD_TYPES,
+} from "@com.synergy/frontend-backend-dashboard/builder/customFields";
+import {
+  differing,
+  type VersionView,
+} from "@com.synergy/frontend-backend-dashboard/builder/history";
+import { ENTRY_NAMES } from "@com.synergy/frontend-backend-dashboard/builder/listNames";
+import {
+  EVERYONE,
+  LISTS,
+  type ListKey,
+} from "@com.synergy/frontend-backend-dashboard/builder/lists";
+import type { OwnRole } from "@com.synergy/frontend-backend-dashboard/builder/roles";
+import {
+  ACTION_KINDS,
+  CONDITION_KINDS,
+  RULE_EVENTS,
+  RULE_PLACEHOLDERS,
+  type RuleSetup,
+} from "@com.synergy/frontend-backend-dashboard/builder/rules";
+import {
+  SETUP_PARTS,
+  type SetupValues,
+  type StoredSetup,
+} from "@com.synergy/frontend-backend-dashboard/builder/setupParts";
+import {
+  isTextKey,
+  placeholdersOf,
+  TEXT_KEYS,
+  textDefinition,
+  wordsOf,
+} from "@com.synergy/frontend-backend-dashboard/builder/texts";
+import {
+  MAIL_CHOICES,
+  OCCASION_KEYS,
+  OCCASIONS,
+} from "@com.synergy/frontend-backend-dashboard/daily/notices";
+import { newKey } from "@com.synergy/frontend-backend-dashboard/forms/keys";
+import {
+  COMPANY_FIELDS,
+  type Company,
+  companyChanges,
+  parseCompany,
+} from "@com.synergy/frontend-backend-dashboard/platform/company";
+import {
+  FEATURE_GROUPS,
+  featureChanges,
+  featureDefinition,
+  type FeatureKey,
+  type FeatureStates,
+  isFeatureKey,
+  parseFeatureGroup,
+} from "@com.synergy/frontend-backend-dashboard/platform/features";
+import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import type { MontageConfig } from "@com.synergy/frontend-backend-dashboard/scheduling/config";
+import {
+  montageSettingsChanges,
+  parseMontageSettings,
+} from "@com.synergy/frontend-backend-dashboard/scheduling/settingsForm";
+import {
+  parseTemplate,
+  templateChanges,
+  type TemplateView,
+} from "@com.synergy/frontend-backend-dashboard/templates/templateList";
+import { GET as companyRoute } from "../../settings/company/route";
+import { GET as featuresRoute } from "../../settings/features/route";
+import { GET as historyRoute } from "../../settings/history/route";
+import { GET as montageRoute } from "../../settings/montage/route";
+import { GET as setupRoute } from "../../settings/setup/[part]/route";
+import { GET as templatesRoute } from "../../step-templates/route";
+import { readRoute, type ToolContext } from "../_context";
+import { cardLines } from "../_tools/_cards";
+import { id } from "../_tools/_inputs";
+import {
+  changeLines,
+  kept,
+  needed,
+  readingTool,
+  valid,
+  weighty,
+} from "./_area";
+
+const PAGE = "/dashboard/einstellungen";
+
+/** The parts of the Baukasten, by the words Claude uses. */
+const PARTS = {
+  menue: "menu",
+  eigene_felder: "customFields",
+  rollen: "roles",
+  texte: "texts",
+  regeln: "automations",
+  wissen_fuer_assistenten: "assistant",
+  fragebogen_websites: "forms",
+  mitteilungen: "notices",
+} as const;
+type PartWord = keyof typeof PARTS;
+type Part = (typeof PARTS)[PartWord];
+const PART_WORDS = Object.keys(PARTS) as [PartWord, ...PartWord[]];
+
+const setupAt = (part: Part) => ({
+  path: `settings/setup/${part}`,
+  params: { part },
+});
+const readPart = <P extends Part>(context: ToolContext, part: P) =>
+  readRoute<StoredSetup<P>>(context, setupRoute, setupAt(part));
+
+const keysOf = (labels: Record<string, string>): string =>
+  Object.entries(labels)
+    .map(([key, label]) => `${key} (${label})`)
+    .join(", ");
+
+/** How an entry of a part looks, told only when the part is read. */
+const SHAPES: Record<PartWord, string> = {
+  menue: `eintrag = liste:rolle. Listen: ${keysOf(LISTS)}. Rolle: ${EVERYONE} (alle), eine aus „auswahl“ oder role: und die Kennung einer eigenen Rolle. inhalt: { order: Schlüssel in der gewünschten Reihenfolge, names: { schlüssel: eigener Name }, hidden: Schlüssel, die weg sollen }.`,
+  eigene_felder: `inhalt: { target: ${keysOf(FIELD_TARGETS)}, type: ${keysOf(FIELD_TYPES)}, label, help, required, group, unit, options: [{ id, label, isRetired }], seenBy und changedBy: ${keysOf(FIELD_PEOPLE)}, onCard, inFilter, inSearch }. Administratoren sehen alles.`,
+  rollen: `inhalt: { name, description, rights: ${keysOf(ACCESS_RIGHT_LABELS)} }.`,
+  texte: "eintrag = Schlüssel des Textes. inhalt: { subject, body }.",
+  regeln: `inhalt: { name, isOn, trigger, conditions, actions }. trigger: { kind: "event", event } oder { kind: "after", event, days } oder { kind: "weekly", weekday: 1 bis 7, each: "project" oder "company" }. Ereignisse: ${RULE_EVENTS.join(", ")}. conditions (alle müssen stimmen), kind: ${keysOf(CONDITION_KINDS)}: { kind: "source", sources }, { kind: "step", is, title }, { kind: "power", op: "min"|"max", value }, { kind: "amount", op, cents }, { kind: "offerAnswered", is }, { kind: "person", is, personId }, { kind: "field", fieldId, op, value }. actions, kind: ${keysOf(ACTION_KINDS)}: { kind: "mail", to: "customer"|"office"|"person", personId, subject, body, confirmed }, { kind: "notify", to: "office"|"person", personId, text }, { kind: "task", title, needsPhoto }, { kind: "addPerson", personId }, { kind: "nextStep" }, { kind: "setField", fieldId, value }, { kind: "template", templateKey }. Platzhalter: ${Object.keys(
+    RULE_PLACEHOLDERS
+  )
+    .map((key) => `{{${key}}}`)
+    .join(", ")}. personId ohne Angabe: "".`,
+  wissen_fuer_assistenten: "inhalt: { text }, höchstens 4.000 Zeichen.",
+  fragebogen_websites:
+    "inhalt: { websites: [„https://…“], privacyUrl }. Adressen, auf denen eigene Fragebögen stehen dürfen.",
+  mitteilungen: `eintrag = Anlass. inhalt: { dashboard: ja/nein, app: ja/nein, mail: ${keysOf(MAIL_CHOICES)} }. Gilt für alle, die nichts Eigenes eingestellt haben.`,
+};
+
+/** What there is to choose from, where the value alone does not say it. */
+function surroundings(part: PartWord, value: any): unknown {
+  switch (part) {
+    case "menue":
+      return { eintraege: ENTRY_NAMES, rollen: audienceChoices() };
+    case "texte":
+      return TEXT_KEYS.map((key) => ({
+        eintrag: key,
+        name: textDefinition(key).name,
+        wann: textDefinition(key).when,
+        geaendert: !!(value as SetupValues["texts"]).texts[key],
+      }));
+    case "mitteilungen":
+      return OCCASION_KEYS.map((key) => ({
+        eintrag: key,
+        name: OCCASIONS[key].name,
+      }));
+    default:
+      return undefined;
+  }
+}
+
+export const readSetup = readingTool({
+  name: "einrichtung_lesen",
+  text: "Einstellungen der Firma. Vor jeder Änderung lesen; die Antwort sagt auch, wie ein Eintrag aussieht.",
+  status: "Liest die Einstellungen …",
+  uses: ["suche"],
+  readings: {
+    ...(Object.fromEntries(
+      PART_WORDS.map((word) => [
+        word,
+        {
+          text: SETUP_PARTS[PARTS[word]].name,
+          route: setupRoute,
+          at: () => setupAt(PARTS[word]),
+          pick: ({ value }: StoredSetup) => ({
+            so_sieht_ein_eintrag_aus: SHAPES[word],
+            jetzt: value,
+            auswahl: surroundings(word, value),
+          }),
+          isRaw: true as const,
+        },
+      ])
+    ) as Record<PartWord, any>),
+    ein_text: {
+      text: "ein Text mit Wortlaut und Platzhaltern, `suche` ist sein Schlüssel",
+      route: setupRoute,
+      at: () => setupAt("texts"),
+      pick: ({ value }: StoredSetup<"texts">, { suche }) => {
+        if (!isTextKey(suche))
+          throw new ToolError("Diesen Text gibt es nicht.");
+        return {
+          ...wordsOf(value, suche),
+          wann: textDefinition(suche).when,
+          platzhalter: Object.entries(placeholdersOf(suche)).map(
+            ([key, { label }]) => `{{${key}}} ${label}`
+          ),
+          muss_drinbleiben: textDefinition(suche).required,
+        };
+      },
+      isRaw: true,
+    },
+    funktionen: {
+      text: "was ein- und ausgeschaltet ist, mit den Werten dazu",
+      route: featuresRoute,
+      at: () => ({ path: "settings/features" }),
+      pick: (states: FeatureStates) =>
+        FEATURE_GROUPS.map(({ name, features }) => ({
+          bereich: name,
+          funktionen: (features as readonly FeatureKey[])
+            .filter((key) => !featureDefinition(key).operatorOnly)
+            .map((key) => ({
+              schluessel: key,
+              name: featureDefinition(key).name,
+              an: states[key].on,
+              gesperrt:
+                states[key].blocked === "plan"
+                  ? "nicht im Abo"
+                  : states[key].blocked === "operator"
+                    ? "vom Betreiber festgelegt"
+                    : KEPT_SWITCHES.includes(key)
+                      ? `nur auf ${PAGE}`
+                      : undefined,
+              werte: Object.keys(states[key].config).length
+                ? states[key].config
+                : undefined,
+            })),
+        })),
+      isRaw: true,
+    },
+    firmendaten: {
+      text: "Name und Adresse der Firma, wie sie auf Papieren stehen",
+      route: companyRoute,
+      at: () => ({ path: "settings/company" }),
+    },
+    montagekalender: {
+      text: "Arbeitstage, Dauer, Vorlauf und freie Tage des Montagekalenders",
+      route: montageRoute,
+      at: () => ({ path: "settings/montage" }),
+      isRaw: true,
+    },
+    vorlagen: {
+      text: "Vorlagen für die Schritte eines Projekts",
+      route: templatesRoute,
+      at: () => ({ path: "step-templates" }),
+      pick: ({ templates }: { templates: TemplateView[] }) =>
+        templates.map(({ key, name, description, isStandard, steps }) => ({
+          schluessel: key,
+          name,
+          description,
+          isStandard,
+          schritte: steps.map(({ title }) => title),
+        })),
+      isRaw: true,
+    },
+    eine_vorlage: {
+      text: "eine Vorlage mit allen Schritten, `suche` ist ihr Schlüssel",
+      route: templatesRoute,
+      at: () => ({ path: "step-templates" }),
+      pick: ({ templates }: { templates: TemplateView[] }, { suche }) =>
+        needed(
+          templates.find(({ key }) => key === suche),
+          "Diese Vorlage gibt es nicht."
+        ),
+      isRaw: true,
+    },
+    verlauf: {
+      text: "wer wann was an den Einstellungen geändert hat",
+      route: historyRoute,
+      at: () => ({ path: "settings/history" }),
+      pick: ({
+        versions,
+        people,
+      }: {
+        versions: VersionView[];
+        people: Record<string, string>;
+      }) =>
+        versions.map(({ _id, areaName, at, by, changes, isCurrent }) => ({
+          kennung: _id,
+          teil: areaName,
+          am: at,
+          von: by ? people[by] : "",
+          geaendert: changes.map(({ key }) => key),
+          gilt_jetzt: isCurrent,
+        })),
+    },
+  },
+});
+
+/* ------------------------------------------------------------------ */
+
+const entryIn = (value: unknown): Record<string, unknown> => {
+  if (!isObject(value)) {
+    throw new ToolError(
+      "`inhalt` ist ein Objekt mit den Angaben, die sich ändern."
+    );
+  }
+  return value;
+};
+
+/** A list of entries with ids: one of them new, changed or gone. */
+function withEntry<T extends { id: string }>(
+  list: readonly T[],
+  key: string | undefined,
+  content: Record<string, unknown> | null,
+  start: string
+): unknown[] {
+  const old = list.find((entry) => entry.id === key);
+  if (key && !old) throw new ToolError("Diesen Eintrag gibt es nicht.");
+  if (!content) {
+    if (!old) throw new ToolError("Nenn den Eintrag, der weg soll.");
+    return list.filter((entry) => entry !== old);
+  }
+  return old
+    ? list.map((entry) =>
+        entry === old ? { ...old, ...content, id: old.id } : entry
+      )
+    : [
+        ...list,
+        {
+          ...content,
+          id: newKey(start, new Set(list.map((entry) => entry.id))),
+        },
+      ];
+}
+
+/** The whole part with the one entry changed, as our own check wants it. */
+function nextValue(
+  part: Part,
+  before: any,
+  key: string | undefined,
+  content: Record<string, unknown> | null
+): unknown {
+  switch (part) {
+    case "customFields":
+      return { fields: withEntry(before.fields, key, content, "feld") };
+    case "roles":
+      return { roles: withEntry(before.roles, key, content, "rolle") };
+    case "automations":
+      return { rules: withEntry(before.rules, key, content, "regel") };
+    case "texts": {
+      if (!isTextKey(key)) throw new ToolError("Diesen Text gibt es nicht.");
+      const { [key]: _, ...rest } = before.texts;
+      return {
+        texts: content
+          ? { ...rest, [key]: { ...wordsOf(before, key), ...content } }
+          : rest,
+      };
+    }
+    case "menu": {
+      const [list, ...audience] = (key ?? "").split(":");
+      const role = audience.join(":");
+      if (!Object.prototype.hasOwnProperty.call(LISTS, list) || !role) {
+        throw new ToolError("`eintrag` ist liste:rolle, etwa menu:everyone.");
+      }
+      const { [role]: old, ...rest } = before[list as ListKey];
+      return {
+        ...before,
+        [list]: content
+          ? {
+              ...rest,
+              [role]: { order: [], names: {}, hidden: [], ...old, ...content },
+            }
+          : rest,
+      };
+    }
+    case "notices": {
+      const { [key ?? ""]: old, ...rest } = before.choices;
+      if (!(OCCASION_KEYS as readonly string[]).includes(key ?? "")) {
+        throw new ToolError("Diesen Anlass gibt es nicht.");
+      }
+      return {
+        choices: content
+          ? { ...rest, [key as string]: { ...old, ...content } }
+          : rest,
+      };
+    }
+    default:
+      if (!content)
+        throw new ToolError("Hier gibt es keinen Eintrag zum Entfernen.");
+      return { ...before, ...content };
+  }
+}
+
+/**
+ * Somebody has to have read that a rule writes to customers by itself. Claude
+ * cannot say so for them: the card does, and asks twice.
+ */
+function confirmMails(wanted: any, before: RuleSetup): boolean {
+  const mailsCustomer = (action: any) =>
+    action?.kind === "mail" && action.to === "customer";
+  let isAsked = false;
+  for (const rule of wanted.rules) {
+    const isKnown = before.rules
+      .find(({ id: key }) => key === rule.id)
+      ?.actions.some(
+        (action: any) => mailsCustomer(action) && action.confirmed
+      );
+    for (const action of Array.isArray(rule.actions) ? rule.actions : []) {
+      if (!mailsCustomer(action)) continue;
+      isAsked ||= !isKnown;
+      action.confirmed = true;
+    }
+  }
+  return isAsked;
+}
+
+const WHO: Record<Part, string> = {
+  menu: "Betroffen sind alle in der Firma, die diese Liste sehen.",
+  customFields: "Betroffen sind alle, die das Feld sehen dürfen.",
+  roles:
+    "Betroffen sind alle Personen mit dieser Rolle; sie dürfen dann mehr oder weniger.",
+  texts: "Betroffen sind alle, die diese Nachricht künftig bekommen.",
+  automations:
+    "Eine Regel läuft danach von selbst und kann Kunden und Mitarbeiter anschreiben.",
+  assistant: "Betroffen sind alle in der Firma, die den Assistenten fragen.",
+  forms: "Betroffen sind die eigenen Fragebögen der Firma.",
+  notices: "Betroffen sind alle, die selbst nichts eingestellt haben.",
+};
+
+export const changeSetup = proposeTool({
+  name: "einrichtung_aendern",
+  description:
+    "Karte: einen Eintrag der Einrichtung anlegen, ändern oder entfernen: Menü, Startseite, eigene Felder, Rollen, Texte, Regeln, Wissen für den Assistenten, Websites für Fragebögen, Mitteilungen. Vorher den Teil mit einrichtung_lesen lesen; dort steht, wie `inhalt` aussieht. Nur schicken, was sich ändert.",
+  input: z.object({
+    teil: z.enum(PART_WORDS),
+    eintrag: z
+      .string()
+      .max(80)
+      .describe("Kennung oder Schlüssel; ohne Angabe ein neuer Eintrag")
+      .optional(),
+    inhalt: z
+      .record(z.string(), z.unknown())
+      .describe("Die Angaben, die sich ändern")
+      .optional(),
+    entfernen: z
+      .boolean()
+      .describe("Den Eintrag entfernen oder auf den Standard zurückstellen")
+      .optional(),
+  }),
+  status: "Bereitet die Einstellung vor …",
+  async run({ teil, eintrag, inhalt, entfernen }, context: ToolContext) {
+    const part = PARTS[teil];
+    const { value: before, version } = await readPart(context, part);
+    const content = entfernen
+      ? null
+      : kept(entryIn(inhalt), [before, eintrag], PAGE);
+    const definition = SETUP_PARTS[part] as (typeof SETUP_PARTS)["texts"];
+    const wanted = nextValue(part, before, eintrag, content);
+    const mailsCustomers =
+      part === "automations" && confirmMails(wanted, before as RuleSetup);
+    const value = valid(definition.parse(wanted));
+    const roles =
+      part === "menu"
+        ? await readPart(context, "roles").then(
+            (setup) => setup.value.roles,
+            // Own roles are switched off: then only the usual ones have names.
+            (): OwnRole[] => []
+          )
+        : [];
+    const changes = differing(
+      definition.changes(before as SetupValues["texts"], value, roles)
+    );
+    if (!changes.length) throw new ToolError("Das ist schon so eingestellt.");
+    return {
+      ...weighty({
+        title: `Einstellungen: ${definition.name}`,
+        verb: entfernen ? "Entfernen" : "Speichern",
+        lines: cardLines(
+          ...changeLines(changes),
+          mailsCustomers && {
+            label: "Wichtig",
+            value:
+              "Diese Regel schreibt Kunden von selbst an, ohne dass vorher jemand gefragt wird.",
+          }
+        ),
+        meaning: {
+          what: entfernen
+            ? "Der Eintrag ist danach weg und gilt nicht mehr."
+            : "Es gilt sofort nach dem Speichern.",
+          who: WHO[part],
+          undo: `Zurückstellen können Sie es auf der Seite „Einstellungen“ unter „Verlauf“.`,
+        },
+        action: proposalAction(`setup_${part}`, {}, { value, version }),
+      }),
+      ...(entfernen || mailsCustomers ? { twice: true as const } : {}),
+    };
+  },
+});
+
+export const switchFeature = proposeTool({
+  name: "funktion_schalten",
+  description: `Karte: eine Funktion ein- oder ausschalten oder ihre Werte ändern (einrichtung_lesen, funktionen). Schutzfunktionen, die Anmeldung mit dem Firmenkonto und den Verlauf ändert die Person nur selbst: ${PAGE}.`,
+  input: z.object({
+    schluessel: z.string().max(60),
+    an: z.boolean().optional(),
+    werte: z
+      .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
+      .describe("Nur Werte, die sich ändern")
+      .optional(),
+  }),
+  status: "Sieht bei den Funktionen nach …",
+  async run({ schluessel, an, werte }, context: ToolContext) {
+    const states = await readRoute<FeatureStates>(context, featuresRoute, {
+      path: "settings/features",
+    });
+    if (!isFeatureKey(schluessel)) {
+      throw new ToolError("Diese Funktion gibt es nicht.");
+    }
+    if (KEPT_SWITCHES.includes(schluessel)) {
+      throw new ToolError(
+        `Das ändert die Person nur selbst, auf der Seite ${PAGE}.`
+      );
+    }
+    const state = states[schluessel];
+    const { name } = featureDefinition(schluessel);
+    if (state.blocked) {
+      throw new ToolError(
+        state.blocked === "plan"
+          ? `„${name}“ ist nicht im Abo enthalten.`
+          : `„${name}“ hat der Betreiber festgelegt.`
+      );
+    }
+    const group = needed(
+      FEATURE_GROUPS.find(({ features }) =>
+        (features as readonly string[]).includes(schluessel)
+      ),
+      "Diese Funktion gibt es nicht."
+    );
+    const next = {
+      on: an ?? state.on,
+      config: { ...state.config, ...werte },
+      ...(state.hiddenFor?.length ? { hiddenFor: state.hiddenFor } : {}),
+    };
+    const parsed = parseFeatureGroup({
+      group: group.key,
+      features: { [schluessel]: next },
+    });
+    if ("errors" in parsed) return valid<never>(parsed);
+    const { changed, changes } = featureChanges(states, parsed.values);
+    if (!changed.length) throw new ToolError("Das ist schon so eingestellt.");
+    const isOff = state.on && !next.on;
+    return weighty({
+      title: isOff
+        ? "Funktion ausschalten"
+        : next.on && !state.on
+          ? "Funktion einschalten"
+          : "Werte einer Funktion ändern",
+      verb: isOff ? "Ausschalten" : "Speichern",
+      lines: cardLines(
+        { label: "Funktion", value: name },
+        ...changeLines(changes)
+      ),
+      meaning: {
+        what: isOff
+          ? "Die Funktion verschwindet für alle. Was damit angelegt wurde, bleibt gespeichert."
+          : "Es gilt sofort nach dem Speichern.",
+        who: "Betroffen sind alle in der Firma und ihre Kunden.",
+        undo: "Sie können das jederzeit wieder zurückstellen.",
+      },
+      action: proposalAction(
+        "feature",
+        {},
+        { group: group.key, features: { [schluessel]: next } }
+      ),
+    });
+  },
+});
+
+const EDITABLE = [
+  "name",
+  "street",
+  "postalCode",
+  "city",
+  "web",
+  "registerNumber",
+  "registerCourt",
+] as const satisfies readonly (keyof Company)[];
+
+export const changeCompany = proposeTool({
+  name: "firmendaten_aendern",
+  description: `Karte: Name, Adresse, Website oder Firmenbuch der Firma ändern. Telefon und E-Mail nimmt das Programm aus der Frage, sag dafür nur \`telefon\` oder \`email\`. Bankverbindung und UID ändert die Person nur selbst: ${PAGE}/firma.`,
+  input: z.object({
+    felder: z
+      .object(
+        Object.fromEntries(
+          EDITABLE.map((field) => [
+            field,
+            z
+              .string()
+              .max(COMPANY_FIELDS[field].maxLength)
+              .describe(COMPANY_FIELDS[field].label)
+              .optional(),
+          ])
+        ) as Record<(typeof EDITABLE)[number], z.ZodOptional<z.ZodString>>
+      )
+      .optional(),
+    telefon: z.boolean().optional(),
+    email: z.boolean().optional(),
+  }),
+  status: "Bereitet die Firmendaten vor …",
+  async run({ felder, telefon, email }, context: ToolContext) {
+    const before = await readRoute<Company>(context, companyRoute, {
+      path: "settings/company",
+    });
+    const { phones, emails } = contactDataOf(context.question);
+    const sent: Partial<Company> = {
+      ...felder,
+      ...(telefon
+        ? {
+            phone: needed(
+              phones[0],
+              "In der Frage steht keine Telefonnummer. Frag danach."
+            ),
+          }
+        : {}),
+      ...(email
+        ? {
+            email: needed(
+              emails[0],
+              "In der Frage steht keine E-Mail-Adresse. Frag danach."
+            ),
+          }
+        : {}),
+    };
+    const value = valid(parseCompany({ ...before, ...sent }));
+    const changes = differing(companyChanges(before, value));
+    if (!changes.length) throw new ToolError("Das ist schon so eingetragen.");
+    const fields = Object.keys(sent) as (keyof Company)[];
+    return weighty({
+      title: "Firmendaten ändern",
+      verb: "Speichern",
+      lines: changeLines(changes),
+      meaning: {
+        what: "Die Angaben stehen ab sofort auf neuen Angeboten, Rechnungen und Unterlagen.",
+        who: "Betroffen sind alle, die Papiere der Firma bekommen.",
+        undo: "Sie können es wieder ändern; schon verschickte Papiere bleiben, wie sie sind.",
+      },
+      action: proposalAction(
+        "company",
+        {},
+        Object.fromEntries(fields.map((field) => [field, value[field]]))
+      ),
+    });
+  },
+});
+
+export const changeCalendarRules = proposeTool({
+  name: "montageregeln_aendern",
+  description:
+    "Karte: Regeln des Montagekalenders ändern, etwa Arbeitstage, freie Tage, Vorlauf oder Dauer je Anlagengröße. Vorher mit einrichtung_lesen (montagekalender) lesen und nur schicken, was sich ändert, in derselben Form.",
+  input: z.object({
+    aenderung: z.record(z.string(), z.unknown()),
+  }),
+  status: "Bereitet die Regeln vor …",
+  async run({ aenderung }, context: ToolContext) {
+    const { value: before } = await readRoute<{ value: MontageConfig }>(
+      context,
+      montageRoute,
+      { path: "settings/montage" }
+    );
+    const value = valid(parseMontageSettings({ ...before, ...aenderung }));
+    const changes = differing(montageSettingsChanges(before, value));
+    if (!changes.length) throw new ToolError("Das ist schon so eingestellt.");
+    return weighty({
+      title: "Regeln im Montagekalender ändern",
+      verb: "Speichern",
+      lines: changeLines(changes),
+      meaning: {
+        what: "Neue Termine richten sich sofort danach. Bestehende bleiben.",
+        who: "Betroffen sind Büro und Kunden beim Buchen.",
+        undo: "Sie können es jederzeit wieder zurückstellen.",
+      },
+      action: proposalAction("montageSettings", {}, { ...value }),
+    });
+  },
+});
+
+export const changeTemplate = proposeTool({
+  name: "vorlage_aendern",
+  description:
+    "Karte: eine Vorlage für Schritte kopieren, zum Standard für neue Anfragen machen, umbenennen oder einen Schritt darin ändern, dazugeben oder herausnehmen. Vorher mit einrichtung_lesen (eine_vorlage) lesen.",
+  input: z.object({
+    vorlage: z.string().max(64).describe("Schlüssel"),
+    aktion: z.enum([
+      "kopieren",
+      "als_standard",
+      "umbenennen",
+      "schritt_aendern",
+      "schritt_dazu",
+      "schritt_weg",
+    ]),
+    name: z.string().max(100).optional(),
+    schritt: z
+      .string()
+      .max(64)
+      .describe("Schlüssel des Schritts; bei schritt_dazu der davor")
+      .optional(),
+    inhalt: z
+      .record(z.string(), z.unknown())
+      .describe("Angaben des Schritts, in der Form der Vorlage")
+      .optional(),
+  }),
+  status: "Bereitet die Vorlage vor …",
+  async run(input, context: ToolContext) {
+    const { templates } = await readRoute<{ templates: TemplateView[] }>(
+      context,
+      templatesRoute,
+      { path: "step-templates" }
+    );
+    if (!context.ctx.isAdmin) {
+      throw new ToolError("Vorlagen ändern nur Administratoren.");
+    }
+    const template = needed(
+      templates.find(({ key }) => key === input.vorlage),
+      "Diese Vorlage gibt es nicht."
+    );
+    const templateLine = { label: "Vorlage", value: template.name };
+    const projects =
+      "Betroffen sind Anfragen, bei denen die Vorlage ab jetzt verwendet wird. Laufende Projekte bleiben.";
+    if (input.aktion === "kopieren") {
+      return {
+        title: "Vorlage kopieren",
+        lines: [
+          templateLine,
+          { label: "Die Kopie heißt", value: `Kopie von ${template.name}` },
+        ],
+        action: proposalAction("templateCopy", {}, { copyOf: template.key }),
+      };
+    }
+    if (input.aktion === "als_standard") {
+      return weighty({
+        title: "Standard für neue Anfragen",
+        verb: "Festlegen",
+        lines: [templateLine],
+        meaning: {
+          what: "Neue Anfragen schlagen ab jetzt diese Vorlage vor.",
+          who: projects,
+          undo: "Sie können jederzeit eine andere wählen.",
+        },
+        action: proposalAction(
+          "templateStandard",
+          { templateKey: template.key },
+          { isStandard: true }
+        ),
+      });
+    }
+
+    const steps = template.steps.map(
+      (entry): Record<string, unknown> => ({ ...entry })
+    );
+    const at = steps.findIndex(({ key }) => key === input.schritt);
+    const step = () => {
+      if (at < 0) throw new ToolError("Diesen Schritt gibt es dort nicht.");
+      return steps[at];
+    };
+    const content = kept(
+      input.inhalt ?? {},
+      template.steps,
+      "/dashboard/vorlagen"
+    );
+    if (input.aktion === "schritt_aendern") {
+      steps[at] = { ...step(), ...content, key: step().key };
+    } else if (input.aktion === "schritt_weg") {
+      step();
+      steps.splice(at, 1);
+    } else if (input.aktion === "schritt_dazu") {
+      steps.splice(at < 0 ? steps.length : at + 1, 0, {
+        tasks: [],
+        phase: null,
+        meaning: "",
+        customer: "",
+        informCustomer: false,
+        ...content,
+        key: newKey("schritt", new Set(steps.map(({ key }) => String(key)))),
+      });
+    }
+    const value = valid(
+      parseTemplate({
+        name: input.name ?? template.name,
+        description: template.description,
+        steps,
+      })
+    );
+    const changes = templateChanges(template, value);
+    if (!changes.length) throw new ToolError("Das ist schon so.");
+    const isLess = input.aktion === "schritt_weg";
+    return {
+      ...weighty({
+        title: "Vorlage ändern",
+        verb: isLess ? "Entfernen" : "Speichern",
+        lines: [templateLine, ...changeLines(changes)],
+        meaning: {
+          what: "Die Vorlage gilt sofort so.",
+          who: projects,
+          undo: `Zurückstellen können Sie es auf der Seite „Einstellungen“ unter „Verlauf“.`,
+        },
+        action: proposalAction(
+          "templateChange",
+          { templateKey: template.key },
+          { ...value, version: template.version }
+        ),
+      }),
+      ...(isLess ? { twice: true as const } : {}),
+    };
+  },
+});
+
+export const restoreSettings = proposeTool({
+  name: "einstellung_zurueckholen",
+  description:
+    "Karte: einen früheren Stand der Einstellungen wiederherstellen. Die Kennung kommt aus einrichtung_lesen (verlauf).",
+  input: z.object({ stand: id("Kennung") }),
+  status: "Sucht den früheren Stand …",
+  async run({ stand }, context: ToolContext) {
+    const { versions } = await readRoute<{ versions: VersionView[] }>(
+      context,
+      historyRoute,
+      { path: "settings/history" }
+    );
+    const version = needed(
+      versions.find(({ _id }) => _id === stand),
+      "Diesen Stand gibt es nicht."
+    );
+    if (version.isCurrent) throw new ToolError("Dieser Stand gilt gerade.");
+    return weighty({
+      title: "Früheren Stand zurückholen",
+      verb: "Zurückholen",
+      lines: [
+        { label: "Teil", value: version.areaName },
+        {
+          label: "Stand von",
+          value: new Date(version.at).toLocaleString("de-AT", {
+            timeZone: "Europe/Vienna",
+            dateStyle: "medium",
+            timeStyle: "short",
+          }),
+        },
+      ],
+      meaning: {
+        what: "Alles, was seither an diesem Teil geändert wurde, gilt nicht mehr.",
+        who:
+          version.area === "roles"
+            ? WHO.roles
+            : "Betroffen sind alle in der Firma.",
+        undo: "Der jetzige Stand bleibt im „Verlauf“ und lässt sich wieder holen.",
+      },
+      action: proposalAction("settingsBack", {}, { id: version._id }),
+    });
+  },
+});

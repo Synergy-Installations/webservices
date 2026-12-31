@@ -19,10 +19,12 @@ import {
   readTool,
   ToolError,
 } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
+import type { TaskRow } from "@com.synergy/frontend-backend-dashboard/daily/tasks";
 import { GET as mineRoute } from "../../steps/mine/route";
 import { GET as submitRoute } from "../../submits/[id]/route";
 import { GET as stepsRoute } from "../../submits/[id]/steps/route";
-import { readRoute, submitOf, type ToolContext } from "../_context";
+import { GET as tasksRoute } from "../../tasks/route";
+import { ifAllowed, readRoute, submitOf, type ToolContext } from "../_context";
 import { withoutSilentCompanies } from "../_elsewhere";
 import { anfrage, id } from "./_inputs";
 
@@ -153,11 +155,11 @@ export const listSteps = readTool({
 export const listOwnSteps = readTool({
   name: "meine_aufgaben",
   description:
-    "Die offenen Schritte in allen Anfragen, für die diese Person zuständig ist, das Dringendste zuerst.",
+    "Was diese Person offen hat, das Dringendste zuerst: Schritte in allen Anfragen und freie Aufgaben.",
   input: z.object({}),
   status: "Liest Ihre Aufgaben …",
   async run(_input, context: ToolContext) {
-    const own = await readRoute<{
+    const reading = readRoute<{
       steps: {
         _id: string;
         submitId: string;
@@ -168,11 +170,30 @@ export const listOwnSteps = readTool({
         company?: { id: string; name: string };
       }[];
     }>(context, mineRoute, { path: "steps/mine" });
+    const [own, free] = await Promise.all([
+      reading,
+      ifAllowed(
+        readRoute<{ rows: TaskRow[] }>(context, tasksRoute, {
+          path: "tasks",
+          query: { who: "me" },
+        })
+      ),
+    ]);
     const steps = await withoutSilentCompanies(own.steps);
     const today = todayInVienna();
     return {
       data: compact({
         anzahl: steps.length,
+        freieAufgaben: free?.rows
+          .filter(({ kind }) => kind === "task")
+          .slice(0, 40)
+          .map((task) => ({
+            aufgabe: task.id,
+            titel: task.title,
+            notiz: task.note,
+            projekt: task.projectName,
+            faellig: dueLabel(task.dueDate, today),
+          })),
         schritte: steps.slice(0, 40).map((step) => ({
           anfrage: step.submitId,
           projekt: step.projectName,

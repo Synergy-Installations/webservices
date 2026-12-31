@@ -12,6 +12,7 @@ import {
   addDays,
   endOfDay,
 } from "@com.synergy/frontend-backend-dashboard/montageDates";
+import { canDeleteMessage } from "@com.synergy/frontend-backend-dashboard/messages/message";
 import {
   placeOf,
   unreadSince,
@@ -100,6 +101,31 @@ const headingsOf = async (ids: string[]): Promise<Map<string, string>> =>
 const unique = (values: unknown[]): string[] =>
   Array.from(new Set(values.map(String)));
 
+/** A message this person may take back, for the card that does it. */
+export async function ownMessage(
+  context: ToolContext,
+  submitId: string,
+  messageId: string
+): Promise<StoredMessage> {
+  await projectOf(context, submitId);
+  if (!(await isFeatureOn("messageDelete"))) {
+    throw new ToolError("Nachrichten löschen ist gerade ausgeschaltet.");
+  }
+  const message = await Message.findOne(
+    { _id: messageId, submitId, deletedAt: null },
+    "submitId stepId chatId sentByUserId message assets createdAt deletedAt"
+  ).lean<StoredMessage>();
+  const readable =
+    message && (await readablePlaces(context.ctx, [placeOf(message)]));
+  if (!message || (readable && !readable.has(placeOf(message)))) {
+    throw new ToolError("Diese Nachricht gibt es hier nicht.");
+  }
+  if (!canDeleteMessage(context.ctx, message)) {
+    throw new ToolError("Löschen lassen sich nur eigene Nachrichten.");
+  }
+  return message;
+}
+
 export const readMessages = readTool({
   name: "nachrichten_lesen",
   description:
@@ -183,6 +209,11 @@ export const readMessages = readTool({
           ? linkTo.stepChat(project, placeId)
           : linkTo.chat(project, placeId),
         nachrichten: own.map((message) => ({
+          // For taking it back.
+          eigene:
+            String(message.sentByUserId) === ctx.dbUserId
+              ? String(message._id)
+              : null,
           von:
             String(message.sentByUserId) === ctx.dbUserId
               ? "diese Person selbst"

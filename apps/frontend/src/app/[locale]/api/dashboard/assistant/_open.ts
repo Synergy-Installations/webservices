@@ -10,6 +10,7 @@ import {
 import type { ChatPlace } from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
 import { FEATURE_OF_ROLE } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/roles";
 import type { DashboardAssistantFeature } from "@com.synergy/frontend-backend-dashboard/assistant/limits";
+import { loadSetup } from "@com.synergy/frontend-backend-dashboard/builder/setupStore";
 import {
   SUBMIT_HEADING_FIELDS,
   submitHeading,
@@ -101,6 +102,18 @@ export async function openAssistant(
 export const isAssistantOn = ({ feature }: AssistantGate): Promise<boolean> =>
   isFeatureOn(feature);
 
+/**
+ * „Was der Assistent über unsere Firma wissen soll“, as material. Not for
+ * customers and guests: administrators may have written down things that stay
+ * in the house.
+ */
+export async function aboutCompany({ role }: AssistantGate): Promise<string> {
+  if (role !== "office" && role !== "crew") return "";
+  if (!(await isFeatureOn("assistantKnowledge"))) return "";
+  const { text } = await loadSetup("assistant");
+  return text && `Was die Firma über sich geschrieben hat:\n${text}`;
+}
+
 /** Names for Claude, as material: who asks, and what the Anfrage is called. */
 export async function namesFor({ ctx, place }: AssistantGate): Promise<string> {
   const [person, submit] = await Promise.all([
@@ -116,6 +129,7 @@ export async function namesFor({ ctx, place }: AssistantGate): Promise<string> {
   ]);
   const name = [person?.firstName, person?.lastName].filter(Boolean).join(" ");
   return [
+    ctx.company.name && `Firma: ${ctx.company.name}`,
     name && `Es fragt: ${name}`,
     submit && `Offene Anfrage: ${submitHeading(submit)}`,
   ]

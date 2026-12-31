@@ -27,6 +27,19 @@ export const ASSISTANT_PAGES = {
   evaluation: "Auswertung",
   weeklyCheck: "Prüfliste",
   settings: "Einstellungen",
+  today: "Heute",
+  tasks: "Aufgaben",
+  contacts: "Kontakte",
+  payments: "Zahlungen",
+  incoming: "Eingangsrechnungen",
+  jobs: "Aufträge",
+  forms: "Fragebögen",
+  templates: "Vorlagen",
+  log: "Protokoll",
+  notices: "Mitteilungen",
+  account: "Mein Konto",
+  help: "Hilfe",
+  operator: "Betreiber",
   other: "Dashboard",
 } as const;
 export type AssistantPage = keyof typeof ASSISTANT_PAGES;
@@ -57,13 +70,27 @@ const OUTSIDE: Record<string, AssistantPage> = {
   auswertung: "evaluation",
   pruefliste: "weeklyCheck",
   einstellungen: "settings",
+  heute: "today",
+  aufgaben: "tasks",
+  kontakte: "contacts",
+  zahlungen: "payments",
+  eingangsrechnungen: "incoming",
+  auftraege: "jobs",
+  montageteam: "teams",
+  frageboegen: "forms",
+  vorlagen: "templates",
+  protokoll: "log",
+  mitteilungen: "notices",
+  ich: "account",
+  hilfe: "help",
+  betreiber: "operator",
 };
 
 export interface AssistantPlace {
   page: AssistantPage;
   /** Null outside of an Anfrage. */
   submitId: string | null;
-  /** The open step, conversation or folder. */
+  /** The open step, conversation, folder, contact or questionnaire. */
   itemId: string | null;
 }
 
@@ -77,7 +104,11 @@ export function placeOf(address: unknown): AssistantPlace {
   const [area = "", id, tab, itemId] = rest.split("/").filter(Boolean);
   if (area !== "submits" || !isDocumentId(id)) {
     const page = area === "montagekalender" && id ? "teams" : OUTSIDE[area];
-    return { page: page ?? "other", submitId: null, itemId: null };
+    return {
+      page: page ?? "other",
+      submitId: null,
+      itemId: isDocumentId(id) ? id : null,
+    };
   }
   return {
     page: tab ? (IN_SUBMIT[tab] ?? "other") : "overview",
@@ -90,6 +121,8 @@ const ITEM_NAMES: Partial<Record<AssistantPage, string>> = {
   steps: "der Schritt",
   messages: "die Unterhaltung",
   documents: "der Ordner",
+  contacts: "der Kontakt",
+  forms: "der Fragebogen",
 };
 
 /** What Claude is told about it. Ids and our own names only. */
@@ -98,15 +131,14 @@ export function situationOf({
   submitId,
   itemId,
 }: AssistantPlace): string[] {
+  const item = itemId && ITEM_NAMES[page];
+  const inside = item ? `, darin ${item} ${itemId}` : "";
   if (!submitId) {
     return [
-      `Offen ist die Seite „${ASSISTANT_PAGES[page]}“. Es ist keine Anfrage offen.`,
+      `Offen ist die Seite „${ASSISTANT_PAGES[page]}“${inside}. Es ist keine Anfrage offen.`,
     ];
   }
-  const item = itemId && ITEM_NAMES[page];
   return [
-    `Offen ist die Anfrage ${submitId}, Reiter „${ASSISTANT_PAGES[page]}“${
-      item ? `, darin ${item} ${itemId}` : ""
-    }. „Hier“ und „diese Anfrage“ meinen sie.`,
+    `Offen ist die Anfrage ${submitId}, Reiter „${ASSISTANT_PAGES[page]}“${inside}. „Hier“ und „diese Anfrage“ meinen sie.`,
   ];
 }

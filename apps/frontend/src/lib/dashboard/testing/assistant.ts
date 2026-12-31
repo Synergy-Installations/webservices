@@ -57,7 +57,7 @@ export async function runAs(
   const context = await contextOf(person, options.submitId, options.text);
   const tools = options.anyRole
     ? TOOLS.map(({ tool }) => tool)
-    : toolsFor(context.role);
+    : toolsFor({ role: context.role });
   return runTool(
     tools.find((tool) => tool.name === name),
     input,

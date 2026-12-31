@@ -8,6 +8,7 @@ import {
   placeOf,
   situationOf,
 } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/page";
+import { isOperatorAdmin } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   type AssistantFile,
   FILE_LIMITS,
@@ -22,7 +23,7 @@ import { badRequest, failed, readJsonBody } from "../_submitWrite";
 import { assistantFor } from "./_assistant";
 import type { ToolContext } from "./_context";
 import { readableFile, toolContext } from "./_files";
-import { identify, namesFor, openAssistant } from "./_open";
+import { aboutCompany, identify, namesFor, openAssistant } from "./_open";
 import { describeWaiting, waitingKeys } from "./_tools/sortFiles";
 import { assistantRoute } from "../_company";
 
@@ -61,6 +62,7 @@ async function handlePost(
   const body = await readJsonBody(req);
   if (!isObject(body) || !("question" in body)) return badRequest();
   const { question } = body;
+  const isApp = body.isApp === true;
   if (question !== null && !(isObject(question) && readText(question.text))) {
     return badRequest();
   }
@@ -70,9 +72,10 @@ async function handlePost(
   const { submitId } = gate.place;
   const context = toolContext(gate, { req, locale: params.locale, text });
   return eventStream(async (emit) => {
-    const [names, added] = await Promise.all([
+    const [names, added, background] = await Promise.all([
       asked ? namesFor(gate) : "",
       asked ? addedFiles(context, asked) : NO_FILES,
+      asked ? aboutCompany(gate) : "",
     ]);
     await runChat({
       place: gate.place,
@@ -82,17 +85,27 @@ async function handlePost(
         situation: [
           // The address may only say which page of this Anfrage it is.
           ...situationOf({ ...placeOf(asked.page), submitId }),
+          ...(isApp ? [IN_APP] : []),
           ...added.situation,
         ],
+        background,
         material: [names, added.material].filter(Boolean).join("\n\n"),
       },
-      assistant: assistantFor(gate.role),
+      assistant: assistantFor({
+        role: gate.role,
+        isOperator: isOperatorAdmin(gate.ctx),
+        isApp,
+      }),
       context,
       loadFile: context.loadFile,
       emit,
     });
   });
 }
+
+/** The shops of Apple and Google allow neither prices nor a hint to them. */
+const IN_APP =
+  "Die Person ist in der App. Sprich dort nicht über Pakete, ihre Preise und das Kaufen und verweise auch nicht darauf.";
 
 interface AddedFiles {
   files: AssistantFile[];

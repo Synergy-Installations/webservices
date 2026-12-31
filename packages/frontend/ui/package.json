@@ -9,6 +9,7 @@
   ],
   "exports": {
     "./auditDisplay": "./src/dashboard/audit/auditDisplay.ts",
+    "./helpTopics": "./src/dashboard/daily/help/topics.ts",
     "./platform/*": "./src/dashboard/platform/*.tsx",
     "./offers/*": "./src/dashboard/offers/*.tsx",
     "./partners/*": "./src/dashboard/partners/*.tsx",

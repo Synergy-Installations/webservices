@@ -10,6 +10,7 @@ import {
   toolsFor,
 } from "../../../app/[locale]/api/dashboard/assistant/_tools";
 import { GET as statusRoute } from "../../../app/[locale]/api/dashboard/assistant/status/route";
+import { isOlderReading } from "../testing/areas";
 import { runAs } from "../testing/assistant";
 import {
   IDS,
@@ -221,12 +222,12 @@ const expectNothing = ({ isError, text, files, drafts }: ToolOutcome) => {
     .forEach((secret) => expect(text).not.toContain(secret));
 };
 
-const readingTools = TOOLS.filter(({ tool }) => tool.kind === "read").map(
-  ({ tool }) => tool.name
-);
+const readingTools = TOOLS.filter(
+  ({ tool }) => tool.kind === "read" && isOlderReading(tool)
+).map(({ tool }) => tool.name);
 
 describe("reading tools", () => {
-  it("all have a line in this test", () => {
+  it("all have a line in this test, or in assistantReadings.test.ts", () => {
     expect([...Object.keys(READING), "datei_lesen"].sort()).toEqual(
       [...readingTools].sort()
     );
@@ -279,21 +280,28 @@ describe("reading tools", () => {
 
   it("and cards are a small set for customers and partners", () => {
     const COMMON = [
+      "alltag_lesen",
       "anfrage_fuer_dateien",
       "anfragen_suchen",
+      "bereich_oeffnen",
+      "betreiber_fragen",
       "datei_lesen",
       "dateien_einsortieren",
       "dokumente_auflisten",
+      "hilfe_lesen",
+      "loeschen",
+      "mitteilungen_aendern",
       "nachricht_schreiben",
       "nachrichten_lesen",
       "neue_dateien",
       "personen_lesen",
+      "projekt_beteiligte",
       "projekt_ueberblick",
       "schritte_lesen",
       "termine_lesen",
     ];
     const names = (role: OrderRole) =>
-      toolsFor(role)
+      toolsFor({ role })
         .map(({ name }) => name)
         .sort();
     expect(names("customer")).toEqual(
@@ -304,6 +312,7 @@ describe("reading tools", () => {
         "arbeit_lesen",
         "freie_tage",
         "termin_waehlen",
+        "unterschriften_lesen",
       ].sort()
     );
     expect(names("guest")).toEqual(
@@ -311,8 +320,14 @@ describe("reading tools", () => {
         ...COMMON,
         "aufgabe_aendern",
         "aufgaben_anlegen",
+        "auftrag_beantworten",
+        "auftrag_verrechnen",
+        "leute_zum_auftrag",
         "meine_aufgaben",
+        "partnerfirmen_lesen",
+        "qualifikation_speichern",
         "schritt_planen",
+        "verfuegbarkeit_aendern",
       ].sort()
     );
   });

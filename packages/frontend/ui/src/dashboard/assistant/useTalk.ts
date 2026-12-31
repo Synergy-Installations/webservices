@@ -9,6 +9,7 @@ import {
   storedTransport,
   useAssistant,
 } from "../../assistant/useAssistant";
+import { useIsApp } from "../billing/inApp";
 import { reloadPage } from "./reload";
 import { resultLink, type ResultLink } from "./resultLink";
 
@@ -52,9 +53,17 @@ export function useTalk({
   const wasShown = shown === name;
 
   const dispatch = useAppDispatch();
+  const isApp = useIsApp();
   const transport = useMemo(
-    () => (wasShown ? storedTransport({ url: URL, submitId }) : IDLE),
-    [wasShown, submitId]
+    () =>
+      wasShown
+        ? storedTransport({
+            url: URL,
+            submitId,
+            always: isApp ? { isApp } : {},
+          })
+        : IDLE,
+    [wasShown, submitId, isApp]
   );
   const [result, setResult] = useState<(ResultLink & { of: string }) | null>(
     null

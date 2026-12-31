@@ -28,6 +28,7 @@
     "./ownForms/*": "./src/ownForms/*.tsx",
     "./portal/*": "./src/dashboard/portal/*.tsx",
     "./daily/*": "./src/dashboard/daily/*.tsx",
+    "./language/*": "./src/dashboard/shared/language/*.tsx",
     "./adviser/*": "./src/adviser/*.tsx",
     "./PageContainer": "./src/landingPage/contact/container/PageContainer.tsx",
     "./ServicesPopup": "./src/landingPage/home/hero/ServicesPopup.tsx",

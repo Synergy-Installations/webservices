@@ -22,6 +22,7 @@ import {
   clientFromEnv,
   REFUSAL_FALLBACK,
 } from "./client";
+import { NO_TOKENS, tokensOf } from "./prices";
 import { AiMeter, databaseMeter } from "./usage";
 
 const MODEL = "claude-opus-5-5";
@@ -133,18 +134,11 @@ export async function askClaude(
 
   const count = async (
     ok: boolean,
-    usage?: Anthropic.Beta.BetaUsage | null
+    answer?: Anthropic.Beta.BetaMessage
   ): Promise<void> => {
+    const spent = answer ? tokensOf(answer.model, answer.usage) : NO_TOKENS;
     try {
-      await meter.record({
-        feature,
-        ok,
-        inputTokens:
-          (usage?.input_tokens ?? 0) +
-          (usage?.cache_creation_input_tokens ?? 0) +
-          (usage?.cache_read_input_tokens ?? 0),
-        outputTokens: usage?.output_tokens ?? 0,
-      });
+      await meter.record({ feature, ok, ...spent });
     } catch (error) {
       console.error("AI_USAGE_WRITE_FAILED", error);
     }
@@ -175,7 +169,7 @@ export async function askClaude(
   }
 
   if (response.stop_reason !== "end_turn") {
-    await count(false, response.usage);
+    await count(false, response);
     throw failure("unreadable", `stop_reason ${response.stop_reason}`);
   }
   let answer: unknown;
@@ -186,9 +180,9 @@ export async function askClaude(
         .join("")
     );
   } catch {
-    await count(false, response.usage);
+    await count(false, response);
     throw failure("unreadable", "the answer is no JSON");
   }
-  await count(true, response.usage);
+  await count(true, response);
   return answer;
 }

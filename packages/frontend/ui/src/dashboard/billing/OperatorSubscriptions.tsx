@@ -77,7 +77,7 @@ const Connection = ({
       {missing.length > 0 && (
         <div className="mb-4">
           <Hint title="Noch zu tun">
-            <ul className="list-disc pl-5">
+            <ul className="ml-5 list-disc">
               {missing.map((text) => (
                 <li key={text}>{text}</li>
               ))}

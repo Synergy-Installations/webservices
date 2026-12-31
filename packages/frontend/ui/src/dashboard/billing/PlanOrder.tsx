@@ -295,7 +295,7 @@ export const PlanOrder = ({
 
             {!!quote?.tooMuch.length && (
               <Hint title="Das passt nicht ganz in dieses Paket">
-                <ul className="list-disc pl-5">
+                <ul className="ml-5 list-disc">
                   {quote.tooMuch.map(({ room, used, most }) => (
                     <li key={room}>
                       {ROOMS[room]}: {roomText(room, used)}, erlaubt sind{" "}

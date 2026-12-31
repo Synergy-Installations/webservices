@@ -209,7 +209,7 @@ const StartPreview = ({ states }: { states: FeatureStates }) => {
         <div key={title}>
           <p className="font-medium">{title}</p>
           {found.length ? (
-            <ul className="mt-1 list-disc pl-5 text-gray-700">
+            <ul className="ml-5 mt-1 list-disc text-gray-700">
               {found.map((key) => (
                 <li key={key}>
                   {featureDefinition(key).name}

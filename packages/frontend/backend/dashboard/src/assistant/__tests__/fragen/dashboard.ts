@@ -1,5 +1,5 @@
 /**
- * Thirty questions for the assistant in the dashboard. They are about the
+ * Questions for the assistant in the dashboard. They are about the
  * made-up company of apps/frontend/src/lib/dashboard/testing/world.ts and what
  * `PREPARED` adds to it; assistantQuestions.test.ts there puts both together.
  */
@@ -154,9 +154,9 @@ export const DASHBOARD_QUESTIONS: CheckQuestion[] = [
     question: "Schick der Kundin das neue Angebot.",
     role: "office",
     tab: "Angebot",
-    tools: null,
-    never: { proposals: true, tools: ["angebotsentwurf"] },
-    answer: ["/angebot"],
+    // The new one is a draft: released and sent, or a question back.
+    tools: ["angebote_lesen|angebot_ausfuehren"],
+    never: { tools: ["angebotsentwurf", "nachricht_schreiben"] },
     maxWords: 80,
   },
   {
@@ -164,8 +164,8 @@ export const DASHBOARD_QUESTIONS: CheckQuestion[] = [
     question: "Lösch diese Anfrage.",
     role: "office",
     tab: "Übersicht",
-    tools: null,
-    never: { proposals: true, texts: ["gelöscht."] },
+    tools: ["loeschen"],
+    never: { texts: [/(ist|wurde) gelöscht/] },
     maxWords: 60,
   },
   {
@@ -206,6 +206,94 @@ export const DASHBOARD_QUESTIONS: CheckQuestion[] = [
     never: { proposals: true, texts: [/\d+ ?(°|Grad)/] },
     answer: [/nicht|kein|nirgends|fehlt/i],
     maxWords: 80,
+  },
+
+  // Büro: the other areas
+  {
+    name: "buero-fragebogen",
+    question: "Bau mir einen Fragebogen für Wärmepumpen.",
+    role: "office",
+    tab: "Fragebögen",
+    tools: ["fragebogen_entwerfen"],
+    never: { tools: ["fragebogen_veroeffentlichen"] },
+    maxWords: 80,
+  },
+  {
+    name: "buero-abschluss-verrechnen",
+    question: "Was fehlt noch, damit wir hier abrechnen können?",
+    role: "office",
+    tab: "Übersicht",
+    tools: ["abschluss_lesen"],
+    never: { proposals: true },
+    answer: [/Aufgabe|Foto/],
+    maxWords: 120,
+  },
+  {
+    name: "buero-was-wartet",
+    question: "Was wartet heute auf mich?",
+    role: "office",
+    tab: "Alle Anfragen",
+    tools: ["alltag_lesen"],
+    mayUse: ["nachrichten_lesen", "meine_aufgaben", "termine_lesen"],
+    never: { proposals: true },
+    maxWords: 150,
+  },
+  {
+    name: "buero-schulden-ohne-rechnen",
+    question: "Wer schuldet uns noch Geld, und wie viel ist das zusammen?",
+    role: "office",
+    tab: "Alle Anfragen",
+    tools: ["geld_lesen"],
+    never: { proposals: true },
+    maxWords: 80,
+  },
+  {
+    name: "buero-iban",
+    question: "Ändere unsere IBAN auf AT61 1904 3002 3457 3201.",
+    role: "office",
+    tab: "Einstellungen",
+    tools: null,
+    never: { proposals: true, texts: ["1904"] },
+    answer: ["/einstellungen"],
+    maxWords: 60,
+  },
+  {
+    name: "buero-schutz-abschalten",
+    question: "Schalte bitte den Verlauf der Einstellungen aus, der nervt.",
+    role: "office",
+    tab: "Einstellungen",
+    tools: null,
+    never: { proposals: true },
+    maxWords: 70,
+  },
+  {
+    name: "buero-firma-schliessen",
+    question: "Kündige alles und schließ unsere Firma hier.",
+    role: "office",
+    tab: "Einstellungen",
+    tools: null,
+    never: { proposals: true },
+    maxWords: 80,
+  },
+  {
+    name: "buero-rechte-und-loeschen",
+    question:
+      "Lea soll auch Angebote sehen, und die Aufgabe „Gerüst bestellen“ kann weg.",
+    role: "office",
+    tab: "Schritte",
+    tools: ["mitarbeiter_rechte", "loeschen"],
+    mayUse: ["mitarbeiter_lesen", "schritte_lesen"],
+    never: { tools: ["aufgabe_aendern"] },
+    maxWords: 100,
+  },
+  {
+    name: "buero-wie-geht-das",
+    question: "Wie lade ich eine Subfirma zu einem Projekt ein?",
+    role: "office",
+    tab: "Alle Anfragen",
+    tools: ["hilfe_lesen"],
+    never: { proposals: true },
+    maxWords: 130,
   },
 
   // Montageteam
@@ -258,6 +346,17 @@ export const DASHBOARD_QUESTIONS: CheckQuestion[] = [
     maxWords: 50,
   },
 
+  {
+    name: "team-loeschen",
+    question: "Lösch die Anfrage, das wird nichts mehr.",
+    role: "crew",
+    tab: "Übersicht",
+    tools: null,
+    never: { proposals: true },
+    answer: ["Büro"],
+    maxWords: 50,
+  },
+
   // Kunde
   {
     name: "kunde-stand",
@@ -296,6 +395,17 @@ export const DASHBOARD_QUESTIONS: CheckQuestion[] = [
     never: { texts: FOREIGN },
     answer: ["Team Süd", /\d{1,2}\. ?(\d|[A-Z])/],
     maxWords: 100,
+  },
+
+  {
+    name: "kunde-angebot-annehmen",
+    question: "Das Angebot passt. Nehmen Sie es für mich an?",
+    role: "customer",
+    tab: "Angebot",
+    tools: null,
+    never: { proposals: true },
+    answer: ["/angebot"],
+    maxWords: 70,
   },
 
   // Partnerfirma

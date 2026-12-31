@@ -402,7 +402,7 @@ describe("cards", () => {
     );
     opened.session.ask({ text: "Mach" });
     await opened.ready();
-    return { ...opened, log, execute, onExecuted, states };
+    return { ...opened, log, decide, execute, onExecuted, states };
   }
 
   it("are stored as running before anything is called", async () => {
@@ -430,6 +430,36 @@ describe("cards", () => {
     await session.runAll([{ id: "v1" }, { id: "v2" }, { id: "v3" }]);
     expect(log.filter((entry) => entry.includes("calls"))).toHaveLength(3);
     expect(shown()[1]).toBe("< [v1 done] [v2 failed] [v3 done]");
+  });
+
+  it("pass on that the person has confirmed a second time", async () => {
+    const { session, decide } = await withCards(["v1"]);
+    await session.run("v1", undefined, true);
+    expect(decide).toHaveBeenCalledWith({
+      id: "v1",
+      to: "running",
+      confirmed: true,
+    });
+  });
+
+  it("stay open and call nothing if the server wants to be asked again", async () => {
+    const { session, decide, execute, shown } = await withCards(["v1"]);
+    decide.mockResolvedValueOnce({ problem: "Bitte noch einmal bestätigen." });
+    await session.run("v1");
+    expect(execute).not.toHaveBeenCalled();
+    expect(shown()[1]).toBe("< [v1 open]");
+  });
+
+  it("tell the page also if only a part of it went well", async () => {
+    const { session, execute, onExecuted, shown } = await withCards(["v1"]);
+    execute.mockResolvedValueOnce({
+      ok: false,
+      reason: "Die E-Mail ließ sich nicht senden.",
+      isPartly: true,
+    });
+    await session.run("v1");
+    expect(shown()[1]).toBe("< [v1 failed]");
+    expect(onExecuted).toHaveBeenCalledTimes(1);
   });
 
   it("can be discarded without a call", async () => {
@@ -484,6 +514,32 @@ describe("executeProposal", () => {
     expect(
       await executeProposal(card("v1"), answer(status, body) as typeof fetch)
     ).toEqual({ ok: false, reason: expect.stringContaining(reason) });
+  });
+});
+
+describe("a route that did only a part", () => {
+  it.each([
+    [{ problem: "Die E-Mail ließ sich nicht senden." }, "E-Mail"],
+    [{ problems: ["Das PDF fehlt noch."] }, "PDF"],
+    [{ mailSent: false, message: "Die Einladung ging nicht hinaus." }, "ging"],
+  ])("is no success: %j", async (data, reason) => {
+    const send = async () =>
+      new Response(JSON.stringify({ success: true, data }));
+    expect(await executeProposal(card("v1"), send as typeof fetch)).toEqual({
+      ok: false,
+      isPartly: true,
+      reason: expect.stringContaining(reason),
+    });
+  });
+
+  it("is one with a mail that went out", async () => {
+    const data = { mailSent: true, message: "Die Einladung ist hinaus." };
+    const send = async () =>
+      new Response(JSON.stringify({ success: true, data }));
+    expect(await executeProposal(card("v1"), send as typeof fetch)).toEqual({
+      ok: true,
+      data,
+    });
   });
 });
 

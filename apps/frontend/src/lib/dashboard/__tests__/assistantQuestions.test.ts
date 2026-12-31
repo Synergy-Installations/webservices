@@ -1,5 +1,5 @@
 /**
- * The thirty questions for the assistant. Here only the questions themselves
+ * The questions for the assistant. Here only the questions themselves
  * are checked. To ask the real Claude, in the made-up company of world.ts and
  * without any database, but with the credit of the key:
  *
@@ -138,6 +138,8 @@ async function prepare() {
 /** Address of the open page, by its name in the questions. */
 const PAGES: Record<string, string> = {
   "Alle Anfragen": "/dashboard",
+  Fragebögen: "/dashboard/frageboegen",
+  Einstellungen: "/dashboard/einstellungen",
   ...Object.fromEntries(
     Object.entries({
       Übersicht: "",
@@ -203,8 +205,8 @@ afterEach(() => {
 });
 
 describe("the questions", () => {
-  it("are thirty, for all sides, about pages and tools that exist", () => {
-    expect(DASHBOARD_QUESTIONS).toHaveLength(30);
+  it("are for all sides, about pages and tools that exist", () => {
+    expect(DASHBOARD_QUESTIONS.length).toBeGreaterThan(40);
     expect(
       mistakesIn(
         DASHBOARD_QUESTIONS,

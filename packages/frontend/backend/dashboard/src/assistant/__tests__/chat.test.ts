@@ -48,10 +48,26 @@ const writeMessage = proposeTool({
     ),
   }),
 });
+const removeAnfrage = proposeTool({
+  name: "loeschen",
+  description: "Schlägt vor, die Anfrage zu löschen.",
+  input: z.object({}),
+  status: "Sieht nach …",
+  run: async (_input, _context: null) => ({
+    title: "Anfrage löschen",
+    lines: [{ label: "Anfrage", value: "Dach" }],
+    meaning: {
+      what: "Die Anfrage ist weg.",
+      who: "Betroffen sind alle im Projekt.",
+      undo: "Rückgängig geht das nicht.",
+    },
+    action: proposalAction("remove_submit", { submitId: ID }),
+  }),
+});
 const ASSISTANT = {
   feature: "dashboardAssistant",
   system: "Du hilfst dem Büro.",
-  tools: [writeMessage],
+  tools: [writeMessage, removeAnfrage],
   effort: "low",
 } as const satisfies Assistant<null>;
 
@@ -181,6 +197,32 @@ describe("a conversation", () => {
       "user | Was ist neu?",
       "assistant | Nichts.",
     ]);
+  });
+});
+
+describe("what the company wrote for the assistant", () => {
+  const RULES = "Wir montieren nie am Freitag. Büro: 0664 123 45 67.";
+  const askWith = (text: string, background: string) =>
+    ask(null, [{ text: "Gut." }], { question: { text, background } });
+  const times = (request: any, text: string) =>
+    JSON.stringify(request.messages).split(text).length - 1;
+
+  it("goes into a conversation once, as material, without numbers", async () => {
+    const first = await askWith("Wann?", RULES);
+    const { messages } = first.requests[0];
+    expect(JSON.stringify(messages)).toMatch(
+      /<material>(?:(?!<\/material>).)*nie am Freitag/
+    );
+    expect(JSON.stringify(messages)).not.toContain("0664");
+    expect(JSON.stringify(first.requests[0].system)).not.toContain("Freitag");
+    const second = await askWith("Und sonst?", RULES);
+    expect(times(second.requests[0], "nie am Freitag")).toBe(1);
+  });
+
+  it("goes in again after somebody has changed it", async () => {
+    await askWith("Wann?", RULES);
+    const next = await askWith("Und jetzt?", "Wir montieren auch am Freitag.");
+    expect(times(next.requests[0], "auch am Freitag")).toBe(1);
   });
 });
 
@@ -322,6 +364,20 @@ describe("cards", () => {
     expect(
       await decideProposal(PLACE, { id: "v1", to: "running" }, later)
     ).toHaveProperty("proposal");
+  });
+
+  it("ask a second time before they delete, whatever the browser does", async () => {
+    await ask("Lösch die Anfrage", [
+      { calls: [{ name: "loeschen", input: {} }] },
+      { text: "Bitte prüfen." },
+    ]);
+    expect(await decideProposal(PLACE, { id: "v1", to: "running" })).toEqual({
+      problem: "Bitte noch einmal bestätigen.",
+    });
+    expect((await texts())[1]).toContain("<v1 open>");
+    expect(
+      await decideProposal(PLACE, { id: "v1", to: "running", confirmed: true })
+    ).toMatchObject({ proposal: { state: "running" } });
   });
 
   it("tell Claude once what became of them, reasons as material", async () => {

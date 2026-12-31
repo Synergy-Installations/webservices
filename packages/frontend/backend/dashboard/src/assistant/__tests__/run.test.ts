@@ -12,7 +12,7 @@ import {
 import { proposalAction } from "../proposalRoutes";
 import { type Assistant, runAssistant, type RunStep } from "../run";
 import { type FakeAnswer, fakeClaude } from "../testing/fakeClaude";
-import { proposeTool, readTool, ToolError } from "../tool";
+import { AREA_TOOL, areaTool, proposeTool, readTool, ToolError } from "../tool";
 
 const ID = "0123456789abcdef01234567";
 
@@ -381,6 +381,86 @@ describe("proposals", () => {
     );
     expect(run.types).not.toContain("proposal");
     expect(run.steps[0].proposals).toEqual([]);
+  });
+});
+
+describe("tools of an area", () => {
+  const readMoney = {
+    ...readTool({
+      name: "geld_lesen",
+      description: "Liest Rechnungen.",
+      input: z.object({}),
+      status: "Liest Rechnungen …",
+      run: async (_input, _context: Context) => ({ data: "Zwei sind offen." }),
+    }),
+    area: "geld",
+  };
+  const own = [readNews, readMoney];
+  const withAreas: Assistant<Context> = {
+    ...ASSISTANT,
+    tools: [
+      ...own,
+      areaTool({ geld: "Rechnungen, Zahlungen", abo: "Paket" }, own),
+    ],
+  };
+  const opening = { name: AREA_TOOL, input: { bereiche: ["geld"] } };
+
+  it("wait outside of the request until Claude opens the area", async () => {
+    const run = await answer(
+      [
+        { calls: [opening] },
+        { calls: [{ name: "geld_lesen", input: {} }] },
+        { text: "Zwei." },
+      ],
+      { assistant: withAreas }
+    );
+    expect(run.shown).toBe("Zwei.");
+    const { tools } = run.requests[0];
+    expect(
+      tools.map(({ name, defer_loading }: any) => [name, !!defer_loading])
+    ).toEqual([
+      [AREA_TOOL, false],
+      ["geld_lesen", true],
+      ["nachrichten_lesen", false],
+    ]);
+    // Only what there is: „abo“ has no tool here.
+    expect(JSON.stringify(tools[0])).not.toContain("abo");
+    // The definitions stay the same, or the cache of the conversation is lost.
+    run.requests.forEach((request: any) =>
+      expect(request.tools).toEqual(tools)
+    );
+    expect(resultsOf(run.steps[0].messages[1])[0].content).toEqual([
+      { type: "tool_reference", tool_name: "geld_lesen" },
+    ]);
+    expectValid(run.history);
+  });
+
+  it("does not open what this side does not have", async () => {
+    const run = await answer(
+      [
+        { calls: [{ name: AREA_TOOL, input: { bereiche: ["betreiber"] } }] },
+        { text: "Das geht hier nicht." },
+      ],
+      { assistant: withAreas }
+    );
+    const [result] = resultsOf(run.steps[0].messages[1]);
+    expect(result.is_error).toBe(true);
+    expect(JSON.stringify(result)).not.toContain("tool_reference");
+  });
+
+  it("are not named any more once the person has lost them", async () => {
+    const first = await answer([{ calls: [opening] }, { text: "Bereit." }], {
+      assistant: withAreas,
+    });
+    // The switch is off now, or the right is gone.
+    const later = await answer([{ text: "Dafür fehlt hier das Recht." }], {
+      messages: ask("Was ist offen?", first.history),
+    });
+    const [{ messages }] = later.requests;
+    expect(JSON.stringify(messages)).not.toContain("tool_reference");
+    expect(JSON.stringify(messages)).toContain(
+      "Diese Werkzeuge gibt es nicht mehr."
+    );
   });
 });
 

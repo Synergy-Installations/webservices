@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DASHBOARD_FEATURES } from "../../limits";
+import { ASSISTANT_AREAS } from "../areas";
 import { type AssistantPage, placeOf, situationOf } from "../page";
 import { ASSISTANT_FEATURES } from "../roles";
 import { SORT_FILES, startQuestions } from "../startQuestions";
@@ -22,6 +23,12 @@ describe("the open page", () => {
     expect(placeOf("/dashboard").page).toBe("submits");
     expect(placeOf("/dashboard/montagekalender").page).toBe("calendar");
     expect(placeOf("/dashboard/montagekalender/verwaltung").page).toBe("teams");
+    expect(placeOf(`/dashboard/kontakte/${STEP}`)).toEqual({
+      page: "contacts",
+      submitId: null,
+      itemId: STEP,
+    });
+    expect(placeOf("/dashboard/einstellungen/firma").page).toBe("settings");
     expect(placeOf("/dashboard/irgendwas").page).toBe("other");
     expect(placeOf(undefined).page).toBe("other");
   });
@@ -64,6 +71,15 @@ describe("an empty conversation", () => {
   });
 });
 
+describe("the areas", () => {
+  it("are words Claude can choose by, short because everybody pays for them", () => {
+    Object.entries(ASSISTANT_AREAS).forEach(([key, text]) => {
+      expect(key).toMatch(/^[a-z]+$/);
+      expect([key, text.length > 20 && text.length < 260]).toEqual([key, true]);
+    });
+  });
+});
+
 describe("the four assistants", () => {
   it("have a switch each, and texts that never change", () => {
     expect([...ASSISTANT_FEATURES].sort()).toEqual(
@@ -72,6 +88,27 @@ describe("the four assistants", () => {
     const texts = ROLES.map(systemFor);
     expect(new Set(texts).size).toBe(4);
     texts.forEach((text) => expect(text).not.toMatch(/undefined|20\d\d/));
+  });
+
+  it("belong to no company in particular", () => {
+    ROLES.forEach((role) =>
+      expect(systemFor(role)).not.toMatch(/SYNERGIE|Riegler/i)
+    );
+  });
+
+  it("say what is never done, and where the person does it", () => {
+    const office = systemFor("office");
+    for (const word of [
+      "Zahlungsmittel",
+      "Bankverbindung",
+      "Zugang für Hilfe",
+      "/dashboard/einstellungen",
+      "/firma (Firmendaten und Bank)",
+      "/support",
+      "Firma schließen",
+    ]) {
+      expect(office).toContain(word);
+    }
   });
 
   it("tells customers and partners nothing about the inside", () => {

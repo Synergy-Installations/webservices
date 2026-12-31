@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { describe, expect, it } from "vitest";
-import { valuesAt } from "../dataAreas";
+import { DATA_AREAS, type TakenAlong, valuesAt } from "../dataAreas";
 import {
   explanation,
   partText,
@@ -49,8 +49,32 @@ describe("a table", () => {
         }
       )
     ).toBe(
-      '01.03.2027;01.03.2027 12:30;1234,5;Anna Muster;Dach Muster;Offen;nein;1,5;"Modul; Kabel";'
+      '01.03.2027;01.03.2027 12:30;1234,50;Anna Muster;Dach Muster;Offen;nein;1,5;"Modul; Kabel";'
     );
+  });
+
+  it("names the person whose rights were changed, not an id", () => {
+    const changes = [{ key: "Status" }, { key: "6b362a673b20966eb22f2222" }];
+    expect(
+      table([["changes.key", "Geändert", "fieldOrPerson"]], { changes })
+    ).toBe('"Status; Unbekannt"');
+  });
+
+  it("says what an invoice came to, also one that takes back", () => {
+    const { columns } = DATA_AREAS.find(({ name }) => name === "Rechnungen")!
+      .export as TakenAlong;
+    const sums = columns.filter(([path]) => path === "content");
+    const content = (unitCents: number) => ({
+      lines: [{ unitCents, quantity: 2 }],
+      deductions: [{ netCents: 10000, taxCents: 2000 }],
+      tax: { rate: 20 },
+    });
+    expect(table(sums, { content: content(12345) })).toBe(
+      "146,90;29,38;176,28"
+    );
+    expect(
+      table(sums, { content: { ...content(-5000), deductions: [] } })
+    ).toBe("-100,00;-20,00;-120,00");
   });
 
   it("never becomes a formula in Excel", () => {

@@ -2,7 +2,7 @@
  * „Daten mitnehmen“ — pure: how a record becomes a line of a table, what the
  * explanation in the package says, and what the page shows of it.
  */
-import { BOM, csvText } from "../closing/invoiceExport";
+import { amount, BOM, csvText } from "../closing/invoiceExport";
 import { formatDay, isDayKey, isObject } from "../platform/inputs";
 import type { Column, ColumnKind } from "./dataAreas";
 
@@ -55,6 +55,8 @@ const momentText = (at: Date): string => VIENNA.format(at).replace(",", "");
 
 const numberText = (value: number): string => String(value).replace(".", ",");
 
+const isId = (text: string): boolean => /^[0-9a-f]{24}$/.test(text);
+
 function cellText(
   value: unknown,
   kind: ColumnKind | undefined,
@@ -64,8 +66,13 @@ function cellText(
   if (kind === "project") return names.project(String(value));
   if (kind === "address") return String(value).replace(/\s*\r?\n\s*/g, ", ");
   if (kind === "euro") {
-    return typeof value === "number" ? numberText(value / 100) : "";
+    return typeof value === "number" ? amount(value) : "";
   }
+  if (kind === "fieldOrPerson") {
+    const text = String(value);
+    return isId(text) ? names.person(text) : text;
+  }
+  if (typeof kind === "function") return kind(value);
   if (kind) return kind[String(value)] ?? String(value);
   if (value instanceof Date) return momentText(value);
   if (typeof value === "boolean") return value ? "ja" : "nein";

@@ -8,8 +8,20 @@ import { useCompanyName } from "../../companies/useCompanyName";
 export function usePageTitle(title: string): void {
   const company = useCompanyName("Synergie");
   useEffect(() => {
-    document.title = title ? `${title} · ${company}` : company;
+    const wanted = title ? `${title} · ${company}` : company;
+    const write = () => {
+      if (document.title !== wanted) document.title = wanted;
+    };
+    write();
+    // Next puts the title of the layout back whenever it loads a page again.
+    const watching = new MutationObserver(write);
+    watching.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
     return () => {
+      watching.disconnect();
       // The next page may have no title of its own.
       document.title = company;
     };

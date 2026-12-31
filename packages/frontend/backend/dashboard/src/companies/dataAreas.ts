@@ -10,7 +10,8 @@ import type { Model } from "mongoose";
 import { ACCESS_RIGHT_LABELS } from "../auth/access";
 import { STATE_NAMES, PAYMENT_STATE_NAMES } from "../billing/subscriptionRules";
 import { LETTERS, PAYMENT_SOURCES } from "../closing/payments";
-import { INVOICE_KINDS } from "../closing/invoice";
+import { INVOICE_KINDS, invoiceTotals } from "../closing/invoice";
+import { amount } from "../closing/invoiceExport";
 import { CONTACT_KINDS } from "../daily/contacts";
 import { TASK_STATES } from "../daily/tasks";
 import Acceptance from "../db/models/acceptance";
@@ -99,9 +100,11 @@ import { SIGNED_KINDS } from "../documents/signatures";
 import { GOODS_GROUPS, UNITS } from "../material/groups";
 import { MATERIAL_STATES } from "../material/materialStatus";
 import { PARTNER_KINDS } from "../material/partner";
+import { offerTotals } from "../offers/lines";
 import { OFFER_KINDS } from "../offers/offer";
 import { EXTRA_STATES } from "../orders/extraServices";
 import { isObject, readText } from "../platform/inputs";
+import type { Totals } from "../platform/money";
 import { RELEASE_STATE_LABELS } from "../platform/release";
 import { QUALIFICATION_KINDS } from "../portal/guestRules";
 import { INCOMING_STATES } from "../portal/settlement";
@@ -117,7 +120,11 @@ export type ColumnKind =
   | "person"
   | "project"
   | "address"
-  | Readonly<Record<string, string>>;
+  /** The name of a field, or the id of the person it is about. */
+  | "fieldOrPerson"
+  | Readonly<Record<string, string>>
+  /** What is only worked out from the record: the sum of an invoice. */
+  | ((value: unknown) => string);
 
 /** Where the value is (through lists as well), its heading, how it reads. */
 export type Column = readonly [path: string, name: string, kind?: ColumnKind];
@@ -233,6 +240,22 @@ const namesOf = <T extends Record<string, object>>(
 const PROJECT: Column = ["submitId", "Projekt", "project"];
 const CREATED: Column = ["createdAt", "Angelegt am"];
 const RELEASE: Column = ["release.state", "Stand", RELEASE_STATE_LABELS];
+
+const sumsOf = (total: (content: any) => Totals): Column[] =>
+  (
+    [
+      ["Netto in Euro", "netCents"],
+      ["Steuer in Euro", "taxCents"],
+      ["Brutto in Euro", "grossCents"],
+    ] as const
+  ).map(([name, key]) => [
+    "content",
+    name,
+    (content) => amount(total(content)[key]),
+  ]);
+const OFFER_SUMS = sumsOf(({ lines, tax }) => offerTotals(lines, tax));
+/** What is left to pay with it, after earlier invoices. */
+const INVOICE_SUMS = sumsOf((content) => invoiceTotals(content).due);
 /** Only helps the search along. */
 const SEARCH_HELP = ["words", "typoKeys"];
 
@@ -369,6 +392,7 @@ export const DATA_AREAS: readonly DataArea[] = [
         ["content.kind", "Art", OFFER_KINDS],
         ["content.recipient", "An", "address"],
         ["content.validUntil", "Gültig bis"],
+        ...OFFER_SUMS,
         RELEASE,
         ["release.version", "Fassung"],
         ["sentTo", "Gesendet an"],
@@ -396,6 +420,7 @@ export const DATA_AREAS: readonly DataArea[] = [
         ["content.serviceFrom", "Leistung von"],
         ["content.serviceTo", "Leistung bis"],
         ["content.lines.description", "Zeilen"],
+        ...INVOICE_SUMS,
         ["content.paymentDays", "Zahlungsziel in Tagen"],
         RELEASE,
         ["cancelledBy.number", "Storniert mit"],
@@ -452,6 +477,7 @@ export const DATA_AREAS: readonly DataArea[] = [
         ["issuer.name", "Von"],
         PROJECT,
         ["content.title", "Titel"],
+        ...INVOICE_SUMS,
         ["state", "Stand", namesOf(INCOMING_STATES, "name")],
         ["paidOn", "Bezahlt am"],
         ["cancelledBy", "Storniert mit"],
@@ -1029,7 +1055,7 @@ export const DATA_AREAS: readonly DataArea[] = [
         ["createdAt", "Am"],
         ["actor.dbUserId", "Von", "person"],
         ["label", "Was"],
-        ["changes.key", "Geändert"],
+        ["changes.key", "Geändert", "fieldOrPerson"],
         PROJECT,
       ],
       // The id at the login service says nothing to anybody.

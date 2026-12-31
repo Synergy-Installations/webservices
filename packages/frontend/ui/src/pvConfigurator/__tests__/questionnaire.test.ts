@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   EMPTY_PV_PLAN,
   newPvArea,
@@ -54,6 +54,25 @@ describe.each([
       "interested-products-komponenten-cards",
     ]) {
       expect(form(elements, uid).message.type, uid).toBe("success");
+    }
+  });
+});
+
+describe("what the browser remembers from the questionnaire", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("is not sent along, for nobody sees it here", () => {
+    const old = "Wunschtermin vom letzten Jahr";
+    const storage = { getItem: () => old, setItem: () => undefined };
+    vi.stubGlobal("window", { localStorage: storage });
+    vi.stubGlobal("localStorage", storage);
+    const { questions } = german.LandingPage.ContactUs.Funnel;
+    for (const own of [plan, null]) {
+      const elements = questionnaireWith(questions, own, contact);
+      expect(JSON.stringify(elements)).not.toContain(old);
+      expect(form(elements, "submit-form-name").selected.inputValue).toBe(
+        contact.name
+      );
     }
   });
 });

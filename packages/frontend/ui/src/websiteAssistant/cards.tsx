@@ -153,7 +153,7 @@ const RequestCard = ({
     ...sender
   }: ContactFormValue): Promise<void> => {
     // The questionnaire is large and only needed now.
-    const { forgetRemembered, questionnaireWith } =
+    const { questionnaireWith } =
       await import("../pvConfigurator/questionnaire");
     const response = await fetch(`/${locale}/api/website-assistent/anfrage`, {
       method: "POST",
@@ -163,12 +163,10 @@ const RequestCard = ({
         consent,
         extraNote,
         locale,
-        data: forgetRemembered(
-          questionnaireWith(
-            messages.LandingPage.ContactUs.Funnel.questions,
-            null,
-            sender
-          )
+        data: questionnaireWith(
+          messages.LandingPage.ContactUs.Funnel.questions,
+          null,
+          sender
         ),
       }),
     });

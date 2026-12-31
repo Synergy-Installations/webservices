@@ -43,7 +43,7 @@ export const PRICE_RANGE = 0.1;
 export const PRICE_STEP = 500;
 
 /** Names of the roofs in the price list. */
-export const COVERING_NAMES: Record<PvCovering, string> = {
+const COVERING_NAMES: Record<PvCovering, string> = {
   tiles: "Ziegel",
   trapezoid: "Trapezdach",
   seam: "Blechfalz",
@@ -55,7 +55,7 @@ export const COVERING_NAMES: Record<PvCovering, string> = {
 const FLAT_SOUTH = "Flachdach Süd";
 const FLAT_EAST_WEST = "Flachdach Ost-West";
 const GROUND = "Freifläche aufgeständert mit Beschwerung";
-export const FLAT_NAMES = [FLAT_SOUTH, FLAT_EAST_WEST, GROUND];
+const FLAT_NAMES = [FLAT_SOUTH, FLAT_EAST_WEST, GROUND];
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -143,6 +143,41 @@ export function parsePriceList(
     }
   }
   return { list };
+}
+
+/** Every name a price list has to have. */
+export const ROOF_NAMES = Array.from(
+  new Set([...Object.values(COVERING_NAMES), ...FLAT_NAMES])
+);
+const named = (names: readonly string[]) =>
+  names.map((name) => `„${name}“`).join(", ");
+
+/**
+ * For a list somebody uploads: also every kind of roof by the name the
+ * PV-Konfigurator looks for, and storage from 0. Otherwise it would leave out
+ * a surcharge, or count a battery nobody chose. A list that is stored already
+ * stays readable (parsePriceList).
+ */
+export function checkPriceList(
+  input: unknown
+): { list: PvPriceList } | { error: string } {
+  const result = parsePriceList(input);
+  if ("error" in result) return result;
+  const { CONS, ST } = result.list;
+  if (ST[0] !== 0) {
+    return { error: "Die Speicherstufen (ST) müssen bei 0 beginnen." };
+  }
+  const missing = ROOF_NAMES.filter((name) => !CONS.includes(name));
+  const unknown = CONS.filter((name) => !ROOF_NAMES.includes(name));
+  const twice = CONS.filter((name, index) => CONS.indexOf(name) !== index);
+  const problems = [
+    unknown.length ? `Unbekannt: ${named(unknown)}.` : "",
+    missing.length ? `Es fehlen: ${named(missing)}.` : "",
+    twice.length ? `Doppelt: ${named(twice)}.` : "",
+  ].filter(Boolean);
+  return problems.length
+    ? { error: `Die Dacharten (CONS) passen nicht. ${problems.join(" ")}` }
+    : result;
 }
 
 /** What the dashboard shows about the stored list; no prices. */

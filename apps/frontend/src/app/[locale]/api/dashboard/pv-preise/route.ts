@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
-import { parsePriceList } from "@com.synergy/frontend-backend-dashboard/pvPrices";
+import { checkPriceList } from "@com.synergy/frontend-backend-dashboard/pvPrices";
 import {
   loadPriceListInfo,
   removePriceList,
@@ -38,7 +38,7 @@ async function handlePut(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
 
-  const result = parsePriceList(await req.json().catch(() => null));
+  const result = checkPriceList(await req.json().catch(() => null));
   if ("error" in result) {
     return json({ success: false, error: result.error }, 400);
   }

@@ -2,22 +2,19 @@
  * An empty price list to fill in, for companies that upload one for the first
  * time. It has the right shape and no prices. Pure.
  */
-import { COVERING_NAMES, FLAT_NAMES, type PvPriceList } from "./prices";
+import { type PvPriceList, ROOF_NAMES } from "./prices";
 
 const KWP = [0, 5, 10, 15, 20, 30];
 const STORAGE = [0, 5, 10, 15, 20];
 const SYSTEM = "Standard";
 
 export function samplePriceList(today: string): PvPriceList {
-  const roofs = Array.from(
-    new Set([...Object.values(COVERING_NAMES), ...FLAT_NAMES])
-  );
   const table = () => KWP.map(() => STORAGE.map(() => [0, 0, 0, 0]));
-  const surcharges = () => roofs.map(() => 0);
+  const surcharges = () => ROOF_NAMES.map(() => 0);
   return {
     KW: KWP,
     ST: STORAGE,
-    CONS: roofs,
+    CONS: [...ROOF_NAMES],
     P: { Privat: { [SYSTEM]: table() }, Firma: { [SYSTEM]: table() } },
     C: {
       Privat: { [SYSTEM]: surcharges() },

@@ -22,7 +22,7 @@ import {
 } from "./fields";
 import { MountPicture } from "./pictures";
 import { usePvSetup } from "./setup";
-import { areasOf, type StepProps } from "./steps";
+import { areasOf, isCrossed, type StepProps } from "./steps";
 
 const numberOf = (area: PvArea): number => Number(area.id.split("-")[1]) || 0;
 
@@ -106,9 +106,11 @@ export const RoofStep = ({ plan, onChange }: StepProps) => {
                     {[
                       t(`mounts.${area.mount}`),
                       t(`directions.${compassPoint(area.azimuth)}`),
-                      kwp > 0
-                        ? t("units.kwp", { value: formats.number(kwp, 1) })
-                        : t("roof.noSize"),
+                      isCrossed(area)
+                        ? t("roof.crossed")
+                        : kwp > 0
+                          ? t("units.kwp", { value: formats.number(kwp, 1) })
+                          : t("roof.noSize"),
                     ].join(" · ")}
                   </span>
                 </span>

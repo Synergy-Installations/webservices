@@ -575,6 +575,8 @@ export const RoofMap = ({
                 size={size}
                 onLoad={() => {
                   tiles.current.loaded += 1;
+                  // The photo came after all, e.g. after a short breakdown.
+                  setProblem((now) => (now === "unavailable" ? null : now));
                 }}
                 onError={() => {
                   tiles.current.failed += 1;

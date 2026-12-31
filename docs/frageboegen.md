@@ -60,8 +60,8 @@ Eine JSON-Datei je Konfigurator. „Muster-Datei herunterladen“ liefert die ri
 | Feld       | Inhalt                                                                                                                                                   |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `stand`    | Datum der Preise, `JJJJ-MM-TT`                                                                                                                           |
-| `KW`, `ST` | Stufen für Leistung (kWp) und Speicher (kWh), aufsteigend. Dazwischen wird gerechnet                                                                     |
-| `CONS`     | Dacharten, mit den Namen aus der Muster-Datei                                                                                                            |
+| `KW`, `ST` | Stufen für Leistung (kWp) und Speicher (kWh), aufsteigend; `ST` beginnt bei 0. Dazwischen wird gerechnet                                                 |
+| `CONS`     | Alle Dacharten aus der Muster-Datei, genau so geschrieben. Fehlt eine oder ist eine unbekannt, wird die Datei abgelehnt                                  |
 | `P`        | `P[Privat oder Firma][System][Stufe KW][Stufe ST]` = vier Beträge: Module und Unterkonstruktion, Technik, Speicher, Planung. „System“ ist frei benennbar |
 | `C`        | `C[Privat oder Firma][System]` = Aufpreis je kWp, einer je Dachart in der Reihenfolge von `CONS`                                                         |
 

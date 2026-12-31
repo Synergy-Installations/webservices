@@ -6628,6 +6628,8 @@
         "remove": "Fläche {number} löschen",
         "active": "Mitrechnen",
         "noSize": "Größe fehlt noch",
+        "crossed": "Linien überkreuzen sich",
+        "crossing": "Bei einer Fläche überkreuzen sich die Linien. Schieben Sie die Ecken bitte zurecht, damit die Größe stimmt.",
         "missing": "Bitte geben Sie an, wie groß die Fläche ist.",
         "allOff": "Bitte rechnen Sie mindestens eine Fläche mit.",
         "mount": "Was für eine Fläche ist das?",

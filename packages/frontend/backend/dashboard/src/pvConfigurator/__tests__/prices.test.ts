@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_PV_PLAN, newPvArea, PvArea, PvPlan } from "../plan";
 import {
+  checkPriceList,
   describePriceList,
   exactPrices,
   guidePrices,
   parsePriceList,
   PvPriceList,
+  ROOF_NAMES,
 } from "../prices";
+import { samplePriceList } from "../samplePriceList";
 
 /** An invented list: 1,000 per kWp, 500 per kWh; "B" costs twice as much. */
 const table = (factor: number): number[][][] =>
@@ -50,6 +53,48 @@ const plan = (changes: Partial<PvPlan> = {}): PvPlan => ({
   areas: [area()],
   size: { kwp: 10, storageKwh: 10 },
   ...changes,
+});
+
+describe("checkPriceList", () => {
+  const surcharges = { A: ROOF_NAMES.map(() => 10) };
+  const prices = { A: table(1) };
+  const whole = {
+    ...rawList,
+    CONS: ROOF_NAMES,
+    P: { Privat: prices, Firma: prices },
+    C: { Privat: surcharges, Firma: surcharges },
+  };
+  const errorOf = (input: unknown) => {
+    const result = checkPriceList(input);
+    return "error" in result ? result.error : null;
+  };
+
+  it("takes a list with every kind of roof, also the empty one to fill in", () => {
+    expect(errorOf(whole)).toBeNull();
+    expect(errorOf(samplePriceList("2026-01-31"))).toBeNull();
+  });
+
+  it("names the roofs that are missing or written differently", () => {
+    const CONS = ROOF_NAMES.map((name) =>
+      name === "Flachdach Ost-West" ? "Flachdach Ost/West" : name
+    );
+    const error = errorOf({ ...whole, CONS });
+    expect(error).toContain("Unbekannt: „Flachdach Ost/West“.");
+    expect(error).toContain("Es fehlen: „Flachdach Ost-West“.");
+    expect(
+      errorOf({ ...whole, CONS: [...ROOF_NAMES.slice(1), ROOF_NAMES[1]] })
+    ).toContain("Doppelt");
+    // Everything else is checked first, as always.
+    expect(errorOf({ ...whole, stand: "gestern" })).toContain("Datum");
+  });
+
+  it("wants the price without a battery", () => {
+    expect(errorOf({ ...whole, ST: [5, 10, 20] })).toContain("bei 0");
+  });
+
+  it("a list that is stored already can still be read", () => {
+    expect(parsePriceList(rawList)).toHaveProperty("list");
+  });
 });
 
 describe("parsePriceList", () => {

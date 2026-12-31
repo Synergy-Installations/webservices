@@ -4,6 +4,10 @@ import {
   type PvArea,
   type PvPlan,
 } from "@com.synergy/frontend-backend-dashboard/pvPlan";
+import {
+  hasCrossingEdges,
+  polygonAreaM2,
+} from "@com.synergy/frontend-backend-dashboard/pvRoofGeometry";
 
 export const PV_STEPS = [
   "building",
@@ -31,13 +35,22 @@ export function areasOf(plan: PvPlan): PvArea[] {
   return [newPvArea("area-1", mount)];
 }
 
+/** Its size comes from a drawing whose lines cross: it would be too small. */
+export const isCrossed = ({ mode, polygon, areaM2 }: PvArea): boolean =>
+  mode === "area" &&
+  hasCrossingEdges(polygon) &&
+  // Not if somebody typed in the square metres afterwards.
+  areaM2 === Math.round(polygonAreaM2(polygon));
+
 /** Text for what a step still needs before the next one; null = complete. */
 export function missingIn(step: PvStep, plan: PvPlan): string | null {
   if (step === "building") return plan.situation ? null : "building.missing";
-  if (step === "roof" && roofKwp(plan) <= 0) {
-    return areasOf(plan).some((area) => area.active)
-      ? "roof.missing"
-      : "roof.allOff";
+  if (step === "roof") {
+    const active = areasOf(plan).filter((area) => area.active);
+    if (active.some(isCrossed)) return "roof.crossing";
+    if (roofKwp(plan) <= 0) {
+      return active.length ? "roof.missing" : "roof.allOff";
+    }
   }
   return null;
 }

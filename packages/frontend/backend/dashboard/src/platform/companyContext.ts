@@ -11,7 +11,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 /**
  * The only reasons to look beyond one company, and whether changing something
  * is part of it. Creating always needs the company in the document. Every
- * place that uses a reason is listed in __tests__/acrossCompanies.test.ts.
+ * place that uses a reason is listed in apps/frontend/src/lib/__tests__/companyFrame.test.ts.
  */
 export const ACROSS_REASONS = {
   /** Which company does the project of this address belong to? */

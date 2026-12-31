@@ -70,6 +70,12 @@ const OPERATORS: Record<string, (values: any[], wanted: any) => boolean> = {
   $exists: (values, wanted) => values.length > 0 === wanted,
   $type: (values, wanted) => values.some((v) => typeof v === wanted),
   $not: (values, wanted) => !test(values, wanted),
+  $elemMatch: (values, wanted) =>
+    values.some(
+      (value) => value && !Array.isArray(value) && matches(value, wanted)
+    ),
+  $regex: (values, wanted) =>
+    values.some((value) => typeof value === "string" && wanted.test(value)),
 };
 
 const isOperators = (value: any) =>
@@ -78,10 +84,19 @@ const isOperators = (value: any) =>
   Object.keys(value).some((key) => key.startsWith("$"));
 
 function test(values: any[], wanted: any): boolean {
+  if (wanted instanceof RegExp) return OPERATORS.$regex(values, wanted);
   if (!isOperators(wanted)) {
     return wanted === null
       ? !values.length || values.includes(null)
       : values.some((value) => equals(value, wanted));
+  }
+  if ("$regex" in wanted) {
+    const { $regex, $options, ...rest } = wanted;
+    const pattern = new RegExp($regex, $options);
+    return (
+      OPERATORS.$regex(values, pattern) &&
+      (!Object.keys(rest).length || test(values, rest))
+    );
   }
   return Object.entries(wanted).every(([name, operand]) => {
     if (!OPERATORS[name]) throw new Error(`memoryDb: ${name} is missing`);
@@ -108,7 +123,9 @@ function applyUpdate(doc: Doc, update: Doc): Doc {
       if (operator === "$set") target[last] = copy(value);
       else if (operator === "$unset") delete target[last];
       else if (operator === "$inc") target[last] = (target[last] ?? 0) + value;
-      else if (operator !== "$setOnInsert") {
+      else if (operator === "$push") {
+        target[last] = [...(target[last] ?? []), ...(value?.$each ?? [value])];
+      } else if (operator !== "$setOnInsert") {
         throw new Error(`memoryDb: ${operator} is missing`);
       }
     }
@@ -270,6 +287,26 @@ export class MemoryDb {
         modifiedCount: entries.length,
       };
     };
+    /** The plain values of the filter and `$setOnInsert` go into it. */
+    const upsert = (filter: Doc, change: Doc, options: any) => {
+      const fromFilter = Object.fromEntries(
+        Object.entries(filter).filter(
+          ([key, value]) => !key.startsWith("$") && !isOperators(value)
+        )
+      );
+      const _id = fromFilter._id ?? new mongoose.Types.ObjectId();
+      const doc = applyUpdate(
+        { ...fromFilter, ...(change.$setOnInsert ?? {}), _id },
+        change
+      );
+      this.write(model, String(_id), doc, options?.session);
+      return {
+        acknowledged: true,
+        matchedCount: 0,
+        modifiedCount: 0,
+        upsertedId: _id,
+      };
+    };
     return {
       find: (filter: Doc, options: any) => ({
         toArray: async () => {
@@ -298,13 +335,25 @@ export class MemoryDb {
           insertedIds: docs.map((doc) => doc._id),
         };
       },
+      countDocuments: async (filter: Doc, options: any) => {
+        await tick();
+        return find(filter, options).length;
+      },
+      distinct: async (path: string, filter: Doc, options: any) => {
+        await tick();
+        const values = find(filter, options)
+          .flatMap(([, doc]) => valuesAt(doc, path))
+          .filter((value) => !Array.isArray(value));
+        return values.filter(
+          (value, index) =>
+            values.findIndex((other) => equals(other, value)) === index
+        );
+      },
       updateOne: async (filter: Doc, change: Doc, options: any) => {
         await tick();
-        return update(
-          find(filter, options).slice(0, 1),
-          change,
-          options?.session
-        );
+        const [first] = find(filter, options);
+        if (!first && options?.upsert) return upsert(filter, change, options);
+        return update(first ? [first] : [], change, options?.session);
       },
       updateMany: async (filter: Doc, change: Doc, options: any) => {
         await tick();
@@ -313,7 +362,13 @@ export class MemoryDb {
       findOneAndUpdate: async (filter: Doc, change: Doc, options: any) => {
         await tick();
         const [first] = find(filter, options);
-        if (!first) return null;
+        if (!first) {
+          if (!options?.upsert) return null;
+          const { upsertedId } = upsert(filter, change, options);
+          return options.returnDocument === "after"
+            ? copy(this.of(name).get(String(upsertedId)))
+            : null;
+        }
         update([first], change, options?.session);
         return options?.returnDocument === "after"
           ? copy(this.of(name).get(first[0]))

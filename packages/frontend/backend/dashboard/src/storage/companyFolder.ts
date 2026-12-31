@@ -14,13 +14,16 @@ import { isOperatorId, OPERATOR_ID } from "../platform/tenant";
 /** Too short for a session of the questionnaire, and no area has this name. */
 const COMPANY_FOLDER = "firma";
 
+const isCompanyId = (value: unknown): value is string =>
+  typeof value === "string" && /^[A-Za-z0-9]{1,64}$/.test(value);
+
 /** „user-upload/“ or „user-upload/firma/<company>/“. */
 export function companyRoot(
   root: "user-upload" | "funnel-uploads",
   companyId: string
 ): string {
   if (isOperatorId(companyId)) return `${root}/`;
-  if (!/^[A-Za-z0-9]{1,64}$/.test(companyId)) {
+  if (!isCompanyId(companyId)) {
     throw new Error("Not a company id.");
   }
   return `${root}/${COMPANY_FOLDER}/${companyId}/`;
@@ -38,7 +41,7 @@ export function splitCompany(
     return { companyId: OPERATOR_ID, path: parts.join("/") };
   }
   const [root, , companyId, ...rest] = parts;
-  if (!/^[A-Za-z0-9]{1,64}$/.test(companyId ?? "") || !rest.length) return null;
+  if (!isCompanyId(companyId) || !rest.length) return null;
   // Its files are in the plain folders: two paths for one place would only
   // confuse the checks.
   if (isOperatorId(companyId)) return null;

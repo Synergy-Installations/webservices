@@ -1,0 +1,135 @@
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { ACROSS_REASONS } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import {
+  APP,
+  BACKEND,
+  codeOf,
+  pathTo,
+  ROOT,
+  short,
+  sourcesIn,
+  UI,
+} from "./sources";
+
+/**
+ * Who may leave the company of a request. A new place belongs into these
+ * lists only with a good reason: a mistake here shows one company the data
+ * of another.
+ */
+
+const API = "apps/frontend/src/app/[locale]/api/dashboard";
+const SRC = "packages/frontend/backend/dashboard/src";
+
+/** Looks at several companies at once, and why. */
+const ACROSS = [
+  // Which company does the project (or request for access) belong to?
+  [`${API}/_company.ts`, "projectCompany"],
+  // Own lists also show projects in which the person takes part elsewhere.
+  [`${API}/_ownProjects.ts`, "ownProjects"],
+  // A new account takes over the entries made for its confirmed address.
+  [`${API}/_memberAccounts.ts`, "accountLink"],
+  // An account was deleted.
+  [`${API}/users/webhooks/route.ts`, "accountDeleted"],
+  // Which companies does the person belong to?
+  [`${SRC}/platform/companyMembers.ts`, "memberships"],
+  // Leaves people out who only have to do with other companies.
+  [`${SRC}/platform/people.ts`, "peopleOfOthers"],
+  // The secret address of a calendar names the team only.
+  [`${SRC}/scheduling/externalCalendar.ts`, "calendarFeed"],
+];
+
+/** Decides for which company something runs. */
+const ENTERS = [
+  "apps/frontend/src/lib/company.ts",
+  `${API}/_company.ts`,
+  `${API}/_ownProjects.ts`,
+  `${SRC}/platform/companies.ts`,
+  `${SRC}/platform/companyContext.ts`,
+  `${SRC}/platform/eachCompany.ts`,
+  `${SRC}/scheduling/externalCalendar.ts`,
+  `${SRC}/trigger/extract.ts`,
+  "scripts/assign-default-submit-members.ts",
+  "scripts/ensure-montage-indexes.ts",
+  "scripts/montage-concurrency-check.ts",
+  "scripts/update-montage-rules.ts",
+];
+
+const files = [
+  ...sourcesIn(APP),
+  ...sourcesIn(UI),
+  ...sourcesIn(BACKEND),
+  ...sourcesIn(join(ROOT, "scripts")),
+];
+const calls = (pattern: RegExp) =>
+  files.flatMap((file) =>
+    Array.from(codeOf(file).matchAll(pattern), (match) => ({
+      file: short(file),
+      match,
+    }))
+  );
+
+describe("leaving the company", () => {
+  it("happens only at the places listed here, each with its reason", () => {
+    const found = calls(/\bacrossCompanies\s*(?:<[^>]*>)?\(\s*([^,)]*)/g)
+      .filter(({ file }) => !file.endsWith("platform/companyContext.ts"))
+      .map(({ file, match }) => [file, match[1].replace(/"/g, "")]);
+    expect(found.sort()).toEqual([...ACROSS].sort());
+    // No reason without a place.
+    expect(new Set(ACROSS.map(([, reason]) => reason))).toEqual(
+      new Set(Object.keys(ACROSS_REASONS))
+    );
+  });
+
+  it("is not done under another name", () => {
+    expect(calls(/\bacrossCompanies\s+as\b|=\s*acrossCompanies\b/g)).toEqual(
+      []
+    );
+  });
+
+  it("only a few places decide for which company something runs", () => {
+    const found = new Set(
+      calls(/\brunAsCompany\b\s*(?:<[^>]*>)?\(/g).map(({ file }) => file)
+    );
+    expect(Array.from(found).sort()).toEqual([...ENTERS].sort());
+  });
+});
+
+describe("past the filter", () => {
+  // The plugin only sees what goes through a model.
+  const FORBIDDEN =
+    /\.collection\b(?!\.collectionName)|\bestimatedDocumentCount\b|\.watch\(|\bconnection\s*\.\s*(?:db|collection|getClient)\b|\bmongoose\.model\s*(?:<[^>]*>)?\(|\.useDb\(/g;
+  /** Makes the models, and writes the company to old documents. */
+  const ALLOWED = [
+    `${SRC}/db/utils/companyPlugin.ts`,
+    `${SRC}/db/utils/defineModel.ts`,
+    "scripts/assign-company.ts",
+  ];
+
+  it("no code talks to the database directly", () => {
+    const found = calls(FORBIDDEN)
+      .filter(({ file }) => !ALLOWED.includes(file))
+      .map(({ file, match }) => `${file}: ${match[0]}`);
+    expect(found).toEqual([]);
+  });
+});
+
+describe("the browser", () => {
+  it("never loads the server side of the companies", () => {
+    const context = join(BACKEND, "platform/companyContext.ts");
+    const client = [
+      ...sourcesIn(UI),
+      ...sourcesIn(APP).filter((file) =>
+        /^\s*["']use client["']/.test(codeOf(file))
+      ),
+    ];
+    expect(client.length).toBeGreaterThan(300);
+    // The search itself works: a route does get there.
+    const route = join(APP, "app/[locale]/api/dashboard/me/route.ts");
+    expect(pathTo(route, (path) => path === context)).not.toBeNull();
+    const ways = client
+      .map((file) => pathTo(file, (path) => path === context))
+      .filter(Boolean);
+    expect(ways).toEqual([]);
+  });
+});

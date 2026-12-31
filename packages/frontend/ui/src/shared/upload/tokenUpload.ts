@@ -10,6 +10,7 @@
  */
 
 import { VisitorError, serverMessage } from "../utils/serverMessage";
+import { apiPath } from "@com.synergy/frontend-backend-dashboard/language/languages";
 
 export type UploadGrant = {
   token: string;
@@ -25,7 +26,7 @@ export async function requestUploadGrant(
   tokenUrl: string,
   body: Record<string, unknown>
 ): Promise<UploadGrant> {
-  const response = await fetch(tokenUrl, {
+  const response = await fetch(apiPath(tokenUrl), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

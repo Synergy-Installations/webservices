@@ -17,6 +17,7 @@ import {
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { json, requireUser } from "../_auth";
 import { forbidden, notFound } from "../_submitWrite";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 
 /**
  * For the office, and only for who may see prices. What arrived stays there
@@ -65,7 +66,7 @@ export async function answerIncoming(ctx: AccessContext): Promise<Response> {
 const viewOf = (entry: StoredIncoming, titles: Map<string, string>) => ({
   id: String(entry._id),
   submitId: String(entry.submitId),
-  project: titles.get(String(entry.submitId)) ?? "Projekt",
+  project: titles.get(String(entry.submitId)) ?? say("Projekt"),
   company: entry.issuer?.name ?? "",
   number: entry.number,
   issuedOn: entry.issuedOn,

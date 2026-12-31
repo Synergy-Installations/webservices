@@ -18,6 +18,7 @@ import {
 import { json } from "../../../_auth";
 import type { OrderGate } from "../../../_order";
 import { namesOf } from "../../../_stepView";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 
 /** Who asks, as the rules of the extra work want it. */
 export const actorOf = ({ role, mayManage, ctx }: OrderGate) => ({
@@ -83,7 +84,7 @@ export async function answerWithWork(
         times: times.map((time) => ({
           ...omitFields(time, ["createdBy"]),
           mayEdit: mayEditWorkTime(actor, time),
-          createdByName: names.get(time.createdBy) ?? DELETED_ACCOUNT,
+          createdByName: names.get(time.createdBy) ?? say(DELETED_ACCOUNT),
         })),
       },
     },

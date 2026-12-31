@@ -13,6 +13,7 @@ import {
   StepTask,
 } from "@com.synergy/frontend-backend-dashboard/orders/stepTasks";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 
 /** Who gets to see the steps (a SubmitWriteGate fits). */
 export interface StepViewer {
@@ -47,7 +48,7 @@ export async function namesOf(
     users.map((user) => [
       String(user._id),
       [user.firstName, user.lastName].filter(Boolean).join(" ").trim() ||
-        "Ohne Namen",
+        say("Ohne Namen"),
     ])
   );
 }

@@ -46,6 +46,7 @@ import {
   openSubmitForWrite,
   type SubmitWriteGate,
 } from "../../../_submitWrite";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 
 /** Whose eyes: the customer themselves, for the office as well. */
 interface Reader {
@@ -213,7 +214,7 @@ async function contentOf(
     .lean();
   return found.map((entry: { _id: unknown; title?: string }) => ({
     id: String(entry._id),
-    title: entry.title?.trim() || "Ohne Namen",
+    title: entry.title?.trim() || say("Ohne Namen"),
   }));
 }
 

@@ -158,6 +158,7 @@ describe("routes", () => {
         ["dashboard/billing/webhook", '"webhook"'],
         ["dashboard/billing/daily", '"schedule"'],
         ["montage/ics/[token]", '"calendarFeed"'],
+        ["personal-calendar/[token]", '"calendarFeed"'],
         // The middleware asks what opens under an address.
         ["company-address", '"address"'],
         ["company-logo/[companyId]/[file]", '"logo"'],
@@ -182,6 +183,10 @@ describe("routes", () => {
         "POST dashboard/subscription/quote",
         "POST dashboard/subscription/simulation",
         "PUT dashboard/subscription/invoice-data",
+        // Of the person, not of the company.
+        "DELETE dashboard/personal/calendar",
+        "POST dashboard/personal/calendar",
+        "PUT dashboard/personal/profile",
         // Working for others costs nothing, and access can always be ended.
         "DELETE dashboard/crew/qualifications/[qualificationId]",
         "DELETE dashboard/customer-projects/[projectId]",

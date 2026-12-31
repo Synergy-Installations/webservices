@@ -34,10 +34,11 @@ async function handleGet(req: NextRequest) {
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
 
+  const person = await loadDbUser(ctx.userId);
   const [me, look, everywhere, projectsAt, elsewhere] = await Promise.all([
     loadMe(ctx),
     loadLook(),
-    companiesOfPerson(await loadDbUser(ctx.userId)),
+    companiesOfPerson(person),
     guestCompanies(ctx),
     projectsElsewhere(ctx, req),
   ]);
@@ -50,6 +51,7 @@ async function handleGet(req: NextRequest) {
     data: {
       ...me,
       look,
+      ...(person.language ? { language: person.language } : {}),
       ...(ctx.support ? { support: ctx.support } : {}),
       ...((await findCompanyDetails(ctx.company.id))?.awaitsRelease
         ? { awaitsRelease: true }

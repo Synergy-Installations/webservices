@@ -50,6 +50,8 @@ export interface MeData {
   isMontageAdmin: boolean;
   /** Does jobs for other companies, or was offered one. */
   hasJobs?: true;
+  /** Chosen in „Persönliche Einstellungen“; not in the answer about a project. */
+  language?: "de" | "en";
   /** Works on site without a team, see `AccessContext.worksHere`. */
   worksHere?: true;
   accessRights: string[];

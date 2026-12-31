@@ -41,6 +41,7 @@ const ACROSS = [
   [`${SRC}/platform/people.ts`, "peopleOfOthers"],
   // The secret address of a calendar names the team only.
   [`${SRC}/scheduling/externalCalendar.ts`, "calendarFeed"],
+  [`${SRC}/portal/personalCalendar.ts`, "calendarFeed"],
   // Which companies let the operator in for help right now?
   [`${SRC}/companies/supportStore.ts`, "supportAccess"],
   // Counts for the list of the operator, never contents.
@@ -90,6 +91,8 @@ const ENTERS = [
   `${API}/customer-projects/_customerProjects.ts`,
   `${API}/customer-projects/route.ts`,
   `${SRC}/portal/customerCompany.ts`,
+  // The calendar of a person, wherever they take part.
+  `${SRC}/portal/personalCalendar.ts`,
   `${SRC}/portal/guestViews.ts`,
   `${SRC}/scheduling/externalCalendar.ts`,
   `${SRC}/trigger/extract.ts`,

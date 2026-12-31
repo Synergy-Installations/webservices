@@ -164,7 +164,11 @@ async function handlePost(req: Request) {
           firstName: evt.data.first_name,
           lastName: evt.data.last_name,
           emailAddress: evt.data.email_addresses[0]?.email_address,
-          phoneNumber: evt.data.phone_numbers[0]?.phone_number,
+          // Only if the login has one: otherwise the person typed it in
+          // „Persönliche Einstellungen“.
+          ...(evt.data.phone_numbers[0]?.phone_number
+            ? { phoneNumber: evt.data.phone_numbers[0].phone_number }
+            : {}),
           verifications: {
             emailAddress:
               evt.data.email_addresses[0].verification?.status === "verified" ||

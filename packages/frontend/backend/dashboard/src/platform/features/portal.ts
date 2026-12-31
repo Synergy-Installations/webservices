@@ -146,6 +146,20 @@ export const PORTAL_FEATURES = defineFeatures({
       },
     },
   },
+  personalProfile: {
+    name: "Persönliche Angaben",
+    description:
+      "Alle ändern ihren Namen, ihre Telefonnummer, ihr Bild und ihre Sprache selbst.",
+    startsOn: false,
+    knownTo: "everyone",
+  },
+  personalCalendar: {
+    name: "Kalender-Link für jede Person",
+    description:
+      "Alle sehen ihre eigenen Termine auch im Kalender am Handy oder Computer.",
+    startsOn: false,
+    knownTo: "everyone",
+  },
   settlements: {
     name: "Abrechnung mit Subfirmen",
     description:

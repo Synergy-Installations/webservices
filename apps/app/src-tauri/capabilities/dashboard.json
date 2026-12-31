@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/remote-schema.json",
+  "identifier": "dashboard",
+  "description": "Was das Dashboard auf synergie.cc in der App darf. Nur diese Befehle, nur diese Adresse.",
+  "windows": ["main"],
+  "local": false,
+  "remote": { "urls": ["https://www.synergie.cc/*"] },
+  "permissions": [
+    "allow-login-start",
+    "allow-login-take",
+    "allow-push-state",
+    "allow-push-register",
+    "allow-file-save",
+    "allow-file-share"
+  ]
+}

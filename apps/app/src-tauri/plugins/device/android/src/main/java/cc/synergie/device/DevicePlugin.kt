@@ -1,0 +1,91 @@
+package cc.synergie.device
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ClipData
+import android.content.Intent
+import androidx.activity.result.ActivityResult
+import androidx.core.content.FileProvider
+import app.tauri.annotation.ActivityCallback
+import app.tauri.annotation.Command
+import app.tauri.annotation.InvokeArg
+import app.tauri.annotation.TauriPlugin
+import app.tauri.plugin.Invoke
+import app.tauri.plugin.JSObject
+import app.tauri.plugin.Plugin
+import java.io.File
+import java.io.IOException
+import kotlin.concurrent.thread
+
+@InvokeArg
+class FileArgs {
+    lateinit var path: String
+    lateinit var mime: String
+}
+
+@TauriPlugin
+class DevicePlugin(private val activity: Activity) : Plugin(activity) {
+
+    /** The system's "save as" dialog. */
+    @Command
+    fun saveFile(invoke: Invoke) {
+        val args = invoke.parseArgs(FileArgs::class.java)
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(args.mime)
+            .putExtra(Intent.EXTRA_TITLE, File(args.path).name)
+        startActivityForResult(invoke, intent, "onPlaceChosen")
+    }
+
+    @ActivityCallback
+    fun onPlaceChosen(invoke: Invoke, result: ActivityResult) {
+        val place = result.data?.data
+        if (result.resultCode != Activity.RESULT_OK || place == null) {
+            invoke.resolve(status("cancelled"))
+            return
+        }
+        val args = invoke.parseArgs(FileArgs::class.java)
+        // The place may be a cloud folder, so not on the main thread.
+        thread {
+            try {
+                val target = activity.contentResolver.openOutputStream(place)
+                    ?: throw IOException("The place cannot be written to")
+                target.use { output ->
+                    File(args.path).inputStream().use { it.copyTo(output) }
+                }
+                invoke.resolve(status("done"))
+            } catch (error: Exception) {
+                invoke.reject(error.message ?: "The file could not be written")
+            }
+        }
+    }
+
+    /** The share sheet. Android does not tell what the person does there. */
+    @Command
+    fun shareFile(invoke: Invoke) {
+        val args = invoke.parseArgs(FileArgs::class.java)
+        val uri = FileProvider.getUriForFile(
+            activity, "${activity.packageName}.fileprovider", File(args.path)
+        )
+        val send = Intent(Intent.ACTION_SEND)
+            .setType(args.mime)
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        send.clipData = ClipData.newRawUri(null, uri)
+        activity.startActivity(Intent.createChooser(send, null))
+        invoke.resolve(status("done"))
+    }
+
+    /**
+     * Without google-services.json there is no Firebase app, and asking it for
+     * a token would throw.
+     */
+    @SuppressLint("DiscouragedApi")
+    @Command
+    fun canReceivePush(invoke: Invoke) {
+        val id = activity.resources.getIdentifier("google_app_id", "string", activity.packageName)
+        invoke.resolve(JSObject().put("value", id != 0))
+    }
+
+    private fun status(value: String) = JSObject().put("status", value)
+}

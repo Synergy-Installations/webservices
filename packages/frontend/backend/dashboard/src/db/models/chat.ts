@@ -53,7 +53,7 @@ export interface ChatInterface extends Document<string> {
 
 const Chatschema = new mongoose.Schema<ChatInterface>({
   order: { type: Number, required: true, default: 0 },
-  title: { type: String, required: true, default: "Unnamed Chat" },
+  title: { type: String, required: true, default: "Neue Unterhaltung" },
   description: {
     type: String,
     required: false,

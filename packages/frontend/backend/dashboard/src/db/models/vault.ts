@@ -53,7 +53,7 @@ export interface VaultInterface extends Document<string> {
 
 const VaultSchema = new mongoose.Schema<VaultInterface>({
   order: { type: Number, required: true, default: 0 },
-  title: { type: String, required: true, default: "Unnamed Vault" },
+  title: { type: String, required: true, default: "Neuer Ordner" },
   description: {
     type: String,
     required: false,

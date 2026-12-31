@@ -16,18 +16,15 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import type { FeatureKey } from "../platform/features";
+import {
+  callFailure,
+  type CallFailure,
+  clientFromEnv,
+  REFUSAL_FALLBACK,
+} from "./client";
 import { AiMeter, databaseMeter } from "./usage";
 
 const MODEL = "claude-opus-5-5";
-
-/**
- * If a safety filter stops a harmless request, another Claude model answers.
- * Still a beta, and this version of the SDK has no type for `fallbacks`.
- */
-const REFUSAL_FALLBACK = {
-  betas: ["server-side-fallback-2026-07-01"],
-  fallbacks: "default" as const,
-};
 
 /** For the system prompt of every request with foreign text in it. */
 export const MATERIAL_RULE =
@@ -37,12 +34,7 @@ export const MATERIAL_RULE =
 export const material = (text: string): string =>
   `<material>\n${text.replace(/<(\/?)\s*material/gi, "‹$1material")}\n</material>`;
 
-type Failure =
-  | "not_available"
-  | "no_answer"
-  | "unreadable"
-  | "no_credit"
-  | "limit_reached";
+type Failure = CallFailure | "unreadable" | "limit_reached";
 
 /** `byHand` completes the sentence: „das Formular von Hand ausfüllen“. */
 const FAILURES: Record<
@@ -122,29 +114,6 @@ export interface ClaudeDeps {
   meter?: AiMeter;
 }
 
-const clientFromEnv = (): Anthropic | null =>
-  process.env.ANTHROPIC_API_KEY
-    ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
-    : null;
-
-/** 4xx means our side is wrong (key, credit, request); those do not go away. */
-function reasonOf(error: unknown): Failure {
-  if (!(error instanceof Anthropic.APIError)) return "no_answer";
-  if (typeof error.status !== "number") return "no_answer";
-  if (
-    error.status === 402 ||
-    error.type === "billing_error" ||
-    // Without credit, or above the limit set in the Anthropic account, the
-    // answer is a plain 400 with only a sentence.
-    /credit balance|usage limits/i.test(error.message)
-  ) {
-    return "no_credit";
-  }
-  return error.status < 500 && ![408, 409, 429].includes(error.status)
-    ? "not_available"
-    : "no_answer";
-}
-
 /** Asks and returns the answer as JSON, or throws a ClaudeError. */
 export async function askClaude(
   question: ClaudeQuestion,
@@ -200,7 +169,7 @@ export async function askClaude(
   } catch (error) {
     await count(false);
     throw failure(
-      reasonOf(error),
+      callFailure(error),
       error instanceof Error ? error.message : String(error)
     );
   }

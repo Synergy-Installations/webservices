@@ -130,7 +130,7 @@
     "react": "^18.2.0"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.95.1",
+    "@anthropic-ai/sdk": "^1.25.0",
     "@com.synergy/frontend-shared-internationalization": "workspace:*",
     "@kenjiuno/msgreader": "^1.28.0",
     "@napi-rs/canvas": "0.1.80",
@@ -146,6 +146,7 @@
     "mongoose": "^8.13.0",
     "nodemailer": "^7.0.3",
     "pdf-parse": "^2.4.5",
-    "react-redux": "^9.2.0"
+    "react-redux": "^9.2.0",
+    "zod": "^4.4.3"
   }
 }

@@ -486,6 +486,11 @@ export async function newWorld(): Promise<MemoryDb> {
   return db;
 }
 
+/** The Anfrage without its appointment, so that a new one can be made. */
+export async function withoutBooking(): Promise<void> {
+  await Booking.deleteMany({ inquiryId: IDS.submit });
+}
+
 /** A request with the login of this person; null: nobody is logged in. */
 export function requestOf(
   person: Person | null,

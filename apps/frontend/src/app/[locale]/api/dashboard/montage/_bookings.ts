@@ -1,3 +1,4 @@
+import Booking from "@com.synergy/frontend-backend-dashboard/booking";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import {
   AccessContext,
@@ -154,6 +155,22 @@ export async function mayReserveFor(
     !(await isSubmitOwner(submit, getEmails))
   );
 }
+
+/**
+ * May cancel this appointment: the office, and a Monteur what they have
+ * reserved themselves.
+ */
+export const mayCancel = async (
+  ctx: AccessContext,
+  bookingId: string
+): Promise<boolean> =>
+  ctx.isMontageAdmin ||
+  !!(await Booking.exists({
+    _id: bookingId,
+    status: "reserved",
+    teamIds: ctx.montageTeamId,
+    createdBy: ctx.userId,
+  }));
 
 /** The id of a booking from the address, or 404. */
 export const checkBookingId = (id: string): Response | null =>

@@ -2,6 +2,15 @@ import type { OrderRole } from "@com.synergy/frontend-backend-dashboard/access";
 import type { AssistantTool } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
 import type { ToolContext } from "../_context";
 import { listAppointments, listFreeDays } from "./appointments";
+import {
+  answerBooking,
+  cancelBookingCard,
+  chooseDay,
+  confirmBooking,
+  exchangeTeam,
+  moveBooking,
+  planBooking,
+} from "./bookingCards";
 import { draftOffer, draftPaperCard } from "./draftCards";
 import { listFiles, readFiles } from "./files";
 import { writeMessage } from "./messageCards";
@@ -61,6 +70,13 @@ export const TOOLS: readonly { tool: DashboardTool; roles: OrderRole[] }[] = [
   { tool: createProject, roles: OFFICE },
   { tool: draftOffer, roles: OFFICE },
   { tool: draftPaperCard, roles: OFFICE },
+  { tool: planBooking, roles: TEAM },
+  { tool: moveBooking, roles: OFFICE },
+  { tool: cancelBookingCard, roles: TEAM },
+  { tool: confirmBooking, roles: OFFICE },
+  { tool: answerBooking, roles: TEAM },
+  { tool: exchangeTeam, roles: OFFICE },
+  { tool: chooseDay, roles: ["customer"] },
 ];
 
 export const toolsFor = (role: OrderRole): DashboardTool[] =>

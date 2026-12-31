@@ -4,6 +4,7 @@ import {
   type AssistantEvent,
   eventParser,
 } from "@com.synergy/frontend-backend-dashboard/assistant/events";
+import type { ProposalDraft } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
 import {
   runTool,
   type ToolOutcome,
@@ -58,6 +59,29 @@ export async function runAs(
     context,
     { ms: 20_000, hideContactData: true }
   );
+}
+
+/** The cards a tool puts in front of somebody; throws what it says instead. */
+export async function cardsFor(
+  ...args: Parameters<typeof runAs>
+): Promise<ProposalDraft[]> {
+  const { isError, text, drafts } = await runAs(...args);
+  if (isError) throw new Error(text);
+  return drafts;
+}
+export const cardFor = async (...args: Parameters<typeof runAs>) =>
+  (await cardsFor(...args))[0];
+
+export const lineOf = ({ lines }: ProposalDraft, label: string) =>
+  lines.find((line) => line.label === label)?.value;
+
+/** Days on which the Montage can begin, as the assistant learns them. */
+export async function freeDaysFor(
+  person: Person,
+  input: Record<string, unknown> = {}
+): Promise<string[]> {
+  const { text } = await runAs(person, "freie_tage", input, { anyRole: true });
+  return Array.from(text.matchAll(/"beginn":"([\d-]+)"/g), ([, day]) => day);
 }
 
 /** The answer of the conversation as a list of events. */

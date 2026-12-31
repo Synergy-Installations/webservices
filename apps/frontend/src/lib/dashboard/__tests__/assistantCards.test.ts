@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProposalDraft } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
 import AuditLog from "@com.synergy/frontend-backend-dashboard/auditLog";
+import Booking from "@com.synergy/frontend-backend-dashboard/booking";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import BillOfMaterials from "@com.synergy/frontend-backend-dashboard/models/billOfMaterials";
 import ExtraService from "@com.synergy/frontend-backend-dashboard/models/extraService";
@@ -13,8 +13,15 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/montageDates";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOccupancy";
 import { TOOLS } from "../../../app/[locale]/api/dashboard/assistant/_tools";
-import { runAs } from "../testing/assistant";
+import {
+  cardFor,
+  cardsFor,
+  freeDaysFor,
+  lineOf,
+  runAs,
+} from "../testing/assistant";
 import { click } from "../testing/click";
 import {
   emailOf,
@@ -23,6 +30,7 @@ import {
   PEOPLE,
   type Person,
   SECRETS,
+  withoutBooking,
 } from "../testing/world";
 
 const mails = vi.hoisted(() => [] as string[]);
@@ -65,25 +73,10 @@ const everything = () =>
       WorkDocument,
       Offer,
       AuditLog,
+      Booking,
+      TeamDayOccupancy,
     ].map((model) => db.all(model))
   );
-
-/** The cards a tool puts in front of somebody. */
-async function cards(
-  person: Person,
-  name: string,
-  input: Record<string, unknown> = {},
-  options: Parameters<typeof runAs>[3] = {}
-): Promise<ProposalDraft[]> {
-  const { isError, text, drafts } = await runAs(person, name, input, options);
-  if (isError) throw new Error(text);
-  return drafts;
-}
-const card = async (...args: Parameters<typeof cards>) =>
-  (await cards(...args))[0];
-
-const lineOf = ({ lines }: ProposalDraft, label: string) =>
-  lines.find((line) => line.label === label)?.value;
 
 const stepNow = () =>
   Step.findById(IDS.steps.current).lean<any>() as Promise<any>;
@@ -95,7 +88,14 @@ const stepNow = () =>
  */
 const PROPOSING: Record<
   string,
-  { input: Record<string, unknown>; allowed: Person[] }
+  {
+    input: Record<string, unknown>;
+    allowed: Person[];
+    /** Whom the route lets do it as well; they have a card of their own. */
+    alsoByRoute?: Person[];
+    /** Changes the world first; adds to the input. */
+    before?: () => Promise<Record<string, unknown>>;
+  }
 > = {
   nachricht_schreiben: {
     input: { unterhaltung: IDS.chat, text: "Guten Tag!" },
@@ -136,7 +136,57 @@ const PROPOSING: Record<
     input: { art: "workInstruction" },
     allowed: ["office"],
   },
+  termin_planen: {
+    input: { art: "fix" },
+    allowed: ["office"],
+    before: firstFreeDay,
+  },
+  termin_verschieben: {
+    input: {},
+    allowed: ["office"],
+    before: async () => ({ beginn: (await freeDaysFor("office"))[2] }),
+  },
+  termin_absagen: { input: {}, allowed: ["office"] },
+  termin_fix_machen: {
+    input: {},
+    allowed: ["office"],
+    before: async () => {
+      const reserve = { art: "reservieren", ...(await firstFreeDay()) };
+      await click("office", await cardFor("office", "termin_planen", reserve));
+      mails.length = 0;
+      return {};
+    },
+  },
+  termin_antworten: { input: { zusage: true }, allowed: ["office", "crew"] },
+  team_tauschen: {
+    input: {},
+    allowed: ["office"],
+    before: async () => {
+      const plan = { art: "fix", ...(await firstFreeDay()) };
+      await click("office", await cardFor("office", "termin_planen", plan));
+      mails.length = 0;
+      return {};
+    },
+  },
+  termin_waehlen: {
+    input: {},
+    allowed: ["customer"],
+    alsoByRoute: ["office"],
+    before: firstFreeDay,
+  },
 };
+
+async function firstFreeDay() {
+  await withoutBooking();
+  return { beginn: (await freeDaysFor("office"))[0] };
+}
+
+/** A card of this kind, whoever may have it. */
+async function makeCard(name: string) {
+  const { allowed, input, before } = PROPOSING[name];
+  const full = { ...input, ...(await before?.()) };
+  return { full, proposal: await cardFor(allowed[0], name, full) };
+}
 
 describe("tools that propose", () => {
   const names = TOOLS.filter(({ tool }) => tool.kind === "propose").map(
@@ -148,13 +198,14 @@ describe("tools that propose", () => {
   });
 
   describe.each(Object.keys(PROPOSING))("%s", (name) => {
-    const { input, allowed } = PROPOSING[name];
+    const { allowed, alsoByRoute = [] } = PROPOSING[name];
     const people = Object.keys(PEOPLE) as Person[];
 
     it("gives a card to who may do it, and nothing changes by it", async () => {
+      const { full } = await makeCard(name);
       const before = everything();
       for (const person of people) {
-        const outcome = await runAs(person, name, input, {
+        const outcome = await runAs(person, name, full, {
           anyRole: true,
           submitId: person === "stranger" ? null : IDS.submit,
         });
@@ -167,10 +218,10 @@ describe("tools that propose", () => {
     });
 
     it("is refused by the route for everybody else, too", async () => {
-      const proposal = await card("office", name, input);
+      const { proposal } = await makeCard(name);
       const before = everything();
       for (const person of people) {
-        if (allowed.includes(person)) continue;
+        if ([...allowed, ...alsoByRoute].includes(person)) continue;
         const { status } = await click(person, proposal);
         // Who may change something else in the Anfrage is answered, but
         // this field stays.
@@ -183,11 +234,12 @@ describe("tools that propose", () => {
 
     it("never reaches a foreign Anfrage", async () => {
       if (name === "anfrage_anlegen") return;
+      const { full } = await makeCard(name);
       for (const person of ["crew", "customer", "partner"] as const) {
         const outcome = await runAs(
           person,
           name,
-          { ...input, anfrage: IDS.foreign },
+          { ...full, anfrage: IDS.foreign },
           { anyRole: true }
         );
         expect(outcome.isError).toBe(true);
@@ -205,7 +257,7 @@ describe("steps and tasks", () => {
       order: 2.5,
       visibility: "public",
     });
-    const proposal = await card("office", "schritt_weiterschalten");
+    const proposal = await cardFor("office", "schritt_weiterschalten");
     expect(lineOf(proposal, "Jetzt")).toBe("Montage vorbereiten");
     expect(lineOf(proposal, "Dann")).toBe("Montage");
     expect(lineOf(proposal, "Noch nicht erledigt")).toBe(
@@ -222,7 +274,7 @@ describe("steps and tasks", () => {
   });
 
   it("adds a task for each card, as the person has changed it", async () => {
-    const [first, second] = await cards("crew", "aufgaben_anlegen", {
+    const [first, second] = await cardsFor("crew", "aufgaben_anlegen", {
       aufgaben: [
         { titel: "Leiter mitnehmen" },
         { titel: "Zähler ablesen", foto_noetig: true },
@@ -238,7 +290,7 @@ describe("steps and tasks", () => {
   });
 
   it("ticks a task and says that a photo is missing", async () => {
-    const proposal = await card("partner", "aufgabe_aendern", {
+    const proposal = await cardFor("partner", "aufgabe_aendern", {
       aufgabe: IDS.tasks.photo,
       erledigt: true,
     });
@@ -246,7 +298,7 @@ describe("steps and tasks", () => {
     await click("partner", proposal);
     expect((await stepNow()).tasks[1]).toMatchObject({ done: true });
     await expect(
-      card("partner", "aufgabe_aendern", {
+      cardFor("partner", "aufgabe_aendern", {
         aufgabe: IDS.tasks.photo,
         erledigt: true,
       })
@@ -254,7 +306,7 @@ describe("steps and tasks", () => {
   });
 
   it("plans a step for somebody by name", async () => {
-    const proposal = await card("office", "schritt_planen", {
+    const proposal = await cardFor("office", "schritt_planen", {
       zustaendig: "Büro",
       faellig: "2027-03-01",
     });
@@ -266,13 +318,13 @@ describe("steps and tasks", () => {
 
     await click(
       "office",
-      await card("office", "schritt_planen", { zustaendig: null })
+      await cardFor("office", "schritt_planen", { zustaendig: null })
     );
     expect((await stepNow()).assigneeId).toBeNull();
     // The customer can never be responsible, nor somebody from outside.
     for (const zustaendig of ["Karin Kunde", "Fritz Fremd"]) {
       await expect(
-        card("office", "schritt_planen", { zustaendig })
+        cardFor("office", "schritt_planen", { zustaendig })
       ).rejects.toThrow("wer bei diesem Schritt dabei ist");
     }
   });
@@ -282,12 +334,12 @@ describe("messages", () => {
   const newest = () => db.all(Message).slice(-1)[0];
 
   it("shows who gets it and whether the customer reads it", async () => {
-    const inside = await card("office", "nachricht_schreiben", {
+    const inside = await cardFor("office", "nachricht_schreiben", {
       unterhaltung: IDS.hiddenChat,
       text: "Nur für uns.",
     });
     expect(lineOf(inside, "Kunde")).toBe("Sieht das nicht.");
-    const proposal = await card("office", "nachricht_schreiben", {
+    const proposal = await cardFor("office", "nachricht_schreiben", {
       unterhaltung: IDS.chat,
       text: "Wir kommen um 9 Uhr.",
     });
@@ -310,7 +362,7 @@ describe("messages", () => {
   });
 
   it("takes the only conversation somebody may write in", async () => {
-    const proposal = await card("customer", "nachricht_schreiben", {
+    const proposal = await cardFor("customer", "nachricht_schreiben", {
       text: "Ich bin ab 8 Uhr da.",
     });
     expect(lineOf(proposal, "In der Unterhaltung")).toBe("Mit dem Kunden");
@@ -319,12 +371,12 @@ describe("messages", () => {
     await click("customer", proposal);
     expect(newest()).toMatchObject({ message: "Ich bin ab 8 Uhr da." });
     await expect(
-      card("office", "nachricht_schreiben", { text: "Hallo" })
+      cardFor("office", "nachricht_schreiben", { text: "Hallo" })
     ).rejects.toThrow("mehrere Unterhaltungen");
   });
 
   it("writes into a step, but not where the person is not let in", async () => {
-    const proposal = await card("crew", "nachricht_schreiben", {
+    const proposal = await cardFor("crew", "nachricht_schreiben", {
       unterhaltung: IDS.steps.current,
       text: "Gerüst steht.",
     });
@@ -333,14 +385,17 @@ describe("messages", () => {
     expect(String(newest().stepId)).toBe(IDS.steps.current);
     for (const unterhaltung of [IDS.hiddenChat, IDS.steps.hidden]) {
       await expect(
-        card("customer", "nachricht_schreiben", { unterhaltung, text: "Hallo" })
+        cardFor("customer", "nachricht_schreiben", {
+          unterhaltung,
+          text: "Hallo",
+        })
       ).rejects.toThrow("darf diese Person");
     }
   });
 
   it("puts back the number the person typed", async () => {
     const write = (text: string) =>
-      card(
+      cardFor(
         "customer",
         "nachricht_schreiben",
         { text: "Rufen Sie mich an: [Telefon]" },
@@ -356,7 +411,7 @@ describe("messages", () => {
 
 describe("on site", () => {
   it("adds up the hours of all people", async () => {
-    const proposal = await card("crew", "stunden_eintragen", {
+    const proposal = await cardFor("crew", "stunden_eintragen", {
       tag: todayKey(),
       von: "7:00",
       bis: "15:30",
@@ -378,7 +433,7 @@ describe("on site", () => {
 
   it("says what does not fit before there is a card", async () => {
     await expect(
-      card("crew", "stunden_eintragen", {
+      cardFor("crew", "stunden_eintragen", {
         tag: addDays(todayKey(), 1),
         von: "07:00",
         bis: "15:00",
@@ -386,7 +441,7 @@ describe("on site", () => {
       })
     ).rejects.toThrow("Zukunft");
     await expect(
-      card("crew", "stunden_eintragen", {
+      cardFor("crew", "stunden_eintragen", {
         tag: todayKey(),
         von: "15:00",
         bis: "07:00",
@@ -398,7 +453,7 @@ describe("on site", () => {
   it("writes down extra work and material", async () => {
     await click(
       "crew",
-      await card("crew", "zusatzleistung_eintragen", {
+      await cardFor("crew", "zusatzleistung_eintragen", {
         tag: todayKey(),
         was: "Zweite Steckdose",
         personen: 2,
@@ -411,7 +466,7 @@ describe("on site", () => {
       hours: 1.5,
       state: "open",
     });
-    const proposal = await card("office", "material_eintragen", {
+    const proposal = await cardFor("office", "material_eintragen", {
       zeilen: [
         { bezeichnung: "Klemme", menge: 1200, einheit: "piece" },
         { bezeichnung: "Rohr", menge: 2.5, einheit: "metre" },
@@ -433,7 +488,7 @@ describe("on site", () => {
 
 describe("Anfragen", () => {
   it("changes only what was named", async () => {
-    const proposal = await card(
+    const proposal = await cardFor(
       "office",
       "angaben_ergaenzen",
       { notiz: "Hund im Garten", telefon_aus_frage: true },
@@ -461,7 +516,7 @@ describe("Anfragen", () => {
     const text =
       "Bernd Beispiel, Testgasse 2 in Graz, 0664 999 88 77, " +
       "bernd@example.com, möchte einen Speicher";
-    const proposal = await card(
+    const proposal = await cardFor(
       "office",
       "anfrage_anlegen",
       {
@@ -488,23 +543,23 @@ describe("Anfragen", () => {
   });
 
   it("starts a paper, then goes on in its draft", async () => {
-    const start = await card("office", "unterlage_vorbereiten", {
+    const start = await cardFor("office", "unterlage_vorbereiten", {
       art: "assemblyOverview",
     });
     expect(start.action.path).toMatch(/\/papers$/);
     const before = db.all(WorkDocument).length;
     expect((await click("office", start)).status).toBe(201);
     expect(db.all(WorkDocument)).toHaveLength(before + 1);
-    const next = await card("office", "unterlage_vorbereiten", {
+    const next = await cardFor("office", "unterlage_vorbereiten", {
       art: "assemblyOverview",
     });
     expect(next.action.path).toMatch(/\/papers\/\w+\/draft$/);
   });
 
   it("lets Claude read messages for an offer only if that is on the card", async () => {
-    const without = await card("office", "angebotsentwurf");
+    const without = await cardFor("office", "angebotsentwurf");
     expect(without.action.body).toEqual({ messageIds: [] });
-    const withMessages = await card("office", "angebotsentwurf", {
+    const withMessages = await cardFor("office", "angebotsentwurf", {
       mit_nachrichten: true,
     });
     expect(withMessages.action.body.messageIds).toHaveLength(2);

@@ -9,6 +9,7 @@ import {
   Building2,
   CalendarDays,
   Hammer,
+  FileInput,
   HandCoins,
   Handshake,
   History,
@@ -117,6 +118,14 @@ const OFFICE: readonly MenuEntry[] = [
     icon: Handshake,
     feature: "dealers",
     allowed: (viewer) => viewer.canManageOffers,
+  },
+  {
+    key: "incomingInvoices",
+    label: "Eingangsrechnungen",
+    href: "/dashboard/eingangsrechnungen",
+    icon: FileInput,
+    feature: "settlements",
+    allowed: (viewer) => viewer.canSeePrices,
   },
   {
     key: "funding",

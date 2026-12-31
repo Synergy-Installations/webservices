@@ -15,6 +15,7 @@ export const ENTRY_NAMES: Record<ListKey, Record<string, string>> = {
     companySignUp: "Eigene Firma anlegen",
     jobs: "Aufträge",
     customerProjects: "Projekte bei anderen Firmen",
+    incomingInvoices: "Eingangsrechnungen",
     partners: "Partner & Preise",
     funding: "Förderungen",
     evaluation: "Auswertung",

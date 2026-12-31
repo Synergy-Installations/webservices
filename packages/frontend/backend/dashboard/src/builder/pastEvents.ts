@@ -186,7 +186,9 @@ const FINDERS: Record<
     { status: "cancelled" },
     "inquiryId"
   ),
-  invoiceReleased: stored(InvoiceModel, "release.released.at"),
+  invoiceReleased: stored(InvoiceModel, "release.released.at", {
+    isForJob: { $ne: true },
+  }),
   // Nothing writes it down yet.
   invoicePaid: async () => [],
   projectClosed: stored(ProjectClosing, "closedAt"),

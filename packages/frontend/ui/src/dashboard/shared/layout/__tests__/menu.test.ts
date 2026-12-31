@@ -46,6 +46,7 @@ describe("dashboardMenu", () => {
       ],
       [
         "Partner & Preise",
+        "Eingangsrechnungen",
         "Förderungen",
         "Auswertung",
         "Prüfliste",
@@ -69,6 +70,7 @@ describe("dashboardMenu", () => {
   it("shows the office no pages for administrators", () => {
     expect(labels(OFFICE, on)[1]).toEqual([
       "Partner & Preise",
+      "Eingangsrechnungen",
       "Förderungen",
       "Auswertung",
       "Prüfliste",

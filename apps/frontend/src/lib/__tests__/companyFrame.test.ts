@@ -91,6 +91,10 @@ const ENTERS = [
   `${API}/customer-projects/_customerProjects.ts`,
   `${API}/customer-projects/route.ts`,
   `${SRC}/portal/customerCompany.ts`,
+  // An invoice between two companies that work together: the paper of the one
+  // that wrote it, and its arrival at the other.
+  `${API}/incoming-invoices/[incomingId]/pdf/route.ts`,
+  `${SRC}/portal/settlementStore.ts`,
   // The calendar of a person, wherever they take part.
   `${SRC}/portal/personalCalendar.ts`,
   `${SRC}/portal/guestViews.ts`,

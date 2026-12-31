@@ -150,7 +150,7 @@ export async function offerJob(
 }
 
 export const recordAssignment = (
-  { _id, submitId }: Pick<StoredAssignment, "_id" | "submitId">,
+  { _id, submitId, kind }: Pick<StoredAssignment, "_id" | "submitId" | "kind">,
   actor: Actor,
   action: "create" | "update",
   changes: { key: string; before: unknown; after: unknown }[]
@@ -165,7 +165,7 @@ export const recordAssignment = (
     action,
     "release",
     changes,
-    "Subfirma"
+    kind === "customer" ? "Firma des Kunden" : "Subfirma"
   );
 
 /** A question or an answer, as long as the offer is open or the job runs. */

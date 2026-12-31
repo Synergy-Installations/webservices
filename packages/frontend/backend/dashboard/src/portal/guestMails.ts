@@ -13,7 +13,13 @@ export type GuestNews =
   | "accepted"
   | "declined"
   | "endedByOwner"
-  | "endedByGuest";
+  | "endedByGuest"
+  | "invoiceSent"
+  | "invoiceAsked"
+  | "invoiceAnswered"
+  | "invoiceApproved"
+  | "invoicePaid"
+  | "invoiceCancelled";
 
 const TEXTS: Record<
   GuestNews,
@@ -50,9 +56,41 @@ const TEXTS: Record<
     text: (from) =>
       `${from} hat den Auftrag beendet. Die Leute dieser Firma sehen das Projekt nicht mehr.`,
   },
+  invoiceSent: {
+    subject: (from) => `Rechnung von ${from}`,
+    text: (from) => `${from} hat eine Rechnung geschickt. Bitte prüfen.`,
+  },
+  invoiceAsked: {
+    subject: (from) => `Rückfrage von ${from} zu Ihrer Rechnung`,
+    text: (from) => `${from} hat eine Frage zu Ihrer Rechnung.`,
+  },
+  invoiceAnswered: {
+    subject: (from) => `Antwort von ${from} zur Rechnung`,
+    text: (from) => `${from} hat auf Ihre Frage geantwortet.`,
+  },
+  invoiceApproved: {
+    subject: (from) => `${from} hat Ihre Rechnung freigegeben`,
+    text: (from) => `${from} hat Ihre Rechnung geprüft und freigegeben.`,
+  },
+  invoicePaid: {
+    subject: (from) => `${from} hat Ihre Rechnung bezahlt`,
+    text: (from) => `${from} hat Ihre Rechnung als bezahlt eingetragen.`,
+  },
+  invoiceCancelled: {
+    subject: (from) => `${from} hat eine Rechnung storniert`,
+    text: (from) =>
+      `${from} hat die Rechnung storniert. Bitte nicht mehr bezahlen.`,
+  },
 };
 
-const TO_GUEST: readonly GuestNews[] = ["offered", "answered", "endedByOwner"];
+const TO_GUEST: readonly GuestNews[] = [
+  "offered",
+  "answered",
+  "endedByOwner",
+  "invoiceAsked",
+  "invoiceApproved",
+  "invoicePaid",
+];
 
 /**
  * Never fails what was already saved. False if no mail went out, so that the
@@ -63,7 +101,9 @@ export async function tellOtherSide(
   news: GuestNews,
   requestOrigin: string,
   /** The question or answer itself. */
-  note?: string
+  note?: string,
+  /** Number of the invoice it is about. */
+  invoice?: string
 ): Promise<boolean> {
   const toGuest = TO_GUEST.includes(news);
   const inOwner = <T>(work: () => Promise<T>) =>
@@ -92,11 +132,20 @@ export async function tellOtherSide(
       facts: [
         ["Umfang", job.scope],
         ["Zeitraum", periodText(job)],
+        ...(invoice ? [["Rechnung", invoice] as [string, string]] : []),
       ],
       button: {
-        label: toGuest ? "Auftrag ansehen" : "Projekt öffnen",
+        label: invoice
+          ? "Rechnung ansehen"
+          : toGuest
+            ? "Auftrag ansehen"
+            : "Projekt öffnen",
         url: `${origin}/at-AT/dashboard/${
-          toGuest ? "auftraege" : `submits/${job.submitId}/members`
+          toGuest
+            ? "auftraege"
+            : invoice
+              ? "eingangsrechnungen"
+              : `submits/${job.submitId}/members`
         }`,
       },
       footer: job.guestCompanyId

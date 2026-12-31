@@ -26,6 +26,7 @@ import { settingsProblem } from "../../settings/settingsProblem";
 import { buttonClasses } from "../../shared/page/classes";
 import { StatusBadge } from "../../shared/page/StatusBadge";
 import { AssignmentNotes } from "../guests/AssignmentNotes";
+import { JobInvoices } from "../settlement/JobInvoices";
 
 type Ask = "question" | "decline" | "end" | null;
 
@@ -122,6 +123,7 @@ export const JobCard = ({
   const [answer, { isLoading }] = useAnswerJobMutation();
   const [asking, setAsking] = useState<Ask>(null);
   const [text, setText] = useState("");
+  const [isBilling, setIsBilling] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const { text: state, tone } = assignmentLabel(job, "guest");
   const isOffer = job.state === "offered";
@@ -175,6 +177,21 @@ export const JobCard = ({
       )}
       {job.state === "accepted" && (
         <JobPeople key={job.people.join()} job={job} people={people} />
+      )}
+
+      {job.isBillable && !isReadOnly && (
+        <section className="mt-4 border-t border-gray-200 pt-3">
+          {isBilling ? (
+            <>
+              <h4 className="mb-2 font-semibold text-gray-900">Abrechnung</h4>
+              <JobInvoices jobId={job.id} owner={job.owner.name} />
+            </>
+          ) : (
+            <ActionButton onClick={() => setIsBilling(true)}>
+              Abrechnung
+            </ActionButton>
+          )}
+        </section>
       )}
 
       <ProblemText className="mt-3">{problem}</ProblemText>

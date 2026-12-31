@@ -221,6 +221,10 @@ export const GUEST_REFUSALS = {
   AWAITS_RELEASE:
     "Ihre Firma wird gerade noch freigegeben. Danach können Sie Aufträge annehmen.",
   OWNER_CLOSED: "Bei dieser Firma kann gerade nichts geändert werden.",
+  NO_SETTLEMENTS:
+    "Diese Firma nimmt hier gerade keine Rechnungen an. Bitte rufen Sie dort an.",
+  INVOICE_CHANGED:
+    "An dieser Rechnung hat sich inzwischen etwas geändert. Bitte laden Sie die Seite neu.",
   HAS_CUSTOMER: "Dieses Projekt gehört schon zu einer Firma.",
   TOO_MANY_NOTES:
     "Hier stehen schon sehr viele Nachrichten. Bitte rufen Sie einander an.",

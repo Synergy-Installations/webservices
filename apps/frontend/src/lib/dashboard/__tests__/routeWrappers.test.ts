@@ -196,6 +196,11 @@ describe("routes", () => {
         "PUT dashboard/crew/availability",
         "PUT dashboard/crew/qualifications/[qualificationId]",
         "PUT dashboard/jobs/[jobId]/people",
+        // Whoever worked may bill it.
+        "DELETE dashboard/jobs/[jobId]/invoices/[invoiceId]",
+        "POST dashboard/jobs/[jobId]/invoices",
+        "POST dashboard/jobs/[jobId]/invoices/[invoiceId]/action",
+        "PUT dashboard/jobs/[jobId]/invoices/[invoiceId]",
       ].sort()
     );
     expect(routesWith(({ args }) => args.includes("always"))).toEqual([
@@ -249,6 +254,11 @@ describe("somebody from SYNERGIE who was let in for help", () => {
         "PUT dashboard/settings/address",
         "PUT dashboard/settings/address/domains/[id]",
         "PUT dashboard/jobs/[jobId]/people",
+        // An invoice in the name of the company.
+        "DELETE dashboard/jobs/[jobId]/invoices/[invoiceId]",
+        "POST dashboard/jobs/[jobId]/invoices",
+        "POST dashboard/jobs/[jobId]/invoices/[invoiceId]/action",
+        "PUT dashboard/jobs/[jobId]/invoices/[invoiceId]",
       ].sort()
     );
     // Whatever else changes something there needs it as well.

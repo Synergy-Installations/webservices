@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { deleted, session, model, issued } = vi.hoisted(() => {
   /** A released invoice, if there is one. */
-  const issued: { invoice: unknown } = { invoice: null };
+  const issued: { invoice: unknown; incoming: unknown } = {
+    invoice: null,
+    incoming: null,
+  };
   const deleted: { model: string; filter: any; options: any }[] = [];
   /** A model that only remembers what was deleted from it. */
   const model = (name: string) => {
@@ -54,6 +57,14 @@ vi.mock("../../db/models/invoice", () => model("invoice"));
 vi.mock("../../db/models/projectClosing", () => model("projectClosing"));
 vi.mock("../../db/models/checkNote", () => model("checkNote"));
 vi.mock("../../db/models/failure", () => model("failure"));
+vi.mock("../../db/models/incomingInvoice", () => ({
+  default: {
+    modelName: "incomingInvoice",
+    findOne: () => ({
+      session: () => ({ lean: async () => issued.incoming }),
+    }),
+  },
+}));
 vi.mock("../../db/models/guestAssignment", () => model("guestAssignment"));
 
 import mongoose from "mongoose";
@@ -66,6 +77,7 @@ const ID = "65a1b2c3d4e5f60718293a4b";
 beforeEach(() => {
   deleted.length = 0;
   issued.invoice = null;
+  issued.incoming = null;
   vi.spyOn(mongoose, "startSession").mockResolvedValue({
     ...session,
     withTransaction: async (run: () => Promise<unknown>) => run(),
@@ -99,7 +111,10 @@ describe("deleteSubmitWithBookings", () => {
         "workTime",
         "customValues",
         "automationRun",
-        ...SUBMIT_DELETION_STEPS.map((step) => step.model),
+        // What a Subfirma billed stops the deletion instead.
+        ...SUBMIT_DELETION_STEPS.map((step) => step.model).filter(
+          (name) => name !== "incomingInvoice"
+        ),
       ])
     );
     // The Anfrage itself goes last.
@@ -117,5 +132,11 @@ describe("deleteSubmitWithBookings", () => {
     const models = deleted.map((entry) => entry.model);
     expect(models).not.toContain("invoice");
     expect(models).not.toContain("submit");
+  });
+
+  it("keeps an Anfrage with the invoice of a Subfirma", async () => {
+    issued.incoming = { _id: "incoming" };
+    await expect(deleteSubmitWithBookings(ID)).rejects.toThrow(DeletionRefused);
+    expect(deleted.map((entry) => entry.model)).not.toContain("submit");
   });
 });

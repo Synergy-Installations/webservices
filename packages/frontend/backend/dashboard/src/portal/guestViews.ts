@@ -19,6 +19,7 @@ import type {
   AssignmentState,
   QualificationKind,
 } from "./guestRules";
+import { invoicesOfJob, mayBeBilled, takesInvoices } from "./settlementStore";
 import type { Validity } from "./qualifications";
 
 export interface AssignmentNote {
@@ -62,6 +63,8 @@ export interface GuestJob extends AssignmentBase {
   people: string[];
   /** Taken out by the owner; cannot be sent there again. */
   keptOut: string[];
+  /** The other company takes the invoice here, or did before. */
+  isBillable: boolean;
   /** Only while the job runs. */
   project: { id: string; title: string } | null;
 }
@@ -154,6 +157,9 @@ export async function guestViews(
         isUnclaimed: !job.guestCompanyId,
         people: job.people.map(({ userId }) => String(userId)),
         keptOut: job.keptOut.map(String),
+        isBillable:
+          mayBeBilled(job) &&
+          ((await takesInvoices(job)) || (await invoicesOfJob(job)).length > 0),
         project:
           job.state === "accepted"
             ? {

@@ -31,6 +31,11 @@ export interface InvoiceInterface
     Document<Types.ObjectId> {
   tenantId: string;
   submitId: Types.ObjectId;
+  /**
+   * To a company the own one worked for (portal/settlementStore.ts):
+   * `submitId` is the job there, no project of this company.
+   */
+  isForJob?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -108,6 +113,7 @@ const ref = {
 const InvoiceSchema = new Schema<InvoiceInterface>(
   {
     submitId: { type: Schema.Types.ObjectId, ref: "Submit", required: true },
+    isForJob: { type: Boolean, required: false },
     number: { type: String, required: false, default: null },
     issuedOn: day,
     release: { type: releaseSchema, required: true },

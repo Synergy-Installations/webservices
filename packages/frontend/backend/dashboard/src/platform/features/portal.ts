@@ -167,6 +167,6 @@ export const PORTAL_FEATURES = defineFeatures({
     startsOn: false,
     requires: "guestCompanies",
     knownTo: "office",
-    inProgress: true,
+    effects: ["mails"],
   },
 });

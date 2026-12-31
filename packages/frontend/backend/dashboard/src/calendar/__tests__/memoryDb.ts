@@ -391,12 +391,12 @@ export class MemoryDb {
           if (!options?.upsert) return null;
           const { upsertedId } = upsert(filter, change, options);
           return options.returnDocument === "after"
-            ? copy(this.of(name).get(String(upsertedId)))
+            ? copy(this.view(name, options.session).get(String(upsertedId))!)
             : null;
         }
         update([first], change, options?.session);
         return options?.returnDocument === "after"
-          ? copy(this.of(name).get(first[0]))
+          ? copy(this.view(name, options.session).get(first[0])!)
           : copy(first[1]);
       },
       deleteOne: async (filter: Doc, options: any) => {

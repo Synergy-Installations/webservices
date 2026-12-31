@@ -96,6 +96,7 @@ const AuditLogSchema = new Schema<AuditLogInterface>(
   { versionKey: false }
 );
 
+AuditLogSchema.index({ tenantId: 1, _id: -1 });
 AuditLogSchema.index({ entityType: 1, entityId: 1, _id: -1 });
 AuditLogSchema.index({ submitId: 1, _id: -1 });
 AuditLogSchema.index({ "actor.dbUserId": 1, _id: -1 });
@@ -135,4 +136,8 @@ AuditLogSchema.pre("save", function (next) {
   next(this.isNew ? undefined : appendOnly());
 });
 
-export default defineModel<AuditLogInterface>("AuditLog", AuditLogSchema);
+export default defineModel<AuditLogInterface>(
+  "AuditLog",
+  "company",
+  AuditLogSchema
+);

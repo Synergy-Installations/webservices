@@ -7,7 +7,6 @@ import { weeklyCheckMail } from "../helper/api/email/officeMails";
 import { listArticles } from "../material/articleStore";
 import { readFeatures } from "../platform/featureStore";
 import { todayInVienna } from "../platform/inputs";
-import { TENANT_ID } from "../platform/tenant";
 import { officeAddress } from "./officeAddress";
 import { loadProjects } from "./projects";
 import {
@@ -39,7 +38,7 @@ export async function loadWeeklyCheck({
   const [projects, articles, notes] = await Promise.all([
     loadProjects(readable),
     withPrices && dealers.active ? listArticles() : [],
-    CheckNoteModel.find({ tenantId: TENANT_ID }).lean<CheckNote[]>(),
+    CheckNoteModel.find({}).lean<CheckNote[]>(),
   ]);
   const entries = buildCheck(
     { projects, articles, withOffers: withPrices && offers.active },
@@ -61,7 +60,7 @@ export async function saveCheckNote(
 ): Promise<void> {
   await dbConnect();
   await CheckNoteModel.updateOne(
-    { tenantId: TENANT_ID, key: note.key },
+    { key: note.key },
     { $set: { ...note, submitId, by, at: new Date() } },
     { upsert: true, runValidators: true }
   );
@@ -69,7 +68,7 @@ export async function saveCheckNote(
 
 export async function deleteCheckNote(key: string): Promise<void> {
   await dbConnect();
-  await CheckNoteModel.deleteOne({ tenantId: TENANT_ID, key });
+  await CheckNoteModel.deleteOne({ key });
 }
 
 export type CheckMailResult =

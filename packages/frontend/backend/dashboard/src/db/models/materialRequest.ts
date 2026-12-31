@@ -7,7 +7,6 @@ import type {
 } from "../../material/materialRequest";
 import { REQUEST_CHANNELS, RequestChannel } from "../../material/partner";
 import type { Release } from "../../platform/release";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 import { releaseSchema } from "../utils/platformSchemas";
 
@@ -52,7 +51,6 @@ const LineSchema = new Schema<RequestLine>(
 
 const MaterialRequestSchema = new Schema<MaterialRequestInterface>(
   {
-    tenantId: tenantField,
     submitId: { type: Schema.Types.ObjectId, ref: "Submit", required: true },
     partnerId: { type: Schema.Types.ObjectId, ref: "Partner", required: true },
     partnerName: { type: String, required: true },
@@ -101,5 +99,6 @@ MaterialRequestSchema.index({ tenantId: 1, partnerId: 1 });
 
 export default defineModel<MaterialRequestInterface>(
   "MaterialRequest",
+  "company",
   MaterialRequestSchema
 );

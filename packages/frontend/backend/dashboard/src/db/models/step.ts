@@ -129,4 +129,4 @@ StepSchema.index(
 // „Meine Aufgaben“ and the reminders.
 StepSchema.index({ assigneeId: 1, dueDate: 1 });
 
-export default defineModel<StepInterface>("Step", StepSchema);
+export default defineModel<StepInterface>("Step", "company", StepSchema);

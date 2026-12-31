@@ -7,7 +7,6 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/material/articleStore";
 import { parsePriceImport } from "@com.synergy/frontend-backend-dashboard/material/priceImport";
 import { isDocumentId } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
-import { TENANT_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { recordChanges } from "../../_audit";
 import { json } from "../../_auth";
 import { badRequest, failed, readJsonBody } from "../../_submitWrite";
@@ -21,10 +20,9 @@ async function readPartner(
 ): Promise<{ partnerId: string | null; name: string } | null> {
   if (!value) return { partnerId: null, name: "ohne Händler" };
   if (!isDocumentId(value)) return null;
-  const partner = await Partner.findOne(
-    { _id: value, tenantId: TENANT_ID },
-    "name"
-  ).lean<{ name: string }>();
+  const partner = await Partner.findOne({ _id: value }, "name").lean<{
+    name: string;
+  }>();
   return partner ? { partnerId: value, name: partner.name } : null;
 }
 

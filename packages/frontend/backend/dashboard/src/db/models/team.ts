@@ -47,4 +47,4 @@ TeamSchema.index(
   { unique: true, partialFilterExpression: { icsToken: { $type: "string" } } }
 );
 
-export default defineModel<TeamInterface>("Team", TeamSchema);
+export default defineModel<TeamInterface>("Team", "company", TeamSchema);

@@ -3,7 +3,6 @@ import { parseFunding } from "@com.synergy/frontend-backend-dashboard/adviser/fu
 import Funding, {
   type FundingInterface,
 } from "@com.synergy/frontend-backend-dashboard/models/funding";
-import { TENANT_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { json } from "../_auth";
 import { failed, readJsonBody } from "../_submitWrite";
 import { refuse } from "../partners/_prices";
@@ -14,7 +13,7 @@ export async function GET(req: NextRequest) {
   const gate = await openFunding(req);
   if ("error" in gate) return gate.error;
   try {
-    const entries = await Funding.find({ tenantId: TENANT_ID })
+    const entries = await Funding.find({})
       .sort({ agency: 1, measure: 1 })
       .lean<FundingInterface[]>();
     return json({ success: true, data: entries });

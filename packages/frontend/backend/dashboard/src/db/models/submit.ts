@@ -254,4 +254,10 @@ const SubmitSchema = new Schema<SubmitInterface>({
   members: { type: Array<MembersRights>, required: false },
 });
 
-export default defineModel<SubmitInterface>("Submit", SubmitSchema);
+// The list of a company, and what a person takes part in anywhere.
+SubmitSchema.index({ tenantId: 1, createdAt: -1 });
+SubmitSchema.index({ "members.userAuthId": 1 });
+SubmitSchema.index({ "members.userUid": 1 });
+SubmitSchema.index({ emailAddress: 1 });
+
+export default defineModel<SubmitInterface>("Submit", "company", SubmitSchema);

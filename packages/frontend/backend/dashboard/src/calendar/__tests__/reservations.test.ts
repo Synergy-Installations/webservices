@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../../platform/companyContext", async (load) =>
+  (
+    await import("../../platform/__tests__/operatorByDefault")
+  ).operatorByDefault(load)
+);
 const { on, mails } = vi.hoisted(() => ({
   on: new Set<string>(),
   mails: [] as { to: string; subject: string; files: string[] }[],

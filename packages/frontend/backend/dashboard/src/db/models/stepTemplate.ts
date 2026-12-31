@@ -1,5 +1,4 @@
 import { Document, Schema, Types } from "mongoose";
-import { tenantField } from "../../platform/tenant";
 import {
   TEMPLATE_CONDITIONS,
   TemplateStepDefinition,
@@ -71,7 +70,6 @@ const StepSchema = new Schema<TemplateStepDefinition>(
 
 const StepTemplateSchema = new Schema<StepTemplateInterface>(
   {
-    tenantId: tenantField,
     key: { type: String, required: true },
     name: {
       type: String,
@@ -90,5 +88,6 @@ StepTemplateSchema.index({ tenantId: 1, key: 1 }, { unique: true });
 
 export default defineModel<StepTemplateInterface>(
   "StepTemplate",
+  "company",
   StepTemplateSchema
 );

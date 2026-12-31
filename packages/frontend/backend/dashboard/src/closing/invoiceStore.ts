@@ -11,6 +11,7 @@ import { inTransaction } from "../db/utils/inTransaction";
 import { dbConnect } from "../db/utils/mongodb";
 import type { Company } from "../platform/company";
 import { todayInVienna } from "../platform/inputs";
+import { ownDocumentId } from "../platform/perCompany";
 import {
   Author,
   editDraft,
@@ -144,7 +145,8 @@ export async function deleteInvoiceDraft(key: InvoiceKey): Promise<Invoice> {
   return toInvoice(doc);
 }
 
-const counterIdOf = (now: Date) => `invoices-${todayInVienna(now).slice(0, 4)}`;
+const counterIdOf = (now: Date) =>
+  ownDocumentId(`invoices-${todayInVienna(now).slice(0, 4)}`);
 
 /** Outside: two first invoices of a year at once must not both create it. */
 const ensureCounter = (now: Date) =>

@@ -10,7 +10,6 @@ import {
 } from "../../closing/invoice";
 import { UNITS } from "../../material/groups";
 import { CUSTOMER_TYPES } from "../../offers/calculationValues";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 import {
   centsField,
@@ -108,7 +107,6 @@ const ref = {
 
 const InvoiceSchema = new Schema<InvoiceInterface>(
   {
-    tenantId: tenantField,
     submitId: { type: Schema.Types.ObjectId, ref: "Submit", required: true },
     number: { type: String, required: false, default: null },
     issuedOn: day,
@@ -152,4 +150,8 @@ InvoiceSchema.index(
   { unique: true, partialFilterExpression: { number: { $type: "string" } } }
 );
 
-export default defineModel<InvoiceInterface>("Invoice", InvoiceSchema);
+export default defineModel<InvoiceInterface>(
+  "Invoice",
+  "company",
+  InvoiceSchema
+);

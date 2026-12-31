@@ -6,6 +6,7 @@ import {
   type PvPriceList,
   type PvPriceListInfo,
 } from "./prices";
+import { ownDocumentId, PerCompany } from "../platform/perCompany";
 
 /** What the dashboard shows; the prices stay on the server. */
 export interface StoredPriceListInfo extends PvPriceListInfo {
@@ -19,10 +20,12 @@ interface Stored {
 
 /** Sliders ask for a price again and again; the list rarely changes. */
 const CACHE_TTL_MS = 30_000;
-let cached: { value: Stored | null; at: number } | null = null;
+const cache = new PerCompany<{ value: Stored | null; at: number }>();
 
 async function read(): Promise<Stored | null> {
-  const doc = await PvPriceListModel.findById(PV_PRICE_LIST_ID).lean<{
+  const doc = await PvPriceListModel.findById(
+    ownDocumentId(PV_PRICE_LIST_ID)
+  ).lean<{
     json: string;
     uploadedAt: Date;
   }>();
@@ -36,8 +39,10 @@ async function read(): Promise<Stored | null> {
 
 /** The stored list, or null as long as none was uploaded. */
 export async function loadPriceList(): Promise<PvPriceList | null> {
+  let cached = cache.get();
   if (!cached || Date.now() - cached.at >= CACHE_TTL_MS) {
     cached = { value: await read(), at: Date.now() };
+    cache.set(cached);
   }
   return cached.value?.list ?? null;
 }
@@ -54,15 +59,15 @@ export async function loadPriceListInfo(): Promise<StoredPriceListInfo | null> {
 
 export async function savePriceList(list: PvPriceList): Promise<void> {
   await PvPriceListModel.updateOne(
-    { _id: PV_PRICE_LIST_ID },
+    { _id: ownDocumentId(PV_PRICE_LIST_ID) },
     { $set: { json: JSON.stringify(list), uploadedAt: new Date() } },
     { upsert: true }
   );
-  cached = null;
+  cache.clear();
 }
 
 /** Without a list the website offers a personal offer instead of a price. */
 export async function removePriceList(): Promise<void> {
-  await PvPriceListModel.deleteOne({ _id: PV_PRICE_LIST_ID });
-  cached = null;
+  await PvPriceListModel.deleteOne({ _id: ownDocumentId(PV_PRICE_LIST_ID) });
+  cache.clear();
 }

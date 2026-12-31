@@ -6,7 +6,6 @@ import { dbConnect } from "../db/utils/mongodb";
 import type { PricedArticle } from "../offers/calculation";
 import { omitFields } from "../platform/inputs";
 import { formatCents } from "../platform/money";
-import { TENANT_ID } from "../platform/tenant";
 import {
   ArticleInput,
   ArticlePrices,
@@ -51,7 +50,7 @@ export const toStoredArticle = (doc: ArticleInterface): StoredArticle => ({
 
 export async function listArticles(): Promise<StoredArticle[]> {
   await dbConnect();
-  const docs = await ArticleModel.find({ tenantId: TENANT_ID })
+  const docs = await ArticleModel.find({})
     .sort({ name: 1 })
     .lean<ArticleInterface[]>();
   return docs.map(toStoredArticle);
@@ -64,7 +63,6 @@ export async function loadPricedArticles(
   await dbConnect();
   const docs = await ArticleModel.find(
     {
-      tenantId: TENANT_ID,
       // An article of an old offer may be inactive by now.
       ...(ids ? { _id: { $in: ids } } : { active: true }),
     },
@@ -87,7 +85,7 @@ export async function loadPriceMapping(
 ): Promise<{ mapping: ColumnMapping; defaults: ImportDefaults } | null> {
   await dbConnect();
   const doc = await PriceMapping.findOne(
-    { tenantId: TENANT_ID, partnerId },
+    { partnerId },
     "mapping defaults"
   ).lean<{ mapping: ColumnMapping; defaults: ImportDefaults }>();
   return doc ? { mapping: doc.mapping, defaults: doc.defaults } : null;
@@ -98,7 +96,6 @@ async function compare(partnerId: string | null, input: PriceImportInput) {
   const read = PRICE_SOURCES[input.kind].read(input.content);
   if ("error" in read) return read;
   const articles = await ArticleModel.find({
-    tenantId: TENANT_ID,
     partnerId,
   }).lean<ArticleInterface[]>();
   const compared = compareRows(
@@ -165,7 +162,6 @@ export async function applyPriceImport(
         write: {
           insertOne: {
             document: {
-              tenantId: TENANT_ID,
               partnerId: partnerId && new Types.ObjectId(partnerId),
               number: row.number,
               name: row.name,
@@ -245,7 +241,7 @@ export async function applyPriceImport(
   }
 
   await PriceMapping.updateOne(
-    { tenantId: TENANT_ID, partnerId },
+    { partnerId },
     { $set: { mapping: input.mapping, defaults: input.defaults } },
     { upsert: true }
   );

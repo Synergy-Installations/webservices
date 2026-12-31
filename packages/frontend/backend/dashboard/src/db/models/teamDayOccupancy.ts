@@ -64,5 +64,6 @@ TeamDayOccupancySchema.index({ inquiryId: 1 });
 
 export default defineModel<TeamDayOccupancyInterface>(
   "TeamDayOccupancy",
+  "company",
   TeamDayOccupancySchema
 );

@@ -1,13 +1,12 @@
 /**
- * The company the data belongs to. There is only one today; every new
- * collection stores it, so that a second one would not need a migration.
+ * The operator (SYNERGIE) is a company like every other and the only one that
+ * always exists. Documents without `tenantId` are from the time before there
+ * were several companies and belong to it.
+ *
+ * Also for the browser. Everything else about companies on the server:
+ * companyContext.ts.
  */
-export const TENANT_ID = "synergie";
+export const OPERATOR_ID = "synergie";
 
-/** Field for the Mongoose schema of a new collection. */
-export const tenantField = {
-  type: String,
-  required: true,
-  default: TENANT_ID,
-  immutable: true,
-} as const;
+export const isOperatorId = (companyId: string | null | undefined): boolean =>
+  companyId === OPERATOR_ID;

@@ -2,6 +2,7 @@ import MontageSettings, {
   DurationRule,
   MONTAGE_SETTINGS_ID,
 } from "@com.synergy/frontend-backend-dashboard/settings";
+import { ownDocumentId, PerCompany } from "../platform/perCompany";
 import { DurationSurcharges, STANDARD_SURCHARGES } from "./duration";
 
 /**
@@ -53,9 +54,10 @@ export const DEFAULT_MONTAGE_CONFIG: MontageConfig = {
  * `$setOnInsert` so re-running never clobbers values Michael has since tuned.
  */
 export async function seedMontageSettings() {
+  const _id = ownDocumentId(MONTAGE_SETTINGS_ID);
   await MontageSettings.updateOne(
-    { _id: MONTAGE_SETTINGS_ID },
-    { $setOnInsert: { _id: MONTAGE_SETTINGS_ID, ...DEFAULT_MONTAGE_CONFIG } },
+    { _id },
+    { $setOnInsert: { _id, ...DEFAULT_MONTAGE_CONFIG } },
     { upsert: true }
   );
 }
@@ -89,7 +91,7 @@ function toConfig(doc: Partial<MontageConfig>): MontageConfig {
   };
 }
 
-let cached: { value: MontageConfig; at: number } | null = null;
+const cache = new PerCompany<{ value: MontageConfig; at: number }>();
 const CACHE_TTL_MS = 30_000;
 
 /**
@@ -97,17 +99,18 @@ const CACHE_TTL_MS = 30_000;
  * to the defaults if the settings document has not been seeded yet.
  */
 export async function getConfig(): Promise<MontageConfig> {
+  const cached = cache.get();
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
     return cached.value;
   }
 
-  const doc = await MontageSettings.findById(MONTAGE_SETTINGS_ID).lean<
-    MontageConfig & { _id: string }
-  >();
+  const doc = await MontageSettings.findById(
+    ownDocumentId(MONTAGE_SETTINGS_ID)
+  ).lean<MontageConfig & { _id: string }>();
 
   const value = doc ? toConfig(doc) : DEFAULT_MONTAGE_CONFIG;
 
-  cached = { value, at: Date.now() };
+  cache.set({ value, at: Date.now() });
   return value;
 }
 
@@ -117,7 +120,7 @@ export async function getConfig(): Promise<MontageConfig> {
  */
 export async function saveConfig(next: MontageConfig): Promise<MontageConfig> {
   const before = await MontageSettings.findOneAndUpdate(
-    { _id: MONTAGE_SETTINGS_ID },
+    { _id: ownDocumentId(MONTAGE_SETTINGS_ID) },
     { $set: next },
     { upsert: true, new: false, runValidators: true }
   ).lean<MontageConfig>();
@@ -127,5 +130,5 @@ export async function saveConfig(next: MontageConfig): Promise<MontageConfig> {
 
 /** Clear the in-process config cache (call after an admin edits the settings). */
 export function clearConfigCache() {
-  cached = null;
+  cache.clear();
 }

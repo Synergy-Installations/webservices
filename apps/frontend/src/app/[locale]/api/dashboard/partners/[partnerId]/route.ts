@@ -5,7 +5,6 @@ import Partner, {
 import { partnerChanges } from "@com.synergy/frontend-backend-dashboard/material/changes";
 import { parsePartner } from "@com.synergy/frontend-backend-dashboard/material/partner";
 import { isDocumentId } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
-import { TENANT_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { recordChanges } from "../../_audit";
 import { json } from "../../_auth";
 import { failed, notFound, readJsonBody } from "../../_submitWrite";
@@ -23,7 +22,7 @@ export async function PUT(
   if ("errors" in parsed) return refuse(parsed.errors);
   try {
     const before = await Partner.findOneAndUpdate(
-      { _id: params.partnerId, tenantId: TENANT_ID },
+      { _id: params.partnerId },
       { $set: parsed.value },
       { new: false, runValidators: true }
     ).lean<PartnerInterface>();

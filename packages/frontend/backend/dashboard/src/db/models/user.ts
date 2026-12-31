@@ -58,4 +58,4 @@ const UserSchema = new Schema<UserInterface>({
 UserSchema.index({ createdUserAuthId: 1 });
 UserSchema.index({ montageTeamId: 1 });
 
-export default defineModel<UserInterface>("User", UserSchema);
+export default defineModel<UserInterface>("User", "everyone", UserSchema);

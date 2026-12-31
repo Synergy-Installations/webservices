@@ -57,6 +57,8 @@ function valuesAt(doc: Doc, path: string): any[] {
 
 const OPERATORS: Record<string, (values: any[], wanted: any) => boolean> = {
   $in: (values, list) =>
+    // As in MongoDB: null also finds documents without the field.
+    (!values.length && list.includes(null)) ||
     values.some((v) => list.some((entry: any) => equals(v, entry))),
   $nin: (values, list) => !OPERATORS.$in(values, list),
   $eq: (values, wanted) => values.some((v) => equals(v, wanted)),

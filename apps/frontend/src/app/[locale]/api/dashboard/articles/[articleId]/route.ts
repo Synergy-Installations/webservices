@@ -9,7 +9,6 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/material/articleStore";
 import { articleChanges } from "@com.synergy/frontend-backend-dashboard/material/changes";
 import { isDocumentId } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
-import { TENANT_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { recordChanges } from "../../_audit";
 import { json } from "../../_auth";
 import { failed, notFound, readJsonBody } from "../../_submitWrite";
@@ -27,7 +26,7 @@ export async function PUT(
   try {
     const input = await readArticleBody(await readJsonBody(req));
     if ("error" in input) return input.error;
-    const filter = { _id: params.articleId, tenantId: TENANT_ID };
+    const filter = { _id: params.articleId };
     const doc = await Article.findOne(filter).lean<ArticleInterface>();
     if (!doc) return notFound();
     const before = toStoredArticle(doc);

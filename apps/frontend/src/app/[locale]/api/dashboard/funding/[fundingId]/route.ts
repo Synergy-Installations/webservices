@@ -4,7 +4,6 @@ import Funding, {
   type FundingInterface,
 } from "@com.synergy/frontend-backend-dashboard/models/funding";
 import { isDocumentId } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
-import { TENANT_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { json } from "../../_auth";
 import { failed, notFound, readJsonBody } from "../../_submitWrite";
 import { refuse } from "../../partners/_prices";
@@ -20,7 +19,7 @@ export async function PUT(req: NextRequest, { params }: Context) {
   if ("errors" in parsed) return refuse(parsed.errors);
   try {
     const before = await Funding.findOneAndUpdate(
-      { _id: params.fundingId, tenantId: TENANT_ID },
+      { _id: params.fundingId },
       { $set: parsed.value },
       { new: false, runValidators: true }
     ).lean<FundingInterface>();
@@ -39,7 +38,6 @@ export async function DELETE(req: NextRequest, { params }: Context) {
   try {
     const before = await Funding.findOneAndDelete({
       _id: params.fundingId,
-      tenantId: TENANT_ID,
     }).lean<FundingInterface>();
     if (!before) return notFound();
     await recordFunding(gate.ctx, params.fundingId, before, null);

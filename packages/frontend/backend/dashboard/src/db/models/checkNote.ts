@@ -1,6 +1,5 @@
 import { Document, Schema, Types } from "mongoose";
 import type { CheckNote } from "../../closing/weeklyCheck";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -16,7 +15,6 @@ export interface CheckNoteInterface
 }
 
 const CheckNoteSchema = new Schema<CheckNoteInterface>({
-  tenantId: tenantField,
   key: { type: String, required: true, maxlength: 200 },
   submitId: {
     type: Schema.Types.ObjectId,
@@ -34,4 +32,8 @@ const CheckNoteSchema = new Schema<CheckNoteInterface>({
 CheckNoteSchema.index({ tenantId: 1, key: 1 }, { unique: true });
 CheckNoteSchema.index({ submitId: 1 });
 
-export default defineModel<CheckNoteInterface>("CheckNote", CheckNoteSchema);
+export default defineModel<CheckNoteInterface>(
+  "CheckNote",
+  "company",
+  CheckNoteSchema
+);

@@ -51,14 +51,15 @@ const MontageTeamApplicationSchema =
     createdAt: { type: Date, default: Date.now, required: true },
   });
 
-// At most one open application per user.
+// At most one open application per user and company.
 MontageTeamApplicationSchema.index(
-  { userId: 1 },
+  { tenantId: 1, userId: 1 },
   { unique: true, partialFilterExpression: { status: "pending" } }
 );
 MontageTeamApplicationSchema.index({ status: 1, createdAt: -1 });
 
 export default defineModel<MontageTeamApplicationInterface>(
   "MontageTeamApplication",
+  "company",
   MontageTeamApplicationSchema
 );

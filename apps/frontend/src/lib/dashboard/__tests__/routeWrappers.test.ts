@@ -155,6 +155,8 @@ describe("routes", () => {
         ["[locale]/llms.txt", '"fixedText"'],
         ["webflow", '"fixedText"'],
         ["dashboard/users/webhooks", '"webhook"'],
+        ["dashboard/billing/webhook", '"webhook"'],
+        ["dashboard/billing/daily", '"schedule"'],
         ["montage/ics/[token]", '"calendarFeed"'],
       ].sort()
     );
@@ -162,9 +164,21 @@ describe("routes", () => {
 
   it("only these still work in a company that is read-only or closed", () => {
     // Not a change of the company: what somebody has read.
-    expect(routesWith(({ args }) => args.includes("inReadOnly"))).toEqual([
-      "POST dashboard/submits/[id]/messages/read",
-    ]);
+    expect(routesWith(({ args }) => args.includes("inReadOnly"))).toEqual(
+      [
+        "POST dashboard/submits/[id]/messages/read",
+        // Somebody has to be able to pay.
+        "DELETE dashboard/subscription/cancel",
+        "DELETE dashboard/subscription/change",
+        "POST dashboard/subscription/cancel",
+        "POST dashboard/subscription/change",
+        "POST dashboard/subscription/order",
+        "POST dashboard/subscription/portal",
+        "POST dashboard/subscription/quote",
+        "POST dashboard/subscription/simulation",
+        "PUT dashboard/subscription/invoice-data",
+      ].sort()
+    );
     // Who am I, and where can I go?
     expect(routesWith(({ args }) => args.includes("always"))).toEqual([
       "GET dashboard/me",

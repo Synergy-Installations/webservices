@@ -26,7 +26,7 @@ export async function publicPage<T>(
 export function withoutCompany<
   H extends (...args: any[]) => Response | Promise<Response>,
 >(
-  _why: "webhook" | "calendarFeed" | "fixedText",
+  _why: "webhook" | "schedule" | "calendarFeed" | "fixedText",
   handler: H
 ): (...args: Parameters<H>) => Promise<Response> {
   return async (...args) => handler(...args);

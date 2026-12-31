@@ -60,6 +60,8 @@ targets:
         CFBundleVersion: "0.1.0"
     entitlements:
       path: synergie-app_iOS/synergie-app_iOS.entitlements
+      properties:
+        aps-environment: development
     scheme:
       environmentVariables:
         RUST_BACKTRACE: full

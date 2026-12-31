@@ -53,9 +53,10 @@ export async function executeProposal(
   }
   return {
     ok: false,
-    reason: isSentence(answer?.error)
-      ? answer.error
-      : (BY_STATUS[response.status] ??
-        "Das hat nicht geklappt. Bitte noch einmal versuchen."),
+    // Beside a code there may be a sentence: which equipment is taken when.
+    reason:
+      [answer?.error, answer?.message].find(isSentence) ??
+      BY_STATUS[response.status] ??
+      "Das hat nicht geklappt. Bitte noch einmal versuchen.",
   };
 }

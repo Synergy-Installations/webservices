@@ -15,6 +15,7 @@ import {
   parseFormSettings,
   readFormSettings,
 } from "../forms/formSettings";
+import type { Translate } from "../language/translate";
 import type { FeatureKey, NamedChange } from "../platform/features";
 import {
   type AssistantText,
@@ -101,8 +102,16 @@ export interface SetupDefinition<T> {
   read: (stored: unknown) => T;
   /** Strict, for what a page sends. */
   parse: (body: unknown) => { value: T } | { errors: SetupErrors };
-  /** What changed, ready to read. `roles`: names for who sees what. */
-  changes: (before: T, after: T, roles: readonly OwnRole[]) => NamedChange[];
+  /**
+   * What changed, ready to read. `roles`: names for who sees what. Without
+   * `t` in German, as it is stored.
+   */
+  changes: (
+    before: T,
+    after: T,
+    roles: readonly OwnRole[],
+    t?: Translate
+  ) => NamedChange[];
 }
 
 export const SETUP_PARTS: {
@@ -130,7 +139,7 @@ export const SETUP_PARTS: {
     inPackage: true,
     read: readFieldSetup,
     parse: parseFieldSetup,
-    changes: fieldChanges,
+    changes: (before, after, _roles, t) => fieldChanges(before, after, t),
   },
   roles: {
     name: "Rollen",
@@ -138,7 +147,7 @@ export const SETUP_PARTS: {
     inPackage: true,
     read: readRoleSetup,
     parse: parseRoleSetup,
-    changes: roleChanges,
+    changes: (before, after, _roles, t) => roleChanges(before, after, t),
   },
   texts: {
     name: "Texte",
@@ -154,7 +163,7 @@ export const SETUP_PARTS: {
     inPackage: true,
     read: readRuleSetup,
     parse: parseRuleSetup,
-    changes: ruleChanges,
+    changes: (before, after, _roles, t) => ruleChanges(before, after, t),
   },
   assistant: {
     name: "Wissen für den Assistenten",
@@ -180,7 +189,8 @@ export const SETUP_PARTS: {
     inPackage: true,
     read: readNoticeStandards,
     parse: (body) => ({ value: readNoticeStandards(body) }),
-    changes: noticeStandardChanges,
+    changes: (before, after, _roles, t) =>
+      noticeStandardChanges(before, after, t),
   },
   starter: {
     name: "Startpaket für Firmen",

@@ -1,3 +1,4 @@
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { z } from "zod";
 import { addDays } from "@com.synergy/frontend-backend-dashboard/orders/stepDue";
 import { formatDays } from "@com.synergy/frontend-backend-dashboard/scheduling/duration";
@@ -33,7 +34,7 @@ interface NamedTeam {
 
 export const teamName = (teams: readonly NamedTeam[], teamId: unknown) =>
   teams.find(({ _id }) => String(_id) === String(teamId))?.name ??
-  "ein anderes Team";
+  say("ein anderes Team");
 
 const RESPONSES: Record<string, string> = {
   pending: "Antwort steht aus",

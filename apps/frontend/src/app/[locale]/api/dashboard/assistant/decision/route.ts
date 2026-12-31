@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { decideProposal } from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
 import { readDecision } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { json } from "../../_auth";
 import { badRequest, failed, readJsonBody } from "../../_submitWrite";
 import { openAssistant } from "../_open";
@@ -16,9 +17,10 @@ async function handlePost(req: NextRequest) {
   const decision = readDecision(await readJsonBody(req));
   if (!decision) return badRequest();
   try {
+    const data = await decideProposal(gate.place, decision);
     return json({
       success: true,
-      data: await decideProposal(gate.place, decision),
+      data: "problem" in data ? { problem: say(data.problem) } : data,
     });
   } catch (error) {
     return failed(error);

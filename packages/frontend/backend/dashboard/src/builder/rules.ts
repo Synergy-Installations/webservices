@@ -723,7 +723,8 @@ export const mailsCustomers = (rule: Pick<Rule, "actions">): boolean =>
 
 export function ruleChanges(
   before: RuleSetup,
-  after: RuleSetup
+  after: RuleSetup,
+  t: Translate = asWritten
 ): NamedChange[] {
   const nameOf = (rule: Rule) => `Regel „${rule.name}“`;
   const without = ({ since: _since, isOn: _isOn, ...rule }: Rule) =>
@@ -734,8 +735,8 @@ export function ruleChanges(
     if (!old || without(old) !== without(rule)) {
       changes.push({
         key: nameOf(rule),
-        before: old ? ruleWords(old) : null,
-        after: ruleWords(rule),
+        before: old ? ruleWords(old, {}, t) : null,
+        after: ruleWords(rule, {}, t),
       });
     }
     if ((old?.isOn ?? false) !== rule.isOn) {
@@ -748,7 +749,11 @@ export function ruleChanges(
   }
   for (const rule of before.rules) {
     if (!after.rules.some(({ id }) => id === rule.id)) {
-      changes.push({ key: nameOf(rule), before: ruleWords(rule), after: null });
+      changes.push({
+        key: nameOf(rule),
+        before: ruleWords(rule, {}, t),
+        after: null,
+      });
     }
   }
   return changes;

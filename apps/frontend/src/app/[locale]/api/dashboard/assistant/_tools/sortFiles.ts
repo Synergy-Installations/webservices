@@ -165,9 +165,9 @@ function placing(
 
 const labelOf = ({ kind, title, customerSees }: FilePlace): string =>
   [
-    `${KINDS[kind]}: ${title}`,
-    customerSees && "(Kunde sieht es)",
-    customerSees === false && "(nur intern)",
+    `${say(KINDS[kind])}: ${title}`,
+    customerSees && say("(Kunde sieht es)"),
+    customerSees === false && say("(nur intern)"),
   ]
     .filter(Boolean)
     .join(" ");
@@ -259,8 +259,8 @@ async function handoverCard(
       {
         label: say("Hinweis"),
         value: [
-          isAfterSorting && "Zuerst die Karten der Dateien ausführen.",
-          "Der Kunde sieht die Mappe erst nach der Freigabe.",
+          isAfterSorting && say("Zuerst die Karten der Dateien ausführen."),
+          say("Der Kunde sieht die Mappe erst nach der Freigabe."),
         ]
           .filter(Boolean)
           .join(" "),

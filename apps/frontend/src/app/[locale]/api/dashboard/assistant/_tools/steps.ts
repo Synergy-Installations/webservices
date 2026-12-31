@@ -1,3 +1,4 @@
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { z } from "zod";
 import {
   doneStepIds,
@@ -74,7 +75,7 @@ export async function stepOf(
 }
 
 export const titleOf = ({ title }: Pick<SeenStep, "title">): string =>
-  title?.trim() || "Schritt ohne Titel";
+  title?.trim() || say("Schritt ohne Titel");
 
 const taskView = ({
   id: taskId,

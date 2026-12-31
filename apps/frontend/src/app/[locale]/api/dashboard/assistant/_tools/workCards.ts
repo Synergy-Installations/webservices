@@ -82,7 +82,7 @@ export const addWorkTime = proposeTool({
           label: say("Personen"),
           value: [String(time.persons), time.names].filter(Boolean).join(": "),
         },
-        { label: say("Zusammen"), value: hoursLabel(personHours(time)) },
+        { label: say("Zusammen"), value: say(hoursLabel(personHours(time))) },
         kmLine(time.km),
         !!time.note && {
           label: say("Notiz"),
@@ -144,10 +144,10 @@ export const addExtraService = proposeTool({
             .filter(Boolean)
             .join(": "),
         },
-        { label: say("Je Person"), value: hoursLabel(service.hours) },
+        { label: say("Je Person"), value: say(hoursLabel(service.hours)) },
         service.persons > 1 && {
           label: say("Zusammen"),
-          value: hoursLabel(extraHours(service)),
+          value: say(hoursLabel(extraHours(service))),
         },
         { label: say("Material"), value: service.material },
         kmLine(service.km)
@@ -207,7 +207,7 @@ export const addMaterial = proposeTool({
         await projectLine(context, submitId),
         lines.map(({ name, quantity, unit }) => ({
           label: name,
-          value: `${count(quantity)} ${UNITS[unit]}`,
+          value: `${count(quantity)} ${say(UNITS[unit])}`,
         }))
       ),
       action: proposalAction(

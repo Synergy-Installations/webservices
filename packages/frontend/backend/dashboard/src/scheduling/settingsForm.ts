@@ -3,6 +3,7 @@
  * checks and what changed. Pure, for the server and the form. Changes only
  * count for new bookings; what is booked stays as it is.
  */
+import { asWritten, type Translate } from "../language/translate";
 import { formatDay, isDayKey, isObject, readNumber } from "../platform/inputs";
 import type { MontageConfig } from "./config";
 import { DurationSurcharges, formatDays, ROOF_TYPES } from "./duration";
@@ -307,7 +308,10 @@ export function describeDurationRules(
 }
 
 /** „Untergrund Falz: ½ Tag“, „Steildach ab 40 Grad: ½ Tag“, … without zeros */
-export const describeSurcharges = (surcharges: DurationSurcharges): string[] =>
+export const describeSurcharges = (
+  surcharges: DurationSurcharges,
+  t: Translate = asWritten
+): string[] =>
   [
     ...surcharges.roofTypes.map(({ type, days }) => ({
       label: `Untergrund ${ROOF_TYPES.find((roof) => roof.type === type)?.label ?? type}`,
@@ -324,28 +328,30 @@ export const describeSurcharges = (surcharges: DurationSurcharges): string[] =>
     })),
   ]
     .filter(({ days }) => days > 0)
-    .map(({ label, days }) => `${label}: ${formatDays(days)}`);
+    .map(({ label, days }) => `${t(label)}: ${t(formatDays(days))}`);
 
 /** Before and after for the Änderungsprotokoll, ready to read. */
 export function montageSettingsChanges(
   before: MontageConfig,
-  after: MontageConfig
+  after: MontageConfig,
+  t: Translate = asWritten
 ): { key: string; before: unknown; after: unknown }[] {
+  const inWords = (lines: string[]) => lines.map((line) => t(line));
   const weekdays = (config: MontageConfig) =>
-    config.workingWeekdays.map((day) => WEEKDAY_NAMES[day - 1]);
+    inWords(config.workingWeekdays.map((day) => WEEKDAY_NAMES[day - 1]));
   const closures = (config: MontageConfig) =>
-    groupDays(config.additionalNonWorkingDays).map(formatPeriod);
+    inWords(groupDays(config.additionalNonWorkingDays).map(formatPeriod));
   return [
     { key: "Arbeitstage", before: weekdays(before), after: weekdays(after) },
     {
       key: "Dauer der Montage",
-      before: describeDurationRules(before.durationRules),
-      after: describeDurationRules(after.durationRules),
+      before: inWords(describeDurationRules(before.durationRules)),
+      after: inWords(describeDurationRules(after.durationRules)),
     },
     {
       key: "Zuschläge nach Aufwand",
-      before: describeSurcharges(before.surcharges),
-      after: describeSurcharges(after.surcharges),
+      before: describeSurcharges(before.surcharges, t),
+      after: describeSurcharges(after.surcharges, t),
     },
     {
       key: "Zwei Teams brauchen halb so lang",
@@ -353,7 +359,7 @@ export function montageSettingsChanges(
       after: after.twoTeamHalving,
     },
     ...(Object.keys(MONTAGE_NUMBERS) as MontageNumber[]).map((name) => ({
-      key: `${MONTAGE_NUMBERS[name].label} (${MONTAGE_NUMBERS[name].unit})`,
+      key: `${t(MONTAGE_NUMBERS[name].label)} (${t(MONTAGE_NUMBERS[name].unit)})`,
       before: before[name],
       after: after[name],
     })),

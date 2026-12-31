@@ -6,6 +6,7 @@
  * Ask on the server with `isFeatureOn` / `featureConfig` (featureStore.ts)
  * or `requireFeature` (routes), in the dashboard with `useFeatures`.
  */
+import { asWritten, type Translate } from "../language/translate";
 import { isObject, readNumber } from "./inputs";
 import { APP_FEATURES } from "./features/app";
 import { ASSISTANT_FEATURES } from "./features/assistant";
@@ -450,7 +451,8 @@ export function featureChanges(
   before: FeatureStates,
   values: Partial<Record<FeatureKey, StoredFeature>>,
   /** Of the company, for their names. */
-  ownRoles: readonly { id: string; name: string }[] = []
+  ownRoles: readonly { id: string; name: string }[] = [],
+  t: Translate = asWritten
 ): { changed: FeatureKey[]; changes: NamedChange[] } {
   const changed: FeatureKey[] = [];
   const changes: NamedChange[] = [];
@@ -480,7 +482,7 @@ export function featureChanges(
       next.hiddenFor,
     ].map((roles) =>
       roles?.length
-        ? roles.map((role) => audienceName(role, ownRoles)).join(", ")
+        ? roles.map((role) => t(audienceName(role, ownRoles))).join(", ")
         : null
     );
     if (

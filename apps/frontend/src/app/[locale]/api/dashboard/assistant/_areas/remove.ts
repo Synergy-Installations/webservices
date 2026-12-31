@@ -106,7 +106,7 @@ const OF_PROJECT = {
     return {
       route: "remove_message",
       ids: { submitId, messageId: eintrag },
-      name: shorten(message.message || "Nachricht mit Dateien", 200),
+      name: shorten(message.message || say("Nachricht mit Dateien"), 200),
       what: "In der Unterhaltung steht dann nur noch, dass hier etwas gelöscht wurde.",
       who: "Betroffen sind alle in der Unterhaltung. Eine schon verschickte E-Mail bleibt.",
     };
@@ -153,7 +153,7 @@ const OF_PROJECT = {
     return {
       route: "remove_offer",
       ids: { submitId, offerId: offer._id },
-      name: offer.content.title || "Angebot",
+      name: offer.content.title || say("Angebot"),
       who: office,
     };
   },
@@ -177,7 +177,7 @@ const OF_PROJECT = {
     return {
       route: "remove_invoice",
       ids: { submitId, invoiceId: invoice._id },
-      name: invoice.content.title || "Rechnung",
+      name: invoice.content.title || say("Rechnung"),
       who: office,
     };
   },
@@ -200,7 +200,7 @@ const OF_PROJECT = {
     return {
       route: "remove_payment",
       ids: { submitId, invoiceId, paymentId: payment._id },
-      name: `${formatCents(payment.cents)} vom ${dayLabel(payment.day)}`,
+      name: say(`${formatCents(payment.cents)} vom ${dayLabel(payment.day)}`),
       what: "Der Betrag gilt wieder als offen.",
       who: office,
     };
@@ -218,7 +218,7 @@ const OF_PROJECT = {
     return {
       route: "remove_paper",
       ids: { submitId, paperId: eintrag },
-      name: `${paperDefinition(paper.kind).label} (Entwurf)`,
+      name: say(`${paperDefinition(paper.kind).label} (Entwurf)`),
       what: "Der Entwurf ist weg. Freigegebene Fassungen lassen sich nicht löschen.",
       who: office,
     };
@@ -252,7 +252,7 @@ const OF_PROJECT = {
     return {
       route: "remove_workTime",
       ids: { submitId, timeId: time._id },
-      name: `${dayLabel(time.day)}, ${time.from} bis ${time.to}`,
+      name: `${say(dayLabel(time.day) ?? "")}, ${say(`${time.from} bis ${time.to}`)}`,
       what: "Die Stunden zählen nicht mehr mit.",
       who: "Betroffen sind Büro und Montageteam.",
     };
@@ -285,7 +285,7 @@ const OF_PROJECT = {
     return {
       route: "remove_acceptance",
       ids: { submitId, acceptanceId: draft._id },
-      name: `Abnahmeprotokoll vom ${dayLabel(draft.day)}`,
+      name: say(`Abnahmeprotokoll vom ${dayLabel(draft.day)}`),
       who: "Betroffen sind Büro und Montageteam.",
     };
   },
@@ -496,15 +496,15 @@ export const remove = proposeTool({
           );
     }
     return weighty({
-      title: say(`${LABELS[art]} löschen`),
+      title: say(`${LABELS[art]} löschen`, "Karte"),
       verb: say("Löschen"),
       lines: cardLines(
         !!submitId && (await projectLine(context, submitId)),
         !!found.name && { label: say(LABELS[art]), value: found.name }
       ),
       meaning: {
-        what: found.what ?? GONE,
-        who: found.who ?? inTeam,
+        what: say(found.what ?? GONE),
+        who: say(found.who ?? inTeam),
         undo: say(
           art === "vorlage"
             ? "Zurückholen können Sie sie auf der Seite „Einstellungen“ unter „Verlauf“."

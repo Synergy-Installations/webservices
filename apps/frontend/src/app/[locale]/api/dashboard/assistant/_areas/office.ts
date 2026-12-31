@@ -109,15 +109,15 @@ export const settleCheck = proposeTool({
       checkRoute,
       { path: "weekly-check" }
     );
-    const entry = needed(
+    const { title: point, text: about } = needed(
       open.find(({ key }) => key === punkt),
       "Diesen Punkt gibt es nicht mehr."
     );
     return {
       title: say(ausblenden_bis ? "Punkt ausblenden" : "Punkt abhaken"),
       lines: cardLines(
-        { label: say("Punkt"), value: entry.title },
-        { label: say("Worum es geht"), value: entry.text },
+        { label: say("Punkt"), value: say(point) },
+        { label: say("Worum es geht"), value: say(about) },
         !!ausblenden_bis && {
           label: say("Ausblenden bis"),
           value: say(dayLabel(ausblenden_bis) ?? ""),
@@ -127,8 +127,8 @@ export const settleCheck = proposeTool({
         "checkNote",
         {},
         ausblenden_bis
-          ? { key: entry.key, kind: "ignore", until: ausblenden_bis }
-          : { key: entry.key, kind: "done" }
+          ? { key: punkt, kind: "ignore", until: ausblenden_bis }
+          : { key: punkt, kind: "done" }
       ),
     };
   },
@@ -243,7 +243,7 @@ export const draftAcceptance = proposeTool({
           label: say("Mängel"),
           value: value.defects
             .map(({ text, dueDate }) =>
-              dueDate ? `${text} (bis ${dayLabel(dueDate)})` : text
+              dueDate ? `${text} (${say(`bis ${dayLabel(dueDate)}`)})` : text
             )
             .join("\n"),
         },
@@ -282,10 +282,10 @@ export const sendSigned = proposeTool({
       verb: say("Schicken"),
       lines: cardLines(
         await projectLine(context, submitId),
-        { label: say("Was"), value: found.title },
+        { label: say("Was"), value: say(found.title) },
         {
           label: say("Unterschrieben"),
-          value: `${momentLabel(found.signedAt)}, ${found.names.join(", ")}`,
+          value: [say(momentLabel(found.signedAt)), ...found.names].join(", "),
         }
       ),
       meaning: {
@@ -423,7 +423,8 @@ export const changePlan = proposeTool({
           label: say("Zu viel für das neue Paket"),
           value: quote.tooMuch
             .map(
-              ({ room, used, most }) => `${ROOMS[room]}: ${used} von ${most}`
+              ({ room, used, most }) =>
+                `${say(ROOMS[room])}: ${say(`${used} von ${most}`)}`
             )
             .join("\n"),
         }
@@ -461,8 +462,8 @@ export const readHelp = readingTool({
       pick: (me, _input, context) =>
         topicsFor(me, context).map(({ key, title, short }) => ({
           schluessel: key,
-          titel: title,
-          kurz: short,
+          titel: say(title),
+          kurz: say(short),
           seite: `/dashboard/hilfe/${key}`,
         })),
       isRaw: true,
@@ -477,12 +478,13 @@ export const readHelp = readingTool({
           "Dieses Thema gibt es nicht."
         );
         return {
-          titel: topic.title,
-          kurz: topic.short,
+          // As they stand on the pages, with the names of the buttons.
+          titel: say(topic.title),
+          kurz: say(topic.short),
           teile: partsOf(topic, isOnFor(me)).map(({ title, steps, text }) => ({
-            titel: title,
-            schritte: steps,
-            text,
+            titel: say(title),
+            schritte: steps?.map((step) => say(step)),
+            text: text?.map((line) => say(line)),
           })),
           seite: `/dashboard/hilfe/${topic.key}`,
         };

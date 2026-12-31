@@ -1,3 +1,4 @@
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { z } from "zod";
 import {
   auditAuthor,
@@ -37,7 +38,7 @@ export const readMembers = async (context: ToolContext, submitId: string) =>
   ).users;
 
 export const nameOf = ({ firstName, lastName }: Member): string =>
-  [firstName, lastName].filter(Boolean).join(" ").trim() || "Ohne Namen";
+  [firstName, lastName].filter(Boolean).join(" ").trim() || say("Ohne Namen");
 
 export const listPeople = readTool({
   name: "personen_lesen",

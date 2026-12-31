@@ -86,7 +86,7 @@ const HAS_BOOKING =
   "Diese Anfrage hat schon einen Termin. Nimm termin_verschieben.";
 
 const whenOf = (booking: { startDate: string; endDate: string }): string =>
-  spanLabel(booking.startDate, booking.endDate) ?? "";
+  say(spanLabel(booking.startDate, booking.endDate) ?? "");
 const teamIdsOf = (booking: any): string[] =>
   (booking?.teamIds ?? []).map(String);
 const teamsOf = (booking: any): string =>
@@ -187,13 +187,13 @@ async function mailing(
         label: say("E-Mail bekommen"),
         value: [
           ...audience.teamIds.map((teamId) => teamName(known, teamId)),
-          "das Büro",
+          say("das Büro"),
         ].join(", "),
       },
       hasCustomer
         ? {
             label: say("Kunde"),
-            value: say(informs ? "yes" : "no"),
+            value: informs ? "yes" : "no",
             edit: {
               field: "customer",
               type: "choice",
@@ -229,7 +229,7 @@ const slotLines = (
 ): ProposalLine[] =>
   cardLines(
     { label: say("Wann"), value: whenOf(slot) },
-    { label: say("Dauer"), value: formatDays(slot.workingDays.length) },
+    { label: say("Dauer"), value: say(formatDays(slot.workingDays.length)) },
     {
       label: say("Team"),
       value: slot.teamIds
@@ -244,7 +244,7 @@ const slotLines = (
     },
     !!free.uncoverable.length && {
       label: say("Kein Team für"),
-      value: free.uncoverable.join(", "),
+      value: free.uncoverable.map((need) => say(need)).join(", "),
     }
   );
 
@@ -534,11 +534,11 @@ export const confirmBooking = proposeTool({
           label: say("E-Mail bekommen"),
           value: audience
             ? [
-                isCustomerTold && "der Kunde",
+                isCustomerTold && say("der Kunde"),
                 ...audience.teamIds.map((teamId) =>
                   teamName(booking.teams ?? [], teamId)
                 ),
-                "das Büro",
+                say("das Büro"),
               ]
                 .filter(Boolean)
                 .join(", ")
@@ -722,7 +722,10 @@ export const chooseDay = proposeTool({
         about,
         !!booking && { label: say("Bisher"), value: whenOf(booking) },
         { label: say("Wann"), value: whenOf(slot) },
-        { label: say("Dauer"), value: formatDays(slot.workingDays.length) },
+        {
+          label: say("Dauer"),
+          value: say(formatDays(slot.workingDays.length)),
+        },
         {
           label: say("Team"),
           value: slot.teamIds

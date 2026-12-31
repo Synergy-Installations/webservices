@@ -220,12 +220,14 @@ export const draftInvoice = proposeTool({
         await projectLine(context, submitId),
         {
           label: say("Art"),
-          value: {
-            nach_arbeit: "Schlussrechnung nach der Arbeit",
-            anzahlung: `Anzahlung, ${percent} % vom Angebot`,
-            teilrechnung: "Teilrechnung",
-            korrektur: `Neu statt ${old?.invoice.number}`,
-          }[art],
+          value: say(
+            {
+              nach_arbeit: "Schlussrechnung nach der Arbeit",
+              anzahlung: `Anzahlung, ${percent} % vom Angebot`,
+              teilrechnung: "Teilrechnung",
+              korrektur: `Neu statt ${old?.invoice.number}`,
+            }[art]
+          ),
         },
         {
           label: say("Danach"),
@@ -275,7 +277,8 @@ export const handleInvoice = proposeTool({
       input.rechnung
     );
     const ids = { submitId, invoiceId: invoice._id };
-    const customer = invoice.content.recipient.split("\n")[0] || "Der Kunde";
+    const customer =
+      invoice.content.recipient.split("\n")[0] || say("Der Kunde");
     const isDraft = invoice.release.state === "draft";
 
     if (input.aktion === "freigeben") {
@@ -509,16 +512,20 @@ export const answerIncoming = proposeTool({
     const paidOn =
       aktion === "bezahlt" ? needed(tag, "An welchem Tag wurde bezahlt?") : "";
     return weighty({
-      title: {
-        nachfragen: "Subfirma zur Rechnung fragen",
-        freigeben: "Eingangsrechnung freigeben",
-        bezahlt: "Als bezahlt vermerken",
-      }[aktion],
-      verb: {
-        nachfragen: "Fragen",
-        freigeben: "Freigeben",
-        bezahlt: "Vermerken",
-      }[aktion],
+      title: say(
+        {
+          nachfragen: "Subfirma zur Rechnung fragen",
+          freigeben: "Eingangsrechnung freigeben",
+          bezahlt: "Als bezahlt vermerken",
+        }[aktion]
+      ),
+      verb: say(
+        {
+          nachfragen: "Fragen",
+          freigeben: "Freigeben",
+          bezahlt: "Vermerken",
+        }[aktion]
+      ),
       lines: cardLines(
         { label: say("Von"), value: invoice.company },
         { label: say("Rechnung"), value: invoice.number },
@@ -535,12 +542,14 @@ export const answerIncoming = proposeTool({
         }
       ),
       meaning: {
-        what: {
-          nachfragen: "Die Rechnung wartet, bis die Frage beantwortet ist.",
-          freigeben: "Die Rechnung gilt als geprüft und darf bezahlt werden.",
-          bezahlt: "Die Rechnung ist damit erledigt. Überwiesen wird nichts.",
-        }[aktion],
-        who: say(`${invoice.company || "Die Subfirma"} bekommt Bescheid.`),
+        what: say(
+          {
+            nachfragen: "Die Rechnung wartet, bis die Frage beantwortet ist.",
+            freigeben: "Die Rechnung gilt als geprüft und darf bezahlt werden.",
+            bezahlt: "Die Rechnung ist damit erledigt. Überwiesen wird nichts.",
+          }[aktion]
+        ),
+        who: say(`${invoice.company || say("Die Subfirma")} bekommt Bescheid.`),
         undo: say("Rückgängig geht das nicht."),
       },
       action: proposalAction(

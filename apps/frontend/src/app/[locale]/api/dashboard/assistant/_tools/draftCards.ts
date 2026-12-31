@@ -52,7 +52,7 @@ export const draftOffer = proposeTool({
         await projectLine(context, submitId),
         !!messages.length && {
           label: say("Claude liest"),
-          value: say(isWith ? "with" : "without"),
+          value: isWith ? "with" : "without",
           edit: {
             field: "reads",
             type: "choice",

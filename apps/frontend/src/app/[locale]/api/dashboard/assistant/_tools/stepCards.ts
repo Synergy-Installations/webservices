@@ -154,7 +154,7 @@ export const addTasks = proposeTool({
     return input.aufgaben.map(({ titel, foto_noetig }) => {
       const task = taskOf({ title: titel, needsPhoto: !!foto_noetig });
       return {
-        title: "Aufgabe anlegen",
+        title: say("Aufgabe anlegen"),
         lines: cardLines(
           {
             label: say("Aufgabe"),

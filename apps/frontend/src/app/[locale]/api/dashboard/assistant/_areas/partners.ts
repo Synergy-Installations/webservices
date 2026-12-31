@@ -240,7 +240,7 @@ export const offerJob = proposeTool({
         !!job.requirements.length && {
           label: say("Braucht"),
           value: job.requirements
-            .map((kind) => QUALIFICATION_KINDS[kind])
+            .map((kind) => say(QUALIFICATION_KINDS[kind]))
             .join(", "),
         },
         job.amountCents !== null && {
@@ -374,7 +374,7 @@ export const answerJob = proposeTool({
   async run({ auftrag: wanted, aktion, text }, context: ToolContext) {
     const { job, lines } = await openJob(context, wanted);
     const question = aktion === "nachfragen" ? valid(parseNote(text)) : null;
-    const who = `${job.owner.name} bekommt Bescheid.`;
+    const who = say(`${job.owner.name} bekommt Bescheid.`);
     if (aktion === "beenden") {
       return weighty({
         title: say("Auftrag beenden"),
@@ -416,8 +416,8 @@ export const answerJob = proposeTool({
       } as const
     )[aktion];
     return weighty({
-      title,
-      verb,
+      title: say(title),
+      verb: say(verb),
       lines: cardLines(
         lines,
         !!question && {
@@ -426,7 +426,7 @@ export const answerJob = proposeTool({
           edit: { field: "text", type: "longText", maxLength: 1000 },
         }
       ),
-      meaning: { what, who, undo },
+      meaning: { what: say(what), who, undo: say(undo) },
       action: proposalAction(
         "jobAnswer",
         { jobId: job.id },
@@ -587,9 +587,9 @@ export const saveAvailability = proposeTool({
       lines: cardLines(
         !!input.woche && {
           label: say("Leute je Tag"),
-          value: say(
-            WEEKDAYS.map((name, at) => `${name} ${next.week[at]}`).join(", ")
-          ),
+          value: WEEKDAYS.map(
+            (name, at) => `${say(name)} ${next.week[at]}`
+          ).join(", "),
         },
         !!input.ausnahme && {
           label: say(

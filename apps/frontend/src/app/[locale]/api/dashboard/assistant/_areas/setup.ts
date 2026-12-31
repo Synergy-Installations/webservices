@@ -75,7 +75,10 @@ import {
   templateChanges,
   type TemplateView,
 } from "@com.synergy/frontend-backend-dashboard/templates/templateList";
-import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
+import {
+  currentLanguage,
+  say,
+} from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as companyRoute } from "../../settings/company/route";
 import { GET as featuresRoute } from "../../settings/features/route";
 import { GET as historyRoute } from "../../settings/history/route";
@@ -461,7 +464,7 @@ export const changeSetup = proposeTool({
           )
         : [];
     const changes = differing(
-      definition.changes(before as SetupValues["texts"], value, roles)
+      definition.changes(before as SetupValues["texts"], value, roles, say)
     );
     if (!changes.length) throw new ToolError("Das ist schon so eingestellt.");
     return {
@@ -483,7 +486,7 @@ export const changeSetup = proposeTool({
               ? "Der Eintrag ist danach weg und gilt nicht mehr."
               : "Es gilt sofort nach dem Speichern."
           ),
-          who: WHO[part],
+          who: say(WHO[part]),
           undo: say(
             `Zurückstellen können Sie es auf der Seite „Einstellungen“ unter „Verlauf“.`
           ),
@@ -544,7 +547,7 @@ export const switchFeature = proposeTool({
       features: { [schluessel]: next },
     });
     if ("errors" in parsed) return valid<never>(parsed);
-    const { changed, changes } = featureChanges(states, parsed.values);
+    const { changed, changes } = featureChanges(states, parsed.values, [], say);
     if (!changed.length) throw new ToolError("Das ist schon so eingestellt.");
     const isOff = state.on && !next.on;
     return weighty({
@@ -557,7 +560,7 @@ export const switchFeature = proposeTool({
       ),
       verb: say(isOff ? "Ausschalten" : "Speichern"),
       lines: cardLines(
-        { label: say("Funktion"), value: name },
+        { label: say("Funktion"), value: say(name) },
         ...changeLines(changes)
       ),
       meaning: {
@@ -675,7 +678,7 @@ export const changeCalendarRules = proposeTool({
       { path: "settings/montage" }
     );
     const value = valid(parseMontageSettings({ ...before, ...aenderung }));
-    const changes = differing(montageSettingsChanges(before, value));
+    const changes = differing(montageSettingsChanges(before, value, say));
     if (!changes.length) throw new ToolError("Das ist schon so eingestellt.");
     return weighty({
       title: say("Regeln im Montagekalender ändern"),
@@ -733,8 +736,9 @@ export const changeTemplate = proposeTool({
       "Diese Vorlage gibt es nicht."
     );
     const templateLine = { label: say("Vorlage"), value: template.name };
-    const projects =
-      "Betroffen sind Anfragen, bei denen die Vorlage ab jetzt verwendet wird. Laufende Projekte bleiben.";
+    const projects = say(
+      "Betroffen sind Anfragen, bei denen die Vorlage ab jetzt verwendet wird. Laufende Projekte bleiben."
+    );
     if (input.aktion === "kopieren") {
       return {
         title: say("Vorlage kopieren"),
@@ -849,24 +853,28 @@ export const restoreSettings = proposeTool({
       title: say("Früheren Stand zurückholen"),
       verb: say("Zurückholen"),
       lines: [
-        { label: say("Teil"), value: version.areaName },
+        { label: say("Teil"), value: say(version.areaName) },
         {
           label: say("Stand von"),
-          value: new Date(version.at).toLocaleString("de-AT", {
-            timeZone: "Europe/Vienna",
-            dateStyle: "medium",
-            timeStyle: "short",
-          }),
+          value: new Date(version.at).toLocaleString(
+            currentLanguage() === "en" ? "en-GB" : "de-AT",
+            {
+              timeZone: "Europe/Vienna",
+              dateStyle: "medium",
+              timeStyle: "short",
+            }
+          ),
         },
       ],
       meaning: {
         what: say(
           "Alles, was seither an diesem Teil geändert wurde, gilt nicht mehr."
         ),
-        who:
+        who: say(
           version.area === "roles"
             ? WHO.roles
-            : say("Betroffen sind alle in der Firma."),
+            : "Betroffen sind alle in der Firma."
+        ),
         undo: say(
           "Der jetzige Stand bleibt im „Verlauf“ und lässt sich wieder holen."
         ),

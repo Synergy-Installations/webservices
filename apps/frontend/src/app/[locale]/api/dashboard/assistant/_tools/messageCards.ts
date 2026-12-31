@@ -75,9 +75,11 @@ async function mailLine(
     else others += 1;
   }
   if (others)
-    names.push(others === 1 ? "1 weitere Person" : `${others} weitere`);
-  if (audience?.admins.length) names.push("das Büro");
-  return names.join(", ") || "Niemand; die Nachricht steht nur im Dashboard.";
+    names.push(say(others === 1 ? "1 weitere Person" : `${others} weitere`));
+  if (audience?.admins.length) names.push(say("das Büro"));
+  return (
+    names.join(", ") || say("Niemand; die Nachricht steht nur im Dashboard.")
+  );
 }
 
 /**

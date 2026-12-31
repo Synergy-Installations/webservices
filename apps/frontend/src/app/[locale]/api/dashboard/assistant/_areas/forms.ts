@@ -184,15 +184,19 @@ const question = z.object({
 /** The draft on a card: every page with its questions. */
 const pagesOf = (draft: QuestionnaireDefinition) =>
   draft.pages.map((page, at) => ({
-    label: `Seite ${at + 1}${page.title ? `: ${page.title}` : ""}`.slice(0, 80),
+    label:
+      `${say(`Seite ${at + 1}`)}${page.title ? `: ${page.title}` : ""}`.slice(
+        0,
+        80
+      ),
     value:
       page.questions
         .map((asked) => {
           const answers = asked.options.map(({ label }) => label).join(", ");
           return [
-            asked.title || QUESTION_KINDS[asked.kind].label,
-            asked.required ? " (Pflicht)" : "",
-            asked.showIf ? " (nur manchmal)" : "",
+            asked.title || say(QUESTION_KINDS[asked.kind].label),
+            asked.required ? ` (${say("Pflicht")})` : "",
+            asked.showIf ? ` (${say("nur manchmal")})` : "",
             answers && `: ${answers}`,
           ].join("");
         })

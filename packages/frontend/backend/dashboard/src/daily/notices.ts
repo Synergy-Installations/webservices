@@ -4,6 +4,7 @@
  * mail there was goes out at once, what is new only stands in the dashboard.
  */
 import type { Audience } from "../builder/audiences";
+import { asWritten, type Translate } from "../language/translate";
 import type { NamedChange } from "../platform/features";
 import { isDocumentId, isObject } from "../platform/inputs";
 import type { PhoneText } from "../push/notice";
@@ -229,11 +230,14 @@ export const occasionsFor = ({ base }: Pick<Audience, "base">): Occasion[] =>
 
 export function noticeStandardChanges(
   before: NoticeStandards,
-  after: NoticeStandards
+  after: NoticeStandards,
+  t: Translate = asWritten
 ): NamedChange[] {
   const words = (standards: NoticeStandards, key: Occasion): string => {
     const { dashboard, mail } = choiceFor(key, standards);
-    return `${dashboard ? "Glocke" : "Keine Glocke"}, E-Mail: ${MAIL_CHOICES[mail]}`;
+    return t(
+      `${dashboard ? "Glocke" : "Keine Glocke"}, E-Mail: ${MAIL_CHOICES[mail]}`
+    );
   };
   return OCCASION_KEYS.flatMap((key) => {
     const [from, to] = [words(before, key), words(after, key)];

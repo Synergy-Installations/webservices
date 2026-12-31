@@ -123,7 +123,7 @@ async function nameOf(
   assigneeId: string | null,
   submitId: string | null
 ): Promise<string> {
-  if (!assigneeId) return "Niemand";
+  if (!assigneeId) return say("Niemand");
   const { people } = await readRoute<{
     people: { _id?: string; id?: string; name: string }[];
   }>(context, peopleRoute, {

@@ -13,6 +13,7 @@ import {
   type KnownAccessRight,
   normalizeAccessRights,
 } from "../auth/access";
+import { asWritten, type Translate } from "../language/translate";
 import type { NamedChange } from "../platform/features";
 import { isObject, readText } from "../platform/inputs";
 
@@ -137,11 +138,11 @@ export const rolesWithNewRights = (before: RoleSetup, after: RoleSetup) =>
 export const removedRoles = (before: RoleSetup, after: RoleSetup) =>
   before.roles.filter(({ id }) => !after.roles.some((role) => role.id === id));
 
-const describe = (role: OwnRole | undefined): string | null =>
+const describe = (role: OwnRole | undefined, t: Translate): string | null =>
   role
     ? [
-        role.rights.map((right) => ACCESS_RIGHT_LABELS[right]).join(", ") ||
-          "keine Rechte",
+        role.rights.map((right) => t(ACCESS_RIGHT_LABELS[right])).join(", ") ||
+          t("keine Rechte"),
         role.description,
       ]
         .filter(Boolean)
@@ -150,7 +151,8 @@ const describe = (role: OwnRole | undefined): string | null =>
 
 export function roleChanges(
   before: RoleSetup,
-  after: RoleSetup
+  after: RoleSetup,
+  t: Translate = asWritten
 ): NamedChange[] {
   const changes: NamedChange[] = [];
   for (const role of after.roles) {
@@ -158,11 +160,11 @@ export function roleChanges(
     if (old && old.name !== role.name) {
       changes.push({ key: "Name", before: old.name, after: role.name });
     }
-    const [was, is] = [describe(old), describe(role)];
+    const [was, is] = [describe(old, t), describe(role, t)];
     if (was !== is) changes.push({ key: role.name, before: was, after: is });
   }
   for (const role of removedRoles(before, after)) {
-    changes.push({ key: role.name, before: describe(role), after: null });
+    changes.push({ key: role.name, before: describe(role, t), after: null });
   }
   return changes;
 }

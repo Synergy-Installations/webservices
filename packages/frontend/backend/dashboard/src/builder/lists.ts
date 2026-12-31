@@ -5,6 +5,7 @@
  * the pages; this only knows their keys.
  */
 import { isObject, readText } from "../platform/inputs";
+import { asWritten, type Translate } from "../language/translate";
 import type { NamedChange } from "../platform/features";
 import {
   type Audience,
@@ -194,7 +195,8 @@ export function menuChanges(
   before: MenuSetup,
   after: MenuSetup,
   /** Of the company, for their names. */
-  ownRoles: readonly { id: string; name: string }[] = []
+  ownRoles: readonly { id: string; name: string }[] = [],
+  t: Translate = asWritten
 ): NamedChange[] {
   const describe = (
     list: ListKey,
@@ -202,12 +204,12 @@ export function menuChanges(
   ): string | null => {
     if (!setup) return null;
     const inWords = (keys: readonly string[]) =>
-      keys.map((key) => entryName(list, key)).join(", ");
+      keys.map((key) => t(entryName(list, key))).join(", ");
     return [
-      setup.order.length ? `Reihenfolge: ${inWords(setup.order)}` : null,
-      setup.hidden.length ? `Ausgeblendet: ${inWords(setup.hidden)}` : null,
-      ...Object.entries(setup.names).map(
-        ([key, name]) => `„${entryName(list, key)}“ heißt „${name}“`
+      setup.order.length ? t(`Reihenfolge: ${inWords(setup.order)}`) : null,
+      setup.hidden.length ? t(`Ausgeblendet: ${inWords(setup.hidden)}`) : null,
+      ...Object.entries(setup.names).map(([key, name]) =>
+        t(`„${entryName(list, key)}“ heißt „${name}“`)
       ),
     ]
       .filter(Boolean)
@@ -226,7 +228,10 @@ export function menuChanges(
         ? []
         : [
             {
-              key: `${LISTS[list]} – ${role === EVERYONE ? "Alle" : audienceName(role, ownRoles)}`,
+              key:
+                role === EVERYONE
+                  ? t(`${LISTS[list]} – Alle`)
+                  : `${t(LISTS[list])} – ${t(audienceName(role, ownRoles))}`,
               before: old,
               after: next,
             },

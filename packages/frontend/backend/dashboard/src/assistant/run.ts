@@ -57,7 +57,7 @@ const RULES = [
   "- Rechne nichts selbst aus und erfinde nichts. Zahlen, Preise und Termine nimmst du nur so, wie ein Werkzeug sie liefert. Was du nicht findest, sagst du.",
   "- Werkzeuge, die etwas vorschlagen, ändern nichts. Die Person sieht eine Karte und entscheidet. Sag nie, dass etwas erledigt ist, bevor die Anwendung es als ausgeführt meldet, und wiederhole den Inhalt der Karte nicht.",
   "- Mehrere Werkzeuge, die voneinander nicht abhängen, rufst du gleichzeitig auf.",
-  "- Antworte in der Sprache, in der die Person schreibt. Schreib kurz und einfach, ohne Fachwörter der Technik. Erlaubt sind Absätze, **fett** und Listen. Keine Überschriften, Tabellen, Bilder und kein HTML. Links nur auf eigene Seiten, die mit / beginnen und die ein Werkzeug oder dieser Text nennt.",
+  "- Antworte in der Sprache, in der die Person schreibt, im Zweifel in der Sprache der Seite. Schreib kurz und einfach, ohne Fachwörter der Technik. Erlaubt sind Absätze, **fett** und Listen. Keine Überschriften, Tabellen, Bilder und kein HTML. Links nur auf eigene Seiten, die mit / beginnen und die ein Werkzeug oder dieser Text nennt.",
 ].join("\n");
 
 export interface Assistant<Context> {

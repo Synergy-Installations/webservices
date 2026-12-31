@@ -531,30 +531,35 @@ export function listFieldsOf(
 
 // --- In words ------------------------------------------------------------
 
-const describe = (field: CustomField | undefined): string | null => {
+const describe = (
+  field: CustomField | undefined,
+  t: Translate
+): string | null => {
   if (!field) return null;
-  if (field.isRetired) return "gelöscht, die Werte bleiben";
+  if (field.isRetired) return t("gelöscht, die Werte bleiben");
   const people = (list: readonly FieldPerson[]) =>
     list.length
-      ? list.map((person) => FIELD_PEOPLE[person]).join(", ")
-      : "nur Administratoren";
+      ? list.map((person) => t(FIELD_PEOPLE[person])).join(", ")
+      : t("nur Administratoren");
   return [
-    `${FIELD_TARGETS[field.target]}, ${FIELD_TYPES[field.type]}`,
-    field.group && `unter „${field.group}“`,
-    field.required && "Pflicht",
+    `${t(FIELD_TARGETS[field.target])}, ${t(FIELD_TYPES[field.type])}`,
+    field.group && t(`unter „${field.group}“`),
+    field.required && t("Pflicht"),
     field.unit && `in ${field.unit}`,
-    field.help && `Hilfe: ${field.help}`,
+    field.help && t(`Hilfe: ${field.help}`),
     field.options.length > 0 &&
-      `Auswahl: ${field.options
-        .filter(({ isRetired }) => !isRetired)
-        .map(({ label }) => label)
-        .join(", ")}`,
-    `sichtbar: ${people(field.seenBy)}`,
-    `änderbar: ${people(field.changedBy)}`,
+      t(
+        `Auswahl: ${field.options
+          .filter(({ isRetired }) => !isRetired)
+          .map(({ label }) => label)
+          .join(", ")}`
+      ),
+    t(`sichtbar: ${people(field.seenBy)}`),
+    t(`änderbar: ${people(field.changedBy)}`),
     [
-      field.onCard && "auf der Karte",
-      field.inFilter && "als Filter",
-      field.inSearch && "in der Suche",
+      field.onCard && t("auf der Karte"),
+      field.inFilter && t("als Filter"),
+      field.inSearch && t("in der Suche"),
     ]
       .filter(Boolean)
       .join(", "),
@@ -565,7 +570,8 @@ const describe = (field: CustomField | undefined): string | null => {
 
 export function fieldChanges(
   before: FieldSetup,
-  after: FieldSetup
+  after: FieldSetup,
+  t: Translate = asWritten
 ): NamedChange[] {
   const changes: NamedChange[] = [];
   for (const field of after.fields) {
@@ -573,14 +579,14 @@ export function fieldChanges(
     if (old && old.label !== field.label) {
       changes.push({ key: "Name", before: old.label, after: field.label });
     }
-    const [was, is] = [describe(old), describe(field)];
+    const [was, is] = [describe(old, t), describe(field, t)];
     if (was !== is) changes.push({ key: field.label, before: was, after: is });
   }
   for (const field of removedFields(before, after)) {
     changes.push({
       key: field.label,
-      before: describe(field),
-      after: "endgültig entfernt, mit allen Werten",
+      before: describe(field, t),
+      after: t("endgültig entfernt, mit allen Werten"),
     });
   }
   const order = (setup: FieldSetup, others: FieldSetup) =>

@@ -155,7 +155,7 @@ export const changeLines = (
   changes.map(({ key, before, after }) => {
     const [old, next] = [plainWords(before), plainWords(after)];
     return {
-      label: key.slice(0, 120),
+      label: say(key).slice(0, 120),
       value: !old
         ? next || say("Leer")
         : !next
@@ -176,7 +176,7 @@ export function plainWords(value: unknown): string {
       .filter(Boolean)
       .join(" · ");
   }
-  if (typeof value === "boolean") return value ? "ja" : "nein";
+  if (typeof value === "boolean") return say(value ? "ja" : "nein");
   return value === null || value === undefined ? "" : String(value);
 }
 

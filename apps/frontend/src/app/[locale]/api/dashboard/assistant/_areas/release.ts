@@ -39,45 +39,39 @@ import { NO_PRICES, NO_RELEASE } from "./money";
 
 const OFFER_ACTIONS = {
   freigeben: {
-    title: say("Angebot freigeben"),
-    verb: say("Freigeben"),
-    what: say(
-      "Das Angebot ist damit fertig und lässt sich in dieser Fassung nicht mehr ändern."
-    ),
-    who: say("Der Kunde bekommt noch nichts; verschickt wird eigens."),
-    undo: say("Sie können es wieder zurückziehen."),
+    title: "Angebot freigeben",
+    verb: "Freigeben",
+    what: "Das Angebot ist damit fertig und lässt sich in dieser Fassung nicht mehr ändern.",
+    who: "Der Kunde bekommt noch nichts; verschickt wird eigens.",
+    undo: "Sie können es wieder zurückziehen.",
   },
   freigeben_und_senden: {
-    title: say("Angebot freigeben und senden"),
-    verb: say("Freigeben und senden"),
-    what: say(
-      "Das Angebot wird freigegeben und geht gleich als E-Mail hinaus."
-    ),
-    who: say("Der Kunde bekommt es und kann darauf antworten."),
-    undo: say(
-      "Die E-Mail lässt sich nicht zurückholen, das Angebot können Sie zurückziehen."
-    ),
+    title: "Angebot freigeben und senden",
+    verb: "Freigeben und senden",
+    what: "Das Angebot wird freigegeben und geht gleich als E-Mail hinaus.",
+    who: "Der Kunde bekommt es und kann darauf antworten.",
+    undo: "Die E-Mail lässt sich nicht zurückholen, das Angebot können Sie zurückziehen.",
   },
   senden: {
-    title: say("Angebot senden"),
-    verb: say("Senden"),
-    what: say("Das freigegebene Angebot geht jetzt als E-Mail hinaus."),
-    who: say("Der Kunde bekommt es."),
-    undo: say("Eine verschickte E-Mail lässt sich nicht zurückholen."),
+    title: "Angebot senden",
+    verb: "Senden",
+    what: "Das freigegebene Angebot geht jetzt als E-Mail hinaus.",
+    who: "Der Kunde bekommt es.",
+    undo: "Eine verschickte E-Mail lässt sich nicht zurückholen.",
   },
   als_gesendet_vermerken: {
-    title: say("Angebot als gesendet vermerken"),
-    verb: say("Vermerken"),
-    what: say("Beim Angebot steht danach, dass der Kunde es hat."),
-    who: say("Der Kunde bekommt dabei nichts, sieht es aber im Dashboard."),
-    undo: say("Sie können es wieder zurückziehen."),
+    title: "Angebot als gesendet vermerken",
+    verb: "Vermerken",
+    what: "Beim Angebot steht danach, dass der Kunde es hat.",
+    who: "Der Kunde bekommt dabei nichts, sieht es aber im Dashboard.",
+    undo: "Sie können es wieder zurückziehen.",
   },
   zurueckziehen: {
-    title: say("Angebot zurückziehen"),
-    verb: say("Zurückziehen"),
-    what: say("Das Angebot gilt nicht mehr."),
-    who: say("Der Kunde sieht es nicht mehr und kann es nicht mehr annehmen."),
-    undo: say("Rückgängig geht das mit einer neuen Fassung."),
+    title: "Angebot zurückziehen",
+    verb: "Zurückziehen",
+    what: "Das Angebot gilt nicht mehr.",
+    who: "Der Kunde sieht es nicht mehr und kann es nicht mehr annehmen.",
+    undo: "Rückgängig geht das mit einer neuen Fassung.",
   },
 } as const;
 
@@ -136,7 +130,7 @@ export const handleOffer = proposeTool({
     if (isInside(aktion)) {
       const [action, title] = INSIDE_ACTIONS[aktion];
       return {
-        title,
+        title: say(title),
         lines,
         action: proposalAction("offerInside", ids, { action }),
       };
@@ -159,10 +153,10 @@ export const handleOffer = proposeTool({
       throw new ToolError("Dieses Angebot ist noch nicht freigegeben.");
     }
     return weighty({
-      title,
-      verb,
+      title: say(title),
+      verb: say(verb),
       lines,
-      meaning,
+      meaning: say.all(meaning),
       action: isRelease
         ? proposalAction("offerRelease", ids, {
             action: "release",
@@ -286,7 +280,7 @@ export const releasePapers = proposeTool({
         !!questions.length && {
           label: say("Noch offene Fragen"),
           value: questions
-            .map((question: any) => question.text ?? String(question))
+            .map((question: any) => say(question.text ?? String(question)))
             .join("\n"),
         }
       ),
@@ -371,7 +365,7 @@ export const showPart = proposeTool({
       title: say(fuer_alle ? `${name} freigeben` : `${name} verbergen`),
       verb: say(fuer_alle ? "Freigeben" : "Verbergen"),
       lines: cardLines(await projectLine(context, submitId), {
-        label: name,
+        label: say(name),
         value: String(part.title ?? part.name ?? ""),
       }),
       meaning: fuer_alle
@@ -453,7 +447,7 @@ export const closeProject = proposeTool({
         !wieder_oeffnen &&
           !!missing.length && {
             label: say("Fehlt noch"),
-            value: missing.join("\n"),
+            value: missing.map((label) => say(label)).join("\n"),
           },
         { label: say("Grund"), value: reason }
       ),

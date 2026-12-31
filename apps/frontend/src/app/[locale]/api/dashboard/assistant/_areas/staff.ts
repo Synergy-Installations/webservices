@@ -59,12 +59,16 @@ const MEMBER_RIGHTS = {
 
 const rightNames = (rights: readonly string[]): string =>
   rights
-    .map((right) => ACCESS_RIGHT_LABELS[right as KnownAccessRight] ?? right)
-    .join("\n") || "Keine besonderen Rechte";
+    .map((right) =>
+      say(ACCESS_RIGHT_LABELS[right as KnownAccessRight] ?? right)
+    )
+    .join("\n") || say("Keine besonderen Rechte");
 const memberRightNames = (rights: readonly string[]): string =>
   rights
-    .map((right) => MEMBER_RIGHTS[right as keyof typeof MEMBER_RIGHTS] ?? right)
-    .join(", ") || "Nur einzelne Teile";
+    .map((right) =>
+      say(MEMBER_RIGHTS[right as keyof typeof MEMBER_RIGHTS] ?? right)
+    )
+    .join(", ") || say("Nur einzelne Teile");
 
 const usersAt = (suche?: string) => ({
   path: "admin/users",
@@ -218,7 +222,7 @@ export const invitePerson = proposeTool({
           label: say("Als"),
           value: say(RIGHTS_TEMPLATES[invited.template].name),
         },
-        { label: say("Darf"), value: say(rightNames(invited.accessRights)) },
+        { label: say("Darf"), value: rightNames(invited.accessRights) },
         !!team && { label: say("Team"), value: team.name }
       ),
       meaning: {
@@ -295,10 +299,10 @@ export const changeRights = proposeTool({
         { label: say("Person"), value: nameOf(person as Member) },
         !!rights && {
           label: say("Bisher"),
-          value: say(rightNames(person.accessRights)),
+          value: rightNames(person.accessRights),
         },
         !!role && { label: say("Rolle"), value: role.name },
-        !!rights && { label: say("Danach"), value: say(rightNames(rights)) },
+        !!rights && { label: say("Danach"), value: rightNames(rights) },
         !!team && { label: say("Team"), value: nextTeam?.name ?? say("Keines") }
       ),
       meaning: {
@@ -344,7 +348,7 @@ export const removePerson = proposeTool({
         { label: say("Person"), value: nameOf(person as Member) },
         {
           label: say("Darf bisher"),
-          value: say(rightNames(person.accessRights)),
+          value: rightNames(person.accessRights),
         },
       ],
       meaning: {
@@ -458,7 +462,7 @@ export const changeMember = proposeTool({
           project,
           !!input.name && { label: say("Person"), value: input.name },
           { label: say("E-Mail"), value: address },
-          { label: say("Darf"), value: say(memberRightNames(rights)) }
+          { label: say("Darf"), value: memberRightNames(rights) }
         ),
         meaning: {
           what: say("Die Person sieht danach dieses Projekt."),
@@ -513,11 +517,11 @@ export const changeMember = proposeTool({
         who,
         {
           label: say("Darf bisher"),
-          value: say(memberRightNames(member.rights)),
+          value: memberRightNames(member.rights),
         },
         !isLeaving && {
           label: say("Darf danach"),
-          value: say(memberRightNames(rights)),
+          value: memberRightNames(rights),
         }
       ),
       meaning: {

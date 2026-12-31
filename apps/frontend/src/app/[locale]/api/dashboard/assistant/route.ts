@@ -15,6 +15,10 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/assistant/files";
 import { eventStream } from "@com.synergy/frontend-backend-dashboard/assistant/stream";
 import {
+  currentLanguage,
+  say,
+} from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
+import {
   isObject,
   readText,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
@@ -90,6 +94,7 @@ async function handlePost(
         situation: [
           // The address may only say which page of this Anfrage it is.
           ...situationOf({ ...placeOf(asked.page), submitId }),
+          `Sprache der Seite: ${currentLanguage() === "en" ? "Englisch" : "Deutsch"}.`,
           ...(isApp ? [IN_APP] : []),
           ...added.situation,
         ],
@@ -103,7 +108,10 @@ async function handlePost(
       }),
       context,
       loadFile: context.loadFile,
-      emit,
+      emit: (event) =>
+        emit(
+          event.type === "status" ? { ...event, text: say(event.text) } : event
+        ),
     });
   });
 }

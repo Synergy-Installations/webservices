@@ -261,7 +261,7 @@ function MontagekalenderView({
   }, [teams, teamFilter]);
 
   return (
-    <div className="flex flex-col gap-3 p-4 mt-12">
+    <div className="mt-12 flex flex-col gap-3 p-4 pb-24">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">
           Montagekalender

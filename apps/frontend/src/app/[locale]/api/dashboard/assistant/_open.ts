@@ -1,0 +1,110 @@
+import type { NextRequest } from "next/server";
+import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import User from "@com.synergy/frontend-backend-dashboard/user";
+import {
+  type AccessContext,
+  canReadSubmit,
+  type OrderRole,
+  orderRole,
+} from "@com.synergy/frontend-backend-dashboard/access";
+import type { ChatPlace } from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
+import { FEATURE_OF_ROLE } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/roles";
+import type { DashboardAssistantFeature } from "@com.synergy/frontend-backend-dashboard/assistant/limits";
+import {
+  SUBMIT_HEADING_FIELDS,
+  submitHeading,
+} from "@com.synergy/frontend-backend-dashboard/invitations";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { getClerkEmailAddresses, requireUser } from "../_auth";
+import { requireFeature } from "../_features";
+import { roleIn } from "../_order";
+import { forbidden, openSubmitForWrite } from "../_submitWrite";
+
+/** Who talks to the assistant, and where. */
+export interface AssistantGate {
+  ctx: AccessContext;
+  /** The side they are on: decides which assistant they get. */
+  role: OrderRole;
+  feature: DashboardAssistantFeature;
+  place: ChatPlace;
+}
+
+/** Outside of an Anfrage: who has sent one is a customer. */
+async function roleOutside(ctx: AccessContext): Promise<OrderRole> {
+  const role = orderRole(ctx, false);
+  if (role !== "guest") return role;
+  const own = await Submit.exists({
+    emailAddress: { $in: await getClerkEmailAddresses(ctx.userId) },
+  });
+  return own ? "customer" : "guest";
+}
+
+/**
+ * Logged in, and for the conversation of an Anfrage (`?submitId=`) may read
+ * it: checked every time, so a conversation is closed to whoever is no longer
+ * let in.
+ */
+export async function identify(
+  req: NextRequest
+): Promise<AssistantGate | { error: Response }> {
+  const submitId = req.nextUrl.searchParams.get("submitId");
+  if (!submitId) {
+    const gate = await requireUser(req);
+    if ("error" in gate) return gate;
+    const role = await roleOutside(gate.ctx);
+    return {
+      ctx: gate.ctx,
+      role,
+      feature: FEATURE_OF_ROLE[role],
+      place: { ownerId: gate.ctx.dbUserId, submitId: null },
+    };
+  }
+  const gate = await openSubmitForWrite(req, submitId);
+  if ("error" in gate) return gate;
+  const { ctx, submit, getEmailAddresses } = gate;
+  if (!(await canReadSubmit(ctx, submit, getEmailAddresses))) {
+    return { error: forbidden() };
+  }
+  const role = await roleIn(gate);
+  return {
+    ctx,
+    role,
+    feature: FEATURE_OF_ROLE[role],
+    place: { ownerId: ctx.dbUserId, submitId },
+  };
+}
+
+/** The same, and the assistant is switched on for this side. */
+export async function openAssistant(
+  req: NextRequest
+): Promise<AssistantGate | { error: Response }> {
+  const gate = await identify(req);
+  if ("error" in gate) return gate;
+  const off = await requireFeature(gate.feature);
+  return off ? { error: off } : gate;
+}
+
+export const isAssistantOn = ({ feature }: AssistantGate): Promise<boolean> =>
+  isFeatureOn(feature);
+
+/** Names for Claude, as material: who asks, and what the Anfrage is called. */
+export async function namesFor({ ctx, place }: AssistantGate): Promise<string> {
+  const [person, submit] = await Promise.all([
+    User.findById(ctx.dbUserId, "firstName lastName").lean<{
+      firstName?: string | null;
+      lastName?: string | null;
+    }>(),
+    place.submitId
+      ? Submit.findById(place.submitId, SUBMIT_HEADING_FIELDS).lean<
+          Parameters<typeof submitHeading>[0]
+        >()
+      : null,
+  ]);
+  const name = [person?.firstName, person?.lastName].filter(Boolean).join(" ");
+  return [
+    name && `Es fragt: ${name}`,
+    submit && `Offene Anfrage: ${submitHeading(submit)}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}

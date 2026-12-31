@@ -235,7 +235,7 @@ export const AuditLogList = () => {
 
 function Page({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto mt-16 flex max-w-5xl flex-col gap-4 p-4">
+    <div className="mx-auto mt-16 flex max-w-5xl flex-col gap-4 p-4 pb-24">
       <div className="flex items-center gap-2">
         <History className="h-6 w-6 text-gray-500" aria-hidden="true" />
         <h1 className="text-2xl font-bold">Änderungsprotokoll</h1>

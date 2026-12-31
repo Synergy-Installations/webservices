@@ -1,0 +1,189 @@
+"use client";
+
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { MessageCircleQuestion } from "lucide-react";
+import { useGetAssistantStatusQuery } from "@com.synergy/frontend-backend-dashboard/api/assistant";
+import { placeOf } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/page";
+import { ASSISTANT_FEATURES } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/roles";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { usePathname } from "@com.synergy/frontend-shared-internationalization/routing";
+import { buttonClasses } from "../shared/page/classes";
+import {
+  type AssistantLayout,
+  assistantLayout,
+  BESIDE_FROM_PX,
+  COLUMN_FROM_PX,
+  isBottomBusy,
+  WINDOW_FROM_PX,
+} from "./assistantLayout";
+import { Conversation } from "./Conversation";
+import { useIsWide } from "./useWindowWidth";
+import { useTalk } from "./useTalk";
+
+interface SlotValue {
+  layout: AssistantLayout | null;
+  conversation: ReactNode;
+}
+
+const SlotContext = createContext<SlotValue>({
+  layout: null,
+  conversation: null,
+});
+
+const LOOKS: Record<"card" | "column" | "window", string> = {
+  card: "rounded-xl border shadow-sm",
+  column: "fixed bottom-0 right-0 top-14 z-30 w-[25rem] border-l",
+  window: [
+    // The whole page on a phone, above the menu.
+    "fixed inset-0 z-[60]",
+    "sm:inset-auto sm:bottom-4 sm:right-4 sm:z-40 sm:h-[min(42rem,calc(100dvh-5.5rem))] sm:w-[25rem] sm:rounded-2xl sm:border sm:shadow-xl",
+    "xl:bottom-0 xl:right-0 xl:top-14 xl:h-auto xl:rounded-none xl:border-y-0 xl:border-r-0 xl:shadow-none",
+  ].join(" "),
+};
+
+const lookOf = (layout: "card" | "column" | "window") =>
+  `border-gray-200 bg-white ${LOOKS[layout]}`;
+
+/**
+ * The place on the overview of an Anfrage, above the contact. Opened larger,
+ * it stays the same element, so nothing typed into it is lost.
+ */
+export const AssistantSlot = ({ className = "" }: { className?: string }) => {
+  const { layout, conversation } = useContext(SlotContext);
+  if (layout !== "card" && layout !== "window") return null;
+  return (
+    <section
+      aria-label="Assistent"
+      className={`${lookOf(layout)} ${className}`}
+    >
+      {conversation}
+    </section>
+  );
+};
+
+/**
+ * The assistant on every page of the dashboard: a card or a column on the
+ * overview of an Anfrage, elsewhere a button that opens a window. Whoever has
+ * no assistant sees the pages as they were.
+ */
+export const AssistantProvider = ({ children }: { children: ReactNode }) => {
+  const pathname = usePathname();
+  const place = useMemo(() => placeOf(pathname), [pathname]);
+  const { submitId, page } = place;
+
+  const { isOn } = useFeatures();
+  const { currentData, isError } = useGetAssistantStatusQuery(submitId, {
+    skip: !ASSISTANT_FEATURES.some(isOn),
+  });
+  const status = !isError && currentData?.data;
+
+  const [isOpen, setIsOpen] = useState(false);
+  const isColumnWide = useIsWide(COLUMN_FROM_PX);
+  const layout =
+    status && status.isOn
+      ? assistantLayout({ page, isOpen, isColumnWide })
+      : null;
+
+  const talk = useTalk({
+    submitId,
+    page: pathname,
+    isShown: !!layout && layout !== "button",
+  });
+
+  // Whoever talks on the overview and goes on to another tab keeps the
+  // conversation in sight, if there is room beside the page. On a phone the
+  // window would hide the page someone has just opened.
+  const isTalking = useRef(false);
+  useEffect(() => {
+    if (page === "overview" || !isTalking.current) return;
+    isTalking.current = false;
+    if (window.matchMedia(`(min-width: ${BESIDE_FROM_PX}px)`).matches) {
+      setIsOpen(true);
+    }
+  }, [page]);
+  useEffect(() => {
+    if (!window.matchMedia(`(min-width: ${WINDOW_FROM_PX}px)`).matches) {
+      setIsOpen(false);
+    }
+  }, [pathname]);
+
+  const button = useRef<HTMLButtonElement>(null);
+  const [wasClosed, setWasClosed] = useState(false);
+  useEffect(() => {
+    if (!wasClosed) return;
+    button.current?.focus();
+    setWasClosed(false);
+  }, [wasClosed]);
+  const close = () => {
+    isTalking.current = false;
+    setIsOpen(false);
+    setWasClosed(true);
+  };
+
+  const conversation = status && layout && (
+    <Conversation
+      key={submitId ?? "all"}
+      place={place}
+      role={status.role}
+      layout={layout}
+      talk={talk}
+      onAsk={() => {
+        isTalking.current = page === "overview";
+      }}
+      onOpen={() => setIsOpen(true)}
+      onClose={close}
+    />
+  );
+  // The card on the overview grows in its place; everything else stands here.
+  const isInSlot = page === "overview" && layout !== "column";
+  const isPanel = layout === "column" || layout === "window";
+  return (
+    <SlotContext.Provider
+      value={{ layout: isInSlot ? layout : null, conversation }}
+    >
+      {/* The page makes room instead of lying under the panel. */}
+      <div className={`h-full ${isPanel ? "xl:pr-[25rem]" : ""}`}>
+        {children}
+      </div>
+
+      {!isInSlot && layout && (isPanel || talk.wasShown) && (
+        <aside
+          aria-label="Assistent"
+          // Closed, it keeps what was typed.
+          className={isPanel ? lookOf(layout) : "hidden"}
+        >
+          {conversation}
+        </aside>
+      )}
+
+      {layout === "button" && (
+        <button
+          ref={button}
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className={buttonClasses(
+            "secondary",
+            `fixed right-4 z-30 !rounded-full !border-cyan-700 !text-cyan-800 shadow-lg ${
+              isBottomBusy(page)
+                ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]"
+                : "bottom-[calc(1rem+env(safe-area-inset-bottom))]"
+            }`
+          )}
+        >
+          <MessageCircleQuestion className="h-5 w-5" aria-hidden="true" />
+          Assistent
+        </button>
+      )}
+    </SlotContext.Provider>
+  );
+};
+
+export default AssistantProvider;

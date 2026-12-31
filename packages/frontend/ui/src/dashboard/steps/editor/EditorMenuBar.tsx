@@ -3,7 +3,7 @@
 import { Editor, useCurrentEditor } from "@tiptap/react";
 import { Tooltip } from "flowbite-react";
 import { useEffect } from "react";
-import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { useIsAtOperator } from "../../companies/useCompanyName";
 
 /* eslint-disable-next-line */
 export interface EditorMenuBarProps {
@@ -12,7 +12,7 @@ export interface EditorMenuBarProps {
 
 export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
   const { editor } = useCurrentEditor();
-  const { isOperator } = useAccess();
+  const isAtOperator = useIsAtOperator();
 
   // All hooks must run on every render (React rules of hooks). The early
   // return for a missing editor therefore comes after them; before, an editor
@@ -249,7 +249,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
               onClick={() => {
                 const url = window.prompt(
                   "Adresse des Links eingeben:",
-                  isOperator ? "https://synergie.cc" : "https://"
+                  isAtOperator ? "https://synergie.cc" : "https://"
                 );
 
                 if (url == null) {
@@ -1709,7 +1709,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
             onClick={() => {
               const url = window.prompt(
                 "Adresse des Bildes eingeben:",
-                isOperator ? "https://synergiemontagen.com/" : "https://"
+                isAtOperator ? "https://synergiemontagen.com/" : "https://"
               );
               if (url) {
                 editor.chain().focus().setImage({ src: url }).run();

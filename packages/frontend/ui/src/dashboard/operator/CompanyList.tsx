@@ -125,12 +125,17 @@ const CompanyRow = ({ company }: { company: ListedCompany }) => {
               .join(" · ")}
           </p>
         </div>
-        <StatusBadge tone={STATE_TONES[company.state]}>
-          {STATE_NAMES[company.state]}
-        </StatusBadge>
-        {!isOperator && (
-          <ChevronRight className="h-5 w-5 text-gray-400" aria-hidden="true" />
-        )}
+        <span className="flex shrink-0 items-center gap-3">
+          <StatusBadge tone={STATE_TONES[company.state]}>
+            {STATE_NAMES[company.state]}
+          </StatusBadge>
+          {!isOperator && (
+            <ChevronRight
+              className="h-5 w-5 text-gray-400"
+              aria-hidden="true"
+            />
+          )}
+        </span>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-5">
         {numbersOf(company, new Date()).map(({ label, value }) => (

@@ -18,6 +18,7 @@ import { CompanySwitcher } from "../../companies/CompanySwitcher";
 import { HeaderBrand, type HeaderCompany } from "../../companies/HeaderBrand";
 import { SupportBanner } from "../../companies/SupportBanner";
 import { useCompanyLook } from "../../companies/useCompanyLook";
+import { useIsAtOperator } from "../../companies/useCompanyName";
 import { MenuBar, MenuList } from "./MainMenu";
 import { buttonClasses } from "../page/classes";
 import { PERSONAL_SECTIONS } from "../../personal/sections";
@@ -42,14 +43,14 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
   const [userNavOpen, setUserNavOpen] = useState<boolean>(false);
 
   // Role comes from MongoDB (/api/dashboard/me), not from Clerk metadata.
-  const { isAdmin, isOperator, me, hasRight, hasFailed, isFetching } =
-    useAccess();
+  const { isAdmin, hasRight, hasFailed, isFetching } = useAccess();
+  const isAtOperator = useIsAtOperator();
   // Who may enter Anfragen gets the form of the dashboard, not the public
   // questionnaire for customers. That one leads to SYNERGIE, never to another
   // company.
   const newSubmitHref = hasRight("all:*", "submit:*")
     ? NEW_SUBMIT_HREF
-    : !me || isOperator
+    : isAtOperator
       ? "/contact-us-funnel"
       : null;
   const { isOn } = useFeatures();
@@ -171,7 +172,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
               <MenuBar />
             </div>
             <div className="flex min-w-0 items-center py-2">
-              <CompanySwitcher className="ms-3 max-w-[10rem] sm:max-w-[14rem]" />
+              <CompanySwitcher className="ms-3 max-w-[10rem] sm:max-w-[14rem] lg:max-w-[9rem] xl:max-w-[14rem]" />
               <div className="flex items-center ms-3">
                 <div className="flex items-center gap-2">
                   <button

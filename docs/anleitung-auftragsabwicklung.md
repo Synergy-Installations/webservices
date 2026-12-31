@@ -124,8 +124,15 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 - **„Funktionen“:** Hier schaltest du ein und aus, was das Dashboard und die Website können, zum Beispiel ob Kunden ihren Termin selbst buchen. Danach auf „Speichern“. Beim Ausschalten geht nichts verloren. Steht „Noch in Arbeit“ dabei, lass es bitte ausgeschaltet.
 - **„Montagekalender“:** Arbeitstage, Dauer je Anlagengröße, Zuschläge nach Aufwand, Vorlauf und Betriebsurlaub. Bestehende Termine ändern sich dadurch nicht.
 - **„Firmendaten“:** Was im Kopf und in der Fußzeile von PDFs steht.
+- **„Personen“:** Wer in deiner Firma mitarbeitet. Hier lädst du jemanden ein, änderst Rechte oder entfernst jemanden. Wer entfernt ist, sieht sofort nichts mehr. Ein Administrator bleibt immer übrig.
+- **„Adressen“:** Die eigene Internet-Adresse der Firma. Was beim Domain-Anbieter einzutragen ist, steht dort zum Kopieren.
 - **„Claude“:** Wie oft Claude in diesem und im letzten Monat gefragt wurde. Die Obergrenze für einen Monat stellst du bei „Funktionen“ ein.
 - **Mehrere Firmen:** Mit „Eigene Bereiche für Firmen“ (bei „Funktionen“) bekommen Subfirmen und Geschäftskunden einen eigenen Bereich. Keine Firma sieht etwas von einer anderen, auch ihr nichts von ihnen. Wer zu mehreren Firmen gehört, wechselt oben auf der Seite. Wer nur bei einem Projekt einer anderen Firma mitmacht, findet es wie immer bei „Alle Anfragen“, mit dem Namen der Firma dabei.
+- **Logo und Farben:** Unten bei „Firmendaten“, sobald „Eigene Bereiche für Firmen“ eingeschaltet ist. Sie gelten im Dashboard, in E-Mails und auf PDFs. Wählst du nichts, bleibt alles, wie es ist.
+
+**Firmen anlegen:** „Verwaltung“ → „Betreiber“ → „Firmen“ → „Neue Firma“. Die erste Person bekommt eine Einladung und richtet den Rest selbst ein. Du siehst von jeder Firma nur Zahlen, zum Beispiel wie viele Projekte sie hat. Klick auf eine Firma, um sie auf „Nur lesen“ zu stellen oder zu schließen. Den Grund gibst du dazu an.
+
+**Hilfe in einer anderen Firma:** Die Firma gibt dir unter Einstellungen → „Zugang für Hilfe“ für ein paar Tage Zugang. Dann steht bei ihr „In diesen Bereich wechseln“. Solange du dort bist, siehst du oben einen gelben Balken. Die Firma sieht jeden Besuch in ihrem Protokoll.
 
 Rechte für Mitarbeiter vergibst du unter „Teams & Anträge“ → „Benutzer & Rechte“. Bei „Vorlage“ wählst du „Geschäftsführung“, „Büro“, „Monteur“ oder „Subfirma“, siehst, was sich ändert, und klickst auf „Übernehmen“. Danach kannst du jeden Haken noch ändern. Einkaufspreise sieht nur, wer „Angebote und Preise“ oder das Recht zum Freigeben hat.
 
@@ -231,7 +238,7 @@ Auf der Seite **„Energieberater“** beantworten Besucher ein paar Fragen und 
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
-- Neue Firmen kannst du noch nicht am Bildschirm anlegen. Bis dahin lass „Eigene Bereiche für Firmen“ ausgeschaltet.
+- Firmen können sich noch nicht selbst anmelden und kein Abo abschließen. Du legst sie an.
 - Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
 - Die Abschlussmappe lässt sich nicht als eine einzige Datei herunterladen.
 - Das Dashboard verschickt keine Rechnungen und weiß nicht, ob sie bezahlt sind.

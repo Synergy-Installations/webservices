@@ -12,3 +12,12 @@ export const companyLabel = (
 
 export const useCompanyName = (operator?: string): string =>
   companyLabel(useAccess().me?.company, operator);
+
+/**
+ * Is this page about SYNERGIE? Also true for its customers, unlike
+ * `isOperator`, and as long as nobody knows.
+ */
+export function useIsAtOperator(): boolean {
+  const { me } = useAccess();
+  return !me || isOperatorId(me.company.id);
+}

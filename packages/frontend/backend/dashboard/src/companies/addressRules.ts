@@ -81,7 +81,6 @@ export function companyOrigin(
   return company.slug ? `https://${slugHost(company.slug)}` : null;
 }
 
-/** A former slug that still leads somewhere. */
 const LETTERS: Record<string, string> = {
   ä: "ae",
   ö: "oe",
@@ -106,6 +105,7 @@ export function suggestSlug(name: string): string {
   return "value" in slug ? slug.value : "";
 }
 
+/** A former slug that still leads somewhere. */
 export interface FormerSlug {
   slug: string;
   until: Date;

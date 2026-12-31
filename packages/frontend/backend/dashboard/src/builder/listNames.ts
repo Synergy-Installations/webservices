@@ -7,6 +7,7 @@ import type { ListKey } from "./lists";
 
 export const ENTRY_NAMES: Record<ListKey, Record<string, string>> = {
   menu: {
+    today: "Heute",
     submits: "Alle Anfragen",
     offers: "Angebote",
     contacts: "Kontakte",
@@ -37,6 +38,8 @@ export const ENTRY_NAMES: Record<ListKey, Record<string, string>> = {
     myTasks: "Meine Aufgaben",
     unread: "Ungelesene Nachrichten",
     appointments: "Nächste Termine",
+    waiting: "Wartet auf Sie",
+    quiet: "Lange nichts passiert",
     accessRequests: "Anträge auf Zugriff",
     teamApplications: "Montageteam-Anträge",
     status: "Zahlen nach Status",

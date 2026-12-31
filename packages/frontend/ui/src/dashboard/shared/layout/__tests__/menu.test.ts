@@ -35,7 +35,7 @@ const labels = (viewer: Viewer, isOn: () => boolean) => {
 describe("dashboardMenu", () => {
   it("shows an administrator everything that is switched on", () => {
     expect(labels(ADMIN, on)).toEqual([
-      ["Alle Anfragen", "Angebote", "Kontakte", "Montagekalender", "Teams & Anträge"],
+      ["Heute", "Alle Anfragen", "Angebote", "Kontakte", "Montagekalender", "Teams & Anträge"],
       [
         "Partner & Preise",
         "Förderungen",
@@ -74,7 +74,7 @@ describe("dashboardMenu", () => {
       [],
     ]);
     expect(labels({ ...NOBODY, canViewMontageCalendar: true }, on)).toEqual([
-      ["Alle Anfragen", "Montagekalender"],
+      ["Heute", "Alle Anfragen", "Montagekalender"],
       [],
     ]);
   });

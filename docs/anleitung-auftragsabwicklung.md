@@ -253,6 +253,13 @@ Auf der Seite **„Energieberater“** beantworten Besucher ein paar Fragen und 
 
 Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen“ → „Alltag“).
 
+**Heute** (im Menü, für Büro und Montageteams)
+
+- Eine Seite für den Morgen: Termine heute und morgen, fällige Aufgaben, ungelesene Nachrichten.
+- **„Wartet auf Sie“** zeigt, was ohne dich stillsteht: Angebot oder Rechnung freigeben, Zusatzleistung prüfen, Termin bestätigen. Jeder sieht nur, was er selbst entscheiden darf.
+- „Lange nichts passiert“ zählt wie die Prüfliste.
+- Beides gibt es auch als Kacheln für die Startseite.
+
 **Kontakte** (im Menü, für das Büro)
 
 - Jede Anfrage legt ihren Kontakt selbst an. Gleiche E-Mail-Adresse heißt gleicher Kontakt. Beim ersten Öffnen kommen auch die alten Anfragen dazu.

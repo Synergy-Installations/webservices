@@ -16,11 +16,21 @@ import { buttonClasses, focusRing } from "../../shared/page/classes";
 /** Without „Alle anzeigen“ at most this many. */
 const SHOWN = 5;
 
+const tomorrowOf = (today: string): string =>
+  new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10);
+
 /**
  * „Meine Aufgaben“ on the overview: the open steps the user is responsible
  * for, in every Anfrage, the most urgent first. Nothing without any.
  */
-export const MyTasksCard = ({ className = "" }: { className?: string }) => {
+export const MyTasksCard = ({
+  isDueOnly = false,
+  className = "",
+}: {
+  /** Only what is due by tomorrow. */
+  isDueOnly?: boolean;
+  className?: string;
+}) => {
   const { isOn } = useFeatures();
   const [showAll, setShowAll] = useState(false);
   const { data } = useGetMyStepsQuery(undefined, {
@@ -28,14 +38,16 @@ export const MyTasksCard = ({ className = "" }: { className?: string }) => {
     refetchOnMountOrArgChange: true,
     refetchOnFocus: true,
   });
-  const steps = data?.data.steps ?? [];
+  const today = todayInVienna();
+  const steps = (data?.data.steps ?? []).filter(
+    ({ dueDate }) => !isDueOnly || (dueDate && dueDate <= tomorrowOf(today))
+  );
   if (!isOn("stepTasks") || !steps.length) return null;
 
-  const today = todayInVienna();
   const late = steps.filter((step) => dueState(step, today) === "overdue");
   const shown = showAll ? steps : steps.slice(0, SHOWN);
   return (
-    <Card title="Meine Aufgaben" icon={ListTodo} className={className}>
+    <Card title={isDueOnly ? "Fällige Aufgaben" : "Meine Aufgaben"} icon={ListTodo} className={className}>
       <p className="-mt-1 mb-1 text-sm text-gray-600">
         {steps.length === 1 ? "1 Schritt" : `${steps.length} Schritte`}
         {late.length > 0 && (

@@ -11,7 +11,7 @@ const rows = (...args: Parameters<typeof visibleTiles>) =>
 
 describe("the start page", () => {
   it("is as before while „Menü und Startseite“ is off", () => {
-    const isOn = (key: string) => key !== "menuEditor";
+    const isOn = (key: string) => key !== "menuEditor" && key !== "todayPage";
     expect(rows(viewer, isOn, null, null)).toEqual([
       ["myTasks", "accessRequests", "teamApplications"],
       ["status"],
@@ -30,7 +30,7 @@ describe("the start page", () => {
       hidden: ["appointments"],
     });
     expect(rows(viewer, () => true, company, own)).toEqual([
-      ["unread"],
+      ["unread", "waiting", "quiet"],
       ["submits"],
       ["myTasks", "accessRequests", "teamApplications"],
     ]);

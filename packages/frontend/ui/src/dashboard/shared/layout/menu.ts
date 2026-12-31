@@ -17,6 +17,7 @@ import {
   LucideIcon,
   ReceiptText,
   Settings,
+  Sun,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -44,8 +45,20 @@ export interface MenuEntry {
   sections?: readonly Section[];
 }
 
+/** In the office or in a Montageteam. */
+const worksHere = (viewer: Viewer): boolean =>
+  viewer.canSearchUsers || viewer.canViewMontageCalendar;
+
 /** What people open every day. */
 const MAIN: readonly MenuEntry[] = [
+  {
+    key: "today",
+    label: "Heute",
+    href: "/dashboard/heute",
+    icon: Sun,
+    feature: "todayPage",
+    allowed: worksHere,
+  },
   {
     key: "submits",
     label: "Alle Anfragen",

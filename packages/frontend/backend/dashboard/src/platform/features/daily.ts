@@ -8,7 +8,6 @@ export const DAILY_FEATURES = defineFeatures({
       "Eine Seite mit Terminen, fälligen Aufgaben und allem, was auf Sie wartet.",
     startsOn: false,
     knownTo: "crew",
-    inProgress: true,
   },
   globalSearch: {
     name: "Suche",

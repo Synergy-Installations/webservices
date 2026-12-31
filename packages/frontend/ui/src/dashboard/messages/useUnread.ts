@@ -11,6 +11,11 @@ export function useUnread() {
   const { data } = useGetUnreadMessagesQuery(undefined, { skip: isOff });
   const counts = isOff ? undefined : data?.data;
   return {
+    /** In all Anfragen together. */
+    total: Object.values(counts ?? {}).reduce(
+      (sum, { chats, steps }) => sum + chats + steps,
+      0
+    ),
     /** In the conversations of an Anfrage. */
     ofChats: (submitId: string) => counts?.[submitId]?.chats ?? 0,
     /** In the steps of an Anfrage. */

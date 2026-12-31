@@ -18,6 +18,7 @@ import User from "../db/models/user";
 import { sendDashboardMail } from "../helper/api/email/sendDashboardMail";
 import { stepReminderMail } from "../helper/api/email/stepReminderMail";
 import { membersById } from "../platform/companyMembers";
+import { emitEvent } from "../platform/events";
 import { todayInVienna } from "../platform/inputs";
 import { addDays, doneStepIds, OrderedStep } from "./stepDue";
 import { remindersByPerson } from "./stepReminder";
@@ -148,6 +149,17 @@ export async function sendStepReminders(input: {
       if ((error as { code?: unknown } | null)?.code !== 11000) throw error;
       result.skipped += 1;
       continue;
+    }
+    // Once per step: on the first day after its deadline.
+    for (const item of items) {
+      if (item.dueDate !== addDays(today, -1)) continue;
+      await emitEvent("stepOverdue", {
+        submitId: item.submitId,
+        byUserId: null,
+        stepId: item._id,
+        assigneeId: userId,
+        dueDate: item.dueDate,
+      });
     }
     const linkTo = (submitId: string) =>
       dashboardLinks({ origin: input.origin, locale: "at-AT", submitId });

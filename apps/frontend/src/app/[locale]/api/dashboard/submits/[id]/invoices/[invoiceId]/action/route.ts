@@ -5,6 +5,7 @@ import {
   releaseInvoice,
 } from "@com.synergy/frontend-backend-dashboard/closing/invoiceStore";
 import { loadCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyStore";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import {
   featureConfig,
   isFeatureOn,
@@ -56,6 +57,11 @@ async function handlePost(
         needsSecondPerson,
       });
       await recordInvoiceRelease(ctx, invoice, before.release);
+      await emitEvent("invoiceReleased", {
+        submitId,
+        byUserId: ctx.dbUserId,
+        invoiceId,
+      });
       return await answerWithInvoices(gate, { openId: invoiceId });
     }
     if (body.action === "cancel") {

@@ -8,6 +8,7 @@ import {
   addClosingEntry,
   readClosing,
 } from "@com.synergy/frontend-backend-dashboard/closing/closingStore";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { recordChanges } from "../../../_audit";
 import { NO_ORDER_RIGHT, openOrder } from "../../../_order";
@@ -66,6 +67,9 @@ async function handlePost(req: NextRequest, { params }: Params) {
         },
       ]
     );
+    if (!isClosed) {
+      await emitEvent("projectClosed", { submitId, byUserId: ctx.dbUserId });
+    }
     return await answerWithClosing(gate);
   } catch (error) {
     return closingFailed(error);

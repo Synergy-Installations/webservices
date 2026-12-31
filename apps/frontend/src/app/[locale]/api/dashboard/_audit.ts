@@ -135,8 +135,8 @@ async function writeEntry(
  * `$set` on one document, with an entry in the change log. The update
  * returns the audited fields as they were right before this write (one
  * atomic step), so the entry shows exactly what this write replaced, even
- * if two people save at the same time. Returns false if no document
- * matches; read the document again for the response.
+ * if two people save at the same time. Returns these fields as they were, or
+ * null if no document matches; read the document again for the response.
  */
 export async function setWithAudit(
   model: Model<any>,
@@ -145,8 +145,10 @@ export async function setWithAudit(
   actor: Actor,
   target: AuditTarget,
   options: { runValidators?: boolean } = {}
-): Promise<boolean> {
-  if (!Object.keys(update).length) return !!(await model.exists(filter));
+): Promise<Record<string, unknown> | null> {
+  if (!Object.keys(update).length) {
+    return (await model.exists(filter)) ? {} : null;
+  }
   const before = await model
     .findOneAndUpdate(
       filter,
@@ -155,7 +157,7 @@ export async function setWithAudit(
     )
     .select(auditProjection(target.entityType))
     .lean<Record<string, unknown>>();
-  if (!before) return false;
+  if (!before) return null;
   await recordAudit(actor, target, "update", before, update);
-  return true;
+  return before;
 }

@@ -9,6 +9,7 @@ import {
   ContentAccessShape,
   SubmitAccessShape,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import { pickAssetInput } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import { json, userCanReadContent } from "../../../../../_auth";
 import {
@@ -133,6 +134,12 @@ async function handlePost(
       submitId,
       vaultId,
       ...(vault.stepId ? { stepId: vault.stepId } : {}),
+    });
+    await emitEvent("fileAdded", {
+      submitId,
+      byUserId: gate.ctx.dbUserId,
+      assetId: String(asset._id),
+      vaultId,
     });
     return json({ success: true, data: asset }, 201);
   } catch (error) {

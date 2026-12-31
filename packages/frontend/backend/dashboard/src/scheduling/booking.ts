@@ -749,7 +749,7 @@ export const reserveSubmit = (
 export async function cancelBooking(
   bookingId: string,
   now: Date = new Date()
-): Promise<{ ok: true; wasActive: boolean }> {
+): Promise<{ ok: true; wasActive: boolean; submitId: string }> {
   return withTransaction(async (session) => {
     const booking = await Booking.findById(bookingId).session(session);
     if (!booking) throw new Error("BOOKING_NOT_FOUND");
@@ -763,7 +763,7 @@ export async function cancelBooking(
       await booking.save({ session });
     }
     await freeDays(session, [booking._id]);
-    return { ok: true, wasActive };
+    return { ok: true, wasActive, submitId: String(booking.inquiryId) };
   });
 }
 

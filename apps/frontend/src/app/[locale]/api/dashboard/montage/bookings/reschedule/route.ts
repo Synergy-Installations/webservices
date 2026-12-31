@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { rescheduleSubmit } from "@com.synergy/frontend-backend-dashboard/montageBooking";
+import { emitPlaced } from "@com.synergy/frontend-backend-dashboard/calendar/bookingEvents";
 import { sendPlacedMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
 import { readJsonBody } from "../../../_submitWrite";
 import { requireMontageAdmin } from "../../_auth";
@@ -18,6 +19,10 @@ async function handlePost(req: NextRequest) {
   if ("error" in plan) return plan.error;
   try {
     const result = await rescheduleSubmit(plan);
+    await emitPlaced(result, {
+      submitId: plan.submitId,
+      byUserId: gate.ctx.dbUserId,
+    });
     return booked(result.bookingId, await sendPlacedMails(result));
   } catch (error) {
     return bookingFailed(error);

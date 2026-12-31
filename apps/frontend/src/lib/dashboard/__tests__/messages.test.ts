@@ -10,7 +10,7 @@ const OTHER = "333333333333333333333333";
 const MESSAGE = "444444444444444444444444";
 const ID = "0123456789abcdef0123456789abcdef";
 
-const { me, db, on, mail, audit, queries } = vi.hoisted(() => ({
+const { me, db, on, mail, event, audit, queries } = vi.hoisted(() => ({
   me: { accessRights: [] as string[] },
   db: {
     messages: [] as any[],
@@ -19,6 +19,7 @@ const { me, db, on, mail, audit, queries } = vi.hoisted(() => ({
   },
   on: { features: true },
   mail: vi.fn(),
+  event: vi.fn(),
   audit: vi.fn(),
   queries: vi.fn(),
 }));
@@ -117,6 +118,9 @@ vi.mock(
   "@com.synergy/frontend-backend-dashboard/sendMessageNotification",
   () => ({ default: mail })
 );
+vi.mock("@com.synergy/frontend-backend-dashboard/platform/events", () => ({
+  emitEvent: event,
+}));
 vi.mock("../../../app/[locale]/api/dashboard/_audit", () => ({
   recordAudit: async () => {},
   recordChanges: audit,
@@ -184,7 +188,7 @@ beforeEach(() => {
   db.chatMembers = [
     { userUid: ME, rights: ["read", "write", "write:messages"] },
   ];
-  [mail, audit, queries].forEach((mock) => mock.mockReset());
+  [mail, event, audit, queries].forEach((mock) => mock.mockReset());
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -197,6 +201,18 @@ describe("sending", () => {
     expect((await again.json()).data._id).toBe("m0");
     expect(db.messages).toHaveLength(1);
     expect(mail).toHaveBeenCalledTimes(1);
+    expect(event.mock.calls).toEqual([
+      [
+        "messageCreated",
+        {
+          submitId: SUBMIT,
+          byUserId: ME,
+          messageId: "m0",
+          chatId: CHAT,
+          stepId: null,
+        },
+      ],
+    ]);
   });
 
   it("also when both arrive at the same moment", async () => {

@@ -5,13 +5,14 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { History } from "lucide-react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { companyHeaders } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import {
   auditEntryHref,
   AuditEntryView,
   AuditRefs,
   describeChange,
   describeEntry,
-  ENTITY_LABELS,
+  entityChoices,
   FIELD_LABELS,
   formatAuditDate,
   personName,
@@ -35,6 +36,7 @@ interface AuditPage {
  */
 export const AuditLogList = () => {
   const { isAdmin, isLoading: accessLoading } = useAccess();
+  const { isOn } = useFeatures();
   const [entityType, setEntityType] = useState("");
   const [field, setField] = useState("");
   const [submitId, setSubmitId] = useState<string | null>(null);
@@ -126,7 +128,7 @@ export const AuditLogList = () => {
             className="mt-1 rounded-lg border border-gray-300 p-2 text-sm"
           >
             <option value="">Alle</option>
-            {Object.entries(ENTITY_LABELS).map(([value, label]) => (
+            {entityChoices(isOn).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>

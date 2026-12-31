@@ -12,6 +12,7 @@ import {
   scheduleSubmit,
 } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import { parseTeamId } from "@com.synergy/frontend-backend-dashboard/montageAvailability";
+import { emitPlaced } from "@com.synergy/frontend-backend-dashboard/calendar/bookingEvents";
 import { sendPlacedMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { activeBookings } from "@com.synergy/frontend-backend-dashboard/scheduling/bookingState";
@@ -170,6 +171,7 @@ async function handlePost(
     const result = existing
       ? await rescheduleSubmit(input)
       : await scheduleSubmit(input);
+    await emitPlaced(result, { submitId: params.id, byUserId: ctx.dbUserId });
     return booked(result.bookingId, await sendPlacedMails(result));
   } catch (error) {
     return bookingFailed(error);

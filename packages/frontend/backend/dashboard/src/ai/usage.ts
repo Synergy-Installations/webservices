@@ -2,6 +2,7 @@
  * Counts the calls to Claude per month and function, and keeps to the monthly
  * limit of the settings page (`aiLimit`). Server only. Never stores content.
  */
+import { requireRoom } from "../billing/limits";
 import AiUsage from "../db/models/aiUsage";
 import { featureDefinition, isFeatureKey } from "../platform/features";
 import { featureConfig, isFeatureOn } from "../platform/featureStore";
@@ -49,6 +50,7 @@ export async function callsInMonth(month: string = monthOf()): Promise<number> {
 /** Reads and counts in the database. */
 export const databaseMeter: AiMeter = {
   async mayCall() {
+    if (await requireRoom("assistant")) return false;
     if (!(await isFeatureOn("aiLimit"))) return true;
     const { callsPerMonth } = await featureConfig("aiLimit");
     return (await callsInMonth()) < callsPerMonth;

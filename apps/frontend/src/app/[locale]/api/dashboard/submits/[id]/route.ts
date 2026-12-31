@@ -33,7 +33,7 @@ import {
   asksForCustomerMail,
   mailCustomerAboutStep,
 } from "../../_customerMail";
-import { withCurrentStep } from "../../_currentStep";
+import { emitStepChange, withCurrentStep } from "../../_currentStep";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { isStepOfSubmit } from "@com.synergy/frontend-backend-dashboard/currentStep";
 import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
@@ -183,6 +183,7 @@ async function handlePut(
         }
       );
       if (moved) {
+        await emitStepChange(gate.submitId, moved, currentStepId, gate.ctx);
         customerMail = await mailCustomerAboutStep({
           origin: await linkOrigin(req.nextUrl.origin),
           locale: params.locale,
@@ -194,15 +195,19 @@ async function handlePut(
 
     // Status, current step, members and e-mail address go into the change
     // log.
-    if (
-      Object.keys(update).length &&
-      !(await setWithAudit(Submit, filter, update, gate.ctx, {
+    if (Object.keys(update).length) {
+      const before = await setWithAudit(Submit, filter, update, gate.ctx, {
         entityType: "submit",
         entityId: gate.submitId,
         submitId: gate.submitId,
-      }))
-    ) {
-      return notFound();
+      });
+      if (!before) return notFound();
+      await emitStepChange(
+        gate.submitId,
+        before,
+        update.currentStepId,
+        gate.ctx
+      );
     }
     const submit = await Submit.findOne(filter);
     if (!submit) return notFound();

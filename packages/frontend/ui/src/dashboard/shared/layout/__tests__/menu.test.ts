@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { activeEntry, dashboardMenu, MenuViewer } from "../menu";
+import type { Viewer } from "../../viewer";
+import { activeEntry, dashboardMenu } from "../menu";
 
-const NOBODY: MenuViewer = {
+const NOBODY: Viewer = {
   isAdmin: false,
+  isOperator: true,
   isMontageAdmin: false,
   canViewMontageCalendar: false,
   canSeePrices: false,
@@ -10,8 +12,9 @@ const NOBODY: MenuViewer = {
   canSearchUsers: false,
   canSignUpTeam: false,
 };
-const ADMIN: MenuViewer = {
+const ADMIN: Viewer = {
   isAdmin: true,
+  isOperator: true,
   isMontageAdmin: true,
   canViewMontageCalendar: true,
   canSeePrices: true,
@@ -19,10 +22,10 @@ const ADMIN: MenuViewer = {
   canSearchUsers: true,
   canSignUpTeam: false,
 };
-const OFFICE: MenuViewer = { ...ADMIN, isAdmin: false };
+const OFFICE: Viewer = { ...ADMIN, isAdmin: false };
 const on = () => true;
 const off = () => false;
-const labels = (viewer: MenuViewer, isOn: () => boolean) => {
+const labels = (viewer: Viewer, isOn: () => boolean) => {
   const { main, office } = dashboardMenu(viewer, isOn);
   return [main, office].map((group) => group.map(({ label }) => label));
 };
@@ -38,12 +41,19 @@ describe("dashboardMenu", () => {
         "Prüfliste",
         "Änderungsprotokoll",
         "Einstellungen",
+        "Betreiber",
       ],
     ]);
     expect(labels(ADMIN, off)).toEqual([
       ["Alle Anfragen", "Montagekalender", "Teams & Anträge"],
       ["Änderungsprotokoll", "Einstellungen"],
     ]);
+  });
+
+  it("shows „Betreiber“ only to the administrators of SYNERGIE", () => {
+    const elsewhere = { ...ADMIN, isOperator: false };
+    expect(labels(elsewhere, on)[1]).not.toContain("Betreiber");
+    expect(labels(elsewhere, on)[1]).toContain("Einstellungen");
   });
 
   it("shows the office no pages for administrators", () => {
@@ -85,6 +95,9 @@ describe("activeEntry", () => {
     ["/dashboard/montagekalender/verwaltung", "teams"],
     ["/dashboard/partner/1", "partners"],
     ["/dashboard/einstellungen", "settings"],
+    ["/dashboard/einstellungen/firma", "settings"],
+    ["/dashboard/betreiber/firmen/1", "operator"],
+    ["/dashboard/ich", null],
     ["/dashboard/pv-preise", null],
   ])("%s", (path, key) => {
     expect(activeEntry(path, menu)).toBe(key);

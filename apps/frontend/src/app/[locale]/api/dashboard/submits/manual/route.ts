@@ -25,6 +25,7 @@ import {
 import { json, requireUser } from "../../_auth";
 import { setWithAudit } from "../../_audit";
 import { createSubmit } from "../../_createSubmit";
+import { refuseWithoutRoom } from "../../_limits";
 import { failed, forbidden, readJsonBody } from "../../_submitWrite";
 import {
   checkLimitsFor,
@@ -69,6 +70,8 @@ async function handlePost(req: NextRequest, { params }: Params) {
 
   try {
     await dbConnect();
+    const full = await refuseWithoutRoom("projects");
+    if (full) return full;
     const now = new Date();
     const creator = await User.findById(
       ctx.dbUserId,

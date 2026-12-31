@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
 import { cancelBooking } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import { sendBookingMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import { forbidden, readJsonBody } from "../../../../_submitWrite";
 import { requireMontageViewer } from "../../../_auth";
 import {
@@ -37,7 +38,14 @@ async function handlePost(
       });
       if (!isOwnReservation) return forbidden();
     }
-    const { wasActive } = await cancelBooking(params.id);
+    const { wasActive, submitId } = await cancelBooking(params.id);
+    if (wasActive) {
+      await emitEvent("bookingCancelled", {
+        submitId,
+        byUserId: ctx.dbUserId,
+        bookingId: params.id,
+      });
+    }
     const mails = wasActive
       ? await sendBookingMails(params.id, {
           kind: "cancelled",

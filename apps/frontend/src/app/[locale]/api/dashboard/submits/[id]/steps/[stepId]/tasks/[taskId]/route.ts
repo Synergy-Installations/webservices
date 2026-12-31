@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { parseOrderPhoto } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import {
   parseTaskInput,
   swapTasks,
@@ -45,6 +46,14 @@ async function handlePatch(req: NextRequest, { params }: Params) {
       await Step.updateOne(filter, {
         $set: tickUpdate(body.done, gate.ctx.dbUserId, new Date()),
       });
+      if (body.done && !task.done) {
+        await emitEvent("taskDone", {
+          submitId: gate.submitId,
+          byUserId: gate.ctx.dbUserId,
+          stepId: gate.stepId,
+          taskId: task.id,
+        });
+      }
       return answerWithStep(gate);
     }
 

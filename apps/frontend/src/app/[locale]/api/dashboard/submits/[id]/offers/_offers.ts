@@ -44,6 +44,7 @@ import {
   featureConfig,
   isFeatureOn,
 } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import {
   personAuthor,
@@ -243,6 +244,7 @@ export async function sendOffer(
     );
     const sent = await noteSent(key, personAuthor(ctx), to);
     await recordRelease(ctx, sent, current.release);
+    await emitOfferEvent("offerSent", ctx, sent);
     return { offer: sent, problem: null };
   } catch (error) {
     console.error("OFFER_NOT_SENT", error);
@@ -259,6 +261,13 @@ export async function sendOffer(
     };
   }
 }
+
+export const emitOfferEvent = (
+  name: "offerSent" | "offerAccepted" | "offerDeclined",
+  { dbUserId }: Pick<AccessContext, "dbUserId">,
+  { submitId, _id }: Pick<Offer, "submitId" | "_id">
+): Promise<void> =>
+  emitEvent(name, { submitId, byUserId: dbUserId, offerId: _id });
 
 /** Tells the office that a customer answered; never fails the request. */
 export async function sendAnswerMail(

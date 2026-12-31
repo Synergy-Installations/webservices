@@ -7,6 +7,7 @@ import Message from "@com.synergy/frontend-backend-dashboard/message";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import sendMessageNotification from "@com.synergy/frontend-backend-dashboard/sendMessageNotification";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import type {
   ContentAccessShape,
   SubmitAccessShape,
@@ -144,6 +145,13 @@ export async function postMessage(
     });
     // Sent again after a lost answer: stored and mailed already.
     if (!isNew) return json({ success: true, data: message });
+    await emitEvent("messageCreated", {
+      submitId,
+      byUserId: gate.ctx.dbUserId,
+      messageId: String(message._id),
+      chatId: isStep(place) ? null : place.chatId,
+      stepId: isStep(place) ? place.stepId : null,
+    });
 
     // The participants get a mail, not the sender.
     try {

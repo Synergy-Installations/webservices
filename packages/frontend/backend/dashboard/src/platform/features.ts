@@ -8,18 +8,24 @@
  */
 import { isObject, readNumber } from "./inputs";
 import { AccessContext, hasAnyRight, STAFF_RIGHTS } from "../auth/access";
+import { BILLING_FEATURES } from "./features/billing";
+import { BUILDER_FEATURES } from "./features/builder";
 import { CALENDAR_FEATURES } from "./features/calendar";
 import { CLOSING_FEATURES } from "./features/closing";
+import { COMPANY_FEATURES } from "./features/companies";
+import { DAILY_FEATURES } from "./features/daily";
 import {
   FeatureAudience,
   FeatureConfigOf,
   FeatureDefinition,
   FeatureField,
 } from "./features/definition";
+import { FORM_FEATURES } from "./features/forms";
 import { GENERAL_FEATURES } from "./features/general";
 import { MESSAGE_FEATURES } from "./features/messages";
 import { OFFER_FEATURES } from "./features/offers";
 import { ORDER_FEATURES } from "./features/orders";
+import { PORTAL_FEATURES } from "./features/portal";
 import { WEBSITE_FEATURES } from "./features/website";
 import { isOperatorId } from "./tenant";
 
@@ -30,7 +36,13 @@ const FEATURES = {
   ...CALENDAR_FEATURES,
   ...MESSAGE_FEATURES,
   ...CLOSING_FEATURES,
+  ...DAILY_FEATURES,
   ...WEBSITE_FEATURES,
+  ...FORM_FEATURES,
+  ...PORTAL_FEATURES,
+  ...BUILDER_FEATURES,
+  ...COMPANY_FEATURES,
+  ...BILLING_FEATURES,
 };
 
 export type FeatureKey = keyof typeof FEATURES;
@@ -49,7 +61,17 @@ export const FEATURE_GROUPS = [
   },
   { key: "messages", name: "Nachrichten", features: keysOf(MESSAGE_FEATURES) },
   { key: "closing", name: "Abschluss", features: keysOf(CLOSING_FEATURES) },
+  { key: "daily", name: "Alltag", features: keysOf(DAILY_FEATURES) },
   { key: "website", name: "Website", features: keysOf(WEBSITE_FEATURES) },
+  { key: "forms", name: "Fragebögen", features: keysOf(FORM_FEATURES) },
+  {
+    key: "portal",
+    name: "Kunden und Subfirmen",
+    features: keysOf(PORTAL_FEATURES),
+  },
+  { key: "builder", name: "Anpassen", features: keysOf(BUILDER_FEATURES) },
+  { key: "companies", name: "Firmen", features: keysOf(COMPANY_FEATURES) },
+  { key: "billing", name: "Abos", features: keysOf(BILLING_FEATURES) },
   { key: "general", name: "Allgemein", features: keysOf(GENERAL_FEATURES) },
 ] as const satisfies readonly {
   key: string;
@@ -71,7 +93,7 @@ export const isFeatureKey = (key: string): key is FeatureKey =>
 export const featureDefinition = (key: FeatureKey): FeatureDefinition =>
   FEATURES[key];
 
-/** Does this company have the function at all? See `operatorOnly`. */
+/** May this company switch the function itself? See `operatorOnly`. */
 export const isFeatureOf = (key: FeatureKey, companyId: string): boolean =>
   !featureDefinition(key).operatorOnly || isOperatorId(companyId);
 
@@ -138,12 +160,33 @@ export function resolveFeatures(stored: unknown): FeatureStates {
       config: readConfig(definition, own.config),
     };
   }
+  return activate(states);
+}
+
+/** Works out `active` from the switches. */
+function activate(states: FeatureStates): FeatureStates {
   for (const key of FEATURE_KEYS) {
     states[key].active = [key, ...requirementsOf(key)].every(
       (needed) => states[needed].on
     );
   }
   return states;
+}
+
+/**
+ * The functions of a company: its own switches, and for what is about the
+ * platform (`operatorOnly`) those of the operator.
+ */
+export function withPlatformFeatures(
+  own: FeatureStates,
+  platform: FeatureStates
+): FeatureStates {
+  const states = {} as FeatureStates;
+  for (const key of FEATURE_KEYS) {
+    const from = featureDefinition(key).operatorOnly ? platform : own;
+    states[key] = { ...from[key] };
+  }
+  return activate(states);
 }
 
 /** What a function needs, directly and through others. */
@@ -169,7 +212,7 @@ export type KnownFeatures = Partial<
 export function featuresFor(
   ctx: Pick<
     AccessContext,
-    "accessRights" | "isAdmin" | "isMontageAdmin" | "montageTeamId" | "company"
+    "accessRights" | "isAdmin" | "isMontageAdmin" | "montageTeamId"
   >,
   states: FeatureStates
 ): KnownFeatures {
@@ -187,7 +230,7 @@ export function featuresFor(
   ];
   const known: KnownFeatures = {};
   for (const key of FEATURE_KEYS) {
-    if (!states[key].active || !isFeatureOf(key, ctx.company.id)) continue;
+    if (!states[key].active) continue;
     if (!audiences.includes(featureDefinition(key).knownTo)) continue;
     known[key] = states[key].config;
   }

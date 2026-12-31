@@ -8,6 +8,7 @@ import {
   CurrentStepView,
   StepLike,
 } from "@com.synergy/frontend-backend-dashboard/currentStep";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import { setWithAudit } from "./_audit";
 
 /**
@@ -43,6 +44,28 @@ export async function withCurrentStep<
 >(submit: T): Promise<T & { currentStep: CurrentStepView | null }> {
   const [result] = await withCurrentSteps([submit]);
   return result;
+}
+
+/**
+ * Says that another step counts now, if it does. `before`: the answer of
+ * `setWithAudit`, `stepId`: what was asked for, if anything.
+ */
+export async function emitStepChange(
+  submitId: string,
+  before: Record<string, unknown> | null,
+  stepId: unknown,
+  { dbUserId }: Pick<AccessContext, "dbUserId">
+): Promise<void> {
+  const previousStepId = before?.currentStepId
+    ? String(before.currentStepId)
+    : null;
+  if (!before || !stepId || String(stepId) === previousStepId) return;
+  await emitEvent("stepChanged", {
+    submitId,
+    byUserId: dbUserId,
+    stepId: String(stepId),
+    previousStepId,
+  });
 }
 
 /**

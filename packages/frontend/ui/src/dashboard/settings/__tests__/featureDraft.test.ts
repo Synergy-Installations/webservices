@@ -38,20 +38,32 @@ describe("draftOf", () => {
 });
 
 describe("featureNotes", () => {
-  const draft = draftOf(offers, resolveFeatures(null));
+  const states = resolveFeatures(null);
+  const draft = draftOf(offers, states);
 
   it("says what customers notice, until it is on", () => {
-    expect(featureNotes("offerAcceptOnline", false, draft).effects).toContain(
+    expect(featureNotes("offerAcceptOnline", states, draft).effects).toContain(
       "Das sehen auch Kunden."
     );
-    expect(featureNotes("offerAcceptOnline", true, draft).effects).toEqual([]);
+    const on = resolveFeatures({ offerAcceptOnline: { on: true } });
+    expect(featureNotes("offerAcceptOnline", on, draft).effects).toEqual([]);
   });
 
   it("names what has to be on as well", () => {
-    expect(featureNotes("offerAiDraft", false, draft).needs).toBe("Angebote");
+    expect(featureNotes("offerAiDraft", states, draft).needs).toBe("Angebote");
     const withOffers = { ...draft, offers: { on: true, config: {} } };
-    expect(featureNotes("offerAiDraft", false, withOffers).needs).toBeNull();
-    expect(featureNotes("offers", false, draft).needs).toBeNull();
+    expect(featureNotes("offerAiDraft", states, withOffers).needs).toBeNull();
+    expect(featureNotes("offers", states, draft).needs).toBeNull();
+  });
+
+  it("also looks into other groups", () => {
+    const billing = FEATURE_GROUPS.find((group) => group.key === "billing")!;
+    const needs = (stored: unknown) => {
+      const now = resolveFeatures(stored);
+      return featureNotes("subscriptions", now, draftOf(billing, now)).needs;
+    };
+    expect(needs(null)).toBe("Eigene Bereiche für Firmen");
+    expect(needs({ companies: { on: true } })).toBeNull();
   });
 });
 

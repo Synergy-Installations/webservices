@@ -108,6 +108,45 @@ export const api = createApi({
     "Evaluation",
     "WeeklyCheck",
     "FailureReports",
+    // companies
+    "Companies",
+    "CompanyLook",
+    "CompanyPeople",
+    "CompanyAddresses",
+    "SupportAccess",
+    // builder
+    "FeatureStandards",
+    "MenuSettings",
+    "HomeTiles",
+    "CustomFields",
+    "Roles",
+    "MailTexts",
+    "Automations",
+    "SettingsHistory",
+    // billing
+    "Plans",
+    "Subscriptions",
+    "Revenue",
+    // forms
+    "Questionnaires",
+    "PvConfigurators",
+    // portal
+    "SingleSignOn",
+    "Assignments",
+    "Availability",
+    "Qualifications",
+    "Settlements",
+    "PersonalSettings",
+    // daily
+    "Contacts",
+    "Today",
+    "Search",
+    "Notifications",
+    "Signatures",
+    "Payments",
+    // for the end
+    "DataExports",
+    "HelpRequests",
   ],
   /**
    * This api has endpoints injected in adjacent files,

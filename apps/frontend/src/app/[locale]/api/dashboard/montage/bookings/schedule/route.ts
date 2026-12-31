@@ -3,6 +3,7 @@ import {
   reserveSubmit,
   scheduleSubmit,
 } from "@com.synergy/frontend-backend-dashboard/montageBooking";
+import { emitPlaced } from "@com.synergy/frontend-backend-dashboard/calendar/bookingEvents";
 import { sendPlacedMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
 import { readJsonBody } from "../../../_submitWrite";
 import { requireMontageViewer } from "../../_auth";
@@ -24,6 +25,10 @@ async function handlePost(req: NextRequest) {
     const result = reservedUntil
       ? await reserveSubmit({ ...wish, reservedUntil })
       : await scheduleSubmit(wish);
+    await emitPlaced(result, {
+      submitId: plan.submitId,
+      byUserId: gate.ctx.dbUserId,
+    });
     return booked(result.bookingId, await sendPlacedMails(result));
   } catch (error) {
     return bookingFailed(error);

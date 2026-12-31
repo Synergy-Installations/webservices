@@ -3,6 +3,8 @@
  * entries of GET /api/dashboard/admin/auditLog into German labels.
  */
 import { ACCESS_RIGHT_LABELS } from "@com.synergy/frontend-backend-dashboard/access";
+import type { AuditEntityType } from "@com.synergy/frontend-backend-dashboard/audit";
+import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 
 export interface AuditChangeView {
   field: string;
@@ -42,7 +44,7 @@ export interface AuditRefs {
   steps?: Record<string, { title: string | null; deleted?: boolean }>;
 }
 
-export const ENTITY_LABELS: Record<string, string> = {
+const LABELS: Record<AuditEntityType, string> = {
   submit: "Anfrage",
   step: "Schritt",
   chat: "Chat",
@@ -56,7 +58,56 @@ export const ENTITY_LABELS: Record<string, string> = {
   invoice: "Rechnung",
   equipment: "Gerät",
   company: "Firma",
+  companyAddress: "Adresse der Firma",
+  supportAccess: "Zugang für Hilfe",
+  menu: "Menü und Startseite",
+  customField: "Eigenes Feld",
+  role: "Rolle",
+  mailText: "Eigener Text",
+  automation: "Regel",
+  plan: "Paket",
+  subscription: "Abo",
+  questionnaire: "Fragebogen",
+  pvConfigurator: "PV-Konfigurator",
+  assignment: "Auftrag an Subfirma",
+  settlement: "Abrechnung mit Subfirma",
+  contact: "Kontakt",
+  signature: "Unterschrift",
+  payment: "Zahlung",
+  dataExport: "Mitgenommene Daten",
 };
+export const ENTITY_LABELS: Record<string, string> = LABELS;
+
+/** Kinds that only exist with a function. */
+const ENTITY_FEATURES: Partial<Record<AuditEntityType, FeatureKey>> = {
+  company: "companies",
+  companyAddress: "companyAddresses",
+  supportAccess: "supportAccess",
+  menu: "menuEditor",
+  customField: "ownFields",
+  role: "ownRoles",
+  mailText: "mailTexts",
+  automation: "automations",
+  plan: "subscriptions",
+  subscription: "subscriptions",
+  questionnaire: "questionnaires",
+  pvConfigurator: "ownPvConfigurators",
+  assignment: "guestCompanies",
+  settlement: "settlements",
+  contact: "contacts",
+  signature: "signatures",
+  payment: "paymentTracking",
+  dataExport: "companies",
+};
+
+/** What the filter offers: nothing of functions that are switched off. */
+export const entityChoices = (
+  isOn: (feature: FeatureKey) => boolean
+): [value: string, label: string][] =>
+  Object.entries(LABELS).filter(([type]) => {
+    const feature = ENTITY_FEATURES[type as AuditEntityType];
+    return !feature || isOn(feature);
+  });
 
 export const FIELD_LABELS: Record<string, string> = {
   status: "Status",

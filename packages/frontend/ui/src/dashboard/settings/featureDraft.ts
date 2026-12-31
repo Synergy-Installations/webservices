@@ -64,21 +64,23 @@ const EFFECTS: Record<FeatureEffect, string> = {
 
 /**
  * What to know before switching it on; empty once it is on. `needs` names
- * the function that has to be on as well, as long as it is not.
+ * the function that has to be on as well, as long as it is not: in the same
+ * group as it is being changed, in another one as it is stored.
  */
 export function featureNotes(
   key: FeatureKey,
-  storedOn: boolean,
+  states: FeatureStates,
   draft: FeatureDraft
 ): { effects: string[]; needs: string | null } {
   const definition = featureDefinition(key);
   const required = definition.requires;
+  const isOn = (needed: FeatureKey) => (draft[needed] ?? states[needed]).on;
   return {
-    effects: storedOn
+    effects: states[key].on
       ? []
       : (definition.effects ?? []).map((effect) => EFFECTS[effect]),
     needs:
-      required && isFeatureKey(required) && !draft[required]?.on
+      required && isFeatureKey(required) && !isOn(required)
         ? featureDefinition(required).name
         : null,
   };

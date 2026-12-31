@@ -9,6 +9,7 @@ import { requireFeature } from "../../../../../_features";
 import { forbidden, readJsonBody } from "../../../../../_submitWrite";
 import { refuse } from "../../../../../partners/_prices";
 import {
+  emitOfferEvent,
   offerFailed,
   openOffers,
   recordOffer,
@@ -49,6 +50,11 @@ async function handlePost(
       "Antwort des Kunden",
       null,
       `${accepted ? "Zusage" : "Absage"} von ${name}${online ? " (im Dashboard)" : " (vom Büro eingetragen)"}`
+    );
+    await emitOfferEvent(
+      accepted ? "offerAccepted" : "offerDeclined",
+      gate.ctx,
+      offer
     );
     // OFFER ACCEPTED, online or entered by the office: a reserved Montage-
     // termin becomes fixed. The answer is stored by now, so a failure here

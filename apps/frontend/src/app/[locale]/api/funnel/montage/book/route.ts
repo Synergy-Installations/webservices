@@ -3,6 +3,7 @@ import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { isValidObjectId } from "mongoose";
 import { scheduleSubmit } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { emitPlaced } from "@com.synergy/frontend-backend-dashboard/calendar/bookingEvents";
 import { sendPlacedMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { limitReached } from "../../../../../../lib/publicForms/responses";
@@ -71,6 +72,7 @@ async function handlePost(
       bookedBy: "customer",
       enforceBookingWindow: true,
     });
+    await emitPlaced(result, { submitId, byUserId: null });
     await sendPlacedMails(result, {
       // Typed by a visitor whose e-mail address nobody has checked yet.
       hideAddressFromCustomer: true,

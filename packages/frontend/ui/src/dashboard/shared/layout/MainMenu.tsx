@@ -1,7 +1,6 @@
 "use client";
 
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
-import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetApplicationsQuery } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import {
@@ -9,22 +8,17 @@ import {
   usePathname,
 } from "@com.synergy/frontend-shared-internationalization/routing";
 import { ChevronDown, FolderCog } from "lucide-react";
+import { useViewer } from "../viewer";
 import { activeEntry, dashboardMenu, MenuEntry } from "./menu";
 
 function useMainMenu() {
-  const access = useAccess();
+  const { viewer } = useViewer();
   const { isOn } = useFeatures();
   const { data: pending } = useGetApplicationsQuery(
     { status: "pending" },
-    { skip: !access.isMontageAdmin }
+    { skip: !viewer.isMontageAdmin }
   );
-  const menu = dashboardMenu(
-    {
-      ...access,
-      canSignUpTeam: !!access.me && !access.canViewMontageCalendar,
-    },
-    isOn
-  );
+  const menu = dashboardMenu(viewer, isOn);
   return {
     menu,
     active: activeEntry(usePathname(), menu),

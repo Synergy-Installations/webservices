@@ -3,7 +3,11 @@ import mongoose, { isValidObjectId } from "mongoose";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import User from "@com.synergy/frontend-backend-dashboard/user";
-import { joinTeam } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
+import { requireRoom } from "@com.synergy/frontend-backend-dashboard/billing/limits";
+import {
+  joinTeam,
+  membersById,
+} from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import { requireMontageAdmin, json } from "../../../_auth";
 import { companyRoute } from "../../../../_company";
 
@@ -87,6 +91,10 @@ async function handlePost(
       const applicant = String(application.dbUserId);
       if (!(await User.exists({ _id: applicant }))) {
         throw new HttpError(404, "USER_NOT_FOUND");
+      }
+      if (!(await membersById([applicant])).has(applicant)) {
+        const full = await requireRoom("users");
+        if (full) throw new HttpError(409, full.message);
       }
       // Never mark the application approved unless the applicant really
       // joined.

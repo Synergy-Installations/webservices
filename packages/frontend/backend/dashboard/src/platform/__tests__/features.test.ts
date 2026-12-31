@@ -10,6 +10,7 @@ import {
   isFeatureKey,
   parseFeatureGroup,
   resolveFeatures,
+  withPlatformFeatures,
 } from "../features";
 
 /** Other parts of the platform rely on these names. */
@@ -24,7 +25,13 @@ const AGREED_KEYS = [
   ...["weeklyCheck", "failureReport", "pvConfigurator", "adviser"],
   ...["adviserHeatPump", "adviserStorage", "adviserRenovation"],
   ...["adviserTariff", "fundingInfo", "releaseSecondPerson", "aiLimit"],
-  "companies",
+  ...["companies", "companyAddresses", "supportAccess"],
+  ...["menuEditor", "ownFields", "ownRoles", "mailTexts", "automations"],
+  ...["subscriptions"],
+  ...["questionnaires", "questionnaireEmbed", "ownPvConfigurators"],
+  ...["companySignUp", "singleSignOn", "guestCompanies", "settlements"],
+  ...["contacts", "todayPage", "globalSearch", "allTasks"],
+  ...["notificationCenter", "signatures", "invoiceMails", "paymentTracking"],
 ];
 
 /** What the website and the dashboard could do before there were switches. */
@@ -120,6 +127,34 @@ describe("resolveFeatures", () => {
       offerAiDraft: { on: true },
     });
     expect(both.offerAiDraft.active).toBe(true);
+  });
+});
+
+describe("withPlatformFeatures", () => {
+  const platform = resolveFeatures({
+    companies: { on: true },
+    subscriptions: { on: true },
+    dealers: { on: true },
+  });
+
+  it("the operator decides about the platform, the company about the rest", () => {
+    const own = resolveFeatures({ offers: { on: true } });
+    const states = withPlatformFeatures(own, platform);
+    expect(states.subscriptions.active).toBe(true);
+    expect(states.offers.active).toBe(true);
+    expect(states.dealers.active).toBe(false);
+    // Nothing of it stays in the company's own switches.
+    expect(own.subscriptions.active).toBe(false);
+  });
+
+  it("a company cannot switch the platform on for itself", () => {
+    const own = resolveFeatures({
+      companies: { on: true },
+      companySignUp: { on: true },
+    });
+    const states = withPlatformFeatures(own, resolveFeatures(null));
+    expect(states.companies.active).toBe(false);
+    expect(states.companySignUp.active).toBe(false);
   });
 });
 

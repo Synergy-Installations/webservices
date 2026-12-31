@@ -35,6 +35,7 @@ import {
 import { refuse } from "../../../../../partners/_prices";
 import {
   calculateNow,
+  emitOfferEvent,
   offerFailed,
   openOffice,
   recordOffer,
@@ -117,6 +118,7 @@ const ACTIONS: Record<
       const before = await findOffer(key);
       const offer = await noteSent(key, personAuthor(gate.ctx), null);
       await recordRelease(gate.ctx, offer, before.release);
+      await emitOfferEvent("offerSent", gate.ctx, offer);
       return { offer };
     },
   },

@@ -155,6 +155,8 @@ describe("routes", () => {
         ["[locale]/llms.txt", '"fixedText"'],
         ["webflow", '"fixedText"'],
         ["dashboard/users/webhooks", '"webhook"'],
+        ["dashboard/billing/webhook", '"webhook"'],
+        ["dashboard/billing/daily", '"schedule"'],
         ["montage/ics/[token]", '"calendarFeed"'],
         // The middleware asks what opens under an address.
         ["company-address", '"address"'],
@@ -164,12 +166,24 @@ describe("routes", () => {
   });
 
   it("only these still work in a company that is read-only or closed", () => {
-    expect(routesWith(({ args }) => args.includes("inReadOnly"))).toEqual([
-      // Asking for help.
-      "POST dashboard/settings/support",
-      // Not a change of the company: what somebody has read.
-      "POST dashboard/submits/[id]/messages/read",
-    ]);
+    expect(routesWith(({ args }) => args.includes("inReadOnly"))).toEqual(
+      [
+        // Asking for help.
+        "POST dashboard/settings/support",
+        // Not a change of the company: what somebody has read.
+        "POST dashboard/submits/[id]/messages/read",
+        // Somebody has to be able to pay.
+        "DELETE dashboard/subscription/cancel",
+        "DELETE dashboard/subscription/change",
+        "POST dashboard/subscription/cancel",
+        "POST dashboard/subscription/change",
+        "POST dashboard/subscription/order",
+        "POST dashboard/subscription/portal",
+        "POST dashboard/subscription/quote",
+        "POST dashboard/subscription/simulation",
+        "PUT dashboard/subscription/invoice-data",
+      ].sort()
+    );
     expect(routesWith(({ args }) => args.includes("always"))).toEqual([
       // Not letting SYNERGIE in any longer.
       "DELETE dashboard/settings/support",

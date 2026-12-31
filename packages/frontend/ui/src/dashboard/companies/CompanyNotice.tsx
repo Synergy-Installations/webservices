@@ -6,6 +6,7 @@ import {
   COMPANY_REFUSALS,
   isCompanyRefusal,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
+import { useIsApp } from "../billing/inApp";
 import { buttonClasses } from "../shared/page/classes";
 
 /** Is the tab in a company the person no longer belongs to? */
@@ -40,8 +41,12 @@ export const LostCompany = () => (
 
 /** Says on every page that the company is read-only or closed. */
 export const CompanyStateNotice = () => {
-  const state = useGetMeQuery().data?.data.company?.state;
+  const me = useGetMeQuery().data?.data;
+  const isApp = useIsApp();
+  const state = me?.company?.state;
   if (!state || state === "active") return null;
+  // The apps may not lead to anything one can buy.
+  const mayPay = me.isAdmin && !!me.features?.subscriptions && !isApp;
   return (
     <p
       role="status"
@@ -52,6 +57,17 @@ export const CompanyStateNotice = () => {
           state === "closed" ? "COMPANY_CLOSED" : "COMPANY_READ_ONLY"
         ]
       }
+      {mayPay && (
+        <>
+          {" "}
+          <a
+            href="/dashboard/einstellungen/abo"
+            className="font-semibold underline"
+          >
+            Zum Abo
+          </a>
+        </>
+      )}
     </p>
   );
 };

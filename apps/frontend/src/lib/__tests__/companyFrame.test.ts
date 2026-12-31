@@ -44,14 +44,30 @@ const ACROSS = [
   [`${SRC}/companies/supportStore.ts`, "supportAccess"],
   // Counts for the list of the operator, never contents.
   [`${SRC}/companies/forOperator.ts`, "companyNumbers"],
+  // The operator: who pays what (twice), and whether a plan is in use.
+  [`${SRC}/billing/operatorBilling.ts`, "subscriptions"],
+  [`${SRC}/billing/operatorBilling.ts`, "subscriptions"],
+  [`${SRC}/billing/operatorBilling.ts`, "subscriptions"],
+  // The daily run: which company waited longest.
+  [`${SRC}/billing/billingRuns.ts`, "subscriptions"],
 ];
 
 /** Decides for which company something runs. */
 const ENTERS = [
   "apps/frontend/src/lib/company.ts",
+  // Subscriptions: the operator changes one company, the daily run and the
+  // messages of the payment service each go to theirs. Mails to a company
+  // come from the operator, whose settings also count for all.
+  `${API}/_billing.ts`,
   `${API}/_company.ts`,
   `${API}/_ownProjects.ts`,
   `${SRC}/companies/forOperator.ts`,
+  `${SRC}/billing/billingRuns.ts`,
+  `${SRC}/billing/limits.ts`,
+  `${SRC}/billing/operatorBilling.ts`,
+  `${SRC}/billing/subscriptionMail.ts`,
+  `${SRC}/billing/subscriptionStore.ts`,
+  `${SRC}/billing/subscriptionSync.ts`,
   `${SRC}/platform/companies.ts`,
   `${SRC}/platform/companyContext.ts`,
   `${SRC}/platform/eachCompany.ts`,

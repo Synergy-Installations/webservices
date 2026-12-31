@@ -61,7 +61,7 @@ export const regeln: Section = {
 
 ## Grenzen
 
-`B/billing/limits.ts`: `companyLimits()` sagt, was eine Firma darf, `requireRoom(room, amount)`, ob noch Platz ist. Beides antwortet heute „unbegrenzt“. In Routen, nach den Rechten und vor dem Speichern:
+`B/billing/limits.ts`: `companyLimits()` sagt, was eine Firma nach ihrem Paket darf, `requireRoom(room, amount)`, ob noch Platz ist. Unbegrenzt ist alles für den Betreiber, für Firmen ohne Paket und solange „Abos“ ausgeschaltet ist. In Routen, nach den Rechten und vor dem Speichern:
 
 ```ts
 const full = await refuseWithoutRoom("projects");
@@ -74,6 +74,8 @@ if (full) return full;
 | `projects`       | „Neue Anfrage“ von Hand                                                                                 |
 | `storage`        | beim Hochladen im Dashboard, `amount` in Bytes                                                          |
 | `assistant`      | vor jedem Aufruf von Claude über `askClaude`                                                            |
-| `questionnaires` | noch nirgends                                                                                           |
+| `questionnaires` | noch nirgends; wer eigene Fragebögen baut, zählt sie in `COUNTERS` (`B/billing/usage.ts`)               |
 
-Wer nur zu einem Projekt eingeladen wird, ist Gast und zählt nicht. Was Kunden von außen schicken (Fragebögen der Website samt Dateien), wird nie abgelehnt, sonst ginge es der Firma verloren.
+Wer nur zu einem Projekt eingeladen wird, ist Gast und zählt nicht. Was Kunden von außen schicken (Fragebögen der Website samt Dateien), wird nie abgelehnt, sonst ginge es der Firma verloren. `companyLimits()` sagt auch, ob eine eigene Domain (`ownDomain`) und Single Sign-on (`singleSignOn`) dabei sind und welche Funktionen das Paket erlaubt (`features`, `null` heißt alle).
+
+Alles Weitere zu Paketen, Zahlungen und Stripe steht in `docs/abos.md`. Eine Seite mit Preisen fragt `useIsApp()` (`U/billing/inApp.ts`): In den Apps steht nichts vom Kaufen.

@@ -1,24 +1,23 @@
 /**
  * What a company may use, by its subscription. Server only.
  *
- * Nobody has a limit yet. The routes already ask before they add something,
- * so subscriptions only have to answer here.
+ * The operator, everybody as long as „Abos“ is switched off, and companies
+ * without a plan have no limits.
  */
+import Subscription, {
+  type SubscriptionInterface,
+} from "../db/models/subscription";
+import { currentCompanyId, runAsCompany } from "../platform/companyContext";
 import type { FeatureKey } from "../platform/features";
+import { isFeatureKey } from "../platform/features";
+import { isFeatureOn } from "../platform/featureStore";
+import { PerCompany } from "../platform/perCompany";
+import { isOperatorId, OPERATOR_ID } from "../platform/tenant";
+import type { PlanLimits } from "./plans";
+import { connect, knownPlan } from "./planStore";
+import { GIGABYTE, type Room, ROOMS, roomText } from "./rooms";
 
-/** What can be used up, with the name people know it by. */
-export const ROOMS = {
-  /** Who belongs to the company; guests in projects do not count. */
-  users: "Personen",
-  /** Projects that are not closed. */
-  projects: "Laufende Projekte",
-  /** Bytes. */
-  storage: "Speicher",
-  questionnaires: "Fragebögen",
-  /** Dollars this month. */
-  assistant: "Assistent",
-} as const;
-export type Room = keyof typeof ROOMS;
+export { type Room, ROOMS } from "./rooms";
 
 /** The highest number of each; null = no limit. */
 export interface CompanyLimits extends Record<Room, number | null> {
@@ -28,7 +27,7 @@ export interface CompanyLimits extends Record<Room, number | null> {
   features: readonly FeatureKey[] | null;
 }
 
-const UNLIMITED: CompanyLimits = {
+export const UNLIMITED: CompanyLimits = {
   users: null,
   projects: null,
   storage: null,
@@ -39,9 +38,57 @@ const UNLIMITED: CompanyLimits = {
   features: null,
 };
 
+/** A plan with its additional persons, storage in bytes. */
+export const limitsOfPlan = (
+  plan: { limits: PlanLimits; features: string[] | null },
+  persons: number
+): CompanyLimits => ({
+  ...plan.limits,
+  users: plan.limits.users === null ? null : plan.limits.users + persons,
+  storage: plan.limits.storage === null ? null : plan.limits.storage * GIGABYTE,
+  features: plan.features ? plan.features.filter(isFeatureKey) : null,
+});
+
+/**
+ * „Abos“ as the operator switched it. Asked in the frame of the operator,
+ * who has no limits: so the switches may ask for the limits in turn.
+ */
+export const areSubscriptionsOn = (): Promise<boolean> =>
+  runAsCompany(OPERATOR_ID, () => isFeatureOn("subscriptions"));
+
+/** How long another server may still answer with the old plan. */
+const CACHE_TTL_MS = 30_000;
+const memory = new PerCompany<{ value: CompanyLimits; at: number }>();
+/** Of this company, after its plan changed. */
+export const clearLimits = (): void => memory.clear();
+
 /** The limits of the company of the frame. */
 export async function companyLimits(): Promise<CompanyLimits> {
-  return UNLIMITED;
+  // First, and without the database.
+  if (isOperatorId(currentCompanyId())) return UNLIMITED;
+  if (!(await areSubscriptionsOn())) return UNLIMITED;
+  const known = memory.get();
+  if (known && Date.now() - known.at < CACHE_TTL_MS) return known.value;
+  try {
+    await connect();
+    const subscription = await Subscription.findOne(
+      {},
+      "planId persons state"
+    ).lean<Pick<SubscriptionInterface, "planId" | "persons" | "state">>();
+    const plan =
+      subscription && subscription.state !== "none"
+        ? await knownPlan(subscription.planId)
+        : null;
+    const value = plan
+      ? limitsOfPlan(plan, subscription?.persons ?? 0)
+      : UNLIMITED;
+    memory.set({ value, at: Date.now() });
+    return value;
+  } catch (error) {
+    // Nobody is stopped in the middle of their work because of this.
+    console.error("LIMITS_NOT_READ", error);
+    return known?.value ?? UNLIMITED;
+  }
 }
 
 export interface NoRoom {
@@ -50,20 +97,34 @@ export interface NoRoom {
   message: string;
 }
 
+/** „Personen: höchstens 3“ */
+const allowed = (room: Room, most: number): string =>
+  `${ROOMS[room]}: höchstens ${roomText(room, most)}`;
+
 /**
  * Is there room for `amount` more (bytes for "storage")? Null if so. Ask
  * before anything is saved, never in the middle. What a customer sends from
  * outside is never refused: the company would lose it.
+ *
+ * "assistant" asks whether anything is left; nobody knows before how much a
+ * question will cost.
  */
 export async function requireRoom(
   room: Room,
   amount = 1
 ): Promise<NoRoom | null> {
   const most = (await companyLimits())[room];
-  // What is used already is counted together with the first limits.
-  if (most === null || amount <= most) return null;
+  if (most === null) return null;
+  // Imported here: it reads from everywhere, and most have no limits.
+  const { noteUpload, usedOf } = await import("./usage");
+  const used = await usedOf(room);
+  const hasRoom = room === "assistant" ? used < most : used + amount <= most;
+  if (hasRoom) {
+    if (room === "storage") noteUpload(amount);
+    return null;
+  }
   return {
     room,
-    message: `Die Grenze für „${ROOMS[room]}“ ist erreicht. Ändern kann das ein Administrator unter „Einstellungen“ → „Abo“.`,
+    message: `Damit wäre die Grenze Ihres Pakets überschritten (${allowed(room, most)}). Ändern kann das ein Administrator unter „Einstellungen“ → „Abo“.`,
   };
 }

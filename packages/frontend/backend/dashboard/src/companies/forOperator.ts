@@ -27,7 +27,7 @@ import { linkOrigin } from "../platform/companyIdentity";
 import type { CompanyState } from "../platform/companyRules";
 import { isOperatorId, OPERATOR_ID } from "../platform/tenant";
 import { removeDomain } from "./domainStore";
-import { planNames } from "./planNames";
+import { planNames } from "../billing/operatorBilling";
 import { runningSupport } from "./supportStore";
 import type { SupportGrant } from "./supportRules";
 

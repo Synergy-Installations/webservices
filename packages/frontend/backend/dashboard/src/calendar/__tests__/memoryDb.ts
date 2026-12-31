@@ -40,11 +40,17 @@ const copy = (value: any): any =>
         ? new Date(value)
         : Array.isArray(value)
           ? value.map(copy)
-          : value && typeof value === "object"
-            ? Object.fromEntries(
-                Object.entries(value).map(([key, entry]) => [key, copy(entry)])
-              )
-            : value;
+          : typeof value?.toBSON === "function"
+            ? // A part of a document, as the driver would store it.
+              copy(value.toBSON())
+            : value && typeof value === "object"
+              ? Object.fromEntries(
+                  Object.entries(value).map(([key, entry]) => [
+                    key,
+                    copy(entry),
+                  ])
+                )
+              : value;
 
 function valuesAt(doc: Doc, path: string): any[] {
   return path.split(".").reduce<any[]>(

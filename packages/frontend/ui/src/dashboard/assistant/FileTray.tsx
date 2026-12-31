@@ -79,7 +79,7 @@ export const FileTray = ({
               {STATES[file.state] && (
                 <p className="text-gray-600">{t(STATES[file.state])}</p>
               )}
-              {file.reason && <p className="text-red-800">{file.reason}</p>}
+              {file.reason && <p className="text-red-800">{t(file.reason)}</p>}
             </div>
             {file.state === "failed" && (
               <button

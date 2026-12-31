@@ -47,7 +47,7 @@ export const ProposalCard = ({
   isBlocked = false,
   ...look
 }: ProposalCardProps) => {
-  const { texts, classes } = lookOf(look);
+  const { texts, classes, t } = lookOf(look);
   const headingId = useId();
   const { title, lines, state, reason, meaning, verb } = proposal;
   const isOpen = isUndecided(proposal);
@@ -116,7 +116,7 @@ export const ProposalCard = ({
             {texts.states[state]}
           </p>
         )}
-        {reason && <p className="mt-1 text-red-800">{reason}</p>}
+        {reason && <p className="mt-1 text-red-800">{t(reason)}</p>}
       </div>
       {isOpen && !isAsking && (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -156,7 +156,7 @@ export const ProposalCard = ({
               onClick={press(() => onRun(true))}
               className={classes.danger}
             >
-              Ja, {(verb ?? texts.run).toLowerCase()}
+              {texts.yes} {(verb ?? texts.run).toLowerCase()}
             </button>
             <button
               type="button"

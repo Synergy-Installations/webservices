@@ -86,6 +86,7 @@ describe("pages of the app", () => {
       expect(after(url)).toBe("/at-AT/dashboard");
     }
     expect(pageAfterSignIn("", origin)).toBe("/at-AT/dashboard");
+    expect(pageAfterSignIn("", origin, "en")).toBe("/en/dashboard");
   });
 });
 

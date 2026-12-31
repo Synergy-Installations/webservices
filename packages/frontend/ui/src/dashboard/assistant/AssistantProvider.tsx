@@ -125,7 +125,7 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
   }, [files, sortNext, submitId, talk]);
 
   const router = useRouter();
-  const goOnIn = (target: string, said = SORT_FILES) => {
+  const goOnIn = (target: string, said = t(SORT_FILES)) => {
     if (files.list.length) {
       setSortNext({ submitId: target, text: said });
       files.assign(target);
@@ -171,7 +171,7 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
       layout={layout}
       talk={talk}
       files={files}
-      onSortNext={() => setSortNext({ submitId, text: SORT_FILES })}
+      onSortNext={() => setSortNext({ submitId, text: t(SORT_FILES) })}
       onChooseSubmit={goOnIn}
       onAsk={() => {
         setSortNext(null);

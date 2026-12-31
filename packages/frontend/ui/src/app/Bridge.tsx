@@ -3,6 +3,7 @@
 import { Bell, Loader2, RotateCw, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "../dashboard/shared/language/useT";
 import { buttonClasses, focusRing } from "../dashboard/shared/page/classes";
 import { isPhoneApp, onNoticeTapped } from "./app";
 import { dashboardPath } from "./links";
@@ -15,6 +16,7 @@ const SHOW_FAILURE_MS = 6000;
 
 /** Files and links: see `followLinks`. Says that a file is on its way. */
 const FileNote = () => {
+  const t = useT();
   const [state, setState] = useState<"loading" | "done" | "failed">("done");
   useEffect(() => followLinks(setState), []);
   useEffect(() => {
@@ -32,9 +34,11 @@ const FileNote = () => {
       {state === "loading" && (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
       )}
-      {state === "loading"
-        ? "Datei wird geladen …"
-        : "Die Datei konnte nicht geladen werden. Bitte noch einmal versuchen."}
+      {t(
+        state === "loading"
+          ? "Datei wird geladen …"
+          : "Die Datei konnte nicht geladen werden. Bitte noch einmal versuchen."
+      )}
     </p>
   );
 };
@@ -62,6 +66,7 @@ const PullToRefresh = () => {
 
 /** Asks once, with a reason, before the phone asks in its own words. */
 const Notices = () => {
+  const t = useT();
   const { isAllowed, ask, later } = useNoticePermission();
   useUnreadInApp(isAllowed);
 
@@ -87,7 +92,7 @@ const Notices = () => {
   if (!ask) return null;
   return (
     <section
-      aria-label="Mitteilungen"
+      aria-label={t("Mitteilungen")}
       className="fixed inset-x-4 bottom-4 z-[55] mx-auto flex max-w-md items-start gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-lg"
     >
       <Bell
@@ -96,15 +101,16 @@ const Notices = () => {
       />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-gray-800">
-          Möchten Sie eine Mitteilung bekommen, wenn es etwas Neues in Ihren
-          Projekten gibt?
+          {t(
+            "Möchten Sie eine Mitteilung bekommen, wenn es etwas Neues in Ihren Projekten gibt?"
+          )}
         </p>
         <button
           type="button"
           onClick={ask}
           className={buttonClasses("primary", "mt-3")}
         >
-          Mitteilungen einschalten
+          {t("Mitteilungen einschalten")}
         </button>
       </div>
       <button
@@ -113,7 +119,7 @@ const Notices = () => {
         className={`-m-2 flex h-11 w-11 flex-none items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 ${focusRing}`}
       >
         <X className="h-5 w-5" aria-hidden="true" />
-        <span className="sr-only">Nicht jetzt</span>
+        <span className="sr-only">{t("Nicht jetzt")}</span>
       </button>
     </section>
   );

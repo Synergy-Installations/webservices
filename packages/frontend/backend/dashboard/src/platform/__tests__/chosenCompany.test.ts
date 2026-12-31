@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   chosenCompany,
+  companyFetch,
   companyHeaders,
   forgetCompany,
   isChoiceOfOther,
@@ -54,5 +55,21 @@ describe("the company of this tab", () => {
     expect(rememberCompany(COMPANY)).toBe(false);
     noteCompanyPerson("anna");
     expect(isChoiceOfOther("bernd")).toBe(false);
+  });
+
+  it("asks our own routes in the language of the page", async () => {
+    const fetched = vi.fn(async () => new Response());
+    vi.stubGlobal("fetch", fetched);
+    for (const pathname of ["/en/dashboard", "/at-AT/dashboard"]) {
+      vi.stubGlobal("window", { location: { pathname, protocol: "https:" } });
+      await companyFetch("/api/dashboard/me");
+      await companyFetch("https://storage.example.com/x");
+    }
+    expect(fetched.mock.calls.map(([address]: any) => address)).toEqual([
+      "/en/api/dashboard/me",
+      "https://storage.example.com/x",
+      "/at-AT/api/dashboard/me",
+      "https://storage.example.com/x",
+    ]);
   });
 });

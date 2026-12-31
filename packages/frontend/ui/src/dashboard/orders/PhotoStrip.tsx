@@ -154,7 +154,7 @@ export const PhotoStrip = ({
                 className={buttonClasses(compact ? "quiet" : "secondary")}
               >
                 <Camera className="h-4 w-4" aria-hidden="true" />
-                Foto aufnehmen
+                {t("Foto aufnehmen")}
               </button>
             </>
           )}

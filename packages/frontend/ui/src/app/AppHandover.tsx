@@ -3,6 +3,7 @@
 import { SignedIn, SignedOut, SignIn, useClerk, useUser } from "@clerk/nextjs";
 import { Loader2 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
+import { useT } from "../dashboard/shared/language/useT";
 import { buttonClasses } from "../dashboard/shared/page/classes";
 
 const FAILED = "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.";
@@ -18,6 +19,7 @@ const Title = ({ children }: { children: ReactNode }) => (
 );
 
 const Confirm = ({ challenge, here }: { challenge: string; here: string }) => {
+  const t = useT();
   const { user } = useUser();
   const { signOut } = useClerk();
   const [isBusy, setIsBusy] = useState(false);
@@ -48,12 +50,14 @@ const Confirm = ({ challenge, here }: { challenge: string; here: string }) => {
   if (link) {
     return (
       <Frame>
-        <Title>Weiter in der App</Title>
+        <Title>{t("Weiter in der App")}</Title>
         <p className="mt-3 text-gray-700">
-          Sie können dieses Fenster schließen. Die App hat sich nicht geöffnet?
+          {t(
+            "Sie können dieses Fenster schließen. Die App hat sich nicht geöffnet?"
+          )}
         </p>
         <a href={link} className={buttonClasses("secondary", "mt-6 w-full")}>
-          App öffnen
+          {t("App öffnen")}
         </a>
       </Frame>
     );
@@ -61,9 +65,9 @@ const Confirm = ({ challenge, here }: { challenge: string; here: string }) => {
   const email = user?.primaryEmailAddress?.emailAddress;
   return (
     <Frame>
-      <Title>In der App anmelden</Title>
+      <Title>{t("In der App anmelden")}</Title>
       <p className="mt-3 text-gray-700">
-        Sie melden sich an als
+        {t("Sie melden sich an als")}
         <strong className="block break-words text-gray-900">
           {user?.fullName || email || "…"}
         </strong>
@@ -80,7 +84,7 @@ const Confirm = ({ challenge, here }: { challenge: string; here: string }) => {
         {isBusy && (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         )}
-        In der App weiter
+        {t("In der App weiter")}
       </button>
       <button
         type="button"
@@ -88,16 +92,17 @@ const Confirm = ({ challenge, here }: { challenge: string; here: string }) => {
         disabled={isBusy}
         className={buttonClasses("quiet", "mt-2 w-full")}
       >
-        Anderes Konto verwenden
+        {t("Anderes Konto verwenden")}
       </button>
       {problem && (
         <p role="alert" className="mt-4 text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
       <p className="mt-6 text-sm text-gray-600">
-        Nur weiter, wenn Sie gerade selbst in der App auf „Im Browser anmelden“
-        getippt haben.
+        {t(
+          "Nur weiter, wenn Sie gerade selbst in der App auf „Im Browser anmelden“ getippt haben."
+        )}
       </p>
     </Frame>
   );
@@ -115,6 +120,7 @@ export const AppHandover = ({
   challenge: string | null;
   isOn: boolean;
 }) => {
+  const t = useT();
   const [here, setHere] = useState<string | null>(null);
   useEffect(() => setHere(location.pathname + location.search), []);
 
@@ -122,12 +128,14 @@ export const AppHandover = ({
     return (
       <Frame>
         <Title>
-          {isOn ? "Bitte in der App beginnen" : "Noch nicht so weit"}
+          {t(isOn ? "Bitte in der App beginnen" : "Noch nicht so weit")}
         </Title>
         <p className="mt-3 text-gray-700">
-          {isOn
-            ? "Öffnen Sie die App „Synergie“ und tippen Sie dort auf „Im Browser anmelden“."
-            : "Die App ist gerade nicht freigeschaltet. Das Dashboard funktioniert wie immer im Browser."}
+          {t(
+            isOn
+              ? "Öffnen Sie die App „Synergie“ und tippen Sie dort auf „Im Browser anmelden“."
+              : "Die App ist gerade nicht freigeschaltet. Das Dashboard funktioniert wie immer im Browser."
+          )}
         </p>
       </Frame>
     );

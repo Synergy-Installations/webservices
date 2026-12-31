@@ -8,6 +8,10 @@
 import type { AssistantFailure } from "@com.synergy/frontend-backend-dashboard/assistant/events";
 import type { ProposalState } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
 import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
+import {
   buttonClasses,
   focusRing,
   inputClasses,
@@ -35,8 +39,9 @@ export interface AssistantTexts {
   running: string;
   runAll: string;
   reject: string;
-  /** The second click, before the word on the button: „Wirklich löschen?“ */
+  /** The second click, and before the word on its button: „Ja, löschen“ */
   really: string;
+  yes: string;
   keep: string;
   states: Record<Exclude<ProposalState, "open">, string>;
   failures: Record<AssistantFailure, string>;
@@ -62,6 +67,7 @@ export const GERMAN: AssistantTexts = {
   runAll: "Alle ausführen",
   reject: "Verwerfen",
   really: "Wirklich?",
+  yes: "Ja,",
   keep: "Doch nicht",
   states: {
     running: "Wird ausgeführt …",
@@ -104,6 +110,7 @@ export const ENGLISH: AssistantTexts = {
   runAll: "Confirm all",
   reject: "Discard",
   really: "Are you sure?",
+  yes: "Yes,",
   keep: "No, keep it",
   states: {
     running: "In progress …",
@@ -114,7 +121,7 @@ export const ENGLISH: AssistantTexts = {
   failures: {
     not_available: "The assistant is not available right now.",
     no_answer: "The assistant is not answering right now.",
-    no_credit: "The assistant is not available right now.",
+    no_credit: "The credit for Claude is used up.",
     limit_reached:
       "The limit for the assistant has been reached. Please try again later.",
     refused:
@@ -169,9 +176,16 @@ export const DASHBOARD_LOOK: AssistantClasses = {
 export interface LookProps {
   texts?: AssistantTexts;
   classes?: Partial<AssistantClasses>;
+  /** For the reasons on a card, which our own code says in German. */
+  t?: Translate;
 }
 
-export const lookOf = ({ texts = GERMAN, classes }: LookProps) => ({
+export const lookOf = ({
+  texts = GERMAN,
+  classes,
+  t = asWritten,
+}: LookProps) => ({
   texts,
+  t,
   classes: { ...DASHBOARD_LOOK, ...classes },
 });

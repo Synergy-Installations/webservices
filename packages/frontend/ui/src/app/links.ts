@@ -1,4 +1,5 @@
 /** Where a link leads when it is clicked inside the app. No browser needed. */
+import { LOCALES } from "@com.synergy/frontend-backend-dashboard/language/languages";
 import locales from "@com.synergy/frontend-shared-internationalization/variables";
 
 export type LinkUse =
@@ -65,13 +66,17 @@ export function dashboardPath(link: string, origin: string): string | null {
 }
 
 /** Where to go on after signing in: the page asked for, or the overview. */
-export function pageAfterSignIn(search: string, origin: string): string {
+export function pageAfterSignIn(
+  search: string,
+  origin: string,
+  locale: string = LOCALES.de
+): string {
   const wanted = new URLSearchParams(search).get("redirect_url") ?? "";
   // Clerk writes the whole address.
   const path = wanted.startsWith(`${origin}/`)
     ? wanted.slice(origin.length)
     : wanted;
-  return dashboardPath(path, origin) ?? "/at-AT/dashboard";
+  return dashboardPath(path, origin) ?? `/${locale}/dashboard`;
 }
 
 const ENDINGS: Record<string, string> = {

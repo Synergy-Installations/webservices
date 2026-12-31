@@ -10,12 +10,18 @@ export const PLAN_HINT = "Ändern können Sie das unter „Einstellungen“ → 
 export const PLAN_HINT_FOR_OTHERS =
   "Ändern kann das ein Administrator unter „Einstellungen“ → „Abo“.";
 
+/** As the server says them on the English pages (language/en). */
+export const ENGLISH_PLAN_HINTS = [
+  "You can change this under “Settings” → “Subscription”.",
+  "An administrator can change this under “Settings” → “Subscription”.",
+] as const;
+
 /** The apps set this before the page loads (apps/app). */
 export const runsInApp = (): boolean =>
   typeof window !== "undefined" && "__SYNERGIE_APP__" in window;
 
 export const withoutPlanHint = (text: string): string =>
-  [PLAN_HINT, PLAN_HINT_FOR_OTHERS]
+  [PLAN_HINT, PLAN_HINT_FOR_OTHERS, ...ENGLISH_PLAN_HINTS]
     .reduce((rest, hint) => rest.replace(hint, ""), text)
     .trim();
 

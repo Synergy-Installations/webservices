@@ -10,6 +10,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { LOCALES } from "@com.synergy/frontend-backend-dashboard/language/languages";
+import { LanguageProvider } from "../dashboard/shared/language/LanguageProvider";
+import { useLanguage, useT } from "../dashboard/shared/language/useT";
 import { buttonClasses } from "../dashboard/shared/page/classes";
 import { ImageLoader } from "../shared/utils/image/ImageLoader";
 import { onSignIn, startSignIn, takeSignIn } from "./app";
@@ -40,18 +43,25 @@ async function ticketFor(login: {
 }
 
 const InApp = () => {
+  const t = useT();
+  const locale = LOCALES[useLanguage()];
   const { isLoaded, isSignedIn } = useAuth();
   const { signIn, setActive } = useSignIn();
   const [state, setState] = useState<"ready" | "browser" | "working">("ready");
   const [problem, setProblem] = useState<string | null>(null);
 
-  const goOn = () =>
-    location.replace(pageAfterSignIn(location.search, location.origin));
+  const goOn = useCallback(
+    () =>
+      location.replace(
+        pageAfterSignIn(location.search, location.origin, locale)
+      ),
+    [locale]
+  );
   useEffect(() => {
     if (!isLoaded) return;
     if (isSignedIn) goOn();
     else forgetDevice().catch(() => {});
-  }, [isLoaded, isSignedIn]);
+  }, [goOn, isLoaded, isSignedIn]);
 
   // Both need Clerk, which may still be loading when the browser is done.
   const clerk = useRef({ signIn, setActive });
@@ -75,7 +85,7 @@ const InApp = () => {
       setProblem(text === SWITCHED_OFF ? text : FAILED);
       setState("ready");
     }
-  }, []);
+  }, [goOn]);
   useEffect(() => {
     if (!isReady) return;
     finish();
@@ -111,19 +121,22 @@ const InApp = () => {
       {isWorking ? (
         <p role="status" className="mt-6 flex items-center gap-2 text-gray-700">
           <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-          Einen Moment …
+          {t("Einen Moment …")}
         </p>
       ) : (
         <>
           <p className="mt-3 text-gray-700">
-            {state === "browser"
-              ? "Melden Sie sich im Browser an. Danach geht es hier von selbst weiter."
-              : "Ihre Projekte, Nachrichten und Termine."}
+            {t(
+              state === "browser"
+                ? "Melden Sie sich im Browser an. Danach geht es hier von selbst weiter."
+                : "Ihre Projekte, Nachrichten und Termine."
+            )}
           </p>
           {state === "ready" && (
             <p className="mt-2 text-sm text-gray-600">
-              Im Browser melden Sie sich an wie immer, auch mit einem anderen
-              Konto oder dem Ihrer Firma.
+              {t(
+                "Im Browser melden Sie sich an wie immer, auch mit einem anderen Konto oder dem Ihrer Firma."
+              )}
             </p>
           )}
           <button
@@ -134,15 +147,17 @@ const InApp = () => {
               "mt-6 w-full"
             )}
           >
-            {state === "browser"
-              ? "Browser noch einmal öffnen"
-              : "Im Browser anmelden"}
+            {t(
+              state === "browser"
+                ? "Browser noch einmal öffnen"
+                : "Im Browser anmelden"
+            )}
           </button>
         </>
       )}
       {problem && (
         <p role="alert" className="mt-4 text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
     </main>
@@ -150,7 +165,19 @@ const InApp = () => {
 };
 
 /** On the page for signing in: the app has its own way, `children` is the form. */
-export const AppSignIn = ({ children }: { children: ReactNode }) =>
-  useInApp() ? <InApp /> : <>{children}</>;
+export const AppSignIn = ({
+  locale,
+  children,
+}: {
+  locale: string;
+  children: ReactNode;
+}) =>
+  useInApp() ? (
+    <LanguageProvider locale={locale}>
+      <InApp />
+    </LanguageProvider>
+  ) : (
+    <>{children}</>
+  );
 
 export default AppSignIn;

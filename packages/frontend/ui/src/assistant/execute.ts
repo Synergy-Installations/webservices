@@ -22,7 +22,7 @@ const BY_STATUS: Record<number, string> = {
 
 /** Some routes answer with a sentence for people, others with a code. */
 const isSentence = (value: unknown): value is string =>
-  typeof value === "string" && /^[A-ZÄÖÜ„].* .*[.!?]$/.test(value);
+  typeof value === "string" && /^[A-ZÄÖÜ„“].* .*[.!?]$/.test(value);
 
 export type ExecutionResult =
   /** `data`: what the route answers, for a link to what is new. */

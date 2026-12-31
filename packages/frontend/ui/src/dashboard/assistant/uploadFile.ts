@@ -27,7 +27,7 @@ async function call(submitId: string, method: string, body: object) {
     throw new UploadError("Hier dürfen Sie keine Dateien ablegen.");
   }
   const { error } = answer ?? {};
-  throw typeof error === "string" && /^[A-ZÄÖÜ].* .*\.$/.test(error)
+  throw typeof error === "string" && /^[A-ZÄÖÜ„“].* .*\.$/.test(error)
     ? new UploadError(error)
     : new Error(`upload ${response.status}`);
 }

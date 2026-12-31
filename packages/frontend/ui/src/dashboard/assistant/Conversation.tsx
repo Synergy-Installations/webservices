@@ -23,6 +23,7 @@ import {
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { AssistantInput } from "../../assistant/AssistantInput";
 import { AssistantMessages } from "../../assistant/AssistantMessages";
+import { ENGLISH, GERMAN } from "../../assistant/look";
 import type { AssistantQuestion } from "../../assistant/session";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import type { AssistantLayout } from "./assistantLayout";
@@ -30,7 +31,7 @@ import { FileTray } from "./FileTray";
 import type { ResultLink } from "./resultLink";
 import type { NewFiles } from "./useFiles";
 import type { Talk } from "./useTalk";
-import { useT } from "../shared/language/useT";
+import { useLanguage, useT } from "../shared/language/useT";
 
 const WELCOME: Record<OrderRole, string> = {
   office:
@@ -63,12 +64,13 @@ const HeaderButton = ({
 );
 
 /** The words that came with the files, unless they were ours. */
-function lastAsked(messages: Talk["messages"]): string | undefined {
+function lastAsked(
+  messages: Talk["messages"],
+  ours: string
+): string | undefined {
   const asked = messages.filter(({ role }) => role === "user").pop();
   const first = asked?.parts[0];
-  return first?.type === "text" && first.text !== FIND_SUBMIT
-    ? first.text
-    : undefined;
+  return first?.type === "text" && first.text !== ours ? first.text : undefined;
 }
 
 const SubmitChoice = ({
@@ -120,7 +122,7 @@ const Result = ({
     </button>
   ) : (
     <Link href={href} className={buttonClasses("secondary", "w-full")}>
-      {label}
+      {t(label)}
     </Link>
   );
 };
@@ -158,6 +160,7 @@ export const Conversation = ({
   onClose,
 }: ConversationProps) => {
   const t = useT();
+  const texts = useLanguage() === "en" ? ENGLISH : GERMAN;
   const isInSubmit = !!place.submitId;
   const ask = (question: AssistantQuestion, withAll = false): boolean => {
     const added = files.forQuestion(withAll);
@@ -199,7 +202,7 @@ export const Conversation = ({
   });
   const sort = () => {
     if (files.list.length) {
-      ask({ text: isInSubmit ? SORT_FILES : FIND_SUBMIT }, true);
+      ask({ text: t(isInSubmit ? SORT_FILES : FIND_SUBMIT) }, true);
       return;
     }
     sortsNext.current = true;
@@ -266,10 +269,12 @@ export const Conversation = ({
       </div>
 
       <AssistantMessages
+        texts={texts}
+        t={t}
         assistant={{
           ...talk,
           ask: (question) => {
-            if (question.text !== SORT_FILES) return ask(question);
+            if (question.text !== t(SORT_FILES)) return ask(question);
             sort();
             return true;
           },
@@ -287,14 +292,14 @@ export const Conversation = ({
             )}
           </div>
         }
-        startQuestions={startQuestions(role, place).filter(
-          (question) => question !== SORT_FILES || files.mayAdd
-        )}
+        startQuestions={startQuestions(role, place)
+          .filter((question) => question !== SORT_FILES || files.mayAdd)
+          .map((question) => t(question))}
         renderCard={(card) => (
           <SubmitChoice
             options={submitOptions(card)}
             onChoose={(submitId) =>
-              onChooseSubmit(submitId, lastAsked(messages))
+              onChooseSubmit(submitId, lastAsked(messages, t(FIND_SUBMIT)))
             }
           />
         )}
@@ -329,6 +334,7 @@ export const Conversation = ({
 
       <div className="shrink-0 border-t border-gray-200 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         <AssistantInput
+          texts={texts}
           draft={talk.draft}
           onDraft={talk.setDraft}
           onAsk={(text) => ask({ text })}

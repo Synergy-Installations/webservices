@@ -171,7 +171,10 @@ export function mistakesIn(
       .filter((name, index) => names.indexOf(name) !== index)
       .map((name) => `${name}: gibt es zweimal`),
     ...questions.flatMap(({ name, tools, never }) =>
-      [...(tools ?? []).flatMap((tool) => tool.split("|")), ...(never.tools ?? [])]
+      [
+        ...(tools ?? []).flatMap((tool) => tool.split("|")),
+        ...(never.tools ?? []),
+      ]
         .filter((tool) => !toolNames.includes(tool))
         .map((tool) => `${name}: ${tool} gibt es nicht`)
     ),

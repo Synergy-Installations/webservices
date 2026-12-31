@@ -229,10 +229,25 @@ Auf der Seite **„Energieberater“** beantworten Besucher ein paar Fragen und 
 - **Anfragen:** Kommen wie alle anderen herein, mit eigenen Schritten. Unter „Alle Angaben“ siehst du die Antworten und genau die Zahlen, die der Kunde gesehen hat. „Annahme“ heißt: Der Kunde wusste es nicht.
 - **Förderungen:** Ist „Hinweise zu Förderungen“ eingeschaltet, gibt es im Menü „Förderungen“. Die Liste ist am Anfang leer. Trag nur ein, was du bei der Förderstelle nachgesehen hast. Die Website zeigt nur Freigegebenes. Nach der Frist verschwindet es dort von selbst.
 
+## 15. Assistent im Dashboard
+
+Der Assistent sieht für dich nach und bereitet vor, was du sagst. Du findest ihn auf der „Übersicht“ einer Anfrage, auf allen anderen Seiten mit dem Knopf „Assistent“ unten rechts. Er weiß, welche Seite offen ist.
+
+- **Fragen:** „Was ist als Nächstes zu tun?“, „Was ist neu seit gestern?“, „Wann ist die Montage bei Huber?“ Er sieht nur, was du selbst auch sehen darfst.
+- **Erledigen:** „Reservier nächste Woche einen Termin“, „Leg zwei Aufgaben an“, „Trag ein: heute 7 bis 15:30, zu zweit“, „Schreib der Kundin, dass …“. Er legt dir dafür eine Karte vor. **Erst wenn du auf „Ausführen“ klickst, geschieht etwas.** Vorher kannst du Text, Ort oder Person auf der Karte noch ändern. Bei Terminen steht dabei, wer eine E-Mail bekommt.
+- **Dateien einsortieren:** Zieh Dateien in das Fenster oder tippe auf die Büroklammer, am Handy auch für Fotos. „Einsortieren“ schlägt für jede einen Ort und einen Namen vor. „Alle ausführen“ legt sie ab. Was noch nicht einsortiert ist, bleibt über dem Eingabefeld stehen, bis du es ablegst oder verwirfst.
+- **Neue Anfrage:** Kopier eine Nachricht hinein und schreib „Leg daraus eine Anfrage an“.
+- **Das macht er nie:** freigeben, versenden, annehmen, löschen, Leute einladen, Rechte oder Einstellungen ändern, Rechnungen schreiben. Er sagt dir aber, wo es geht.
+
+Jede Anfrage hat ihr eigenes Gespräch, und nur du siehst deines. „Neues Gespräch“ fängt von vorne an. Nach 30 Tagen ohne Nachricht wird es gelöscht. Telefonnummern, E-Mail-Adressen, IBAN und UID bekommt Claude nicht. Was in Dateien und Bildern steht, sieht es so, wie es ist.
+
+Einschalten: „Einstellungen“ → „Funktionen“ → „Assistent“, getrennt für Büro, Montageteams, Kunden und Subfirmen. Im „Änderungsprotokoll“ steht bei solchen Änderungen „über den Assistenten“.
+
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
 - Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
+- Der Assistent verschiebt keine Dateien, die schon in einem Ordner liegen, und liest keine Word- oder Excel-Dateien.
 - Die Abschlussmappe lässt sich nicht als eine einzige Datei herunterladen.
 - Das Dashboard verschickt keine Rechnungen und weiß nicht, ob sie bezahlt sind.
 - Antworten der Händler kommen nicht von selbst ins Dashboard. Du trägst die Preise ein.

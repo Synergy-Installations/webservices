@@ -224,7 +224,7 @@ export const Conversation = ({
       }}
       className="relative flex h-full min-h-0 flex-col"
     >
-      <input {...getInputProps()} />
+      <input {...getInputProps({ "aria-label": "Dateien auswählen" })} />
       {isDragActive && (
         <p className="pointer-events-none absolute inset-2 z-10 flex items-center justify-center rounded-xl border-2 border-dashed border-cyan-700 bg-cyan-50/95 px-4 text-center text-base font-semibold text-cyan-900">
           Dateien hier loslassen

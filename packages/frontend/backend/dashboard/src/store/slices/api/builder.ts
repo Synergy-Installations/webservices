@@ -1,5 +1,6 @@
 import type { ListSetup } from "../../../builder/lists";
 import type { SetupPart, StoredSetup } from "../../../builder/setupParts";
+import type { TextKey, TextWords } from "../../../builder/texts";
 import { api } from "./api";
 import { meApi } from "./me";
 
@@ -10,6 +11,7 @@ const TAGS = {
   menu: "MenuSettings",
   customFields: "CustomFields",
   roles: "Roles",
+  texts: "MailTexts",
 } as const satisfies Record<SetupPart, string>;
 
 const urlOf = (part: SetupPart): string =>
@@ -56,6 +58,18 @@ export const builderApi = api.injectEndpoints({
           : []),
       ],
     }),
+    /** A mail with invented data, to the person themselves. */
+    sendTestMail: build.mutation<
+      Answer<{ to: string }>,
+      { key: TextKey } & TextWords
+    >({
+      extraOptions: { maxRetries: 0 },
+      query: (body) => ({
+        url: "dashboard/settings/texts/test",
+        method: "POST",
+        body,
+      }),
+    }),
     /** The start page of the person themselves. */
     saveOwnHome: build.mutation<Answer<ListSetup | null>, ListSetup>({
       extraOptions: { maxRetries: 0 },
@@ -86,4 +100,5 @@ export const {
   useGetSetupQuery,
   useSaveSetupMutation,
   useSaveOwnHomeMutation,
+  useSendTestMailMutation,
 } = builderApi;

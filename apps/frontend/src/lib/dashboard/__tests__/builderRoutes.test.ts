@@ -15,9 +15,19 @@ import {
 vi.hoisted(() => {
   process.env.MONGODB_URI = "mongodb://not-used.invalid/test";
 });
-const { state } = vi.hoisted(() => ({
+const { state, mails } = vi.hoisted(() => ({
   state: { userId: null as string | null },
+  mails: [] as { to: string; subject: string; text: string }[],
 }));
+vi.mock(
+  "../../../../../../packages/frontend/backend/dashboard/src/helper/api/email/sendDashboardMail",
+  () => ({
+    sendDashboardMail: async (to: string, mail: object) => {
+      mails.push({ to, ...mail } as (typeof mails)[number]);
+    },
+    sendDashboardMailEach: async () => ({ sent: [], failed: [] }),
+  })
+);
 
 vi.mock("@clerk/nextjs/server", () => ({
   getAuth: () => ({ userId: state.userId }),
@@ -159,6 +169,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   db.clear();
+  mails.length = 0;
   for (const [name, person] of Object.entries(PEOPLE)) {
     put("User", {
       _id: person._id,
@@ -474,5 +485,81 @@ describe("own roles", () => {
     setSwitches("menuEditor");
     await forgetCaches();
     expect((await read())?.hidden ?? []).toEqual([]);
+  });
+});
+
+describe("own texts", () => {
+  const text = { subject: "Neues von {{firma.name}}", body: "Hallo!" };
+  const test = async (who: ReturnType<typeof as>, body: object) =>
+    call(
+      who,
+      await import(`${API}/settings/texts/test/route`),
+      {},
+      { body, method: "POST" }
+    );
+  const save = async (texts: object, version = 0) =>
+    call(
+      as("olga"),
+      await setupRoute(),
+      { part: "texts" },
+      { body: { value: { texts }, version } }
+    );
+
+  beforeEach(async () => {
+    setSwitches("mailTexts");
+    await forgetCaches();
+  });
+
+  it("go out as written, until the function is switched off", async () => {
+    const { ownText } =
+      await import("@com.synergy/frontend-backend-dashboard/builder/ownText");
+    const read = () => context.runAsCompany("synergie", () => ownText("offer"));
+    expect(await read()).toBeNull();
+    expect((await save({ offer: text })).status).toBe(200);
+    await forgetCaches();
+    expect(await read()).toMatchObject({
+      ...text,
+      common: { "firma.name": "Synergie Montagen" },
+    });
+    setSwitches();
+    await forgetCaches();
+    expect(await read()).toBeNull();
+  });
+
+  it("an unknown placeholder is refused by its field", async () => {
+    const answer = await save({ offer: { ...text, body: "{{kunde.iban}}" } });
+    expect(answer.status).toBe(400);
+    expect(answer.body.fields).toHaveProperty(["offer.body"]);
+  });
+
+  it("a test mail goes to the person who asks and nowhere else", async () => {
+    const answer = await test(as("olga"), {
+      key: "offer",
+      ...text,
+      to: "fremd@example.com",
+    });
+    expect(answer.body).toEqual({
+      success: true,
+      data: { to: "olga@example.com" },
+    });
+    expect(mails).toEqual([
+      expect.objectContaining({
+        to: "olga@example.com",
+        subject: "Test: Neues von Synergie Montagen",
+      }),
+    ]);
+    expect((await test(as("otto"), { key: "offer", ...text })).status).toBe(
+      403
+    );
+    expect(
+      (await test(as("olga"), { key: "offerClosing", subject: "", body: "x" }))
+        .status
+    ).toBe(400);
+    setSwitches();
+    await forgetCaches();
+    expect((await test(as("olga"), { key: "offer", ...text })).status).toBe(
+      404
+    );
+    expect(mails).toHaveLength(1);
   });
 });

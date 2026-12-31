@@ -1,4 +1,6 @@
 /** What stands on the papers and on the cover of the Abschlussmappe — pure. */
+import { ownBlock, type OwnBlocks } from "../builder/textBlocks";
+import type { OwnText } from "../helper/api/email/mailLayout";
 import { Html, lines, markup } from "../pdf/html";
 import { photos as photoGrid, table } from "../pdf/layout";
 import type { HandoverGroupView } from "./handover";
@@ -43,12 +45,25 @@ function sectionBody(
   ];
 }
 
+/** „Einleitung“, „Schluss“ and „Fußnote“ of the company. */
+export const PAPER_BLOCKS = [
+  "paperIntro",
+  "paperClosing",
+  "paperFootnote",
+] as const;
+
 /** Everything below the title; empty sections are left out. Pure. */
 export function paperBody(
   paper: Pick<Paper, "kind" | "values">,
-  photos: readonly PhotoData[]
+  photos: readonly PhotoData[],
+  own: OwnBlocks = {}
 ): Html {
-  const { sections, closing, landscape } = paperDefinition(paper.kind);
+  const { sections, closing, landscape, label } = paperDefinition(paper.kind);
+  const values = {
+    "projekt.name": paper.values.project,
+    "kunde.name": paper.values.customer,
+    "unterlage.name": label,
+  };
   let isFirst = true;
   const parts = sections.flatMap((section) => {
     const own = photos.filter((photo) => photo.section === section.key);
@@ -65,14 +80,24 @@ ${own.length > 0 && photoGrid(own)}
 </section>`,
     ];
   });
-  return markup`${parts}${
+  return markup`${ownBlock(own.paperIntro, values)}${parts}${ownBlock(own.paperClosing, values)}${
     closing && markup`<p class="small" style="margin-top:7mm">${closing}</p>`
-  }`;
+  }${ownBlock(own.paperFootnote, values, { small: true })}`;
 }
 
 /** Cover and table of contents of the Abschlussmappe. Pure. */
-export const handoverBody = (groups: readonly HandoverGroupView[]): Html =>
-  markup`<p>Diese Mappe enthält die Unterlagen zu Ihrer Anlage. Die Dateien finden Sie nach der Anmeldung in Ihrer Anfrage unter „Unterlagen“.</p>${groups
+export const handoverBody = (
+  groups: readonly HandoverGroupView[],
+  own?: { text: OwnText | null; project: string; customer: string }
+): Html =>
+  markup`${
+    own?.text
+      ? ownBlock(own.text, {
+          "projekt.name": own.project,
+          "kunde.name": own.customer,
+        })
+      : markup`<p>Diese Mappe enthält die Unterlagen zu Ihrer Anlage. Die Dateien finden Sie nach der Anmeldung in Ihrer Anfrage unter „Unterlagen“.</p>`
+  }${groups
     .filter(({ files }) => files.length > 0)
     .map(
       ({ label, files }) =>

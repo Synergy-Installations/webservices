@@ -1,6 +1,9 @@
 import { NextRequest } from "next/server";
 import { readCalculationInput } from "@com.synergy/frontend-backend-dashboard/offers/calculation";
-import { contentFromCalculation } from "@com.synergy/frontend-backend-dashboard/offers/createContent";
+import {
+  contentFromCalculation,
+  offerTitle,
+} from "@com.synergy/frontend-backend-dashboard/offers/createContent";
 import { offersForCustomer } from "@com.synergy/frontend-backend-dashboard/offers/customerView";
 import {
   dayAfter,
@@ -39,6 +42,7 @@ import {
   openOffers,
   openOffice,
   recordOffer,
+  ownOfferIntro,
 } from "./_offers";
 import { projectRoute } from "../../../_company";
 
@@ -128,10 +132,14 @@ async function handlePost(req: NextRequest, { params }: Params) {
         validUntil: dayAfter(todayInVienna(), validDays),
         recipient: recipientOf(submit),
       };
+      const introFor = (title: string) => ownOfferIntro({ ...start, title });
       if (input.from === "empty") {
         offer = await createOffer(
           params.id,
-          emptyContent({ ...start, texts: { payment } }),
+          emptyContent({
+            ...start,
+            texts: { payment, intro: (await introFor("")) ?? "" },
+          }),
           by
         );
       } else {
@@ -142,6 +150,7 @@ async function handlePost(req: NextRequest, { params }: Params) {
           contentFromCalculation(read.input, await calculateNow(read.input), {
             ...start,
             payment,
+            intro: await introFor(offerTitle(read.input)),
           }),
           by
         );

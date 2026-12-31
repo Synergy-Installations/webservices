@@ -30,6 +30,12 @@ import {
   roleChanges,
   type RoleSetup,
 } from "./roles";
+import {
+  parseTextSetup,
+  readTextSetup,
+  textChanges,
+  type TextSetup,
+} from "./texts";
 
 export interface SetupValues {
   /** Only of the operator: what other companies start with. */
@@ -37,6 +43,7 @@ export interface SetupValues {
   menu: MenuSetup;
   customFields: FieldSetup;
   roles: RoleSetup;
+  texts: TextSetup;
 }
 export type SetupPart = keyof SetupValues;
 
@@ -96,6 +103,14 @@ export const SETUP_PARTS: {
     read: readRoleSetup,
     parse: parseRoleSetup,
     changes: roleChanges,
+  },
+  texts: {
+    name: "Texte",
+    feature: "mailTexts",
+    inPackage: true,
+    read: readTextSetup,
+    parse: parseTextSetup,
+    changes: textChanges,
   },
 };
 

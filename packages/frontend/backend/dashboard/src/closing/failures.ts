@@ -11,6 +11,7 @@ import { isFeatureOn, readFeatures } from "../platform/featureStore";
 import { isDocumentId } from "../platform/inputs";
 import { failureCode, FailureKind } from "./failureKinds";
 import { officeAddress } from "./officeAddress";
+import { ownText } from "../builder/ownText";
 
 /** Called through noteFailure.ts, which never throws. */
 export async function storeFailure(
@@ -62,7 +63,8 @@ export async function sendFailureReport(
         submitId: submitId ? String(submitId) : null,
         at: createdAt,
       })),
-      origin
+      origin,
+      await ownText("failureReport")
     )
   );
   await Failure.updateMany(

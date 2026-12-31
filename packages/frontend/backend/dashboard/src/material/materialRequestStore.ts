@@ -26,8 +26,10 @@ import {
   RequestAnswer,
   RequestLine,
   RequestText,
+  ownRequestText,
   standardText,
 } from "./materialRequest";
+import { ownText } from "../builder/ownText";
 
 /** A sentence for the user, with the status of the answer. */
 export class RequestError extends Error {
@@ -116,6 +118,10 @@ export async function createRequests(
       400
     );
   }
+  const own = await ownText("materialRequest");
+  const text = own
+    ? ownRequestText(own, lines.length)
+    : standardText(lines.length);
   const docs = await MaterialRequestModel.create(
     partners.map((partner) => ({
       submitId,
@@ -126,7 +132,7 @@ export async function createRequests(
       link: partner.link,
       phone: partner.phone,
       lines,
-      text: standardText(lines.length),
+      text,
       release: newDraft(by),
     }))
   );

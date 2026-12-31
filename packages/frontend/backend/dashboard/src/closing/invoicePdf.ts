@@ -2,6 +2,7 @@
  * An invoice on paper — pure; invoiceFiles.ts adds letterhead and footer. A
  * draft says so in the title, at the top and in the name of the file.
  */
+import { ownBlock, type OwnBlocks } from "../builder/textBlocks";
 import { UNITS } from "../material/groups";
 import { Html, lines, markup } from "../pdf/html";
 import type { DocumentPage } from "../pdf/layout";
@@ -65,15 +66,24 @@ function payment(invoice: Invoice, company: Company): Html | null {
   }</p>`;
 }
 
+/** „Schluss“ and „Fußnote“ of the company. */
+export const INVOICE_BLOCKS = ["invoiceClosing", "invoiceFootnote"] as const;
+
 export function invoiceDocument(
   invoice: Invoice,
-  company: Company
+  company: Company,
+  own: OwnBlocks = {}
 ): Omit<DocumentPage, "company" | "logo"> {
   const { content, cancels, issuedOn, number } = invoice;
   const { tax, deductions, kind } = content;
   const totals = invoiceTotals(content);
   const period = servicePeriod(content);
   const isTaken = deductions.length > 0;
+  const values = {
+    "kunde.name": content.recipient.split("\n")[0],
+    "rechnung.nummer": number,
+    "rechnung.titel": content.title,
+  };
   return {
     title: invoiceName(invoice),
     recipient: content.recipient.split("\n"),
@@ -139,6 +149,8 @@ ${
 }
 ${tax.rate === 0 && markup`<p>${tax.reason}</p>`}
 ${content.note && markup`<p>${lines(content.note)}</p>`}
-${payment(invoice, company)}`,
+${payment(invoice, company)}${
+      kind !== "cancellation" && ownBlock(own.invoiceClosing, values)
+    }${ownBlock(own.invoiceFootnote, values, { small: true })}`,
   };
 }

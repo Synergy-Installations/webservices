@@ -27,6 +27,7 @@ vi.mock("../../helper/api/email/sendDashboardMail", () => ({
 
 import mongoose from "mongoose";
 import Booking from "../../db/models/booking";
+import CompanySetup from "../../db/models/companySetup";
 import Equipment from "../../db/models/equipment";
 import MontageTeamApplication from "../../db/models/montageTeamApplication";
 import Submit from "../../db/models/submit";
@@ -37,6 +38,7 @@ import { useMemoryDb } from "./memoryDb";
 
 const db = useMemoryDb([
   Booking,
+  CompanySetup,
   Equipment,
   MontageTeamApplication,
   Submit,

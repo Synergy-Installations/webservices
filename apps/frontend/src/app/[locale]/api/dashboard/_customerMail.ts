@@ -11,6 +11,7 @@ import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/fe
 import { sendDashboardMail } from "@com.synergy/frontend-backend-dashboard/sendDashboardMail";
 import { loadStepTexts } from "@com.synergy/frontend-backend-dashboard/templates/templateStore";
 import { linkLocale } from "./_invitations";
+import { ownText } from "@com.synergy/frontend-backend-dashboard/builder/ownText";
 
 /** Does this save ask for a mail to the customer, and may it send one? */
 export async function asksForCustomerMail(
@@ -61,18 +62,21 @@ export async function mailCustomerAboutStep(input: {
     if (!step?.title || !to) return "failed";
     await sendDashboardMail(
       to,
-      stepChangeMail({
-        stepTitle: step.title,
-        text: texts.textOf(step.title),
-        // Not the title of the Anfrage, which stands in for a missing name.
-        customerName: extractSubmitFields({ ...submit, title: "" })
-          .customerName,
-        projectUrl: dashboardLinks({
-          origin: input.origin,
-          locale: linkLocale(input.locale),
-          submitId: input.submitId,
-        }).projectUrl,
-      })
+      stepChangeMail(
+        {
+          stepTitle: step.title,
+          text: texts.textOf(step.title),
+          // Not the title of the Anfrage, which stands in for a missing name.
+          customerName: extractSubmitFields({ ...submit, title: "" })
+            .customerName,
+          projectUrl: dashboardLinks({
+            origin: input.origin,
+            locale: linkLocale(input.locale),
+            submitId: input.submitId,
+          }).projectUrl,
+        },
+        await ownText("stepChange")
+      )
     );
     return "sent";
   } catch (error) {

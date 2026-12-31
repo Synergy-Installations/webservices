@@ -10,6 +10,7 @@ import {
   contentFromAiDraft,
 } from "@com.synergy/frontend-backend-dashboard/offers/aiDraft";
 import { materialOfSubmit } from "@com.synergy/frontend-backend-dashboard/offers/aiMaterial";
+import { offerTitle } from "@com.synergy/frontend-backend-dashboard/offers/createContent";
 import { dayAfter } from "@com.synergy/frontend-backend-dashboard/offers/offer";
 import {
   createOffer,
@@ -36,7 +37,13 @@ import {
   readJsonBody,
   SubmitWriteGate,
 } from "../../../../_submitWrite";
-import { calculateNow, offerFailed, openOffice, recordOffer } from "../_offers";
+import {
+  calculateNow,
+  offerFailed,
+  openOffice,
+  ownOfferIntro,
+  recordOffer,
+} from "../_offers";
 import { projectRoute } from "../../../../_company";
 
 export const maxDuration = 60;
@@ -133,12 +140,19 @@ async function handlePost(req: NextRequest, { params }: Params) {
       start: prefillCalculation(submit),
       articles,
     });
+    const start = {
+      validUntil: dayAfter(todayInVienna(), validDays),
+      recipient: recipientOf(submit),
+    };
     const offer = await createOffer(
       params.id,
       contentFromAiDraft(draft, await calculateNow(draft.input), {
-        validUntil: dayAfter(todayInVienna(), validDays),
-        recipient: recipientOf(submit),
+        ...start,
         payment,
+        intro: await ownOfferIntro({
+          ...start,
+          title: offerTitle(draft.input),
+        }),
       }),
       CLAUDE
     );

@@ -3,7 +3,9 @@
  * sendBookingMails.ts). One for the customer, one for each Montageteam and
  * one for the office. Every value is escaped in the HTML part.
  */
+import { fillLine, formatText } from "../builder/textFormat";
 import { escapeHtml, MailContent } from "../helper/api/email/invitationMail";
+import type { OwnText } from "../helper/api/email/mailLayout";
 
 export type BookingMailKind =
   | "booked"
@@ -141,11 +143,51 @@ function customerWords(view: BookingView): {
   }
 }
 
+/** Intro of the program, or the paragraphs the company wrote. */
+interface Words {
+  subject: string;
+  text: string;
+  /** Rows of the mail. */
+  html: string;
+}
+
+function ownWords(
+  own: OwnText,
+  view: BookingView,
+  more: Record<string, string>
+): Words {
+  const values = {
+    ...own.common,
+    "kunde.name": view.customerName,
+    "termin.tage": range(view),
+    "termin.dauer": dayCount(view),
+    "termin.bis": view.reservedUntil ? until(view) : "",
+    "termin.adresse": view.address,
+    ...more,
+  };
+  const paragraphs = formatText(own.body, values);
+  return {
+    subject: fillLine(own.subject, values),
+    text: paragraphs.map(({ text }) => text).join("\n\n"),
+    html: paragraphs.map(({ html }) => richParagraph(html)).join(""),
+  };
+}
+
 const isOver = (view: BookingView) =>
   view.kind === "cancelled" || view.kind === "expired";
 
-export function customerMail(view: BookingView): MailContent {
-  const { subject, eyebrow, intro } = customerWords(view);
+export function customerMail(
+  view: BookingView,
+  own?: OwnText | null
+): MailContent {
+  const { eyebrow, ...standard } = customerWords(view);
+  const { subject, text, html }: Words = own
+    ? ownWords(own, view, {})
+    : {
+        subject: standard.subject,
+        text: `Guten Tag,\n\n${standard.intro}`,
+        html: paragraph(standard.intro),
+      };
   const open = view.uncovered.length
     ? `Für ${view.uncovered.join(", ")} planen wir das passende Team noch ein, wir melden uns bei Ihnen.`
     : "";
@@ -160,7 +202,7 @@ export function customerMail(view: BookingView): MailContent {
     .join(" · ");
 
   const body = [
-    paragraph(intro),
+    html,
     view.previous ? section("Bisher", oldDays(view.previous)) : "",
     !isOver(view) && view.address
       ? section("Montageort", addressBlock(view.address))
@@ -178,8 +220,7 @@ export function customerMail(view: BookingView): MailContent {
   return {
     subject,
     text: textOf([
-      "Guten Tag,",
-      intro,
+      text,
       facts([
         ["Termin", `${range(view)} (${dayCount(view)})`],
         ["Bisher", view.previous ? range(view.previous) : ""],
@@ -245,9 +286,10 @@ function teamIntro(view: BookingView, isOffice: boolean): string {
 /** For a team; without `ownTeamId` the overview for the office. */
 export function teamMail(
   view: BookingView,
-  ownTeamId: string | null
+  ownTeamId: string | null,
+  ownText?: OwnText | null
 ): MailContent {
-  const { subject, eyebrow } = teamWords(view);
+  const { subject: standard, eyebrow } = teamWords(view);
   const isOffice = !ownTeamId;
   const own = view.teams.find((team) => team.id === ownTeamId);
   const others = own
@@ -260,6 +302,9 @@ export function teamMail(
   ]
     .filter(Boolean)
     .join(" ");
+  const { subject, text, html }: Words = ownText
+    ? ownWords(ownText, view, { "termin.art": eyebrow, "termin.satz": intro })
+    : { subject: standard, text: intro, html: intro ? paragraph(intro) : "" };
   const url = `${view.site}/dashboard/montagekalender`;
   const urlLabel = asks ? "Termin bestätigen" : "Zum Montagekalender";
   const equipment = (view.equipment ?? []).join(", ");
@@ -289,7 +334,7 @@ export function teamMail(
     </table>`;
 
   const body = [
-    intro ? paragraph(intro) : "",
+    html,
     view.declined?.reason
       ? section("Grund", `<p style="${TEXT}">${e(view.declined.reason)}</p>`)
       : "",
@@ -317,7 +362,7 @@ export function teamMail(
     subject: isOffice ? `[Montagekalender] ${subject}` : subject,
     text: textOf([
       `${eyebrow}: ${range(view)} (${dayCount(view)})`,
-      intro,
+      text,
       ...notes,
       facts([
         ["Grund", view.declined?.reason ?? ""],
@@ -370,6 +415,10 @@ const TEXT = "margin:0;font-size:15px;line-height:23px;color:#334155;";
 
 const paragraph = (text: string) =>
   `<tr><td style="padding:0 32px 24px;font-size:15px;line-height:23px;color:#334155;">${e(text)}</td></tr>`;
+
+/** Already escaped (`formatText`). */
+const richParagraph = (html: string) =>
+  `<tr><td style="padding:0 32px 24px;font-size:15px;line-height:23px;color:#334155;">${html}</td></tr>`;
 
 const small = (text: string) =>
   `<tr><td style="padding:0 32px 28px;font-size:12px;line-height:18px;color:#64748b;text-align:center;">${e(text)}</td></tr>`;

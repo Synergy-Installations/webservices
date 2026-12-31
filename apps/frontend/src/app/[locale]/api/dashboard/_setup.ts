@@ -29,6 +29,7 @@ const AREAS: Record<HistoryArea, { type: AuditEntityType; id: string }> = {
   menu: { type: "menu", id: "000000000000000000000032" },
   customFields: { type: "customField", id: "000000000000000000000033" },
   roles: { type: "role", id: "000000000000000000000034" },
+  texts: { type: "mailText", id: "000000000000000000000035" },
 };
 
 /** Entry in the Änderungsprotokoll for a change of a whole part. */

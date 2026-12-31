@@ -29,7 +29,6 @@ export const BUILDER_FEATURES = defineFeatures({
       "Sie schreiben die Texte in E-Mails, Angeboten, Rechnungen und Protokollen selbst.",
     startsOn: false,
     knownTo: "office",
-    inProgress: true,
   },
   automations: {
     name: "Regeln",

@@ -18,7 +18,7 @@ Stand: 09.12.2026, Branch `feat/audit-log`.
 - Die Rolle (Admin, Monteur, Kunde) folgt aus Rechten und Team. Sie wird deshalb nicht extra gespeichert.
 - Ein Eintrag entsteht nur, wenn sich ein Wert wirklich ändert. Speichern ohne Änderung erzeugt keinen Eintrag.
 - Mitglieder: ein Eintrag pro Person (`key` = Benutzer-ID). `null` heißt „kein Mitglied".
-- Jeder Eintrag: `actor` (Clerk-ID und Mongo-ID), `entityType`, `entityId`, `submitId` (zugehörige Anfrage), `action`, `changes` (`field`, `key`, `before`, `after`), `createdAt`, `expiresAt`.
+- Jeder Eintrag: `actor` (Clerk-ID und Mongo-ID), `entityType`, `entityId`, `submitId` (zugehörige Anfrage), `action`, `changes` (`field`, `key`, `before`, `after`), `createdAt`, `expiresAt`. `via: "assistant"` steht dabei, wenn die Person eine Karte des Assistenten bestätigt hat (in der Liste „über den Assistenten“). Das meldet der Browser; es ist nur ein Hinweis und entscheidet nichts.
 - Code: Regeln in `packages/frontend/backend/dashboard/src/auth/audit.ts` (mit Tests), Modell in `src/db/models/auditLog.ts`, Anbindung an die Routen in `apps/frontend/src/app/[locale]/api/dashboard/_audit.ts`.
 
 ## Was (noch) nicht protokolliert wird

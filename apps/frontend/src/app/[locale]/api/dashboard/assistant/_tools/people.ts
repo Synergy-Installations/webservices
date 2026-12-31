@@ -1,11 +1,11 @@
 import { z } from "zod";
 import {
+  auditAuthor,
   type AuditEntryView,
   type AuditRefs,
   describeChange,
   describeEntry,
   formatAuditDate,
-  personName,
 } from "@com.synergy/frontend-ui/auditDisplay";
 import {
   compact,
@@ -88,7 +88,7 @@ export const readHistory = readTool({
         anfrage: submitId,
         eintraege: answer.data.map((entry) => ({
           am: formatAuditDate(entry.createdAt),
-          wer: personName(entry.actor.dbUserId, answer),
+          wer: auditAuthor(entry, answer),
           was: describeEntry(entry, answer),
           aenderungen: entry.changes.map((change) => {
             const row = describeChange(change, answer, entry.entityType);

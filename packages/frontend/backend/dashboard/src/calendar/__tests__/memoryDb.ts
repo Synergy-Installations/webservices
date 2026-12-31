@@ -27,18 +27,17 @@ const plain = (value: any): any =>
       ? value.getTime()
       : value;
 const equals = (a: any, b: any) => plain(a) === plain(b);
-const copy = (value: any): any =>
-  value instanceof mongoose.Types.ObjectId
-    ? value
-    : value instanceof Date
-      ? new Date(value)
-      : Array.isArray(value)
-        ? value.map(copy)
-        : value && typeof value === "object"
-          ? Object.fromEntries(
-              Object.entries(value).map(([key, entry]) => [key, copy(entry)])
-            )
-          : value;
+function copy(value: any): any {
+  if (value instanceof mongoose.Types.ObjectId) return value;
+  if (value instanceof Date) return new Date(value);
+  // Lists and parts of a document of mongoose, like the driver gets them.
+  if (typeof value?.toObject === "function") return copy(value.toObject());
+  if (Array.isArray(value)) return value.map(copy);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, entry]) => [key, copy(entry)])
+  );
+}
 
 function valuesAt(doc: Doc, path: string): any[] {
   return path.split(".").reduce<any[]>(

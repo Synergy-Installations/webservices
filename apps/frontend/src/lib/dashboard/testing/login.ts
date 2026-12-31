@@ -3,7 +3,11 @@
  * request, as with the real one. Without imports, so that it can be loaded
  * from `vi.mock`.
  */
-export const login = { header: "x-test-user" };
+export const login = {
+  header: "x-test-user",
+  /** What `headers()` of Next answers while a card is carried out. */
+  current: new Headers(),
+};
 
 export const clerk = {
   getAuth: (req: { headers: Headers }) => ({

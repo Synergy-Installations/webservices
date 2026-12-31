@@ -1,6 +1,8 @@
 import type { Model } from "mongoose";
+import { headers } from "next/headers";
 import AuditLog from "@com.synergy/frontend-backend-dashboard/auditLog";
 import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
+import { PROPOSAL_HEADER } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
 import {
   AuditAction,
   AuditChange,
@@ -94,6 +96,20 @@ export async function recordChanges(
   );
 }
 
+/**
+ * Does the change come from a card of the assistant? The browser says so in a
+ * header, which anybody could send: it is a note in the log and decides
+ * nothing.
+ */
+function comesFromAssistant(): boolean {
+  try {
+    return /^v\d{1,6}$/.test(headers().get(PROPOSAL_HEADER) ?? "");
+  } catch {
+    // Outside of a request, e.g. in a job.
+    return false;
+  }
+}
+
 async function writeEntry(
   actor: Actor,
   target: AuditTarget,
@@ -110,6 +126,7 @@ async function writeEntry(
     submitId: target.submitId ?? null,
     action,
     ...(label ? { label } : {}),
+    ...(comesFromAssistant() ? { via: "assistant" } : {}),
     changes,
     createdAt,
     expiresAt: auditExpiresAt(

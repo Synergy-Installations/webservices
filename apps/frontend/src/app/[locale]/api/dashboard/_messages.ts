@@ -25,6 +25,7 @@ import {
   notFound,
   openSubmitForWrite,
   readJsonBody,
+  type SubmitWriteGate,
   unauthorized,
 } from "./_submitWrite";
 import { linkLocale } from "./_invitations";
@@ -102,6 +103,25 @@ export async function listMessages(
   }
 }
 
+/** May this user write here ("Schreiben")? The place belongs to the Anfrage. */
+export async function openPlaceForWrite(
+  req: NextRequest,
+  submitId: string,
+  place: MessagePlace
+): Promise<
+  { gate: SubmitWriteGate; content: ContentAccessShape } | { error: Response }
+> {
+  const gate = await openSubmitForWrite(req, submitId, [placeIdOf(place)]);
+  if ("error" in gate) return gate;
+  const content = await modelOf(place)
+    .findOne({ _id: placeIdOf(place), submitId }, "visibility members")
+    .lean<ContentAccessShape>();
+  if (!content) return { error: notFound() };
+  return (await mayDoInContent(gate, content, "messages", "messages"))
+    ? { gate, content }
+    : { error: forbidden() };
+}
+
 /**
  * POST …/messages. Writing needs "Schreiben", files also "Dokumente". Sender,
  * Anfrage and place come from the login and the URL, never from the body.
@@ -112,17 +132,10 @@ export async function postMessage(
   place: MessagePlace,
   locale: string | undefined
 ): Promise<Response> {
-  const gate = await openSubmitForWrite(req, submitId, [placeIdOf(place)]);
-  if ("error" in gate) return gate.error;
-
   try {
-    const content = await modelOf(place)
-      .findOne({ _id: placeIdOf(place), submitId }, "visibility members")
-      .lean<ContentAccessShape>();
-    if (!content) return notFound();
-    if (!(await mayDoInContent(gate, content, "messages", "messages"))) {
-      return forbidden();
-    }
+    const opened = await openPlaceForWrite(req, submitId, place);
+    if ("error" in opened) return opened.error;
+    const { gate, content } = opened;
 
     const input = pickMessageInput(await readJsonBody(req), submitId);
     if (!input) return badRequest("Text or file is missing");

@@ -53,7 +53,7 @@ const OWN_HEADERS = [
   "if-modified-since",
 ];
 
-const NOT_ALLOWED = "Das darf diese Person nicht sehen.";
+const NOT_ALLOWED = "Das darf diese Person hier nicht.";
 const NOT_THERE = "Das gibt es nicht oder nicht mehr.";
 
 const isSentence = (value: unknown): value is string =>
@@ -135,6 +135,17 @@ function refusalOf(status: number, error?: unknown): ToolError | null {
   return status === 404 ? new ToolError(NOT_THERE) : null;
 }
 
+/** What a shared check of the routes let through, or its refusal as a sentence. */
+export async function allowed<Gate extends object>(
+  opening: Promise<Gate | { error: Response }>
+): Promise<Gate> {
+  const gate = await opening;
+  if (!("error" in gate)) return gate as Gate;
+  const { status } = gate.error as Response;
+  const answer = await (gate.error as Response).json().catch(() => null);
+  throw refusalOf(status, answer?.error) ?? new ToolError(NOT_ALLOWED);
+}
+
 /** The Anfrage a tool is about: the named one, else the open one. */
 export function submitOf(
   { submitId }: Pick<ToolContext, "submitId">,
@@ -155,11 +166,9 @@ export const projectOf = (
   named?: string
 ): Promise<ProjectGate> => {
   const submitId = submitOf(context, named);
-  return once(context, `gate ${submitId}`, async () => {
-    const gate = await openProject(context.req, submitId);
-    if (!("error" in gate)) return gate;
-    throw refusalOf(gate.error.status) ?? new ToolError(NOT_ALLOWED);
-  });
+  return once(context, `gate ${submitId}`, () =>
+    allowed(openProject(context.req, submitId))
+  );
 };
 
 /** Null instead of a refusal, where an answer does without this part. */

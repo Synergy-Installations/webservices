@@ -16,6 +16,7 @@ import { projectsAsCustomer } from "@com.synergy/frontend-backend-dashboard/port
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { getClerkEmailAddresses, json, requireUser } from "../_auth";
 import { withCurrentStep } from "../_currentStep";
+import { waitsForSecond } from "../_customerNeeds";
 import { requireFeature } from "../_features";
 import { projectsAsOwnCustomer } from "../_ownProjects";
 import { loadPeople } from "../_people";
@@ -43,7 +44,11 @@ export async function openCustomerSide(
 }
 
 /** Title and state, looked up in the company whose project it is. */
-const projectIn = (companyId: string, submitId: string) =>
+const projectIn = (
+  companyId: string,
+  submitId: string,
+  link?: StoredAssignment
+) =>
   runAsCompany(companyId, async () => {
     const submit = await Submit.findById(
       submitId,
@@ -54,6 +59,7 @@ const projectIn = (companyId: string, submitId: string) =>
     return {
       title: submitHeading(submit as never),
       state: currentStep?.title?.trim() ?? "",
+      waiting: !!link && (await waitsForSecond(submitId, link)),
     };
   });
 
@@ -100,7 +106,7 @@ export async function answerProjects(
         .filter(({ tenantId }) => reachable.has(tenantId))
         .map(async (link) => {
           const submitId = String(link.submitId);
-          const project = await projectIn(link.tenantId, submitId);
+          const project = await projectIn(link.tenantId, submitId, link);
           return (
             project && {
               id: String(link._id),
@@ -115,7 +121,6 @@ export async function answerProjects(
                 name: names.get(String(link.createdBy)) ?? "",
               },
               people: link.people.map(({ userId }) => String(userId)),
-              waiting: link.approvals.length > 0,
             }
           );
         })

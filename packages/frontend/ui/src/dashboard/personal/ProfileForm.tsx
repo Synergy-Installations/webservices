@@ -47,13 +47,15 @@ const Picture = () => {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-4">
-        {/* Comes from the login service, already in the right size. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={user.imageUrl}
-          alt="Ihr Bild"
-          className="h-16 w-16 rounded-full object-cover"
-        />
+        {user.imageUrl && (
+          // Comes from the login service, already in the right size.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={user.imageUrl}
+            alt="Ihr Bild"
+            className="h-16 w-16 rounded-full object-cover"
+          />
+        )}
         <input
           ref={input}
           type="file"

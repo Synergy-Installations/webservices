@@ -83,6 +83,10 @@ export const signInProof = ({
 
 type Read<T> = { value: T } | { error: string };
 
+/** Nobody can prove these, so one says so at once. */
+const EVERYBODYS_MAIL =
+  /^((gmail|googlemail|icloud|me|yahoo|aol|proton|protonmail|web|chello|aon|a1|drei|kabsi|liwest)\.(com|at|de|me|net)|(gmx|outlook|hotmail|live|yahoo|t-online)\.[a-z.]+)$/;
+
 /** „@Firma.at“ → „firma.at“ */
 export function parseMailDomain(value: unknown): Read<string> {
   const typed = readText(value).toLowerCase().replace(/^.*@/, "");
@@ -103,6 +107,12 @@ export function parseMailDomain(value: unknown): Read<string> {
     /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,}|xn--[a-z0-9-]+)$/.test(
       domain
     ) && domain.length <= 253;
+  if (EVERYBODYS_MAIL.test(domain)) {
+    return {
+      error:
+        "Diese Domain gehört einem E-Mail-Anbieter. Es geht nur mit einer eigenen Domain Ihrer Firma.",
+    };
+  }
   return isDomain
     ? { value: domain }
     : {

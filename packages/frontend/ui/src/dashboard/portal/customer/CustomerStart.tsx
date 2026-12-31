@@ -106,7 +106,7 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
   const mail = contact?.email ? mailHref(contact.email) : null;
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+    <div className="flex max-w-2xl flex-col gap-4">
       {(state || next) && (
         <Card
           title={state ? "Hier stehen wir" : "Als Nächstes"}

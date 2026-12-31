@@ -16,9 +16,6 @@ import {
   unreadSince,
 } from "@com.synergy/frontend-backend-dashboard/messages/unread";
 import MessageRead from "@com.synergy/frontend-backend-dashboard/models/messageRead";
-import { offersForCustomer } from "@com.synergy/frontend-backend-dashboard/offers/customerView";
-import { offersOfSubmit } from "@com.synergy/frontend-backend-dashboard/offers/offerStore";
-import { readExtraServices } from "@com.synergy/frontend-backend-dashboard/orders/workStore";
 import { companyIdentity } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { membersById } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import { loadCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyStore";
@@ -28,12 +25,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import type { StoredAssignment } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
-import {
-  approvalState,
-  customerCompanyOf,
-  extraRef,
-  offerRef,
-} from "@com.synergy/frontend-backend-dashboard/portal/customerCompany";
+import { customerCompanyOf } from "@com.synergy/frontend-backend-dashboard/portal/customerCompany";
 import { customerView } from "@com.synergy/frontend-backend-dashboard/portal/customerView";
 import { activeBookings } from "@com.synergy/frontend-backend-dashboard/scheduling/bookingState";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
@@ -43,6 +35,7 @@ import Vault from "@com.synergy/frontend-backend-dashboard/vault";
 import { json } from "../../../_auth";
 import { projectRoute } from "../../../_company";
 import { withCurrentStep } from "../../../_currentStep";
+import { openExtrasFor, openOffersFor } from "../../../_customerNeeds";
 import { requireFeature } from "../../../_features";
 import { findCustomerId, toObjectId } from "../../../_memberAccounts";
 import { roleIn } from "../../../_order";
@@ -131,43 +124,6 @@ async function readerOf(customerId: string | null): Promise<Reader> {
       }>()
     : null;
   return { userId: user?.createdUserAuthId ?? "", dbUserId: customerId ?? "" };
-}
-
-async function openOffersFor(
-  submitId: string,
-  link: StoredAssignment | null,
-  { dbUserId }: Reader
-) {
-  if (!(await isFeatureOn("offers"))) return [];
-  const [offers, acceptOnline] = await Promise.all([
-    offersOfSubmit(submitId),
-    isFeatureOn("offerAcceptOnline"),
-  ]);
-  return offersForCustomer(offers, { acceptOnline }).offers.flatMap((offer) =>
-    offer.canAnswer
-      ? [
-          {
-            title: offer.title || `Angebot ${offer.number ?? ""}`.trim(),
-            ...approvalState(
-              link,
-              offerRef(offer._id, offer.version),
-              dbUserId
-            ),
-          },
-        ]
-      : []
-  );
-}
-
-async function openExtrasFor(
-  submitId: string,
-  link: StoredAssignment | null,
-  { dbUserId }: Reader
-) {
-  if (!(await isFeatureOn("extraServices"))) return [];
-  return (await readExtraServices(submitId))
-    .filter(({ sharedAt, confirmed }) => sharedAt && !confirmed)
-    .map((service) => approvalState(link, extraRef(service), dbUserId));
 }
 
 async function unreadFor(submitId: string, reader: Reader): Promise<number> {

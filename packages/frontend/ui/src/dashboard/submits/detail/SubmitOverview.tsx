@@ -68,7 +68,7 @@ export const SubmitOverview = ({
       return (
         <SubmitPage submitId={id}>
           {isPreview && (
-            <div className="mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-between gap-2 text-sm text-gray-900">
+            <div className="mb-4 flex max-w-2xl flex-wrap items-center justify-between gap-2 text-sm text-gray-900">
               So sieht es der Kunde.
               <ActionButton onClick={() => setIsPreview(false)}>
                 Zurück zur Übersicht

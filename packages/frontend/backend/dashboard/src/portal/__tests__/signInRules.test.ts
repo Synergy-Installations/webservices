@@ -17,12 +17,18 @@ describe("the domain of the e-mail addresses", () => {
     expect(parseMailDomain(typed)).toEqual({ value });
   });
 
-  it.each(["", "firma", "firma.at/x", "firma.at:80", "fir ma.at", "10.0.0.1"])(
-    "refuses „%s“",
-    (typed) => {
-      expect(parseMailDomain(typed)).toHaveProperty("error");
-    }
-  );
+  it.each([
+    "",
+    "firma",
+    "firma.at/x",
+    "firma.at:80",
+    "fir ma.at",
+    "10.0.0.1",
+    "anna@gmail.com",
+    "gmx.at",
+  ])("refuses „%s“", (typed) => {
+    expect(parseMailDomain(typed)).toHaveProperty("error");
+  });
 });
 
 describe("what the provider says about itself", () => {

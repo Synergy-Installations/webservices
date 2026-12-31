@@ -500,6 +500,7 @@ describe("agreeing", () => {
     expect((await mine("zita")).body.data.projects[0].waiting).toBe(true);
     expect((await accept("karl")).status).toBe(200);
     expect(isAccepted()).toBe(true);
+    expect((await mine("zita")).body.data.projects[0].waiting).toBe(false);
   });
 
   it("takes one person below the amount", async () => {

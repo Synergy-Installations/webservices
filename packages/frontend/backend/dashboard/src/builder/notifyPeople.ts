@@ -2,7 +2,7 @@
  * A short mail to people of the company, for the rules (ruleActions.ts).
  * Server only.
  */
-import { buildDashboardMail } from "../helper/api/email/mailLayout";
+import { buildDashboardMail, typed } from "../helper/api/email/mailLayout";
 import { sendDashboardMailEach } from "../helper/api/email/sendDashboardMail";
 
 export async function notifyPeople(input: {
@@ -17,8 +17,8 @@ export async function notifyPeople(input: {
   const { failed } = await sendDashboardMailEach(
     [...addresses],
     buildDashboardMail({
-      subject: text.length > 120 ? `${text.slice(0, 119)} …` : text,
-      paragraphs: [text],
+      subject: typed(text.length > 120 ? `${text.slice(0, 119)} …` : text),
+      paragraphs: [typed(text)],
       button: { label: "Im Dashboard ansehen", url },
       footer: `Diese Mitteilung kommt von selbst: ${from}.`,
     })

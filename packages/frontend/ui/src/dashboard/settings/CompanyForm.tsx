@@ -25,6 +25,12 @@ import {
   SettingsProblem,
   settingsProblem,
 } from "./settingsProblem";
+import {
+  isLanguage,
+  type Language,
+  LANGUAGES,
+} from "@com.synergy/frontend-backend-dashboard/portal/personal";
+import { Choice } from "../offers/fields";
 import { useT } from "../shared/language/useT";
 
 const GROUPS: { title: string; fields: CompanyField[] }[] = [
@@ -131,6 +137,19 @@ const CompanyFields = ({
             </div>
           </Card>
         ))}
+        <Card title={t("Sprache")}>
+          <Choice<Language>
+            label={t("Sprache des Dashboards für alle in der Firma")}
+            options={LANGUAGES}
+            value={isLanguage(draft.language) ? draft.language : "de"}
+            onChange={(language) => set("language", language)}
+          />
+          <p className="mt-3 max-w-prose text-sm text-gray-600">
+            {t(
+              "Wer für sich selbst eine Sprache gewählt hat, behält sie. PDFs bleiben auf Deutsch."
+            )}
+          </p>
+        </Card>
         {hasFixedLogos && (
           <Card title={t("Logo auf PDFs")}>
             <fieldset>

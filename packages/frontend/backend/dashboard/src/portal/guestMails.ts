@@ -1,5 +1,5 @@
 /** One company tells the other what happened to a job. Server only. */
-import { buildDashboardMail } from "../helper/api/email/mailLayout";
+import { buildDashboardMail, typed } from "../helper/api/email/mailLayout";
 import { sendDashboardMail } from "../helper/api/email/sendDashboardMail";
 import { runAsCompany } from "../platform/companyContext";
 import { companyIdentity, linkOrigin } from "../platform/companyIdentity";
@@ -126,12 +126,12 @@ export async function tellOtherSide(
     const origin = toGuest
       ? ((await inGuest(() => linkOrigin(requestOrigin))) ?? requestOrigin)
       : await inOwner(() => linkOrigin(requestOrigin));
-    const mail = buildDashboardMail({
+    const mail = buildDashboardMail(({ t }) => ({
       subject: subject(from),
-      paragraphs: [text(from), ...(note ? [note] : [])],
+      paragraphs: [text(from), ...(note ? [typed(note)] : [])],
       facts: [
         ["Umfang", job.scope],
-        ["Zeitraum", periodText(job)],
+        ["Zeitraum", t(periodText(job))],
         ...(invoice ? [["Rechnung", invoice] as [string, string]] : []),
       ],
       button: {
@@ -151,7 +151,7 @@ export async function tellOtherSide(
       footer: job.guestCompanyId
         ? undefined
         : "Noch kein Konto? Melden Sie sich mit genau dieser E-Mail-Adresse an und legen Sie Ihre Firma an. Für Aufträge von anderen kostet das nichts.",
-    });
+    }));
     // The mail comes from the company that did something.
     const send = () => sendDashboardMail(to, mail);
     if (toGuest || !job.guestCompanyId) await inOwner(send);

@@ -8,7 +8,14 @@ import {
   contentCapabilities,
 } from "../../../auth/access";
 import { escapeHtml, MailContent } from "./invitationMail";
-import { buildOwnMail, type OwnText } from "./mailLayout";
+import {
+  buildOwnMail,
+  GERMAN,
+  inTheirWords,
+  type MailWords,
+  type OwnText,
+} from "./mailLayout";
+import { asWritten, type Translate } from "../../../language/translate";
 
 export interface StepAssignmentMailInput {
   stepTitle: string;
@@ -29,32 +36,53 @@ export interface StepAssignmentMailInput {
 }
 
 /** "Lesen, Schreiben, Dokumente" — old "write" entries read like the rules. */
-export function stepRightsLabel(rights: readonly string[]): string {
+export function stepRightsLabel(
+  rights: readonly string[],
+  t: Translate = asWritten
+): string {
   const capabilities = contentCapabilities(rights, "steps");
   const labels = CONTENT_MEMBER_RIGHTS.filter(
     (right) => capabilities[right]
-  ).map((right) => CONTENT_RIGHT_LABELS[right]);
-  return labels.length ? labels.join(", ") : "Lesen";
+  ).map((right) => t(CONTENT_RIGHT_LABELS[right]));
+  return labels.length ? labels.join(", ") : t("Lesen");
 }
 
-export function buildStepAssignmentMail(
+export const buildStepAssignmentMail = (
   input: StepAssignmentMailInput,
   own?: OwnText | null
-): MailContent {
-  const step = `„${input.stepTitle || "ohne Titel"}“`;
-  const project = `„${input.projectName}“`;
-  const who = input.assignerName || `Das Team von ${input.companyName}`;
-  const hello = input.assigneeName ? `Hallo ${input.assigneeName},` : "Hallo,";
-  const rights = stepRightsLabel(input.rights);
+): MailContent =>
+  own
+    ? stepAssignmentMail(input, own)
+    : inTheirWords((words) => stepAssignmentMail(input, null, words));
 
-  const subject = `Sie wurden dem Schritt ${step} zugewiesen (Projekt ${project})`;
-  const intro = `${who} hat Sie dem Schritt ${step} im Projekt ${project} zugewiesen.`;
-  const button = input.hasAccount ? "Schritt öffnen" : "Konto anlegen";
+function stepAssignmentMail(
+  input: StepAssignmentMailInput,
+  own: OwnText | null,
+  { t, link }: MailWords = GERMAN
+): MailContent {
+  const step = `„${input.stepTitle || t("ohne Titel")}“`;
+  const project = `„${input.projectName}“`;
+  const who = input.assignerName || t(`Das Team von ${input.companyName}`);
+  const hello = t(
+    input.assigneeName ? `Hallo ${input.assigneeName},` : "Hallo,"
+  );
+  const rights = stepRightsLabel(input.rights, t);
+
+  const subject = t(
+    `Sie wurden dem Schritt ${step} zugewiesen (Projekt ${project})`
+  );
+  const intro = t(
+    `${who} hat Sie dem Schritt ${step} im Projekt ${project} zugewiesen.`
+  );
+  const button = t(input.hasAccount ? "Schritt öffnen" : "Konto anlegen");
   const howTo = input.hasAccount
-    ? "Melden Sie sich wie gewohnt an. Danach sehen Sie den Schritt direkt."
-    : "Mit dem Knopf legen Sie kostenlos ein Konto an. Danach sehen Sie den Schritt direkt.";
-  const footer =
-    "Sie kennen das Projekt nicht? Dann ignorieren Sie diese E-Mail einfach.";
+    ? t("Melden Sie sich wie gewohnt an. Danach sehen Sie den Schritt direkt.")
+    : t(
+        "Mit dem Knopf legen Sie kostenlos ein Konto an. Danach sehen Sie den Schritt direkt."
+      );
+  const footer = t(
+    "Sie kennen das Projekt nicht? Dann ignorieren Sie diese E-Mail einfach."
+  );
 
   if (own) {
     return buildOwnMail(
@@ -74,13 +102,15 @@ export function buildStepAssignmentMail(
     );
   }
 
+  const yourRights = t(`Ihre Rechte: ${rights}.`);
+  const url = link(input.actionUrl);
   const text = [
     hello,
     "",
     intro,
-    `Ihre Rechte: ${rights}.`,
+    yourRights,
     "",
-    `${button}: ${input.actionUrl}`,
+    `${button}: ${url}`,
     howTo,
     "",
     footer,
@@ -91,9 +121,9 @@ export function buildStepAssignmentMail(
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; color: #333;">
   <p style="font-size: 16px;">${e(hello)}</p>
   <p style="font-size: 16px;">${e(intro)}</p>
-  <p style="font-size: 14px; color: #555;">Ihre Rechte: ${e(rights)}.</p>
+  <p style="font-size: 14px; color: #555;">${e(yourRights)}</p>
   <p style="text-align: center; margin: 28px 0;">
-    <a href="${e(input.actionUrl)}" style="display: inline-block; background-color: #1890ff; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-size: 16px;">${e(button)}</a>
+    <a href="${e(url)}" style="display: inline-block; background-color: #1890ff; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-size: 16px;">${e(button)}</a>
   </p>
   <p style="font-size: 14px; color: #555;">${e(howTo)}</p>
   <p style="font-size: 12px; color: #999; margin-top: 24px;">${e(footer)}</p>

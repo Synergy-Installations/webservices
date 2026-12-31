@@ -9,6 +9,7 @@ import type { NoticeKind } from "./subscriptionRules";
 import {
   buildDashboardMail,
   type DashboardMail,
+  typed,
 } from "../helper/api/email/mailLayout";
 import type { MailContent } from "../helper/api/email/invitationMail";
 
@@ -49,7 +50,7 @@ export function buildBillingMail(
   const date = dayText(day);
   const mails: Record<
     BillingMailKind,
-    Pick<DashboardMail, "subject" | "paragraphs"> & { button: string }
+    Pick<DashboardMail, "paragraphs"> & { subject: string; button: string }
   > = {
     choosePlan: {
       subject: `Bitte ein Paket wählen bis ${date}`,
@@ -147,13 +148,13 @@ export function buildBillingMail(
     },
   };
   const { subject, paragraphs, button } = mails[kind];
-  return buildDashboardMail({
-    subject: `${subject} – ${companyName}`,
+  return buildDashboardMail(({ t }) => ({
+    subject: typed(`${t(subject)} – ${companyName}`),
     paragraphs,
     button: { label: button, url },
     footer:
       "Diese E-Mail geht an die Administratoren der Firma und an die Adresse für Rechnungen.",
-  });
+  }));
 }
 
 /** To the operator: an amount „auf Rechnung“ is due, somebody has to send it. */

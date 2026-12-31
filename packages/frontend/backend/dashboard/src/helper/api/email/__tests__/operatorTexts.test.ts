@@ -16,7 +16,7 @@ import { companyIdentity } from "../../../../platform/companyIdentity";
 import { runAsCompany } from "../../../../platform/companyContext";
 import { OPERATOR_ID } from "../../../../platform/tenant";
 import { readMessageDraft } from "../../../../submits/readMessageDraft";
-import { buildInvitationMail } from "../invitationMail";
+import { buildInvitationMail, type MailContent } from "../invitationMail";
 import { buildStepAssignmentMail } from "../stepAssignmentMail";
 
 vi.mock("../../../../db/utils/mongodb", () => ({
@@ -69,6 +69,9 @@ const promptOf = async (
   return system;
 };
 
+/** What is sent in German; the same mail in other words comes with it. */
+const asSent = ({ inWords: _inWords, ...mail }: MailContent) => mail;
+
 const asOperator = <T>(work: () => Promise<T>) =>
   runAsCompany(OPERATOR_ID, work);
 
@@ -85,50 +88,56 @@ describe("the texts of SYNERGIE stay as they are", () => {
   it.each([true, false])("invitation, with an account: %s", async (known) => {
     const { shortName } = await asOperator(companyIdentity);
     expect(
-      buildInvitationMail({
-        kind: known ? "added" : "invite",
-        projectName: PROJECT,
-        inviterName: "",
-        inviteeName: "Eva Muster",
-        rights: ["read"],
-        actionUrl: URL,
-        projectUrl: URL,
-        companyName: shortName,
-      })
+      asSent(
+        buildInvitationMail({
+          kind: known ? "added" : "invite",
+          projectName: PROJECT,
+          inviterName: "",
+          inviteeName: "Eva Muster",
+          rights: ["read"],
+          actionUrl: URL,
+          projectUrl: URL,
+          companyName: shortName,
+        })
+      )
     ).toMatchSnapshot();
   });
 
   it("assignment to a step", async () => {
     const { shortName } = await asOperator(companyIdentity);
     expect(
-      buildStepAssignmentMail({
-        stepTitle: "Montage",
-        projectName: PROJECT,
-        assignerName: "",
-        assigneeName: "",
-        rights: ["read"],
-        actionUrl: URL,
-        hasAccount: true,
-        companyName: shortName,
-      })
+      asSent(
+        buildStepAssignmentMail({
+          stepTitle: "Montage",
+          projectName: PROJECT,
+          assignerName: "",
+          assigneeName: "",
+          rights: ["read"],
+          actionUrl: URL,
+          hasAccount: true,
+          companyName: shortName,
+        })
+      )
     ).toMatchSnapshot();
   });
 
   it("offer and material request", async () => {
     const { name } = await asOperator(companyIdentity);
     expect(
-      buildOfferMail({
-        offer: {
-          kind: "offer",
-          version: 1,
-          number: "2027-004",
-          title: "PV-Anlage",
-          validUntil: "2027-03-31",
-        } as any,
-        url: URL,
-        hasAccount: true,
-        companyName: name,
-      })
+      asSent(
+        buildOfferMail({
+          offer: {
+            kind: "offer",
+            version: 1,
+            number: "2027-004",
+            title: "PV-Anlage",
+            validUntil: "2027-03-31",
+          } as any,
+          url: URL,
+          hasAccount: true,
+          companyName: name,
+        })
+      )
     ).toMatchSnapshot();
     expect(
       buildRequestMail(
@@ -149,8 +158,8 @@ describe("the texts of SYNERGIE stay as they are", () => {
   it("mails and calendar file of an appointment", async () => {
     const { name, shortName, isOperator } = await asOperator(companyIdentity);
     const view = { ...booking, company: name, shortName, isOperator };
-    expect(customerMail(view)).toMatchSnapshot();
-    expect(teamMail(view, null)).toMatchSnapshot();
+    expect(asSent(customerMail(view))).toMatchSnapshot();
+    expect(asSent(teamMail(view, null))).toMatchSnapshot();
     const file = bookingCalendarFile(view, { sequence: 0, forCustomer: true });
     expect(file!.content.toString("utf8")).toMatchSnapshot();
   });

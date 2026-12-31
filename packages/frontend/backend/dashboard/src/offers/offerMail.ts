@@ -69,8 +69,11 @@ export function buildOfferMail(
       fixed
     );
   }
+  const number = offer.number ?? "";
   return buildDashboardMail({
-    subject: `Ihr ${kind} ${offer.number ?? ""} von ${companyName}`,
+    subject: isEstimate
+      ? `Ihr Richtwert ${number} von ${companyName}`
+      : `Ihr Angebot ${number} von ${companyName}`,
     paragraphs: [state, ...notes],
     ...fixed,
   });
@@ -93,6 +96,7 @@ export function buildOfferAnswerMail(
   own?: OwnText | null
 ): MailContent {
   const word = answer.accepted ? "angenommen" : "abgelehnt";
+  const offerNumber = number ?? "";
   const next = answer.accepted
     ? "Nächster Schritt: weiter zu „Auftragsannahme“."
     : "";
@@ -119,9 +123,13 @@ export function buildOfferAnswerMail(
     );
   }
   return buildDashboardMail({
-    subject: `Angebot ${number ?? ""} ${word}: ${project}`,
+    subject: answer.accepted
+      ? `Angebot ${offerNumber} angenommen: ${project}`
+      : `Angebot ${offerNumber} abgelehnt: ${project}`,
     paragraphs: [
-      `Das Angebot ${number ?? ""}, Fassung ${answer.version}, wurde im Dashboard ${word}.`,
+      answer.accepted
+        ? `Das Angebot ${offerNumber}, Fassung ${answer.version}, wurde im Dashboard angenommen.`
+        : `Das Angebot ${offerNumber}, Fassung ${answer.version}, wurde im Dashboard abgelehnt.`,
       ...(next ? [next] : []),
     ],
     ...fixed,

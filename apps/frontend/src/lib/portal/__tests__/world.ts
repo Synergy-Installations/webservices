@@ -8,6 +8,8 @@ import {
   // Not a hook of React, whatever the name looks like.
   useMemoryDb as startMemoryDb,
 } from "../../../../../../packages/frontend/backend/dashboard/src/calendar/__tests__/memoryDb";
+import type { MailContent } from "../../../../../../packages/frontend/backend/dashboard/src/helper/api/email/invitationMail";
+import type { Language } from "@com.synergy/frontend-backend-dashboard/portal/personal";
 import { BACKEND } from "../../__tests__/sources";
 
 /**
@@ -167,21 +169,23 @@ export const clerk = {
 
 const sendDashboardMail = async (
   to: string,
-  content: { subject: string; text: string }
+  content: MailContent,
+  _attachments?: unknown,
+  language?: Language
 ) => {
   const { areMailsOff } =
     await import("@com.synergy/frontend-backend-dashboard/platform/withoutMails");
   // The real one stops at the same place.
   if (areMailsOff()) return;
-  mails.push({ to, subject: content.subject, text: content.text });
+  const { inTheirLanguage } =
+    await import("../../../../../../packages/frontend/backend/dashboard/src/helper/api/email/mailLanguage");
+  const { subject, text } = await inTheirLanguage(to, content, language);
+  mails.push({ to, subject, text });
 };
 export const mailbox = {
   sendDashboardMail,
   default: sendDashboardMail,
-  sendDashboardMailEach: async (
-    addresses: string[],
-    content: { subject: string; text: string }
-  ) => {
+  sendDashboardMailEach: async (addresses: string[], content: MailContent) => {
     for (const to of addresses) await sendDashboardMail(to, content);
     return { sent: addresses, failed: [] };
   },
@@ -280,6 +284,14 @@ export const joinCompany = (
     montageTeamId: null,
     active,
     createdAt: new Date(2026, 0, all("CompanyMember").length + 1),
+  });
+
+/** The language of a company, for whoever chose none. */
+export const speaks = (company: string, language: Language) =>
+  put("CompanySettings", {
+    _id: `company:${company}`,
+    tenantId: company,
+    language,
   });
 
 export const asMember = (person: Person, rights: string[]) => ({
@@ -382,13 +394,22 @@ export interface Ask {
   headers?: Record<string, string>;
   /** Below `dashboard/`, where the route looks at the address itself. */
   path?: string;
+  /** Which address of the dashboard is open. */
+  locale?: "at-AT" | "en";
 }
 
 export const request = (
   path: string,
-  { method, host = "synergie.cc", company, body, headers = {} }: Ask = {}
+  {
+    method,
+    host = "synergie.cc",
+    company,
+    body,
+    headers = {},
+    locale = "at-AT",
+  }: Ask = {}
 ) =>
-  new NextRequest(`https://${host}/at-AT/api/dashboard/${path}`, {
+  new NextRequest(`https://${host}/${locale}/api/dashboard/${path}`, {
     method: method ?? (body === undefined ? "GET" : "POST"),
     headers: {
       host,
@@ -410,7 +431,7 @@ export async function call(
   const method = ask.method ?? (ask.body === undefined ? "GET" : "POST");
   const path = ask.path ?? (params.id ? `submits/${params.id}/steps/x` : "x");
   const response = await (route[method] as Method)(request(path, ask), {
-    params: { locale: "at-AT", ...params },
+    params: { locale: ask.locale ?? "at-AT", ...params },
   });
   const text = await response.text();
   let body: any = text;

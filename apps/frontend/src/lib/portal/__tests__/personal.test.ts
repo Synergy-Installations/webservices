@@ -18,6 +18,7 @@ import {
   put,
   resetWorld,
   setState,
+  speaks,
   switchOn,
 } from "./world";
 
@@ -135,8 +136,22 @@ describe("the own data", () => {
     // Nothing the login has to know.
     expect(clerkCalls).toEqual([]);
     expect((await call(routes.me)).body.data.language).toBe("en");
-    as("dora");
-    expect((await call(routes.me)).body.data.language).toBeUndefined();
+  });
+
+  it("shows whoever chose none the language of their company", async () => {
+    const languageOf = async (person: Person, company?: string) => {
+      as(person);
+      return (await call(routes.me, {}, { company })).body.data.language;
+    };
+    expect(await languageOf("dora", DACH)).toBe("de");
+    speaks(DACH, "en");
+    expect(await languageOf("dora", DACH)).toBe("en");
+    await save("dora", { language: "de" });
+    expect(await languageOf("dora", DACH)).toBe("de");
+    // Another company; a customer keeps the language of the address.
+    expect(await languageOf("hanna", HOLZ)).toBe("de");
+    speaks(HOLZ, "en");
+    expect(await languageOf("kira")).toBeUndefined();
   });
 });
 

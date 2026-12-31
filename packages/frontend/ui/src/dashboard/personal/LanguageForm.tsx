@@ -11,7 +11,8 @@ import {
 import { Choice, ProblemText } from "../offers/fields";
 import { SettingsLoading } from "../settings/SettingsLoading";
 import { settingsProblem } from "../settings/settingsProblem";
-import { useT } from "../shared/language/useT";
+import { useOpenInLanguage } from "../shared/language/ownLanguage";
+import { useLanguage, useT } from "../shared/language/useT";
 
 /** „Sprache“ */
 export const LanguageForm = () => {
@@ -19,22 +20,28 @@ export const LanguageForm = () => {
   const query = useGetPersonalProfileQuery();
   const [save, { isLoading, originalArgs, isSuccess, error }] =
     useSavePersonalProfileMutation();
+  const shown = useLanguage();
+  const openInLanguage = useOpenInLanguage();
   if (!query.data) return <SettingsLoading query={query} />;
   const chosen =
     (isLoading ? originalArgs?.language : null) ??
     query.data.data.language ??
-    "de";
+    shown;
+  const choose = async (language: Language) => {
+    const result = await save({ language });
+    if (!("error" in result) && language !== shown) openInLanguage(language);
+  };
   return (
     <div>
       <Choice<Language>
         label={t("Sprache des Dashboards")}
         options={LANGUAGES}
         value={chosen}
-        onChange={(language) => save({ language })}
+        onChange={choose}
       />
       <p className="mt-3 text-sm text-gray-600">
         {t(
-          "Die englische Fassung ist noch in Arbeit. Bis sie fertig ist, bleibt das Dashboard auf Deutsch."
+          "Auch E-Mails und Mitteilungen bekommen Sie in dieser Sprache. PDFs und Texte, die jemand geschrieben hat, bleiben, wie sie sind."
         )}
       </p>
       <p role="status" className="mt-2 text-sm text-green-800">

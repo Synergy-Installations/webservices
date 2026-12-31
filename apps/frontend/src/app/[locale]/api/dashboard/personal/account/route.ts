@@ -18,6 +18,7 @@ import { json, loadDbUser, requireUser } from "../../_auth";
 import { companyRoute } from "../../_company";
 import { requireFeature } from "../../_features";
 import { failed, readJsonBody } from "../../_submitWrite";
+import { currentLanguage } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 
 /** „Konto löschen“: what would happen. Only ever the own account. */
 async function handleGet(req: NextRequest) {
@@ -91,7 +92,9 @@ async function sayGoodbye(emailAddress: string): Promise<void> {
           "Ihr Konto im Dashboard ist gelöscht, wie Sie es wollten. Sie können sich damit nicht mehr anmelden.",
           `Was Sie für eine Firma geschrieben oder hochgeladen haben, gehört dieser Firma und bleibt dort. Statt Ihres Namens steht „${DELETED_ACCOUNT}“.`,
         ],
-      })
+      }),
+      [],
+      currentLanguage()
     );
   } catch (error) {
     console.error("GOODBYE_NOT_SENT", error);

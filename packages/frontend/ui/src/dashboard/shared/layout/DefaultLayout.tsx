@@ -35,6 +35,8 @@ import { PERSONAL_SECTIONS } from "../../personal/sections";
 import { visibleSections } from "../sections/section";
 import { useViewer } from "../viewer";
 import { NEW_SUBMIT_HREF } from "./menu";
+import { useOwnLanguage } from "../language/ownLanguage";
+import { LanguageSwitch } from "../language/LanguageSwitch";
 import { useT } from "../language/useT";
 
 const UserButton = dynamic(
@@ -82,6 +84,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
   const here = useGetMeQuery().data?.data;
   const isHelping = !!here?.support;
   useCompanyLook(here?.look);
+  useOwnLanguage(here?.language);
 
   const mobileNavTrigger = useRef<HTMLButtonElement>(null);
   const mobileNav = useRef<HTMLDivElement>(null);
@@ -342,6 +345,12 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                         </Link>
                       </li>
                     )}
+                    <li>
+                      <LanguageSwitch
+                        className={itemClasses}
+                        onSwitch={closeUserNav}
+                      />
+                    </li>
                     <li>
                       <SignOutButton>
                         <button

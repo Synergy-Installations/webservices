@@ -2,6 +2,11 @@
  * The common frame of a mail of the dashboard — pure, no sending (see
  * sendDashboardMail). For new mails; it looks like the existing ones. Every
  * value is escaped in the HTML part.
+ *
+ * Mails are written in German. Whoever chose English gets the same mail in
+ * English: subject, paragraphs, labels, button and footer are looked up here
+ * as whole sentences. What people wrote goes in with `typed()`, and a value
+ * that is put together from our words is built with `t`, see `MailWriter`.
  */
 import {
   fillLine,
@@ -11,9 +16,13 @@ import {
 } from "../../../builder/textFormat";
 import { escapeHtml } from "./escapeHtml";
 import type { MailContent } from "./invitationMail";
+import { asWritten, type Translate } from "../../../language/translate";
+import { inLanguage } from "../../../language/languages";
+import type { Language } from "../../../portal/personal";
 
 export interface DashboardMail {
-  subject: string;
+  /** `Formatted`: written by people, see `typed`. */
+  subject: string | Formatted;
   /** Name after „Hallo“; empty if unknown. */
   name?: string;
   /** Paragraphs; line breaks inside are kept. */
@@ -30,6 +39,38 @@ export interface DashboardMail {
   footer?: string;
 }
 
+function withBreaks(text: string): string {
+  return escapeHtml(text).replace(/\r?\n/g, "<br>");
+}
+
+/** Words of people: they go out as they are, in every language. */
+export const typed = (text: string): Formatted => ({
+  text,
+  html: withBreaks(text),
+});
+
+/** The words of one language, and the address of a page in it. */
+export interface MailWords {
+  language: Language;
+  t: Translate;
+  link: (url: string) => string;
+}
+
+export const GERMAN: MailWords = {
+  language: "de",
+  t: asWritten,
+  // Whoever caused the mail may be on an English page.
+  link: (url) => inLanguage(url, "de"),
+};
+
+/** Or how the mail is built, if values in it need `t` or `link` as well. */
+type MailWriter = (words: MailWords) => DashboardMail;
+
+/** The German mail, and how the sender gets it in the language of a person. */
+export const inTheirWords = (
+  build: (words: MailWords) => MailContent
+): MailContent => ({ ...build(GERMAN), inWords: build });
+
 /** What a company wrote instead of the text of the program (builder/texts.ts). */
 export interface OwnText {
   subject: string;
@@ -40,7 +81,8 @@ export interface OwnText {
 
 /**
  * A mail in the words of the company. Everything else about it is the same:
- * facts, button and footer cannot be written away.
+ * facts, button and footer cannot be written away. It goes out as the company
+ * wrote it, so that no mail is half in one language and half in another.
  */
 export const buildOwnMail = (
   own: OwnText,
@@ -48,36 +90,67 @@ export const buildOwnMail = (
   fixed: Pick<DashboardMail, "facts" | "button" | "afterButton" | "footer">
 ): MailContent => {
   const all = { ...own.common, ...values };
-  return buildDashboardMail({
-    subject: fillLine(own.subject, all),
-    greets: false,
-    paragraphs: formatText(own.body, all),
-    ...fixed,
-  });
+  return render(
+    {
+      subject: fillLine(own.subject, all),
+      greets: false,
+      paragraphs: formatText(own.body, all),
+      ...fixed,
+    },
+    GERMAN
+  );
 };
 
-const HTTP = /^https?:\/\//i;
-const withBreaks = (text: string) => escapeHtml(text).replace(/\r?\n/g, "<br>");
+export const buildDashboardMail = (
+  mail: DashboardMail | MailWriter
+): MailContent =>
+  inTheirWords((words) =>
+    render(typeof mail === "function" ? mail(words) : mail, words)
+  );
 
-export function buildDashboardMail({
-  subject,
-  name = "",
-  paragraphs,
-  greets = true,
-  facts = [],
-  button,
-  afterButton = [],
-  footer = "",
-}: DashboardMail): MailContent {
+/** For a mail in one language: that of a questionnaire, or a letter. */
+export const mailAsWritten = (mail: DashboardMail): MailContent =>
+  render(mail, { ...GERMAN, link: (url) => url });
+
+const HTTP = /^https?:\/\//i;
+
+/** A sentence, or line by line if several stand below each other. */
+function translated(text: string, t: Translate): string {
+  const whole = t(text);
+  return whole !== text || !text.includes("\n")
+    ? whole
+    : text
+        .split("\n")
+        .map((line) => t(line))
+        .join("\n");
+}
+
+function render(
+  {
+    subject,
+    name = "",
+    paragraphs,
+    greets = true,
+    facts: rows = [],
+    button: action,
+    afterButton: rest = [],
+    footer: end = "",
+  }: DashboardMail,
+  { t, link }: MailWords
+): MailContent {
+  const facts = rows.map(([label, value]) => [t(label), value] as const);
+  const button = action && { label: t(action.label), url: link(action.url) };
+  const afterButton = rest.map((paragraph) => translated(paragraph, t));
+  const footer = end && t(end);
   if (button && !HTTP.test(button.url)) {
     throw new Error("The button of a mail needs a whole address");
   }
-  const hello = name.trim() ? `Hallo ${name.trim()},` : "Hallo,";
+  const hello = t(name.trim() ? `Hallo ${name.trim()},` : "Hallo,");
   const e = escapeHtml;
   const words: Formatted[] = [...(greets ? [hello] : []), ...paragraphs].map(
     (paragraph) =>
       typeof paragraph === "string"
-        ? { text: paragraph, html: withBreaks(paragraph) }
+        ? typed(translated(paragraph, t))
         : paragraph
   );
   const text = [
@@ -128,5 +201,6 @@ export function buildDashboardMail({
 </div>`;
 
   // A line break in the subject would start a new header.
-  return { subject: subject.replace(/\s+/g, " ").trim(), text, html };
+  const title = typeof subject === "string" ? t(subject) : subject.text;
+  return { subject: title.replace(/\s+/g, " ").trim(), text, html };
 }

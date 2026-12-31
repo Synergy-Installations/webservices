@@ -14,9 +14,15 @@ export const languageOfLocale = (locale: string | undefined): Language =>
 export const languageOfPath = (path: string): Language =>
   /^\/en(?=\/|$)/.test(path) ? "en" : "de";
 
-/** The same address in another language, if it starts with one. */
-export const inLanguage = (path: string, language: Language): string =>
-  path.replace(/^\/(at-AT|en)(?=\/|$)/, `/${LOCALES[language]}`);
+/**
+ * The same address in another language, if it names one. With or without
+ * „https://…“ in front.
+ */
+export const inLanguage = (address: string, language: Language): string =>
+  address.replace(
+    /^(https?:\/\/[^/?#]+)?\/(at-AT|en)(?=[/?#]|$)/,
+    (_, origin: string | undefined) => `${origin ?? ""}/${LOCALES[language]}`
+  );
 
 /**
  * „/api/…“ with the language of the page in front, so that the answer comes

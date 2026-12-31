@@ -5,7 +5,14 @@
  */
 import type { InvitationKind } from "../../../auth/invitations";
 import { escapeHtml } from "./escapeHtml";
-import { buildOwnMail, type OwnText } from "./mailLayout";
+import {
+  buildOwnMail,
+  GERMAN,
+  inTheirWords,
+  type MailWords,
+  type OwnText,
+} from "./mailLayout";
+import { asWritten, type Translate } from "../../../language/translate";
 
 export { escapeHtml };
 
@@ -36,39 +43,60 @@ export interface MailContent {
   subject: string;
   text: string;
   html: string;
+  /** The same mail in the words of a language, see mailLayout.ts. */
+  inWords?: (words: MailWords) => MailContent;
 }
 
 /** "Lesen, Schreiben" */
-export function rightsLabel(rights: string[]): string {
+export function rightsLabel(
+  rights: string[],
+  t: Translate = asWritten
+): string {
   const labels = rights.map((right) => RIGHT_LABELS[right]).filter(Boolean);
-  return labels.length ? labels.join(", ") : "Lesen";
+  return labels.length
+    ? labels.map((label) => t(label)).join(", ")
+    : t("Lesen");
 }
 
-export function buildInvitationMail(
+export const buildInvitationMail = (
   input: InvitationMailInput,
   own?: OwnText | null
+): MailContent =>
+  own
+    ? invitationMail(input, own)
+    : inTheirWords((words) => invitationMail(input, null, words));
+
+function invitationMail(
+  input: InvitationMailInput,
+  own: OwnText | null,
+  { t, link }: MailWords = GERMAN
 ): MailContent {
   const project = `„${input.projectName}“`;
-  const who = input.inviterName || `Das Team von ${input.companyName}`;
-  const hello = input.inviteeName ? `Hallo ${input.inviteeName},` : "Hallo,";
-  const rights = rightsLabel(input.rights);
+  const who = input.inviterName || t(`Das Team von ${input.companyName}`);
+  const hello = t(input.inviteeName ? `Hallo ${input.inviteeName},` : "Hallo,");
+  const rights = rightsLabel(input.rights, t);
   const isInvite = input.kind === "invite";
 
   const subject = isInvite
-    ? `Einladung zum Projekt ${project}`
-    : `Sie wurden zum Projekt ${project} hinzugefügt`;
+    ? t(`Einladung zum Projekt ${project}`)
+    : t(`Sie wurden zum Projekt ${project} hinzugefügt`);
   const intro = isInvite
-    ? `${who} hat Sie zum Projekt ${project} eingeladen.`
-    : `${who} hat Sie zum Projekt ${project} hinzugefügt.`;
-  const button = isInvite ? "Einladung annehmen" : "Projekt öffnen";
+    ? t(`${who} hat Sie zum Projekt ${project} eingeladen.`)
+    : t(`${who} hat Sie zum Projekt ${project} hinzugefügt.`);
+  const button = isInvite ? t("Einladung annehmen") : t("Projekt öffnen");
   const howTo = isInvite
-    ? "Mit dem Knopf legen Sie kostenlos ein Konto an. Danach sehen Sie das Projekt direkt."
-    : "Melden Sie sich wie gewohnt an. Danach sehen Sie das Projekt direkt.";
+    ? t(
+        "Mit dem Knopf legen Sie kostenlos ein Konto an. Danach sehen Sie das Projekt direkt."
+      )
+    : t("Melden Sie sich wie gewohnt an. Danach sehen Sie das Projekt direkt.");
   const existingAccount = isInvite
-    ? "Sie haben schon ein Konto mit dieser E-Mail-Adresse? Dann melden Sie sich hier an:"
+    ? t(
+        "Sie haben schon ein Konto mit dieser E-Mail-Adresse? Dann melden Sie sich hier an:"
+      )
     : "";
-  const footer =
-    "Sie kennen das Projekt nicht? Dann ignorieren Sie diese E-Mail einfach.";
+  const footer = t(
+    "Sie kennen das Projekt nicht? Dann ignorieren Sie diese E-Mail einfach."
+  );
 
   if (own) {
     return buildOwnMail(
@@ -84,7 +112,7 @@ export function buildInvitationMail(
         afterButton: [
           howTo,
           ...(existingAccount
-            ? [`${existingAccount}\n${input.projectUrl}`]
+            ? [`${existingAccount}\n${link(input.projectUrl)}`]
             : []),
         ],
         footer,
@@ -97,12 +125,12 @@ export function buildInvitationMail(
     ...invitationBody({
       hello,
       intro,
-      detail: `Ihre Rechte: ${rights}.`,
+      detail: t(`Ihre Rechte: ${rights}.`),
       button,
-      actionUrl: input.actionUrl,
+      actionUrl: link(input.actionUrl),
       howTo,
       existingAccount: existingAccount
-        ? { text: existingAccount, url: input.projectUrl }
+        ? { text: existingAccount, url: link(input.projectUrl) }
         : null,
       footer,
     }),
@@ -123,42 +151,50 @@ export function buildCompanyInvitationMail(input: {
   actionUrl: string;
   dashboardUrl: string;
 }): MailContent {
-  const company = `„${input.companyName}“`;
-  const texts =
-    input.as === "firstAdmin"
-      ? {
-          subject: `Ihr Bereich für ${company} ist eingerichtet`,
-          intro: `${input.inviterName || "Das Team von Synergie"} hat für ${company} einen eigenen Bereich eingerichtet. Sie sind dort Administrator: Sie sehen alles und laden selbst weitere Personen ein.`,
-          detail: "Nur Personen, die Sie einladen, sehen Ihre Daten.",
-          button: "Bereich öffnen",
-        }
-      : {
-          subject: `Einladung zu ${company}`,
-          intro: `${input.inviterName || `Das Team von ${company}`} hat Sie eingeladen, bei ${company} mitzuarbeiten.`,
-          detail: "Dort sehen Sie alles, was für Ihre Arbeit freigegeben ist.",
-          button: "Dashboard öffnen",
-        };
-  return {
-    subject: texts.subject,
-    ...invitationBody({
-      hello: input.inviteeName ? `Hallo ${input.inviteeName},` : "Hallo,",
-      intro: texts.intro,
-      detail: texts.detail,
-      button: input.hasAccount ? texts.button : "Einladung annehmen",
-      actionUrl: input.actionUrl,
-      howTo: input.hasAccount
-        ? "Melden Sie sich wie gewohnt an."
-        : "Mit dem Knopf legen Sie ein Konto an. Bitte nehmen Sie dafür genau diese E-Mail-Adresse.",
-      existingAccount: input.hasAccount
-        ? null
+  return inTheirWords(({ t, link }) => {
+    const company = `„${input.companyName}“`;
+    const texts =
+      input.as === "firstAdmin"
+        ? {
+            subject: `Ihr Bereich für ${company} ist eingerichtet`,
+            intro: `${input.inviterName || t("Das Team von Synergie")} hat für ${company} einen eigenen Bereich eingerichtet. Sie sind dort Administrator: Sie sehen alles und laden selbst weitere Personen ein.`,
+            detail: "Nur Personen, die Sie einladen, sehen Ihre Daten.",
+            button: "Bereich öffnen",
+          }
         : {
-            text: "Sie haben schon ein Konto mit dieser E-Mail-Adresse? Dann melden Sie sich hier an:",
-            url: input.dashboardUrl,
-          },
-      footer:
-        "Sie wissen nichts davon? Dann ignorieren Sie diese E-Mail einfach.",
-    }),
-  };
+            subject: `Einladung zu ${company}`,
+            intro: `${input.inviterName || t(`Das Team von ${company}`)} hat Sie eingeladen, bei ${company} mitzuarbeiten.`,
+            detail:
+              "Dort sehen Sie alles, was für Ihre Arbeit freigegeben ist.",
+            button: "Dashboard öffnen",
+          };
+    return {
+      subject: t(texts.subject),
+      ...invitationBody({
+        hello: t(input.inviteeName ? `Hallo ${input.inviteeName},` : "Hallo,"),
+        intro: t(texts.intro),
+        detail: t(texts.detail),
+        button: t(input.hasAccount ? texts.button : "Einladung annehmen"),
+        actionUrl: link(input.actionUrl),
+        howTo: input.hasAccount
+          ? t("Melden Sie sich wie gewohnt an.")
+          : t(
+              "Mit dem Knopf legen Sie ein Konto an. Bitte nehmen Sie dafür genau diese E-Mail-Adresse."
+            ),
+        existingAccount: input.hasAccount
+          ? null
+          : {
+              text: t(
+                "Sie haben schon ein Konto mit dieser E-Mail-Adresse? Dann melden Sie sich hier an:"
+              ),
+              url: link(input.dashboardUrl),
+            },
+        footer: t(
+          "Sie wissen nichts davon? Dann ignorieren Sie diese E-Mail einfach."
+        ),
+      }),
+    };
+  });
 }
 
 /** Both invitations look the same. */

@@ -18,6 +18,10 @@ const { stored, user } = vi.hoisted(() => {
 vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
   (await import("./operatorRoutes")).operatorRoutes()
 );
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/portal/assignmentStore",
+  () => ({ isGuestWorker: async () => false })
+);
 vi.mock("@clerk/nextjs/server", () => ({
   getAuth: () => ({ userId: "user_1" }),
 }));

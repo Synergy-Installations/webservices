@@ -7,6 +7,7 @@ import {
   findCompanyDetails,
 } from "@com.synergy/frontend-backend-dashboard/platform/companies";
 import { isConfined } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { isAskedByMail } from "@com.synergy/frontend-backend-dashboard/portal/guestJobs";
 import { sharedOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import {
   getClerkEmailAddresses,
@@ -15,6 +16,7 @@ import {
   requireUser,
 } from "../_auth";
 import { companiesOfPerson, companyRoute } from "../_company";
+import { takesJobs } from "../_guests";
 import { loadMe } from "../_me";
 import {
   companiesWithOwnProjects,
@@ -62,6 +64,9 @@ async function handleGet(req: NextRequest) {
         ({ id }) => !companies.some((company) => company.id === id)
       ),
       ...(elsewhere ? { elsewhere } : {}),
+      ...((await hasJobsToShow(ctx, everywhere.length))
+        ? { hasJobs: true }
+        : {}),
       mayChooseCompany:
         companies.length > 1 &&
         (await areCompaniesOn()) &&
@@ -82,6 +87,25 @@ async function guestCompanies(
   } catch (error) {
     console.error("GUEST_COMPANIES_NOT_LOADED", error);
     return [];
+  }
+}
+
+/** „Aufträge“ in the menu: jobs of other companies, or an offer. */
+async function hasJobsToShow(
+  ctx: AccessContext,
+  companies: number
+): Promise<boolean> {
+  if (!ctx.isAdmin && companies) return false;
+  try {
+    const emailAddresses = ctx.support
+      ? []
+      : await getClerkEmailAddresses(ctx.userId);
+    return ctx.isAdmin
+      ? await takesJobs(ctx, emailAddresses)
+      : await isAskedByMail(emailAddresses);
+  } catch (error) {
+    console.error("JOBS_NOT_LOADED", error);
+    return false;
   }
 }
 

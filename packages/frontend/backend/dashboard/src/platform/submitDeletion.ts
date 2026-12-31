@@ -12,6 +12,7 @@ import { MATERIAL_DELETION } from "../material/submitDeletion";
 import { MESSAGE_DELETION } from "../messages/submitDeletion";
 import { OFFER_DELETION } from "../offers/submitDeletion";
 import { ORDER_DELETION } from "../orders/submitDeletion";
+import { PORTAL_DELETION } from "../portal/submitDeletion";
 import { SUBMIT_DELETION } from "../submits/submitDeletion";
 import type { DeletionStep } from "./deletionStep";
 
@@ -26,4 +27,5 @@ export const SUBMIT_DELETION_STEPS: readonly DeletionStep[] = [
   ...CLOSING_DELETION,
   ...ADVISER_DELETION,
   ...BUILDER_DELETION,
+  ...PORTAL_DELETION,
 ];

@@ -26,6 +26,7 @@ import {
 } from "../../_submitWrite";
 import { InviteeUser, sendInvitation } from "../../_invitations";
 import { toObjectId } from "../../_memberAccounts";
+import { invitedByName } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
 import { companyOfAccessRequest, projectRoute } from "../../_company";
 
 type Params = { params: { requestId: string; locale?: string } };
@@ -115,6 +116,7 @@ async function handlePost(req: NextRequest, { params }: Params) {
     const userUid = String(request.userUid);
     let members: Record<string, unknown>[];
     try {
+      await invitedByName(submitId, userUid);
       members = addMemberRights(
         submit.members,
         { userUid, userAuthId: request.userAuthId, rights },

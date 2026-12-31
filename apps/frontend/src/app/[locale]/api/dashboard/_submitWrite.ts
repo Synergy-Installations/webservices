@@ -15,8 +15,10 @@ import {
   ContentAccessShape,
   ContentAction,
   creatorContentRights,
+  isOfficeStaff,
   isSubmitOwner,
   MemberAccessShape,
+  memberRightsFor,
   SubmitAccessShape,
   SubmitContentKind,
 } from "@com.synergy/frontend-backend-dashboard/access";
@@ -48,6 +50,7 @@ import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/com
 import { dropLostAssignees, findCustomerId } from "./_memberAccounts";
 import { sendStepAssignmentMails } from "./_stepAssignments";
 import { stepForUser } from "./_stepView";
+import { isGuestWorker } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
 
 /**
  * Shared checks for every route that writes into a Submit (the Submit
@@ -104,6 +107,31 @@ export interface SubmitWriteGate {
  * Logged in, every id a valid ObjectId, and the Submit from the URL exists.
  * Anything else ends the request with 401 or 404.
  */
+/**
+ * People of a Subfirma see the project they work in like a Monteur, as long
+ * as the job runs. Whatever they are elsewhere, here they are nothing else.
+ */
+async function withGuestWork(
+  ctx: AccessContext,
+  submitId: string,
+  { members }: SubmitAccessShape
+): Promise<AccessContext> {
+  const isAlready =
+    ctx.montageTeamId ||
+    ctx.worksHere ||
+    ctx.isMontageAdmin ||
+    isOfficeStaff(ctx);
+  if (
+    isAlready ||
+    // Only looking on is no work on site.
+    !memberRightsFor(members, ctx).includes("write") ||
+    !(await isGuestWorker(submitId, ctx.dbUserId))
+  ) {
+    return ctx;
+  }
+  return { ...ctx, worksHere: true, role: "monteur" };
+}
+
 export async function openSubmitForWrite(
   req: NextRequest,
   submitId: string,
@@ -122,7 +150,11 @@ export async function openSubmitForWrite(
   ).lean<SubmitAccessShape>();
   if (!submit) return { error: notFound() };
 
-  const ctx = await getAccessContextForUserId(userId);
+  const ctx = await withGuestWork(
+    await getAccessContextForUserId(userId),
+    submitId,
+    submit
+  );
   let emailAddresses: Promise<string[]> | null = null;
   const getEmailAddresses = () => {
     if (!emailAddresses) emailAddresses = getClerkEmailAddresses(userId);

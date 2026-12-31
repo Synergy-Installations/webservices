@@ -15,6 +15,7 @@ const CUSTOMER: Viewer = {
   canSearchUsers: false,
   canSignUpTeam: true,
   isWithoutCompany: true,
+  hasJobs: false,
 };
 const OPERATOR: Viewer = { ...CUSTOMER, isAdmin: true, isMontageAdmin: true };
 const COMPANY: Viewer = { ...OPERATOR, isOperator: false };
@@ -48,6 +49,14 @@ describe("while everything is switched off", () => {
     const before = ["funktionen", "firma", "montagekalender", "claude"];
     expect(keys(SETTINGS_SECTIONS, OPERATOR, off)).toEqual(before);
     expect(keys(SETTINGS_SECTIONS, COMPANY, off)).toEqual(before);
+  });
+
+  it("whoever does jobs for others still says when they have time", () => {
+    const viewer = { ...COMPANY, hasJobs: true };
+    expect(keys(SETTINGS_SECTIONS, viewer, off)).toContain("verfuegbarkeit");
+    expect(
+      keys(SETTINGS_SECTIONS, { ...viewer, isAdmin: false }, off)
+    ).not.toContain("verfuegbarkeit");
   });
 
   it("there is nothing for the operator and nothing personal", () => {

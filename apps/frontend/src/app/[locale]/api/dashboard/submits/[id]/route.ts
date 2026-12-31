@@ -43,6 +43,10 @@ import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/com
 import { leaveSubmitContent } from "../../_memberAccounts";
 import { companyOfProjectPage } from "../../_ownProjects";
 import { projectRoute } from "../../_company";
+import {
+  settleGuests,
+  withoutFormerGuests,
+} from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
 
 async function handleGet(
   req: NextRequest,
@@ -109,6 +113,9 @@ async function handleGet(
   }
 }
 
+const FORMER_GUEST =
+  "Eine Person in dieser Liste war über eine Subfirma dabei, deren Auftrag beendet ist. Bitte laden Sie die Seite neu. Soll sie weiter dabei sein, laden Sie sie mit ihrer E-Mail-Adresse ein.";
+
 async function handlePut(
   req: NextRequest,
   { params }: { params: { id: string; locale?: string } }
@@ -150,6 +157,12 @@ async function handlePut(
     }
 
     if (Array.isArray(update.members)) {
+      // The list may be older than the end of a job (portal/assignmentStore).
+      const members = update.members as StoredMember[];
+      const current = await withoutFormerGuests(gate.submitId, members);
+      if (current.length < members.length) {
+        return json({ success: false, error: FORMER_GUEST }, 409);
+      }
       await leaveSubmitContent(
         gate.submitId,
         gate.submit,
@@ -202,6 +215,9 @@ async function handlePut(
         submitId: gate.submitId,
       });
       if (!before) return notFound();
+      if (Array.isArray(update.members)) {
+        await settleGuests(gate.submitId, gate.ctx);
+      }
       await emitStepChange(
         gate.submitId,
         before,

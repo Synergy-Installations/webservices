@@ -18,6 +18,8 @@ export interface Viewer {
   canSignUpTeam: boolean;
   /** Belongs to no company so far. */
   isWithoutCompany: boolean;
+  /** Does jobs for other companies, or was offered one. */
+  hasJobs: boolean;
 }
 
 export function useViewer(): { viewer: Viewer; isLoading: boolean } {
@@ -27,6 +29,7 @@ export function useViewer(): { viewer: Viewer; isLoading: boolean } {
       ...access,
       canSignUpTeam: !!access.me && access.role === "customer",
       isWithoutCompany: !!access.me && !access.me.companies.length,
+      hasJobs: !!access.me?.hasJobs,
     },
     isLoading: access.isLoading,
   };

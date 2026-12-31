@@ -32,6 +32,8 @@ export const ACROSS_REASONS = {
   supportAccess: { mayWrite: false },
   /** How many people, projects and bytes each company has. Never contents. */
   companyNumbers: { mayWrite: false },
+  /** Which jobs did other companies give this one, or offer this address? */
+  guestAssignments: { mayWrite: false },
   /** The operator looks at the subscriptions and payments of all companies. */
   subscriptions: { mayWrite: false },
 } as const satisfies Record<string, { mayWrite: boolean }>;

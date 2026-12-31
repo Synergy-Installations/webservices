@@ -41,9 +41,44 @@ export const PORTAL_FEATURES = defineFeatures({
     description:
       "Sie laden eine ganze Firma in ein Projekt ein. Sie nimmt den Auftrag an und teilt ihre Leute selbst ein.",
     startsOn: false,
+    requires: "companies",
     knownTo: "everyone",
     effects: ["mails"],
-    inProgress: true,
+    fields: {
+      needsLicence: {
+        type: "yesNo",
+        label: "Befugnis verlangen",
+        help: "Als Vorschlag bei jedem neuen Auftrag. Ohne gültigen Eintrag kann die Subfirma nicht annehmen.",
+        standard: true,
+      },
+      needsInsurance: {
+        type: "yesNo",
+        label: "Versicherung verlangen",
+        standard: true,
+      },
+      needsCourse: {
+        type: "yesNo",
+        label: "Kurs oder Schein verlangen",
+        standard: false,
+      },
+      remindDays: {
+        type: "number",
+        label: "Erinnern, wenn etwas abläuft",
+        unit: "Tage vorher",
+        min: 1,
+        max: 180,
+        standard: 30,
+      },
+      endAfterDays: {
+        type: "number",
+        label: "Zugang der Subfirma endet von selbst",
+        help: "Gezählt ab dem letzten Tag des Auftrags. 0 heißt: nur, wenn jemand ihn beendet.",
+        unit: "Tage danach",
+        min: 0,
+        max: 365,
+        standard: 30,
+      },
+    },
   },
   settlements: {
     name: "Abrechnung mit Subfirmen",

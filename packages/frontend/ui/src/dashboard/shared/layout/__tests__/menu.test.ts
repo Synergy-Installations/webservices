@@ -12,6 +12,7 @@ const NOBODY: Viewer = {
   canSearchUsers: false,
   canSignUpTeam: false,
   isWithoutCompany: false,
+  hasJobs: false,
 };
 const ADMIN: Viewer = {
   isAdmin: true,
@@ -23,6 +24,7 @@ const ADMIN: Viewer = {
   canSearchUsers: true,
   canSignUpTeam: false,
   isWithoutCompany: false,
+  hasJobs: false,
 };
 const OFFICE: Viewer = { ...ADMIN, isAdmin: false };
 const on = () => true;

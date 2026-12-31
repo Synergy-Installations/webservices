@@ -10,6 +10,7 @@ import { requireFeature } from "../../../_features";
 import { leaveProjects } from "../../../_memberAccounts";
 import { findPerson, loadPeople } from "../../../_people";
 import { failed } from "../../../_submitWrite";
+import { leaveJobs } from "@com.synergy/frontend-backend-dashboard/portal/guestJobs";
 
 /**
  * Takes somebody out of the company: rights and team first, so that nothing
@@ -45,6 +46,8 @@ async function handleDelete(
       },
       { accessRights: [], montageTeamId: null }
     );
+    // Those of other companies too, where they worked for this one.
+    await leaveJobs(person._id, ctx);
     const projects = await leaveProjects(
       { userUid: person._id, userAuthId: userAuthId ?? undefined },
       ctx

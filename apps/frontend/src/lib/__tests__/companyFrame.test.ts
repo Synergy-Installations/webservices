@@ -50,6 +50,8 @@ const ACROSS = [
   [`${SRC}/billing/operatorBilling.ts`, "subscriptions"],
   // The daily run: which company waited longest.
   [`${SRC}/billing/billingRuns.ts`, "subscriptions"],
+  // Jobs others gave this company, or offered to a confirmed address.
+  [`${SRC}/portal/guestJobs.ts`, "guestAssignments"],
 ];
 
 /** Decides for which company something runs. */
@@ -76,6 +78,13 @@ const ENTERS = [
   // Somebody sets up a company: into the new one, and the notice to and from
   // the operator.
   `${SRC}/portal/signUp.ts`,
+  // A guest company and the one whose project it is: which two, says the
+  // stored job. The address with the availability takes only companies there
+  // was a job with.
+  `${API}/guest-companies/[companyId]/availability/route.ts`,
+  `${SRC}/portal/guestJobs.ts`,
+  `${SRC}/portal/guestMails.ts`,
+  `${SRC}/portal/guestViews.ts`,
   `${SRC}/scheduling/externalCalendar.ts`,
   `${SRC}/trigger/extract.ts`,
   "scripts/assign-default-submit-members.ts",

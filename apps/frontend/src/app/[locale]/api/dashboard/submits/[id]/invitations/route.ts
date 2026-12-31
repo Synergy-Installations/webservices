@@ -24,6 +24,7 @@ import {
   sendInvitation,
 } from "../../../_invitations";
 import { projectRoute } from "../../../_company";
+import { invitedByName } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
 
 type Params = { params: { id: string; locale?: string } };
 
@@ -101,6 +102,7 @@ async function handlePost(req: NextRequest, { params }: Params) {
 
     // Membership first: the person shows up in the list even if the mail
     // does not go out (then "Erneut senden").
+    await invitedByName(submitId, userUid);
     const members = addMemberRights(
       submit.members,
       { userUid, userAuthId, rights: input.rights },

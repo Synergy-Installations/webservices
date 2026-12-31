@@ -57,6 +57,7 @@ export function sampleViewer(
       canSearchUsers: canSearchUsers(ctx),
       canSignUpTeam: ctx.role === "customer",
       isWithoutCompany: isCustomer,
+      hasJobs: false,
     },
     tabs: {
       canSeePrices: canSeePrices(ctx),

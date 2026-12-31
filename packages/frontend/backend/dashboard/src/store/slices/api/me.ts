@@ -48,6 +48,8 @@ export interface MeData {
   role: DashboardRole;
   isAdmin: boolean;
   isMontageAdmin: boolean;
+  /** Does jobs for other companies, or was offered one. */
+  hasJobs?: true;
   /** Works on site without a team, see `AccessContext.worksHere`. */
   worksHere?: true;
   accessRights: string[];

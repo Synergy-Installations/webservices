@@ -8,6 +8,7 @@ import {
   BarChart3,
   Building2,
   CalendarDays,
+  Hammer,
   HandCoins,
   Handshake,
   History,
@@ -72,6 +73,13 @@ const MAIN: readonly MenuEntry[] = [
     href: "/dashboard/montagekalender/verwaltung",
     icon: Users,
     allowed: (viewer) => viewer.isMontageAdmin,
+  },
+  {
+    key: "jobs",
+    label: "Aufträge",
+    href: "/dashboard/auftraege",
+    icon: Hammer,
+    allowed: (viewer) => viewer.hasJobs,
   },
   {
     key: "teamSignup",

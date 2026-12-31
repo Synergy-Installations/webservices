@@ -4,6 +4,7 @@ import { EditActions } from "../../shared/page/EditActions";
 import { SubmitPage } from "../detail/SubmitPage";
 import { buttonClasses } from "../../shared/page/classes";
 import SumbitMembersRights from "./SumbitMembersRights";
+import { GuestCompaniesCard } from "../../portal/guests/GuestCompaniesCard";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import {
   useGetSubmitQuery,
@@ -60,6 +61,7 @@ export const SubmitMembers = (props: SubmitMembersProps) => {
               "rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5",
           }}
         />
+        {mayEdit && <GuestCompaniesCard submitId={submitId} />}
       </div>
     </SubmitPage>
   );

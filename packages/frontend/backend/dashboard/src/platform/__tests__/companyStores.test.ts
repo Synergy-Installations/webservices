@@ -293,6 +293,11 @@ describe("how a company shows itself", () => {
           backgroundOrigin(),
         ])
       );
+    await runAsCompany("synergie", async () =>
+      expect(await linkOrigin("http://localhost:3000")).toBe(
+        "http://localhost:3000"
+      )
+    );
     const asBefore = [
       "https://preview.example",
       "https://synergie.cc",

@@ -94,10 +94,12 @@ async function firstAdminAddress(): Promise<string | null> {
 /**
  * Where links in mails lead: the own address of the company, else where the
  * request came from. A project opens under every address; it knows its
- * company itself.
+ * company itself. While developing, links stay on this computer.
  */
 export const linkOrigin = async (requestOrigin: string): Promise<string> =>
-  (await companyIdentity()).ownOrigin ?? requestOrigin;
+  new URL(requestOrigin).hostname === "localhost"
+    ? requestOrigin
+    : ((await companyIdentity()).ownOrigin ?? requestOrigin);
 
 /** Links that have always led to the website, wherever the request came from. */
 export const siteOrigin = async (): Promise<string> =>

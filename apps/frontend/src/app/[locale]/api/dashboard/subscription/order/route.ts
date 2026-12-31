@@ -28,7 +28,7 @@ async function handlePost(
     const { url, planName } = await orderPlan({
       body: await readBody(req),
       by: gate.ctx.dbUserId,
-      returnUrl: await subscriptionUrl(req, params.locale),
+      returnUrl: subscriptionUrl(req, params.locale),
     });
     const { _id, terms } = await ownSubscription();
     await recordChanges(

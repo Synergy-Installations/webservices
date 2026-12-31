@@ -18,7 +18,7 @@ async function handlePost(
   const gate = await openSubscription(req);
   if ("error" in gate) return gate.error;
   try {
-    const url = await openPortal(await subscriptionUrl(req, params.locale));
+    const url = await openPortal(subscriptionUrl(req, params.locale));
     return json({ success: true, data: { url } });
   } catch (error) {
     return billingFailed(error);

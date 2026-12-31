@@ -8,7 +8,6 @@ import type { StoredSubscription } from "@com.synergy/frontend-backend-dashboard
 import { findCompany } from "@com.synergy/frontend-backend-dashboard/platform/companies";
 import { runAsCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
 import type { CompanySummary } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
-import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import {
   isOperatorId,
@@ -76,12 +75,15 @@ export async function readBody(
   return isObject(body) ? body : {};
 }
 
-/** Page „Abo“, with the address the person is at. */
-export const subscriptionUrl = async (
+/**
+ * Page „Abo“ under the address the person is at, not the one of the company:
+ * they come back from paying to where they are signed in.
+ */
+export const subscriptionUrl = (
   req: NextRequest,
   locale: string | undefined
-): Promise<string> =>
-  `${await linkOrigin(req.nextUrl.origin)}/${linkLocale(locale)}/dashboard/einstellungen/abo`;
+): string =>
+  `${req.nextUrl.origin}/${linkLocale(locale)}/dashboard/einstellungen/abo`;
 
 /** Something about the subscription of one company, for the operator. */
 export async function forCompany(

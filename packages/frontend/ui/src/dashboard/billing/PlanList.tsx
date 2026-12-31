@@ -9,12 +9,20 @@ import {
 import {
   GIGABYTE,
   ROOM_KEYS,
-  ROOMS,
+  type Room,
   roomText,
 } from "@com.synergy/frontend-backend-dashboard/billing/rooms";
 import { formatCents } from "@com.synergy/frontend-backend-dashboard/platform/money";
 import { ActionButton } from "../offers/fields";
 import { StatusBadge } from "../shared/page/StatusBadge";
+
+/** What is counted: one of it, several of it. */
+const COUNTED: Record<Exclude<Room, "assistant">, [string, string]> = {
+  users: ["Person", "Personen"],
+  projects: ["laufendes Projekt", "laufende Projekte"],
+  storage: ["Speicher", "Speicher"],
+  questionnaires: ["Fragebogen", "Fragebögen"],
+};
 
 /** „bis zu 5 GB Speicher“, for each limit of a plan. */
 const limitTexts = ({ limits }: Plan): string[] => [
@@ -22,9 +30,9 @@ const limitTexts = ({ limits }: Plan): string[] => [
     const most = limits[room];
     if (most === null) return [];
     const amount = roomText(room, room === "storage" ? most * GIGABYTE : most);
-    return room === "assistant"
-      ? [`Assistent bis ${amount} im Monat`]
-      : [`bis zu ${amount} ${ROOMS[room]}`];
+    if (room === "assistant") return [`Assistent bis ${amount} im Monat`];
+    const [one, several] = COUNTED[room];
+    return [`bis zu ${amount} ${most === 1 ? one : several}`];
   }),
   ...(limits.ownDomain ? ["Eigene Internetadresse"] : []),
   ...(limits.singleSignOn ? ["Anmeldung über die eigene Firma"] : []),

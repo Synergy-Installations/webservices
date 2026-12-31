@@ -5,6 +5,7 @@ import Invitation from "@com.synergy/frontend-backend-dashboard/invitation";
 import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   checkInvitationLimits,
+  companyInvitationLinks,
   emailAddressRegex,
   INVITATION_LIMITS,
   InvitationKind,
@@ -13,7 +14,10 @@ import {
   personLabel,
   submitHeading,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
-import { buildInvitationMail } from "@com.synergy/frontend-backend-dashboard/invitationMail";
+import {
+  buildCompanyInvitationMail,
+  buildInvitationMail,
+} from "@com.synergy/frontend-backend-dashboard/invitationMail";
 import {
   type RunWithin,
   timeLimit,
@@ -281,9 +285,7 @@ export async function sendInvitation(input: {
     kind: input.kind,
     projectName: submitHeading(input.submit),
     inviterName: personLabel(inviter),
-    inviteeName: [input.user.firstName, input.user.lastName]
-      .filter((part) => part && part.trim())
-      .join(" "),
+    inviteeName: inviteeName(input.user),
     rights: input.rights,
     actionUrl,
     projectUrl: links.projectUrl,
@@ -326,3 +328,57 @@ export async function sendInvitation(input: {
 
   return { mailSent };
 }
+
+/**
+ * Mail to the first admin of a new company, from the operator. Without an
+ * account it links to the sign-up through a Clerk invitation, as above. Not
+ * recorded: the person is a member already, whether the mail arrives or not.
+ */
+export async function sendCompanyInvitation(input: {
+  req: NextRequest;
+  locale: string | null | undefined;
+  ctx: Pick<AccessContext, "dbUserId">;
+  companyName: string;
+  user: InviteeUser;
+  emailAddress: string;
+  hasAccount: boolean;
+}): Promise<{ mailSent: boolean }> {
+  const links = companyInvitationLinks({
+    origin: await linkOrigin(input.req.nextUrl.origin),
+    locale: linkLocale(input.locale),
+  });
+  const clerkInvitation = input.hasAccount
+    ? null
+    : await createClerkInvitation(
+        input.emailAddress,
+        links.signUpUrl,
+        null,
+        withoutLimit
+      );
+  try {
+    const inviter = await User.findById(
+      input.ctx.dbUserId,
+      "firstName lastName emailAddress"
+    ).lean<InviteeUser>();
+    await sendDashboardMail(
+      input.emailAddress,
+      buildCompanyInvitationMail({
+        companyName: input.companyName,
+        inviterName: personLabel(inviter),
+        inviteeName: inviteeName(input.user),
+        hasAccount: input.hasAccount,
+        actionUrl: input.hasAccount
+          ? links.dashboardUrl
+          : (clerkInvitation?.url ?? links.signUpUrl),
+        dashboardUrl: links.dashboardUrl,
+      })
+    );
+    return { mailSent: true };
+  } catch (error) {
+    console.error("COMPANY_INVITATION_MAIL_FAILED", error);
+    return { mailSent: false };
+  }
+}
+
+const inviteeName = (user: InviteeUser): string =>
+  [user.firstName, user.lastName].filter((part) => part?.trim()).join(" ");

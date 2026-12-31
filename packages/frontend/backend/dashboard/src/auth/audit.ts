@@ -29,6 +29,7 @@ export const AUDIT_ENTITY_TYPES = [
   "document",
   "invoice",
   "equipment",
+  "company",
 ] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 
@@ -69,22 +70,22 @@ export type NamedAuditField = "setting" | "value" | "release";
 export const AUDITED_FIELDS: Record<
   AuditEntityType,
   readonly Exclude<AuditField, NamedAuditField>[]
-> =
-  {
-    submit: ["status", "currentStepId", "visibility", "members", "emailAddress"],
-    step: ["visibility", "members"],
-    chat: ["visibility", "members"],
-    vault: ["visibility", "members"],
-    user: ["accessRights", "montageTeamId"],
-    // These name their changes themselves (`namedChanges`).
-    settings: [],
-    partner: [],
-    article: [],
-    offer: [],
-    document: [],
-    invoice: [],
-    equipment: [],
-  };
+> = {
+  submit: ["status", "currentStepId", "visibility", "members", "emailAddress"],
+  step: ["visibility", "members"],
+  chat: ["visibility", "members"],
+  vault: ["visibility", "members"],
+  user: ["accessRights", "montageTeamId"],
+  // These name their changes themselves (`namedChanges`).
+  settings: [],
+  partner: [],
+  article: [],
+  offer: [],
+  document: [],
+  invoice: [],
+  equipment: [],
+  company: [],
+};
 
 /** Mongo projection with the audited fields of an entity. */
 export function auditProjection(entityType: AuditEntityType): string {
@@ -349,9 +350,7 @@ export const AUDIT_MAX_PAGE_SIZE = 200;
  */
 export function parseAuditQuery(
   params: URLSearchParams
-):
-  | { filter: Record<string, unknown>; limit: number }
-  | { error: string } {
+): { filter: Record<string, unknown>; limit: number } | { error: string } {
   const filter: Record<string, unknown> = {};
 
   const entityType = params.get("entityType");
@@ -403,7 +402,12 @@ export interface AuditEntryIds {
   actor?: { dbUserId?: unknown } | null;
   entityType?: string;
   entityId?: unknown;
-  changes?: { field?: string; key?: string; after?: unknown; before?: unknown }[];
+  changes?: {
+    field?: string;
+    key?: string;
+    after?: unknown;
+    before?: unknown;
+  }[];
 }
 
 /**

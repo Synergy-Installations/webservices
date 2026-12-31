@@ -4,6 +4,7 @@ import {
   type DashboardFileKind,
   readFileKey,
 } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/fileRef";
+import { findUpload } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/uploads";
 import {
   type AssistantFile,
   FILE_LIMITS,
@@ -51,6 +52,15 @@ export async function findFile(
   const gate = await ifAllowed(projectOf(context, submitId));
   if (!gate) return null;
 
+  if (kind === "upload") {
+    const file = await findUpload(
+      { submitId, ownerId: context.ctx.dbUserId },
+      itemId
+    );
+    return file && isFile(file.filePath)
+      ? { ...file, submitId, kind, itemId }
+      : null;
+  }
   if (kind === "chat" || kind === "step-messages") {
     const file = (
       await attachments({
@@ -91,6 +101,8 @@ async function open(
   context: ToolContext,
   { submitId, kind, itemId, filePath }: FoundFile
 ): Promise<Uint8Array | null> {
+  // Only the person who has uploaded it gets here (`findFile`).
+  if (kind === "upload") return (await readStoredFile(filePath)).bytes;
   const isOrderFile = ORDER_KINDS.includes(kind);
   const response = await callRoute(
     context,

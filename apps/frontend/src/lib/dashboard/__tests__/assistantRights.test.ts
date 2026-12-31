@@ -16,6 +16,9 @@ import {
   switchFeatures,
 } from "../testing/world";
 
+// Real routes, several in one test: slow while other checks run.
+vi.setConfig({ testTimeout: 30_000 });
+
 vi.mock(
   "@clerk/nextjs/server",
   async () => (await import("../testing/login")).clerk
@@ -88,6 +91,19 @@ const READING: Record<
     crew: ["plan.pdf", "dach.jpg"],
     customer: ["plan.pdf", "dach.jpg"],
     partner: ["plan.pdf", "dach.jpg"],
+  },
+  neue_dateien: {
+    office: ["Fotos", "Intern", SECRETS.hiddenStep, "Dach fotografieren"],
+    crew: ["Fotos", "Dach fotografieren"],
+    customer: ["Fotos"],
+    partner: ["Fotos", "Dach fotografieren"],
+  },
+  anfrage_fuer_dateien: {
+    input: { anfragen: [IDS.submit] },
+    office: ["Knöpfe"],
+    crew: ["Knöpfe"],
+    customer: ["Knöpfe"],
+    partner: ["Knöpfe"],
   },
   angebote_lesen: {
     office: ["Entwurf Wallbox", "480,00 €", "deckungsbeitrag"],

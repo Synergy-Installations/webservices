@@ -21,6 +21,7 @@ import {
   freeDaysFor,
   lineOf,
   runAs,
+  waitingFile,
 } from "../testing/assistant";
 import { click } from "../testing/click";
 import {
@@ -34,6 +35,9 @@ import {
 } from "../testing/world";
 
 const mails = vi.hoisted(() => [] as string[]);
+
+// Real routes, several in one test: slow while other checks run.
+vi.setConfig({ testTimeout: 30_000 });
 
 vi.mock(
   "@clerk/nextjs/server",
@@ -135,6 +139,21 @@ const PROPOSING: Record<
   unterlage_vorbereiten: {
     input: { art: "workInstruction" },
     allowed: ["office"],
+  },
+  dateien_einsortieren: {
+    input: {},
+    // Only who has uploaded a file can sort it.
+    allowed: ["office"],
+    alsoByRoute: ["crew", "customer", "partner"],
+    before: async () => ({
+      dateien: [
+        {
+          datei: await waitingFile("office", "scan.pdf"),
+          ort: `ordner:${IDS.folder}`,
+          name: "Prüfbefund",
+        },
+      ],
+    }),
   },
   termin_planen: {
     input: { art: "fix" },

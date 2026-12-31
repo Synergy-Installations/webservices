@@ -4,6 +4,11 @@ import {
   type AssistantEvent,
   eventParser,
 } from "@com.synergy/frontend-backend-dashboard/assistant/events";
+import { fileKey } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/fileRef";
+import {
+  finishUpload,
+  startUpload,
+} from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/uploads";
 import type { ProposalDraft } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
 import {
   runTool,
@@ -16,7 +21,7 @@ import {
   TOOLS,
   toolsFor,
 } from "../../../app/[locale]/api/dashboard/assistant/_tools";
-import { IDS, type Person, requestOf } from "./world";
+import { IDS, PEOPLE, type Person, requestOf } from "./world";
 
 const ADDRESS = "/api/dashboard/assistant";
 
@@ -82,6 +87,20 @@ export async function freeDaysFor(
 ): Promise<string[]> {
   const { text } = await runAs(person, "freie_tage", input, { anyRole: true });
   return Array.from(text.matchAll(/"beginn":"([\d-]+)"/g), ([, day]) => day);
+}
+
+/** A file this person has uploaded for the assistant; answers its key. */
+export async function waitingFile(
+  person: Person,
+  name: string,
+  type = "application/pdf",
+  submitId: string = IDS.submit
+): Promise<string> {
+  const place = { submitId, ownerId: PEOPLE[person].dbUserId };
+  const filePath = `/user-upload/dashboard/${submitId}/synergy-upload-${person}-${name}`;
+  const id = await startUpload(place, { name, filePath, size: 1_000, type });
+  await finishUpload(place, id);
+  return fileKey({ submitId, kind: "upload", itemId: id }, filePath);
 }
 
 /** The answer of the conversation as a list of events. */

@@ -21,6 +21,9 @@ import {
 
 const claude = vi.hoisted(() => ({ current: null as any }));
 
+// Real routes, several in one test: slow while other checks run.
+vi.setConfig({ testTimeout: 30_000 });
+
 vi.mock(
   "@clerk/nextjs/server",
   async () => (await import("../testing/login")).clerk

@@ -23,6 +23,7 @@ import {
   readWork,
 } from "./order";
 import { listPeople, readHistory } from "./people";
+import { chooseSubmit, listWaiting, sortFiles } from "./sortFiles";
 import { addTasks, changeTask, moveStep, planStep } from "./stepCards";
 import { listOwnSteps, listSteps } from "./steps";
 import { changeDetails, createProject } from "./submitCards";
@@ -50,6 +51,8 @@ export const TOOLS: readonly { tool: DashboardTool; roles: OrderRole[] }[] = [
   { tool: listFreeDays, roles: ["office", "crew", "customer"] },
   { tool: listFiles, roles: EVERYONE },
   { tool: readFiles, roles: EVERYONE },
+  { tool: listWaiting, roles: EVERYONE },
+  { tool: chooseSubmit, roles: EVERYONE },
   { tool: readOffers, roles: ["office", "customer"] },
   { tool: readMaterial, roles: TEAM },
   { tool: readWork, roles: ["office", "crew", "customer"] },
@@ -59,6 +62,7 @@ export const TOOLS: readonly { tool: DashboardTool; roles: OrderRole[] }[] = [
   { tool: readHistory, roles: OFFICE },
 
   { tool: writeMessage, roles: EVERYONE },
+  { tool: sortFiles, roles: EVERYONE },
   { tool: moveStep, roles: OFFICE },
   { tool: addTasks, roles: INSIDE },
   { tool: changeTask, roles: INSIDE },

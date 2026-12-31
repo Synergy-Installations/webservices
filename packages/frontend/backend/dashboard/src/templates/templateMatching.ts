@@ -69,15 +69,19 @@ export function pickedOptions(
     for (const [, form] of entriesOf(forms)) {
       const entry = form as {
         uid?: unknown;
-        selected?: { selectedOptions?: unknown };
+        selected?: { selectedOptions?: unknown; knownOptions?: unknown };
       } | null;
       if (!entry || typeof entry.uid !== "string") continue;
       const uid = entry.uid;
       const question = questions.find((key) =>
         uid.startsWith(QUESTION_UIDS[key])
       );
-      const options = entry.selected?.selectedOptions;
-      if (!question || !Array.isArray(options)) continue;
+      // An own questionnaire may call them differently (forms/coreFields.ts).
+      const options = [
+        entry.selected?.selectedOptions,
+        entry.selected?.knownOptions,
+      ].flatMap((list) => (Array.isArray(list) ? list : []));
+      if (!question) continue;
       for (const option of options) {
         if (typeof option === "string" && option.trim()) {
           picked[question].push(option.trim());

@@ -38,7 +38,7 @@ import { submitScopeOf } from "../templates/templateMatching";
 import { loadTemplates } from "../templates/templateStore";
 import { parseValues, readValue, valueText } from "./customFields";
 import { loadValues, saveValues } from "./customValueStore";
-import { loadProjectValues } from "./projectValues";
+import { valuesForTemplate } from "./templateValues";
 import { notifyPeople } from "./notifyPeople";
 import { companyValues } from "./ownText";
 import type { RuleProject } from "./ruleFacts";
@@ -319,7 +319,7 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
       data?: unknown;
       manual?: unknown;
     }>();
-    const values = await loadProjectValues(
+    const values = await valuesForTemplate(
       { ...submit, _id: submitId },
       template
     );

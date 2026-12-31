@@ -100,6 +100,8 @@ Der Schalter „Eigene Bereiche für Firmen“ (`companies`) ist am Anfang aus. 
 - `POST /api/dashboard/operator/companies` mit `{ name, kind, slug, adminEmail }`; `kind` ist `subcontractor` oder `business`. Die Person mit dieser Adresse wird der erste Admin und bekommt eine Einladung.
 - `GET /api/dashboard/me`: Rechte in der jetzigen Firma, `company`, `companies` und `mayChooseCompany`.
 
+**Womit sie beginnt.** Die Schalter kommen aus den „Standards“ des Betreibers. Hat er für diese Art ein Startpaket hinterlegt, übernimmt die neue Firma daraus Menü, Felder, Rollen, Texte, Vorlagen und Regeln (`applyStarter` in `B/builder/packages.ts`). Danach gehört das der Firma: Ein neues Startpaket ändert bestehende Firmen nicht. Passt etwas nicht, wird es übersprungen, die Firma entsteht trotzdem.
+
 **Adressen.** `<slug>.synergie.cc` und eingetragene eigene Domains führen zur Firma. Dafür müssen DNS, Hosting und Anmeldung die Adresse kennen; das ist je Umgebung einzurichten. Ohne das funktioniert alles über die gemeinsame Adresse.
 
 ## Skripte

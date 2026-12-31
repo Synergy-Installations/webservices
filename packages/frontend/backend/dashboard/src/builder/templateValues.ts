@@ -9,7 +9,7 @@ import { loadValues } from "./customValueStore";
 import type { ProjectValues } from "./valueConditions";
 
 /** Reads only what the Vorlage asks for. */
-export async function loadProjectValues(
+export async function valuesForTemplate(
   submit: { _id: unknown; data?: unknown; manual?: unknown },
   template: Pick<TemplateDefinition, "steps">
 ): Promise<ProjectValues> {

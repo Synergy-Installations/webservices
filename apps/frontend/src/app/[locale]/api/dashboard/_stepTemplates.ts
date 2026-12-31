@@ -1,5 +1,5 @@
 import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
-import { loadProjectValues } from "@com.synergy/frontend-backend-dashboard/builder/projectValues";
+import { valuesForTemplate } from "@com.synergy/frontend-backend-dashboard/builder/templateValues";
 import type { StoredMember } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import { buildStepTemplate } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
 import {
@@ -28,7 +28,7 @@ export async function autoApplyStepTemplates(input: {
   const submitId = String(input.submit._id);
   try {
     const standard = standardOf(await loadTemplates());
-    const values = await loadProjectValues(input.submit, standard);
+    const values = await valuesForTemplate(input.submit, standard);
     const steps = templateStepsForNewSubmit(input.submit, standard, values);
     if (!steps.length) return;
     await createTemplateSteps({

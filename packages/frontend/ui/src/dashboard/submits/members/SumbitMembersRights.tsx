@@ -1,3 +1,4 @@
+import { DELETED_ACCOUNT } from "@com.synergy/frontend-backend-dashboard/portal/accountRules";
 import {
   useGetUserQuery,
   useSearchUsersQuery,
@@ -140,7 +141,7 @@ const Person = ({
     .join(" ");
   const title = user
     ? name || user.emailAddress || "Person ohne Namen"
-    : "Unbekannte Person";
+    : DELETED_ACCOUNT;
   const initials =
     (name || title)
       .split(/\s+/)

@@ -6,7 +6,8 @@
 import BillingEvent from "../db/models/billingEvent";
 import SubscriptionModel from "../db/models/subscription";
 import SubscriptionPayment from "../db/models/subscriptionPayment";
-import { listCompanies } from "../platform/companies";
+import { missingForSubscriptions } from "../companies/legalStore";
+import { type CompanyDetails, listCompanies } from "../platform/companies";
 import { acrossCompanies, runAsCompany } from "../platform/companyContext";
 import type { CompanySummary } from "../platform/companyRules";
 import { isDayKey, isDocumentId, readText } from "../platform/inputs";
@@ -38,7 +39,9 @@ import { sendBillingMail } from "./subscriptionMail";
 import {
   addDays,
   addIntervals,
+  isLocked,
   isRunning,
+  lockDate,
   type PaymentState,
 } from "./subscriptionRules";
 import {
@@ -55,6 +58,7 @@ import {
 } from "./subscriptionStore";
 import { settleSubscription } from "./subscriptionSync";
 import { taxFor } from "./vat";
+import { daysWithoutPlan, signUpDays } from "./withoutPlan";
 
 const iso = (date: Date | null | undefined) =>
   date ? new Date(date).toISOString() : null;
@@ -107,17 +111,40 @@ const toRow = (
 const blank = (): StoredSubscription =>
   new SubscriptionModel({}).toObject() as unknown as StoredSubscription;
 
+interface Rules {
+  settings: BillingSettings;
+  signUpDays: number;
+}
+
+async function loadRules(): Promise<Rules> {
+  const [settings, days] = await Promise.all([billingSettings(), signUpDays()]);
+  return { settings, signUpDays: days };
+}
+
+/** The rules as they count for this company, see withoutPlan.ts. */
+const settingsFor = (
+  company: CompanyDetails,
+  plans: readonly Plan[],
+  { settings, signUpDays: days }: Rules
+): BillingSettings => ({
+  ...settings,
+  freeDays: daysWithoutPlan(company, plans, {
+    freeDays: settings.freeDays,
+    signUpDays: days,
+  }).freeDays,
+});
+
 /* Page „Abos“ ------------------------------------------------------ */
 
 export async function subscriptionsOverview(
   now = new Date()
 ): Promise<SubscriptionsOverview> {
-  const [companies, subscriptions, plans, settings, gateway, lastEvent] =
+  const [companies, subscriptions, plans, rules, gateway, lastEvent] =
     await Promise.all([
       listCompanies(),
       everySubscription(),
       listPlans(),
-      billingSettings(),
+      loadRules(),
       billingGateway(),
       BillingEvent.findOne({}, "createdAt")
         .sort({ createdAt: -1 })
@@ -132,37 +159,74 @@ export async function subscriptionsOverview(
         company,
         subscription,
         planOf.get(subscription.planId ?? ""),
-        settings,
+        settingsFor(company, plans, rules),
         now
       );
     });
+  const missingTerms = await missingForSubscriptions();
   const runs = rows.flatMap(({ settledAt }) => settledAt ?? []).sort();
   return {
     rows,
     mode: gateway?.mode ?? null,
     problem: gatewayProblem()?.message ?? null,
     isWebhookReady: gateway?.mode === "simulated" || isWebhookReady(),
-    hasTerms: !!settings.termsUrl.trim() && !!settings.termsVersion.trim(),
+    missingTerms,
     lastRunAt: runs.at(-1) ?? null,
     lastEventAt: iso(lastEvent?.createdAt),
   };
 }
 
-/**
- * Which plan runs for which company, for lists of companies: id → name.
- * Those without one are left out.
- */
-export async function planNames(
-  companyIds: readonly string[]
-): Promise<Record<string, string>> {
+/** What the operator sees about the subscription in lists of companies. */
+export interface CompanyPlan {
+  /** Name of the plan that runs; null if there is none. */
+  plan: string | null;
+  /** Only without one, and only if that ends some day. */
+  withoutPlan: {
+    /** From then on the company can only read. */
+    lockAt: string;
+    isLocked: boolean;
+    /** As the operator put it off, see `saveAgreement`. */
+    extraTimeUntil: string | null;
+  } | null;
+}
+
+/** id → what runs there. Empty while „Abos“ is switched off. */
+export async function companyPlans(
+  companies: readonly CompanyDetails[],
+  now = new Date()
+): Promise<Record<string, CompanyPlan>> {
   if (!(await areSubscriptionsOn())) return {};
-  const subscriptions = await everySubscription();
+  const [subscriptions, plans, rules] = await Promise.all([
+    everySubscription(),
+    listPlans(),
+    loadRules(),
+  ]);
   return Object.fromEntries(
-    companyIds.flatMap((id) => {
-      const subscription = subscriptions.get(id);
-      return subscription && isRunning(subscription.state)
-        ? [[id, subscription.planName]]
-        : [];
+    companies.flatMap((company): [string, CompanyPlan][] => {
+      const subscription = subscriptions.get(company.id);
+      if (!subscription || isOperatorId(company.id)) return [];
+      if (isRunning(subscription.state)) {
+        return [
+          [company.id, { plan: subscription.planName, withoutPlan: null }],
+        ];
+      }
+      const settings = settingsFor(company, plans, rules);
+      const lockAt = iso(lockDate(subscription, settings));
+      return [
+        [
+          company.id,
+          {
+            plan: null,
+            withoutPlan: lockAt
+              ? {
+                  lockAt,
+                  isLocked: isLocked(subscription, settings, now),
+                  extraTimeUntil: iso(subscription.extraTimeUntil),
+                }
+              : null,
+          },
+        ],
+      ];
     })
   );
 }

@@ -11904,6 +11904,91 @@
         "cta": "Become a partner now"
       }
     },
+    "PlatformTerms": {
+      "version": "Version: {label}, valid from {day}",
+      "older": "This is an older version.",
+      "toCurrent": "Go to the current version",
+      "onlyGerman": "This text is only available in German.",
+      "service": "Service",
+      "purpose": "What for",
+      "place": "Where the data is stored",
+      "openPdf": "Open PDF"
+    },
+    "Pricing": {
+      "eyebrow": "For companies",
+      "title": "Prices",
+      "description": "Requests, appointments, offers and sites in one place. For installation companies and for customers with several projects.",
+      "inApp": "This page is not available in the app.",
+      "onlyGerman": "The dashboard and the descriptions of the plans are in German.",
+      "kind": {
+        "label": "What suits you?",
+        "subcontractor": "Trade and installation",
+        "business": "Customer with several projects"
+      },
+      "interval": {
+        "label": "How would you like to pay?",
+        "month": "Monthly",
+        "year": "Yearly",
+        "per": {
+          "month": "per month",
+          "year": "per year"
+        }
+      },
+      "net": "All prices are net, VAT is added.",
+      "withoutPlan": "You can set up your company right away and choose a plan later: it works without one for {days, plural, one {# day} other {# days}}.",
+      "free": "Free",
+      "onlyMonthly": "Monthly only",
+      "onlyYearly": "Yearly only",
+      "saving": "{amount} less than paying monthly",
+      "trial": "Try it free for {days, plural, one {# day} other {# days}}",
+      "persons": "{count, plural, one {# person} other {# people}}",
+      "anyPersons": "Any number of people",
+      "morePerson": "Each additional person {amount} {per}",
+      "signUp": "Set up your company",
+      "ask": "Ask us",
+      "contact": "Any questions? Write to us.",
+      "compare": {
+        "title": "Plans compared",
+        "users": "People",
+        "projects": "Running projects",
+        "storage": "Storage for files",
+        "questionnaires": "Own questionnaires",
+        "assistant": "Assistant per month",
+        "dollars": "up to {n} dollars",
+        "ownDomain": "Own web address",
+        "singleSignOn": "Sign-in with the company account",
+        "unlimited": "no limit",
+        "yes": "yes",
+        "no": "no"
+      },
+      "questionsTitle": "Frequent questions",
+      "questions": [
+        {
+          "q": "Are there any extra costs?",
+          "a": "Only VAT. You see the full amount before you order."
+        },
+        {
+          "q": "How do I pay?",
+          "a": "By card or SEPA direct debit. You find your invoices in the dashboard, next to your subscription."
+        },
+        {
+          "q": "Can I change the plan?",
+          "a": "Yes, at any time. A larger plan counts at once, a smaller one from the next period."
+        },
+        {
+          "q": "How do I cancel?",
+          "a": "Yourself in the dashboard, in the settings of your subscription. The plan then runs until the end of the time you paid for."
+        },
+        {
+          "q": "What happens to our data after that?",
+          "a": "It is still there, and you can still look at it. Nothing is deleted by itself."
+        },
+        {
+          "q": "Who sees our data?",
+          "a": "Your people and those you invite. SYNERGIE only sees your projects, customers and prices if you let us in for a short time to help you."
+        }
+      ]
+    },
     "Legal": {
       "Impressum": {
         "title": "Impressum",

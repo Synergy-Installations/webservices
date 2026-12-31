@@ -29,7 +29,19 @@ describe("pages and settings in „Suche“", () => {
     expect(titles("montagekalender", CUSTOMER)).not.toContain(
       "Montagekalender"
     );
-    expect(titles("Einstellungen", CUSTOMER)).toEqual([]);
+    const own = findPages("Einstellungen", CUSTOMER, () => true);
+    expect(own.filter(({ detail }) => detail !== "Hilfe")).toEqual([]);
+  });
+
+  it("pages of „Hilfe“ are found by what stands in them", () => {
+    expect(findPages("Papierkorb", CUSTOMER, () => true)).toEqual([
+      expect.objectContaining({
+        title: "Nachrichten und Dateien",
+        detail: "Hilfe",
+        path: "/dashboard/hilfe/nachrichten",
+      }),
+    ]);
+    expect(findPages("Papierkorb", CUSTOMER, () => false)).toEqual([]);
   });
 
   it("switches are found by admins, also by what they do", () => {

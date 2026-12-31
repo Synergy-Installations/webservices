@@ -33,6 +33,7 @@ export const regeln: Section = {
 ```
 
 - Die geplanten Bereiche gibt es schon. Es fehlt nur `Content` (Standard-Export einer Komponente ohne Eigenschaften). Name und Satz stehen auf der Seite, `Content` beginnt darunter.
+- Hat ein Bereich mehrere Teile mit eigenen Schaltern, steht statt `feature` die Liste `oneOf`: Er ist da, solange einer davon an ist.
 - Ohne `Content` steht dort „Daran wird noch gearbeitet“, solange der Schalter an ist. Ohne `Content` und ohne `feature` ist der Bereich nicht da.
 - Ein neuer Bereich kommt zusätzlich in die `index.ts` seines Ordners; dort steht die Reihenfolge.
 - Seiten unter einem Bereich, zum Beispiel `/dashboard/betreiber/firmen/<id>`, sind normale Seiten: `betreiber/firmen/[id]/page.tsx`. Sie stehen neben der Liste, wo sonst `Content` steht.
@@ -100,13 +101,17 @@ Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entsch
 
 `B/daily/searchIndex.ts` hält je Anfrage, Kontakt und Datei einen Eintrag mit den Wörtern darin. `projectRoute` merkt nach jeder Änderung vor, dass eine Anfrage neu gelesen werden muss (`markForSearch`); wer außerhalb einer solchen Route etwas an einer Anfrage ändert, ruft das selbst auf. Neue Inhalte: in `searchIndex.ts` lesen und in `searchStore.ts` sagen, wer sie finden darf. Jede Suche prüft die Rechte beim Finden, nicht beim Speichern.
 
+## Hilfe
+
+Neue Seite oder neue Funktion? Dann auch ein Thema oder einen Absatz in `U/daily/help/topics.ts`: höflich, kurz, mit den Wörtern vom Bildschirm und mit der Funktion, die eingeschaltet sein muss. Das „?“ neben der Überschrift bringt `PageShell` mit; Seiten ohne `PageShell` setzen `<HelpLink />` selbst. Mehr in `docs/firmen.md`, „Hilfe und Neuigkeiten“.
+
 ## Tests mit echten Routen
 
 `apps/frontend/src/lib/dashboard/__tests__/dailyWorld.ts` baut zwei Firmen mit Personen und Projekten im Speicher auf. `world.call("mario", route, params, { body })` ruft eine echte Route als diese Person auf. So lässt sich zeigen, dass niemand sieht, was er nicht sehen darf.
 
 ## Grenzen
 
-`B/billing/limits.ts`: `companyLimits()` sagt, was eine Firma nach ihrem Paket darf, `requireRoom(room, amount)`, ob noch Platz ist. Unbegrenzt ist alles für den Betreiber, für Firmen ohne Paket und solange „Abos“ ausgeschaltet ist. In Routen, nach den Rechten und vor dem Speichern:
+`B/billing/limits.ts`: `companyLimits()` sagt, was eine Firma nach ihrem Paket darf, `requireRoom(room, amount)`, ob noch Platz ist. Unbegrenzt ist alles für den Betreiber, für Firmen ohne Paket (außer sie haben sich selbst angelegt, siehe `docs/abos.md`) und solange „Abos“ ausgeschaltet ist. In Routen, nach den Rechten und vor dem Speichern:
 
 ```ts
 const full = await refuseWithoutRoom("projects");
@@ -125,7 +130,7 @@ Wer nur zu einem Projekt eingeladen wird, ist Gast und zählt nicht. Was Kunden 
 
 Etwas anderes sind die Grenzen gegen Missbrauch: Routen, die lange rechnen oder Geld kosten, sagen das im Wrapper mit `costs` (`docs/betrieb.md`).
 
-Alles Weitere zu Paketen, Zahlungen und Stripe steht in `docs/abos.md`. Eine Seite mit Preisen fragt `useIsApp()` (`U/billing/inApp.ts`): In den Apps steht nichts vom Kaufen.
+Alles Weitere zu Paketen, Zahlungen und Stripe steht in `docs/abos.md`. Eine Seite mit Preisen fragt `useIsApp()` (`U/billing/inApp.ts`): In den Apps steht nichts vom Kaufen. Zur Preisseite verlinkt nur `PricingLink`.
 
 ## Baukasten: was eine Firma selbst einstellt
 

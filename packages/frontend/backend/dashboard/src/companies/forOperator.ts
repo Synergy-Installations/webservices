@@ -27,11 +27,11 @@ import { linkOrigin } from "../platform/companyIdentity";
 import type { CompanyState } from "../platform/companyRules";
 import { isOperatorId, OPERATOR_ID } from "../platform/tenant";
 import { removeDomain } from "./domainStore";
-import { planNames } from "../billing/operatorBilling";
+import { type CompanyPlan, companyPlans } from "../billing/operatorBilling";
 import { runningSupport } from "./supportStore";
 import type { SupportGrant } from "./supportRules";
 
-export interface CompanyNumbers {
+export interface CompanyNumbers extends CompanyPlan {
   /** Members; guests in projects do not count. */
   people: number;
   projects: number;
@@ -39,8 +39,6 @@ export interface CompanyNumbers {
   storage: number;
   /** ISO, to the hour. */
   lastActiveAt: string | null;
-  /** Name of the subscription; null if there is none. */
-  plan: string | null;
 }
 
 /** Sums by company. Old documents without the field are the operator's. */
@@ -72,7 +70,7 @@ const inList = (path: string) => ({
 });
 
 export async function companyNumbers(
-  companies: readonly Pick<CompanyDetails, "id">[]
+  companies: readonly CompanyDetails[]
 ): Promise<Record<string, CompanyNumbers>> {
   await dbConnect();
   const ids = companies.map(({ id }) => id);
@@ -95,7 +93,7 @@ export async function companyNumbers(
     CompanyModel.find({ _id: { $in: ids } }, "lastActiveAt").lean<
       { _id: string; lastActiveAt?: Date | null }[]
     >(),
-    planNames(ids),
+    companyPlans(companies),
   ]);
   const lastActive = new Map(
     active.map(({ _id, lastActiveAt }) => [_id, lastActiveAt])
@@ -113,7 +111,8 @@ export async function companyNumbers(
         lastActiveAt: lastActive.get(id)
           ? new Date(lastActive.get(id)!).toISOString()
           : null,
-        plan: plans[id] ?? null,
+        plan: plans[id]?.plan ?? null,
+        withoutPlan: plans[id]?.withoutPlan ?? null,
       },
     ])
   );
@@ -173,7 +172,7 @@ export const originOf = (
 export const supportOf = (companyId: string): Promise<SupportGrant | null> =>
   runAsCompany(companyId, () => runningSupport());
 
-/** The state before; null if there is no such company. */
+/** The state before; null if there is no such company any more. */
 export async function setCompanyState(
   companyId: string,
   state: CompanyState
@@ -182,7 +181,8 @@ export async function setCompanyState(
   await dbConnect();
   // Whatever the operator decided: nothing waits for them any more.
   const before = await CompanyModel.findOneAndUpdate(
-    { _id: companyId },
+    // A deleted one does not open again: there is nothing in it.
+    { _id: companyId, deletion: null },
     { $set: { state }, $unset: { awaitsRelease: "" } },
     { new: false }
   ).lean<{ state: CompanyState; awaitsRelease?: boolean }>();

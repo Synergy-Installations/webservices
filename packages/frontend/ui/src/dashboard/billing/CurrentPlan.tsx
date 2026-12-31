@@ -113,7 +113,9 @@ export const CurrentPlan = ({ page }: { page: SubscriptionPage }) => {
       highlight
     >
       <div className="flex flex-col gap-4">
-        <p className="text-gray-900">{statusSentence(subscription)}</p>
+        <p className="text-gray-900">
+          {statusSentence(subscription, page.lentPlanName)}
+        </p>
         {openInvoice && (
           <Hint title={`Offen: ${formatCents(openInvoice.grossCents)}`}>
             {openInvoice.url ? (

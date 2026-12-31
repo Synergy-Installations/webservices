@@ -37,6 +37,8 @@ export const RATE_LIMITS = {
   "company-domain": { perSenderPerHour: 60, allPerDay: 300 },
   // Browsers report what the content policy does not allow.
   "content-policy": { perSenderPerHour: 30, allPerDay: 1000 },
+  // Questions to the operator, with a mail for each.
+  "help-request": { perSenderPerHour: 20, allPerDay: 200 },
 } as const;
 
 /**

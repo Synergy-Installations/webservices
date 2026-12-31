@@ -1,22 +1,16 @@
 import { NextRequest } from "next/server";
-import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
-import {
-  formatUntil,
-  parseSupportGrant,
-  SUPPORT_LEVELS,
-} from "@com.synergy/frontend-backend-dashboard/companies/supportRules";
+import { parseSupportGrant } from "@com.synergy/frontend-backend-dashboard/companies/supportRules";
 import {
   endSupport,
-  grantSupport,
   listSupport,
   runningSupport,
 } from "@com.synergy/frontend-backend-dashboard/companies/supportStore";
 import User from "@com.synergy/frontend-backend-dashboard/user";
-import { recordChanges } from "../../_audit";
 import { json, requireAdmin } from "../../_auth";
 import { companyRoute } from "../../_company";
 import { requireFeature } from "../../_features";
 import { failed, readJsonBody } from "../../_submitWrite";
+import { letSupportIn, recordSupport } from "./_support";
 
 /** „Zugang für Hilfe“: whether SYNERGIE may look into this company. */
 async function answer() {
@@ -58,21 +52,6 @@ async function answer() {
   });
 }
 
-const record = (
-  ctx: AccessContext,
-  id: string,
-  before: string | null,
-  after: string | null
-) =>
-  recordChanges(
-    ctx,
-    { entityType: "supportAccess", entityId: id },
-    after ? "create" : "update",
-    "release",
-    [{ key: "Zugang für SYNERGIE", before, after }],
-    "Zugang für Hilfe"
-  );
-
 async function handleGet(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
@@ -99,13 +78,7 @@ async function handlePost(req: NextRequest) {
     return json({ success: false, error: parsed.error }, 400);
   }
   try {
-    const granted = await grantSupport(parsed.value, ctx.dbUserId);
-    await record(
-      ctx,
-      granted.id,
-      null,
-      `${SUPPORT_LEVELS[granted.level].label}, bis ${formatUntil(granted.until)}`
-    );
+    await letSupportIn(ctx, parsed.value);
     return await answer();
   } catch (error) {
     return failed(error);
@@ -123,12 +96,7 @@ async function handleDelete(req: NextRequest) {
     const running = await runningSupport();
     if (await endSupport()) {
       if (running) {
-        await record(
-          gate.ctx,
-          running.id,
-          `${SUPPORT_LEVELS[running.level].label}, bis ${formatUntil(running.until)}`,
-          null
-        );
+        await recordSupport(gate.ctx, running, "ended");
       }
     }
     return await answer();

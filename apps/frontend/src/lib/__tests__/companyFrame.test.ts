@@ -34,7 +34,10 @@ const ACROSS = [
   // A new account takes over the entries made for its confirmed address.
   [`${API}/_memberAccounts.ts`, "accountLink"],
   // An account was deleted.
-  [`${API}/users/webhooks/route.ts`, "accountDeleted"],
+  [`${API}/_accountDeletion.ts`, "accountDeleted"],
+  [`${API}/_accountDeletion.ts`, "accountDeleted"],
+  // How many projects somebody leaves with it.
+  [`${API}/_accountDeletion.ts`, "ownProjects"],
   // Which companies does the person belong to?
   [`${SRC}/platform/companyMembers.ts`, "memberships"],
   // The same, only those with the account of the company.
@@ -56,10 +59,36 @@ const ACROSS = [
   [`${SRC}/billing/billingRuns.ts`, "subscriptions"],
   // Jobs others gave this company, or offered to a confirmed address.
   [`${SRC}/portal/guestJobs.ts`, "guestAssignments"],
+  // The operator: which company said yes to its terms (list, taking back).
+  [`${SRC}/companies/legalStore.ts`, "legalConsents"],
+  [`${SRC}/companies/legalStore.ts`, "legalConsents"],
+  // The background: which company waits for its data. Then each in its own.
+  [`${SRC}/companies/dataExportStore.ts`, "dataExports"],
+  // The operator: what do the companies ask, and which one asked this?
+  [`${SRC}/companies/helpStore.ts`, "helpRequests"],
+  [`${SRC}/companies/helpStore.ts`, "helpRequests"],
 ];
 
 /** Decides for which company something runs. */
 const ENTERS = [
+  // „Daten mitnehmen“: goes on in the company that asked for it.
+  `${SRC}/companies/dataExportStore.ts`,
+  // An account goes: out of every company it belongs to.
+  `${API}/_accountDeletion.ts`,
+  // A company is closed for good: the operator deletes the one of the page,
+  // its files go at night, and the operator hears about it.
+  `${SRC}/companies/closingStore.ts`,
+  `${SRC}/companies/companyFiles.ts`,
+  `${SRC}/companies/deletion.ts`,
+  // The terms belong to the operator, and so do mails to the companies.
+  `${SRC}/companies/adminMails.ts`,
+  `${SRC}/companies/legalStore.ts`,
+  // Questions to the operator: answered in the company that asked, and the
+  // mail about them goes to the operator. „Was ist neu“ is the operator's.
+  `${SRC}/companies/helpStore.ts`,
+  `${SRC}/companies/newsStore.ts`,
+  // The page with the prices is the operator's, whoever links to it.
+  `${SRC}/billing/pricingStore.ts`,
   "apps/frontend/src/lib/company.ts",
   // Subscriptions: the operator changes one company, the daily run and the
   // messages of the payment service each go to theirs. Mails to a company
@@ -74,6 +103,7 @@ const ENTERS = [
   `${SRC}/billing/subscriptionMail.ts`,
   `${SRC}/billing/subscriptionStore.ts`,
   `${SRC}/billing/subscriptionSync.ts`,
+  `${SRC}/billing/withoutPlan.ts`,
   `${SRC}/builder/packages.ts`,
   `${SRC}/platform/companies.ts`,
   `${SRC}/platform/companyContext.ts`,

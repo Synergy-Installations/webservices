@@ -135,6 +135,7 @@ describe("routes", () => {
     expect(routesWith(({ wrapper }) => wrapper === "publicRoute")).toEqual(
       [
         "GET funnel/montage/availability",
+        "GET legal/[textId]",
         "GET sitemap.xml",
         // Browsers report what the content policy does not allow.
         "POST content-policy",
@@ -226,20 +227,42 @@ describe("routes", () => {
         "POST dashboard/jobs/[jobId]/invoices",
         "POST dashboard/jobs/[jobId]/invoices/[invoiceId]/action",
         "PUT dashboard/jobs/[jobId]/invoices/[invoiceId]",
+        // Saying yes to the terms, which comes before ordering.
+        "POST dashboard/settings/legal",
+        // Whoever leaves takes their data along.
+        "POST dashboard/settings/data",
+        "POST dashboard/settings/data/work",
+        // Wants to be closed for good, or thinks again.
+        "DELETE dashboard/settings/data/closing",
+        "POST dashboard/settings/data/closing",
+        // Asking SYNERGIE for help, above all when something is wrong.
+        "POST dashboard/help",
+        "PUT dashboard/help/[requestId]",
       ].sort()
     );
     expect(routesWith(({ args }) => args.includes("always"))).toEqual([
+      // Their own account, whatever became of the company.
+      "DELETE dashboard/personal/account",
       // Not letting SYNERGIE in any longer.
       "DELETE dashboard/settings/support",
       // A company of one's own, whatever became of this one.
       "GET dashboard/company-sign-up",
       // Who am I, and where can I go?
       "GET dashboard/me",
+      "GET dashboard/personal/account",
       "POST dashboard/company-sign-up",
     ]);
-    // What an admin takes along at the end: only reading.
+    // What an admin takes along at the end: only reading, asking for all of
+    // it at once, wanting everything deleted, and asking SYNERGIE.
     const atTheEnd = routesWith(({ args }) => args.includes("inClosed"));
-    expect(atTheEnd.every((entry) => entry.startsWith("GET "))).toBe(true);
+    expect(atTheEnd.filter((entry) => !entry.startsWith("GET "))).toEqual([
+      "DELETE dashboard/settings/data/closing",
+      "POST dashboard/help",
+      "POST dashboard/settings/data",
+      "POST dashboard/settings/data/closing",
+      "POST dashboard/settings/data/work",
+      "PUT dashboard/help/[requestId]",
+    ]);
     expect(atTheEnd).toEqual(
       [
         "GET dashboard/contact-files",
@@ -258,6 +281,16 @@ describe("routes", () => {
         "GET dashboard/submits/[id]/papers/[paperId]/pdf",
         "GET dashboard/submits/[id]/signatures",
         "GET dashboard/submits/[id]/signatures/[signedId]/pdf",
+        "GET dashboard/settings/data",
+        "GET dashboard/settings/data/[exportId]/[partId]",
+        "GET dashboard/settings/data/closing",
+        "DELETE dashboard/settings/data/closing",
+        "POST dashboard/settings/data",
+        "POST dashboard/settings/data/closing",
+        "POST dashboard/settings/data/work",
+        "GET dashboard/help",
+        "POST dashboard/help",
+        "PUT dashboard/help/[requestId]",
       ].sort()
     );
   });
@@ -290,9 +323,19 @@ describe("somebody from SYNERGIE who was let in for help", () => {
         "PUT dashboard/jobs/[jobId]/people",
         // An invoice in the name of the company.
         "DELETE dashboard/jobs/[jobId]/invoices/[invoiceId]",
+        "POST dashboard/help",
         "POST dashboard/jobs/[jobId]/invoices",
         "POST dashboard/jobs/[jobId]/invoices/[invoiceId]/action",
+        "PUT dashboard/help/[requestId]",
         "PUT dashboard/jobs/[jobId]/invoices/[invoiceId]",
+        // Only the company itself agrees to the terms.
+        "POST dashboard/settings/legal",
+        // All of its data go to nobody else.
+        "POST dashboard/settings/data",
+        "POST dashboard/settings/data/work",
+        // And only the company itself closes the company.
+        "DELETE dashboard/settings/data/closing",
+        "POST dashboard/settings/data/closing",
       ].sort()
     );
     // Whatever else changes something there needs it as well.
@@ -337,7 +380,9 @@ describe("pages", () => {
     const reading = pages.filter((page) => pathTo(page, usesDatabase));
     expect(reading.map(short).sort()).toEqual(
       [
+        "apps/frontend/src/app/[locale]/(landing-page)/bedingungen/[art]/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/energieberater/page.tsx",
+        "apps/frontend/src/app/[locale]/(landing-page)/preise/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/pv-konfigurator/page.tsx",
         ...FORM_PAGES,
       ].sort()

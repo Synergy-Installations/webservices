@@ -1,4 +1,5 @@
 "use client";
+import { DELETED_ACCOUNT } from "@com.synergy/frontend-backend-dashboard/portal/accountRules";
 import { useState } from "react";
 import { Download, FileText, Loader2, Trash2 } from "lucide-react";
 import type { MessagePopulatedUser } from "@com.synergy/frontend-backend-dashboard/message";
@@ -137,7 +138,7 @@ export const MessageBubble = ({
   const { sentByUserId: sender, deletedAt } = message;
   const name =
     [sender?.firstName, sender?.lastName].filter(Boolean).join(" ") ||
-    "Unbekannte Person";
+    DELETED_ACCOUNT;
   const text = deletedAt ? DELETED_MESSAGE_TEXT : message.message;
   return (
     <li

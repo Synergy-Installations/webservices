@@ -17,6 +17,7 @@ import { SETTINGS_SECTIONS } from "../settings/sections";
 import { dashboardMenu } from "../shared/layout/menu";
 import { visibleSections } from "../shared/sections/section";
 import type { Viewer } from "../shared/viewer";
+import { helpTopics, textOf } from "./help/topics";
 
 const SETTINGS = "/dashboard/einstellungen";
 const FUNCTIONS = `${SETTINGS}/funktionen`;
@@ -58,6 +59,16 @@ export function findPages(
           description
         )
     ),
+    ...(isOn("helpPages")
+      ? helpTopics(viewer, isOn).map((topic) =>
+          page(
+            `/dashboard/hilfe/${topic.key}`,
+            topic.title,
+            "Hilfe",
+            textOf(topic, isOn).join(" ")
+          )
+        )
+      : []),
     // The switches themselves: also those that are off.
     ...(settings.some(({ key }) => key === "funktionen")
       ? FEATURE_KEYS.map((key) => {

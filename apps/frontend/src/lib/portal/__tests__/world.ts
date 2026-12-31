@@ -123,6 +123,7 @@ export const clerk = {
           ),
       }),
       updateUser: note("updateUser"),
+      deleteUser: note("deleteUser"),
       getOrganizationMembershipList: async ({
         userId,
       }: {

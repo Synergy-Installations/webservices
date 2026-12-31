@@ -1,11 +1,12 @@
 "use client";
 
+import { HelpLink } from "../../daily/help/HelpLink";
 import { usePageTitle } from "./usePageTitle";
 
 /**
  * A page of the dashboard that is not part of an Anfrage: heading, one line
  * what it is for, and the content below the menu. `action` stands at the
- * right of the heading.
+ * right of the heading, „?“ (HelpLink) next to it.
  */
 export const PageShell = ({
   title,
@@ -30,9 +31,12 @@ export const PageShell = ({
         }`}
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h1 className="min-w-0 break-words text-2xl font-bold text-gray-900">
-            {title}
-          </h1>
+          <div className="flex min-w-0 items-center gap-1">
+            <h1 className="min-w-0 break-words text-2xl font-bold text-gray-900">
+              {title}
+            </h1>
+            <HelpLink />
+          </div>
           {action}
           {intro && (
             <div className="w-full">

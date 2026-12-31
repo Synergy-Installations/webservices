@@ -143,6 +143,13 @@ export async function saveFeatures(
   const open = Object.fromEntries(
     Object.entries(values).filter(([key]) => !before[key as FeatureKey].blocked)
   );
+  if (isOperatorId(currentCompanyId())) {
+    // The page says so before; this is for versions that are brought back.
+    const { legalProblems } = await import("../companies/legalStore");
+    for (const key of Object.keys(await legalProblems(before, open))) {
+      delete open[key];
+    }
+  }
   const { changed, changes } = featureChanges(
     before,
     open,

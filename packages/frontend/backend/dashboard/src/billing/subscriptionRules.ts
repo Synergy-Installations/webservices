@@ -138,6 +138,7 @@ export function isLocked(
 /** Mails the daily run sends by itself. */
 export type NoticeKind =
   | "choosePlan"
+  | "noPlan"
   | "trialEnds"
   | "paymentFailed"
   | "paymentReminder"
@@ -179,7 +180,7 @@ export function noticeFor(
   }
   if (!lock) return null;
   if (state === "none") {
-    if (lock <= now) return notice("readOnly", lock);
+    if (lock <= now) return notice("noPlan", lock);
     return isNear(lock, days.trialMailDays) ? notice("choosePlan", lock) : null;
   }
   if (state === "ended") return lock <= now ? notice("ended", lock) : null;

@@ -10404,6 +10404,91 @@
         "cta": "Jetzt Partner werden"
       }
     },
+    "PlatformTerms": {
+      "version": "Fassung: {label}, gilt ab {day}",
+      "older": "Das ist eine ältere Fassung.",
+      "toCurrent": "Zur Fassung, die jetzt gilt",
+      "onlyGerman": "Diesen Text gibt es nur auf Deutsch.",
+      "service": "Dienst",
+      "purpose": "Wofür",
+      "place": "Wo die Daten liegen",
+      "openPdf": "PDF öffnen"
+    },
+    "Pricing": {
+      "eyebrow": "Für Firmen",
+      "title": "Preise",
+      "description": "Anfragen, Termine, Angebote und Baustellen an einem Ort. Für Montagefirmen und für Kunden mit mehreren Projekten.",
+      "inApp": "Diese Seite gibt es in der App nicht.",
+      "onlyGerman": "Die Beschreibungen der Pakete sind auf Deutsch.",
+      "kind": {
+        "label": "Was passt zu Ihnen?",
+        "subcontractor": "Handwerk und Montage",
+        "business": "Kunde mit mehreren Projekten"
+      },
+      "interval": {
+        "label": "Wie möchten Sie zahlen?",
+        "month": "Monatlich",
+        "year": "Jährlich",
+        "per": {
+          "month": "im Monat",
+          "year": "im Jahr"
+        }
+      },
+      "net": "Alle Preise sind netto, die Umsatzsteuer kommt dazu.",
+      "withoutPlan": "Sie können Ihre Firma gleich anlegen und das Paket später wählen: {days, plural, one {# Tag} other {# Tage}} geht es ohne.",
+      "free": "Kostenlos",
+      "onlyMonthly": "Nur monatlich",
+      "onlyYearly": "Nur jährlich",
+      "saving": "{amount} weniger als bei monatlicher Zahlung",
+      "trial": "{days, plural, one {# Tag} other {# Tage}} kostenlos testen",
+      "persons": "{count, plural, one {# Person} other {# Personen}}",
+      "anyPersons": "Beliebig viele Personen",
+      "morePerson": "Jede weitere Person {amount} {per}",
+      "signUp": "Firma anlegen",
+      "ask": "Anfragen",
+      "contact": "Noch Fragen? Schreiben Sie uns.",
+      "compare": {
+        "title": "Pakete im Vergleich",
+        "users": "Personen",
+        "projects": "Laufende Projekte",
+        "storage": "Speicher für Dateien",
+        "questionnaires": "Eigene Fragebögen",
+        "assistant": "Assistent im Monat",
+        "dollars": "bis {n} Dollar",
+        "ownDomain": "Eigene Internetadresse",
+        "singleSignOn": "Anmeldung mit dem Firmenkonto",
+        "unlimited": "ohne Grenze",
+        "yes": "ja",
+        "no": "nein"
+      },
+      "questionsTitle": "Häufige Fragen",
+      "questions": [
+        {
+          "q": "Kommt noch etwas dazu?",
+          "a": "Nur die Umsatzsteuer. Den ganzen Betrag sehen Sie, bevor Sie bestellen."
+        },
+        {
+          "q": "Wie bezahle ich?",
+          "a": "Mit Karte oder SEPA-Lastschrift. Ihre Rechnungen finden Sie im Dashboard beim Abo."
+        },
+        {
+          "q": "Kann ich das Paket wechseln?",
+          "a": "Ja, jederzeit. Ein größeres Paket gilt sofort, ein kleineres ab dem nächsten Zeitraum."
+        },
+        {
+          "q": "Wie kündige ich?",
+          "a": "Selbst im Dashboard, unter Einstellungen beim Abo. Das Paket läuft dann bis zum Ende der bezahlten Zeit."
+        },
+        {
+          "q": "Was geschieht danach mit unseren Daten?",
+          "a": "Sie sind noch da, und Sie können sie weiter ansehen. Von selbst wird nichts gelöscht."
+        },
+        {
+          "q": "Wer sieht unsere Daten?",
+          "a": "Ihre Leute und wen Sie einladen. SYNERGIE sieht Ihre Projekte, Kunden und Preise nur, wenn Sie uns für Hilfe kurz Zugang geben."
+        }
+      ]
+    },
     "Legal": {
       "Impressum": {
         "title": "Impressum",

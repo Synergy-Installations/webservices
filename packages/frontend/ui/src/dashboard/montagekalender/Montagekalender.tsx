@@ -20,6 +20,7 @@ import {
 import { de } from "date-fns/locale";
 import { CalendarPlus, Ban, Link2 } from "lucide-react";
 import { usePageTitle } from "../shared/page/usePageTitle";
+import { HelpLink } from "../daily/help/HelpLink";
 import { CalendarSyncModal } from "./CalendarSyncModal";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
@@ -266,14 +267,17 @@ function MontagekalenderView({
   return (
     <div className="flex flex-col gap-3 p-4 mt-12">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">
-          Montagekalender
-          {!isAdmin && ownTeamName && (
-            <span className="ml-2 text-base font-normal text-gray-500">
-              · {ownTeamName}
-            </span>
-          )}
-        </h1>
+        <div className="flex items-center gap-1">
+          <h1 className="text-2xl font-bold">
+            Montagekalender
+            {!isAdmin && ownTeamName && (
+              <span className="ml-2 text-base font-normal text-gray-500">
+                · {ownTeamName}
+              </span>
+            )}
+          </h1>
+          <HelpLink />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           {isAdmin && (
             <select

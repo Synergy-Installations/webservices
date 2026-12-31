@@ -8,7 +8,7 @@ Die Pfade gelten ab `packages/frontend/backend/dashboard/src` (B), `packages/fro
 
 Der Reihe nach. Jeder Schritt lässt sich später nachholen: Ohne Stripe geht „auf Rechnung“, ohne Schalter gibt es keine Grenzen.
 
-1. **Schalter:** „Einstellungen“ → „Funktionen“ → „Abos und Abrechnung“ (`subscriptions`). Er braucht „Eigene Bereiche für Firmen“ und gilt für die ganze Plattform. Dort stehen auch Fristen, E-Mails, Steuersatz, Steuertexte und die Bedingungen (Adresse und Stand).
+1. **Schalter:** „Einstellungen“ → „Funktionen“ → „Abos und Abrechnung“ (`subscriptions`). Er braucht „Eigene Bereiche für Firmen“ und gilt für die ganze Plattform. Dort stehen auch Fristen, E-Mails, Steuersatz und Steuertexte. Vorher müssen unter „Betreiber“ → „Rechtliches“ AGB und der Vertrag zur Auftragsverarbeitung veröffentlicht sein (`legalDocuments`, siehe `docs/firmen.md`); sonst lässt er sich nicht einschalten. Mit einer Bestellung nimmt die Firma beides an.
 2. **Pakete:** „Betreiber“ → „Abos“ → „Pakete“. Es gibt keine Preise im Code. Zuerst anlegen, dann „Zur Auswahl anbieten“.
 3. **Variablen** (nächster Abschnitt) in der Umgebung der Website eintragen.
 4. **Webhook** bei Stripe anlegen (weiter unten).
@@ -76,22 +76,24 @@ Er läuft auf der Website und nicht bei Trigger.dev, weil der Schlüssel für ec
 
 ## So läuft ein Abo
 
-| Zustand   | Bedeutung                                         | Firma                            |
-| --------- | ------------------------------------------------- | -------------------------------- |
-| `none`    | noch kein Paket                                   | alles geht, auf Wunsch befristet |
-| `trial`   | Probezeit                                         | alles geht                       |
-| `active`  | bezahlt                                           | alles geht                       |
-| `pastDue` | Zahlung offen, E-Mails nach den gewählten Tagen   | nach der Frist nur lesen         |
-| `ended`   | gekündigt und ausgelaufen, oder vom Betreiber aus | nur lesen, Export geht           |
+| Zustand   | Bedeutung                                         | Firma                    |
+| --------- | ------------------------------------------------- | ------------------------ |
+| `none`    | noch kein Paket                                   | geht, meist befristet    |
+| `trial`   | Probezeit                                         | alles geht               |
+| `active`  | bezahlt                                           | alles geht               |
+| `pastDue` | Zahlung offen, E-Mails nach den gewählten Tagen   | nach der Frist nur lesen |
+| `ended`   | gekündigt und ausgelaufen, oder vom Betreiber aus | nur lesen, Export geht   |
 
 - **Gelöscht wird nie etwas.** Nach der Zahlung geht sofort alles wieder.
 - Das Abo sperrt über `Company.state` und öffnet nur, was es selbst gesperrt hat (`lockedAt`). Hat der Betreiber eine Firma von Hand gesperrt oder geschlossen, bleibt das so.
 - „Mehr Zeit bis“ beim Betreiber verschiebt die Sperre.
 - **Mehr oder länger** gilt sofort, bezahlt wird nur der Rest der Zeit; den Betrag sieht die Firma vorher. **Weniger oder kürzer** gilt am Ende der bezahlten Zeit, mit dem Hinweis, was dann zu viel ist.
+- **Ohne Paket:** Für Firmen, die der Betreiber anlegt, gilt „Firmen ohne Paket: nur lesen nach“ (am Anfang: nie) und keine Grenze. Wer sich selbst angelegt hat (`Company.signedUp`), hat die Tage bei „Firma selbst anlegen“ → „So lange geht es ohne Paket“ (am Anfang 14) und so lange die Grenzen des günstigsten sichtbaren Pakets für seine Art. Die Tage zählen erst, wenn die Firma freigegeben ist und es so ein Paket gibt. Danach nur lesen, `me.needsPlan` sagt dem Dashboard den Grund. Aufträge anderer Firmen gehen weiter. Regeln: `B/billing/withoutPlan.ts`; mehr Zeit gibt der Betreiber bei „Firmen“ oder „Abos“.
 - **Neuer Preis:** Wer ein Paket hat, zahlt weiter den vereinbarten Preis. Erst mit „Neuen Preis ankündigen“ bekommen diese Firmen eine E-Mail und wechseln nach der eingestellten Frist.
 - **Auf Rechnung:** Der Betreiber erlaubt es je Firma oder startet das Paket selbst, auch zu einem anderen Preis. Für jeden fälligen Betrag bekommt er die E-Mail „Bitte Rechnung schreiben“ und trägt die Zahlung ein. Stripe ist daran nicht beteiligt.
 - **Schalter aus:** keine Seiten, keine Grenzen, niemand bleibt wegen Geld gesperrt. Laufende Abos bei Stripe laufen dort weiter und müssen dort beendet werden.
 - **In der App** (`window.__SYNERGIE_APP__`) stehen nur Paket und Verbrauch, keine Preise, keine Knöpfe und kein Hinweis aufs Kaufen. Das verlangen die Regeln der App-Shops.
+- **Preisseite** (`pricingPage`): `synergie.cc/at-AT/preise` und `/en/preise`, aus den sichtbaren Paketen (`B/billing/pricing.ts`, `pricingStore.ts`, `U/billing/PricingPage.tsx`). Ohne sichtbares Paket mit einem Preis über 0 gibt es sie nicht, auch nicht in der Sitemap. Namen, Beschreibung und Punkte stehen so da, wie sie beim Paket eingetragen sind; alles andere in `LandingPage.Pricing` in beiden Sprachen. Die Punkte zu den Funktionen im Vergleich kommen aus „Funktionen“ beim Paket. Ändern sich Zahlungsarten oder Kündigung, gehören die häufigen Fragen dort geprüft. Der einzige Link im Dashboard ist `PricingLink`; er fehlt in der App.
 
 ## Was mit dem Steuerberater zu prüfen ist
 
@@ -110,7 +112,7 @@ Der Code nimmt an, was hier steht. Er ersetzt keine Beratung.
 - `companyLimits()`, `requireRoom(room, amount)` und in Routen `refuseWithoutRoom(room)`: siehe „Grenzen“ in `docs/dashboard-erweitern.md`.
 - Eigene Domain und Single Sign-on: `(await companyLimits()).ownDomain` und `.singleSignOn`.
 - Erlaubte Funktionen des Pakets: `(await companyLimits()).features`, `null` heißt alle.
-- Name des Pakets für Listen von Firmen: `planNames(companyIds)` in `B/billing/operatorBilling.ts`.
+- Paket oder Frist ohne Paket für Listen von Firmen: `companyPlans(companies)` in `B/billing/operatorBilling.ts`.
 - Neuer Zähler: `COUNTERS` in `B/billing/usage.ts`.
 
 Wo was steht:

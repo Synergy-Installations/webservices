@@ -38,16 +38,26 @@ export const stateName = ({
 const READS_ONLY = "Im Moment kann nur gelesen werden.";
 
 /** Where the subscription stands and what happens next, in a sentence or two. */
-export function statusSentence(subscription: SubscriptionView): string {
+export function statusSentence(
+  subscription: SubscriptionView,
+  /** Without a plan: whose limits count until there is one. */
+  lentPlanName: string | null = null
+): string {
   const { state, isLocked, cancelAtPeriodEnd } = subscription;
   const lock = dayText(subscription.lockAt);
   switch (state) {
     case "none":
       return isLocked
-        ? `${READS_ONLY} Sobald Sie ein Paket wählen, geht es sofort weiter.`
-        : lock
-          ? `Bis ${lock} geht alles auch ohne Paket.`
-          : "Sie haben noch kein Paket. Alles geht wie gewohnt.";
+        ? `Ihnen fehlt ein Paket. ${READS_ONLY} Sobald Sie eines wählen, geht es sofort weiter. Aufträge anderer Firmen können Sie auch so erledigen.`
+        : [
+            "Sie haben noch kein Paket.",
+            lock
+              ? `Bis ${lock} geht es auch ohne, danach können Sie nur noch lesen.`
+              : "Im Moment geht es auch ohne.",
+            ...(lentPlanName
+              ? [`Bis dahin gelten die Grenzen von „${lentPlanName}“.`]
+              : []),
+          ].join(" ");
     case "trial":
       return cancelAtPeriodEnd
         ? `Die Probezeit endet am ${dayText(subscription.trialEndsAt)}. Danach kostet Sie nichts.`

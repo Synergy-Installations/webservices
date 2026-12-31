@@ -12,6 +12,7 @@ import { menue } from "./menue";
 import { mitteilungen } from "./mitteilungen";
 import { montagekalender } from "./montagekalender";
 import { personen } from "./personen";
+import { rechtliches } from "./rechtliches";
 import { regeln } from "./regeln";
 import { rollen } from "./rollen";
 import { support } from "./support";
@@ -42,4 +43,5 @@ export const SETTINGS_SECTIONS: readonly Section[] = [
   support,
   verlauf,
   daten,
+  rechtliches,
 ];

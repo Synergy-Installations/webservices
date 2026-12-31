@@ -30,6 +30,8 @@ import FileRemoval from "@com.synergy/frontend-backend-dashboard/models/fileRemo
 import Notice from "@com.synergy/frontend-backend-dashboard/models/notice";
 import Payment from "@com.synergy/frontend-backend-dashboard/models/payment";
 import InvoiceLetter from "@com.synergy/frontend-backend-dashboard/models/invoiceLetter";
+import LegalConsent from "@com.synergy/frontend-backend-dashboard/models/legalConsent";
+import LegalText from "@com.synergy/frontend-backend-dashboard/models/legalText";
 import Task from "@com.synergy/frontend-backend-dashboard/models/task";
 import Asset from "@com.synergy/frontend-backend-dashboard/asset";
 import AuditLog from "@com.synergy/frontend-backend-dashboard/auditLog";
@@ -54,6 +56,9 @@ import SupportAccess from "@com.synergy/frontend-backend-dashboard/models/suppor
 import Vault from "@com.synergy/frontend-backend-dashboard/vault";
 import WorkDocument from "@com.synergy/frontend-backend-dashboard/models/workDocument";
 import WorkTime from "@com.synergy/frontend-backend-dashboard/models/workTime";
+import DataExport from "@com.synergy/frontend-backend-dashboard/models/dataExport";
+import HelpRequest from "@com.synergy/frontend-backend-dashboard/models/helpRequest";
+import NewsItem from "@com.synergy/frontend-backend-dashboard/models/newsItem";
 import StepReminder from "@com.synergy/frontend-backend-dashboard/models/stepReminder";
 import MontageSettings from "@com.synergy/frontend-backend-dashboard/settings";
 import { seedMontageSettings } from "@com.synergy/frontend-backend-dashboard/montageConfig";
@@ -94,6 +99,14 @@ async function main() {
     Notice,
     Payment,
     InvoiceLetter,
+    // One yes per company and version of the terms.
+    LegalText,
+    LegalConsent,
+    // One package with all data at a time.
+    DataExport,
+    // Questions of the companies to the operator, and „Was ist neu“.
+    HelpRequest,
+    NewsItem,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

@@ -10,6 +10,7 @@ import { useMessages } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@com.synergy/frontend-shared-internationalization/routing";
 import { usePageTitle } from "../shared/page/usePageTitle";
+import { HelpLink } from "../daily/help/HelpLink";
 import { NEW_SUBMIT_HREF } from "../shared/layout/menu";
 import { createQuestionElement } from "../../shared/funnel/utils/CreateElements";
 import { answerText } from "../orders/answerText";
@@ -421,7 +422,10 @@ export const SubmitList = (props: SubmitListProps) => {
     <div className="mt-12 flex flex-col gap-6 p-4 lg:p-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Übersicht</h1>
+          <div className="flex items-center gap-1">
+            <h1 className="text-2xl font-bold text-gray-900">Übersicht</h1>
+            <HelpLink />
+          </div>
           <p className="text-sm text-gray-500" aria-live="polite">
             {loaded && countLabel(submitItems.length)}
             {loaded &&

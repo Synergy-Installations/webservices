@@ -2,6 +2,7 @@
  * Texts for the Änderungsprotokoll page (/dashboard/protokoll): turns the
  * entries of GET /api/dashboard/admin/auditLog into German labels.
  */
+import { DELETED_ACCOUNT } from "@com.synergy/frontend-backend-dashboard/portal/accountRules";
 import { ACCESS_RIGHT_LABELS } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   type AuditEntityType,
@@ -78,6 +79,8 @@ const LABELS: Record<AuditEntityType, string> = {
   signature: "Unterschrift",
   payment: "Zahlung",
   dataExport: "Mitgenommene Daten",
+  legalText: "Rechtliches",
+  news: "Neuigkeit",
 };
 export const ENTITY_LABELS: Record<string, string> = LABELS;
 
@@ -101,6 +104,8 @@ const ENTITY_FEATURES: Partial<Record<AuditEntityType, FeatureKey>> = {
   signature: "signatures",
   payment: "paymentTracking",
   dataExport: "companies",
+  legalText: "legalDocuments",
+  news: "news",
 };
 
 /** What the filter offers: nothing of functions that are switched off. */
@@ -179,7 +184,7 @@ export function personName(id: string | null | undefined, refs: AuditRefs) {
   if (name) return name;
   if (person?.emailAddress) return person.emailAddress;
   if (id.startsWith("auth:")) return `Konto ${id.slice(5)}`;
-  return `Unbekannt (…${id.slice(-6)})`;
+  return `${DELETED_ACCOUNT} (…${id.slice(-6)})`;
 }
 
 function labelList(values: unknown, labels: Record<string, string>) {

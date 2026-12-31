@@ -17,6 +17,7 @@ import {
   formatUntil,
   SUPPORT_LEVELS,
 } from "@com.synergy/frontend-backend-dashboard/companies/supportRules";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { openCompany } from "../companies/openCompany";
 import {
@@ -32,12 +33,10 @@ import { linkClasses } from "../shared/page/classes";
 import { DetailList } from "../shared/page/DetailList";
 import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge } from "../shared/page/StatusBadge";
-import {
-  KIND_NAMES,
-  numbersOf,
-  STATE_HELP,
-  STATE_TONES,
-} from "./companies/companyDisplay";
+import { KIND_NAMES, numbersOf, STATE_HELP } from "./companies/companyDisplay";
+import { CompanyBadge } from "./companies/CompanyBadge";
+import { DeleteCard } from "./companies/DeleteCard";
+import { ExtraTimeForm } from "./companies/ExtraTimeForm";
 import { StateForm } from "./companies/StateForm";
 
 const LIST = "/dashboard/betreiber/firmen";
@@ -75,15 +74,14 @@ export const CompanyDetail = ({ id }: { id: string }) => {
 
 const Company = ({ company }: { company: OpenedCompany }) => {
   const { support } = company;
+  const { isOn } = useFeatures();
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="min-w-0 break-words text-xl font-semibold text-gray-900">
           {company.name}
         </h2>
-        <StatusBadge tone={STATE_TONES[company.state]}>
-          {STATE_NAMES[company.state]}
-        </StatusBadge>
+        <CompanyBadge company={company} />
       </div>
 
       {company.awaitsRelease && (
@@ -104,6 +102,11 @@ const Company = ({ company }: { company: OpenedCompany }) => {
           ]}
         />
       </Card>
+
+      <ExtraTimeForm
+        key={company.withoutPlan?.extraTimeUntil ?? ""}
+        company={company}
+      />
 
       <Card title="Zugang für Hilfe">
         {support ? (
@@ -153,12 +156,16 @@ const Company = ({ company }: { company: OpenedCompany }) => {
         </ul>
       </Card>
 
-      <Card title="Zustand ändern">
-        <p className="mb-3 max-w-prose text-sm text-gray-600">
-          Jetzt: {STATE_NAMES[company.state]}. {STATE_HELP[company.state]}
-        </p>
-        <StateForm key={company.state} company={company} />
-      </Card>
+      {!company.deletedAt && (
+        <Card title="Zustand ändern">
+          <p className="mb-3 max-w-prose text-sm text-gray-600">
+            Jetzt: {STATE_NAMES[company.state]}. {STATE_HELP[company.state]}
+          </p>
+          <StateForm key={company.state} company={company} />
+        </Card>
+      )}
+
+      {isOn("companyClosing") && <DeleteCard company={company} />}
     </>
   );
 };

@@ -9,6 +9,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { useIsApp } from "../billing/inApp";
+import { dayText } from "../billing/texts";
 import { buttonClasses } from "../shared/page/classes";
 
 /** Is the tab in a company the person no longer belongs to? */
@@ -78,15 +79,55 @@ export const CompanyAccountNeeded = () => {
   );
 };
 
+/** There is a new version of the terms, and an admin has to say yes. */
+const LegalNotice = () => (
+  <p
+    role="status"
+    className="fixed inset-x-0 bottom-0 z-40 border-t border-cyan-200 bg-cyan-50 p-3 text-center text-sm text-cyan-900"
+  >
+    Es gibt eine neue Fassung der Bedingungen.{" "}
+    <Link
+      href="/dashboard/einstellungen/rechtliches"
+      className="font-semibold underline"
+    >
+      Ansehen und zustimmen
+    </Link>
+  </p>
+);
+
+/** The admins asked for the company to be closed; one of them can stop it. */
+const ClosingNotice = ({ deleteFrom }: { deleteFrom: string }) => (
+  <p
+    role="status"
+    className="fixed inset-x-0 bottom-0 z-40 border-t border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900"
+  >
+    Ihre Firma wird geschlossen. Ab {dayText(deleteFrom)} werden die Daten
+    gelöscht.{" "}
+    <Link
+      href="/dashboard/einstellungen/daten"
+      className="font-semibold underline"
+    >
+      Ansehen oder zurücknehmen
+    </Link>
+  </p>
+);
+
 /** Says on every page that the company is read-only or closed. */
 export const CompanyStateNotice = () => {
   const me = useGetMeQuery().data?.data;
   const isApp = useIsApp();
   const state = me?.company?.state;
-  if (!state || state === "active") return null;
+  if (!state) return null;
+  if (me.deleteFrom && me.isAdmin && me.features?.companyClosing) {
+    return <ClosingNotice deleteFrom={me.deleteFrom} />;
+  }
+  if (state === "active") {
+    return me.hasToAccept && !me.awaitsRelease ? <LegalNotice /> : null;
+  }
   // The apps may not lead to anything one can buy.
   const mayPay =
     !me.awaitsRelease && me.isAdmin && !!me.features?.subscriptions && !isApp;
+  const needsPlan = state === "readOnly" && !!me.needsPlan;
   return (
     <p
       role="status"
@@ -94,9 +135,11 @@ export const CompanyStateNotice = () => {
     >
       {me.awaitsRelease
         ? "Ihre Firma ist angelegt und wird gerade freigegeben. Bis dahin können Sie nur lesen."
-        : COMPANY_REFUSALS[
-            state === "closed" ? "COMPANY_CLOSED" : "COMPANY_READ_ONLY"
-          ]}
+        : needsPlan
+          ? "Ihrer Firma fehlt ein Paket. Bis dahin können Sie nur lesen."
+          : COMPANY_REFUSALS[
+              state === "closed" ? "COMPANY_CLOSED" : "COMPANY_READ_ONLY"
+            ]}
       {mayPay && (
         <>
           {" "}
@@ -104,7 +147,18 @@ export const CompanyStateNotice = () => {
             href="/dashboard/einstellungen/abo"
             className="font-semibold underline"
           >
-            Zum Abo
+            {needsPlan ? "Paket wählen" : "Zum Abo"}
+          </Link>
+        </>
+      )}
+      {state === "closed" && me.isAdmin && !!me.features?.dataExport && (
+        <>
+          {" "}
+          <Link
+            href="/dashboard/einstellungen/daten"
+            className="font-semibold underline"
+          >
+            Daten holen
           </Link>
         </>
       )}

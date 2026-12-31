@@ -14,7 +14,10 @@ async function handleGet(req: NextRequest) {
   const gate = await openSubscription(req);
   if ("error" in gate) return gate.error;
   try {
-    return json({ success: true, data: await subscriptionPage() });
+    return json({
+      success: true,
+      data: await subscriptionPage(req.nextUrl.origin),
+    });
   } catch (error) {
     return billingFailed(error);
   }

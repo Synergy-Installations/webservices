@@ -17,7 +17,7 @@ export const BILLING_FEATURES = defineFeatures({
         type: "number",
         label: "Firmen ohne Paket: nur lesen nach",
         unit: "Tagen",
-        help: "0 heißt: nie. Gezählt ab dem ersten Tag, an dem dieser Schalter ein ist.",
+        help: "0 heißt: nie. Gezählt ab dem ersten Tag, an dem dieser Schalter ein ist. Für Firmen, die sich selbst anlegen, gilt stattdessen die Frist bei „Firma selbst anlegen“.",
         min: 0,
         max: 365,
         standard: 0,
@@ -106,20 +106,6 @@ export const BILLING_FEATURES = defineFeatures({
         maxLength: 200,
         standard: "Leistung in Österreich nicht steuerbar",
       },
-      termsUrl: {
-        type: "text",
-        label: "Bedingungen für Abos: Adresse der Seite",
-        help: "Wird beim Bestellen verlinkt. Leer heißt: ohne Link.",
-        maxLength: 300,
-        standard: "",
-      },
-      termsVersion: {
-        type: "text",
-        label: "Stand der Bedingungen",
-        help: "Steht bei jeder Bestellung dabei, z. B. „Jänner 2027“.",
-        maxLength: 60,
-        standard: "",
-      },
       inputDollars: {
         type: "number",
         label: "Assistent: Kosten je Million gelesener Token",
@@ -146,5 +132,15 @@ export const BILLING_FEATURES = defineFeatures({
         : readOnlyWarnDays >= readOnlyDays
           ? "Die letzte E-Mail braucht weniger Tage als die Frist bis „nur lesen“."
           : null,
+  },
+  pricingPage: {
+    name: "Preisseite",
+    description:
+      "Eine Seite auf synergie.cc mit den Paketen und Preisen aus „Betreiber“ → „Abos“, monatlich und jährlich. Es gibt sie erst, wenn ein sichtbares Paket einen Preis hat.",
+    startsOn: false,
+    requires: "subscriptions",
+    knownTo: "everyone",
+    operatorOnly: true,
+    effects: ["customers"],
   },
 });

@@ -6,6 +6,8 @@
  * Each step asks for the state first, and each write at the payment service
  * has a key: clicking twice orders once.
  */
+import { LEGAL_KINDS, legalNames, legalPath } from "../companies/legal";
+import { acceptTexts, textsToAccept } from "../companies/legalStore";
 import { findCompany } from "../platform/companies";
 import { currentCompanyId } from "../platform/companyContext";
 import { readText, todayInVienna } from "../platform/inputs";
@@ -361,7 +363,11 @@ export async function orderPlan({
   if (body.accepted !== true) {
     throw new ActionRefused("Bitte bestätigen Sie die Bedingungen.", 400);
   }
-  if (readText(body.termsVersion) !== settings.termsVersion.trim()) {
+  const texts = await textsToAccept();
+  const version = legalNames(
+    texts.map(({ kind, label }) => ({ name: LEGAL_KINDS[kind].name, label }))
+  );
+  if (readText(body.termsVersion) !== version) {
     throw new ActionRefused(
       "Die Bedingungen haben sich gerade geändert. Bitte die Seite neu laden und noch einmal lesen."
     );
@@ -377,8 +383,8 @@ export async function orderPlan({
 
   const ordered: SubscriptionChange = {
     terms: {
-      version: settings.termsVersion.trim(),
-      url: settings.termsUrl.trim(),
+      version,
+      url: texts[0] ? legalPath(texts[0].kind, texts[0].id) : "",
       at: new Date(),
       by,
     },
@@ -390,6 +396,10 @@ export async function orderPlan({
     },
   };
   const trialDays = subscription.hasHadTrial ? 0 : choice.plan.trialDays;
+  await acceptTexts(
+    texts.map(({ id }) => id),
+    by
+  );
 
   if (way === "invoice") {
     await closeOpenCheckout(subscription);

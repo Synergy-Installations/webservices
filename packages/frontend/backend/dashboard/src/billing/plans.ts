@@ -270,6 +270,21 @@ export function parseChoice(body: unknown): PlanChoice | null {
 export const isOfferedTo = (plan: Plan, kind: string): boolean =>
   plan.visible && !plan.retired && (plan.kinds as string[]).includes(kind);
 
+/** The cheapest one it may take, the first of the list if two cost the same. */
+export function smallestPlan(
+  plans: readonly Plan[],
+  kind: string
+): Plan | null {
+  const cost = ({ monthCents, yearCents }: Plan) =>
+    monthCents ?? (yearCents === null ? Infinity : perMonth(yearCents, "year"));
+  return plans
+    .filter((plan) => isOfferedTo(plan, kind))
+    .reduce<Plan | null>(
+      (best, plan) => (best && cost(best) <= cost(plan) ? best : plan),
+      null
+    );
+}
+
 /* ------------------------------------------------------------------ */
 /* Changing                                                             */
 /* ------------------------------------------------------------------ */

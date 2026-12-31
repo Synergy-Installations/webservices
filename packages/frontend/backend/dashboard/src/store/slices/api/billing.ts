@@ -210,7 +210,7 @@ export const billingApi = api.injectEndpoints({
         method: "PATCH",
         body,
       }),
-      invalidatesTags: ["Subscriptions"],
+      invalidatesTags: ["Subscriptions", "Companies"],
     }),
     startSubscription: build.mutation<
       Answer<SubscriptionDetails>,

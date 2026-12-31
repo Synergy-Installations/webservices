@@ -1,12 +1,9 @@
 /** Sends the mails about the subscription of the company of the frame. Server only. */
-import User from "../db/models/user";
-import { ADMIN_RIGHTS } from "../auth/access";
+import { adminAddresses, mailFromOperator } from "../companies/adminMails";
 import { sendDashboardMailEach } from "../helper/api/email/sendDashboardMail";
 import { findCompany } from "../platform/companies";
 import { currentCompanyId, runAsCompany } from "../platform/companyContext";
 import { backgroundOrigin } from "../platform/companyIdentity";
-import { membersWithRights } from "../platform/companyMembers";
-import { isEmail } from "../platform/inputs";
 import { OPERATOR_ID } from "../platform/tenant";
 import {
   type BillingMailFacts,
@@ -19,23 +16,6 @@ import {
   returnNotice,
   type StoredSubscription,
 } from "./subscriptionStore";
-
-/** The admins of the company of the frame and one more, each once. */
-async function recipients(more = ""): Promise<string[]> {
-  const admins = await membersWithRights(ADMIN_RIGHTS);
-  const users = await User.find(
-    { _id: { $in: admins.map(({ userId }) => userId) } },
-    "emailAddress"
-  ).lean<{ emailAddress?: string }[]>();
-  const found = new Map<string, string>();
-  for (const address of [
-    ...users.map(({ emailAddress }) => emailAddress ?? ""),
-    more,
-  ]) {
-    if (isEmail(address)) found.set(address.toLowerCase(), address);
-  }
-  return Array.from(found.values());
-}
 
 export const SUBSCRIPTION_PATH = "/at-AT/dashboard/einstellungen/abo";
 
@@ -55,7 +35,7 @@ export async function sendBillingMail(
     const [company, origin, addresses] = await Promise.all([
       findCompany(currentCompanyId()),
       backgroundOrigin(),
-      recipients(subscription.invoiceData.email),
+      adminAddresses(subscription.invoiceData.email),
     ]);
     if (!addresses.length) return;
     const content = buildBillingMail(kind, {
@@ -64,11 +44,7 @@ export async function sendBillingMail(
       url: `${origin}${SUBSCRIPTION_PATH}`,
       ...facts,
     });
-    // The operator writes, not the company to itself.
-    const { sent } = await runAsCompany(OPERATOR_ID, () =>
-      sendDashboardMailEach(addresses, content)
-    );
-    if (!sent.length) await returnNotice(key);
+    if (!(await mailFromOperator(addresses, content))) await returnNotice(key);
   } catch (error) {
     console.error("BILLING_MAIL_FAILED", kind, error);
     await returnNotice(key);
@@ -86,7 +62,7 @@ export async function tellOperator(payment: {
     await runAsCompany(OPERATOR_ID, async () => {
       const [origin, addresses] = await Promise.all([
         backgroundOrigin(),
-        recipients(),
+        adminAddresses(),
       ]);
       if (!addresses.length) return;
       await sendDashboardMailEach(

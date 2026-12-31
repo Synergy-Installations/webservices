@@ -15,6 +15,7 @@ import {
   type SignUpStep,
 } from "@com.synergy/frontend-backend-dashboard/portal/signUpRules";
 import { useRouter } from "@com.synergy/frontend-shared-internationalization/routing";
+import { PricingLink } from "../billing/PricingLink";
 import SubscriptionSection from "../billing/SubscriptionSection";
 import { openCompany } from "../companies/openCompany";
 import { ActionButton, ProblemText, QueryState } from "../offers/fields";
@@ -151,7 +152,17 @@ const FirstStep = () => {
     );
   }
   // The page is loaded again, now in the new company.
-  return <SignUpForm onDone={({ id }) => openCompany(id, at("look"))} />;
+  return (
+    <div className="flex flex-col gap-4">
+      <SignUpForm
+        terms={answer.terms}
+        onDone={({ id }) => openCompany(id, at("look"))}
+      />
+      <p className="text-sm">
+        <PricingLink isThere={answer.hasPrices} />
+      </p>
+    </div>
+  );
 };
 
 const LaterStep = ({

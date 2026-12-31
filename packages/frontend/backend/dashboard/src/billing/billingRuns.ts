@@ -120,5 +120,21 @@ export async function runDaily(budgetMs = 45_000): Promise<DailyResult> {
       result.failed++;
     }
   }
+  // New versions of the terms: who was not told when they were published.
+  if (isOn) {
+    try {
+      const { tellCompanies } = await import("../companies/legalStore");
+      await tellCompanies(Math.max(0, budgetMs - (Date.now() - start)));
+    } catch (error) {
+      console.error("LEGAL_TEXTS_NOT_TOLD", error);
+    }
+  }
+  // „Daten mitnehmen“: what nobody finished, and packages that are over.
+  try {
+    const { workEverywhere } = await import("../companies/dataExportStore");
+    await workEverywhere(Math.max(0, budgetMs - (Date.now() - start)));
+  } catch (error) {
+    console.error("DATA_EXPORTS_NOT_WORKED_ON", error);
+  }
   return result;
 }

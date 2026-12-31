@@ -25,6 +25,7 @@ const WITHOUT_FILES: Record<string, readonly string[]> = {
   "The file itself is in the database; „logo“ is its name.": [
     "Company.look.logo",
     "Company.logoFile.bytes",
+    "LegalText.pdf.bytes",
     "Qualification.file.bytes",
   ],
   "An address on the web or a page, no file of the storage.": [
@@ -38,6 +39,8 @@ const WITHOUT_FILES: Record<string, readonly string[]> = {
     "SubscriptionPayment.url",
     "Team.externalCalendarUrl",
   ],
+  "Packages of „Daten mitnehmen“, removed after a few days (dataExportStore.ts).":
+    ["DataExport.parts.filePath", "DataExport.position.after"],
   "People and their rights.": [
     "Chat.members",
     "Step.members",

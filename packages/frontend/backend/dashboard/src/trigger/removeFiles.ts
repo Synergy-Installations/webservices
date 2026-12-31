@@ -2,10 +2,10 @@ import { logger, schedules } from "@trigger.dev/sdk/v3";
 
 /**
  * Every night: takes the files of deleted messages and Anfragen out of the
- * storage. They could not be opened any more since then. Needs
- * MONGODB_URI and, like the cleanup of the questionnaire,
- * BUNNY_STORAGE_ZONE, BUNNY_STORAGE_REGION and BUNNY_STORAGE_ACCESS_KEY;
- * without them the files wait.
+ * storage. They could not be opened any more since then. Then the folders of
+ * companies that were deleted. Needs MONGODB_URI and, like the cleanup of
+ * the questionnaire, BUNNY_STORAGE_ZONE, BUNNY_STORAGE_REGION and
+ * BUNNY_STORAGE_ACCESS_KEY; without them the files wait.
  */
 export const removeFiles = schedules.task({
   id: "remove-files",
@@ -32,7 +32,10 @@ export const removeFiles = schedules.task({
       () => removeWaitingFiles(storage),
       COMPANY_STATES
     );
-    logger.info("Removed files", { runs });
-    return { active: true, runs };
+    // Everything of a company that was closed for good.
+    const { clearDeletedCompanies } = await import("../companies/companyFiles");
+    const cleared = await clearDeletedCompanies(storage, 5 * 60 * 1000);
+    logger.info("Removed files", { runs, cleared });
+    return { active: true, runs, cleared };
   },
 });

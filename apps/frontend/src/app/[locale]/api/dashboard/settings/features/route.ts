@@ -7,6 +7,7 @@ import {
   isFeatureOf,
   parseFeatureGroup,
 } from "@com.synergy/frontend-backend-dashboard/platform/features";
+import { legalProblems } from "@com.synergy/frontend-backend-dashboard/companies/legalStore";
 import {
   readFeatures,
   saveFeatures,
@@ -62,6 +63,8 @@ async function handlePut(req: NextRequest) {
         )
       );
     }
+    const problems = await legalProblems(states, parsed.values);
+    if (Object.keys(problems).length) return refuse(problems);
     const changes = await withHistory("features", gate.ctx.dbUserId, () =>
       saveFeatures(parsed.values)
     );

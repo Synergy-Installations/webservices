@@ -5,6 +5,7 @@ import {
   findCompanies,
   lastActive,
   numbersOf,
+  planText,
 } from "../../operator/companies/companyDisplay";
 import { findPeople, personName } from "../../settings/people/personDisplay";
 import { settingsProblem } from "../../settings/settingsProblem";
@@ -23,6 +24,7 @@ const company = (over: Partial<ListedCompany> = {}): ListedCompany => ({
   storage: 2_400_000,
   lastActiveAt: null,
   plan: null,
+  withoutPlan: null,
   ...over,
 });
 
@@ -57,6 +59,17 @@ describe("the list of the operator", () => {
       "2,4 MB",
       "noch nie",
     ]);
+    const withoutPlan = {
+      lockAt: "2027-01-24T10:00:00Z",
+      isLocked: false,
+      extraTimeUntil: null,
+    };
+    expect(planText(company({ withoutPlan }))).toBe(
+      "keines, geht noch bis 24.01.2027"
+    );
+    expect(
+      planText(company({ withoutPlan: { ...withoutPlan, isLocked: true } }))
+    ).toBe("keines, seit 24.01.2027 nur lesen");
     expect(lastActive("2027-01-10T00:30:00Z", now)).toBe("heute");
     expect(lastActive("2027-01-09T12:00:00Z", now)).toBe("gestern");
     expect(lastActive("2026-12-12T12:00:00Z", now)).toBe("12.12.2026");

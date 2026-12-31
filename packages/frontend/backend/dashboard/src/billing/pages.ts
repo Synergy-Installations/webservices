@@ -1,4 +1,5 @@
 /** What the pages about subscriptions get from the server. Only types. */
+import type { LegalLink } from "../companies/legal";
 import type { CompanyKind, CompanyState } from "../platform/companyRules";
 import type { Coupon } from "./coupons";
 import type { BillingInterval, Plan, PlanPrice } from "./plans";
@@ -17,6 +18,8 @@ export interface SubscriptionPage {
   subscription: SubscriptionView;
   /** The plan it runs on, also if nobody can choose it any more. */
   plan: Plan | null;
+  /** Without one: the plan whose limits count until then, if any do. */
+  lentPlanName: string | null;
   /** What can be chosen, in this order. */
   plans: Plan[];
   /** Nothing runs yet, so choosing means ordering. */
@@ -36,7 +39,8 @@ export interface SubscriptionPage {
   mode: GatewayMode | null;
   /** Invoices and card can be looked at there. */
   hasPortal: boolean;
-  terms: { url: string; version: string };
+  /** What is accepted with an order, each with where to read it. */
+  terms: { version: string; links: LegalLink[] };
   /** Is the trial still free for this company? */
   mayTry: boolean;
   trialNeedsPayment: boolean;
@@ -83,7 +87,8 @@ export interface SubscriptionsOverview {
   problem: string | null;
   /** False: the service cannot tell us anything. */
   isWebhookReady: boolean;
-  hasTerms: boolean;
+  /** Which texts of „Rechtliches“ are missing, in a sentence. */
+  missingTerms: string | null;
   /** When the daily run last got through for a company. */
   lastRunAt: string | null;
   lastEventAt: string | null;

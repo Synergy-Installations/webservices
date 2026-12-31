@@ -136,7 +136,23 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 
 **Firmen anlegen:** „Verwaltung“ → „Betreiber“ → „Firmen“ → „Neue Firma“. Die erste Person bekommt eine Einladung und richtet den Rest selbst ein. Du siehst von jeder Firma nur Zahlen, zum Beispiel wie viele Projekte sie hat. Klick auf eine Firma, um sie auf „Nur lesen“ zu stellen oder zu schließen. Den Grund gibst du dazu an.
 
-**Firmen legen sich selbst an:** Mit „Firma selbst anlegen“ (bei „Funktionen“). Am Schalter stellst du ein, ob du jede zuerst freigibst. Wartet eine, steht das bei „Firmen“.
+**Firmen legen sich selbst an:** Mit „Firma selbst anlegen“ (bei „Funktionen“). Am Schalter stellst du ein, ob du jede zuerst freigibst. Wartet eine, steht das bei „Firmen“. Mit eingeschalteten Abos zählt auch „So lange geht es ohne Paket“ am Schalter: Danach kann die Firma nur noch lesen, bis sie eines wählt. Bei „Betreiber“ → „Firmen“ siehst du, bis wann das ist, und kannst mehr Zeit geben.
+
+**Preise auf der Website:** Mit „Preisseite“ (bei „Funktionen“) stehen deine Pakete auf synergie.cc/at-AT/preise, monatlich und jährlich, mit Vergleich und häufigen Fragen. Die Seite gibt es erst, wenn bei „Betreiber“ → „Abos“ ein sichtbares Paket mit Preis steht. Änderst du dort einen Preis, stimmt er gleich auch auf der Website.
+
+**Rechtliches für Firmen:** Einschalten bei „Funktionen“ → „Rechtliches für Firmen“. Dann stehen unter „Betreiber“ → „Rechtliches“ vier Karten: AGB, Vertrag zur Auftragsverarbeitung, Datenschutz und Dienste. Mit „Neue Fassung“ fügst du einen Text ein oder lädst ein PDF hoch. Lass die Texte vorher prüfen: Nach dem Veröffentlichen ändern sie sich nicht mehr. Die anderen Firmen bekommen eine E-Mail und stimmen im Dashboard zu. Du siehst, wer schon zugestimmt hat. Abos lassen sich erst einschalten, wenn AGB und Vertrag da sind.
+
+**Alle Daten mitnehmen:** Einschalten bei „Funktionen“ → „Daten mitnehmen“. Dann gibt es unter „Einstellungen“ → „Daten“ den Knopf „Daten zusammenstellen“, bei dir und bei jeder anderen Firma. Du bekommst eine E-Mail, wenn alles bereit ist, und holst die Pakete auf derselben Seite. Es sind Tabellen für Excel und alle Dateien der Projekte.
+
+**Eine Firma schließt:** Mit „Firma schließen“ (bei „Funktionen“) kann eine Firma beantragen, dass ihre Daten gelöscht werden. Du bekommst eine E-Mail. 30 Tage lang kann sie es zurücknehmen. Danach öffnest du „Betreiber“ → „Firmen“ → die Firma. Ganz unten bei „Firma löschen“ siehst du, was gelöscht wird und was bleibt. Zum Löschen tippst du den Namen der Firma ein. Von selbst wird nie etwas gelöscht. Rechnungen bleiben sieben Jahre.
+
+**Sein Konto löschen:** Mit „Eigenes Konto löschen“ kann das jede Person selbst, bei ihren persönlichen Einstellungen. Nachrichten und Fotos bleiben im Projekt. Dort steht dann „Gelöschtes Konto“.
+
+**Hilfe im Dashboard:** Mit „Hilfeseiten“ (bei „Funktionen“) gibt es rechts oben im Menü neben dem Bild „Hilfe“, mit kurzen Anleitungen und einer Suche. Das Fragezeichen neben einer Überschrift führt gleich zur passenden Seite. Jeder sieht nur, was ihn betrifft.
+
+**Fragen von Firmen:** Mit „Fragen an SYNERGIE“ schreiben dir Leute aus anderen Firmen direkt aus dem Dashboard. Du bekommst eine E-Mail und antwortest unter „Betreiber“ → „Hilfe“. Du siehst, auf welcher Seite die Person war und welcher Fehler zuletzt kam, aber nichts vom Inhalt. Hineinschauen kannst du nur, wenn die Firma dir Zugang gibt.
+
+**Neuigkeiten schreiben:** Mit „Was ist neu“ schreibst du unter „Betreiber“ → „Neuigkeiten“, was sich geändert hat. Ohne den Haken bei „Veröffentlichen“ bleibt es ein Entwurf. Wer eine Neuigkeit noch nicht gelesen hat, sieht rechts oben einen Punkt.
 
 **Eine Subfirma beauftragen:** Einschalten bei „Funktionen“ → „Subfirmen beauftragen“. Dann im Projekt auf „Personen“ → „Andere Firmen“ → „Subfirma einladen“. Du schreibst dazu, was zu tun ist, wann, und wenn ihr einen Betrag vereinbart habt, auch den. Die Firma nimmt an und teilt ihre Leute selbst ein. Sie sieht nur dieses Projekt und nie deine Preise. Mit „Beenden“ ist sie sofort draußen.
 

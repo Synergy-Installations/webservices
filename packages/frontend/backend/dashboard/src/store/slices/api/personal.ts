@@ -1,3 +1,4 @@
+import type { AccountPage } from "../../../portal/accountRules";
 import type { PersonalProfile } from "../../../portal/personal";
 import { api } from "./api";
 
@@ -42,6 +43,20 @@ export const personalApi = api.injectEndpoints({
       }),
       invalidatesTags: [CALENDAR],
     }),
+    getAccount: build.query<Answer<AccountPage>, void>({
+      query: () => ({ url: "dashboard/personal/account" }),
+      // Somebody may have become an admin in the meantime.
+      keepUnusedDataFor: 0,
+    }),
+    /** Nothing is loaded again afterwards: there is nobody any more. */
+    deleteAccount: build.mutation<Answer<null>, void>({
+      extraOptions: once,
+      query: () => ({
+        url: "dashboard/personal/account",
+        method: "DELETE",
+        body: { isRead: true },
+      }),
+    }),
   }),
 });
 
@@ -50,4 +65,6 @@ export const {
   useSavePersonalProfileMutation,
   useGetCalendarLinkQuery,
   useChangeCalendarLinkMutation,
+  useGetAccountQuery,
+  useDeleteAccountMutation,
 } = personalApi;

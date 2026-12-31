@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { companyFrame } from "../../platform/companyContext";
 import { defineModel } from "../utils/defineModel";
 import {
   AUDIT_ACTIONS,
@@ -125,13 +126,21 @@ AuditLogSchema.pre(
     "findOneAndReplace",
     "replaceOne",
     "deleteOne",
-    "deleteMany",
     "findOneAndDelete",
   ],
   function (next) {
     next(appendOnly());
   }
 );
+/** All of them at once, together with a company that is closed for good. */
+AuditLogSchema.pre("deleteMany", function (next) {
+  const frame = companyFrame();
+  next(
+    frame && "companyId" in frame && frame.isBeingDeleted
+      ? undefined
+      : appendOnly()
+  );
+});
 AuditLogSchema.pre(
   ["updateOne", "deleteOne"],
   { document: true, query: false },

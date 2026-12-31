@@ -22,18 +22,22 @@ const clean = (part: string): string =>
     .trim()
     .slice(0, 150) || "Datei";
 
-/** „Pläne/Belegung (2).pdf“, if there is one with this name already. */
+/**
+ * „Pläne/Belegung (2).pdf“, if there is one with this name already. Several
+ * folders: one inside the other. `taken` has the names of an earlier call.
+ */
 export function zipNames(
-  files: readonly { folder: string; name: string }[]
+  files: readonly { folder: string | readonly string[]; name: string }[],
+  taken = new Set<string>()
 ): string[] {
-  const taken = new Set<string>();
   return files.map(({ folder, name }) => {
     const file = clean(name);
+    const folders = [folder].flat().map(clean).join("/");
     const dot = file.lastIndexOf(".");
     const [base, end] =
       dot > 0 ? [file.slice(0, dot), file.slice(dot)] : [file, ""];
     for (let count = 1; ; count++) {
-      const path = `${clean(folder)}/${base}${count > 1 ? ` (${count})` : ""}${end}`;
+      const path = `${folders}/${base}${count > 1 ? ` (${count})` : ""}${end}`;
       // Windows does not tell „Plan“ from „plan“.
       if (taken.has(path.toLowerCase())) continue;
       taken.add(path.toLowerCase());

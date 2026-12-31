@@ -1,5 +1,8 @@
 "use client";
-import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import {
+  Link,
+  usePathname,
+} from "@com.synergy/frontend-shared-internationalization/routing";
 import { useEffect, useRef, useState } from "react";
 import { ClerkLoading, SignedIn, SignOutButton } from "@clerk/nextjs";
 import {
@@ -8,6 +11,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { forgetCompany } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
+import { notePage } from "@com.synergy/frontend-backend-dashboard/platform/lastProblem";
 import dynamic from "next/dynamic";
 import {
   CompanyAccountNeeded,
@@ -21,6 +25,8 @@ import { HeaderBrand, type HeaderCompany } from "../../companies/HeaderBrand";
 import { SupportBanner } from "../../companies/SupportBanner";
 import { useCompanyLook } from "../../companies/useCompanyLook";
 import { useIsAtOperator } from "../../companies/useCompanyName";
+import { useHasUnseenNews } from "../../daily/help/unseenNews";
+import { useHelp } from "../../daily/help/useHelp";
 import { NoticeBell } from "../../daily/NoticeBell";
 import { SearchButton } from "../../daily/SearchButton";
 import { MenuBar, MenuList } from "./MainMenu";
@@ -64,6 +70,11 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
   const { viewer } = useViewer();
   const hasOwnSettings =
     visibleSections(PERSONAL_SECTIONS, viewer, isOn).length > 0;
+  const { hasTopics, canAsk, hasNews } = useHelp();
+  const hasUnseenNews = useHasUnseenNews();
+  // For „Hilfe“: where the person was before they ask.
+  const path = usePathname();
+  useEffect(() => notePage(path), [path]);
   const hasLostCompany = useLostCompany();
   const needsCompanyAccount = useNeedsCompanyAccount();
   const here = useGetMeQuery().data?.data;
@@ -213,12 +224,17 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                   <button
                     ref={userNavTrigger}
                     type="button"
-                    className={`flex h-11 w-9 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
+                    className={`relative flex h-11 w-9 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
                     aria-expanded={userNavOpen}
                     aria-controls="dropdown-user"
                     onClick={() => setUserNavOpen(!userNavOpen)}
                   >
                     <span className="sr-only">Mein Menü</span>
+                    {hasUnseenNews && (
+                      <span className="absolute end-1 top-2 h-2 w-2 rounded-full bg-cyan-700">
+                        <span className="sr-only">Es gibt Neuigkeiten</span>
+                      </span>
+                    )}
                     <svg
                       className="h-4 w-4"
                       aria-hidden="true"
@@ -290,6 +306,35 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                           className={itemClasses}
                         >
                           Persönliche Einstellungen
+                        </Link>
+                      </li>
+                    )}
+                    {(hasTopics || canAsk) && (
+                      <li>
+                        <Link
+                          href="/dashboard/hilfe"
+                          onClick={() => setUserNavOpen(false)}
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
+                          role="menuitem"
+                        >
+                          Hilfe
+                        </Link>
+                      </li>
+                    )}
+                    {hasNews && (
+                      <li>
+                        <Link
+                          href="/dashboard/hilfe/neues"
+                          onClick={() => setUserNavOpen(false)}
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
+                          role="menuitem"
+                        >
+                          Was ist neu
+                          {hasUnseenNews && (
+                            <span className="ms-2 rounded-full bg-cyan-700 px-2 py-0.5 text-xs font-semibold text-white">
+                              Neu
+                            </span>
+                          )}
                         </Link>
                       </li>
                     )}

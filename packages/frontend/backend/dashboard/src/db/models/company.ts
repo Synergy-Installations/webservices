@@ -27,6 +27,27 @@ export interface CompanyDomain {
   state: DomainState;
 }
 
+/** An admin wants the company closed for good (companies/closing.ts). */
+export interface StoredClosing {
+  askedAt: Date;
+  /** Mongo `User._id`. */
+  askedBy: Types.ObjectId;
+  reason: string;
+  /** Until then they can think again; from then on the operator deletes. */
+  deleteFrom: Date;
+}
+
+/** The operator deleted it (companies/deletion.ts); the name stays. */
+export interface StoredDeletion {
+  startedAt: Date;
+  /** Null as long as pieces of it are left. */
+  finishedAt: Date | null;
+  /** „YYYY-MM-DD“: until then its invoices are kept. Null: nothing is. */
+  keptUntil: string | null;
+  /** When the storage was empty. */
+  filesGoneAt: Date | null;
+}
+
 /**
  * A company with its own area. The operator exists without a document
  * (`OPERATOR_COMPANY` in platform/companyRules.ts); one with the `_id`
@@ -64,6 +85,8 @@ export interface CompanyInterface {
    */
   clerkOrganizationId?: string | null;
   signIn?: CompanySignIn | null;
+  closing?: StoredClosing | null;
+  deletion?: StoredDeletion | null;
   /** Mongo `User._id`. */
   createdBy: Types.ObjectId | null;
   createdAt: Date;
@@ -160,6 +183,30 @@ const CompanySchema = new Schema<CompanyInterface>(
           role: { type: String, enum: NEWCOMER_ROLES, default: "installer" },
           only: { type: Boolean, default: false },
           emergencyIds: { type: [Schema.Types.ObjectId], default: [] },
+        },
+        { _id: false }
+      ),
+      required: false,
+    },
+    closing: {
+      type: new Schema<StoredClosing>(
+        {
+          askedAt: { type: Date, required: true },
+          askedBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
+          reason: { type: String, default: "", maxlength: 1_000 },
+          deleteFrom: { type: Date, required: true },
+        },
+        { _id: false }
+      ),
+      required: false,
+    },
+    deletion: {
+      type: new Schema<StoredDeletion>(
+        {
+          startedAt: { type: Date, required: true },
+          finishedAt: { type: Date, default: null },
+          keptUntil: { type: String, default: null },
+          filesGoneAt: { type: Date, default: null },
         },
         { _id: false }
       ),

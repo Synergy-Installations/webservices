@@ -31,6 +31,7 @@ Der zweite Wert ist Pflicht. `"company"`: Das Feld `tenantId` kommt von selbst d
 - Eindeutige Indizes enthalten `tenantId`, außer der Schlüssel beginnt mit der Id eines Eintrags.
 - Einstellungen und Zähler mit fester `_id`: `ownDocumentId("things")`. Was im Speicher bleibt: `new PerCompany<T>()` (beide `B/platform/perCompany.ts`).
 - `.collection`, `estimatedDocumentCount`, `watch` und `mongoose.model` umgehen den Filter und sind verboten.
+- Jede Sammlung einer Firma steht in `DATA_AREAS` (`B/companies/dataAreas.ts`): was davon bei „Daten mitnehmen“ dabei ist und was beim Schließen der Firma damit geschieht. Ein Test findet, was fehlt.
 
 ## Eine neue Route
 
@@ -78,6 +79,9 @@ Nur mit einem dieser Gründe und nur an den Stellen, die `apps/frontend/src/lib/
 | `accountDeleted`   | Ein gelöschtes Konto verliert seine Zugehörigkeiten               | ja       |
 | `subscriptions`    | Was haben und zahlen die Firmen (für den Betreiber)?              | nein     |
 | `guestAssignments` | Welche Aufträge haben andere Firmen dieser gegeben?               | nein     |
+| `legalConsents`    | Welche Firma hat welcher Fassung der Bedingungen zugestimmt?      | nein     |
+| `dataExports`      | Welche Firma wartet auf ihre Daten (für den Hintergrund)?         | nein     |
+| `helpRequests`     | Was fragen die Firmen den Betreiber?                              | nein     |
 
 **Mitarbeiter ohne Team.** Kleine Firmen haben oft keine Montageteams. Wer zu einer Firma gehört und kein Team hat, gilt dort als Monteur (`AccessContext.worksHere`): Er sieht nur Projekte, zu denen er eingeladen ist, dort aber Schritte, Material und Unterlagen für die Baustelle, nie Preise. Beim Betreiber bleibt es dabei, dass ein Monteur ein Team hat.
 
@@ -109,6 +113,7 @@ Alle sind am Anfang aus und gehören zur Plattform (`operatorOnly`): Der Betreib
 | `companyAddresses`        | `<slug>.synergie.cc` und eigene Domains                               | DNS für `*.synergie.cc`, für eigene Domains Vercel |
 | `companyDashboardDomains` | das Dashboard auch unter einer eigenen Domain                         | Clerk mit Satelliten-Domains                       |
 | `supportAccess`           | „Zugang für Hilfe“                                                    | nichts                                             |
+| `legalDocuments`          | AGB, Auftragsverarbeitung, Datenschutz und Dienste, mit Zustimmung    | die Texte selbst, geprüft                          |
 
 Diese schaltet jede Firma selbst, am Anfang sind auch sie aus: `guestCompanies`, `settlements`, `customerView`, `businessCustomers`, `personalProfile`, `personalCalendar`, `singleSignOn`. `companySignUp` gehört dem Betreiber.
 
@@ -119,7 +124,7 @@ Seite `/dashboard/betreiber/firmen`, Routen `API/operator/companies`, Zahlen aus
 - **Liste:** Name, Art, Zustand, Abo, Personen, Projekte, Speicher, zuletzt aktiv. Nur Zahlen. Es gibt keine Route, über die der Betreiber Projekte, Nachrichten, Kunden oder Preise einer anderen Firma öffnet.
 - **Anlegen:** `{ name, kind, slug, adminEmail }`; `kind` ist `subcontractor` oder `business`. Die Person mit dieser Adresse wird der erste Admin und bekommt eine Einladung, die sich wiederholen lässt.
 - **Zustand ändern:** immer mit Grund; er steht im Protokoll des Betreibers.
-- **Abo:** Der Name kommt aus `planNames(companyIds)` (`B/billing/operatorBilling.ts`). Ohne „Abos und Abrechnung“ antwortet sie leer.
+- **Abo:** Paket und Frist kommen aus `companyPlans(companyIds)` (`B/billing/operatorBilling.ts`). Ohne „Abos und Abrechnung“ antwortet sie leer.
 
 **Womit sie beginnt.** Die Schalter kommen aus den „Standards“ des Betreibers. Hat er für diese Art ein Startpaket hinterlegt, übernimmt die neue Firma daraus Menü, Felder, Rollen, Texte, Vorlagen und Regeln (`applyStarter` in `B/builder/packages.ts`). Danach gehört das der Firma: Ein neues Startpaket ändert bestehende Firmen nicht. Passt etwas nicht, wird es übersprungen, die Firma entsteht trotzdem.
 
@@ -133,7 +138,7 @@ Einladen allein öffnet noch nichts, wenn die Firma „Nur noch mit dem Firmenko
 
 ## Selbst anlegen (`companySignUp`)
 
-Wer ein Konto hat, legt unter `/dashboard/firma-anlegen` seine Firma an und ist dort Admin (`B/portal/signUp.ts`, `API/company-sign-up`). Am Schalter stehen, wie viele eine Person anlegen darf und ob der Betreiber jede freigibt; bis dahin ist sie nur zum Lesen (`awaitsRelease`). Die Firma beginnt wie eine vom Betreiber angelegte, dazu mit einem Beispielprojekt, das keine E-Mails verschickt und sich löschen lässt (`isSample`). Die Kachel „So geht’s los“ zeigt die ersten Schritte.
+Wer ein Konto hat, legt unter `/dashboard/firma-anlegen` seine Firma an und ist dort Admin (`B/portal/signUp.ts`, `API/company-sign-up`). Am Schalter stehen, wie viele eine Person anlegen darf und ob der Betreiber jede freigibt; bis dahin ist sie nur zum Lesen (`awaitsRelease`). Mit eingeschalteten Abos geht es ohne Paket nur eine Zeit lang (`withoutPlanDays`, siehe `docs/abos.md`). Die Firma beginnt wie eine vom Betreiber angelegte, dazu mit einem Beispielprojekt, das keine E-Mails verschickt und sich löschen lässt (`isSample`). Die Kachel „So geht’s los“ zeigt die ersten Schritte.
 
 ## Eine Firma im Projekt einer anderen (`guestCompanies`)
 
@@ -172,6 +177,48 @@ Ein Admin der Firma lässt den Betreiber für 1, 3 oder 7 Tage hinein, „nur an
 - „Nur ansehen“ lehnt jede Änderung in der Hülle ab. Personen, Adressen und den Zugang selbst ändert auch mit „auch ändern“ nur die Firma.
 - Jeder Besuch steht im Protokoll der Firma: je Bereich und Projekt einmal in 30 Minuten, Änderungen immer.
 - Solange es läuft, steht oben auf jeder Seite ein gelber Balken (`U/companies/SupportBanner.tsx`).
+
+## Rechtliches (`legalDocuments`)
+
+Der Betreiber veröffentlicht unter „Betreiber“ → „Rechtliches“ Fassungen von vier Texten: AGB, Vertrag zur Auftragsverarbeitung, Datenschutz und die Liste der Dienste. Im Code steht keiner davon. Regeln in `B/companies/legal.ts`, Datenbank in `legalStore.ts`.
+
+- Eine Fassung ändert sich nie. Zurückziehen geht, solange niemand zugestimmt hat und kein eingeschaltetes Abo sie braucht.
+- AGB und Vertrag muss jede Firma annehmen: beim Anlegen, beim Bestellen oder unter „Einstellungen“ → „Rechtliches“. Bis dahin sehen ihre Administratoren unten einen Hinweis; gesperrt wird nichts. `LegalConsent` hält Fassung, Person und Zeitpunkt fest. Zustimmen kann nur die Firma selbst, auch wenn sie nur lesen darf.
+- Die Administratoren bekommen je Fassung eine E-Mail (`tellCompanies`), gleich nach dem Veröffentlichen; wer dabei nicht drankam, mit dem täglichen Lauf.
+- Zu lesen sind die Texte für alle unter `/bedingungen/agb`, `/auftragsverarbeitung`, `/datenschutz` und `/dienste`, eine ältere Fassung mit `?fassung=<id>`.
+- `legalProblems` hält Abos und Rechtliches zusammen: Ohne beide Texte lässt sich `subscriptions` nicht einschalten, und solange es läuft, `legalDocuments` nicht ausschalten.
+
+## Daten mitnehmen (`dataExport`)
+
+„Einstellungen“ → „Daten“: Ein Administrator fordert alle Daten seiner Firma an, auch wenn sie nur lesen darf oder geschlossen ist. Er bekommt ZIP-Pakete: „Daten 1“ … mit einer Tabelle (CSV) und einer vollständigen Datei (JSON) je Bereich und einer Erklärung, „Dateien 1“ … mit den Dateien in einem Ordner je Projekt. Dateien über 25 MB stehen einzeln da.
+
+- `B/companies/dataAreas.ts` sagt je Sammlung, was dabei ist. Neue Felder sind von selbst in der JSON-Datei. Schlüssel, geheime Adressen und Ids anderer Dienste gehören in `without`; ein Test sucht nach verdächtigen Namen.
+- Namen zu Personen gibt es nur für Mitglieder der Firma und für Leute in ihren Projekten (`dataPeople.ts`).
+- Gearbeitet wird in Stücken (`dataPieces.ts`), die in eine Anfrage passen. `DataExport` merkt sich, wo es weitergeht, und wer gerade dran ist. Es arbeiten: der Job `data-export` bei Trigger.dev, die offene Seite und zur Not der tägliche Lauf der Website. Der Job braucht `MONGODB_URI`, `SMTP_*`, `UPLOAD_TOKEN_SECRET`, `BUNNY_UPLOAD_ENDPOINT`, `BUNNY_PRIVATE_HOSTNAME` und `BUNNY_PRIVATE_TOKEN_KEY`; gestartet wird er nur, wenn auf der Website `TRIGGER_SECRET_KEY` steht.
+- Der Link in der E-Mail führt auf die Seite. Geholt wird nur angemeldet und als Administrator dieser Firma, nie von jemandem, der zum Helfen da ist. Nach den Tagen am Schalter löscht der Betreiber die Pakete.
+
+## Firma schließen (`companyClosing`)
+
+1. Ein Administrator beantragt es bei „Einstellungen“ → „Daten“. Er sieht vorher, was gelöscht wird und was bleibt. Ein laufendes Abo muss gekündigt sein. Alle Administratoren und der Betreiber bekommen eine E-Mail.
+2. Die Bedenkzeit steht am Schalter (30 Tage). So lange arbeitet die Firma normal weiter, unten steht ein Hinweis, und jeder Administrator kann es zurücknehmen (`closingStore.ts`).
+3. Danach löscht der Betreiber auf der Seite der Firma: Liste ansehen, Namen der Firma eintippen. Nie von selbst. Die Seite ruft `deletion` so lange auf, bis alles weg ist (`B/companies/deletion.ts`); unterbrochen geht es beim nächsten Klick weiter.
+
+- Was geht und was bleibt, steht je Sammlung in `DATA_AREAS` (`end`). Freigegebene Rechnungen, Zahlungen, Mahnungen und Eingangsrechnungen bleiben bis zum Ende des siebten Jahres; danach lässt sich der Rest löschen. Abo, Rechnungen für das Abo und Zustimmungen gehören zur Buchhaltung des Betreibers.
+- Von der Firma bleiben Name und Adresse, damit niemand die Adresse übernimmt. Ihre Anmeldung bei Clerk und eigene Domains werden dort gelöscht, ihre Aufträge für andere enden.
+- Die Dateien löscht der nächtliche Job `remove-files` in den Ordnern der Firma (`companyFiles.ts`), außer den PDFs der aufbewahrten Rechnungen.
+- Das Änderungsprotokoll lässt sich sonst nie löschen. Nur im Rahmen `isBeingDeleted` von `runAsCompany` geht es mit seiner Firma.
+
+## Eigenes Konto löschen (`accountDeletion`)
+
+„Persönliche Einstellungen“ → „Konto löschen“. Der einzige Administrator einer Firma muss vorher übergeben oder das Schließen beantragen. Zuerst wird das Konto bei Clerk gelöscht, dann räumt `forgetAccount` (`API/_accountDeletion.ts`) auf: Zugehörigkeiten, Teilnahme an Projekten, Aufträge, Mitteilungen, Einladungen. Dasselbe macht der Webhook `user.deleted`, falls etwas dazwischenkommt oder das Konto bei Clerk gelöscht wurde. Beiträge gehören der Firma und bleiben; statt des Namens steht `DELETED_ACCOUNT`.
+
+## Hilfe und Neuigkeiten
+
+Drei Schalter, alle beim Betreiber:
+
+- **`helpPages`:** `/dashboard/hilfe` und `/dashboard/hilfe/<thema>`. Die Texte stehen in `U/daily/help/topics.ts`, kurz und nach `docs/anleitung-auftragsabwicklung.md`. Jedes Thema nennt, wer es sieht, welche Funktion eingeschaltet sein muss und zu welchen Seiten es gehört. Danach richten sich die Liste, die Suche (auch die mit der Lupe) und das „?“ neben der Überschrift (`HelpLink`, in `PageShell` schon eingebaut). `topics.test.ts` verlangt für jede Seite im Menü und jeden Reiter im Projekt ein Thema. Heißt ein Knopf anders, ändert sich der Satz dort mit.
+- **`helpRequests`:** `/dashboard/hilfe/frage` für Leute aus anderen Firmen, nicht für Kunden und nicht beim Betreiber. Mit geht nur, was im Formular steht: Text, Seite und Code des letzten Fehlers (`B/platform/lastProblem.ts`: Status, Adresse ohne Kennungen, nie Inhalte). Administratoren können gleich „Zugang für Hilfe“ geben, drei Tage zum Ansehen. Die Frage (`HelpRequest`) gehört der Firma, die fragt; der Betreiber liest und beantwortet sie unter „Betreiber“ → „Hilfe“ (`B/companies/helpStore.ts`). Beide Seiten bekommen E-Mails. Fragen geht auch, wenn die Firma nur lesen darf, und für Administratoren, wenn sie geschlossen ist.
+- **`news`:** „Was ist neu“ unter `/dashboard/hilfe/neues`, geschrieben unter „Betreiber“ → „Neuigkeiten“ (`NewsItem`, gehört dem Betreiber, `B/companies/newsStore.ts`). Alle außer Kunden lesen sie. Was jemand schon gesehen hat, merkt sich der Browser.
 
 ## Aussehen
 

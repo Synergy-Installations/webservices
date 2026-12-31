@@ -10,7 +10,8 @@ import { Invoice, invoiceFilename, isIssued } from "./invoice";
 import { INVOICE_BLOCKS, invoiceDocument } from "./invoicePdf";
 import { noteInvoicePdf } from "./invoiceStore";
 
-async function renderInvoice(
+/** The PDF anew, stored nowhere. */
+export async function renderInvoice(
   invoice: Invoice,
   origin: string
 ): Promise<Buffer> {

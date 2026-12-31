@@ -3,9 +3,19 @@ import { canManageOffers } from "@com.synergy/frontend-backend-dashboard/access"
 import { confirmHold } from "@com.synergy/frontend-backend-dashboard/calendar/confirmHold";
 import { offerForCustomer } from "@com.synergy/frontend-backend-dashboard/offers/customerView";
 import { parseAnswer } from "@com.synergy/frontend-backend-dashboard/offers/offer";
-import { answerOffer } from "@com.synergy/frontend-backend-dashboard/offers/offerStore";
+import {
+  answerOffer,
+  findOffer,
+} from "@com.synergy/frontend-backend-dashboard/offers/offerStore";
+import { GuestProblem } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
+import {
+  agree,
+  forgetApprovals,
+  offerRef,
+} from "@com.synergy/frontend-backend-dashboard/portal/customerCompany";
 import { json } from "../../../../../_auth";
 import { requireFeature } from "../../../../../_features";
+import { guestFailed } from "../../../../../_guests";
 import { forbidden, readJsonBody } from "../../../../../_submitWrite";
 import { refuse } from "../../../../../partners/_prices";
 import {
@@ -37,12 +47,39 @@ async function handlePost(
   const parsed = parseAnswer(await readJsonBody(req), { online });
   if ("errors" in parsed) return refuse(parsed.errors);
   try {
+    const ref = offerRef(params.offerId, parsed.value.version);
+    if (online && parsed.value.accepted) {
+      const open = await findOffer({
+        submitId: params.id,
+        offerId: params.offerId,
+      });
+      const view = offerForCustomer(open, { acceptOnline: true });
+      // Otherwise `answerOffer` says what is wrong with it.
+      if (view.canAnswer && view.version === parsed.value.version) {
+        const isEnough = await agree(
+          params.id,
+          {
+            ref,
+            cents: view.totals.grossCents,
+            name: parsed.value.name,
+          },
+          gate.ctx
+        );
+        if (!isEnough) {
+          return json({
+            success: true,
+            data: { offer: view, isWaiting: true },
+          });
+        }
+      }
+    }
     const offer = await answerOffer(
       { submitId: params.id, offerId: params.offerId },
       parsed.value,
       { online, byUserId: gate.ctx.dbUserId }
     );
     const { accepted, name } = parsed.value;
+    if (!accepted) await forgetApprovals(params.id, ref);
     await recordOffer(
       gate.ctx,
       offer,
@@ -73,7 +110,9 @@ async function handlePost(
       data: { offer: offerForCustomer(offer, { acceptOnline: true }) },
     });
   } catch (error) {
-    return offerFailed(error);
+    return error instanceof GuestProblem
+      ? guestFailed(error)
+      : offerFailed(error);
   }
 }
 

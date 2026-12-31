@@ -9,9 +9,11 @@ import {
 import {
   acrossCompanies,
   currentCompanyId,
+  isAtOwnAddress,
   isConfined,
   runAsCompany,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { companiesByAccount } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import type { CompanySummary } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
 import {
   isOperatorId,
@@ -65,12 +67,46 @@ export async function companiesWithOwnProjects(
   /** Verified addresses only. */
   getEmailAddresses: () => Promise<string[]>
 ): Promise<CompanySummary[]> {
-  // Under a domain that is not ours nothing of other companies.
-  if (isConfined()) return [];
+  // Under the address of a company there is only that company.
+  if (isConfined() || isAtOwnAddress()) return [];
+  return companiesElsewhere(ctx, getEmailAddresses);
+}
+
+/**
+ * Under the address of a company: how many projects the person takes part in
+ * at others. Only the number, no names; null everywhere else.
+ */
+export async function countProjectsElsewhere(
+  ctx: AccessContext,
+  getEmailAddresses: () => Promise<string[]>
+): Promise<number | null> {
+  if (!isAtOwnAddress()) return null;
+  const companies = await companiesElsewhere(ctx, getEmailAddresses);
+  const counts = await Promise.all(
+    companies.map(({ id }) =>
+      runAsCompany(id, async () =>
+        Submit.countDocuments(
+          await readableSubmitsFilter(
+            asGuest(ctx, ctx.company),
+            getEmailAddresses
+          )
+        )
+      )
+    )
+  );
+  return counts.reduce((sum, count) => sum + count, 0);
+}
+
+async function companiesElsewhere(
+  ctx: AccessContext,
+  getEmailAddresses: () => Promise<string[]>
+): Promise<CompanySummary[]> {
   const here = currentCompanyId();
-  const open = (await openCompanyIds()).filter((id) => id !== here);
+  const others = (await openCompanyIds()).filter((id) => id !== here);
   // As long as there is only the operator nothing more is asked.
-  if (!open.length) return [];
+  if (!others.length) return [];
+  const closed = await companiesByAccount(ctx.dbUserId, "isShutOut");
+  const open = others.filter((id) => !closed.includes(id));
 
   const takesPart = await readableSubmitsFilter(
     asGuest(ctx, ctx.company),
@@ -123,4 +159,30 @@ export async function companyOfProjectPage({
       email: letterhead.email || office || "",
     },
   };
+}
+
+/** Projects at other companies in which the person is the customer. */
+export async function projectsAsOwnCustomer(
+  /** Verified addresses only. */
+  emailAddresses: readonly string[]
+): Promise<{ submitId: string; companyId: string; emailAddress: string }[]> {
+  if (isConfined() || !emailAddresses.length) return [];
+  const here = currentCompanyId();
+  const open = new Set(await openCompanyIds());
+  const found = await acrossCompanies("ownProjects", () =>
+    Submit.find(
+      { emailAddress: { $in: [...emailAddresses] } },
+      "tenantId emailAddress"
+    )
+      .sort({ createdAt: -1 })
+      .limit(200)
+      .lean<{ _id: unknown; tenantId?: string; emailAddress: string }[]>()
+  );
+  return found
+    .map(({ _id, tenantId, emailAddress }) => ({
+      submitId: String(_id),
+      companyId: tenantId ?? OPERATOR_ID,
+      emailAddress,
+    }))
+    .filter(({ companyId }) => companyId !== here && open.has(companyId));
 }

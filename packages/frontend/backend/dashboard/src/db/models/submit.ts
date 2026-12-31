@@ -109,7 +109,11 @@ export interface GetSubmitsInterface {
 
 export interface GetSubmitInterface {
   success: boolean;
-  data: SubmitInterface & { company?: ProjectCompanyView };
+  data: SubmitInterface & {
+    company?: ProjectCompanyView;
+    /** Belongs to the company that is the customer, and counts as them. */
+    isForCustomer?: true;
+  };
 }
 
 /** Whose project it is, for the pages of the project. */
@@ -152,6 +156,11 @@ export interface SubmitInterface extends Document<string> {
   currentStepId?: mongoose.Types.ObjectId | null;
   visibility: string;
   members?: MembersRights[];
+  /**
+   * The sample project of a new company (portal/sampleProject.ts): invented
+   * data, counts nowhere and never sends mails.
+   */
+  isSample?: boolean;
 }
 
 const OptionSchema = new Schema<Option>({
@@ -255,6 +264,9 @@ const QuestionnaireRefSchema = new Schema<QuestionnaireRef>(
   { _id: false }
 );
 
+/** Leaves the sample project out: for everything that counts or reminds. */
+export const NOT_SAMPLE = { isSample: { $ne: true } } as const;
+
 const SubmitSchema = new Schema<SubmitInterface>({
   title: { type: String, required: false },
   data: { type: Map, of: Schema.Types.Mixed, required: true },
@@ -274,6 +286,7 @@ const SubmitSchema = new Schema<SubmitInterface>({
   createdAt: { type: Date, default: Date.now, required: true },
   visibility: { type: String, required: false, default: "private" },
   members: { type: Array<MembersRights>, required: false },
+  isSample: { type: Boolean, required: false },
 });
 
 // The list of a company, and what a person takes part in anywhere.
@@ -281,5 +294,10 @@ SubmitSchema.index({ tenantId: 1, createdAt: -1 });
 SubmitSchema.index({ "members.userAuthId": 1 });
 SubmitSchema.index({ "members.userUid": 1 });
 SubmitSchema.index({ emailAddress: 1 });
+// At most one sample project per company.
+SubmitSchema.index(
+  { tenantId: 1, isSample: 1 },
+  { unique: true, partialFilterExpression: { isSample: true } }
+);
 
 export default defineModel<SubmitInterface>("Submit", "company", SubmitSchema);

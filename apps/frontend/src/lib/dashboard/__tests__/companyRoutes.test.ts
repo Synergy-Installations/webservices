@@ -179,6 +179,9 @@ beforeAll(async () => {
       await import("@com.synergy/frontend-backend-dashboard/models/companyMember")
     ).default,
     // Stands for everything in the collection „settings“.
+    GuestAssignment: (
+      await import("@com.synergy/frontend-backend-dashboard/models/guestAssignment")
+    ).default,
     FeatureSettings: (
       await import("@com.synergy/frontend-backend-dashboard/models/featureSettings")
     ).default,

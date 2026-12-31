@@ -32,6 +32,7 @@ import { setWithAudit } from "../../../_audit";
 import { resolveDefaultMembers } from "../../../_defaultMembers";
 import { revokeClerkInvitation } from "../../../_invitations";
 import { leaveSubmitContent, toObjectId } from "../../../_memberAccounts";
+import { settleCustomerCompany } from "@com.synergy/frontend-backend-dashboard/portal/customerCompany";
 import {
   failed,
   forbidden,
@@ -143,6 +144,7 @@ async function handlePut(
       submitId,
     });
     if (!isSaved) return notFound();
+    if (customer) await settleCustomerCompany(submitId, emailAddress, ctx);
 
     await Booking.updateMany(
       { inquiryId: submitId, status: { $in: ["confirmed", "reserved"] } },

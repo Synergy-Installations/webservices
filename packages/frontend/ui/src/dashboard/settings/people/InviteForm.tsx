@@ -127,7 +127,13 @@ export const InviteForm = ({
             options={templateNames(isOperator)}
             value={draft.template}
             error={errors.template}
-            help={hint ?? "Einzelne Rechte können Sie danach ändern."}
+            help={
+              !isOperator &&
+              draft.template === "installer" &&
+              !draft.montageTeamId
+                ? "Sieht nur Projekte, zu denen Sie die Person einladen, und dort alles für die Arbeit. Preise nie."
+                : (hint ?? "Einzelne Rechte können Sie danach ändern.")
+            }
             onChange={set("template")}
           />
           {Object.keys(teams).length > 0 && (

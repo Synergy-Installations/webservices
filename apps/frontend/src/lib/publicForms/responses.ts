@@ -46,7 +46,10 @@ const TOO_MANY_FILES: Texts = {
  */
 type FormRoute = Exclude<
   RateLimitedRoute,
-  "company-invitation" | "company-domain" | `own-form-${string}`
+  | "company-invitation"
+  | "company-domain"
+  | "company-sign-up"
+  | `own-form-${string}`
 >;
 
 /** The forms show these sentences to the visitor. */

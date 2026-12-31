@@ -29,6 +29,12 @@ export interface UserInterface extends Document<string> {
   roleId?: string | null;
   /** Montageteam the user belongs to as Monteur (set by an admin). */
   montageTeamId: mongoose.Types.ObjectId | null;
+  /** When they last set up a company of their own (portal/signUp.ts). */
+  companySignUpAt?: Date | null;
+  /** Of the dashboard, chosen in „Persönliche Einstellungen“. */
+  language?: "de" | "en" | null;
+  /** Secret address of the own calendar (portal/personalCalendar.ts). */
+  calendarToken?: string;
 }
 
 const UserSchema = new Schema<UserInterface>({
@@ -56,9 +62,20 @@ const UserSchema = new Schema<UserInterface>({
     required: false,
     default: null,
   },
+  companySignUpAt: { type: Date, required: false },
+  language: { type: String, enum: ["de", "en", null], default: null },
+  // Never along with a person: whoever has it sees their appointments.
+  calendarToken: { type: String, required: false, select: false },
 });
 
 UserSchema.index({ createdUserAuthId: 1 });
 UserSchema.index({ montageTeamId: 1 });
+UserSchema.index(
+  { calendarToken: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { calendarToken: { $type: "string" } },
+  }
+);
 
 export default defineModel<UserInterface>("User", "everyone", UserSchema);

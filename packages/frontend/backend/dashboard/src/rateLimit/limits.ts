@@ -32,6 +32,8 @@ export const RATE_LIMITS = {
   "own-form-count": { perSenderPerHour: 400, allPerDay: 20_000 },
   // Settings of a company: mails to people, looking up its domains.
   "company-invitation": { perSenderPerHour: 40, allPerDay: 200 },
+  // Somebody sets up a company of their own.
+  "company-sign-up": { perSenderPerHour: 10, allPerDay: 50 },
   "company-domain": { perSenderPerHour: 60, allPerDay: 300 },
 } as const;
 

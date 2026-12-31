@@ -11,6 +11,8 @@ const NOBODY: Viewer = {
   canManageOffers: false,
   canSearchUsers: false,
   canSignUpTeam: false,
+  isWithoutCompany: false,
+  hasJobs: false,
 };
 const ADMIN: Viewer = {
   isAdmin: true,
@@ -21,6 +23,8 @@ const ADMIN: Viewer = {
   canManageOffers: true,
   canSearchUsers: true,
   canSignUpTeam: false,
+  isWithoutCompany: false,
+  hasJobs: false,
 };
 const OFFICE: Viewer = { ...ADMIN, isAdmin: false };
 const on = () => true;
@@ -33,9 +37,16 @@ const labels = (viewer: Viewer, isOn: () => boolean) => {
 describe("dashboardMenu", () => {
   it("shows an administrator everything that is switched on", () => {
     expect(labels(ADMIN, on)).toEqual([
-      ["Alle Anfragen", "Angebote", "Montagekalender", "Teams & Anträge"],
+      [
+        "Alle Anfragen",
+        "Angebote",
+        "Montagekalender",
+        "Teams & Anträge",
+        "Projekte bei anderen Firmen",
+      ],
       [
         "Partner & Preise",
+        "Eingangsrechnungen",
         "Förderungen",
         "Fragebögen",
         "Auswertung",
@@ -60,6 +71,7 @@ describe("dashboardMenu", () => {
   it("shows the office no pages for administrators", () => {
     expect(labels(OFFICE, on)[1]).toEqual([
       "Partner & Preise",
+      "Eingangsrechnungen",
       "Förderungen",
       "Auswertung",
       "Prüfliste",
@@ -73,7 +85,7 @@ describe("dashboardMenu", () => {
       [],
     ]);
     expect(labels({ ...NOBODY, canViewMontageCalendar: true }, on)).toEqual([
-      ["Alle Anfragen", "Montagekalender"],
+      ["Alle Anfragen", "Montagekalender", "Projekte bei anderen Firmen"],
       [],
     ]);
   });

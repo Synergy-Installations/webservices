@@ -16,6 +16,7 @@ import { requireUser } from "../../../_auth";
 import { operatorRoute } from "../../../_company";
 import { failed, readJsonBody } from "../../../_submitWrite";
 import { refuse } from "../../../settings/_settings";
+import { tellReleased } from "@com.synergy/frontend-backend-dashboard/portal/signUp";
 import { answerCompany, notFound } from "./_company";
 
 type Context = { params: { id: string } };
@@ -43,9 +44,12 @@ async function handlePatch(req: NextRequest, { params }: Context) {
   if (isOperatorId(params.id)) return notFound();
   try {
     const company = await findCompany(params.id);
-    const before: CompanyState | null =
-      company && (await setCompanyState(params.id, state));
-    if (!company || !before) return notFound();
+    const found = company && (await setCompanyState(params.id, state));
+    if (!company || !found) return notFound();
+    const before: CompanyState = found.state;
+    if (found.awaitsRelease && state === "active") {
+      await tellReleased(company, req.nextUrl.origin);
+    }
     if (before !== state) {
       await recordChanges(
         gate.ctx,

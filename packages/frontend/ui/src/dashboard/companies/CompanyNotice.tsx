@@ -1,5 +1,6 @@
 "use client";
 
+import { useClerk } from "@clerk/nextjs";
 import { useGetMeQuery } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { forgetCompany } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import {
@@ -40,6 +41,43 @@ export const LostCompany = () => (
   </main>
 );
 
+/** Does this company want the person to sign in with its own account? */
+export const useNeedsCompanyAccount = (): boolean =>
+  isCompanyRefusal(useGetMeQuery().error, "COMPANY_SIGN_IN");
+
+/** Instead of the page: „Nur noch mit dem Firmenkonto“. */
+export const CompanyAccountNeeded = () => {
+  const { signOut } = useClerk();
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
+      <h1 className="text-xl font-bold text-gray-900">
+        Bitte mit dem Firmenkonto anmelden
+      </h1>
+      <p className="max-w-prose text-gray-700">
+        Ihre Firma lässt Sie nur damit hinein. Geben Sie bei der Anmeldung die
+        E-Mail-Adresse ein, die Sie in der Firma haben.
+      </p>
+      <button
+        type="button"
+        onClick={() => signOut({ redirectUrl: "/sign-in" })}
+        className={buttonClasses("primary")}
+      >
+        Abmelden und neu anmelden
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          forgetCompany();
+          window.location.assign("/dashboard");
+        }}
+        className={buttonClasses("quiet")}
+      >
+        Zu meiner Übersicht
+      </button>
+    </main>
+  );
+};
+
 /** Says on every page that the company is read-only or closed. */
 export const CompanyStateNotice = () => {
   const me = useGetMeQuery().data?.data;
@@ -47,17 +85,18 @@ export const CompanyStateNotice = () => {
   const state = me?.company?.state;
   if (!state || state === "active") return null;
   // The apps may not lead to anything one can buy.
-  const mayPay = me.isAdmin && !!me.features?.subscriptions && !isApp;
+  const mayPay =
+    !me.awaitsRelease && me.isAdmin && !!me.features?.subscriptions && !isApp;
   return (
     <p
       role="status"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900"
     >
-      {
-        COMPANY_REFUSALS[
-          state === "closed" ? "COMPANY_CLOSED" : "COMPANY_READ_ONLY"
-        ]
-      }
+      {me.awaitsRelease
+        ? "Ihre Firma ist angelegt und wird gerade freigegeben. Bis dahin können Sie nur lesen."
+        : COMPANY_REFUSALS[
+            state === "closed" ? "COMPANY_CLOSED" : "COMPANY_READ_ONLY"
+          ]}
       {mayPay && (
         <>
           {" "}

@@ -5,7 +5,7 @@
  * Every request asks for its company, so the answers stay in memory for half
  * a minute.
  */
-import mongoose from "mongoose";
+import mongoose, { type ClientSession } from "mongoose";
 import CompanyModel, {
   newCompanyId,
   type CompanyDomain,
@@ -33,6 +33,12 @@ export interface CompanyDetails extends CompanySummary {
   domains: CompanyDomain[];
   look: CompanyInterface["look"];
   createdAt: string | null;
+  /** Signed up by themselves. */
+  signedUp?: true;
+  /** Read-only until the operator lets it in. */
+  awaitsRelease?: true;
+  /** Members come in with the account of the company only. */
+  ownSignInOnly?: true;
 }
 
 const OPERATOR: CompanyDetails = {
@@ -94,6 +100,9 @@ const toDetails = (doc: CompanyInterface): CompanyDetails => ({
   })),
   look: { ...NO_LOOK, ...(doc.look ?? {}) },
   createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
+  ...(doc.signedUp ? { signedUp: true } : {}),
+  ...(doc.awaitsRelease ? { awaitsRelease: true } : {}),
+  ...(doc.signIn?.only ? { ownSignInOnly: true } : {}),
 });
 
 /** The operator is always there, always active and always itself. */
@@ -247,13 +256,20 @@ export const addressSwitches = async (): Promise<AddressSwitches> => ({
  */
 export async function createCompany(
   input: Pick<NewCompanyInput, "name" | "kind" | "slug">,
-  people: { adminUserId: string; createdBy: string }
+  people: { adminUserId: string; createdBy: string },
+  /** Only if somebody signs up on their own. */
+  signUp?: {
+    awaitsRelease: boolean;
+    /** In the same transaction; throws if it may not be. */
+    check: (session: ClientSession) => Promise<void>;
+  }
 ): Promise<{ company: CompanyDetails } | { error: "SLUG_TAKEN" }> {
   if (await isSlugTaken(input.slug, null)) return { error: "SLUG_TAKEN" };
   const _id = newCompanyId();
   const session = await mongoose.startSession();
   try {
     await session.withTransaction(async () => {
+      await signUp?.check(session);
       await CompanyModel.create(
         [
           {
@@ -261,8 +277,10 @@ export async function createCompany(
             name: input.name,
             kind: input.kind,
             slug: input.slug,
-            state: "active",
+            state: signUp?.awaitsRelease ? "readOnly" : "active",
             createdBy: people.createdBy,
+            ...(signUp ? { signedUp: true } : {}),
+            ...(signUp?.awaitsRelease ? { awaitsRelease: true } : {}),
           },
         ],
         { session }

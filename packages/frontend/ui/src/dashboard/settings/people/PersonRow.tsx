@@ -7,6 +7,7 @@ import {
   useRemoveCompanyPersonMutation,
 } from "@com.synergy/frontend-backend-dashboard/api/companies";
 import type { CompanyPerson } from "@com.synergy/frontend-backend-dashboard/companies/people";
+import { RIGHTS_TEMPLATES } from "@com.synergy/frontend-backend-dashboard/rightsTemplates";
 import { useUpdateAdminUserMutation } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
 import { UserRights } from "../../montagekalender/UserRights";
 import {
@@ -18,7 +19,7 @@ import {
 import { buttonClasses } from "../../shared/page/classes";
 import { StatusBadge } from "../../shared/page/StatusBadge";
 import { settingsProblem } from "../settingsProblem";
-import { personName } from "./personDisplay";
+import { isInstaller, personName } from "./personDisplay";
 
 const LAST_ADMIN =
   "Mindestens ein Administrator muss bleiben. Geben Sie zuerst jemand anderem Admin-Rechte.";
@@ -118,6 +119,9 @@ export const PersonRow = ({
         <div className="flex flex-wrap gap-2">
           {isAdmin && <StatusBadge tone="info">Administrator</StatusBadge>}
           {team && <StatusBadge>{team}</StatusBadge>}
+          {isInstaller(person) && !team && (
+            <StatusBadge>{RIGHTS_TEMPLATES.installer.name}</StatusBadge>
+          )}
           {!person.hasAccount && (
             <StatusBadge tone="warning">Noch nicht angemeldet</StatusBadge>
           )}

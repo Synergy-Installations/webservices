@@ -178,6 +178,7 @@ describe("routes", () => {
         ["dashboard/billing/webhook", '"webhook"'],
         ["dashboard/billing/daily", '"schedule"'],
         ["montage/ics/[token]", '"calendarFeed"'],
+        ["personal-calendar/[token]", '"calendarFeed"'],
         // The middleware asks what opens under an address.
         ["company-address", '"address"'],
         ["company-logo/[companyId]/[file]", '"logo"'],
@@ -202,13 +203,34 @@ describe("routes", () => {
         "POST dashboard/subscription/quote",
         "POST dashboard/subscription/simulation",
         "PUT dashboard/subscription/invoice-data",
+        // Of the person, not of the company.
+        "DELETE dashboard/personal/calendar",
+        "POST dashboard/personal/calendar",
+        "PUT dashboard/personal/profile",
+        // Working for others costs nothing, and access can always be ended.
+        "DELETE dashboard/crew/qualifications/[qualificationId]",
+        "DELETE dashboard/customer-projects/[projectId]",
+        "PATCH dashboard/jobs/[jobId]",
+        "PATCH dashboard/submits/[id]/guests/[guestId]",
+        "POST dashboard/crew/qualifications",
+        "PUT dashboard/crew/availability",
+        "PUT dashboard/crew/qualifications/[qualificationId]",
+        "PUT dashboard/jobs/[jobId]/people",
+        // Whoever worked may bill it.
+        "DELETE dashboard/jobs/[jobId]/invoices/[invoiceId]",
+        "POST dashboard/jobs/[jobId]/invoices",
+        "POST dashboard/jobs/[jobId]/invoices/[invoiceId]/action",
+        "PUT dashboard/jobs/[jobId]/invoices/[invoiceId]",
       ].sort()
     );
     expect(routesWith(({ args }) => args.includes("always"))).toEqual([
       // Not letting SYNERGIE in any longer.
       "DELETE dashboard/settings/support",
+      // A company of one's own, whatever became of this one.
+      "GET dashboard/company-sign-up",
       // Who am I, and where can I go?
       "GET dashboard/me",
+      "POST dashboard/company-sign-up",
     ]);
     // What an admin takes along at the end: only reading.
     const atTheEnd = routesWith(({ args }) => args.includes("inClosed"));
@@ -236,17 +258,31 @@ describe("somebody from SYNERGIE who was let in for help", () => {
   it("never changes who belongs to a company and where it is", () => {
     expect(routesWith(({ args }) => args.includes("ownOnly"))).toEqual(
       [
+        "DELETE dashboard/customer-projects/[projectId]",
         "DELETE dashboard/settings/address/domains/[id]",
         "DELETE dashboard/settings/people/[id]",
         "DELETE dashboard/settings/support",
         "PATCH dashboard/admin/users/[id]",
+        "PATCH dashboard/jobs/[jobId]",
+        "POST dashboard/customer-projects",
         "POST dashboard/settings/address/domains",
         "POST dashboard/settings/address/domains/[id]/check",
         "POST dashboard/settings/people",
         "POST dashboard/settings/people/[id]/invite",
         "POST dashboard/settings/support",
+        "PUT dashboard/customer-projects/[projectId]",
         "PUT dashboard/settings/address",
+        // How the people of the company sign in.
+        "DELETE dashboard/settings/sign-in",
+        "POST dashboard/settings/sign-in",
+        "PUT dashboard/settings/sign-in",
         "PUT dashboard/settings/address/domains/[id]",
+        "PUT dashboard/jobs/[jobId]/people",
+        // An invoice in the name of the company.
+        "DELETE dashboard/jobs/[jobId]/invoices/[invoiceId]",
+        "POST dashboard/jobs/[jobId]/invoices",
+        "POST dashboard/jobs/[jobId]/invoices/[invoiceId]/action",
+        "PUT dashboard/jobs/[jobId]/invoices/[invoiceId]",
       ].sort()
     );
     // Whatever else changes something there needs it as well.

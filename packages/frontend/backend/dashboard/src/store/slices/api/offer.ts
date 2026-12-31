@@ -201,7 +201,7 @@ export const offerApi = api.injectEndpoints({
       invalidatesTags: ["Offers", "Vaults", "Assets"],
     }),
     answerOffer: build.mutation<
-      Answer<{ offer: Offer | CustomerOffer }>,
+      Answer<{ offer: Offer | CustomerOffer; isWaiting?: true }>,
       OfOffer & {
         accepted: boolean;
         name: string;

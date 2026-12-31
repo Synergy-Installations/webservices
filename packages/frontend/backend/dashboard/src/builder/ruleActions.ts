@@ -32,6 +32,7 @@ import { backgroundOrigin } from "../platform/companyIdentity";
 import { membersById } from "../platform/companyMembers";
 import { emitEvent } from "../platform/events";
 import { isFeatureOn } from "../platform/featureStore";
+import { invitedByName } from "../portal/assignmentStore";
 import { createTemplateSteps } from "../templates/createSteps";
 import { buildStepTemplate } from "../templates/stepTemplates";
 import { submitScopeOf } from "../templates/templateMatching";
@@ -209,6 +210,7 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
     const user = await User.findById(personId, "createdUserAuthId").lean<{
       createdUserAuthId?: string | null;
     }>();
+    await invitedByName(submitId, personId);
     // Read and write in this one project, like somebody invited by hand.
     const isSaved = await setWithAudit(
       Submit,

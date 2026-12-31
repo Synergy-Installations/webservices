@@ -301,7 +301,9 @@ export function featuresFor(
   const mayBeHidden = states.menuEditor.active;
   const audiences: FeatureAudience[] = [
     "everyone",
-    ...(office || ctx.montageTeamId ? (["crew"] as const) : []),
+    ...(office || ctx.montageTeamId || ctx.worksHere
+      ? (["crew"] as const)
+      : []),
     ...(office ? (["office"] as const) : []),
   ];
   const known: KnownFeatures = {};

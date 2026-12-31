@@ -7,6 +7,11 @@ export const personName = (person: Named): string =>
   [person.firstName, person.lastName].filter(Boolean).join(" ") ||
   person.emailAddress;
 
+/** Without any right somebody works on site, with a team or without one. */
+export const isInstaller = (
+  person: Pick<CompanyPerson, "accessRights">
+): boolean => !person.accessRights.length;
+
 /** Those whose name or address has every word of the search in it. */
 export function findPeople<T extends Named>(
   people: readonly T[],

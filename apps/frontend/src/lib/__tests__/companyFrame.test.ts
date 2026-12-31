@@ -30,16 +30,20 @@ const ACROSS = [
   [`${API}/_company.ts`, "projectCompany"],
   // Own lists also show projects in which the person takes part elsewhere.
   [`${API}/_ownProjects.ts`, "ownProjects"],
+  [`${API}/_ownProjects.ts`, "ownProjects"],
   // A new account takes over the entries made for its confirmed address.
   [`${API}/_memberAccounts.ts`, "accountLink"],
   // An account was deleted.
   [`${API}/users/webhooks/route.ts`, "accountDeleted"],
   // Which companies does the person belong to?
   [`${SRC}/platform/companyMembers.ts`, "memberships"],
+  // The same, only those with the account of the company.
+  [`${SRC}/platform/companyMembers.ts`, "memberships"],
   // Leaves people out who only have to do with other companies.
   [`${SRC}/platform/people.ts`, "peopleOfOthers"],
   // The secret address of a calendar names the team only.
   [`${SRC}/scheduling/externalCalendar.ts`, "calendarFeed"],
+  [`${SRC}/portal/personalCalendar.ts`, "calendarFeed"],
   // Which companies let the operator in for help right now?
   [`${SRC}/companies/supportStore.ts`, "supportAccess"],
   // Counts for the list of the operator, never contents.
@@ -50,6 +54,8 @@ const ACROSS = [
   [`${SRC}/billing/operatorBilling.ts`, "subscriptions"],
   // The daily run: which company waited longest.
   [`${SRC}/billing/billingRuns.ts`, "subscriptions"],
+  // Jobs others gave this company, or offered to a confirmed address.
+  [`${SRC}/portal/guestJobs.ts`, "guestAssignments"],
 ];
 
 /** Decides for which company something runs. */
@@ -73,6 +79,30 @@ const ENTERS = [
   `${SRC}/platform/companyContext.ts`,
   `${SRC}/platform/eachCompany.ts`,
   `${SRC}/platform/featureStore.ts`,
+  // Somebody sets up a company: into the new one, and the notice to and from
+  // the operator.
+  `${SRC}/portal/signUp.ts`,
+  // A guest company and the one whose project it is: which two, says the
+  // stored job. The address with the availability takes only companies there
+  // was a job with.
+  `${API}/guest-companies/[companyId]/availability/route.ts`,
+  `${SRC}/portal/guestJobs.ts`,
+  `${SRC}/portal/guestMails.ts`,
+  // The same for the company that is the customer: a stored link, or the
+  // confirmed address of the person who asks.
+  `${API}/customer-projects/_customerProjects.ts`,
+  `${API}/customer-projects/route.ts`,
+  `${SRC}/portal/customerCompany.ts`,
+  // An invoice between two companies that work together: the paper of the one
+  // that wrote it, and its arrival at the other.
+  `${API}/incoming-invoices/[incomingId]/pdf/route.ts`,
+  `${SRC}/portal/settlementStore.ts`,
+  // Clerk says who came to a company or left it: the company is the stored
+  // one of that organization, never one that a message names.
+  `${API}/_companySignIn.ts`,
+  // The calendar of a person, wherever they take part.
+  `${SRC}/portal/personalCalendar.ts`,
+  `${SRC}/portal/guestViews.ts`,
   `${SRC}/scheduling/externalCalendar.ts`,
   `${SRC}/trigger/extract.ts`,
   "scripts/assign-default-submit-members.ts",

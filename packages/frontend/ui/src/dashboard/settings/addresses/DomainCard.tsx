@@ -163,20 +163,21 @@ const EntryRow = ({ entry }: { entry: DnsEntry }) => (
       </span>
     </p>
     <dl className="mt-2 flex flex-col gap-2">
-      <Value label="Typ" text={entry.type} />
-      <Value label="Name" text={entry.name} canCopy>
+      <EntryValue label="Typ" text={entry.type} />
+      <EntryValue label="Name" text={entry.name} canCopy>
         {entry.name !== entry.fullName && (
           <span className="block text-gray-600">
             Manche Anbieter wollen den ganzen Namen: {entry.fullName}
           </span>
         )}
-      </Value>
-      <Value label="Wert" text={entry.value} canCopy />
+      </EntryValue>
+      <EntryValue label="Wert" text={entry.value} canCopy />
     </dl>
   </li>
 );
 
-const Value = ({
+/** One line of a DNS entry or of what a provider asks for. */
+export const EntryValue = ({
   label,
   text,
   canCopy = false,

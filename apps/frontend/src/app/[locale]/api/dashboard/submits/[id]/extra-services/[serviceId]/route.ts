@@ -15,8 +15,13 @@ import {
 import { parseOrderPhotos } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import { readExtraServices } from "@com.synergy/frontend-backend-dashboard/orders/workStore";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import {
+  agree,
+  extraRef,
+} from "@com.synergy/frontend-backend-dashboard/portal/customerCompany";
 import { recordChanges } from "../../../../_audit";
 import { json } from "../../../../_auth";
+import { guestFailed } from "../../../../_guests";
 import { OrderGate, openOrder } from "../../../../_order";
 import {
   badRequest,
@@ -114,6 +119,21 @@ async function handlePatch(req: NextRequest, context: Params) {
         if ("error" in price) return badRequest(price.error);
         update.price = price.value;
       }
+      if (
+        body.action === "confirm" &&
+        !(await agree(
+          gate.submitId,
+          // Customers never see an amount here, so nobody can go by one.
+          {
+            ref: extraRef(service),
+            cents: null,
+            name: await nameOf(gate.ctx.dbUserId),
+          },
+          gate.ctx
+        ))
+      ) {
+        return await answerWithWork(gate);
+      }
       const { matchedCount } = await ExtraServiceModel.updateOne(
         { ...filter, ...step.filter },
         { $set: update },
@@ -152,7 +172,7 @@ async function handlePatch(req: NextRequest, context: Params) {
     );
     return matchedCount ? await answerWithWork(gate) : conflict();
   } catch (error) {
-    return failed(error);
+    return guestFailed(error);
   }
 }
 

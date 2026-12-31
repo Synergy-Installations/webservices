@@ -15,7 +15,7 @@ import Message from "../db/models/message";
 import OfferModel from "../db/models/offer";
 import ProjectClosing from "../db/models/projectClosing";
 import Step from "../db/models/step";
-import Submit from "../db/models/submit";
+import Submit, { NOT_SAMPLE } from "../db/models/submit";
 import type { EventName } from "../platform/eventNames";
 
 export interface PastEvent {
@@ -186,7 +186,9 @@ const FINDERS: Record<
     { status: "cancelled" },
     "inquiryId"
   ),
-  invoiceReleased: stored(InvoiceModel, "release.released.at"),
+  invoiceReleased: stored(InvoiceModel, "release.released.at", {
+    isForJob: { $ne: true },
+  }),
   // Nothing writes it down yet.
   invoicePaid: async () => [],
   projectClosed: stored(ProjectClosing, "closedAt"),
@@ -210,7 +212,7 @@ export async function openProjectIds(): Promise<string[]> {
     "submitId"
   ).lean<Doc[]>();
   const submits: Doc[] = await Submit.find(
-    { _id: { $nin: closed.map(({ submitId }) => submitId) } },
+    { _id: { $nin: closed.map(({ submitId }) => submitId) }, ...NOT_SAMPLE },
     "_id"
   )
     .sort({ createdAt: -1 })

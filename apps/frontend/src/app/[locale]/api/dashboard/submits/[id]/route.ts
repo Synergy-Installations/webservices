@@ -24,6 +24,7 @@ import {
   badRequest,
   failed,
   forbidden,
+  guestPart,
   notFound,
   openSubmitForWrite,
   readJsonBody,
@@ -43,6 +44,15 @@ import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/com
 import { leaveSubmitContent } from "../../_memberAccounts";
 import { companyOfProjectPage } from "../../_ownProjects";
 import { projectRoute } from "../../_company";
+import { findCustomerId } from "../../_memberAccounts";
+import {
+  keepUpWithCustomer,
+  settleCustomerCompany,
+} from "@com.synergy/frontend-backend-dashboard/portal/customerCompany";
+import {
+  settleGuests,
+  withoutFormerGuests,
+} from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
 
 async function handleGet(
   req: NextRequest,
@@ -93,11 +103,25 @@ async function handleGet(
       );
     }
 
-    const [data, company] = await Promise.all([
+    const [data, company, part] = await Promise.all([
       withCurrentStep(submit),
       companyOfProjectPage(ctx.company),
+      guestPart(ctx, id, submit),
     ]);
-    return NextResponse.json({ success: true, data: { ...data, company } });
+    if (part === "customer") {
+      await findCustomerId(submit.emailAddress)
+        .then((customerId) => keepUpWithCustomer(id, customerId, ctx))
+        // The page itself is there without it.
+        .catch((error) => console.error("KEEP_UP_FAILED", id, error));
+    }
+    return NextResponse.json({
+      success: true,
+      data: {
+        ...data,
+        company,
+        ...(part === "customer" ? { isForCustomer: true } : {}),
+      },
+    });
   } catch (error) {
     console.error("Error fetching submit:", error);
     return new Response(JSON.stringify({ success: false, error: error }), {
@@ -108,6 +132,9 @@ async function handleGet(
     });
   }
 }
+
+const FORMER_GUEST =
+  "Eine Person in dieser Liste war über eine Subfirma dabei, deren Auftrag beendet ist. Bitte laden Sie die Seite neu. Soll sie weiter dabei sein, laden Sie sie mit ihrer E-Mail-Adresse ein.";
 
 async function handlePut(
   req: NextRequest,
@@ -150,6 +177,12 @@ async function handlePut(
     }
 
     if (Array.isArray(update.members)) {
+      // The list may be older than the end of a job (portal/assignmentStore).
+      const members = update.members as StoredMember[];
+      const current = await withoutFormerGuests(gate.submitId, members);
+      if (current.length < members.length) {
+        return json({ success: false, error: FORMER_GUEST }, 409);
+      }
       await leaveSubmitContent(
         gate.submitId,
         gate.submit,
@@ -202,6 +235,16 @@ async function handlePut(
         submitId: gate.submitId,
       });
       if (!before) return notFound();
+      if (Array.isArray(update.members)) {
+        await settleGuests(gate.submitId, gate.ctx);
+      }
+      if ("emailAddress" in update) {
+        await settleCustomerCompany(
+          gate.submitId,
+          update.emailAddress as string | null,
+          gate.ctx
+        );
+      }
       await emitStepChange(
         gate.submitId,
         before,

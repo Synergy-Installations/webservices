@@ -10,6 +10,7 @@ import { DEFAULT_COMPANY_EMAIL } from "../submits/defaultMembers";
 import { companyOrigin } from "../companies/addressRules";
 import { addressSwitches, findCompanyDetails } from "./companies";
 import { currentCompanyId } from "./companyContext";
+import { isBelow } from "./companyRules";
 import { membersWithRights } from "./companyMembers";
 import { loadCompany } from "./companyStore";
 import { isEmail } from "./inputs";
@@ -100,6 +101,17 @@ export const linkOrigin = async (requestOrigin: string): Promise<string> =>
   new URL(requestOrigin).hostname === "localhost"
     ? requestOrigin
     : ((await companyIdentity()).ownOrigin ?? requestOrigin);
+
+/**
+ * Where the projects of all companies stand together: the website, or this
+ * computer while developing (from „holz.localhost“ back to „localhost“).
+ */
+export function sharedOrigin(requestOrigin: string): string {
+  const url = new URL(requestOrigin);
+  if (!isBelow(url.hostname, "localhost")) return OPERATOR_ORIGIN;
+  url.hostname = "localhost";
+  return url.origin;
+}
 
 /** Links that have always led to the website, wherever the request came from. */
 export const siteOrigin = async (): Promise<string> =>

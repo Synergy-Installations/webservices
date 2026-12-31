@@ -35,6 +35,8 @@ import { useUnread, useUnreadUpdates } from "../messages/useUnread";
 import { SubmitCard } from "./overview/SubmitCard";
 import { FacetSelect, inputClassName } from "./overview/FacetSelect";
 import { StatusCards } from "./overview/StatusCards";
+import { ElsewhereNote } from "./overview/ElsewhereNote";
+import { SampleNote } from "../portal/SampleNote";
 import { NewSubmitForm } from "./NewSubmitForm";
 /* eslint-disable-next-line */
 export interface SubmitListProps {}
@@ -149,10 +151,14 @@ export const SubmitList = (props: SubmitListProps) => {
     )
   );
 
-  const submitItems = useMemo(
-    () => (Array.isArray(loaded?.data) ? loaded.data : []),
-    [loaded?.data]
-  );
+  // The sample project counts nowhere: it stands above the list.
+  const [submitItems, sample] = useMemo(() => {
+    const all: any[] = Array.isArray(loaded?.data) ? loaded.data : [];
+    return [
+      all.filter((item) => !item.isSample),
+      all.find((item) => item.isSample),
+    ];
+  }, [loaded?.data]);
 
   const { entries: stepOrder } = useStepTexts();
   // The tiles count every Anfrage; the cards below only the filtered ones.
@@ -229,6 +235,7 @@ export const SubmitList = (props: SubmitListProps) => {
     ),
     submits: loaded && (
       <>
+        {sample && <SampleNote submit={sample} isLinked />}
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative flex min-w-[16rem] flex-1 items-center">
             <span className="sr-only">Anfragen durchsuchen</span>
@@ -457,6 +464,8 @@ export const SubmitList = (props: SubmitListProps) => {
         </p>
       )}
       {isLoading && <ListSkeleton />}
+
+      <ElsewhereNote />
 
       {tileRows(visibleTiles(viewer, isOn, home, ownHome)).map((row) => {
         const [first] = row;

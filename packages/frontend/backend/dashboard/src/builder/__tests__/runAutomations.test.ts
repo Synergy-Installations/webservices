@@ -50,6 +50,7 @@ import { useMemoryDb } from "../../calendar/__tests__/memoryDb";
 import AuditLog from "../../db/models/auditLog";
 import AutomationRun from "../../db/models/automationRun";
 import CompanySettings from "../../db/models/companySettings";
+import GuestAssignment from "../../db/models/guestAssignment";
 import CustomValues from "../../db/models/customValues";
 import OfferModel from "../../db/models/offer";
 import ProjectClosing from "../../db/models/projectClosing";
@@ -63,6 +64,7 @@ import type { Rule } from "../rules";
 import { tryRule } from "../tryRule";
 
 const db = useMemoryDb([
+  GuestAssignment,
   AuditLog,
   AutomationRun,
   CompanySettings,

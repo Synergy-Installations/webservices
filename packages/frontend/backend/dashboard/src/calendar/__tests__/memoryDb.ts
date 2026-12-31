@@ -92,7 +92,10 @@ const OPERATORS: Record<string, (values: any[], wanted: any) => boolean> = {
   $lt: (values, wanted) => values.some((v) => plain(v) < plain(wanted)),
   $lte: (values, wanted) => values.some((v) => plain(v) <= plain(wanted)),
   $exists: (values, wanted) => values.length > 0 === wanted,
-  $type: (values, wanted) => values.some((v) => typeof v === wanted),
+  $type: (values, wanted) =>
+    values.some((v) =>
+      wanted === "date" ? v instanceof Date : typeof v === wanted
+    ),
   $not: (values, wanted) => !test(values, wanted),
   $elemMatch: (values, wanted) =>
     values.some(
@@ -394,12 +397,12 @@ export class MemoryDb {
           if (!options?.upsert) return null;
           const { upsertedId } = upsert(filter, change, options);
           return options.returnDocument === "after"
-            ? copy(this.of(name).get(String(upsertedId)))
+            ? copy(this.view(name, options.session).get(String(upsertedId))!)
             : null;
         }
         update([first], change, options?.session);
         return options?.returnDocument === "after"
-          ? copy(this.of(name).get(first[0]))
+          ? copy(this.view(name, options.session).get(first[0])!)
           : copy(first[1]);
       },
       deleteOne: async (filter: Doc, options: any) => {

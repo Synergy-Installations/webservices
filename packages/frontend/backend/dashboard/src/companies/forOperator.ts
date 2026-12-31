@@ -12,7 +12,7 @@ import CompanyMember from "../db/models/companyMember";
 import DomainClaim from "../db/models/domainClaim";
 import Message from "../db/models/message";
 import Step from "../db/models/step";
-import Submit from "../db/models/submit";
+import Submit, { NOT_SAMPLE } from "../db/models/submit";
 import User from "../db/models/user";
 import { ADMIN_RIGHTS } from "../auth/access";
 import { dbConnect } from "../db/utils/mongodb";
@@ -88,7 +88,7 @@ export async function companyNumbers(
   ] = await Promise.all([
     byCompany(CompanyMember, { $sum: 1 }, { active: true }),
     runAsCompany(OPERATOR_ID, listMembers),
-    byCompany(Submit, { $sum: 1 }),
+    byCompany(Submit, { $sum: 1 }, NOT_SAMPLE),
     byCompany(Step, inList("assets")),
     byCompany(Message, inList("assets")),
     byCompany(Asset, { $sum: { $ifNull: ["$asset.size", 0] } }),
@@ -177,16 +177,17 @@ export const supportOf = (companyId: string): Promise<SupportGrant | null> =>
 export async function setCompanyState(
   companyId: string,
   state: CompanyState
-): Promise<CompanyState | null> {
+): Promise<{ state: CompanyState; awaitsRelease?: boolean } | null> {
   if (isOperatorId(companyId)) return null;
   await dbConnect();
+  // Whatever the operator decided: nothing waits for them any more.
   const before = await CompanyModel.findOneAndUpdate(
     { _id: companyId },
-    { $set: { state } },
+    { $set: { state }, $unset: { awaitsRelease: "" } },
     { new: false }
-  ).lean<{ state: CompanyState }>();
+  ).lean<{ state: CompanyState; awaitsRelease?: boolean }>();
   clearCompanyCache();
-  return before?.state ?? null;
+  return before ?? null;
 }
 
 /**

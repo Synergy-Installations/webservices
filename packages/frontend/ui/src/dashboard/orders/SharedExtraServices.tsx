@@ -55,6 +55,10 @@ const SharedService = ({
           <Check className="h-4 w-4" aria-hidden="true" />
           Bestätigt am {formatDay(todayInVienna(new Date(row.confirmed.at)))}
         </p>
+      ) : row.isMine ? (
+        <p className="text-sm text-gray-700">
+          Sie haben freigegeben. In Ihrer Firma muss noch jemand zustimmen.
+        </p>
       ) : isAsking ? (
         <ConfirmRow
           question="Sie bestätigen, dass diese Arbeit so gemacht wurde. Das lässt sich nicht mehr ändern."

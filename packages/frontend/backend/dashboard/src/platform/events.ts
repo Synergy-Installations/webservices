@@ -10,6 +10,7 @@ import type {
 import { EVENT_RECEIVERS } from "./eventReceivers";
 import { isFeatureOn } from "./featureStore";
 import { timeLimit } from "./timeLimit";
+import { areMailsOff } from "./withoutMails";
 
 /** Nobody waits longer than that for all receivers together. */
 const MAX_WAIT_MS = 10_000;
@@ -23,6 +24,8 @@ export async function emitEvent<N extends EventName>(
   name: N,
   data: EventSubject & EventData[N]
 ): Promise<void> {
+  // In the sample project nothing sets off anything else.
+  if (areMailsOff()) return;
   const receivers = EVENT_RECEIVERS.filter(
     ({ events }) => events === "all" || events.includes(name)
   );

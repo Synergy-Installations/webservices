@@ -104,6 +104,18 @@ async function teamFeed(
     .sort({ startDate: 1 })
     .lean<any[]>();
 
+  const { name } = await companyIdentity();
+  return buildIcs(
+    `${name} – ${team.name}`,
+    bookingEvents(bookings, dashboardBaseUrl)
+  );
+}
+
+/** One all-day event per run of consecutive working days. */
+export function bookingEvents(
+  bookings: readonly any[],
+  dashboardBaseUrl?: string
+): IcsExportEvent[] {
   const events: IcsExportEvent[] = [];
   for (const b of bookings) {
     const runs = consecutiveRuns(b.workingDays ?? []);
@@ -134,8 +146,7 @@ async function teamFeed(
       });
     });
   }
-  const { name } = await companyIdentity();
-  return buildIcs(`${name} – ${team.name}`, events);
+  return events;
 }
 
 /* ------------------------------------------------------------------ */

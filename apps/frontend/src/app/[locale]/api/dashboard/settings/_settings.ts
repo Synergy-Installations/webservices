@@ -15,6 +15,14 @@ const SETTINGS = {
     entityId: "000000000000000000000021",
     label: "Kalkulationswerte",
   },
+  availability: {
+    entityId: "000000000000000000000041",
+    label: "Verfügbarkeit",
+  },
+  signIn: {
+    entityId: "000000000000000000000042",
+    label: "Anmeldung mit dem Firmenkonto",
+  },
 } as const;
 
 /** Entry in the Änderungsprotokoll for a save on the settings page. */

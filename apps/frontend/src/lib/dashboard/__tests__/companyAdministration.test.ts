@@ -179,6 +179,7 @@ beforeAll(async () => {
     import("@com.synergy/frontend-backend-dashboard/models/companyMember"),
     import("@com.synergy/frontend-backend-dashboard/models/companySettings"),
     import("@com.synergy/frontend-backend-dashboard/models/supportAccess"),
+    import("@com.synergy/frontend-backend-dashboard/models/guestAssignment"),
     import("@com.synergy/frontend-backend-dashboard/models/domainClaim"),
     import("@com.synergy/frontend-backend-dashboard/models/rateLimitCounter"),
   ]);

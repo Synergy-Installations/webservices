@@ -36,6 +36,23 @@ export interface HomeTile {
 
 export const HOME_TILES: readonly HomeTile[] = [
   {
+    key: "start",
+    label: "So geht’s los",
+    description: "Die ersten Schritte in einer neuen Firma.",
+    feature: "companySignUp",
+    allowed: (viewer) => viewer.isAdmin && !viewer.isOperator,
+    size: "wide",
+    Tile: lazy(() => import("../portal/StartTile")),
+  },
+  {
+    key: "jobs",
+    label: "Angebotene Aufträge",
+    description: "Aufträge anderer Firmen, die auf Ihre Antwort warten.",
+    allowed: (viewer) => viewer.hasJobs,
+    size: "wide",
+    Tile: lazy(() => import("../portal/jobs/OffersTile")),
+  },
+  {
     key: "myTasks",
     label: "Meine Aufgaben",
     description: "Offene Schritte, für die Sie zuständig sind.",

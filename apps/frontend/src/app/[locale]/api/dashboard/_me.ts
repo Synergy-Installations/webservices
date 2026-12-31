@@ -40,6 +40,7 @@ export async function loadMe(ctx: AccessContext) {
     role: ctx.role,
     isAdmin: ctx.isAdmin,
     isMontageAdmin: ctx.isMontageAdmin,
+    ...(ctx.worksHere ? { worksHere: ctx.worksHere } : {}),
     accessRights: ctx.accessRights,
     company: ctx.company,
     montageTeam: team ?? null,

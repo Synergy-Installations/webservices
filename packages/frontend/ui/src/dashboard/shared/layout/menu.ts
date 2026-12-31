@@ -9,6 +9,8 @@ import {
   Building2,
   CalendarDays,
   ClipboardList,
+  Hammer,
+  FileInput,
   HandCoins,
   Handshake,
   History,
@@ -75,11 +77,36 @@ const MAIN: readonly MenuEntry[] = [
     allowed: (viewer) => viewer.isMontageAdmin,
   },
   {
+    key: "jobs",
+    label: "Aufträge",
+    href: "/dashboard/auftraege",
+    icon: Hammer,
+    allowed: (viewer) => viewer.hasJobs,
+  },
+  {
+    key: "customerProjects",
+    label: "Projekte bei anderen Firmen",
+    href: "/dashboard/meine-projekte",
+    icon: Building2,
+    feature: "businessCustomers",
+    // Who works in the company, not its customers.
+    allowed: (viewer) => !viewer.canSignUpTeam,
+  },
+  {
     key: "teamSignup",
     label: "Als Montageteam registrieren",
     href: "/dashboard/montageteam",
     icon: UserPlus,
     allowed: (viewer) => viewer.canSignUpTeam,
+  },
+  {
+    key: "companySignUp",
+    label: "Eigene Firma anlegen",
+    href: "/dashboard/firma-anlegen",
+    icon: Building2,
+    feature: "companySignUp",
+    // Everybody else finds it where they change between companies.
+    allowed: (viewer) => viewer.isWithoutCompany,
   },
 ];
 
@@ -92,6 +119,14 @@ const OFFICE: readonly MenuEntry[] = [
     icon: Handshake,
     feature: "dealers",
     allowed: (viewer) => viewer.canManageOffers,
+  },
+  {
+    key: "incomingInvoices",
+    label: "Eingangsrechnungen",
+    href: "/dashboard/eingangsrechnungen",
+    icon: FileInput,
+    feature: "settlements",
+    allowed: (viewer) => viewer.canSeePrices,
   },
   {
     key: "funding",

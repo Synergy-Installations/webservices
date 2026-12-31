@@ -14,8 +14,12 @@ export interface Viewer {
   canManageOffers: boolean;
   /** Belongs to the office. */
   canSearchUsers: boolean;
-  /** Logged in, but not part of a Montageteam. */
+  /** Logged in, but neither office nor Monteur. */
   canSignUpTeam: boolean;
+  /** Belongs to no company so far. */
+  isWithoutCompany: boolean;
+  /** Does jobs for other companies, or was offered one. */
+  hasJobs: boolean;
 }
 
 export function useViewer(): { viewer: Viewer; isLoading: boolean } {
@@ -23,7 +27,9 @@ export function useViewer(): { viewer: Viewer; isLoading: boolean } {
   return {
     viewer: {
       ...access,
-      canSignUpTeam: !!access.me && !access.canViewMontageCalendar,
+      canSignUpTeam: !!access.me && access.role === "customer",
+      isWithoutCompany: !!access.me && !access.me.companies.length,
+      hasJobs: !!access.me?.hasJobs,
     },
     isLoading: access.isLoading,
   };

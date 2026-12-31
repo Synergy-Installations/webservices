@@ -126,8 +126,14 @@ const CompanyRow = ({ company }: { company: ListedCompany }) => {
           </p>
         </div>
         <span className="flex shrink-0 items-center gap-3">
-          <StatusBadge tone={STATE_TONES[company.state]}>
-            {STATE_NAMES[company.state]}
+          <StatusBadge
+            tone={
+              company.awaitsRelease ? "warning" : STATE_TONES[company.state]
+            }
+          >
+            {company.awaitsRelease
+              ? "Wartet auf Freigabe"
+              : STATE_NAMES[company.state]}
           </StatusBadge>
           {!isOperator && (
             <ChevronRight

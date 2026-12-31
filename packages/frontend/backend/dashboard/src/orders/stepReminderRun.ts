@@ -13,7 +13,7 @@ import { normalizeEmailAddress } from "../auth/emailAddress";
 import { dashboardLinks } from "../auth/participants";
 import Step from "../db/models/step";
 import StepReminder from "../db/models/stepReminder";
-import Submit from "../db/models/submit";
+import Submit, { NOT_SAMPLE } from "../db/models/submit";
 import User from "../db/models/user";
 import { sendDashboardMail } from "../helper/api/email/sendDashboardMail";
 import { stepReminderMail } from "../helper/api/email/stepReminderMail";
@@ -61,7 +61,7 @@ export async function sendStepReminders(input: {
   );
   const [submits, allSteps] = await Promise.all([
     Submit.find(
-      { _id: { $in: submitIds } },
+      { _id: { $in: submitIds }, ...NOT_SAMPLE },
       `${SUBMIT_HEADING_FIELDS} currentStepId emailAddress`
     ).lean<
       {

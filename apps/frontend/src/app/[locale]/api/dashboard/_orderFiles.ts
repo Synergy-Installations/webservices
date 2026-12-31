@@ -40,7 +40,7 @@ export const FILE_FEATURE: Record<OrderFileKind, FeatureKey> = {
 type OpenedStep = ContentAccessShape & { tasks?: StepTask[] };
 
 /** The step, if this user may see its tasks. */
-async function stepWithTasks(
+export async function stepWithTasks(
   gate: SubmitWriteGate,
   stepId: string
 ): Promise<OpenedStep | null> {

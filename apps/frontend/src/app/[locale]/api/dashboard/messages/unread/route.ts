@@ -1,24 +1,15 @@
 import { NextRequest } from "next/server";
-import Chat from "@com.synergy/frontend-backend-dashboard/chat";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import MessageRead from "@com.synergy/frontend-backend-dashboard/models/messageRead";
-import Step from "@com.synergy/frontend-backend-dashboard/step";
-import Submit from "@com.synergy/frontend-backend-dashboard/submit";
-import { canReadAllSubmitContent } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   countUnread,
   placeOf,
   type UnreadMessage,
   unreadSince,
 } from "@com.synergy/frontend-backend-dashboard/messages/unread";
-import {
-  getClerkEmailAddresses,
-  json,
-  readableContentFilterFor,
-  requireUser,
-} from "../../_auth";
+import { json, requireUser } from "../../_auth";
 import { requireFeature } from "../../_features";
-import { readableSubmitsFilter } from "../../_readableSubmits";
+import { inReadableSubmits, readablePlaces } from "../../_readableMessages";
 import { failed } from "../../_submitWrite";
 
 /**
@@ -34,18 +25,12 @@ export async function GET(req: NextRequest) {
   if (off) return off;
 
   try {
-    const submits = await readableSubmitsFilter(ctx, () =>
-      getClerkEmailAddresses(ctx.userId)
-    );
-    const seesAllSubmits = !Object.keys(submits).length;
     const messages = await Message.find(
       {
         createdAt: { $gt: unreadSince(new Date()) },
         sentByUserId: { $ne: ctx.dbUserId },
         deletedAt: null,
-        ...(seesAllSubmits
-          ? {}
-          : { submitId: { $in: await Submit.distinct("_id", submits) } }),
+        ...(await inReadableSubmits(ctx)),
       },
       "submitId stepId chatId createdAt"
     ).lean<UnreadMessage[]>();
@@ -57,9 +42,7 @@ export async function GET(req: NextRequest) {
         { dbUserId: ctx.dbUserId, placeId: { $in: places } },
         "placeId readAt"
       ).lean<{ placeId: unknown; readAt: Date }[]>(),
-      canReadAllSubmitContent(ctx, "messages")
-        ? null
-        : readablePlaces(ctx.userId, places),
+      readablePlaces(ctx, places),
     ]);
     return json({
       success: true,
@@ -68,20 +51,4 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     return failed(error);
   }
-}
-
-/** Which of these conversations and steps the user may read. */
-async function readablePlaces(
-  userId: string,
-  places: string[]
-): Promise<Set<string>> {
-  const filter = {
-    _id: { $in: places },
-    ...(await readableContentFilterFor(userId)),
-  };
-  const found = await Promise.all([
-    Chat.distinct("_id", filter),
-    Step.distinct("_id", filter),
-  ]);
-  return new Set(found.flat().map(String));
 }

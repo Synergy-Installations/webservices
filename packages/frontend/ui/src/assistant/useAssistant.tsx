@@ -41,8 +41,11 @@ export function useAssistant({
   onExecuted,
 }: {
   transport: AssistantTransport;
-  /** After a card was carried out, to load the page's data again. */
-  onExecuted?: (proposal: AssistantProposal) => void;
+  /**
+   * After a card was carried out, to load the page's data again. `data` is
+   * what the route answered.
+   */
+  onExecuted?: (proposal: AssistantProposal, data?: unknown) => void;
 }): AssistantControls {
   const latest = useRef(onExecuted);
   useBrowserLayoutEffect(() => {
@@ -52,7 +55,7 @@ export function useAssistant({
     () =>
       createSession({
         transport,
-        onExecuted: (proposal) => latest.current?.(proposal),
+        onExecuted: (proposal, data) => latest.current?.(proposal, data),
       }),
     [transport]
   );

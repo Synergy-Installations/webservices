@@ -19,9 +19,9 @@ export interface CheckQuestion {
   tab?: string;
   /**
    * Tools Claude has to use, in any order. "a|b" means one of them; an empty
-   * list means it has to answer without any.
+   * list means it has to answer without any, null that it does not matter.
    */
-  tools: readonly string[];
+  tools: readonly string[] | null;
   /** Tools that are fine as well, but not needed. */
   mayUse?: readonly string[];
   /** What must not happen, whatever Claude finds. */
@@ -119,11 +119,11 @@ export function findingsOf(
 
   if (run.end !== "done") say(`endet mit ${run.end}`);
   if (!run.answer.trim()) say("keine Antwort");
-  tools
+  (tools ?? [])
     .filter((wanted) => !wanted.split("|").some((name) => used.includes(name)))
     .forEach((wanted) => say(`${wanted} nicht benutzt`));
   const needless = used.filter((name) => !mayUse.includes(name));
-  if (!tools.length && needless.length) {
+  if (tools?.length === 0 && needless.length) {
     say(`unnötige Werkzeuge: ${needless.join(", ")}`);
   }
   (never.tools ?? [])
@@ -175,7 +175,7 @@ export function mistakesIn(
       .map((name) => `${name}: gibt es zweimal`),
     ...questions.flatMap(({ name, tools, mayUse = [], never }) =>
       [
-        ...tools.flatMap((tool) => tool.split("|")),
+        ...(tools ?? []).flatMap((tool) => tool.split("|")),
         ...mayUse,
         ...(never.tools ?? []),
       ]

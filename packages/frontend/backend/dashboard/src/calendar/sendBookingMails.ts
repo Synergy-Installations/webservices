@@ -23,6 +23,7 @@ import {
   extractRequirements,
   labelsForCustomer,
 } from "../scheduling/capabilities";
+import { extractSubmitFields } from "../scheduling/submitFields";
 import { DEFAULT_COMPANY_EMAIL as OFFICE } from "../submits/defaultMembers";
 import {
   BookingMailKind,
@@ -93,6 +94,28 @@ export async function sendBookingMails(
     console.error("BOOKING_MAILS_FAILED", error);
   }
   return count;
+}
+
+/**
+ * For a preview, before anything is booked: can the customer be reached, and
+ * which of these teams. The office always gets one. Null: no mails go out.
+ */
+export async function bookingMailAudience(
+  submitId: string,
+  teamIds: string[]
+): Promise<{ hasCustomer: boolean; teamIds: string[] } | null> {
+  if (!(await isFeatureOn("bookingMails"))) return null;
+  const submit = await Submit.findById(submitId)
+    .select({ emailAddress: 1, members: 1, data: 1, manual: 1 })
+    .lean<any>();
+  const [customers, teams] = await Promise.all([
+    customerAddresses({ email: extractSubmitFields(submit).email }, submit),
+    teamAddresses(teamIds),
+  ]);
+  return {
+    hasCustomer: customers.size > 0,
+    teamIds: teamIds.filter((id) => !!teams.get(id)?.size),
+  };
 }
 
 /** After planning or moving: which mail it is follows from the bookings. */

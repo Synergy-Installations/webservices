@@ -1,0 +1,162 @@
+import type { NextRequest } from "next/server";
+import {
+  readChat,
+  resetChat,
+} from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
+import { runChat } from "@com.synergy/frontend-backend-dashboard/assistant/chatRun";
+import {
+  placeOf,
+  situationOf,
+} from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/page";
+import {
+  type AssistantFile,
+  FILE_LIMITS,
+} from "@com.synergy/frontend-backend-dashboard/assistant/files";
+import { eventStream } from "@com.synergy/frontend-backend-dashboard/assistant/stream";
+import {
+  isObject,
+  readText,
+} from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { json } from "../_auth";
+import { badRequest, failed, readJsonBody } from "../_submitWrite";
+import { assistantFor } from "./_assistant";
+import type { ToolContext } from "./_context";
+import { readableFile, toolContext } from "./_files";
+import { identify, namesFor, openAssistant } from "./_open";
+import { describeWaiting, waitingKeys } from "./_tools/sortFiles";
+
+export const maxDuration = 60;
+
+/** The conversation as it is stored. */
+export async function GET(req: NextRequest) {
+  const gate = await openAssistant(req);
+  if ("error" in gate) return gate.error;
+  try {
+    return json({ success: true, data: await readChat(gate.place) });
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+/** „Neues Gespräch“ */
+export async function DELETE(req: NextRequest) {
+  const gate = await identify(req);
+  if ("error" in gate) return gate.error;
+  try {
+    await resetChat(gate.place);
+    return json({ success: true, data: null });
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+/** A question, or null to go on with the last one. Answers with events. */
+export async function POST(
+  req: NextRequest,
+  { params }: { params: { locale: string } }
+) {
+  const gate = await openAssistant(req);
+  if ("error" in gate) return gate.error;
+  const body = await readJsonBody(req);
+  if (!isObject(body) || !("question" in body)) return badRequest();
+  const { question } = body;
+  if (question !== null && !(isObject(question) && readText(question.text))) {
+    return badRequest();
+  }
+
+  const asked = question as Record<string, unknown> | null;
+  const text = readText(asked?.text);
+  const { submitId } = gate.place;
+  const context = toolContext(gate, { req, locale: params.locale, text });
+  return eventStream(async (emit) => {
+    const [names, added] = await Promise.all([
+      asked ? namesFor(gate) : "",
+      asked ? addedFiles(context, asked) : NO_FILES,
+    ]);
+    await runChat({
+      place: gate.place,
+      question: asked && {
+        text,
+        files: added.files,
+        situation: [
+          // The address may only say which page of this Anfrage it is.
+          ...situationOf({ ...placeOf(asked.page), submitId }),
+          ...added.situation,
+        ],
+        material: [names, added.material].filter(Boolean).join("\n\n"),
+      },
+      assistant: assistantFor(gate.role),
+      context,
+      loadFile: context.loadFile,
+      emit,
+    });
+  });
+}
+
+interface AddedFiles {
+  files: AssistantFile[];
+  situation: string[];
+  material: string;
+}
+const NO_FILES: AddedFiles = { files: [], situation: [], material: "" };
+
+/**
+ * Files that come with a question. In an Anfrage they are uploaded already:
+ * `files` holds their ids. Elsewhere Claude only gets their names (`waiting`)
+ * and helps to find the Anfrage.
+ */
+async function addedFiles(
+  context: ToolContext,
+  { files, waiting }: Record<string, unknown>
+): Promise<AddedFiles> {
+  const { submitId } = context;
+  if (!submitId) {
+    const names = texts(waiting).map((name) => `- ${name.slice(0, 200)}`);
+    return names.length
+      ? {
+          files: [],
+          situation: [
+            `Es warten ${names.length} Dateien darauf, einer Anfrage zugeordnet zu werden. Ihren Inhalt siehst du erst dort. Finde die passende Anfrage und biete sie mit anfrage_fuer_dateien an.`,
+          ],
+          material: `Namen der wartenden Dateien:\n${names.join("\n")}`,
+        }
+      : NO_FILES;
+  }
+  const ids = texts(files);
+  if (!ids.length) return NO_FILES;
+  const keys = await waitingKeys(context, submitId, ids);
+  if (!keys.length) return NO_FILES;
+  const [waitingHere, answers] = await Promise.all([
+    describeWaiting(context, submitId),
+    Promise.all(keys.map((key) => readableFile(context, key))),
+  ]);
+  const readable = answers.flatMap((answer) =>
+    "file" in answer ? [answer.file] : []
+  );
+  const problems = answers.flatMap((answer) =>
+    "problem" in answer ? [`- ${answer.name}: ${answer.problem}`] : []
+  );
+  return {
+    files: readable,
+    situation: [
+      "Die Person hat neue Dateien dazugelegt. Sie liegen noch nirgends. Sagt sie nichts anderes, schlag mit dateien_einsortieren für jede einen Ort und einen Namen vor.",
+    ],
+    material: [
+      `Neue Dateien und mögliche Orte:\n${JSON.stringify(waitingHere)}`,
+      // A picture itself has no name.
+      readable.length &&
+        `Beigelegt, in dieser Reihenfolge:\n${readable
+          .map(({ id, name }, index) => `${index + 1}. ${id} (${name})`)
+          .join("\n")}`,
+      problems.length &&
+        `Nur nach dem Namen einzuordnen:\n${problems.join("\n")}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
+  };
+}
+
+const texts = (value: unknown): string[] =>
+  (Array.isArray(value) ? value : [])
+    .slice(0, FILE_LIMITS.count)
+    .filter((entry): entry is string => typeof entry === "string");

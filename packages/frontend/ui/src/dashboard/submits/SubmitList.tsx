@@ -205,7 +205,7 @@ export const SubmitList = (props: SubmitListProps) => {
   };
 
   return (
-    <div className="mt-12 flex flex-col gap-6 p-4 lg:p-6">
+    <div className="mt-12 flex flex-col gap-6 p-4 pb-24 lg:p-6 lg:pb-24">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Übersicht</h1>

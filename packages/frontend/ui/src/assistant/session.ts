@@ -61,7 +61,7 @@ export interface AssistantSnapshot {
 export interface SessionOptions {
   transport: AssistantTransport;
   /** After a card was carried out, to load the page's data again. */
-  onExecuted?: (proposal: AssistantProposal) => void;
+  onExecuted?: (proposal: AssistantProposal, data?: unknown) => void;
   execute?: typeof executeProposal;
   /** How often to look for an answer that is being written elsewhere. */
   pollMs?: number;
@@ -344,7 +344,7 @@ export function createSession({
     const report = () => transport.decide!(decision);
     // Claude should hear of it; the card itself is already right.
     await report().catch(() => report().catch(() => {}));
-    if (result.ok) onExecuted?.(final);
+    if (result.ok) onExecuted?.(final, result.data);
   }
 
   return {

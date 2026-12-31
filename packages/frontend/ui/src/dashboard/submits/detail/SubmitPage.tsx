@@ -17,7 +17,8 @@ export const SubmitPage = ({
     <div className="sticky top-14 z-20">
       <SingleSubmitTabs params={{ id: submitId }} />
     </div>
-    <main className="w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
+    {/* Room at the end for the button of the assistant. */}
+    <main className="w-full max-w-6xl px-4 pb-24 pt-5 sm:px-6 sm:pt-6">
       {children}
     </main>
   </div>

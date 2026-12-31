@@ -9,10 +9,16 @@ import { isAllowedAction, type ProposalAction } from "./proposalRoutes";
 /** A line the person may change before confirming. */
 export interface LineEdit {
   /**
-   * Where the value goes in the body: "message", "asset.name". For a choice
-   * whose options have calls of their own just a name.
+   * Where the value goes in the body: "message", "asset.name",
+   * "files.0.name". For a choice whose options have calls of their own just a
+   * name.
    */
   field: string;
+  /**
+   * Where it goes instead if the body has no such place, because another call
+   * was chosen on the card. The first place that is there counts.
+   */
+  orField?: string[];
   type: "text" | "longText" | "choice";
   /** Characters; 300 for a text and 10.000 for a long one if missing. */
   maxLength?: number;
@@ -130,10 +136,18 @@ function withField(
   target: unknown,
   path: string[],
   value: string
-): Record<string, unknown> | null {
-  if (!isObject(target)) return null;
+): Record<string, unknown> | unknown[] | null {
   const [name, ...rest] = path;
-  if (!name || name === "__proto__") return null;
+  if (Array.isArray(target)) {
+    // Only an entry that is there.
+    const index = /^\d{1,3}$/.test(name ?? "") ? Number(name) : target.length;
+    if (index >= target.length || !rest.length) return null;
+    const inner = withField(target[index], rest, value);
+    return (
+      inner && target.map((entry, place) => (place === index ? inner : entry))
+    );
+  }
+  if (!isObject(target) || !name || name === "__proto__") return null;
   if (!rest.length) return { ...target, [name]: value };
   const inner = Object.prototype.hasOwnProperty.call(target, name)
     ? withField(target[name], rest, value)
@@ -178,8 +192,12 @@ export function applyEdits(
   lines.forEach(({ edit, value }) => {
     if (!edit) return;
     if (edit.options?.some((option) => option.action)) return;
-    const body = withField(action.body, edit.field.split("."), value);
-    if (body) action = { ...action, body };
+    for (const field of [edit.field, ...(edit.orField ?? [])]) {
+      const body = withField(action.body, field.split("."), value);
+      if (!body) continue;
+      action = { ...action, body: body as ProposalAction["body"] };
+      break;
+    }
   });
   return isAllowedAction(action)
     ? { lines, action }

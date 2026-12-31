@@ -1,5 +1,4 @@
 import { NextRequest } from "next/server";
-import Booking from "@com.synergy/frontend-backend-dashboard/booking";
 import { cancelBooking } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import { sendBookingMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
 import { forbidden, readJsonBody } from "../../../../_submitWrite";
@@ -9,6 +8,7 @@ import {
   bookingFailed,
   checkBookingId,
   informsCustomer,
+  mayCancel,
 } from "../../../_bookings";
 
 /**
@@ -27,15 +27,7 @@ export async function POST(
   const body = await readJsonBody(req);
 
   try {
-    if (!ctx.isMontageAdmin) {
-      const isOwnReservation = await Booking.exists({
-        _id: params.id,
-        status: "reserved",
-        teamIds: ctx.montageTeamId,
-        createdBy: ctx.userId,
-      });
-      if (!isOwnReservation) return forbidden();
-    }
+    if (!(await mayCancel(ctx, params.id))) return forbidden();
     const { wasActive } = await cancelBooking(params.id);
     const mails = wasActive
       ? await sendBookingMails(params.id, {

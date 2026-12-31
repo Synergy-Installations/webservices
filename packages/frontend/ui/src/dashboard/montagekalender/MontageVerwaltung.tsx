@@ -57,7 +57,7 @@ export const MontageVerwaltung = () => {
   }
 
   return (
-    <div className="mx-auto mt-12 flex max-w-5xl flex-col gap-4 p-4">
+    <div className="mx-auto mt-12 flex max-w-5xl flex-col gap-4 p-4 pb-24">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Teams &amp; Anträge</h1>
         <Link

@@ -14,6 +14,9 @@ interface AssistantInputProps extends LookProps {
   isDisabled?: boolean;
   maxLength?: number;
   autoFocus?: boolean;
+  /** Kept outside, both together: for a field that moves to another place. */
+  draft?: string;
+  onDraft?: (text: string) => void;
   /** Before the field: a button for files. */
   children?: ReactNode;
 }
@@ -29,11 +32,15 @@ export const AssistantInput = ({
   isDisabled = false,
   maxLength = 10_000,
   autoFocus = false,
+  draft,
+  onDraft,
   children,
   ...look
 }: AssistantInputProps) => {
   const { texts, classes } = lookOf(look);
-  const [text, setText] = useState("");
+  const [own, setOwn] = useState("");
+  const text = draft ?? own;
+  const setText = onDraft ?? setOwn;
   const formRef = useRef<HTMLFormElement>(null);
 
   // Not the attribute: it would make phones scroll while a panel opens.

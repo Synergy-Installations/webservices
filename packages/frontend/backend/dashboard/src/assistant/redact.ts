@@ -71,22 +71,56 @@ const DATE = new RegExp(
     "|(?<!\\d)(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])(?!\\d))"
 );
 
-const withoutPhones = (text: string): string =>
+const replacePhones = (
+  text: string,
+  replace: (phone: string) => string
+): string =>
   text
     .split(DATE)
     // The split keeps the dates at the odd places.
     .map((part, index) =>
       index % 2
         ? part
-        : part.replace(PHONE, "[Telefon]").replace(NAMED_PHONE, "$1[Telefon]")
+        : part
+            .replace(PHONE, replace)
+            .replace(
+              NAMED_PHONE,
+              (_, name: string, phone: string) => name + replace(phone)
+            )
     )
     .join("");
 
 /** The text with „[E-Mail]“, „[IBAN]“, „[UID]“ and „[Telefon]“ in place. */
 export const withoutContactData = (text: string): string =>
-  withoutPhones(
+  replacePhones(
     text
       .replace(EMAIL, "[E-Mail]")
       .replace(IBAN, (found) => (isIban(found) ? "[IBAN]" : found))
-      .replace(UID, "[UID]")
+      .replace(UID, "[UID]"),
+    () => "[Telefon]"
   );
+
+/**
+ * What was taken out, each once and in the order of the text: for fields our
+ * code fills in, since Claude does not know them.
+ */
+export function contactDataOf(text: string): {
+  emails: string[];
+  phones: string[];
+} {
+  const emails: string[] = [];
+  const phones: string[] = [];
+  const note = (list: string[]) => (found: string) => {
+    const value = found.trim();
+    if (!list.includes(value)) list.push(value);
+    return " ";
+  };
+  replacePhones(
+    text
+      .replace(EMAIL, note(emails))
+      .replace(IBAN, (found) => (isIban(found) ? " " : found))
+      .replace(UID, " "),
+    note(phones)
+  );
+  return { emails, phones };
+}

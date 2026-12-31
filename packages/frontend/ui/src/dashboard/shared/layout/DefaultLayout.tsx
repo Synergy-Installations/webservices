@@ -8,6 +8,7 @@ import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import dynamic from "next/dynamic";
 import { MenuBar, MenuList } from "./MainMenu";
+import { AssistantProvider } from "../../assistant/AssistantProvider";
 import { buttonClasses } from "../page/classes";
 import { NEW_SUBMIT_HREF } from "./menu";
 
@@ -278,7 +279,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
       </aside>
 
       {/* <div className="p-4 sm:pl-[272px] mt-14"> */}
-      {props.children}
+      <AssistantProvider>{props.children}</AssistantProvider>
       {hasFailed && !isFetching && (
         <div
           role="alert"

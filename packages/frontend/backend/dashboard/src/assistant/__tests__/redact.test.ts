@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withoutContactData } from "../redact";
+import { contactDataOf, withoutContactData } from "../redact";
 
 describe("withoutContactData", () => {
   it.each([
@@ -48,5 +48,24 @@ describe("withoutContactData", () => {
     const start = Date.now();
     withoutContactData("0664 1 2 3 4 5 6 7 8 9 0 1 2 x ".repeat(5_000));
     expect(Date.now() - start).toBeLessThan(1_000);
+  });
+});
+
+describe("contactDataOf", () => {
+  it("finds what was taken out, each once", () => {
+    expect(
+      contactDataOf(
+        "Anna Muster, 0664 123 45 67 oder +43 1 2345678, am 03.01.2027. " +
+          "Mail: anna@example.com, noch einmal: anna@example.com, " +
+          "Tel. 664 7654321, UID ATU12345678"
+      )
+    ).toEqual({
+      emails: ["anna@example.com"],
+      phones: ["0664 123 45 67", "+43 1 2345678", "664 7654321"],
+    });
+    expect(contactDataOf("Hauptstraße 12, 8010 Graz")).toEqual({
+      emails: [],
+      phones: [],
+    });
   });
 });

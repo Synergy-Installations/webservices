@@ -5,6 +5,7 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { History } from "lucide-react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import {
+  auditAuthor,
   auditEntryHref,
   AuditEntryView,
   AuditRefs,
@@ -13,7 +14,6 @@ import {
   ENTITY_LABELS,
   FIELD_LABELS,
   formatAuditDate,
-  personName,
 } from "./auditDisplay";
 
 interface AuditPage {
@@ -111,8 +111,7 @@ export const AuditLogList = () => {
     <Page>
       <p className="text-sm text-gray-500">
         Wer hat wann Status, Rechte, Teams und Freigaben geändert – mit Wert
-        vorher und nachher. Einträge können nicht geändert oder gelöscht
-        werden.
+        vorher und nachher. Einträge können nicht geändert oder gelöscht werden.
       </p>
 
       <div className="flex flex-wrap items-end gap-3">
@@ -182,7 +181,10 @@ export const AuditLogList = () => {
                   {href && (
                     <>
                       {" · "}
-                      <Link href={href} className="text-blue-600 hover:underline">
+                      <Link
+                        href={href}
+                        className="text-blue-600 hover:underline"
+                      >
                         Anfrage öffnen
                       </Link>
                     </>
@@ -190,7 +192,7 @@ export const AuditLogList = () => {
                 </p>
                 <p className="text-xs text-gray-500">
                   {formatAuditDate(entry.createdAt)} ·{" "}
-                  {personName(entry.actor?.dbUserId, refs)}
+                  {auditAuthor(entry, refs)}
                 </p>
               </div>
               <table className="mt-2 w-full text-left text-sm">
@@ -205,9 +207,14 @@ export const AuditLogList = () => {
                   {entry.changes.map((change, index) => {
                     const row = describeChange(change, refs, entry.entityType);
                     return (
-                      <tr key={index} className="border-t border-gray-100 align-top">
+                      <tr
+                        key={index}
+                        className="border-t border-gray-100 align-top"
+                      >
                         <td className="py-1 pe-3 text-gray-700">{row.label}</td>
-                        <td className="py-1 pe-3 text-gray-500">{row.before}</td>
+                        <td className="py-1 pe-3 text-gray-500">
+                          {row.before}
+                        </td>
                         <td className="py-1 text-gray-900">{row.after}</td>
                       </tr>
                     );
@@ -235,7 +242,7 @@ export const AuditLogList = () => {
 
 function Page({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto mt-16 flex max-w-5xl flex-col gap-4 p-4">
+    <div className="mx-auto mt-16 flex max-w-5xl flex-col gap-4 p-4 pb-24">
       <div className="flex items-center gap-2">
         <History className="h-6 w-6 text-gray-500" aria-hidden="true" />
         <h1 className="text-2xl font-bold">Änderungsprotokoll</h1>

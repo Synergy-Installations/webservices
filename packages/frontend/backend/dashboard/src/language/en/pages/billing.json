@@ -381,7 +381,7 @@
   "Probezeit {} Tage, danach {}. Was Sie hier wählen, gilt auch für die nächsten Zahlungen. Zuletzt: Zahlungen gelingen.": "Trial {} days, then {}. What you choose here also applies to the next payments. Last: payments succeed.",
   "Probezeit {} Tage, danach {}. Was Sie hier wählen, gilt auch für die nächsten Zahlungen. Zuletzt: Zahlungen schlagen fehl.": "Trial {} days, then {}. What you choose here also applies to the next payments. Last: payments fail.",
   "Prozent": "Per cent",
-  "Prüfung läuft": "check running",
+  "Prüfung läuft": "being checked",
   "Rechnung an": "Invoice to",
   "Rechnungen": "Invoices",
   "Rechnungen bleiben bis {} aufbewahrt.": "Invoices are kept until {}.",

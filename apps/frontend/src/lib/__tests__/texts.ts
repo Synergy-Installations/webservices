@@ -207,12 +207,13 @@ const isForCode = (node: ts.Node): boolean =>
   ts.isTypeNode(node) ||
   (ts.isCaseClause(node.parent) && node.parent.expression === node) ||
   (ts.isPropertyAssignment(node.parent) && node.parent.name === node) ||
-  // `{ a: "Text" }[key]`: only the key is code.
   (ts.isElementAccessExpression(node.parent) &&
     node.parent.argumentExpression === node) ||
   (ts.isBinaryExpression(node.parent) &&
     COMPARING.has(node.parent.operatorToken.kind)) ||
-  (ts.isNewExpression(node) && /Error$/.test(node.expression.getText())) ||
+  // Those with a name of their own are for people: `OfferError`.
+  (ts.isNewExpression(node) &&
+    /^(Range|Type)?Error$/.test(node.expression.getText())) ||
   (ts.isCallExpression(node) && /^console\./.test(node.expression.getText())) ||
   (ts.isJsxAttribute(node) && /class/i.test(node.name.getText()));
 

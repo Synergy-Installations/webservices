@@ -4,7 +4,7 @@
  * (packages/frontend/backend/dashboard/src/language/en). What to do when a
  * test fails here: docs/dashboard-erweitern.md, „Zwei Sprachen“.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   allEntries,
   allTexts,
@@ -22,6 +22,9 @@ import {
 } from "./germanOnly";
 import { APP, codeOf, pathTo, short, sourcesIn, UI } from "./sources";
 import { HOLE } from "./texts";
+
+// Reads every file of the dashboard: slow while other checks run.
+vi.setConfig({ testTimeout: 30_000 });
 
 const found = allTexts();
 const entries = allEntries();
@@ -159,8 +162,7 @@ describe("where the language of the page is known", () => {
       )
       .filter(Boolean);
     expect(ways).toEqual([]);
-    // Follows every import of the dashboard: slow on a busy computer.
-  }, 60_000);
+  });
 
   it("loads the English words only on English pages", () => {
     const isEnglish = (file: string) =>

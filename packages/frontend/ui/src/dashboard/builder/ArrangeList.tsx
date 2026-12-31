@@ -66,7 +66,8 @@ export const ArrangeList = ({
     });
   return (
     <ul aria-label={title} className="flex flex-col gap-2">
-      {sorted.map(({ key, label, description }, index) => {
+      {sorted.map(({ key, label: german, description }, index) => {
+        const label = t(german);
         const isFixed = ALWAYS_THERE[list].includes(key);
         const isShown = isFixed || !setup.hidden.includes(key);
         const error = errors[`${list}.${key}`];

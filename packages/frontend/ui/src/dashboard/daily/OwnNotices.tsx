@@ -91,13 +91,13 @@ export const OwnNotices = () => {
             <div className="grid gap-3 sm:grid-cols-2">
               <SelectField
                 label={t("Von")}
-                options={HOURS}
+                options={t.all(HOURS)}
                 value={String(quiet.from)}
                 onChange={(from) => setQuiet({ from: Number(from) })}
               />
               <SelectField
                 label={t("Bis")}
-                options={HOURS}
+                options={t.all(HOURS)}
                 value={String(quiet.to)}
                 onChange={(to) => setQuiet({ to: Number(to) })}
               />

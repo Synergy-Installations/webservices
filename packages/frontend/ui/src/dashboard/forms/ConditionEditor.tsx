@@ -40,7 +40,7 @@ export const TestValue = ({
   onChange: (value: PlainValue) => void;
 }) => {
   const t = useT();
-  const label = t(`Antwort auf „${questionName(question)}“`);
+  const label = t(`Antwort auf „${questionName(question, t)}“`);
   if (question.kind === "yesNo") {
     return (
       <Pick
@@ -108,7 +108,7 @@ export const TestFields = ({
         empty={t(chosen ? "Gibt es hier nicht" : "Frage wählen")}
         options={questions
           .filter(({ kind }) => canBeAsked(kind))
-          .map((entry) => [entry.key, questionName(entry)] as const)}
+          .map((entry) => [entry.key, questionName(entry, t)] as const)}
         onChange={(key) => {
           const next = questions.find((entry) => entry.key === key);
           if (next) onChange(next, firstTest(next));
@@ -118,7 +118,7 @@ export const TestFields = ({
         <Pick
           label={t("Vergleich")}
           value={test.op}
-          options={testsFor(question)}
+          options={t.all(testsFor(question))}
           onChange={(op) =>
             onChange(question, {
               op,

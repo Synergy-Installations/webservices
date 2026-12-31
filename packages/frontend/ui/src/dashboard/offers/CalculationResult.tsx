@@ -77,7 +77,9 @@ export const PriceCheckText = ({ result }: { result: PriceCheckResult }) => {
         <span className="font-semibold text-gray-900">
           {t("Reicht der Preis?")}
         </span>{" "}
-        {t(`Dafür fehlt noch: ${result.missing.join(", ")}.`)}
+        {t(
+          `Dafür fehlt noch: ${result.missing.map((words) => t(words)).join(", ")}.`
+        )}
       </p>
     );
   }
@@ -147,7 +149,7 @@ export const MissingList = ({
       </ul>
       {missing.some(({ where }) => where !== "input") && (
         <p className="mt-2">
-          {t("Preise und Aufschläge stehen unter ")}
+          {t("Preise und Aufschläge stehen unter")}{" "}
           <Link
             href="/dashboard/partner"
             target="_blank"

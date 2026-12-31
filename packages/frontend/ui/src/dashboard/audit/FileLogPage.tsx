@@ -15,6 +15,7 @@ import { Card } from "../shared/page/Card";
 import { linkClasses } from "../shared/page/classes";
 import { PageShell } from "../shared/page/PageShell";
 import { formatAuditDate } from "./auditDisplay";
+import { inParts } from "../shared/language/inParts";
 import { useT } from "../shared/language/useT";
 
 /** What the list is narrowed down to; the names are for the page. */
@@ -35,24 +36,34 @@ const Row = ({
     <li className="py-3 text-sm">
       <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
         <p className="min-w-0 break-words text-gray-900">
-          <button
-            type="button"
-            onClick={() =>
-              onChoose({ person: { id: row.personId, name: row.person } })
-            }
-            title={t(`Nur ${row.person} zeigen`)}
-            className={linkClasses}
-          >
-            {row.person}
-          </button>{" "}
-          {t("hat")} <strong className="font-medium">{row.fileName}</strong>{" "}
-          {t(row.action === "download" ? "heruntergeladen" : "angesehen")}
+          {inParts(
+            t(
+              row.action === "download"
+                ? `<1>${row.person}</1> hat <2>${row.fileName}</2> heruntergeladen`
+                : `<1>${row.person}</1> hat <2>${row.fileName}</2> angesehen`
+            ),
+            (person) => (
+              <button
+                type="button"
+                onClick={() =>
+                  onChoose({ person: { id: row.personId, name: row.person } })
+                }
+                title={t(`Nur ${row.person} zeigen`)}
+                className={linkClasses}
+              >
+                {person}
+              </button>
+            ),
+            (file) => (
+              <strong className="font-medium">{file}</strong>
+            )
+          )}
           {row.count > 1 && t(` (${row.count}-mal an diesem Tag)`)}
         </p>
         <p className="shrink-0 text-gray-600">{formatAuditDate(row.lastAt)}</p>
       </div>
       <p className="break-words text-gray-600">
-        {row.place}
+        {t(row.place)}
         {row.submitId && row.project && (
           <>
             {" · "}

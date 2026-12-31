@@ -94,7 +94,7 @@ const LegalNotice = () => {
       role="status"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-cyan-200 bg-cyan-50 p-3 text-center text-sm text-cyan-900"
     >
-      {t("Es gibt eine neue Fassung der Bedingungen. ")}
+      {t("Es gibt eine neue Fassung der Bedingungen.")}{" "}
       <Link
         href="/dashboard/einstellungen/rechtliches"
         className="font-semibold underline"
@@ -114,8 +114,8 @@ const ClosingNotice = ({ deleteFrom }: { deleteFrom: string }) => {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900"
     >
       {t(
-        `Ihre Firma wird geschlossen. Ab ${dayText(deleteFrom)} werden die Daten gelöscht. `
-      )}
+        `Ihre Firma wird geschlossen. Ab ${dayText(deleteFrom)} werden die Daten gelöscht.`
+      )}{" "}
       <Link
         href="/dashboard/einstellungen/daten"
         className="font-semibold underline"

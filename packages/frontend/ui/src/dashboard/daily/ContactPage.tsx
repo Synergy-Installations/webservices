@@ -219,7 +219,7 @@ const OwnContactFields = ({ data }: { data: ContactPageData }) => {
   }
   return (
     <>
-      {groupedFields(shown).map(({ title, fields: group }, index) => (
+      {groupedFields(shown, t).map(({ title, fields: group }, index) => (
         <Card
           key={title}
           title={title}
@@ -243,7 +243,7 @@ const OwnContactFields = ({ data }: { data: ContactPageData }) => {
         >
           <DetailList
             rows={group.map((field) => {
-              const text = valueText(field, values[field.id]);
+              const text = valueText(field, values[field.id], t);
               return {
                 key: field.id,
                 label: field.label,
@@ -377,7 +377,7 @@ const Privacy = ({
         {t(
           report.counts.length
             ? `Gespeichert sind neben dem Kontakt: ${report.counts
-                .map(({ label, count }) => `${count} × ${label}`)
+                .map(({ label, count }) => `${count} × ${t(label)}`)
                 .join(", ")}.`
             : "Außer dem Kontakt selbst ist nichts gespeichert."
         )}

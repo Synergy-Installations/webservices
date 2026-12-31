@@ -76,7 +76,7 @@ export const HelpTopicPage = ({ topicKey }: { topicKey: string }) => {
         ))}
         {canAsk && (
           <p className="text-sm text-gray-600">
-            {t("Nicht gefunden, was Sie brauchen? ")}
+            {t("Nicht gefunden, was Sie brauchen?")}{" "}
             <Link href={`${HELP}/frage`} className={linkClasses}>
               {t("SYNERGIE fragen")}
             </Link>

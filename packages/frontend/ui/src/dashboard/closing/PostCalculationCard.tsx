@@ -6,15 +6,17 @@ import { formatCents } from "@com.synergy/frontend-backend-dashboard/platform/mo
 import { Hint } from "../offers/fields";
 import { Card } from "../shared/page/Card";
 import { useT } from "../shared/language/useT";
+import type { Translate } from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 const cell = (
   row: CostRow,
   quantity: number | null,
-  cents: number | null
+  cents: number | null,
+  t: Translate
 ): string =>
   [
     quantity !== null && row.key !== "material"
-      ? `${formatQuantity(quantity)} ${row.unit}`
+      ? `${formatQuantity(quantity)} ${t(row.unit)}`
       : "",
     cents !== null ? formatCents(cents) : "",
   ]
@@ -48,11 +50,11 @@ export const PostCalculationCard = ({
             <dl className="mt-0.5 grid grid-cols-2 gap-x-4 text-gray-900">
               <div>
                 <dt className="text-gray-600">{t("Geplant")}</dt>
-                <dd>{cell(row, row.planned, row.plannedCents)}</dd>
+                <dd>{cell(row, row.planned, row.plannedCents, t)}</dd>
               </div>
               <div>
                 <dt className="text-gray-600">{t("Tatsächlich")}</dt>
-                <dd>{cell(row, row.actual, row.actualCents)}</dd>
+                <dd>{cell(row, row.actual, row.actualCents, t)}</dd>
               </div>
             </dl>
           </li>
@@ -83,7 +85,9 @@ export const PostCalculationCard = ({
       {calculation.missing.length > 0 && (
         <div className="mt-3">
           <Hint title={t("Noch nicht vollständig")}>
-            {t(`Es fehlt: ${calculation.missing.join(", ")}.`)}
+            {t(
+              `Es fehlt: ${calculation.missing.map((words) => t(words)).join(", ")}.`
+            )}
           </Hint>
         </div>
       )}

@@ -73,7 +73,7 @@ export const ManualSubmitFields = ({
         {showsTitle && (
           <label className="flex flex-col gap-1 text-sm sm:col-span-2">
             <span className="font-medium text-gray-700">
-              {t("Projektname ")}
+              {t("Projektname")}{" "}
               <span className="font-normal text-gray-500">
                 {t("(optional)")}
               </span>
@@ -98,7 +98,7 @@ export const ManualSubmitFields = ({
         {showsEmail && (
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-medium text-gray-700">
-              {t("E-Mail ")}
+              {t("E-Mail")}{" "}
               <span className="font-normal text-gray-500">
                 {t("(optional)")}
               </span>

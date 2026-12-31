@@ -7,6 +7,7 @@ import {
   EventProps,
   Views,
   View,
+  type Formats,
 } from "react-big-calendar";
 import {
   format,
@@ -55,7 +56,7 @@ import {
 import { formatDateKey } from "../../shared/montage/MontageSlotCalendar";
 
 import "react-big-calendar/lib/css/react-big-calendar.css";
-import { useT } from "../shared/language/useT";
+import { useLanguage, useT } from "../shared/language/useT";
 
 const localizer = dateFnsLocalizer({
   format,
@@ -64,6 +65,13 @@ const localizer = dateFnsLocalizer({
   getDay,
   locales: { de },
 });
+
+/** The hours look the same in both languages. */
+const CLOCK: Formats = {
+  timeGutterFormat: "HH:mm",
+  eventTimeRangeFormat: ({ start, end }, culture, local) =>
+    `${local!.format(start, "HH:mm", culture)} – ${local!.format(end, "HH:mm", culture)}`,
+};
 
 const toKey = (d: Date) => format(d, "yyyy-MM-dd");
 /** "YYYY-MM-DD" + hour → local Date (installs are shown as an 08–16 block). */
@@ -110,8 +118,8 @@ export const Montagekalender = (props: MontagekalenderProps) => {
           {t("Montagekalender")}
         </h1>
         {t(
-          "Der Montagekalender ist nur für Administratoren und freigegebene Montageteams sichtbar. "
-        )}
+          "Der Montagekalender ist nur für Administratoren und freigegebene Montageteams sichtbar."
+        )}{" "}
         <Link
           href="/dashboard/montageteam"
           className="text-cyan-700 hover:underline"
@@ -145,6 +153,7 @@ function MontagekalenderView({
   ownTeamInactive?: boolean;
 }) {
   const t = useT();
+  const language = useLanguage();
   const [view, setView] = useState<View>(Views.MONTH);
   const [date, setDate] = useState<Date>(new Date());
   const [teamFilter, setTeamFilter] = useState<string>("all");
@@ -213,7 +222,7 @@ function MontagekalenderView({
         for (const day of b.workingDays ?? []) {
           out.push({
             id: `${b._id}-${teamId}-${day}`,
-            title: `${eventPrefix(b, String(teamId), { isOffice: isAdmin })}${b.customerName || t("Kunde")} · ${powerLabel(b.kWp)}`,
+            title: `${eventPrefix(b, String(teamId), { isOffice: isAdmin }, t)}${b.customerName || t("Kunde")} · ${t(powerLabel(b.kWp))}`,
             start: keyToDate(day, 8),
             end: keyToDate(day, 16),
             resourceId: String(teamId),
@@ -365,7 +374,7 @@ function MontagekalenderView({
 
       {calendar.isError && (
         <p role="alert" className="text-sm text-red-700">
-          {t("Die Termine konnten nicht geladen werden. ")}
+          {t("Die Termine konnten nicht geladen werden.")}{" "}
           <button
             type="button"
             onClick={() => calendar.refetch()}
@@ -409,7 +418,9 @@ function MontagekalenderView({
         >
           <Calendar<CalEvent, { resourceId: string; resourceTitle: string }>
             localizer={localizer}
-            culture="de"
+            // Without words of its own for "en" date-fns writes English.
+            culture={language}
+            formats={CLOCK}
             events={events}
             view={view}
             onView={setView}

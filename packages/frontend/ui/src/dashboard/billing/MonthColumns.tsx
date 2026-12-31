@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { MonthRevenue } from "@com.synergy/frontend-backend-dashboard/billing/revenue";
 import { formatCents } from "@com.synergy/frontend-backend-dashboard/platform/money";
 import { useT } from "../shared/language/useT";
+import type { Translate } from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 /** "2026-12" → „Dez.“, with the year „Dezember 2026“. */
 const monthName = (month: string, isLong = false): string =>
@@ -12,11 +13,14 @@ const monthName = (month: string, isLong = false): string =>
     isLong ? { month: "long", year: "numeric" } : { month: "short" }
   );
 
-const detailOf = ({ companies, started, ended }: MonthRevenue): string =>
+const detailOf = (
+  { companies, started, ended }: MonthRevenue,
+  t: Translate
+): string =>
   [
-    companies === 1 ? "von 1 Firma" : `von ${companies} Firmen`,
-    started ? `${started} neu` : "",
-    ended ? `${ended} beendet` : "",
+    t(companies === 1 ? "von 1 Firma" : `von ${companies} Firmen`),
+    started ? t(`${started} neu`) : "",
+    ended ? t(`${ended} beendet`) : "",
   ]
     .filter(Boolean)
     .join(", ");
@@ -42,7 +46,7 @@ export const MonthColumns = ({
         <strong className="block text-xl font-semibold text-gray-900">
           {formatCents(shown.netCents)}
         </strong>
-        {t(detailOf(shown))}
+        {detailOf(shown, t)}
       </p>
       {/* The table below says the same. */}
       <div

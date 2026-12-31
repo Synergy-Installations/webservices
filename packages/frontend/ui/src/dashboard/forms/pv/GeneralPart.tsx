@@ -39,7 +39,7 @@ export const GeneralPart = ({
         <SelectField
           className="max-w-xs"
           label={t("Land")}
-          options={NAMES}
+          options={t.all(NAMES)}
           value={home}
           error={t(errors.countries)}
           onChange={(country) =>

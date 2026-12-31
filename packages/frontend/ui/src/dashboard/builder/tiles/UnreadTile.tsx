@@ -40,7 +40,7 @@ export const UnreadTile = ({ className = "" }: { className?: string }) => {
               className={`flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-gray-50 ${focusRing}`}
             >
               <span className="min-w-0 break-words font-medium text-gray-900">
-                {getSubmitTitle(submit).title}
+                {getSubmitTitle(submit, t).title}
               </span>
               <UnreadBadge count={count} />
             </Link>

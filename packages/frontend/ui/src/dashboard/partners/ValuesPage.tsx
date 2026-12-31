@@ -105,15 +105,15 @@ export const ValuesPage = () => {
       turn: (before?.turn ?? 0) + 1,
     }));
     setMessage(
-      `Eingetragen, aber noch nicht gespeichert: ${VALUE_SECTION_KEYS.filter(
-        (key) => sections[key]
+      t(
+        `Eingetragen, aber noch nicht gespeichert: ${VALUE_SECTION_KEYS.filter(
+          (key) => sections[key]
+        )
+          .map((key) => t(VALUE_SECTIONS[key].name))
+          .join(
+            ", "
+          )}.${unknown.length ? ` Nicht bekannt: ${unknown.slice(0, 5).join(", ")}.` : ""}`
       )
-        .map((key) => VALUE_SECTIONS[key].name)
-        .join(", ")}.${t(
-        unknown.length
-          ? ` Nicht bekannt: ${unknown.slice(0, 5).join(", ")}.`
-          : ""
-      )}`
     );
   };
 
@@ -397,7 +397,8 @@ const SectionFields = ({
               {(key === "tiers" || key === "roofs") &&
                 (typed.basis === "roof") !== (key === "roofs") && (
                   <span className="font-normal text-gray-600">
-                    {t(" (zählt gerade nicht)")}
+                    {" "}
+                    {t("(zählt gerade nicht)")}
                   </span>
                 )}
             </h3>

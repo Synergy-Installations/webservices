@@ -147,7 +147,7 @@ const OffersList = () => {
                   {offer.attention.length > 0 && (
                     <span className="text-amber-900">
                       {offer.attention
-                        .map((entry) => ATTENTION[entry])
+                        .map((entry) => t(ATTENTION[entry]))
                         .join(" · ")}
                     </span>
                   )}

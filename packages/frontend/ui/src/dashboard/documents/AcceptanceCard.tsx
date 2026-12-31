@@ -31,16 +31,13 @@ type Mode =
 
 /** „Unterschrieben. 2 Mängel stehen jetzt bei den Aufgaben.“ */
 export const signedText = ({ tasks = 0 }: SignaturesView): string =>
-  [
-    "Unterschrieben. Das PDF geht an beide.",
+  `Unterschrieben. Das PDF geht an beide.${
     tasks === 1
-      ? "1 Mangel steht jetzt bei den Aufgaben."
+      ? " 1 Mangel steht jetzt bei den Aufgaben."
       : tasks > 1
-        ? `${tasks} Mängel stehen jetzt bei den Aufgaben.`
-        : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+        ? ` ${tasks} Mängel stehen jetzt bei den Aufgaben.`
+        : ""
+  }`;
 
 /**
  * Tab „Unterlagen“ for the office and the Monteure: write the
@@ -155,7 +152,7 @@ export const AcceptanceCard = ({
                         {t("Weiter")}
                       </ActionButton>
                       <MoreMenu
-                        about="diesem Entwurf"
+                        about={t("diesem Entwurf")}
                         actions={[
                           draft.mayDelete && {
                             label: t("Entwurf löschen"),

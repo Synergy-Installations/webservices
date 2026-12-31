@@ -193,7 +193,7 @@ const PaymentsCard = ({
           <PaymentBadge state={balance.state} />
           {mayRemind && !next.isDue && (
             <MoreMenu
-              about="dieser Rechnung"
+              about={t("dieser Rechnung")}
               actions={[
                 {
                   label: t(`${LETTERS[next.kind]} schon jetzt`),

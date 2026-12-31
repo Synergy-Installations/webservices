@@ -31,6 +31,7 @@ import { Card } from "../shared/page/Card";
 import { inputClasses, linkClasses } from "../shared/page/classes";
 import { FORM_SETTINGS_HREF } from "./addresses";
 import type { FormDetailsPatch } from "./useFormDraft";
+import { inParts } from "../shared/language/inParts";
 import { useT } from "../shared/language/useT";
 
 /** What still has to be put right, each with the way to it. */
@@ -253,11 +254,16 @@ const EmbedCard = ({
         </fieldset>
       ) : (
         <Hint>
-          {t("Tragen Sie zuerst Ihre Website bei den ")}
-          <Link href={FORM_SETTINGS_HREF} className={linkClasses}>
-            {t("Einstellungen unter „Fragebögen“")}
-          </Link>{" "}
-          {t("ein.")}
+          {inParts(
+            t(
+              "Tragen Sie zuerst Ihre Website bei den <1>Einstellungen unter „Fragebögen“</1> ein."
+            ),
+            (words) => (
+              <Link href={FORM_SETTINGS_HREF} className={linkClasses}>
+                {words}
+              </Link>
+            )
+          )}
         </Hint>
       )}
       <ProblemText className="mt-2">{t(problem)}</ProblemText>

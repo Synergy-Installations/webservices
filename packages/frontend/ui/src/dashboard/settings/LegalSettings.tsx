@@ -17,6 +17,7 @@ import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { SettingsLoading } from "./SettingsLoading";
 import { settingsProblem } from "./settingsProblem";
+import { inParts } from "../shared/language/inParts";
 import { useT } from "../shared/language/useT";
 
 /** „Rechtliches“: what counts between the company and the operator. */
@@ -149,14 +150,17 @@ const Accept = ({ texts }: { texts: LegalPage["texts"] }) => {
         onChange={setIsRead}
         label={
           <>
-            {t("Ich habe ")}
-            <LegalLinks
-              links={texts.map((text) => ({
-                ...text,
-                name: LEGAL_KINDS[text.kind].name,
-              }))}
-            />{" "}
-            {t("gelesen und stimme für meine Firma zu.")}
+            {inParts(
+              t("Ich habe <1></1> gelesen und stimme für meine Firma zu."),
+              () => (
+                <LegalLinks
+                  links={texts.map((text) => ({
+                    ...text,
+                    name: LEGAL_KINDS[text.kind].name,
+                  }))}
+                />
+              )
+            )}
           </>
         }
       />

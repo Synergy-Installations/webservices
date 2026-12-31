@@ -86,7 +86,7 @@ export const StandardsEditor = () => {
     <>
       <ChoiceBar
         label={t("Art der Firma")}
-        choices={KINDS}
+        choices={KINDS.map((entry) => ({ ...entry, name: t(entry.name) }))}
         value={kind}
         onChange={setKind}
       />

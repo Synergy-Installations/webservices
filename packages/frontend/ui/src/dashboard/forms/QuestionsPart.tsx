@@ -44,6 +44,10 @@ import { AddQuestion, KIND_ICONS } from "./AddQuestion";
 import { PageSettings } from "./PageSettings";
 import { QuestionSettings } from "./QuestionSettings";
 import { useT } from "../shared/language/useT";
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 /** Where somebody is: the preview shows this page and marks the question. */
 export interface Place {
@@ -57,16 +61,21 @@ export interface Place {
 /** „„Dach“ ist Flachdach“ with the words of the questionnaire. */
 export const wordsIn = (
   definition: QuestionnaireDefinition,
-  condition: FormCondition
+  condition: FormCondition,
+  t: Translate = asWritten
 ): string => {
   const find = (key: string) => findQuestion(definition, key)?.question;
-  return conditionWords(condition, {
-    question: (key) => {
-      const question = find(key);
-      return question ? questionName(question) : "gelöschte Frage";
+  return conditionWords(
+    condition,
+    {
+      question: (key) => {
+        const question = find(key);
+        return question ? questionName(question, t) : t("gelöschte Frage");
+      },
+      value: (key, value) => valueName(find(key), value, t),
     },
-    value: (key, value) => valueName(find(key), value),
-  });
+    t
+  );
 };
 
 const Arrow = ({
@@ -139,7 +148,7 @@ const QuestionRow = ({
 } & RowActions) => {
   const t = useT();
   const Icon = KIND_ICONS[question.kind];
-  const name = questionName(question);
+  const name = questionName(question, t);
   return (
     <li
       className={`rounded-lg border bg-white ${
@@ -167,7 +176,7 @@ const QuestionRow = ({
             </span>
             {question.showIf && (
               <span className="line-clamp-2 break-words text-gray-600">
-                {t(`nur, wenn ${wordsIn(definition, question.showIf)}`)}
+                {t(`nur, wenn ${wordsIn(definition, question.showIf, t)}`)}
               </span>
             )}
             {hasProblem && <Warning />}
@@ -212,19 +221,23 @@ const QuestionRow = ({
 
 const jumpWords = (
   definition: QuestionnaireDefinition,
-  page: FormPage
+  page: FormPage,
+  t: Translate
 ): string[] =>
   page.jumps.map(({ if: condition, to }) => {
     const index = definition.pages.findIndex(({ key }) => key === to);
-    const target =
+    const target = t(
       to === PAGE_END
         ? "zum Ende"
         : index === -1
           ? "zu einer gelöschten Seite"
-          : `zu ${pageName(definition.pages[index], index)}`;
-    return condition
-      ? `${target}, wenn ${wordsIn(definition, condition)}`
-      : `immer ${target}`;
+          : `zu ${t(pageName(definition.pages[index], index))}`
+    );
+    return t(
+      condition
+        ? `weiter ${target}, wenn ${wordsIn(definition, condition, t)}`
+        : `weiter immer ${target}`
+    );
   });
 
 /** Pages and questions in their order, each with its settings below it. */
@@ -285,7 +298,7 @@ export const QuestionsPart = ({
     <div>
       <ol aria-label={t("Seiten")} className="flex flex-col gap-4">
         {pages.map((page, index) => {
-          const name = pageName(page, index);
+          const name = t(pageName(page, index));
           const isOpen = isAt(page.key, null) && place.isOpen;
           const copy = () => {
             const made = copyPage(definition, page.key);
@@ -315,9 +328,9 @@ export const QuestionsPart = ({
                           ? `${index + 1}. ${page.title}`
                           : t(`Seite ${index + 1}`)}
                       </span>
-                      {jumpWords(definition, page).map((words, at) => (
+                      {jumpWords(definition, page, t).map((words, at) => (
                         <span key={at} className="block text-sm text-gray-600">
-                          {t(`weiter ${words}`)}
+                          {words}
                         </span>
                       ))}
                       {problems.some(
@@ -426,7 +439,7 @@ export const QuestionsPart = ({
                     onDelete={() => {
                       onDelete(
                         removeQuestion(definition, question.key),
-                        `„${questionName(question)}“`
+                        `„${questionName(question, t)}“`
                       );
                       onPlace({
                         page: page.key,

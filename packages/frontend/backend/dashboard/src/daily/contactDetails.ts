@@ -19,6 +19,7 @@ import { newestVersions } from "../offers/offerSummary";
 import { toOffer } from "../offers/offerStore";
 import { isFeatureOn } from "../platform/featureStore";
 import type { ReleaseState } from "../platform/release";
+import { say } from "../language/serverLanguage";
 
 export interface ContactProject {
   _id: string;
@@ -174,7 +175,7 @@ export async function loadContactDetails(
       submitId: String(message.submitId),
       stepId: message.stepId ? String(message.stepId) : null,
       chatId: message.stepId ? null : String(message.chatId ?? "") || null,
-      from: names.get(String(message.sentByUserId)) ?? DELETED_ACCOUNT,
+      from: names.get(String(message.sentByUserId)) ?? say(DELETED_ACCOUNT),
       text: messageText(message),
       at: message.createdAt,
     })),

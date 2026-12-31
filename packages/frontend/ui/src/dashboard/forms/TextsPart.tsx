@@ -46,7 +46,7 @@ export const TextsPart = ({
               "Für Knöpfe, Hinweise und die E-Mail. Ihre eigenen Texte bleiben, wie Sie sie schreiben. Für zwei Sprachen machen Sie eine Kopie."
             )}
             value={definition.language}
-            options={FORM_LANGUAGES}
+            options={t.all(FORM_LANGUAGES)}
             onChange={(language) =>
               onChange({ language: language as FormLanguage })
             }

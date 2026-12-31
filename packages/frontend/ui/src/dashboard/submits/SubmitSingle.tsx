@@ -57,7 +57,7 @@ export const SubmitSingle = ({
   // On a phone the content needs the room: only the overview shows it all.
   const isOverview = activeSubmitTab(usePathname()).tab === "overview";
 
-  const { title, customer } = getSubmitTitle(submit);
+  const { title, customer } = getSubmitTitle(submit, t);
   usePageTitle(submit ? title : "");
   const address = addressLine(
     getSubmitFormInputValueByUid(submit, "submit-form-textarea-address")

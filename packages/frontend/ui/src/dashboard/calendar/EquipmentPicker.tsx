@@ -84,8 +84,9 @@ export const EquipmentPicker = ({
               {entry.name}
               {isTaken && (
                 <span className={isChosen ? "text-red-700" : ""}>
+                  {" "}
                   {t(
-                    ` – vergeben am ${entry.takenOn.map(formatDay).join(", ")}`
+                    `– vergeben am ${entry.takenOn.map(formatDay).join(", ")}`
                   )}
                 </span>
               )}

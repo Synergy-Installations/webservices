@@ -203,12 +203,20 @@ export const UserRights = ({
         <div role="status" className="mt-2 rounded-lg bg-gray-50 p-3">
           {changesNothing && <p>{t("Diese Haken sind schon so gesetzt.")}</p>}
           {preview.added.length > 0 && (
-            <p>{t(`Kommt dazu: ${preview.added.join(", ")}`)}</p>
+            <p>
+              {t(
+                `Kommt dazu: ${preview.added.map((right) => t(right)).join(", ")}`
+              )}
+            </p>
           )}
           {preview.removed.length > 0 && (
-            <p>{t(`Fällt weg: ${preview.removed.join(", ")}`)}</p>
+            <p>
+              {t(
+                `Fällt weg: ${preview.removed.map((right) => t(right)).join(", ")}`
+              )}
+            </p>
           )}
-          {hint && <p className="mt-1 text-gray-600">{hint}</p>}
+          {hint && <p className="mt-1 text-gray-600">{t(hint)}</p>}
           <div className="mt-2 flex flex-wrap gap-2">
             {!changesNothing && (
               <button

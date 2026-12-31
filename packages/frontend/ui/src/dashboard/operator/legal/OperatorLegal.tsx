@@ -172,7 +172,7 @@ const Shown = ({ version }: { version: Version }) => {
           )}
           {missing.length > 0 && (
             <p className="py-1 text-gray-600">
-              {t(`Noch offen: ${missing.join(", ")}`)}
+              {t(`Noch offen: ${missing.map((words) => t(words)).join(", ")}`)}
             </p>
           )}
         </div>

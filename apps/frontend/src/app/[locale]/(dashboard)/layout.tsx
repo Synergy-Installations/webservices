@@ -6,6 +6,7 @@ import { getMessages } from "next-intl/server";
 import { Provider } from "react-redux";
 import { store } from "@com.synergy/frontend-backend-dashboard/store";
 import { StoreProvider } from "@com.synergy/frontend-backend-dashboard/StoreProvider";
+import { LanguageProvider } from "@com.synergy/frontend-ui/language/LanguageProvider";
 import { DefaultLayout } from "@com.synergy/frontend-ui/DashboardDefaultLayout";
 import { companyOfPage } from "../../../lib/address/page";
 import { createTheme, Flowbite } from "flowbite-react";
@@ -60,17 +61,19 @@ export default async function RootLayout({
     <NextIntlClientProvider messages={messages}>
       <StoreProvider>
         <Flowbite theme={customTheme}>
-          <DefaultLayout
-            company={
-              company && {
-                id: company.id,
-                name: company.name,
-                logo: company.look.logo,
+          <LanguageProvider locale={locale}>
+            <DefaultLayout
+              company={
+                company && {
+                  id: company.id,
+                  name: company.name,
+                  logo: company.look.logo,
+                }
               }
-            }
-          >
-            {children}
-          </DefaultLayout>
+            >
+              {children}
+            </DefaultLayout>
+          </LanguageProvider>
         </Flowbite>
       </StoreProvider>
     </NextIntlClientProvider>

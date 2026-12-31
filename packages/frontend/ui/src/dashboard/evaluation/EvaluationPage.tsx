@@ -51,16 +51,35 @@ const EMPTY: Record<EvaluationSection["key"], string> = {
   sources: "In diesem Zeitraum kam keine Anfrage.",
 };
 
-const Row = ({ row }: { row: EvaluationRow }) => {
+/** Their rows are named after steps and teams, all others by us. */
+const NAMED_BY_OTHERS: EvaluationSection["key"][] = [
+  "stepDays",
+  "teams",
+  "hours",
+];
+
+const Row = ({
+  row,
+  section,
+}: {
+  row: EvaluationRow;
+  section: EvaluationSection["key"];
+}) => {
   const t = useT();
+  const label =
+    NAMED_BY_OTHERS.includes(section) && row.key !== "none"
+      ? row.label
+      : t(row.label);
   const [isOpen, setIsOpen] = useState(false);
   return (
     <li className="py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <span className="min-w-0 break-words font-medium text-gray-900">
-          {row.label}
+          {label}
         </span>
-        <span className="text-lg font-semibold text-gray-900">{row.value}</span>
+        <span className="text-lg font-semibold text-gray-900">
+          {t(row.value)}
+        </span>
       </div>
       {/* Says nothing the number does not say. */}
       <div aria-hidden="true" className="mt-1 h-2 rounded-full bg-gray-100">
@@ -71,7 +90,7 @@ const Row = ({ row }: { row: EvaluationRow }) => {
       </div>
       <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 text-sm text-gray-600">
         <span>
-          {row.detail}
+          {t(row.detail)}
           {row.before && (
             <span className="block">
               {t(
@@ -94,7 +113,7 @@ const Row = ({ row }: { row: EvaluationRow }) => {
                   ? "Aufträge zeigen"
                   : "Anfragen zeigen"
             )}
-            <span className="sr-only">: {row.label}</span>
+            <span className="sr-only">: {label}</span>
           </ActionButton>
         )}
       </div>
@@ -111,7 +130,7 @@ const Row = ({ row }: { row: EvaluationRow }) => {
               >
                 {entry.title}
               </Link>
-              <span className="text-gray-600">{entry.detail}</span>
+              <span className="text-gray-600">{t(entry.detail)}</span>
             </li>
           ))}
         </ul>
@@ -127,7 +146,7 @@ const Section = ({ section }: { section: EvaluationSection }) => {
       {section.rows.length ? (
         <ul className="divide-y divide-gray-100">
           {section.rows.map((row) => (
-            <Row key={row.key} row={row} />
+            <Row key={row.key} row={row} section={section.key} />
           ))}
         </ul>
       ) : (

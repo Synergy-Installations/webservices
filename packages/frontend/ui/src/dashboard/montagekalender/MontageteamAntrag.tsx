@@ -62,9 +62,10 @@ export const MontageteamAntrag = () => {
   const capabilityQuestions = useMemo(
     () =>
       buildCapabilityFunnel(
-        messages?.LandingPage?.ContactUs?.Funnel?.questions
+        messages?.LandingPage?.ContactUs?.Funnel?.questions,
+        t
       ),
-    [messages]
+    [messages, t]
   );
 
   // DefaultFunnel reports its state on every change; keep only the selection.
@@ -164,7 +165,7 @@ export const MontageteamAntrag = () => {
           icon={<CheckCircle2 className="h-5 w-5 text-green-600" />}
           title={t("Sie sind Administrator")}
         >
-          {t("Anträge von Montageteams prüfen Sie unter ")}
+          {t("Anträge von Montageteams prüfen Sie unter")}{" "}
           <Link
             href="/dashboard/montagekalender/verwaltung"
             className="text-cyan-700 hover:underline"

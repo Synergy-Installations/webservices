@@ -29,7 +29,7 @@ const Runs = ({ ruleId }: { ruleId: string }) => {
   if (isError) {
     return (
       <p role="alert" className="text-sm text-gray-700">
-        {t("Nicht geladen. ")}
+        {t("Nicht geladen.")}{" "}
         <button
           type="button"
           onClick={() => void refetch()}
@@ -63,8 +63,8 @@ const Runs = ({ ruleId }: { ruleId: string }) => {
                 : "text-red-700"
             }
           >
-            {run.note ||
-              run.results.map(({ text }) => text).join(" ") ||
+            {t(run.note) ||
+              run.results.map(({ text }) => t(text)).join(" ") ||
               t(STATES[run.state])}
           </p>
         </li>
@@ -90,7 +90,7 @@ export const RuleSide = ({
   return (
     <div className="space-y-5">
       <p className="text-base text-gray-900">
-        {t(ruleWords(rule, choices.names))}
+        {ruleWords(rule, choices.names, t)}
       </p>
       <div>
         <button

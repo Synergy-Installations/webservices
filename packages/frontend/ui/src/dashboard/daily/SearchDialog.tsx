@@ -215,7 +215,8 @@ export const SearchDialog = ({ onClose }: { onClose: () => void }) => {
                     >
                       {t("Mehr")}
                       <span className="sr-only">
-                        {t(` aus ${SEARCH_KINDS[group.key]}`)}
+                        {" "}
+                        {t(`aus ${SEARCH_KINDS[group.key]}`)}
                       </span>
                     </button>
                   )}

@@ -113,7 +113,7 @@ export const NextStepCard = ({
       />
       {progress.next && (
         <p className="mt-2 text-sm text-gray-600">
-          {t("Danach: ")}
+          {t("Danach:")}{" "}
           <span className="font-medium text-gray-900">{progress.next}</span>
         </p>
       )}

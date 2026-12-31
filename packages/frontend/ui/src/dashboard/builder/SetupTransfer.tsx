@@ -83,7 +83,9 @@ export const SetupTransfer = () => {
     setSetup(null);
     setMessage(
       wrong.length
-        ? `Übernommen, außer: ${wrong.map(({ name, problem: why }) => `${name} (${why})`).join(" ")}`
+        ? t(
+            `Übernommen, außer: ${wrong.map(({ name, problem: why }) => `${t(name)} (${t(why)})`).join(" ")}`
+          )
         : "Übernommen. Jede Änderung steht im Verlauf und lässt sich zurückholen."
     );
   };

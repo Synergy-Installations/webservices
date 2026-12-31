@@ -68,7 +68,7 @@ export const SlugCard = ({ slug }: { slug: string | null }) => {
       {draft === null ? (
         <div className="mt-4 flex flex-wrap gap-2">
           {host && (
-            <CopyButton text={t(`https://${host}`)}>
+            <CopyButton text={`https://${host}`}>
               {t("Adresse kopieren")}
             </CopyButton>
           )}

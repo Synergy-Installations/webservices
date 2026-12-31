@@ -45,7 +45,7 @@ export const SignInRules = ({ view }: { view: SignInView }) => {
         <SelectField
           label={t("Neue Leute sind")}
           value={role}
-          options={ROLES}
+          options={t.all(ROLES)}
           error={t(errors.role)}
           onChange={(value) => setRole(value as NewcomerRole)}
         />

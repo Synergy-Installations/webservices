@@ -40,6 +40,7 @@ import {
 import { problemOf } from "./problem";
 import { RequestCard } from "./RequestCard";
 import { linesOfMaterial, linesOfOffer } from "./requestLines";
+import { inParts } from "../shared/language/inParts";
 import { useT } from "../shared/language/useT";
 
 /** „Preise bei Händlern“: ask several dealers and compare what they say. */
@@ -246,7 +247,7 @@ const NewRequests = ({
               label={partner.name}
               help={[
                 t(REQUEST_CHANNELS[partner.requestChannel]),
-                ...partner.goodsGroups.map((group) => GOODS_GROUPS[group]),
+                ...partner.goodsGroups.map((group) => t(GOODS_GROUPS[group])),
               ].join(", ")}
               checked={partnerIds.includes(partner._id)}
               onChange={(on) =>
@@ -260,11 +261,16 @@ const NewRequests = ({
           ))
         ) : (
           <p className="mt-1 text-sm text-gray-900">
-            {t("Es gibt noch keine Händler. Sie werden unter ")}
-            <Link href="/dashboard/partner" className={linkClasses}>
-              {t("Partner & Preise")}
-            </Link>{" "}
-            {t("angelegt.")}
+            {inParts(
+              t(
+                "Es gibt noch keine Händler. Sie werden unter <1>Partner & Preise</1> angelegt."
+              ),
+              (words) => (
+                <Link href="/dashboard/partner" className={linkClasses}>
+                  {words}
+                </Link>
+              )
+            )}
           </p>
         )}
       </fieldset>

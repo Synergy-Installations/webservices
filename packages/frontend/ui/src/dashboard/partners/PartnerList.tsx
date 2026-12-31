@@ -179,7 +179,7 @@ const PartnerRow = ({
           <p className="text-sm text-gray-600">
             {t(PARTNER_KINDS[partner.kind])}
             {partner.goodsGroups.length > 0 &&
-              ` · ${partner.goodsGroups.map((group) => GOODS_GROUPS[group]).join(", ")}`}
+              ` · ${partner.goodsGroups.map((group) => t(GOODS_GROUPS[group])).join(", ")}`}
           </p>
         </div>
         <ActionButton variant="quiet" icon={Pencil} onClick={onEdit}>

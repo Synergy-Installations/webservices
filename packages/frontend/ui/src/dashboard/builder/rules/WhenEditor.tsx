@@ -66,7 +66,7 @@ export const TriggerEditor = ({
         <Pick
           label={t("Was passiert")}
           value={trigger.event}
-          options={eventOptions(RULE_EVENTS)}
+          options={t.all(eventOptions(RULE_EVENTS))}
           onChange={(event) => onChange({ ...trigger, event })}
         />
       )}
@@ -85,7 +85,7 @@ export const TriggerEditor = ({
           <Pick
             label={t("Was passiert")}
             value={trigger.event}
-            options={eventOptions(LATER_EVENTS)}
+            options={t.all(eventOptions(LATER_EVENTS))}
             onChange={(event) => onChange({ ...trigger, event })}
           />
         </>
@@ -97,7 +97,7 @@ export const TriggerEditor = ({
             value={trigger.weekday}
             options={(
               Object.entries(WEEKDAYS) as unknown as [string, string][]
-            ).map(([day, name]) => [Number(day) as Weekday, `am ${name}`])}
+            ).map(([day, name]) => [Number(day) as Weekday, t(`am ${name}`)])}
             onChange={(weekday) => onChange({ ...trigger, weekday })}
           />
           <Pick
@@ -354,7 +354,7 @@ export const ConditionsEditor = ({
           empty={t(
             conditions.length ? "Noch eine …" : "Bedingung hinzufügen …"
           )}
-          options={kinds}
+          options={t.all(kinds)}
           onChange={(kind) => onChange([...conditions, EMPTY_CONDITIONS[kind]])}
         />
       )}

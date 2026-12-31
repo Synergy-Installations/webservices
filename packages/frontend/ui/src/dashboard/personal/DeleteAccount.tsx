@@ -100,7 +100,7 @@ const Decide = ({ page }: { page: AccountPage }) => {
       {alone.length > 0 ? (
         <Hint title={t("Zuerst ist noch etwas zu tun")}>
           {t(
-            `Sie sind der einzige Administrator von ${alone.map(({ name }) => `„${name}“`).join(" und ")}. Machen Sie vorher jemand anderen zum Administrator. Oder beantragen Sie dort bei „Einstellungen“ unter „Daten“, dass die Firma geschlossen wird.`
+            `Sie sind der einzige Administrator von ${alone.map(({ name }) => `„${name}“`).join(` ${t("und")} `)}. Machen Sie vorher jemand anderen zum Administrator. Oder beantragen Sie dort bei „Einstellungen“ unter „Daten“, dass die Firma geschlossen wird.`
           )}
         </Hint>
       ) : isAsking ? (
@@ -119,7 +119,7 @@ const Decide = ({ page }: { page: AccountPage }) => {
           {left.length > 0 && (
             <p className="mt-1">
               {t(
-                `${left.map(({ name }) => `„${name}“`).join(" und ")} wird gerade geschlossen. Ohne Ihr Konto kann das niemand mehr zurücknehmen, und niemand mehr die Daten holen.`
+                `${left.map(({ name }) => `„${name}“`).join(` ${t("und")} `)} wird gerade geschlossen. Ohne Ihr Konto kann das niemand mehr zurücknehmen, und niemand mehr die Daten holen.`
               )}
             </p>
           )}

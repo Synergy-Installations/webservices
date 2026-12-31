@@ -23,13 +23,16 @@ import { useT } from "../../shared/language/useT";
 const PvPlanCard = ({ plan, title }: { plan: PvPlan; title: string }) => {
   const t = usePvTexts();
   const formats = usePvFormats();
+  const say = useT();
   const rows = planRows(plan, t as Translate, formats);
   return (
     <Card title={title} icon={Sun}>
       {rows.length ? (
         <DetailList rows={rows} />
       ) : (
-        <p className="text-gray-600">Der Plan enthält noch keine Flächen.</p>
+        <p className="text-gray-600">
+          {say("Der Plan enthält noch keine Flächen.")}
+        </p>
       )}
     </Card>
   );

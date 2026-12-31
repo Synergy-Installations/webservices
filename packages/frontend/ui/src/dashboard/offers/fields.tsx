@@ -339,7 +339,7 @@ export const MoreMenu = ({
               }`}
             >
               {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
-              {t(label)}
+              {label}
             </button>
           </MenuItem>
         ))}

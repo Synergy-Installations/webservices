@@ -527,7 +527,7 @@ const CompanyLine = ({ row }: { row: SubscriptionRow }) => {
   const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const { company, subscription } = row;
-  const facts = factsOf(row);
+  const facts = factsOf(row, t);
   return (
     <li className="py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">

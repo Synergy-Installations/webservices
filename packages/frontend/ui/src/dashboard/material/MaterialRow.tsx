@@ -20,6 +20,7 @@ import { buttonClasses, inputClasses } from "../shared/page/classes";
 import { amountText, typedAmount } from "./materialDisplay";
 import { MaterialForm } from "./MaterialForm";
 import { useT } from "../shared/language/useT";
+import { sourceWords } from "@com.synergy/frontend-backend-dashboard/platform/provenance";
 
 /** How much was really used; shown as soon as the line is „Verbaut“. */
 const InstalledField = ({
@@ -131,7 +132,7 @@ export const MaterialRow = ({
           )}
           {row.source && row.asOf && row.source !== "von Hand" && (
             <p className="break-words text-xs text-gray-500">
-              {row.source}, {formatDay(row.asOf)}
+              {sourceWords(row.source, t)}, {formatDay(row.asOf)}
               {row.assumed && t(" · Annahme, bitte prüfen")}
             </p>
           )}

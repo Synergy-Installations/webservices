@@ -139,7 +139,7 @@ export const InvoiceDetail = ({
           {((!issued && mayWrite) ||
             (isValidInvoice(invoice) && mayRelease)) && (
             <MoreMenu
-              about="dieser Rechnung"
+              about={t("dieser Rechnung")}
               actions={[
                 !issued && {
                   label: t("Entwurf löschen"),

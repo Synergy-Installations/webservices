@@ -17,9 +17,9 @@ export const LegalLinks = ({ links }: { links: readonly LegalLink[] }) => {
             rel="noopener noreferrer"
             className={linkClasses}
           >
-            {name}
+            {t(name)}
           </a>{" "}
-          ({label})
+          ({t(label)})
         </Fragment>
       ))}
     </>

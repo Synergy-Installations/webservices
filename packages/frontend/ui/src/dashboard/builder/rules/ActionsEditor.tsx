@@ -303,7 +303,7 @@ export const ActionsEditor = ({
           className="mt-2"
           value={"" as ActionKind}
           empty={t(actions.length ? "Und dann noch …" : "Bitte wählen …")}
-          options={kinds}
+          options={t.all(kinds)}
           onChange={(kind) => onChange([...actions, EMPTY_ACTIONS[kind]])}
         />
       )}

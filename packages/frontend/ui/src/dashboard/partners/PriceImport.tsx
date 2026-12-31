@@ -139,9 +139,11 @@ export const PriceImport = () => {
       return;
     }
     setResult(
-      `Übernommen: ${RESULT_WORDS.filter(([key]) => applied[key])
-        .map(([key, word]) => `${applied[key]} ${word}`)
-        .join(", ")}.`
+      t(
+        `Übernommen: ${RESULT_WORDS.filter(([key]) => applied[key])
+          .map(([key, word]) => `${applied[key]} ${t(word)}`)
+          .join(", ")}.`
+      )
     );
     setContent("");
     setFileName("");
@@ -384,7 +386,10 @@ const ImportPreview = ({
         label={t("Welche Zeilen?")}
         options={
           Object.fromEntries(
-            states.map((key) => [key, `${IMPORT_STATES[key]} (${counts[key]})`])
+            states.map((key) => [
+              key,
+              `${t(IMPORT_STATES[key])} (${counts[key]})`,
+            ])
           ) as Record<ImportState, string>
         }
         value={state}

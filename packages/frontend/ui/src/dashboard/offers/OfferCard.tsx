@@ -124,7 +124,7 @@ export const OfferCard = ({
 
   const actions: (MenuAction | false)[] = [
     status !== "draft" && {
-      label: "PDF speichern",
+      label: t("PDF speichern"),
       icon: Download,
       onClick: () => void savePdf(),
     },
@@ -193,11 +193,11 @@ export const OfferCard = ({
 
   return (
     <Card
-      title={offerName(offer)}
+      title={t(offerName(offer))}
       highlight={!["declined", "withdrawn"].includes(status)}
       action={
         <MoreMenu
-          about={offerName(offer)}
+          about={t(offerName(offer))}
           actions={actions}
           disabled={isBusy}
         />
@@ -220,7 +220,7 @@ export const OfferCard = ({
           </div>
           {attention.length > 0 && (
             <p className="mt-2 text-sm text-amber-900">
-              {attention.map((entry) => ATTENTION[entry]).join(" · ")}
+              {attention.map((entry) => t(ATTENTION[entry])).join(" · ")}
             </p>
           )}
           {answer && (

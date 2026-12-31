@@ -28,11 +28,12 @@ type Values = Readonly<Record<string, unknown>>;
 
 /** The own fields of a place, if the company has some and one sees them. */
 export function useOwnFields(place: FieldPlace) {
+  const t = useT();
   const { isOn } = useFeatures();
   const { data } = useGetCustomFieldsQuery(place, { skip: !isOn("ownFields") });
   const view = isOn("ownFields") ? data?.data : undefined;
   return {
-    groups: groupedFields(view?.fields ?? []),
+    groups: groupedFields(view?.fields ?? [], t),
     valuesOf: (id: string): Values => view?.values[id] ?? {},
   };
 }
@@ -47,7 +48,7 @@ const FieldValueView = ({
   value: unknown;
 }) => {
   const t = useT();
-  const text = valueText(field, value);
+  const text = valueText(field, value, t);
   if (!text) {
     return (
       <span className="text-gray-500">

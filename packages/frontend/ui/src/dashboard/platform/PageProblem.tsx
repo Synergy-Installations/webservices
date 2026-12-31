@@ -7,11 +7,14 @@ import { linkClasses } from "../shared/page/classes";
 import { PageShell } from "../shared/page/PageShell";
 import { useT } from "../shared/language/useT";
 
-const home = (
-  <Link href="/dashboard" className={linkClasses}>
-    Zur Startseite
-  </Link>
-);
+const Home = () => {
+  const t = useT();
+  return (
+    <Link href="/dashboard" className={linkClasses}>
+      {t("Zur Startseite")}
+    </Link>
+  );
+};
 
 /** For an address that leads nowhere. */
 export const MissingPage = () => {
@@ -23,7 +26,7 @@ export const MissingPage = () => {
         "Vielleicht ist die Adresse nicht vollständig, oder die Seite ist umgezogen."
       )}
     >
-      {home}
+      <Home />
     </PageShell>
   );
 };
@@ -51,7 +54,7 @@ export const BrokenPage = ({
         <ActionButton onClick={reset}>
           {t("Noch einmal versuchen")}
         </ActionButton>
-        {home}
+        <Home />
       </div>
       {error.digest && (
         <p className="mt-4 text-sm text-gray-600">

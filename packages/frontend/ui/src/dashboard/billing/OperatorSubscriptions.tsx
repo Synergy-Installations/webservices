@@ -98,7 +98,7 @@ const Connection = ({
         ]}
       />
       <p className="mt-3 text-sm text-gray-600">
-        {t("Fristen, E-Mails, Umsatzsteuer und Bedingungen stehen unter ")}
+        {t("Fristen, E-Mails, Umsatzsteuer und Bedingungen stehen unter")}{" "}
         <Link href={RULES_PAGE} className={linkClasses}>
           {t("Einstellungen → Funktionen → Abos")}
         </Link>

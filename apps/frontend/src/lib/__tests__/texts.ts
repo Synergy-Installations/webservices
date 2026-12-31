@@ -134,3 +134,117 @@ export function isGerman(raw: string): boolean {
     /^[A-Z][a-z]+( [A-Za-z][a-z]+)*[.:!?…]?$/.test(text)
   );
 }
+
+/** The parts of a text that stay a value, to look into them on their own. */
+function valuesIn(node: ts.Expression): ts.Expression[] {
+  if (literalOf(node) !== null) return [];
+  if (
+    ts.isParenthesizedExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isNonNullExpression(node) ||
+    ts.isSatisfiesExpression(node)
+  ) {
+    return valuesIn(node.expression);
+  }
+  if (ts.isTemplateExpression(node)) {
+    return node.templateSpans.flatMap(({ expression }) => valuesIn(expression));
+  }
+  if (ts.isConditionalExpression(node)) {
+    return [
+      node.condition,
+      ...valuesIn(node.whenTrue),
+      ...valuesIn(node.whenFalse),
+    ];
+  }
+  if (
+    ts.isBinaryExpression(node) &&
+    [
+      ts.SyntaxKind.QuestionQuestionToken,
+      ts.SyntaxKind.BarBarToken,
+      ts.SyntaxKind.PlusToken,
+    ].includes(node.operatorToken.kind)
+  ) {
+    return [...valuesIn(node.left), ...valuesIn(node.right)];
+  }
+  return [node];
+}
+
+export interface FoundText {
+  /** As in the catalogue: values are `{}`, a hint stands behind `#`. */
+  text: string;
+  line: number;
+  /** "t": goes through `t`. "page": stands between tags. */
+  kind: "t" | "text" | "page";
+}
+
+/** `t("…")`, and `say("…")` on the server. */
+const isTranslated = (node: ts.Node): node is ts.CallExpression =>
+  ts.isCallExpression(node) &&
+  ts.isIdentifier(node.expression) &&
+  ["t", "say"].includes(node.expression.text);
+
+const COMPARING = new Set([
+  ts.SyntaxKind.EqualsEqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsEqualsToken,
+]);
+
+/** Not for people: names in the code, errors for the log, comparisons. */
+const isForCode = (node: ts.Node): boolean =>
+  ts.isImportDeclaration(node) ||
+  ts.isExportDeclaration(node) ||
+  ts.isTypeNode(node) ||
+  (ts.isCaseClause(node.parent) && node.parent.expression === node) ||
+  (ts.isPropertyAssignment(node.parent) && node.parent.name === node) ||
+  ts.isElementAccessExpression(node.parent) ||
+  (ts.isBinaryExpression(node.parent) &&
+    COMPARING.has(node.parent.operatorToken.kind)) ||
+  (ts.isNewExpression(node) && /Error$/.test(node.expression.getText())) ||
+  (ts.isCallExpression(node) && /^console\./.test(node.expression.getText())) ||
+  (ts.isJsxAttribute(node) && /class/i.test(node.name.getText()));
+
+/** Every text for people in a file, in the order of the code. */
+export function textsIn(path: string, code: string): FoundText[] {
+  const source = ts.createSourceFile(
+    path,
+    code,
+    ts.ScriptTarget.Latest,
+    true,
+    path.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  );
+  const found: FoundText[] = [];
+  const lineOf = (node: ts.Node) =>
+    source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+  const visit = (node: ts.Node): void => {
+    if (isTranslated(node)) {
+      const [text, hint, ...rest] = node.arguments;
+      if (!text) return;
+      const mark =
+        hint && ts.isStringLiteral(hint) && hint.text ? `#${hint.text}` : "";
+      for (const sentence of sentencesOf(text)) {
+        found.push({ text: sentence + mark, line: lineOf(node), kind: "t" });
+      }
+      [...valuesIn(text), ...rest].forEach(visit);
+      return;
+    }
+    if (node.parent && isForCode(node)) return;
+    if (ts.isJsxText(node)) {
+      const text = node.text.replace(/\s+/g, " ").trim();
+      if (hasWords(text)) {
+        found.push({ text, line: lineOf(node), kind: "page" });
+      }
+      return;
+    }
+    if (literalOf(node) !== null || ts.isTemplateExpression(node)) {
+      for (const text of sentencesOf(node as ts.Expression)) {
+        if (isGerman(text)) {
+          found.push({ text, line: lineOf(node), kind: "text" });
+        }
+      }
+      valuesIn(node as ts.Expression).forEach(visit);
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}

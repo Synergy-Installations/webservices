@@ -78,7 +78,7 @@ const FieldInput = ({
       )}
       {isOutdated && (
         <p className="mt-1 text-sm text-gray-600">
-          {t("Im Projekt steht: ")}
+          {t("Im Projekt steht:")}{" "}
           <span className="line-clamp-2 whitespace-pre-line break-words text-gray-800">
             {suggested}
           </span>

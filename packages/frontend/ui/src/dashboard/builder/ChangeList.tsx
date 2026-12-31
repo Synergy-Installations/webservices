@@ -23,11 +23,13 @@ export const ChangeList = ({
       {changes.slice(0, limit).map((change, index) => {
         const { label, before, after } = describeChange(
           { field: "setting", ...change },
-          NOBODY
+          NOBODY,
+          undefined,
+          t
         );
         return (
           <li key={index} className="break-words text-gray-700">
-            <span className="font-medium text-gray-900">{t(label)}:</span>{" "}
+            <span className="font-medium text-gray-900">{label}:</span>{" "}
             <span className="line-through decoration-gray-400">{before}</span>
             {" → "}
             <span>{after}</span>

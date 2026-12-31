@@ -115,7 +115,7 @@ export const RolesEditor = () => {
       )}
       {role && (
         <WithPreview
-          previewTitle={t(`Menü für „${role.name || "Ohne Namen"}“`)}
+          previewTitle={t(`Menü für „${role.name || t("Ohne Namen")}“`)}
           preview={
             <MenuPreview
               menu={dashboardMenu(

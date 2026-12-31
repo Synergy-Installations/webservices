@@ -33,6 +33,7 @@ import { Card } from "../shared/page/Card";
 import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
 import { useT } from "../shared/language/useT";
+import type { Translate } from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 type Prices = NonNullable<ClosingView["prices"]>;
 
@@ -45,20 +46,24 @@ const TONES: Record<ComparisonState, StatusTone> = {
   unknown: "neutral",
 };
 
-const amount = (row: DecidedRow, quantity: number): string =>
-  `${formatQuantity(quantity)} ${UNITS[row.unit]}`;
+const amount = (row: DecidedRow, quantity: number, t: Translate): string =>
+  `${formatQuantity(quantity)} ${t(UNITS[row.unit])}`;
 
 /** „Angebot 10 Stück · gemacht 12 Stück“ */
-const amounts = (row: DecidedRow): string =>
+const amounts = (row: DecidedRow, t: Translate): string =>
   row.group === "extra"
-    ? "Nicht im Angebot"
+    ? t("Nicht im Angebot")
     : [
-        row.offered
-          ? `Angebot ${amount(row, row.offered)}`
-          : "Nicht im Angebot",
-        row.actual === null
-          ? "gemacht: nicht eingetragen"
-          : `gemacht ${amount(row, row.actual)}`,
+        t(
+          row.offered
+            ? `Angebot ${amount(row, row.offered, t)}`
+            : "Nicht im Angebot"
+        ),
+        t(
+          row.actual === null
+            ? "gemacht: nicht eingetragen"
+            : `gemacht ${amount(row, row.actual, t)}`
+        ),
       ].join(" · ");
 
 /** What the difference is worth. */
@@ -145,7 +150,7 @@ const Row = ({
         <div className="min-w-0 flex-1 basis-56">
           <p className="break-words font-medium text-gray-900">{row.name}</p>
           <p className="break-words text-sm text-gray-600">
-            {[t(COMPARISON_GROUPS[row.group]), row.detail, t(amounts(row))]
+            {[t(COMPARISON_GROUPS[row.group]), row.detail, amounts(row, t)]
               .filter(Boolean)
               .join(" · ")}
           </p>

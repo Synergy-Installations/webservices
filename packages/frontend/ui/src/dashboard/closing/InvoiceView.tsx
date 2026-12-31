@@ -1,6 +1,7 @@
 import {
   dueDay,
   Invoice,
+  INVOICE_KINDS,
   invoiceLineNet,
   invoiceName,
   invoiceTotals,
@@ -14,6 +15,7 @@ import {
   Totals,
 } from "@com.synergy/frontend-backend-dashboard/platform/money";
 import { useT } from "../shared/language/useT";
+import { ourWords } from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 /** Sums of an invoice: with 0 % there is no line for the tax. */
 export const InvoiceSums = ({
@@ -96,7 +98,9 @@ export const InvoiceView = ({ invoice }: { invoice: Invoice }) => {
                 {line.detail && (
                   <span className="block text-gray-600">{line.detail}</span>
                 )}
-                <span className="block text-gray-600">{lineWords(line)}</span>
+                <span className="block text-gray-600">
+                  {t(lineWords(line))}
+                </span>
               </span>
               <span className="font-medium">
                 {net === null ? t("Preis fehlt") : formatCents(net)}
@@ -116,7 +120,7 @@ export const InvoiceView = ({ invoice }: { invoice: Invoice }) => {
                 className="flex flex-wrap justify-between gap-x-4 py-2"
               >
                 <span className="min-w-0 break-words">
-                  {entry.label} {entry.number}
+                  {ourWords(entry.label, INVOICE_KINDS, t)} {entry.number}
                   {entry.day && t(` vom ${formatDay(entry.day)}`)}
                 </span>
                 <span>

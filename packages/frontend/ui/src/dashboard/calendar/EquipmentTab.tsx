@@ -44,7 +44,7 @@ export const EquipmentTab = () => {
         </p>
       ) : isError ? (
         <p role="alert" className="text-sm text-red-700">
-          {t("Die Geräte konnten nicht geladen werden. ")}
+          {t("Die Geräte konnten nicht geladen werden.")}{" "}
           <button
             type="button"
             onClick={() => refetch()}

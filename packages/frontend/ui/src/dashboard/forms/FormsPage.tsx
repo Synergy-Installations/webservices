@@ -43,6 +43,7 @@ import {
 } from "./addresses";
 import { FormStateBadge } from "./FormStateBadge";
 import { NewForm } from "./NewForm";
+import { inParts } from "../shared/language/inParts";
 import { useT } from "../shared/language/useT";
 
 const MAX_NAME = 80;
@@ -204,13 +205,16 @@ const Forms = () => {
         <>
           {!answer.context.privacyUrl && (
             <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-gray-900">
-              {t(
-                "Bevor ein Fragebogen online geht, braucht er die Adresse Ihrer Datenschutzseite. Tragen Sie sie einmal bei den "
+              {inParts(
+                t(
+                  "Bevor ein Fragebogen online geht, braucht er die Adresse Ihrer Datenschutzseite. Tragen Sie sie einmal bei den <1>Einstellungen</1> ein."
+                ),
+                (words) => (
+                  <Link href={FORM_SETTINGS_HREF} className={linkClasses}>
+                    {words}
+                  </Link>
+                )
               )}
-              <Link href={FORM_SETTINGS_HREF} className={linkClasses}>
-                {t("Einstellungen")}
-              </Link>{" "}
-              {t("ein.")}
             </p>
           )}
           <ul className="flex flex-col gap-4">

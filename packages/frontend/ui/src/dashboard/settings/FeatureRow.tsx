@@ -39,6 +39,7 @@ export const FeatureRow = ({
   const { effects, needs } = featureNotes(feature, states, draft);
   const isTurningOn = value.on && !states[feature].on;
   const { blocked } = states[feature];
+  const sentences = effects.map((effect) => t(effect)).join(" ");
   const setField = (name: string, next: string | boolean) =>
     onChange({ ...value, config: { ...value.config, [name]: next } });
 
@@ -68,7 +69,7 @@ export const FeatureRow = ({
           <div id={`${id}-text`} className="mt-0.5 max-w-prose text-sm">
             <p className="text-gray-600">{t(definition.description)}</p>
             {effects.length > 0 && !isTurningOn && (
-              <p className="mt-0.5 text-gray-600">{effects.join(" ")}</p>
+              <p className="mt-0.5 text-gray-600">{sentences}</p>
             )}
           </div>
         </div>
@@ -77,7 +78,7 @@ export const FeatureRow = ({
           disabled={!!blocked}
           onChange={(on) => onChange({ ...value, on })}
           labelledBy={`${id}-name`}
-          describedBy={t(`${id}-text`)}
+          describedBy={`${id}-text`}
         />
       </div>
 
@@ -88,7 +89,7 @@ export const FeatureRow = ({
         >
           {definition.inProgress &&
             t("Daran wird noch gearbeitet, es kann unfertig aussehen. ")}
-          {effects.length > 0 && t(`Nach dem Speichern: ${effects.join(" ")}`)}
+          {effects.length > 0 && t(`Nach dem Speichern: ${sentences}`)}
         </p>
       )}
       {value.on && !blocked && needs && (

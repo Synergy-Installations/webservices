@@ -125,11 +125,11 @@ const Editor = ({ opened }: { opened: ListedConfigurator }) => {
     >
       <ChoiceBar
         label={t("Bereich")}
-        choices={PARTS.map((entry) =>
-          wrong.includes(entry.key)
-            ? { ...entry, mark: t("(bitte prüfen)") }
-            : entry
-        )}
+        choices={PARTS.map((entry) => ({
+          ...entry,
+          name: t(entry.name),
+          ...(wrong.includes(entry.key) ? { mark: t("(bitte prüfen)") } : {}),
+        }))}
         value={part}
         onChange={setPart}
       />

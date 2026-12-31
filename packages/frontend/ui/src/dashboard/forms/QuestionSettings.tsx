@@ -63,7 +63,7 @@ const KindFields = ({
           <SelectField
             label={t("Darstellung")}
             value={question.kind}
-            options={CHOICE_KINDS}
+            options={t.all(CHOICE_KINDS)}
             onChange={(kind) =>
               change({
                 kind: kind as QuestionKind,
@@ -358,7 +358,7 @@ export const QuestionSettings = ({
               options={Object.fromEntries(
                 definition.pages.map((entry, index) => [
                   entry.key,
-                  pageName(entry, index),
+                  t(pageName(entry, index)),
                 ])
               )}
               onChange={(target) =>

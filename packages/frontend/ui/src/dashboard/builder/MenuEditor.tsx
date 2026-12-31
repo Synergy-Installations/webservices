@@ -107,7 +107,10 @@ export const MenuEditor = () => {
     <>
       <ChoiceBar
         label={t("Was Sie anpassen")}
-        choices={LIST_CHOICES}
+        choices={LIST_CHOICES.map((entry) => ({
+          ...entry,
+          name: t(entry.name),
+        }))}
         value={list}
         onChange={setList}
       />

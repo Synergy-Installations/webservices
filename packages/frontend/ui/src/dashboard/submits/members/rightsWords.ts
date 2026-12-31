@@ -1,20 +1,31 @@
 /** What a person may do, in words people use. Only words: no rules here. */
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 
-const listed = (parts: string[]): string =>
+const listed = (parts: string[], t: Translate): string =>
   parts.length < 2
-    ? parts.join("")
-    : `${parts.slice(0, -1).join(", ")} und ${parts[parts.length - 1]}`;
+    ? parts.map((part) => t(part)).join("")
+    : `${parts
+        .slice(0, -1)
+        .map((part) => t(part))
+        .join(", ")} ${t("und")} ${t(parts[parts.length - 1])}`;
 
-const withManaging = (text: string, assignRights: boolean): string => {
-  if (!assignRights) return text || "hat noch keine Rechte";
-  return text
-    ? `${text} · darf Personen verwalten`
-    : "darf Personen verwalten";
+const withManaging = (
+  text: string,
+  assignRights: boolean,
+  t: Translate
+): string => {
+  if (!assignRights) return text || t("hat noch keine Rechte");
+  const managing = t("darf Personen verwalten");
+  return text ? `${text} · ${managing}` : managing;
 };
 
 /** Rights of a member of the Anfrage itself, as they are stored. */
 export function describeSubmitRights(
-  rights: readonly string[] | null | undefined
+  rights: readonly string[] | null | undefined,
+  t: Translate = asWritten
 ): string {
   const has = (right: string) => !!rights?.includes(right);
   const can: string[] = [];
@@ -28,11 +39,11 @@ export function describeSubmitRights(
   }
   const text =
     can.length === 1 && can[0] === "lesen"
-      ? "kann nur lesen"
+      ? t("kann nur lesen")
       : can.length
-        ? `kann ${listed(can)}`
+        ? t(`kann ${listed(can, t)}`)
         : "";
-  return withManaging(text, has("assignRights"));
+  return withManaging(text, has("assignRights"), t);
 }
 
 /**
@@ -47,7 +58,8 @@ export function describeContentRights(
     edit: boolean;
     assignRights: boolean;
   },
-  kind: string
+  kind: string,
+  t: Translate = asWritten
 ): string {
   const parts: string[] = [];
   if (can.read) parts.push("lesen");
@@ -58,12 +70,12 @@ export function describeContentRights(
   const text =
     parts.length === 1 && can.read
       ? kind === "vaults"
-        ? "kann nur ansehen"
-        : "kann nur lesen"
+        ? t("kann nur ansehen")
+        : t("kann nur lesen")
       : parts.length
-        ? `kann ${listed(parts)}`
+        ? t(`kann ${listed(parts, t)}`)
         : "";
-  return withManaging(text, can.assignRights);
+  return withManaging(text, can.assignRights, t);
 }
 
 /** One line under each right in „Rechte im Detail“. */

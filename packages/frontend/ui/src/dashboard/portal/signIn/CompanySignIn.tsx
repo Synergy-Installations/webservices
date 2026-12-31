@@ -187,7 +187,7 @@ const MetadataStep = ({ view, run, isBusy, errors }: StepProps) => {
           onChange={setMetadataUrl}
         />
         <label className="text-sm text-gray-700">
-          {t("Oder die Metadaten-Datei: ")}
+          {t("Oder die Metadaten-Datei:")}{" "}
           <input
             type="file"
             accept=".xml,text/xml,application/xml"

@@ -38,6 +38,13 @@ export const asWritten: Translate = Object.assign((text: unknown) => text, {
   all: (names: unknown) => names,
 }) as Translate;
 
+/** What people can type over: translated only while it is still our word. */
+export const ourWords = (
+  text: string,
+  ours: Readonly<Record<string, string>> | readonly string[],
+  t: Translate
+): string => (Object.values(ours).includes(text) ? t(text) : text);
+
 const HOLE = "{}";
 /** Texts and beginnings remembered at most. */
 const MANY = 4000;
@@ -130,7 +137,10 @@ export function translator(catalogue: Catalogue): Translate {
     if (withHint) return withHint;
     const before = known.get(text);
     if (before !== undefined) return before;
-    const english = lookUp(text);
+    // „ (fest)“ after another word: only the words are in the catalogue.
+    const words = text.trim();
+    const english =
+      words === text ? lookUp(text) : text.replace(words, () => lookUp(words));
     if (known.size >= MANY) known.clear();
     known.set(text, english);
     return english;

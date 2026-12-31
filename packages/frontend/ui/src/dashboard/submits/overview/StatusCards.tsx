@@ -38,7 +38,7 @@ export const StatusCards = ({
         {items.map((item) => (
           <StatusTile
             key={item.key}
-            label={t(item.label)}
+            label={item.label}
             color={item.color}
             count={item.count}
             selected={selected === item.key}

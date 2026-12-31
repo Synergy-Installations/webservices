@@ -151,8 +151,8 @@ export const ProfileForm = () => {
       <Form key={JSON.stringify(query.data.data)} profile={query.data.data} />
       <p className="text-sm text-gray-600">
         {t(
-          "E-Mail-Adresse, Passwort und Anmeldung mit Google oder Microsoft ändern Sie im "
-        )}
+          "E-Mail-Adresse, Passwort und Anmeldung mit Google oder Microsoft ändern Sie im"
+        )}{" "}
         <Link href="/dashboard/user/profile" className={linkClasses}>
           {t("Benutzerkonto")}
         </Link>

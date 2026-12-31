@@ -31,7 +31,7 @@ export const JobMoneyCard = ({ rows }: { rows: readonly JobMoney[] }) => {
     <Card title={t("Für andere Firmen")}>
       <p className="text-sm text-gray-600">
         {t("Offen:")} <strong>{formatCents(openJobCents(rows))}</strong>
-        {t(". Ob bezahlt ist, trägt die andere Firma ein. ")}
+        {t(". Ob bezahlt ist, trägt die andere Firma ein.")}{" "}
         {viewer.hasJobs && (
           <Link href="/dashboard/auftraege" className={linkClasses}>
             {t("Zu den Aufträgen")}

@@ -17,6 +17,7 @@ import {
   webHref,
 } from "../platform/inputs";
 import type { OrderRole } from "../auth/access";
+import { asWritten, type Translate } from "../language/translate";
 
 export const FIELD_TARGETS = {
   project: "Projekt",
@@ -440,11 +441,12 @@ export const fieldsFor = (
 
 /** Fields under their headings, in the order of their first field. */
 export function groupedFields<T extends { group: string }>(
-  fields: readonly T[]
+  fields: readonly T[],
+  t: Translate = asWritten
 ): { title: string; fields: T[] }[] {
   const groups = new Map<string, T[]>();
   for (const field of fields) {
-    const title = field.group || NO_GROUP;
+    const title = field.group || t(NO_GROUP);
     groups.set(title, [...(groups.get(title) ?? []), field]);
   }
   return Array.from(groups, ([title, entries]) => ({ title, fields: entries }));
@@ -453,7 +455,11 @@ export function groupedFields<T extends { group: string }>(
 const number = new Intl.NumberFormat("de-AT", { maximumFractionDigits: 6 });
 
 /** A value ready to read; "" without one. Links and files as their names. */
-export function valueText(field: CustomField, value: unknown): string {
+export function valueText(
+  field: CustomField,
+  value: unknown,
+  t: Translate = asWritten
+): string {
   const read = readValue(field, value);
   if (read === null) return "";
   const labelOf = (id: string) =>
@@ -466,7 +472,7 @@ export function valueText(field: CustomField, value: unknown): string {
     case "date":
       return formatDay(read as string);
     case "yesNo":
-      return read ? "Ja" : "Nein";
+      return t(read ? "Ja" : "Nein");
     case "choice":
       return labelOf(read as string);
     case "choices":

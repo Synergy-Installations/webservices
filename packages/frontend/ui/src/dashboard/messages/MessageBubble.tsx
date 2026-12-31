@@ -143,8 +143,8 @@ export const MessageBubble = ({
   const { sentByUserId: sender, deletedAt } = message;
   const name =
     [sender?.firstName, sender?.lastName].filter(Boolean).join(" ") ||
-    DELETED_ACCOUNT;
-  const text = deletedAt ? DELETED_MESSAGE_TEXT : message.message;
+    t(DELETED_ACCOUNT);
+  const text = deletedAt ? t(DELETED_MESSAGE_TEXT) : message.message;
   return (
     <li
       className={`flex max-w-[88%] flex-col gap-1 sm:max-w-[75%] ${

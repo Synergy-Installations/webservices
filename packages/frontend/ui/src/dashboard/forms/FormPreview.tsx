@@ -89,7 +89,7 @@ export const FormPreview = ({
   const shown = forVisitors(definition);
   const conditionText = (key: string) => {
     const condition = findQuestion(definition, key)?.question.showIf;
-    return t(condition ? `Nur, wenn ${wordsIn(definition, condition)}` : "");
+    return t(condition ? `Nur, wenn ${wordsIn(definition, condition, t)}` : "");
   };
   return (
     <section aria-label={t("Vorschau")} ref={top} className="min-w-0">

@@ -32,7 +32,7 @@ import {
   TeamPreferenceSelect,
   useCapabilityLabel,
 } from "../../shared/montage/TeamAssignmentList";
-import { useT } from "../shared/language/useT";
+import { useLanguage, useT } from "../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface SubmitMontagekalenderProps {
@@ -252,6 +252,7 @@ function CustomerBookingModal({
   onClose: (booked: boolean) => void;
 }) {
   const t = useT();
+  const language = useLanguage();
   const [teamId, setTeamId] = useState("");
   const [chosen, setChosen] = useState<AvailableSlot | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -345,6 +346,7 @@ function CustomerBookingModal({
 
       {!isFetching && slots.length > 0 && (
         <MontageSlotCalendar
+          language={language}
           slots={slots}
           chosen={chosen?.startDate}
           onPick={(slot) => setChosen(slot as AvailableSlot)}

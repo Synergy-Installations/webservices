@@ -45,7 +45,7 @@ export const LookPreview = ({
         <div className="rounded-lg border border-l-4 border-gray-200 border-l-synergy-light-blue bg-white p-3 text-sm">
           <p className="font-semibold text-gray-900">{t("Nächster Schritt")}</p>
           <p className="mt-1 text-gray-600">
-            {t("Montage am Dienstag. ")}
+            {t("Montage am Dienstag.")}{" "}
             <span className="font-medium text-cyan-700 underline underline-offset-2">
               {t("Alle Schritte")}
             </span>

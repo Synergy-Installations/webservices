@@ -261,11 +261,13 @@ const Editor = ({ opened }: { opened: OpenedForm }) => {
       <ProblemText className="mb-4">{t(problem)}</ProblemText>
       <ChoiceBar
         label={t("Bereich")}
-        choices={PARTS.map((entry) =>
-          entry.key === "online" && !mayPublish(problems)
-            ? { ...entry, mark: "(etwas fehlt)" }
-            : entry
-        )}
+        choices={PARTS.map((entry) => ({
+          ...entry,
+          name: t(entry.name),
+          ...(entry.key === "online" && !mayPublish(problems)
+            ? { mark: t("(etwas fehlt)") }
+            : {}),
+        }))}
         value={part}
         onChange={(next) => {
           setPart(next);

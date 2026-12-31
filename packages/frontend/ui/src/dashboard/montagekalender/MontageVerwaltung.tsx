@@ -624,7 +624,7 @@ function CapabilityEditor({
   return (
     <div className="mt-3 flex flex-col gap-2">
       <p className="text-xs font-medium text-gray-500">
-        {t("Fähigkeiten ")}
+        {t("Fähigkeiten")}{" "}
         {value.length === 0 && (
           <span className="text-amber-700">
             {t("(nichts gewählt – wird nicht automatisch eingeplant)")}

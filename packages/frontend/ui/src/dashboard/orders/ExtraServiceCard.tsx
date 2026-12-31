@@ -35,14 +35,24 @@ import { ExtraServiceForm, type ExtraPhotos } from "./ExtraServiceForm";
 import { TextArea, TextField } from "./Field";
 import { PhotoStrip } from "./PhotoStrip";
 import { useT } from "../shared/language/useT";
+import { sourceWords } from "@com.synergy/frontend-backend-dashboard/platform/provenance";
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 /** „2 Personen, je 1,5 Stunden · Material: … · 10 km“ */
-export const extraFacts = (row: ExtraServiceRow): string =>
+export const extraFacts = (
+  row: ExtraServiceRow,
+  t: Translate = asWritten
+): string =>
   [
     row.hours > 0 &&
-      (row.persons === 1
-        ? hoursLabel(row.hours)
-        : `${row.persons} Personen, zusammen ${hoursLabel(extraHours(row))}`),
+      t(
+        row.persons === 1
+          ? hoursLabel(row.hours)
+          : `${row.persons} Personen, zusammen ${hoursLabel(extraHours(row))}`
+      ),
     row.km > 0 && `${amountText(row.km)} km`,
     row.performedBy,
   ]
@@ -142,7 +152,7 @@ export const ExtraServiceCard = ({
             {row.what}
           </p>
           <p className="mt-0.5 break-words text-sm text-gray-700">
-            {t(extraFacts(row))}
+            {extraFacts(row, t)}
           </p>
           {row.material && (
             <p className="mt-0.5 whitespace-pre-line break-words text-sm text-gray-700">
@@ -156,7 +166,8 @@ export const ExtraServiceCard = ({
               )}
               <span className="text-gray-500">
                 {" "}
-                · {row.price.source}, {formatDay(row.price.asOf)}
+                · {sourceWords(row.price.source, t)},{" "}
+                {formatDay(row.price.asOf)}
               </span>
             </p>
           )}

@@ -156,7 +156,7 @@ export const ArticleForm = ({
       </div>
       <fieldset className="mt-4">
         <legend className="text-sm text-gray-900">
-          {t("Nur für diese Dächer ")}
+          {t("Nur für diese Dächer")}{" "}
           <span className="text-gray-600">
             {t("(nichts gewählt: für alle)")}
           </span>

@@ -143,7 +143,7 @@ const Person = ({
     .join(" ");
   const title = user
     ? name || user.emailAddress || t("Person ohne Namen")
-    : DELETED_ACCOUNT;
+    : t(DELETED_ACCOUNT);
   const initials =
     (name || title)
       .split(/\s+/)
@@ -534,8 +534,8 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
 
   const mayDo = (rights: string[] | undefined) =>
     kind
-      ? describeContentRights(contentCapabilities(rights ?? [], kind), kind)
-      : describeSubmitRights(rights);
+      ? describeContentRights(contentCapabilities(rights ?? [], kind), kind, t)
+      : describeSubmitRights(rights, t);
   const rightHints = kind ? CONTENT_RIGHT_HINTS : SUBMIT_RIGHT_HINTS;
   // A tick is what picking or removing an entry was in the old select.
   const toggleRight = (

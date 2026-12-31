@@ -113,7 +113,7 @@ export const ExtrasPart = ({
               <ExtraFields
                 extra={extra}
                 isNew={extra.key === added}
-                field={t(`extras.${index}`)}
+                field={`extras.${index}`}
                 errors={errors}
                 onChange={(patch) =>
                   onChange({ extras: changed(extras, extra.key, patch) })

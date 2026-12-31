@@ -5,6 +5,10 @@ import {
   isObject,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { isPowerMissing } from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 const PROBLEMS: Record<string, string> = {
   SLOT_TAKEN:
@@ -67,7 +71,8 @@ export const responseOf = (responses: Responses, teamId: string) =>
 export function eventPrefix(
   booking: Pick<CalendarBooking, "status" | "reservedUntil" | "teamResponses">,
   teamId: string,
-  { isOffice }: { isOffice: boolean }
+  { isOffice }: { isOffice: boolean },
+  t: Translate = asWritten
 ): string {
   const status = responseOf(booking.teamResponses, teamId)?.status;
   return [
@@ -80,7 +85,7 @@ export function eventPrefix(
       : null,
   ]
     .filter(Boolean)
-    .map((text) => `${text} · `)
+    .map((text) => `${t(text)} · `)
     .join("");
 }
 

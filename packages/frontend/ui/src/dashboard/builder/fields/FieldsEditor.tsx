@@ -78,6 +78,7 @@ export const FieldsEditor = () => {
         label={t("Wozu die Felder gehören")}
         choices={TARGETS.map((entry) => ({
           ...entry,
+          name: t(entry.name),
           mark: String(
             fields.filter(
               (field) => field.target === entry.key && !field.isRetired
@@ -94,7 +95,7 @@ export const FieldsEditor = () => {
         preview={
           shown.length ? (
             <div className="space-y-5">
-              {groupedFields(shown).map((group) => (
+              {groupedFields(shown, t).map((group) => (
                 <div key={group.title} className="space-y-3">
                   <p className="font-semibold text-gray-900">{group.title}</p>
                   {group.fields.map((field) => (
@@ -181,7 +182,7 @@ export const FieldsEditor = () => {
               {openId === field.id && (
                 <FieldSettings
                   field={field}
-                  groups={groupedFields(shown).map(({ title }) => title)}
+                  groups={groupedFields(shown, t).map(({ title }) => title)}
                   onChange={(part) => change(field.id, part)}
                   onDelete={() =>
                     // Never saved: nothing to keep.

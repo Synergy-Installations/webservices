@@ -1,6 +1,10 @@
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { getSubmitFormInputValueByUid } from "./submitFilters";
 import { useT } from "../shared/language/useT";
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 /**
  * Title of an Anfrage on its page, matching its card in the overview.
@@ -9,12 +13,13 @@ import { useT } from "../shared/language/useT";
  * `customer` is empty when the title already is the name.
  */
 export const getSubmitTitle = (
-  submit: any
+  submit: any,
+  t: Translate = asWritten
 ): { title: string; customer: string } => {
   const customer = getSubmitFormInputValueByUid(submit, "submit-form-name");
   return submit?.title
     ? { title: submit.title, customer }
-    : { title: customer || "Anfrage ohne Titel", customer: "" };
+    : { title: customer || t("Anfrage ohne Titel"), customer: "" };
 };
 
 /**

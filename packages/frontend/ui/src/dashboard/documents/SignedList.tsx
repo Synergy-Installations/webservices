@@ -41,7 +41,7 @@ export const SignedList = ({
               </p>
               <p className="break-words text-sm text-gray-600">
                 {t(
-                  `Unterschrieben am ${formatDay(todayInVienna(new Date(row.signedAt)))} von ${row.names.join(" und ")}`
+                  `Unterschrieben am ${formatDay(todayInVienna(new Date(row.signedAt)))} von ${row.names.join(` ${t("und")} `)}`
                 )}
               </p>
             </div>

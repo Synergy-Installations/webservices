@@ -180,7 +180,7 @@ export const RulesEditor = () => {
                   </p>
                   {!isOpen && (
                     <p className="text-sm text-gray-600">
-                      {t(ruleWords(rule, choices.names))}
+                      {ruleWords(rule, choices.names, t)}
                     </p>
                   )}
                 </div>

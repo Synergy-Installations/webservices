@@ -24,6 +24,7 @@ import {
   filterSubmits,
   getOwnFieldValues,
   getSubmitStatusView,
+  statusLabel,
   hasActiveSubmitFilters,
   parseStoredSubmitFilters,
   type SubmitListFilters,
@@ -226,7 +227,7 @@ export const SubmitList = (props: SubmitListProps) => {
       <StatusCards
         items={allGroups.map((group) => ({
           key: group.key,
-          label: group.label,
+          label: statusLabel(group, t),
           color: group.color,
           count: group.submits.length,
         }))}
@@ -362,7 +363,7 @@ export const SubmitList = (props: SubmitListProps) => {
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: group.color }}
                     ></span>
-                    <span className="truncate">{t(group.label)}</span>
+                    <span className="truncate">{statusLabel(group, t)}</span>
                     <span className="rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-500">
                       {group.submits.length}
                     </span>

@@ -227,10 +227,15 @@ export const SubmitAnswers = ({
                     }}
                   />
                 ) : (
-                  <DetailList rows={manualRows} />
+                  <DetailList
+                    rows={manualRows.map((row) => ({
+                      ...row,
+                      label: t(row.label),
+                    }))}
+                  />
                 )}
                 <p className="mt-3 text-sm text-gray-600">
-                  {t(manualOriginText(submit))}
+                  {manualOriginText(submit, t)}
                 </p>
               </Card>
             )}

@@ -9,6 +9,10 @@ import {
   RULE_ACTOR_ID,
 } from "@com.synergy/frontend-backend-dashboard/audit";
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 export interface AuditChangeView {
   field: string;
@@ -134,11 +138,13 @@ export const FIELD_LABELS: Record<string, string> = {
 const NAMED_FIELDS = ["setting", "value", "release"];
 
 /** A value as it stands on the settings page: "ein", "1.000", "12.01.2027". */
-function readableValue(value: unknown): string {
-  if (typeof value === "boolean") return value ? "ein" : "aus";
+function readableValue(value: unknown, t: Translate): string {
+  if (typeof value === "boolean") return t(value ? "ein" : "aus");
   if (typeof value === "number") return value.toLocaleString("de-DE");
   if (Array.isArray(value)) {
-    return value.length ? value.map(readableValue).join(", ") : EMPTY;
+    return value.length
+      ? value.map((entry) => readableValue(entry, t)).join(", ")
+      : EMPTY;
   }
   if (typeof value === "string") return value || EMPTY;
   return JSON.stringify(value);
@@ -174,24 +180,32 @@ const PART_ENTITY_TYPES = ["step", "chat", "vault"];
 const EMPTY = "—";
 
 /** "Vorname Nachname", else the e-mail address, else a short id. */
-export function personName(id: string | null | undefined, refs: AuditRefs) {
-  if (!id) return "Unbekannt";
-  if (id === RULE_ACTOR_ID) return "Automatische Regel";
+export function personName(
+  id: string | null | undefined,
+  refs: AuditRefs,
+  t: Translate = asWritten
+) {
+  if (!id) return t("Unbekannt");
+  if (id === RULE_ACTOR_ID) return t("Automatische Regel");
   const person = refs.users[id];
   const name = [person?.firstName, person?.lastName]
     .filter((part) => part && part.trim())
     .join(" ");
   if (name) return name;
   if (person?.emailAddress) return person.emailAddress;
-  if (id.startsWith("auth:")) return `Konto ${id.slice(5)}`;
-  return `${DELETED_ACCOUNT} (…${id.slice(-6)})`;
+  if (id.startsWith("auth:")) return t(`Konto ${id.slice(5)}`);
+  return `${t(DELETED_ACCOUNT)} (…${id.slice(-6)})`;
 }
 
-function labelList(values: unknown, labels: Record<string, string>) {
+function labelList(
+  values: unknown,
+  labels: Record<string, string>,
+  t: Translate
+) {
   if (!Array.isArray(values)) return EMPTY;
-  if (!values.length) return "keine Rechte";
+  if (!values.length) return t("keine Rechte");
   return values
-    .map((value) => labels[String(value)] ?? String(value))
+    .map((value) => t(labels[String(value)]) ?? String(value))
     .join(", ");
 }
 
@@ -203,16 +217,17 @@ export function formatAuditValue(
   field: string,
   value: unknown,
   refs: AuditRefs,
-  entityType?: string
+  entityType?: string,
+  t: Translate = asWritten
 ): string {
   if (value === null || value === undefined) {
-    if (field === "members") return "kein Mitglied";
-    if (field === "montageTeamId") return "kein Team";
-    if (field === "status") return "kein Status";
-    if (field === "currentStepId") return "kein Schritt";
+    if (field === "members") return t("kein Mitglied");
+    if (field === "montageTeamId") return t("kein Team");
+    if (field === "status") return t("kein Status");
+    if (field === "currentStepId") return t("kein Schritt");
     return EMPTY;
   }
-  if (NAMED_FIELDS.includes(field)) return readableValue(value);
+  if (NAMED_FIELDS.includes(field)) return readableValue(value, t);
   switch (field) {
     case "status": {
       const status = value as { code?: string; message?: string };
@@ -225,12 +240,12 @@ export function formatAuditValue(
       const labels = PART_ENTITY_TYPES.includes(entityType ?? "")
         ? PART_VISIBILITY_LABELS
         : SUBMIT_VISIBILITY_LABELS;
-      return labels[String(value)] ?? String(value);
+      return t(labels[String(value)]) ?? String(value);
     }
     case "members":
-      return labelList(value, MEMBER_RIGHT_LABELS);
+      return labelList(value, MEMBER_RIGHT_LABELS, t);
     case "accessRights":
-      return labelList(value, ACCESS_RIGHT_LABELS);
+      return labelList(value, ACCESS_RIGHT_LABELS, t);
     case "montageTeamId": {
       const id = String(value);
       return refs.teams[id]?.name ?? `Team …${id.slice(-6)}`;
@@ -238,8 +253,8 @@ export function formatAuditValue(
     case "currentStepId": {
       const id = String(value);
       const step = refs.steps?.[id];
-      const title = step?.title ?? `Schritt …${id.slice(-6)}`;
-      return step?.deleted ? `${title} (gelöscht)` : title;
+      const title = step?.title ?? t(`Schritt …${id.slice(-6)}`);
+      return step?.deleted ? t(`${title} (gelöscht)`) : title;
     }
     default:
       return typeof value === "string" ? value : JSON.stringify(value);
@@ -250,7 +265,8 @@ export function formatAuditValue(
 export function describeChange(
   change: AuditChangeView,
   refs: AuditRefs,
-  entityType?: string
+  entityType?: string,
+  t: Translate = asWritten
 ) {
   const field =
     (NAMED_FIELDS.includes(change.field) && change.key) ||
@@ -259,10 +275,10 @@ export function describeChange(
   return {
     label:
       change.field === "members" && change.key
-        ? `Mitglied ${personName(change.key, refs)}`
-        : field,
-    before: formatAuditValue(change.field, change.before, refs, entityType),
-    after: formatAuditValue(change.field, change.after, refs, entityType),
+        ? t(`Mitglied ${personName(change.key, refs, t)}`)
+        : t(field),
+    before: formatAuditValue(change.field, change.before, refs, entityType, t),
+    after: formatAuditValue(change.field, change.after, refs, entityType, t),
   };
 }
 
@@ -276,11 +292,15 @@ const ACTION_VERBS: Record<string, string> = {
  * What happened, e.g. "Anfrage geändert", "Ablage angelegt" or
  * "Schritt „Montage“ gelöscht".
  */
-export function describeEntry(entry: AuditEntryView, refs: AuditRefs) {
-  const entity = ENTITY_LABELS[entry.entityType] ?? entry.entityType;
-  const verb = ACTION_VERBS[entry.action] ?? "geändert";
+export function describeEntry(
+  entry: AuditEntryView,
+  refs: AuditRefs,
+  t: Translate = asWritten
+) {
+  const entity = t(ENTITY_LABELS[entry.entityType]) ?? entry.entityType;
+  const verb = t(ACTION_VERBS[entry.action] ?? "geändert");
   if (entry.entityType === "user") {
-    return `${entity} ${personName(entry.entityId, refs)} ${verb}`;
+    return `${entity} ${personName(entry.entityId, refs, t)} ${verb}`;
   }
   return entry.label
     ? `${entity} „${entry.label}“ ${verb}`

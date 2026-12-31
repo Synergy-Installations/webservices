@@ -153,7 +153,7 @@ const Payments = () => {
             Object.fromEntries(
               VIEWS.map((key) => [
                 key,
-                `${PAYMENT_VIEWS[key]} (${of[key].length})`,
+                `${t(PAYMENT_VIEWS[key])} (${of[key].length})`,
               ])
             ) as Record<PaymentView, string>
           }

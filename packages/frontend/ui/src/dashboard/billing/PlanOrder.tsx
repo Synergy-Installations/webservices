@@ -41,6 +41,7 @@ import { DetailList } from "../shared/page/DetailList";
 import { LegalLinks } from "../companies/LegalLinks";
 import { InvoiceDataForm } from "./InvoiceDataForm";
 import { dayText } from "./texts";
+import { inParts } from "../shared/language/inParts";
 import { useT } from "../shared/language/useT";
 
 const inDays = (days: number): string =>
@@ -353,10 +354,14 @@ export const PlanOrder = ({
                 onChange={setAccepted}
                 label={
                   <>
-                    {t(
-                      `Ich bestelle für ${page.invoiceData.company} und bin mit `
+                    {inParts(
+                      t(
+                        `Ich bestelle für ${page.invoiceData.company} und bin mit <1></1> einverstanden.`
+                      ),
+                      () => (
+                        <LegalLinks links={terms.links} />
+                      )
                     )}
-                    <LegalLinks links={terms.links} /> {t("einverstanden.")}
                   </>
                 }
               />

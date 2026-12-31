@@ -36,7 +36,7 @@ export const NumbersPart = ({ id }: { id: string }) => {
     <Card title={t("Zahlen")}>
       <ChoiceBar
         label={t("Zeitraum")}
-        choices={PERIODS}
+        choices={PERIODS.map((entry) => ({ ...entry, name: t(entry.name) }))}
         value={days}
         onChange={setDays}
       />

@@ -30,12 +30,12 @@ export const PageSettings = ({
   const { pages } = definition;
   const index = pages.findIndex(({ key }) => key === page.key);
   const next = pages[index + 1];
-  const nextName = next ? pageName(next, index + 1) : t("Absenden");
+  const nextName = next ? t(pageName(next, index + 1)) : t("Absenden");
   const targets = Object.fromEntries([
     ...pages
-      .map((entry, at) => [entry.key, pageName(entry, at)] as const)
+      .map((entry, at) => [entry.key, t(pageName(entry, at))] as const)
       .filter(([key]) => key !== page.key),
-    [PAGE_END, "Ende: gleich absenden"],
+    [PAGE_END, t("Ende: gleich absenden")],
   ]);
   const { jumps } = page;
   const changeJump = (at: number, patch: Partial<PageJump>) =>

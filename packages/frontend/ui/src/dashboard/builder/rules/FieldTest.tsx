@@ -74,7 +74,7 @@ export const FieldTest = ({
         <Pick
           label={t("Vergleich")}
           value={op}
-          options={fieldQuestions(field)}
+          options={t.all(fieldQuestions(field))}
           onChange={(next) => onChange({ fieldId, op: next, value })}
         />
       )}

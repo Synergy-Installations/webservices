@@ -20,6 +20,7 @@ import {
   personName,
 } from "./auditDisplay";
 import { useT } from "../shared/language/useT";
+import { apiPath } from "@com.synergy/frontend-backend-dashboard/language/languages";
 
 interface AuditPage {
   success: boolean;
@@ -74,9 +75,12 @@ export const AuditLogList = () => {
       if (submitId) params.set("submitId", submitId);
       if (cursor) params.set("cursor", cursor);
       try {
-        const res = await fetch(`/api/dashboard/admin/auditLog?${params}`, {
-          headers: companyHeaders(),
-        });
+        const res = await fetch(
+          apiPath(`/api/dashboard/admin/auditLog?${params}`),
+          {
+            headers: companyHeaders(),
+          }
+        );
         const body: AuditPage = await res.json();
         if (request !== latestRequest.current) return;
         if (!res.ok || !body.success) throw new Error(body.error);
@@ -198,7 +202,7 @@ export const AuditLogList = () => {
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-sm font-medium text-gray-900">
-                  {describeEntry(entry, refs)}
+                  {describeEntry(entry, refs, t)}
                   {href && (
                     <>
                       {" · "}
@@ -210,7 +214,7 @@ export const AuditLogList = () => {
                 </p>
                 <p className="text-xs text-gray-500">
                   {formatAuditDate(entry.createdAt)} ·{" "}
-                  {personName(entry.actor?.dbUserId, refs)}
+                  {personName(entry.actor?.dbUserId, refs, t)}
                 </p>
               </div>
               <table className="mt-2 w-full text-left text-sm [&_td]:[overflow-wrap:anywhere]">
@@ -223,15 +227,18 @@ export const AuditLogList = () => {
                 </thead>
                 <tbody>
                   {entry.changes.map((change, index) => {
-                    const row = describeChange(change, refs, entry.entityType);
+                    const row = describeChange(
+                      change,
+                      refs,
+                      entry.entityType,
+                      t
+                    );
                     return (
                       <tr
                         key={index}
                         className="border-t border-gray-100 align-top"
                       >
-                        <td className="py-1 pe-3 text-gray-700">
-                          {t(row.label)}
-                        </td>
+                        <td className="py-1 pe-3 text-gray-700">{row.label}</td>
                         <td className="py-1 pe-3 text-gray-500">
                           {row.before}
                         </td>

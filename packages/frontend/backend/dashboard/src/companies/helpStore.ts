@@ -28,6 +28,7 @@ import type {
   HelpState,
 } from "./helpRules";
 import { runningSupport } from "./supportStore";
+import { say } from "../language/serverLanguage";
 
 const SHOWN = 50;
 /** More of them at once nobody works through. */
@@ -58,7 +59,7 @@ async function peopleOf(
 
 const nameOf = (people: Map<string, Person>, id: unknown): string => {
   const person = people.get(String(id));
-  return person ? personLabel(person) : DELETED_ACCOUNT;
+  return person ? personLabel(person) : say(DELETED_ACCOUNT);
 };
 
 const toView = (

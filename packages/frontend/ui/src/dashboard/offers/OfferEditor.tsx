@@ -153,7 +153,7 @@ export const OfferEditor = ({
         >
           {t("Alle Angebote")}
         </ActionButton>
-        <p className="text-sm text-gray-600">{offerName(stored)}</p>
+        <p className="text-sm text-gray-600">{t(offerName(stored))}</p>
       </div>
       {isLeaving && (
         <Question
@@ -165,7 +165,7 @@ export const OfferEditor = ({
           }}
           onCancel={() => setIsLeaving(false)}
         >
-          {t("Sie haben etwas geändert und noch nicht gespeichert. ")}
+          {t("Sie haben etwas geändert und noch nicht gespeichert.")}{" "}
           <button
             type="button"
             onClick={onClose}

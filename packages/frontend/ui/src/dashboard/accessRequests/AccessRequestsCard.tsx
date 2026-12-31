@@ -10,6 +10,7 @@ import {
   useGetAccessRequestsQuery,
 } from "@com.synergy/frontend-backend-dashboard/accessRequestApi";
 import { requestErrorText, timeAgo } from "./accessRequestDisplay";
+import { inParts } from "../shared/language/inParts";
 import { useT } from "../shared/language/useT";
 
 type Notice = { tone: "success" | "error"; text: string };
@@ -104,17 +105,22 @@ export const AccessRequestsCard = ({
             >
               <div className="min-w-0 text-sm">
                 <p className="text-gray-900">
-                  <span className="font-semibold">
-                    {request.requester.name || request.requester.emailAddress}
-                  </span>{" "}
-                  {t("möchte im Projekt ")}
-                  <Link
-                    href={`/dashboard/submits/${request.submitId}/steps`}
-                    className="font-medium text-cyan-700 hover:underline"
-                  >
-                    {request.projectName}
-                  </Link>{" "}
-                  {t("mitarbeiten.")}
+                  {inParts(
+                    t(
+                      `<1>${request.requester.name || request.requester.emailAddress}</1> möchte im Projekt <2>${request.projectName}</2> mitarbeiten.`
+                    ),
+                    (name) => (
+                      <span className="font-semibold">{name}</span>
+                    ),
+                    (project) => (
+                      <Link
+                        href={`/dashboard/submits/${request.submitId}/steps`}
+                        className="font-medium text-cyan-700 hover:underline"
+                      >
+                        {project}
+                      </Link>
+                    )
+                  )}
                 </p>
                 <p className="mt-0.5 text-xs text-gray-500">
                   {request.requester.name && (

@@ -10,6 +10,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { buttonClasses } from "../shared/page/classes";
 import type { SetCurrentStep } from "./useStepsPage";
 import { useStepTexts } from "./useStepTexts";
+import { inParts } from "../shared/language/inParts";
 import { useT } from "../shared/language/useT";
 
 /**
@@ -84,9 +85,17 @@ export const AdvanceStep = ({
       }}
     >
       <p className="text-gray-900">
-        {t("Ist")} <strong>„{step.title}“</strong>{" "}
-        {t("erledigt? Dann läuft als Nächstes ")}
-        <strong>„{next.title}“</strong>.
+        {inParts(
+          t(
+            `Ist <1>„${step.title}“</1> erledigt? Dann läuft als Nächstes <2>„${next.title}“</2>.`
+          ),
+          (words) => (
+            <strong>{words}</strong>
+          ),
+          (words) => (
+            <strong>{words}</strong>
+          )
+        )}
       </p>
       {openTasks && (
         <p className="mt-1 font-medium text-amber-900">{t(openTasks)}</p>

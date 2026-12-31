@@ -22,6 +22,7 @@ import {
   settingsProblem,
 } from "../settings/settingsProblem";
 import { Card } from "../shared/page/Card";
+import { inParts } from "../shared/language/inParts";
 import { useT } from "../shared/language/useT";
 
 const EMPTY: SignUpInput = {
@@ -132,10 +133,14 @@ export const SignUpForm = ({
             onChange={setAccepted}
             label={
               <>
-                {t(
-                  "Ich lege die Firma mit der Berechtigung dazu an und stimme "
+                {inParts(
+                  t(
+                    "Ich lege die Firma mit der Berechtigung dazu an und stimme <1></1> zu."
+                  ),
+                  () => (
+                    <LegalLinks links={terms} />
+                  )
                 )}
-                <LegalLinks links={terms} /> {t("zu.")}
               </>
             }
           />

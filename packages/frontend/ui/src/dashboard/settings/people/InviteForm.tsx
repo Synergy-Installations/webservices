@@ -128,7 +128,7 @@ export const InviteForm = ({
           <SelectField
             label={t("Arbeitet als")}
             empty={t("Bitte wählen")}
-            options={templateNames(isOperator)}
+            options={t.all(templateNames(isOperator))}
             value={draft.template}
             error={t(errors.template)}
             help={
@@ -138,7 +138,7 @@ export const InviteForm = ({
                 ? t(
                     "Sieht nur Projekte, zu denen Sie die Person einladen, und dort alles für die Arbeit. Preise nie."
                   )
-                : (hint ?? t("Einzelne Rechte können Sie danach ändern."))
+                : t(hint ?? "Einzelne Rechte können Sie danach ändern.")
             }
             onChange={set("template")}
           />

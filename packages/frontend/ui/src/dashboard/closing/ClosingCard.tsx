@@ -116,7 +116,9 @@ export const ClosingCard = ({
           )}
           {last.missing.length > 0 && (
             <span className="block">
-              {t(`Offen war: ${last.missing.join("; ")}`)}
+              {t(
+                `Offen war: ${last.missing.map((words) => t(words)).join("; ")}`
+              )}
             </span>
           )}
         </p>
@@ -136,7 +138,7 @@ export const ClosingCard = ({
                   isClosed
                     ? "Projekt wieder öffnen? Danach lässt sich alles wieder ändern."
                     : missing.length
-                      ? `Es fehlt noch etwas: ${missing.map(({ label }) => label).join(", ")}. Trotzdem abschließen?`
+                      ? `Es fehlt noch etwas: ${missing.map(({ label }) => t(label)).join(", ")}. Trotzdem abschließen?`
                       : "Alles da. Projekt abschließen?"
                 )}
               </p>

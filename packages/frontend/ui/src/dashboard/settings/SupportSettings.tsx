@@ -20,6 +20,7 @@ import { linkClasses } from "../shared/page/classes";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { SettingsLoading } from "./SettingsLoading";
 import { settingsProblem } from "./settingsProblem";
+import { inParts } from "../shared/language/inParts";
 import { useT } from "../shared/language/useT";
 
 const FAILED =
@@ -82,7 +83,7 @@ export const SupportSettings = () => {
             label={t("Wie lange?")}
             options={
               Object.fromEntries(
-                SUPPORT_DAYS.map((entry) => [entry, dayName(entry)])
+                SUPPORT_DAYS.map((entry) => [entry, t(dayName(entry))])
               ) as Record<`${SupportDays}`, string>
             }
             value={`${days}` as `${SupportDays}`}
@@ -110,19 +111,22 @@ export const SupportSettings = () => {
               isBusy={isGranting}
               onClick={() => doIt(grant({ days, level }))}
             >
-              {t(`Zugang für ${dayName(days)} geben`)}
+              {t(`Zugang für ${t(dayName(days))} geben`)}
             </ActionButton>
           </div>
         </Card>
       )}
       <p className="max-w-prose text-sm text-gray-600">
-        {t(
-          "Ohne Ihren Zugang sieht SYNERGIE Ihre Projekte, Nachrichten, Kunden und Preise nicht. Jeder Besuch steht im "
+        {inParts(
+          t(
+            "Ohne Ihren Zugang sieht SYNERGIE Ihre Projekte, Nachrichten, Kunden und Preise nicht. Jeder Besuch steht im <1>Änderungsprotokoll</1> Ihrer Firma."
+          ),
+          (words) => (
+            <Link href="/dashboard/protokoll" className={linkClasses}>
+              {words}
+            </Link>
+          )
         )}
-        <Link href="/dashboard/protokoll" className={linkClasses}>
-          {t("Änderungsprotokoll")}
-        </Link>{" "}
-        {t("Ihrer Firma.")}
       </p>
       {before.length > 0 && (
         <Card title={t("Bisher")}>

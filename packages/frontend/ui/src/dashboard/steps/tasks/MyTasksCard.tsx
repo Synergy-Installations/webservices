@@ -91,7 +91,8 @@ export const MyTasksCard = ({
         {t(entries.length === 1 ? "1 offen" : `${entries.length} offen`)}
         {late.length > 0 && (
           <strong className="font-semibold text-red-700">
-            {t(` · ${late.length} überfällig`)}
+            {" "}
+            {t(`· ${late.length} überfällig`)}
           </strong>
         )}
       </p>

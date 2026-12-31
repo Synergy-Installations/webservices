@@ -33,13 +33,13 @@ export const ProjectPicker = ({
         // Those of other companies have tasks of their own.
         .filter((submit) => !submit.company)
         .map((submit) => {
-          const { title, customer } = getSubmitTitle(submit);
+          const { title, customer } = getSubmitTitle(submit, t);
           return {
             id: String(submit._id),
             title: [title, customer].filter(Boolean).join(" – "),
           };
         }),
-    [data]
+    [data, t]
   );
   const chosen = value && projects.find((project) => project.id === value);
   const found = query.trim()

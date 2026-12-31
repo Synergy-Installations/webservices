@@ -42,7 +42,7 @@ const SharedService = ({
         {row.what}
       </p>
       <p className="!mt-0 break-words text-sm text-gray-700">
-        {t(extraFacts(row))}
+        {extraFacts(row, t)}
       </p>
       {row.material && (
         <p className="!mt-0 whitespace-pre-line break-words text-sm text-gray-700">

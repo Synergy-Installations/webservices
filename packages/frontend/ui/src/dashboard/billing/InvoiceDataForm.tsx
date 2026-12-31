@@ -17,7 +17,8 @@ import {
   TextField,
 } from "../offers/fields";
 import { FIELDS_WRONG, type Problem, problemOf } from "../offers/problem";
-import { useT } from "../shared/language/useT";
+import type { Language } from "@com.synergy/frontend-backend-dashboard/portal/personal";
+import { useLanguage, useT } from "../shared/language/useT";
 
 const UID_TEXTS: Record<UidCheck["state"], string> = {
   none: "",
@@ -29,12 +30,14 @@ const UID_TEXTS: Record<UidCheck["state"], string> = {
 };
 
 /** Austria first, then by name. */
-function countryOptions(): Record<string, string> {
-  const names = new Intl.DisplayNames(["de"], { type: "region" });
+function countryOptions(language: Language): Record<string, string> {
+  const names = new Intl.DisplayNames([language === "en" ? "en-GB" : "de"], {
+    type: "region",
+  });
   const entries = COUNTRIES.map(
     (code) => [code, names.of(code) ?? code] as const
   ).sort(([a, nameA], [b, nameB]) =>
-    a === "AT" ? -1 : b === "AT" ? 1 : nameA.localeCompare(nameB, "de")
+    a === "AT" ? -1 : b === "AT" ? 1 : nameA.localeCompare(nameB, language)
   );
   return Object.fromEntries(entries);
 }
@@ -55,7 +58,8 @@ export const InvoiceDataForm = ({
   const [save, { isLoading }] = useSaveInvoiceDataMutation();
   const [draft, setDraft] = useState(stored);
   const [problem, setProblem] = useState<Problem | null>(null);
-  const countries = useMemo(countryOptions, []);
+  const language = useLanguage();
+  const countries = useMemo(() => countryOptions(language), [language]);
 
   const submit = async () => {
     const parsed = parseInvoiceData(draft);

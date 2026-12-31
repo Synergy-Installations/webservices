@@ -33,9 +33,9 @@ export const TaxFields = ({
         label={t("Umsatzsteuer")}
         options={{
           standard: "20 %",
-          reverseCharge: "0 %, Reverse Charge",
-          constructionWork: "0 %, Bauleistung (§ 19 Abs. 1a UStG)",
-          [OWN]: "0 %, anderer Grund",
+          reverseCharge: t("0 %, Reverse Charge"),
+          constructionWork: t("0 %, Bauleistung (§ 19 Abs. 1a UStG)"),
+          [OWN]: t("0 %, anderer Grund"),
         }}
         value={tax.rate === 20 ? "standard" : (known ?? OWN)}
         error={tax.rate === 20 ? error : undefined}

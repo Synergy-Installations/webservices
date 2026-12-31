@@ -13,7 +13,7 @@ export const ElsewhereNote = () => {
   const { count, url } = elsewhere;
   return (
     <p className="text-sm text-gray-600">
-      {t("Hier stehen nur die Projekte dieser Firma. ")}
+      {t("Hier stehen nur die Projekte dieser Firma.")}{" "}
       <a href={url} className={linkClasses}>
         {t(
           count === 1

@@ -53,14 +53,14 @@ export const MessageDraftBox = ({ form, onFill }: MessageDraftBoxProps) => {
     const filled = fillForm(latestForm.current, draft, lastDraft.current);
     lastDraft.current = draft;
     onFill(filled.form);
-    setNotes(filledFormNotes(filled, input.text));
+    setNotes(filledFormNotes(filled, input.text, t));
   };
 
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-synergy-light-blue/10 p-3">
       <label className="flex flex-col gap-1 text-sm">
         <span className="font-medium text-gray-700">
-          {t("Nachricht einfügen ")}
+          {t("Nachricht einfügen")}{" "}
           <span className="font-normal text-gray-500">{t("(optional)")}</span>
         </span>
         <textarea

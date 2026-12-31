@@ -118,7 +118,7 @@ export const OfferView = ({ offer }: { offer: CustomerOffer }) => {
       {optional.length > 0 && (
         <section aria-label={t("Auf Wunsch")}>
           <h3 className="border-b border-gray-300 pb-1 font-semibold text-gray-900">
-            {t("Auf Wunsch ")}
+            {t("Auf Wunsch")}{" "}
             <span className="font-normal text-gray-600">
               {t("(nicht in der Summe)")}
             </span>

@@ -65,8 +65,9 @@ const StepRow = ({
   names: string;
   menu: React.ReactNode;
 }) => {
+  const t = useT();
   const message = String(step.status?.message ?? "").trim();
-  const details = [state && STEP_STATE_LABELS[state], message, names].filter(
+  const details = [state && t(STEP_STATE_LABELS[state]), message, names].filter(
     Boolean
   );
   const due = state === "done" ? null : dueText(step);

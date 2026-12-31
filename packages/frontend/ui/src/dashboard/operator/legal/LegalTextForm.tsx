@@ -227,7 +227,7 @@ export const LegalTextForm = ({
             />
             {draft.pdf && (
               <p className="mt-1 break-words text-gray-600">
-                {t(`Gewählt: ${draft.pdf.name} `)}
+                {t(`Gewählt: ${draft.pdf.name}`)}{" "}
               </p>
             )}
             <ProblemText className="mt-1">{t(errors.pdf)}</ProblemText>

@@ -44,7 +44,10 @@ const Preview = ({ rows }: { rows: readonly ContactImportRow[] }) => {
         label={t("Welche Zeilen?")}
         options={
           Object.fromEntries(
-            states.map((key) => [key, `${IMPORT_STATES[key]} (${counts[key]})`])
+            states.map((key) => [
+              key,
+              `${t(IMPORT_STATES[key])} (${counts[key]})`,
+            ])
           ) as Record<ContactImportState, string>
         }
         value={state}

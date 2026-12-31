@@ -140,7 +140,7 @@ export const CompanySwitcher = ({ className = "" }: { className?: string }) => {
             className={`px-3 py-2 text-sm text-gray-600 ${mayChoose ? "mt-1 border-t border-gray-100" : ""}`}
           >
             <p>
-              {t("Gast bei ")}
+              {t("Gast bei")}{" "}
               <span className="font-medium text-gray-900">
                 {guestOf.map(({ name }) => name).join(", ")}
               </span>

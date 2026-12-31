@@ -12,6 +12,7 @@ import {
   readText,
   todayInVienna,
 } from "./inputs";
+import { ourWords, type Translate } from "../language/translate";
 
 const MAX_SOURCE_LENGTH = 200;
 
@@ -82,3 +83,15 @@ export function ageInDays(
   const day = (key: string) => Date.parse(`${key}T00:00:00Z`) / 86_400_000;
   return Math.max(0, Math.round(day(today) - day(asOf)));
 }
+
+/** Where our own calculations say a price comes from. */
+const OUR_SOURCES = [
+  "Von Hand eingetragen",
+  "von Hand",
+  "Nach Aufwand geschätzt",
+  "Angebot",
+];
+
+/** The source as shown: what somebody typed stays as it is. */
+export const sourceWords = (source: string, t: Translate): string =>
+  ourWords(source, OUR_SOURCES, t);

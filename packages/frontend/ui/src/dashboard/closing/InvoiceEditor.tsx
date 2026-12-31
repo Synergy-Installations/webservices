@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useSaveInvoiceMutation } from "@com.synergy/frontend-backend-dashboard/api/invoice";
 import {
   Invoice,
+  INVOICE_KINDS,
   INVOICE_LIMITS,
   InvoiceErrors,
   invoiceTotals,
@@ -44,6 +45,7 @@ import {
 } from "./invoiceForm";
 import { InvoiceSums } from "./InvoiceView";
 import { useT } from "../shared/language/useT";
+import { ourWords } from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 type Errors = Record<string, string | undefined>;
 
@@ -92,7 +94,7 @@ const LineItem = ({
           {line.detail && (
             <p className="break-words text-gray-600">{line.detail}</p>
           )}
-          <p className="text-gray-600">{lineWords(read)}</p>
+          <p className="text-gray-600">{t(lineWords(read))}</p>
           <p className="mt-1 flex flex-wrap gap-2 empty:hidden">
             {isWrong && (
               <StatusBadge tone="warning">{t("Bitte prüfen")}</StatusBadge>
@@ -192,7 +194,7 @@ const DeductionItem = ({
     return (
       <li className="flex flex-wrap items-center justify-between gap-x-4 py-2.5 text-sm text-gray-900">
         <span className="min-w-0 break-words">
-          {entry.label} {entry.number}
+          {ourWords(entry.label, INVOICE_KINDS, t)} {entry.number}
           <span className="block text-gray-600">
             {t(`Netto ${entry.netCents} €, USt ${entry.taxCents} €`)}
           </span>
@@ -395,7 +397,7 @@ export const InvoiceEditor = ({
             <LineItem
               key={line.id}
               line={line}
-              place={t(`lines.${index}`)}
+              place={`lines.${index}`}
               errors={errors}
               isOpen={open === line.id}
               onToggle={() => setOpen(open === line.id ? null : line.id)}
@@ -440,7 +442,7 @@ export const InvoiceEditor = ({
               <DeductionItem
                 key={entry.id}
                 entry={entry}
-                place={t(`deductions.${index}`)}
+                place={`deductions.${index}`}
                 errors={errors}
                 onChange={(change) =>
                   set({

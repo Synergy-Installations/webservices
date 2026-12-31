@@ -75,7 +75,7 @@ export const SubmitOverview = ({
   const currentStep = steps?.find(
     (step) => String(step._id) === progress.currentStepId
   );
-  const facts = keyFacts(submit);
+  const facts = keyFacts(submit, t);
 
   if (isOn("customerView") && !isProgressLoading && submit) {
     if (isCustomer || isPreview) {
@@ -112,11 +112,11 @@ export const SubmitOverview = ({
               currentStep={currentStep}
               isCustomer={isCustomer}
               maySetStep={maySetStep}
-              closingHref={t(
+              closingHref={
                 role === "office" && isOn("projectClosing")
                   ? `/dashboard/submits/${id}/abschluss`
                   : undefined
-              )}
+              }
               className="order-1"
             />
             {isCustomer && (

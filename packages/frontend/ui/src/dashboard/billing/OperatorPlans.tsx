@@ -23,6 +23,7 @@ import { Card } from "../shared/page/Card";
 import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { PlanForm } from "./PlanForm";
+import type { Translate } from "@com.synergy/frontend-backend-dashboard/language/translate";
 import { useT } from "../shared/language/useT";
 
 type PlanRow = PlansPage["plans"][number];
@@ -30,13 +31,13 @@ type PlanRow = PlansPage["plans"][number];
 const companiesText = (count: number) =>
   count === 1 ? "1 Firma" : `${count} Firmen`;
 
-const pricesText = ({ monthCents, yearCents }: PlanRow): string =>
+const pricesText = ({ monthCents, yearCents }: PlanRow, t: Translate): string =>
   [
-    monthCents !== null && priceText(monthCents, "month"),
-    yearCents !== null && priceText(yearCents, "year"),
+    monthCents !== null && t(priceText(monthCents, "month")),
+    yearCents !== null && t(priceText(yearCents, "year")),
   ]
     .filter(Boolean)
-    .join(" oder ");
+    .join(` ${t("oder")} `);
 
 const PlanLine = ({
   plan,
@@ -86,8 +87,8 @@ const PlanLine = ({
       </div>
       <p className="mt-1 text-sm text-gray-600">
         {[
-          pricesText(plan),
-          plan.kinds.map((kind) => NEW_COMPANY_KINDS[kind]).join(", "),
+          pricesText(plan, t),
+          plan.kinds.map((kind) => t(NEW_COMPANY_KINDS[kind])).join(", "),
           t(companiesText(plan.companies)),
         ].join(" · ")}
       </p>

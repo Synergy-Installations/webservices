@@ -1,0 +1,25 @@
+/** What ends when somebody no longer takes part. Server only. */
+import { hasAnyRight } from "../auth/access";
+import { membersById } from "../platform/companyMembers";
+import { dropTasksOf } from "./taskStore";
+
+/** They left the company of the frame. */
+export async function leaveCompanyDaily(userId: string): Promise<void> {
+  await dropTasksOf(userId);
+}
+
+/**
+ * They were taken off this Anfrage. Who reads every Anfrage anyway keeps
+ * what is theirs.
+ */
+export async function leaveProjectDaily(
+  userIds: readonly string[],
+  submitId: string
+): Promise<void> {
+  const members = await membersById(userIds);
+  for (const userId of userIds) {
+    const rights = members.get(userId)?.accessRights;
+    if (hasAnyRight(rights, ["all:*", "all:submits"])) continue;
+    await dropTasksOf(userId, submitId);
+  }
+}

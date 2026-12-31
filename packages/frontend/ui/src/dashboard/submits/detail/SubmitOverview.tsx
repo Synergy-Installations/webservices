@@ -23,6 +23,7 @@ import { keyFacts } from "../answers/readAnswers";
 import { getSubmitFormInputValueByUid } from "../submitFilters";
 import { AppointmentCard } from "./AppointmentCard";
 import { useContext } from "react";
+import { ProjectTasksCard } from "../../daily/ProjectTasksCard";
 import { ContactCard } from "./ContactCard";
 import { NextStepCard } from "./NextStepCard";
 import { SubmitPage } from "./SubmitPage";
@@ -56,7 +57,7 @@ export const SubmitOverview = ({
     role,
   } = useSubmitPage(id);
   const { isOn } = useFeatures();
-  const { canSeeContacts } = useAccess();
+  const { canSeeContacts, canSearchUsers } = useAccess();
   // „Kontakte“ of the company the person works in, not of another one.
   const isElsewhere = !!useContext(OtherCompanyProject);
   const { data: members } = useGetSubmitMembersQuery(id);
@@ -132,6 +133,9 @@ export const SubmitOverview = ({
               }
               className="order-2"
             />
+            {isOn("allTasks") && canSearchUsers && !isElsewhere && (
+              <ProjectTasksCard submitId={id} className="order-4" />
+            )}
             <Card title="Austausch" icon={FolderOpen} className="order-5">
               <ul className="-mx-2">
                 {[

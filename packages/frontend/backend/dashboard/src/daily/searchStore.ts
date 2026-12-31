@@ -35,8 +35,15 @@ import { dbConnect } from "../db/utils/mongodb";
 import { offerName } from "../offers/offer";
 import type { FeatureKey } from "../platform/features";
 import { isFeatureOn } from "../platform/featureStore";
-import { queryWords, textMatches, wordsOf } from "../platform/searchText";
+import {
+  queryWords,
+  textMatches,
+  wordFilter,
+  wordsOf,
+} from "../platform/searchText";
 import { listContacts } from "./contactStore";
+import { TASK_STATES } from "./tasks";
+import { findTasks } from "./taskStore";
 import {
   entryFilter,
   type IndexedKind,
@@ -341,6 +348,27 @@ class Search {
     });
   }
 
+  async tasks(): Promise<SearchHit[]> {
+    const { ctx, readable, getEmailAddresses } = this.person;
+    const words = wordFilter(this.query, { forgiving: this.isForgiving });
+    if (!words) return [];
+    const rows = await findTasks({ ctx, readable, getEmailAddresses }, words);
+    return rows.slice(0, this.max).map((row) => ({
+      kind: "task",
+      id: row.id,
+      title: row.title,
+      detail: [
+        row.projectName,
+        row.assigneeName,
+        row.state === "done" && TASK_STATES.done,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      path: `/dashboard/aufgaben?aufgabe=${row.id}`,
+      at: "",
+    }));
+  }
+
   /** Offers and invoices: only for who sees prices. */
   private async priced<T extends { _id: unknown; submitId: unknown }>(
     kind: "offer" | "invoice",
@@ -406,6 +434,7 @@ const SOURCES: readonly {
     feature: "contacts",
     find: (search) => search.contacts(),
   },
+  { kind: "task", feature: "allTasks", find: (search) => search.tasks() },
   { kind: "step", find: (search) => search.steps() },
   { kind: "message", find: (search) => search.messages() },
   { kind: "file", find: (search) => search.files() },

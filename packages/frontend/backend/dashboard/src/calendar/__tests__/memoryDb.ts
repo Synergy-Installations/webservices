@@ -83,13 +83,21 @@ const OPERATORS: Record<string, (values: any[], wanted: any) => boolean> = {
     values.some((v) => list.some((entry: any) => equals(v, entry))),
   $nin: (values, list) => !OPERATORS.$in(values, list),
   $eq: (values, wanted) => values.some((v) => equals(v, wanted)),
-  $ne: (values, wanted) => !values.some((v) => equals(v, wanted)),
+  // As in MongoDB: a missing field counts as null.
+  $ne: (values, wanted) =>
+    !(wanted === null && !values.length) &&
+    !values.some((v) => equals(v, wanted)),
   $gt: (values, wanted) => values.some((v) => plain(v) > plain(wanted)),
   $gte: (values, wanted) => values.some((v) => plain(v) >= plain(wanted)),
   $lt: (values, wanted) => values.some((v) => plain(v) < plain(wanted)),
   $lte: (values, wanted) => values.some((v) => plain(v) <= plain(wanted)),
   $exists: (values, wanted) => values.length > 0 === wanted,
-  $type: (values, wanted) => values.some((v) => typeof v === wanted),
+  $type: (values, wanted) =>
+    values.some((v) =>
+      wanted === "objectId"
+        ? v instanceof mongoose.Types.ObjectId
+        : typeof v === wanted
+    ),
   $not: (values, wanted) => !test(values, wanted),
   $elemMatch: (values, wanted) =>
     values.some(

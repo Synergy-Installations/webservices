@@ -25,7 +25,7 @@ vi.setConfig({ testTimeout: 30_000 });
 const API = "../../../app/[locale]/api/dashboard";
 let world: World;
 beforeAll(async () => {
-  world = await createWorld(["searchEntry"]);
+  world = await createWorld();
 }, 60_000);
 
 const PUBLIC_CHAT = id(31);

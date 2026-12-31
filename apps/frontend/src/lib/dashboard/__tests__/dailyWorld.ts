@@ -140,6 +140,8 @@ const MODELS = [
   "materialRequest",
   "article",
   "rateLimitCounter",
+  "searchEntry",
+  "task",
   "equipmentDay",
   "supportAccess",
   "subscription",
@@ -371,10 +373,10 @@ export class World {
   }
 }
 
-export async function createWorld(more: string[] = []): Promise<World> {
+export async function createWorld(): Promise<World> {
   vi.spyOn(mongoose, "connect").mockResolvedValue(mongoose);
   const models = [];
-  for (const name of [...more, ...MODELS]) {
+  for (const name of MODELS) {
     models.push(
       (
         await import(

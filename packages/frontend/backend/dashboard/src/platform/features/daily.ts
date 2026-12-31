@@ -22,7 +22,7 @@ export const DAILY_FEATURES = defineFeatures({
       "Aufgaben aus allen Projekten in einer Liste, dazu Aufgaben ohne Projekt.",
     startsOn: false,
     knownTo: "crew",
-    inProgress: true,
+    requires: "stepTasks",
   },
   contacts: {
     name: "Kontakte",

@@ -266,6 +266,13 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 - Umlaute und ein falscher Buchstabe machen nichts. Mehrere Wörter machen es genauer, zum Beispiel „Müller Montage“.
 - Beim ersten Mal kommen die alten Anfragen nach und nach dazu. Das steht dann dort.
 
+**Aufgaben** (im Menü, für Büro und Montageteams)
+
+- Alle Aufgaben aus allen Projekten, dazu Aufgaben ohne Projekt. Aus den Schritten steht da, was gerade läuft oder eine Frist oder eine Person hat.
+- „Neue Aufgabe“: was, wer, bis wann, wozu. Mit „Wiederholen“ kommt die nächste von selbst, sobald diese erledigt ist.
+- „Liste“ oder „Brett“. Deine Auswahl bleibt in diesem Browser gemerkt.
+- Das Büro sieht die Aufgaben der Projekte, die es öffnen darf. Montageteams sehen nur ihre eigenen, Kunden keine.
+
 **Kontakte** (im Menü, für das Büro)
 
 - Jede Anfrage legt ihren Kontakt selbst an. Gleiche E-Mail-Adresse heißt gleicher Kontakt. Beim ersten Öffnen kommen auch die alten Anfragen dazu.

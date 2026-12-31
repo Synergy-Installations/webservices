@@ -1,9 +1,11 @@
 "use client";
 
 import { useGetMyStepsQuery } from "@com.synergy/frontend-backend-dashboard/api/orderSteps";
+import { useGetTasksQuery } from "@com.synergy/frontend-backend-dashboard/api/tasks";
 import { useGetWaitingQuery } from "@com.synergy/frontend-backend-dashboard/api/today";
 import { useGetCalendarQuery } from "@com.synergy/frontend-backend-dashboard/calendarApi";
 import type { CalendarBooking } from "@com.synergy/frontend-backend-dashboard/calendarApi";
+import { DEFAULT_TASK_FILTERS } from "@com.synergy/frontend-backend-dashboard/daily/tasks";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import {
   formatDay,
@@ -129,12 +131,19 @@ const NothingOpen = () => {
   const unread = useUnread();
   const waiting = useGetWaitingQuery();
   const steps = useGetMyStepsQuery(undefined, { skip: !isOn("stepTasks") });
+  const tasks = useGetTasksQuery(DEFAULT_TASK_FILTERS, {
+    skip: !isOn("allTasks"),
+  });
   const tomorrow = nextDay(todayInVienna());
   if (
     canViewMontageCalendar ||
     unread.total > 0 ||
     steps.isLoading ||
-    steps.data?.data.steps.some(
+    tasks.isLoading ||
+    [
+      ...(steps.data?.data.steps ?? []),
+      ...(tasks.data?.data.rows ?? []),
+    ].some(
       ({ dueDate }) => dueDate && dueDate <= tomorrow
     )
   ) {

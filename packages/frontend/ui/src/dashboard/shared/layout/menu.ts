@@ -14,6 +14,7 @@ import {
   History,
   LayoutGrid,
   ListChecks,
+  ListTodo,
   LucideIcon,
   ReceiptText,
   Settings,
@@ -64,6 +65,14 @@ const MAIN: readonly MenuEntry[] = [
     label: "Alle Anfragen",
     href: "/dashboard",
     icon: LayoutGrid,
+  },
+  {
+    key: "tasks",
+    label: "Aufgaben",
+    href: "/dashboard/aufgaben",
+    icon: ListTodo,
+    feature: "allTasks",
+    allowed: worksHere,
   },
   {
     key: "offers",

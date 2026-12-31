@@ -20,6 +20,7 @@ import Equipment from "@com.synergy/frontend-backend-dashboard/models/equipment"
 import EquipmentDay from "@com.synergy/frontend-backend-dashboard/models/equipmentDay";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
 import SearchEntry from "@com.synergy/frontend-backend-dashboard/models/searchEntry";
+import Task from "@com.synergy/frontend-backend-dashboard/models/task";
 import StepReminder from "@com.synergy/frontend-backend-dashboard/models/stepReminder";
 import MontageSettings from "@com.synergy/frontend-backend-dashboard/settings";
 import { seedMontageSettings } from "@com.synergy/frontend-backend-dashboard/montageConfig";
@@ -48,6 +49,7 @@ async function main() {
     // One contact per e-mail address, and the words of the search.
     Contact,
     SearchEntry,
+    Task,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

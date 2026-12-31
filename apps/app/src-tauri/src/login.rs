@@ -48,7 +48,8 @@ pub struct Returned {
 /// Whether the person still has the browser open or has closed it already.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
+// Every system only ever gives one of the two.
+#[allow(dead_code)]
 pub enum Browser {
     Open,
     Closed,

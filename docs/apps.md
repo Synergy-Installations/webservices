@@ -28,8 +28,9 @@ unterscheidet dabei nach der Domain, den Pfad prüft `src/lib.rs`.
 Einmal nötig: Rust (`rustup`), für iPhone Xcode mit `xcodegen` und
 `libimobiledevice` (über Homebrew), für Android das SDK mit Plattform 37, den
 Build-Tools 36.0.0 und dem NDK, dazu `JAVA_HOME`, `ANDROID_HOME` und `NDK_HOME`.
-Die Ziele für die Handys fügt `rustup target add` hinzu. Dann im Ordner
-`apps/app`:
+Die Ziele für die Handys fügt `rustup target add` hinzu. Fertige iPhone-Bauten
+brauchen ab Xcode 27 einmal `rustup component add llvm-tools`, sonst fehlt beim
+Zusammenbauen `_init_plugin_device`. Dann im Ordner `apps/app`:
 
 ```sh
 pnpm install

@@ -221,6 +221,9 @@ jobs:
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
           rustup target add aarch64-apple-ios
+          # Ab Xcode 27 braucht der Swift-Teil llvm-objcopy, sonst fehlen beim
+          # Zusammenbauen seine Namen.
+          rustup component add llvm-tools
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
         with:
           workspaces: apps/app/src-tauri

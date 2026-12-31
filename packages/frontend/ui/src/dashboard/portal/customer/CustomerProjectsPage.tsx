@@ -24,6 +24,7 @@ import { linkClasses } from "../../shared/page/classes";
 import { EmptyState } from "../../shared/page/EmptyState";
 import { PageShell } from "../../shared/page/PageShell";
 import { StatusBadge } from "../../shared/page/StatusBadge";
+import { useT } from "../../shared/language/useT";
 
 type Person = { id: string; name: string };
 
@@ -36,6 +37,7 @@ const EditProject = ({
   people: Person[];
   onDone: () => void;
 }) => {
+  const t = useT();
   const [save, { isLoading }] = useSaveCustomerProjectMutation();
   const [leave, leaving] = useLeaveCustomerProjectMutation();
   const [projectNumber, setProjectNumber] = useState(project.projectNumber);
@@ -63,20 +65,20 @@ const EditProject = ({
   return (
     <div className="mt-3 grid gap-4 rounded-lg bg-gray-50 p-3 sm:grid-cols-2 sm:p-4">
       <TextField
-        label="Ihre Projektnummer"
+        label={t("Ihre Projektnummer")}
         maxLength={60}
         value={projectNumber}
         onChange={setProjectNumber}
       />
       <TextField
-        label="Kostenstelle"
+        label={t("Kostenstelle")}
         maxLength={60}
         value={costCentre}
         onChange={setCostCentre}
       />
       <fieldset className="sm:col-span-2">
         <legend className="text-sm text-gray-900">
-          Wer liest mit und gibt frei?
+          {t("Wer liest mit und gibt frei?")}
         </legend>
         <div className="grid sm:grid-cols-2">
           {people
@@ -98,16 +100,16 @@ const EditProject = ({
         </div>
       </fieldset>
       <div className="sm:col-span-2">
-        <ProblemText className="mb-3">{problem}</ProblemText>
+        <ProblemText className="mb-3">{t(problem)}</ProblemText>
         {isLeaving ? (
           <Question
-            confirm="Herausnehmen"
+            confirm={t("Herausnehmen")}
             variant="danger"
             isBusy={leaving.isLoading}
             onConfirm={() => run(() => leave(project.id))}
             onCancel={() => setIsLeaving(false)}
           >
-            Danach sieht das Projekt nur noch, wer es beauftragt hat.
+            {t("Danach sieht das Projekt nur noch, wer es beauftragt hat.")}
           </Question>
         ) : (
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -123,13 +125,13 @@ const EditProject = ({
                 )
               }
             >
-              Speichern
+              {t("Speichern")}
             </ActionButton>
             <ActionButton disabled={isLoading} onClick={onDone}>
-              Abbrechen
+              {t("Abbrechen")}
             </ActionButton>
             <ActionButton variant="quiet" onClick={() => setIsLeaving(true)}>
-              Aus der Firma herausnehmen
+              {t("Aus der Firma herausnehmen")}
             </ActionButton>
           </div>
         )}
@@ -147,6 +149,7 @@ const ProjectRow = ({
   people: Person[];
   mayManage: boolean;
 }) => {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const names = [
     project.customer.name,
@@ -159,8 +162,8 @@ const ProjectRow = ({
     .filter(Boolean)
     .join(", ");
   const numbers = [
-    project.projectNumber && `Projekt ${project.projectNumber}`,
-    project.costCentre && `Kostenstelle ${project.costCentre}`,
+    project.projectNumber && t(`Projekt ${project.projectNumber}`),
+    project.costCentre && t(`Kostenstelle ${project.costCentre}`),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -174,14 +177,16 @@ const ProjectRow = ({
           {project.title}
         </Link>
         <StatusBadge tone={project.waiting ? "warning" : "info"}>
-          {project.waiting
-            ? "Zweite Freigabe fehlt"
-            : project.state || "Noch offen"}
+          {t(
+            project.waiting
+              ? "Zweite Freigabe fehlt"
+              : project.state || "Noch offen"
+          )}
         </StatusBadge>
       </div>
       <p className="mt-1 text-sm text-gray-600">{project.company}</p>
       {numbers && <p className="text-sm text-gray-600">{numbers}</p>}
-      {names && <p className="text-sm text-gray-600">Dabei: {names}</p>}
+      {names && <p className="text-sm text-gray-600">{t(`Dabei: ${names}`)}</p>}
       {mayManage &&
         (isOpen ? (
           <EditProject
@@ -191,7 +196,7 @@ const ProjectRow = ({
           />
         ) : (
           <ActionButton variant="flush" onClick={() => setIsOpen(true)}>
-            Nummer und Leute ändern
+            {t("Nummer und Leute ändern")}
           </ActionButton>
         ))}
     </li>
@@ -200,6 +205,7 @@ const ProjectRow = ({
 
 /** „Unsere Projekte“: this company is the customer, wherever that is. */
 export const CustomerProjectsPage = () => {
+  const t = useT();
   const query = useGetCustomerProjectsQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
@@ -208,21 +214,22 @@ export const CustomerProjectsPage = () => {
   const data = query.data?.data;
   return (
     <PageShell
-      title="Projekte bei anderen Firmen"
-      intro="Hier ist Ihre Firma der Kunde, bei welcher Firma auch immer."
+      title={t("Projekte bei anderen Firmen")}
+      intro={t("Hier ist Ihre Firma der Kunde, bei welcher Firma auch immer.")}
     >
       {!data ? (
         <QueryState
           query={query}
-          failed="Die Projekte konnten nicht geladen werden."
+          failed={t("Die Projekte konnten nicht geladen werden.")}
         />
       ) : (
         <div className="space-y-4">
           {data.open.length > 0 && (
-            <Card title="Noch nicht in der Firma" highlight>
+            <Card title={t("Noch nicht in der Firma")} highlight>
               <p className="mb-2 text-sm text-gray-600">
-                Diese Projekte sehen nur Sie. Übernehmen Sie, was zur Firma
-                gehört.
+                {t(
+                  "Diese Projekte sehen nur Sie. Übernehmen Sie, was zur Firma gehört."
+                )}
               </p>
               <ul className="divide-y divide-gray-200">
                 {data.open.map(({ submitId, title, company }) => (
@@ -241,18 +248,18 @@ export const CustomerProjectsPage = () => {
                       disabled={isLoading}
                       onClick={() => add(submitId)}
                     >
-                      Übernehmen
+                      {t("Übernehmen")}
                     </ActionButton>
                   </li>
                 ))}
               </ul>
               <ProblemText className="mt-2">
-                {error && settingsProblem(error).message}
+                {t(error && settingsProblem(error).message)}
               </ProblemText>
             </Card>
           )}
           {data.projects.length ? (
-            <Card title="Unsere Projekte" icon={Building2}>
+            <Card title={t("Unsere Projekte")} icon={Building2}>
               <ul className="divide-y divide-gray-200">
                 {data.projects.map((project) => (
                   <ProjectRow
@@ -266,9 +273,10 @@ export const CustomerProjectsPage = () => {
             </Card>
           ) : (
             !data.open.length && (
-              <EmptyState icon={Building2} title="Noch keine Projekte">
-                Sobald jemand aus der Firma mit seiner E-Mail-Adresse Kunde
-                eines Projekts ist, kann die Person es hier übernehmen.
+              <EmptyState icon={Building2} title={t("Noch keine Projekte")}>
+                {t(
+                  "Sobald jemand aus der Firma mit seiner E-Mail-Adresse Kunde eines Projekts ist, kann die Person es hier übernehmen."
+                )}
               </EmptyState>
             )
           )}

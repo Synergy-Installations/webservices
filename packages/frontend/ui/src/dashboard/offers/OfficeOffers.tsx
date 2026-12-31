@@ -28,6 +28,7 @@ import { OfferEditor } from "./OfferEditor";
 import { Problem, problemOf } from "./problem";
 import { ReleasePreview } from "./ReleasePreview";
 import { offerSeries } from "./offerSeries";
+import { useT } from "../shared/language/useT";
 
 type View =
   | { kind: "list" }
@@ -44,6 +45,7 @@ export const OfficeOffers = ({
   submitId: string;
   data: Offers;
 }) => {
+  const t = useT();
   const { canManageOffers } = useAccess();
   const { isOn } = useFeatures();
   const [view, setView] = useState<View>({ kind: "list" });
@@ -91,7 +93,7 @@ export const OfficeOffers = ({
       return (
         <CalculationForm
           start={data.start.calculation}
-          submitLabel="Angebot anlegen"
+          submitLabel={t("Angebot anlegen")}
           isBusy={creating.isLoading}
           problem={problem}
           onSubmit={(calculation) =>
@@ -129,7 +131,7 @@ export const OfficeOffers = ({
           <CalculationForm
             key={offer._id}
             start={offer.content.calculation ?? data.start.calculation}
-            submitLabel="Ins Angebot übernehmen"
+            submitLabel={t("Ins Angebot übernehmen")}
             isBusy={running.isLoading}
             problem={problem}
             onSubmit={async (calculation) => {
@@ -170,7 +172,7 @@ export const OfficeOffers = ({
         {!series.length && (
           <EmptyState
             icon={ReceiptText}
-            title="Noch kein Angebot"
+            title={t("Noch kein Angebot")}
             action={
               canManageOffers && (
                 <div className="flex flex-wrap justify-center gap-2">
@@ -179,7 +181,7 @@ export const OfficeOffers = ({
                     icon={Calculator}
                     onClick={() => show({ kind: "calculate" })}
                   >
-                    Angebot kalkulieren
+                    {t("Angebot kalkulieren")}
                   </ActionButton>
                   <OtherWays
                     withClaude={isOn("offerAiDraft")}
@@ -191,8 +193,9 @@ export const OfficeOffers = ({
               )
             }
           >
-            Größe, Dachart und Komponenten sind aus der Anfrage schon
-            eingetragen, soweit sie bekannt sind.
+            {t(
+              "Größe, Dachart und Komponenten sind aus der Anfrage schon eingetragen, soweit sie bekannt sind."
+            )}
           </EmptyState>
         )}
         {series.map(({ newest, older }) => (
@@ -203,7 +206,7 @@ export const OfficeOffers = ({
             offer={newest}
             older={older}
             customerEmail={data.customerEmail}
-            message={message?.offerId === newest._id ? message.text : null}
+            message={t(message?.offerId === newest._id ? message.text : null)}
             onOpen={(next) => show({ kind: "edit", offer: next })}
             onPreview={(next) => show({ kind: "release", offer: next })}
           />
@@ -214,7 +217,7 @@ export const OfficeOffers = ({
               icon={Calculator}
               onClick={() => show({ kind: "calculate" })}
             >
-              Weiteres Angebot kalkulieren
+              {t("Weiteres Angebot kalkulieren")}
             </ActionButton>
             <OtherWays
               withClaude={isOn("offerAiDraft")}
@@ -224,7 +227,7 @@ export const OfficeOffers = ({
             />
           </div>
         )}
-        <ProblemText>{problem?.message}</ProblemText>
+        <ProblemText>{t(problem?.message)}</ProblemText>
         {isOn("materialRequests") && (
           <MaterialRequests
             submitId={submitId}
@@ -257,25 +260,33 @@ const OtherWays = ({
   isBusy: boolean;
   onClaude: () => void;
   onEmpty: () => void;
-}) => (
-  <>
-    {withClaude && (
-      <ActionButton icon={Sparkles} disabled={isBusy} onClick={onClaude}>
-        Mit Claude vorbereiten
-      </ActionButton>
-    )}
-    <MoreMenu
-      about="neuen Angeboten"
-      disabled={isBusy}
-      actions={[
-        { label: "Leeres Angebot anlegen", icon: FilePlus2, onClick: onEmpty },
-      ]}
-    />
-  </>
-);
+}) => {
+  const t = useT();
+  return (
+    <>
+      {withClaude && (
+        <ActionButton icon={Sparkles} disabled={isBusy} onClick={onClaude}>
+          {t("Mit Claude vorbereiten")}
+        </ActionButton>
+      )}
+      <MoreMenu
+        about={t("neuen Angeboten")}
+        disabled={isBusy}
+        actions={[
+          {
+            label: t("Leeres Angebot anlegen"),
+            icon: FilePlus2,
+            onClick: onEmpty,
+          },
+        ]}
+      />
+    </>
+  );
+};
 
 /** Before calculating again: which changes by hand would be lost. */
 const ChangedLines = ({ offer }: { offer: Offer }) => {
+  const t = useT();
   const values = useGetCalculationValuesQuery().data?.data;
   const articles = useGetArticlesQuery().data?.data;
   const { calculation, lines } = offer.content;
@@ -293,9 +304,10 @@ const ChangedLines = ({ offer }: { offer: Offer }) => {
   if (!changed.length) return null;
   return (
     <div className="mb-4">
-      <Hint title="Diese Zeilen sind anders als die Kalkulation">
-        {changed.map(lineName).join(", ")}. Beim Übernehmen werden sie neu
-        gerechnet. Eigene Zeilen bleiben.
+      <Hint title={t("Diese Zeilen sind anders als die Kalkulation")}>
+        {t(
+          `${changed.map(lineName).join(", ")}. Beim Übernehmen werden sie neu gerechnet. Eigene Zeilen bleiben.`
+        )}
       </Hint>
     </div>
   );

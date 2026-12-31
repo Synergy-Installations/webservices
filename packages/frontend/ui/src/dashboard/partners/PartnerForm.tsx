@@ -23,6 +23,7 @@ import {
 } from "../offers/fields";
 import { FIELDS_WRONG, Problem, problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
+import { useT } from "../shared/language/useT";
 
 const NEW_PARTNER: PartnerInput = {
   kind: "dealer",
@@ -45,6 +46,7 @@ export const PartnerForm = ({
   partner: StoredPartner | null;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [draft, setDraft] = useState<PartnerInput>(partner ?? NEW_PARTNER);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [save, { isLoading }] = useSavePartnerMutation();
@@ -78,49 +80,49 @@ export const PartnerForm = ({
   };
 
   return (
-    <Card title={partner ? partner.name : "Neuer Partner"} highlight>
+    <Card title={partner ? partner.name : t("Neuer Partner")} highlight>
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-        <TextField label="Name" {...text("name")} />
+        <TextField label={t("Name")} {...text("name")} />
         <SelectField
-          label="Art"
-          options={PARTNER_KINDS}
+          label={t("Art")}
+          options={t.all(PARTNER_KINDS)}
           value={draft.kind}
-          error={errors.kind}
+          error={t(errors.kind)}
           onChange={(kind) => set("kind", kind as PartnerInput["kind"])}
         />
-        <TextField label="Ansprechpartner" {...text("contactName")} />
+        <TextField label={t("Ansprechpartner")} {...text("contactName")} />
         <SelectField
-          label="Preise anfragen per"
-          options={REQUEST_CHANNELS}
+          label={t("Preise anfragen per")}
+          options={t.all(REQUEST_CHANNELS)}
           value={draft.requestChannel}
-          error={errors.requestChannel}
+          error={t(errors.requestChannel)}
           onChange={(channel) =>
             set("requestChannel", channel as PartnerInput["requestChannel"])
           }
         />
-        <TextField label="E-Mail" type="email" {...text("email")} />
-        <TextField label="Telefon" type="tel" {...text("phone")} />
-        <TextField label="Portal oder Website" {...text("link")} />
+        <TextField label={t("E-Mail")} type="email" {...text("email")} />
+        <TextField label={t("Telefon")} type="tel" {...text("phone")} />
+        <TextField label={t("Portal oder Website")} {...text("link")} />
         <SelectField
-          label="Einschätzung"
-          empty="Noch keine"
-          help="Sieht nur das Büro."
-          options={RELIABILITY}
+          label={t("Einschätzung")}
+          empty={t("Noch keine")}
+          help={t("Sieht nur das Büro.")}
+          options={t.all(RELIABILITY)}
           value={draft.reliability ?? ""}
-          error={errors.reliability}
+          error={t(errors.reliability)}
           onChange={(value) =>
             set("reliability", (value || null) as PartnerInput["reliability"])
           }
         />
       </div>
       <fieldset className="mt-4">
-        <legend className="text-sm text-gray-900">Warengruppen</legend>
+        <legend className="text-sm text-gray-900">{t("Warengruppen")}</legend>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3">
           {(Object.keys(GOODS_GROUPS) as (keyof typeof GOODS_GROUPS)[]).map(
             (group) => (
               <CheckField
                 key={group}
-                label={GOODS_GROUPS[group]}
+                label={t(GOODS_GROUPS[group])}
                 checked={draft.goodsGroups.includes(group)}
                 onChange={(on) =>
                   set(
@@ -136,27 +138,29 @@ export const PartnerForm = ({
         </div>
       </fieldset>
       <TextField
-        label="Notiz"
+        label={t("Notiz")}
         rows={3}
         className="mt-3"
-        help="Sieht nur das Büro."
+        help={t("Sieht nur das Büro.")}
         {...text("note")}
       />
       {partner && (
         <CheckField
-          label="Stillgelegt"
-          help="Wird nicht mehr angeboten. Alte Angebote bleiben, wie sie sind."
+          label={t("Stillgelegt")}
+          help={t(
+            "Wird nicht mehr angeboten. Alte Angebote bleiben, wie sie sind."
+          )}
           checked={!draft.active}
           onChange={(off) => set("active", !off)}
         />
       )}
-      <ProblemText className="mt-3">{problem?.message}</ProblemText>
+      <ProblemText className="mt-3">{t(problem?.message)}</ProblemText>
       <div className="mt-4 flex flex-wrap gap-2">
         <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-          Speichern
+          {t("Speichern")}
         </ActionButton>
         <ActionButton variant="quiet" disabled={isLoading} onClick={onClose}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </Card>

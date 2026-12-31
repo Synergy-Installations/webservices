@@ -27,6 +27,7 @@ import { Card } from "../shared/page/Card";
 import { DetailList } from "../shared/page/DetailList";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { dayText, stateName, statusSentence, stateTone } from "./texts";
+import { useT } from "../shared/language/useT";
 
 /** „Karte •••• 4242“, or how the invoices come. */
 const payingText = ({ subscription }: SubscriptionPage): string =>
@@ -37,6 +38,7 @@ const payingText = ({ subscription }: SubscriptionPage): string =>
     : subscription.paidWith;
 
 const PlannedHint = ({ page }: { page: SubscriptionPage }) => {
+  const t = useT();
   const [drop, { isLoading, error }] = useDropPlannedChangeMutation();
   const { planned, planId, cancelAtPeriodEnd } = page.subscription;
   if (!planned || cancelAtPeriodEnd) return null;
@@ -47,32 +49,28 @@ const PlannedHint = ({ page }: { page: SubscriptionPage }) => {
   );
   const name =
     [...page.plans, page.plan].find((plan) => plan?.id === planned.planId)
-      ?.name ?? "ein anderes Paket";
-  const price = `${priceText(netCents, planned.interval)} ohne Umsatzsteuer`;
+      ?.name ?? t("ein anderes Paket");
+  const price = t(`${priceText(netCents, planned.interval)} ohne Umsatzsteuer`);
   return (
     <Hint>
       {planned.reason === "price" ? (
-        <p>
-          Neuer Preis ab {dayText(planned.at)}: {price}.
-        </p>
+        <p>{t(`Neuer Preis ab ${dayText(planned.at)}: ${price}.`)}</p>
       ) : (
         <>
           <p>
-            Ab {dayText(planned.at)}:{" "}
-            {planned.planId === planId ? "weiter mit" : "Wechsel zu"} „{name}“
-            {planned.persons > 0 &&
-              ` mit ${planned.persons} weiteren ${planned.persons === 1 ? "Person" : "Personen"}`}
-            , {price}.
+            {t(
+              `Ab ${dayText(planned.at)}: ${planned.planId === planId ? "weiter mit" : "Wechsel zu"} „${name}“${planned.persons > 0 ? ` mit ${planned.persons} weiteren ${planned.persons === 1 ? "Person" : "Personen"}` : ""}, ${price}.`
+            )}
           </p>
           <ActionButton
             className="mt-3"
             isBusy={isLoading}
             onClick={() => drop()}
           >
-            Doch nicht wechseln
+            {t("Doch nicht wechseln")}
           </ActionButton>
           <ProblemText className="mt-2">
-            {error && problemOf(error).message}
+            {t(error && problemOf(error).message)}
           </ProblemText>
         </>
       )}
@@ -82,6 +80,7 @@ const PlannedHint = ({ page }: { page: SubscriptionPage }) => {
 
 /** What runs now, what is open, and how to stop. */
 export const CurrentPlan = ({ page }: { page: SubscriptionPage }) => {
+  const t = useT();
   const { subscription } = page;
   const [isAsking, setIsAsking] = useState(false);
   const [reason, setReason] = useState("");
@@ -104,30 +103,32 @@ export const CurrentPlan = ({ page }: { page: SubscriptionPage }) => {
 
   return (
     <Card
-      title={runs || state === "ended" ? subscription.planName : "Ihr Paket"}
+      title={runs || state === "ended" ? subscription.planName : t("Ihr Paket")}
       action={
         <StatusBadge tone={stateTone(subscription)}>
-          {stateName(subscription)}
+          {t(stateName(subscription))}
         </StatusBadge>
       }
       highlight
     >
       <div className="flex flex-col gap-4">
         <p className="text-gray-900">
-          {statusSentence(subscription, page.lentPlanName)}
+          {t(statusSentence(subscription, page.lentPlanName))}
         </p>
         {openInvoice && (
-          <Hint title={`Offen: ${formatCents(openInvoice.grossCents)}`}>
+          <Hint title={t(`Offen: ${formatCents(openInvoice.grossCents)}`)}>
             {openInvoice.url ? (
               <a
                 href={openInvoice.url}
                 className={buttonClasses("primary", "mt-2")}
               >
-                Jetzt bezahlen
+                {t("Jetzt bezahlen")}
               </a>
             ) : (
               <p>
-                Bitte überweisen Sie den Betrag wie auf der Rechnung angegeben.
+                {t(
+                  "Bitte überweisen Sie den Betrag wie auf der Rechnung angegeben."
+                )}
               </p>
             )}
           </Hint>
@@ -137,15 +138,17 @@ export const CurrentPlan = ({ page }: { page: SubscriptionPage }) => {
           <DetailList
             rows={[
               {
-                label: "Preis",
-                value: subscription.netCents
-                  ? `${priceText(subscription.netCents, subscription.interval)} ohne Umsatzsteuer`
-                  : "Kostenlos",
+                label: t("Preis"),
+                value: t(
+                  subscription.netCents
+                    ? `${priceText(subscription.netCents, subscription.interval)} ohne Umsatzsteuer`
+                    : "Kostenlos"
+                ),
               },
               ...(subscription.persons
                 ? [
                     {
-                      label: "Weitere Personen",
+                      label: t("Weitere Personen"),
                       value: String(subscription.persons),
                     },
                   ]
@@ -153,13 +156,13 @@ export const CurrentPlan = ({ page }: { page: SubscriptionPage }) => {
               ...(discount
                 ? [
                     {
-                      label: `Gutschein ${discount.code}`,
-                      value: discount.text,
+                      label: t(`Gutschein ${discount.code}`),
+                      value: t(discount.text),
                     },
                   ]
                 : []),
               ...(payingText(page)
-                ? [{ label: "Bezahlt mit", value: payingText(page) }]
+                ? [{ label: t("Bezahlt mit"), value: t(payingText(page)) }]
                 : []),
             ]}
           />
@@ -167,7 +170,7 @@ export const CurrentPlan = ({ page }: { page: SubscriptionPage }) => {
 
         {isAsking ? (
           <Question
-            confirm={`Zum ${endsOn} kündigen`}
+            confirm={t(`Zum ${endsOn} kündigen`)}
             variant="danger"
             isBusy={cancelling.isLoading}
             onConfirm={async () => {
@@ -177,19 +180,19 @@ export const CurrentPlan = ({ page }: { page: SubscriptionPage }) => {
             onCancel={() => setIsAsking(false)}
           >
             <p className="mb-3">
-              Bis {endsOn} geht alles wie gewohnt. Danach können Sie noch lesen
-              und Ihre Daten herunterladen. Bis dahin können Sie die Kündigung
-              zurücknehmen.
+              {t(
+                `Bis ${endsOn} geht alles wie gewohnt. Danach können Sie noch lesen und Ihre Daten herunterladen. Bis dahin können Sie die Kündigung zurücknehmen.`
+              )}
             </p>
             <TextField
-              label="Warum hören Sie auf? (freiwillig)"
+              label={t("Warum hören Sie auf? (freiwillig)")}
               rows={2}
               maxLength={500}
               value={reason}
               onChange={setReason}
             />
             <ProblemText className="mt-2">
-              {cancelling.error && problemOf(cancelling.error).message}
+              {t(cancelling.error && problemOf(cancelling.error).message)}
             </ProblemText>
           </Question>
         ) : (
@@ -199,7 +202,7 @@ export const CurrentPlan = ({ page }: { page: SubscriptionPage }) => {
                 isBusy={opening.isLoading || isLeaving}
                 onClick={toPortal}
               >
-                Zahlungsart und Rechnungen
+                {t("Zahlungsart und Rechnungen")}
               </ActionButton>
             )}
             {runs &&
@@ -209,7 +212,7 @@ export const CurrentPlan = ({ page }: { page: SubscriptionPage }) => {
                   isBusy={undoing.isLoading}
                   onClick={() => undo()}
                 >
-                  Kündigung zurücknehmen
+                  {t("Kündigung zurücknehmen")}
                 </ActionButton>
               ) : (
                 <ActionButton
@@ -219,14 +222,16 @@ export const CurrentPlan = ({ page }: { page: SubscriptionPage }) => {
                     setIsAsking(true);
                   }}
                 >
-                  Kündigen
+                  {t("Kündigen")}
                 </ActionButton>
               ))}
           </div>
         )}
         <ProblemText>
-          {(opening.error && problemOf(opening.error).message) ||
-            (undoing.error && problemOf(undoing.error).message)}
+          {t(
+            (opening.error && problemOf(opening.error).message) ||
+              (undoing.error && problemOf(undoing.error).message)
+          )}
         </ProblemText>
       </div>
     </Card>

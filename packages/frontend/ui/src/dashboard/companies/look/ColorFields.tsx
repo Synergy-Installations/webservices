@@ -10,6 +10,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/companies/look";
 import { ActionButton } from "../../offers/fields";
 import { inputClasses } from "../../shared/page/classes";
+import { useT } from "../../shared/language/useT";
 
 /**
  * Main and accent colour, with a check whether people can read what stands
@@ -24,19 +25,22 @@ export const ColorFields = ({
   onChange: (value: CompanyColors) => void;
   /** Sentences of the server. */
   errors?: Partial<Record<string, string>>;
-}) => (
-  <div className="grid gap-5 sm:grid-cols-2">
-    {(Object.keys(COLOR_FIELDS) as ColorField[]).map((field) => (
-      <Field
-        key={field}
-        field={field}
-        value={value[field]}
-        error={errors[field]}
-        onChange={(next) => onChange({ ...value, [field]: next })}
-      />
-    ))}
-  </div>
-);
+}) => {
+  const t = useT();
+  return (
+    <div className="grid gap-5 sm:grid-cols-2">
+      {(Object.keys(COLOR_FIELDS) as ColorField[]).map((field) => (
+        <Field
+          key={field}
+          field={field}
+          value={value[field]}
+          error={t(errors[field])}
+          onChange={(next) => onChange({ ...value, [field]: next })}
+        />
+      ))}
+    </div>
+  );
+};
 
 const Field = ({
   field,
@@ -49,6 +53,7 @@ const Field = ({
   error?: string;
   onChange: (value: string) => void;
 }) => {
+  const t = useT();
   const id = useId();
   const { label, help, standard } = COLOR_FIELDS[field];
   const problem = colorProblem(field, value);
@@ -56,12 +61,12 @@ const Field = ({
   return (
     <div className="min-w-0 text-sm text-gray-900">
       <label htmlFor={id} className="mb-1 block">
-        {label}
+        {t(label)}
       </label>
       <div className="flex items-center gap-2">
         <input
           type="color"
-          aria-label={`${label} auswählen`}
+          aria-label={t(`${label} auswählen`)}
           value={readColor(value) ?? standard}
           onChange={(event) => onChange(event.target.value)}
           className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-gray-400 bg-white p-1"
@@ -72,7 +77,7 @@ const Field = ({
           autoComplete="off"
           spellCheck={false}
           maxLength={7}
-          placeholder="Standard"
+          placeholder={t("Standard")}
           value={value}
           aria-invalid={!!sentence}
           aria-describedby={`${id}-text`}
@@ -84,7 +89,7 @@ const Field = ({
         id={`${id}-text`}
         className={`mt-1 ${sentence ? "text-red-700" : "text-gray-600"}`}
       >
-        {sentence ?? help}
+        {t(sentence) ?? help}
       </p>
       <div className="mt-1 flex flex-wrap gap-2 empty:hidden">
         {problem?.suggestion && (
@@ -94,12 +99,12 @@ const Field = ({
               className="h-4 w-4 rounded border border-gray-300"
               style={{ backgroundColor: problem.suggestion }}
             />
-            Etwas dunkler nehmen
+            {t("Etwas dunkler nehmen")}
           </ActionButton>
         )}
         {value && (
           <ActionButton variant="quiet" onClick={() => onChange("")}>
-            Standard verwenden
+            {t("Standard verwenden")}
           </ActionButton>
         )}
       </div>

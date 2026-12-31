@@ -12,12 +12,16 @@ import { EmptyState } from "../page/EmptyState";
 import { PageShell } from "../page/PageShell";
 import { useViewer } from "../viewer";
 import { Section, sectionAt, visibleSections } from "./section";
+import { useT } from "../language/useT";
 
-const Loading = () => (
-  <p role="status" className="text-sm text-gray-600">
-    Wird geladen…
-  </p>
-);
+const Loading = () => {
+  const t = useT();
+  return (
+    <p role="status" className="text-sm text-gray-600">
+      {t("Wird geladen…")}
+    </p>
+  );
+};
 
 /**
  * A page of sections: the list at the left, on phones a choice at the top.
@@ -43,6 +47,7 @@ export const SectionPages = ({
   /** Pages below a section, see `isDeeper`. */
   children?: React.ReactNode;
 }) => {
+  const t = useT();
   const { viewer, isLoading: isPersonLoading } = useViewer();
   const { isOn, isLoading } = useFeatures();
   const path = usePathname();
@@ -85,14 +90,14 @@ export const SectionPages = ({
         <div className="min-w-0 lg:col-start-2">
           {!section && (
             <EmptyState
-              title="Diesen Bereich gibt es hier nicht."
+              title={t("Diesen Bereich gibt es hier nicht.")}
               action={
                 <Link href={base} className={buttonClasses()}>
-                  Zu „{visible[0].name}“
+                  {t(`Zu „${visible[0].name}“`)}
                 </Link>
               }
             >
-              Vielleicht ist er ausgeschaltet.
+              {t("Vielleicht ist er ausgeschaltet.")}
             </EmptyState>
           )}
           {visible
@@ -118,6 +123,7 @@ const SectionBody = ({
   section: Section;
   isHidden: boolean;
 }) => {
+  const t = useT();
   const heading = useId();
   return (
     <section aria-labelledby={heading} hidden={isHidden}>
@@ -132,7 +138,7 @@ const SectionBody = ({
           <Content />
         </Suspense>
       ) : (
-        <EmptyState title="Daran wird noch gearbeitet." />
+        <EmptyState title={t("Daran wird noch gearbeitet.")} />
       )}
     </section>
   );
@@ -149,20 +155,21 @@ const SectionNav = ({
   sections: readonly Section[];
   open: string | null;
 }) => {
+  const t = useT();
   const router = useRouter();
   return (
     <>
       <label className="mb-5 block text-sm font-medium text-gray-900 lg:hidden">
-        Bereich
+        {t("Bereich")}
         <select
           value={open ?? ""}
           onChange={(event) => router.push(`${base}/${event.target.value}`)}
           className={`mt-1 font-normal ${inputClasses}`}
         >
-          {!open && <option value="">Bitte wählen</option>}
+          {!open && <option value="">{t("Bitte wählen")}</option>}
           {sections.map(({ key, name }) => (
             <option key={key} value={key}>
-              {name}
+              {t(name)}
             </option>
           ))}
         </select>
@@ -180,7 +187,7 @@ const SectionNav = ({
                     : "text-gray-800 hover:bg-gray-100"
                 }`}
               >
-                {name}
+                {t(name)}
               </Link>
             </li>
           ))}

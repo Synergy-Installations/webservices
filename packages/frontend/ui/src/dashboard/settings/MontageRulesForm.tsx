@@ -35,6 +35,7 @@ import {
   SettingsProblem,
   settingsProblem,
 } from "./settingsProblem";
+import { useT } from "../shared/language/useT";
 
 /** The Regelwerk as it is typed: numbers stay text until they are saved. */
 interface RulesDraft extends Record<MontageNumber, string> {
@@ -77,6 +78,7 @@ const RulesForm = ({
   stored: MontageConfig;
   standard: MontageConfig;
 }) => {
+  const t = useT();
   const [save, { isLoading }] = useSaveMontageSettingsMutation();
   const [draft, setDraft] = useState<RulesDraft>(() => draftOf(stored));
   const [isSaved, setIsSaved] = useState(false);
@@ -123,11 +125,11 @@ const RulesForm = ({
   const isStandard = JSON.stringify(draft) === JSON.stringify(standardDraft);
   const numberInput = (name: MontageNumber, help?: string) => (
     <NumberInput
-      label={MONTAGE_NUMBERS[name].label}
-      unit={MONTAGE_NUMBERS[name].unit}
-      help={help}
+      label={t(MONTAGE_NUMBERS[name].label)}
+      unit={t(MONTAGE_NUMBERS[name].unit)}
+      help={t(help)}
       value={draft[name]}
-      error={errors[name]}
+      error={t(errors[name])}
       onChange={(value) =>
         change({ [name]: value } as unknown as Partial<RulesDraft>)
       }
@@ -137,11 +139,12 @@ const RulesForm = ({
   return (
     <>
       <p className="mb-4 max-w-prose text-sm text-gray-600">
-        Bestehende Termine ändern sich dadurch nicht, die neuen Regeln gelten
-        für neue Buchungen.
+        {t(
+          "Bestehende Termine ändern sich dadurch nicht, die neuen Regeln gelten für neue Buchungen."
+        )}
       </p>
       <div className="flex flex-col gap-4">
-        <Card title="Arbeitstage">
+        <Card title={t("Arbeitstage")}>
           <div className="flex flex-wrap gap-2">
             {WEEKDAY_NAMES.map((name, index) => {
               const day = index + 1;
@@ -164,30 +167,32 @@ const RulesForm = ({
                       : "border-gray-300 bg-white text-gray-700 hover:border-gray-400"
                   }`}
                 >
-                  {name}
+                  {t(name)}
                 </button>
               );
             })}
           </div>
-          <FieldError text={errors.workingWeekdays} />
+          <FieldError text={t(errors.workingWeekdays)} />
           <p className="mt-2 text-sm text-gray-600">
-            Feiertage in Österreich sind immer frei.
+            {t("Feiertage in Österreich sind immer frei.")}
           </p>
         </Card>
 
-        <Card title="Dauer der Montage">
+        <Card title={t("Dauer der Montage")}>
           <p className="mb-3 text-sm text-gray-600">
-            Arbeitstage für ein Team, nach Größe der Anlage.
+            {t("Arbeitstage für ein Team, nach Größe der Anlage.")}
           </p>
           <ul className="flex flex-col gap-2">
             {draft.durationRules.map((rule, index) => {
               const isLast = index === draft.durationRules.length - 1;
               const previous = draft.durationRules[index - 1]?.maxKwp;
-              const size = isLast
-                ? previous
-                  ? `ab ${previous} kWp`
-                  : "jede Größe"
-                : `Zeile ${index + 1}`;
+              const size = t(
+                isLast
+                  ? previous
+                    ? `ab ${previous} kWp`
+                    : "jede Größe"
+                  : `Zeile ${index + 1}`
+              );
               return (
                 <li
                   key={index}
@@ -197,37 +202,37 @@ const RulesForm = ({
                     <span className="w-44">{size}</span>
                   ) : (
                     <label className="flex w-44 items-center gap-2">
-                      unter
+                      {t("unter")}
                       <input
                         type="text"
                         inputMode="decimal"
-                        aria-label={`Größe in kWp, ${size}`}
+                        aria-label={t(`Größe in kWp, ${size}`)}
                         value={rule.maxKwp}
                         onChange={(event) =>
                           setRule(index, { maxKwp: event.target.value })
                         }
                         className={`${inputClasses} !w-20 text-right`}
                       />
-                      kWp
+                      {t("kWp")}
                     </label>
                   )}
                   <label className="flex items-center gap-2">
                     <input
                       type="text"
                       inputMode="numeric"
-                      aria-label={`Arbeitstage, ${size}`}
+                      aria-label={t(`Arbeitstage, ${size}`)}
                       value={rule.daysPerTeam}
                       onChange={(event) =>
                         setRule(index, { daysPerTeam: event.target.value })
                       }
                       className={`${inputClasses} !w-16 text-right`}
                     />
-                    Tage
+                    {t("Tage")}
                   </label>
                   {!isLast && (
                     <button
                       type="button"
-                      aria-label={`${size} entfernen`}
+                      aria-label={t(`${size} entfernen`)}
                       onClick={() =>
                         change({
                           durationRules: draft.durationRules.filter(
@@ -244,7 +249,7 @@ const RulesForm = ({
               );
             })}
           </ul>
-          <FieldError text={errors.durationRules} />
+          <FieldError text={t(errors.durationRules)} />
           {draft.durationRules.length < MAX_DURATION_RULES && (
             <button
               type="button"
@@ -259,12 +264,12 @@ const RulesForm = ({
               className={buttonClasses("flush", "mt-1")}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Größe hinzufügen
+              {t("Größe hinzufügen")}
             </button>
           )}
           <div className="mt-2 flex items-center justify-between gap-3 border-t border-gray-100 pt-2">
             <p id={halvingId} className="text-sm text-gray-900">
-              Zwei Teams brauchen halb so lang
+              {t("Zwei Teams brauchen halb so lang")}
             </p>
             <Switch
               on={draft.twoTeamHalving}
@@ -275,7 +280,7 @@ const RulesForm = ({
           <div className="mt-2">
             {numberInput(
               "bufferDays",
-              "Reserve, die jeder Termin dazubekommt."
+              t("Reserve, die jeder Termin dazubekommt.")
             )}
           </div>
         </Card>
@@ -283,29 +288,34 @@ const RulesForm = ({
         {(isOn("complexityDuration") || errors.surcharges) && (
           <SurchargesCard
             draft={draft.surcharges}
-            error={errors.surcharges}
+            error={t(errors.surcharges)}
             onChange={(surcharges) => change({ surcharges })}
           />
         )}
 
-        <Card title="Buchen">
+        <Card title={t("Buchen")}>
           <div className="flex flex-col gap-3">
             {numberInput(
               "leadBaseWeeks",
-              "So viel Zeit liegt mindestens zwischen Buchung und Montage."
+              t("So viel Zeit liegt mindestens zwischen Buchung und Montage.")
             )}
             {numberInput("leadHeavyWeeks")}
-            {numberInput("horizonDays", "Spätere Tage werden nicht angeboten.")}
+            {numberInput(
+              "horizonDays",
+              t("Spätere Tage werden nicht angeboten.")
+            )}
             {numberInput(
               "holdTtlMinutes",
-              "Solange jemand gerade bucht, bekommt niemand anderer dieselben Tage."
+              t(
+                "Solange jemand gerade bucht, bekommt niemand anderer dieselben Tage."
+              )
             )}
           </div>
         </Card>
 
         <ClosuresCard
           days={draft.additionalNonWorkingDays}
-          error={errors.additionalNonWorkingDays}
+          error={t(errors.additionalNonWorkingDays)}
           onChange={(additionalNonWorkingDays) =>
             change({ additionalNonWorkingDays })
           }
@@ -316,7 +326,7 @@ const RulesForm = ({
         isDirty={JSON.stringify(draft) !== JSON.stringify(draftOf(stored))}
         isSaving={isLoading}
         isSaved={isSaved}
-        problem={problem?.message ?? null}
+        problem={t(problem?.message ?? null)}
         onSave={submit}
         onDiscard={() => {
           setDraft(draftOf(stored));
@@ -333,7 +343,7 @@ const RulesForm = ({
             }}
             className={buttonClasses("quiet")}
           >
-            Auf Standard zurücksetzen
+            {t("Auf Standard zurücksetzen")}
           </button>
         )}
       </SaveRow>
@@ -358,6 +368,7 @@ const ClosuresCard = ({
   error?: string;
   onChange: (days: string[]) => void;
 }) => {
+  const t = useT();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [hint, setHint] = useState<string | null>(null);
@@ -384,10 +395,10 @@ const ClosuresCard = ({
   };
 
   return (
-    <Card title="Betriebsurlaub">
+    <Card title={t("Betriebsurlaub")}>
       {days.length === 0 ? (
         <p className="mb-3 text-sm text-gray-600">
-          Keine freien Tage eingetragen.
+          {t("Keine freien Tage eingetragen.")}
         </p>
       ) : (
         <ul className="!mb-3 divide-y divide-gray-100">
@@ -399,7 +410,7 @@ const ClosuresCard = ({
               {formatPeriod(period)}
               <button
                 type="button"
-                aria-label={`${formatPeriod(period)} entfernen`}
+                aria-label={t(`${formatPeriod(period)} entfernen`)}
                 onClick={() =>
                   onChange(
                     days.filter((day) => day < period.from || day > period.to)
@@ -415,7 +426,7 @@ const ClosuresCard = ({
       )}
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-sm text-gray-900">
-          <span className="mb-1 block">Erster Tag</span>
+          <span className="mb-1 block">{t("Erster Tag")}</span>
           <input
             type="date"
             value={from}
@@ -424,7 +435,7 @@ const ClosuresCard = ({
           />
         </label>
         <label className="text-sm text-gray-900">
-          <span className="mb-1 block">Letzter Tag</span>
+          <span className="mb-1 block">{t("Letzter Tag")}</span>
           <input
             type="date"
             value={to}
@@ -438,10 +449,10 @@ const ClosuresCard = ({
           onClick={add}
           className={buttonClasses("secondary")}
         >
-          Hinzufügen
+          {t("Hinzufügen")}
         </button>
       </div>
-      <FieldError text={hint ?? error} />
+      <FieldError text={t(hint) ?? error} />
     </Card>
   );
 };

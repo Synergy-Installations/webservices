@@ -30,6 +30,7 @@
     "./ownForms/*": "./src/ownForms/*.tsx",
     "./portal/*": "./src/dashboard/portal/*.tsx",
     "./daily/*": "./src/dashboard/daily/*.tsx",
+    "./language/*": "./src/dashboard/shared/language/*.tsx",
     "./adviser/*": "./src/adviser/*.tsx",
     "./assistant/*": "./src/assistant/*.tsx",
     "./websiteAssistant/*": "./src/websiteAssistant/*.tsx",

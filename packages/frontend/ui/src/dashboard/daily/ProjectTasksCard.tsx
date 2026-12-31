@@ -9,6 +9,7 @@ import { ActionButton } from "../offers/fields";
 import { Card } from "../shared/page/Card";
 import { TaskForm } from "./TaskForm";
 import { TaskItem } from "./TaskItem";
+import { useT } from "../shared/language/useT";
 
 /** Tasks of an Anfrage that belong to no step. For the office. */
 export const ProjectTasksCard = ({
@@ -18,6 +19,7 @@ export const ProjectTasksCard = ({
   submitId: string;
   className?: string;
 }) => {
+  const t = useT();
   const { data } = useGetTasksQuery({
     who: "all",
     due: "any",
@@ -30,7 +32,7 @@ export const ProjectTasksCard = ({
   const tasks = data.data.rows.filter(({ kind }) => kind === "task");
   return (
     <Card
-      title="Aufgaben"
+      title={t("Aufgaben")}
       icon={ListTodo}
       className={className}
       action={
@@ -39,7 +41,7 @@ export const ProjectTasksCard = ({
           icon={Plus}
           onClick={() => setOpen("new")}
         >
-          Neu
+          {t("Neu")}
         </ActionButton>
       }
     >
@@ -53,12 +55,12 @@ export const ProjectTasksCard = ({
         </ul>
       ) : (
         <p className="text-sm text-gray-600">
-          Nichts offen, was zu keinem Schritt gehört.
+          {t("Nichts offen, was zu keinem Schritt gehört.")}
         </p>
       )}
       {open && (
         <SidePanel
-          title={open === "new" ? "Neue Aufgabe" : "Aufgabe"}
+          title={t(open === "new" ? "Neue Aufgabe" : "Aufgabe")}
           onClose={() => setOpen(null)}
           wide
         >

@@ -1,6 +1,7 @@
 "use client";
 
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { useT } from "../shared/language/useT";
 
 /**
  * Says before saving who gets a mail, with the box „Kunden informieren“.
@@ -13,6 +14,7 @@ export const InformCustomer = ({
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   if (!isOn("bookingMails")) return null;
   return (
@@ -24,12 +26,14 @@ export const InformCustomer = ({
           onChange={(event) => onChange(event.target.checked)}
           className="h-5 w-5 shrink-0 accent-cyan-700"
         />
-        Kunden informieren
+        {t("Kunden informieren")}
       </label>
       <p className="text-gray-600">
-        {checked
-          ? "Kunde, Montageteam und Büro bekommen eine E-Mail."
-          : "Montageteam und Büro bekommen eine E-Mail, der Kunde nicht."}
+        {t(
+          checked
+            ? "Kunde, Montageteam und Büro bekommen eine E-Mail."
+            : "Montageteam und Büro bekommen eine E-Mail, der Kunde nicht."
+        )}
       </p>
     </div>
   );

@@ -9,9 +9,11 @@ import { SaveRow } from "../settings/SaveRow";
 import { SettingsLoading } from "../settings/SettingsLoading";
 import { Card } from "../shared/page/Card";
 import { buttonClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /** Websites and data protection page: what holds for all questionnaires. */
 export const FormSettings = () => {
+  const t = useT();
   const { query, value, change, errors, row } = useSetupDraft("forms");
   const { isOn } = useFeatures();
   if (!value) return <SettingsLoading query={query} />;
@@ -19,28 +21,30 @@ export const FormSettings = () => {
   const put = (next: string[]) => change({ ...value, websites: next });
   return (
     <div className="flex flex-col gap-4">
-      <Card title="Datenschutz">
+      <Card title={t("Datenschutz")}>
         <TextField
-          label="Adresse Ihrer Datenschutzseite"
+          label={t("Adresse Ihrer Datenschutzseite")}
           placeholder="https://www.example.com/datenschutz"
-          help="Steht als Link unter jedem Fragebogen und bei der Zustimmung. Ohne sie geht kein Fragebogen online."
+          help={t(
+            "Steht als Link unter jedem Fragebogen und bei der Zustimmung. Ohne sie geht kein Fragebogen online."
+          )}
           value={value.privacyUrl}
           maxLength={500}
-          error={errors.privacyUrl}
+          error={t(errors.privacyUrl)}
           onChange={(privacyUrl) => change({ ...value, privacyUrl })}
         />
         <p className="mt-4 max-w-prose text-sm text-gray-700">
-          Für die Angaben in Ihren Fragebögen ist Ihre Firma verantwortlich,
-          nicht die Plattform. Ihre Datenschutzseite muss sagen, welche Daten
-          Sie mit dem Fragebogen erheben, wofür Sie sie brauchen und wie lange
-          Sie sie aufheben. Fragen Sie nur, was Sie für die Anfrage brauchen.
+          {t(
+            "Für die Angaben in Ihren Fragebögen ist Ihre Firma verantwortlich, nicht die Plattform. Ihre Datenschutzseite muss sagen, welche Daten Sie mit dem Fragebogen erheben, wofür Sie sie brauchen und wie lange Sie sie aufheben. Fragen Sie nur, was Sie für die Anfrage brauchen."
+          )}
         </p>
       </Card>
       {isOn("questionnaireEmbed") && (
-        <Card title="Ihre Websites">
+        <Card title={t("Ihre Websites")}>
           <p className="mb-3 max-w-prose text-sm text-gray-600">
-            Nur auf diesen Websites können Fragebögen eingebettet werden.
-            Welcher Fragebogen wo steht, wählen Sie beim Fragebogen selbst.
+            {t(
+              "Nur auf diesen Websites können Fragebögen eingebettet werden. Welcher Fragebogen wo steht, wählen Sie beim Fragebogen selbst."
+            )}
           </p>
           <ul className="flex flex-col gap-3">
             {websites.map((website, index) => (
@@ -50,11 +54,11 @@ export const FormSettings = () => {
                 <TextField
                   className="flex-1"
                   hideLabel
-                  label={`Website ${index + 1}`}
+                  label={t(`Website ${index + 1}`)}
                   placeholder="www.example.com"
                   value={website}
                   maxLength={253}
-                  error={errors[`websites.${index}`]}
+                  error={t(errors[`websites.${index}`])}
                   onChange={(text) =>
                     put(websites.map((old, at) => (at === index ? text : old)))
                   }
@@ -66,7 +70,7 @@ export const FormSettings = () => {
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                   <span className="sr-only">
-                    {website || `Website ${index + 1}`} entfernen
+                    {t(`${website || `Website ${index + 1}`} entfernen`)}
                   </span>
                 </button>
               </li>
@@ -79,7 +83,7 @@ export const FormSettings = () => {
               className={websites.length ? "mt-2" : ""}
               onClick={() => put([...websites, ""])}
             >
-              Website hinzufügen
+              {t("Website hinzufügen")}
             </ActionButton>
           )}
         </Card>

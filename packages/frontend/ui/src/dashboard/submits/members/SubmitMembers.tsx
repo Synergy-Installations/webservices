@@ -10,6 +10,7 @@ import {
   useGetSubmitQuery,
   useUpdateSubmitMutation,
 } from "@com.synergy/frontend-backend-dashboard/submitApi";
+import { useT } from "../../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface SubmitMembersProps {
@@ -17,6 +18,7 @@ export interface SubmitMembersProps {
 }
 
 export const SubmitMembers = (props: SubmitMembersProps) => {
+  const t = useT();
   const {
     params,
     params: { id: submitId },
@@ -37,14 +39,16 @@ export const SubmitMembers = (props: SubmitMembersProps) => {
     <SubmitPage submitId={submitId}>
       <div className="max-w-3xl">
         <div className="mb-4 flex min-h-[44px] flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-gray-900">Personen</h2>
+          <h2 className="text-lg font-semibold text-gray-900">
+            {t("Personen")}
+          </h2>
           {mayEdit && !bar.isEditing && (
             <button
               type="button"
               onClick={() => bar.setIsEditing(true)}
               className={buttonClasses("secondary")}
             >
-              Bearbeiten
+              {t("Bearbeiten")}
             </button>
           )}
         </div>

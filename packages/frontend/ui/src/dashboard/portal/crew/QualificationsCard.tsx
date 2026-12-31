@@ -37,6 +37,7 @@ import {
 import { useDownload } from "../../shared/files/useDownload";
 import { Card } from "../../shared/page/Card";
 import { StatusBadge } from "../../shared/page/StatusBadge";
+import { useT } from "../../shared/language/useT";
 
 const Form = ({
   entry,
@@ -45,6 +46,7 @@ const Form = ({
   entry: QualificationView | null;
   onDone: () => void;
 }) => {
+  const t = useT();
   const [save, { isLoading }] = useSaveQualificationMutation();
   const [kind, setKind] = useState<QualificationKind>(entry?.kind ?? "licence");
   const [name, setName] = useState(entry?.name ?? "");
@@ -65,35 +67,35 @@ const Form = ({
     <div className="grid gap-4 rounded-lg bg-gray-50 p-3 sm:grid-cols-2 sm:p-4">
       <div className="sm:col-span-2">
         <Choice
-          label="Was ist es?"
-          options={QUALIFICATION_KINDS}
+          label={t("Was ist es?")}
+          options={t.all(QUALIFICATION_KINDS)}
           value={kind}
           onChange={setKind}
         />
       </div>
       <TextField
-        label="Name"
-        placeholder="Haftpflichtversicherung"
+        label={t("Name")}
+        placeholder={t("Haftpflichtversicherung")}
         value={name}
         error={problem?.fields.name}
         onChange={setName}
       />
       <TextField
-        label="Gültig bis"
+        label={t("Gültig bis")}
         type="date"
-        help="Leer lassen, wenn es nicht abläuft."
+        help={t("Leer lassen, wenn es nicht abläuft.")}
         value={validUntil}
         error={problem?.fields.validUntil}
         onChange={setValidUntil}
       />
       <div className="sm:col-span-2">
-        <ProblemText className="mb-3">{problem?.message}</ProblemText>
+        <ProblemText className="mb-3">{t(problem?.message)}</ProblemText>
         <div className="flex flex-col gap-2 sm:flex-row">
           <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-            Speichern
+            {t("Speichern")}
           </ActionButton>
           <ActionButton disabled={isLoading} onClick={onDone}>
-            Abbrechen
+            {t("Abbrechen")}
           </ActionButton>
         </div>
       </div>
@@ -108,6 +110,7 @@ const Row = ({
   entry: QualificationView;
   soonDays: number;
 }) => {
+  const t = useT();
   const [upload, uploading] = useUploadProofMutation();
   const [remove, removing] = useRemoveQualificationMutation();
   const file = useRef<HTMLInputElement>(null);
@@ -139,18 +142,19 @@ const Row = ({
         <div className="min-w-0 text-sm">
           <p className="break-words font-medium text-gray-900">{entry.name}</p>
           <p className="text-gray-600">
-            {QUALIFICATION_KINDS[entry.kind]}, {untilText(entry.validUntil)}
+            {t(QUALIFICATION_KINDS[entry.kind])},{" "}
+            {t(untilText(entry.validUntil))}
           </p>
         </div>
         <div className="flex items-center gap-1">
-          <StatusBadge tone={tone}>{text}</StatusBadge>
+          <StatusBadge tone={tone}>{t(text)}</StatusBadge>
           <MoreMenu
             about={entry.name}
             disabled={uploading.isLoading || proof.isBusy}
             actions={[
-              { label: "Ändern", onClick: () => setMode("edit") },
+              { label: t("Ändern"), onClick: () => setMode("edit") },
               !!entry.fileName && {
-                label: "Nachweis herunterladen",
+                label: t("Nachweis herunterladen"),
                 onClick: () =>
                   proof.open(
                     `/api/dashboard/crew/qualifications/${entry.id}`,
@@ -158,14 +162,16 @@ const Row = ({
                   ),
               },
               {
-                label: entry.fileName
-                  ? "Neuen Nachweis hochladen"
-                  : "Nachweis hochladen",
+                label: t(
+                  entry.fileName
+                    ? "Neuen Nachweis hochladen"
+                    : "Nachweis hochladen"
+                ),
                 icon: FileUp,
                 onClick: () => file.current?.click(),
               },
               {
-                label: "Löschen",
+                label: t("Löschen"),
                 isDanger: true,
                 onClick: () => setMode("remove"),
               },
@@ -177,19 +183,19 @@ const Row = ({
         ref={file}
         type="file"
         accept="application/pdf,image/png,image/jpeg"
-        aria-label={`Nachweis für ${entry.name}`}
+        aria-label={t(`Nachweis für ${entry.name}`)}
         className="sr-only"
         tabIndex={-1}
         onChange={(event) => send(event.target.files?.[0])}
       />
       <p role="status" className="text-sm text-gray-600">
-        {uploading.isLoading && "Wird hochgeladen…"}
+        {uploading.isLoading && t("Wird hochgeladen…")}
       </p>
-      <ProblemText className="mt-1">{problem ?? proof.problem}</ProblemText>
+      <ProblemText className="mt-1">{t(problem ?? proof.problem)}</ProblemText>
       {mode === "remove" && (
         <div className="mt-2">
           <Question
-            confirm="Löschen"
+            confirm={t("Löschen")}
             variant="danger"
             isBusy={removing.isLoading}
             onConfirm={async () => {
@@ -201,7 +207,7 @@ const Row = ({
             }}
             onCancel={() => setMode(null)}
           >
-            „{entry.name}“ mit dem Nachweis löschen?
+            {t(`„${entry.name}“ mit dem Nachweis löschen?`)}
           </Question>
         </div>
       )}
@@ -211,20 +217,22 @@ const Row = ({
 
 /** Befugnis, Versicherung, Kurse: until when they count, with a proof. */
 export const QualificationsCard = () => {
+  const t = useT();
   const query = useGetQualificationsQuery();
   const [isAdding, setIsAdding] = useState(false);
   return (
-    <Card title="Befugnis, Versicherung und Kurse">
+    <Card title={t("Befugnis, Versicherung und Kurse")}>
       {!query.data ? (
         <QueryState
           query={query}
-          failed="Die Nachweise konnten nicht geladen werden."
+          failed={t("Die Nachweise konnten nicht geladen werden.")}
         />
       ) : (
         <>
           <p className="mb-3 text-sm text-gray-600">
-            Ihre Auftraggeber sehen, ob etwas gültig ist, aber nicht den
-            Nachweis selbst. Bevor etwas abläuft, bekommen Sie eine E-Mail.
+            {t(
+              "Ihre Auftraggeber sehen, ob etwas gültig ist, aber nicht den Nachweis selbst. Bevor etwas abläuft, bekommen Sie eine E-Mail."
+            )}
           </p>
           <ul className="divide-y divide-gray-200">
             {query.data.data.list.map((entry) => (
@@ -240,7 +248,7 @@ export const QualificationsCard = () => {
               <Form entry={null} onDone={() => setIsAdding(false)} />
             ) : (
               <ActionButton icon={Plus} onClick={() => setIsAdding(true)}>
-                Hinzufügen
+                {t("Hinzufügen")}
               </ActionButton>
             )}
           </div>

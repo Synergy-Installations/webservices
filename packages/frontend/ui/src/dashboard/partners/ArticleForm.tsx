@@ -34,6 +34,7 @@ import {
 } from "../offers/fields";
 import { FIELDS_WRONG, Problem, problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
+import { useT } from "../shared/language/useT";
 
 const NEW_ARTICLE: ArticleInput = {
   number: "",
@@ -55,6 +56,7 @@ export const ArticleForm = ({
   partners: readonly StoredPartner[];
   onClose: () => void;
 }) => {
+  const t = useT();
   const [draft, setDraft] = useState<ArticleInput>(article ?? NEW_ARTICLE);
   const [amount, setAmount] = useState(
     article?.price ? centsToInput(article.price.cents) : ""
@@ -100,69 +102,71 @@ export const ArticleForm = ({
   };
 
   return (
-    <Card title={article ? article.name : "Neuer Artikel"} highlight>
+    <Card title={article ? article.name : t("Neuer Artikel")} highlight>
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         <TextField
-          label="Bezeichnung"
+          label={t("Bezeichnung")}
           value={draft.name}
           maxLength={ARTICLE_LIMITS.name}
-          error={errors.name}
+          error={t(errors.name)}
           onChange={(name) => set("name", name)}
         />
         <TextField
-          label="Artikelnummer"
+          label={t("Artikelnummer")}
           value={draft.number}
           maxLength={ARTICLE_LIMITS.number}
-          error={errors.number}
+          error={t(errors.number)}
           onChange={(number) => set("number", number)}
         />
         <SelectField
-          label="Händler"
-          empty="Keiner"
+          label={t("Händler")}
+          empty={t("Keiner")}
           options={Object.fromEntries(
             partners
               .filter(({ _id, active }) => active || _id === draft.partnerId)
               .map(({ _id, name }) => [_id, name])
           )}
           value={draft.partnerId ?? ""}
-          error={errors.partnerId}
+          error={t(errors.partnerId)}
           onChange={(partnerId) => set("partnerId", partnerId || null)}
         />
         <SelectField
-          label="Warengruppe"
-          options={GOODS_GROUPS}
+          label={t("Warengruppe")}
+          options={t.all(GOODS_GROUPS)}
           value={draft.goodsGroup}
-          error={errors.goodsGroup}
+          error={t(errors.goodsGroup)}
           onChange={(value) =>
             set("goodsGroup", value as ArticleInput["goodsGroup"])
           }
         />
         <SelectField
-          label="Teil des Angebots"
-          options={OFFER_GROUPS}
+          label={t("Teil des Angebots")}
+          options={t.all(OFFER_GROUPS)}
           value={draft.group}
-          error={errors.group}
+          error={t(errors.group)}
           onChange={(value) => set("group", value as ArticleInput["group"])}
         />
         <SelectField
-          label="Einheit"
-          options={UNITS}
+          label={t("Einheit")}
+          options={t.all(UNITS)}
           value={draft.unit}
-          error={errors.unit}
+          error={t(errors.unit)}
           onChange={(value) => set("unit", value as ArticleInput["unit"])}
         />
       </div>
       <fieldset className="mt-4">
         <legend className="text-sm text-gray-900">
-          Nur für diese Dächer{" "}
-          <span className="text-gray-600">(nichts gewählt: für alle)</span>
+          {t("Nur für diese Dächer")}{" "}
+          <span className="text-gray-600">
+            {t("(nichts gewählt: für alle)")}
+          </span>
         </legend>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4">
           {(Object.keys(ROOF_TYPES) as (keyof typeof ROOF_TYPES)[]).map(
             (roof) => (
               <CheckField
                 key={roof}
-                label={ROOF_TYPES[roof]}
+                label={t(ROOF_TYPES[roof])}
                 checked={draft.roofTypes.includes(roof)}
                 onChange={(on) =>
                   set(
@@ -179,28 +183,29 @@ export const ArticleForm = ({
       </fieldset>
 
       <h3 className="mt-4 text-sm font-semibold text-gray-900">
-        Einkaufspreis
+        {t("Einkaufspreis")}
       </h3>
       {article?.price && (
         <p className="mt-1 text-sm text-gray-600">
-          Jetzt: {formatCents(article.price.cents)},{" "}
-          {describeProvenance(article.price)}
+          {t(
+            `Jetzt: ${formatCents(article.price.cents)}, ${describeProvenance(article.price)}`
+          )}
         </p>
       )}
       <div className="mt-2 max-w-xs">
         <TextField
-          label="Netto je Einheit"
+          label={t("Netto je Einheit")}
           numeric
           unit="€"
           value={amount}
-          error={errors.price}
+          error={t(errors.price)}
           onChange={setAmount}
         />
       </div>
       {article?.price && amount === stored && (
         <CheckField
-          label="Der Preis gilt noch"
-          help="Trägt einen neuen Stand ein."
+          label={t("Der Preis gilt noch")}
+          help={t("Trägt einen neuen Stand ein.")}
           checked={confirmsPrice}
           onChange={(on) => {
             setConfirmsPrice(on);
@@ -219,14 +224,14 @@ export const ArticleForm = ({
       {!!article?.earlierPrices.length && (
         <details className="mt-2 text-sm">
           <summary className="cursor-pointer py-2 font-medium text-cyan-700">
-            Frühere Preise ({article.earlierPrices.length})
+            {t(`Frühere Preise (${article.earlierPrices.length})`)}
           </summary>
           <ul className="flex flex-col gap-1 pb-2 text-gray-900">
             {article.earlierPrices.map((price, index) => (
               <li key={`${price.asOf}-${index}`}>
                 {formatCents(price.cents)}{" "}
                 <span className="text-gray-600">
-                  {describeProvenance(price)}
+                  {t(describeProvenance(price))}
                 </span>
               </li>
             ))}
@@ -236,19 +241,21 @@ export const ArticleForm = ({
 
       {article && (
         <CheckField
-          label="Stillgelegt"
-          help="Steht nicht mehr zur Auswahl. Alte Angebote bleiben, wie sie sind."
+          label={t("Stillgelegt")}
+          help={t(
+            "Steht nicht mehr zur Auswahl. Alte Angebote bleiben, wie sie sind."
+          )}
           checked={!draft.active}
           onChange={(off) => set("active", !off)}
         />
       )}
-      <ProblemText className="mt-3">{problem?.message}</ProblemText>
+      <ProblemText className="mt-3">{t(problem?.message)}</ProblemText>
       <div className="mt-4 flex flex-wrap gap-2">
         <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-          Speichern
+          {t("Speichern")}
         </ActionButton>
         <ActionButton variant="quiet" disabled={isLoading} onClick={onClose}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </Card>

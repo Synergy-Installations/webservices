@@ -13,9 +13,11 @@ import { DomainCard } from "./addresses/DomainCard";
 import { NewDomain } from "./addresses/NewDomain";
 import { SlugCard } from "./addresses/SlugCard";
 import { SettingsLoading } from "./SettingsLoading";
+import { useT } from "../shared/language/useT";
 
 /** „Adressen“: `<firma>.synergie.cc` and own domains. */
 export const AddressSettings = () => {
+  const t = useT();
   const query = useGetCompanyAddressQuery();
   const [isAdding, setIsAdding] = useState(false);
   const data = query.data?.data;
@@ -27,12 +29,12 @@ export const AddressSettings = () => {
       <SlugCard slug={data.slug} />
       <div>
         <h3 className="text-base font-semibold text-gray-900">
-          Eigene Adressen
+          {t("Eigene Adressen")}
         </h3>
         <p className="mt-1 max-w-prose text-sm text-gray-600">
-          Zum Beispiel portal.firma.at. Dafür tragen Sie bei Ihrem
-          Domain-Anbieter zwei bis drei Zeilen ein; welche, steht dann hier. Das
-          kann auch die Person machen, die Ihre Website betreut.
+          {t(
+            "Zum Beispiel portal.firma.at. Dafür tragen Sie bei Ihrem Domain-Anbieter zwei bis drei Zeilen ein; welche, steht dann hier. Das kann auch die Person machen, die Ihre Website betreut."
+          )}
         </p>
       </div>
       {domains.map((domain) => (
@@ -49,19 +51,20 @@ export const AddressSettings = () => {
         />
       ) : !mayAddDomains ? (
         <p className="text-sm text-gray-600">
-          Eigene Adressen sind in Ihrem Paket nicht enthalten.
-          {!runsInApp() && ` ${PLAN_HINT}`}
+          {t("Eigene Adressen sind in Ihrem Paket nicht enthalten.")}
+          {!runsInApp() && ` ${t(PLAN_HINT)}`}
         </p>
       ) : !isReady ? (
         <p className="text-sm text-gray-600">
-          Eigene Adressen sind noch nicht ganz eingerichtet. Bitte schreiben Sie
-          SYNERGIE, wenn Sie eine brauchen.
+          {t(
+            "Eigene Adressen sind noch nicht ganz eingerichtet. Bitte schreiben Sie SYNERGIE, wenn Sie eine brauchen."
+          )}
         </p>
       ) : (
         domains.length < MAX_DOMAINS && (
           <div>
             <ActionButton icon={Plus} onClick={() => setIsAdding(true)}>
-              Eigene Adresse hinzufügen
+              {t("Eigene Adresse hinzufügen")}
             </ActionButton>
           </div>
         )

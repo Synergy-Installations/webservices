@@ -14,6 +14,7 @@ import {
   linkClasses,
 } from "../shared/page/classes";
 import { ModalWindow } from "../shared/page/ModalDialog";
+import { useT } from "../shared/language/useT";
 
 const ERROR_TEXT: Record<string, string> = {
   INVALID_URL: "Die Adresse ist ungültig.",
@@ -48,6 +49,7 @@ export function CalendarSyncModal({
   teams: any[];
   onClose: () => void;
 }) {
+  const t = useT();
   const [teamId, setTeamId] = useState(
     teams.length > 0 ? String(teams[0]._id) : ""
   );
@@ -85,7 +87,8 @@ export function CalendarSyncModal({
     if (res?.error) {
       setMessage({
         ok: false,
-        text: errorText(res.error?.data?.error) ?? "Speichern fehlgeschlagen.",
+        text:
+          errorText(res.error?.data?.error) ?? t("Speichern fehlgeschlagen."),
       });
     } else if (res?.data?.data?.syncError) {
       setMessage({
@@ -95,9 +98,9 @@ export function CalendarSyncModal({
     } else {
       setMessage({
         ok: true,
-        text: importUrl
-          ? "Gespeichert und synchronisiert."
-          : "Verbindung entfernt.",
+        text: t(
+          importUrl ? "Gespeichert und synchronisiert." : "Verbindung entfernt."
+        ),
       });
     }
   };
@@ -107,16 +110,16 @@ export function CalendarSyncModal({
     const res: any = await action({ teamId, action: "sync" });
     setMessage(
       res?.error
-        ? { ok: false, text: errorText(res.error?.data?.error) ?? "Fehler." }
-        : { ok: true, text: "Synchronisiert." }
+        ? { ok: false, text: errorText(res.error?.data?.error) ?? t("Fehler.") }
+        : { ok: true, text: t("Synchronisiert.") }
     );
   };
 
   return (
-    <ModalWindow title="Kalender verbinden" onClose={onClose}>
+    <ModalWindow title={t("Kalender verbinden")} onClose={onClose}>
       {teams.length > 1 && (
         <select
-          aria-label="Team"
+          aria-label={t("Team")}
           value={teamId}
           onChange={(e) => setTeamId(e.target.value)}
           className={`mb-3 ${inputClasses}`}
@@ -131,12 +134,12 @@ export function CalendarSyncModal({
 
       {isFetching && !status && (
         <p role="status" className="text-sm text-gray-600">
-          Wird geladen…
+          {t("Wird geladen…")}
         </p>
       )}
       {isError && (
         <p role="alert" className="text-sm text-red-700">
-          Einstellungen konnten nicht geladen werden.
+          {t("Einstellungen konnten nicht geladen werden.")}
         </p>
       )}
 
@@ -145,18 +148,17 @@ export function CalendarSyncModal({
           {/* Export */}
           <section>
             <h3 className="font-semibold">
-              1. Montagetermine im eigenen Kalender anzeigen
+              {t("1. Montagetermine im eigenen Kalender anzeigen")}
             </h3>
             <p className="mb-2 text-gray-600">
-              Diese Adresse in Google Kalender („Andere Kalender → Per URL“),
-              Apple Kalender („Ablage → Neues Kalenderabo“) oder Outlook
-              („Kalender hinzufügen → Aus dem Internet“) eintragen. Neue Termine
-              erscheinen automatisch.
+              {t(
+                "Diese Adresse in Google Kalender („Andere Kalender → Per URL“), Apple Kalender („Ablage → Neues Kalenderabo“) oder Outlook („Kalender hinzufügen → Aus dem Internet“) eintragen. Neue Termine erscheinen automatisch."
+              )}
             </p>
             <div className="flex gap-2">
               <input
                 readOnly
-                aria-label="Adresse für den eigenen Kalender"
+                aria-label={t("Adresse für den eigenen Kalender")}
                 value={feedUrl}
                 onFocus={(e) => e.target.select()}
                 className="w-full rounded-lg border border-synergy-light-grey bg-gray-50 px-3 py-2 font-mono text-xs"
@@ -171,42 +173,44 @@ export function CalendarSyncModal({
                 className={buttonClasses("secondary", "shrink-0")}
               >
                 <Copy className="h-4 w-4" aria-hidden="true" />
-                <span role="status">{copied ? "Kopiert" : "Kopieren"}</span>
+                <span role="status">{t(copied ? "Kopiert" : "Kopieren")}</span>
               </button>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <a href={webcalUrl} className={linkClasses}>
-                In Kalender-App öffnen
+                {t("In Kalender-App öffnen")}
               </a>
               <AskFirst
                 disabled={acting}
-                question="Der alte Link funktioniert danach nicht mehr und muss in allen Kalendern ersetzt werden."
-                yes="Neuen Link erzeugen"
+                question={t(
+                  "Der alte Link funktioniert danach nicht mehr und muss in allen Kalendern ersetzt werden."
+                )}
+                yes={t("Neuen Link erzeugen")}
                 onYes={() => action({ teamId, action: "rotate" })}
                 className={buttonClasses("quiet")}
               >
-                Neuen Link erzeugen
+                {t("Neuen Link erzeugen")}
               </AskFirst>
             </div>
             <p className="mt-1 text-xs text-gray-600">
-              Der Link ist geheim – er enthält Kundendaten. Nicht weitergeben.
+              {t(
+                "Der Link ist geheim – er enthält Kundendaten. Nicht weitergeben."
+              )}
             </p>
           </section>
 
           {/* Import */}
           <section>
             <h3 className="font-semibold">
-              2. Abwesenheiten aus dem eigenen Kalender übernehmen
+              {t("2. Abwesenheiten aus dem eigenen Kalender übernehmen")}
             </h3>
             <p className="mb-2 text-gray-600">
-              Die geheime iCal-Adresse Ihres Kalenders eintragen (Google:
-              Kalendereinstellungen → „Privatadresse im iCal-Format“; iCloud:
-              Kalender teilen → „Öffentlicher Kalender“; Outlook: „Kalender
-              veröffentlichen“ → ICS-Link). Belegte Tage werden alle 15 Minuten
-              automatisch blockiert.
+              {t(
+                "Die geheime iCal-Adresse Ihres Kalenders eintragen (Google: Kalendereinstellungen → „Privatadresse im iCal-Format“; iCloud: Kalender teilen → „Öffentlicher Kalender“; Outlook: „Kalender veröffentlichen“ → ICS-Link). Belegte Tage werden alle 15 Minuten automatisch blockiert."
+              )}
             </p>
             <input
-              aria-label="iCal-Adresse Ihres Kalenders"
+              aria-label={t("iCal-Adresse Ihres Kalenders")}
               value={importUrl}
               onChange={(e) => setImportUrl(e.target.value)}
               placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"
@@ -218,8 +222,9 @@ export function CalendarSyncModal({
                 checked={allDayOnly}
                 onChange={(e) => setAllDayOnly(e.target.checked)}
               />
-              Nur ganztägige Termine blockieren (z. B. Urlaub) – kurze Termine
-              wie „Arzt 9:00“ blockieren keinen Montagetag
+              {t(
+                "Nur ganztägige Termine blockieren (z. B. Urlaub) – kurze Termine wie „Arzt 9:00“ blockieren keinen Montagetag"
+              )}
             </label>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <button
@@ -228,7 +233,7 @@ export function CalendarSyncModal({
                 onClick={save}
                 className={buttonClasses("primary")}
               >
-                {saving ? "Wird gespeichert…" : "Speichern"}
+                {t(saving ? "Wird gespeichert…" : "Speichern")}
               </button>
               {status.externalCalendarUrl && (
                 <button
@@ -241,7 +246,7 @@ export function CalendarSyncModal({
                     aria-hidden="true"
                     className={`h-4 w-4 ${acting ? "animate-spin" : ""}`}
                   />
-                  Jetzt synchronisieren
+                  {t("Jetzt synchronisieren")}
                 </button>
               )}
             </div>
@@ -251,29 +256,32 @@ export function CalendarSyncModal({
                 role={message.ok ? "status" : "alert"}
                 className={`mt-2 ${message.ok ? "text-green-700" : "text-red-700"}`}
               >
-                {message.text}
+                {t(message.text)}
               </p>
             )}
             {status.externalCalendarUrl && (
               <div className="mt-2 text-xs text-gray-600">
-                {status.externalSyncedAt
-                  ? `Zuletzt synchronisiert: ${new Date(
-                      status.externalSyncedAt
-                    ).toLocaleString("de-AT")}`
-                  : "Noch nicht synchronisiert."}
+                {t(
+                  status.externalSyncedAt
+                    ? `Zuletzt synchronisiert: ${new Date(
+                        status.externalSyncedAt
+                      ).toLocaleString("de-AT")}`
+                    : "Noch nicht synchronisiert."
+                )}
                 {status.externalSyncError && !message && (
                   <span className="block text-red-600">
-                    Letzter Fehler: {errorText(status.externalSyncError)}
+                    {t(
+                      `Letzter Fehler: ${errorText(status.externalSyncError) ?? ""}`
+                    )}
                   </span>
                 )}
               </div>
             )}
             {status.externalSyncConflicts.length > 0 && (
               <p className="mt-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-800">
-                Achtung: An diesen Tagen ist laut Kalender niemand verfügbar, es
-                ist aber schon eine Montage eingeplant:{" "}
-                {status.externalSyncConflicts.map(formatKey).join(", ")}. Bitte
-                mit dem Büro abstimmen.
+                {t(
+                  `Achtung: An diesen Tagen ist laut Kalender niemand verfügbar, es ist aber schon eine Montage eingeplant: ${status.externalSyncConflicts.map(formatKey).join(", ")}. Bitte mit dem Büro abstimmen.`
+                )}
               </p>
             )}
           </section>

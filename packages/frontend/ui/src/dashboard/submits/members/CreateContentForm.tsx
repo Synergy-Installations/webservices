@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { buttonClasses, inputClasses } from "../../shared/page/classes";
 import { useSubmitPage } from "../detail/useSubmitPage";
+import { useT } from "../../shared/language/useT";
 
 type Visibility = "private" | "public";
 
@@ -32,6 +33,7 @@ export const CreateContentForm = ({
   failedText: string;
   className?: string;
 }) => {
+  const t = useT();
   const id = useId();
   const { isCustomer } = useSubmitPage(submitId);
   const [title, setTitle] = useState("");
@@ -54,15 +56,17 @@ export const CreateContentForm = ({
   const choices: { value: Visibility; name: string; hint: string }[] = [
     {
       value: "private",
-      name: "Nur ich und das Büro",
-      hint: "Andere holen Sie später unter „Einstellungen“ dazu.",
+      name: t("Nur ich und das Büro"),
+      hint: t("Andere holen Sie später unter „Einstellungen“ dazu."),
     },
     {
       value: "public",
-      name: "Alle bei dieser Anfrage",
-      hint: isCustomer
-        ? "Alle, die an Ihrer Anfrage arbeiten."
-        : "Auch der Kunde und alle Subfirmen, die dabei sind.",
+      name: t("Alle bei dieser Anfrage"),
+      hint: t(
+        isCustomer
+          ? "Alle, die an Ihrer Anfrage arbeiten."
+          : "Auch der Kunde und alle Subfirmen, die dabei sind."
+      ),
     },
   ];
 
@@ -95,7 +99,7 @@ export const CreateContentForm = ({
       />
       <fieldset className="mt-3">
         <legend className="mb-1 text-sm font-medium text-gray-900">
-          Wer darf das sehen?
+          {t("Wer darf das sehen?")}
         </legend>
         <div className="grid gap-2">
           {choices.map(({ value, name, hint }) => (
@@ -116,8 +120,10 @@ export const CreateContentForm = ({
                 className="mt-1 h-4 w-4 shrink-0 border-gray-400 text-cyan-700 focus:ring-cyan-700"
               />
               <span className="min-w-0 text-sm">
-                <span className="block font-medium text-gray-900">{name}</span>
-                <span className="block text-gray-600">{hint}</span>
+                <span className="block font-medium text-gray-900">
+                  {t(name)}
+                </span>
+                <span className="block text-gray-600">{t(hint)}</span>
               </span>
             </label>
           ))}
@@ -125,7 +131,7 @@ export const CreateContentForm = ({
       </fieldset>
       {state === "failed" && (
         <p role="alert" className="mt-2 text-sm text-red-700">
-          {failedText} Bitte versuchen Sie es noch einmal.
+          {t(`${failedText} Bitte versuchen Sie es noch einmal.`)}
         </p>
       )}
       <div className="mt-3 flex flex-wrap justify-end gap-2">
@@ -134,7 +140,7 @@ export const CreateContentForm = ({
           onClick={onClose}
           className={buttonClasses("quiet")}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
         <button
           type="submit"
@@ -144,7 +150,7 @@ export const CreateContentForm = ({
           {state === "saving" && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           )}
-          Anlegen
+          {t("Anlegen")}
         </button>
       </div>
     </form>

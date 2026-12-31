@@ -9,11 +9,13 @@ import {
 import { focusRing } from "../../shared/page/classes";
 import { useViewer } from "../../shared/viewer";
 import { topicFor } from "./topics";
+import { useT } from "../../shared/language/useT";
 
 export const HELP_PATH = "/dashboard/hilfe";
 
 /** „?“ next to the heading of a page: the topic of „Hilfe“ about it. */
 export const HelpLink = () => {
+  const t = useT();
   const path = usePathname();
   const { viewer, isLoading } = useViewer();
   const { isOn } = useFeatures();
@@ -21,7 +23,7 @@ export const HelpLink = () => {
     return null;
   }
   const topic = topicFor(path, viewer, isOn);
-  const label = topic ? `Hilfe: ${topic.title}` : "Hilfe";
+  const label = t(topic ? `Hilfe: ${topic.title}` : "Hilfe");
   return (
     <Link
       href={topic ? `${HELP_PATH}/${topic.key}` : HELP_PATH}

@@ -7,6 +7,7 @@ import { Card } from "../../shared/page/Card";
 import { useStepTexts } from "../../steps/useStepTexts";
 import { dueText, TaskSummary } from "../../steps/tasks/TaskSummary";
 import { SubmitProgress } from "./submitProgress";
+import { useT } from "../../shared/language/useT";
 
 /** Nothing comes after it, or its name says that the work is over. */
 const isLastStep = ({ current, isDone, position, total }: SubmitProgress) =>
@@ -85,6 +86,7 @@ export const NextStepCard = ({
   closingHref?: string;
   className?: string;
 }) => {
+  const t = useT();
   const { textOf } = useStepTexts();
   const stepText = textOf(progress.current);
   const { title, text, button } = contentOf(
@@ -98,20 +100,20 @@ export const NextStepCard = ({
 
   return (
     <Card
-      title={progress.isDone ? "Stand" : "Das passiert gerade"}
+      title={t(progress.isDone ? "Stand" : "Das passiert gerade")}
       icon={Footprints}
       highlight
       className={className}
     >
-      <p className="text-xl font-bold text-gray-900">{title}</p>
-      {text && <p className="mt-1 text-gray-700">{text}</p>}
+      <p className="text-xl font-bold text-gray-900">{t(title)}</p>
+      {text && <p className="mt-1 text-gray-700">{t(text)}</p>}
       <TaskSummary
         step={currentStep}
         due={progress.isDone ? null : dueText(currentStep)}
       />
       {progress.next && (
         <p className="mt-2 text-sm text-gray-600">
-          Danach:{" "}
+          {t("Danach:")}{" "}
           <span className="font-medium text-gray-900">{progress.next}</span>
         </p>
       )}
@@ -121,7 +123,7 @@ export const NextStepCard = ({
           {isCustomer && (
             <div>
               <dt className="font-semibold text-gray-900">
-                Muss ich etwas tun?
+                {t("Muss ich etwas tun?")}
               </dt>
               <dd className="text-base text-gray-700">{stepText.customer}</dd>
             </div>
@@ -129,10 +131,14 @@ export const NextStepCard = ({
           {!progress.isDone && (
             <div>
               <dt className="font-semibold text-gray-900">
-                {isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?"}
+                {t(isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?")}
               </dt>
               <dd className="text-base text-gray-700">
-                {isCustomer ? <TeamName /> : names || "Noch niemand eingeteilt"}
+                {isCustomer ? (
+                  <TeamName />
+                ) : (
+                  names || t("Noch niemand eingeteilt")
+                )}
               </dd>
             </div>
           )}
@@ -148,7 +154,7 @@ export const NextStepCard = ({
           }
           className={buttonClasses("primary", "mt-5 max-sm:w-full")}
         >
-          {button}
+          {t(button)}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       )}
@@ -157,7 +163,7 @@ export const NextStepCard = ({
           href={closingHref}
           className={buttonClasses("secondary", "mt-3 max-sm:w-full sm:ml-2")}
         >
-          Projekt abschließen
+          {t("Projekt abschließen")}
         </Link>
       )}
     </Card>

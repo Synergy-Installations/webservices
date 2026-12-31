@@ -35,6 +35,7 @@ import {
   isViewable,
   type FileKind,
 } from "./assetDisplay";
+import { useT } from "../../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface SubmitAssetsListProps {
@@ -88,6 +89,7 @@ const FileRow = ({
   mayDelete: boolean;
   onDelete: () => Promise<unknown>;
 }) => {
+  const t = useT();
   const [isAsking, setIsAsking] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -126,13 +128,13 @@ const FileRow = ({
             <p className="font-medium text-gray-900 [overflow-wrap:anywhere]">
               {file.name}
             </p>
-            {meta && <p className="text-sm text-gray-600">{meta}</p>}
+            {meta && <p className="text-sm text-gray-600">{t(meta)}</p>}
             {file.status === "uploading" && (
-              <p className="text-sm text-gray-600">Wird hochgeladen…</p>
+              <p className="text-sm text-gray-600">{t("Wird hochgeladen…")}</p>
             )}
             {file.status === "error" && (
               <p className="text-sm text-red-700">
-                Diese Datei wurde nicht richtig hochgeladen.
+                {t("Diese Datei wurde nicht richtig hochgeladen.")}
               </p>
             )}
           </div>
@@ -147,8 +149,10 @@ const FileRow = ({
                 className={buttonClasses("secondary", "!px-3")}
               >
                 <Eye className="h-5 w-5" aria-hidden="true" />
-                Ansehen
-                <span className="sr-only">: {file.name} (neuer Tab)</span>
+                {t("Ansehen")}
+                <span className="sr-only">
+                  : {file.name} {t("(neuer Tab)")}
+                </span>
               </a>
             )}
             <a
@@ -156,21 +160,23 @@ const FileRow = ({
               className={buttonClasses("secondary", "!px-3")}
             >
               <Download className="h-5 w-5" aria-hidden="true" />
-              <span className="max-sm:sr-only">Herunterladen</span>
+              <span className="max-sm:sr-only">{t("Herunterladen")}</span>
               <span className="sr-only">: {file.name}</span>
             </a>
             {mayDelete && (
               <button
                 type="button"
                 onClick={() => setIsAsking(true)}
-                title="Löschen"
+                title={t("Löschen")}
                 className={buttonClasses(
                   "quiet",
                   "!px-3 !text-gray-600 hover:!text-red-700"
                 )}
               >
                 <Trash2 className="h-5 w-5" aria-hidden="true" />
-                <span className="sr-only">{file.name} löschen</span>
+                <span className="sr-only">
+                  {file.name} {t("löschen")}
+                </span>
               </button>
             )}
           </div>
@@ -179,13 +185,15 @@ const FileRow = ({
       {isAsking && (
         <div
           role="group"
-          aria-label={`${file.name} löschen`}
+          aria-label={t(`${file.name} löschen`)}
           className="mt-2 flex flex-col gap-2 rounded-lg bg-red-50 p-3 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-sm text-red-900">
-            {failed
-              ? "Das Löschen hat nicht geklappt. Bitte versuchen Sie es noch einmal."
-              : "Datei wirklich löschen? Das kann man nicht rückgängig machen."}
+            {t(
+              failed
+                ? "Das Löschen hat nicht geklappt. Bitte versuchen Sie es noch einmal."
+                : "Datei wirklich löschen? Das kann man nicht rückgängig machen."
+            )}
           </p>
           <div className="flex shrink-0 justify-end gap-2">
             <button
@@ -198,7 +206,7 @@ const FileRow = ({
               }}
               className={buttonClasses("secondary")}
             >
-              Abbrechen
+              {t("Abbrechen")}
             </button>
             <button
               type="button"
@@ -209,7 +217,7 @@ const FileRow = ({
               {isDeleting && (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               )}
-              Löschen
+              {t("Löschen")}
             </button>
           </div>
         </div>
@@ -220,6 +228,7 @@ const FileRow = ({
 
 /** The files of a folder, with the upload field on top. */
 export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
+  const t = useT();
   const {
     params: { id: submitId, vaultId },
     mayUpload,
@@ -270,23 +279,25 @@ export const SubmitAssetsList = (props: SubmitAssetsListProps) => {
       {mayUpload && <FileUploadVault submitId={submitId} vaultId={vaultId} />}
       {error ? (
         <div role="alert">
-          <EmptyState title="Die Dateien konnten nicht geladen werden.">
-            Bitte laden Sie die Seite neu oder versuchen Sie es später noch
-            einmal.
+          <EmptyState title={t("Die Dateien konnten nicht geladen werden.")}>
+            {t(
+              "Bitte laden Sie die Seite neu oder versuchen Sie es später noch einmal."
+            )}
           </EmptyState>
         </div>
       ) : isLoading ? (
         <div role="status" className="animate-pulse space-y-2">
-          <span className="sr-only">Dateien werden geladen…</span>
+          <span className="sr-only">{t("Dateien werden geladen…")}</span>
           {Array.from({ length: 3 }).map((_, index) => (
             <div key={index} className="h-16 rounded-xl bg-gray-200" />
           ))}
         </div>
       ) : list.length === 0 ? (
         <div className="rounded-xl border border-gray-200 bg-white">
-          <EmptyState icon={FolderOpen} title="Noch keine Dateien">
-            Hierher gehören zum Beispiel Pläne, Fotos vom Dach und vom
-            Zählerkasten, Angebote und Rechnungen.
+          <EmptyState icon={FolderOpen} title={t("Noch keine Dateien")}>
+            {t(
+              "Hierher gehören zum Beispiel Pläne, Fotos vom Dach und vom Zählerkasten, Angebote und Rechnungen."
+            )}
           </EmptyState>
         </div>
       ) : (

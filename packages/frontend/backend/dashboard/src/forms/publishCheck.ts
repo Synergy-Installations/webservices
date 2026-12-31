@@ -17,6 +17,7 @@ import {
 } from "./definition";
 import { nobodyPasses, pagesInCircles, reachablePages } from "./flow";
 import { hasOptions, ONLY_ONCE, QUESTION_KINDS } from "./kinds";
+import { asWritten, type Translate } from "../language/translate";
 
 export interface FormProblem {
   /** Where to go to put it right. */
@@ -56,8 +57,10 @@ export const isHttpsAddress = (value: string): boolean => {
 export const pageName = (page: FormPage, index: number): string =>
   page.title.trim() ? `„${page.title.trim()}“` : `Seite ${index + 1}`;
 
-export const questionName = (question: FormQuestion): string =>
-  question.title.trim() || QUESTION_KINDS[question.kind].label;
+export const questionName = (
+  question: FormQuestion,
+  t: Translate = asWritten
+): string => question.title.trim() || t(QUESTION_KINDS[question.kind].label);
 
 export function publishProblems(
   definition: QuestionnaireDefinition,

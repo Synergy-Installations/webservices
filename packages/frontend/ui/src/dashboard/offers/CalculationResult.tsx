@@ -20,38 +20,47 @@ import { DetailList } from "../shared/page/DetailList";
 import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
 import { linkClasses } from "../shared/page/classes";
 import { Hint } from "./fields";
+import { useT } from "../shared/language/useT";
 
 const decimal = (value: number) => String(value).replace(".", ",");
 
-export const TotalsList = ({ totals, tax }: { totals: Totals; tax: Tax }) => (
-  <dl className="ml-auto grid w-full max-w-xs grid-cols-[1fr_auto] gap-x-6 gap-y-1 text-sm text-gray-900">
-    <dt>Netto</dt>
-    <dd className="text-right">{formatCents(totals.netCents)}</dd>
-    <dt>Umsatzsteuer {tax.rate} %</dt>
-    <dd className="text-right">{formatCents(totals.taxCents)}</dd>
-    <dt className="border-t border-gray-200 pt-1 text-base font-semibold">
-      Gesamt
-    </dt>
-    <dd className="border-t border-gray-200 pt-1 text-right text-base font-semibold">
-      {formatCents(totals.grossCents)}
-    </dd>
-  </dl>
-);
+export const TotalsList = ({ totals, tax }: { totals: Totals; tax: Tax }) => {
+  const t = useT();
+  return (
+    <dl className="ml-auto grid w-full max-w-xs grid-cols-[1fr_auto] gap-x-6 gap-y-1 text-sm text-gray-900">
+      <dt>{t("Netto")}</dt>
+      <dd className="text-right">{formatCents(totals.netCents)}</dd>
+      <dt>{t(`Umsatzsteuer ${tax.rate} %`)}</dt>
+      <dd className="text-right">{formatCents(totals.taxCents)}</dd>
+      <dt className="border-t border-gray-200 pt-1 text-base font-semibold">
+        {t("Gesamt")}
+      </dt>
+      <dd className="border-t border-gray-200 pt-1 text-right text-base font-semibold">
+        {formatCents(totals.grossCents)}
+      </dd>
+    </dl>
+  );
+};
 
-export const MarginText = ({ margin }: { margin: Margin }) => (
-  <p className="text-sm text-gray-900">
-    <span className="font-semibold">Deckungsbeitrag:</span>{" "}
-    {formatCents(margin.cents)}
-    {margin.percent !== null && ` (${decimal(margin.percent)} %)`}
-    {margin.unknownLines > 0 && (
-      <span className="block text-gray-600">
-        {margin.unknownLines === 1
-          ? "Eine Zeile ohne Einkaufspreis ist nicht mitgerechnet."
-          : `${margin.unknownLines} Zeilen ohne Einkaufspreis sind nicht mitgerechnet.`}
-      </span>
-    )}
-  </p>
-);
+export const MarginText = ({ margin }: { margin: Margin }) => {
+  const t = useT();
+  return (
+    <p className="text-sm text-gray-900">
+      <span className="font-semibold">{t("Deckungsbeitrag:")}</span>{" "}
+      {formatCents(margin.cents)}
+      {margin.percent !== null && ` (${decimal(margin.percent)} %)`}
+      {margin.unknownLines > 0 && (
+        <span className="block text-gray-600">
+          {t(
+            margin.unknownLines === 1
+              ? "Eine Zeile ohne Einkaufspreis ist nicht mitgerechnet."
+              : `${margin.unknownLines} Zeilen ohne Einkaufspreis sind nicht mitgerechnet.`
+          )}
+        </span>
+      )}
+    </p>
+  );
+};
 
 const LIGHTS: Record<string, { tone: StatusTone; label: string }> = {
   good: { tone: "success", label: "Reicht" },
@@ -61,11 +70,16 @@ const LIGHTS: Record<string, { tone: StatusTone; label: string }> = {
 
 /** „Reicht der Preis?“ in words. */
 export const PriceCheckText = ({ result }: { result: PriceCheckResult }) => {
+  const t = useT();
   if (!result.check) {
     return (
       <p className="text-sm text-gray-600">
-        <span className="font-semibold text-gray-900">Reicht der Preis?</span>{" "}
-        Dafür fehlt noch: {result.missing.join(", ")}.
+        <span className="font-semibold text-gray-900">
+          {t("Reicht der Preis?")}
+        </span>{" "}
+        {t(
+          `Dafür fehlt noch: ${result.missing.map((words) => t(words)).join(", ")}.`
+        )}
       </p>
     );
   }
@@ -74,38 +88,42 @@ export const PriceCheckText = ({ result }: { result: PriceCheckResult }) => {
   return (
     <div className="text-sm text-gray-900">
       <p className="mb-1 flex flex-wrap items-center gap-2">
-        <span className="font-semibold">Reicht der Preis?</span>
-        <StatusBadge tone={tone}>{label}</StatusBadge>
+        <span className="font-semibold">{t("Reicht der Preis?")}</span>
+        <StatusBadge tone={tone}>{t(label)}</StatusBadge>
       </p>
-      <p>{check.words}</p>
+      <p>{t(check.words)}</p>
       <details className="mt-1">
         <summary className="cursor-pointer py-2 font-medium text-cyan-700">
-          Wie gerechnet wird
+          {t("Wie gerechnet wird")}
         </summary>
         <DetailList
           rows={[
-            { label: "Eigene Stunden", value: formatCents(check.ownCents) },
-            { label: "Fahrt", value: formatCents(check.drivingCents) },
+            { label: t("Eigene Stunden"), value: formatCents(check.ownCents) },
+            { label: t("Fahrt"), value: formatCents(check.drivingCents) },
             {
-              label: "Montagepartner und andere",
+              label: t("Montagepartner und andere"),
               value: formatCents(check.externalCents),
             },
-            { label: "Kosten", value: formatCents(check.costCents) },
+            { label: t("Kosten"), value: formatCents(check.costCents) },
             {
-              label: "Mindestpreis mit Aufschlag",
+              label: t("Mindestpreis mit Aufschlag"),
               value:
                 formatCents(check.minimumCents) +
-                (check.minimumPerKwp === null
-                  ? ""
-                  : ` (${formatCents(check.minimumPerKwp)} je kWp)`),
+                t(
+                  check.minimumPerKwp === null
+                    ? ""
+                    : ` (${formatCents(check.minimumPerKwp)} je kWp)`
+                ),
             },
             {
-              label: "Arbeit im Angebot",
+              label: t("Arbeit im Angebot"),
               value:
                 formatCents(check.workCents) +
-                (check.workPerKwp === null
-                  ? ""
-                  : ` (${formatCents(check.workPerKwp)} je kWp)`),
+                t(
+                  check.workPerKwp === null
+                    ? ""
+                    : ` (${formatCents(check.workPerKwp)} je kWp)`
+                ),
             },
           ]}
         />
@@ -120,23 +138,24 @@ export const MissingList = ({
 }: {
   missing: readonly MissingValue[];
 }) => {
+  const t = useT();
   if (!missing.length) return null;
   return (
-    <Hint title="Das fehlt noch">
+    <Hint title={t("Das fehlt noch")}>
       <ul className="ml-5 list-disc">
         {missing.map(({ what }) => (
-          <li key={what}>{what}</li>
+          <li key={what}>{t(what)}</li>
         ))}
       </ul>
       {missing.some(({ where }) => where !== "input") && (
         <p className="mt-2">
-          Preise und Aufschläge stehen unter{" "}
+          {t("Preise und Aufschläge stehen unter")}{" "}
           <Link
             href="/dashboard/partner"
             target="_blank"
             className={linkClasses}
           >
-            Partner & Preise
+            {t("Partner & Preise")}
           </Link>
           .
         </p>
@@ -152,6 +171,7 @@ export const CalculationResult = ({
   calculation: Calculation;
   tax: Tax;
 }) => {
+  const t = useT();
   const { lines, missing, notes, totals, margin, priceCheck } = calculation;
   return (
     <div className="flex flex-col gap-4">
@@ -167,7 +187,7 @@ export const CalculationResult = ({
                 <span className="shrink-0 text-gray-900">
                   {net === null ? (
                     <span className="font-medium text-amber-900">
-                      Preis fehlt
+                      {t("Preis fehlt")}
                     </span>
                   ) : (
                     formatCents(net)
@@ -179,7 +199,7 @@ export const CalculationResult = ({
         </ul>
       ) : (
         <p className="text-sm text-gray-600">
-          Wählen Sie, was angeboten wird. Der Preis erscheint hier.
+          {t("Wählen Sie, was angeboten wird. Der Preis erscheint hier.")}
         </p>
       )}
       {lines.length > 0 && <TotalsList totals={totals} tax={tax} />}
@@ -187,14 +207,14 @@ export const CalculationResult = ({
       {notes.length > 0 && (
         <ul className="ml-5 list-disc text-sm text-gray-600">
           {notes.map((note) => (
-            <li key={note}>{note}</li>
+            <li key={note}>{t(note)}</li>
           ))}
         </ul>
       )}
       {lines.length > 0 && (
         <div className="flex flex-col gap-3 border-t border-gray-200 pt-3">
           <p className="text-sm font-semibold text-gray-600">
-            Nur für das Büro
+            {t("Nur für das Büro")}
           </p>
           <MarginText margin={margin} />
           {/* Only material: there are no hours to check. */}

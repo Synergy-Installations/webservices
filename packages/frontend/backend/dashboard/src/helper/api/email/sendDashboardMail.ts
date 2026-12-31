@@ -6,6 +6,8 @@ import { mailLook } from "../../../companies/lookStore";
 import { areMailsOff } from "../../../platform/withoutMails";
 import type { MailContent } from "./invitationMail";
 import { withLook } from "./mailLook";
+import { inTheirLanguage } from "./mailLanguage";
+import type { Language } from "../../../portal/personal";
 
 /**
  * Sender of every dashboard mail (invitations, step assignments, chat
@@ -41,18 +43,21 @@ export interface MailAttachment {
 export async function sendDashboardMail(
   to: string,
   content: MailContent,
-  attachments: MailAttachment[] = []
+  attachments: MailAttachment[] = [],
+  /** If it cannot be looked up any more: the account is gone. */
+  language?: Language
 ): Promise<void> {
   if (areMailsOff()) return;
   try {
+    const mail = await inTheirLanguage(to, content, language);
     const transporter = createTransport();
     const { headers, dress } = await sender();
     await transporter.sendMail({
       ...headers,
       to,
-      subject: content.subject,
-      text: content.text,
-      html: dress(content).html,
+      subject: mail.subject,
+      text: mail.text,
+      html: dress(mail).html,
       ...(attachments.length ? { attachments } : {}),
     });
   } catch (error) {
@@ -67,8 +72,9 @@ const noteMailFailure = (content: MailContent, error: unknown): Promise<void> =>
 
 /**
  * The same mail to several people, one mail each, so nobody sees the
- * others' addresses. One after the other; a refused address does not stop
- * the rest. Throws only if SMTP is not configured.
+ * others' addresses and everybody gets it in their language. One after the
+ * other; a refused address does not stop the rest. Throws only if SMTP is not
+ * configured.
  */
 export async function sendDashboardMailEach(
   addresses: string[],
@@ -77,17 +83,17 @@ export async function sendDashboardMailEach(
   if (areMailsOff()) return { sent: [], failed: [] };
   const transporter = createTransport();
   const { headers, dress } = await sender();
-  const { html } = dress(content);
   const sent: string[] = [];
   const failed: string[] = [];
   for (const to of addresses) {
     try {
+      const mail = await inTheirLanguage(to, content);
       await transporter.sendMail({
         ...headers,
         to,
-        subject: content.subject,
-        text: content.text,
-        html,
+        subject: mail.subject,
+        text: mail.text,
+        html: dress(mail).html,
       });
       sent.push(to);
     } catch (error) {

@@ -17,6 +17,7 @@ import { newestVersions } from "../offers/offerSummary";
 import { formatDay, isDayKey, isObject, readText } from "../platform/inputs";
 import { daysBetween, dayWords } from "./evaluationRows";
 import type { ProjectFacts } from "./projects";
+import { asWritten, type Translate } from "../language/translate";
 
 export const CHECK_RULES = {
   noStep: "Ohne Schritt",
@@ -278,8 +279,11 @@ export const weekdayOf = (day: string): string =>
   String(new Date(`${day}T00:00:00Z`).getUTCDay());
 
 /** „Ohne Schritt: 3“, only what there is. */
-export const checkCounts = (entries: readonly CheckEntry[]): string[] =>
+export const checkCounts = (
+  entries: readonly CheckEntry[],
+  t: Translate = asWritten
+): string[] =>
   (Object.keys(CHECK_RULES) as CheckRule[]).flatMap((rule) => {
     const count = entries.filter((entry) => entry.rule === rule).length;
-    return count ? [`${CHECK_RULES[rule]}: ${count}`] : [];
+    return count ? [`${t(CHECK_RULES[rule])}: ${count}`] : [];
   });

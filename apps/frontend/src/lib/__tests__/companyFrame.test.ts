@@ -87,6 +87,9 @@ const ENTERS = [
   // mail about them goes to the operator. „Was ist neu“ is the operator's.
   `${SRC}/companies/helpStore.ts`,
   `${SRC}/companies/newsStore.ts`,
+  // In which language somebody gets a mail: the one of their company, which
+  // is a stored membership of the person the mail goes to.
+  `${SRC}/helper/api/email/mailLanguage.ts`,
   // The page with the prices is the operator's, whoever links to it.
   `${SRC}/billing/pricingStore.ts`,
   "apps/frontend/src/lib/company.ts",

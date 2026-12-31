@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { readNumber } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { TextField } from "../offers/fields";
+import { useT } from "../shared/language/useT";
 
 const written = (value: number | null): string =>
   value === null ? "" : String(value).replace(".", ",");
@@ -25,6 +26,7 @@ export const NumberField = ({
   className?: string;
   onChange: (value: number | null) => void;
 }) => {
+  const t = useT();
   const [typed, setTyped] = useState(written(value));
   const read = readNumber(typed);
   // Somebody else changed it, not this field.
@@ -42,7 +44,7 @@ export const NumberField = ({
       autoFocus={autoFocus}
       className={className}
       value={typed}
-      error={typed.trim() && read === null ? "Bitte eine Zahl." : error}
+      error={typed.trim() && read === null ? t("Bitte eine Zahl.") : error}
       onChange={(text) => {
         setTyped(text);
         const next = readNumber(text);

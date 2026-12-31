@@ -30,6 +30,7 @@ import {
   valueApplies,
   type ValueTest,
 } from "./valueConditions";
+import { asWritten, type Translate } from "../language/translate";
 
 export const WEEKDAYS = {
   1: "Montag",
@@ -579,101 +580,138 @@ export interface RuleNames {
   template?: (key: string) => string | undefined;
 }
 
-export function triggerWords(trigger: RuleTrigger): string {
+export function triggerWords(
+  trigger: RuleTrigger,
+  t: Translate = asWritten
+): string {
   switch (trigger.kind) {
     case "event":
-      return `Sofort bei „${EVENT_LABELS[trigger.event]}“`;
+      return t(`Sofort bei „${EVENT_LABELS[trigger.event]}“`);
     case "after":
-      return `${trigger.days} ${trigger.days === 1 ? "Tag" : "Tage"} nach „${EVENT_LABELS[trigger.event]}“`;
+      return t(
+        `${trigger.days} ${trigger.days === 1 ? "Tag" : "Tage"} nach „${EVENT_LABELS[trigger.event]}“`
+      );
     case "weekly":
-      return `Jeden ${WEEKDAYS[trigger.weekday]}${trigger.each === "project" ? ", für jedes offene Projekt" : ""}`;
+      return t(
+        `Jeden ${WEEKDAYS[trigger.weekday]}${trigger.each === "project" ? ", für jedes offene Projekt" : ""}`
+      );
   }
 }
 
-const limitWords = (op: string, value: string) =>
-  op === "min" ? `mindestens ${value}` : `höchstens ${value}`;
+const limitWords = (op: string, value: string, t: Translate) =>
+  t(op === "min" ? `mindestens ${value}` : `höchstens ${value}`);
 
 export function conditionWords(
   condition: RuleCondition,
-  names: RuleNames = {}
+  names: RuleNames = {},
+  t: Translate = asWritten
 ): string {
-  const somebody = (id: string) => names.person?.(id) ?? "eine Person";
+  const somebody = (id: string) => names.person?.(id) ?? t("eine Person");
   switch (condition.kind) {
     case "source":
-      return `die Anfrage kommt von: ${condition.sources.map((source) => SUBMIT_SOURCE_LABELS[source]).join(" oder ")}`;
+      return t(
+        `die Anfrage kommt von: ${condition.sources.map((source) => t(SUBMIT_SOURCE_LABELS[source])).join(` ${t("oder")} `)}`
+      );
     case "step":
-      return `der Schritt ist ${condition.is ? "" : "nicht "}„${condition.title}“`;
+      return t(
+        `der Schritt ist ${condition.is ? "" : "nicht "}„${condition.title}“`
+      );
     case "power":
-      return `die Leistung ist ${limitWords(condition.op, `${String(condition.value).replace(".", ",")} kWp`)}`;
+      return t(
+        `die Leistung ist ${limitWords(condition.op, `${String(condition.value).replace(".", ",")} kWp`, t)}`
+      );
     case "amount":
-      return `das Angebot ist ${limitWords(condition.op, formatCents(condition.cents))}`;
+      return t(
+        `das Angebot ist ${limitWords(condition.op, formatCents(condition.cents), t)}`
+      );
     case "offerAnswered":
-      return condition.is
-        ? "das Angebot ist beantwortet"
-        : "das Angebot ist noch nicht beantwortet";
+      return t(
+        condition.is
+          ? "das Angebot ist beantwortet"
+          : "das Angebot ist noch nicht beantwortet"
+      );
     case "person":
-      return `${somebody(condition.personId)} ist ${condition.is ? "" : "nicht "}dabei`;
+      return t(
+        `${somebody(condition.personId)} ist ${condition.is ? "" : "nicht "}dabei`
+      );
     case "field": {
-      const name = `„${names.field?.(condition.fieldId) ?? "Eigenes Feld"}“`;
+      const name = names.field?.(condition.fieldId) ?? t("Eigenes Feld");
       const value =
         names.fieldValue?.(condition.fieldId, condition.value) ??
         String(condition.value ?? "");
       switch (condition.op) {
         case "filled":
-          return `${name} ist ausgefüllt`;
+          return t(`„${name}“ ist ausgefüllt`);
         case "empty":
-          return `${name} ist leer`;
+          return t(`„${name}“ ist leer`);
         case "is":
-          return `${name} ist ${value}`;
+          return t(`„${name}“ ist ${value}`);
         case "isNot":
-          return `${name} ist nicht ${value}`;
+          return t(`„${name}“ ist nicht ${value}`);
         default:
-          return `${name} ist ${limitWords(condition.op, value)}`;
+          return t(`„${name}“ ist ${limitWords(condition.op, value, t)}`);
       }
     }
   }
 }
 
-export function actionWords(action: RuleAction, names: RuleNames = {}): string {
-  const somebody = (id: string) => names.person?.(id) ?? "eine Person";
+export function actionWords(
+  action: RuleAction,
+  names: RuleNames = {},
+  t: Translate = asWritten
+): string {
+  const somebody = (id: string) => names.person?.(id) ?? t("eine Person");
   const receiver = (to: "customer" | "office" | "person", personId: string) =>
     to === "customer"
-      ? "den Kunden"
+      ? t("den Kunden")
       : to === "office"
-        ? "das Büro"
+        ? t("das Büro")
         : somebody(personId);
   switch (action.kind) {
     case "mail":
-      return `E-Mail an ${receiver(action.to, action.personId)} senden: „${action.subject}“`;
+      return t(
+        `E-Mail an ${receiver(action.to, action.personId)} senden: „${action.subject}“`
+      );
     case "notify":
-      return `${receiver(action.to, action.personId)} verständigen: „${action.text}“`;
+      return t(
+        `${receiver(action.to, action.personId)} verständigen: „${action.text}“`
+      );
     case "task":
-      return `Aufgabe anlegen: „${action.title}“`;
+      return t(`Aufgabe anlegen: „${action.title}“`);
     case "addPerson":
-      return `${somebody(action.personId)} zum Projekt hinzufügen`;
+      return t(`${somebody(action.personId)} zum Projekt hinzufügen`);
     case "nextStep":
-      return "das Projekt einen Schritt weiter setzen";
-    case "setField":
-      return `„${names.field?.(action.fieldId) ?? "Eigenes Feld"}“ ${
+      return t("das Projekt einen Schritt weiter setzen");
+    case "setField": {
+      const name = names.field?.(action.fieldId) ?? t("Eigenes Feld");
+      return t(
         action.value === null || action.value === ""
-          ? "leeren"
-          : `auf ${names.fieldValue?.(action.fieldId, action.value) ?? String(action.value)} setzen`
-      }`;
+          ? `„${name}“ leeren`
+          : `„${name}“ auf ${names.fieldValue?.(action.fieldId, action.value) ?? String(action.value)} setzen`
+      );
+    }
     case "template":
-      return `Schritte aus „${names.template?.(action.templateKey) ?? "einer Vorlage"}“ anlegen`;
+      return t(
+        `Schritte aus „${names.template?.(action.templateKey) ?? t("einer Vorlage")}“ anlegen`
+      );
   }
 }
 
 /** „Sofort bei „Neue Anfrage“, wenn …: Aufgabe anlegen …“ */
-export const ruleWords = (rule: Rule, names: RuleNames = {}): string =>
+export const ruleWords = (
+  rule: Rule,
+  names: RuleNames = {},
+  t: Translate = asWritten
+): string =>
   [
-    triggerWords(rule.trigger),
+    triggerWords(rule.trigger, t),
     rule.conditions.length
-      ? `, wenn ${rule.conditions.map((condition) => conditionWords(condition, names)).join(" und ")}`
+      ? `, ${t("wenn")} ${rule.conditions.map((condition) => conditionWords(condition, names, t)).join(` ${t("und")} `)}`
       : "",
     ": ",
-    rule.actions.map((action) => actionWords(action, names)).join(", dann ") ||
-      "nichts",
+    rule.actions
+      .map((action) => actionWords(action, names, t))
+      .join(`, ${t("dann")} `) || t("nichts"),
     ".",
   ].join("");
 

@@ -8,6 +8,7 @@ import { Upload } from "lucide-react";
 import { useId, useState } from "react";
 import { ProblemText } from "../offers/fields";
 import { buttonClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 const MAX_SPREADSHEET = 10_000_000;
 
@@ -45,6 +46,7 @@ export const ListFile = ({
   isMain?: boolean;
   onRead: (content: string, name: string) => void;
 }) => {
+  const t = useT();
   const id = useId();
   const [problem, setProblem] = useState<string | null>(null);
   const open = async (file: File | undefined) => {
@@ -83,12 +85,12 @@ export const ListFile = ({
         )}
       >
         <Upload className="h-4 w-4" aria-hidden="true" />
-        {name ? "Andere Datei wählen" : "Datei wählen"}
+        {t(name ? "Andere Datei wählen" : "Datei wählen")}
       </label>
       {name && (
         <span className="ml-3 break-all text-sm text-gray-900">{name}</span>
       )}
-      <ProblemText className="mt-2">{problem}</ProblemText>
+      <ProblemText className="mt-2">{t(problem)}</ProblemText>
     </div>
   );
 };

@@ -13,9 +13,11 @@ import {
   settingsProblem,
 } from "../../settings/settingsProblem";
 import { STATE_HELP } from "./companyDisplay";
+import { useT } from "../../shared/language/useT";
 
 /** Another state for a company: with the reason, after a question. */
 export const StateForm = ({ company }: { company: OpenedCompany }) => {
+  const t = useT();
   const [save, { isLoading }] = useSetCompanyStateMutation();
   const [state, setState] = useState<CompanyState>(company.state);
   const [reason, setReason] = useState("");
@@ -25,7 +27,7 @@ export const StateForm = ({ company }: { company: OpenedCompany }) => {
     if (!reason.trim()) {
       setProblem({
         message: "",
-        fields: { reason: "Bitte kurz sagen, warum." },
+        fields: { reason: t("Bitte kurz sagen, warum.") },
       });
       return;
     }
@@ -37,8 +39,8 @@ export const StateForm = ({ company }: { company: OpenedCompany }) => {
   return (
     <div className="flex flex-col gap-3">
       <Choice
-        label="Zustand"
-        options={STATE_NAMES}
+        label={t("Zustand")}
+        options={t.all(STATE_NAMES)}
         value={state}
         onChange={(next) => {
           setState(next);
@@ -47,7 +49,7 @@ export const StateForm = ({ company }: { company: OpenedCompany }) => {
       />
       {state !== company.state && (
         <Question
-          confirm={`Ja, auf „${STATE_NAMES[state]}“ stellen`}
+          confirm={t(`Ja, auf „${STATE_NAMES[state]}“ stellen`)}
           variant={state === "active" ? "primary" : "danger"}
           isBusy={isLoading}
           onConfirm={submit}
@@ -57,19 +59,21 @@ export const StateForm = ({ company }: { company: OpenedCompany }) => {
           }}
         >
           <p className="font-semibold">
-            {company.name} auf „{STATE_NAMES[state]}“ stellen?
+            {t(`${company.name} auf „${STATE_NAMES[state]}“ stellen?`)}
           </p>
-          <p className="mb-3 mt-1">{STATE_HELP[state]}</p>
+          <p className="mb-3 mt-1">{t(STATE_HELP[state])}</p>
           <TextField
-            label="Grund"
+            label={t("Grund")}
             rows={2}
             maxLength={300}
-            help="Steht in Ihrem Änderungsprotokoll, die Firma sieht ihn nicht."
+            help={t(
+              "Steht in Ihrem Änderungsprotokoll, die Firma sieht ihn nicht."
+            )}
             value={reason}
             error={problem?.fields.reason}
             onChange={setReason}
           />
-          <ProblemText className="mt-2">{problem?.message}</ProblemText>
+          <ProblemText className="mt-2">{t(problem?.message)}</ProblemText>
         </Question>
       )}
     </div>

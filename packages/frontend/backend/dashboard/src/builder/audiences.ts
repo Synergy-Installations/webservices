@@ -5,6 +5,7 @@
  * order; what somebody may do is up to their rights.
  */
 import { type AccessContext, hasAnyRight, STAFF_RIGHTS } from "../auth/access";
+import { asWritten, type Translate } from "../language/translate";
 
 export const BASE_ROLES = {
   admin: "Administratoren",
@@ -74,11 +75,12 @@ export const audienceName = (
 
 /** Everybody one can choose: the base roles, then those of the company. */
 export const audienceChoices = (
-  roles: readonly { id: string; name: string }[] = []
+  roles: readonly { id: string; name: string }[] = [],
+  t: Translate = asWritten
 ): { key: AudienceKey; name: string }[] => [
   ...(Object.keys(BASE_ROLES) as BaseRole[]).map((key) => ({
     key,
-    name: BASE_ROLES[key],
+    name: t(BASE_ROLES[key]),
   })),
   ...roles.map(({ id, name }) => ({ key: ownRoleKey(id), name })),
 ];

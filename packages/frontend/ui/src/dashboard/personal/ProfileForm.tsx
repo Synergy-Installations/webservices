@@ -16,11 +16,13 @@ import { SaveRow } from "../settings/SaveRow";
 import { SettingsLoading } from "../settings/SettingsLoading";
 import { settingsProblem } from "../settings/settingsProblem";
 import { linkClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 const MAX_PICTURE_BYTES = 10 * 1024 * 1024;
 
 /** The picture belongs to the login, so it is stored there. */
 const Picture = () => {
+  const t = useT();
   const { user } = useUser();
   const input = useRef<HTMLInputElement>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -48,11 +50,9 @@ const Picture = () => {
     <div>
       <div className="flex flex-wrap items-center gap-4">
         {user.imageUrl && (
-          // Comes from the login service, already in the right size.
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={user.imageUrl}
-            alt="Ihr Bild"
+            alt={t("Ihr Bild")}
             className="h-16 w-16 rounded-full object-cover"
           />
         )}
@@ -68,7 +68,7 @@ const Picture = () => {
           }}
         />
         <ActionButton isBusy={isSaving} onClick={() => input.current?.click()}>
-          {user.hasImage ? "Anderes Bild" : "Bild hochladen"}
+          {t(user.hasImage ? "Anderes Bild" : "Bild hochladen")}
         </ActionButton>
         {user.hasImage && (
           <ActionButton
@@ -76,16 +76,17 @@ const Picture = () => {
             disabled={isSaving}
             onClick={() => save(null)}
           >
-            Entfernen
+            {t("Entfernen")}
           </ActionButton>
         )}
       </div>
-      <ProblemText className="mt-2">{problem}</ProblemText>
+      <ProblemText className="mt-2">{t(problem)}</ProblemText>
     </div>
   );
 };
 
 const Form = ({ profile }: { profile: PersonalProfile }) => {
+  const t = useT();
   const [draft, setDraft] = useState(profile);
   const [save, { isLoading, isSuccess, error, reset }] =
     useSavePersonalProfileMutation();
@@ -98,21 +99,21 @@ const Form = ({ profile }: { profile: PersonalProfile }) => {
     <div>
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
-          label="Vorname"
+          label={t("Vorname")}
           value={firstName}
           maxLength={NAME_LENGTH}
           error={fields.firstName}
           onChange={change("firstName")}
         />
         <TextField
-          label="Nachname"
+          label={t("Nachname")}
           value={lastName}
           maxLength={NAME_LENGTH}
           error={fields.lastName}
           onChange={change("lastName")}
         />
         <TextField
-          label="Telefon"
+          label={t("Telefon")}
           type="tel"
           value={phone}
           maxLength={30}
@@ -128,7 +129,7 @@ const Form = ({ profile }: { profile: PersonalProfile }) => {
         }
         isSaving={isLoading}
         isSaved={isSuccess}
-        problem={problem?.message ?? null}
+        problem={t(problem?.message ?? null)}
         onSave={() => save({ firstName, lastName, phone })}
         onDiscard={() => {
           reset();
@@ -141,6 +142,7 @@ const Form = ({ profile }: { profile: PersonalProfile }) => {
 
 /** „Name, Telefon und Bild“ */
 export const ProfileForm = () => {
+  const t = useT();
   const query = useGetPersonalProfileQuery();
   if (!query.data) return <SettingsLoading query={query} />;
   return (
@@ -148,10 +150,11 @@ export const ProfileForm = () => {
       <Picture />
       <Form key={JSON.stringify(query.data.data)} profile={query.data.data} />
       <p className="text-sm text-gray-600">
-        E-Mail-Adresse, Passwort und Anmeldung mit Google oder Microsoft ändern
-        Sie im{" "}
+        {t(
+          "E-Mail-Adresse, Passwort und Anmeldung mit Google oder Microsoft ändern Sie im"
+        )}{" "}
         <Link href="/dashboard/user/profile" className={linkClasses}>
-          Benutzerkonto
+          {t("Benutzerkonto")}
         </Link>
         .
       </p>

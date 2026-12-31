@@ -5,6 +5,7 @@ import { SubmitTabPage } from "../submits/tabs/SubmitTabPage";
 import { CustomerOffers } from "./CustomerOffers";
 import { QueryState } from "./fields";
 import { OfficeOffers } from "./OfficeOffers";
+import { useT } from "../shared/language/useT";
 
 /** Tab „Angebot“ of an Anfrage. */
 export const SubmitOffer = ({ params: { id } }: { params: { id: string } }) => (
@@ -14,6 +15,7 @@ export const SubmitOffer = ({ params: { id } }: { params: { id: string } }) => (
 );
 
 const OfferContent = ({ submitId }: { submitId: string }) => {
+  const t = useT();
   const query = useGetSubmitOffersQuery(
     { submitId },
     // A customer comes back to this page from a mail.
@@ -24,7 +26,7 @@ const OfferContent = ({ submitId }: { submitId: string }) => {
     return (
       <QueryState
         query={query}
-        failed="Das Angebot konnte nicht geladen werden."
+        failed={t("Das Angebot konnte nicht geladen werden.")}
       />
     );
   }

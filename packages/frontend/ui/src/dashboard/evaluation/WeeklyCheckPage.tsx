@@ -32,23 +32,28 @@ import { Card } from "../shared/page/Card";
 import { linkClasses } from "../shared/page/classes";
 import { EmptyState } from "../shared/page/EmptyState";
 import { PageShell } from "../shared/page/PageShell";
+import { useT } from "../shared/language/useT";
 
 const inDays = (days: number): string =>
   todayInVienna(new Date(Date.now() + days * 86_400_000));
 
-const EntryText = ({ entry }: { entry: CheckEntry }) => (
-  <span className="min-w-0 flex-1 basis-60 text-sm">
-    <Link
-      href={entry.path}
-      className={`inline-block break-words py-1 font-medium ${linkClasses}`}
-    >
-      {entry.title}
-    </Link>
-    <span className="block break-words text-gray-600">{entry.text}</span>
-  </span>
-);
+const EntryText = ({ entry }: { entry: CheckEntry }) => {
+  const t = useT();
+  return (
+    <span className="min-w-0 flex-1 basis-60 text-sm">
+      <Link
+        href={entry.path}
+        className={`inline-block break-words py-1 font-medium ${linkClasses}`}
+      >
+        {entry.title}
+      </Link>
+      <span className="block break-words text-gray-600">{t(entry.text)}</span>
+    </span>
+  );
+};
 
 const OpenEntry = ({ entry }: { entry: CheckEntry }) => {
+  const t = useT();
   const [note, { isLoading, error }] = useNoteCheckEntryMutation();
   const [isAsking, setIsAsking] = useState(false);
   const [until, setUntil] = useState(() => inDays(14));
@@ -63,7 +68,7 @@ const OpenEntry = ({ entry }: { entry: CheckEntry }) => {
             disabled={isLoading}
             onClick={() => note({ key: entry.key, kind: "done" })}
           >
-            Erledigt
+            {t("Erledigt")}
             <span className="sr-only">: {entry.title}</span>
           </ActionButton>
           <ActionButton
@@ -71,20 +76,20 @@ const OpenEntry = ({ entry }: { entry: CheckEntry }) => {
             disabled={isLoading || isAsking}
             onClick={() => setIsAsking(true)}
           >
-            Ignorieren bis …
+            {t("Ignorieren bis …")}
           </ActionButton>
         </span>
       </div>
       {isAsking && (
         <div className="mt-2">
           <Question
-            confirm="Ausblenden"
+            confirm={t("Ausblenden")}
             isBusy={isLoading}
             onConfirm={() => note({ key: entry.key, kind: "ignore", until })}
             onCancel={() => setIsAsking(false)}
           >
             <TextField
-              label="Ausblenden bis"
+              label={t("Ausblenden bis")}
               type="date"
               value={until}
               onChange={setUntil}
@@ -93,19 +98,20 @@ const OpenEntry = ({ entry }: { entry: CheckEntry }) => {
         </div>
       )}
       <ProblemText className="mt-2">
-        {error && problemOf(error).message}
+        {t(error && problemOf(error).message)}
       </ProblemText>
     </li>
   );
 };
 
 const Hidden = ({ entries }: { entries: HiddenEntry[] }) => {
+  const t = useT();
   const [show, { isLoading, error, originalArgs }] =
     useShowCheckEntryMutation();
   return (
     <details className="text-sm text-gray-900">
       <summary className="flex min-h-[44px] cursor-pointer items-center text-gray-600">
-        Ausgeblendet ({entries.length})
+        {t(`Ausgeblendet (${entries.length})`)}
       </summary>
       <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white !px-4">
         {entries.map((entry) => (
@@ -116,11 +122,9 @@ const Hidden = ({ entries }: { entries: HiddenEntry[] }) => {
             <EntryText
               entry={{
                 ...entry,
-                text: `${CHECK_RULES[entry.rule]} – ${
-                  entry.kind === "done"
-                    ? "erledigt"
-                    : `ignoriert bis ${formatDay(entry.until ?? "")}`
-                }`,
+                text: t(
+                  `${CHECK_RULES[entry.rule]} – ${entry.kind === "done" ? "erledigt" : `ignoriert bis ${formatDay(entry.until ?? "")}`}`
+                ),
               }}
             />
             <ActionButton
@@ -129,20 +133,21 @@ const Hidden = ({ entries }: { entries: HiddenEntry[] }) => {
               disabled={isLoading}
               onClick={() => show({ key: entry.key })}
             >
-              Wieder zeigen
+              {t("Wieder zeigen")}
               <span className="sr-only">: {entry.title}</span>
             </ActionButton>
           </li>
         ))}
       </ul>
       <ProblemText className="mt-2">
-        {error && problemOf(error).message}
+        {t(error && problemOf(error).message)}
       </ProblemText>
     </details>
   );
 };
 
 const WeeklyCheck = () => {
+  const t = useT();
   const query = useGetWeeklyCheckQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
@@ -152,7 +157,7 @@ const WeeklyCheck = () => {
     return (
       <QueryState
         query={query}
-        failed="Die Prüfliste konnte nicht geladen werden."
+        failed={t("Die Prüfliste konnte nicht geladen werden.")}
       />
     );
   }
@@ -162,18 +167,22 @@ const WeeklyCheck = () => {
   return (
     <div className="space-y-4">
       <p className="text-sm text-gray-600">
-        Was liegen geblieben ist. Jeden {day} kommt die Liste auch per E-Mail,
-        solange etwas offen ist.
+        {t(
+          `Was liegen geblieben ist. Jeden ${day} kommt die Liste auch per E-Mail, solange etwas offen ist.`
+        )}
       </p>
       {check.open.length === 0 && (
-        <EmptyState icon={ListChecks} title="Alles erledigt">
-          Im Moment ist nichts liegen geblieben.
+        <EmptyState icon={ListChecks} title={t("Alles erledigt")}>
+          {t("Im Moment ist nichts liegen geblieben.")}
         </EmptyState>
       )}
       {(Object.keys(CHECK_RULES) as CheckRule[]).map((rule) => {
         const entries = check.open.filter((entry) => entry.rule === rule);
         return entries.length ? (
-          <Card key={rule} title={`${CHECK_RULES[rule]} (${entries.length})`}>
+          <Card
+            key={rule}
+            title={`${t(CHECK_RULES[rule])} (${entries.length})`}
+          >
             <ul className="divide-y divide-gray-100">
               {entries.map((entry) => (
                 <OpenEntry key={entry.key} entry={entry} />
@@ -188,15 +197,18 @@ const WeeklyCheck = () => {
 };
 
 /** „Prüfliste“: what was left lying, for the office. */
-export const WeeklyCheckPage = () => (
-  <PageShell title="Prüfliste">
-    <FeatureGate
-      feature="weeklyCheck"
-      allowed={(access) => access.canSearchUsers}
-    >
-      <WeeklyCheck />
-    </FeatureGate>
-  </PageShell>
-);
+export const WeeklyCheckPage = () => {
+  const t = useT();
+  return (
+    <PageShell title={t("Prüfliste")}>
+      <FeatureGate
+        feature="weeklyCheck"
+        allowed={(access) => access.canSearchUsers}
+      >
+        <WeeklyCheck />
+      </FeatureGate>
+    </PageShell>
+  );
+};
 
 export default WeeklyCheckPage;

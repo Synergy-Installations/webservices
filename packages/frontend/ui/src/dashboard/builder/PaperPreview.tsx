@@ -2,6 +2,7 @@ import {
   formatText,
   type TextValues,
 } from "@com.synergy/frontend-backend-dashboard/builder/textFormat";
+import { useT } from "../shared/language/useT";
 
 /** Where the text stands on the paper, with what is around it as grey bars. */
 export const PaperPreview = ({
@@ -20,6 +21,7 @@ export const PaperPreview = ({
   /** What stands there in any case. */
   around: string;
 }) => {
+  const t = useT();
   const own = formatText(body, values);
   const text = own.length ? (
     <div
@@ -34,7 +36,7 @@ export const PaperPreview = ({
     </div>
   ) : (
     <p className="rounded border border-dashed border-gray-300 p-2 text-xs text-gray-500">
-      Hier steht nichts.
+      {t("Hier steht nichts.")}
     </p>
   );
   return (

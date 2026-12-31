@@ -6,6 +6,7 @@ import { buttonClasses } from "../shared/page/classes";
 import { onEscape, useQuestionFocus } from "../shared/page/useQuestionFocus";
 import { bookingProblem } from "./bookingTexts";
 import { InformCustomer, MAILS_FAILED } from "./InformCustomer";
+import { useT } from "../shared/language/useT";
 
 /** „Termin absagen“ with the question right there. */
 export const CancelBooking = ({
@@ -20,23 +21,24 @@ export const CancelBooking = ({
   mayInform?: boolean;
   onDone: () => void;
 }) => {
+  const t = useT();
   const [cancel, { isLoading }] = useCancelBookingMutation();
   const [isAsking, setIsAsking] = useState(false);
   const [informCustomer, setInformCustomer] = useState(true);
   const [problem, setProblem] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
-  const label = isReservation ? "Reservierung aufheben" : "Termin absagen";
+  const label = t(isReservation ? "Reservierung aufheben" : "Termin absagen");
 
   if (isDone) {
     return (
       <div role="status" className="rounded-lg bg-amber-50 p-3 text-sm">
-        <p className="text-amber-900">{MAILS_FAILED}</p>
+        <p className="text-amber-900">{t(MAILS_FAILED)}</p>
         <button
           type="button"
           onClick={onDone}
           className={buttonClasses("secondary", "mt-2")}
         >
-          Verstanden
+          {t("Verstanden")}
         </button>
       </div>
     );
@@ -70,15 +72,15 @@ export const CancelBooking = ({
   return (
     <Asked label={label} onNo={() => isLoading || setIsAsking(false)}>
       <p className="font-medium text-gray-900">
-        {isReservation ? "Reservierung aufheben?" : "Termin absagen?"}
+        {t(isReservation ? "Reservierung aufheben?" : "Termin absagen?")}
       </p>
-      <p className="mt-1 text-gray-600">Die Tage werden wieder frei.</p>
+      <p className="mt-1 text-gray-600">{t("Die Tage werden wieder frei.")}</p>
       {mayInform && (
         <InformCustomer checked={informCustomer} onChange={setInformCustomer} />
       )}
       {problem && (
         <p role="alert" className="mt-2 text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
       <div className="mt-3 flex flex-wrap justify-end gap-2">
@@ -88,7 +90,7 @@ export const CancelBooking = ({
           onClick={() => setIsAsking(false)}
           className={buttonClasses("secondary")}
         >
-          Zurück
+          {t("Zurück")}
         </button>
         <button
           type="button"
@@ -96,9 +98,11 @@ export const CancelBooking = ({
           onClick={submit}
           className={buttonClasses("danger")}
         >
-          {isLoading
-            ? "Einen Moment…"
-            : `Ja, ${isReservation ? "aufheben" : "absagen"}`}
+          {t(
+            isLoading
+              ? "Einen Moment…"
+              : `Ja, ${isReservation ? "aufheben" : "absagen"}`
+          )}
         </button>
       </div>
     </Asked>

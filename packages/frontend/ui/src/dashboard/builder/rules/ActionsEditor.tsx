@@ -14,6 +14,7 @@ import { checkClasses } from "../formClasses";
 import { FieldValuePick, Pick, PlaceholderButtons } from "./RuleInputs";
 import type { RuleChoices } from "./useRuleNames";
 import { RuleLine } from "./WhenEditor";
+import { useT } from "../../shared/language/useT";
 
 const RECEIVERS = {
   office: "ans Büro",
@@ -33,12 +34,13 @@ const ActionInputs = ({
   isForCompany: boolean;
   onChange: (action: RuleAction) => void;
 }) => {
+  const t = useT();
   const people = choices.people.map(({ id, name }) => [id, name] as const);
   const person = (personId: string, pick: (id: string) => void) => (
     <Pick
-      label="Person"
+      label={t("Person")}
       value={personId}
-      empty="Person wählen"
+      empty={t("Person wählen")}
       options={people}
       onChange={pick}
     />
@@ -49,11 +51,13 @@ const ActionInputs = ({
         <div className="w-full space-y-2">
           <div className="flex flex-wrap gap-2">
             <Pick
-              label="An wen"
+              label={t("An wen")}
               value={action.to}
-              options={(["office", "person", "customer"] as const)
-                .filter((to) => to !== "customer" || !isForCompany)
-                .map((to) => [to, RECEIVERS[to]] as const)}
+              options={t.all(
+                (["office", "person", "customer"] as const)
+                  .filter((to) => to !== "customer" || !isForCompany)
+                  .map((to) => [to, RECEIVERS[to]] as const)
+              )}
               onChange={(to) => onChange({ ...action, to, confirmed: false })}
             />
             {action.to === "person" &&
@@ -63,8 +67,8 @@ const ActionInputs = ({
           </div>
           <input
             type="text"
-            aria-label="Betreff"
-            placeholder="Betreff"
+            aria-label={t("Betreff")}
+            placeholder={t("Betreff")}
             value={action.subject}
             maxLength={RULE_LIMITS.subject}
             onChange={(event) =>
@@ -73,8 +77,8 @@ const ActionInputs = ({
             className={inputClasses}
           />
           <textarea
-            aria-label="Text"
-            placeholder="Text"
+            aria-label={t("Text")}
+            placeholder={t("Text")}
             rows={6}
             value={action.body}
             maxLength={RULE_LIMITS.body}
@@ -94,8 +98,9 @@ const ActionInputs = ({
                   aria-hidden
                 />
                 <span>
-                  Diese E-Mail geht ohne Rückfrage an Kunden, jedes Mal, wenn
-                  die Regel läuft. Bitte vorher ausprobieren, wie oft das wäre.
+                  {t(
+                    "Diese E-Mail geht ohne Rückfrage an Kunden, jedes Mal, wenn die Regel läuft. Bitte vorher ausprobieren, wie oft das wäre."
+                  )}
                 </span>
               </p>
               <label className="mt-1 flex min-h-[44px] cursor-pointer items-center gap-2 font-medium">
@@ -107,7 +112,7 @@ const ActionInputs = ({
                   }
                   className={checkClasses}
                 />
-                Ja, das soll so sein
+                {t("Ja, das soll so sein")}
               </label>
             </div>
           )}
@@ -118,12 +123,12 @@ const ActionInputs = ({
         <div className="w-full space-y-2">
           <div className="flex flex-wrap gap-2">
             <Pick
-              label="An wen"
+              label={t("An wen")}
               value={action.to}
-              options={[
+              options={t.all([
                 ["office", RECEIVERS.office],
                 ["person", RECEIVERS.person],
-              ]}
+              ])}
               onChange={(to) => onChange({ ...action, to })}
             />
             {action.to === "person" &&
@@ -133,8 +138,8 @@ const ActionInputs = ({
           </div>
           <input
             type="text"
-            aria-label="Text der Mitteilung"
-            placeholder="Text"
+            aria-label={t("Text der Mitteilung")}
+            placeholder={t("Text")}
             value={action.text}
             maxLength={RULE_LIMITS.text}
             onChange={(event) =>
@@ -152,8 +157,8 @@ const ActionInputs = ({
         <div className="w-full">
           <input
             type="text"
-            aria-label="Aufgabe"
-            placeholder="Was ist zu tun?"
+            aria-label={t("Aufgabe")}
+            placeholder={t("Was ist zu tun?")}
             value={action.title}
             maxLength={RULE_LIMITS.text}
             onChange={(event) =>
@@ -170,9 +175,11 @@ const ActionInputs = ({
               }
               className={checkClasses}
             />
-            Nur mit Foto fertig
+            {t("Nur mit Foto fertig")}
           </label>
-          <p className="text-gray-600">Kommt in den aktuellen Schritt.</p>
+          <p className="text-gray-600">
+            {t("Kommt in den aktuellen Schritt.")}
+          </p>
         </div>
       );
     case "addPerson":
@@ -181,13 +188,15 @@ const ActionInputs = ({
           {person(action.personId, (personId) =>
             onChange({ ...action, personId })
           )}
-          <span className="text-gray-600">darf lesen und schreiben.</span>
+          <span className="text-gray-600">
+            {t("darf lesen und schreiben.")}
+          </span>
         </>
       );
     case "nextStep":
       return (
         <span className="text-gray-600">
-          Der Kunde bekommt davon keine E-Mail.
+          {t("Der Kunde bekommt davon keine E-Mail.")}
         </span>
       );
     case "setField": {
@@ -195,9 +204,9 @@ const ActionInputs = ({
       return (
         <>
           <Pick
-            label="Feld"
+            label={t("Feld")}
             value={action.fieldId}
-            empty={action.fieldId ? "Gibt es nicht mehr" : "Feld wählen"}
+            empty={t(action.fieldId ? "Gibt es nicht mehr" : "Feld wählen")}
             options={choices.fields
               .filter(({ type }) => type !== "file")
               .map(({ id, label }) => [id, label] as const)}
@@ -207,13 +216,15 @@ const ActionInputs = ({
           />
           {field && (
             <>
-              <span>auf</span>
+              <span>{t("auf")}</span>
               <FieldValuePick
                 field={field}
                 value={action.value}
                 onChange={(value) => onChange({ ...action, value })}
               />
-              <span className="text-gray-600">Leer: Das Feld wird leer.</span>
+              <span className="text-gray-600">
+                {t("Leer: Das Feld wird leer.")}
+              </span>
             </>
           )}
         </>
@@ -222,9 +233,9 @@ const ActionInputs = ({
     case "template":
       return (
         <Pick
-          label="Vorlage"
+          label={t("Vorlage")}
           value={action.templateKey}
-          empty="Vorlage wählen"
+          empty={t("Vorlage wählen")}
           options={choices.templates.map(
             ({ key, name }) => [key, name] as const
           )}
@@ -246,6 +257,7 @@ export const ActionsEditor = ({
   errors: Record<string, string | undefined>;
   onChange: (actions: RuleAction[]) => void;
 }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   const { actions, trigger } = rule;
   const isForCompany = trigger.kind === "weekly" && trigger.each === "company";
@@ -261,8 +273,8 @@ export const ActionsEditor = ({
         {actions.map((action, index) => (
           <RuleLine
             key={`${index}-${actions.length}`}
-            title={ACTION_KINDS[action.kind]}
-            error={errors[`actions.${index}`]}
+            title={t(ACTION_KINDS[action.kind])}
+            error={t(errors[`actions.${index}`])}
             onRemove={() =>
               onChange(actions.filter((_, other) => other !== index))
             }
@@ -282,16 +294,16 @@ export const ActionsEditor = ({
       </ol>
       {errors.actions && (
         <p role="alert" className="mt-2 text-sm text-red-700">
-          {errors.actions}
+          {t(errors.actions)}
         </p>
       )}
       {actions.length < RULE_LIMITS.actions && (
         <Pick
-          label="Was die Regel tun soll"
+          label={t("Was die Regel tun soll")}
           className="mt-2"
           value={"" as ActionKind}
-          empty={actions.length ? "Und dann noch …" : "Bitte wählen …"}
-          options={kinds}
+          empty={t(actions.length ? "Und dann noch …" : "Bitte wählen …")}
+          options={t.all(kinds)}
           onChange={(kind) => onChange([...actions, EMPTY_ACTIONS[kind]])}
         />
       )}

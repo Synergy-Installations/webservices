@@ -18,9 +18,11 @@ import {
 } from "./companies/companyDisplay";
 import { CompanyBadge } from "./companies/CompanyBadge";
 import { NewCompanyForm } from "./companies/NewCompanyForm";
+import { useT } from "../shared/language/useT";
 
 /** „Firmen“ of the operator: all companies with counts, never contents. */
 export const CompanyList = () => {
+  const t = useT();
   const query = useGetCompaniesQuery();
   const [search, setSearch] = useState("");
   const [isCreating, setIsCreating] = useState(false);
@@ -30,7 +32,7 @@ export const CompanyList = () => {
     return (
       <QueryState
         query={query}
-        failed="Die Firmen konnten nicht geladen werden."
+        failed={t("Die Firmen konnten nicht geladen werden.")}
       />
     );
   }
@@ -40,8 +42,9 @@ export const CompanyList = () => {
   return (
     <div className="flex flex-col gap-4">
       <p className="max-w-prose text-sm text-gray-600">
-        Sie sehen nur Zahlen. Projekte, Nachrichten, Kunden und Preise anderer
-        Firmen können Sie nicht öffnen, außer die Firma gibt Ihnen Zugang.
+        {t(
+          "Sie sehen nur Zahlen. Projekte, Nachrichten, Kunden und Preise anderer Firmen können Sie nicht öffnen, außer die Firma gibt Ihnen Zugang."
+        )}
       </p>
       {isCreating ? (
         <NewCompanyForm
@@ -62,28 +65,28 @@ export const CompanyList = () => {
                 setIsCreating(true);
               }}
             >
-              Neue Firma
+              {t("Neue Firma")}
             </ActionButton>
           </div>
         )
       )}
       <p role="status" className="text-sm text-green-800 empty:hidden">
-        {message}
+        {t(message)}
       </p>
       {data.missingForDomains.length > 0 && (
-        <Hint title="Eigene Adressen sind noch nicht eingerichtet">
+        <Hint title={t("Eigene Adressen sind noch nicht eingerichtet")}>
           <p>
-            Firmen können noch keine eigene Adresse wie portal.firma.at
-            hinzufügen. Es fehlt bei Vercel: {data.missingForDomains.join(", ")}
-            . Alles andere funktioniert. Die Anleitung steht in docs/firmen.md.
+            {t(
+              `Firmen können noch keine eigene Adresse wie portal.firma.at hinzufügen. Es fehlt bei Vercel: ${data.missingForDomains.join(", ")}. Alles andere funktioniert. Die Anleitung steht in docs/firmen.md.`
+            )}
           </p>
         </Hint>
       )}
       {hasOthers && (
         <TextField
-          label="Suchen"
+          label={t("Suchen")}
           type="search"
-          placeholder="Name, Adresse, Art oder Zustand"
+          placeholder={t("Name, Adresse, Art oder Zustand")}
           value={search}
           onChange={setSearch}
         />
@@ -95,11 +98,13 @@ export const CompanyList = () => {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-gray-600">Keine Firma passt dazu.</p>
+        <p className="text-sm text-gray-600">{t("Keine Firma passt dazu.")}</p>
       )}
       {!hasOthers && !isCreating && (
-        <EmptyState icon={Building2} title="Noch keine andere Firma">
-          Jede Firma bekommt einen eigenen Bereich, in den nur ihre Leute sehen.
+        <EmptyState icon={Building2} title={t("Noch keine andere Firma")}>
+          {t(
+            "Jede Firma bekommt einen eigenen Bereich, in den nur ihre Leute sehen."
+          )}
         </EmptyState>
       )}
     </div>
@@ -107,6 +112,7 @@ export const CompanyList = () => {
 };
 
 const CompanyRow = ({ company }: { company: ListedCompany }) => {
+  const t = useT();
   const isOperator = company.kind === "operator";
   const content = (
     <>
@@ -116,7 +122,10 @@ const CompanyRow = ({ company }: { company: ListedCompany }) => {
             {company.name}
           </p>
           <p className="break-all text-sm text-gray-600">
-            {[KIND_NAMES[company.kind], company.slug && slugHost(company.slug)]
+            {[
+              t(KIND_NAMES[company.kind]),
+              company.slug && slugHost(company.slug),
+            ]
               .filter(Boolean)
               .join(" · ")}
           </p>
@@ -132,9 +141,9 @@ const CompanyRow = ({ company }: { company: ListedCompany }) => {
         </span>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-5">
-        {numbersOf(company, new Date()).map(({ label, value }) => (
+        {numbersOf(company, new Date(), t).map(({ label, value }) => (
           <div key={label} className="min-w-0">
-            <dt className="text-gray-600">{label}</dt>
+            <dt className="text-gray-600">{t(label)}</dt>
             <dd className="break-words text-gray-900">{value}</dd>
           </div>
         ))}

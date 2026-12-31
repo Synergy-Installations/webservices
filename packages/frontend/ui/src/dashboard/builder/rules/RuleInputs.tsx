@@ -2,6 +2,7 @@ import type { CustomField } from "@com.synergy/frontend-backend-dashboard/builde
 import { RULE_PLACEHOLDERS } from "@com.synergy/frontend-backend-dashboard/builder/rules";
 import { useState } from "react";
 import { focusRing, inputClasses } from "../../shared/page/classes";
+import { useT } from "../../shared/language/useT";
 
 /** A choice in the sentence of a rule. */
 export const Pick = <K extends string | number>({
@@ -86,15 +87,16 @@ export const FieldValuePick = ({
   value: string | number | boolean | null;
   onChange: (value: string | number | boolean | null) => void;
 }) => {
+  const t = useT();
   if (field.type === "yesNo") {
     return (
       <Pick
         label={field.label}
         value={value === null ? "" : String(value)}
-        empty="Bitte wählen"
+        empty={t("Bitte wählen")}
         options={[
-          ["true", "Ja"],
-          ["false", "Nein"],
+          ["true", t("Ja")],
+          ["false", t("Nein")],
         ]}
         onChange={(answer) => onChange(answer === "true")}
       />
@@ -105,7 +107,7 @@ export const FieldValuePick = ({
       <Pick
         label={field.label}
         value={String(value ?? "")}
-        empty="Bitte wählen"
+        empty={t("Bitte wählen")}
         options={field.options
           .filter(({ isRetired }) => !isRetired)
           .map(({ id, label }) => [id, label] as const)}
@@ -134,18 +136,21 @@ export const PlaceholderButtons = ({
   onInsert,
 }: {
   onInsert: (tag: string) => void;
-}) => (
-  <div className="flex flex-wrap items-center gap-2 text-sm">
-    <span className="text-gray-600">Einfügen:</span>
-    {Object.entries(RULE_PLACEHOLDERS).map(([name, { label }]) => (
-      <button
-        key={name}
-        type="button"
-        onClick={() => onInsert(`{{${name}}}`)}
-        className={`min-h-[36px] rounded-full border border-gray-300 bg-white px-3 text-gray-800 hover:border-gray-400 ${focusRing}`}
-      >
-        {label}
-      </button>
-    ))}
-  </div>
-);
+}) => {
+  const t = useT();
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      <span className="text-gray-600">{t("Einfügen:")}</span>
+      {Object.entries(RULE_PLACEHOLDERS).map(([name, { label }]) => (
+        <button
+          key={name}
+          type="button"
+          onClick={() => onInsert(`{{${name}}}`)}
+          className={`min-h-[36px] rounded-full border border-gray-300 bg-white px-3 text-gray-800 hover:border-gray-400 ${focusRing}`}
+        >
+          {t(label)}
+        </button>
+      ))}
+    </div>
+  );
+};

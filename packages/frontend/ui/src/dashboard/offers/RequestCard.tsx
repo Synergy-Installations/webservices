@@ -41,6 +41,7 @@ import {
 } from "./fields";
 import { releaseWords, REQUEST_TONES } from "./offerDisplay";
 import { FIELDS_WRONG, Problem, problemOf } from "./problem";
+import { useT } from "../shared/language/useT";
 
 type Part = "edit" | "answer" | "delete" | "named" | null;
 
@@ -55,6 +56,7 @@ export const RequestCard = ({
   /** Postal code and town of the Anfrage. */
   place: string;
 }) => {
+  const t = useT();
   const { canManageOffers, canRelease } = useAccess();
   const [run, running] = useRunRequestActionMutation();
   const [remove, removing] = useDeleteMaterialRequestMutation();
@@ -90,7 +92,7 @@ export const RequestCard = ({
 
   return (
     <section
-      aria-label={`Anfrage an ${request.partnerName}`}
+      aria-label={t(`Anfrage an ${request.partnerName}`)}
       className="border-t border-gray-200 pt-4 first:border-t-0 first:pt-0"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -98,14 +100,16 @@ export const RequestCard = ({
           {request.partnerName}
         </h3>
         <StatusBadge tone={REQUEST_TONES[status]}>
-          {REQUEST_STATUS[status]}
+          {t(REQUEST_STATUS[status])}
         </StatusBadge>
         <span className="text-gray-600">
-          {request.lines.length === 1
-            ? "1 Zeile"
-            : `${request.lines.length} Zeilen`}
+          {t(
+            request.lines.length === 1
+              ? "1 Zeile"
+              : `${request.lines.length} Zeilen`
+          )}
           {releaseWords(request.release) &&
-            `, ${releaseWords(request.release)}`}
+            `, ${t(releaseWords(request.release))}`}
         </span>
       </div>
 
@@ -116,42 +120,45 @@ export const RequestCard = ({
               <li key={id} className="flex justify-between gap-4 py-0.5">
                 <span className="min-w-0 break-words">{name}</span>
                 <span className="shrink-0">
-                  {request.answer!.prices[id] === undefined
-                    ? "nicht angeboten"
-                    : `${formatCents(request.answer!.prices[id])} je ${UNITS[unit]}`}
+                  {t(
+                    request.answer!.prices[id] === undefined
+                      ? "nicht angeboten"
+                      : `${formatCents(request.answer!.prices[id])} je ${UNITS[unit]}`
+                  )}
                 </span>
               </li>
             ))}
           </ul>
           <p className="text-gray-600">
-            Stand {formatDay(request.answer.asOf)}
-            {request.answer.note && `. ${request.answer.note}`}
+            {t(
+              `Stand ${formatDay(request.answer.asOf)}${request.answer.note ? `. ${request.answer.note}` : ""}`
+            )}
           </p>
         </div>
       )}
       <p role="status" className="mt-2 text-sm text-green-800 empty:hidden">
-        {note}
+        {t(note)}
       </p>
       {part !== "named" && (
-        <ProblemText className="mt-2">{problem}</ProblemText>
+        <ProblemText className="mt-2">{t(problem)}</ProblemText>
       )}
 
       {part === "named" && (
         <div className="mt-3">
           <Question
-            confirm="Trotzdem freigeben"
+            confirm={t("Trotzdem freigeben")}
             isBusy={isBusy}
             onConfirm={() => void release(true)}
             onCancel={() => setPart(null)}
           >
-            {problem}
+            {t(problem)}
           </Question>
         </div>
       )}
       {part === "delete" && (
         <div className="mt-3">
           <Question
-            confirm="Löschen"
+            confirm={t("Löschen")}
             variant="danger"
             isBusy={isBusy}
             onConfirm={async () => {
@@ -163,7 +170,7 @@ export const RequestCard = ({
             }}
             onCancel={() => setPart(null)}
           >
-            Die Anfrage an {request.partnerName} löschen?
+            {t(`Die Anfrage an ${request.partnerName} löschen?`)}
           </Question>
         </div>
       )}
@@ -179,7 +186,7 @@ export const RequestCard = ({
         <RequestAnswerForm
           request={request}
           isBusy={isBusy}
-          problem={problem}
+          problem={t(problem)}
           onClose={() => setPart(null)}
           onSave={async (answer) => {
             setProblem(null);
@@ -204,7 +211,7 @@ export const RequestCard = ({
           {status === "draft" && (
             <details className="mt-1 text-sm">
               <summary className="cursor-pointer py-2 font-medium text-cyan-700">
-                Text ansehen
+                {t("Text ansehen")}
               </summary>
               <p className="whitespace-pre-line break-words rounded-lg bg-gray-50 p-3 text-gray-900">
                 <strong>{request.text.subject}</strong>
@@ -225,7 +232,7 @@ export const RequestCard = ({
                 isBusy={running.isLoading}
                 onClick={() => void release(false)}
               >
-                {byMail ? "Freigeben und senden" : "Freigeben"}
+                {t(byMail ? "Freigeben und senden" : "Freigeben")}
               </ActionButton>
             )}
             {status === "draft" && canManageOffers && (
@@ -234,7 +241,7 @@ export const RequestCard = ({
                 disabled={isBusy}
                 onClick={() => setPart("edit")}
               >
-                Text ändern
+                {t("Text ändern")}
               </ActionButton>
             )}
             {status === "released" && byMail && canRelease && (
@@ -243,13 +250,13 @@ export const RequestCard = ({
                 isBusy={running.isLoading}
                 onClick={() => void act({ action: "send" })}
               >
-                Noch einmal senden
+                {t("Noch einmal senden")}
               </ActionButton>
             )}
             {status === "released" && !byMail && (
               <>
                 <CopyButton text={requestAsText(request)}>
-                  Text kopieren
+                  {t("Text kopieren")}
                 </CopyButton>
                 {request.link && (
                   <a
@@ -259,7 +266,7 @@ export const RequestCard = ({
                     className={`${linkClasses} inline-flex items-center gap-1.5 text-sm`}
                   >
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    Zum Portal
+                    {t("Zum Portal")}
                   </a>
                 )}
                 {request.phone && (
@@ -275,7 +282,7 @@ export const RequestCard = ({
                     isBusy={running.isLoading}
                     onClick={() => void act({ action: "markSent" })}
                   >
-                    Als angefragt eintragen
+                    {t("Als angefragt eintragen")}
                   </ActionButton>
                 )}
               </>
@@ -287,7 +294,9 @@ export const RequestCard = ({
                   disabled={isBusy}
                   onClick={() => setPart("answer")}
                 >
-                  {status === "sent" ? "Antwort eintragen" : "Antwort ändern"}
+                  {t(
+                    status === "sent" ? "Antwort eintragen" : "Antwort ändern"
+                  )}
                 </ActionButton>
               )}
             {(status === "draft" || status === "released") &&
@@ -298,7 +307,7 @@ export const RequestCard = ({
                   disabled={isBusy}
                   onClick={() => setPart("delete")}
                 >
-                  Löschen
+                  {t("Löschen")}
                 </ActionButton>
               )}
           </div>
@@ -319,6 +328,7 @@ const RequestDraftForm = ({
   place: string;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [text, setText] = useState(request.text);
   const [lines, setLines] = useState(() =>
     request.lines.map((line) => ({
@@ -351,18 +361,18 @@ const RequestDraftForm = ({
   return (
     <div className="mt-3 flex flex-col gap-3 rounded-lg bg-gray-50 p-3 sm:p-4">
       <TextField
-        label="Betreff"
+        label={t("Betreff")}
         value={text.subject}
         maxLength={REQUEST_LIMITS.subject}
-        error={errors.subject}
+        error={t(errors.subject)}
         onChange={(subject) => setText({ ...text, subject })}
       />
       <TextField
-        label="Vor der Liste"
+        label={t("Vor der Liste")}
         rows={3}
         value={text.intro}
         maxLength={REQUEST_LIMITS.text}
-        error={errors.intro}
+        error={t(errors.intro)}
         onChange={(intro) => setText({ ...text, intro })}
       />
       <ul className="flex flex-col gap-3">
@@ -376,21 +386,21 @@ const RequestDraftForm = ({
           return (
             <li key={line.id} className="flex flex-wrap items-start gap-2">
               <TextField
-                label={`Zeile ${index + 1}`}
+                label={t(`Zeile ${index + 1}`)}
                 hideLabel
                 className="flex-1 basis-48"
                 value={line.name}
-                error={errors[`lines.${index}.name`]}
+                error={t(errors[`lines.${index}.name`])}
                 onChange={(name) => change({ name })}
               />
               <TextField
-                label={`Menge in Zeile ${index + 1}`}
+                label={t(`Menge in Zeile ${index + 1}`)}
                 hideLabel
                 numeric
-                unit={UNITS[line.unit]}
+                unit={t(UNITS[line.unit])}
                 className="w-32"
                 value={line.quantity}
-                error={errors[`lines.${index}.quantity`]}
+                error={t(errors[`lines.${index}.quantity`])}
                 onChange={(quantity) => change({ quantity })}
               />
               <ActionButton
@@ -401,44 +411,46 @@ const RequestDraftForm = ({
                   setLines(lines.filter(({ id }) => id !== line.id))
                 }
               >
-                <span className="sr-only">{line.name} entfernen</span>
+                <span className="sr-only">{t(`${line.name} entfernen`)}</span>
               </ActionButton>
             </li>
           );
         })}
       </ul>
       <TextField
-        label="Nach der Liste"
+        label={t("Nach der Liste")}
         rows={3}
         value={text.outro}
         maxLength={REQUEST_LIMITS.text}
-        error={errors.outro}
+        error={t(errors.outro)}
         onChange={(outro) => setText({ ...text, outro })}
       />
       <CheckField
-        label="Lieferort dazuschreiben"
-        help="Nur Postleitzahl und Ort. Den Namen des Kunden bitte nirgends."
+        label={t("Lieferort dazuschreiben")}
+        help={t(
+          "Nur Postleitzahl und Ort. Den Namen des Kunden bitte nirgends."
+        )}
         checked={!!text.place}
         onChange={(on) =>
-          setText({ ...text, place: on ? place || "Ort eintragen" : "" })
+          setText({ ...text, place: on ? place || t("Ort eintragen") : "" })
         }
       />
       {text.place && (
         <TextField
-          label="Lieferort"
+          label={t("Lieferort")}
           value={text.place}
           maxLength={REQUEST_LIMITS.place}
-          error={errors.place}
+          error={t(errors.place)}
           onChange={(value) => setText({ ...text, place: value })}
         />
       )}
-      <ProblemText>{problem?.message}</ProblemText>
+      <ProblemText>{t(problem?.message)}</ProblemText>
       <div className="flex flex-wrap gap-2">
         <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-          Speichern
+          {t("Speichern")}
         </ActionButton>
         <ActionButton variant="quiet" disabled={isLoading} onClick={onClose}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </div>
@@ -462,6 +474,7 @@ const RequestAnswerForm = ({
   }) => void;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [prices, setPrices] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       Object.entries(request.answer?.prices ?? {}).map(([id, cents]) => [
@@ -483,8 +496,9 @@ const RequestAnswerForm = ({
   return (
     <div className="mt-3 flex flex-col gap-3 rounded-lg bg-gray-50 p-3 sm:p-4">
       <p className="text-sm text-gray-600">
-        Nettopreis je Einheit. Was der Händler nicht hat, bleibt leer. Die
-        Preise kommen als Einkaufspreise zu „Partner & Preise“.
+        {t(
+          "Nettopreis je Einheit. Was der Händler nicht hat, bleibt leer. Die Preise kommen als Einkaufspreise zu „Partner & Preise“."
+        )}
       </p>
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         {request.lines.map(({ id, name, unit }) => (
@@ -492,34 +506,34 @@ const RequestAnswerForm = ({
             key={id}
             label={name}
             numeric
-            unit={`€ je ${UNITS[unit]}`}
+            unit={t(`€ je ${UNITS[unit]}`)}
             value={prices[id] ?? ""}
-            error={errors[`prices.${id}`]}
+            error={t(errors[`prices.${id}`])}
             onChange={(value) => setPrices({ ...prices, [id]: value })}
           />
         ))}
         <TextField
-          label="Antwort vom"
+          label={t("Antwort vom")}
           type="date"
           value={asOf}
-          error={errors.asOf}
+          error={t(errors.asOf)}
           onChange={setAsOf}
         />
         <TextField
-          label="Notiz, z. B. Lieferzeit"
+          label={t("Notiz, z. B. Lieferzeit")}
           value={note}
           maxLength={REQUEST_LIMITS.note}
-          error={errors.note}
+          error={t(errors.note)}
           onChange={setNote}
         />
       </div>
-      <ProblemText>{errors.prices ?? problem}</ProblemText>
+      <ProblemText>{t(errors.prices) ?? problem}</ProblemText>
       <div className="flex flex-wrap gap-2">
         <ActionButton variant="primary" isBusy={isBusy} onClick={submit}>
-          Antwort speichern
+          {t("Antwort speichern")}
         </ActionButton>
         <ActionButton variant="quiet" disabled={isBusy} onClick={onClose}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </div>

@@ -103,7 +103,46 @@ Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entsch
 
 ## Hilfe
 
-Neue Seite oder neue Funktion? Dann auch ein Thema oder einen Absatz in `U/daily/help/topics.ts`: höflich, kurz, mit den Wörtern vom Bildschirm und mit der Funktion, die eingeschaltet sein muss. Das „?“ neben der Überschrift bringt `PageShell` mit; Seiten ohne `PageShell` setzen `<HelpLink />` selbst. Mehr in `docs/firmen.md`, „Hilfe und Neuigkeiten“.
+Neue Seite oder neue Funktion? Dann auch ein Thema oder einen Absatz in `U/daily/help/topics.ts`: höflich, kurz, mit den Wörtern vom Bildschirm und mit der Funktion, die eingeschaltet sein muss. Das Englische kommt dazu (siehe „Zwei Sprachen“). Das „?“ neben der Überschrift bringt `PageShell` mit; Seiten ohne `PageShell` setzen `<HelpLink />` selbst. Mehr in `docs/firmen.md`, „Hilfe und Neuigkeiten“.
+
+## Zwei Sprachen
+
+Das Dashboard gibt es auf Deutsch (`/at-AT/…`) und Englisch (`/en/…`). Der deutsche Text steht im Code und ist zugleich der Schlüssel; das Englische dazu steht in `B/language/en/`. Auf deutschen Seiten wird nichts nachgeschlagen und nichts geladen.
+
+```tsx
+const t = useT(); // U/shared/language/useT.ts, nur in "use client"
+<h1>{t("Meine Firma")}</h1>
+<p>{t(`Noch ${days} Tage`)}</p>
+```
+
+**Neuer Text, drei Schritte:**
+
+1. In `t(…)` setzen, dort wo er angezeigt wird. Namen in Listen (`OFFER_STATUS`) und Sätze aus reinen Funktionen bleiben deutsch und kommen erst in der Seite durch `t` (`t(OFFER_STATUS[status])`, `t.all(OFFER_STATUS)` für eine Auswahl). Was Routen als `error` oder `fields` antworten, übersetzt der Wrapper.
+2. Eine Zeile in `en/pages/<Bereich>.json`, oder in `en/server/<Bereich>.json`, wenn ihn nur der Server sagt. Die Wörter dafür stehen in `docs/begriffe.md`.
+3. `pnpm exec vitest run apps/frontend/src/lib/__tests__/language.test.ts`. Der Test nennt jeden Text ohne `t`, ohne Englisch oder ohne Verwendung, mit Datei und Zeile.
+
+**Nie durch `t`:** was jemand geschrieben hat (Projekte, Schritte, eigene Felder, Rollen, Nachrichten, Fragebögen, Pakete), und nichts, was gespeichert wird. Kann man einen Namen von uns überschreiben, hilft `ourWords(text, unsere, t)`: Übersetzt wird nur, solange er noch unverändert ist.
+
+**Sätze mit Werten** passen als Muster auf den fertigen Satz. Ein Name bleibt, wie er ist.
+
+| Im Katalog                          | Heißt                                                            |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| `"Noch {} Tage": "{} days left"`    | der Reihe nach                                                   |
+| `"Von {} an {}": "To {2} from {1}"` | nach Nummer; nicht mit `{}` mischen                              |
+| `"Status: {}": "Status: {1t}"`      | der Wert ist selbst ein Text von uns                             |
+| `"Es fehlt: {}": "Missing: {1l}"`   | eine Liste von uns, mit Beistrich getrennt                       |
+| `"Fällig am {}": "Due on {1d}"`     | ein Tag oder Monat in Worten                                     |
+| `"Anlage#Datei": "Attachment"`      | zweite Bedeutung: `t("Anlage", "Datei")`, im Muster `{1t#Datei}` |
+
+- Immer ganze Sätze. `${count} ${count === 1 ? "Tag" : "Tage"} offen` ist einer, der Test macht daraus zwei Muster. Aus Stücken zusammengesetzte Sätze lassen sich nicht übersetzen.
+- Ein Link mitten im Satz: `inParts(t("Mehr in der <1>Hilfe</1>."), (words) => <Link …>{words}</Link>)`.
+- Mischt eine reine Funktion unsere Wörter mit denen von Leuten, bekommt sie `t: Translate = asWritten` als letztes Argument. Auf dem Server gibt es dafür `say(…)` (`B/language/serverLanguage.ts`).
+- Adressen der API im Browser außerhalb von RTK Query: `apiPath("/api/…")`, sonst antwortet der Server deutsch.
+- Zahlen und Tage in Ziffern bleiben gleich (31.12.2026, 1.234,50 €).
+
+**Mails und Mitteilungen** gehen in der Sprache hinaus, die für den Empfänger gilt: eigene Wahl, sonst die seiner Firma (`inTheirLanguage`, `B/helper/api/email/mailLanguage.ts`). Wer kein Konto hat, bekommt Deutsch. Eine neue Mail baut ihren Inhalt deshalb mit `inTheirWords(({ t, link }) => …)` (`mailLayout.ts`): Sätze mit `t`, Adressen mit `link`, Worte von Leuten mit `typed`.
+
+**Auf Deutsch bleiben** in dieser Runde: PDFs und Briefe, Tabellen für Excel, Kalender-Dateien, Anweisungen an Claude, fertige Vorlagen (Schritte, Fragebögen, Mails an Kunden) und der Text von Seiten der Website. Jede Ausnahme steht mit ihrem Grund in `apps/frontend/src/lib/__tests__/germanOnly.ts`. Eine neue Ausnahme nur, wenn der Text wirklich nie auf einer englischen Seite steht.
 
 ## Assistent
 

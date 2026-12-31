@@ -31,6 +31,7 @@ import { sampleViewer } from "./sampleViewers";
 import { useOwnRoles } from "./useOwnRoles";
 import { useSetupDraft } from "./useSetupDraft";
 import { WithPreview } from "./WithPreview";
+import { useT } from "../shared/language/useT";
 
 const LIST_CHOICES = (Object.keys(LISTS) as ListKey[]).map((key) => ({
   key,
@@ -39,6 +40,7 @@ const LIST_CHOICES = (Object.keys(LISTS) as ListKey[]).map((key) => ({
 
 /** „Menü und Startseite“: names, order and what is shown, for each role. */
 export const MenuEditor = () => {
+  const t = useT();
   const draft = useSetupDraft("menu");
   const roles = useOwnRoles();
   const { me } = useAccess();
@@ -72,13 +74,13 @@ export const MenuEditor = () => {
     list === "menu"
       ? [
           {
-            title: "Oben",
+            title: t("Oben"),
             entries: MENU_ENTRIES.filter(
               ({ key }) => visibleMenu.includes(key) && !isOfficeEntry(key)
             ),
           },
           {
-            title: "Unter „Verwaltung“",
+            title: t("Unter „Verwaltung“"),
             entries: MENU_ENTRIES.filter(
               ({ key }) => visibleMenu.includes(key) && isOfficeEntry(key)
             ),
@@ -96,21 +98,24 @@ export const MenuEditor = () => {
           ];
 
   const choices = [
-    { key: EVERYONE, name: "Alle" },
-    ...audienceChoices(roles),
+    { key: EVERYONE, name: t("Alle") },
+    ...audienceChoices(roles, t),
   ] as { key: ListAudience; name: string }[];
   const roleName = choices.find(({ key }) => key === role)?.name ?? "";
 
   return (
     <>
       <ChoiceBar
-        label="Was Sie anpassen"
-        choices={LIST_CHOICES}
+        label={t("Was Sie anpassen")}
+        choices={LIST_CHOICES.map((entry) => ({
+          ...entry,
+          name: t(entry.name),
+        }))}
         value={list}
         onChange={setList}
       />
       <label className="mb-4 block max-w-xs text-sm font-medium text-gray-900">
-        Für wen
+        {t("Für wen")}
         <select
           value={role}
           onChange={(event) => setRole(event.target.value as ListAudience)}
@@ -119,13 +124,13 @@ export const MenuEditor = () => {
           {choices.map(({ key, name }) => (
             <option key={key} value={key}>
               {name}
-              {key !== EVERYONE && value[list][key] ? " (eigene)" : ""}
+              {t(key !== EVERYONE && value[list][key] ? " (eigene)" : "")}
             </option>
           ))}
         </select>
       </label>
       <WithPreview
-        previewTitle={`So sieht es aus: ${roleName}`}
+        previewTitle={t(`So sieht es aus: ${roleName}`)}
         preview={
           list === "home" ? (
             <HomePreview tiles={visibleTiles(viewer, isOn, setup, null)} />
@@ -142,8 +147,9 @@ export const MenuEditor = () => {
       >
         {role !== EVERYONE && !own && (
           <p className="mb-3 text-sm text-gray-600">
-            Noch wie für alle. Sobald Sie hier etwas ändern, gilt für „
-            {roleName}“ die eigene Anordnung.
+            {t(
+              `Noch wie für alle. Sobald Sie hier etwas ändern, gilt für „${roleName}“ die eigene Anordnung.`
+            )}
           </p>
         )}
         <div className="flex flex-col gap-5">
@@ -153,11 +159,11 @@ export const MenuEditor = () => {
               <div key={title}>
                 {groups.length > 1 && (
                   <h3 className="mb-2 text-sm font-semibold text-gray-900">
-                    {title}
+                    {t(title)}
                   </h3>
                 )}
                 <ArrangeList
-                  title={title}
+                  title={t(title)}
                   list={list}
                   entries={entries}
                   setup={setup}
@@ -173,15 +179,15 @@ export const MenuEditor = () => {
         {own && (
           <AskFirst
             className={buttonClasses("quiet")}
-            question={
+            question={t(
               role === EVERYONE
                 ? "Alles wieder wie im Programm?"
                 : `Für „${roleName}“ wieder wie für alle?`
-            }
-            yes="Ja, zurücksetzen"
+            )}
+            yes={t("Ja, zurücksetzen")}
             onYes={() => setArrangement(undefined)}
           >
-            Auf Standard zurücksetzen
+            {t("Auf Standard zurücksetzen")}
           </AskFirst>
         )}
       </SaveRow>
@@ -189,21 +195,24 @@ export const MenuEditor = () => {
   );
 };
 
-const TabsPreview = ({ labels }: { labels: string[] }) => (
-  <ul className="flex flex-wrap gap-x-4 border-b border-gray-200 bg-white !px-3 text-sm">
-    {labels.map((label, index) => (
-      <li
-        key={label}
-        className={`border-b-[3px] py-2 ${
-          index === 0
-            ? "border-synergy-light-blue font-semibold text-cyan-800"
-            : "border-transparent text-gray-600"
-        }`}
-      >
-        {label}
-      </li>
-    ))}
-  </ul>
-);
+const TabsPreview = ({ labels }: { labels: string[] }) => {
+  const t = useT();
+  return (
+    <ul className="flex flex-wrap gap-x-4 border-b border-gray-200 bg-white !px-3 text-sm">
+      {labels.map((label, index) => (
+        <li
+          key={label}
+          className={`border-b-[3px] py-2 ${
+            index === 0
+              ? "border-synergy-light-blue font-semibold text-cyan-800"
+              : "border-transparent text-gray-600"
+          }`}
+        >
+          {t(label)}
+        </li>
+      ))}
+    </ul>
+  );
+};
 
 export default MenuEditor;

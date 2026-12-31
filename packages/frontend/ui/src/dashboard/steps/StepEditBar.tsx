@@ -5,6 +5,7 @@ import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { Loader2, Pencil } from "lucide-react";
 import { buttonClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /**
  * „Bearbeiten“, and while editing „Speichern“ and „Abbrechen“, above the part
@@ -32,6 +33,7 @@ export const StepEditBar = ({
   /** A file is not there yet: „Speichern“ has to wait for it. */
   isUploading?: boolean;
 }) => {
+  const t = useT();
   const access = useAccess();
   const { data: step } = useGetStepQuery({ submitId: id, stepId });
   const { data: submit } = useGetSubmitQuery(id);
@@ -47,12 +49,14 @@ export const StepEditBar = ({
     <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
       {isEditing && hasFailed && (
         <p role="alert" className="text-sm text-red-700 sm:mr-auto">
-          Das Speichern hat nicht geklappt. Bitte versuchen Sie es noch einmal.
+          {t(
+            "Das Speichern hat nicht geklappt. Bitte versuchen Sie es noch einmal."
+          )}
         </p>
       )}
       {isEditing && isUploading && (
         <p role="status" className="text-sm text-gray-600 sm:mr-auto">
-          Eine Datei wird noch hochgeladen. Danach können Sie speichern.
+          {t("Eine Datei wird noch hochgeladen. Danach können Sie speichern.")}
         </p>
       )}
       {isEditing ? (
@@ -63,7 +67,7 @@ export const StepEditBar = ({
             onClick={() => setIsEditing(false)}
             className={buttonClasses("secondary")}
           >
-            Abbrechen
+            {t("Abbrechen")}
           </button>
           <button
             type="button"
@@ -74,7 +78,7 @@ export const StepEditBar = ({
             {isSaving && (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             )}
-            Speichern
+            {t("Speichern")}
           </button>
         </>
       ) : (
@@ -84,7 +88,7 @@ export const StepEditBar = ({
           className={buttonClasses("secondary", "sm:self-end")}
         >
           <Pencil className="h-4 w-4" aria-hidden="true" />
-          Bearbeiten
+          {t("Bearbeiten")}
         </button>
       )}
     </div>

@@ -32,6 +32,7 @@ import {
   TeamPreferenceSelect,
   useCapabilityLabel,
 } from "../../shared/montage/TeamAssignmentList";
+import { useLanguage, useT } from "../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface SubmitMontagekalenderProps {
@@ -46,6 +47,7 @@ export interface SubmitMontagekalenderProps {
  * Montageteam; everyone else sees the read-only summary.
  */
 export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
+  const t = useT();
   const { params } = props;
   const submitId = params.id;
 
@@ -74,7 +76,7 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
         <div className="max-w-3xl">
           <div className="mb-4 flex min-h-[44px] flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-gray-900">
-              Montagetermin
+              {t("Montagetermin")}
             </h2>
             {canSelfBook && (
               <button
@@ -83,7 +85,7 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                 className={buttonClasses("primary")}
               >
                 <CalendarPlus className="h-5 w-5" aria-hidden="true" />
-                {booking ? "Termin ändern" : "Termin buchen"}
+                {t(booking ? "Termin ändern" : "Termin buchen")}
               </button>
             )}
             {(isAdmin || canReserve) && (
@@ -96,30 +98,32 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                 )}
               >
                 <CalendarPlus className="h-5 w-5" aria-hidden="true" />
-                {booking
-                  ? "Termin ändern"
-                  : isAdmin
-                    ? "Termin planen"
-                    : "Termin reservieren"}
+                {t(
+                  booking
+                    ? "Termin ändern"
+                    : isAdmin
+                      ? "Termin planen"
+                      : "Termin reservieren"
+                )}
               </button>
             )}
           </div>
 
           {isFetching && (
             <p role="status" className="text-sm text-gray-600">
-              Termin wird geladen…
+              {t("Termin wird geladen…")}
             </p>
           )}
 
           {!isFetching && isError && (
             <p role="alert" className="text-sm text-red-700">
-              Der Montagetermin konnte nicht geladen werden.
+              {t("Der Montagetermin konnte nicht geladen werden.")}
             </p>
           )}
 
           {!isFetching && !isError && !booking && (
             <p className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-600 shadow-sm sm:p-5">
-              Für diese Anfrage ist noch kein Montagetermin geplant.
+              {t("Für diese Anfrage ist noch kein Montagetermin geplant.")}
             </p>
           )}
 
@@ -127,11 +131,13 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
             <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
               {reserved && (
                 <div className="mb-3 text-sm text-gray-700">
-                  <StatusBadge tone="warning">{reserved}</StatusBadge>
+                  <StatusBadge tone="warning">{t(reserved)}</StatusBadge>
                   <p className="mt-2">
-                    {isAdmin
-                      ? "Hat der Kunde beauftragt? Sonst werden die Tage danach von selbst frei."
-                      : "Die Tage sind bis dahin freigehalten. Fix wird der Termin mit dem Auftrag."}
+                    {t(
+                      isAdmin
+                        ? "Hat der Kunde beauftragt? Sonst werden die Tage danach von selbst frei."
+                        : "Die Tage sind bis dahin freigehalten. Fix wird der Termin mit dem Auftrag."
+                    )}
                   </p>
                   {isAdmin && (
                     <div className="mt-2">
@@ -141,20 +147,20 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                 </div>
               )}
               <Row
-                label="Zeitraum"
+                label={t("Zeitraum")}
                 value={`${formatDateKey(booking.startDate)} – ${formatDateKey(booking.endDate)}`}
               />
               <Row
-                label="Dauer"
-                value={workingDaysLabel(booking.workingDays?.length ?? 0)}
+                label={t("Dauer")}
+                value={t(workingDaysLabel(booking.workingDays?.length ?? 0))}
               />
               {/* That it is missing is a hint for the office only. */}
               {(isAdmin || !!booking.kWp) && (
-                <Row label="Leistung" value={powerLabel(booking.kWp)} />
+                <Row label={t("Leistung")} value={t(powerLabel(booking.kWp))} />
               )}
               {booking.components && booking.components.length > 0 && (
                 <Row
-                  label="Komponenten"
+                  label={t("Komponenten")}
                   value={booking.components.join(", ")}
                 />
               )}
@@ -184,7 +190,7 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                   />
                 ) : (
                   <Row
-                    label="Teams"
+                    label={t("Teams")}
                     value={
                       (booking.teams ?? []).map((t) => t.name).join(", ") ||
                       String(booking.teamCount ?? 1)
@@ -192,7 +198,7 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                   />
                 )}
               </div>
-              {!reserved && <Row label="Status" value="Bestätigt" />}
+              {!reserved && <Row label={t("Status")} value={t("Bestätigt")} />}
 
               {isAdmin && (
                 <div className="mt-3">
@@ -248,6 +254,8 @@ function CustomerBookingModal({
   hasBooking: boolean;
   onClose: (booked: boolean) => void;
 }) {
+  const t = useT();
+  const language = useLanguage();
   const [teamId, setTeamId] = useState("");
   const [chosen, setChosen] = useState<AvailableSlot | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -292,13 +300,14 @@ function CustomerBookingModal({
 
   return (
     <ModalWindow
-      title={hasBooking ? "Montagetermin ändern" : "Montagetermin buchen"}
+      title={t(hasBooking ? "Montagetermin ändern" : "Montagetermin buchen")}
       onClose={() => onClose(false)}
     >
       {requirements.length > 0 && (
         <p className="mb-3 text-sm text-gray-600">
-          Ihre Auswahl:{" "}
-          {labelsForCustomer(requirements.map(capLabel)).join(", ")}
+          {t(
+            `Ihre Auswahl: ${labelsForCustomer(requirements.map(capLabel)).join(", ")}`
+          )}
         </p>
       )}
 
@@ -318,26 +327,29 @@ function CustomerBookingModal({
 
       {isFetching && (
         <p role="status" className="text-sm text-gray-600">
-          Verfügbare Termine werden geladen…
+          {t("Verfügbare Termine werden geladen…")}
         </p>
       )}
       {!isFetching && isError && (
         <p role="alert" className="text-sm text-red-700">
-          Verfügbarkeit konnte nicht geladen werden.
+          {t("Verfügbarkeit konnte nicht geladen werden.")}
         </p>
       )}
       {!isFetching && !isError && slots.length === 0 && (
         <p className="text-sm text-gray-600">
-          {uncoverable.length > 0
-            ? `Für ${labelsForCustomer(uncoverable.map(capLabel)).join(", ")} ist derzeit kein Montageteam online buchbar – wir melden uns mit einem Terminvorschlag.`
-            : teamId
-              ? "Mit diesem Montageteam ist derzeit kein Termin frei. Wählen Sie „Automatisch“ für mehr Termine."
-              : "Derzeit sind keine Montagetermine verfügbar – wir melden uns mit einem Terminvorschlag."}
+          {t(
+            uncoverable.length > 0
+              ? `Für ${labelsForCustomer(uncoverable.map(capLabel)).join(", ")} ist derzeit kein Montageteam online buchbar – wir melden uns mit einem Terminvorschlag.`
+              : teamId
+                ? "Mit diesem Montageteam ist derzeit kein Termin frei. Wählen Sie „Automatisch“ für mehr Termine."
+                : "Derzeit sind keine Montagetermine verfügbar – wir melden uns mit einem Terminvorschlag."
+          )}
         </p>
       )}
 
       {!isFetching && slots.length > 0 && (
         <MontageSlotCalendar
+          language={language}
           slots={slots}
           chosen={chosen?.startDate}
           onPick={(slot) => setChosen(slot as AvailableSlot)}
@@ -349,7 +361,7 @@ function CustomerBookingModal({
           <p className="mb-2 text-sm font-semibold">
             {formatDateKey(chosen.startDate)} – {formatDateKey(chosen.endDate)}{" "}
             <span className="font-normal text-gray-500">
-              ({workingDaysLabel(chosen.workingDays.length)})
+              ({t(workingDaysLabel(chosen.workingDays.length))})
             </span>
           </p>
           <TeamAssignmentList
@@ -363,7 +375,7 @@ function CustomerBookingModal({
 
       {error && (
         <p role="alert" className="mt-3 text-sm text-red-700">
-          {error}
+          {t(error)}
         </p>
       )}
 
@@ -373,7 +385,7 @@ function CustomerBookingModal({
           onClick={() => onClose(false)}
           className={buttonClasses("secondary")}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
         <button
           type="button"
@@ -381,11 +393,13 @@ function CustomerBookingModal({
           onClick={confirm}
           className={buttonClasses("primary")}
         >
-          {booking
-            ? "Wird gebucht…"
-            : hasBooking
-              ? "Termin verschieben"
-              : "Termin verbindlich buchen"}
+          {t(
+            booking
+              ? "Wird gebucht…"
+              : hasBooking
+                ? "Termin verschieben"
+                : "Termin verbindlich buchen"
+          )}
         </button>
       </div>
     </ModalWindow>

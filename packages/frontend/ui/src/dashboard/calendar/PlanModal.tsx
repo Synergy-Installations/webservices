@@ -35,6 +35,7 @@ import { DurationChoice, DurationEditor } from "./DurationEditor";
 import { EquipmentPicker, takenOf, useEquipmentFor } from "./EquipmentPicker";
 import { InformCustomer, MAILS_FAILED } from "./InformCustomer";
 import { SidePanel } from "./SidePanel";
+import { useT } from "../shared/language/useT";
 
 const FIRST_SLOTS = 6;
 const labelClasses = "mb-1 block text-sm font-medium text-gray-700";
@@ -70,16 +71,17 @@ export const PlanModal = ({
   currentTeamId?: string;
   reserveOnly?: boolean;
 }) => {
+  const t = useT();
   const [submitId, setSubmitId] = useState(lockedSubmitId ?? "");
   return (
     <SidePanel
-      title={
+      title={t(
         reserveOnly
           ? "Termin reservieren"
           : isMove
             ? "Termin verschieben"
             : "Termin planen"
-      }
+      )}
       onClose={onClose}
       wide
     >
@@ -87,7 +89,6 @@ export const PlanModal = ({
         <SubmitSelect value={submitId} onChange={setSubmitId} />
       )}
       {submitId && (
-        // Another Anfrage starts over: nothing of the last one may stay.
         <PlanSteps
           key={submitId}
           submitId={submitId}
@@ -115,6 +116,7 @@ const PlanSteps = ({
   reserveOnly: boolean;
   onClose: () => void;
 }) => {
+  const t = useT();
   // "auto" = match teams to the Submit's components (optional preferred
   // team); "1"/"2" = Montagefirma(s) picked by hand (2 = halbe Dauer).
   const [mode, setMode] = useState<TeamMode>("auto");
@@ -171,14 +173,14 @@ const PlanSteps = ({
     return (
       <>
         <p role="status" className="text-sm text-gray-900">
-          {MAILS_FAILED}
+          {t(MAILS_FAILED)}
         </p>
         <button
           type="button"
           onClick={onClose}
           className={buttonClasses("primary", "mt-3")}
         >
-          Verstanden
+          {t("Verstanden")}
         </button>
       </>
     );
@@ -189,7 +191,7 @@ const PlanSteps = ({
       {!reserveOnly && (
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
           <label className="sm:flex-1">
-            <span className={labelClasses}>Teams</span>
+            <span className={labelClasses}>{t("Teams")}</span>
             <select
               value={mode}
               onChange={(event) =>
@@ -201,16 +203,18 @@ const PlanSteps = ({
               }
               className={inputClasses}
             >
-              <option value="auto">Automatisch nach Fähigkeiten</option>
-              <option value="1">Ein Team auswählen</option>
-              <option value="2">Zwei Teams auswählen (halbe Dauer)</option>
+              <option value="auto">{t("Automatisch nach Fähigkeiten")}</option>
+              <option value="1">{t("Ein Team auswählen")}</option>
+              <option value="2">
+                {t("Zwei Teams auswählen (halbe Dauer)")}
+              </option>
             </select>
           </label>
           <TeamSelect
-            label={
+            label={t(
               mode === "auto" ? "Wunschteam" : mode === "2" ? "Team 1" : "Team"
-            }
-            emptyLabel={mode === "auto" ? "Keines" : "Bitte wählen"}
+            )}
+            emptyLabel={t(mode === "auto" ? "Keines" : "Bitte wählen")}
             teams={mode === "auto" ? matchable : allTeams}
             value={mode === "auto" ? preferred : teamA}
             exclude={teamB}
@@ -218,8 +222,8 @@ const PlanSteps = ({
           />
           {mode === "2" && (
             <TeamSelect
-              label="Team 2"
-              emptyLabel="Bitte wählen"
+              label={t("Team 2")}
+              emptyLabel={t("Bitte wählen")}
               teams={allTeams}
               value={teamB}
               exclude={teamA}
@@ -231,22 +235,24 @@ const PlanSteps = ({
 
       {query.isError ? (
         <div role="alert" className="mb-3 text-sm text-red-700">
-          {bookingProblem(
-            query.error,
-            "Die freien Tage konnten nicht geladen werden."
+          {t(
+            bookingProblem(
+              query.error,
+              "Die freien Tage konnten nicht geladen werden."
+            )
           )}{" "}
           <button
             type="button"
             onClick={() => query.refetch()}
             className={linkClasses}
           >
-            Noch einmal versuchen
+            {t("Noch einmal versuchen")}
           </button>
         </div>
       ) : !answer ? (
         !isTeamMissing && (
           <p role="status" className="text-sm text-gray-600">
-            Freie Tage werden gesucht…
+            {t("Freie Tage werden gesucht…")}
           </p>
         )
       ) : (
@@ -255,14 +261,12 @@ const PlanSteps = ({
             <p>
               {answer.isPowerMissing ? (
                 <strong className="font-medium text-amber-800">
-                  Leistung fehlt
+                  {t("Leistung fehlt")}
                 </strong>
               ) : (
-                `${powerLabel(answer.fields.kWp)}${
-                  answer.fields.powerFrom === "offer"
-                    ? " aus dem angenommenen Angebot"
-                    : ""
-                }`
+                t(
+                  `${powerLabel(answer.fields.kWp)}${answer.fields.powerFrom === "offer" ? " aus dem angenommenen Angebot" : ""}`
+                )
               )}
               {answer.requirements.keys.length === 0 &&
                 answer.fields.components.length > 0 &&
@@ -270,9 +274,9 @@ const PlanSteps = ({
             </p>
             {answer.isPowerMissing && (
               <p className="mt-1 rounded-lg bg-amber-50 px-3 py-2 text-amber-900">
-                Ohne Leistung wird die Dauer wie bei der kleinsten Anlage
-                gerechnet. Tragen Sie die Leistung am besten zuerst bei „Alle
-                Angaben“ ein.
+                {t(
+                  "Ohne Leistung wird die Dauer wie bei der kleinsten Anlage gerechnet. Tragen Sie die Leistung am besten zuerst bei „Alle Angaben“ ein."
+                )}
               </p>
             )}
             {answer.requirements.keys.length > 0 && (
@@ -284,10 +288,9 @@ const PlanSteps = ({
             )}
             {mode === "auto" && answer.uncoverable.length > 0 && (
               <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-amber-900">
-                Kein aktives Team kann:{" "}
-                {answer.uncoverable.map(capLabel).join(", ")}. Tragen Sie die
-                Fähigkeiten unter „Teams &amp; Anträge“ ein oder wählen Sie
-                Teams selbst aus.
+                {t(
+                  `Kein aktives Team kann: ${answer.uncoverable.map(capLabel).join(", ")}. Tragen Sie die Fähigkeiten unter „Teams & Anträge“ ein oder wählen Sie Teams selbst aus.`
+                )}
               </p>
             )}
           </div>
@@ -307,18 +310,20 @@ const PlanSteps = ({
           {existing && (
             <div className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
               <p className="font-medium">
-                {existing.status === "reserved"
-                  ? "Für diese Anfrage sind schon Tage reserviert."
-                  : "Diese Anfrage hat schon einen Termin."}
+                {t(
+                  existing.status === "reserved"
+                    ? "Für diese Anfrage sind schon Tage reserviert."
+                    : "Diese Anfrage hat schon einen Termin."
+                )}
               </p>
               <p className="mt-1">
                 {formatDateKey(existing.startDate)} –{" "}
                 {formatDateKey(existing.endDate)} (
-                {workingDaysLabel(existing.workingDays.length)})
+                {t(workingDaysLabel(existing.workingDays.length))})
               </p>
               {isChanging ? (
                 <p className="mt-1">
-                  Wählen Sie neue Tage, die alten werden dabei frei.
+                  {t("Wählen Sie neue Tage, die alten werden dabei frei.")}
                 </p>
               ) : (
                 <button
@@ -326,7 +331,7 @@ const PlanSteps = ({
                   onClick={() => setIsChanging(true)}
                   className={buttonClasses("secondary", "mt-2")}
                 >
-                  Verschieben oder ändern
+                  {t("Verschieben oder ändern")}
                 </button>
               )}
             </div>
@@ -334,18 +339,19 @@ const PlanSteps = ({
 
           {problem && !chosen && (
             <p role="alert" className="mb-2 text-sm text-red-700">
-              {problem}
+              {t(problem)}
             </p>
           )}
           {query.isFetching && (
             <p role="status" className="text-sm text-gray-600">
-              Freie Tage werden gesucht…
+              {t("Freie Tage werden gesucht…")}
             </p>
           )}
           {showsSlots && !query.isFetching && slots.length === 0 && (
             <p className="text-sm text-gray-700">
-              Keine freien Tage gefunden.
-              {reserveOnly ? "" : " Versuchen Sie es mit einem anderen Team."}
+              {t(
+                `Keine freien Tage gefunden.${reserveOnly ? "" : " Versuchen Sie es mit einem anderen Team."}`
+              )}
             </p>
           )}
           {showsSlots && slots.length > 0 && (
@@ -388,7 +394,7 @@ const PlanSteps = ({
                             : {}),
                         }}
                         draft={draft}
-                        problem={problem}
+                        problem={t(problem)}
                         onDraft={(change) => {
                           setProblem(null);
                           setDraft({ ...draft, ...change });
@@ -424,7 +430,9 @@ const PlanSteps = ({
                   }
                   className={buttonClasses("flush", "mt-1")}
                 >
-                  Mehr Termine anzeigen ({slots.length - visibleCount} weitere)
+                  {t(
+                    `Mehr Termine anzeigen (${slots.length - visibleCount} weitere)`
+                  )}
                 </button>
               )}
             </>
@@ -473,6 +481,7 @@ const ConfirmPlan = ({
   onProblem: (error: unknown) => void;
   onDone: (mailsFailed: boolean) => void;
 }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   const [schedule, scheduling] = useScheduleBookingMutation();
   const [reschedule, rescheduling] = useRescheduleBookingMutation();
@@ -521,24 +530,27 @@ const ConfirmPlan = ({
   return (
     <div
       role="group"
-      aria-label="Termin bestätigen"
+      aria-label={t("Termin bestätigen")}
       className="mb-2 mt-1 rounded-xl border border-cyan-700 bg-white p-3 text-sm shadow-sm"
     >
       <p className="font-medium text-gray-900">
-        Montage von {formatDateKey(slot.startDate)} bis{" "}
-        {formatDateKey(slot.endDate)}{" "}
-        {isReserving ? "reservieren?" : existing ? "übernehmen?" : "buchen?"}
+        {t(
+          `Montage von ${formatDateKey(slot.startDate)} bis ${formatDateKey(slot.endDate)} ${isReserving ? "reservieren?" : existing ? "übernehmen?" : "buchen?"}`
+        )}
       </p>
       {isPowerMissing && (
         <p className="mt-1 text-amber-800">
-          Leistung fehlt: Die {workingDaysLabel(slot.workingDays.length)} sind
-          nur geschätzt.
+          {t(
+            `Leistung fehlt: Die ${workingDaysLabel(slot.workingDays.length)} sind nur geschätzt.`
+          )}
         </p>
       )}
 
       {isTooSoon && (
         <p className="mt-1 text-red-700">
-          Dieser Tag ist zum Reservieren zu nah. Bitte einen späteren wählen.
+          {t(
+            "Dieser Tag ist zum Reservieren zu nah. Bitte einen späteren wählen."
+          )}
         </p>
       )}
       {mayReserve && !reserveOnly && (
@@ -549,12 +561,12 @@ const ConfirmPlan = ({
             onChange={(event) => onDraft({ isReserving: event.target.checked })}
             className="h-5 w-5 shrink-0 accent-cyan-700"
           />
-          Nur reservieren, bis der Auftrag kommt
+          {t("Nur reservieren, bis der Auftrag kommt")}
         </label>
       )}
       {isReserving && (
         <label className="mt-1 flex flex-wrap items-center gap-2 text-gray-900">
-          Reserviert bis
+          {t("Reserviert bis")}
           <input
             type="date"
             value={until}
@@ -570,9 +582,11 @@ const ConfirmPlan = ({
         <p
           className={`mt-1 ${isUntilWrong ? "text-red-700" : "text-gray-600"}`}
         >
-          {isUntilWrong
-            ? `Bitte einen Tag bis ${formatDateKey(latestEnd ?? "")} wählen, vor dem ersten Montagetag.`
-            : "Kommt bis dahin kein Auftrag, werden die Tage von selbst wieder frei."}
+          {t(
+            isUntilWrong
+              ? `Bitte einen Tag bis ${formatDateKey(latestEnd ?? "")} wählen, vor dem ersten Montagetag.`
+              : "Kommt bis dahin kein Auftrag, werden die Tage von selbst wieder frei."
+          )}
         </p>
       )}
 
@@ -585,8 +599,9 @@ const ConfirmPlan = ({
       )}
       {taken.length > 0 && (
         <p role="alert" className="mt-1 text-red-700">
-          {taken.map((entry) => entry.name).join(", ")}: an diesen Tagen schon
-          vergeben. Bitte abwählen oder andere Tage nehmen.
+          {t(
+            `${taken.map((entry) => entry.name).join(", ")}: an diesen Tagen schon vergeben. Bitte abwählen oder andere Tage nehmen.`
+          )}
         </p>
       )}
 
@@ -608,7 +623,7 @@ const ConfirmPlan = ({
           onClick={onBack}
           className={buttonClasses("secondary")}
         >
-          Zurück
+          {t("Zurück")}
         </button>
         <button
           type="button"
@@ -622,13 +637,15 @@ const ConfirmPlan = ({
           onClick={save}
           className={buttonClasses("primary")}
         >
-          {isBusy
-            ? "Einen Moment…"
-            : isReserving
-              ? "Ja, reservieren"
-              : existing
-                ? "Ja, übernehmen"
-                : "Ja, buchen"}
+          {t(
+            isBusy
+              ? "Einen Moment…"
+              : isReserving
+                ? "Ja, reservieren"
+                : existing
+                  ? "Ja, übernehmen"
+                  : "Ja, buchen"
+          )}
         </button>
       </div>
     </div>
@@ -646,6 +663,7 @@ const SlotButton = ({
   teams: any[];
   onClick: () => void;
 }) => {
+  const t = useT();
   const capLabel = useCapabilityLabel();
   return (
     <button
@@ -659,8 +677,9 @@ const SlotButton = ({
           {formatDateKey(slot.startDate)}
         </span>
         <span className="text-gray-600">
-          bis {formatDateKey(slot.endDate)} (
-          {workingDaysLabel(slot.workingDays.length)})
+          {t(
+            `bis ${formatDateKey(slot.endDate)} (${workingDaysLabel(slot.workingDays.length)})`
+          )}
         </span>
       </span>
       {(slot.assignments ?? []).length > 0 && (
@@ -669,14 +688,14 @@ const SlotButton = ({
             .map((part) => {
               const name =
                 teams.find((team) => String(team._id) === String(part.teamId))
-                  ?.name ?? "Montageteam";
+                  ?.name ?? t("Montageteam");
               return part.capabilities.length
                 ? `${name}: ${part.capabilities.map(capLabel).join(", ")}`
                 : name;
             })
             .join(" · ")}
           {(slot.uncovered ?? []).length > 0 &&
-            ` · offen: ${(slot.uncovered ?? []).map(capLabel).join(", ")}`}
+            t(` · offen: ${(slot.uncovered ?? []).map(capLabel).join(", ")}`)}
         </span>
       )}
     </button>
@@ -691,6 +710,7 @@ const SubmitSelect = ({
   value: string;
   onChange: (submitId: string) => void;
 }) => {
+  const t = useT();
   const { data, isLoading, isError } = useGetSubmitsQuery(undefined);
   const options = useMemo<{ id: string; label: string }[]>(
     () =>
@@ -704,14 +724,14 @@ const SubmitSelect = ({
             label:
               [customerName, address].filter(Boolean).join(" · ") ||
               submit.emailAddress ||
-              "Ohne Namen",
+              t("Ohne Namen"),
           };
         }),
-    [data]
+    [data, t]
   );
   return (
     <label className="mb-3 block">
-      <span className={labelClasses}>Anfrage</span>
+      <span className={labelClasses}>{t("Anfrage")}</span>
       <select
         value={value}
         disabled={isLoading}
@@ -719,15 +739,17 @@ const SubmitSelect = ({
         className={inputClasses}
       >
         <option value="">
-          {isLoading
-            ? "Anfragen werden geladen…"
-            : isError
-              ? "Anfragen konnten nicht geladen werden"
-              : "Bitte wählen"}
+          {t(
+            isLoading
+              ? "Anfragen werden geladen…"
+              : isError
+                ? "Anfragen konnten nicht geladen werden"
+                : "Bitte wählen"
+          )}
         </option>
         {options.map((option) => (
           <option key={option.id} value={option.id}>
-            {option.label}
+            {t(option.label)}
           </option>
         ))}
       </select>
@@ -749,26 +771,29 @@ const TeamSelect = ({
   onChange: (teamId: string) => void;
   label: string;
   emptyLabel: string;
-}) => (
-  <label className="sm:flex-1">
-    <span className={labelClasses}>{label}</span>
-    <select
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      className={inputClasses}
-    >
-      <option value="">{emptyLabel}</option>
-      {teams
-        .filter((team) => !exclude || String(team._id) !== exclude)
-        .map((team) => (
-          <option key={team._id} value={String(team._id)}>
-            {team.name}
-            {team.active === false ? " (nicht aktiv)" : ""}
-          </option>
-        ))}
-    </select>
-  </label>
-);
+}) => {
+  const t = useT();
+  return (
+    <label className="sm:flex-1">
+      <span className={labelClasses}>{label}</span>
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={inputClasses}
+      >
+        <option value="">{emptyLabel}</option>
+        {teams
+          .filter((team) => !exclude || String(team._id) !== exclude)
+          .map((team) => (
+            <option key={team._id} value={String(team._id)}>
+              {team.name}
+              {t(team.active === false ? " (nicht aktiv)" : "")}
+            </option>
+          ))}
+      </select>
+    </label>
+  );
+};
 
 /** Why the first free day is so far away. */
 const WhyInfo = ({
@@ -777,17 +802,21 @@ const WhyInfo = ({
 }: {
   earliestStart: string;
   leadTimeWeeks: number;
-}) => (
-  <details className="mb-2 text-sm text-gray-700">
-    <summary className="flex min-h-[44px] cursor-pointer items-center gap-2 text-gray-600">
-      <Info className="h-4 w-4" aria-hidden="true" />
-      Warum erst ab {formatDateKey(earliestStart)}?
-    </summary>
-    <p className="pb-2">
-      Der Vorlauf ist {leadTimeWeeks} {leadTimeWeeks === 1 ? "Woche" : "Wochen"}
-      . Angeboten werden nur Tage, an denen ein passendes Team frei ist.
-    </p>
-  </details>
-);
+}) => {
+  const t = useT();
+  return (
+    <details className="mb-2 text-sm text-gray-700">
+      <summary className="flex min-h-[44px] cursor-pointer items-center gap-2 text-gray-600">
+        <Info className="h-4 w-4" aria-hidden="true" />
+        {t(`Warum erst ab ${formatDateKey(earliestStart)}?`)}
+      </summary>
+      <p className="pb-2">
+        {t(
+          `Der Vorlauf ist ${leadTimeWeeks} ${leadTimeWeeks === 1 ? "Woche" : "Wochen"}. Angeboten werden nur Tage, an denen ein passendes Team frei ist.`
+        )}
+      </p>
+    </details>
+  );
+};
 
 export default PlanModal;

@@ -9,6 +9,7 @@ import type {
 import { dayText } from "../billing/texts";
 import { ActionButton, QueryState } from "../offers/fields";
 import { Card } from "../shared/page/Card";
+import { useT } from "../shared/language/useT";
 
 const times = (count: number) => (count === 1 ? "1 Mal" : `${count} Mal`);
 const seconds = (ms: number) =>
@@ -20,25 +21,29 @@ const Rows = ({
 }: {
   rows: readonly OperationRow[];
   value: (row: OperationRow) => string;
-}) => (
-  <ul className="divide-y divide-gray-200">
-    {rows.map((row) => (
-      <li
-        key={row.name}
-        className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2 text-sm"
-      >
-        <span className="min-w-0 break-words text-gray-900 [overflow-wrap:anywhere]">
-          {row.name}
-        </span>
-        <span className="text-gray-600">
-          {value(row)}, zuletzt {dayText(row.lastAt)}
-        </span>
-      </li>
-    ))}
-  </ul>
-);
+}) => {
+  const t = useT();
+  return (
+    <ul className="divide-y divide-gray-200">
+      {rows.map((row) => (
+        <li
+          key={row.name}
+          className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2 text-sm"
+        >
+          <span className="min-w-0 break-words text-gray-900 [overflow-wrap:anywhere]">
+            {t(row.name)}
+          </span>
+          <span className="text-gray-600">
+            {t(`${value(row)}, zuletzt ${dayText(row.lastAt)}`)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+};
 
 const Company = ({ company }: { company: CompanyErrors }) => {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   return (
     <li className="py-3 first:pt-0 last:pb-0">
@@ -48,7 +53,7 @@ const Company = ({ company }: { company: CompanyErrors }) => {
             {company.name}
           </p>
           <p className="text-gray-600">
-            {times(company.count)}, davon heute {company.today}
+            {t(`${times(company.count)}, davon heute ${company.today}`)}
           </p>
         </div>
         <ActionButton
@@ -56,7 +61,7 @@ const Company = ({ company }: { company: CompanyErrors }) => {
           className="sm:ml-0"
           onClick={() => setIsOpen(!isOpen)}
         >
-          {isOpen ? "Zuklappen" : "Was war es?"}
+          {t(isOpen ? "Zuklappen" : "Was war es?")}
           <span className="sr-only"> ({company.name})</span>
         </ActionButton>
       </div>
@@ -73,23 +78,25 @@ const Nothing = ({ children }: { children: string }) => (
 
 /** „Betreiber“ → „Betrieb“: numbers and names of functions, no contents. */
 const OperationsSection = () => {
+  const t = useT();
   const query = useGetOperationsQuery();
   const page = query.data?.data;
   if (!page) {
     return (
       <QueryState
         query={query}
-        failed="Der Betrieb konnte nicht geladen werden."
+        failed={t("Der Betrieb konnte nicht geladen werden.")}
       />
     );
   }
   return (
     <div className="flex flex-col gap-4">
       <p className="max-w-prose text-sm text-gray-600">
-        Die letzten {page.days} Tage. Gezählt wird, seit „Betrieb“ eingeschaltet
-        ist. Inhalte aus den Firmen stehen hier nie.
+        {t(
+          `Die letzten ${page.days} Tage. Gezählt wird, seit „Betrieb“ eingeschaltet ist. Inhalte aus den Firmen stehen hier nie.`
+        )}
       </p>
-      <Card title="Fehler je Firma">
+      <Card title={t("Fehler je Firma")}>
         {page.companies.length ? (
           <ul className="divide-y divide-gray-200">
             {page.companies.map((company) => (
@@ -97,29 +104,31 @@ const OperationsSection = () => {
             ))}
           </ul>
         ) : (
-          <Nothing>Keine Fehler.</Nothing>
+          <Nothing>{t("Keine Fehler.")}</Nothing>
         )}
       </Card>
-      <Card title="Langsame Abfragen">
+      <Card title={t("Langsame Abfragen")}>
         {page.slow.length ? (
           <Rows
             rows={page.slow}
-            value={({ count, ms }) => `${times(count)}, bis zu ${seconds(ms)}`}
+            value={({ count, ms }) =>
+              t(`${times(count)}, bis zu ${seconds(ms)}`)
+            }
           />
         ) : (
-          <Nothing>Keine langsamen Abfragen.</Nothing>
+          <Nothing>{t("Keine langsamen Abfragen.")}</Nothing>
         )}
       </Card>
-      <Card title="Fremde Inhalte auf den Seiten">
+      <Card title={t("Fremde Inhalte auf den Seiten")}>
         <p className="mb-2 max-w-prose text-sm text-gray-600">
-          Das wollte eine Seite laden, obwohl es nicht auf der Liste der
-          erlaubten Adressen steht. Bleibt die Liste ein paar Tage leer, kann
-          Elias die Sperre scharf stellen.
+          {t(
+            "Das wollte eine Seite laden, obwohl es nicht auf der Liste der erlaubten Adressen steht. Bleibt die Liste ein paar Tage leer, kann Elias die Sperre scharf stellen."
+          )}
         </p>
         {page.policy.length ? (
           <Rows rows={page.policy} value={({ count }) => times(count)} />
         ) : (
-          <Nothing>Nichts gemeldet.</Nothing>
+          <Nothing>{t("Nichts gemeldet.")}</Nothing>
         )}
       </Card>
     </div>

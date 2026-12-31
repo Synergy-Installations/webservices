@@ -14,6 +14,7 @@ import { buttonClasses } from "../../shared/page/classes";
 import { useSubmitPage } from "../detail/useSubmitPage";
 import { activeSubmitTab } from "./activeSubmitTab";
 import { visibleSubmitTabs } from "./submitTabs";
+import { useT } from "../../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface SingleSubmitTabsProps {
@@ -40,6 +41,7 @@ export const SingleSubmitTabs = ({
   params: { id },
   SingleStepTabsEdit: edit,
 }: SingleSubmitTabsProps) => {
+  const t = useT();
   const { tab: activeTab, isExact } = activeSubmitTab(usePathname());
   const { canSeePrices } = useAccess();
   const { isOn } = useFeatures();
@@ -72,7 +74,7 @@ export const SingleSubmitTabs = ({
     <div className="shrink-0 border-b border-gray-200 bg-white">
       {/* Same width and left edge as the header and the content. */}
       <div className="mx-auto w-full max-w-6xl md:flex md:items-center md:justify-between md:gap-4 md:pr-6">
-        <nav aria-label="Bereiche der Anfrage" className="min-w-0">
+        <nav aria-label={t("Bereiche der Anfrage")} className="min-w-0">
           <ul
             ref={listRef}
             className="flex overflow-x-auto px-1 [scrollbar-width:none] sm:px-3 [&::-webkit-scrollbar]:hidden"
@@ -93,7 +95,7 @@ export const SingleSubmitTabs = ({
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    {label}
+                    {t(label)}
                     {key === "messages" && (
                       <UnreadBadge count={unread.ofChats(id)} />
                     )}
@@ -113,7 +115,7 @@ export const SingleSubmitTabs = ({
               onClick={() => edit.setEditStepToggle(!edit.editStepToggle)}
               className={buttonClasses("secondary")}
             >
-              {edit.editStepToggle ? "Abbrechen" : "Bearbeiten"}
+              {t(edit.editStepToggle ? "Abbrechen" : "Bearbeiten")}
             </button>
             {edit.editStepToggle && (
               <button
@@ -121,7 +123,7 @@ export const SingleSubmitTabs = ({
                 onClick={() => edit.setSaveStepToggle(true)}
                 className={buttonClasses("primary")}
               >
-                Speichern
+                {t("Speichern")}
                 {isSaving && (
                   <Loader2
                     className="h-4 w-4 animate-spin"

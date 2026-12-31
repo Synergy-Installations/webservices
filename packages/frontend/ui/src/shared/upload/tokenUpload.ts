@@ -10,6 +10,7 @@
  */
 
 import { VisitorError, serverMessage } from "../utils/serverMessage";
+import { apiPath } from "@com.synergy/frontend-backend-dashboard/language/languages";
 
 const RETRY_AFTER_MS = 1000;
 
@@ -44,7 +45,7 @@ export async function requestUploadGrant(
   tokenUrl: string,
   body: Record<string, unknown>
 ): Promise<UploadGrant> {
-  const response = await fetchTwice(tokenUrl, {
+  const response = await fetchTwice(apiPath(tokenUrl), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

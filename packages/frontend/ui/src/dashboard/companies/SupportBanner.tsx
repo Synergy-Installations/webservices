@@ -16,6 +16,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
 import { buttonClasses } from "../shared/page/classes";
 import { openCompany } from "./openCompany";
+import { useT } from "../shared/language/useT";
 
 /** Longer ones would run out at once in the browser. */
 const MAX_TIMER_MS = 2 ** 31 - 1;
@@ -26,6 +27,7 @@ const MAX_TIMER_MS = 2 ** 31 - 1;
  * Its height is `--notice-height`, set by the layout.
  */
 export const SupportBanner = ({ me }: { me: MeData }) => {
+  const t = useT();
   const { refetch } = useGetMeQuery();
   const until = me.support?.until;
 
@@ -54,10 +56,11 @@ export const SupportBanner = ({ me }: { me: MeData }) => {
       <LifeBuoy className="hidden h-5 w-5 shrink-0 sm:block" aria-hidden />
       <p className="line-clamp-3 min-w-0 leading-snug">
         <span className="font-semibold">
-          Sie sind als Hilfe bei {me.company.name}
+          {t(`Sie sind als Hilfe bei ${me.company.name}`)}
         </span>{" "}
-        – {SUPPORT_LEVELS[me.support.level].label.toLowerCase()}, bis{" "}
-        {formatUntil(me.support.until)}
+        {t(
+          `– ${SUPPORT_LEVELS[me.support.level].label.toLowerCase()}, bis ${formatUntil(me.support.until)}`
+        )}
       </p>
       <button
         type="button"
@@ -67,7 +70,7 @@ export const SupportBanner = ({ me }: { me: MeData }) => {
           "!min-h-[36px] shrink-0 !px-3 !py-1"
         )}
       >
-        Verlassen
+        {t("Verlassen")}
       </button>
     </div>
   );

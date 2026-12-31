@@ -11,6 +11,7 @@ import { formatDay } from "@com.synergy/frontend-backend-dashboard/platform/inpu
 import { dayOf } from "../../offers/offerDisplay";
 import { buttonClasses } from "../../shared/page/classes";
 import type { RuleChoices } from "./useRuleNames";
+import { useT } from "../../shared/language/useT";
 
 const STATES = {
   running: "läuft",
@@ -20,20 +21,21 @@ const STATES = {
 } as const;
 
 const Runs = ({ ruleId }: { ruleId: string }) => {
+  const t = useT();
   const { data, isLoading, isError, refetch } = useGetRuleRunsQuery(ruleId);
   if (isLoading) {
-    return <p className="text-sm text-gray-600">Wird geladen …</p>;
+    return <p className="text-sm text-gray-600">{t("Wird geladen …")}</p>;
   }
   if (isError) {
     return (
       <p role="alert" className="text-sm text-gray-700">
-        Nicht geladen.{" "}
+        {t("Nicht geladen.")}{" "}
         <button
           type="button"
           onClick={() => void refetch()}
           className="font-medium text-cyan-700 underline"
         >
-          Noch einmal versuchen
+          {t("Noch einmal versuchen")}
         </button>
       </p>
     );
@@ -42,7 +44,7 @@ const Runs = ({ ruleId }: { ruleId: string }) => {
   if (!runs.length) {
     return (
       <p className="text-sm text-gray-600">
-        Die Regel ist noch nicht gelaufen.
+        {t("Die Regel ist noch nicht gelaufen.")}
       </p>
     );
   }
@@ -61,9 +63,9 @@ const Runs = ({ ruleId }: { ruleId: string }) => {
                 : "text-red-700"
             }
           >
-            {run.note ||
-              run.results.map(({ text }) => text).join(" ") ||
-              STATES[run.state]}
+            {t(run.note) ||
+              run.results.map(({ text }) => t(text)).join(" ") ||
+              t(STATES[run.state])}
           </p>
         </li>
       ))}
@@ -81,13 +83,14 @@ export const RuleSide = ({
   choices: RuleChoices;
   isStored: boolean;
 }) => {
+  const t = useT();
   const [tryOut, { data, isLoading, error, reset }] = useTryRuleMutation();
   const isUnfinished = Object.keys(whenErrors(rule)).length > 0;
   const result = data?.data;
   return (
     <div className="space-y-5">
       <p className="text-base text-gray-900">
-        {ruleWords(rule, choices.names)}
+        {ruleWords(rule, choices.names, t)}
       </p>
       <div>
         <button
@@ -99,20 +102,21 @@ export const RuleSide = ({
           }}
           className={buttonClasses("secondary")}
         >
-          {isLoading ? "Wird gezählt …" : "Ausprobieren"}
+          {t(isLoading ? "Wird gezählt …" : "Ausprobieren")}
         </button>
         <div role="status" className="mt-2 text-sm text-gray-700">
           {isUnfinished ? (
-            "Zuerst „Wenn“ und „Nur wenn“ fertig ausfüllen."
+            t("Zuerst „Wenn“ und „Nur wenn“ fertig ausfüllen.")
           ) : error ? (
             <span className="text-red-700">
-              Das hat nicht geklappt. Bitte gleich noch einmal versuchen.
+              {t("Das hat nicht geklappt. Bitte gleich noch einmal versuchen.")}
             </span>
           ) : result ? (
             <>
               <p className="font-medium text-gray-900">
-                Hätte in den letzten {result.days} Tagen {result.count}-mal
-                ausgelöst{result.isCut && ", mindestens"}.
+                {t(
+                  `Hätte in den letzten ${result.days} Tagen ${result.count}-mal ausgelöst${result.isCut ? ", mindestens" : ""}.`
+                )}
               </p>
               <ul className="mt-1">
                 {result.examples.map(({ project, day }, index) => (
@@ -123,18 +127,18 @@ export const RuleSide = ({
                 ))}
               </ul>
               <p className="mt-1 text-gray-600">
-                Gezählt mit den Projekten, wie sie heute sind.
+                {t("Gezählt mit den Projekten, wie sie heute sind.")}
               </p>
             </>
           ) : (
-            "Zählt nur. Es wird nichts gesendet und nichts geändert."
+            t("Zählt nur. Es wird nichts gesendet und nichts geändert.")
           )}
         </div>
       </div>
       {isStored && (
         <div>
           <p className="mb-2 text-sm font-medium text-gray-900">
-            Bisher ausgelöst
+            {t("Bisher ausgelöst")}
           </p>
           <Runs ruleId={rule.id} />
         </div>

@@ -1,0 +1,16 @@
+{
+  "Angebot ansehen": "View quote",
+  "Angebot {} abgelehnt: {}": "Quote {} declined: {}",
+  "Angebot {} angenommen: {}": "Quote {} accepted: {}",
+  "Angebot öffnen": "Open quote",
+  "Das Angebot {}, Fassung {}, wurde im Dashboard abgelehnt.": "The quote {}, version {}, was declined in the dashboard.",
+  "Das Angebot {}, Fassung {}, wurde im Dashboard angenommen.": "The quote {}, version {}, was accepted in the dashboard.",
+  "Ihr Angebot ist fertig. Sie können es jederzeit ansehen und als PDF speichern.": "Your quote is ready. You can view it at any time and save it as a PDF.",
+  "Ihr Angebot ist geändert. Es gilt jetzt Fassung {}, die Fassung davor gilt nicht mehr.": "Your quote has changed. Version {} now applies, the version before it is no longer valid.",
+  "Ihr Angebot {} von {}": "Your quote {} from {}",
+  "Ihr Richtwert ist fertig. Sie können ihn jederzeit ansehen und als PDF speichern.": "Your estimate is ready. You can view it at any time and save it as a PDF.",
+  "Ihr Richtwert {} von {}": "Your estimate {} from {}",
+  "Melden Sie sich beim ersten Mal bitte mit dieser E-Mail-Adresse an, dann sehen Sie Ihr Projekt.": "The first time, please sign in with this email address, then you will see your project.",
+  "Nummer": "Number",
+  "Nächster Schritt: weiter zu „Auftragsannahme“.": "Next step: go on to “Auftragsannahme”."
+}

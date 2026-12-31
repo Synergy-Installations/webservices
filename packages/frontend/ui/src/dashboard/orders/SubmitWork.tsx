@@ -22,11 +22,13 @@ import { ExtraServiceCard } from "./ExtraServiceCard";
 import { ExtraServiceForm } from "./ExtraServiceForm";
 import { WorkTimeForm } from "./WorkTimeForm";
 import { WorkTimeRow } from "./WorkTimeRow";
+import { useT } from "../shared/language/useT";
 
 const sum = (values: number[]): number =>
   roundHours(values.reduce((all, value) => all + value, 0));
 
 const Work = ({ submitId }: { submitId: string }) => {
+  const t = useT();
   const { data, isLoading, error, refetch } = useGetWorkQuery(submitId, {
     refetchOnMountOrArgChange: true,
     refetchOnFocus: true,
@@ -39,7 +41,7 @@ const Work = ({ submitId }: { submitId: string }) => {
   if (isLoading) {
     return (
       <div role="status" className="animate-pulse space-y-4">
-        <span className="sr-only">Wird geladen…</span>
+        <span className="sr-only">{t("Wird geladen…")}</span>
         <div className="h-40 rounded-xl bg-gray-200" />
         <div className="h-40 rounded-xl bg-gray-200" />
       </div>
@@ -49,14 +51,14 @@ const Work = ({ submitId }: { submitId: string }) => {
     return (
       <EmptyState
         icon={HardHat}
-        title="Das konnte nicht geladen werden."
+        title={t("Das konnte nicht geladen werden.")}
         action={
           <button
             type="button"
             onClick={() => refetch()}
             className={buttonClasses("secondary")}
           >
-            Noch einmal versuchen
+            {t("Noch einmal versuchen")}
           </button>
         }
       />
@@ -91,27 +93,31 @@ const Work = ({ submitId }: { submitId: string }) => {
         className={buttonClasses("secondary", "mt-3 max-sm:w-full")}
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
-        {label}
+        {t(label)}
       </button>
     );
   const alert = problem && (
     <p role="alert" className="mt-2 text-sm text-red-700">
-      {problem}
+      {t(problem)}
     </p>
   );
 
   return (
     <div className="space-y-4">
-      <Card title="Zusatzleistungen" icon={HardHat}>
+      <Card title={t("Zusatzleistungen")} icon={HardHat}>
         <p className="text-sm text-gray-600">
           {services.length === 0
-            ? "Mehrarbeit, die nicht im Auftrag steht: gleich auf der Baustelle eintragen, das Büro prüft sie."
+            ? t(
+                "Mehrarbeit, die nicht im Auftrag steht: gleich auf der Baustelle eintragen, das Büro prüft sie."
+              )
             : [
-                `Zusammen ${hoursLabel(serviceHours)}`,
+                t(`Zusammen ${hoursLabel(serviceHours)}`),
                 unchecked > 0 &&
-                  (unchecked === 1
-                    ? "1 ist noch nicht geprüft"
-                    : `${unchecked} sind noch nicht geprüft`),
+                  t(
+                    unchecked === 1
+                      ? "1 ist noch nicht geprüft"
+                      : `${unchecked} sind noch nicht geprüft`
+                  ),
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -128,7 +134,7 @@ const Work = ({ submitId }: { submitId: string }) => {
             />
           ))}
         </ul>
-        {addButton("service", "Zusatzleistung eintragen")}
+        {addButton("service", t("Zusatzleistung eintragen"))}
         {isOpen === "service" && (
           <div className="mt-3">
             <ExtraServiceForm
@@ -142,24 +148,26 @@ const Work = ({ submitId }: { submitId: string }) => {
         )}
       </Card>
 
-      <Card title="Stunden" icon={Clock}>
+      <Card title={t("Stunden")} icon={Clock}>
         <p className="text-sm text-gray-600">
-          {times.length === 0
-            ? "Wer war wann wie lange da? Kunden sehen das nicht."
-            : `Zusammen ${hoursLabel(timeHours)}${
-                serviceHours > 0
-                  ? `, mit den Zusatzleistungen ${hoursLabel(
-                      roundHours(timeHours + serviceHours)
-                    )}`
-                  : ""
-              }`}
+          {t(
+            times.length === 0
+              ? "Wer war wann wie lange da? Kunden sehen das nicht."
+              : `Zusammen ${hoursLabel(timeHours)}${
+                  serviceHours > 0
+                    ? `, mit den Zusatzleistungen ${hoursLabel(
+                        roundHours(timeHours + serviceHours)
+                      )}`
+                    : ""
+                }`
+          )}
         </p>
         <ul className="-mx-4 mt-2 divide-y divide-gray-100 empty:hidden sm:-mx-5">
           {times.map((row) => (
             <WorkTimeRow key={row._id} submitId={submitId} row={row} />
           ))}
         </ul>
-        {addButton("time", "Stunden eintragen")}
+        {addButton("time", t("Stunden eintragen"))}
         {isOpen === "time" && (
           <div className="mt-3">
             <WorkTimeForm

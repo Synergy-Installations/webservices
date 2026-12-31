@@ -8,6 +8,7 @@ import {
 import { formatDay } from "../platform/inputs";
 import type { FormQuestion } from "./definition";
 import type { QuestionKind } from "./kinds";
+import { asWritten, type Translate } from "../language/translate";
 
 type Choice = readonly [ValueOp, string];
 
@@ -66,10 +67,11 @@ export const firstTest = (question: FormQuestion): ValueTest => ({
 /** How the value of a test is called: „Flachdach“, „10 kWp“, „Ja“. */
 export function valueName(
   question: FormQuestion | undefined,
-  value: PlainValue
+  value: PlainValue,
+  t: Translate = asWritten
 ): string {
   if (value === null || value === "") return "…";
-  if (typeof value === "boolean") return value ? "Ja" : "Nein";
+  if (typeof value === "boolean") return t(value ? "Ja" : "Nein");
   const option = question?.options.find(({ key }) => key === value);
   if (option) return option.label.trim() || "…";
   if (question?.kind === "date" && typeof value === "string") {

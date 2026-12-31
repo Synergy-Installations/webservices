@@ -16,6 +16,7 @@ import { useState } from "react";
 import { typedAmount } from "../material/materialDisplay";
 import { buttonClasses } from "../shared/page/classes";
 import { TextField } from "./Field";
+import { useT } from "../shared/language/useT";
 
 const typed = (
   row?: WorkTimeRow
@@ -42,6 +43,7 @@ export const WorkTimeForm = ({
   onSave: (input: Typed<WorkTimeInput>) => Promise<boolean>;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [input, setInput] = useState(() => typed(row));
   const set = (key: keyof WorkTimeInput) => (value: string) =>
     setInput((before) => ({ ...before, [key]: value }));
@@ -57,7 +59,7 @@ export const WorkTimeForm = ({
     >
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <TextField
-          label="Tag"
+          label={t("Tag")}
           type="date"
           required
           max={todayInVienna()}
@@ -66,47 +68,47 @@ export const WorkTimeForm = ({
           className="max-sm:col-span-2"
         />
         <TextField
-          label="Von"
+          label={t("Von")}
           type="time"
           required
           value={input.from}
           onChange={set("from")}
         />
         <TextField
-          label="Bis"
+          label={t("Bis")}
           type="time"
           required
           value={input.to}
           onChange={set("to")}
         />
         <TextField
-          label="Pause (Minuten)"
+          label={t("Pause (Minuten)")}
           inputMode="numeric"
           value={input.breakMinutes}
           onChange={set("breakMinutes")}
         />
         <TextField
-          label="Personen"
+          label={t("Personen")}
           inputMode="numeric"
           required
           value={input.persons}
           onChange={set("persons")}
         />
         <TextField
-          label="Wer?"
+          label={t("Wer?")}
           value={input.names}
           maxLength={WORK_LIMITS.names}
           onChange={set("names")}
           className="col-span-2"
         />
         <TextField
-          label="Fahrt (km gesamt)"
+          label={t("Fahrt (km gesamt)")}
           inputMode="decimal"
           value={input.km}
           onChange={set("km")}
         />
         <TextField
-          label="Notiz"
+          label={t("Notiz")}
           value={input.note}
           maxLength={WORK_LIMITS.note}
           onChange={set("note")}
@@ -114,11 +116,13 @@ export const WorkTimeForm = ({
         />
       </div>
       <p className="mt-2 text-sm text-gray-600" role="status">
-        {"value" in parsed
-          ? `Zusammen ${hoursLabel(personHours(parsed.value))}.`
-          : input.from && input.to
-            ? parsed.error
-            : "Stunden einer Zusatzleistung bitte nur dort eintragen."}
+        {t(
+          "value" in parsed
+            ? `Zusammen ${hoursLabel(personHours(parsed.value))}.`
+            : input.from && input.to
+              ? parsed.error
+              : "Stunden einer Zusatzleistung bitte nur dort eintragen."
+        )}
       </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <button
@@ -126,7 +130,7 @@ export const WorkTimeForm = ({
           disabled={isSaving}
           className={buttonClasses("primary")}
         >
-          Speichern
+          {t("Speichern")}
         </button>
         <button
           type="button"
@@ -134,7 +138,7 @@ export const WorkTimeForm = ({
           onClick={onClose}
           className={buttonClasses("secondary")}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
       </div>
     </form>

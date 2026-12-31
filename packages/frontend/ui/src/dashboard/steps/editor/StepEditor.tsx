@@ -17,6 +17,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import Image from "@tiptap/extension-image";
 import YouTube from "@tiptap/extension-youtube";
 import FontFamily from "@tiptap/extension-font-family";
+import { useT } from "../../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface StepEditorProps {
@@ -99,6 +100,7 @@ export const extensions = [
 ];
 
 export const StepEditor = ({ content, onEditor }: StepEditorProps) => {
+  const t = useT();
   return (
     <div className="relative border border-gray-200 rounded-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600">
       {/* <div className="px-4 py-2 bg-white rounded-b-lg dark:bg-gray-800">
@@ -123,7 +125,7 @@ export const StepEditor = ({ content, onEditor }: StepEditorProps) => {
             class:
               // The website's styles take the room for the bullets away.
               "format max-w-none break-words block relative px-4 py-2 text-sm bg-white border-0 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-cyan-700 rounded-b-lg [&_ul]:!pl-6",
-            "aria-label": "Beschreibung",
+            "aria-label": t("Beschreibung"),
           },
         }}
       ></EditorProvider>

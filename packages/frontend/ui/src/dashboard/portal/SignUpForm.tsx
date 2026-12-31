@@ -22,6 +22,8 @@ import {
   settingsProblem,
 } from "../settings/settingsProblem";
 import { Card } from "../shared/page/Card";
+import { inParts } from "../shared/language/inParts";
+import { useT } from "../shared/language/useT";
 
 const EMPTY: SignUpInput = {
   name: "",
@@ -41,6 +43,7 @@ export const SignUpForm = ({
   terms: readonly LegalLink[];
   onDone: (company: { id: string; awaitsRelease: boolean }) => void;
 }) => {
+  const t = useT();
   const [signUp, { isLoading, isSuccess }] = useSignUpCompanyMutation();
   const [draft, setDraft] = useState(EMPTY);
   const [accepted, setAccepted] = useState(false);
@@ -58,7 +61,7 @@ export const SignUpForm = ({
     if (terms.length && !accepted) {
       setProblem({
         message: FIELDS_WRONG,
-        fields: { terms: "Bitte lesen und zustimmen." },
+        fields: { terms: t("Bitte lesen und zustimmen.") },
       });
       return;
     }
@@ -72,53 +75,53 @@ export const SignUpForm = ({
   };
 
   return (
-    <Card title="Ihre Firma" highlight>
+    <Card title={t("Ihre Firma")} highlight>
       <div className="grid gap-4 sm:grid-cols-6">
         <TextField
-          label="Name der Firma"
+          label={t("Name der Firma")}
           autoFocus
           className="sm:col-span-6"
           value={draft.name}
-          error={errors.name}
+          error={t(errors.name)}
           onChange={set("name")}
         />
         <div className="text-sm text-gray-900 sm:col-span-6">
-          <p className="mb-1">Was passt am besten?</p>
+          <p className="mb-1">{t("Was passt am besten?")}</p>
           <Choice
-            label="Was passt am besten?"
-            options={SIGN_UP_KINDS}
+            label={t("Was passt am besten?")}
+            options={t.all(SIGN_UP_KINDS)}
             value={draft.kind}
             onChange={(kind) => setDraft((current) => ({ ...current, kind }))}
           />
-          <ProblemText className="mt-1">{errors.kind}</ProblemText>
+          <ProblemText className="mt-1">{t(errors.kind)}</ProblemText>
         </div>
         <TextField
-          label="Straße und Hausnummer"
+          label={t("Straße und Hausnummer")}
           className="sm:col-span-6"
           value={draft.street}
-          error={errors.street}
+          error={t(errors.street)}
           onChange={set("street")}
         />
         <TextField
-          label="Postleitzahl"
+          label={t("Postleitzahl")}
           className="sm:col-span-2"
           value={draft.postalCode}
-          error={errors.postalCode}
+          error={t(errors.postalCode)}
           onChange={set("postalCode")}
         />
         <TextField
-          label="Ort"
+          label={t("Ort")}
           className="sm:col-span-4"
           value={draft.city}
-          error={errors.city}
+          error={t(errors.city)}
           onChange={set("city")}
         />
         <TextField
-          label="UID-Nummer (freiwillig)"
+          label={t("UID-Nummer (freiwillig)")}
           className="sm:col-span-3"
           placeholder="ATU12345678"
           value={draft.uid}
-          error={errors.uid}
+          error={t(errors.uid)}
           onChange={set("uid")}
         />
       </div>
@@ -126,25 +129,31 @@ export const SignUpForm = ({
         <div className="mt-3">
           <CheckField
             checked={accepted}
-            error={errors.terms}
+            error={t(errors.terms)}
             onChange={setAccepted}
             label={
               <>
-                Ich lege die Firma mit der Berechtigung dazu an und stimme{" "}
-                <LegalLinks links={terms} /> zu.
+                {inParts(
+                  t(
+                    "Ich lege die Firma mit der Berechtigung dazu an und stimme <1></1> zu."
+                  ),
+                  () => (
+                    <LegalLinks links={terms} />
+                  )
+                )}
               </>
             }
           />
         </div>
       )}
-      <ProblemText className="mt-3">{problem?.message}</ProblemText>
+      <ProblemText className="mt-3">{t(problem?.message)}</ProblemText>
       <div className="mt-4">
         <ActionButton
           variant="primary"
           isBusy={isLoading || isSuccess}
           onClick={submit}
         >
-          Firma anlegen
+          {t("Firma anlegen")}
         </ActionButton>
       </div>
     </Card>

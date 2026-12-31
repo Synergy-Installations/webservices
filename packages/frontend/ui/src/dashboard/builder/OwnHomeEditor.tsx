@@ -17,9 +17,11 @@ import { visibleTiles } from "./homeTiles";
 import { HomePreview } from "./HomePreview";
 import { useArrangement } from "./useArrangement";
 import { WithPreview } from "./WithPreview";
+import { useT } from "../shared/language/useT";
 
 /** „Startseite“ of a person: only for themselves. */
 export const OwnHomeEditor = () => {
+  const t = useT();
   const { home, ownHome } = useArrangement();
   const { viewer } = useViewer();
   const { isOn } = useFeatures();
@@ -49,7 +51,7 @@ export const OwnHomeEditor = () => {
         }
       >
         <ArrangeList
-          title="Startseite"
+          title={t("Startseite")}
           list="home"
           entries={visibleTiles(viewer, isOn, home, null)}
           setup={setup}
@@ -64,7 +66,7 @@ export const OwnHomeEditor = () => {
         isDirty={!isSameList(setup, stored)}
         isSaving={isLoading}
         isSaved={isSaved}
-        problem={problem}
+        problem={t(problem)}
         onSave={() => submit(setup)}
         onDiscard={() => {
           setDraft(null);
@@ -78,7 +80,7 @@ export const OwnHomeEditor = () => {
             onClick={() => submit(emptyList())}
             className={buttonClasses("quiet")}
           >
-            Auf Standard zurücksetzen
+            {t("Auf Standard zurücksetzen")}
           </button>
         )}
       </SaveRow>

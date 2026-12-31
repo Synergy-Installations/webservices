@@ -3,6 +3,7 @@
 import { useGetEquipmentQuery } from "@com.synergy/frontend-backend-dashboard/bookingApi";
 import type { EquipmentEntry } from "@com.synergy/frontend-backend-dashboard/calendar/equipmentList";
 import { formatDay } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { useT } from "../shared/language/useT";
 
 /** Chosen equipment that somebody else has on these days. */
 export const takenOf = (
@@ -39,6 +40,7 @@ export const EquipmentPicker = ({
   chosen: readonly string[];
   onChange: (chosen: string[]) => void;
 }) => {
+  const t = useT();
   // Retired equipment is only shown where it is still part of the job.
   const offered = equipment.filter(
     (entry) => entry.active || chosen.includes(entry._id)
@@ -46,7 +48,7 @@ export const EquipmentPicker = ({
   if (!offered.length) return null;
   return (
     <fieldset className="mt-2 text-sm">
-      <legend className="font-medium text-gray-900">Geräte</legend>
+      <legend className="font-medium text-gray-900">{t("Geräte")}</legend>
       {offered.map((entry) => {
         const isChosen = chosen.includes(entry._id);
         const isTaken = entry.takenOn.length > 0;
@@ -83,7 +85,9 @@ export const EquipmentPicker = ({
               {isTaken && (
                 <span className={isChosen ? "text-red-700" : ""}>
                   {" "}
-                  – vergeben am {entry.takenOn.map(formatDay).join(", ")}
+                  {t(
+                    `– vergeben am ${entry.takenOn.map(formatDay).join(", ")}`
+                  )}
                 </span>
               )}
             </span>

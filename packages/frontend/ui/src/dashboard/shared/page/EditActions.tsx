@@ -1,5 +1,6 @@
 import { Loader2 } from "lucide-react";
 import { buttonClasses } from "./classes";
+import { useT } from "../language/useT";
 
 /** „Abbrechen“ and „Speichern“ below a form (`bar` of `useStepEditing`). */
 export const EditActions = ({
@@ -15,12 +16,13 @@ export const EditActions = ({
   hasFailed: boolean;
   setIsEditing: (isEditing: boolean) => void;
   onSave: () => void;
-}) =>
-  isEditing ? (
+}) => {
+  const t = useT();
+  return isEditing ? (
     <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-4">
       {hasFailed && (
         <p role="alert" className="text-sm text-red-700 sm:mr-auto">
-          Nicht gespeichert. Ihre Eingaben sind noch da.
+          {t("Nicht gespeichert. Ihre Eingaben sind noch da.")}
         </p>
       )}
       <button
@@ -29,7 +31,7 @@ export const EditActions = ({
         onClick={() => setIsEditing(false)}
         className={buttonClasses("secondary")}
       >
-        Abbrechen
+        {t("Abbrechen")}
       </button>
       <button
         type="button"
@@ -40,7 +42,8 @@ export const EditActions = ({
         {isSaving && (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         )}
-        Speichern
+        {t("Speichern")}
       </button>
     </div>
   ) : null;
+};

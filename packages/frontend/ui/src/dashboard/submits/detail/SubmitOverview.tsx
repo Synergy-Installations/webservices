@@ -32,14 +32,18 @@ import { ContactCard } from "./ContactCard";
 import { NextStepCard } from "./NextStepCard";
 import { SubmitPage } from "./SubmitPage";
 import { useSubmitPage } from "./useSubmitPage";
+import { useT } from "../../shared/language/useT";
 
-const Skeleton = () => (
-  <div role="status" className="grid animate-pulse gap-4 lg:grid-cols-3">
-    <span className="sr-only">Wird geladen…</span>
-    <div className="h-56 rounded-xl bg-gray-200 lg:col-span-2" />
-    <div className="h-56 rounded-xl bg-gray-200" />
-  </div>
-);
+const Skeleton = () => {
+  const t = useT();
+  return (
+    <div role="status" className="grid animate-pulse gap-4 lg:grid-cols-3">
+      <span className="sr-only">{t("Wird geladen…")}</span>
+      <div className="h-56 rounded-xl bg-gray-200 lg:col-span-2" />
+      <div className="h-56 rounded-xl bg-gray-200" />
+    </div>
+  );
+};
 
 /**
  * „Übersicht“, the first page of an Anfrage: what comes next, whom to ask,
@@ -50,6 +54,7 @@ export const SubmitOverview = ({
 }: {
   params: { id: string };
 }) => {
+  const t = useT();
   const {
     submit,
     steps,
@@ -71,7 +76,7 @@ export const SubmitOverview = ({
   const currentStep = steps?.find(
     (step) => String(step._id) === progress.currentStepId
   );
-  const facts = keyFacts(submit);
+  const facts = keyFacts(submit, t);
 
   if (isOn("customerView") && !isProgressLoading && submit) {
     if (isCustomer || isPreview) {
@@ -79,9 +84,9 @@ export const SubmitOverview = ({
         <SubmitPage submitId={id}>
           {isPreview && (
             <div className="mb-4 flex max-w-2xl flex-wrap items-center justify-between gap-2 text-sm text-gray-900">
-              So sieht es der Kunde.
+              {t("So sieht es der Kunde.")}
               <ActionButton onClick={() => setIsPreview(false)}>
-                Zurück zur Übersicht
+                {t("Zurück zur Übersicht")}
               </ActionButton>
             </div>
           )}
@@ -96,8 +101,6 @@ export const SubmitOverview = ({
       {isProgressLoading ? (
         <Skeleton />
       ) : submit ? (
-        // On a phone the cards of both columns are one list, in the order of
-        // what matters most.
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:items-start">
           <div className="contents lg:col-span-2 lg:flex lg:flex-col lg:gap-4">
             <NextStepCard
@@ -122,7 +125,7 @@ export const SubmitOverview = ({
             )}
             <AppointmentCard submitId={id} className="order-3" />
             <Card
-              title="Das Wichtigste aus der Anfrage"
+              title={t("Das Wichtigste aus der Anfrage")}
               icon={ClipboardList}
               className="order-4"
             >
@@ -131,7 +134,7 @@ export const SubmitOverview = ({
                 href={`/dashboard/submits/${id}/angaben`}
                 className={`mt-2 inline-flex min-h-[44px] items-center text-sm ${linkClasses}`}
               >
-                Alle Angaben ansehen
+                {t("Alle Angaben ansehen")}
               </Link>
             </Card>
           </div>
@@ -142,7 +145,7 @@ export const SubmitOverview = ({
                 className="order-last lg:order-first"
                 onClick={() => setIsPreview(true)}
               >
-                Ansicht des Kunden
+                {t("Ansicht des Kunden")}
               </ActionButton>
             )}
             <ContactCard
@@ -168,20 +171,20 @@ export const SubmitOverview = ({
             {isOn("allTasks") && canSearchUsers && !isElsewhere && (
               <ProjectTasksCard submitId={id} className="order-4" />
             )}
-            <Card title="Austausch" icon={FolderOpen} className="order-5">
+            <Card title={t("Austausch")} icon={FolderOpen} className="order-5">
               <ul className="-mx-2">
                 {[
                   {
                     href: "chats",
                     icon: MessageSquare,
-                    label: "Nachrichten",
-                    text: "Schreiben und nachlesen",
+                    label: t("Nachrichten"),
+                    text: t("Schreiben und nachlesen"),
                   },
                   {
                     href: "vaults",
                     icon: FileText,
-                    label: "Dokumente",
-                    text: "Pläne, Fotos und Unterlagen",
+                    label: t("Dokumente"),
+                    text: t("Pläne, Fotos und Unterlagen"),
                   },
                 ].map(({ href, icon: Icon, label, text }) => (
                   <li key={href}>
@@ -195,10 +198,10 @@ export const SubmitOverview = ({
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium text-gray-900">
-                          {label}
+                          {t(label)}
                         </span>
                         <span className="block text-sm text-gray-600">
-                          {text}
+                          {t(text)}
                         </span>
                       </span>
                       <ChevronRight

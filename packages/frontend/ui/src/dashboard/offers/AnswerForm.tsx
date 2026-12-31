@@ -9,6 +9,7 @@ import {
 import { useCompanyName } from "../companies/useCompanyName";
 import { ActionButton, CheckField, ProblemText, TextField } from "./fields";
 import { FIELDS_WRONG, Problem, problemOf } from "./problem";
+import { useT } from "../shared/language/useT";
 
 /**
  * Yes or no to an offer: from the customer, or from the office after a call.
@@ -34,6 +35,7 @@ export const AnswerForm = ({
   total: string;
   onClose: () => void;
 }) => {
+  const t = useT();
   const companyName = useCompanyName();
   const [name, setName] = useState(startName);
   const [reason, setReason] = useState("");
@@ -65,71 +67,77 @@ export const AnswerForm = ({
         className="rounded-lg bg-gray-50 p-3 text-sm text-gray-900 sm:p-4"
       >
         <p className="mb-3">
-          Ihre Freigabe ist gespeichert. In Ihrer Firma geben zwei Personen
-          gemeinsam frei: Angenommen ist das Angebot, sobald noch jemand
-          zustimmt.
+          {t(
+            "Ihre Freigabe ist gespeichert. In Ihrer Firma geben zwei Personen gemeinsam frei: Angenommen ist das Angebot, sobald noch jemand zustimmt."
+          )}
         </p>
-        <ActionButton onClick={onClose}>Schließen</ActionButton>
+        <ActionButton onClick={onClose}>{t("Schließen")}</ActionButton>
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-3 rounded-lg bg-gray-50 p-3 sm:p-4">
       <p className="font-semibold text-gray-900">
-        {online
-          ? accepted
-            ? `Angebot über ${total} annehmen`
-            : "Angebot ablehnen"
-          : accepted
-            ? "Zusage des Kunden eintragen"
-            : "Absage des Kunden eintragen"}
+        {t(
+          online
+            ? accepted
+              ? `Angebot über ${total} annehmen`
+              : "Angebot ablehnen"
+            : accepted
+              ? "Zusage des Kunden eintragen"
+              : "Absage des Kunden eintragen"
+        )}
       </p>
       <TextField
-        label={online ? "Ihr Name" : "Wer hat es gesagt?"}
+        label={t(online ? "Ihr Name" : "Wer hat es gesagt?")}
         value={name}
         maxLength={ANSWER_LIMITS.name}
-        error={errors.name}
+        error={t(errors.name)}
         onChange={setName}
       />
       {(!online || !accepted) && (
         <TextField
-          label={
+          label={t(
             online
               ? "Was passt nicht? (freiwillig)"
               : accepted
                 ? "Wie kam die Zusage? Zum Beispiel: Telefonat am Montag"
                 : "Grund (wenn bekannt)"
-          }
+          )}
           rows={3}
           value={reason}
           maxLength={ANSWER_LIMITS.reason}
-          error={errors.reason}
+          error={t(errors.reason)}
           onChange={setReason}
         />
       )}
       {online && accepted && (
         <CheckField
-          label={`Ich nehme das Angebot verbindlich an und beauftrage ${companyName} mit den angeführten Leistungen.`}
+          label={t(
+            `Ich nehme das Angebot verbindlich an und beauftrage ${companyName} mit den angeführten Leistungen.`
+          )}
           checked={binding}
-          error={errors.binding}
+          error={t(errors.binding)}
           onChange={setBinding}
         />
       )}
-      <ProblemText>{problem?.message}</ProblemText>
+      <ProblemText>{t(problem?.message)}</ProblemText>
       <div className="flex flex-col gap-2 sm:flex-row">
         <ActionButton
           variant={accepted ? "primary" : "danger"}
           isBusy={isLoading}
           onClick={submit}
         >
-          {online
-            ? accepted
-              ? "Verbindlich annehmen"
-              : "Ablehnen"
-            : "Eintragen"}
+          {t(
+            online
+              ? accepted
+                ? "Verbindlich annehmen"
+                : "Ablehnen"
+              : "Eintragen"
+          )}
         </ActionButton>
         <ActionButton disabled={isLoading} onClick={onClose}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </div>

@@ -29,6 +29,7 @@ import { Card } from "../../shared/page/Card";
 import { EmptyState } from "../../shared/page/EmptyState";
 import { getSubmitCreatedAt } from "../submitFilters";
 import { ANSWERS_NOT_SAVED, SaveBar } from "./SaveBar";
+import { useT } from "../../shared/language/useT";
 
 interface Props {
   submitId: string;
@@ -54,6 +55,7 @@ const Fields = ({
   onClose,
   onSaved,
 }: Props & { definition: QuestionnaireDefinition }) => {
+  const t = useT();
   const id = useFormId();
   // As it was when the form was opened: a reload in the background must not
   // reset what was typed.
@@ -115,7 +117,7 @@ const Fields = ({
         {sorted.shown.map(({ page, questions }, index) => (
           <Card
             key={page.key}
-            title={page.title.trim() || `Seite ${index + 1}`}
+            title={page.title.trim() || t(`Seite ${index + 1}`)}
           >
             <div className="space-y-6">
               {questions.map((question) => {
@@ -123,7 +125,7 @@ const Fields = ({
                 return elsewhere ? (
                   <div key={question.key}>
                     <p className="font-semibold">{question.title}</p>
-                    <p className="text-sm text-gray-600">{elsewhere}</p>
+                    <p className="text-sm text-gray-600">{t(elsewhere)}</p>
                   </div>
                 ) : (
                   <QuestionField
@@ -148,7 +150,7 @@ const Fields = ({
         ))}
       </div>
       <SaveBar
-        problem={problem}
+        problem={t(problem)}
         isSaving={isLoading}
         onClose={onClose}
         onSave={save}
@@ -162,6 +164,7 @@ const Fields = ({
  * customer had, even if the questionnaire asks something else by now.
  */
 export const OwnAnswersForm = (props: Props) => {
+  const t = useT();
   const query = useGetSubmitQuestionnaireQuery(props.submitId);
   const definition = query.data?.data;
   if (definition) return <Fields {...props} definition={definition} />;
@@ -170,14 +173,17 @@ export const OwnAnswersForm = (props: Props) => {
     <div>
       <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
         {isGone === 404 ? (
-          <EmptyState title="Diese Angaben lassen sich hier nicht bearbeiten">
-            Den Fragebogen dazu gibt es nicht mehr. Es ist nichts verloren
-            gegangen.
+          <EmptyState
+            title={t("Diese Angaben lassen sich hier nicht bearbeiten")}
+          >
+            {t(
+              "Den Fragebogen dazu gibt es nicht mehr. Es ist nichts verloren gegangen."
+            )}
           </EmptyState>
         ) : (
           <QueryState
             query={query}
-            failed="Die Fragen konnten nicht geladen werden."
+            failed={t("Die Fragen konnten nicht geladen werden.")}
           />
         )}
       </div>

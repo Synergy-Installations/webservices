@@ -12,6 +12,7 @@ import { UnreadBadge } from "../../messages/UnreadBadge";
 import { getSubmitFormInputValueByUid } from "../submitFilters";
 import { receivedLabel } from "../submitOverview";
 import { DeleteQuestion } from "./DeleteQuestion";
+import { useT } from "../../shared/language/useT";
 
 /**
  * One Anfrage on the overview: project title (else the customer's name),
@@ -40,6 +41,7 @@ export const SubmitCard = ({
   problem?: string | null;
   onDelete: () => void;
 }) => {
+  const t = useT();
   const [isAsking, setIsAsking] = useState(false);
   const bin = useRef<HTMLButtonElement>(null);
   const customerName = getSubmitFormInputValueByUid(submit, "submit-form-name");
@@ -48,7 +50,8 @@ export const SubmitCard = ({
     "submit-form-textarea-address"
   );
   const received = receivedLabel(submit);
-  const heading = submit?.title || customerName || `Projekt ${fallbackLabel}`;
+  const heading =
+    submit?.title || customerName || t(`Projekt ${fallbackLabel}`);
   const subtitle = submit?.title ? customerName : "";
 
   return (
@@ -71,8 +74,8 @@ export const SubmitCard = ({
             onClick={() => setIsAsking(true)}
             aria-expanded={isAsking}
             disabled={isDeleting}
-            title="Anfrage löschen"
-            aria-label={`Anfrage „${heading}“ löschen`}
+            title={t("Anfrage löschen")}
+            aria-label={t(`Anfrage „${heading}“ löschen`)}
             className="relative z-10 -mr-1 -mt-1 shrink-0 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-200 disabled:cursor-wait"
           >
             {isDeleting ? (
@@ -110,7 +113,7 @@ export const SubmitCard = ({
               className="mt-0.5 h-3.5 w-3.5 shrink-0"
               aria-hidden="true"
             />
-            <span className="sr-only">Firma: </span>
+            <span className="sr-only">{t("Firma:")} </span>
             <span className="line-clamp-2 min-w-0 break-words">
               {submit.company.name}
             </span>
@@ -130,7 +133,7 @@ export const SubmitCard = ({
             <p key={label} className="flex items-start gap-1.5">
               <Tag className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="line-clamp-2 min-w-0 break-words">
-                {label}: {text}
+                {t(label)}: {t(text)}
               </span>
             </p>
           )
@@ -138,7 +141,7 @@ export const SubmitCard = ({
         {received && (
           <p className="flex items-center gap-1.5">
             <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {received}
+            {t(received)}
           </p>
         )}
       </div>

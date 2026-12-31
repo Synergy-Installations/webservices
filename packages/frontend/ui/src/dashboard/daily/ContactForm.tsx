@@ -11,6 +11,7 @@ import { ActionButton, Choice, ProblemText, TextField } from "../offers/fields";
 import { type Problem, problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
 import { buttonClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /** Lists have an empty line to type in; it is left out when saving. */
 const withLine = <T,>(entries: readonly T[], empty: T): T[] =>
@@ -55,6 +56,7 @@ export const ContactForm = ({
   save: (contact: ContactData) => Promise<unknown>;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [typed, setTyped] = useState(() => ({
     ...contact,
     emails: withLine(contact.emails, ""),
@@ -100,39 +102,39 @@ export const ContactForm = ({
         else onClose();
       }}
     >
-      <Card title="Kontakt">
+      <Card title={t("Kontakt")}>
         <div className="space-y-4">
           <Choice
-            label="Person oder Firma"
-            options={CONTACT_KINDS}
+            label={t("Person oder Firma")}
+            options={t.all(CONTACT_KINDS)}
             value={typed.kind}
             onChange={(kind) => set({ kind })}
           />
           <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
             {(isCompany || typed.companyName || errors.companyName) && (
               <TextField
-                label="Firma"
+                label={t("Firma")}
                 className="sm:col-span-2"
                 value={typed.companyName}
                 maxLength={CONTACT_LIMITS.name}
-                error={errors.companyName}
+                error={t(errors.companyName)}
                 onChange={(companyName) => set({ companyName })}
               />
             )}
             {(!isCompany || typed.firstName || typed.lastName) && (
               <>
                 <TextField
-                  label="Vorname"
+                  label={t("Vorname")}
                   value={typed.firstName}
                   maxLength={CONTACT_LIMITS.name}
-                  error={errors.firstName}
+                  error={t(errors.firstName)}
                   onChange={(firstName) => set({ firstName })}
                 />
                 <TextField
-                  label="Nachname"
+                  label={t("Nachname")}
                   value={typed.lastName}
                   maxLength={CONTACT_LIMITS.name}
-                  error={errors.lastName}
+                  error={t(errors.lastName)}
                   onChange={(lastName) => set({ lastName })}
                 />
               </>
@@ -143,70 +145,70 @@ export const ContactForm = ({
               {typed.emails.map((email, index) => (
                 <div key={index} className="mb-2 flex items-end gap-1">
                   <TextField
-                    label={index ? "Weitere E-Mail-Adresse" : "E-Mail"}
+                    label={t(index ? "Weitere E-Mail-Adresse" : "E-Mail")}
                     type="email"
                     className="flex-1"
                     value={email}
-                    error={errors[`emails.${index}`]}
+                    error={t(errors[`emails.${index}`])}
                     onChange={(value) => change("emails", index, value)}
                   />
                   {index > 0 && (
                     <RemoveButton
-                      label="E-Mail-Adresse entfernen"
+                      label={t("E-Mail-Adresse entfernen")}
                       onClick={() => remove("emails", index)}
                     />
                   )}
                 </div>
               ))}
               <AddButton onClick={() => set({ emails: [...typed.emails, ""] })}>
-                Weitere E-Mail-Adresse
+                {t("Weitere E-Mail-Adresse")}
               </AddButton>
             </div>
             <div>
               {typed.phones.map((phone, index) => (
                 <div key={index} className="mb-2 flex items-end gap-1">
                   <TextField
-                    label={index ? "Weitere Telefonnummer" : "Telefon"}
+                    label={t(index ? "Weitere Telefonnummer" : "Telefon")}
                     type="tel"
                     className="flex-1"
                     value={phone}
-                    error={errors[`phones.${index}`]}
+                    error={t(errors[`phones.${index}`])}
                     onChange={(value) => change("phones", index, value)}
                   />
                   {index > 0 && (
                     <RemoveButton
-                      label="Telefonnummer entfernen"
+                      label={t("Telefonnummer entfernen")}
                       onClick={() => remove("phones", index)}
                     />
                   )}
                 </div>
               ))}
               <AddButton onClick={() => set({ phones: [...typed.phones, ""] })}>
-                Weitere Telefonnummer
+                {t("Weitere Telefonnummer")}
               </AddButton>
             </div>
           </div>
         </div>
       </Card>
 
-      <Card title="Adressen" className="mt-4">
+      <Card title={t("Adressen")} className="mt-4">
         {typed.addresses.map((address, index) => (
           <div
             key={index}
             className="mb-3 grid items-start gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]"
           >
             <TextField
-              label="Adresse"
+              label={t("Adresse")}
               rows={2}
               value={address.text}
-              error={errors[`addresses.${index}`]}
+              error={t(errors[`addresses.${index}`])}
               onChange={(text) =>
                 change("addresses", index, { ...address, text })
               }
             />
             <TextField
-              label="Wofür (wenn mehrere)"
-              placeholder="z. B. Baustelle"
+              label={t("Wofür (wenn mehrere)")}
+              placeholder={t("z. B. Baustelle")}
               value={address.label}
               maxLength={CONTACT_LIMITS.label}
               onChange={(label) =>
@@ -216,7 +218,7 @@ export const ContactForm = ({
             {index > 0 && (
               <div className="sm:mt-6">
                 <RemoveButton
-                  label="Adresse entfernen"
+                  label={t("Adresse entfernen")}
                   onClick={() => remove("addresses", index)}
                 />
               </div>
@@ -228,11 +230,11 @@ export const ContactForm = ({
             set({ addresses: [...typed.addresses, EMPTY_ADDRESS] })
           }
         >
-          Weitere Adresse
+          {t("Weitere Adresse")}
         </AddButton>
       </Card>
 
-      <Card title="Ansprechpersonen" className="mt-4">
+      <Card title={t("Ansprechpersonen")} className="mt-4">
         {typed.people.map((person, index) => (
           <div
             key={index}
@@ -240,19 +242,19 @@ export const ContactForm = ({
           >
             {(
               [
-                ["name", "Name", "text"],
-                ["role", "Aufgabe", "text"],
-                ["email", "E-Mail", "email"],
-                ["phone", "Telefon", "tel"],
+                ["name", t("Name"), "text"],
+                ["role", t("Aufgabe"), "text"],
+                ["email", t("E-Mail"), "email"],
+                ["phone", t("Telefon"), "tel"],
               ] as const
             ).map(([key, label, type]) => (
               <TextField
                 key={key}
-                label={label}
+                label={t(label)}
                 type={type}
-                placeholder={key === "role" ? "z. B. Bauleitung" : undefined}
+                placeholder={t(key === "role" ? "z. B. Bauleitung" : undefined)}
                 value={person[key]}
-                error={errors[`people.${index}.${key}`]}
+                error={t(errors[`people.${index}.${key}`])}
                 onChange={(value) =>
                   change("people", index, { ...person, [key]: value })
                 }
@@ -264,49 +266,49 @@ export const ContactForm = ({
               className="justify-self-start"
               onClick={() => remove("people", index)}
             >
-              Entfernen
+              {t("Entfernen")}
             </ActionButton>
           </div>
         ))}
         <AddButton
           onClick={() => set({ people: [...typed.people, EMPTY_PERSON] })}
         >
-          Ansprechperson hinzufügen
+          {t("Ansprechperson hinzufügen")}
         </AddButton>
       </Card>
 
-      <Card title="Für Sie" className="mt-4">
+      <Card title={t("Für Sie")} className="mt-4">
         <div className="space-y-3">
           <TextField
-            label="Markierungen, mit Beistrich getrennt"
-            placeholder="z. B. Stammkunde, Bauträger"
+            label={t("Markierungen, mit Beistrich getrennt")}
+            placeholder={t("z. B. Stammkunde, Bauträger")}
             value={tags}
-            error={errors.tags}
+            error={t(errors.tags)}
             onChange={setTags}
           />
           <TextField
-            label="Notiz"
+            label={t("Notiz")}
             rows={4}
             value={typed.note}
             maxLength={CONTACT_LIMITS.note}
-            error={errors.note}
-            help="Sieht nur das Büro."
+            error={t(errors.note)}
+            help={t("Sieht nur das Büro.")}
             onChange={(note) => set({ note })}
           />
         </div>
       </Card>
 
-      <ProblemText className="mt-4">{problem?.message}</ProblemText>
+      <ProblemText className="mt-4">{t(problem?.message)}</ProblemText>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <button
           type="submit"
           disabled={isBusy}
           className={buttonClasses("primary")}
         >
-          Speichern
+          {t("Speichern")}
         </button>
         <ActionButton disabled={isBusy} onClick={onClose}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </form>

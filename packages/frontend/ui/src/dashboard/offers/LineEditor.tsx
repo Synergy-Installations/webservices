@@ -37,6 +37,7 @@ import {
   SelectField,
   TextField,
 } from "./fields";
+import { useT } from "../shared/language/useT";
 
 const newId = () => Math.random().toString(36).slice(2, 12);
 
@@ -52,6 +53,7 @@ export const LineEditor = ({
   errors: Record<string, string | undefined>;
   onChange: (lines: LineDraft[]) => void;
 }) => {
+  const t = useT();
   const [open, setOpen] = useState<string | null>(null);
   const articles = useGetArticlesQuery().data?.data ?? [];
   const margins = useGetCalculationValuesQuery().data?.data.margins;
@@ -93,8 +95,9 @@ export const LineEditor = ({
       {unchecked > 1 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-cyan-50 p-3 text-sm text-cyan-950">
           <span>
-            {unchecked} Zeilen hat Claude vorgeschlagen. Bitte Menge und Artikel
-            prüfen.
+            {t(
+              `${unchecked} Zeilen hat Claude vorgeschlagen. Bitte Menge und Artikel prüfen.`
+            )}
           </span>
           <ActionButton
             icon={Check}
@@ -102,7 +105,7 @@ export const LineEditor = ({
               onChange(lines.map((line) => ({ ...line, fromClaude: false })))
             }
           >
-            Alle geprüft
+            {t("Alle geprüft")}
           </ActionButton>
         </div>
       )}
@@ -110,9 +113,9 @@ export const LineEditor = ({
         const own = lines.filter((line) => line.group === group);
         if (!own.length) return null;
         return (
-          <section key={group} aria-label={OFFER_GROUPS[group]}>
+          <section key={group} aria-label={t(OFFER_GROUPS[group])}>
             <h3 className="border-b border-gray-300 pb-1 text-sm font-semibold text-gray-900">
-              {OFFER_GROUPS[group]}
+              {t(OFFER_GROUPS[group])}
             </h3>
             <ul className="divide-y divide-gray-100">
               {own.map((line, position) => {
@@ -155,18 +158,18 @@ export const LineEditor = ({
         );
       })}
       {!lines.length && (
-        <p className="text-sm text-gray-600">Noch keine Zeilen.</p>
+        <p className="text-sm text-gray-600">{t("Noch keine Zeilen.")}</p>
       )}
-      <ProblemText>{errors.lines}</ProblemText>
+      <ProblemText>{t(errors.lines)}</ProblemText>
       <div className="flex flex-wrap items-end gap-3">
         <ActionButton icon={Plus} onClick={() => add(newHandLine(newId()))}>
-          Eigene Zeile
+          {t("Eigene Zeile")}
         </ActionButton>
         {usable.length > 0 && (
           <SelectField
-            label="Artikel dazu"
+            label={t("Artikel dazu")}
             hideLabel
-            empty="Artikel aus der Liste dazu …"
+            empty={t("Artikel aus der Liste dazu …")}
             className="w-full sm:w-80"
             options={Object.fromEntries(
               usable.map(({ _id, name }) => [_id, name])
@@ -193,30 +196,35 @@ const LineHead = ({
   onToggle: () => void;
   onCheck: () => void;
 }) => {
+  const t = useT();
   const read = readLine(line);
   const net = lineNet(read);
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 text-sm">
       <div className="min-w-0 flex-1 basis-52">
         <p className="break-words text-gray-900">
-          {line.description || "(ohne Bezeichnung)"}
+          {line.description || t("(ohne Bezeichnung)")}
         </p>
         {line.type && <p className="break-words text-gray-600">{line.type}</p>}
         <p className="text-gray-600">
-          {line.quantity || "?"} {UNITS[line.unit]}
+          {line.quantity || "?"} {t(UNITS[line.unit])}
           {read.unitCents !== null && ` × ${formatCents(read.unitCents)}`}
         </p>
         <p className="mt-1 flex flex-wrap gap-2 empty:hidden">
           {read.unitCents === null && (
-            <StatusBadge tone="warning">Preis fehlt</StatusBadge>
+            <StatusBadge tone="warning">{t("Preis fehlt")}</StatusBadge>
           )}
-          {isWrong && <StatusBadge tone="warning">Bitte prüfen</StatusBadge>}
-          {line.optional && <StatusBadge>Auf Wunsch</StatusBadge>}
+          {isWrong && (
+            <StatusBadge tone="warning">{t("Bitte prüfen")}</StatusBadge>
+          )}
+          {line.optional && <StatusBadge>{t("Auf Wunsch")}</StatusBadge>}
           {line.price?.assumed && (
-            <StatusBadge tone="warning">Annahme</StatusBadge>
+            <StatusBadge tone="warning">{t("Annahme")}</StatusBadge>
           )}
           {line.fromClaude && (
-            <StatusBadge tone="info">Von Claude vorgeschlagen</StatusBadge>
+            <StatusBadge tone="info">
+              {t("Von Claude vorgeschlagen")}
+            </StatusBadge>
           )}
         </p>
       </div>
@@ -228,11 +236,11 @@ const LineHead = ({
         )}
         {line.fromClaude && (
           <ActionButton variant="quiet" icon={Check} onClick={onCheck}>
-            Geprüft
+            {t("Geprüft")}
           </ActionButton>
         )}
         <ActionButton variant="quiet" onClick={onToggle}>
-          {isOpen ? "Zuklappen" : "Ändern"}
+          {t(isOpen ? "Zuklappen" : "Ändern")}
           <span className="sr-only">: {line.description}</span>
         </ActionButton>
       </div>
@@ -259,67 +267,68 @@ const LineFields = ({
   onMove: (step: -1 | 1) => void;
   onRemove: () => void;
 }) => {
+  const t = useT();
   const { unitCents } = readLine(line);
   const isCalculated =
     line.purchaseCents.trim() !== "" && line.markupPercent.trim() !== "";
   const error = (field: string) => errors[`${place}.${field}`];
   return (
     <div className="mt-3 rounded-lg bg-gray-50 p-3 sm:p-4">
-      <ProblemText className="mb-2">{errors[place]}</ProblemText>
+      <ProblemText className="mb-2">{t(errors[place])}</ProblemText>
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         <TextField
-          label="Bezeichnung"
+          label={t("Bezeichnung")}
           value={line.description}
           maxLength={OFFER_LIMITS.description}
-          error={error("description")}
+          error={t(error("description"))}
           onChange={(description) => onChange({ description })}
         />
         <TextField
-          label="Produkt oder Zusatz"
+          label={t("Produkt oder Zusatz")}
           value={line.type}
           maxLength={OFFER_LIMITS.type}
-          error={error("type")}
+          error={t(error("type"))}
           onChange={(type) => onChange({ type })}
         />
         <TextField
-          label="Menge"
+          label={t("Menge")}
           numeric
           value={line.quantity}
-          error={error("quantity")}
+          error={t(error("quantity"))}
           onChange={(quantity) => onChange({ quantity })}
         />
         <SelectField
-          label="Einheit"
-          options={UNITS}
+          label={t("Einheit")}
+          options={t.all(UNITS)}
           value={line.unit}
-          error={error("unit")}
+          error={t(error("unit"))}
           onChange={(unit) => onChange({ unit: unit as Unit })}
         />
         <TextField
-          label="Einkauf je Einheit"
-          help="Sieht der Kunde nicht."
+          label={t("Einkauf je Einheit")}
+          help={t("Sieht der Kunde nicht.")}
           numeric
           unit="€"
           value={line.purchaseCents}
-          error={error("purchaseCents")}
+          error={t(error("purchaseCents"))}
           onChange={(purchaseCents) => onChange({ purchaseCents })}
         />
         <TextField
-          label="Aufschlag"
-          help="Sieht der Kunde nicht."
+          label={t("Aufschlag")}
+          help={t("Sieht der Kunde nicht.")}
           numeric
           unit="%"
           value={line.markupPercent}
-          error={error("markupPercent")}
+          error={t(error("markupPercent"))}
           onChange={(markupPercent) => onChange({ markupPercent })}
         />
         <TextField
-          label="Preis je Einheit für den Kunden"
-          help={
+          label={t("Preis je Einheit für den Kunden")}
+          help={t(
             isCalculated
               ? "Gerechnet aus Einkauf und Aufschlag. Sie können ihn überschreiben."
               : undefined
-          }
+          )}
           numeric
           unit="€"
           value={
@@ -327,27 +336,27 @@ const LineFields = ({
               ? centsToInput(unitCents)
               : line.unitCents
           }
-          error={error("unitCents")}
+          error={t(error("unitCents"))}
           onChange={(text) => onChange({ unitCents: text })}
         />
         <SelectField
-          label="Teil des Angebots"
-          options={OFFER_GROUPS}
+          label={t("Teil des Angebots")}
+          options={t.all(OFFER_GROUPS)}
           value={line.group}
-          error={error("group")}
+          error={t(error("group"))}
           onChange={(group) => onChange({ group: group as OfferGroup })}
         />
         <TextField
-          label="Woher ist der Preis?"
-          help={
+          label={t("Woher ist der Preis?")}
+          help={t(
             line.price
               ? describeProvenance(line.price)
               : "Leer: „Von Hand eingetragen“."
-          }
+          )}
           className="sm:col-span-2"
           maxLength={200}
           value={line.price?.source ?? ""}
-          error={error("price")}
+          error={t(error("price"))}
           onChange={(source) =>
             onChange({
               price: source
@@ -362,8 +371,8 @@ const LineFields = ({
         />
       </div>
       <CheckField
-        label="Auf Wunsch"
-        help="Steht auf dem Angebot, zählt aber nicht zur Summe."
+        label={t("Auf Wunsch")}
+        help={t("Steht auf dem Angebot, zählt aber nicht zur Summe.")}
         checked={line.optional}
         onChange={(optional) => onChange({ optional })}
       />
@@ -373,17 +382,17 @@ const LineFields = ({
           disabled={isFirst}
           onClick={() => onMove(-1)}
         >
-          Hinauf
+          {t("Hinauf")}
         </ActionButton>
         <ActionButton
           icon={ArrowDown}
           disabled={isLast}
           onClick={() => onMove(1)}
         >
-          Hinunter
+          {t("Hinunter")}
         </ActionButton>
         <ActionButton variant="danger" icon={Trash2} onClick={onRemove}>
-          Zeile löschen
+          {t("Zeile löschen")}
         </ActionButton>
       </div>
     </div>

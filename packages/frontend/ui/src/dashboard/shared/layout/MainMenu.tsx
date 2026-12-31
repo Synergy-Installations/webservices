@@ -11,6 +11,7 @@ import { ChevronDown, FolderCog } from "lucide-react";
 import { useArrangement } from "../../builder/useArrangement";
 import { useViewer } from "../viewer";
 import { activeEntry, barMenu, dashboardMenu, MenuEntry } from "./menu";
+import { useT } from "../language/useT";
 
 function useMainMenu() {
   const { viewer } = useViewer();
@@ -29,13 +30,15 @@ function useMainMenu() {
 }
 
 /** New applications of Montageteams wait for an answer. */
-const Badge = ({ entry, count }: { entry: MenuEntry; count: number }) =>
-  entry.key === "teams" && count > 0 ? (
+const Badge = ({ entry, count }: { entry: MenuEntry; count: number }) => {
+  const t = useT();
+  return entry.key === "teams" && count > 0 ? (
     <span className="ms-2 rounded-full bg-red-500 px-1.5 text-xs text-white">
       {count}
-      <span className="sr-only"> offen</span>
+      <span className="sr-only"> {t("offen")}</span>
     </span>
   ) : null;
+};
 
 const barClasses = (isActive: boolean) =>
   `inline-flex w-full items-center whitespace-nowrap rounded-lg px-3 py-2 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 dark:hover:bg-gray-700 dark:hover:text-white ${
@@ -47,6 +50,7 @@ const barIconClasses = "me-2 h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400";
 
 /** The row at the top, on wide screens. */
 export const MenuBar = () => {
+  const t = useT();
   const { menu, active, pendingCount } = useMainMenu();
   const { bar, rest, restLabel } = barMenu(menu);
   const isRestActive = rest.some(({ key }) => key === active);
@@ -60,7 +64,7 @@ export const MenuBar = () => {
             className={barClasses(entry.key === active)}
           >
             <entry.icon className={barIconClasses} aria-hidden="true" />
-            {entry.label}
+            {t(entry.label)}
             <Badge entry={entry} count={pendingCount} />
           </Link>
         </li>
@@ -70,7 +74,7 @@ export const MenuBar = () => {
           <Menu>
             <MenuButton className={barClasses(isRestActive)}>
               <FolderCog className={barIconClasses} aria-hidden="true" />
-              {restLabel}
+              {t(restLabel)}
               {rest.map((entry) => (
                 <Badge key={entry.key} entry={entry} count={pendingCount} />
               ))}
@@ -105,27 +109,31 @@ const RestItem = ({
   entry: MenuEntry;
   isActive: boolean;
   children: React.ReactNode;
-}) => (
-  <MenuItem>
-    <Link
-      href={entry.href}
-      aria-current={isActive ? "page" : undefined}
-      className={`flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-sm data-[focus]:bg-gray-100 ${
-        isActive ? "font-semibold text-cyan-800" : "text-gray-800"
-      }`}
-    >
-      <entry.icon
-        className="h-4 w-4 shrink-0 text-gray-500"
-        aria-hidden="true"
-      />
-      {entry.label}
-      {children}
-    </Link>
-  </MenuItem>
-);
+}) => {
+  const t = useT();
+  return (
+    <MenuItem>
+      <Link
+        href={entry.href}
+        aria-current={isActive ? "page" : undefined}
+        className={`flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-sm data-[focus]:bg-gray-100 ${
+          isActive ? "font-semibold text-cyan-800" : "text-gray-800"
+        }`}
+      >
+        <entry.icon
+          className="h-4 w-4 shrink-0 text-gray-500"
+          aria-hidden="true"
+        />
+        {t(entry.label)}
+        {children}
+      </Link>
+    </MenuItem>
+  );
+};
 
 /** The same entries below each other, at the side on phones and tablets. */
 export const MenuList = ({ onSelect }: { onSelect: () => void }) => {
+  const t = useT();
   const { menu, active, pendingCount } = useMainMenu();
   const item = (entry: MenuEntry) => (
     <li key={entry.key}>
@@ -141,7 +149,7 @@ export const MenuList = ({ onSelect }: { onSelect: () => void }) => {
           className="h-5 w-5 shrink-0 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white"
           aria-hidden="true"
         />
-        <span className="ms-3 flex-1 whitespace-nowrap">{entry.label}</span>
+        <span className="ms-3 flex-1 whitespace-nowrap">{t(entry.label)}</span>
         <Badge entry={entry} count={pendingCount} />
       </Link>
     </li>
@@ -152,7 +160,7 @@ export const MenuList = ({ onSelect }: { onSelect: () => void }) => {
       {menu.office.length > 0 && (
         <>
           <h2 className="mt-4 border-t border-gray-200 px-2 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Verwaltung
+            {t("Verwaltung")}
           </h2>
           <ul className="space-y-1 font-medium">{menu.office.map(item)}</ul>
         </>

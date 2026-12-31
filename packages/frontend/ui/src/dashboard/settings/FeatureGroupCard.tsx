@@ -23,6 +23,7 @@ import {
   SettingsProblem,
   settingsProblem,
 } from "./settingsProblem";
+import { useT } from "../shared/language/useT";
 
 /** One group of functions with their switches; saved together. */
 export const FeatureGroupCard = ({
@@ -35,6 +36,7 @@ export const FeatureGroupCard = ({
   /** Shows just this one; the others stay as they are. */
   only?: FeatureKey;
 }) => {
+  const t = useT();
   const [save, { isLoading }] = useSaveFeatureSettingsMutation();
   const stored = draftOf(group, states);
   const [draft, setDraft] = useState<FeatureDraft>(stored);
@@ -65,7 +67,7 @@ export const FeatureGroupCard = ({
   };
 
   return (
-    <Card title={only ? "Fristen und Spesen" : group.name}>
+    <Card title={t(only ? "Fristen und Spesen" : group.name)}>
       <ul className="divide-y divide-gray-100">
         {(only ? [only] : group.features).map((key) => (
           <FeatureRow
@@ -94,7 +96,7 @@ export const FeatureGroupCard = ({
         isDirty={!sameDraft(draft, stored)}
         isSaving={isLoading}
         isSaved={isSaved}
-        problem={problem?.message ?? null}
+        problem={t(problem?.message ?? null)}
         onSave={submit}
         onDiscard={() => {
           setDraft(stored);

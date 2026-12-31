@@ -21,6 +21,7 @@ import { SignPanel } from "../documents/SignPanel";
 import { useSignsExtraServices } from "../documents/useSignsExtraServices";
 import { extraFacts } from "./ExtraServiceCard";
 import { PhotoStrip } from "./PhotoStrip";
+import { useT } from "../shared/language/useT";
 
 const SharedService = ({
   submitId,
@@ -29,6 +30,7 @@ const SharedService = ({
   submitId: string;
   row: ExtraServiceRow;
 }) => {
+  const t = useT();
   const [change, { isLoading, error }] = useChangeExtraServiceMutation();
   const [isAsking, setIsAsking] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
@@ -40,11 +42,11 @@ const SharedService = ({
         {row.what}
       </p>
       <p className="!mt-0 break-words text-sm text-gray-700">
-        {extraFacts(row)}
+        {extraFacts(row, t)}
       </p>
       {row.material && (
         <p className="!mt-0 whitespace-pre-line break-words text-sm text-gray-700">
-          Material: {row.material}
+          {t(`Material: ${row.material}`)}
         </p>
       )}
       <PhotoStrip
@@ -57,11 +59,15 @@ const SharedService = ({
       {row.confirmed ? (
         <p className="flex items-center gap-1.5 text-sm font-medium text-green-800">
           <Check className="h-4 w-4" aria-hidden="true" />
-          Bestätigt am {formatDay(todayInVienna(new Date(row.confirmed.at)))}
+          {t(
+            `Bestätigt am ${formatDay(todayInVienna(new Date(row.confirmed.at)))}`
+          )}
         </p>
       ) : row.isMine ? (
         <p className="text-sm text-gray-700">
-          Sie haben freigegeben. In Ihrer Firma muss noch jemand zustimmen.
+          {t(
+            "Sie haben freigegeben. In Ihrer Firma muss noch jemand zustimmen."
+          )}
         </p>
       ) : isAsking && signs ? (
         <div className="rounded-lg border border-gray-200 p-3 sm:p-4">
@@ -78,8 +84,10 @@ const SharedService = ({
         </div>
       ) : isAsking ? (
         <ConfirmRow
-          question="Sie bestätigen, dass diese Arbeit so gemacht wurde. Das lässt sich nicht mehr ändern."
-          yes="Ja, bestätigen"
+          question={t(
+            "Sie bestätigen, dass diese Arbeit so gemacht wurde. Das lässt sich nicht mehr ändern."
+          )}
+          yes={t("Ja, bestätigen")}
           isBusy={isLoading}
           onNo={() => setIsAsking(false)}
           onYes={async () => {
@@ -97,18 +105,19 @@ const SharedService = ({
           onClick={() => setIsAsking(true)}
           className={buttonClasses("secondary")}
         >
-          {signs ? "Ansehen und unterschreiben" : "Bestätigen"}
+          {t(signs ? "Ansehen und unterschreiben" : "Bestätigen")}
         </button>
       )}
       {problems.length > 0 && (
         <p role="status" className="text-sm text-gray-700">
-          Ihre Unterschrift ist gespeichert. Das PDF dazu schicken wir Ihnen
-          noch.
+          {t(
+            "Ihre Unterschrift ist gespeichert. Das PDF dazu schicken wir Ihnen noch."
+          )}
         </p>
       )}
       {error && (
         <p role="alert" className="text-sm text-red-700">
-          {answerText(error)}
+          {t(answerText(error))}
         </p>
       )}
     </li>
@@ -126,6 +135,7 @@ export const SharedExtraServices = ({
   submitId: string;
   className?: string;
 }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   const { data } = useGetWorkQuery(submitId, {
     skip: !isOn("extraServices"),
@@ -136,15 +146,16 @@ export const SharedExtraServices = ({
   const waiting = services.filter((row) => !row.confirmed).length;
   return (
     <Card
-      title="Zusätzliche Arbeiten"
+      title={t("Zusätzliche Arbeiten")}
       icon={HardHat}
       highlight={waiting > 0}
       className={className}
     >
       {waiting > 0 && (
         <p className="mb-3 text-sm text-gray-700">
-          Bitte sehen Sie sich das an und bestätigen Sie es. Stimmt etwas nicht,
-          schreiben Sie uns unter „Nachrichten“.
+          {t(
+            "Bitte sehen Sie sich das an und bestätigen Sie es. Stimmt etwas nicht, schreiben Sie uns unter „Nachrichten“."
+          )}
         </p>
       )}
       <ul className="divide-y divide-gray-100">

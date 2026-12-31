@@ -49,6 +49,7 @@ import { StatusBadge } from "../shared/page/StatusBadge";
 import { factsOf, inUrgentOrder } from "./operatorFacts";
 import { PaymentList } from "./PaymentList";
 import { dayText, stateName, stateTone } from "./texts";
+import { useT } from "../shared/language/useT";
 
 const WRONG_AMOUNT = "Bitte einen Betrag eintragen, z. B. 12,50.";
 const WRONG_NUMBER = "Bitte eine ganze Zahl eintragen.";
@@ -75,6 +76,7 @@ const Part = ({
 
 /** Paying by invoice, and more time before the company can only read. */
 const Agreement = ({ row }: { row: SubscriptionRow }) => {
+  const t = useT();
   const stored = {
     mayPayByInvoice: row.mayPayByInvoice,
     extraTimeUntil: row.extraTimeUntil
@@ -87,18 +89,20 @@ const Agreement = ({ row }: { row: SubscriptionRow }) => {
     draft.mayPayByInvoice !== stored.mayPayByInvoice ||
     draft.extraTimeUntil !== stored.extraTimeUntil;
   return (
-    <Part title="Ausgemacht">
+    <Part title={t("Ausgemacht")}>
       <CheckField
-        label="Darf auf Rechnung bezahlen"
-        help="Sie schreiben die Rechnung und tragen ein, wenn bezahlt ist."
+        label={t("Darf auf Rechnung bezahlen")}
+        help={t("Sie schreiben die Rechnung und tragen ein, wenn bezahlt ist.")}
         checked={draft.mayPayByInvoice}
         onChange={(mayPayByInvoice) => setDraft({ ...draft, mayPayByInvoice })}
       />
       <TextField
-        label="Mehr Zeit bis"
+        label={t("Mehr Zeit bis")}
         type="date"
         className="max-w-xs"
-        help="Bis zu diesem Tag kann die Firma alles nutzen, auch wenn etwas offen ist."
+        help={t(
+          "Bis zu diesem Tag kann die Firma alles nutzen, auch wenn etwas offen ist."
+        )}
         value={draft.extraTimeUntil}
         onChange={(extraTimeUntil) => setDraft({ ...draft, extraTimeUntil })}
       />
@@ -106,7 +110,7 @@ const Agreement = ({ row }: { row: SubscriptionRow }) => {
         isDirty={isDirty}
         isSaving={isLoading}
         isSaved={isSuccess}
-        problem={error ? problemOf(error).message : null}
+        problem={t(error ? problemOf(error).message : null)}
         onSave={() =>
           save({
             companyId: row.company.id,
@@ -136,6 +140,7 @@ const StartForm = ({
   details: SubscriptionDetails;
   onDone: () => void;
 }) => {
+  const t = useT();
   const plans = details.plans.filter(({ retired }) => !retired);
   const [start, { isLoading }] = useStartSubscriptionMutation();
   const [draft, setDraft] = useState(() => {
@@ -193,72 +198,74 @@ const StartForm = ({
 
   if (!plans.length) {
     return (
-      <p className="text-sm text-gray-600">Bitte zuerst ein Paket anlegen.</p>
+      <p className="text-sm text-gray-600">
+        {t("Bitte zuerst ein Paket anlegen.")}
+      </p>
     );
   }
   return (
     <div className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <SelectField
-          label="Paket"
+          label={t("Paket")}
           options={Object.fromEntries(plans.map(({ id, name }) => [id, name]))}
           value={draft.planId}
-          error={errors.planId}
+          error={t(errors.planId)}
           onChange={(planId) => choose(planId, draft.interval)}
         />
         <SelectField
-          label="Bezahlt wird"
-          options={{
+          label={t("Bezahlt wird")}
+          options={t.all({
             month: INTERVALS.month.name,
             year: INTERVALS.year.name,
-          }}
+          })}
           value={draft.interval}
           onChange={(interval) =>
             choose(draft.planId, interval as BillingInterval)
           }
         />
         <TextField
-          label={`Preis ${INTERVALS[draft.interval].per}`}
-          unit="Euro"
+          label={t(`Preis ${INTERVALS[draft.interval].per}`)}
+          unit={t("Euro")}
           numeric
-          help="Ohne Umsatzsteuer. Er kann vom Paket abweichen."
+          help={t("Ohne Umsatzsteuer. Er kann vom Paket abweichen.")}
           value={draft.base}
-          error={errors.baseCents}
+          error={t(errors.baseCents)}
           onChange={(base) => setDraft({ ...draft, base })}
         />
         <TextField
-          label="Weitere Personen"
+          label={t("Weitere Personen")}
           numeric
           value={draft.persons}
-          error={errors.persons}
+          error={t(errors.persons)}
           onChange={(value) => setDraft({ ...draft, persons: value })}
         />
         {!!persons && (
           <TextField
-            label={`Jede weitere Person ${INTERVALS[draft.interval].per}`}
-            unit="Euro"
+            label={t(`Jede weitere Person ${INTERVALS[draft.interval].per}`)}
+            unit={t("Euro")}
             numeric
             value={draft.person}
-            error={errors.personCents}
+            error={t(errors.personCents)}
             onChange={(person) => setDraft({ ...draft, person })}
           />
         )}
         <TextField
-          label="Kostenlos testen"
-          unit="Tage"
+          label={t("Kostenlos testen")}
+          unit={t("Tage")}
           numeric
           value={draft.trialDays}
-          error={errors.trialDays}
+          error={t(errors.trialDays)}
           onChange={(trialDays) => setDraft({ ...draft, trialDays })}
         />
       </div>
-      <ProblemText>{problem?.message}</ProblemText>
+      <ProblemText>{t(problem?.message)}</ProblemText>
       <div className="flex flex-col gap-2 sm:flex-row">
         <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-          Paket auf Rechnung starten
+          {t("Paket auf Rechnung starten")}
         </ActionButton>
         <ActionButton disabled={isLoading} onClick={onDone}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </div>
@@ -266,25 +273,26 @@ const StartForm = ({
 };
 
 const Running = ({ details }: { details: SubscriptionDetails }) => {
+  const t = useT();
   const { row } = details;
   const [isOpen, setIsOpen] = useState(false);
   const [end, { isLoading, error }] = useEndSubscriptionMutation();
   if (!isRunning(row.subscription.state)) {
     return isOpen ? (
-      <Part title="Paket starten">
+      <Part title={t("Paket starten")}>
         <StartForm details={details} onDone={() => setIsOpen(false)} />
       </Part>
     ) : (
       <div>
         <ActionButton onClick={() => setIsOpen(true)}>
-          Paket auf Rechnung starten
+          {t("Paket auf Rechnung starten")}
         </ActionButton>
       </div>
     );
   }
   return isOpen ? (
     <Question
-      confirm="Heute beenden"
+      confirm={t("Heute beenden")}
       variant="danger"
       isBusy={isLoading}
       onConfirm={async () => {
@@ -293,17 +301,17 @@ const Running = ({ details }: { details: SubscriptionDetails }) => {
       }}
       onCancel={() => setIsOpen(false)}
     >
-      „{row.subscription.planName}“ für {row.company.name} heute beenden? Die
-      Firma kann dann noch lesen und ihre Daten herunterladen. Geld wird nicht
-      von selbst zurückgezahlt.
+      {t(
+        `„${row.subscription.planName}“ für ${row.company.name} heute beenden? Die Firma kann dann noch lesen und ihre Daten herunterladen. Geld wird nicht von selbst zurückgezahlt.`
+      )}
       <ProblemText className="mt-2">
-        {error && problemOf(error).message}
+        {t(error && problemOf(error).message)}
       </ProblemText>
     </Question>
   ) : (
     <div>
       <ActionButton variant="flush" onClick={() => setIsOpen(true)}>
-        Paket heute beenden
+        {t("Paket heute beenden")}
       </ActionButton>
     </div>
   );
@@ -317,6 +325,7 @@ const PaymentEntry = ({
   companyId: string;
   payment: PaymentView;
 }) => {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState({
     number: payment.number,
@@ -345,8 +354,8 @@ const PaymentEntry = ({
         className="mt-2"
         onClick={() => setIsOpen(true)}
       >
-        {payment.state === "open" ? "Zahlung eintragen" : "Berichtigen"}
-        <span className="sr-only">: {payment.text}</span>
+        {t(payment.state === "open" ? "Zahlung eintragen" : "Berichtigen")}
+        <span className="sr-only">: {t(payment.text)}</span>
       </ActionButton>
     );
   }
@@ -354,45 +363,45 @@ const PaymentEntry = ({
     <div className="mt-2 rounded-lg bg-gray-50 p-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
-          label="Rechnungsnummer"
+          label={t("Rechnungsnummer")}
           maxLength={60}
           value={draft.number}
           error={problem?.fields.number}
           onChange={(number) => setDraft({ ...draft, number })}
         />
         <TextField
-          label="Bezahlt am"
+          label={t("Bezahlt am")}
           type="date"
           value={draft.paidOn}
           error={problem?.fields.paidOn}
           onChange={(paidOn) => setDraft({ ...draft, paidOn })}
         />
       </div>
-      <ProblemText className="mt-2">{problem?.message}</ProblemText>
+      <ProblemText className="mt-2">{t(problem?.message)}</ProblemText>
       <div className="mt-3 flex flex-wrap gap-2">
         <ActionButton
           variant="primary"
           isBusy={isLoading}
           onClick={() => save("paid")}
         >
-          Als bezahlt eintragen
+          {t("Als bezahlt eintragen")}
         </ActionButton>
         {payment.state === "open" ? (
           <>
             <ActionButton disabled={isLoading} onClick={() => save("open")}>
-              Nur Nummer speichern
+              {t("Nur Nummer speichern")}
             </ActionButton>
             <ActionButton
               variant="quiet"
               disabled={isLoading}
               onClick={() => save("void")}
             >
-              Stornieren
+              {t("Stornieren")}
             </ActionButton>
           </>
         ) : (
           <ActionButton disabled={isLoading} onClick={() => save("open")}>
-            Wieder offen
+            {t("Wieder offen")}
           </ActionButton>
         )}
         <ActionButton
@@ -400,7 +409,7 @@ const PaymentEntry = ({
           disabled={isLoading}
           onClick={() => setIsOpen(false)}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </div>
@@ -408,13 +417,14 @@ const PaymentEntry = ({
 };
 
 const Details = ({ companyId }: { companyId: string }) => {
+  const t = useT();
   const query = useGetCompanySubscriptionQuery(companyId);
   const details = query.data?.data;
   if (!details) {
     return (
       <QueryState
         query={query}
-        failed="Das Abo dieser Firma konnte nicht geladen werden."
+        failed={t("Das Abo dieser Firma konnte nicht geladen werden.")}
       />
     );
   }
@@ -427,62 +437,67 @@ const Details = ({ companyId }: { companyId: string }) => {
           ...(isRunning(subscription.state)
             ? [
                 {
-                  label: "Paket",
-                  value: `${subscription.planName}, ${priceText(subscription.netCents, subscription.interval)}${
-                    subscription.persons
-                      ? `, ${subscription.persons} weitere Personen`
-                      : ""
-                  }`,
+                  label: t("Paket"),
+                  value: [
+                    subscription.planName,
+                    t(priceText(subscription.netCents, subscription.interval)),
+                    subscription.persons > 0 &&
+                      t(`${subscription.persons} weitere Personen`),
+                  ]
+                    .filter(Boolean)
+                    .join(", "),
                 },
               ]
             : []),
           ...(isRunning(subscription.state) && subscription.discount
             ? [
                 {
-                  label: `Gutschein ${subscription.discount.code}`,
-                  value: subscription.discount.text,
+                  label: t(`Gutschein ${subscription.discount.code}`),
+                  value: t(subscription.discount.text),
                 },
               ]
             : []),
           ...(row.cancelReason
-            ? [{ label: "Grund der Kündigung", value: row.cancelReason }]
+            ? [{ label: t("Grund der Kündigung"), value: row.cancelReason }]
             : []),
           {
-            label: "Rechnung an",
+            label: t("Rechnung an"),
             value: data.street
               ? `${data.company}\n${data.street}\n${data.postalCode} ${data.city}, ${data.country}\n${data.email}`
-              : "Noch keine Daten eingetragen",
+              : t("Noch keine Daten eingetragen"),
           },
           ...(data.uid
             ? [
                 {
-                  label: "UID-Nummer",
+                  label: t("UID-Nummer"),
                   value: `${data.uid} (${
                     {
-                      none: "nicht geprüft",
-                      pending: "Prüfung läuft",
-                      valid: "gültig",
-                      invalid: "nicht gültig",
+                      none: t("nicht geprüft"),
+                      pending: t("Prüfung läuft"),
+                      valid: t("gültig"),
+                      invalid: t("nicht gültig"),
                     }[uidCheck.state]
-                  }${
+                  }${t(
                     uidCheck.checkedAt
                       ? `, geprüft am ${dayText(uidCheck.checkedAt)}`
                       : ""
-                  })`,
+                  )})`,
                 },
               ]
             : []),
           {
-            label: "Umsatzsteuer",
+            label: t("Umsatzsteuer"),
             value: tax.percent
               ? `${String(tax.percent).replace(".", ",")} %`
-              : tax.note,
+              : t(tax.note),
           },
           ...(terms
             ? [
                 {
-                  label: "Bedingungen",
-                  value: `${terms.version || "ohne Stand"}, angenommen am ${dayText(terms.at)}${terms.by ? ` von ${terms.by}` : ""}`,
+                  label: t("Bedingungen"),
+                  value: t(
+                    `${terms.version || t("ohne Stand")}, angenommen am ${dayText(terms.at)}${terms.by ? ` von ${terms.by}` : ""}`
+                  ),
                 },
               ]
             : []),
@@ -493,7 +508,7 @@ const Details = ({ companyId }: { companyId: string }) => {
         key={`${row.mayPayByInvoice}${row.extraTimeUntil}`}
         row={row}
       />
-      <Part title="Rechnungen">
+      <Part title={t("Rechnungen")}>
         {details.payments.length ? (
           <PaymentList
             payments={details.payments}
@@ -506,7 +521,7 @@ const Details = ({ companyId }: { companyId: string }) => {
             )}
           />
         ) : (
-          <p className="text-sm text-gray-600">Noch keine.</p>
+          <p className="text-sm text-gray-600">{t("Noch keine.")}</p>
         )}
       </Part>
     </div>
@@ -514,9 +529,10 @@ const Details = ({ companyId }: { companyId: string }) => {
 };
 
 const CompanyLine = ({ row }: { row: SubscriptionRow }) => {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const { company, subscription } = row;
-  const facts = factsOf(row);
+  const facts = factsOf(row, t);
   return (
     <li className="py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -525,14 +541,14 @@ const CompanyLine = ({ row }: { row: SubscriptionRow }) => {
             {company.name}
           </span>
           <StatusBadge tone={stateTone(subscription)}>
-            {stateName(subscription)}
+            {t(stateName(subscription))}
           </StatusBadge>
         </span>
         <ActionButton
           variant={isOpen ? "quiet" : "secondary"}
           onClick={() => setIsOpen(!isOpen)}
         >
-          {isOpen ? "Zuklappen" : "Öffnen"}
+          {t(isOpen ? "Zuklappen" : "Öffnen")}
           <span className="sr-only">: {company.name}</span>
         </ActionButton>
       </div>
@@ -554,15 +570,18 @@ export const OperatorCompanies = ({
 }: {
   rows: readonly SubscriptionRow[];
 }) => {
+  const t = useT();
   const open = rows.filter(({ subscription }) => subscription.openInvoice);
   return (
-    <Card title="Firmen">
+    <Card title={t("Firmen")}>
       {open.length > 0 && (
         <div className="mb-4">
           <Hint>
-            {open.length === 1
-              ? "Bei 1 Firma ist eine Zahlung offen."
-              : `Bei ${open.length} Firmen ist eine Zahlung offen.`}
+            {t(
+              open.length === 1
+                ? "Bei 1 Firma ist eine Zahlung offen."
+                : `Bei ${open.length} Firmen ist eine Zahlung offen.`
+            )}
           </Hint>
         </div>
       )}
@@ -573,8 +592,8 @@ export const OperatorCompanies = ({
           ))}
         </ul>
       ) : (
-        <EmptyState title="Noch keine Firmen">
-          Neue Firmen legen Sie unter „Firmen“ an.
+        <EmptyState title={t("Noch keine Firmen")}>
+          {t("Neue Firmen legen Sie unter „Firmen“ an.")}
         </EmptyState>
       )}
     </Card>

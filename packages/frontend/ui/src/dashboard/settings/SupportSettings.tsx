@@ -20,6 +20,8 @@ import { linkClasses } from "../shared/page/classes";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { SettingsLoading } from "./SettingsLoading";
 import { settingsProblem } from "./settingsProblem";
+import { inParts } from "../shared/language/inParts";
+import { useT } from "../shared/language/useT";
 
 const FAILED =
   "Das hat nicht geklappt. Bitte versuchen Sie es gleich noch einmal.";
@@ -28,6 +30,7 @@ const dayName = (days: SupportDays) => (days === 1 ? "1 Tag" : `${days} Tage`);
 
 /** „Zugang für Hilfe“: lets SYNERGIE in for a few days, and out again. */
 export const SupportSettings = () => {
+  const t = useT();
   const query = useGetSupportAccessQuery();
   const [grant, { isLoading: isGranting }] = useGrantSupportAccessMutation();
   const [end, { isLoading: isEnding }] = useEndSupportAccessMutation();
@@ -48,87 +51,96 @@ export const SupportSettings = () => {
   return (
     <div className="flex flex-col gap-4">
       {running ? (
-        <Card title="SYNERGIE hat gerade Zugang" highlight>
+        <Card title={t("SYNERGIE hat gerade Zugang")} highlight>
           <div className="flex flex-wrap items-center gap-2 text-sm text-gray-900">
             <StatusBadge tone={running.level === "write" ? "warning" : "info"}>
-              {SUPPORT_LEVELS[running.level].label}
+              {t(SUPPORT_LEVELS[running.level].label)}
             </StatusBadge>
-            <span>bis {formatUntil(running.until)}</span>
+            <span>{t(`bis ${formatUntil(running.until)}`)}</span>
           </div>
           <p className="mt-3 max-w-prose text-sm text-gray-600">
-            Danach endet der Zugang von selbst. Sie können ihn auch jetzt gleich
-            beenden.
+            {t(
+              "Danach endet der Zugang von selbst. Sie können ihn auch jetzt gleich beenden."
+            )}
           </p>
-          <ProblemText className="mt-3">{problem}</ProblemText>
+          <ProblemText className="mt-3">{t(problem)}</ProblemText>
           <div className="mt-4">
             <ActionButton
               variant="danger"
               isBusy={isEnding}
               onClick={() => doIt(end())}
             >
-              Zugang beenden
+              {t("Zugang beenden")}
             </ActionButton>
           </div>
         </Card>
       ) : (
-        <Card title="Zugang geben">
-          <p className="mb-2 text-sm font-medium text-gray-900">Wie lange?</p>
+        <Card title={t("Zugang geben")}>
+          <p className="mb-2 text-sm font-medium text-gray-900">
+            {t("Wie lange?")}
+          </p>
           <Choice
-            label="Wie lange?"
+            label={t("Wie lange?")}
             options={
               Object.fromEntries(
-                SUPPORT_DAYS.map((entry) => [entry, dayName(entry)])
+                SUPPORT_DAYS.map((entry) => [entry, t(dayName(entry))])
               ) as Record<`${SupportDays}`, string>
             }
             value={`${days}` as `${SupportDays}`}
             onChange={(value) => setDays(Number(value) as SupportDays)}
           />
           <p className="mb-2 mt-4 text-sm font-medium text-gray-900">
-            Was darf SYNERGIE?
+            {t("Was darf SYNERGIE?")}
           </p>
           <Choice
-            label="Was darf SYNERGIE?"
-            options={{
+            label={t("Was darf SYNERGIE?")}
+            options={t.all({
               read: SUPPORT_LEVELS.read.label,
               write: SUPPORT_LEVELS.write.label,
-            }}
+            })}
             value={level}
             onChange={setLevel}
           />
           <p className="mt-2 max-w-prose text-sm text-gray-600">
-            {SUPPORT_LEVELS[level].help}
+            {t(SUPPORT_LEVELS[level].help)}
           </p>
-          <ProblemText className="mt-3">{problem}</ProblemText>
+          <ProblemText className="mt-3">{t(problem)}</ProblemText>
           <div className="mt-4">
             <ActionButton
               variant="primary"
               isBusy={isGranting}
               onClick={() => doIt(grant({ days, level }))}
             >
-              Zugang für {dayName(days)} geben
+              {t(`Zugang für ${t(dayName(days))} geben`)}
             </ActionButton>
           </div>
         </Card>
       )}
       <p className="max-w-prose text-sm text-gray-600">
-        Ohne Ihren Zugang sieht SYNERGIE Ihre Projekte, Nachrichten, Kunden und
-        Preise nicht. Jeder Besuch steht im{" "}
-        <Link href="/dashboard/protokoll" className={linkClasses}>
-          Änderungsprotokoll
-        </Link>{" "}
-        Ihrer Firma.
+        {inParts(
+          t(
+            "Ohne Ihren Zugang sieht SYNERGIE Ihre Projekte, Nachrichten, Kunden und Preise nicht. Jeder Besuch steht im <1>Änderungsprotokoll</1> Ihrer Firma."
+          ),
+          (words) => (
+            <Link href="/dashboard/protokoll" className={linkClasses}>
+              {words}
+            </Link>
+          )
+        )}
       </p>
       {before.length > 0 && (
-        <Card title="Bisher">
+        <Card title={t("Bisher")}>
           <ul className="divide-y divide-gray-100 text-sm">
             {before.map((entry) => (
               <li key={entry.id} className="py-2 first:pt-0 last:pb-0">
                 <span className="text-gray-900">
-                  {formatUntil(entry.from)} bis {formatUntil(entry.until)}
+                  {t(
+                    `${formatUntil(entry.from)} bis ${formatUntil(entry.until)}`
+                  )}
                 </span>
                 <span className="block text-gray-600">
-                  {SUPPORT_LEVELS[entry.level].label}
-                  {entry.grantedBy && `, gegeben von ${entry.grantedBy}`}
+                  {t(SUPPORT_LEVELS[entry.level].label)}
+                  {entry.grantedBy && t(`, gegeben von ${entry.grantedBy}`)}
                 </span>
               </li>
             ))}

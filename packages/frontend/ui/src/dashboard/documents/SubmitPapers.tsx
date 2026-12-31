@@ -9,8 +9,10 @@ import { SubmitTabPage } from "../submits/tabs/SubmitTabPage";
 import { AcceptanceCard, CustomerSigned } from "./AcceptanceCard";
 import { CustomerHandover, HandoverCard } from "./HandoverCard";
 import { PapersCard } from "./PapersCard";
+import { useT } from "../shared/language/useT";
 
 const Papers = ({ submitId }: { submitId: string }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   const { role } = useSubmitPage(submitId);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -31,8 +33,8 @@ const Papers = ({ submitId }: { submitId: string }) => {
   }
   if (role === "crew" && !isOn("workDocuments") && !isOn("signatures")) {
     return (
-      <EmptyState icon={ClipboardList} title="Noch keine Unterlagen">
-        Unterlagen für die Baustelle sind gerade ausgeschaltet.
+      <EmptyState icon={ClipboardList} title={t("Noch keine Unterlagen")}>
+        {t("Unterlagen für die Baustelle sind gerade ausgeschaltet.")}
       </EmptyState>
     );
   }

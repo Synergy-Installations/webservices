@@ -403,13 +403,19 @@ const offerSum = (
     .map(offerItem),
 });
 
+const invoicesText = (number: number): string =>
+  number === 1 ? "1 Rechnung" : `${number} Rechnungen`;
+const paymentsText = (number: number): string =>
+  number === 1 ? "1 Zahlung" : `${number} Zahlungen`;
+
 /** One entry for each Anfrage, however many invoices or payments it has. */
 function moneySum(
   key: string,
   label: string,
   entries: readonly { submitId: string; cents: number; words: string }[],
   projects: ReadonlyMap<string, Pick<ProjectFacts, "submitId" | "title">>,
-  words: [one: string, many: string]
+  /** „3 Rechnungen“ */
+  counted: (number: number) => string
 ): Sum {
   const own = entries.filter(({ submitId }) => projects.has(submitId));
   const bySubmit = new Map<string, typeof own>();
@@ -423,7 +429,7 @@ function moneySum(
     key,
     label,
     cents: sumCents(own.map(({ cents }) => cents)),
-    detail: own.length === 1 ? `1 ${words[0]}` : `${own.length} ${words[1]}`,
+    detail: counted(own.length),
     items: Array.from(bySubmit, ([submitId, parts]) => {
       const cents = sumCents(parts.map((part) => part.cents));
       return item(
@@ -459,7 +465,7 @@ function revenue(
                 words: name,
               })),
             projects,
-            ["Rechnung", "Rechnungen"]
+            invoicesText
           ),
         ]
       : []),
@@ -476,7 +482,7 @@ function revenue(
                 words: formatDay(day),
               })),
             projects,
-            ["Zahlung", "Zahlungen"]
+            paymentsText
           ),
         ]
       : []),
@@ -538,7 +544,7 @@ function jobMoney(
       cents: cents(entry),
       words: words(entry),
     }));
-    const one = moneySum(key, label, all, jobs, ["Rechnung", "Rechnungen"]);
+    const one = moneySum(key, label, all, jobs, invoicesText);
     return {
       ...one,
       items: one.items.map((entry) => ({ ...entry, href: JOBS_PAGE })),

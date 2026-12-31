@@ -50,6 +50,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/membersApi";
 import { Question } from "../../offers/fields";
 import SubmitInvite from "./SubmitInvite";
+import { useT } from "../../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface SumbitMembersRightsProps {
@@ -114,6 +115,7 @@ const Person = ({
   /** „kann lesen und schreiben“ */
   mayDo: string;
 }): JSX.Element => {
+  const t = useT();
   const access = useAccess();
   const { data: members, isLoading: isMembersLoading } =
     useGetSubmitMembersQuery(submitId, { skip: !submitId });
@@ -140,8 +142,8 @@ const Person = ({
     .filter((part) => part && part.trim())
     .join(" ");
   const title = user
-    ? name || user.emailAddress || "Person ohne Namen"
-    : DELETED_ACCOUNT;
+    ? name || user.emailAddress || t("Person ohne Namen")
+    : t(DELETED_ACCOUNT);
   const initials =
     (name || title)
       .split(/\s+/)
@@ -151,11 +153,13 @@ const Person = ({
       .toUpperCase() || "?";
   const lastSentAt = member?.invitation?.lastSentAt;
   // Who the person is for this Anfrage, besides their rights.
-  const role = member?.isAssignedCompany
-    ? "Zuständige Firma"
-    : member?.isCustomer
-      ? "Kunde – hat die Anfrage gestellt"
-      : null;
+  const role = t(
+    member?.isAssignedCompany
+      ? "Zuständige Firma"
+      : member?.isCustomer
+        ? "Kunde – hat die Anfrage gestellt"
+        : null
+  );
 
   return (
     <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -184,13 +188,16 @@ const Person = ({
         <p className="text-sm text-gray-800">{mayDo}</p>
         {member && !member.hasAccount && (
           <p className="mt-0.5 text-sm text-amber-800">
-            {member.isCustomer && !lastSentAt
-              ? // Came in through the form, was never invited.
-                "Noch nicht angemeldet"
-              : "Eingeladen, noch nicht angemeldet"}
-            {lastSentAt
-              ? ` (E-Mail vom ${new Date(lastSentAt).toLocaleDateString("de-AT")})`
-              : ""}
+            {t(
+              member.isCustomer && !lastSentAt
+                ? "Noch nicht angemeldet"
+                : "Eingeladen, noch nicht angemeldet"
+            )}
+            {t(
+              lastSentAt
+                ? ` (E-Mail vom ${new Date(lastSentAt).toLocaleDateString("de-AT")})`
+                : ""
+            )}
           </p>
         )}
       </div>
@@ -199,6 +206,7 @@ const Person = ({
 };
 
 export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
+  const t = useT();
   const {
     params,
     params: { id: submitId, chatId, vaultId, stepId },
@@ -285,7 +293,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     setInvitationNotice(
       "error" in result
         ? { ok: false, text: invitationErrorMessage(result.error) }
-        : { ok: true, text: result.data?.data?.message ?? "Gesendet." }
+        : { ok: true, text: result.data?.data?.message ?? t("Gesendet.") }
     );
   };
 
@@ -296,7 +304,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     setInvitationNotice(
       "error" in result
         ? { ok: false, text: invitationErrorMessage(result.error) }
-        : { ok: true, text: result.data?.data?.message ?? "Entfernt." }
+        : { ok: true, text: result.data?.data?.message ?? t("Entfernt.") }
     );
   };
 
@@ -467,11 +475,17 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     const name = [user.firstName, user.lastName]
       .filter((part) => part && part.trim())
       .join(" ");
-    if (user._id === myId) return name ? `${name} (ich)` : "Ich selbst";
-    return name || user.emailAddress || "Unbekannter Name";
+    if (user._id === myId) return t(name ? `${name} (ich)` : "Ich selbst");
+    return name || user.emailAddress || t("Unbekannter Name");
   };
   const personNote = (user: SubmitMemberUser) =>
-    user.isCustomer ? "Kunde" : !user.hasAccount ? "noch nicht angemeldet" : "";
+    t(
+      user.isCustomer
+        ? "Kunde"
+        : !user.hasAccount
+          ? "noch nicht angemeldet"
+          : ""
+    );
 
   // Rights of a step, chat or vault are nested: "Bearbeiten" ticks
   // "Schreiben", "Dokumente" and "Lesen"; old "write" shows as "Schreiben"
@@ -520,8 +534,8 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
 
   const mayDo = (rights: string[] | undefined) =>
     kind
-      ? describeContentRights(contentCapabilities(rights ?? [], kind), kind)
-      : describeSubmitRights(rights);
+      ? describeContentRights(contentCapabilities(rights ?? [], kind), kind, t)
+      : describeSubmitRights(rights, t);
   const rightHints = kind ? CONTENT_RIGHT_HINTS : SUBMIT_RIGHT_HINTS;
   // A tick is what picking or removing an entry was in the old select.
   const toggleRight = (
@@ -578,13 +592,13 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
     return (
       <div className="rounded-lg bg-gray-50 p-3">
         <p className="mb-2 text-sm font-semibold text-gray-900">
-          Wen möchten Sie hinzufügen?
+          {t("Wen möchten Sie hinzufügen?")}
         </p>
         {kind ? (
           <>
             {pickablePeople.length === 0 ? (
               <p className="text-sm text-gray-600">
-                Alle Personen dieser Anfrage sind schon dabei.
+                {t("Alle Personen dieser Anfrage sind schon dabei.")}
               </p>
             ) : (
               <ul className="max-h-56 overflow-y-auto">
@@ -598,7 +612,9 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                       }
                     >
                       <span className="font-medium">{personName(user)}</span>
-                      <span className="text-gray-600">{personNote(user)}</span>
+                      <span className="text-gray-600">
+                        {t(personNote(user))}
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -609,14 +625,14 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                 href={`/dashboard/submits/${submitId}/members`}
                 className={linkClasses}
               >
-                Fehlt jemand? Zuerst bei „Personen“ einladen
+                {t("Fehlt jemand? Zuerst bei „Personen“ einladen")}
               </Link>
             </p>
           </>
         ) : access.canSearchUsers ? (
           <>
             <label className="relative block">
-              <span className="sr-only">Name suchen</span>
+              <span className="sr-only">{t("Name suchen")}</span>
               <Search
                 className="pointer-events-none absolute left-3 top-3 h-5 w-5 text-gray-500"
                 aria-hidden="true"
@@ -624,18 +640,18 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
               <input
                 type="text"
                 autoFocus
-                placeholder="Name eingeben…"
+                placeholder={t("Name eingeben…")}
                 className={`${inputClasses} !pl-10`}
                 onChange={(e) => debouncedSetSearchUsersInput(e.target.value)}
               />
             </label>
             {isSearchUsersFetching ? (
               <p role="status" className="mt-2 text-sm text-gray-600">
-                Wird gesucht…
+                {t("Wird gesucht…")}
               </p>
             ) : found?.length === 0 ? (
               <p className="mt-2 text-sm text-gray-600">
-                Niemand gefunden, oder die Person ist schon dabei.
+                {t("Niemand gefunden, oder die Person ist schon dabei.")}
               </p>
             ) : (
               <ul className="mt-2 max-h-56 overflow-y-auto">
@@ -654,7 +670,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                       <span className="font-medium">
                         {[user.firstName, user.lastName]
                           .filter(Boolean)
-                          .join(" ") || "Person ohne Namen"}
+                          .join(" ") || t("Person ohne Namen")}
                       </span>
                       <span className="text-gray-600 [overflow-wrap:anywhere]">
                         {user.emailAddress}
@@ -667,7 +683,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
           </>
         ) : (
           <p className="text-sm text-gray-600">
-            Personen suchen kann nur das Büro.
+            {t("Personen suchen kann nur das Büro.")}
           </p>
         )}
         <div className="mt-2 flex justify-end">
@@ -676,7 +692,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
             onClick={() => removeMember(member)}
             className={buttonClasses("quiet")}
           >
-            Doch nicht
+            {t("Doch nicht")}
           </button>
         </div>
       </div>
@@ -686,13 +702,13 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
   const visibilityChoices = [
     {
       value: "public",
-      label: "Alle bei dieser Anfrage",
-      hint: `Alle, die die Anfrage sehen dürfen, sehen auch ${partName}.`,
+      label: t("Alle bei dieser Anfrage"),
+      hint: t(`Alle, die die Anfrage sehen dürfen, sehen auch ${partName}.`),
     },
     {
       value: "private",
-      label: "Nur ausgewählte Personen",
-      hint: `Nur die Personen unten sehen ${partName}.`,
+      label: t("Nur ausgewählte Personen"),
+      hint: t(`Nur die Personen unten sehen ${partName}.`),
     },
   ];
 
@@ -703,7 +719,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
           role="alert"
           className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800"
         >
-          Die Änderung wurde nicht gespeichert. {saveError}
+          {t(`Die Änderung wurde nicht gespeichert. ${saveError}`)}
         </p>
       )}
       {kind !== null &&
@@ -712,7 +728,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
         ) : (
           <fieldset className="mb-6">
             <legend className="mb-2 text-base font-semibold text-gray-900">
-              Wer sieht das?
+              {t("Wer sieht das?")}
             </legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {visibilityChoices.map((choice) => (
@@ -740,10 +756,10 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                   />
                   <span>
                     <span className="block text-sm font-medium text-gray-900">
-                      {choice.label}
+                      {t(choice.label)}
                     </span>
                     <span className="block text-sm text-gray-600">
-                      {choice.hint}
+                      {t(choice.hint)}
                     </span>
                   </span>
                 </label>
@@ -753,21 +769,21 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
         ))}
       <section>
         <h3 className="text-base font-semibold text-gray-900">
-          {kind ? "Personen" : "Wer ist bei dieser Anfrage dabei?"}
+          {t(kind ? "Personen" : "Wer ist bei dieser Anfrage dabei?")}
         </h3>
         {kind === null && (
           <p className="mt-1 text-sm text-gray-600">
-            Nur diese Personen, der Kunde und das Büro sehen die Anfrage.
+            {t("Nur diese Personen, der Kunde und das Büro sehen die Anfrage.")}
           </p>
         )}
         {!access.isLoading && !isGetSubmitLoading && !mayManageMembers && (
           <p className="mt-1 text-sm text-gray-600">
-            Wer dabei ist, ändert der Admin der Anfrage.
+            {t("Wer dabei ist, ändert der Admin der Anfrage.")}
           </p>
         )}
         {isGetSubmitLoading ? (
           <div role="status" className="mt-3 animate-pulse space-y-2">
-            <span className="sr-only">Personen werden geladen…</span>
+            <span className="sr-only">{t("Personen werden geladen…")}</span>
             {Array.from({ length: 3 }).map((_, index) => (
               <div key={index} className="h-14 rounded-lg bg-gray-200" />
             ))}
@@ -775,7 +791,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
         ) : editSubmit?.members == undefined ||
           editSubmit.members?.length == 0 ? (
           <p className="mt-3 rounded-lg bg-gray-50 p-3 text-sm text-gray-600">
-            Noch ist niemand eingetragen.
+            {t("Noch ist niemand eingetragen.")}
           </p>
         ) : (
           <ul className="mt-1 divide-y divide-gray-100">
@@ -809,7 +825,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                           "!px-3 !font-medium !text-cyan-700"
                         )}
                       >
-                        Rechte im Detail
+                        {t("Rechte im Detail")}
                         <ChevronDown
                           className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
                           aria-hidden="true"
@@ -822,7 +838,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                       id={detailsId}
                       className="mt-2 rounded-lg bg-gray-50 px-3 py-1 sm:ml-[52px]"
                     >
-                      <legend className="sr-only">Rechte</legend>
+                      <legend className="sr-only">{t("Rechte")}</legend>
                       {rightsOptions.map((option) => (
                         <label
                           key={option.value}
@@ -842,11 +858,11 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                           />
                           <span className="text-sm">
                             <span className="font-medium text-gray-900">
-                              {option.label}
+                              {t(option.label)}
                             </span>
                             <span className="text-gray-600">
                               {rightHints[option.value]
-                                ? ` – ${rightHints[option.value]}`
+                                ? ` – ${t(rightHints[option.value])}`
                                 : ""}
                             </span>
                           </span>
@@ -858,14 +874,14 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                     <div className="mt-2 sm:ml-[52px]">
                       <Question
                         variant="danger"
-                        confirm="Ja, zurückziehen"
+                        confirm={t("Ja, zurückziehen")}
                         isBusy={isRemoving}
                         onConfirm={() => onRemoveInvitation(uid)}
                         onCancel={() => setAskedInvitation(null)}
                       >
-                        Einladung an{" "}
-                        {memberInfo(uid)?.emailAddress ?? "diese Person"}{" "}
-                        zurückziehen? Die Person ist dann nicht mehr dabei.
+                        {t(
+                          `Einladung an ${memberInfo(uid)?.emailAddress ?? "diese Person"} zurückziehen? Die Person ist dann nicht mehr dabei.`
+                        )}
                       </Question>
                     </div>
                   )}
@@ -880,7 +896,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                           onClick={() => onResendInvitation(uid)}
                           className={buttonClasses("secondary", "!px-3")}
                         >
-                          Einladung erneut senden
+                          {t("Einladung erneut senden")}
                         </button>
                         <button
                           type="button"
@@ -888,7 +904,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                           onClick={() => setAskedInvitation(uid)}
                           className={buttonClasses("danger", "!px-3")}
                         >
-                          Einladung zurückziehen
+                          {t("Einladung zurückziehen")}
                         </button>
                       </div>
                     )}
@@ -899,7 +915,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
                         onClick={() => removeMember(member)}
                         className={buttonClasses("danger", "!px-3")}
                       >
-                        Aus der Liste entfernen
+                        {t("Aus der Liste entfernen")}
                       </button>
                     </div>
                   )}
@@ -918,7 +934,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
               onClick={addDefaultMember}
             >
               <Plus className="h-5 w-5" aria-hidden="true" />
-              Person hinzufügen
+              {t("Person hinzufügen")}
             </button>
           )}
         {invitationNotice && (
@@ -928,7 +944,7 @@ export const SumbitMembersRights = (props: SumbitMembersRightsProps) => {
               invitationNotice.ok ? "text-green-800" : "text-red-700"
             }`}
           >
-            {invitationNotice.text}
+            {t(invitationNotice.text)}
           </p>
         )}
       </section>

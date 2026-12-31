@@ -41,7 +41,7 @@ export const isAdminOfOperator = (user: StoredUser): boolean =>
 export type HereMember = Omit<Membership, "companyId"> & { userId: string };
 
 /** The fields of a `User` document this needs. */
-interface StoredUser {
+export interface StoredUser {
   _id: unknown;
   accessRights?: unknown;
   montageTeamId?: unknown;

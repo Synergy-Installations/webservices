@@ -25,6 +25,13 @@ import {
   SettingsProblem,
   settingsProblem,
 } from "./settingsProblem";
+import {
+  isLanguage,
+  type Language,
+  LANGUAGES,
+} from "@com.synergy/frontend-backend-dashboard/portal/personal";
+import { Choice } from "../offers/fields";
+import { useT } from "../shared/language/useT";
 
 const GROUPS: { title: string; fields: CompanyField[] }[] = [
   {
@@ -68,6 +75,7 @@ const CompanyFields = ({
   /** The logos that are part of the website are those of SYNERGIE. */
   hasFixedLogos: boolean;
 }) => {
+  const t = useT();
   const [save, { isLoading }] = useSaveCompanySettingsMutation();
   const [draft, setDraft] = useState<Company>(() => shown(stored));
   const [isSaved, setIsSaved] = useState(false);
@@ -99,7 +107,7 @@ const CompanyFields = ({
   return (
     <>
       <p className="mb-4 max-w-prose text-sm text-gray-600">
-        Was leer ist, erscheint dort nicht.
+        {t("Was leer ist, erscheint dort nicht.")}
       </p>
       <div className="flex flex-col gap-4">
         {GROUPS.map(({ title, fields }) => (
@@ -108,7 +116,7 @@ const CompanyFields = ({
               {fields.map((field) => (
                 <label key={field} className="text-sm text-gray-900">
                   <span className="mb-1 block">
-                    {COMPANY_FIELDS[field].label}
+                    {t(COMPANY_FIELDS[field].label)}
                   </span>
                   <input
                     type={INPUT_TYPES[field] ?? "text"}
@@ -121,7 +129,7 @@ const CompanyFields = ({
                   />
                   {errors[field] && (
                     <span className="mt-1 block text-red-700">
-                      {errors[field]}
+                      {t(errors[field])}
                     </span>
                   )}
                 </label>
@@ -129,10 +137,23 @@ const CompanyFields = ({
             </div>
           </Card>
         ))}
+        <Card title={t("Sprache")}>
+          <Choice<Language>
+            label={t("Sprache des Dashboards für alle in der Firma")}
+            options={LANGUAGES}
+            value={isLanguage(draft.language) ? draft.language : "de"}
+            onChange={(language) => set("language", language)}
+          />
+          <p className="mt-3 max-w-prose text-sm text-gray-600">
+            {t(
+              "Wer für sich selbst eine Sprache gewählt hat, behält sie. PDFs bleiben auf Deutsch."
+            )}
+          </p>
+        </Card>
         {hasFixedLogos && (
-          <Card title="Logo auf PDFs">
+          <Card title={t("Logo auf PDFs")}>
             <fieldset>
-              <legend className="sr-only">Logo auf PDFs</legend>
+              <legend className="sr-only">{t("Logo auf PDFs")}</legend>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {COMPANY_LOGOS.map(({ path, label }) => (
                   <label
@@ -152,7 +173,6 @@ const CompanyFields = ({
                     />
                     <span className="flex h-12 items-center">
                       {path && (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={path}
                           alt=""
@@ -160,7 +180,7 @@ const CompanyFields = ({
                         />
                       )}
                     </span>
-                    {label}
+                    {t(label)}
                   </label>
                 ))}
               </div>
@@ -172,7 +192,7 @@ const CompanyFields = ({
         isDirty={JSON.stringify(draft) !== JSON.stringify(shown(stored))}
         isSaving={isLoading}
         isSaved={isSaved}
-        problem={problem?.message ?? null}
+        problem={t(problem?.message ?? null)}
         onSave={submit}
         onDiscard={() => {
           setDraft(shown(stored));

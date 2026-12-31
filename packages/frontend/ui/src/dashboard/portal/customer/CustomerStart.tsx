@@ -21,6 +21,7 @@ import { focusRing } from "../../shared/page/classes";
 import { StatusBadge } from "../../shared/page/StatusBadge";
 import { periodLabel } from "../../submits/answers/readAnswers";
 import { mailHref, telHref } from "../../submits/detail/contactLinks";
+import { useT } from "../../shared/language/useT";
 
 const rowClasses = `flex min-h-[48px] items-center gap-3 rounded-lg px-2 py-2 text-gray-900 hover:bg-gray-50 ${focusRing}`;
 
@@ -41,8 +42,9 @@ const Phases = ({
   phase,
   phases,
   isDone,
-}: Omit<NonNullable<CustomerView["state"]>, "title" | "text">) =>
-  phase === null ? null : (
+}: Omit<NonNullable<CustomerView["state"]>, "title" | "text">) => {
+  const t = useT();
+  return phase === null ? null : (
     <ol className="mt-4 flex gap-1.5 sm:gap-2">
       {phases.map((name, index) => {
         const isOver = isDone || index < phase;
@@ -71,22 +73,24 @@ const Phases = ({
               {isOver && (
                 <Check
                   className="h-3.5 w-3.5 shrink-0"
-                  aria-label="Erledigt:"
+                  aria-label={t("Erledigt:")}
                 />
               )}
-              <span className="truncate">{name}</span>
+              <span className="truncate">{t(name)}</span>
             </span>
           </li>
         );
       })}
     </ol>
   );
+};
 
 /**
  * The first page of a project for its customer, for the phone first. What
  * the company switched off does not arrive here.
  */
 export const CustomerStart = ({ submitId }: { submitId: string }) => {
+  const t = useT();
   const query = useGetCustomerViewQuery(submitId, {
     refetchOnMountOrArgChange: true,
   });
@@ -95,7 +99,7 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
     return (
       <QueryState
         query={query}
-        failed="Die Seite konnte nicht geladen werden."
+        failed={t("Die Seite konnte nicht geladen werden.")}
       />
     );
   }
@@ -109,16 +113,18 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
     <div className="flex max-w-2xl flex-col gap-4">
       {(state || next) && (
         <Card
-          title={state ? "Hier stehen wir" : "Als Nächstes"}
+          title={t(state ? "Hier stehen wir" : "Als Nächstes")}
           icon={Footprints}
           highlight
         >
           {state && (
             <>
               <p className="text-xl font-bold text-gray-900">
-                {state.title || "Wir sehen uns Ihre Anfrage an."}
+                {t(state.title || "Wir sehen uns Ihre Anfrage an.")}
               </p>
-              {state.text && <p className="mt-1 text-gray-700">{state.text}</p>}
+              {state.text && (
+                <p className="mt-1 text-gray-700">{t(state.text)}</p>
+              )}
               <Phases
                 phase={state.phase}
                 phases={state.phases}
@@ -128,31 +134,31 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
           )}
           {next && (
             <p className={`text-gray-700 ${state ? "mt-4" : ""}`}>
-              {state && "Danach kommt: "}
-              <span className="font-medium text-gray-900">{next}</span>
+              {state && t("Danach kommt: ")}
+              <span className="font-medium text-gray-900">{t(next)}</span>
             </p>
           )}
         </Card>
       )}
       {needs && (
-        <Card title="Das brauchen wir von Ihnen" icon={ListTodo}>
+        <Card title={t("Das brauchen wir von Ihnen")} icon={ListTodo}>
           {needs.length ? (
             <ul className="-mx-2">
               {needs.map((need, index) =>
                 need.path ? (
                   <Row key={index} href={`${base}/${need.path}`}>
-                    {need.text}
+                    {t(need.text)}
                   </Row>
                 ) : (
                   <li key={index} className="px-2 py-2 text-gray-900">
-                    {need.text}
+                    {t(need.text)}
                   </li>
                 )
               )}
             </ul>
           ) : (
             <p className="text-gray-700">
-              Im Moment nichts. Wir melden uns, wenn wir etwas brauchen.
+              {t("Im Moment nichts. Wir melden uns, wenn wir etwas brauchen.")}
             </p>
           )}
         </Card>
@@ -161,23 +167,23 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
         <SharedExtraServices submitId={submitId} />
       )}
       {appointment !== undefined && (
-        <Card title="Nächster Termin" icon={CalendarDays}>
+        <Card title={t("Nächster Termin")} icon={CalendarDays}>
           {appointment ? (
             <>
               <p className="text-lg font-semibold text-gray-900">
-                {periodLabel(appointment.from, appointment.to)}
+                {t(periodLabel(appointment.from, appointment.to))}
               </p>
               {appointment.isReserved && (
-                <StatusBadge tone="warning">Vorgemerkt</StatusBadge>
+                <StatusBadge tone="warning">{t("Vorgemerkt")}</StatusBadge>
               )}
             </>
           ) : (
-            <p className="text-gray-700">Noch kein Termin geplant.</p>
+            <p className="text-gray-700">{t("Noch kein Termin geplant.")}</p>
           )}
         </Card>
       )}
       {contact && (
-        <Card title="Ihre Ansprechperson" icon={Phone}>
+        <Card title={t("Ihre Ansprechperson")} icon={Phone}>
           <p className="font-semibold text-gray-900">
             {contact.person || contact.company}
           </p>
@@ -189,7 +195,7 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
               <a href={phone} className={rowClasses}>
                 <Phone
                   className="h-5 w-5 text-gray-500"
-                  aria-label="Anrufen:"
+                  aria-label={t("Anrufen:")}
                 />
                 {contact.phone}
               </a>
@@ -198,7 +204,7 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
               <a href={mail} className={rowClasses}>
                 <Mail
                   className="h-5 w-5 shrink-0 text-gray-500"
-                  aria-label="E-Mail schreiben:"
+                  aria-label={t("E-Mail schreiben:")}
                 />
                 <span className="min-w-0 break-words">{contact.email}</span>
               </a>
@@ -207,32 +213,32 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
         </Card>
       )}
       {messages && (
-        <Card title="Nachrichten" icon={MessageSquare}>
+        <Card title={t("Nachrichten")} icon={MessageSquare}>
           {messages.length ? (
             <ul className="-mx-2">
               {messages.map(({ id, title }) => (
                 <Row key={id} href={`${base}/chat/${id}`}>
-                  {title}
+                  {t(title)}
                 </Row>
               ))}
             </ul>
           ) : (
-            <p className="text-gray-700">Noch keine Nachrichten.</p>
+            <p className="text-gray-700">{t("Noch keine Nachrichten.")}</p>
           )}
         </Card>
       )}
       {documents && (
-        <Card title="Unterlagen" icon={FileText}>
+        <Card title={t("Unterlagen")} icon={FileText}>
           {documents.length ? (
             <ul className="-mx-2">
               {documents.map(({ id, title }) => (
                 <Row key={id} href={`${base}/vaults/${id}/assets`}>
-                  {title}
+                  {t(title)}
                 </Row>
               ))}
             </ul>
           ) : (
-            <p className="text-gray-700">Noch keine Unterlagen.</p>
+            <p className="text-gray-700">{t("Noch keine Unterlagen.")}</p>
           )}
         </Card>
       )}

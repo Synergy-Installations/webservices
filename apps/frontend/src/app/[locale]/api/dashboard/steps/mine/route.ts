@@ -31,6 +31,7 @@ import { requireFeature } from "../../_features";
 import { listFromOtherCompanies } from "../../_ownProjects";
 import { failed } from "../../_submitWrite";
 import { companyRoute } from "../../_company";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 
 type AssignedStep = OrderedStep & {
   title?: string;
@@ -135,7 +136,7 @@ async function stepsOf(
       _id: id,
       submitId: String(step.submitId),
       projectName: submitHeading(submit),
-      title: step.title?.trim() || "Schritt ohne Titel",
+      title: step.title?.trim() || say("Schritt ohne Titel"),
       dueDate: step.dueDate ?? null,
       tasks: { done: ticked, total },
     });

@@ -9,6 +9,10 @@ import {
   manualEntryOf,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import { templateStepsForNewSubmit } from "@com.synergy/frontend-backend-dashboard/templateMatching";
+import {
+  asWritten,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/language/translate";
 
 /** Below the services in the form: which steps the Anfrage will get. */
 export function newSubmitStepsHint(services: readonly string[]): string {
@@ -107,7 +111,8 @@ export function manualDetailRows(
  * that are known.
  */
 export function manualOriginText(
-  submit: { manual?: unknown; createdAt?: unknown } | null | undefined
+  submit: { manual?: unknown; createdAt?: unknown } | null | undefined,
+  t: Translate = asWritten
 ): string {
   const manual = manualEntryOf(submit);
   if (!manual) return "";
@@ -127,9 +132,9 @@ export function manualOriginText(
         })
       : "";
   return [
-    `Von Hand angelegt${source ? ` (${source})` : ""}`,
-    by && `von ${by}`,
-    day && `am ${day}`,
+    t(source ? `Von Hand angelegt (${t(source)})` : "Von Hand angelegt"),
+    by && t(`von ${by}`),
+    day && t(`am ${day}`),
   ]
     .filter(Boolean)
     .join(" ");

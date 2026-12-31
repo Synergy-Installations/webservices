@@ -23,6 +23,7 @@ import { type RuleChoices, useRuleNames } from "./rules/useRuleNames";
 import { ConditionsEditor, TriggerEditor } from "./rules/WhenEditor";
 import { useSetupDraft } from "./useSetupDraft";
 import { WithPreview } from "./WithPreview";
+import { useT } from "../shared/language/useT";
 
 const Part = ({
   title,
@@ -55,66 +56,72 @@ const RuleForm = ({
   isStored: boolean;
   onChange: (change: Partial<Rule>) => void;
   onRemove: () => void;
-}) => (
-  <WithPreview
-    previewTitle="Das macht die Regel"
-    preview={<RuleSide rule={rule} choices={choices} isStored={isStored} />}
-  >
-    <div className="space-y-5">
-      <TextField
-        label="Name"
-        value={rule.name}
-        maxLength={RULE_LIMITS.name}
-        hint={errors.name}
-        onChange={(name) => onChange({ name })}
-      />
-      <Part title="Wenn">
-        <TriggerEditor
-          trigger={rule.trigger}
-          onChange={(trigger) =>
-            onChange(
-              isForCompany(trigger) ? { trigger, conditions: [] } : { trigger }
-            )
-          }
+}) => {
+  const t = useT();
+  return (
+    <WithPreview
+      previewTitle={t("Das macht die Regel")}
+      preview={<RuleSide rule={rule} choices={choices} isStored={isStored} />}
+    >
+      <div className="space-y-5">
+        <TextField
+          label={t("Name")}
+          value={rule.name}
+          maxLength={RULE_LIMITS.name}
+          hint={t(errors.name)}
+          onChange={(name) => onChange({ name })}
         />
-        {errors.trigger && (
-          <p role="alert" className="mt-2 text-sm text-red-700">
-            {errors.trigger}
-          </p>
+        <Part title={t("Wenn")}>
+          <TriggerEditor
+            trigger={rule.trigger}
+            onChange={(trigger) =>
+              onChange(
+                isForCompany(trigger)
+                  ? { trigger, conditions: [] }
+                  : { trigger }
+              )
+            }
+          />
+          {errors.trigger && (
+            <p role="alert" className="mt-2 text-sm text-red-700">
+              {t(errors.trigger)}
+            </p>
+          )}
+        </Part>
+        {!isForCompany(rule.trigger) && (
+          <Part title={t("Nur wenn (freiwillig, alles muss stimmen)")}>
+            <ConditionsEditor
+              rule={rule}
+              choices={choices}
+              errors={errors}
+              onChange={(conditions) => onChange({ conditions })}
+            />
+          </Part>
         )}
-      </Part>
-      {!isForCompany(rule.trigger) && (
-        <Part title="Nur wenn (freiwillig, alles muss stimmen)">
-          <ConditionsEditor
+        <Part title={t("Dann")}>
+          <ActionsEditor
             rule={rule}
             choices={choices}
             errors={errors}
-            onChange={(conditions) => onChange({ conditions })}
+            onChange={(actions) => onChange({ actions })}
           />
         </Part>
-      )}
-      <Part title="Dann">
-        <ActionsEditor
-          rule={rule}
-          choices={choices}
-          errors={errors}
-          onChange={(actions) => onChange({ actions })}
-        />
-      </Part>
-      <AskFirst
-        className={buttonClasses("flush", "!text-red-700")}
-        question="Regel löschen?"
-        yes="Ja, löschen"
-        onYes={onRemove}
-      >
-        Regel löschen
-      </AskFirst>
-    </div>
-  </WithPreview>
-);
+        <AskFirst
+          className={buttonClasses("flush", "!text-red-700")}
+          question={t("Regel löschen?")}
+          yes={t("Ja, löschen")}
+          onYes={onRemove}
+        >
+          {t("Regel löschen")}
+        </AskFirst>
+      </div>
+    </WithPreview>
+  );
+};
 
 /** „Regeln“: when this happens, do that. */
 export const RulesEditor = () => {
+  const t = useT();
   const draft = useSetupDraft("automations");
   const choices = useRuleNames();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -138,13 +145,14 @@ export const RulesEditor = () => {
     <>
       {draft.errors.rules && (
         <p role="alert" className="mb-3 text-sm text-red-700">
-          {draft.errors.rules}
+          {t(draft.errors.rules)}
         </p>
       )}
       {rules.length === 0 && (
         <p className="mb-4 text-sm text-gray-700">
-          Noch keine Regeln. Fangen Sie mit einem Beispiel an. Eine Regel läuft
-          erst, wenn Sie sie einschalten und speichern.
+          {t(
+            "Noch keine Regeln. Fangen Sie mit einem Beispiel an. Eine Regel läuft erst, wenn Sie sie einschalten und speichern."
+          )}
         </p>
       )}
       <ul className="space-y-3">
@@ -168,11 +176,11 @@ export const RulesEditor = () => {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0 flex-1 basis-60">
                   <p id={nameId} className="font-medium text-gray-900">
-                    {rule.name || "Ohne Namen"}
+                    {rule.name || t("Ohne Namen")}
                   </p>
                   {!isOpen && (
                     <p className="text-sm text-gray-600">
-                      {ruleWords(rule, choices.names)}
+                      {ruleWords(rule, choices.names, t)}
                     </p>
                   )}
                 </div>
@@ -184,7 +192,7 @@ export const RulesEditor = () => {
                     className={buttonClasses("quiet")}
                   >
                     <Pencil className="h-4 w-4" aria-hidden />
-                    {isOpen ? "Zuklappen" : "Ändern"}
+                    {t(isOpen ? "Zuklappen" : "Ändern")}
                   </button>
                   <Switch
                     on={rule.isOn}
@@ -223,14 +231,14 @@ export const RulesEditor = () => {
       </ul>
       {rules.length < RULE_LIMITS.rules && (
         <Pick
-          label="Neue Regel"
+          label={t("Neue Regel")}
           className="mt-4"
           value={-2}
-          empty="Neue Regel …"
+          empty={t("Neue Regel …")}
           options={[
-            [-1, "Leer beginnen"],
+            [-1, t("Leer beginnen")],
             ...RULE_EXAMPLES.map(
-              ({ name }, index) => [index, `Beispiel: ${name}`] as const
+              ({ name }, index) => [index, t(`Beispiel: ${name}`)] as const
             ),
           ]}
           onChange={add}

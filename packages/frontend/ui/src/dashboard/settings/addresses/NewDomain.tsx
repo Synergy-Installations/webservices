@@ -10,6 +10,7 @@ import { ActionButton, ProblemText, TextField } from "../../offers/fields";
 import { Card } from "../../shared/page/Card";
 import { settingsProblem } from "../settingsProblem";
 import { PurposeFields } from "./PurposeFields";
+import { useT } from "../../shared/language/useT";
 
 /** Adds an own address; the entries for the provider come right after. */
 export const NewDomain = ({
@@ -19,6 +20,7 @@ export const NewDomain = ({
   mayHaveDashboard: boolean;
   onDone: () => void;
 }) => {
+  const t = useT();
   const [add, { isLoading }] = useAddCompanyDomainMutation();
   const [host, setHost] = useState("");
   const [purposes, setPurposes] = useState<Purposes>({
@@ -43,15 +45,17 @@ export const NewDomain = ({
   };
 
   return (
-    <Card title="Eigene Adresse hinzufügen" highlight>
+    <Card title={t("Eigene Adresse hinzufügen")} highlight>
       <TextField
-        label="Adresse"
+        label={t("Adresse")}
         autoFocus
         placeholder="portal.firma.at"
         className="max-w-md"
-        help="Nehmen Sie etwas vor Ihrer Hauptadresse, zum Beispiel portal. Ihre Website bleibt, wie sie ist."
+        help={t(
+          "Nehmen Sie etwas vor Ihrer Hauptadresse, zum Beispiel portal. Ihre Website bleibt, wie sie ist."
+        )}
         value={host}
-        error={error}
+        error={t(error)}
         disabled={isLoading}
         onChange={(value) => {
           setHost(value);
@@ -66,13 +70,13 @@ export const NewDomain = ({
           onChange={setPurposes}
         />
       </div>
-      <ProblemText className="mt-3">{problem}</ProblemText>
+      <ProblemText className="mt-3">{t(problem)}</ProblemText>
       <div className="mt-4 flex flex-wrap gap-2">
         <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-          Weiter zu den Einträgen
+          {t("Weiter zu den Einträgen")}
         </ActionButton>
         <ActionButton variant="quiet" disabled={isLoading} onClick={onDone}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </Card>

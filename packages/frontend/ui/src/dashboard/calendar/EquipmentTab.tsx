@@ -20,6 +20,7 @@ import {
 } from "../shared/page/classes";
 import { Switch } from "../shared/page/Switch";
 import { bookingProblem } from "./bookingTexts";
+import { useT } from "../shared/language/useT";
 
 const FAILED = "Nicht gespeichert. Bitte versuchen Sie es noch einmal.";
 const colorClasses =
@@ -27,33 +28,37 @@ const colorClasses =
 
 /** „Geräte“: Gerüst, Leiterlift, Kran, Anhänger. */
 export const EquipmentTab = () => {
+  const t = useT();
   const { data, isLoading, isError, refetch } = useGetEquipmentQuery();
   const equipment = data?.data ?? [];
   return (
-    <Card title="Geräte">
+    <Card title={t("Geräte")}>
       <p className="mb-3 max-w-prose text-sm text-gray-600">
-        Beim Planen auswählbar, jedes Gerät einmal am Tag. Haben Sie zwei
-        Gerüste, legen Sie „Gerüst 1“ und „Gerüst 2“ an.
+        {t(
+          "Beim Planen auswählbar, jedes Gerät einmal am Tag. Haben Sie zwei Gerüste, legen Sie „Gerüst 1“ und „Gerüst 2“ an."
+        )}
       </p>
       {isLoading ? (
         <p role="status" className="text-sm text-gray-600">
-          Geräte werden geladen…
+          {t("Geräte werden geladen…")}
         </p>
       ) : isError ? (
         <p role="alert" className="text-sm text-red-700">
-          Die Geräte konnten nicht geladen werden.{" "}
+          {t("Die Geräte konnten nicht geladen werden.")}{" "}
           <button
             type="button"
             onClick={() => refetch()}
             className={linkClasses}
           >
-            Noch einmal versuchen
+            {t("Noch einmal versuchen")}
           </button>
         </p>
       ) : (
         <>
           {equipment.length === 0 && (
-            <p className="text-sm text-gray-600">Noch keine Geräte angelegt.</p>
+            <p className="text-sm text-gray-600">
+              {t("Noch keine Geräte angelegt.")}
+            </p>
           )}
           <ul className="divide-y divide-gray-100">
             {equipment.map((entry) => (
@@ -71,6 +76,7 @@ export const EquipmentTab = () => {
 };
 
 const EquipmentRow = ({ entry }: { entry: EquipmentEntry }) => {
+  const t = useT();
   const [update, { isLoading }] = useUpdateEquipmentMutation();
   const [name, setName] = useState(entry.name);
   const [color, setColor] = useState(entry.color);
@@ -90,7 +96,7 @@ const EquipmentRow = ({ entry }: { entry: EquipmentEntry }) => {
         <input
           type="color"
           value={color}
-          aria-label={`Farbe von ${entry.name}`}
+          aria-label={t(`Farbe von ${entry.name}`)}
           onChange={(event) => setColor(event.target.value)}
           className={colorClasses}
         />
@@ -98,13 +104,13 @@ const EquipmentRow = ({ entry }: { entry: EquipmentEntry }) => {
           type="text"
           value={name}
           maxLength={MAX_EQUIPMENT_NAME}
-          aria-label={`Name von ${entry.name}`}
+          aria-label={t(`Name von ${entry.name}`)}
           onChange={(event) => setName(event.target.value)}
           className={`${inputClasses} !w-auto min-w-0 flex-1`}
         />
         <span className="flex items-center gap-2">
           <span id={switchId} className="text-sm text-gray-700">
-            Aktiv
+            {t("Aktiv")}
           </span>
           <Switch
             on={entry.active}
@@ -119,13 +125,13 @@ const EquipmentRow = ({ entry }: { entry: EquipmentEntry }) => {
             onClick={() => save({ name, color })}
             className={buttonClasses("secondary")}
           >
-            Speichern
+            {t("Speichern")}
           </button>
         )}
       </div>
       {problem && (
         <p role="alert" className="mt-1 text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
     </li>
@@ -133,6 +139,7 @@ const EquipmentRow = ({ entry }: { entry: EquipmentEntry }) => {
 };
 
 const NewEquipment = ({ names }: { names: string[] }) => {
+  const t = useT();
   const [add, { isLoading }] = useAddEquipmentMutation();
   const [name, setName] = useState("");
   const [color, setColor] = useState(EQUIPMENT_COLOR);
@@ -155,13 +162,13 @@ const NewEquipment = ({ names }: { names: string[] }) => {
         htmlFor={nameId}
         className="mb-1 block text-sm font-medium text-gray-900"
       >
-        Neues Gerät
+        {t("Neues Gerät")}
       </label>
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="color"
           value={color}
-          aria-label="Farbe des neuen Geräts"
+          aria-label={t("Farbe des neuen Geräts")}
           onChange={(event) => setColor(event.target.value)}
           className={colorClasses}
         />
@@ -186,12 +193,12 @@ const NewEquipment = ({ names }: { names: string[] }) => {
           disabled={isLoading || !name.trim()}
           className={buttonClasses("primary")}
         >
-          Hinzufügen
+          {t("Hinzufügen")}
         </button>
       </div>
       {problem && (
         <p role="alert" className="mt-1 text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
     </form>

@@ -15,6 +15,7 @@ import {
 } from "../builder/valueConditions";
 import { isObject } from "../platform/inputs";
 import { isKey } from "./keys";
+import { asWritten, type Translate } from "../language/translate";
 
 export interface AnswerTest extends ValueTest {
   /** The key of the question. */
@@ -101,22 +102,23 @@ export function conditionWords(
   names: {
     question: (key: string) => string;
     value: (key: string, value: PlainValue) => string;
-  }
+  },
+  t: Translate = asWritten
 ): string {
   if (!isGroup(condition)) {
     const { question, op, value } = condition;
     return [
       `„${names.question(question)}“`,
-      OP_WORDS[op],
+      t(OP_WORDS[op]),
       ...(asksNothing(op) ? [] : [names.value(question, value)]),
     ].join(" ");
   }
   const parts = condition.of.map((part) =>
     isGroup(part) && condition.of.length > 1
-      ? `(${conditionWords(part, names)})`
-      : conditionWords(part, names)
+      ? `(${conditionWords(part, names, t)})`
+      : conditionWords(part, names, t)
   );
-  return parts.join(condition.join === "any" ? " oder " : " und ");
+  return parts.join(` ${t(condition.join === "any" ? "oder" : "und")} `);
 }
 
 /** Without tests about these questions; null if nothing is left. */

@@ -17,6 +17,7 @@ import { ActionButton, ProblemText } from "../offers/fields";
 import { settingsProblem } from "../settings/settingsProblem";
 import { Card } from "../shared/page/Card";
 import { focusRing } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 const rowClasses = `flex min-h-[44px] items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-gray-50 ${focusRing}`;
 
@@ -25,6 +26,7 @@ const rowClasses = `flex min-h-[44px] items-center gap-3 rounded-lg px-2 py-1.5 
  * themselves off; the list goes away when all are done or on request.
  */
 export const StartTile = ({ className = "" }: { className?: string }) => {
+  const t = useT();
   const { data } = useGetStartQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
@@ -46,7 +48,7 @@ export const StartTile = ({ className = "" }: { className?: string }) => {
   };
   return (
     <Card
-      title="So geht’s los"
+      title={t("So geht’s los")}
       icon={Rocket}
       highlight
       className={className}
@@ -56,7 +58,7 @@ export const StartTile = ({ className = "" }: { className?: string }) => {
           isBusy={dismissing.isLoading}
           onClick={() => run(() => dismiss())}
         >
-          Ausblenden
+          {t("Ausblenden")}
         </ActionButton>
       }
     >
@@ -67,12 +69,12 @@ export const StartTile = ({ className = "" }: { className?: string }) => {
               {isDone ? (
                 <CheckCircle2
                   className="h-5 w-5 shrink-0 text-green-700"
-                  aria-label="Erledigt:"
+                  aria-label={t("Erledigt:")}
                 />
               ) : (
                 <Circle
                   className="h-5 w-5 shrink-0 text-gray-400"
-                  aria-label="Offen:"
+                  aria-label={t("Offen:")}
                 />
               )}
               <span
@@ -80,7 +82,7 @@ export const StartTile = ({ className = "" }: { className?: string }) => {
                   isDone ? "text-gray-600" : "font-medium text-gray-900"
                 }
               >
-                {name}
+                {t(name)}
               </span>
             </Link>
           </li>
@@ -92,11 +94,11 @@ export const StartTile = ({ className = "" }: { className?: string }) => {
             isBusy={making.isLoading}
             onClick={() => run(() => makeSample())}
           >
-            Beispielprojekt ansehen
+            {t("Beispielprojekt ansehen")}
           </ActionButton>
         </div>
       )}
-      <ProblemText className="mt-2">{problem}</ProblemText>
+      <ProblemText className="mt-2">{t(problem)}</ProblemText>
     </Card>
   );
 };

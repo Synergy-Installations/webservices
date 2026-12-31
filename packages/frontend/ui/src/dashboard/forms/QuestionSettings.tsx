@@ -28,6 +28,7 @@ import { PV_CONFIGURATORS_HREF } from "./addresses";
 import { ConditionEditor } from "./ConditionEditor";
 import { NumberField } from "./NumberField";
 import { OptionsEditor } from "./OptionsEditor";
+import { useT } from "../shared/language/useT";
 
 const CHOICE_KINDS: Record<string, string> = Object.fromEntries(
   (["choice", "multiple", "cards"] as const).map((kind) => [
@@ -52,6 +53,7 @@ const KindFields = ({
   change: (patch: Partial<FormQuestion>) => void;
   configurators: Record<string, string>;
 }) => {
+  const t = useT();
   switch (question.kind) {
     case "choice":
     case "multiple":
@@ -59,9 +61,9 @@ const KindFields = ({
       return (
         <>
           <SelectField
-            label="Darstellung"
+            label={t("Darstellung")}
             value={question.kind}
-            options={CHOICE_KINDS}
+            options={t.all(CHOICE_KINDS)}
             onChange={(kind) =>
               change({
                 kind: kind as QuestionKind,
@@ -72,7 +74,7 @@ const KindFields = ({
           />
           {question.kind === "cards" && (
             <CheckField
-              label="Mehrere Antworten möglich"
+              label={t("Mehrere Antworten möglich")}
               checked={question.several}
               onChange={(several) => change({ several })}
             />
@@ -87,19 +89,19 @@ const KindFields = ({
       return (
         <>
           <CheckField
-            label="Großes Feld für längere Texte"
+            label={t("Großes Feld für längere Texte")}
             checked={question.isLong}
             onChange={(isLong) => change({ isLong })}
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <TextField
-              label="Beispiel im leeren Feld"
+              label={t("Beispiel im leeren Feld")}
               value={question.placeholder}
               maxLength={FORM_LIMITS.title}
               onChange={(placeholder) => change({ placeholder })}
             />
             <NumberField
-              label="Höchstens so viele Zeichen"
+              label={t("Höchstens so viele Zeichen")}
               value={question.maxLength}
               onChange={(limit) => change({ maxLength: limit ?? 2000 })}
             />
@@ -111,31 +113,31 @@ const KindFields = ({
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <TextField
-              label="Einheit"
-              placeholder="z. B. kWp"
+              label={t("Einheit")}
+              placeholder={t("z. B. kWp")}
               value={question.unit}
               maxLength={20}
               onChange={(unit) => change({ unit })}
             />
             <NumberField
-              label="Mindestens"
+              label={t("Mindestens")}
               value={question.min}
               onChange={(min) => change({ min })}
             />
             <NumberField
-              label="Höchstens"
+              label={t("Höchstens")}
               value={question.max}
               onChange={(max) => change({ max })}
             />
             <NumberField
-              label="Schritt"
+              label={t("Schritt")}
               value={question.step}
               onChange={(step) => change({ step: step || 1 })}
             />
           </div>
           <CheckField
-            label="Mit Schieber"
-            help="Braucht „Mindestens“ und „Höchstens“."
+            label={t("Mit Schieber")}
+            help={t("Braucht „Mindestens“ und „Höchstens“.")}
             checked={question.hasSlider}
             onChange={(hasSlider) => change({ hasSlider })}
           />
@@ -144,7 +146,7 @@ const KindFields = ({
     case "date":
       return (
         <CheckField
-          label="Nur Tage ab heute"
+          label={t("Nur Tage ab heute")}
           checked={question.onlyFuture}
           onChange={(onlyFuture) => change({ onlyFuture })}
         />
@@ -152,13 +154,13 @@ const KindFields = ({
     case "contact":
       return (
         <SelectField
-          label="Telefonnummer"
-          help="Name und E-Mail werden immer verlangt."
+          label={t("Telefonnummer")}
+          help={t("Name und E-Mail werden immer verlangt.")}
           value={question.phone}
           options={{
-            optional: "fragen, freiwillig",
-            required: "fragen, Pflicht",
-            off: "nicht fragen",
+            optional: t("fragen, freiwillig"),
+            required: t("fragen, Pflicht"),
+            off: t("nicht fragen"),
           }}
           onChange={(phone) =>
             change({ phone: phone as FormQuestion["phone"] })
@@ -169,19 +171,19 @@ const KindFields = ({
       return (
         <div className="grid gap-3 sm:grid-cols-2">
           <SelectField
-            label="Was hochgeladen werden darf"
+            label={t("Was hochgeladen werden darf")}
             value={question.fileKinds}
             options={{
-              all: "Fotos und Dokumente",
-              photos: "Nur Fotos",
-              documents: "Nur Dokumente",
+              all: t("Fotos und Dokumente"),
+              photos: t("Nur Fotos"),
+              documents: t("Nur Dokumente"),
             }}
             onChange={(fileKinds) =>
               change({ fileKinds: fileKinds as FormQuestion["fileKinds"] })
             }
           />
           <NumberField
-            label={`Höchstens so viele Dateien (bis ${FORM_LIMITS.files})`}
+            label={t(`Höchstens so viele Dateien (bis ${FORM_LIMITS.files})`)}
             value={question.maxFiles}
             onChange={(maxFiles) => change({ maxFiles: maxFiles ?? 1 })}
           />
@@ -190,8 +192,10 @@ const KindFields = ({
     case "consent":
       return (
         <CheckField
-          label="Zustimmung zum Datenschutz"
-          help="Mit Link zu Ihrer Datenschutzseite. Eine davon muss es geben, als Pflicht."
+          label={t("Zustimmung zum Datenschutz")}
+          help={t(
+            "Mit Link zu Ihrer Datenschutzseite. Eine davon muss es geben, als Pflicht."
+          )}
           checked={question.isPrivacy}
           onChange={(isPrivacy) => change({ isPrivacy })}
         />
@@ -199,18 +203,21 @@ const KindFields = ({
     case "montage":
       return (
         <p className="text-sm text-gray-600">
-          Der Kunde sieht nur Tage, an denen ein Team frei ist. Ist keiner frei,
-          kommt die Anfrage ohne Termin.
+          {t(
+            "Der Kunde sieht nur Tage, an denen ein Team frei ist. Ist keiner frei, kommt die Anfrage ohne Termin."
+          )}
         </p>
       );
     case "pv":
       return (
         <div>
           <SelectField
-            label="Welcher Konfigurator"
-            help="Der Standard rechnet mit allgemeinen Werten. Eigene zeigen Ihre Module, Preise und Texte."
+            label={t("Welcher Konfigurator")}
+            help={t(
+              "Der Standard rechnet mit allgemeinen Werten. Eigene zeigen Ihre Module, Preise und Texte."
+            )}
             value={question.configurator}
-            empty="Standard"
+            empty={t("Standard")}
             options={configurators}
             onChange={(configurator) => change({ configurator })}
           />
@@ -218,7 +225,7 @@ const KindFields = ({
             href={PV_CONFIGURATORS_HREF}
             className={`${linkClasses} mt-1 inline-flex min-h-[44px] items-center text-sm`}
           >
-            Eigene PV-Konfiguratoren
+            {t("Eigene PV-Konfiguratoren")}
           </Link>
         </div>
       );
@@ -242,6 +249,7 @@ export const QuestionSettings = ({
   configurators: Record<string, string>;
   onChange: (definition: QuestionnaireDefinition) => void;
 }) => {
+  const t = useT();
   const { kind } = question;
   const change = (patch: Partial<FormQuestion>) =>
     onChange(changeQuestion(definition, question.key, patch));
@@ -254,14 +262,14 @@ export const QuestionSettings = ({
   return (
     <div className="flex flex-col gap-4 border-t border-gray-200 p-3 sm:p-4">
       <TextField
-        label={TITLE_LABELS[kind] ?? "Frage"}
+        label={t(TITLE_LABELS[kind] ?? "Frage")}
         value={question.title}
         maxLength={FORM_LIMITS.title}
         rows={kind === "consent" ? 3 : undefined}
         onChange={(title) => change({ title })}
       />
       <TextField
-        label={kind === "note" ? "Text" : "Hilfe darunter (freiwillig)"}
+        label={t(kind === "note" ? "Text" : "Hilfe darunter (freiwillig)")}
         value={question.help}
         maxLength={FORM_LIMITS.text}
         rows={kind === "note" ? 4 : 2}
@@ -269,8 +277,8 @@ export const QuestionSettings = ({
       />
       {kind !== "contact" && kind !== "note" && kind !== "montage" && (
         <CheckField
-          label="Pflicht"
-          help="Ohne Antwort geht es nicht weiter."
+          label={t("Pflicht")}
+          help={t("Ohne Antwort geht es nicht weiter.")}
           checked={question.required}
           onChange={(required) => change({ required })}
         />
@@ -288,40 +296,46 @@ export const QuestionSettings = ({
         <summary
           className={`flex min-h-[44px] cursor-pointer items-center rounded-lg px-3 text-sm font-medium text-gray-900 ${focusRing}`}
         >
-          Nur manchmal zeigen, Zuordnung, andere Seite
+          {t("Nur manchmal zeigen, Zuordnung, andere Seite")}
         </summary>
         <div className="flex flex-col gap-4 border-t border-gray-200 p-3">
           <div className="text-sm text-gray-900">
-            <p className="mb-1">Nur zeigen, wenn …</p>
+            <p className="mb-1">{t("Nur zeigen, wenn …")}</p>
             <ConditionEditor
               value={question.showIf}
               questions={questionsBefore(definition, {
                 page,
                 question: question.key,
               })}
-              add="Bedingung hinzufügen"
+              add={t("Bedingung hinzufügen")}
               onChange={(showIf) => change({ showIf })}
             />
           </div>
           {fields.length > 0 && (
             <SelectField
-              label="Diese Antwort ist …"
+              label={t("Diese Antwort ist …")}
               help={
                 field
                   ? [
-                      field.help,
-                      unit && `Fragen Sie in ${unit}.`,
+                      t(field.help),
+                      unit && t(`Fragen Sie in ${unit}.`),
                       hasOptions(kind) &&
-                        "Wählen Sie oben bei jeder Antwort, wofür sie steht.",
+                        t(
+                          "Wählen Sie oben bei jeder Antwort, wofür sie steht."
+                        ),
                     ]
                       .filter(Boolean)
                       .join(" ")
-                  : "Damit Kalender, Angebot und Vorlagen damit rechnen können."
+                  : t(
+                      "Damit Kalender, Angebot und Vorlagen damit rechnen können."
+                    )
               }
               value={question.coreField}
-              empty="nichts Besonderes"
-              options={Object.fromEntries(
-                fields.map((key) => [key, CORE_FIELDS[key].label])
+              empty={t("nichts Besonderes")}
+              options={t.all(
+                Object.fromEntries(
+                  fields.map((key) => [key, CORE_FIELDS[key].label])
+                )
               )}
               onChange={(key) =>
                 change({
@@ -339,12 +353,12 @@ export const QuestionSettings = ({
           )}
           {definition.pages.length > 1 && (
             <SelectField
-              label="Steht auf"
+              label={t("Steht auf")}
               value={page}
               options={Object.fromEntries(
                 definition.pages.map((entry, index) => [
                   entry.key,
-                  pageName(entry, index),
+                  t(pageName(entry, index)),
                 ])
               )}
               onChange={(target) =>

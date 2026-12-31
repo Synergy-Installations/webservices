@@ -70,6 +70,8 @@ import { routeName } from "@com.synergy/frontend-backend-dashboard/operations/na
 import { watched } from "@com.synergy/frontend-backend-dashboard/operations/watch";
 import { recordChanges } from "./_audit";
 import { getCurrentUser, json, loadDbUser } from "./_auth";
+import { languageOfPath } from "@com.synergy/frontend-backend-dashboard/language/languages";
+import { runInLanguage } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 
 /**
  * Which company a request is about. Every method of every route is exported
@@ -95,11 +97,12 @@ import { getCurrentUser, json, loadDbUser } from "./_auth";
  * this company. Nothing from outside (header, cookie, address, id) gives
  * access on its own.
  *
- * Three more things end here, so that no route can forget them:
+ * Four more things end here, so that no route can forget them:
  * - under the own domain of a company there is nothing but that company;
  * - an admin of the operator whom a company let in for help changes only
  *   what they may, and every visit goes into the protocol of the company;
- * - what fails or takes long is counted for „Betrieb“ (operations/).
+ * - what fails or takes long is counted for „Betrieb“ (operations/);
+ * - the language of the address counts for every answer (`json`).
  */
 
 type Handler = (...args: any[]) => Response | Promise<Response>;
@@ -114,6 +117,14 @@ interface RouteRules extends StateRules {
 }
 
 const requestOf = (args: unknown[]): NextRequest => args[0] as NextRequest;
+
+/** Whatever the route says, it says in the language of its address. */
+const inItsLanguage =
+  <H extends Handler>(route: Route<H>): Route<H> =>
+  (...args) =>
+    runInLanguage(languageOfPath(requestOf(args).nextUrl.pathname), () =>
+      route(...args)
+    );
 const paramsOf = (args: unknown[]): Params =>
   (args[1] as { params?: Params } | undefined)?.params ?? {};
 
@@ -296,7 +307,7 @@ export function projectRoute<H extends Handler>(
     id,
   }) => companyOfProject(id)
 ): Route<H> {
-  return async (...args) => {
+  return inItsLanguage<H>(async (...args) => {
     const params = paramsOf(args);
     const req = requestOf(args);
     const companyId = await findCompanyOf(params, req);
@@ -314,7 +325,7 @@ export function projectRoute<H extends Handler>(
       }
       return response;
     });
-  };
+  });
 }
 
 /** Asked in the company of the project; most projects are none. */
@@ -350,7 +361,7 @@ export function companyRoute<H extends Handler>(
   handler: H,
   rules: RouteRules = {}
 ): Route<H> {
-  return async (...args) => {
+  return inItsLanguage<H>(async (...args) => {
     const req = requestOf(args);
     const choice = await companyOfPerson(req);
     if ("refused" in choice) return refuse(choice.refused);
@@ -358,7 +369,7 @@ export function companyRoute<H extends Handler>(
     return runIn(choice.companyId, req, paramsOf(args), rules, () =>
       handler(...args)
     );
-  };
+  });
 }
 
 /**
@@ -469,7 +480,7 @@ export function publicRoute<H extends Handler>(
   handler: H,
   rules: StateRules = {}
 ): Route<H> {
-  return async (...args) => {
+  return inItsLanguage<H>(async (...args) => {
     const req = requestOf(args);
     const companyId = await companyOfHost(req.headers.get("host"));
     return runIn(
@@ -479,7 +490,7 @@ export function publicRoute<H extends Handler>(
       { ...rules, isPublic: true },
       () => handler(...args)
     );
-  };
+  });
 }
 
 /**
@@ -488,7 +499,7 @@ export function publicRoute<H extends Handler>(
  * address of a company only its own are there.
  */
 export function formRoute<H extends Handler>(handler: H): Route<H> {
-  return async (...args) => {
+  return inItsLanguage<H>(async (...args) => {
     const req = requestOf(args);
     const params = paramsOf(args);
     const companyId = await companyOfFormPath(
@@ -500,7 +511,7 @@ export function formRoute<H extends Handler>(handler: H): Route<H> {
           handler(...args)
         )
       : notFound();
-  };
+  });
 }
 
 /**
@@ -508,7 +519,7 @@ export function formRoute<H extends Handler>(handler: H): Route<H> {
  * the own domain of a company.
  */
 export function operatorRoute<H extends Handler>(handler: H): Route<H> {
-  return async (...args) => {
+  return inItsLanguage<H>(async (...args) => {
     const req = requestOf(args);
     if (await companyOfOwnDomain(req)) return notFound();
     const name = routeName(req.method, req.nextUrl.pathname, paramsOf(args));
@@ -521,5 +532,5 @@ export function operatorRoute<H extends Handler>(handler: H): Route<H> {
       return handler(...args);
     };
     return runAsCompany(OPERATOR_ID, () => watched(name, run));
-  };
+  });
 }

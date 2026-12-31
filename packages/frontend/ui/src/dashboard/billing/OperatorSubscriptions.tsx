@@ -26,6 +26,7 @@ import { OperatorCompanies } from "./OperatorCompanies";
 import { OperatorCoupons } from "./OperatorCoupons";
 import { OperatorPlans } from "./OperatorPlans";
 import { TestModeNotice } from "./TestModeNotice";
+import { useT } from "../shared/language/useT";
 
 const TABS = {
   companies: "Firmen",
@@ -65,19 +66,20 @@ const Connection = ({
   overview: SubscriptionsOverview;
   missing: readonly string[];
 }) => {
+  const t = useT();
   const [check, { data, error, isLoading, originalArgs }] =
     useCheckSubscriptionsMutation();
   const events = data?.data.events;
   const run = data?.data.run;
 
   return (
-    <Card title="Verbindung und Regeln">
+    <Card title={t("Verbindung und Regeln")}>
       {missing.length > 0 && (
         <div className="mb-4">
-          <Hint title="Noch zu tun">
+          <Hint title={t("Noch zu tun")}>
             <ul className="ml-5 list-disc">
               {missing.map((text) => (
-                <li key={text}>{text}</li>
+                <li key={text}>{t(text)}</li>
               ))}
             </ul>
           </Hint>
@@ -86,19 +88,19 @@ const Connection = ({
       <DetailList
         rows={[
           {
-            label: "Letzte Meldung von Stripe",
-            value: timeText(overview.lastEventAt),
+            label: t("Letzte Meldung von Stripe"),
+            value: t(timeText(overview.lastEventAt)),
           },
           {
-            label: "Letzter täglicher Lauf",
-            value: timeText(overview.lastRunAt),
+            label: t("Letzter täglicher Lauf"),
+            value: t(timeText(overview.lastRunAt)),
           },
         ]}
       />
       <p className="mt-3 text-sm text-gray-600">
-        Fristen, E-Mails, Umsatzsteuer und Bedingungen stehen unter{" "}
+        {t("Fristen, E-Mails, Umsatzsteuer und Bedingungen stehen unter")}{" "}
         <Link href={RULES_PAGE} className={linkClasses}>
-          Einstellungen → Funktionen → Abos
+          {t("Einstellungen → Funktionen → Abos")}
         </Link>
         .
       </p>
@@ -108,7 +110,7 @@ const Connection = ({
           disabled={isLoading}
           onClick={() => check({ what: "all" })}
         >
-          Jetzt alles abgleichen
+          {t("Jetzt alles abgleichen")}
         </ActionButton>
         {overview.mode && (
           <ActionButton
@@ -117,20 +119,22 @@ const Connection = ({
             disabled={isLoading}
             onClick={() => check({ what: "events" })}
           >
-            Meldungen der letzten 2 Tage holen
+            {t("Meldungen der letzten 2 Tage holen")}
           </ActionButton>
         )}
       </div>
       <p role="status" className="mt-2 text-sm text-gray-900 empty:hidden">
         {run &&
-          `Abgeglichen: ${run.settled}. Fehlgeschlagen: ${run.failed}.${
-            run.left ? ` Noch offen: ${run.left}, bitte noch einmal.` : ""
-          }`}
+          t(
+            `Abgeglichen: ${run.settled}. Fehlgeschlagen: ${run.failed}.${run.left ? ` Noch offen: ${run.left}, bitte noch einmal.` : ""}`
+          )}
         {events &&
-          `Neu verarbeitet: ${events.done}. Schon bekannt: ${events.known}. Ohne Bezug zu einer Firma: ${events.foreign}. Fehlgeschlagen: ${events.failed}.`}
+          t(
+            `Neu verarbeitet: ${events.done}. Schon bekannt: ${events.known}. Ohne Bezug zu einer Firma: ${events.foreign}. Fehlgeschlagen: ${events.failed}.`
+          )}
       </p>
       <ProblemText className="mt-2">
-        {error && problemOf(error).message}
+        {t(error && problemOf(error).message)}
       </ProblemText>
     </Card>
   );
@@ -138,6 +142,7 @@ const Connection = ({
 
 /** „Betreiber“ → „Abos“: plans, vouchers and the companies on them. */
 const OperatorSubscriptions = () => {
+  const t = useT();
   const query = useGetSubscriptionsQuery();
   const [tab, setTab] = useState<keyof typeof TABS>("companies");
   const overview = query.data?.data;
@@ -145,7 +150,7 @@ const OperatorSubscriptions = () => {
     return (
       <QueryState
         query={query}
-        failed="Die Abos konnten nicht geladen werden."
+        failed={t("Die Abos konnten nicht geladen werden.")}
       />
     );
   }
@@ -155,7 +160,12 @@ const OperatorSubscriptions = () => {
     <div className="flex flex-col gap-4">
       <TestModeNotice mode={overview.mode} />
       {missing.length > 0 && connection}
-      <Choice label="Ansicht" options={TABS} value={tab} onChange={setTab} />
+      <Choice
+        label={t("Ansicht")}
+        options={t.all(TABS)}
+        value={tab}
+        onChange={setTab}
+      />
       {tab === "companies" && <OperatorCompanies rows={overview.rows} />}
       {tab === "plans" && <OperatorPlans />}
       {tab === "coupons" && <OperatorCoupons />}

@@ -8,6 +8,7 @@ import { linkClasses } from "../../shared/page/classes";
 import { StatusBadge } from "../../shared/page/StatusBadge";
 import { reservedLabel } from "../../calendar/bookingTexts";
 import { periodLabel } from "../answers/readAnswers";
+import { useT } from "../../shared/language/useT";
 
 /** The Montagetermin, if there is one. */
 export const AppointmentCard = ({
@@ -17,12 +18,13 @@ export const AppointmentCard = ({
   submitId: string;
   className?: string;
 }) => {
+  const t = useT();
   const { data, isLoading, isError } = useGetSubmitBookingQuery(submitId);
   const booking = data?.data ?? null;
 
   return (
     <Card
-      title="Montagetermin"
+      title={t("Montagetermin")}
       icon={CalendarDays}
       className={className}
       action={
@@ -30,27 +32,29 @@ export const AppointmentCard = ({
           href={`/dashboard/submits/${submitId}/montagekalender`}
           className={`inline-flex min-h-[44px] items-center text-sm ${linkClasses}`}
         >
-          Zum Termin
+          {t("Zum Termin")}
         </Link>
       }
     >
       {isLoading ? (
-        <p className="text-sm text-gray-600">Termin wird geladen…</p>
+        <p className="text-sm text-gray-600">{t("Termin wird geladen…")}</p>
       ) : isError ? (
         <p className="text-sm text-gray-600">
-          Der Termin konnte nicht geladen werden.
+          {t("Der Termin konnte nicht geladen werden.")}
         </p>
       ) : booking ? (
         <>
           <p className="text-lg font-semibold text-gray-900">
-            {periodLabel(booking.startDate, booking.endDate)}
+            {t(periodLabel(booking.startDate, booking.endDate))}
           </p>
           {reservedLabel(booking) && (
-            <StatusBadge tone="warning">{reservedLabel(booking)}</StatusBadge>
+            <StatusBadge tone="warning">
+              {t(reservedLabel(booking))}
+            </StatusBadge>
           )}
         </>
       ) : (
-        <p className="text-gray-700">Noch kein Termin geplant.</p>
+        <p className="text-gray-700">{t("Noch kein Termin geplant.")}</p>
       )}
     </Card>
   );

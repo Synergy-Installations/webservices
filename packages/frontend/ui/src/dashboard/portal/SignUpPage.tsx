@@ -27,6 +27,7 @@ import { Card } from "../shared/page/Card";
 import { EmptyState } from "../shared/page/EmptyState";
 import { PageShell } from "../shared/page/PageShell";
 import { SignUpForm } from "./SignUpForm";
+import { useT } from "../shared/language/useT";
 
 const PAGE = "/dashboard/firma-anlegen";
 const at = (step: SignUpStep) => `${PAGE}?schritt=${step}`;
@@ -37,6 +38,7 @@ const at = (step: SignUpStep) => `${PAGE}?schritt=${step}`;
  * the way back and a new tab work, and „So geht’s los“ takes over later.
  */
 export const SignUpPage = () => {
+  const t = useT();
   const { me } = useAccess();
   const { isOn, isLoading } = useFeatures();
   const asked = useSearchParams()?.get("schritt");
@@ -49,17 +51,17 @@ export const SignUpPage = () => {
 
   if (!me || isLoading) {
     return (
-      <PageShell title="Eigene Firma anlegen">
+      <PageShell title={t("Eigene Firma anlegen")}>
         <p role="status" className="text-sm text-gray-600">
-          Wird geladen…
+          {t("Wird geladen…")}
         </p>
       </PageShell>
     );
   }
   if (!isOn("companySignUp")) {
     return (
-      <PageShell title="Eigene Firma anlegen">
-        <EmptyState title="Das geht hier im Moment nicht." />
+      <PageShell title={t("Eigene Firma anlegen")}>
+        <EmptyState title={t("Das geht hier im Moment nicht.")} />
       </PageShell>
     );
   }
@@ -68,12 +70,12 @@ export const SignUpPage = () => {
   const isFirst = step.key === "company" || !isInCompany;
   return (
     <PageShell
-      title={isFirst ? "Eigene Firma anlegen" : me.company.name}
-      intro={
+      title={isFirst ? t("Eigene Firma anlegen") : me.company.name}
+      intro={t(
         isFirst
           ? "Danach laden Sie Ihre Leute ein und legen eigene Projekte an. Projekte, an denen Sie schon mitarbeiten, bleiben, wie sie sind."
           : "Alles hier können Sie auch später machen."
-      }
+      )}
     >
       <Progress
         steps={steps}
@@ -82,10 +84,11 @@ export const SignUpPage = () => {
       {isFirst ? (
         <FirstStep />
       ) : me.awaitsRelease ? (
-        <Card title="Ihre Firma ist angelegt" highlight>
+        <Card title={t("Ihre Firma ist angelegt")} highlight>
           <p className="max-w-prose text-sm text-gray-900">
-            Wir schauen sie uns noch kurz an. Sie bekommen eine E-Mail, sobald
-            es weitergeht.
+            {t(
+              "Wir schauen sie uns noch kurz an. Sie bekommen eine E-Mail, sobald es weitergeht."
+            )}
           </p>
         </Card>
       ) : (
@@ -105,10 +108,11 @@ const Progress = ({
   steps: readonly { key: SignUpStep; name: string }[];
   current: SignUpStep;
 }) => {
+  const t = useT();
   const position = steps.findIndex(({ key }) => key === current);
   return (
     <ol
-      aria-label="Schritte"
+      aria-label={t("Schritte")}
       className="mb-4 flex flex-wrap gap-x-4 gap-y-2 text-sm"
     >
       {steps.map(({ key, name }, index) => (
@@ -127,12 +131,12 @@ const Progress = ({
             }`}
           >
             {index < position ? (
-              <Check className="h-4 w-4" aria-label="Erledigt" />
+              <Check className="h-4 w-4" aria-label={t("Erledigt")} />
             ) : (
               index + 1
             )}
           </span>
-          {name}
+          {t(name)}
         </li>
       ))}
     </ol>
@@ -140,17 +144,21 @@ const Progress = ({
 };
 
 const FirstStep = () => {
+  const t = useT();
   const query = useGetSignUpQuery();
   const answer = query.data?.data;
   if (!answer) {
     return (
-      <QueryState query={query} failed="Das konnte nicht geladen werden." />
+      <QueryState
+        query={query}
+        failed={t("Das konnte nicht geladen werden.")}
+      />
     );
   }
   if (answer.problem) {
     return (
-      <EmptyState title="Im Moment geht das nicht.">
-        {answer.problem}
+      <EmptyState title={t("Im Moment geht das nicht.")}>
+        {t(answer.problem)}
       </EmptyState>
     );
   }
@@ -175,6 +183,7 @@ const LaterStep = ({
   step: SignUpStep;
   next: SignUpStep | undefined;
 }) => {
+  const t = useT();
   const router = useRouter();
   const start = useGetStartQuery().data?.data;
   const [makeSample, { isLoading }] = useMakeSampleMutation();
@@ -198,7 +207,7 @@ const LaterStep = ({
       {step === "look" && <LookCard />}
       {step === "people" && <PeopleSettings />}
       {step === "plan" && <SubscriptionSection />}
-      <ProblemText>{problem}</ProblemText>
+      <ProblemText>{t(problem)}</ProblemText>
       <div className="flex flex-wrap gap-2">
         {next ? (
           <>
@@ -206,15 +215,15 @@ const LaterStep = ({
               variant="primary"
               onClick={() => router.push(at(next))}
             >
-              Weiter
+              {t("Weiter")}
             </ActionButton>
             <ActionButton variant="quiet" isBusy={isLoading} onClick={finish}>
-              Rest später machen
+              {t("Rest später machen")}
             </ActionButton>
           </>
         ) : (
           <ActionButton variant="primary" isBusy={isLoading} onClick={finish}>
-            Fertig
+            {t("Fertig")}
           </ActionButton>
         )}
       </div>

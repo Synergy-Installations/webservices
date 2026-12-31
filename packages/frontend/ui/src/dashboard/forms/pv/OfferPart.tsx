@@ -13,19 +13,22 @@ import { NumberField } from "../NumberField";
 import { IconButton } from "../OptionsEditor";
 import { newModule } from "./optionsDraft";
 import { changed, movedUp, type PartProps } from "./parts";
+import { useT } from "../../shared/language/useT";
 
 const Modules = ({ draft: { modules }, errors, onChange }: PartProps) => {
+  const t = useT();
   /** A new one is there to be typed into. */
   const [added, setAdded] = useState("");
   return (
-    <Card title="Module">
+    <Card title={t("Module")}>
       <p className="mb-3 text-sm text-gray-600">
-        Ihre Kunden wählen eines davon aus. Das erste ist schon ausgewählt. Ohne
-        Module tragen sie die Leistung selbst ein.
+        {t(
+          "Ihre Kunden wählen eines davon aus. Das erste ist schon ausgewählt. Ohne Module tragen sie die Leistung selbst ein."
+        )}
       </p>
       <ul className="flex flex-col gap-3">
         {modules.map((module, index) => {
-          const name = module.name.trim() || `Modul ${index + 1}`;
+          const name = module.name.trim() || t(`Modul ${index + 1}`);
           return (
             <li
               key={module.key}
@@ -33,12 +36,12 @@ const Modules = ({ draft: { modules }, errors, onChange }: PartProps) => {
             >
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_9rem]">
                 <TextField
-                  label="Name"
+                  label={t("Name")}
                   autoFocus={module.key === added}
-                  placeholder="z. B. Hersteller und Typ"
+                  placeholder={t("z. B. Hersteller und Typ")}
                   maxLength={PV_OPTION_LIMITS.name}
                   value={module.name}
-                  error={errors[`modules.${index}.name`]}
+                  error={t(errors[`modules.${index}.name`])}
                   onChange={(value) =>
                     onChange({
                       modules: changed(modules, module.key, { name: value }),
@@ -46,10 +49,10 @@ const Modules = ({ draft: { modules }, errors, onChange }: PartProps) => {
                   }
                 />
                 <NumberField
-                  label="Leistung"
-                  unit="Wp"
+                  label={t("Leistung")}
+                  unit={t("Wp")}
                   value={module.wp}
-                  error={errors[`modules.${index}.wp`]}
+                  error={t(errors[`modules.${index}.wp`])}
                   onChange={(wp) =>
                     onChange({ modules: changed(modules, module.key, { wp }) })
                   }
@@ -59,7 +62,7 @@ const Modules = ({ draft: { modules }, errors, onChange }: PartProps) => {
                 {index > 0 && (
                   <IconButton
                     icon={ArrowUp}
-                    label={`${name} nach oben`}
+                    label={t(`${name} nach oben`)}
                     onClick={() =>
                       onChange({ modules: movedUp(modules, index) })
                     }
@@ -67,7 +70,7 @@ const Modules = ({ draft: { modules }, errors, onChange }: PartProps) => {
                 )}
                 <IconButton
                   icon={Trash2}
-                  label={`${name} löschen`}
+                  label={t(`${name} löschen`)}
                   onClick={() =>
                     onChange({
                       modules: modules.filter(({ key }) => key !== module.key),
@@ -79,7 +82,7 @@ const Modules = ({ draft: { modules }, errors, onChange }: PartProps) => {
           );
         })}
       </ul>
-      <ProblemText className="mt-2">{errors.modules ?? null}</ProblemText>
+      <ProblemText className="mt-2">{t(errors.modules ?? null)}</ProblemText>
       {modules.length < PV_OPTION_LIMITS.modules && (
         <ActionButton
           className="mt-3"
@@ -90,7 +93,7 @@ const Modules = ({ draft: { modules }, errors, onChange }: PartProps) => {
             onChange({ modules: [...modules, next] });
           }}
         >
-          Modul hinzufügen
+          {t("Modul hinzufügen")}
         </ActionButton>
       )}
     </Card>
@@ -98,22 +101,24 @@ const Modules = ({ draft: { modules }, errors, onChange }: PartProps) => {
 };
 
 const Storage = ({ draft: { storage }, errors, onChange }: PartProps) => {
+  const t = useT();
   const { isOffered, sizes } = storage;
   const [isAdded, setIsAdded] = useState(false);
   const change = (next: (number | null)[]) =>
     onChange({ storage: { isOffered, sizes: next } });
   return (
-    <Card title="Speicher">
+    <Card title={t("Speicher")}>
       <CheckField
-        label="Wir bieten Speicher an"
+        label={t("Wir bieten Speicher an")}
         checked={isOffered}
         onChange={(isOn) => onChange({ storage: { sizes, isOffered: isOn } })}
       />
       {isOffered && (
         <>
           <p className="mb-3 text-sm text-gray-600">
-            Tragen Sie die Größen ein, die es bei Ihnen gibt. Ohne Größen stellt
-            der Kunde jede beliebige ein.
+            {t(
+              "Tragen Sie die Größen ein, die es bei Ihnen gibt. Ohne Größen stellt der Kunde jede beliebige ein."
+            )}
           </p>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {sizes.map((size, index) => (
@@ -121,7 +126,7 @@ const Storage = ({ draft: { storage }, errors, onChange }: PartProps) => {
               <li key={index} className="flex items-end gap-1">
                 <NumberField
                   className="min-w-0 grow"
-                  label={`Größe ${index + 1}`}
+                  label={t(`Größe ${index + 1}`)}
                   unit="kWh"
                   autoFocus={isAdded && index === sizes.length - 1}
                   value={size}
@@ -131,7 +136,7 @@ const Storage = ({ draft: { storage }, errors, onChange }: PartProps) => {
                 />
                 <IconButton
                   icon={Trash2}
-                  label={`Größe ${index + 1} löschen`}
+                  label={t(`Größe ${index + 1} löschen`)}
                   onClick={() => {
                     setIsAdded(false);
                     change(sizes.filter((_, i) => i !== index));
@@ -141,7 +146,7 @@ const Storage = ({ draft: { storage }, errors, onChange }: PartProps) => {
             ))}
           </ul>
           <ProblemText className="mt-2">
-            {errors["storage.sizes"] ?? null}
+            {t(errors["storage.sizes"] ?? null)}
           </ProblemText>
           {sizes.length < PV_OPTION_LIMITS.storageSizes && (
             <ActionButton
@@ -152,13 +157,13 @@ const Storage = ({ draft: { storage }, errors, onChange }: PartProps) => {
                 change([...sizes, null]);
               }}
             >
-              Größe hinzufügen
+              {t("Größe hinzufügen")}
             </ActionButton>
           )}
         </>
       )}
       {!isOffered && (
-        <Hint>Der Konfigurator rechnet dann immer ohne Speicher.</Hint>
+        <Hint>{t("Der Konfigurator rechnet dann immer ohne Speicher.")}</Hint>
       )}
     </Card>
   );

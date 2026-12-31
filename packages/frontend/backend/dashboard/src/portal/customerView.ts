@@ -57,9 +57,6 @@ export interface CustomerFacts {
 const isTask = (text: string): boolean =>
   !!text && !/^(nein\b|wir melden uns)/i.test(text.trim());
 
-const count = (many: number, one: string, more: string): string =>
-  many === 1 ? one : `${many} ${more}`;
-
 export function needsOf({
   step,
   isDone,
@@ -97,11 +94,10 @@ export function needsOf({
   if (open) {
     needs.push({
       kind: "extra",
-      text: count(
-        open,
-        "Eine zusätzliche Arbeit bestätigen",
-        "zusätzliche Arbeiten bestätigen"
-      ),
+      text:
+        open === 1
+          ? "Eine zusätzliche Arbeit bestätigen"
+          : `${open} zusätzliche Arbeiten bestätigen`,
       // The entries stand right below.
       path: null,
     });
@@ -109,11 +105,10 @@ export function needsOf({
   if (unread) {
     needs.push({
       kind: "messages",
-      text: count(
-        unread,
-        "Eine neue Nachricht lesen",
-        "neue Nachrichten lesen"
-      ),
+      text:
+        unread === 1
+          ? "Eine neue Nachricht lesen"
+          : `${unread} neue Nachrichten lesen`,
       path: "chats",
     });
   }

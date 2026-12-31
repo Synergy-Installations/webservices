@@ -4,6 +4,7 @@
  * the office fills it in on the settings page (companyStore.ts).
  */
 
+import { isLanguage } from "../portal/personal";
 import { isEmail, isObject, isWebAddress, readText } from "./inputs";
 
 export const COMPANY_FIELDS = {
@@ -21,6 +22,8 @@ export const COMPANY_FIELDS = {
   iban: { label: "IBAN", maxLength: 42 },
   bic: { label: "BIC", maxLength: 11 },
   logo: { label: "Logo", maxLength: 200 },
+  /** Of the dashboard and its mails, for whoever chose none. Empty: German. */
+  language: { label: "Sprache", maxLength: 2 },
 } as const;
 
 export type CompanyField = keyof typeof COMPANY_FIELDS;
@@ -74,6 +77,7 @@ export function readCompany(stored: unknown): Company {
     if (typeof value === "string") company[field] = value;
   }
   if (!isCompanyLogo(company.logo)) company.logo = "";
+  if (!isLanguage(company.language)) company.language = "";
   return company;
 }
 
@@ -113,6 +117,9 @@ export function parseCompany(
   }
   if (!isCompanyLogo(value.logo)) {
     errors.logo = "Bitte ein Logo aus der Liste wählen.";
+  }
+  if (value.language && !isLanguage(value.language)) {
+    errors.language = "Bitte eine Sprache aus der Liste wählen.";
   }
   return Object.keys(errors).length ? { errors } : { value };
 }

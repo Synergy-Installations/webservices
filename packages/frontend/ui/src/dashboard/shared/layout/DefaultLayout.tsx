@@ -41,6 +41,9 @@ import { PERSONAL_SECTIONS } from "../../personal/sections";
 import { visibleSections } from "../sections/section";
 import { useViewer } from "../viewer";
 import { NEW_SUBMIT_HREF } from "./menu";
+import { useOwnLanguage } from "../language/ownLanguage";
+import { LanguageSwitch } from "../language/LanguageSwitch";
+import { useT } from "../language/useT";
 
 const UserButton = dynamic(
   () => import("@clerk/nextjs").then((mod) => mod.UserButton),
@@ -58,6 +61,7 @@ export interface DefaultLayoutProps {
 }
 
 export const DefaultLayout = (props: DefaultLayoutProps) => {
+  const t = useT();
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [userNavOpen, setUserNavOpen] = useState<boolean>(false);
 
@@ -90,6 +94,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
   }, [personId]);
   const isHelping = !!here?.support;
   useCompanyLook(here?.look);
+  useOwnLanguage(here?.language);
 
   const mobileNavTrigger = useRef<HTMLButtonElement>(null);
   const mobileNav = useRef<HTMLDivElement>(null);
@@ -165,10 +170,10 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
           "fixed left-2 top-2 z-[60] -translate-y-16 focus:translate-y-0"
         )}
       >
-        Zum Inhalt
+        {t("Zum Inhalt")}
       </button>
       <nav
-        aria-label="Kopfzeile"
+        aria-label={t("Kopfzeile")}
         className="fixed top-0 z-50 w-full bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700"
       >
         <div className="px-3 lg:px-5 lg:pl-3">
@@ -182,7 +187,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                 aria-expanded={mobileNavOpen}
                 onClick={() => setMobileNavOpen(!mobileNavOpen)}
               >
-                <span className="sr-only">Menü</span>
+                <span className="sr-only">{t("Menü")}</span>
                 <svg
                   aria-hidden="true"
                   className="pointer-events-none fill-current"
@@ -239,10 +244,12 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                     aria-controls="dropdown-user"
                     onClick={() => setUserNavOpen(!userNavOpen)}
                   >
-                    <span className="sr-only">Mein Menü</span>
+                    <span className="sr-only">{t("Mein Menü")}</span>
                     {hasUnseenNews && (
                       <span className="absolute end-1 top-2 h-2 w-2 rounded-full bg-cyan-700">
-                        <span className="sr-only">Es gibt Neuigkeiten</span>
+                        <span className="sr-only">
+                          {t("Es gibt Neuigkeiten")}
+                        </span>
                       </span>
                     )}
                     <svg
@@ -274,7 +281,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                   id="dropdown-user"
                 >
                   <p className="px-4 py-3 text-sm text-gray-900">
-                    Willkommen zurück!
+                    {t("Willkommen zurück!")}
                   </p>
                   <ul className="py-1">
                     <li>
@@ -283,7 +290,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                         onClick={closeUserNav}
                         className={itemClasses}
                       >
-                        Alle Anfragen
+                        {t("Alle Anfragen")}
                       </Link>
                     </li>
                     {newSubmitHref && (
@@ -293,7 +300,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                           onClick={closeUserNav}
                           className={itemClasses}
                         >
-                          Neue Anfrage
+                          {t("Neue Anfrage")}
                         </Link>
                       </li>
                     )}
@@ -304,7 +311,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                           onClick={closeUserNav}
                           className={itemClasses}
                         >
-                          Preise im PV-Konfigurator
+                          {t("Preise im PV-Konfigurator")}
                         </Link>
                       </li>
                     )}
@@ -315,7 +322,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                           onClick={closeUserNav}
                           className={itemClasses}
                         >
-                          Persönliche Einstellungen
+                          {t("Persönliche Einstellungen")}
                         </Link>
                       </li>
                     )}
@@ -327,7 +334,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                           className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
                           role="menuitem"
                         >
-                          Hilfe
+                          {t("Hilfe")}
                         </Link>
                       </li>
                     )}
@@ -339,15 +346,21 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                           className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
                           role="menuitem"
                         >
-                          Was ist neu
+                          {t("Was ist neu")}
                           {hasUnseenNews && (
                             <span className="ms-2 rounded-full bg-cyan-700 px-2 py-0.5 text-xs font-semibold text-white">
-                              Neu
+                              {t("Neu")}
                             </span>
                           )}
                         </Link>
                       </li>
                     )}
+                    <li>
+                      <LanguageSwitch
+                        className={itemClasses}
+                        onSwitch={closeUserNav}
+                      />
+                    </li>
                     <li>
                       <SignOutButton>
                         <button
@@ -355,7 +368,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                           onClick={forgetCompany}
                           className={itemClasses}
                         >
-                          Abmelden
+                          {t("Abmelden")}
                         </button>
                       </SignOutButton>
                     </li>
@@ -373,7 +386,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
         ref={mobileNav}
         className={`fixed top-0 left-0 z-40 w-64 h-screen pt-[calc(5rem+var(--notice-height,0px))] lg:hidden ${mobileNavOpen ? "transition-transform" : "invisible -translate-x-full transition-[transform,visibility]"} bg-white border-r border-gray-200 focus:outline-none dark:bg-gray-800 dark:border-gray-700`}
         tabIndex={-1}
-        aria-label="Menü"
+        aria-label={t("Menü")}
       >
         <div className="h-full px-3 pb-4 overflow-y-auto bg-white dark:bg-gray-800">
           <MenuList onSelect={() => setMobileNavOpen(false)} />
@@ -396,13 +409,13 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
           role="alert"
           className="fixed inset-x-0 bottom-0 z-50 flex flex-wrap items-center justify-center gap-3 border-t border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
         >
-          Es konnte nicht alles geladen werden, darum fehlen Knöpfe.
+          {t("Es konnte nicht alles geladen werden, darum fehlen Knöpfe.")}
           <button
             type="button"
             onClick={() => window.location.reload()}
             className={buttonClasses("secondary")}
           >
-            Bitte neu laden
+            {t("Bitte neu laden")}
           </button>
         </div>
       )}

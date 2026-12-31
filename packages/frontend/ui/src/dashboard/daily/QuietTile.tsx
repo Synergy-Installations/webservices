@@ -7,11 +7,13 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { Moon } from "lucide-react";
 import { Card } from "../shared/page/Card";
 import { focusRing, linkClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 const SHOWN = 5;
 
 /** Projects in which nothing happened for long. Nothing without any. */
 export const QuietTile = ({ className = "" }: { className?: string }) => {
+  const t = useT();
   const { canSearchUsers } = useAccess();
   const { isOn } = useFeatures();
   const { data } = useGetQuietProjectsQuery(undefined, {
@@ -20,7 +22,7 @@ export const QuietTile = ({ className = "" }: { className?: string }) => {
   const quiet = data?.data;
   if (!quiet?.total) return null;
   return (
-    <Card title="Lange nichts passiert" icon={Moon} className={className}>
+    <Card title={t("Lange nichts passiert")} icon={Moon} className={className}>
       <ul className="-mx-2">
         {quiet.projects.slice(0, SHOWN).map((project) => (
           <li key={project.key}>
@@ -32,7 +34,7 @@ export const QuietTile = ({ className = "" }: { className?: string }) => {
                 {project.title}
               </span>
               <span className="block text-sm text-gray-600">
-                {project.text}
+                {t(project.text)}
               </span>
             </Link>
           </li>
@@ -44,11 +46,11 @@ export const QuietTile = ({ className = "" }: { className?: string }) => {
             href="/dashboard/pruefliste"
             className={`mt-1 inline-block py-1 text-sm ${linkClasses}`}
           >
-            Alle {quiet.total} in der Prüfliste
+            {t(`Alle ${quiet.total} in der Prüfliste`)}
           </Link>
         ) : (
           <p className="mt-1 text-sm text-gray-600">
-            und {quiet.total - SHOWN} weitere
+            {t(`und ${quiet.total - SHOWN} weitere`)}
           </p>
         ))}
     </Card>

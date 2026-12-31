@@ -27,17 +27,20 @@ import {
   type SettingsProblem,
   settingsProblem,
 } from "./settingsProblem";
+import { useT } from "../shared/language/useT";
 
 /** Logo and colours, with a preview. */
 export const LookCard = ({ className = "" }: { className?: string }) => {
+  const t = useT();
   const query = useGetCompanyLookQuery();
   const { me } = useAccess();
   const look = query.data?.data;
   return (
-    <Card title="Logo und Farben" className={className}>
+    <Card title={t("Logo und Farben")} className={className}>
       <p className="mb-4 max-w-prose text-sm text-gray-600">
-        Gilt im Dashboard, in E-Mails und auf PDFs. Wo nichts gewählt ist,
-        bleibt alles, wie es ist.
+        {t(
+          "Gilt im Dashboard, in E-Mails und auf PDFs. Wo nichts gewählt ist, bleibt alles, wie es ist."
+        )}
       </p>
       {look && me ? (
         <LookFields stored={look} company={me.company} />
@@ -55,6 +58,7 @@ const LookFields = ({
   stored: CompanyLook;
   company: MeData["company"];
 }) => {
+  const t = useT();
   const [saveColors, { isLoading: isSaving }] = useSaveCompanyColorsMutation();
   const [saveLogo, { isLoading: isUploading }] = useSaveCompanyLogoMutation();
   const [removeLogo, { isLoading: isRemoving }] =
@@ -102,7 +106,7 @@ const LookFields = ({
         <LogoField
           src={logoPath(company.id, logo)}
           isBusy={isUploading || isRemoving}
-          problem={logoProblem}
+          problem={t(logoProblem)}
           onPick={(file) => changeLogo(saveLogo(file))}
           onRemove={() => changeLogo(removeLogo())}
         />
@@ -120,7 +124,7 @@ const LookFields = ({
             isDirty={draft.color !== color || draft.accentColor !== accentColor}
             isSaving={isSaving}
             isSaved={isSaved}
-            problem={problem?.message ?? null}
+            problem={t(problem?.message ?? null)}
             onSave={submit}
             onDiscard={() => {
               setDraft({ color, accentColor });
@@ -130,7 +134,9 @@ const LookFields = ({
         </div>
       </div>
       <div className="min-w-0">
-        <p className="mb-2 text-sm font-medium text-gray-900">Vorschau</p>
+        <p className="mb-2 text-sm font-medium text-gray-900">
+          {t("Vorschau")}
+        </p>
         <LookPreview
           company={{ id: company.id, name: company.name, logo }}
           colors={draft}

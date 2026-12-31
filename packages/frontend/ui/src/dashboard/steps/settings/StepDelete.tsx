@@ -5,6 +5,7 @@ import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submi
 import { ActionButton, ProblemText } from "../../offers/fields";
 import { StepDeleteQuestion } from "../StepDeleteQuestion";
 import { useDeleteStep } from "../useStepsPage";
+import { useT } from "../../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface StepDeleteProps {
@@ -20,6 +21,7 @@ export interface StepDeleteProps {
  * server checks it again. Asks first, then goes back to the steps list.
  */
 export const StepDelete = ({ submitId, stepId, title }: StepDeleteProps) => {
+  const t = useT();
   const router = useRouter();
   const { data: submit } = useGetSubmitQuery(submitId);
   const isCurrent =
@@ -30,12 +32,13 @@ export const StepDelete = ({ submitId, stepId, title }: StepDeleteProps) => {
 
   return (
     <section className="mt-6 flex flex-col gap-2 rounded-lg border border-red-200 bg-red-50/40 p-4">
-      <h3 className="text-base font-semibold text-red-700">Schritt löschen</h3>
+      <h3 className="text-base font-semibold text-red-700">
+        {t("Schritt löschen")}
+      </h3>
       <p className="text-sm text-gray-600">
-        Löscht den Schritt mit seinem Chat und seinen Dateien für alle
-        Teilnehmer. Im Änderungsprotokoll bleibt vermerkt, wer ihn gelöscht hat.
-        {isCurrent &&
-          " Das ist der aktuelle Schritt der Anfrage: Danach ist kein Schritt mehr aktiv."}
+        {t(
+          `Löscht den Schritt mit seinem Chat und seinen Dateien für alle Teilnehmer. Im Änderungsprotokoll bleibt vermerkt, wer ihn gelöscht hat.${isCurrent ? " Das ist der aktuelle Schritt der Anfrage: Danach ist kein Schritt mehr aktiv." : ""}`
+        )}
       </p>
       {removal.asked ? (
         <StepDeleteQuestion removal={removal} />
@@ -46,11 +49,11 @@ export const StepDelete = ({ submitId, stepId, title }: StepDeleteProps) => {
             icon={Trash2}
             onClick={() => removal.ask({ stepId, title, isCurrent })}
           >
-            Schritt löschen
+            {t("Schritt löschen")}
           </ActionButton>
         </div>
       )}
-      <ProblemText>{removal.error}</ProblemText>
+      <ProblemText>{t(removal.error)}</ProblemText>
     </section>
   );
 };

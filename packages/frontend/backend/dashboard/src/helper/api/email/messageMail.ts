@@ -4,7 +4,13 @@
  * escaped in the HTML part.
  */
 import { escapeHtml, MailContent } from "./invitationMail";
-import { buildOwnMail, type OwnText } from "./mailLayout";
+import {
+  buildOwnMail,
+  GERMAN,
+  inTheirWords,
+  type MailWords,
+  type OwnText,
+} from "./mailLayout";
 
 /** Earlier messages in the mail are cut to this many characters. */
 const EARLIER_MESSAGE_LENGTH = 500;
@@ -49,34 +55,48 @@ function paragraph(text: string): string {
   return escapeHtml(text).replace(/\r?\n/g, "<br>");
 }
 
-export function buildMessageMail(
+export const buildMessageMail = (
   input: MessageMailInput,
   own?: OwnText | null
+): MailContent =>
+  own
+    ? messageMail(input, own)
+    : inTheirWords((words) => messageMail(input, null, words));
+
+function messageMail(
+  input: MessageMailInput,
+  own: OwnText | null,
+  { t, link }: MailWords = GERMAN
 ): MailContent {
-  const sender = input.senderName || "Jemand";
-  const title = input.placeTitle || "ohne Titel";
+  const sender = input.senderName || t("Jemand");
+  const title = input.placeTitle || t("ohne Titel");
   const place =
-    input.place === "step" ? `im Schritt „${title}“` : `im Chat „${title}“`;
+    input.place === "step"
+      ? t(`im Schritt „${title}“`)
+      : t(`im Chat „${title}“`);
   const project = `„${input.projectName}“`;
 
-  const subject = `Neue Nachricht ${place} (Projekt ${project})`;
-  const intro = `${sender} hat ${place} im Projekt ${project} geschrieben:`;
+  const subject = t(`Neue Nachricht ${place} (Projekt ${project})`);
+  const intro = t(`${sender} hat ${place} im Projekt ${project} geschrieben:`);
   const why = input.toAdmins
-    ? "Sie bekommen diese E-Mail als Admin, weil an diesem Schritt sonst niemand aus dem Büro teilnimmt."
+    ? t(
+        "Sie bekommen diese E-Mail als Admin, weil an diesem Schritt sonst niemand aus dem Büro teilnimmt."
+      )
     : input.place === "step"
-      ? "Sie bekommen diese E-Mail, weil Sie an diesem Schritt teilnehmen."
-      : "Sie bekommen diese E-Mail, weil Sie an diesem Chat teilnehmen.";
-  const noReply =
-    "Bitte antworten Sie nicht auf diese E-Mail, sondern über den Knopf.";
+      ? t("Sie bekommen diese E-Mail, weil Sie an diesem Schritt teilnehmen.")
+      : t("Sie bekommen diese E-Mail, weil Sie an diesem Chat teilnehmen.");
+  const noReply = t(
+    "Bitte antworten Sie nicht auf diese E-Mail, sondern über den Knopf."
+  );
   const earlier = input.earlier.map((entry) => ({
-    who: entry.senderName || "Unbekannt",
+    who: entry.senderName || t("Unbekannt"),
     when: formatMailDate(entry.createdAt),
     text: shorten(entry.message, EARLIER_MESSAGE_LENGTH),
   }));
 
   const before = earlier.length
     ? [
-        "Ältere Nachrichten:",
+        t("Ältere Nachrichten:"),
         ...earlier.map(
           (entry) =>
             `- ${entry.who}${entry.when ? ` (${entry.when})` : ""}: ${entry.text}`
@@ -101,14 +121,16 @@ export function buildMessageMail(
     );
   }
 
+  const answer = t("Jetzt antworten");
+  const url = link(input.replyUrl);
   const text = [
-    "Hallo,",
+    t("Hallo,"),
     "",
     intro,
     "",
     input.message,
     "",
-    `Jetzt antworten: ${input.replyUrl}`,
+    `${answer}: ${url}`,
     ...(before.length ? ["", ...before] : []),
     "",
     why,
@@ -118,15 +140,15 @@ export function buildMessageMail(
   const e = escapeHtml;
   const html = `
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; color: #333;">
-  <p style="font-size: 16px;">Hallo,</p>
+  <p style="font-size: 16px;">${e(t("Hallo,"))}</p>
   <p style="font-size: 16px;">${e(intro)}</p>
   <div style="background-color: #e6f7ff; padding: 15px; border-radius: 8px; border: 1px solid #91d5ff; font-size: 14px;">${paragraph(input.message)}</div>
   <p style="text-align: center; margin: 28px 0;">
-    <a href="${e(input.replyUrl)}" style="display: inline-block; background-color: #1890ff; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-size: 16px;">Jetzt antworten</a>
+    <a href="${e(url)}" style="display: inline-block; background-color: #1890ff; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-size: 16px;">${e(answer)}</a>
   </p>
   ${
     earlier.length
-      ? `<p style="font-size: 16px; font-weight: bold;">Ältere Nachrichten</p>
+      ? `<p style="font-size: 16px; font-weight: bold;">${e(t("Ältere Nachrichten"))}</p>
   <ul style="list-style: none; padding: 0; margin: 0;">${earlier
     .map(
       (entry) => `

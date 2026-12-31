@@ -37,6 +37,7 @@ import { EmptyState } from "../../shared/page/EmptyState";
 import { PageShell } from "../../shared/page/PageShell";
 import { StatusBadge } from "../../shared/page/StatusBadge";
 import { AssignmentNotes } from "../guests/AssignmentNotes";
+import { useT } from "../../shared/language/useT";
 
 const Actions = ({
   invoice,
@@ -44,6 +45,7 @@ const Actions = ({
 }: Pick<IncomingInvoices, "mayRelease"> & {
   invoice: IncomingInvoiceView;
 }) => {
+  const t = useT();
   const [move, { isLoading, error }] = useMoveIncomingInvoiceMutation();
   const [asking, setAsking] = useState<"ask" | "pay" | null>(null);
   const [text, setText] = useState("");
@@ -69,7 +71,7 @@ const Actions = ({
       <div className="space-y-3">
         {asking === "ask" ? (
           <TextField
-            label={`Ihre Frage an ${invoice.company}`}
+            label={t(`Ihre Frage an ${invoice.company}`)}
             rows={3}
             autoFocus
             value={text}
@@ -78,14 +80,14 @@ const Actions = ({
           />
         ) : (
           <TextField
-            label="Bezahlt am"
+            label={t("Bezahlt am")}
             type="date"
             value={paidOn}
             error={problem?.fields.paidOn}
             onChange={setPaidOn}
           />
         )}
-        <ProblemText>{problem?.message}</ProblemText>
+        <ProblemText>{t(problem?.message)}</ProblemText>
         <div className="flex flex-col gap-2 sm:flex-row">
           <ActionButton
             variant="primary"
@@ -98,10 +100,10 @@ const Actions = ({
               )
             }
           >
-            {asking === "ask" ? "Frage senden" : "Als bezahlt eintragen"}
+            {t(asking === "ask" ? "Frage senden" : "Als bezahlt eintragen")}
           </ActionButton>
           <ActionButton disabled={isLoading} onClick={() => setAsking(null)}>
-            Abbrechen
+            {t("Abbrechen")}
           </ActionButton>
         </div>
       </div>
@@ -109,7 +111,7 @@ const Actions = ({
   }
   return (
     <div className="space-y-3">
-      <ProblemText>{problem?.message ?? pdf.problem}</ProblemText>
+      <ProblemText>{t(problem?.message ?? pdf.problem)}</ProblemText>
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {possible.includes("approve") && (
           <ActionButton
@@ -117,17 +119,17 @@ const Actions = ({
             isBusy={isLoading}
             onClick={() => run({ action: "approve" })}
           >
-            Freigeben
+            {t("Freigeben")}
           </ActionButton>
         )}
         {possible.includes("pay") && (
           <ActionButton variant="primary" onClick={() => setAsking("pay")}>
-            Als bezahlt eintragen
+            {t("Als bezahlt eintragen")}
           </ActionButton>
         )}
         {possible.includes("ask") && (
           <ActionButton onClick={() => setAsking("ask")}>
-            Rückfrage stellen
+            {t("Rückfrage stellen")}
           </ActionButton>
         )}
         <ActionButton
@@ -141,7 +143,7 @@ const Actions = ({
             )
           }
         >
-          PDF
+          {t("PDF")}
         </ActionButton>
       </div>
     </div>
@@ -164,6 +166,7 @@ const Row = ({
 }: Pick<IncomingInvoices, "mayRelease"> & {
   invoice: IncomingInvoiceView;
 }) => {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const { name, tone } = INCOMING_STATES[invoice.state];
   const isLate =
@@ -184,7 +187,7 @@ const Row = ({
           <span className="font-semibold text-gray-900">
             {formatCents(invoiceTotals(invoice.content).due.grossCents)}
           </span>
-          <StatusBadge tone={tone}>{name}</StatusBadge>
+          <StatusBadge tone={tone}>{t(name)}</StatusBadge>
         </span>
       </div>
       <p className="mt-1 text-sm text-gray-600">
@@ -195,13 +198,15 @@ const Row = ({
           {invoice.project}
         </Link>{" "}
         ·{" "}
-        {invoice.paidOn
-          ? `bezahlt am ${formatDay(invoice.paidOn)}`
-          : invoice.cancelledBy
-            ? `storniert mit ${invoice.cancelledBy}`
-            : `fällig am ${formatDay(invoice.dueOn)}`}
+        {t(
+          invoice.paidOn
+            ? `bezahlt am ${formatDay(invoice.paidOn)}`
+            : invoice.cancelledBy
+              ? `storniert mit ${invoice.cancelledBy}`
+              : `fällig am ${formatDay(invoice.dueOn)}`
+        )}
         {isLate && (
-          <span className="font-medium text-red-700"> · überfällig</span>
+          <span className="font-medium text-red-700"> {t("· überfällig")}</span>
         )}
       </p>
       <AssignmentNotes
@@ -212,7 +217,7 @@ const Row = ({
       {isOpen && (
         <div className="mt-3 flex flex-col gap-4">
           <section
-            aria-label="Rechnung"
+            aria-label={t("Rechnung")}
             className="rounded-xl border border-gray-200 p-4 sm:p-6"
           >
             <InvoiceView invoice={paper(invoice)} />
@@ -226,6 +231,7 @@ const Row = ({
 
 /** „Eingangsrechnungen“ of Subfirmen: check, ask, release, paid. */
 export const IncomingInvoicesPage = () => {
+  const t = useT();
   const query = useGetIncomingInvoicesQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
@@ -233,30 +239,32 @@ export const IncomingInvoicesPage = () => {
   const isOpenState = ({ state }: IncomingInvoiceView) =>
     ["received", "asked", "approved"].includes(state);
   const groups = [
-    { title: "Offen", invoices: data?.invoices.filter(isOpenState) ?? [] },
+    { title: t("Offen"), invoices: data?.invoices.filter(isOpenState) ?? [] },
     {
-      title: "Erledigt",
+      title: t("Erledigt"),
       invoices: data?.invoices.filter((entry) => !isOpenState(entry)) ?? [],
     },
   ].filter(({ invoices }) => invoices.length);
   return (
     <PageShell
-      title="Eingangsrechnungen"
-      intro="Rechnungen Ihrer Subfirmen. Überwiesen wird hier nichts."
+      title={t("Eingangsrechnungen")}
+      intro={t("Rechnungen Ihrer Subfirmen. Überwiesen wird hier nichts.")}
     >
       {!data ? (
         <QueryState
           query={query}
-          failed="Die Rechnungen konnten nicht geladen werden."
+          failed={t("Die Rechnungen konnten nicht geladen werden.")}
         />
       ) : !groups.length ? (
-        <EmptyState icon={ReceiptText} title="Noch keine Rechnungen">
-          Wenn eine Subfirma ihre Rechnung im Dashboard schickt, steht sie hier.
+        <EmptyState icon={ReceiptText} title={t("Noch keine Rechnungen")}>
+          {t(
+            "Wenn eine Subfirma ihre Rechnung im Dashboard schickt, steht sie hier."
+          )}
         </EmptyState>
       ) : (
         <div className="space-y-4">
           {groups.map(({ title, invoices }) => (
-            <Card key={title} title={title}>
+            <Card key={title} title={t(title)}>
               <ul className="divide-y divide-gray-200">
                 {invoices.map((invoice) => (
                   <Row

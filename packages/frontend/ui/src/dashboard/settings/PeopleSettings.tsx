@@ -10,12 +10,14 @@ import { InviteForm } from "./people/InviteForm";
 import { findPeople } from "./people/personDisplay";
 import { PersonRow } from "./people/PersonRow";
 import { SettingsLoading } from "./SettingsLoading";
+import { useT } from "../shared/language/useT";
 
 /** From here on a search helps more than it takes room. */
 const SEARCH_FROM = 8;
 
 /** „Personen“: who works in the company, inviting and removing. */
 export const PeopleSettings = () => {
+  const t = useT();
   const query = useGetCompanyPeopleQuery();
   const { me, isOperator } = useAccess();
   // Without teams the choice is simply not there.
@@ -58,28 +60,30 @@ export const PeopleSettings = () => {
               setIsInviting(true);
             }}
           >
-            Person einladen
+            {t("Person einladen")}
           </ActionButton>
         </div>
       )}
       {/* Always there, so that a screen reader hears it. */}
       <p role="status" className="text-sm text-green-800 empty:hidden">
-        {message}
+        {t(message)}
       </p>
       {people.length >= SEARCH_FROM && (
         <TextField
-          label="Suchen"
+          label={t("Suchen")}
           type="search"
-          placeholder="Name oder E-Mail-Adresse"
+          placeholder={t("Name oder E-Mail-Adresse")}
           value={search}
           onChange={setSearch}
         />
       )}
       {shown.length === 0 && (
         <p className="text-sm text-gray-600">
-          {people.length
-            ? "Niemand passt zu Ihrer Suche."
-            : "Hier steht noch niemand."}
+          {t(
+            people.length
+              ? "Niemand passt zu Ihrer Suche."
+              : "Hier steht noch niemand."
+          )}
         </p>
       )}
       <ul className="flex flex-col gap-3">

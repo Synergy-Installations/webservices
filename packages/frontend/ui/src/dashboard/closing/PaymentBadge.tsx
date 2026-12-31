@@ -3,6 +3,7 @@ import {
   type PaymentState,
 } from "@com.synergy/frontend-backend-dashboard/closing/payments";
 import { StatusBadge, type StatusTone } from "../shared/page/StatusBadge";
+import { useT } from "../shared/language/useT";
 
 const TONES: Record<PaymentState, StatusTone> = {
   overdue: "warning",
@@ -12,8 +13,11 @@ const TONES: Record<PaymentState, StatusTone> = {
   paid: "success",
 };
 
-export const PaymentBadge = ({ state }: { state: PaymentState }) => (
-  <StatusBadge tone={TONES[state]}>{PAYMENT_STATES[state]}</StatusBadge>
-);
+export const PaymentBadge = ({ state }: { state: PaymentState }) => {
+  const t = useT();
+  return (
+    <StatusBadge tone={TONES[state]}>{t(PAYMENT_STATES[state])}</StatusBadge>
+  );
+};
 
 export default PaymentBadge;

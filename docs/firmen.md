@@ -170,7 +170,7 @@ Die Auftraggeberin bietet einer Firma in einem Projekt einen Auftrag an. Gespeic
 
 ## Persönliche Einstellungen
 
-`personalProfile`: Name, Telefon, Bild, Sprache. `me.language` nennt die gewählte Sprache (`"de"`, `"en"` oder nichts). `personalCalendar`: eine geheime Kalender-Adresse je Person, `api/personal-calendar/<token>`.
+`personalProfile`: Name, Telefon, Bild, Sprache. `me.language` nennt die Sprache, die für die Person gilt: ihre eigene Wahl, sonst die ihrer Firma („Firmendaten“ → „Sprache“, ohne Angabe Deutsch). Bei Gästen und Kunden ohne eigene Wahl steht dort nichts, dann zählt die Adresse, mit der sie kommen. Wer eine andere Adresse öffnet, kommt einmal je Tab in seine Sprache (`U/shared/language/ownLanguage.ts`). Mehr in `docs/dashboard-erweitern.md`, „Zwei Sprachen“. `personalCalendar`: eine geheime Kalender-Adresse je Person, `api/personal-calendar/<token>`.
 
 ## Zugang für Hilfe
 

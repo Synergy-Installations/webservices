@@ -39,6 +39,7 @@ import { MenuPreview } from "./MenuPreview";
 import { sampleViewer } from "./sampleViewers";
 import { useSetupDraft } from "./useSetupDraft";
 import { WithPreview } from "./WithPreview";
+import { useT } from "../shared/language/useT";
 
 const TEMPLATES = Object.keys(RIGHTS_TEMPLATES) as RightsTemplateKey[];
 const nameOf = ({ firstName, lastName, emailAddress }: AdminUser) =>
@@ -46,6 +47,7 @@ const nameOf = ({ firstName, lastName, emailAddress }: AdminUser) =>
 
 /** „Rollen“: names for rights that belong together. */
 export const RolesEditor = () => {
+  const t = useT();
   const draft = useSetupDraft("roles");
   const { me } = useAccess();
   const { isOn } = useFeatures();
@@ -97,10 +99,10 @@ export const RolesEditor = () => {
     <>
       {roles.length > 0 && role && (
         <ChoiceBar
-          label="Rolle"
+          label={t("Rolle")}
           choices={roles.map(({ id, name }) => ({
             key: id,
-            name: name || "Ohne Namen",
+            name: name || t("Ohne Namen"),
           }))}
           value={role.id}
           onChange={setChosenId}
@@ -108,12 +110,12 @@ export const RolesEditor = () => {
       )}
       {draft.errors.roles && (
         <p role="alert" className="mb-3 text-sm text-red-700">
-          {draft.errors.roles}
+          {t(draft.errors.roles)}
         </p>
       )}
       {role && (
         <WithPreview
-          previewTitle={`Menü für „${role.name || "Ohne Namen"}“`}
+          previewTitle={t(`Menü für „${role.name || t("Ohne Namen")}“`)}
           preview={
             <MenuPreview
               menu={dashboardMenu(
@@ -130,22 +132,24 @@ export const RolesEditor = () => {
         >
           <div className="space-y-4">
             <TextField
-              label="Name"
+              label={t("Name")}
               value={role.name}
               maxLength={ROLE_LIMITS.name}
-              hint={errorOf("name")}
+              hint={t(errorOf("name"))}
               onChange={(name) => change({ name })}
             />
             <TextField
-              label="Wofür"
-              hint={errorOf("description") ?? "Ein kurzer Satz (freiwillig)."}
+              label={t("Wofür")}
+              hint={t(
+                errorOf("description") ?? "Ein kurzer Satz (freiwillig)."
+              )}
               value={role.description}
               maxLength={ROLE_LIMITS.description}
               onChange={(description) => change({ description })}
             />
             <fieldset>
               <legend className="text-sm font-medium text-gray-900">
-                Darf
+                {t("Darf")}
               </legend>
               {KNOWN_ACCESS_RIGHTS.map((right: KnownAccessRight) => (
                 <label
@@ -166,70 +170,74 @@ export const RolesEditor = () => {
                     }
                     className={checkClasses}
                   />
-                  {ACCESS_RIGHT_LABELS[right]}
+                  {t(ACCESS_RIGHT_LABELS[right])}
                 </label>
               ))}
               {!role.rights.length && (
                 <p className="text-sm text-gray-600">
-                  Ohne Haken sieht die Person nur, wozu sie eingeladen ist, und
-                  die Termine des eigenen Teams.
+                  {t(
+                    "Ohne Haken sieht die Person nur, wozu sie eingeladen ist, und die Termine des eigenen Teams."
+                  )}
                 </p>
               )}
               {errorOf("rights") && (
                 <p role="alert" className="text-sm text-red-700">
-                  {errorOf("rights")}
+                  {t(errorOf("rights"))}
                 </p>
               )}
             </fieldset>
             <div className="text-sm">
-              <p className="font-medium text-gray-900">Diese Rolle haben</p>
+              <p className="font-medium text-gray-900">
+                {t("Diese Rolle haben")}
+              </p>
               <p className="text-gray-700">
                 {people.isError
-                  ? "Die Personen konnten nicht geladen werden."
+                  ? t("Die Personen konnten nicht geladen werden.")
                   : holders.map(nameOf).join(", ") ||
-                    "Noch niemand. Sie teilen sie im Montagekalender unter „Verwaltung“ bei den Personen zu."}
+                    t(
+                      "Noch niemand. Sie teilen sie im Montagekalender unter „Verwaltung“ bei den Personen zu."
+                    )}
               </p>
               {hasNewRights && holders.length > 0 && (
                 <p
                   role="status"
                   className="mt-2 rounded-lg bg-amber-50 p-3 text-amber-900"
                 >
-                  Nach dem Speichern gelten die neuen Rechte sofort für{" "}
-                  {holders.length === 1
-                    ? "diese Person"
-                    : `diese ${holders.length} Personen`}
-                  .
+                  {t(
+                    `Nach dem Speichern gelten die neuen Rechte sofort für ${holders.length === 1 ? "diese Person" : `diese ${holders.length} Personen`}.`
+                  )}
                 </p>
               )}
             </div>
             <AskFirst
               className={buttonClasses("flush", "!text-red-700")}
-              question={
+              question={t(
                 holders.length
                   ? "Rolle löschen? Wer sie hat, behält die Rechte."
                   : "Rolle löschen?"
-              }
-              yes="Ja, löschen"
+              )}
+              yes={t("Ja, löschen")}
               onYes={() =>
                 draft.change({
                   roles: roles.filter(({ id }) => id !== role.id),
                 })
               }
             >
-              Rolle löschen
+              {t("Rolle löschen")}
             </AskFirst>
           </div>
         </WithPreview>
       )}
       {!role && (
         <p className="text-sm text-gray-700">
-          Noch keine eigenen Rollen. Fangen Sie mit einer Vorlage an und ändern
-          Sie dann die Haken.
+          {t(
+            "Noch keine eigenen Rollen. Fangen Sie mit einer Vorlage an und ändern Sie dann die Haken."
+          )}
         </p>
       )}
       {roles.length < ROLE_LIMITS.roles && (
         <div className="mt-4 flex flex-wrap items-end gap-2">
-          <Field label="Neue Rolle, wie" className="min-w-[11rem]">
+          <Field label={t("Neue Rolle, wie")} className="min-w-[11rem]">
             <select
               value={template}
               onChange={(event) =>
@@ -239,7 +247,7 @@ export const RolesEditor = () => {
             >
               {TEMPLATES.map((key) => (
                 <option key={key} value={key}>
-                  {RIGHTS_TEMPLATES[key].name}
+                  {t(RIGHTS_TEMPLATES[key].name)}
                 </option>
               ))}
             </select>
@@ -250,7 +258,7 @@ export const RolesEditor = () => {
             className={buttonClasses("secondary")}
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            Hinzufügen
+            {t("Hinzufügen")}
           </button>
         </div>
       )}

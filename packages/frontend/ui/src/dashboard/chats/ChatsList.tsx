@@ -16,6 +16,7 @@ import { EmptyState } from "../shared/page/EmptyState";
 import { buttonClasses } from "../shared/page/classes";
 import { useSubmitPage } from "../submits/detail/useSubmitPage";
 import { CreateContentForm } from "../submits/members/CreateContentForm";
+import { useT } from "../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface StepsListProps {
@@ -30,6 +31,7 @@ export interface StepsListProps {
  * then the new one.
  */
 export const ChatsList = (props: StepsListProps) => {
+  const t = useT();
   const {
     params: { id: submitId },
     className = "",
@@ -61,7 +63,7 @@ export const ChatsList = (props: StepsListProps) => {
     <div className={`flex min-h-0 flex-1 flex-col ${className}`}>
       <div className="flex min-h-[60px] shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-2">
         <h2 className="text-base font-semibold text-gray-900">
-          Unterhaltungen
+          {t("Unterhaltungen")}
         </h2>
         {!isCreating && !error && mayStart("chats") && (
           <button
@@ -70,7 +72,7 @@ export const ChatsList = (props: StepsListProps) => {
             className={buttonClasses("secondary", "whitespace-nowrap !px-3")}
           >
             <Plus className="h-5 w-5" aria-hidden="true" />
-            Neue Unterhaltung
+            {t("Neue Unterhaltung")}
           </button>
         )}
       </div>
@@ -79,8 +81,8 @@ export const ChatsList = (props: StepsListProps) => {
         {isCreating && (
           <CreateContentForm
             submitId={submitId}
-            label="Worum geht es?"
-            placeholder="z. B. Fragen zum Termin"
+            label={t("Worum geht es?")}
+            placeholder={t("z. B. Fragen zum Termin")}
             create={async (content) => {
               const created: any = await addChat({
                 submitId: new Types.ObjectId(submitId),
@@ -93,30 +95,39 @@ export const ChatsList = (props: StepsListProps) => {
               );
             }}
             onClose={() => setIsCreating(false)}
-            failedText="Die Unterhaltung konnte nicht angelegt werden."
+            failedText={t("Die Unterhaltung konnte nicht angelegt werden.")}
             className="mx-4 mb-3 bg-gray-50 p-3"
           />
         )}
 
         {error ? (
           <div role="alert">
-            <EmptyState title="Die Unterhaltungen konnten nicht geladen werden.">
-              Bitte laden Sie die Seite neu oder versuchen Sie es später noch
-              einmal.
+            <EmptyState
+              title={t("Die Unterhaltungen konnten nicht geladen werden.")}
+            >
+              {t(
+                "Bitte laden Sie die Seite neu oder versuchen Sie es später noch einmal."
+              )}
             </EmptyState>
           </div>
         ) : isGetChatsLoading ? (
           <div role="status" className="animate-pulse space-y-2 px-4">
-            <span className="sr-only">Unterhaltungen werden geladen…</span>
+            <span className="sr-only">
+              {t("Unterhaltungen werden geladen…")}
+            </span>
             {Array.from({ length: 3 }).map((_, index) => (
               <div key={index} className="h-14 rounded-xl bg-gray-100" />
             ))}
           </div>
         ) : list.length === 0 ? (
           !isCreating && (
-            <EmptyState icon={MessageSquare} title="Noch keine Unterhaltungen">
-              Hier schreiben Sie miteinander über diese Anfrage, zum Beispiel
-              zum Termin oder zur Anlage.
+            <EmptyState
+              icon={MessageSquare}
+              title={t("Noch keine Unterhaltungen")}
+            >
+              {t(
+                "Hier schreiben Sie miteinander über diese Anfrage, zum Beispiel zum Termin oder zur Anlage."
+              )}
             </EmptyState>
           )
         ) : (

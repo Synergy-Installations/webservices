@@ -16,6 +16,7 @@ import {
   emptyTask,
   movedEntry,
 } from "./templateDraft";
+import { useT } from "../shared/language/useT";
 
 const iconButton = buttonClasses("quiet", "shrink-0 px-2.5");
 const checkboxClasses =
@@ -34,32 +35,35 @@ const PlaceButtons = ({
   isLast: boolean;
   onMove: (direction: "up" | "down") => void;
   onDelete: () => void;
-}) => (
-  <div className="flex shrink-0">
-    <button
-      type="button"
-      disabled={isFirst}
-      onClick={() => onMove("up")}
-      className={iconButton}
-    >
-      <ArrowUp className="h-4 w-4" aria-hidden="true" />
-      <span className="sr-only">{name} nach oben</span>
-    </button>
-    <button
-      type="button"
-      disabled={isLast}
-      onClick={() => onMove("down")}
-      className={iconButton}
-    >
-      <ArrowDown className="h-4 w-4" aria-hidden="true" />
-      <span className="sr-only">{name} nach unten</span>
-    </button>
-    <button type="button" onClick={onDelete} className={iconButton}>
-      <Trash2 className="h-4 w-4 text-red-700" aria-hidden="true" />
-      <span className="sr-only">{name} löschen</span>
-    </button>
-  </div>
-);
+}) => {
+  const t = useT();
+  return (
+    <div className="flex shrink-0">
+      <button
+        type="button"
+        disabled={isFirst}
+        onClick={() => onMove("up")}
+        className={iconButton}
+      >
+        <ArrowUp className="h-4 w-4" aria-hidden="true" />
+        <span className="sr-only">{t(`${name} nach oben`)}</span>
+      </button>
+      <button
+        type="button"
+        disabled={isLast}
+        onClick={() => onMove("down")}
+        className={iconButton}
+      >
+        <ArrowDown className="h-4 w-4" aria-hidden="true" />
+        <span className="sr-only">{t(`${name} nach unten`)}</span>
+      </button>
+      <button type="button" onClick={onDelete} className={iconButton}>
+        <Trash2 className="h-4 w-4 text-red-700" aria-hidden="true" />
+        <span className="sr-only">{t(`${name} löschen`)}</span>
+      </button>
+    </div>
+  );
+};
 
 /** One step of a Vorlage: its name in a row, everything else to open. */
 export const TemplateStepEditor = ({
@@ -83,8 +87,9 @@ export const TemplateStepEditor = ({
   onMove: (direction: "up" | "down") => void;
   onDelete: () => void;
 }) => {
+  const t = useT();
   const id = useId();
-  const name = step.title.trim() || `Schritt ${number}`;
+  const name = step.title.trim() || t(`Schritt ${number}`);
   const preview = textOfTemplateStep(step);
   const changeTask = (taskId: number, change: Partial<DraftTask>) =>
     onChange({
@@ -115,11 +120,13 @@ export const TemplateStepEditor = ({
             </span>
             <span className="block text-xs text-gray-600">
               {[
-                step.tasks.length === 1
-                  ? "1 Aufgabe"
-                  : `${step.tasks.length} Aufgaben`,
-                step.when && conditionLabel(step.when),
-                step.informCustomer && "Kunden informieren",
+                t(
+                  step.tasks.length === 1
+                    ? "1 Aufgabe"
+                    : `${step.tasks.length} Aufgaben`
+                ),
+                t(step.when && conditionLabel(step.when)),
+                step.informCustomer && t("Kunden informieren"),
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -139,7 +146,7 @@ export const TemplateStepEditor = ({
         <div id={id} className="space-y-5 border-t border-gray-100 p-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm font-medium text-gray-900">
-              <span className="mb-1 block">Name des Schritts</span>
+              <span className="mb-1 block">{t("Name des Schritts")}</span>
               <input
                 type="text"
                 value={step.title}
@@ -149,9 +156,9 @@ export const TemplateStepEditor = ({
               />
             </label>
             <div className="text-sm font-medium text-gray-900">
-              <span className="mb-1 block">Vorgeschlagen</span>
+              <span className="mb-1 block">{t("Vorgeschlagen")}</span>
               <ConditionSelect
-                label="Schritt vorgeschlagen"
+                label={t("Schritt vorgeschlagen")}
                 value={step.when}
                 onChange={(when) => onChange({ when })}
               />
@@ -160,11 +167,12 @@ export const TemplateStepEditor = ({
 
           <fieldset>
             <legend className="mb-1 text-sm font-semibold text-gray-900">
-              Aufgaben
+              {t("Aufgaben")}
             </legend>
             <p className="mb-2 text-sm text-gray-600">
-              Kunden sehen sie nicht. {"{Material}"}, {"{Geräte}"} und{" "}
-              {"{jedes Gerät}"} werden aus der Anfrage ausgefüllt.
+              {t(
+                "Kunden sehen sie nicht. {Material}, {Geräte} und {jedes Gerät} werden aus der Anfrage ausgefüllt."
+              )}
             </p>
             <ul className="space-y-3">
               {step.tasks.map((task, index) => (
@@ -175,7 +183,7 @@ export const TemplateStepEditor = ({
                   <div className="flex items-start gap-1">
                     <input
                       type="text"
-                      aria-label={`Aufgabe ${index + 1}`}
+                      aria-label={t(`Aufgabe ${index + 1}`)}
                       value={task.title}
                       maxLength={TEMPLATE_LIMITS.title}
                       onChange={(event) =>
@@ -184,7 +192,7 @@ export const TemplateStepEditor = ({
                       className={inputClasses}
                     />
                     <PlaceButtons
-                      name={`Aufgabe ${index + 1}`}
+                      name={t(`Aufgabe ${index + 1}`)}
                       isFirst={index === 0}
                       isLast={index === step.tasks.length - 1}
                       onMove={(direction) =>
@@ -203,7 +211,7 @@ export const TemplateStepEditor = ({
                   </div>
                   <div className="mt-1 grid items-center gap-x-4 sm:grid-cols-2">
                     <ConditionSelect
-                      label={`Aufgabe ${index + 1} vorgeschlagen`}
+                      label={t(`Aufgabe ${index + 1} vorgeschlagen`)}
                       value={task.when}
                       onChange={(when) => changeTask(task.id, { when })}
                     />
@@ -218,7 +226,7 @@ export const TemplateStepEditor = ({
                         }
                         className={checkboxClasses}
                       />
-                      Foto nötig
+                      {t("Foto nötig")}
                     </label>
                   </div>
                 </li>
@@ -233,18 +241,18 @@ export const TemplateStepEditor = ({
                 className={buttonClasses("secondary", "mt-2")}
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                Aufgabe hinzufügen
+                {t("Aufgabe hinzufügen")}
               </button>
             )}
           </fieldset>
 
           <fieldset className="space-y-3">
             <legend className="mb-1 text-sm font-semibold text-gray-900">
-              Was Kunden lesen
+              {t("Was Kunden lesen")}
             </legend>
             <label className="block text-sm font-medium text-gray-900">
               <span className="mb-1 block">
-                Was passiert in diesem Schritt?
+                {t("Was passiert in diesem Schritt?")}
               </span>
               <textarea
                 rows={2}
@@ -255,12 +263,14 @@ export const TemplateStepEditor = ({
               />
               {!step.meaning.trim() && (
                 <span className="mt-1 block font-normal text-gray-600">
-                  Leer: Kunden sehen nur den Namen „{name}“.
+                  {t(`Leer: Kunden sehen nur den Namen „${name}“.`)}
                 </span>
               )}
             </label>
             <label className="block text-sm font-medium text-gray-900">
-              <span className="mb-1 block">Muss der Kunde etwas tun?</span>
+              <span className="mb-1 block">
+                {t("Muss der Kunde etwas tun?")}
+              </span>
               <textarea
                 rows={2}
                 value={step.customer}
@@ -270,12 +280,12 @@ export const TemplateStepEditor = ({
               />
               {!step.customer.trim() && (
                 <span className="mt-1 block font-normal text-gray-600">
-                  Leer: Kunden lesen „{preview.customer}“
+                  {t(`Leer: Kunden lesen „${preview.customer}“`)}
                 </span>
               )}
             </label>
             <label className="block text-sm font-medium text-gray-900 sm:max-w-xs">
-              <span className="mb-1 block">Abschnitt im Balken</span>
+              <span className="mb-1 block">{t("Abschnitt im Balken")}</span>
               <select
                 value={step.phase ?? ""}
                 onChange={(event) =>
@@ -288,10 +298,10 @@ export const TemplateStepEditor = ({
                 }
                 className={inputClasses}
               >
-                <option value="">keiner</option>
+                <option value="">{t("keiner")}</option>
                 {STEP_PHASES.map((phase, index) => (
                   <option key={phase} value={index}>
-                    {phase}
+                    {t(phase)}
                   </option>
                 ))}
               </select>
@@ -305,8 +315,9 @@ export const TemplateStepEditor = ({
                 }
                 className={checkboxClasses}
               />
-              „Kunden per E-Mail informieren“ ist beim Weiterschalten schon
-              angehakt
+              {t(
+                "„Kunden per E-Mail informieren“ ist beim Weiterschalten schon angehakt"
+              )}
             </label>
           </fieldset>
         </div>

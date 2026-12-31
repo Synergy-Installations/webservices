@@ -11,6 +11,7 @@ import Team from "../db/models/team";
 import TeamDayOccupancy from "../db/models/teamDayOccupancy";
 import WorkTime from "../db/models/workTime";
 import { dbConnect } from "../db/utils/mongodb";
+import { say } from "../language/serverLanguage";
 import { personHours, type WorkTimeInput } from "../orders/workTime";
 import { listMembers } from "../platform/companyMembers";
 import { isDocumentId, todayInVienna } from "../platform/inputs";
@@ -98,7 +99,7 @@ export async function loadBilled({
     .lean<InvoiceInterface[]>();
   return invoices.map(toInvoice).map((invoice) => ({
     submitId: invoice.submitId,
-    name: invoiceName(invoice),
+    name: invoiceName(invoice, say),
     day: invoice.issuedOn!,
     netCents: invoiceTotals(invoice.content).due.netCents,
   }));

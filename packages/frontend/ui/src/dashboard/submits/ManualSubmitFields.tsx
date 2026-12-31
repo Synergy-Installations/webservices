@@ -7,6 +7,7 @@ import {
   ManualSubmitSource,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import type { ManualSubmitForm } from "./useManualSubmitForm";
+import { useT } from "../shared/language/useT";
 
 const fieldClassName =
   "w-full rounded-lg border border-synergy-light-grey bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:border-synergy-light-blue focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30";
@@ -35,6 +36,7 @@ export const ManualSubmitFields = ({
   /** Beside „Quelle“. */
   children?: React.ReactNode;
 }) => {
+  const t = useT();
   const toggleService = (service: string) =>
     set(
       "services",
@@ -46,7 +48,7 @@ export const ManualSubmitFields = ({
     <>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-gray-700">Vorname</span>
+          <span className="font-medium text-gray-700">{t("Vorname")}</span>
           <input
             type="text"
             autoFocus={startsHere}
@@ -58,7 +60,7 @@ export const ManualSubmitFields = ({
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-gray-700">Nachname</span>
+          <span className="font-medium text-gray-700">{t("Nachname")}</span>
           <input
             type="text"
             autoComplete="off"
@@ -71,31 +73,35 @@ export const ManualSubmitFields = ({
         {showsTitle && (
           <label className="flex flex-col gap-1 text-sm sm:col-span-2">
             <span className="font-medium text-gray-700">
-              Projektname{" "}
-              <span className="font-normal text-gray-500">(optional)</span>
+              {t("Projektname")}{" "}
+              <span className="font-normal text-gray-500">
+                {t("(optional)")}
+              </span>
             </span>
             <input
               type="text"
               autoComplete="off"
               maxLength={MANUAL_SUBMIT_LIMITS.title}
-              placeholder="Zum Beispiel: PV-Anlage mit Speicher"
+              placeholder={t("Zum Beispiel: PV-Anlage mit Speicher")}
               value={form.title}
               onChange={(event) => set("title", event.target.value)}
               className={fieldClassName}
             />
-            <FieldError text={errors.title ?? errors.name} />
+            <FieldError text={t(errors.title ?? errors.name)} />
           </label>
         )}
         {!showsTitle && errors.name && (
           <p className="sm:col-span-2">
-            <FieldError text={errors.name} />
+            <FieldError text={t(errors.name)} />
           </p>
         )}
         {showsEmail && (
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-medium text-gray-700">
-              E-Mail{" "}
-              <span className="font-normal text-gray-500">(optional)</span>
+              {t("E-Mail")}{" "}
+              <span className="font-normal text-gray-500">
+                {t("(optional)")}
+              </span>
             </span>
             <input
               type="email"
@@ -106,14 +112,15 @@ export const ManualSubmitFields = ({
               className={fieldClassName}
             />
             <span className="text-xs text-gray-500">
-              Mit dieser Adresse sieht der Kunde die Anfrage, sobald er sich
-              anmeldet.
+              {t(
+                "Mit dieser Adresse sieht der Kunde die Anfrage, sobald er sich anmeldet."
+              )}
             </span>
-            <FieldError text={errors.email} />
+            <FieldError text={t(errors.email)} />
           </label>
         )}
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-gray-700">Telefon</span>
+          <span className="font-medium text-gray-700">{t("Telefon")}</span>
           <input
             type="tel"
             autoComplete="off"
@@ -122,10 +129,10 @@ export const ManualSubmitFields = ({
             onChange={(event) => set("phone", event.target.value)}
             className={fieldClassName}
           />
-          <FieldError text={errors.phone} />
+          <FieldError text={t(errors.phone)} />
         </label>
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">
-          <span className="font-medium text-gray-700">Adresse</span>
+          <span className="font-medium text-gray-700">{t("Adresse")}</span>
           <textarea
             rows={2}
             maxLength={MANUAL_SUBMIT_LIMITS.address}
@@ -133,13 +140,13 @@ export const ManualSubmitFields = ({
             onChange={(event) => set("address", event.target.value)}
             className={fieldClassName}
           />
-          <FieldError text={errors.address} />
+          <FieldError text={t(errors.address)} />
         </label>
       </div>
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium text-gray-700">
-          Leistungen
+          {t("Leistungen")}
         </legend>
         <div className="flex flex-wrap gap-2">
           {MANUAL_SERVICE_OPTIONS.map((service) => {
@@ -167,28 +174,28 @@ export const ManualSubmitFields = ({
         {servicesHint && (
           <span className="text-xs text-gray-500">{servicesHint}</span>
         )}
-        <FieldError text={errors.services} />
+        <FieldError text={t(errors.services)} />
       </fieldset>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium text-gray-700">Notiz</span>
+        <span className="font-medium text-gray-700">{t("Notiz")}</span>
         <textarea
           rows={3}
           maxLength={MANUAL_SUBMIT_LIMITS.note}
-          placeholder="Was wurde besprochen?"
+          placeholder={t("Was wurde besprochen?")}
           value={form.note}
           onChange={(event) => set("note", event.target.value)}
           className={fieldClassName}
         />
         <span className="text-xs text-gray-500">
-          Sieht jeder, der die Anfrage öffnen darf, auch der Kunde.
+          {t("Sieht jeder, der die Anfrage öffnen darf, auch der Kunde.")}
         </span>
-        <FieldError text={errors.note} />
+        <FieldError text={t(errors.note)} />
       </label>
 
       <div className="grid gap-3 sm:grid-cols-2 sm:items-start">
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-gray-700">Quelle</span>
+          <span className="font-medium text-gray-700">{t("Quelle")}</span>
           <select
             value={form.source}
             onChange={(event) =>
@@ -198,11 +205,11 @@ export const ManualSubmitFields = ({
           >
             {MANUAL_SUBMIT_SOURCES.map((source) => (
               <option key={source} value={source}>
-                {MANUAL_SOURCE_LABELS[source]}
+                {t(MANUAL_SOURCE_LABELS[source])}
               </option>
             ))}
           </select>
-          <FieldError text={errors.source} />
+          <FieldError text={t(errors.source)} />
         </label>
         {children}
       </div>

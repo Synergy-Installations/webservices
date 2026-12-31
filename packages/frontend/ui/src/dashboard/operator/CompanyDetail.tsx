@@ -38,11 +38,13 @@ import { CompanyBadge } from "./companies/CompanyBadge";
 import { DeleteCard } from "./companies/DeleteCard";
 import { ExtraTimeForm } from "./companies/ExtraTimeForm";
 import { StateForm } from "./companies/StateForm";
+import { useT } from "../shared/language/useT";
 
 const LIST = "/dashboard/betreiber/firmen";
 
 /** One company for the operator: counts, state, first admin, addresses. */
 export const CompanyDetail = ({ id }: { id: string }) => {
+  const t = useT();
   const query = useGetCompanyQuery(id);
   const company = query.data?.data;
   const isMissing =
@@ -55,17 +57,17 @@ export const CompanyDetail = ({ id }: { id: string }) => {
           className={`${linkClasses} inline-flex min-h-[44px] items-center gap-1 text-sm`}
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Alle Firmen
+          {t("Alle Firmen")}
         </Link>
       </p>
       {company ? (
         <Company company={company} />
       ) : isMissing ? (
-        <EmptyState title="Diese Firma gibt es nicht." />
+        <EmptyState title={t("Diese Firma gibt es nicht.")} />
       ) : (
         <QueryState
           query={query}
-          failed="Die Firma konnte nicht geladen werden."
+          failed={t("Die Firma konnte nicht geladen werden.")}
         />
       )}
     </div>
@@ -73,6 +75,7 @@ export const CompanyDetail = ({ id }: { id: string }) => {
 };
 
 const Company = ({ company }: { company: OpenedCompany }) => {
+  const t = useT();
   const { support } = company;
   const { isOn } = useFeatures();
   return (
@@ -85,20 +88,25 @@ const Company = ({ company }: { company: OpenedCompany }) => {
       </div>
 
       {company.awaitsRelease && (
-        <Hint title="Wartet auf Ihre Freigabe">
-          Die Firma hat sich selbst angelegt und kann bis dahin nur lesen. Zum
-          Freigeben unten bei „Zustand ändern“ auf „{STATE_NAMES.active}“
-          stellen; die Firma bekommt dann eine E-Mail.
+        <Hint title={t("Wartet auf Ihre Freigabe")}>
+          {t(
+            `Die Firma hat sich selbst angelegt und kann bis dahin nur lesen. Zum Freigeben unten bei „Zustand ändern“ auf „${STATE_NAMES.active}“ stellen; die Firma bekommt dann eine E-Mail.`
+          )}
         </Hint>
       )}
-      <Card title="Überblick">
+      <Card title={t("Überblick")}>
         <DetailList
           rows={[
-            { label: "Art", value: KIND_NAMES[company.kind] },
+            { label: t("Art"), value: KIND_NAMES[company.kind] },
             ...(company.createdAt
-              ? [{ label: "Angelegt", value: formatUntil(company.createdAt) }]
+              ? [
+                  {
+                    label: t("Angelegt"),
+                    value: formatUntil(company.createdAt),
+                  },
+                ]
               : []),
-            ...numbersOf(company, new Date()),
+            ...numbersOf(company, new Date(), t),
           ]}
         />
       </Card>
@@ -110,33 +118,32 @@ const Company = ({ company }: { company: OpenedCompany }) => {
             company={company}
           />
 
-          <Card title="Zugang für Hilfe">
+          <Card title={t("Zugang für Hilfe")}>
             {support ? (
               <>
                 <p className="text-sm text-gray-900">
-                  Die Firma lässt Sie hinein:{" "}
-                  {SUPPORT_LEVELS[support.level].label}, bis{" "}
-                  {formatUntil(support.until)}. Jeder Besuch steht in ihrem
-                  Änderungsprotokoll.
+                  {t(
+                    `Die Firma lässt Sie hinein: ${SUPPORT_LEVELS[support.level].label}, bis ${formatUntil(support.until)}. Jeder Besuch steht in ihrem Änderungsprotokoll.`
+                  )}
                 </p>
                 <div className="mt-3">
                   <ActionButton
                     onClick={() => openCompany(company.id, "/dashboard")}
                   >
-                    In diesen Bereich wechseln
+                    {t("In diesen Bereich wechseln")}
                   </ActionButton>
                 </div>
               </>
             ) : (
               <p className="max-w-prose text-sm text-gray-600">
-                Sie können Projekte, Nachrichten, Kunden und Preise dieser Firma
-                nicht öffnen. Braucht sie Hilfe, gibt sie Ihnen selbst Zugang:
-                bei „Einstellungen“ unter „Zugang für Hilfe“.
+                {t(
+                  "Sie können Projekte, Nachrichten, Kunden und Preise dieser Firma nicht öffnen. Braucht sie Hilfe, gibt sie Ihnen selbst Zugang: bei „Einstellungen“ unter „Zugang für Hilfe“."
+                )}
               </p>
             )}
           </Card>
 
-          <Card title="Administratoren">
+          <Card title={t("Administratoren")}>
             {company.admins.length ? (
               <ul className="divide-y divide-gray-100">
                 {company.admins.map((admin) => (
@@ -148,11 +155,13 @@ const Company = ({ company }: { company: OpenedCompany }) => {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-gray-600">Hier steht niemand.</p>
+              <p className="text-sm text-gray-600">
+                {t("Hier steht niemand.")}
+              </p>
             )}
           </Card>
 
-          <Card title="Adressen">
+          <Card title={t("Adressen")}>
             <ul className="divide-y divide-gray-100 text-sm text-gray-900">
               {company.slug && (
                 <li className="break-all py-2.5">{slugHost(company.slug)}</li>
@@ -163,9 +172,11 @@ const Company = ({ company }: { company: OpenedCompany }) => {
             </ul>
           </Card>
 
-          <Card title="Zustand ändern">
+          <Card title={t("Zustand ändern")}>
             <p className="mb-3 max-w-prose text-sm text-gray-600">
-              Jetzt: {STATE_NAMES[company.state]}. {STATE_HELP[company.state]}
+              {t(
+                `Jetzt: ${STATE_NAMES[company.state]}. ${STATE_HELP[company.state]}`
+              )}
             </p>
             <StateForm key={company.state} company={company} />
           </Card>
@@ -184,6 +195,7 @@ const AdminRow = ({
   admin: CompanyAdmin;
   companyId: string;
 }) => {
+  const t = useT();
   const [invite, { isLoading }] = useInviteCompanyAdminMutation();
   const [message, setMessage] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
@@ -212,15 +224,15 @@ const AdminRow = ({
         {admin.name && <p className="text-gray-900">{admin.name}</p>}
         <p className="break-all text-gray-600">{admin.emailAddress}</p>
         <p role="status" className="text-green-800 empty:hidden">
-          {message}
+          {t(message)}
         </p>
-        <ProblemText>{problem}</ProblemText>
+        <ProblemText>{t(problem)}</ProblemText>
       </div>
       {!admin.hasAccount && (
         <>
-          <StatusBadge tone="warning">Noch nicht angemeldet</StatusBadge>
+          <StatusBadge tone="warning">{t("Noch nicht angemeldet")}</StatusBadge>
           <ActionButton icon={Mail} isBusy={isLoading} onClick={send}>
-            Noch einmal einladen
+            {t("Noch einmal einladen")}
           </ActionButton>
         </>
       )}
@@ -235,6 +247,7 @@ const DomainRow = ({
   host: string;
   companyId: string;
 }) => {
+  const t = useT();
   const [release, { isLoading }] = useReleaseCompanyDomainMutation();
   const [isAsking, setIsAsking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -244,13 +257,13 @@ const DomainRow = ({
         <span className="break-all">{host}</span>
         {!isAsking && (
           <ActionButton variant="quiet" onClick={() => setIsAsking(true)}>
-            Freigeben
+            {t("Freigeben")}
           </ActionButton>
         )}
       </div>
       {isAsking && (
         <Question
-          confirm="Ja, freigeben"
+          confirm={t("Ja, freigeben")}
           variant="danger"
           isBusy={isLoading}
           onConfirm={async () => {
@@ -268,11 +281,12 @@ const DomainRow = ({
           }}
           onCancel={() => setIsAsking(false)}
         >
-          Die Firma ist unter {host} dann nicht mehr erreichbar, und jemand
-          anderer kann die Adresse eintragen.
+          {t(
+            `Die Firma ist unter ${host} dann nicht mehr erreichbar, und jemand anderer kann die Adresse eintragen.`
+          )}
         </Question>
       )}
-      <ProblemText>{problem}</ProblemText>
+      <ProblemText>{t(problem)}</ProblemText>
     </li>
   );
 };

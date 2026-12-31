@@ -36,6 +36,7 @@ import { usePvServer } from "./pv/usePvServer";
 import { type Place, QuestionsPart } from "./QuestionsPart";
 import { TextsPart } from "./TextsPart";
 import { useFormDraft } from "./useFormDraft";
+import { useT } from "../shared/language/useT";
 
 const PARTS = [
   { key: "questions", name: "Fragen" },
@@ -60,44 +61,51 @@ const SaveLine = ({
 }: {
   state: SaveState;
   onRetry: () => void;
-}) => (
-  <div className="text-sm">
-    <p role="status" className="inline-flex items-center gap-1.5 text-gray-700">
-      {state.at === "saved" && (
-        <>
-          <Check className="h-4 w-4 text-green-700" aria-hidden="true" />
-          Alles gespeichert
-        </>
-      )}
-      {(state.at === "saving" || state.at === "waiting") && (
-        <>
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Wird gespeichert…
-        </>
-      )}
-    </p>
-    {state.at === "failed" && (
-      <div role="alert" className="text-red-700">
-        {state.message}{" "}
-        {state.isOver ? (
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className={linkClasses}
-          >
-            Neu laden
-          </button>
-        ) : (
-          <button type="button" onClick={onRetry} className={linkClasses}>
-            Noch einmal speichern
-          </button>
+}) => {
+  const t = useT();
+  return (
+    <div className="text-sm">
+      <p
+        role="status"
+        className="inline-flex items-center gap-1.5 text-gray-700"
+      >
+        {state.at === "saved" && (
+          <>
+            <Check className="h-4 w-4 text-green-700" aria-hidden="true" />
+            {t("Alles gespeichert")}
+          </>
         )}
-      </div>
-    )}
-  </div>
-);
+        {(state.at === "saving" || state.at === "waiting") && (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            {t("Wird gespeichert…")}
+          </>
+        )}
+      </p>
+      {state.at === "failed" && (
+        <div role="alert" className="text-red-700">
+          {t(state.message)}{" "}
+          {state.isOver ? (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className={linkClasses}
+            >
+              {t("Neu laden")}
+            </button>
+          ) : (
+            <button type="button" onClick={onRetry} className={linkClasses}>
+              {t("Noch einmal speichern")}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const Editor = ({ opened }: { opened: OpenedForm }) => {
+  const t = useT();
   const { form, context, choices, company, maxFileMb } = opened;
   const { draft, change, state, save, saveDetails, publish, isPublishing } =
     useFormDraft(opened);
@@ -182,7 +190,7 @@ const Editor = ({ opened }: { opened: OpenedForm }) => {
           className={`${linkClasses} inline-flex min-h-[44px] items-center gap-1.5`}
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Alle Fragebögen
+          {t("Alle Fragebögen")}
         </Link>
       }
       action={
@@ -194,11 +202,13 @@ const Editor = ({ opened }: { opened: OpenedForm }) => {
             disabled={isOnline && state.at === "saved"}
             onClick={goOnline}
           >
-            {form.publishedVersion === null
-              ? "Veröffentlichen"
-              : status === "retired"
-                ? "Wieder online stellen"
-                : "Änderungen veröffentlichen"}
+            {t(
+              form.publishedVersion === null
+                ? "Veröffentlichen"
+                : status === "retired"
+                  ? "Wieder online stellen"
+                  : "Änderungen veröffentlichen"
+            )}
           </ActionButton>
         </div>
       }
@@ -217,44 +227,47 @@ const Editor = ({ opened }: { opened: OpenedForm }) => {
               setIsDone(false);
             }}
           >
-            Vom Netz nehmen
+            {t("Vom Netz nehmen")}
           </ActionButton>
         )}
       </div>
       <div role="status">
         {isDone && (
           <p className="mb-4 rounded-lg border border-green-300 bg-green-50 p-3 text-sm text-green-900">
-            Der Fragebogen ist online. Neue Besucher sehen diese Fassung.
+            {t("Der Fragebogen ist online. Neue Besucher sehen diese Fassung.")}
           </p>
         )}
         {status === "retired" && (
           <p className="mb-4 rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-900">
-            Dieser Fragebogen ist vom Netz. Wer die Adresse öffnet, sieht einen
-            kurzen Hinweis. Die Anfragen daraus bleiben.
+            {t(
+              "Dieser Fragebogen ist vom Netz. Wer die Adresse öffnet, sieht einen kurzen Hinweis. Die Anfragen daraus bleiben."
+            )}
           </p>
         )}
         {deleted && (
           <p className="mb-4 flex flex-wrap items-center gap-x-3 rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm text-gray-900">
-            {deleted.what} ist gelöscht.
+            {t(`${deleted.what} ist gelöscht.`)}
             <button
               type="button"
               onClick={() => update(deleted.before)}
               className={buttonClasses("quiet")}
             >
               <Undo2 className="h-4 w-4" aria-hidden="true" />
-              Rückgängig machen
+              {t("Rückgängig machen")}
             </button>
           </p>
         )}
       </div>
-      <ProblemText className="mb-4">{problem}</ProblemText>
+      <ProblemText className="mb-4">{t(problem)}</ProblemText>
       <ChoiceBar
-        label="Bereich"
-        choices={PARTS.map((entry) =>
-          entry.key === "online" && !mayPublish(problems)
-            ? { ...entry, mark: "(etwas fehlt)" }
-            : entry
-        )}
+        label={t("Bereich")}
+        choices={PARTS.map((entry) => ({
+          ...entry,
+          name: t(entry.name),
+          ...(entry.key === "online" && !mayPublish(problems)
+            ? { mark: t("(etwas fehlt)") }
+            : {}),
+        }))}
         value={part}
         onChange={(next) => {
           setPart(next);
@@ -264,7 +277,7 @@ const Editor = ({ opened }: { opened: OpenedForm }) => {
       {hasPreview && (
         <div className="mb-4 xl:hidden">
           <ActionButton onClick={() => setIsPreviewOpen(!isPreviewOpen)}>
-            {isPreviewOpen ? "Zurück zum Bearbeiten" : "Vorschau ansehen"}
+            {t(isPreviewOpen ? "Zurück zum Bearbeiten" : "Vorschau ansehen")}
           </ActionButton>
         </div>
       )}
@@ -336,6 +349,7 @@ const Editor = ({ opened }: { opened: OpenedForm }) => {
 };
 
 const Opened = ({ id }: { id: string }) => {
+  const t = useT();
   const { data, isError, isFetching, refetch, fulfilledTimeStamp } =
     useGetQuestionnaireQuery(id, { refetchOnMountOrArgChange: true });
   // What is in the cache may be older than what somebody else saved.
@@ -344,26 +358,26 @@ const Opened = ({ id }: { id: string }) => {
     return <Editor key={id} opened={data.data} />;
   }
   return (
-    <PageShell title="Fragebogen">
+    <PageShell title={t("Fragebogen")}>
       {isError && !isFetching ? (
         <EmptyState
-          title="Der Fragebogen konnte nicht geladen werden"
+          title={t("Der Fragebogen konnte nicht geladen werden")}
           action={
             <span className="flex flex-wrap justify-center gap-2">
               <ActionButton onClick={refetch}>
-                Noch einmal versuchen
+                {t("Noch einmal versuchen")}
               </ActionButton>
               <Link href={FORMS_HREF} className={buttonClasses("quiet")}>
-                Alle Fragebögen
+                {t("Alle Fragebögen")}
               </Link>
             </span>
           }
         >
-          Vielleicht wurde er gelöscht.
+          {t("Vielleicht wurde er gelöscht.")}
         </EmptyState>
       ) : (
         <p role="status" className="text-sm text-gray-600">
-          Wird geladen…
+          {t("Wird geladen…")}
         </p>
       )}
     </PageShell>

@@ -113,7 +113,9 @@ function importsOf(file: string): string[] {
 /** The way from a file to one that matches, or null. */
 export function pathTo(
   file: string,
-  isTarget: (file: string) => boolean
+  isTarget: (file: string) => boolean,
+  /** What such a file loads does not count. */
+  isBorder: (file: string) => boolean = () => false
 ): string[] | null {
   const before = new Map<string, string | null>([[file, null]]);
   const waiting = [file];
@@ -126,6 +128,7 @@ export function pathTo(
       }
       return path;
     }
+    if (isBorder(current)) continue;
     for (const next of importsOf(current)) {
       if (before.has(next)) continue;
       before.set(next, current);

@@ -5,9 +5,11 @@ import { useConfirmReservationMutation } from "@com.synergy/frontend-backend-das
 import { buttonClasses } from "../shared/page/classes";
 import { bookingProblem } from "./bookingTexts";
 import { MAILS_FAILED } from "./InformCustomer";
+import { useT } from "../shared/language/useT";
 
 /** „Termin fix machen“: the customer has ordered. */
 export const ConfirmReservation = ({ bookingId }: { bookingId: string }) => {
+  const t = useT();
   const [confirm, { isLoading }] = useConfirmReservationMutation();
   const [message, setMessage] = useState<string | null>(null);
 
@@ -30,11 +32,11 @@ export const ConfirmReservation = ({ bookingId }: { bookingId: string }) => {
         }}
         className={buttonClasses("primary", "w-full sm:w-auto")}
       >
-        {isLoading ? "Einen Moment…" : "Termin fix machen"}
+        {t(isLoading ? "Einen Moment…" : "Termin fix machen")}
       </button>
       {message && (
         <p role="alert" className="mt-2 text-sm text-red-700">
-          {message}
+          {t(message)}
         </p>
       )}
     </div>

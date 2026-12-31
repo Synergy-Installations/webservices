@@ -3,11 +3,12 @@
  * here it only goes out. Server only.
  */
 import User from "../db/models/user";
-import { buildDashboardMail } from "../helper/api/email/mailLayout";
+import { buildDashboardMail, typed } from "../helper/api/email/mailLayout";
 import { sendDashboardMail } from "../helper/api/email/sendDashboardMail";
 import { backgroundOrigin } from "../platform/companyIdentity";
 import { appChannel } from "./appChannel";
 import type { NoticeText } from "./notices";
+import { asWritten, type Translate } from "../language/translate";
 
 export interface Delivery {
   /** Mongo `User._id`. */
@@ -26,8 +27,10 @@ export type Channel = (delivery: Delivery) => Promise<void>;
 export type ChannelKey = "email" | "app";
 
 const SHOWN = 20;
-const oneLine = ({ text, projectName }: Delivery["notices"][number]) =>
-  projectName ? `${projectName}: ${text}` : text;
+const oneLine = (
+  { text, projectName }: Delivery["notices"][number],
+  t: Translate = asWritten
+) => (projectName ? `${projectName}: ${t(text)}` : t(text));
 
 const email: Channel = async ({ userId, notices }) => {
   const [first, ...others] = notices;
@@ -38,34 +41,37 @@ const email: Channel = async ({ userId, notices }) => {
   ).lean<{ emailAddress?: string; createdUserAuthId?: string | null }>();
   // Without an account there are no Mitteilungen, only invitations.
   if (!user?.emailAddress || !user.createdUserAuthId) return;
-  const line = oneLine(first);
   const rest = notices.length - SHOWN;
+  const origin = await backgroundOrigin();
   await sendDashboardMail(
     user.emailAddress,
-    buildDashboardMail({
-      subject: others.length
-        ? `${notices.length} neue Mitteilungen`
-        : line.length > 120
-          ? `${line.slice(0, 119)} …`
-          : line,
-      paragraphs: others.length
-        ? [
-            "das ist neu:",
-            notices
-              .slice(0, SHOWN)
-              .map((notice) => `– ${oneLine(notice)}`)
-              .join("\n"),
-            ...(rest > 0 ? [`Und ${rest} weitere.`] : []),
-          ]
-        : [line],
-      button: {
-        label: "Im Dashboard ansehen",
-        url: `${await backgroundOrigin()}/at-AT${
-          others.length ? "/dashboard/mitteilungen" : first.path
-        }`,
-      },
-      footer:
-        "Worüber Sie eine E-Mail bekommen, stellen Sie im Dashboard unter „Persönliche Einstellungen“, „Mitteilungen“ ein.",
+    buildDashboardMail(({ t }) => {
+      const line = oneLine(first, t);
+      return {
+        subject: others.length
+          ? `${notices.length} neue Mitteilungen`
+          : typed(line.length > 120 ? `${line.slice(0, 119)} …` : line),
+        paragraphs: others.length
+          ? [
+              "das ist neu:",
+              typed(
+                notices
+                  .slice(0, SHOWN)
+                  .map((notice) => `– ${oneLine(notice, t)}`)
+                  .join("\n")
+              ),
+              ...(rest > 0 ? [`Und ${rest} weitere.`] : []),
+            ]
+          : [typed(line)],
+        button: {
+          label: "Im Dashboard ansehen",
+          url: `${origin}/at-AT${
+            others.length ? "/dashboard/mitteilungen" : first.path
+          }`,
+        },
+        footer:
+          "Worüber Sie eine E-Mail bekommen, stellen Sie im Dashboard unter „Persönliche Einstellungen“, „Mitteilungen“ ein.",
+      };
     })
   );
 };

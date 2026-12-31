@@ -39,6 +39,7 @@ import { settingsProblem } from "../../settings/settingsProblem";
 import { useDownload } from "../../shared/files/useDownload";
 import { StatusBadge } from "../../shared/page/StatusBadge";
 import { AssignmentNotes } from "../guests/AssignmentNotes";
+import { useT } from "../../shared/language/useT";
 
 const badgeOf = (invoice: JobInvoice) => {
   if (!isIssued(invoice)) return { name: "Entwurf", tone: "neutral" } as const;
@@ -61,6 +62,7 @@ const OpenInvoice = ({
   data: JobInvoicesView;
   onClose: () => void;
 }) => {
+  const t = useT();
   const issued = isIssued(invoice);
   const [isChecking, setIsChecking] = useState(false);
   const [asking, setAsking] = useState<"delete" | "cancel" | null>(null);
@@ -91,7 +93,7 @@ const OpenInvoice = ({
         <InvoiceEditor
           submitId={jobId}
           invoice={invoice}
-          checkLabel="Ansehen und senden"
+          checkLabel={t("Ansehen und senden")}
           onStore={async (revision, content) => {
             const result = await save({ ...key, revision, content });
             return "error" in result
@@ -107,7 +109,7 @@ const OpenInvoice = ({
         />
         {asking === "delete" ? (
           <Question
-            confirm="Löschen"
+            confirm={t("Löschen")}
             variant="danger"
             isBusy={removing.isLoading}
             onConfirm={async () => {
@@ -115,19 +117,19 @@ const OpenInvoice = ({
             }}
             onCancel={() => setAsking(null)}
           >
-            Diesen Entwurf löschen?
+            {t("Diesen Entwurf löschen?")}
           </Question>
         ) : (
           <div className="flex flex-wrap gap-2">
             <ActionButton variant="flush" onClick={onClose}>
-              Schließen
+              {t("Schließen")}
             </ActionButton>
             <ActionButton variant="quiet" onClick={() => setAsking("delete")}>
-              Entwurf löschen
+              {t("Entwurf löschen")}
             </ActionButton>
           </div>
         )}
-        <ProblemText>{problem}</ProblemText>
+        <ProblemText>{t(problem)}</ProblemText>
       </div>
     );
   }
@@ -143,7 +145,7 @@ const OpenInvoice = ({
   return (
     <div className="flex flex-col gap-4">
       <section
-        aria-label="Rechnung"
+        aria-label={t("Rechnung")}
         className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6"
       >
         <InvoiceView invoice={invoice} />
@@ -153,11 +155,11 @@ const OpenInvoice = ({
       )}
       {arrival?.paidOn && (
         <p className="text-sm text-gray-900">
-          Bezahlt am {formatDay(arrival.paidOn)}.
+          {t(`Bezahlt am ${formatDay(arrival.paidOn)}.`)}
         </p>
       )}
       {problems.length > 0 && (
-        <Hint title="Vorher noch zu tun">
+        <Hint title={t("Vorher noch zu tun")}>
           <ul className="ml-5 list-disc">
             {problems.map((entry) => (
               <li key={entry}>{entry}</li>
@@ -175,7 +177,7 @@ const OpenInvoice = ({
       {arrival?.state === "asked" && (
         <div className="space-y-3">
           <TextField
-            label={`Ihre Antwort an ${owner}`}
+            label={t(`Ihre Antwort an ${owner}`)}
             rows={3}
             value={text}
             onChange={setText}
@@ -187,13 +189,13 @@ const OpenInvoice = ({
               act(run({ ...key, body: { action: "answer", text } }))
             }
           >
-            Antwort senden
+            {t("Antwort senden")}
           </ActionButton>
         </div>
       )}
       {asking === "cancel" && (
         <Question
-          confirm="Stornieren"
+          confirm={t("Stornieren")}
           variant="danger"
           isBusy={isLoading}
           onConfirm={() =>
@@ -202,19 +204,20 @@ const OpenInvoice = ({
           onCancel={() => setAsking(null)}
         >
           <p>
-            Es entsteht eine Stornorechnung mit eigener Nummer. Danach können
-            Sie eine neue Rechnung schreiben. {owner} bekommt eine Nachricht.
+            {t(
+              `Es entsteht eine Stornorechnung mit eigener Nummer. Danach können Sie eine neue Rechnung schreiben. ${owner} bekommt eine Nachricht.`
+            )}
           </p>
           <TextField
             className="mt-3"
-            label="Grund, steht auf der Stornorechnung"
+            label={t("Grund, steht auf der Stornorechnung")}
             value={text}
             maxLength={INVOICE_LIMITS.reason}
             onChange={setText}
           />
         </Question>
       )}
-      <ProblemText>{problem ?? pdf.problem}</ProblemText>
+      <ProblemText>{t(problem ?? pdf.problem)}</ProblemText>
       <div className="flex flex-wrap items-center gap-2">
         {(!issued || invoice.isStuck) && (
           <ActionButton
@@ -230,12 +233,12 @@ const OpenInvoice = ({
               )
             }
           >
-            {issued ? "Noch einmal senden" : `An ${owner} senden`}
+            {t(issued ? "Noch einmal senden" : `An ${owner} senden`)}
           </ActionButton>
         )}
         {!issued && (
           <ActionButton onClick={() => setIsChecking(false)}>
-            Weiter bearbeiten
+            {t("Weiter bearbeiten")}
           </ActionButton>
         )}
         <ActionButton
@@ -248,21 +251,22 @@ const OpenInvoice = ({
             )
           }
         >
-          PDF
+          {t("PDF")}
         </ActionButton>
         {issued && isValidInvoice(invoice) && asking === null && (
           <ActionButton variant="quiet" onClick={() => setAsking("cancel")}>
-            Stornieren
+            {t("Stornieren")}
           </ActionButton>
         )}
         <ActionButton variant="quiet" onClick={onClose}>
-          Schließen
+          {t("Schließen")}
         </ActionButton>
       </div>
       {!issued && (
         <p className="text-sm text-gray-600">
-          Mit dem Senden bekommt die Rechnung ihre Nummer und lässt sich nicht
-          mehr ändern.
+          {t(
+            "Mit dem Senden bekommt die Rechnung ihre Nummer und lässt sich nicht mehr ändern."
+          )}
         </p>
       )}
     </div>
@@ -277,6 +281,7 @@ export const JobInvoices = ({
   jobId: string;
   owner: string;
 }) => {
+  const t = useT();
   const query = useGetJobInvoicesQuery(jobId);
   const [start, starting] = useStartJobInvoiceMutation();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -285,7 +290,7 @@ export const JobInvoices = ({
     return (
       <QueryState
         query={query}
-        failed="Die Rechnungen konnten nicht geladen werden."
+        failed={t("Die Rechnungen konnten nicht geladen werden.")}
       />
     );
   }
@@ -321,11 +326,11 @@ export const JobInvoices = ({
                   className="flex min-h-[48px] w-full flex-wrap items-center justify-between gap-2 py-2 text-left text-sm hover:bg-gray-50"
                 >
                   <span className="font-medium text-gray-900">
-                    {invoiceName(invoice)}
+                    {invoiceName(invoice, t)}
                   </span>
                   <span className="flex items-center gap-2">
                     {formatCents(invoiceTotals(invoice.content).due.grossCents)}
-                    <StatusBadge tone={tone}>{name}</StatusBadge>
+                    <StatusBadge tone={tone}>{t(name)}</StatusBadge>
                   </span>
                 </button>
               </li>
@@ -337,8 +342,9 @@ export const JobInvoices = ({
         <>
           {!invoices.length && (
             <p className="text-sm text-gray-600">
-              Stunden, geprüfte Zusatzleistungen und der vereinbarte Betrag
-              stehen schon im Entwurf.
+              {t(
+                "Stunden, geprüfte Zusatzleistungen und der vereinbarte Betrag stehen schon im Entwurf."
+              )}
             </p>
           )}
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -347,24 +353,24 @@ export const JobInvoices = ({
               isBusy={starting.isLoading}
               onClick={() => create("full")}
             >
-              Rechnung schreiben
+              {t("Rechnung schreiben")}
             </ActionButton>
             <ActionButton
               variant="quiet"
               disabled={starting.isLoading}
               onClick={() => create("partial")}
             >
-              Teilrechnung
+              {t("Teilrechnung")}
             </ActionButton>
           </div>
         </>
       ) : (
         <p className="mt-2 text-sm text-gray-600">
-          {owner} nimmt hier gerade keine Rechnungen an.
+          {t(`${owner} nimmt hier gerade keine Rechnungen an.`)}
         </p>
       )}
       <ProblemText className="mt-2">
-        {starting.error && settingsProblem(starting.error).message}
+        {t(starting.error && settingsProblem(starting.error).message)}
       </ProblemText>
     </div>
   );

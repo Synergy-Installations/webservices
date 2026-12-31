@@ -17,6 +17,7 @@ import { AnswerForm } from "./AnswerForm";
 import { ActionButton, ProblemText } from "./fields";
 import { OfferView } from "./OfferView";
 import { useOfferPdf } from "./useOfferPdf";
+import { useT } from "../shared/language/useT";
 
 /** Tab „Angebot“ as the customer sees it. */
 export const CustomerOffers = ({
@@ -25,32 +26,38 @@ export const CustomerOffers = ({
 }: {
   submitId: string;
   data: Offers;
-}) => (
-  <div className="flex max-w-3xl flex-col gap-6">
-    {!offers.length && (
-      <EmptyState icon={ReceiptText} title="Noch kein Angebot">
-        {gone.length
-          ? "Wir überarbeiten Ihr Angebot. Sie bekommen eine E-Mail, sobald das neue da ist."
-          : "Sobald Ihr Angebot fertig ist, bekommen Sie eine E-Mail. Dann steht es hier."}
-      </EmptyState>
-    )}
-    {offers.map((offer) => (
-      <OneOffer key={offer._id} submitId={submitId} offer={offer} />
-    ))}
-    {gone.length > 0 && offers.length > 0 && (
-      <p className="text-sm text-gray-600">
-        Nicht mehr gültig:{" "}
-        {gone
-          .map(
-            ({ number, version }) =>
-              `Angebot ${number ?? ""}${version > 1 ? `, Fassung ${version}` : ""}`
-          )
-          .join("; ")}
-        .
-      </p>
-    )}
-  </div>
-);
+}) => {
+  const t = useT();
+  return (
+    <div className="flex max-w-3xl flex-col gap-6">
+      {!offers.length && (
+        <EmptyState icon={ReceiptText} title={t("Noch kein Angebot")}>
+          {t(
+            gone.length
+              ? "Wir überarbeiten Ihr Angebot. Sie bekommen eine E-Mail, sobald das neue da ist."
+              : "Sobald Ihr Angebot fertig ist, bekommen Sie eine E-Mail. Dann steht es hier."
+          )}
+        </EmptyState>
+      )}
+      {offers.map((offer) => (
+        <OneOffer key={offer._id} submitId={submitId} offer={offer} />
+      ))}
+      {gone.length > 0 && offers.length > 0 && (
+        <p className="text-sm text-gray-600">
+          {t(
+            `Nicht mehr gültig: ${gone
+              .map(({ number, version }) =>
+                t(
+                  `Angebot ${number ?? ""}${version > 1 ? `, Fassung ${version}` : ""}`
+                )
+              )
+              .join("; ")}.`
+          )}
+        </p>
+      )}
+    </div>
+  );
+};
 
 const OneOffer = ({
   submitId,
@@ -59,6 +66,7 @@ const OneOffer = ({
   submitId: string;
   offer: CustomerOffer;
 }) => {
+  const t = useT();
   const pdf = useOfferPdf(submitId);
   const [answering, setAnswering] = useState<boolean | null>(null);
   const day = offer.answer
@@ -77,15 +85,18 @@ const OneOffer = ({
           {offer.answer.accepted && (
             <Check className="h-5 w-5 shrink-0" aria-hidden="true" />
           )}
-          {offer.answer.accepted
-            ? `Angenommen von ${offer.answer.name} am ${day}. Wir melden uns mit den nächsten Schritten.`
-            : `Abgelehnt von ${offer.answer.name} am ${day}.`}
+          {t(
+            offer.answer.accepted
+              ? `Angenommen von ${offer.answer.name} am ${day}. Wir melden uns mit den nächsten Schritten.`
+              : `Abgelehnt von ${offer.answer.name} am ${day}.`
+          )}
         </p>
       )}
       {offer.status === "expired" && (
         <p className="mb-5 rounded-lg bg-amber-50 p-3 text-sm font-medium text-gray-900">
-          Dieses Angebot ist abgelaufen. Möchten Sie es noch, schreiben Sie uns
-          unter „Nachrichten“.
+          {t(
+            "Dieses Angebot ist abgelaufen. Möchten Sie es noch, schreiben Sie uns unter „Nachrichten“."
+          )}
         </p>
       )}
       <OfferView offer={offer} />
@@ -97,15 +108,16 @@ const OneOffer = ({
                 variant="primary"
                 onClick={() => setAnswering(true)}
               >
-                Annehmen
+                {t("Annehmen")}
               </ActionButton>
               <ActionButton onClick={() => setAnswering(false)}>
-                Ablehnen
+                {t("Ablehnen")}
               </ActionButton>
             </div>
             <p className="text-sm text-gray-600">
-              Mit „Annehmen“ kommt ein Auftrag zustande. Vorher fragen wir noch
-              einmal nach.
+              {t(
+                "Mit „Annehmen“ kommt ein Auftrag zustande. Vorher fragen wir noch einmal nach."
+              )}
             </p>
           </>
         )}
@@ -127,16 +139,16 @@ const OneOffer = ({
             isBusy={pdf.isBusy}
             onClick={() => pdf.open(offer._id, offerFilename(offer))}
           >
-            Als PDF speichern
+            {t("Als PDF speichern")}
           </ActionButton>
           <Link
             href={`/dashboard/submits/${submitId}/chats`}
             className={`${linkClasses} text-sm`}
           >
-            Frage zum Angebot stellen
+            {t("Frage zum Angebot stellen")}
           </Link>
         </div>
-        <ProblemText>{pdf.problem}</ProblemText>
+        <ProblemText>{t(pdf.problem)}</ProblemText>
       </div>
     </section>
   );

@@ -15,6 +15,7 @@ import { buttonClasses } from "../../shared/page/classes";
 import { ManualSubmitFields } from "../ManualSubmitFields";
 import { emailChangeText, manualSaveErrorText } from "../manualSubmitDisplay";
 import { useManualSubmitForm } from "../useManualSubmitForm";
+import { useT } from "../../shared/language/useT";
 
 /**
  * „Aufgenommen vom Büro“ while it is edited. Another e-mail address means
@@ -32,6 +33,7 @@ export const ManualEntryForm = ({
   /** With a note if there is more to say than „Gespeichert“. */
   onSaved: (note?: string) => void;
 }) => {
+  const t = useT();
   const { isAdmin } = useAccess();
   const [save, { isLoading }] = useUpdateManualSubmitMutation();
   // As it was on opening: this is what the question is about.
@@ -72,9 +74,11 @@ export const ManualEntryForm = ({
       return;
     }
     onSaved(
-      result.data?.data.oldCustomerStays
-        ? `${oldEmail} arbeitet hier mit und bleibt deshalb dabei. Entfernen können Sie die Person unter „Personen“.`
-        : undefined
+      t(
+        result.data?.data.oldCustomerStays
+          ? `${oldEmail} arbeitet hier mit und bleibt deshalb dabei. Entfernen können Sie die Person unter „Personen“.`
+          : undefined
+      )
     );
   };
 
@@ -101,7 +105,7 @@ export const ManualEntryForm = ({
       />
       {formError && (
         <p role="alert" className="text-sm text-red-700">
-          {formError}
+          {t(formError)}
         </p>
       )}
       {isAsking && (
@@ -110,10 +114,12 @@ export const ManualEntryForm = ({
           className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 [overflow-wrap:anywhere]"
         >
           <p className="font-semibold">
-            {emailChangeText(oldEmail, form.email)}
+            {t(emailChangeText(oldEmail, form.email))}
           </p>
           <p className="mt-1">
-            Es geht keine E-Mail hinaus. Einladen können Sie unter „Personen“.
+            {t(
+              "Es geht keine E-Mail hinaus. Einladen können Sie unter „Personen“."
+            )}
           </p>
         </div>
       )}
@@ -123,7 +129,7 @@ export const ManualEntryForm = ({
           onClick={onClose}
           className={buttonClasses("quiet")}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
         <button
           type="submit"
@@ -133,7 +139,7 @@ export const ManualEntryForm = ({
           {isLoading && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           )}
-          {isAsking ? "Ja, Adresse ändern" : "Speichern"}
+          {t(isAsking ? "Ja, Adresse ändern" : "Speichern")}
         </button>
       </div>
     </form>

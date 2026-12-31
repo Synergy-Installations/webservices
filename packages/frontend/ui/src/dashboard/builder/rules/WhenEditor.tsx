@@ -30,6 +30,7 @@ import { checkClasses } from "../formClasses";
 import { FieldTest, IS, SIZE } from "./FieldTest";
 import { NumberInput, Pick } from "./RuleInputs";
 import type { RuleChoices } from "./useRuleNames";
+import { useT } from "../../shared/language/useT";
 
 const entries = <K extends string>(labels: Record<K, string>) =>
   Object.entries(labels) as [K, string][];
@@ -42,74 +43,77 @@ export const TriggerEditor = ({
 }: {
   trigger: RuleTrigger;
   onChange: (trigger: RuleTrigger) => void;
-}) => (
-  <div className="flex flex-wrap items-center gap-2 text-sm text-gray-900">
-    <Pick
-      label="Wann"
-      value={trigger.kind}
-      options={entries(TRIGGER_KINDS)}
-      onChange={(kind) =>
-        onChange(
-          readTrigger({
-            days: 5,
-            weekday: 1,
-            ...trigger,
-            kind,
-          })
-        )
-      }
-    />
-    {trigger.kind === "event" && (
+}) => {
+  const t = useT();
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm text-gray-900">
       <Pick
-        label="Was passiert"
-        value={trigger.event}
-        options={eventOptions(RULE_EVENTS)}
-        onChange={(event) => onChange({ ...trigger, event })}
+        label={t("Wann")}
+        value={trigger.kind}
+        options={t.all(entries(TRIGGER_KINDS))}
+        onChange={(kind) =>
+          onChange(
+            readTrigger({
+              days: 5,
+              weekday: 1,
+              ...trigger,
+              kind,
+            })
+          )
+        }
       />
-    )}
-    {trigger.kind === "after" && (
-      <>
-        <NumberInput
-          label="Tage"
-          text={String(trigger.days || "")}
-          unit="Tage nach"
-          read={(text) => {
-            const days = readNumber(text);
-            return days === null ? null : Math.round(days);
-          }}
-          onChange={(days) => onChange({ ...trigger, days })}
-        />
+      {trigger.kind === "event" && (
         <Pick
-          label="Was passiert"
+          label={t("Was passiert")}
           value={trigger.event}
-          options={eventOptions(LATER_EVENTS)}
+          options={t.all(eventOptions(RULE_EVENTS))}
           onChange={(event) => onChange({ ...trigger, event })}
         />
-      </>
-    )}
-    {trigger.kind === "weekly" && (
-      <>
-        <Pick
-          label="Wochentag"
-          value={trigger.weekday}
-          options={(
-            Object.entries(WEEKDAYS) as unknown as [string, string][]
-          ).map(([day, name]) => [Number(day) as Weekday, `am ${name}`])}
-          onChange={(weekday) => onChange({ ...trigger, weekday })}
-        />
-        <Pick
-          label="Wofür"
-          value={trigger.each}
-          options={[
-            ["project", "für jedes offene Projekt"],
-            ["company", "einmal für das Büro"],
-          ]}
-          onChange={(each) => onChange({ ...trigger, each })}
-        />
-      </>
-    )}
-  </div>
-);
+      )}
+      {trigger.kind === "after" && (
+        <>
+          <NumberInput
+            label={t("Tage", "Feld")}
+            text={String(trigger.days || "")}
+            unit={t("Tage nach")}
+            read={(text) => {
+              const days = readNumber(text);
+              return days === null ? null : Math.round(days);
+            }}
+            onChange={(days) => onChange({ ...trigger, days })}
+          />
+          <Pick
+            label={t("Was passiert")}
+            value={trigger.event}
+            options={t.all(eventOptions(LATER_EVENTS))}
+            onChange={(event) => onChange({ ...trigger, event })}
+          />
+        </>
+      )}
+      {trigger.kind === "weekly" && (
+        <>
+          <Pick
+            label={t("Wochentag")}
+            value={trigger.weekday}
+            options={(
+              Object.entries(WEEKDAYS) as unknown as [string, string][]
+            ).map(([day, name]) => [Number(day) as Weekday, t(`am ${name}`)])}
+            onChange={(weekday) => onChange({ ...trigger, weekday })}
+          />
+          <Pick
+            label={t("Wofür")}
+            value={trigger.each}
+            options={[
+              ["project", t("für jedes offene Projekt")],
+              ["company", t("einmal für das Büro")],
+            ]}
+            onChange={(each) => onChange({ ...trigger, each })}
+          />
+        </>
+      )}
+    </div>
+  );
+};
 
 const ConditionInputs = ({
   condition,
@@ -122,6 +126,7 @@ const ConditionInputs = ({
   listId: string;
   onChange: (condition: RuleCondition) => void;
 }) => {
+  const t = useT();
   switch (condition.kind) {
     case "source":
       return (
@@ -145,7 +150,7 @@ const ConditionInputs = ({
                   }
                   className={checkClasses}
                 />
-                {SUBMIT_SOURCE_LABELS[source]}
+                {t(SUBMIT_SOURCE_LABELS[source])}
               </label>
             )
           )}
@@ -155,14 +160,14 @@ const ConditionInputs = ({
       return (
         <>
           <Pick
-            label="Vergleich"
+            label={t("Vergleich")}
             value={condition.is ? "is" : "isNot"}
-            options={IS}
+            options={t.all(IS)}
             onChange={(is) => onChange({ ...condition, is: is === "is" })}
           />
           <input
             type="text"
-            aria-label="Schritt"
+            aria-label={t("Schritt")}
             list={listId}
             value={condition.title}
             maxLength={300}
@@ -182,13 +187,13 @@ const ConditionInputs = ({
       return (
         <>
           <Pick
-            label="Vergleich"
+            label={t("Vergleich")}
             value={condition.op}
-            options={SIZE}
+            options={t.all(SIZE)}
             onChange={(op) => onChange({ ...condition, op })}
           />
           <NumberInput
-            label="Leistung"
+            label={t("Leistung")}
             text={
               condition.value ? String(condition.value).replace(".", ",") : ""
             }
@@ -202,15 +207,15 @@ const ConditionInputs = ({
       return (
         <>
           <Pick
-            label="Vergleich"
+            label={t("Vergleich")}
             value={condition.op}
-            options={SIZE}
+            options={t.all(SIZE)}
             onChange={(op) => onChange({ ...condition, op })}
           />
           <NumberInput
-            label="Betrag"
+            label={t("Betrag")}
             text={amountInput(condition.cents)}
-            unit="€ mit USt."
+            unit={t("€ mit USt.")}
             read={parseEuro}
             onChange={(cents) => onChange({ ...condition, cents })}
           />
@@ -219,11 +224,11 @@ const ConditionInputs = ({
     case "offerAnswered":
       return (
         <Pick
-          label="Antwort"
+          label={t("Antwort")}
           value={condition.is ? "yes" : "no"}
           options={[
-            ["no", "fehlt noch"],
-            ["yes", "ist da"],
+            ["no", t("fehlt noch")],
+            ["yes", t("ist da")],
           ]}
           onChange={(is) => onChange({ ...condition, is: is === "yes" })}
         />
@@ -232,18 +237,18 @@ const ConditionInputs = ({
       return (
         <>
           <Pick
-            label="Person"
+            label={t("Person")}
             value={condition.personId}
-            empty="Person wählen"
+            empty={t("Person wählen")}
             options={choices.people.map(({ id, name }) => [id, name] as const)}
             onChange={(personId) => onChange({ ...condition, personId })}
           />
           <Pick
-            label="Vergleich"
+            label={t("Vergleich")}
             value={condition.is ? "yes" : "no"}
             options={[
-              ["yes", "ist dabei"],
-              ["no", "ist nicht dabei"],
+              ["yes", t("ist dabei")],
+              ["no", t("ist nicht dabei")],
             ]}
             onChange={(is) => onChange({ ...condition, is: is === "yes" })}
           />
@@ -271,29 +276,32 @@ export const RuleLine = ({
   error?: string;
   onRemove: () => void;
   children?: React.ReactNode;
-}) => (
-  <li className="rounded-lg border border-gray-200 bg-white p-3">
-    <div className="flex items-start justify-between gap-2">
-      <p className="py-2 text-sm font-medium text-gray-900">{title}</p>
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={`„${title}“ entfernen`}
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
-      >
-        <X className="h-5 w-5" aria-hidden />
-      </button>
-    </div>
-    <div className="flex flex-wrap items-center gap-2 text-sm text-gray-900">
-      {children}
-    </div>
-    {error && (
-      <p role="alert" className="mt-2 text-sm text-red-700">
-        {error}
-      </p>
-    )}
-  </li>
-);
+}) => {
+  const t = useT();
+  return (
+    <li className="rounded-lg border border-gray-200 bg-white p-3">
+      <div className="flex items-start justify-between gap-2">
+        <p className="py-2 text-sm font-medium text-gray-900">{title}</p>
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={t(`„${title}“ entfernen`)}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
+        >
+          <X className="h-5 w-5" aria-hidden />
+        </button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-sm text-gray-900">
+        {children}
+      </div>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+    </li>
+  );
+};
 
 /** „… und nur wenn …“ */
 export const ConditionsEditor = ({
@@ -307,6 +315,7 @@ export const ConditionsEditor = ({
   errors: Record<string, string | undefined>;
   onChange: (conditions: RuleCondition[]) => void;
 }) => {
+  const t = useT();
   const { conditions, id } = rule;
   const kinds = entries(CONDITION_KINDS).filter(
     ([kind]) => kind !== "field" || choices.fields.length > 0
@@ -318,8 +327,8 @@ export const ConditionsEditor = ({
           <RuleLine
             // The order never changes, only the end does.
             key={`${index}-${conditions.length}`}
-            title={CONDITION_KINDS[condition.kind]}
-            error={errors[`conditions.${index}`]}
+            title={t(CONDITION_KINDS[condition.kind])}
+            error={t(errors[`conditions.${index}`])}
             onRemove={() =>
               onChange(conditions.filter((_, other) => other !== index))
             }
@@ -339,11 +348,13 @@ export const ConditionsEditor = ({
       </ul>
       {conditions.length < RULE_LIMITS.conditions && (
         <Pick
-          label="Bedingung hinzufügen"
+          label={t("Bedingung hinzufügen")}
           className="mt-2"
           value={"" as ConditionKind}
-          empty={conditions.length ? "Noch eine …" : "Bedingung hinzufügen …"}
-          options={kinds}
+          empty={t(
+            conditions.length ? "Noch eine …" : "Bedingung hinzufügen …"
+          )}
+          options={t.all(kinds)}
           onChange={(kind) => onChange([...conditions, EMPTY_CONDITIONS[kind]])}
         />
       )}

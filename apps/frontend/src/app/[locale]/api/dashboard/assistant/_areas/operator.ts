@@ -5,6 +5,7 @@ import {
   ToolError,
 } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
 import { parseHelpText } from "@com.synergy/frontend-backend-dashboard/companies/helpRules";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as companyRoute } from "../../operator/companies/[id]/route";
 import { GET as companiesRoute } from "../../operator/companies/route";
 import { GET as helpRoute } from "../../operator/help/route";
@@ -87,19 +88,19 @@ export const answerCompany = proposeTool({
     const checked = parseHelpText({ text });
     if ("error" in checked) throw new ToolError(checked.error);
     return weighty({
-      title: "Frage einer Firma beantworten",
-      verb: "Antworten",
+      title: say("Frage einer Firma beantworten"),
+      verb: say("Antworten"),
       lines: [
         {
-          label: "Antwort",
+          label: say("Antwort"),
           value: checked.text,
           edit: { field: "text", type: "longText" as const, maxLength: 2000 },
         },
       ],
       meaning: {
-        what: "Die Antwort steht danach in der Hilfe der Firma.",
-        who: "Wer gefragt hat, bekommt eine Mitteilung.",
-        undo: "Zurückholen lässt sie sich nicht.",
+        what: say("Die Antwort steht danach in der Hilfe der Firma."),
+        who: say("Wer gefragt hat, bekommt eine Mitteilung."),
+        undo: say("Zurückholen lässt sie sich nicht."),
       },
       action: proposalAction(
         "operatorHelp",

@@ -32,6 +32,7 @@ import { Conversation } from "./Conversation";
 import { useIsWide } from "./useWindowWidth";
 import { useFiles } from "./useFiles";
 import { useTalk } from "./useTalk";
+import { useT } from "../shared/language/useT";
 
 interface SlotValue {
   layout: AssistantLayout | null;
@@ -63,11 +64,12 @@ const lookOf = (layout: "card" | "column" | "window") =>
  * it stays the same element, so nothing typed into it is lost.
  */
 export const AssistantSlot = ({ className = "" }: { className?: string }) => {
+  const t = useT();
   const { layout, conversation } = useContext(SlotContext);
   if (layout !== "card" && layout !== "window") return null;
   return (
     <section
-      aria-label="Assistent"
+      aria-label={t("Assistent")}
       className={`${lookOf(layout)} ${className}`}
     >
       {conversation}
@@ -81,6 +83,7 @@ export const AssistantSlot = ({ className = "" }: { className?: string }) => {
  * no assistant sees the pages as they were.
  */
 export const AssistantProvider = ({ children }: { children: ReactNode }) => {
+  const t = useT();
   const pathname = usePathname();
   const place = useMemo(() => placeOf(pathname), [pathname]);
   const { submitId, page } = place;
@@ -197,7 +200,7 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
 
       {!isInSlot && layout && (isPanel || talk.wasShown) && (
         <aside
-          aria-label="Assistent"
+          aria-label={t("Assistent")}
           // Closed, it keeps what was typed.
           className={isPanel ? lookOf(layout) : "hidden"}
         >
@@ -222,7 +225,7 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
           )}
         >
           <MessageCircleQuestion className="h-5 w-5" aria-hidden="true" />
-          Assistent
+          {t("Assistent")}
         </button>
       )}
     </SlotContext.Provider>

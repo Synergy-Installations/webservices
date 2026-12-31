@@ -21,6 +21,7 @@ import {
   releaseProblems,
 } from "@com.synergy/frontend-backend-dashboard/offers/offer";
 import { formatCents } from "@com.synergy/frontend-backend-dashboard/platform/money";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as chatRoute } from "../../submits/[id]/chats/[chatId]/route";
 import { GET as closingRoute } from "../../submits/[id]/closing/route";
 import { GET as handoverRoute } from "../../submits/[id]/handover/route";
@@ -38,39 +39,45 @@ import { NO_PRICES, NO_RELEASE } from "./money";
 
 const OFFER_ACTIONS = {
   freigeben: {
-    title: "Angebot freigeben",
-    verb: "Freigeben",
-    what: "Das Angebot ist damit fertig und lässt sich in dieser Fassung nicht mehr ändern.",
-    who: "Der Kunde bekommt noch nichts; verschickt wird eigens.",
-    undo: "Sie können es wieder zurückziehen.",
+    title: say("Angebot freigeben"),
+    verb: say("Freigeben"),
+    what: say(
+      "Das Angebot ist damit fertig und lässt sich in dieser Fassung nicht mehr ändern."
+    ),
+    who: say("Der Kunde bekommt noch nichts; verschickt wird eigens."),
+    undo: say("Sie können es wieder zurückziehen."),
   },
   freigeben_und_senden: {
-    title: "Angebot freigeben und senden",
-    verb: "Freigeben und senden",
-    what: "Das Angebot wird freigegeben und geht gleich als E-Mail hinaus.",
-    who: "Der Kunde bekommt es und kann darauf antworten.",
-    undo: "Die E-Mail lässt sich nicht zurückholen, das Angebot können Sie zurückziehen.",
+    title: say("Angebot freigeben und senden"),
+    verb: say("Freigeben und senden"),
+    what: say(
+      "Das Angebot wird freigegeben und geht gleich als E-Mail hinaus."
+    ),
+    who: say("Der Kunde bekommt es und kann darauf antworten."),
+    undo: say(
+      "Die E-Mail lässt sich nicht zurückholen, das Angebot können Sie zurückziehen."
+    ),
   },
   senden: {
-    title: "Angebot senden",
-    verb: "Senden",
-    what: "Das freigegebene Angebot geht jetzt als E-Mail hinaus.",
-    who: "Der Kunde bekommt es.",
-    undo: "Eine verschickte E-Mail lässt sich nicht zurückholen.",
+    title: say("Angebot senden"),
+    verb: say("Senden"),
+    what: say("Das freigegebene Angebot geht jetzt als E-Mail hinaus."),
+    who: say("Der Kunde bekommt es."),
+    undo: say("Eine verschickte E-Mail lässt sich nicht zurückholen."),
   },
   als_gesendet_vermerken: {
-    title: "Angebot als gesendet vermerken",
-    verb: "Vermerken",
-    what: "Beim Angebot steht danach, dass der Kunde es hat.",
-    who: "Der Kunde bekommt dabei nichts, sieht es aber im Dashboard.",
-    undo: "Sie können es wieder zurückziehen.",
+    title: say("Angebot als gesendet vermerken"),
+    verb: say("Vermerken"),
+    what: say("Beim Angebot steht danach, dass der Kunde es hat."),
+    who: say("Der Kunde bekommt dabei nichts, sieht es aber im Dashboard."),
+    undo: say("Sie können es wieder zurückziehen."),
   },
   zurueckziehen: {
-    title: "Angebot zurückziehen",
-    verb: "Zurückziehen",
-    what: "Das Angebot gilt nicht mehr.",
-    who: "Der Kunde sieht es nicht mehr und kann es nicht mehr annehmen.",
-    undo: "Rückgängig geht das mit einer neuen Fassung.",
+    title: say("Angebot zurückziehen"),
+    verb: say("Zurückziehen"),
+    what: say("Das Angebot gilt nicht mehr."),
+    who: say("Der Kunde sieht es nicht mehr und kann es nicht mehr annehmen."),
+    undo: say("Rückgängig geht das mit einer neuen Fassung."),
   },
 } as const;
 
@@ -115,12 +122,12 @@ export const handleOffer = proposeTool({
     const lines = cardLines(
       await projectLine(context, submitId),
       {
-        label: "Angebot",
-        value: `${offer.number}, Fassung ${offer.release.version}`,
+        label: say("Angebot"),
+        value: say(`${offer.number}, Fassung ${offer.release.version}`),
       },
-      { label: "Titel", value: offer.content.title },
+      { label: say("Titel"), value: offer.content.title },
       {
-        label: "Summe",
+        label: say("Summe"),
         value: formatCents(
           offerTotals(offer.content.lines, offer.content.tax).grossCents
         ),
@@ -208,24 +215,32 @@ export const releasePapers = proposeTool({
         group.files.map((file: any) => file.name)
       );
       return weighty({
-        title: zuruecknehmen
-          ? "Abschlussmappe zurücknehmen"
-          : "Abschlussmappe freigeben",
-        verb: zuruecknehmen ? "Zurücknehmen" : "Freigeben",
+        title: say(
+          zuruecknehmen
+            ? "Abschlussmappe zurücknehmen"
+            : "Abschlussmappe freigeben"
+        ),
+        verb: say(zuruecknehmen ? "Zurücknehmen" : "Freigeben"),
         lines: cardLines(project, {
-          label: "In der Mappe",
-          value: files.join("\n") || "Nichts",
+          label: say("In der Mappe"),
+          value: files.join("\n") || say("Nichts"),
         }),
         meaning: zuruecknehmen
           ? {
-              what: "Die Mappe ist nicht mehr zu sehen und lässt sich wieder ändern.",
-              who: "Betroffen ist der Kunde.",
-              undo: "Sie können sie jederzeit wieder freigeben.",
+              what: say(
+                "Die Mappe ist nicht mehr zu sehen und lässt sich wieder ändern."
+              ),
+              who: say("Betroffen ist der Kunde."),
+              undo: say("Sie können sie jederzeit wieder freigeben."),
             }
           : {
-              what: "Die Mappe steht mit allen Dateien darin im Dashboard bereit.",
-              who: "Der Kunde kann sie ab sofort öffnen und herunterladen.",
-              undo: "Sie können die Freigabe wieder zurücknehmen.",
+              what: say(
+                "Die Mappe steht mit allen Dateien darin im Dashboard bereit."
+              ),
+              who: say(
+                "Der Kunde kann sie ab sofort öffnen und herunterladen."
+              ),
+              undo: say("Sie können die Freigabe wieder zurücknehmen."),
             },
         action: proposalAction(
           "handoverRelease",
@@ -258,13 +273,18 @@ export const releasePapers = proposeTool({
     );
     const questions: unknown[] = paper.questions ?? [];
     return weighty({
-      title: zuruecknehmen ? "Unterlage zurücknehmen" : "Unterlage freigeben",
-      verb: zuruecknehmen ? "Zurücknehmen" : "Freigeben",
+      title: say(
+        zuruecknehmen ? "Unterlage zurücknehmen" : "Unterlage freigeben"
+      ),
+      verb: say(zuruecknehmen ? "Zurücknehmen" : "Freigeben"),
       lines: cardLines(
         project,
-        { label: "Unterlage", value: `${label}, Fassung ${found.version}` },
+        {
+          label: say("Unterlage"),
+          value: say(`${label}, Fassung ${found.version}`),
+        },
         !!questions.length && {
-          label: "Noch offene Fragen",
+          label: say("Noch offene Fragen"),
           value: questions
             .map((question: any) => question.text ?? String(question))
             .join("\n"),
@@ -272,14 +292,16 @@ export const releasePapers = proposeTool({
       ),
       meaning: zuruecknehmen
         ? {
-            what: "Die Unterlage gilt nicht mehr.",
-            who: "Das Montageteam sieht sie nicht mehr.",
-            undo: "Rückgängig geht das nicht, nur mit einer neuen Fassung.",
+            what: say("Die Unterlage gilt nicht mehr."),
+            who: say("Das Montageteam sieht sie nicht mehr."),
+            undo: say(
+              "Rückgängig geht das nicht, nur mit einer neuen Fassung."
+            ),
           }
         : {
-            what: "Die Unterlage gilt und ersetzt eine frühere Fassung.",
-            who: "Das Montageteam kann sie ab sofort öffnen.",
-            undo: "Sie können die Freigabe wieder zurücknehmen.",
+            what: say("Die Unterlage gilt und ersetzt eine frühere Fassung."),
+            who: say("Das Montageteam kann sie ab sofort öffnen."),
+            undo: say("Sie können die Freigabe wieder zurücknehmen."),
           },
       action: proposalAction(
         "paperRelease",
@@ -346,22 +368,32 @@ export const showPart = proposeTool({
     }
     const body = { visibility: fuer_alle ? "public" : "private" };
     return weighty({
-      title: fuer_alle ? `${name} freigeben` : `${name} verbergen`,
-      verb: fuer_alle ? "Freigeben" : "Verbergen",
+      title: say(fuer_alle ? `${name} freigeben` : `${name} verbergen`),
+      verb: say(fuer_alle ? "Freigeben" : "Verbergen"),
       lines: cardLines(await projectLine(context, submitId), {
         label: name,
         value: String(part.title ?? part.name ?? ""),
       }),
       meaning: fuer_alle
         ? {
-            what: "Alles darin ist ab sofort zu sehen, auch Nachrichten und Dateien.",
-            who: "Alle in dieser Anfrage sehen es, auch der Kunde und Subfirmen.",
-            undo: "Sie können es wieder verbergen; was jemand gelesen hat, weiß er.",
+            what: say(
+              "Alles darin ist ab sofort zu sehen, auch Nachrichten und Dateien."
+            ),
+            who: say(
+              "Alle in dieser Anfrage sehen es, auch der Kunde und Subfirmen."
+            ),
+            undo: say(
+              "Sie können es wieder verbergen; was jemand gelesen hat, weiß er."
+            ),
           }
         : {
-            what: "Danach sehen es nur mehr die ausgewählten Personen und das Büro.",
-            who: "Der Kunde und alle anderen in der Anfrage sehen es nicht mehr.",
-            undo: "Sie können es jederzeit wieder freigeben.",
+            what: say(
+              "Danach sehen es nur mehr die ausgewählten Personen und das Büro."
+            ),
+            who: say(
+              "Der Kunde und alle anderen in der Anfrage sehen es nicht mehr."
+            ),
+            undo: say("Sie können es jederzeit wieder freigeben."),
           },
       action:
         art === "schritt"
@@ -412,27 +444,31 @@ export const closeProject = proposeTool({
       );
     }
     return weighty({
-      title: wieder_oeffnen ? "Projekt wieder öffnen" : "Projekt abschließen",
-      verb: wieder_oeffnen ? "Öffnen" : "Abschließen",
+      title: say(
+        wieder_oeffnen ? "Projekt wieder öffnen" : "Projekt abschließen"
+      ),
+      verb: say(wieder_oeffnen ? "Öffnen" : "Abschließen"),
       lines: cardLines(
         await projectLine(context, submitId),
         !wieder_oeffnen &&
           !!missing.length && {
-            label: "Fehlt noch",
+            label: say("Fehlt noch"),
             value: missing.join("\n"),
           },
-        { label: "Grund", value: reason }
+        { label: say("Grund"), value: reason }
       ),
       meaning: wieder_oeffnen
         ? {
-            what: "Das Projekt gilt wieder als offen.",
-            who: "Das sehen alle im Büro.",
-            undo: "Sie können es wieder abschließen.",
+            what: say("Das Projekt gilt wieder als offen."),
+            who: say("Das sehen alle im Büro."),
+            undo: say("Sie können es wieder abschließen."),
           }
         : {
-            what: "Das Projekt gilt als erledigt und verschwindet aus den offenen.",
-            who: "Das sehen alle im Büro; der Kunde bekommt keine E-Mail.",
-            undo: "Sie können es wieder öffnen.",
+            what: say(
+              "Das Projekt gilt als erledigt und verschwindet aus den offenen."
+            ),
+            who: say("Das sehen alle im Büro; der Kunde bekommt keine E-Mail."),
+            undo: say("Sie können es wieder öffnen."),
           },
       action: proposalAction(
         "projectClosing",

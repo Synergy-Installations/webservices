@@ -26,6 +26,7 @@ import {
   type HandoverGroupView,
 } from "@com.synergy/frontend-backend-dashboard/documents/handover";
 import { isImageFile } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as handoverRoute } from "../../submits/[id]/handover/route";
 import {
   ifAllowed,
@@ -180,7 +181,7 @@ const sortCard = (
 ): Pick<ProposalDraft, "lines" | "action"> => {
   const named = { ...file, name };
   const nameLine = {
-    label: "Name",
+    label: say("Name"),
     value: name,
     edit: {
       field: "asset.name",
@@ -191,10 +192,10 @@ const sortCard = (
   };
   return {
     lines: cardLines(
-      name !== file.name && { label: "Datei", value: file.name },
+      name !== file.name && { label: say("Datei"), value: file.name },
       nameLine,
       {
-        label: "Ablegen in",
+        label: say("Ablegen in"),
         value: target.key,
         edit: {
           field: "place",
@@ -245,18 +246,18 @@ async function handoverCard(
   const isNew = ({ filePath }: { filePath: string }) =>
     !added.some((file) => file.filePath === filePath);
   return {
-    title: "In die Abschlussmappe legen",
+    title: say("In die Abschlussmappe legen"),
     lines: cardLines(
       await projectLine(context, submitId),
       HANDOVER_GROUP_KEYS.map((group) => ({
-        label: HANDOVER_GROUPS[group],
+        label: say(HANDOVER_GROUPS[group]),
         value: added
           .filter((file) => file.group === group)
           .map(({ name }) => name)
           .join("\n"),
       })),
       {
-        label: "Hinweis",
+        label: say("Hinweis"),
         value: [
           isAfterSorting && "Zuerst die Karten der Dateien ausführen.",
           "Der Kunde sieht die Mappe erst nach der Freigabe.",
@@ -352,7 +353,7 @@ export const sortFiles = proposeTool({
       }
       const name = withExtension(wanted.name || file.name, file.name);
       cards.push({
-        title: "Datei ablegen",
+        title: say("Datei ablegen"),
         ...sortCard(submitId, file, name, target, places),
       });
       const card = cards[cards.length - 1];

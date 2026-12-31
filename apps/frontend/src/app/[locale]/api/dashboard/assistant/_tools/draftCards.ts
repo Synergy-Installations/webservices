@@ -11,6 +11,7 @@ import {
   paperDefinition,
 } from "@com.synergy/frontend-backend-dashboard/documents/paperKinds";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { NO_ORDER_RIGHT } from "../../_order";
 import { GET as offerDraftRoute } from "../../submits/[id]/offers/draft/route";
 import { openPapers } from "../../submits/[id]/papers/_papers";
@@ -46,32 +47,32 @@ export const draftOffer = proposeTool({
     const withMessages = draft(messages.map(({ _id }) => _id));
     const isWith = !!mit_nachrichten && !!messages.length;
     return {
-      title: "Angebotsentwurf vorbereiten",
+      title: say("Angebotsentwurf vorbereiten"),
       lines: cardLines(
         await projectLine(context, submitId),
         !!messages.length && {
-          label: "Claude liest",
-          value: isWith ? "with" : "without",
+          label: say("Claude liest"),
+          value: say(isWith ? "with" : "without"),
           edit: {
             field: "reads",
             type: "choice",
             options: [
               {
                 value: "without",
-                label: "Nur die Angaben der Anfrage",
+                label: say("Nur die Angaben der Anfrage"),
                 action: draft([]),
               },
               {
                 value: "with",
-                label: `Auch die letzten Nachrichten (${messages.length})`,
+                label: say(`Auch die letzten Nachrichten (${messages.length})`),
                 action: withMessages,
               },
             ],
           },
         },
         {
-          label: "Danach",
-          value: "Auf der Seite Angebot prüfen und freigeben.",
+          label: say("Danach"),
+          value: say("Auf der Seite Angebot prüfen und freigeben."),
         }
       ),
       action: isWith ? withMessages : draft([]),
@@ -112,18 +113,20 @@ export const draftPaperCard = proposeTool({
       );
     }
     return {
-      title: draft ? `${label}: Texte vorbereiten` : `${label} beginnen`,
+      title: say(draft ? `${label}: Texte vorbereiten` : `${label} beginnen`),
       lines: cardLines(
         await projectLine(context, submitId),
         {
-          label: "Was geschieht",
-          value: draft
-            ? "Claude füllt die leeren Texte im Entwurf aus. Was schon geschrieben ist, bleibt."
-            : "Ein neuer Entwurf mit den Angaben des Projekts.",
+          label: say("Was geschieht"),
+          value: say(
+            draft
+              ? "Claude füllt die leeren Texte im Entwurf aus. Was schon geschrieben ist, bleibt."
+              : "Ein neuer Entwurf mit den Angaben des Projekts."
+          ),
         },
         {
-          label: "Danach",
-          value: "Auf der Seite Unterlagen prüfen und freigeben.",
+          label: say("Danach"),
+          value: say("Auf der Seite Unterlagen prüfen und freigeben."),
         }
       ),
       action: draft

@@ -24,6 +24,7 @@ import {
   parseManualSubmitInput,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { projectOf, type ToolContext } from "../_context";
 import { cardLines, projectLine } from "./_cards";
 import { anfrage } from "./_inputs";
@@ -113,31 +114,35 @@ export const changeDetails = proposeTool({
       ])
     );
     return {
-      title: "Angaben ergänzen",
+      title: say("Angaben ergänzen"),
       lines: cardLines(
         await projectLine(context, submitId),
         !!input.vorname && {
-          label: "Vorname",
+          label: say("Vorname"),
           value: next.firstName,
           edit: text("firstName"),
         },
         !!input.nachname && {
-          label: "Nachname",
+          label: say("Nachname"),
           value: next.lastName,
           edit: text("lastName"),
         },
-        !!phone && { label: "Telefon", value: next.phone, edit: text("phone") },
+        !!phone && {
+          label: say("Telefon"),
+          value: next.phone,
+          edit: text("phone"),
+        },
         !!input.adresse && {
-          label: "Adresse",
+          label: say("Adresse"),
           value: next.address,
           edit: text("address"),
         },
         !!input.leistungen && {
-          label: "Leistungen",
-          value: next.services.join(", ") || "Keine",
+          label: say("Leistungen"),
+          value: next.services.join(", ") || say("Keine"),
         },
         !!input.notiz && {
-          label: "Notiz",
+          label: say("Notiz"),
           value: next.note,
           edit: text("note"),
         }
@@ -182,33 +187,38 @@ export const createProject = proposeTool({
     });
     const { title, firstName, lastName, email, phone, address, note } = next;
     return {
-      title: "Neue Anfrage anlegen",
+      title: say("Neue Anfrage anlegen"),
       lines: cardLines(
-        !!title && { label: "Projektname", value: title, edit: text("title") },
-        { label: "Vorname", value: firstName, edit: text("firstName") },
-        { label: "Nachname", value: lastName, edit: text("lastName") },
+        !!title && {
+          label: say("Projektname"),
+          value: title,
+          edit: text("title"),
+        },
+        { label: say("Vorname"), value: firstName, edit: text("firstName") },
+        { label: say("Nachname"), value: lastName, edit: text("lastName") },
         // Also when empty: the person may have it at hand.
-        { label: "Telefon", value: phone, edit: text("phone") },
-        { label: "E-Mail", value: email, edit: text("email") },
-        { label: "Adresse", value: address, edit: text("address") },
-        { label: "Leistungen", value: next.services.join(", ") },
-        !!note && { label: "Notiz", value: note, edit: text("note") },
+        { label: say("Telefon"), value: phone, edit: text("phone") },
+        { label: say("E-Mail"), value: email, edit: text("email") },
+        { label: say("Adresse"), value: address, edit: text("address") },
+        { label: say("Leistungen"), value: next.services.join(", ") },
+        !!note && { label: say("Notiz"), value: note, edit: text("note") },
         {
-          label: "Kam über",
+          label: say("Kam über"),
           value: next.source,
           edit: {
             field: "source",
             type: "choice",
             options: MANUAL_SUBMIT_SOURCES.map((source) => ({
               value: source,
-              label: MANUAL_SOURCE_LABELS[source],
+              label: say(MANUAL_SOURCE_LABELS[source]),
             })),
           },
         },
         {
-          label: "Kunde",
-          value:
-            "Bekommt keine E-Mail. Mit seiner E-Mail-Adresse sieht er die Anfrage, sobald er sich anmeldet.",
+          label: say("Kunde"),
+          value: say(
+            "Bekommt keine E-Mail. Mit seiner E-Mail-Adresse sieht er die Anfrage, sobald er sich anmeldet."
+          ),
         }
       ),
       action: proposalAction(

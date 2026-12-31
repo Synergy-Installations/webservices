@@ -35,6 +35,7 @@ import {
   type QualificationView,
 } from "@com.synergy/frontend-backend-dashboard/portal/qualifications";
 import { SETTLEMENT_KINDS } from "@com.synergy/frontend-backend-dashboard/portal/settlement";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as availabilityRoute } from "../../crew/availability/route";
 import { GET as qualificationsRoute } from "../../crew/qualifications/route";
 import { GET as customerProjectsRoute } from "../../customer-projects/route";
@@ -218,37 +219,43 @@ export const offerJob = proposeTool({
     );
     const who = known?.name ?? address;
     return weighty({
-      title: "Firma beauftragen",
-      verb: "Auftrag anbieten",
+      title: say("Firma beauftragen"),
+      verb: say("Auftrag anbieten"),
       lines: cardLines(
         await projectLine(context, submitId),
-        { label: "Firma", value: who },
+        { label: say("Firma"), value: who },
         {
-          label: "Worum es geht",
+          label: say("Worum es geht"),
           value: job.scope,
           edit: { field: "scope", type: "text", maxLength: 300 },
         },
-        { label: "Wann", value: spanLabel(job.from, job.to) ?? "" },
-        { label: "Darf", value: ASSIGNMENT_LEVELS[job.level].name },
+        { label: say("Wann"), value: say(spanLabel(job.from, job.to) ?? "") },
+        { label: say("Darf"), value: say(ASSIGNMENT_LEVELS[job.level].name) },
         !!(job.stepIds.length + job.vaultIds.length) && {
-          label: "Sieht",
-          value: `${job.stepIds.length} Schritte, ${job.vaultIds.length} Ordner und alles, was in der Anfrage freigegeben ist`,
+          label: say("Sieht"),
+          value: say(
+            `${job.stepIds.length} Schritte, ${job.vaultIds.length} Ordner und alles, was in der Anfrage freigegeben ist`
+          ),
         },
         !!job.requirements.length && {
-          label: "Braucht",
+          label: say("Braucht"),
           value: job.requirements
             .map((kind) => QUALIFICATION_KINDS[kind])
             .join(", "),
         },
         job.amountCents !== null && {
-          label: "Betrag",
+          label: say("Betrag"),
           value: formatCents(job.amountCents),
         }
       ),
       meaning: {
-        what: "Die Firma bekommt das Angebot; nimmt sie es an, sieht sie das Projekt.",
-        who: `Eine E-Mail geht an ${who}.`,
-        undo: "Den Auftrag können Sie später beenden, die E-Mail nicht zurückholen.",
+        what: say(
+          "Die Firma bekommt das Angebot; nimmt sie es an, sieht sie das Projekt."
+        ),
+        who: say(`Eine E-Mail geht an ${who}.`),
+        undo: say(
+          "Den Auftrag können Sie später beenden, die E-Mail nicht zurückholen."
+        ),
       },
       action: proposalAction("guestOffer", { submitId }, { ...job }),
     });
@@ -282,26 +289,26 @@ export const changeGuest = proposeTool({
     const ids = { submitId, guestId: job.id };
     const lines = cardLines(
       await projectLine(context, submitId),
-      { label: "Firma", value: who },
-      { label: "Auftrag", value: job.scope }
+      { label: say("Firma"), value: who },
+      { label: say("Auftrag"), value: job.scope }
     );
     if (aktion === "antworten") {
       const answer = valid(parseNote(text));
       return weighty({
-        title: "Rückfrage beantworten",
-        verb: "Antworten",
+        title: say("Rückfrage beantworten"),
+        verb: say("Antworten"),
         lines: [
           ...lines,
           {
-            label: "Antwort",
+            label: say("Antwort"),
             value: answer,
             edit: { field: "text", type: "longText" as const, maxLength: 1000 },
           },
         ],
         meaning: {
-          what: "Die Antwort steht danach beim Auftrag.",
-          who: `Es liest sie ${who}, auch per E-Mail.`,
-          undo: "Zurückholen lässt sie sich nicht.",
+          what: say("Die Antwort steht danach beim Auftrag."),
+          who: say(`Es liest sie ${who}, auch per E-Mail.`),
+          undo: say("Zurückholen lässt sie sich nicht."),
         },
         action: proposalAction("guestAnswer", ids, {
           action: "answer",
@@ -310,16 +317,18 @@ export const changeGuest = proposeTool({
       });
     }
     return weighty({
-      title: "Auftrag beenden",
-      verb: "Beenden",
+      title: say("Auftrag beenden"),
+      verb: say("Beenden"),
       lines: cardLines(lines, {
-        label: "Von dort dabei",
+        label: say("Von dort dabei"),
         value: job.people.map(({ name }) => name).join(", "),
       }),
       meaning: {
-        what: "Der Auftrag endet sofort, auch wenn er noch läuft.",
-        who: `Betroffen ist ${who}: Alle ihre Leute sehen das Projekt nicht mehr.`,
-        undo: "Rückgängig geht das nur mit einem neuen Auftrag.",
+        what: say("Der Auftrag endet sofort, auch wenn er noch läuft."),
+        who: say(
+          `Betroffen ist ${who}: Alle ihre Leute sehen das Projekt nicht mehr.`
+        ),
+        undo: say("Rückgängig geht das nur mit einem neuen Auftrag."),
       },
       action: proposalAction("guestEnd", ids, { action: "end" }),
     });
@@ -343,9 +352,9 @@ async function openJob(context: ToolContext, jobId: string) {
     job,
     people,
     lines: cardLines(
-      { label: "Von", value: job.owner.name },
-      { label: "Auftrag", value: job.scope },
-      { label: "Wann", value: spanLabel(job.from, job.to) ?? "" }
+      { label: say("Von"), value: job.owner.name },
+      { label: say("Auftrag"), value: job.scope },
+      { label: say("Wann"), value: say(spanLabel(job.from, job.to) ?? "") }
     ),
   };
 }
@@ -368,13 +377,15 @@ export const answerJob = proposeTool({
     const who = `${job.owner.name} bekommt Bescheid.`;
     if (aktion === "beenden") {
       return weighty({
-        title: "Auftrag beenden",
-        verb: "Beenden",
+        title: say("Auftrag beenden"),
+        verb: say("Beenden"),
         lines,
         meaning: {
-          what: "Alle Ihre Leute sehen das Projekt danach nicht mehr.",
+          what: say("Alle Ihre Leute sehen das Projekt danach nicht mehr."),
           who,
-          undo: "Rückgängig machen kann das nur die andere Firma mit einem neuen Auftrag.",
+          undo: say(
+            "Rückgängig machen kann das nur die andere Firma mit einem neuen Auftrag."
+          ),
         },
         action: proposalAction("jobEnd", { jobId: job.id }, { action: "end" }),
       });
@@ -410,7 +421,7 @@ export const answerJob = proposeTool({
       lines: cardLines(
         lines,
         !!question && {
-          label: "Frage",
+          label: say("Frage"),
           value: question,
           edit: { field: "text", type: "longText", maxLength: 1000 },
         }
@@ -444,16 +455,16 @@ export const sendPeople = proposeTool({
         ).name
     );
     return weighty({
-      title: "Wer beim Auftrag dabei ist",
-      verb: "Speichern",
+      title: say("Wer beim Auftrag dabei ist"),
+      verb: say("Speichern"),
       lines: [
         ...lines,
-        { label: "Dabei", value: names.join("\n") || "Niemand" },
+        { label: say("Dabei"), value: names.join("\n") || say("Niemand") },
       ],
       meaning: {
-        what: "Genau diese Personen sehen danach das Projekt.",
-        who: `Es ist ein Projekt von ${job.owner.name}.`,
-        undo: "Sie können die Liste jederzeit wieder ändern.",
+        what: say("Genau diese Personen sehen danach das Projekt."),
+        who: say(`Es ist ein Projekt von ${job.owner.name}.`),
+        undo: say("Sie können die Liste jederzeit wieder ändern."),
       },
       action: proposalAction(
         "jobPeople",
@@ -486,10 +497,13 @@ export const billJob = proposeTool({
     if (aktion !== "schicken") {
       const kind = aktion === "entwurf" ? "full" : "partial";
       return {
-        title: `${SETTLEMENT_KINDS[kind]} vorbereiten`,
+        title: say(`${SETTLEMENT_KINDS[kind]} vorbereiten`),
         lines: [
           ...lines,
-          { label: "Danach", value: "Ein Entwurf. Es geht nichts hinaus." },
+          {
+            label: say("Danach"),
+            value: say("Ein Entwurf. Es geht nichts hinaus."),
+          },
         ],
         action: proposalAction("jobInvoiceDraft", { jobId: job.id }, { kind }),
       };
@@ -501,19 +515,21 @@ export const billJob = proposeTool({
     if (invoice.number)
       throw new ToolError("Diese Rechnung ist schon draußen.");
     return weighty({
-      title: "Rechnung an die Firma schicken",
-      verb: "Schicken",
+      title: say("Rechnung an die Firma schicken"),
+      verb: say("Schicken"),
       lines: [
         ...lines,
         {
-          label: "Betrag",
+          label: say("Betrag"),
           value: formatCents(invoiceTotals(invoice.content).due.grossCents),
         },
       ],
       meaning: {
-        what: "Die Rechnung bekommt ihre Nummer und lässt sich danach nicht mehr ändern.",
-        who: `Sie geht an ${job.owner.name}.`,
-        undo: "Rückgängig geht das nur mit einem Storno.",
+        what: say(
+          "Die Rechnung bekommt ihre Nummer und lässt sich danach nicht mehr ändern."
+        ),
+        who: say(`Sie geht an ${job.owner.name}.`),
+        undo: say("Rückgängig geht das nur mit einem Storno."),
       },
       action: proposalAction(
         "jobInvoiceSend",
@@ -567,24 +583,27 @@ export const saveAvailability = proposeTool({
       })
     );
     return {
-      title: "Verfügbarkeit ändern",
+      title: say("Verfügbarkeit ändern"),
       lines: cardLines(
         !!input.woche && {
-          label: "Leute je Tag",
-          value: WEEKDAYS.map((name, at) => `${name} ${next.week[at]}`).join(
-            ", "
+          label: say("Leute je Tag"),
+          value: say(
+            WEEKDAYS.map((name, at) => `${name} ${next.week[at]}`).join(", ")
           ),
         },
         !!input.ausnahme && {
-          label:
-            spanLabel(input.ausnahme.von, input.ausnahme.bis) ?? "Ausnahme",
-          value: input.ausnahme.leute
-            ? `${input.ausnahme.leute} Leute`
-            : "Niemand",
+          label: say(
+            spanLabel(input.ausnahme.von, input.ausnahme.bis) ?? "Ausnahme"
+          ),
+          value: say(
+            input.ausnahme.leute ? `${input.ausnahme.leute} Leute` : "Niemand"
+          ),
         },
         input.fuer_partner_sichtbar !== undefined && {
-          label: "Partnerfirmen",
-          value: next.isShared ? "Sehen, ob etwas frei ist" : "Sehen das nicht",
+          label: say("Partnerfirmen"),
+          value: say(
+            next.isShared ? "Sehen, ob etwas frei ist" : "Sehen das nicht"
+          ),
         }
       ),
       action: proposalAction("availability", {}, { ...next }),
@@ -625,13 +644,13 @@ export const saveQualification = proposeTool({
       })
     );
     return {
-      title: stored ? "Qualifikation ändern" : "Qualifikation eintragen",
+      title: say(stored ? "Qualifikation ändern" : "Qualifikation eintragen"),
       lines: cardLines(
-        { label: "Art", value: QUALIFICATION_KINDS[value.kind] },
-        { label: "Was", value: value.name },
+        { label: say("Art"), value: say(QUALIFICATION_KINDS[value.kind]) },
+        { label: say("Was"), value: value.name },
         {
-          label: "Gültig bis",
-          value: dayLabel(value.validUntil) ?? "Läuft nicht ab",
+          label: say("Gültig bis"),
+          value: say(dayLabel(value.validUntil) ?? "Läuft nicht ab"),
         }
       ),
       action: stored

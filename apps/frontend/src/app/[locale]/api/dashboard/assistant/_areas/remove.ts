@@ -18,6 +18,7 @@ import { paperDefinition } from "@com.synergy/frontend-backend-dashboard/documen
 import type { PaperOverview } from "@com.synergy/frontend-backend-dashboard/documents/papers";
 import { canInviteToSubmit } from "@com.synergy/frontend-backend-dashboard/invitations";
 import type { Offer } from "@com.synergy/frontend-backend-dashboard/offers/offer";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as qualificationsRoute } from "../../crew/qualifications/route";
 import { GET as fundingRoute } from "../../funding/route";
 import { GET as configuratorRoute } from "../../pv-configurators/[id]/route";
@@ -495,19 +496,20 @@ export const remove = proposeTool({
           );
     }
     return weighty({
-      title: `${LABELS[art]} löschen`,
-      verb: "Löschen",
+      title: say(`${LABELS[art]} löschen`),
+      verb: say("Löschen"),
       lines: cardLines(
         !!submitId && (await projectLine(context, submitId)),
-        !!found.name && { label: LABELS[art], value: found.name }
+        !!found.name && { label: say(LABELS[art]), value: found.name }
       ),
       meaning: {
         what: found.what ?? GONE,
         who: found.who ?? inTeam,
-        undo:
+        undo: say(
           art === "vorlage"
             ? "Zurückholen können Sie sie auf der Seite „Einstellungen“ unter „Verlauf“."
-            : "Rückgängig machen lässt sich das nicht.",
+            : "Rückgängig machen lässt sich das nicht."
+        ),
       },
       action: proposalAction(found.route, found.ids as any, {}),
     });

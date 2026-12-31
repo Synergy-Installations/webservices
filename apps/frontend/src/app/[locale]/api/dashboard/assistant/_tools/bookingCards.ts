@@ -28,6 +28,7 @@ import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/fe
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { formatDays } from "@com.synergy/frontend-backend-dashboard/scheduling/duration";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { requireMontageAdmin, requireMontageViewer } from "../../montage/_auth";
 import { mayCancel } from "../../montage/_bookings";
 import { GET as substitutesRoute } from "../../montage/bookings/[id]/response/route";
@@ -170,9 +171,10 @@ async function mailing(
     return {
       lines: [
         {
-          label: "E-Mail",
-          value:
-            "Niemand bekommt eine; E-Mails zu Terminen sind ausgeschaltet.",
+          label: say("E-Mail"),
+          value: say(
+            "Niemand bekommt eine; E-Mails zu Terminen sind ausgeschaltet."
+          ),
         },
       ],
       action: actionFor(informs),
@@ -182,7 +184,7 @@ async function mailing(
   return {
     lines: cardLines(
       {
-        label: "E-Mail bekommen",
+        label: say("E-Mail bekommen"),
         value: [
           ...audience.teamIds.map((teamId) => teamName(known, teamId)),
           "das Büro",
@@ -190,28 +192,30 @@ async function mailing(
       },
       hasCustomer
         ? {
-            label: "Kunde",
-            value: informs ? "yes" : "no",
+            label: say("Kunde"),
+            value: say(informs ? "yes" : "no"),
             edit: {
               field: "customer",
               type: "choice",
               options: [
                 {
                   value: "yes",
-                  label: "Bekommt eine E-Mail",
+                  label: say("Bekommt eine E-Mail"),
                   action: actionFor(true),
                 },
                 {
                   value: "no",
-                  label: "Bekommt keine E-Mail",
+                  label: say("Bekommt keine E-Mail"),
                   action: actionFor(false),
                 },
               ],
             },
           }
         : {
-            label: "Kunde",
-            value: "Es ist keine E-Mail-Adresse bekannt. Bitte selbst anrufen.",
+            label: say("Kunde"),
+            value: say(
+              "Es ist keine E-Mail-Adresse bekannt. Bitte selbst anrufen."
+            ),
           }
     ),
     action: actionFor(informs),
@@ -224,20 +228,22 @@ const slotLines = (
   free: Awaited<ReturnType<typeof freeDaysOf>>
 ): ProposalLine[] =>
   cardLines(
-    { label: "Wann", value: whenOf(slot) },
-    { label: "Dauer", value: formatDays(slot.workingDays.length) },
+    { label: say("Wann"), value: whenOf(slot) },
+    { label: say("Dauer"), value: formatDays(slot.workingDays.length) },
     {
-      label: "Team",
+      label: say("Team"),
       value: slot.teamIds
         .map((teamId) => teamName(free.teams, teamId))
         .join(", "),
     },
     free.isPowerMissing && {
-      label: "Achtung",
-      value: "Die Größe der Anlage (kWp) fehlt, die Dauer ist nur geschätzt.",
+      label: say("Achtung"),
+      value: say(
+        "Die Größe der Anlage (kWp) fehlt, die Dauer ist nur geschätzt."
+      ),
     },
     !!free.uncoverable.length && {
-      label: "Kein Team für",
+      label: say("Kein Team für"),
       value: free.uncoverable.join(", "),
     }
   );
@@ -346,14 +352,14 @@ export const planBooking = proposeTool({
         )
     );
     return {
-      title: until ? "Termin reservieren" : "Termin fix planen",
+      title: say(until ? "Termin reservieren" : "Termin fix planen"),
       lines: cardLines(
         about,
         slotLines(slot, free),
-        { label: "Geräte", value: equipment },
+        { label: say("Geräte"), value: equipment },
         !!until && {
-          label: "Reserviert bis",
-          value: `${dayLabel(until)}, danach sind die Tage wieder frei`,
+          label: say("Reserviert bis"),
+          value: say(`${dayLabel(until)}, danach sind die Tage wieder frei`),
         },
         lines
       ),
@@ -432,13 +438,19 @@ export const moveBooking = proposeTool({
         )
     );
     return {
-      title: until ? "Reservierung verschieben" : "Termin verschieben",
+      title: say(until ? "Reservierung verschieben" : "Termin verschieben"),
       lines: cardLines(
         about,
-        { label: "Bisher", value: `${whenOf(booking)}, ${teamsOf(booking)}` },
+        {
+          label: say("Bisher"),
+          value: `${whenOf(booking)}, ${teamsOf(booking)}`,
+        },
         slotLines(slot, free),
-        { label: "Geräte", value: equipment },
-        !!until && { label: "Reserviert bis", value: dayLabel(until) ?? "" },
+        { label: say("Geräte"), value: equipment },
+        !!until && {
+          label: say("Reserviert bis"),
+          value: say(dayLabel(until) ?? ""),
+        },
         lines
       ),
       action,
@@ -472,14 +484,15 @@ export const cancelBookingCard = proposeTool({
         proposalAction("bookingCancel", { bookingId }, { informCustomer })
     );
     return {
-      title:
+      title: say(
         booking.status === "reserved"
           ? "Reservierung absagen"
-          : "Termin absagen",
+          : "Termin absagen"
+      ),
       lines: cardLines(
         about,
-        { label: "Termin", value: whenOf(booking) },
-        { label: "Team", value: teamsOf(booking) },
+        { label: say("Termin"), value: whenOf(booking) },
+        { label: say("Team"), value: teamsOf(booking) },
         lines
       ),
       action,
@@ -512,13 +525,13 @@ export const confirmBooking = proposeTool({
     const isCustomerTold =
       audience?.hasCustomer && stored?.informCustomer !== false;
     return {
-      title: "Termin fix machen",
+      title: say("Termin fix machen"),
       lines: cardLines(
         about,
-        { label: "Termin", value: whenOf(booking) },
-        { label: "Team", value: teamsOf(booking) },
+        { label: say("Termin"), value: whenOf(booking) },
+        { label: say("Team"), value: teamsOf(booking) },
         {
-          label: "E-Mail bekommen",
+          label: say("E-Mail bekommen"),
           value: audience
             ? [
                 isCustomerTold && "der Kunde",
@@ -529,7 +542,7 @@ export const confirmBooking = proposeTool({
               ]
                 .filter(Boolean)
                 .join(", ")
-            : "Niemand; E-Mails zu Terminen sind ausgeschaltet.",
+            : say("Niemand; E-Mails zu Terminen sind ausgeschaltet."),
         }
       ),
       action: proposalAction("bookingConfirm", {
@@ -574,19 +587,19 @@ export const answerBooking = proposeTool({
       throw new ToolError("Frag kurz, warum es nicht geht.");
     }
     return {
-      title: input.zusage ? "Termin zusagen" : "Termin absagen (Team)",
+      title: say(input.zusage ? "Termin zusagen" : "Termin absagen (Team)"),
       lines: cardLines(
         about,
-        { label: "Termin", value: whenOf(booking) },
-        { label: "Team", value: teamName(booking.teams ?? [], teamId) },
+        { label: say("Termin"), value: whenOf(booking) },
+        { label: say("Team"), value: teamName(booking.teams ?? [], teamId) },
         !input.zusage && {
-          label: "Grund",
+          label: say("Grund"),
           value: reason,
           edit: { field: "reason", type: "longText", maxLength: MAX_REASON },
         },
         !input.zusage && {
-          label: "Danach",
-          value: "Das Büro wird verständigt und entscheidet.",
+          label: say("Danach"),
+          value: say("Das Büro wird verständigt und entscheidet."),
         }
       ),
       action: proposalAction(
@@ -638,16 +651,16 @@ export const exchangeTeam = proposeTool({
       );
     }
     return {
-      title: "Team tauschen",
+      title: say("Team tauschen"),
       lines: cardLines(
         about,
-        { label: "Termin", value: whenOf(booking) },
+        { label: say("Termin"), value: whenOf(booking) },
         {
-          label: "Bisher",
+          label: say("Bisher"),
           value: teamName(booking.teams ?? [], fromTeamId),
         },
         {
-          label: "Neu",
+          label: say("Neu"),
           value: next._id,
           edit: {
             field: "toTeamId",
@@ -655,14 +668,14 @@ export const exchangeTeam = proposeTool({
             options: free.map(({ _id, name, lacks }) => ({
               value: _id,
               label: lacks.length
-                ? `${name} (kann nicht: ${lacks.join(", ")})`
+                ? say(`${name} (kann nicht: ${lacks.join(", ")})`)
                 : name,
             })),
           },
         },
         (await isFeatureOn("bookingMails")) && {
-          label: "E-Mail bekommen",
-          value: "Beide Teams. Der Kunde bekommt keine.",
+          label: say("E-Mail bekommen"),
+          value: say("Beide Teams. Der Kunde bekommt keine."),
         }
       ),
       action: proposalAction(
@@ -704,21 +717,21 @@ export const chooseDay = proposeTool({
     );
     const audience = await bookingMailAudience(submitId, []);
     return {
-      title: booking ? "Termin verschieben" : "Termin buchen",
+      title: say(booking ? "Termin verschieben" : "Termin buchen"),
       lines: cardLines(
         about,
-        !!booking && { label: "Bisher", value: whenOf(booking) },
-        { label: "Wann", value: whenOf(slot) },
-        { label: "Dauer", value: formatDays(slot.workingDays.length) },
+        !!booking && { label: say("Bisher"), value: whenOf(booking) },
+        { label: say("Wann"), value: whenOf(slot) },
+        { label: say("Dauer"), value: formatDays(slot.workingDays.length) },
         {
-          label: "Team",
+          label: say("Team"),
           value: slot.teamIds
             .map((teamId) => teamName(free.teams, teamId))
             .join(", "),
         },
         !!audience?.hasCustomer && {
-          label: "E-Mail",
-          value: "Sie bekommen eine Bestätigung.",
+          label: say("E-Mail"),
+          value: say("Sie bekommen eine Bestätigung."),
         }
       ),
       action: proposalAction(

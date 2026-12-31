@@ -12,6 +12,7 @@ import {
   EMPTY_CONTACT,
   parseContact,
 } from "@com.synergy/frontend-backend-dashboard/daily/contacts";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as contactRoute } from "../../contacts/[contactId]/route";
 import { GET as duplicatesRoute } from "../../contacts/duplicates/route";
 import { GET as contactsRoute } from "../../contacts/route";
@@ -114,25 +115,28 @@ export const saveContact = proposeTool({
     const changed = <K extends keyof ContactData>(key: K) =>
       JSON.stringify(contact[key]) !== JSON.stringify(before[key]);
     const lines = cardLines(
-      { label: "Kontakt", value: contactName(contact) },
-      changed("companyName") && { label: "Firma", value: contact.companyName },
+      { label: say("Kontakt"), value: contactName(contact) },
+      changed("companyName") && {
+        label: say("Firma"),
+        value: contact.companyName,
+      },
       changed("phones") && {
-        label: "Telefon",
+        label: say("Telefon"),
         value: contact.phones.join("\n"),
       },
       changed("emails") && {
-        label: "E-Mail",
+        label: say("E-Mail"),
         value: contact.emails.join("\n"),
       },
       changed("addresses") && {
-        label: "Adressen",
+        label: say("Adressen"),
         value: contact.addresses.map(({ text }) => text).join("\n\n"),
       },
       changed("tags") && {
-        label: "Schlagwörter",
+        label: say("Schlagwörter"),
         value: contact.tags.join(", "),
       },
-      changed("note") && { label: "Notiz", value: contact.note }
+      changed("note") && { label: say("Notiz"), value: contact.note }
     );
     if (
       stored &&
@@ -141,7 +145,7 @@ export const saveContact = proposeTool({
       throw new ToolError("Daran wäre nichts anders.");
     }
     return {
-      title: stored ? "Kontakt ändern" : "Kontakt anlegen",
+      title: say(stored ? "Kontakt ändern" : "Kontakt anlegen"),
       lines,
       action: stored
         ? proposalAction(
@@ -171,19 +175,21 @@ export const joinContacts = proposeTool({
     );
     if (!kept.mayChange) throw new ToolError(NO_RIGHT);
     return weighty({
-      title: "Kontakte zusammenführen",
-      verb: "Zusammenführen",
+      title: say("Kontakte zusammenführen"),
+      verb: say("Zusammenführen"),
       lines: [
-        { label: "Bleibt", value: contactName(kept.contact) },
+        { label: say("Bleibt"), value: contactName(kept.contact) },
         {
-          label: "Geht darin auf",
+          label: say("Geht darin auf"),
           value: gone.map(({ contact }) => contactName(contact)).join("\n"),
         },
       ],
       meaning: {
-        what: "Nummern, Adressen und Projekte stehen danach bei einem Kontakt.",
-        who: "Das sehen alle im Büro; die Person selbst merkt nichts.",
-        undo: "Auf der Seite des Kontakts können Sie sie wieder trennen.",
+        what: say(
+          "Nummern, Adressen und Projekte stehen danach bei einem Kontakt."
+        ),
+        who: say("Das sehen alle im Büro; die Person selbst merkt nichts."),
+        undo: say("Auf der Seite des Kontakts können Sie sie wieder trennen."),
       },
       action: proposalAction(
         "contactsTogether",

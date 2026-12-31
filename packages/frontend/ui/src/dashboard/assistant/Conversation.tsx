@@ -30,6 +30,7 @@ import { FileTray } from "./FileTray";
 import type { ResultLink } from "./resultLink";
 import type { NewFiles } from "./useFiles";
 import type { Talk } from "./useTalk";
+import { useT } from "../shared/language/useT";
 
 const WELCOME: Record<OrderRole, string> = {
   office:
@@ -76,21 +77,27 @@ const SubmitChoice = ({
 }: {
   options: SubmitOption[];
   onChoose: (submitId: string) => void;
-}) => (
-  <ul aria-label="Anfrage für die Dateien" className="flex flex-col gap-2">
-    {options.map(({ submitId, title }) => (
-      <li key={submitId}>
-        <button
-          type="button"
-          onClick={() => onChoose(submitId)}
-          className={buttonClasses("secondary", "w-full !justify-start")}
-        >
-          <span className="min-w-0 truncate">{title}</span>
-        </button>
-      </li>
-    ))}
-  </ul>
-);
+}) => {
+  const t = useT();
+  return (
+    <ul
+      aria-label={t("Anfrage für die Dateien")}
+      className="flex flex-col gap-2"
+    >
+      {options.map(({ submitId, title }) => (
+        <li key={submitId}>
+          <button
+            type="button"
+            onClick={() => onChoose(submitId)}
+            className={buttonClasses("secondary", "w-full !justify-start")}
+          >
+            <span className="min-w-0 truncate">{title}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+};
 
 /** To what a card has just made. */
 const Result = ({
@@ -101,20 +108,22 @@ const Result = ({
   link: ResultLink;
   hasFiles: boolean;
   onChooseSubmit: (submitId: string) => void;
-}) =>
-  newSubmitId && hasFiles ? (
+}) => {
+  const t = useT();
+  return newSubmitId && hasFiles ? (
     <button
       type="button"
       onClick={() => onChooseSubmit(newSubmitId)}
       className={buttonClasses("secondary", "w-full")}
     >
-      {label} und Dateien mitnehmen
+      {t(`${label} und Dateien mitnehmen`)}
     </button>
   ) : (
     <Link href={href} className={buttonClasses("secondary", "w-full")}>
       {label}
     </Link>
   );
+};
 
 interface ConversationProps {
   place: AssistantPlace;
@@ -148,6 +157,7 @@ export const Conversation = ({
   onOpen,
   onClose,
 }: ConversationProps) => {
+  const t = useT();
   const isInSubmit = !!place.submitId;
   const ask = (question: AssistantQuestion, withAll = false): boolean => {
     const added = files.forQuestion(withAll);
@@ -224,10 +234,10 @@ export const Conversation = ({
       }}
       className="relative flex h-full min-h-0 flex-col"
     >
-      <input {...getInputProps({ "aria-label": "Dateien auswählen" })} />
+      <input {...getInputProps({ "aria-label": t("Dateien auswählen") })} />
       {isDragActive && (
         <p className="pointer-events-none absolute inset-2 z-10 flex items-center justify-center rounded-xl border-2 border-dashed border-cyan-700 bg-cyan-50/95 px-4 text-center text-base font-semibold text-cyan-900">
-          Dateien hier loslassen
+          {t("Dateien hier loslassen")}
         </p>
       )}
       <div className="flex min-h-[3.25rem] shrink-0 items-center gap-1 border-b border-gray-200 pl-4 pr-1">
@@ -236,20 +246,20 @@ export const Conversation = ({
             className="h-5 w-5 shrink-0 text-gray-500"
             aria-hidden="true"
           />
-          Assistent
+          {t("Assistent")}
         </h2>
         {messages.length > 0 && (
-          <HeaderButton label="Neues Gespräch" onClick={startAnew}>
+          <HeaderButton label={t("Neues Gespräch")} onClick={startAnew}>
             <RotateCcw className="h-5 w-5" aria-hidden="true" />
           </HeaderButton>
         )}
         {isCard && (
-          <HeaderButton label="Größer öffnen" onClick={onOpen}>
+          <HeaderButton label={t("Größer öffnen")} onClick={onOpen}>
             <Maximize2 className="h-5 w-5" aria-hidden="true" />
           </HeaderButton>
         )}
         {isWindow && (
-          <HeaderButton label="Schließen" onClick={onClose}>
+          <HeaderButton label={t("Schließen")} onClick={onClose}>
             <X className="h-5 w-5" aria-hidden="true" />
           </HeaderButton>
         )}
@@ -267,10 +277,12 @@ export const Conversation = ({
         className={isCard ? "max-h-[24rem]" : "min-h-0 flex-1"}
         welcome={
           <div className="flex flex-col gap-2 text-sm text-gray-600">
-            <p>{WELCOME[role]}</p>
+            <p>{t(WELCOME[role])}</p>
             {files.mayAdd && (
               <p>
-                Neue Dateien und Fotos legt er für Sie an den richtigen Ort.
+                {t(
+                  "Neue Dateien und Fotos legt er für Sie an den richtigen Ort."
+                )}
               </p>
             )}
           </div>
@@ -293,7 +305,7 @@ export const Conversation = ({
               onClick={startAnew}
               className={buttonClasses("secondary")}
             >
-              Neues Gespräch
+              {t("Neues Gespräch")}
             </button>
           ) : undefined
         }
@@ -328,8 +340,8 @@ export const Conversation = ({
             <button
               type="button"
               onClick={chooseFiles}
-              aria-label="Dateien oder Fotos dazulegen"
-              title="Dateien oder Fotos dazulegen"
+              aria-label={t("Dateien oder Fotos dazulegen")}
+              title={t("Dateien oder Fotos dazulegen")}
               className={buttonClasses("quiet", "shrink-0 !px-2")}
             >
               <Paperclip className="h-5 w-5" aria-hidden="true" />

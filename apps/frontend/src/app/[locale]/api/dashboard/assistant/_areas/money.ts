@@ -22,6 +22,7 @@ import {
   ToolError,
 } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
 import { formatCents } from "@com.synergy/frontend-backend-dashboard/platform/money";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as incomingRoute } from "../../incoming-invoices/route";
 import { GET as paymentsRoute } from "../../payments/route";
 import { GET as accountsRoute } from "../../submits/[id]/invoices/accounts/route";
@@ -140,11 +141,11 @@ async function openInvoice(
     lines: cardLines(
       await projectLine(context, submitId),
       {
-        label: "Rechnung",
-        value: invoice.number ?? `${invoice.content.title} (Entwurf)`,
+        label: say("Rechnung"),
+        value: invoice.number ?? say(`${invoice.content.title} (Entwurf)`),
       },
-      { label: "Für", value: invoice.content.recipient.split("\n")[0] },
-      { label: "Zu zahlen", value: totalsOf(invoice) }
+      { label: say("Für"), value: invoice.content.recipient.split("\n")[0] },
+      { label: say("Zu zahlen"), value: say(totalsOf(invoice)) }
     ),
   };
 }
@@ -214,11 +215,11 @@ export const draftInvoice = proposeTool({
         ? String(needed(input.prozent, "Wie viel Prozent vom Angebot?"))
         : null;
     return {
-      title: "Rechnung entwerfen",
+      title: say("Rechnung entwerfen"),
       lines: cardLines(
         await projectLine(context, submitId),
         {
-          label: "Art",
+          label: say("Art"),
           value: {
             nach_arbeit: "Schlussrechnung nach der Arbeit",
             anzahlung: `Anzahlung, ${percent} % vom Angebot`,
@@ -226,7 +227,10 @@ export const draftInvoice = proposeTool({
             korrektur: `Neu statt ${old?.invoice.number}`,
           }[art],
         },
-        { label: "Danach", value: "Ein Entwurf. Es geht nichts hinaus." }
+        {
+          label: say("Danach"),
+          value: say("Ein Entwurf. Es geht nichts hinaus."),
+        }
       ),
       action: proposalAction(
         "invoiceDraft",
@@ -278,13 +282,17 @@ export const handleInvoice = proposeTool({
       if (!isDraft)
         throw new ToolError("Diese Rechnung ist schon freigegeben.");
       return weighty({
-        title: "Rechnung freigeben",
-        verb: "Freigeben",
+        title: say("Rechnung freigeben"),
+        verb: say("Freigeben"),
         lines,
         meaning: {
-          what: "Die Rechnung bekommt ihre Nummer und lässt sich danach nicht mehr ändern.",
-          who: `Betroffen ist ${customer}; verschickt wird dabei noch nichts.`,
-          undo: "Rückgängig geht das nur mit einer Stornorechnung.",
+          what: say(
+            "Die Rechnung bekommt ihre Nummer und lässt sich danach nicht mehr ändern."
+          ),
+          who: say(
+            `Betroffen ist ${customer}; verschickt wird dabei noch nichts.`
+          ),
+          undo: say("Rückgängig geht das nur mit einer Stornorechnung."),
         },
         action: proposalAction("invoiceRelease", ids, {
           action: "release",
@@ -305,20 +313,20 @@ export const handleInvoice = proposeTool({
         "Frag nach dem Grund für das Storno. Er steht auf der Stornorechnung."
       );
       return weighty({
-        title: "Rechnung stornieren",
-        verb: "Stornieren",
+        title: say("Rechnung stornieren"),
+        verb: say("Stornieren"),
         lines: [
           ...lines,
           {
-            label: "Grund",
+            label: say("Grund"),
             value: reason,
             edit: { field: "reason", type: "text" as const, maxLength: 500 },
           },
         ],
         meaning: {
-          what: "Eine Stornorechnung hebt diese Rechnung auf.",
-          who: `Betroffen ist ${customer}; verschickt wird dabei nichts.`,
-          undo: "Das geht nicht rückgängig, nur mit einer neuen Rechnung.",
+          what: say("Eine Stornorechnung hebt diese Rechnung auf."),
+          who: say(`Betroffen ist ${customer}; verschickt wird dabei nichts.`),
+          undo: say("Das geht nicht rückgängig, nur mit einer neuen Rechnung."),
         },
         action: proposalAction("invoiceCancel", ids, {
           action: "cancel",
@@ -333,7 +341,7 @@ export const handleInvoice = proposeTool({
       invoice._id
     );
     const receiver = {
-      label: "An",
+      label: say("An"),
       value: mailTo,
       edit: { field: "to", type: "text" as const, maxLength: 200 },
     };
@@ -348,24 +356,32 @@ export const handleInvoice = proposeTool({
         ? valid(parseTermDay(input.frist))
         : next.termDay;
       return weighty({
-        title: LETTERS[next.kind],
-        verb: "Verschicken",
+        title: say(LETTERS[next.kind]),
+        verb: say("Verschicken"),
         lines: [
           ...lines,
           {
-            label: "Noch offen",
+            label: say("Noch offen"),
             value: formatCents(account.balance.openCents),
           },
           ...(next.chargeCents
-            ? [{ label: "Spesen dazu", value: formatCents(next.chargeCents) }]
+            ? [
+                {
+                  label: say("Spesen dazu"),
+                  value: formatCents(next.chargeCents),
+                },
+              ]
             : []),
-          { label: "Neue Frist", value: dayLabel(termDay) ?? termDay },
+          {
+            label: say("Neue Frist"),
+            value: say(dayLabel(termDay)) ?? termDay,
+          },
           receiver,
         ],
         meaning: {
-          what: `Die ${LETTERS[next.kind]} geht jetzt als E-Mail hinaus.`,
-          who: `Empfänger ist ${customer}.`,
-          undo: "Eine verschickte E-Mail lässt sich nicht zurückholen.",
+          what: say(`Die ${LETTERS[next.kind]} geht jetzt als E-Mail hinaus.`),
+          who: say(`Empfänger ist ${customer}.`),
+          undo: say("Eine verschickte E-Mail lässt sich nicht zurückholen."),
         },
         action: proposalAction("invoiceReminder", ids, {
           kind: next.kind,
@@ -378,26 +394,32 @@ export const handleInvoice = proposeTool({
     const already = before.length
       ? [
           {
-            label: "Schon verschickt",
-            value: `${before.length}-mal, zuletzt ${dayLabel(before[0].at.slice(0, 10)) ?? ""}`,
+            label: say("Schon verschickt"),
+            value: say(
+              `${before.length}-mal, zuletzt ${dayLabel(before[0].at.slice(0, 10)) ?? ""}`
+            ),
           },
         ]
       : [];
     const isByHand = input.aktion === "als_verschickt_vermerken";
     return weighty({
-      title: isByHand ? "Als verschickt vermerken" : "Rechnung verschicken",
-      verb: isByHand ? "Vermerken" : "Verschicken",
+      title: say(
+        isByHand ? "Als verschickt vermerken" : "Rechnung verschicken"
+      ),
+      verb: say(isByHand ? "Vermerken" : "Verschicken"),
       lines: [...lines, ...already, ...(isByHand ? [] : [receiver])],
       meaning: isByHand
         ? {
-            what: "Bei der Rechnung steht danach, dass sie draußen ist.",
-            who: `${customer} bekommt dabei nichts.`,
-            undo: "Der Vermerk bleibt im Verlauf stehen.",
+            what: say("Bei der Rechnung steht danach, dass sie draußen ist."),
+            who: say(`${customer} bekommt dabei nichts.`),
+            undo: say("Der Vermerk bleibt im Verlauf stehen."),
           }
         : {
-            what: "Die Rechnung geht jetzt mit ihrem PDF als E-Mail hinaus.",
-            who: `Empfänger ist ${customer}.`,
-            undo: "Eine verschickte E-Mail lässt sich nicht zurückholen.",
+            what: say(
+              "Die Rechnung geht jetzt mit ihrem PDF als E-Mail hinaus."
+            ),
+            who: say(`Empfänger ist ${customer}.`),
+            undo: say("Eine verschickte E-Mail lässt sich nicht zurückholen."),
           },
       action: proposalAction("invoiceSend", ids, {
         ...(isByHand ? { isByHand: true } : { to: mailTo }),
@@ -434,13 +456,16 @@ export const enterPayment = proposeTool({
       parsePayment({ cents: input.betrag, day: input.tag, note: input.notiz })
     );
     return {
-      title: "Zahlung eintragen",
+      title: say("Zahlung eintragen"),
       lines: cardLines(
         lines,
-        { label: "Noch offen", value: formatCents(account.balance.openCents) },
-        { label: "Eingegangen", value: formatCents(payment.cents) },
-        { label: "Am", value: dayLabel(payment.day) ?? payment.day },
-        { label: "Notiz", value: payment.note }
+        {
+          label: say("Noch offen"),
+          value: formatCents(account.balance.openCents),
+        },
+        { label: say("Eingegangen"), value: formatCents(payment.cents) },
+        { label: say("Am"), value: say(dayLabel(payment.day)) ?? payment.day },
+        { label: say("Notiz"), value: payment.note }
       ),
       action: proposalAction(
         "payment",
@@ -495,16 +520,19 @@ export const answerIncoming = proposeTool({
         bezahlt: "Vermerken",
       }[aktion],
       lines: cardLines(
-        { label: "Von", value: invoice.company },
-        { label: "Rechnung", value: invoice.number },
-        { label: "Projekt", value: invoice.project },
-        { label: "Betrag", value: totalsOf(invoice) },
+        { label: say("Von"), value: invoice.company },
+        { label: say("Rechnung"), value: invoice.number },
+        { label: say("Projekt"), value: invoice.project },
+        { label: say("Betrag"), value: say(totalsOf(invoice)) },
         !!question && {
-          label: "Frage",
+          label: say("Frage"),
           value: question,
           edit: { field: "text", type: "longText" as const, maxLength: 1000 },
         },
-        !!paidOn && { label: "Bezahlt am", value: dayLabel(paidOn) ?? paidOn }
+        !!paidOn && {
+          label: say("Bezahlt am"),
+          value: say(dayLabel(paidOn)) ?? paidOn,
+        }
       ),
       meaning: {
         what: {
@@ -512,8 +540,8 @@ export const answerIncoming = proposeTool({
           freigeben: "Die Rechnung gilt als geprüft und darf bezahlt werden.",
           bezahlt: "Die Rechnung ist damit erledigt. Überwiesen wird nichts.",
         }[aktion],
-        who: `${invoice.company || "Die Subfirma"} bekommt Bescheid.`,
-        undo: "Rückgängig geht das nicht.",
+        who: say(`${invoice.company || "Die Subfirma"} bekommt Bescheid.`),
+        undo: say("Rückgängig geht das nicht."),
       },
       action: proposalAction(
         "incomingInvoice",

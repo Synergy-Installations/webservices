@@ -11,6 +11,7 @@ import {
   ToolError,
 } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { readRoute, type ToolContext } from "../_context";
 import { id } from "../_tools/_inputs";
 
@@ -156,10 +157,10 @@ export const changeLines = (
     return {
       label: key.slice(0, 120),
       value: !old
-        ? next || "Leer"
+        ? next || say("Leer")
         : !next
-          ? `Entfällt. Bisher: ${old}`
-          : `${next}\nBisher: ${old}`,
+          ? say(`Entfällt. Bisher: ${old}`)
+          : say(`${next}\nBisher: ${old}`),
     };
   });
 

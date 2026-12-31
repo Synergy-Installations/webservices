@@ -5,6 +5,7 @@ import {
   submitHeading,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import type { ToolContext } from "../_context";
 
 /** The lines of a card without those that say nothing. */
@@ -28,7 +29,7 @@ export async function projectLine(
   const submit = await Submit.findById(submitId, SUBMIT_HEADING_FIELDS).lean<
     Parameters<typeof submitHeading>[0]
   >();
-  return submit && { label: "Anfrage", value: submitHeading(submit) };
+  return submit && { label: say("Anfrage"), value: submitHeading(submit) };
 }
 
 /** What a check of our forms says, for Claude. */

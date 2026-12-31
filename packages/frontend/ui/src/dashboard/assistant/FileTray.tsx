@@ -1,6 +1,7 @@
 import { FileText, Loader2, TriangleAlert } from "lucide-react";
 import { buttonClasses } from "../shared/page/classes";
 import type { NewFile, NewFiles } from "./useFiles";
+import { useT } from "../shared/language/useT";
 
 const STATES: Record<NewFile["state"], string> = {
   stored: "",
@@ -25,6 +26,7 @@ export const FileTray = ({
   isBlocked: boolean;
   onSort: () => void;
 }) => {
+  const t = useT();
   const { list, isUploading, discard, again } = files;
   if (!list.length) return null;
   const isSortable = list.some(
@@ -32,12 +34,12 @@ export const FileTray = ({
   );
   return (
     <section
-      aria-label="Neue Dateien"
+      aria-label={t("Neue Dateien")}
       className="shrink-0 border-t border-gray-200 bg-gray-50 px-3 py-2"
     >
       <div className="flex min-h-[44px] items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-gray-900">
-          {isInSubmit ? "Noch nicht einsortiert" : "Noch ohne Anfrage"} (
+          {t(isInSubmit ? "Noch nicht einsortiert" : "Noch ohne Anfrage")} (
           {list.length})
         </h3>
         {isSortable && (
@@ -47,7 +49,7 @@ export const FileTray = ({
             onClick={onSort}
             className={buttonClasses("secondary", "shrink-0")}
           >
-            {isInSubmit ? "Einsortieren" : "Anfrage suchen"}
+            {t(isInSubmit ? "Einsortieren" : "Anfrage suchen")}
           </button>
         )}
       </div>
@@ -75,7 +77,7 @@ export const FileTray = ({
                 {file.name}
               </p>
               {STATES[file.state] && (
-                <p className="text-gray-600">{STATES[file.state]}</p>
+                <p className="text-gray-600">{t(STATES[file.state])}</p>
               )}
               {file.reason && <p className="text-red-800">{file.reason}</p>}
             </div>
@@ -83,20 +85,20 @@ export const FileTray = ({
               <button
                 type="button"
                 onClick={() => again(file)}
-                aria-label={`${file.name} noch einmal hochladen`}
+                aria-label={t(`${file.name} noch einmal hochladen`)}
                 className={buttonClasses("quiet", "shrink-0 !px-2")}
               >
-                Noch einmal
+                {t("Noch einmal")}
               </button>
             )}
             {file.state !== "uploading" && (
               <button
                 type="button"
                 onClick={() => discard(file)}
-                aria-label={`${file.name} verwerfen`}
+                aria-label={t(`${file.name} verwerfen`)}
                 className={buttonClasses("quiet", "shrink-0 !px-2")}
               >
-                Verwerfen
+                {t("Verwerfen")}
               </button>
             )}
           </li>

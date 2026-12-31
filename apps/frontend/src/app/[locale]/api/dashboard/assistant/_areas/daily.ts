@@ -19,6 +19,7 @@ import {
   TASK_STATES,
   type TaskRow,
 } from "@com.synergy/frontend-backend-dashboard/daily/tasks";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as contactRoute } from "../../contacts/[contactId]/route";
 import { GET as noticesRoute } from "../../notices/route";
 import { GET as fieldsRoute } from "../../submits/[id]/custom-fields/route";
@@ -173,11 +174,11 @@ export const writeTask = proposeTool({
         throw new ToolError("Den Stand ändert nur, wer zuständig ist.");
       }
       return {
-        title: stand === "done" ? "Aufgabe abhaken" : "Stand der Aufgabe",
+        title: say(stand === "done" ? "Aufgabe abhaken" : "Stand der Aufgabe"),
         lines: [
-          { label: "Aufgabe", value: stored.title },
-          { label: "Jetzt", value: TASK_STATES[stored.state] },
-          { label: "Dann", value: TASK_STATES[stand] },
+          { label: say("Aufgabe"), value: stored.title },
+          { label: say("Jetzt"), value: say(TASK_STATES[stored.state]) },
+          { label: say("Dann"), value: say(TASK_STATES[stand]) },
         ],
         action: proposalAction(
           "freeTaskChange",
@@ -209,11 +210,11 @@ export const writeTask = proposeTool({
       maxLength: FREE_TASK_LIMITS[field],
     });
     return {
-      title: stored ? "Aufgabe ändern" : "Aufgabe anlegen",
+      title: say(stored ? "Aufgabe ändern" : "Aufgabe anlegen"),
       lines: cardLines(
-        { label: "Aufgabe", value: task.title, edit: text("title") },
+        { label: say("Aufgabe"), value: task.title, edit: text("title") },
         !!task.note && {
-          label: "Notiz",
+          label: say("Notiz"),
           value: task.note,
           edit: text("note"),
         },
@@ -221,13 +222,16 @@ export const writeTask = proposeTool({
           ? await projectLine({ submitId: null }, task.submitId)
           : null,
         {
-          label: "Zuständig",
+          label: say("Zuständig"),
           value: await nameOf(context, task.assigneeId, task.submitId),
         },
-        { label: "Fällig", value: dayLabel(task.dueDate) ?? "Kein Tag" },
+        {
+          label: say("Fällig"),
+          value: say(dayLabel(task.dueDate) ?? "Kein Tag"),
+        },
         !!task.repeat && {
-          label: "Wiederholung",
-          value: TASK_REPEATS[task.repeat],
+          label: say("Wiederholung"),
+          value: say(TASK_REPEATS[task.repeat]),
         }
       ),
       action: stored
@@ -259,20 +263,19 @@ export const changeNotices = proposeTool({
       );
       if (!unread) throw new ToolError("Es ist schon alles gelesen.");
       return {
-        title: "Alle Mitteilungen gelesen",
-        lines: [{ label: "Neu sind gerade", value: String(unread) }],
+        title: say("Alle Mitteilungen gelesen"),
+        lines: [{ label: say("Neu sind gerade"), value: String(unread) }],
         action: proposalAction("noticesRead", {}, { all: true }),
       };
     }
     const { submitId } = await projectOf(context, named);
     return {
-      title:
-        aktion === "stumm"
-          ? "Anfrage stumm schalten"
-          : "Wieder benachrichtigen",
+      title: say(
+        aktion === "stumm" ? "Anfrage stumm schalten" : "Wieder benachrichtigen"
+      ),
       lines: cardLines(await projectLine({ submitId: null }, submitId), {
-        label: "Gilt",
-        value: "Nur für Sie. Andere merken davon nichts.",
+        label: say("Gilt"),
+        value: say("Nur für Sie. Andere merken davon nichts."),
       }),
       action: proposalAction(
         "projectMuted",
@@ -338,10 +341,10 @@ export const fillFields = proposeTool({
       .filter((field) => field.id in values)
       .map((field) => ({
         label: field.label,
-        value: valueText(field, parsed.values[field.id]) || "Leer",
+        value: valueText(field, parsed.values[field.id]) || say("Leer"),
       }));
     return {
-      title: "Eigene Felder ausfüllen",
+      title: say("Eigene Felder ausfüllen"),
       lines: cardLines(
         submitId ? await projectLine(context, submitId) : null,
         lines

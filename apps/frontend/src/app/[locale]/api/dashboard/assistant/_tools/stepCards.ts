@@ -12,6 +12,7 @@ import {
   parseTaskInput,
   TASK_LIMITS,
 } from "@com.synergy/frontend-backend-dashboard/orders/stepTasks";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { NO_TASK_EDIT_RIGHT, openStepTasks } from "../../_stepTasks";
 import { GET as planRoute } from "../../submits/[id]/steps/[stepId]/plan/route";
 import {
@@ -61,7 +62,7 @@ async function openStep(
     stepId: target,
     step,
     lines: cardLines(await projectLine(context, submitId), {
-      label: "Schritt",
+      label: say("Schritt"),
       value: titleOf(step),
     }),
   };
@@ -100,16 +101,16 @@ export const moveStep = proposeTool({
     const current = steps[at];
     const open = current?.tasks?.filter((task) => !task.done) ?? [];
     return {
-      title: "Schritt weiterschalten",
+      title: say("Schritt weiterschalten"),
       lines: cardLines(
         await projectLine(context, submitId),
-        current && { label: "Jetzt", value: titleOf(current) },
-        { label: "Dann", value: titleOf(next) },
+        current && { label: say("Jetzt"), value: titleOf(current) },
+        { label: say("Dann"), value: titleOf(next) },
         !!open.length && {
-          label: "Noch nicht erledigt",
+          label: say("Noch nicht erledigt"),
           value: open.map(({ title }) => title).join("\n"),
         },
-        { label: "Kunde", value: "Bekommt keine E-Mail." }
+        { label: say("Kunde"), value: say("Bekommt keine E-Mail.") }
       ),
       action: proposalAction(
         "currentStep",
@@ -156,7 +157,7 @@ export const addTasks = proposeTool({
         title: "Aufgabe anlegen",
         lines: cardLines(
           {
-            label: "Aufgabe",
+            label: say("Aufgabe"),
             value: task.title,
             edit: {
               field: "title",
@@ -165,7 +166,10 @@ export const addTasks = proposeTool({
             },
           },
           lines,
-          task.needsPhoto && { label: "Foto", value: "Wird verlangt." }
+          task.needsPhoto && {
+            label: say("Foto"),
+            value: say("Wird verlangt."),
+          }
         ),
         action: proposalAction("taskAdd", { submitId, stepId }, task),
       };
@@ -207,11 +211,11 @@ export const changeTask = proposeTool({
         needsPhoto: task.needsPhoto,
       });
       return {
-        title: "Aufgabe umbenennen",
+        title: say("Aufgabe umbenennen"),
         lines: cardLines(
-          { label: "Bisher", value: task.title },
+          { label: say("Bisher"), value: task.title },
           {
-            label: "Neu",
+            label: say("Neu"),
             value: next.title,
             edit: {
               field: "title",
@@ -234,13 +238,13 @@ export const changeTask = proposeTool({
     const isPhotoMissing =
       input.erledigt && task.needsPhoto && !task.photos?.length;
     return {
-      title: input.erledigt ? "Aufgabe abhaken" : "Aufgabe wieder öffnen",
+      title: say(input.erledigt ? "Aufgabe abhaken" : "Aufgabe wieder öffnen"),
       lines: cardLines(
-        { label: "Aufgabe", value: task.title },
+        { label: say("Aufgabe"), value: task.title },
         lines,
         isPhotoMissing && {
-          label: "Foto",
-          value: "Wird verlangt und fehlt noch.",
+          label: say("Foto"),
+          value: say("Wird verlangt und fehlt noch."),
         }
       ),
       action: proposalAction("taskChange", ids, { done: input.erledigt }),
@@ -279,7 +283,7 @@ export const planStep = proposeTool({
     );
     let assignee: ProposalLine | null = null;
     if (zustaendig === null) {
-      assignee = { label: "Zuständig", value: "Niemand mehr" };
+      assignee = { label: say("Zuständig"), value: say("Niemand mehr") };
     } else if (zustaendig !== undefined) {
       const { people } = await readRoute<{
         people: { _id: string; name: string }[];
@@ -288,7 +292,7 @@ export const planStep = proposeTool({
         params: { id: submitId, stepId },
       });
       assignee = {
-        label: "Zuständig",
+        label: say("Zuständig"),
         value: personIn(people, zustaendig, context.ctx.dbUserId)._id,
         edit: {
           field: "assigneeId",
@@ -298,22 +302,22 @@ export const planStep = proposeTool({
       };
     }
     return {
-      title: "Schritt planen",
+      title: say("Schritt planen"),
       lines: cardLines(
         lines,
         faellig !== undefined && {
-          label: "Fällig",
-          value: faellig ? (dayLabel(faellig) ?? "") : "Kein Datum mehr",
+          label: say("Fällig"),
+          value: say(faellig ? (dayLabel(faellig) ?? "") : "Kein Datum mehr"),
         },
         faellig !== undefined &&
           !!step.dueDate && {
-            label: "Bisher fällig",
-            value: dayLabel(step.dueDate) ?? "",
+            label: say("Bisher fällig"),
+            value: say(dayLabel(step.dueDate) ?? ""),
           },
         assignee,
         zustaendig !== undefined &&
           !!step.assigneeName && {
-            label: "Bisher zuständig",
+            label: say("Bisher zuständig"),
             value: step.assigneeName,
           }
       ),

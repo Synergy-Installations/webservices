@@ -75,6 +75,7 @@ import {
   templateChanges,
   type TemplateView,
 } from "@com.synergy/frontend-backend-dashboard/templates/templateList";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as companyRoute } from "../../settings/company/route";
 import { GET as featuresRoute } from "../../settings/features/route";
 import { GET as historyRoute } from "../../settings/history/route";
@@ -465,22 +466,27 @@ export const changeSetup = proposeTool({
     if (!changes.length) throw new ToolError("Das ist schon so eingestellt.");
     return {
       ...weighty({
-        title: `Einstellungen: ${definition.name}`,
-        verb: entfernen ? "Entfernen" : "Speichern",
+        title: say(`Einstellungen: ${definition.name}`),
+        verb: say(entfernen ? "Entfernen" : "Speichern"),
         lines: cardLines(
           ...changeLines(changes),
           mailsCustomers && {
-            label: "Wichtig",
-            value:
-              "Diese Regel schreibt Kunden von selbst an, ohne dass vorher jemand gefragt wird.",
+            label: say("Wichtig"),
+            value: say(
+              "Diese Regel schreibt Kunden von selbst an, ohne dass vorher jemand gefragt wird."
+            ),
           }
         ),
         meaning: {
-          what: entfernen
-            ? "Der Eintrag ist danach weg und gilt nicht mehr."
-            : "Es gilt sofort nach dem Speichern.",
+          what: say(
+            entfernen
+              ? "Der Eintrag ist danach weg und gilt nicht mehr."
+              : "Es gilt sofort nach dem Speichern."
+          ),
           who: WHO[part],
-          undo: `Zurückstellen können Sie es auf der Seite „Einstellungen“ unter „Verlauf“.`,
+          undo: say(
+            `Zurückstellen können Sie es auf der Seite „Einstellungen“ unter „Verlauf“.`
+          ),
         },
         action: proposalAction(`setup_${part}`, {}, { value, version }),
       }),
@@ -542,22 +548,26 @@ export const switchFeature = proposeTool({
     if (!changed.length) throw new ToolError("Das ist schon so eingestellt.");
     const isOff = state.on && !next.on;
     return weighty({
-      title: isOff
-        ? "Funktion ausschalten"
-        : next.on && !state.on
-          ? "Funktion einschalten"
-          : "Werte einer Funktion ändern",
-      verb: isOff ? "Ausschalten" : "Speichern",
+      title: say(
+        isOff
+          ? "Funktion ausschalten"
+          : next.on && !state.on
+            ? "Funktion einschalten"
+            : "Werte einer Funktion ändern"
+      ),
+      verb: say(isOff ? "Ausschalten" : "Speichern"),
       lines: cardLines(
-        { label: "Funktion", value: name },
+        { label: say("Funktion"), value: name },
         ...changeLines(changes)
       ),
       meaning: {
-        what: isOff
-          ? "Die Funktion verschwindet für alle. Was damit angelegt wurde, bleibt gespeichert."
-          : "Es gilt sofort nach dem Speichern.",
-        who: "Betroffen sind alle in der Firma und ihre Kunden.",
-        undo: "Sie können das jederzeit wieder zurückstellen.",
+        what: say(
+          isOff
+            ? "Die Funktion verschwindet für alle. Was damit angelegt wurde, bleibt gespeichert."
+            : "Es gilt sofort nach dem Speichern."
+        ),
+        who: say("Betroffen sind alle in der Firma und ihre Kunden."),
+        undo: say("Sie können das jederzeit wieder zurückstellen."),
       },
       action: proposalAction(
         "feature",
@@ -629,13 +639,17 @@ export const changeCompany = proposeTool({
     if (!changes.length) throw new ToolError("Das ist schon so eingetragen.");
     const fields = Object.keys(sent) as (keyof Company)[];
     return weighty({
-      title: "Firmendaten ändern",
-      verb: "Speichern",
+      title: say("Firmendaten ändern"),
+      verb: say("Speichern"),
       lines: changeLines(changes),
       meaning: {
-        what: "Die Angaben stehen ab sofort auf neuen Angeboten, Rechnungen und Unterlagen.",
-        who: "Betroffen sind alle, die Papiere der Firma bekommen.",
-        undo: "Sie können es wieder ändern; schon verschickte Papiere bleiben, wie sie sind.",
+        what: say(
+          "Die Angaben stehen ab sofort auf neuen Angeboten, Rechnungen und Unterlagen."
+        ),
+        who: say("Betroffen sind alle, die Papiere der Firma bekommen."),
+        undo: say(
+          "Sie können es wieder ändern; schon verschickte Papiere bleiben, wie sie sind."
+        ),
       },
       action: proposalAction(
         "company",
@@ -664,13 +678,15 @@ export const changeCalendarRules = proposeTool({
     const changes = differing(montageSettingsChanges(before, value));
     if (!changes.length) throw new ToolError("Das ist schon so eingestellt.");
     return weighty({
-      title: "Regeln im Montagekalender ändern",
-      verb: "Speichern",
+      title: say("Regeln im Montagekalender ändern"),
+      verb: say("Speichern"),
       lines: changeLines(changes),
       meaning: {
-        what: "Neue Termine richten sich sofort danach. Bestehende bleiben.",
-        who: "Betroffen sind Büro und Kunden beim Buchen.",
-        undo: "Sie können es jederzeit wieder zurückstellen.",
+        what: say(
+          "Neue Termine richten sich sofort danach. Bestehende bleiben."
+        ),
+        who: say("Betroffen sind Büro und Kunden beim Buchen."),
+        undo: say("Sie können es jederzeit wieder zurückstellen."),
       },
       action: proposalAction("montageSettings", {}, { ...value }),
     });
@@ -716,28 +732,31 @@ export const changeTemplate = proposeTool({
       templates.find(({ key }) => key === input.vorlage),
       "Diese Vorlage gibt es nicht."
     );
-    const templateLine = { label: "Vorlage", value: template.name };
+    const templateLine = { label: say("Vorlage"), value: template.name };
     const projects =
       "Betroffen sind Anfragen, bei denen die Vorlage ab jetzt verwendet wird. Laufende Projekte bleiben.";
     if (input.aktion === "kopieren") {
       return {
-        title: "Vorlage kopieren",
+        title: say("Vorlage kopieren"),
         lines: [
           templateLine,
-          { label: "Die Kopie heißt", value: `Kopie von ${template.name}` },
+          {
+            label: say("Die Kopie heißt"),
+            value: say(`Kopie von ${template.name}`),
+          },
         ],
         action: proposalAction("templateCopy", {}, { copyOf: template.key }),
       };
     }
     if (input.aktion === "als_standard") {
       return weighty({
-        title: "Standard für neue Anfragen",
-        verb: "Festlegen",
+        title: say("Standard für neue Anfragen"),
+        verb: say("Festlegen"),
         lines: [templateLine],
         meaning: {
-          what: "Neue Anfragen schlagen ab jetzt diese Vorlage vor.",
+          what: say("Neue Anfragen schlagen ab jetzt diese Vorlage vor."),
           who: projects,
-          undo: "Sie können jederzeit eine andere wählen.",
+          undo: say("Sie können jederzeit eine andere wählen."),
         },
         action: proposalAction(
           "templateStandard",
@@ -788,13 +807,15 @@ export const changeTemplate = proposeTool({
     const isLess = input.aktion === "schritt_weg";
     return {
       ...weighty({
-        title: "Vorlage ändern",
-        verb: isLess ? "Entfernen" : "Speichern",
+        title: say("Vorlage ändern"),
+        verb: say(isLess ? "Entfernen" : "Speichern"),
         lines: [templateLine, ...changeLines(changes)],
         meaning: {
-          what: "Die Vorlage gilt sofort so.",
+          what: say("Die Vorlage gilt sofort so."),
           who: projects,
-          undo: `Zurückstellen können Sie es auf der Seite „Einstellungen“ unter „Verlauf“.`,
+          undo: say(
+            `Zurückstellen können Sie es auf der Seite „Einstellungen“ unter „Verlauf“.`
+          ),
         },
         action: proposalAction(
           "templateChange",
@@ -825,12 +846,12 @@ export const restoreSettings = proposeTool({
     );
     if (version.isCurrent) throw new ToolError("Dieser Stand gilt gerade.");
     return weighty({
-      title: "Früheren Stand zurückholen",
-      verb: "Zurückholen",
+      title: say("Früheren Stand zurückholen"),
+      verb: say("Zurückholen"),
       lines: [
-        { label: "Teil", value: version.areaName },
+        { label: say("Teil"), value: version.areaName },
         {
-          label: "Stand von",
+          label: say("Stand von"),
           value: new Date(version.at).toLocaleString("de-AT", {
             timeZone: "Europe/Vienna",
             dateStyle: "medium",
@@ -839,12 +860,16 @@ export const restoreSettings = proposeTool({
         },
       ],
       meaning: {
-        what: "Alles, was seither an diesem Teil geändert wurde, gilt nicht mehr.",
+        what: say(
+          "Alles, was seither an diesem Teil geändert wurde, gilt nicht mehr."
+        ),
         who:
           version.area === "roles"
             ? WHO.roles
-            : "Betroffen sind alle in der Firma.",
-        undo: "Der jetzige Stand bleibt im „Verlauf“ und lässt sich wieder holen.",
+            : say("Betroffen sind alle in der Firma."),
+        undo: say(
+          "Der jetzige Stand bleibt im „Verlauf“ und lässt sich wieder holen."
+        ),
       },
       action: proposalAction("settingsBack", {}, { id: version._id }),
     });

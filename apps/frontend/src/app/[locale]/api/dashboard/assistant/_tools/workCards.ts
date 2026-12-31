@@ -19,6 +19,7 @@ import {
   WORK_LIMITS,
 } from "@com.synergy/frontend-backend-dashboard/orders/workTime";
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { NO_ORDER_RIGHT, openOrder } from "../../_order";
 import { allowed, submitOf, type ToolContext } from "../_context";
 import { cardLines, checked, projectLine } from "./_cards";
@@ -32,7 +33,7 @@ const openWork = (context: ToolContext, submitId: string) =>
 
 const count = (value: number): string => value.toLocaleString("de-AT");
 const kmLine = (km: number) =>
-  !!km && { label: "Kilometer", value: `${count(km)} km` };
+  !!km && { label: say("Kilometer"), value: say(`${count(km)} km`) };
 
 export const addWorkTime = proposeTool({
   name: "stunden_eintragen",
@@ -66,23 +67,25 @@ export const addWorkTime = proposeTool({
       })
     );
     return {
-      title: "Stunden eintragen",
+      title: say("Stunden eintragen"),
       lines: cardLines(
         await projectLine(context, submitId),
-        { label: "Tag", value: dayLabel(time.day) ?? "" },
-        { label: "Zeit", value: `${time.from} bis ${time.to} Uhr` },
+        { label: say("Tag"), value: say(dayLabel(time.day) ?? "") },
+        { label: say("Zeit"), value: say(`${time.from} bis ${time.to} Uhr`) },
         {
-          label: "Pause",
-          value: time.breakMinutes ? `${time.breakMinutes} Minuten` : "Keine",
+          label: say("Pause"),
+          value: say(
+            time.breakMinutes ? `${time.breakMinutes} Minuten` : "Keine"
+          ),
         },
         {
-          label: "Personen",
+          label: say("Personen"),
           value: [String(time.persons), time.names].filter(Boolean).join(": "),
         },
-        { label: "Zusammen", value: hoursLabel(personHours(time)) },
+        { label: say("Zusammen"), value: hoursLabel(personHours(time)) },
         kmLine(time.km),
         !!time.note && {
-          label: "Notiz",
+          label: say("Notiz"),
           value: time.note,
           edit: { field: "note", type: "text", maxLength: WORK_LIMITS.note },
         }
@@ -122,11 +125,11 @@ export const addExtraService = proposeTool({
       })
     );
     return {
-      title: "Zusatzleistung eintragen",
+      title: say("Zusatzleistung eintragen"),
       lines: cardLines(
         await projectLine(context, submitId),
         {
-          label: "Was",
+          label: say("Was"),
           value: service.what,
           edit: {
             field: "what",
@@ -134,19 +137,19 @@ export const addExtraService = proposeTool({
             maxLength: EXTRA_LIMITS.what,
           },
         },
-        { label: "Tag", value: dayLabel(service.day) ?? "" },
+        { label: say("Tag"), value: say(dayLabel(service.day) ?? "") },
         {
-          label: "Personen",
+          label: say("Personen"),
           value: [String(service.persons), service.performedBy]
             .filter(Boolean)
             .join(": "),
         },
-        { label: "Je Person", value: hoursLabel(service.hours) },
+        { label: say("Je Person"), value: hoursLabel(service.hours) },
         service.persons > 1 && {
-          label: "Zusammen",
+          label: say("Zusammen"),
           value: hoursLabel(extraHours(service)),
         },
-        { label: "Material", value: service.material },
+        { label: say("Material"), value: service.material },
         kmLine(service.km)
       ),
       action: proposalAction("extraService", { submitId }, { ...service }),
@@ -195,10 +198,11 @@ export const addMaterial = proposeTool({
       )
     );
     return {
-      title:
+      title: say(
         lines.length === 1
           ? "Material eintragen"
-          : `${lines.length} Zeilen Material eintragen`,
+          : `${lines.length} Zeilen Material eintragen`
+      ),
       lines: cardLines(
         await projectLine(context, submitId),
         lines.map(({ name, quantity, unit }) => ({

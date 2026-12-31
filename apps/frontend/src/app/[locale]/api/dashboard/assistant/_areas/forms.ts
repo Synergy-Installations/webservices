@@ -38,6 +38,7 @@ import {
   parsePvOptions,
   type PvOptions,
 } from "@com.synergy/frontend-backend-dashboard/pvConfigurator/options";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as configuratorRoute } from "../../pv-configurators/[id]/route";
 import { GET as configuratorsRoute } from "../../pv-configurators/route";
 import { GET as numbersRoute } from "../../questionnaires/[id]/numbers/route";
@@ -195,7 +196,7 @@ const pagesOf = (draft: QuestionnaireDefinition) =>
             answers && `: ${answers}`,
           ].join("");
         })
-        .join("\n") || "Noch keine Frage",
+        .join("\n") || say("Noch keine Frage"),
   }));
 
 const openForm = (context: ToolContext, form: string) =>
@@ -246,14 +247,14 @@ export const draftForm = proposeTool({
         );
       }
       return {
-        title: "Fragebogen anlegen",
+        title: say("Fragebogen anlegen"),
         lines: [
           {
-            label: "Name",
+            label: say("Name"),
             value: checkedName,
             edit: { field: "name", type: "text" as const, maxLength: 80 },
           },
-          { label: "Vorlage", value: STARTERS[vorlage].name },
+          { label: say("Vorlage"), value: say(STARTERS[vorlage].name) },
         ],
         action: proposalAction(
           "formNew",
@@ -274,21 +275,21 @@ export const draftForm = proposeTool({
     );
     const lines = cardLines(
       {
-        label: "Name",
+        label: say("Name"),
         value: checkedName,
         edit: { field: "name", type: "text", maxLength: 80 },
       },
-      { label: "Überschrift", value: draft.title },
+      { label: say("Überschrift"), value: draft.title },
       ...(outline.seiten || !opened ? pagesOf(draft) : [])
     );
     return opened
       ? {
-          title: "Fragebogen ändern",
+          title: say("Fragebogen ändern"),
           lines: [
             ...lines,
             {
-              label: "Sichtbar",
-              value: "Erst, wenn Sie ihn veröffentlichen",
+              label: say("Sichtbar"),
+              value: say("Erst, wenn Sie ihn veröffentlichen"),
             },
           ],
           action: proposalAction(
@@ -302,7 +303,7 @@ export const draftForm = proposeTool({
           ),
         }
       : {
-          title: "Fragebogen als Entwurf anlegen",
+          title: say("Fragebogen als Entwurf anlegen"),
           lines,
           action: proposalAction(
             "formNew",
@@ -328,8 +329,8 @@ export const publishForm = proposeTool({
   async run({ fragebogen, aktion }, context: ToolContext) {
     const { form, context: around } = await openForm(context, fragebogen);
     const lines = [
-      { label: "Fragebogen", value: form.name },
-      { label: "Jetzt", value: FORM_STATES[formState(form)] },
+      { label: say("Fragebogen"), value: form.name },
+      { label: say("Jetzt"), value: say(FORM_STATES[formState(form)]) },
     ];
     if (aktion === "veroeffentlichen") {
       const problems = publishProblems(form.draft, around);
@@ -342,13 +343,15 @@ export const publishForm = proposeTool({
         );
       }
       return weighty({
-        title: "Fragebogen veröffentlichen",
-        verb: "Veröffentlichen",
+        title: say("Fragebogen veröffentlichen"),
+        verb: say("Veröffentlichen"),
         lines: [...lines, ...pagesOf(form.draft)],
         meaning: {
-          what: "Der Entwurf ist sofort online.",
-          who: "Alle mit dem Link können ihn ausfüllen; daraus werden Anfragen.",
-          undo: "Sie können ihn jederzeit stilllegen.",
+          what: say("Der Entwurf ist sofort online."),
+          who: say(
+            "Alle mit dem Link können ihn ausfüllen; daraus werden Anfragen."
+          ),
+          undo: say("Sie können ihn jederzeit stilllegen."),
         },
         action: proposalAction(
           "formPublish",
@@ -359,15 +362,19 @@ export const publishForm = proposeTool({
     }
     const isRetired = aktion === "stilllegen";
     return weighty({
-      title: isRetired ? "Fragebogen stilllegen" : "Fragebogen wieder öffnen",
-      verb: isRetired ? "Stilllegen" : "Öffnen",
+      title: say(
+        isRetired ? "Fragebogen stilllegen" : "Fragebogen wieder öffnen"
+      ),
+      verb: say(isRetired ? "Stilllegen" : "Öffnen"),
       lines,
       meaning: {
-        what: isRetired
-          ? "Der Link zeigt danach nur noch, dass der Fragebogen geschlossen ist."
-          : "Der Link geht wieder, mit der letzten Fassung.",
-        who: "Betroffen sind alle, die den Link haben.",
-        undo: "Das können Sie jederzeit wieder ändern.",
+        what: say(
+          isRetired
+            ? "Der Link zeigt danach nur noch, dass der Fragebogen geschlossen ist."
+            : "Der Link geht wieder, mit der letzten Fassung."
+        ),
+        who: say("Betroffen sind alle, die den Link haben."),
+        undo: say("Das können Sie jederzeit wieder ändern."),
       },
       action: proposalAction("formRetire", { formId: form.id }, { isRetired }),
     });
@@ -408,16 +415,16 @@ export const changeConfigurator = proposeTool({
           )
         : null;
       return {
-        title: "PV-Konfigurator anlegen",
+        title: say("PV-Konfigurator anlegen"),
         lines: cardLines(
           {
-            label: "Name",
+            label: say("Name"),
             value: needed(name, "Nenn einen Namen."),
             edit: { field: "name", type: "text", maxLength: 80 },
           },
           !!original && {
-            label: "Kopie von",
-            value: `${original.name}, mit Preisliste`,
+            label: say("Kopie von"),
+            value: say(`${original.name}, mit Preisliste`),
           }
         ),
         action: proposalAction(
@@ -447,28 +454,31 @@ export const changeConfigurator = proposeTool({
       )
     );
     return weighty({
-      title: "PV-Konfigurator ändern",
-      verb: "Ändern",
+      title: say("PV-Konfigurator ändern"),
+      verb: say("Ändern"),
       lines: cardLines(
-        { label: "PV-Konfigurator", value: stored.name },
-        !!name && name !== stored.name && { label: "Neuer Name", value: name },
+        { label: say("PV-Konfigurator"), value: stored.name },
+        !!name &&
+          name !== stored.name && { label: say("Neuer Name"), value: name },
         !!teil && {
-          label: `${PV_PARTS[teil]}, bisher`,
+          label: say(`${PV_PARTS[teil]}, bisher`),
           value: plainWords(stored.options[teil]),
         },
         !!teil && {
-          label: `${PV_PARTS[teil]}, neu`,
+          label: say(`${PV_PARTS[teil]}, neu`),
           value: plainWords(options[teil]),
         },
         {
-          label: "Steht in",
-          value: stored.usedIn.join(", ") || "Keinem Fragebogen",
+          label: say("Steht in"),
+          value: stored.usedIn.join(", ") || say("Keinem Fragebogen"),
         }
       ),
       meaning: {
-        what: "Es gilt sofort, überall wo dieser PV-Konfigurator steht.",
-        who: "Betroffen sind alle, die ihn ab jetzt ausfüllen.",
-        undo: "Sie können es wieder zurückstellen; im Protokoll steht der alte Stand.",
+        what: say("Es gilt sofort, überall wo dieser PV-Konfigurator steht."),
+        who: say("Betroffen sind alle, die ihn ab jetzt ausfüllen."),
+        undo: say(
+          "Sie können es wieder zurückstellen; im Protokoll steht der alte Stand."
+        ),
       },
       action: proposalAction(
         "pvChange",

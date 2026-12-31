@@ -10,6 +10,7 @@ import {
 import Chat from "@com.synergy/frontend-backend-dashboard/chat";
 import { findMessageAudience } from "@com.synergy/frontend-backend-dashboard/sendMessageNotification";
 import { MAX_MESSAGE_LENGTH } from "@com.synergy/frontend-backend-dashboard/submitInput";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { findCustomerId } from "../../_memberAccounts";
 import { type MessagePlace, openPlaceForWrite } from "../../_messages";
 import { allowed, ifAllowed, projectOf, type ToolContext } from "../_context";
@@ -118,29 +119,31 @@ export const writeMessage = proposeTool({
     const message = withContactData(text.trim(), context.question);
     const gap = /\[(Telefon|E-Mail|IBAN|UID)\]/.exec(message)?.[0];
     return {
-      title: "Nachricht schreiben",
+      title: say("Nachricht schreiben"),
       lines: cardLines(
         await projectLine(context, submitId),
         {
-          label: "stepId" in place ? "Im Schritt" : "In der Unterhaltung",
-          value: audience?.place.title?.trim() || "Ohne Titel",
+          label: say("stepId" in place ? "Im Schritt" : "In der Unterhaltung"),
+          value: audience?.place.title?.trim() || say("Ohne Titel"),
         },
         isInside && {
-          label: "Kunde",
-          value: isReadableContent(content, {
-            userId: null,
-            dbUserId: customerId,
-          })
-            ? "Liest mit."
-            : "Sieht das nicht.",
+          label: say("Kunde"),
+          value: say(
+            isReadableContent(content, {
+              userId: null,
+              dbUserId: customerId,
+            })
+              ? "Liest mit."
+              : "Sieht das nicht."
+          ),
         },
         {
-          label: "Bekommen eine E-Mail",
+          label: say("Bekommen eine E-Mail"),
           value: await mailLine(context, submitId, audience),
         },
-        !!gap && { label: "Bitte ergänzen", value: `${gap} im Text` },
+        !!gap && { label: say("Bitte ergänzen"), value: say(`${gap} im Text`) },
         {
-          label: "Text",
+          label: say("Text"),
           value: message,
           edit: {
             field: "message",

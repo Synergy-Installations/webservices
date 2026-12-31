@@ -18,6 +18,7 @@ import type {
   RoleSetup,
 } from "@com.synergy/frontend-backend-dashboard/builder/roles";
 import { parsePersonInvitation } from "@com.synergy/frontend-backend-dashboard/companies/people";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as requestsRoute } from "../../access-requests/route";
 import { GET as usersRoute } from "../../admin/users/route";
 import { GET as teamsRoute } from "../../montage/teams/route";
@@ -173,13 +174,13 @@ export const invitePerson = proposeTool({
         "Diese Person gehört nicht zur Firma."
       );
       return weighty({
-        title: "Einladung noch einmal schicken",
-        verb: "Schicken",
-        lines: [{ label: "Person", value: nameOf(person as Member) }],
+        title: say("Einladung noch einmal schicken"),
+        verb: say("Schicken"),
+        lines: [{ label: say("Person"), value: nameOf(person as Member) }],
         meaning: {
-          what: "Die Einladung geht noch einmal per E-Mail hinaus.",
-          who: `Sie geht an ${person.emailAddress}.`,
-          undo: "Eine E-Mail lässt sich nicht zurückholen.",
+          what: say("Die Einladung geht noch einmal per E-Mail hinaus."),
+          who: say(`Sie geht an ${person.emailAddress}.`),
+          undo: say("Eine E-Mail lässt sich nicht zurückholen."),
         },
         action: proposalAction(
           "personInviteAgain",
@@ -208,19 +209,24 @@ export const invitePerson = proposeTool({
       .filter(Boolean)
       .join(" ");
     return weighty({
-      title: "In die Firma einladen",
-      verb: "Einladen",
+      title: say("In die Firma einladen"),
+      verb: say("Einladen"),
       lines: cardLines(
-        !!name && { label: "Person", value: name },
-        { label: "E-Mail", value: invited.emailAddress },
-        { label: "Als", value: RIGHTS_TEMPLATES[invited.template].name },
-        { label: "Darf", value: rightNames(invited.accessRights) },
-        !!team && { label: "Team", value: team.name }
+        !!name && { label: say("Person"), value: name },
+        { label: say("E-Mail"), value: invited.emailAddress },
+        {
+          label: say("Als"),
+          value: say(RIGHTS_TEMPLATES[invited.template].name),
+        },
+        { label: say("Darf"), value: say(rightNames(invited.accessRights)) },
+        !!team && { label: say("Team"), value: team.name }
       ),
       meaning: {
-        what: "Die Person gehört danach zur Firma und hat diese Rechte.",
-        who: "Sie bekommt eine E-Mail mit der Einladung.",
-        undo: "Sie können die Person wieder entfernen, die E-Mail nicht zurückholen.",
+        what: say("Die Person gehört danach zur Firma und hat diese Rechte."),
+        who: say("Sie bekommt eine E-Mail mit der Einladung."),
+        undo: say(
+          "Sie können die Person wieder entfernen, die E-Mail nicht zurückholen."
+        ),
       },
       action: proposalAction(
         "personInvite",
@@ -283,21 +289,26 @@ export const changeRights = proposeTool({
       team && !isLeavingTeam ? await findTeam(context, team) : null;
     const rights = role?.rights ?? rechte;
     return weighty({
-      title: "Rechte ändern",
-      verb: "Ändern",
+      title: say("Rechte ändern"),
+      verb: say("Ändern"),
       lines: cardLines(
-        { label: "Person", value: nameOf(person as Member) },
-        !!rights && { label: "Bisher", value: rightNames(person.accessRights) },
-        !!role && { label: "Rolle", value: role.name },
-        !!rights && { label: "Danach", value: rightNames(rights) },
-        !!team && { label: "Team", value: nextTeam?.name ?? "Keines" }
+        { label: say("Person"), value: nameOf(person as Member) },
+        !!rights && {
+          label: say("Bisher"),
+          value: say(rightNames(person.accessRights)),
+        },
+        !!role && { label: say("Rolle"), value: role.name },
+        !!rights && { label: say("Danach"), value: say(rightNames(rights)) },
+        !!team && { label: say("Team"), value: nextTeam?.name ?? say("Keines") }
       ),
       meaning: {
-        what: "Die Person darf und sieht ab sofort genau das.",
-        who: `Betroffen ist ${nameOf(person as Member)}${
-          person._id === ctx.dbUserId ? ", also Sie selbst" : ""
-        }.`,
-        undo: "Sie können es wieder ändern.",
+        what: say("Die Person darf und sieht ab sofort genau das."),
+        who: say(
+          `Betroffen ist ${nameOf(person as Member)}${
+            person._id === ctx.dbUserId ? ", also Sie selbst" : ""
+          }.`
+        ),
+        undo: say("Sie können es wieder ändern."),
       },
       action: proposalAction(
         "personRights",
@@ -327,16 +338,25 @@ export const removePerson = proposeTool({
       );
     }
     return weighty({
-      title: "Aus der Firma entfernen",
-      verb: "Entfernen",
+      title: say("Aus der Firma entfernen"),
+      verb: say("Entfernen"),
       lines: [
-        { label: "Person", value: nameOf(person as Member) },
-        { label: "Darf bisher", value: rightNames(person.accessRights) },
+        { label: say("Person"), value: nameOf(person as Member) },
+        {
+          label: say("Darf bisher"),
+          value: say(rightNames(person.accessRights)),
+        },
       ],
       meaning: {
-        what: "Die Person hat sofort keinen Zugang mehr, auch zu keinem Projekt.",
-        who: `Betroffen ist ${nameOf(person as Member)}. Was die Person geschrieben hat, bleibt.`,
-        undo: "Rückgängig geht das nur, indem Sie neu einladen und wieder zu den Projekten hinzufügen.",
+        what: say(
+          "Die Person hat sofort keinen Zugang mehr, auch zu keinem Projekt."
+        ),
+        who: say(
+          `Betroffen ist ${nameOf(person as Member)}. Was die Person geschrieben hat, bleibt.`
+        ),
+        undo: say(
+          "Rückgängig geht das nur, indem Sie neu einladen und wieder zu den Projekten hinzufügen."
+        ),
       },
       action: proposalAction("personRemove", { personId: person._id }, {}),
     });
@@ -365,30 +385,30 @@ export const decideAccess = proposeTool({
     const who = request.requester.name || request.requester.emailAddress;
     const ids = { requestId: request._id };
     const lines = cardLines(
-      { label: "Person", value: who },
-      { label: "Projekt", value: request.projectName },
-      !!request.message && { label: "Nachricht", value: request.message }
+      { label: say("Person"), value: who },
+      { label: say("Projekt"), value: request.projectName },
+      !!request.message && { label: say("Nachricht"), value: request.message }
     );
     return geben
       ? weighty({
-          title: "Zugriff geben",
-          verb: "Bestätigen",
+          title: say("Zugriff geben"),
+          verb: say("Bestätigen"),
           lines,
           meaning: {
-            what: "Die Person darf im Projekt danach lesen und schreiben.",
-            who: `${who} bekommt eine E-Mail.`,
-            undo: "Sie können die Person später wieder herausnehmen.",
+            what: say("Die Person darf im Projekt danach lesen und schreiben."),
+            who: say(`${who} bekommt eine E-Mail.`),
+            undo: say("Sie können die Person später wieder herausnehmen."),
           },
           action: proposalAction("accessGrant", ids, { decision: "approve" }),
         })
       : weighty({
-          title: "Zugriff ablehnen",
-          verb: "Ablehnen",
+          title: say("Zugriff ablehnen"),
+          verb: say("Ablehnen"),
           lines,
           meaning: {
-            what: "Die Bitte um Zugriff ist damit erledigt.",
-            who: `${who} bekommt keine Nachricht.`,
-            undo: "Die Person kann noch einmal fragen.",
+            what: say("Die Bitte um Zugriff ist damit erledigt."),
+            who: say(`${who} bekommt keine Nachricht.`),
+            undo: say("Die Person kann noch einmal fragen."),
           },
           action: proposalAction("accessRefuse", ids, { decision: "reject" }),
         });
@@ -432,18 +452,20 @@ export const changeMember = proposeTool({
       );
       const rights = input.rechte ?? ["read", "write"];
       return weighty({
-        title: "Ins Projekt einladen",
-        verb: "Einladen",
+        title: say("Ins Projekt einladen"),
+        verb: say("Einladen"),
         lines: cardLines(
           project,
-          !!input.name && { label: "Person", value: input.name },
-          { label: "E-Mail", value: address },
-          { label: "Darf", value: memberRightNames(rights) }
+          !!input.name && { label: say("Person"), value: input.name },
+          { label: say("E-Mail"), value: address },
+          { label: say("Darf"), value: say(memberRightNames(rights)) }
         ),
         meaning: {
-          what: "Die Person sieht danach dieses Projekt.",
-          who: `Eine E-Mail geht an ${address}.`,
-          undo: "Sie können die Person wieder herausnehmen, die E-Mail nicht zurückholen.",
+          what: say("Die Person sieht danach dieses Projekt."),
+          who: say(`Eine E-Mail geht an ${address}.`),
+          undo: say(
+            "Sie können die Person wieder herausnehmen, die E-Mail nicht zurückholen."
+          ),
         },
         action: proposalAction(
           "memberInvite",
@@ -458,16 +480,16 @@ export const changeMember = proposeTool({
       ({ _id }) => _id === personId
     );
     const person = needed(known, "Diese Person ist hier nicht dabei.");
-    const who = { label: "Person", value: nameOf(person) };
+    const who = { label: say("Person"), value: nameOf(person) };
     if (input.aktion === "nochmal_einladen") {
       return weighty({
-        title: "Einladung noch einmal schicken",
-        verb: "Schicken",
+        title: say("Einladung noch einmal schicken"),
+        verb: say("Schicken"),
         lines: cardLines(project, who),
         meaning: {
-          what: "Die Einladung geht noch einmal per E-Mail hinaus.",
-          who: `Sie geht an ${nameOf(person)}.`,
-          undo: "Eine E-Mail lässt sich nicht zurückholen.",
+          what: say("Die Einladung geht noch einmal per E-Mail hinaus."),
+          who: say(`Sie geht an ${nameOf(person)}.`),
+          undo: say("Eine E-Mail lässt sich nicht zurückholen."),
         },
         action: proposalAction("memberInviteAgain", { submitId, personId }, {}),
       });
@@ -482,20 +504,30 @@ export const changeMember = proposeTool({
       ? []
       : needed(input.rechte, "Sag, was die Person darf.");
     return weighty({
-      title: isLeaving ? "Aus dem Projekt nehmen" : "Rechte im Projekt ändern",
-      verb: isLeaving ? "Herausnehmen" : "Ändern",
+      title: say(
+        isLeaving ? "Aus dem Projekt nehmen" : "Rechte im Projekt ändern"
+      ),
+      verb: say(isLeaving ? "Herausnehmen" : "Ändern"),
       lines: cardLines(
         project,
         who,
-        { label: "Darf bisher", value: memberRightNames(member.rights) },
-        !isLeaving && { label: "Darf danach", value: memberRightNames(rights) }
+        {
+          label: say("Darf bisher"),
+          value: say(memberRightNames(member.rights)),
+        },
+        !isLeaving && {
+          label: say("Darf danach"),
+          value: say(memberRightNames(rights)),
+        }
       ),
       meaning: {
-        what: isLeaving
-          ? "Die Person sieht dieses Projekt danach nicht mehr."
-          : "Es gilt sofort, in diesem Projekt.",
-        who: `Betroffen ist ${nameOf(person)}.`,
-        undo: "Sie können es wieder ändern.",
+        what: say(
+          isLeaving
+            ? "Die Person sieht dieses Projekt danach nicht mehr."
+            : "Es gilt sofort, in diesem Projekt."
+        ),
+        who: say(`Betroffen ist ${nameOf(person)}.`),
+        undo: say("Sie können es wieder ändern."),
       },
       action: proposalAction(
         "members",
@@ -534,20 +566,20 @@ export const changeTeam = proposeTool({
       throw new ToolError("Sag, was sich ändern soll.");
     }
     const meaning = {
-      what: "Es gilt sofort im Montagekalender.",
-      who: "Betroffen sind Büro und Kunden, wenn sie Termine suchen.",
-      undo: "Sie können es jederzeit wieder ändern.",
+      what: say("Es gilt sofort im Montagekalender."),
+      who: say("Betroffen sind Büro und Kunden, wenn sie Termine suchen."),
+      undo: say("Sie können es jederzeit wieder ändern."),
     };
     return team
       ? weighty({
-          title: "Montageteam ändern",
-          verb: "Speichern",
+          title: say("Montageteam ändern"),
+          verb: say("Speichern"),
           lines: cardLines(
-            { label: "Team", value: team.name },
-            !!name && { label: "Neuer Name", value: name },
+            { label: say("Team"), value: team.name },
+            !!name && { label: say("Neuer Name"), value: name },
             aktiv !== undefined && {
-              label: "Bekommt Termine",
-              value: aktiv ? "Ja" : "Nein",
+              label: say("Bekommt Termine"),
+              value: say(aktiv ? "Ja" : "Nein"),
             }
           ),
           meaning,
@@ -561,9 +593,11 @@ export const changeTeam = proposeTool({
           ),
         })
       : weighty({
-          title: "Montageteam anlegen",
-          verb: "Anlegen",
-          lines: [{ label: "Name", value: needed(name, "Nenn einen Namen.") }],
+          title: say("Montageteam anlegen"),
+          verb: say("Anlegen"),
+          lines: [
+            { label: say("Name"), value: needed(name, "Nenn einen Namen.") },
+          ],
           meaning,
           action: proposalAction("teamNew", {}, { name, color: "#0ea5e9" }),
         });

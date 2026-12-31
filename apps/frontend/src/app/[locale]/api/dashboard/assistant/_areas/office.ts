@@ -32,6 +32,7 @@ import type { SignedRow } from "@com.synergy/frontend-backend-dashboard/document
 import { newKey } from "@com.synergy/frontend-backend-dashboard/forms/keys";
 import { formatCents } from "@com.synergy/frontend-backend-dashboard/platform/money";
 import { helpTopics, partsOf } from "@com.synergy/frontend-ui/helpTopics";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as accessLogRoute } from "../../admin/fileAccess/route";
 import { GET as evaluationRoute } from "../../evaluation/route";
 import { GET as fundingRoute } from "../../funding/route";
@@ -113,13 +114,13 @@ export const settleCheck = proposeTool({
       "Diesen Punkt gibt es nicht mehr."
     );
     return {
-      title: ausblenden_bis ? "Punkt ausblenden" : "Punkt abhaken",
+      title: say(ausblenden_bis ? "Punkt ausblenden" : "Punkt abhaken"),
       lines: cardLines(
-        { label: "Punkt", value: entry.title },
-        { label: "Worum es geht", value: entry.text },
+        { label: say("Punkt"), value: entry.title },
+        { label: say("Worum es geht"), value: entry.text },
         !!ausblenden_bis && {
-          label: "Ausblenden bis",
-          value: dayLabel(ausblenden_bis) ?? "",
+          label: say("Ausblenden bis"),
+          value: say(dayLabel(ausblenden_bis) ?? ""),
         }
       ),
       action: proposalAction(
@@ -227,27 +228,30 @@ export const draftAcceptance = proposeTool({
       )
     );
     return {
-      title: "Abnahmeprotokoll vorbereiten",
+      title: say("Abnahmeprotokoll vorbereiten"),
       lines: cardLines(
         await projectLine(context, submitId),
-        { label: "Tag", value: dayLabel(value.day) ?? "" },
-        !!value.place && { label: "Ort", value: value.place },
-        !!value.people && { label: "Dabei", value: value.people },
-        !!value.scope && { label: "Angesehen", value: value.scope },
+        { label: say("Tag"), value: say(dayLabel(value.day) ?? "") },
+        !!value.place && { label: say("Ort"), value: value.place },
+        !!value.people && { label: say("Dabei"), value: value.people },
+        !!value.scope && { label: say("Angesehen"), value: value.scope },
         !!value.result && {
-          label: "Ergebnis",
-          value: ACCEPTANCE_RESULTS[value.result],
+          label: say("Ergebnis"),
+          value: say(ACCEPTANCE_RESULTS[value.result]),
         },
         !!value.defects.length && {
-          label: "Mängel",
+          label: say("Mängel"),
           value: value.defects
             .map(({ text, dueDate }) =>
               dueDate ? `${text} (bis ${dayLabel(dueDate)})` : text
             )
             .join("\n"),
         },
-        !!value.remarks && { label: "Anmerkungen", value: value.remarks },
-        { label: "Danach", value: "Ein Entwurf. Unterschrieben wird vor Ort." }
+        !!value.remarks && { label: say("Anmerkungen"), value: value.remarks },
+        {
+          label: say("Danach"),
+          value: say("Ein Entwurf. Unterschrieben wird vor Ort."),
+        }
       ),
       action: proposalAction("acceptanceNew", { submitId }, { ...value }),
     };
@@ -274,20 +278,20 @@ export const sendSigned = proposeTool({
       "Das gibt es hier nicht."
     );
     return weighty({
-      title: "Unterschriebenes verschicken",
-      verb: "Schicken",
+      title: say("Unterschriebenes verschicken"),
+      verb: say("Schicken"),
       lines: cardLines(
         await projectLine(context, submitId),
-        { label: "Was", value: found.title },
+        { label: say("Was"), value: found.title },
         {
-          label: "Unterschrieben",
+          label: say("Unterschrieben"),
           value: `${momentLabel(found.signedAt)}, ${found.names.join(", ")}`,
         }
       ),
       meaning: {
-        what: "Das PDF wird noch einmal erstellt und verschickt.",
-        who: "Es geht an den Kunden und an das Büro.",
-        undo: "Eine E-Mail lässt sich nicht zurückholen.",
+        what: say("Das PDF wird noch einmal erstellt und verschickt."),
+        who: say("Es geht an den Kunden und an das Büro."),
+        undo: say("Eine E-Mail lässt sich nicht zurückholen."),
       },
       action: proposalAction(
         "signedSend",
@@ -396,25 +400,27 @@ export const changePlan = proposeTool({
     const quote = answer.data as Quote;
     const isNow = quote.timing === "now";
     return weighty({
-      title: "Paket wechseln",
-      verb: "Wechseln",
+      title: say("Paket wechseln"),
+      verb: say("Wechseln"),
       lines: cardLines(
-        { label: "Bisher", value: page.subscription.planName },
-        { label: "Neu", value: plan.name },
+        { label: say("Bisher"), value: page.subscription.planName },
+        { label: say("Neu"), value: plan.name },
         !!choice.persons && {
-          label: "Zusätzliche Personen",
+          label: say("Zusätzliche Personen"),
           value: String(choice.persons),
         },
         {
-          label: INTERVALS[quote.interval],
-          value: `${formatCents(quote.netCents)} netto, ${formatCents(quote.grossCents)} mit Steuer`,
+          label: say(INTERVALS[quote.interval]),
+          value: say(
+            `${formatCents(quote.netCents)} netto, ${formatCents(quote.grossCents)} mit Steuer`
+          ),
         },
         isNow && {
-          label: "Jetzt zu bezahlen",
+          label: say("Jetzt zu bezahlen"),
           value: formatCents(quote.dueCents),
         },
         !!quote.tooMuch.length && {
-          label: "Zu viel für das neue Paket",
+          label: say("Zu viel für das neue Paket"),
           value: quote.tooMuch
             .map(
               ({ room, used, most }) => `${ROOMS[room]}: ${used} von ${most}`
@@ -423,13 +429,17 @@ export const changePlan = proposeTool({
         }
       ),
       meaning: {
-        what: isNow
-          ? "Der Wechsel gilt sofort und wird gleich verrechnet."
-          : "Der Wechsel gilt ab der nächsten Rechnung.",
-        who: "Betroffen ist die ganze Firma.",
-        undo: isNow
-          ? "Sie können später wieder wechseln; bezahlte Beträge kommen nicht zurück."
-          : `Bis dahin können Sie ihn auf der Seite „Abo“ wieder streichen.`,
+        what: say(
+          isNow
+            ? "Der Wechsel gilt sofort und wird gleich verrechnet."
+            : "Der Wechsel gilt ab der nächsten Rechnung."
+        ),
+        who: say("Betroffen ist die ganze Firma."),
+        undo: say(
+          isNow
+            ? "Sie können später wieder wechseln; bezahlte Beträge kommen nicht zurück."
+            : `Bis dahin können Sie ihn auf der Seite „Abo“ wieder streichen.`
+        ),
       },
       action: proposalAction("planChange", {}, { ...choice, at: quote.at }),
     });
@@ -541,19 +551,21 @@ export const askOperator = proposeTool({
     const checked = parseHelpText({ text });
     if ("error" in checked) throw new ToolError(checked.error);
     return weighty({
-      title: frage ? "Weiterschreiben" : "Frage an den Betreiber",
-      verb: "Schicken",
+      title: say(frage ? "Weiterschreiben" : "Frage an den Betreiber"),
+      verb: say("Schicken"),
       lines: [
         {
-          label: "Text",
+          label: say("Text"),
           value: checked.text,
           edit: { field: "text", type: "longText" as const, maxLength: 2000 },
         },
       ],
       meaning: {
-        what: "Die Frage geht an den Betreiber. Die Antwort steht dann unter „Hilfe“.",
-        who: "Der Betreiber liest den Text und den Namen der Firma.",
-        undo: "Zurückholen lässt sie sich nicht.",
+        what: say(
+          "Die Frage geht an den Betreiber. Die Antwort steht dann unter „Hilfe“."
+        ),
+        who: say("Der Betreiber liest den Text und den Namen der Firma."),
+        undo: say("Zurückholen lässt sie sich nicht."),
       },
       action: frage
         ? proposalAction(

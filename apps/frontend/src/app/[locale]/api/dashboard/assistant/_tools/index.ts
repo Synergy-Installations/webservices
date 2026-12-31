@@ -9,6 +9,7 @@ import {
   type AssistantTool,
   ToolError,
 } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
+import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { joinContacts, readContacts, saveContact } from "../_areas/contacts";
 import {
   changeNotices,
@@ -291,7 +292,10 @@ const whereAsked = (tool: DashboardTool): DashboardTool => {
       return company && tool.kind === "propose"
         ? [answer as ProposalDraft | ProposalDraft[]].flat().map((draft) => ({
             ...draft,
-            lines: [{ label: "Firma", value: company.name }, ...draft.lines],
+            lines: [
+              { label: say("Firma"), value: company.name },
+              ...draft.lines,
+            ],
           }))
         : answer;
     });

@@ -18,7 +18,11 @@ import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/fe
 import { getClerkEmailAddresses, requireUser } from "../_auth";
 import { requireFeature } from "../_features";
 import { roleIn } from "../_order";
-import { forbidden, openSubmitForWrite } from "../_submitWrite";
+import {
+  forbidden,
+  openSubmitForWrite,
+  type SubmitWriteGate,
+} from "../_submitWrite";
 
 /** Who talks to the assistant, and where. */
 export interface AssistantGate {
@@ -27,6 +31,20 @@ export interface AssistantGate {
   role: OrderRole;
   feature: DashboardAssistantFeature;
   place: ChatPlace;
+}
+
+/** An Anfrage somebody may read, and the side they are on. */
+export type ProjectGate = SubmitWriteGate & { role: OrderRole };
+
+export async function openProject(
+  req: NextRequest,
+  submitId: string
+): Promise<ProjectGate | { error: Response }> {
+  const gate = await openSubmitForWrite(req, submitId);
+  if ("error" in gate) return gate;
+  return (await canReadSubmit(gate.ctx, gate.submit, gate.getEmailAddresses))
+    ? { ...gate, role: await roleIn(gate) }
+    : { error: forbidden() };
 }
 
 /** Outside of an Anfrage: who has sent one is a customer. */
@@ -59,13 +77,9 @@ export async function identify(
       place: { ownerId: gate.ctx.dbUserId, submitId: null },
     };
   }
-  const gate = await openSubmitForWrite(req, submitId);
+  const gate = await openProject(req, submitId);
   if ("error" in gate) return gate;
-  const { ctx, submit, getEmailAddresses } = gate;
-  if (!(await canReadSubmit(ctx, submit, getEmailAddresses))) {
-    return { error: forbidden() };
-  }
-  const role = await roleIn(gate);
+  const { ctx, role } = gate;
   return {
     ctx,
     role,

@@ -8,6 +8,7 @@
     "dist"
   ],
   "exports": {
+    "./auditDisplay": "./src/dashboard/audit/auditDisplay.ts",
     "./platform/*": "./src/dashboard/platform/*.tsx",
     "./offers/*": "./src/dashboard/offers/*.tsx",
     "./partners/*": "./src/dashboard/partners/*.tsx",

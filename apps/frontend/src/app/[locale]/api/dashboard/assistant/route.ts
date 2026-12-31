@@ -16,7 +16,7 @@ import {
 import { json } from "../_auth";
 import { badRequest, failed, readJsonBody } from "../_submitWrite";
 import { assistantFor } from "./_assistant";
-import type { ToolContext } from "./_context";
+import { toolContext } from "./_files";
 import { identify, namesFor, openAssistant } from "./_open";
 
 export const maxDuration = 60;
@@ -61,15 +61,7 @@ export async function POST(
   const asked = question as Record<string, unknown> | null;
   const text = readText(asked?.text);
   const { submitId } = gate.place;
-  const context: ToolContext = {
-    req,
-    locale: params.locale,
-    ctx: gate.ctx,
-    role: gate.role,
-    submitId,
-    question: text,
-    seen: new Map(),
-  };
+  const context = toolContext(gate, { req, locale: params.locale, text });
   return eventStream(async (emit) =>
     runChat({
       place: gate.place,
@@ -81,6 +73,7 @@ export async function POST(
       },
       assistant: assistantFor(gate.role),
       context,
+      loadFile: context.loadFile,
       emit,
     })
   );

@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ACROSS_REASONS } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
 import {
   APP,
@@ -17,6 +17,9 @@ import {
  * lists only with a good reason: a mistake here shows one company the data
  * of another.
  */
+
+// Reads a lot of files, which takes a while next to all the other tests.
+vi.setConfig({ testTimeout: 60_000 });
 
 const API = "apps/frontend/src/app/[locale]/api/dashboard";
 const SRC = "packages/frontend/backend/dashboard/src";

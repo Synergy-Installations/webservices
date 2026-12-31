@@ -1,5 +1,5 @@
 import { basename, join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   APP,
   BACKEND,
@@ -14,6 +14,9 @@ import {
  * A new route without a login, or one that works without a company, belongs
  * into the lists here.
  */
+
+// Reads a lot of files, which takes a while next to all the other tests.
+vi.setConfig({ testTimeout: 60_000 });
 
 const WRAPPERS = [
   "projectRoute",

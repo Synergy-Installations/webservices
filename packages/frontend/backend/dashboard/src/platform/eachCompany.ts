@@ -39,9 +39,9 @@ export async function forEachCompany<T>(
     if (failed.length === 1 && isOperatorId(failed[0].companyId)) {
       throw failed[0].error;
     }
+    // Why, is in the log above.
     throw new Error(
-      `${task} failed for ${failed.map(({ companyId }) => companyId).join(", ")}`,
-      { cause: failed[0].error }
+      `${task} failed for ${failed.map(({ companyId }) => companyId).join(", ")}`
     );
   }
   return done;

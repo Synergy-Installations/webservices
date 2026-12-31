@@ -9,10 +9,9 @@ const { sendMail, checkRateLimit, trigger } = vi.hoisted(() => ({
 vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
   (await import("../../dashboard/__tests__/operatorRoutes")).operatorRoutes()
 );
-vi.mock(
-  "@com.synergy/frontend-backend-dashboard/closing/noteFailure",
-  () => ({ noteFailure: vi.fn() })
-);
+vi.mock("@com.synergy/frontend-backend-dashboard/closing/noteFailure", () => ({
+  noteFailure: vi.fn(),
+}));
 vi.mock("@com.synergy/frontend-backend-dashboard/mongodb", () => ({
   dbConnect: vi.fn(),
 }));

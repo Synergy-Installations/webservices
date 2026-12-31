@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import mongoose, { type Model } from "mongoose";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { collectionsOfCompanies } from "../../utils/companyPlugin";
 
 /**
@@ -17,6 +17,9 @@ const EVERYONE = ["Company", "User"];
 const UNIQUE_FOR_ALL: Record<string, string> = {
   "Team.icsToken": "a secret, made at random",
 };
+
+// Reads a lot of files, which takes a while next to all the other tests.
+vi.setConfig({ testTimeout: 60_000 });
 
 const FOLDER = join(__dirname, "..");
 const files = readdirSync(FOLDER).filter((name) => name.endsWith(".ts"));

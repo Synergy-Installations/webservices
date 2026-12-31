@@ -169,6 +169,31 @@ describe("cleanupFunnelUploads", () => {
     );
   });
 
+  it("each company only cleans up its own folder", async () => {
+    const old = "2026-01-01T10:00:00.000";
+    const folder = (ObjectName: string) => ({
+      ObjectName,
+      IsDirectory: true,
+      DateCreated: old,
+    });
+    const file = { ObjectName: "a.pdf", IsDirectory: false, DateCreated: old };
+    const { storage, removed } = fakeStorage({
+      "funnel-uploads/": [folder("session-1"), folder("firma")],
+      "funnel-uploads/session-1/": [file],
+      "funnel-uploads/firma/": [folder("holz")],
+      "funnel-uploads/firma/holz/": [folder("session-2")],
+      "funnel-uploads/firma/holz/session-2/": [file],
+    });
+    const run = { storage, mode: "on", now: NOW, days: 30 } as const;
+    await cleanupFunnelUploads(run);
+    expect(removed).toEqual(["funnel-uploads/session-1/"]);
+    await cleanupFunnelUploads({
+      ...run,
+      prefix: "funnel-uploads/firma/holz/",
+    });
+    expect(removed[1]).toBe("funnel-uploads/firma/holz/session-2/");
+  });
+
   it("stops at maxActions and counts failures", async () => {
     const { storage } = fakeStorage(tree);
     const failing: FileStorage = {

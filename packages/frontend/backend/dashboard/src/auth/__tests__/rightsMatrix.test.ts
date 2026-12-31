@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { OPERATOR_COMPANY } from "../../platform/companyRules";
+import {
+  type CompanySummary,
+  OPERATOR_COMPANY,
+} from "../../platform/companyRules";
 import {
   AccessContext,
   canBookSubmit,
@@ -20,6 +23,7 @@ import {
   ContentAccessShape,
   deriveAccess,
   getSubmitUpdateRights,
+  isOperatorAdmin,
   isSubmitOwner,
   mayBeAssignee,
   orderRole,
@@ -36,10 +40,14 @@ const CUSTOMER_EMAIL = "kunde@example.com";
 
 const person = (
   accessRights: readonly string[],
-  over: { id?: string; montageTeamId?: string } = {}
+  over: {
+    id?: string;
+    montageTeamId?: string;
+    company?: CompanySummary;
+  } = {}
 ): AccessContext =>
   deriveAccess({
-    company: OPERATOR_COMPANY,
+    company: over.company ?? OPERATOR_COMPANY,
     userId: `clerk_${over.id ?? "someone"}`,
     dbUserId: over.id ?? "someone",
     accessRights: [...accessRights],
@@ -231,6 +239,46 @@ const TABLE = Object.entries(ACTIONS).flatMap(([action, { check, allowed }]) =>
 describe("rights matrix", () => {
   it.each(TABLE)("$role: $action → $may", async ({ role, check, may }) => {
     expect(await check(ROLES[role], role)).toBe(may);
+  });
+});
+
+describe("several companies", () => {
+  const holz: CompanySummary = {
+    id: "a".repeat(24),
+    name: "Holz Muster",
+    kind: "business",
+    state: "active",
+  };
+
+  it.each(TABLE)(
+    "in its own company $role: $action → $may",
+    async ({ role, check, may }) => {
+      const { accessRights, dbUserId, montageTeamId } = ROLES[role];
+      const ctx = person(accessRights, {
+        id: dbUserId,
+        montageTeamId: montageTeamId ?? undefined,
+        company: holz,
+      });
+      expect(await check(ctx, role)).toBe(may);
+    }
+  );
+
+  it("only admins of the operator look after the platform", () => {
+    for (const role of Object.keys(ROLES) as Role[]) {
+      const isAdmin = role === "Geschäftsführung";
+      expect(isOperatorAdmin(ROLES[role]), role).toBe(isAdmin);
+      const elsewhere = person(ROLES[role].accessRights, { company: holz });
+      expect(elsewhere.isOperator, role).toBe(false);
+      expect(isOperatorAdmin(elsewhere), role).toBe(false);
+    }
+  });
+
+  it("an admin is at most a guest in another company", async () => {
+    // What `membershipHere` leaves of the rights there: nothing.
+    const guest = person([], { company: OPERATOR_COMPANY, id: "fremd" });
+    for (const [action, { check }] of Object.entries(ACTIONS)) {
+      expect(await check(guest, "Fremder mit Konto"), action).toBe(false);
+    }
   });
 });
 

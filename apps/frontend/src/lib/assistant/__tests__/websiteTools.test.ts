@@ -41,6 +41,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/websiteAssistant/context";
 import {
   PAGE_IDS,
+  pageOf,
   pageAt,
   type WebsiteLocale,
 } from "@com.synergy/frontend-backend-dashboard/websiteAssistant/pages";
@@ -360,7 +361,9 @@ describe("readCard", () => {
 describe("what Claude is told", () => {
   it("is the same for every visitor and names every page", () => {
     const { system } = websiteAssistant;
-    for (const id of PAGE_IDS) expect(system).toContain(`- ${id}: `);
+    for (const id of PAGE_IDS) {
+      expect(system).toContain(`- ${id} (${pageOf(id).path}): `);
+    }
     expect(system).toMatch(/\b122\b/);
     expect(system).toMatch(/\b144\b/);
     // Everything below is paid for with every question.

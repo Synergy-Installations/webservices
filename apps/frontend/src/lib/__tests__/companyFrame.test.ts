@@ -64,6 +64,9 @@ const ACROSS = [
   [`${SRC}/companies/legalStore.ts`, "legalConsents"],
   // The background: which company waits for its data. Then each in its own.
   [`${SRC}/companies/dataExportStore.ts`, "dataExports"],
+  // The operator: what do the companies ask, and which one asked this?
+  [`${SRC}/companies/helpStore.ts`, "helpRequests"],
+  [`${SRC}/companies/helpStore.ts`, "helpRequests"],
 ];
 
 /** Decides for which company something runs. */
@@ -80,6 +83,10 @@ const ENTERS = [
   // The terms belong to the operator, and so do mails to the companies.
   `${SRC}/companies/adminMails.ts`,
   `${SRC}/companies/legalStore.ts`,
+  // Questions to the operator: answered in the company that asked, and the
+  // mail about them goes to the operator. „Was ist neu“ is the operator's.
+  `${SRC}/companies/helpStore.ts`,
+  `${SRC}/companies/newsStore.ts`,
   "apps/frontend/src/lib/company.ts",
   // Subscriptions: the operator changes one company, the daily run and the
   // messages of the payment service each go to theirs. Mails to a company

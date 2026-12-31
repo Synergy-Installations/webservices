@@ -48,6 +48,7 @@ export const AUDIT_ENTITY_TYPES = [
   "payment",
   "dataExport",
   "legalText",
+  "news",
 ] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 
@@ -127,6 +128,7 @@ export const AUDITED_FIELDS: Record<
   payment: [],
   dataExport: [],
   legalText: [],
+  news: [],
 };
 
 /** Mongo projection with the audited fields of an entity. */

@@ -45,6 +45,7 @@ import Funding from "../db/models/funding";
 import GuestAssignment from "../db/models/guestAssignment";
 import HandoverFolder from "../db/models/handoverFolder";
 import IncomingInvoice from "../db/models/incomingInvoice";
+import HelpRequest from "../db/models/helpRequest";
 import Invitation from "../db/models/invitation";
 import Invoice from "../db/models/invoice";
 import InvoiceCounter from "../db/models/invoiceCounter";
@@ -57,6 +58,7 @@ import MaterialRequest from "../db/models/materialRequest";
 import Message from "../db/models/message";
 import MessageRead from "../db/models/messageRead";
 import MontageTeamApplication from "../db/models/montageTeamApplication";
+import NewsItem from "../db/models/newsItem";
 import Notice from "../db/models/notice";
 import Offer from "../db/models/offer";
 import OfferCounter from "../db/models/offerCounter";
@@ -107,6 +109,7 @@ import { answerFiles, uploadedFileName } from "../storage/submitFiles";
 import { SUBMIT_SOURCE_LABELS } from "../submits/submitSources";
 import { KEPT_YEARS } from "./closing";
 import { memberRecords } from "./dataPeople";
+import { HELP_STATES } from "./helpRules";
 
 /** How a value reads in the table. Without: by what it is. */
 export type ColumnKind =
@@ -1081,6 +1084,27 @@ export const DATA_AREAS: readonly DataArea[] = [
       ],
       without: ["visits"],
     },
+    end: "delete",
+  },
+  {
+    models: [HelpRequest],
+    name: "Fragen an SYNERGIE",
+    export: {
+      columns: [
+        ["createdAt", "Gefragt am"],
+        ["askedBy", "Von", "person"],
+        ["state", "Stand", HELP_STATES],
+        ["entries.text", "Geschrieben"],
+        ["page", "Seite"],
+        ["problem", "Fehlercode"],
+      ],
+    },
+    end: "delete",
+  },
+  {
+    models: [NewsItem],
+    name: "Neuigkeiten",
+    export: { not: "Schreibt nur der Betreiber, für alle zu lesen." },
     end: "delete",
   },
 

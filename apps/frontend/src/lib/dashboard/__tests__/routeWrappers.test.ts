@@ -232,6 +232,9 @@ describe("routes", () => {
         // Wants to be closed for good, or thinks again.
         "DELETE dashboard/settings/data/closing",
         "POST dashboard/settings/data/closing",
+        // Asking SYNERGIE for help, above all when something is wrong.
+        "POST dashboard/help",
+        "PUT dashboard/help/[requestId]",
       ].sort()
     );
     expect(routesWith(({ args }) => args.includes("always"))).toEqual([
@@ -247,13 +250,15 @@ describe("routes", () => {
       "POST dashboard/company-sign-up",
     ]);
     // What an admin takes along at the end: only reading, asking for all of
-    // it at once, and wanting everything deleted.
+    // it at once, wanting everything deleted, and asking SYNERGIE.
     const atTheEnd = routesWith(({ args }) => args.includes("inClosed"));
     expect(atTheEnd.filter((entry) => !entry.startsWith("GET "))).toEqual([
       "DELETE dashboard/settings/data/closing",
+      "POST dashboard/help",
       "POST dashboard/settings/data",
       "POST dashboard/settings/data/closing",
       "POST dashboard/settings/data/work",
+      "PUT dashboard/help/[requestId]",
     ]);
     expect(atTheEnd).toEqual(
       [
@@ -280,6 +285,9 @@ describe("routes", () => {
         "POST dashboard/settings/data",
         "POST dashboard/settings/data/closing",
         "POST dashboard/settings/data/work",
+        "GET dashboard/help",
+        "POST dashboard/help",
+        "PUT dashboard/help/[requestId]",
       ].sort()
     );
   });
@@ -312,8 +320,10 @@ describe("somebody from SYNERGIE who was let in for help", () => {
         "PUT dashboard/jobs/[jobId]/people",
         // An invoice in the name of the company.
         "DELETE dashboard/jobs/[jobId]/invoices/[invoiceId]",
+        "POST dashboard/help",
         "POST dashboard/jobs/[jobId]/invoices",
         "POST dashboard/jobs/[jobId]/invoices/[invoiceId]/action",
+        "PUT dashboard/help/[requestId]",
         "PUT dashboard/jobs/[jobId]/invoices/[invoiceId]",
         // Only the company itself agrees to the terms.
         "POST dashboard/settings/legal",

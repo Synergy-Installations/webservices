@@ -39,7 +39,14 @@ const AGREED_KEYS = [
   ...["contacts", "todayPage", "globalSearch", "allTasks", "fileLog"],
   ...["notificationCenter", "signatures", "invoiceMails", "paymentTracking"],
   ...["legalDocuments"],
-  ...["dataExport", "companyClosing", "accountDeletion"],
+  ...[
+    "dataExport",
+    "companyClosing",
+    "accountDeletion",
+    "helpPages",
+    "helpRequests",
+    "news",
+    ],
 ];
 
 /** What the website and the dashboard could do before there were switches. */

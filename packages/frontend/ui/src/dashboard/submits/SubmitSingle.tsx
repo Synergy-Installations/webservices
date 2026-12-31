@@ -6,6 +6,7 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { ChevronLeft, List, MapPin, MoreHorizontal, User } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { HelpLink } from "../daily/help/HelpLink";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import { SampleNote } from "../portal/SampleNote";
 import { StatusBadge } from "../shared/page/StatusBadge";
@@ -122,6 +123,7 @@ export const SubmitSingle = ({
                       {badge.label}
                     </StatusBadge>
                   )}
+                  <HelpLink />
                 </div>
               )}
               {(customer || address) && (

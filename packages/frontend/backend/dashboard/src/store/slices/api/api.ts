@@ -8,6 +8,7 @@ import {
 } from "@reduxjs/toolkit/query/react";
 import { companyHeaders } from "../../../platform/chosenCompany";
 import { isCompanyRefusal } from "../../../platform/companyRules";
+import { noteProblem } from "../../../platform/lastProblem";
 import { maxRetriesFrom, shouldRetryRequest } from "./retryPolicy";
 
 const plainQuery = fetchBaseQuery({
@@ -30,6 +31,9 @@ type Query = BaseQueryFn<
 
 const baseQuery: Query = async (args, queryApi, extraOptions) => {
   const result = await plainQuery(args, queryApi, extraOptions);
+  if (result.error && !queryApi.signal.aborted) {
+    noteProblem(typeof args === "string" ? { url: args } : args, result.error);
+  }
   // The person was taken out of the company meanwhile: asking again who they
   // are makes the header say so (CompanyNotice).
   if (
@@ -147,6 +151,7 @@ export const api = createApi({
     // for the end
     "DataExports",
     "HelpRequests",
+    "News",
     "LegalTexts",
   ],
   /**

@@ -49,6 +49,7 @@ type FormRoute = Exclude<
   | "company-invitation"
   | "company-domain"
   | "company-sign-up"
+  | "help-request"
   | `own-form-${string}`
 >;
 

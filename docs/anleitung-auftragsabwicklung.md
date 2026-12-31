@@ -144,6 +144,12 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 
 **Sein Konto löschen:** Mit „Eigenes Konto löschen“ kann das jede Person selbst, bei ihren persönlichen Einstellungen. Nachrichten und Fotos bleiben im Projekt. Dort steht dann „Gelöschtes Konto“.
 
+**Hilfe im Dashboard:** Mit „Hilfeseiten“ (bei „Funktionen“) gibt es rechts oben im Menü neben dem Bild „Hilfe“, mit kurzen Anleitungen und einer Suche. Das Fragezeichen neben einer Überschrift führt gleich zur passenden Seite. Jeder sieht nur, was ihn betrifft.
+
+**Fragen von Firmen:** Mit „Fragen an SYNERGIE“ schreiben dir Leute aus anderen Firmen direkt aus dem Dashboard. Du bekommst eine E-Mail und antwortest unter „Betreiber“ → „Hilfe“. Du siehst, auf welcher Seite die Person war und welcher Fehler zuletzt kam, aber nichts vom Inhalt. Hineinschauen kannst du nur, wenn die Firma dir Zugang gibt.
+
+**Neuigkeiten schreiben:** Mit „Was ist neu“ schreibst du unter „Betreiber“ → „Neuigkeiten“, was sich geändert hat. Ohne den Haken bei „Veröffentlichen“ bleibt es ein Entwurf. Wer eine Neuigkeit noch nicht gelesen hat, sieht rechts oben einen Punkt.
+
 **Eine Subfirma beauftragen:** Einschalten bei „Funktionen“ → „Subfirmen beauftragen“. Dann im Projekt auf „Personen“ → „Andere Firmen“ → „Subfirma einladen“. Du schreibst dazu, was zu tun ist, wann, und wenn ihr einen Betrag vereinbart habt, auch den. Die Firma nimmt an und teilt ihre Leute selbst ein. Sie sieht nur dieses Projekt und nie deine Preise. Mit „Beenden“ ist sie sofort draußen.
 
 **Rechnungen von Subfirmen:** Mit „Abrechnung mit Subfirmen“ schickt die Subfirma ihre Rechnung im Dashboard. Du findest sie unter „Verwaltung“ → „Eingangsrechnungen“: ansehen, bei Fragen „Rückfrage stellen“, sonst „Freigeben“. Nach dem Überweisen trägst du den Tag bei „Als bezahlt eintragen“ ein. Überwiesen wird im Dashboard nichts.

@@ -18,6 +18,7 @@ import {
   useRejectApplicationMutation,
   useUpdateAdminUserMutation,
 } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
+import { HelpLink } from "../daily/help/HelpLink";
 import {
   CapabilityChips,
   useCapabilityCatalog,
@@ -59,7 +60,10 @@ export const MontageVerwaltung = () => {
   return (
     <div className="mx-auto mt-12 flex max-w-5xl flex-col gap-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Teams &amp; Anträge</h1>
+        <div className="flex items-center gap-1">
+          <h1 className="text-2xl font-bold">Teams &amp; Anträge</h1>
+          <HelpLink />
+        </div>
         <Link
           href="/dashboard/montagekalender"
           className="inline-flex items-center gap-1 text-sm text-synergy-light-blue hover:underline"

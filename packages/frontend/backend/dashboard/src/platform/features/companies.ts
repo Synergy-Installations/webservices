@@ -105,4 +105,30 @@ export const COMPANY_FEATURES = defineFeatures({
     operatorOnly: true,
     effects: ["mails"],
   },
+  helpPages: {
+    name: "Hilfeseiten",
+    description:
+      "Kurze Anleitungen im Dashboard, für jede Person nur, was sie betrifft. Neben den Überschriften führt ein Fragezeichen zur passenden Seite.",
+    startsOn: false,
+    knownTo: "everyone",
+    operatorOnly: true,
+  },
+  helpRequests: {
+    name: "Fragen an SYNERGIE",
+    description:
+      "Leute aus anderen Firmen schreiben Ihnen aus dem Dashboard. Mitgeschickt werden die Seite, die Firma und der letzte Fehlercode, nie Inhalte. Sie antworten unter „Betreiber“ bei „Hilfe“.",
+    startsOn: false,
+    requires: "companies",
+    knownTo: "everyone",
+    operatorOnly: true,
+    effects: ["mails"],
+  },
+  news: {
+    name: "Was ist neu",
+    description:
+      "Eine Liste mit Neuigkeiten für alle, die im Dashboard arbeiten. Sie schreiben sie unter „Betreiber“ bei „Neuigkeiten“.",
+    startsOn: false,
+    knownTo: "everyone",
+    operatorOnly: true,
+  },
 });

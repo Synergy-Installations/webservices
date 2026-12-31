@@ -35,6 +35,8 @@ export const RATE_LIMITS = {
   // Somebody sets up a company of their own.
   "company-sign-up": { perSenderPerHour: 10, allPerDay: 50 },
   "company-domain": { perSenderPerHour: 60, allPerDay: 300 },
+  // Questions to the operator, with a mail for each.
+  "help-request": { perSenderPerHour: 20, allPerDay: 200 },
 } as const;
 
 export type RateLimitedRoute = keyof typeof RATE_LIMITS;

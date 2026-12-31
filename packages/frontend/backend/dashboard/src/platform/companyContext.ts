@@ -40,6 +40,8 @@ export const ACROSS_REASONS = {
   legalConsents: { mayWrite: false },
   /** Which companies wait for their data, or have a package that is over? */
   dataExports: { mayWrite: false },
+  /** What do the companies ask the operator? */
+  helpRequests: { mayWrite: false },
 } as const satisfies Record<string, { mayWrite: boolean }>;
 
 export type AcrossReason = keyof typeof ACROSS_REASONS;

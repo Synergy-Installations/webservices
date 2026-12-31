@@ -2,6 +2,7 @@ import type { Section } from "../../shared/sections/section";
 import { abos } from "./abos";
 import { firmen } from "./firmen";
 import { hilfe } from "./hilfe";
+import { neuigkeiten } from "./neuigkeiten";
 import { rechtliches } from "./rechtliches";
 import { standards } from "./standards";
 import { umsatz } from "./umsatz";
@@ -14,4 +15,5 @@ export const OPERATOR_SECTIONS: readonly Section[] = [
   umsatz,
   hilfe,
   rechtliches,
+  neuigkeiten,
 ];

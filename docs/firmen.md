@@ -81,6 +81,7 @@ Nur mit einem dieser Gründe und nur an den Stellen, die `apps/frontend/src/lib/
 | `guestAssignments` | Welche Aufträge haben andere Firmen dieser gegeben?               | nein     |
 | `legalConsents`    | Welche Firma hat welcher Fassung der Bedingungen zugestimmt?      | nein     |
 | `dataExports`      | Welche Firma wartet auf ihre Daten (für den Hintergrund)?         | nein     |
+| `helpRequests`     | Was fragen die Firmen den Betreiber?                              | nein     |
 
 **Mitarbeiter ohne Team.** Kleine Firmen haben oft keine Montageteams. Wer zu einer Firma gehört und kein Team hat, gilt dort als Monteur (`AccessContext.worksHere`): Er sieht nur Projekte, zu denen er eingeladen ist, dort aber Schritte, Material und Unterlagen für die Baustelle, nie Preise. Beim Betreiber bleibt es dabei, dass ein Monteur ein Team hat.
 
@@ -209,6 +210,14 @@ Der Betreiber veröffentlicht unter „Betreiber“ → „Rechtliches“ Fassun
 ## Eigenes Konto löschen (`accountDeletion`)
 
 „Persönliche Einstellungen“ → „Konto löschen“. Der einzige Administrator einer Firma muss vorher übergeben oder das Schließen beantragen. Zuerst wird das Konto bei Clerk gelöscht, dann räumt `forgetAccount` (`API/_accountDeletion.ts`) auf: Zugehörigkeiten, Teilnahme an Projekten, Aufträge, Mitteilungen, Einladungen. Dasselbe macht der Webhook `user.deleted`, falls etwas dazwischenkommt oder das Konto bei Clerk gelöscht wurde. Beiträge gehören der Firma und bleiben; statt des Namens steht `DELETED_ACCOUNT`.
+
+## Hilfe und Neuigkeiten
+
+Drei Schalter, alle beim Betreiber:
+
+- **`helpPages`:** `/dashboard/hilfe` und `/dashboard/hilfe/<thema>`. Die Texte stehen in `U/daily/help/topics.ts`, kurz und nach `docs/anleitung-auftragsabwicklung.md`. Jedes Thema nennt, wer es sieht, welche Funktion eingeschaltet sein muss und zu welchen Seiten es gehört. Danach richten sich die Liste, die Suche (auch die mit der Lupe) und das „?“ neben der Überschrift (`HelpLink`, in `PageShell` schon eingebaut). `topics.test.ts` verlangt für jede Seite im Menü und jeden Reiter im Projekt ein Thema. Heißt ein Knopf anders, ändert sich der Satz dort mit.
+- **`helpRequests`:** `/dashboard/hilfe/frage` für Leute aus anderen Firmen, nicht für Kunden und nicht beim Betreiber. Mit geht nur, was im Formular steht: Text, Seite und Code des letzten Fehlers (`B/platform/lastProblem.ts`: Status, Adresse ohne Kennungen, nie Inhalte). Administratoren können gleich „Zugang für Hilfe“ geben, drei Tage zum Ansehen. Die Frage (`HelpRequest`) gehört der Firma, die fragt; der Betreiber liest und beantwortet sie unter „Betreiber“ → „Hilfe“ (`B/companies/helpStore.ts`). Beide Seiten bekommen E-Mails. Fragen geht auch, wenn die Firma nur lesen darf, und für Administratoren, wenn sie geschlossen ist.
+- **`news`:** „Was ist neu“ unter `/dashboard/hilfe/neues`, geschrieben unter „Betreiber“ → „Neuigkeiten“ (`NewsItem`, gehört dem Betreiber, `B/companies/newsStore.ts`). Alle außer Kunden lesen sie. Was jemand schon gesehen hat, merkt sich der Browser.
 
 ## Aussehen
 

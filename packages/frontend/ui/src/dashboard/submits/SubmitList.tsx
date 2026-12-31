@@ -20,6 +20,7 @@ import {
   DEFAULT_SUBMIT_LIST_FILTERS,
   buildServiceFacets,
   filterSubmits,
+  getOwnFieldValues,
   getSubmitStatusView,
   hasActiveSubmitFilters,
   parseStoredSubmitFilters,
@@ -32,6 +33,7 @@ import {
 } from "./submitOverview";
 import { useUnread, useUnreadUpdates } from "../messages/useUnread";
 import { SubmitCard } from "./overview/SubmitCard";
+import { FacetSelect, inputClassName } from "./overview/FacetSelect";
 import { StatusCards } from "./overview/StatusCards";
 import { NewSubmitForm } from "./NewSubmitForm";
 /* eslint-disable-next-line */
@@ -50,9 +52,6 @@ const readStoredFilters = (): SubmitListFilters => {
     return DEFAULT_SUBMIT_LIST_FILTERS;
   }
 };
-
-const inputClassName =
-  "h-10 rounded-lg border border-synergy-light-grey bg-white text-sm text-gray-700 shadow-sm focus:border-synergy-light-blue focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30";
 
 const ListSkeleton = () => (
   <div role="status" className="flex animate-pulse flex-col gap-6">
@@ -167,6 +166,11 @@ export const SubmitList = (props: SubmitListProps) => {
     [submitItems]
   );
 
+  const ownFacets = useMemo(
+    () => buildServiceFacets(submitItems, getOwnFieldValues),
+    [submitItems]
+  );
+
   const filteredSubmits = useMemo(
     () => filterSubmits(submitItems, filters),
     [filters, submitItems]
@@ -242,41 +246,22 @@ export const SubmitList = (props: SubmitListProps) => {
             />
           </label>
 
-          {(serviceFacets.length > 0 || filters.service !== "all") && (
-            <label className="flex min-w-0 max-w-full items-center">
-              <span className="sr-only">Nach Leistung filtern</span>
-              <select
-                value={filters.service}
-                onChange={(event) => setFilter("service", event.target.value)}
-                className={`${inputClassName} max-w-full py-0 pl-3 pr-8 ${
-                  filters.service === "all"
-                    ? ""
-                    : "border-synergy-light-blue ring-1 ring-synergy-light-blue"
-                }`}
-              >
-                <option value="all">Alle Leistungen</option>
-                {filters.service !== "all" &&
-                  !serviceFacets.some((group) =>
-                    group.options.some(
-                      (option) => option.key === filters.service
-                    )
-                  ) && (
-                    <option value={filters.service}>
-                      Gewählte Leistung (kommt nicht mehr vor)
-                    </option>
-                  )}
-                {serviceFacets.map((group) => (
-                  <optgroup key={group.group} label={group.group}>
-                    {group.options.map((option) => (
-                      <option key={option.key} value={option.key}>
-                        {option.label} ({option.count})
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-          )}
+          <FacetSelect
+            label="Nach Leistung filtern"
+            all="Alle Leistungen"
+            gone="Gewählte Leistung (kommt nicht mehr vor)"
+            facets={serviceFacets}
+            value={filters.service}
+            onChange={(value) => setFilter("service", value)}
+          />
+          <FacetSelect
+            label="Nach eigenen Feldern filtern"
+            all="Eigene Felder: alle"
+            gone="Gewählter Wert (kommt nicht mehr vor)"
+            facets={ownFacets}
+            value={filters.own}
+            onChange={(value) => setFilter("own", value)}
+          />
 
           <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
             <label className="flex items-center gap-1">

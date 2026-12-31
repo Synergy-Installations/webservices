@@ -389,6 +389,7 @@ describe("parseStoredSubmitFilters", () => {
       status: "s",
       service: "l",
       from: "2026-03-01",
+      own: "o",
       to: "2026-03-31",
     };
     expect(parseStoredSubmitFilters(JSON.stringify(stored))).toEqual({

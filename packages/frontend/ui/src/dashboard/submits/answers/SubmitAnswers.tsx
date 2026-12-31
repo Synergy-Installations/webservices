@@ -12,6 +12,7 @@ import { Card } from "../../shared/page/Card";
 import { buttonClasses, linkClasses } from "../../shared/page/classes";
 import { DetailList } from "../../shared/page/DetailList";
 import { EmptyState } from "../../shared/page/EmptyState";
+import { OwnFields, useOwnFields } from "../../builder/fields/OwnFields";
 import { SubmitPage } from "../detail/SubmitPage";
 import { useSubmitPage } from "../detail/useSubmitPage";
 import {
@@ -74,6 +75,8 @@ export const SubmitAnswers = ({
 }) => {
   const { submit, isProgressLoading, mayEdit, isCustomer } = useSubmitPage(id);
   const access = useAccess();
+  const ownPlace = { submitId: id, of: "project" } as const;
+  const { groups: ownFields } = useOwnFields(ownPlace);
   const [isEditing, setIsEditing] = useState(false);
   const [isEditingManual, setIsEditingManual] = useState(false);
   /** „Gespeichert.“, or more. */
@@ -164,7 +167,7 @@ export const SubmitAnswers = ({
               setSaved("Gespeichert.");
             }}
           />
-        ) : isEmpty ? (
+        ) : isEmpty && !ownFields.length ? (
           <div className="rounded-xl border border-gray-200 bg-white">
             <EmptyState
               icon={ClipboardList}
@@ -216,6 +219,7 @@ export const SubmitAnswers = ({
                 </p>
               </Card>
             )}
+            <OwnFields place={ownPlace} />
             {configuratorCards(true)}
             {sections.map((section) => (
               <Card key={section.key} title={section.title}>

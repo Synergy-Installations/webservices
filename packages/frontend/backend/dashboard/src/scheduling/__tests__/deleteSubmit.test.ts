@@ -42,6 +42,7 @@ vi.mock("../../db/models/accessRequest", () => model("accessRequest"));
 vi.mock("../../db/models/billOfMaterials", () => model("billOfMaterials"));
 vi.mock("../../db/models/extraService", () => model("extraService"));
 vi.mock("../../db/models/workTime", () => model("workTime"));
+vi.mock("../../db/models/customValues", () => model("customValues"));
 vi.mock("../../db/models/workDocument", () => model("workDocument"));
 vi.mock("../../db/models/handoverFolder", () => model("handoverFolder"));
 vi.mock("../../db/models/materialRequest", () => model("materialRequest"));
@@ -94,6 +95,7 @@ describe("deleteSubmitWithBookings", () => {
         "vault",
         "workDocument",
         "workTime",
+        "customValues",
         ...SUBMIT_DELETION_STEPS.map((step) => step.model),
       ])
     );

@@ -18,6 +18,7 @@ import { issueUploadToken } from "@com.synergy/frontend-backend-dashboard/upload
 import { PHOTO_PURPOSES } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import { json } from "../../../_auth";
 import { refuseWithoutRoom } from "../../../_limits";
+import { refuseFieldUpload } from "../../../_customFields";
 import { refusePhotoUpload } from "../../../_orderFiles";
 import {
   badRequest,
@@ -38,12 +39,13 @@ import { projectRoute } from "../../../_company";
  * Upload token for dashboard uploads. Needs "Dokumente" in the step,
  * conversation or folder the file is meant for; without one of them the right
  * to write in the Anfrage. A photo with a `purpose` needs the right to tick
- * the task or to write down extra work instead. The browser PUTs the file to the Bunny Edge Script
+ * the task or to write down extra work instead, a file for an own field the
+ * right to fill it in. The browser PUTs the file to the Bunny Edge Script
  * with this token; the Bunny storage key stays there and is never sent to the
  * browser.
  *
  * Request:  { filename, contentType, size, stepId? | chatId? | vaultId?,
- *             purpose? }
+ *             purpose?, fieldId? }
  * Response: { token, uploadUrl, path, contentType, expiresAt }
  *           (`path` has no leading slash; assets store it as `/${path}`)
  */
@@ -57,8 +59,13 @@ const Body = z.object({
   stepId: id.optional(),
   chatId: id.optional(),
   vaultId: id.optional(),
-  /** A photo for a task (with stepId) or for work on site. */
-  purpose: z.enum(PHOTO_PURPOSES).optional(),
+  /**
+   * A photo for a task (with stepId) or for work on site; a file for an own
+   * field of the project or the step.
+   */
+  purpose: z.enum([...PHOTO_PURPOSES, "field"]).optional(),
+  /** With the purpose "field". */
+  fieldId: z.string().max(40).optional(),
 });
 
 const TOKEN_TTL_SECONDS = 10 * 60; // 10 min
@@ -86,7 +93,10 @@ async function handlePost(
 
   try {
     const place = placeOf(body);
-    if (body.purpose) {
+    if (body.purpose === "field") {
+      const refused = await refuseFieldUpload(gate, body);
+      if (refused) return refused;
+    } else if (body.purpose) {
       const refused = await refusePhotoUpload(gate, body.purpose, body);
       if (refused) return refused;
     } else if (place) {

@@ -15,7 +15,6 @@ export const BUILDER_FEATURES = defineFeatures({
       "Projekte, Schritte und Aufgaben bekommen Angaben, die Sie selbst festlegen.",
     startsOn: false,
     knownTo: "everyone",
-    inProgress: true,
   },
   ownRoles: {
     name: "Eigene Rollen",

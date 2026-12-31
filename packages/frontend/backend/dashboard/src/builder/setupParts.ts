@@ -6,6 +6,12 @@
  */
 import type { FeatureKey, NamedChange } from "../platform/features";
 import {
+  fieldChanges,
+  type FieldSetup,
+  parseFieldSetup,
+  readFieldSetup,
+} from "./customFields";
+import {
   type FeatureStandards,
   featureStandardChanges,
   parseFeatureStandards,
@@ -22,6 +28,7 @@ export interface SetupValues {
   /** Only of the operator: what other companies start with. */
   standards: FeatureStandards;
   menu: MenuSetup;
+  customFields: FieldSetup;
 }
 export type SetupPart = keyof SetupValues;
 
@@ -65,6 +72,14 @@ export const SETUP_PARTS: {
     read: readMenuSetup,
     parse: parseMenuSetup,
     changes: menuChanges,
+  },
+  customFields: {
+    name: "Eigene Felder",
+    feature: "ownFields",
+    inPackage: true,
+    read: readFieldSetup,
+    parse: parseFieldSetup,
+    changes: fieldChanges,
   },
 };
 

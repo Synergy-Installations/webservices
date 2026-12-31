@@ -9,6 +9,7 @@ import { getAccessContextForUserId } from "../_auth";
 import { listFromOtherCompanies } from "../_ownProjects";
 import { readableSubmitsFilter } from "../_readableSubmits";
 import { withCurrentSteps } from "../_currentStep";
+import { withListFields } from "../_customFields";
 import { createSubmit } from "../_createSubmit";
 import { limitReached } from "../../../../../lib/publicForms/responses";
 import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
@@ -43,10 +44,14 @@ async function handleGet(req: NextRequest) {
         .map((email) => email.emailAddress);
     // The status of each Anfrage is its current step (one query for all).
     const list = async (viewer: AccessContext) =>
-      withCurrentSteps(
-        await Submit.find(
-          await readableSubmitsFilter(viewer, getEmailAddresses)
-        )
+      withListFields(
+        await withCurrentSteps(
+          await Submit.find(
+            await readableSubmitsFilter(viewer, getEmailAddresses)
+          )
+        ),
+        viewer,
+        getEmailAddresses
       );
     const [own, elsewhere] = await Promise.all([
       list(ctx),

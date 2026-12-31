@@ -26,6 +26,7 @@ const AREAS: Record<HistoryArea, { type: AuditEntityType; id: string }> = {
   calculation: { type: "settings", id: "000000000000000000000021" },
   standards: { type: "settings", id: "000000000000000000000031" },
   menu: { type: "menu", id: "000000000000000000000032" },
+  customFields: { type: "customField", id: "000000000000000000000033" },
 };
 
 /** Entry in the Änderungsprotokoll for a change of a whole part. */

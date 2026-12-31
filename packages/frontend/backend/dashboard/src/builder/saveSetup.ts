@@ -4,6 +4,8 @@
  * rights and the switch are up to the route.
  */
 import { readFeatures } from "../platform/featureStore";
+import { removedFields, typeErrors } from "./customFields";
+import { deleteFieldValues } from "./customValueStore";
 import {
   type Change,
   findVersion,
@@ -44,7 +46,13 @@ interface Follow<T> {
   after?: (before: T, after: T, actor: SetupActor) => Promise<void>;
 }
 
-const FOLLOWS: { [P in SetupPart]?: Follow<SetupValues[P]> } = {};
+const FOLLOWS: { [P in SetupPart]?: Follow<SetupValues[P]> } = {
+  customFields: {
+    check: async (before, after) => typeErrors(before, after),
+    after: async (before, after) =>
+      deleteFieldValues(removedFields(before, after).map(({ id }) => id)),
+  },
+};
 
 export async function saveSetup<P extends SetupPart>(
   part: P,

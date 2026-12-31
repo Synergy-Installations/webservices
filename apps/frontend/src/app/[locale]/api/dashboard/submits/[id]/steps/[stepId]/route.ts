@@ -2,6 +2,7 @@ import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { getAuth } from "@clerk/nextjs/server";
+import { deleteValues } from "@com.synergy/frontend-backend-dashboard/builder/customValueStore";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
@@ -231,8 +232,8 @@ async function handleDelete(
   try {
     const step = await Step.findOne(
       { _id: stepId, submitId },
-      "title visibility members"
-    ).lean<ContentAccessShape & { title?: string }>();
+      "title visibility members tasks.id"
+    ).lean<ContentAccessShape & { title?: string; tasks?: { id: string }[] }>();
     if (!step) return notFound();
     if (!canManageContentAccess(ctx, step, "steps")) {
       return forbidden(NO_DELETE_RIGHT);
@@ -243,6 +244,11 @@ async function handleDelete(
     const [messages] = await Promise.all([
       Message.deleteMany({ submitId, stepId }),
       Asset.deleteMany({ submitId, stepId }),
+      deleteValues("step", [stepId]),
+      deleteValues(
+        "task",
+        (step.tasks ?? []).map(({ id }) => id)
+      ),
     ]);
 
     await recordDeletion(

@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import type { Section } from "../../shared/sections/section";
 
 export const felder: Section = {
@@ -6,4 +7,5 @@ export const felder: Section = {
   description: "Angaben, die es nur in Ihrer Firma gibt.",
   allowed: ({ isAdmin }) => isAdmin,
   feature: "ownFields",
+  Content: lazy(() => import("../../builder/fields/FieldsEditor")),
 };

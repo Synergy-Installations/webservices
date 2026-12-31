@@ -8,6 +8,7 @@ type Answer<T> = { success: boolean; data: T };
 const TAGS = {
   standards: "FeatureStandards",
   menu: "MenuSettings",
+  customFields: "CustomFields",
 } as const satisfies Record<SetupPart, string>;
 
 const urlOf = (part: SetupPart): string =>
@@ -42,7 +43,13 @@ export const builderApi = api.injectEndpoints({
         }
       },
       // "Me" holds what this person sees of it.
-      invalidatesTags: [{ type: "Me", id: "SELF" }, "SettingsHistory"],
+      invalidatesTags: (_result, _error, { part }) => [
+        { type: "Me", id: "SELF" },
+        "SettingsHistory",
+        ...(part === "customFields"
+          ? (["CustomFields", { type: "Submits", id: "LIST" }] as const)
+          : []),
+      ],
     }),
     /** The start page of the person themselves. */
     saveOwnHome: build.mutation<Answer<ListSetup | null>, ListSetup>({

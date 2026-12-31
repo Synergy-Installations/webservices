@@ -1,0 +1,381 @@
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import mongoose, { Types } from "mongoose";
+import {
+  MemoryDb,
+  useMemoryDb,
+} from "../../../../../../packages/frontend/backend/dashboard/src/calendar/__tests__/memoryDb";
+
+/**
+ * What a company sets up for itself, through the real routes: who may change
+ * it, that it needs its switch, and that it stays in the company.
+ */
+
+// Never connects: `mongoose.connect` is replaced below.
+vi.hoisted(() => {
+  process.env.MONGODB_URI = "mongodb://not-used.invalid/test";
+});
+const { state } = vi.hoisted(() => ({
+  state: { userId: null as string | null },
+}));
+
+vi.mock("@clerk/nextjs/server", () => ({
+  getAuth: () => ({ userId: state.userId }),
+  clerkClient: async () => ({
+    users: {
+      getUser: async (id: string) => ({
+        id,
+        emailAddresses: [
+          {
+            id: "main",
+            emailAddress: `${id.replace("clerk_", "")}@example.com`,
+            verification: { status: "verified" },
+          },
+        ],
+        phoneNumbers: [],
+        privateMetadata: {},
+        publicMetadata: {},
+      }),
+    },
+  }),
+}));
+
+const HOLZ = "aaaaaaaaaaaaaaaaaaaaaaaa";
+const id = (n: number) => String(n).padStart(24, "0");
+const PEOPLE = {
+  olga: { _id: id(1), rights: ["all:*"] },
+  otto: { _id: id(2), rights: ["all:submits"] },
+  mario: { _id: id(3), rights: [], montageTeamId: id(40) },
+  karl: { _id: id(4), rights: [] },
+  fremd: { _id: id(5), rights: [] },
+  hanna: { _id: id(6), rights: [] },
+} as const;
+type Person = keyof typeof PEOPLE;
+const PROJECT = id(11);
+const STEP = id(21);
+const API = "../../../app/[locale]/api/dashboard";
+
+vi.setConfig({ testTimeout: 30_000 });
+
+let db: MemoryDb;
+let context: typeof import("@com.synergy/frontend-backend-dashboard/platform/companyContext");
+let features: typeof import("@com.synergy/frontend-backend-dashboard/platform/featureStore");
+let setupStore: typeof import("@com.synergy/frontend-backend-dashboard/builder/setupStore");
+let companies: typeof import("@com.synergy/frontend-backend-dashboard/platform/companies");
+
+const put = (model: string, doc: Record<string, any>) => {
+  const _id =
+    model !== "Company" &&
+    typeof doc._id === "string" &&
+    Types.ObjectId.isValid(doc._id)
+      ? new Types.ObjectId(doc._id)
+      : (doc._id ?? new Types.ObjectId());
+  db.of(model).set(String(_id), { ...doc, _id });
+};
+const as = (person: Person | null, company?: string) => ({ person, company });
+type Route = Record<string, (...args: any[]) => Promise<Response>>;
+
+/** Calls a real route as somebody; `GET` unless there is a body. */
+async function call(
+  { person, company }: ReturnType<typeof as>,
+  route: Route,
+  params: Record<string, string>,
+  {
+    body,
+    method,
+    query = "",
+  }: { body?: unknown; method?: string; query?: string } = {}
+) {
+  state.userId = person && `clerk_${person}`;
+  const verb = method ?? (body === undefined ? "GET" : "PUT");
+  const response = await route[verb](
+    new NextRequest(`https://synergie.cc/at-AT/api/dashboard/x${query}`, {
+      method: verb,
+      headers: {
+        host: "synergie.cc",
+        ...(company ? { "x-company": company } : {}),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    }),
+    { params }
+  );
+  return { status: response.status, body: await response.json() };
+}
+
+const setSwitches = (...on: string[]) =>
+  db.of("FeatureSettings").set("features", {
+    _id: "features",
+    features: Object.fromEntries(
+      ["companies", ...on].map((key) => [key, { on: true, config: {} }])
+    ),
+  });
+const forgetCaches = async () => {
+  companies.clearCompanyCache();
+  for (const company of ["synergie", HOLZ]) {
+    await context.runAsCompany(company, async () => {
+      features.clearFeatureCache();
+      setupStore.clearSetupCache();
+    });
+  }
+};
+
+beforeAll(async () => {
+  vi.spyOn(mongoose, "connect").mockResolvedValue(mongoose);
+  const names = [
+    "user",
+    "submit",
+    "step",
+    "auditLog",
+    "company",
+    "companyMember",
+    "companySetup",
+    "customValues",
+    "featureSettings",
+    "settingsVersion",
+    "team",
+  ];
+  const models = await Promise.all(
+    names.map(
+      async (name) =>
+        (
+          await import(
+            `../../../../../../packages/frontend/backend/dashboard/src/db/models/${name}.ts`
+          )
+        ).default
+    )
+  );
+  context =
+    await import("@com.synergy/frontend-backend-dashboard/platform/companyContext");
+  features =
+    await import("@com.synergy/frontend-backend-dashboard/platform/featureStore");
+  setupStore =
+    await import("@com.synergy/frontend-backend-dashboard/builder/setupStore");
+  companies =
+    await import("@com.synergy/frontend-backend-dashboard/platform/companies");
+  db = useMemoryDb(models);
+}, 60_000);
+
+beforeEach(async () => {
+  db.clear();
+  for (const [name, person] of Object.entries(PEOPLE)) {
+    put("User", {
+      _id: person._id,
+      createdUserAuthId: `clerk_${name}`,
+      firstName: name,
+      lastName: "Muster",
+      emailAddress: `${name}@example.com`,
+      accessRights: [...person.rights],
+      accessRightsSyncedAt: new Date(),
+      montageTeamId: "montageTeamId" in person ? person.montageTeamId : null,
+      status: "complete",
+      createdAt: new Date(),
+    });
+  }
+  put("Company", {
+    _id: HOLZ,
+    name: "Holz Muster",
+    slug: "holz",
+    state: "active",
+    kind: "business",
+    domains: [],
+    look: {},
+  });
+  put("CompanyMember", {
+    tenantId: HOLZ,
+    userId: new Types.ObjectId(PEOPLE.hanna._id),
+    accessRights: ["all:*"],
+    montageTeamId: null,
+    active: true,
+    createdAt: new Date(),
+  });
+  put("Team", { _id: id(40), tenantId: "synergie", name: "Team Muster" });
+  put("Submit", {
+    _id: PROJECT,
+    tenantId: "synergie",
+    title: "Dach Muster",
+    data: {},
+    emailAddress: "karl@example.com",
+    members: [
+      { userUid: PEOPLE.mario._id, rights: ["read"] },
+      { userUid: PEOPLE.otto._id, rights: ["read", "write"] },
+    ],
+    createdAt: new Date(),
+  });
+  put("Step", {
+    _id: STEP,
+    tenantId: "synergie",
+    submitId: new Types.ObjectId(PROJECT),
+    title: "Montage",
+    visibility: "public",
+    members: [{ userUid: PEOPLE.mario._id, rights: ["read"] }],
+    tasks: [{ id: "t1", title: "Foto", order: 1, photos: [], done: false }],
+    order: 1,
+  });
+  setSwitches("ownFields", "stepTasks", "menuEditor");
+  await forgetCaches();
+});
+
+const setupRoute = () => import(`${API}/settings/setup/[part]/route`);
+
+describe("a part of the setup", () => {
+  const menu = {
+    menu: { crew: { hidden: ["offers"], order: [], names: {} } },
+  };
+  const save = async (who: ReturnType<typeof as>, version = 0) =>
+    call(
+      who,
+      await setupRoute(),
+      { part: "menu" },
+      { body: { value: menu, version } }
+    );
+
+  it("is for administrators, with the function switched on", async () => {
+    expect((await save(as(null))).status).toBe(401);
+    expect((await save(as("otto"))).status).toBe(403);
+    expect((await save(as("olga"))).status).toBe(200);
+    // Somebody else saved meanwhile.
+    expect((await save(as("olga"))).status).toBe(409);
+    setSwitches();
+    await forgetCaches();
+    expect((await save(as("olga"), 1)).status).toBe(404);
+  });
+
+  it("stays in the company", async () => {
+    // Menü und Startseite is on for the operator only.
+    await save(as("olga"));
+    const other = await call(as("hanna", HOLZ), await setupRoute(), {
+      part: "menu",
+    });
+    expect(other.status).toBe(404);
+    const stored = await context.runAsCompany(HOLZ, () =>
+      setupStore.readStoredSetup("menu")
+    );
+    expect(stored.version).toBe(0);
+  });
+
+  it("the standards for other companies are not here", async () => {
+    const answer = await call(as("olga"), await setupRoute(), {
+      part: "standards",
+    });
+    expect(answer.status).toBe(404);
+  });
+});
+
+describe("own fields", () => {
+  const field = (fieldId: string, over: object = {}) => ({
+    id: fieldId,
+    target: "project",
+    type: "text",
+    label: fieldId,
+    seenBy: ["office", "crew", "customer"],
+    changedBy: ["office", "customer"],
+    onCard: true,
+    ...over,
+  });
+  const fields = [
+    field("zaehler"),
+    field("intern", { seenBy: ["office"], changedBy: ["office"] }),
+    field("datei", { type: "file", onCard: false }),
+    field("notiz", {
+      target: "task",
+      seenBy: ["crew", "customer"],
+      changedBy: ["crew", "customer"],
+    }),
+  ];
+  const valuesRoute = () => import(`${API}/submits/[id]/custom-fields/route`);
+  const at = { id: PROJECT };
+  const read = async (person: Person | null, query = "?of=project") =>
+    call(as(person), await valuesRoute(), at, { query });
+  const write = async (person: Person, values: object, more: object = {}) =>
+    call(as(person), await valuesRoute(), at, {
+      body: { of: "project", values, ...more },
+    });
+
+  beforeEach(async () => {
+    const saved = await call(
+      as("olga"),
+      await setupRoute(),
+      { part: "customFields" },
+      { body: { value: { fields }, version: 0 } }
+    );
+    expect(saved.status).toBe(200);
+  });
+
+  it("everybody gets only what is meant for them", async () => {
+    await write("olga", { zaehler: "A1", intern: "Vorsicht" });
+    const keys = async (person: Person) =>
+      Object.keys((await read(person)).body.data.values[PROJECT]);
+    expect(await keys("otto")).toEqual(["zaehler", "intern"]);
+    expect(await keys("mario")).toEqual(["zaehler"]);
+    expect(await keys("karl")).toEqual(["zaehler"]);
+    expect(JSON.stringify((await read("karl")).body)).not.toContain("intern");
+    expect((await read("fremd")).status).toBe(403);
+    expect((await read(null)).status).toBe(401);
+  });
+
+  it("everybody changes only what they may", async () => {
+    expect((await write("karl", { zaehler: "B2" })).status).toBe(200);
+    expect((await write("karl", { intern: "x" })).status).toBe(400);
+    expect((await write("mario", { zaehler: "x" })).status).toBe(400);
+    expect((await write("fremd", { zaehler: "x" })).status).toBe(403);
+    expect((await read("olga")).body.data.values[PROJECT]).toEqual({
+      zaehler: "B2",
+    });
+  });
+
+  it("a file has to be of this project", async () => {
+    const file = (folder: string) => ({
+      datei: [
+        {
+          name: "Plan.pdf",
+          filePath: `/user-upload/dashboard/${folder}/synergy-upload-1a-Plan.pdf`,
+        },
+      ],
+    });
+    expect((await write("karl", file(id(99)))).status).toBe(400);
+    expect((await write("karl", file(PROJECT))).status).toBe(200);
+  });
+
+  it("tasks are for the team, never for the customer", async () => {
+    const task = { of: "task", step: STEP, task: "t1" };
+    const saved = await write("mario", { notiz: "Leiter mit" }, task);
+    expect(saved.body.data?.values ?? saved).toEqual({ t1: { notiz: "Leiter mit" } });
+    const query = `?of=task&step=${STEP}`;
+    expect((await read("karl", query)).status).toBe(403);
+    expect(
+      (await write("mario", { notiz: "x" }, { ...task, task: "t9" })).status
+    ).toBe(404);
+  });
+
+  it("the overview shows them on the card", async () => {
+    await write("olga", { zaehler: "A1", intern: "Vorsicht" });
+    const list = await import(`${API}/submits/route`);
+    const cards = async (person: Person) =>
+      (await call(as(person), list, {})).body.data[0].own?.card.map(
+        ({ text }: { text: string }) => text
+      );
+    expect(await cards("olga")).toEqual(["A1", "Vorsicht"]);
+    expect(await cards("karl")).toEqual(["A1"]);
+  });
+
+  it("without the function they are gone, the values stay", async () => {
+    await write("olga", { zaehler: "A1" });
+    setSwitches();
+    await forgetCaches();
+    expect((await read("olga")).status).toBe(404);
+    expect(db.of("CustomValues").size).toBe(1);
+  });
+
+  it("a field removed for good takes its values along", async () => {
+    await write("olga", { zaehler: "A1", intern: "Vorsicht" });
+    const saved = await call(
+      as("olga"),
+      await setupRoute(),
+      { part: "customFields" },
+      { body: { value: { fields: fields.slice(1) }, version: 1 } }
+    );
+    expect(saved.status).toBe(200);
+    const [stored] = Array.from(db.of("CustomValues").values());
+    expect(stored.values).toEqual({ intern: "Vorsicht" });
+  });
+});

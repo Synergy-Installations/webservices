@@ -26,8 +26,11 @@ export const openGoals = (features: FeatureStates): AdviserGoal[] =>
 export const adviserRates = (features: FeatureStates): AdviserRates =>
   ratesFrom(features.adviser.config, features.adviserTariff.config);
 
-/** An estimate works without funding, so a problem only leaves it out. */
-async function readFunding(): Promise<FundingInfo[]> {
+/**
+ * Released funding, for whoever asked for the switch `fundingInfo`. Everything
+ * works without it, so a problem only leaves it out.
+ */
+export async function readFunding(): Promise<FundingInfo[]> {
   try {
     const { dbConnect } = await import("../db/utils/mongodb");
     await dbConnect();

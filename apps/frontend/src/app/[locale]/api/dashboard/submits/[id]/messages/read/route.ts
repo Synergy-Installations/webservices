@@ -1,5 +1,7 @@
 import { NextRequest } from "next/server";
 import MessageRead from "@com.synergy/frontend-backend-dashboard/models/messageRead";
+import { readNotices } from "@com.synergy/frontend-backend-dashboard/daily/noticeStore";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { readUpTo } from "@com.synergy/frontend-backend-dashboard/messages/unread";
 import { toObjectIdString } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import { getAccessContextForUserId, json } from "../../../../_auth";
@@ -10,12 +12,13 @@ import {
   placeIdOf,
 } from "../../../../_messages";
 import { badRequest, failed, readJsonBody } from "../../../../_submitWrite";
+import { projectRoute } from "../../../../_company";
 
 /**
  * POST { chatId or stepId, upTo }: the user has opened the conversation and
  * seen the messages up to `upTo` (time of the newest one on the screen).
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -32,11 +35,12 @@ export async function POST(
 
   const gate = await openPlaceForRead(req, params.id, place);
   if ("error" in gate) return gate.error;
-  const off = await requireFeature("unreadMessages");
-  if (off) return off;
-
   try {
     const { dbUserId } = await getAccessContextForUserId(gate.userId);
+    const hasBell = await isFeatureOn("notificationCenter");
+    if (hasBell) await readNotices(dbUserId, { about: placeIdOf(place) });
+    const off = await requireFeature("unreadMessages");
+    if (off) return hasBell ? json({ success: true }) : off;
     const write = () =>
       MessageRead.updateOne(
         { dbUserId, placeId: placeIdOf(place) },
@@ -53,3 +57,5 @@ export async function POST(
     return failed(error);
   }
 }
+
+export const POST = projectRoute(handlePost, { inReadOnly: true });

@@ -19,7 +19,7 @@ const key = {
   keyId: "KEY1234567",
   teamId: "TEAM123456",
 };
-const notice = noticeOf("message", "/submits/1/chats/2/messages");
+const notice = noticeOf("message", "/dashboard/submits/1/chats/2/messages");
 
 interface Request {
   server: "store" | "development";

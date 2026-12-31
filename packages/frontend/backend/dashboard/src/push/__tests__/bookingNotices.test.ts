@@ -4,6 +4,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { sent } = vi.hoisted(() => ({
   sent: [] as { ids: string[]; title: string; link: string }[],
 }));
+vi.mock("../../platform/companyContext", async (load) =>
+  (
+    await import("../../platform/__tests__/operatorByDefault")
+  ).operatorByDefault(load)
+);
+vi.mock("../../db/utils/mongodb", () => ({
+  default: async () => {},
+  dbConnect: async () => {},
+}));
 vi.mock("../sendPush", () => ({
   mayPush: async () => true,
   sendPush: async (
@@ -18,9 +27,11 @@ import { useMemoryDb } from "../../calendar/__tests__/memoryDb";
 import Booking from "../../db/models/booking";
 import Submit from "../../db/models/submit";
 import User from "../../db/models/user";
+// Loaded late, so it has to be known before the first test.
+import "../../builder/setupStore";
 import { bookingAudiences, pushBooking } from "../bookingNotices";
 
-const db = useMemoryDb([Booking, Submit, User]);
+const db = useMemoryDb(Object.values(mongoose.models));
 const oid = () => new mongoose.Types.ObjectId();
 const [SUBMIT, NORD, SUED] = [oid(), oid(), oid()];
 const people = {

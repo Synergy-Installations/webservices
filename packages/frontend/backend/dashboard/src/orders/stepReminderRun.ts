@@ -13,13 +13,17 @@ import { normalizeEmailAddress } from "../auth/emailAddress";
 import { dashboardLinks } from "../auth/participants";
 import Step from "../db/models/step";
 import StepReminder from "../db/models/stepReminder";
-import Submit from "../db/models/submit";
+import Submit, { NOT_SAMPLE } from "../db/models/submit";
 import User from "../db/models/user";
 import { sendDashboardMail } from "../helper/api/email/sendDashboardMail";
 import { stepReminderMail } from "../helper/api/email/stepReminderMail";
-import { todayInVienna } from "../platform/inputs";
+import { membersById } from "../platform/companyMembers";
+import { emitEvent } from "../platform/events";
+import { formatDay, todayInVienna } from "../platform/inputs";
 import { addDays, doneStepIds, OrderedStep } from "./stepDue";
 import { remindersByPerson } from "./stepReminder";
+import { ownText } from "../builder/ownText";
+import { tell } from "../daily/notify";
 
 interface StoredStep extends OrderedStep {
   title?: string;
@@ -58,7 +62,7 @@ export async function sendStepReminders(input: {
   );
   const [submits, allSteps] = await Promise.all([
     Submit.find(
-      { _id: { $in: submitIds } },
+      { _id: { $in: submitIds }, ...NOT_SAMPLE },
       `${SUBMIT_HEADING_FIELDS} currentStepId emailAddress`
     ).lean<
       {
@@ -99,18 +103,21 @@ export async function sendStepReminders(input: {
     input.daysBefore
   );
 
-  const users = await User.find(
-    { _id: { $in: Array.from(reminders.keys()) } },
-    "firstName lastName emailAddress accessRights"
-  ).lean<
-    {
-      _id: unknown;
-      firstName?: string | null;
-      lastName?: string | null;
-      emailAddress?: string | null;
-      accessRights?: unknown;
-    }[]
-  >();
+  const responsible = Array.from(reminders.keys());
+  const [users, members] = await Promise.all([
+    User.find(
+      { _id: { $in: responsible } },
+      "firstName lastName emailAddress"
+    ).lean<
+      {
+        _id: unknown;
+        firstName?: string | null;
+        lastName?: string | null;
+        emailAddress?: string | null;
+      }[]
+    >(),
+    membersById(responsible),
+  ]);
   const stepById = new Map(steps.map((step) => [String(step._id), step]));
   const result: ReminderRunResult = {
     people: 0,
@@ -129,7 +136,7 @@ export async function sendStepReminders(input: {
       const isCustomer =
         !!address && normalizeEmailAddress(submit?.emailAddress) === address;
       return mayBeAssignee(
-        { id: userId, accessRights: user.accessRights },
+        { id: userId, accessRights: members.get(userId)?.accessRights },
         stepById.get(item._id),
         isCustomer ? userId : null
       );
@@ -145,22 +152,51 @@ export async function sendStepReminders(input: {
       result.skipped += 1;
       continue;
     }
+    // Once per step: on the first day after its deadline.
+    for (const item of items) {
+      if (item.dueDate !== addDays(today, -1)) continue;
+      await emitEvent("stepOverdue", {
+        submitId: item.submitId,
+        byUserId: null,
+        stepId: item._id,
+        assigneeId: userId,
+        dueDate: item.dueDate,
+      });
+    }
+    const mailNow = await tell({
+      to: [userId],
+      notices: items.map((item) => ({
+        occasion: "due" as const,
+        text: item.isOverdue
+          ? `Überfällig seit ${formatDay(item.dueDate)}: ${item.title}`
+          : `Fällig am ${formatDay(item.dueDate)}: ${item.title}`,
+        path: `/dashboard/submits/${item.submitId}/steps/${item._id}/general`,
+        submitId: item.submitId,
+        about: item._id,
+        key: `due:${item._id}`,
+      })),
+      now,
+    });
+    if (!mailNow.has(userId)) continue;
     const linkTo = (submitId: string) =>
       dashboardLinks({ origin: input.origin, locale: "at-AT", submitId });
     try {
       await sendDashboardMail(
         user.emailAddress as string,
-        stepReminderMail({
-          name: user.firstName || user.lastName ? personLabel(user) : "",
-          items: items.map((item) => ({
-            projectName: submitHeading(submitById.get(item.submitId) ?? {}),
-            stepTitle: item.title,
-            dueDate: item.dueDate,
-            isOverdue: item.isOverdue,
-            url: linkTo(item.submitId).stepUrl(item._id),
-          })),
-          dashboardUrl: `${input.origin.replace(/\/+$/, "")}/at-AT/dashboard`,
-        })
+        stepReminderMail(
+          {
+            name: user.firstName || user.lastName ? personLabel(user) : "",
+            items: items.map((item) => ({
+              projectName: submitHeading(submitById.get(item.submitId) ?? {}),
+              stepTitle: item.title,
+              dueDate: item.dueDate,
+              isOverdue: item.isOverdue,
+              url: linkTo(item.submitId).stepUrl(item._id),
+            })),
+            dashboardUrl: `${input.origin.replace(/\/+$/, "")}/at-AT/dashboard`,
+          },
+          await ownText("stepReminder")
+        )
       );
       result.sent += 1;
     } catch (error) {

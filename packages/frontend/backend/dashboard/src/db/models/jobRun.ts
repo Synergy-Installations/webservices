@@ -1,4 +1,5 @@
 import { Document, Schema } from "mongoose";
+import { ownDocumentId } from "../../platform/perCompany";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -7,7 +8,7 @@ import { defineModel } from "../utils/defineModel";
  * Goes by itself after a month.
  */
 export interface JobRunInterface extends Document<string> {
-  /** „weekly-check:2027-03-01“ */
+  /** „weekly-check:2027-03-01“, for another company with its id behind */
   _id: string;
   createdAt: Date;
 }
@@ -19,13 +20,13 @@ const JobRunSchema = new Schema<JobRunInterface>({
 
 JobRunSchema.index({ createdAt: 1 }, { expireAfterSeconds: 31 * 24 * 60 * 60 });
 
-const JobRun = defineModel<JobRunInterface>("JobRun", JobRunSchema);
+const JobRun = defineModel<JobRunInterface>("JobRun", "company", JobRunSchema);
 export default JobRun;
 
 /** true only for the first one who asks. */
 export async function isFirstRun(job: string, day: string): Promise<boolean> {
   try {
-    await JobRun.create({ _id: `${job}:${day}` });
+    await JobRun.create({ _id: ownDocumentId(`${job}:${day}`) });
     return true;
   } catch (error) {
     if ((error as { code?: unknown } | null)?.code === 11000) return false;

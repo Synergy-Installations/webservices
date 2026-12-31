@@ -13,7 +13,6 @@ import {
   SUBMIT_HEADING_FIELDS,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { json, requireUser } from "../../../../_auth";
-import { setWithAudit } from "../../../../_audit";
 import { failed, notFound } from "../../../../_submitWrite";
 import {
   checkLimitsFor,
@@ -22,6 +21,8 @@ import {
   sendInvitation,
 } from "../../../../_invitations";
 import { leaveSubmitContent, toObjectId } from "../../../../_memberAccounts";
+import { projectRoute } from "../../../../_company";
+import { changeMembers } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
 
 type Params = { params: { id: string; userUid: string; locale?: string } };
 
@@ -100,7 +101,7 @@ async function openInvitation(
 }
 
 /** "Erneut senden": a new mail with a new sign-up link. */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   try {
     const open = await openInvitation(req, params);
     if ("error" in open) return open.error;
@@ -171,7 +172,7 @@ export async function POST(req: NextRequest, { params }: Params) {
  * "Entfernen": the person is no longer a member of the Anfrage and the
  * sign-up link stops working. Their user stays (the funnel may use it).
  */
-export async function DELETE(req: NextRequest, { params }: Params) {
+async function handleDelete(req: NextRequest, { params }: Params) {
   try {
     const open = await openInvitation(req, params);
     if ("error" in open) return open.error;
@@ -179,13 +180,17 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     const submitId = params.id;
 
     if (member) {
-      const members = removeMember(submit.members, params.userUid);
-      await leaveSubmitContent(submitId, submit, members, ctx);
-      await setWithAudit(Submit, { _id: submitId }, { members }, ctx, {
-        entityType: "submit",
-        entityId: submitId,
+      await leaveSubmitContent(
         submitId,
-      });
+        submit,
+        removeMember(submit.members, params.userUid),
+        ctx
+      );
+      await changeMembers(
+        submitId,
+        (members) => removeMember(members, params.userUid),
+        ctx
+      );
     }
 
     const filter = {
@@ -214,3 +219,6 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     return failed(error);
   }
 }
+
+export const POST = projectRoute(handlePost);
+export const DELETE = projectRoute(handleDelete);

@@ -94,7 +94,9 @@ export const RequestCard = ({
       className="border-t border-gray-200 pt-4 first:border-t-0 first:pt-0"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <h3 className="font-semibold text-gray-900">{request.partnerName}</h3>
+        <h3 className="min-w-0 break-words font-semibold text-gray-900">
+          {request.partnerName}
+        </h3>
         <StatusBadge tone={REQUEST_TONES[status]}>
           {REQUEST_STATUS[status]}
         </StatusBadge>

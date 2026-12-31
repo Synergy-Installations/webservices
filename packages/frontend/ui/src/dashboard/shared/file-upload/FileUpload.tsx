@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useDropzone } from "react-dropzone";
 import { FileText, Upload, X } from "lucide-react";
-import { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
+import type { AssetInterface } from "@com.synergy/frontend-backend-dashboard/step";
 import {
   putFileWithGrant,
   requestUploadGrant,

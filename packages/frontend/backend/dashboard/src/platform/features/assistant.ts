@@ -18,6 +18,7 @@ export const ASSISTANT_FEATURES = defineFeatures({
       "Besucher stellen Fragen und bekommen gleich eine Antwort von Claude. Ist er aus oder eine Grenze erreicht, erscheint wie bisher der WhatsApp-Knopf.",
     startsOn: false,
     knownTo: "office",
+    operatorOnly: true,
     effects: ["customers", "claude"],
     fields: {
       answersPerHour: {

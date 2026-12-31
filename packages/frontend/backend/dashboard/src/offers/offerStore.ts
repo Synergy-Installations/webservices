@@ -8,6 +8,7 @@ import OfferModel, { OfferInterface } from "../db/models/offer";
 import OfferCounter from "../db/models/offerCounter";
 import { dbConnect } from "../db/utils/mongodb";
 import { todayInVienna } from "../platform/inputs";
+import { ownDocumentId } from "../platform/perCompany";
 import {
   Author,
   editDraft,
@@ -20,7 +21,6 @@ import {
   ReleaseResult,
   withdraw,
 } from "../platform/release";
-import { TENANT_ID } from "../platform/tenant";
 import {
   AnswerInput,
   dayAfter,
@@ -110,7 +110,7 @@ export async function findOffer(key: OfferKey): Promise<Offer> {
 /** For the menu page „Angebote“, the last changed first. */
 export async function listOffers(): Promise<Offer[]> {
   await dbConnect();
-  const docs = await OfferModel.find({ tenantId: TENANT_ID })
+  const docs = await OfferModel.find({})
     .sort({ updatedAt: -1 })
     .limit(2_000)
     .lean<OfferInterface[]>();
@@ -131,7 +131,6 @@ export async function lastPaymentText(): Promise<string> {
   await dbConnect();
   const doc = await OfferModel.findOne(
     {
-      tenantId: TENANT_ID,
       "release.released": { $ne: null },
       "content.texts.payment": { $gt: "" },
     },
@@ -236,7 +235,7 @@ export async function releaseOffer(
 ): Promise<{ before: Offer; offer: Offer; withdrawn: Offer[] }> {
   await dbConnect();
   const year = offerYear(now);
-  const counterId = `offers-${year}`;
+  const counterId = ownDocumentId(`offers-${year}`);
   // Outside: two first offers of a year at once must not both create it.
   await OfferCounter.updateOne(
     { _id: counterId },

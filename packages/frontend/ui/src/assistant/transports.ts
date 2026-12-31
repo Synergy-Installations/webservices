@@ -1,5 +1,6 @@
 /** How the two assistants reach their routes. */
 import type { ChatView } from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
+import { companyFetch } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import type { AssistantMessage, AssistantTransport } from "./session";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
@@ -18,7 +19,7 @@ const JSON_HEADERS = { "Content-Type": "application/json" };
 export function storedTransport({
   url,
   submitId = null,
-  send = (input, init) => fetch(input, init),
+  send = companyFetch,
 }: {
   url: string;
   submitId?: string | null;

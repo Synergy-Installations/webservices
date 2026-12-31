@@ -6,7 +6,10 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { ChevronLeft, List, MapPin, MoreHorizontal, User } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { HelpLink } from "../daily/help/HelpLink";
 import { buttonClasses, focusRing } from "../shared/page/classes";
+import { usePageTitle } from "../shared/page/usePageTitle";
+import { SampleNote } from "../portal/SampleNote";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { addressLine } from "./detail/contactLinks";
 import { progressBadge } from "./detail/submitProgress";
@@ -53,6 +56,7 @@ export const SubmitSingle = ({
   const isOverview = activeSubmitTab(usePathname()).tab === "overview";
 
   const { title, customer } = getSubmitTitle(submit);
+  usePageTitle(submit ? title : "");
   const address = addressLine(
     getSubmitFormInputValueByUid(submit, "submit-form-textarea-address")
   );
@@ -61,7 +65,7 @@ export const SubmitSingle = ({
   return (
     <header className="mt-14 w-full shrink-0 bg-white">
       {/* Same width and left edge as the tabs and the content below. */}
-      <div className="w-full max-w-6xl px-4 pb-3 pt-1 sm:px-6">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-3 pt-1 sm:px-6">
         <nav aria-label="Sie sind hier" className="text-sm">
           <ol className="flex items-center gap-1 text-gray-600">
             <li className="shrink-0">
@@ -121,6 +125,7 @@ export const SubmitSingle = ({
                       {badge.label}
                     </StatusBadge>
                   )}
+                  <HelpLink />
                 </div>
               )}
               {(customer || address) && (
@@ -133,14 +138,14 @@ export const SubmitSingle = ({
                     <span className="inline-flex min-w-0 items-center gap-1.5">
                       <User className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span className="sr-only">Kunde: </span>
-                      <span className="break-words">{customer}</span>
+                      <span className="min-w-0 break-words">{customer}</span>
                     </span>
                   )}
                   {address && (
                     <span className="inline-flex min-w-0 items-center gap-1.5">
                       <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span className="sr-only">Adresse: </span>
-                      <span className="break-words">{address}</span>
+                      <span className="min-w-0 break-words">{address}</span>
                     </span>
                   )}
                 </div>
@@ -204,6 +209,12 @@ export const SubmitSingle = ({
                 </Menu>
               )}
             </div>
+          </div>
+        )}
+
+        {submit?.isSample && (
+          <div className="mt-3">
+            <SampleNote submit={submit} />
           </div>
         )}
 

@@ -1,7 +1,6 @@
 import { Document, Schema, Types } from "mongoose";
-import { tenantField } from "../../platform/tenant";
 import {
-  TEMPLATE_CONDITIONS,
+  readStepCondition,
   TemplateStepDefinition,
   TemplateTaskDefinition,
 } from "../../templates/templateDefinition";
@@ -21,9 +20,11 @@ export interface StepTemplateInterface
   updatedAt: Date;
 }
 
+/** A key of TEMPLATE_CONDITIONS, or a question about an own field. */
 const whenField = {
-  type: String,
-  enum: [...Object.keys(TEMPLATE_CONDITIONS), null],
+  type: Schema.Types.Mixed,
+  validate: (value: unknown) =>
+    value === null || readStepCondition(value) !== null,
   required: false,
   default: null,
 };
@@ -71,7 +72,6 @@ const StepSchema = new Schema<TemplateStepDefinition>(
 
 const StepTemplateSchema = new Schema<StepTemplateInterface>(
   {
-    tenantId: tenantField,
     key: { type: String, required: true },
     name: {
       type: String,
@@ -90,5 +90,6 @@ StepTemplateSchema.index({ tenantId: 1, key: 1 }, { unique: true });
 
 export default defineModel<StepTemplateInterface>(
   "StepTemplate",
+  "company",
   StepTemplateSchema
 );

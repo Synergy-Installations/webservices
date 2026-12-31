@@ -3,6 +3,7 @@ import User from "@com.synergy/frontend-backend-dashboard/user";
 import { funnelUserUpsert } from "@com.synergy/frontend-backend-dashboard/funnelUser";
 import { NextRequest, NextResponse } from "next/server";
 import { limitReached } from "../../../../../lib/publicForms/responses";
+import { publicRoute } from "../_company";
 
 /**
  * Pre-create the Mongo user during the funnel sign-up (before the Clerk
@@ -15,7 +16,7 @@ import { limitReached } from "../../../../../lib/publicForms/responses";
  * a user: an existing one stays untouched, and the answer is the same either
  * way, without an id.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { locale: string } }
 ) {
@@ -39,3 +40,5 @@ export async function POST(
     return NextResponse.json({ success: false }, { status: 400 });
   }
 }
+
+export const POST = publicRoute(handlePost);

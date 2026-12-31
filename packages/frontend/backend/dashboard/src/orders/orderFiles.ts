@@ -1,5 +1,6 @@
 /** Photos and files of an Anfrage: which ones may be stored — pure. */
 import { sanitizeStoredFile, StoredFile } from "../auth/submitInput";
+import { splitCompany } from "../storage/companyFolder";
 
 /** Files with rights of their own; the others are in storage/submitFiles.ts. */
 export const ORDER_FILE_KINDS = [
@@ -11,6 +12,12 @@ export const ORDER_FILE_KINDS = [
   "paper",
   /** File of the Abschlussmappe (no `itemId`). */
   "handover",
+  /** File in an own field of the company (`itemId`: the Anfrage). */
+  "field",
+  /** Photo of a Mangel (`itemId`: the Abnahmeprotokoll). */
+  "acceptance",
+  /** PDF with signatures (`itemId`: the signed document). */
+  "signed",
 ] as const;
 export type OrderFileKind = (typeof ORDER_FILE_KINDS)[number];
 
@@ -34,7 +41,7 @@ export function orderFileUrl(
 }
 
 /** What a photo is uploaded for, if not for the files of a step. */
-export const PHOTO_PURPOSES = ["task", "work"] as const;
+export const PHOTO_PURPOSES = ["task", "work", "defect"] as const;
 export type PhotoPurpose = (typeof PHOTO_PURPOSES)[number];
 
 const IMAGE_NAME = /\.(jpe?g|png|webp|gif|heic|heif)$/i;
@@ -50,9 +57,9 @@ export const isImageFile = (file: {
  * Otherwise somebody could name a file of another one.
  */
 export function isUploadOfSubmit(filePath: string, submitId: string): boolean {
-  const [area, dashboard, folder, name, ...rest] = filePath
-    .replace(/^\/+/, "")
-    .split("/");
+  // Each company but the operator has its own folder above.
+  const path = splitCompany(filePath)?.path ?? "";
+  const [area, dashboard, folder, name, ...rest] = path.split("/");
   return (
     area === "user-upload" &&
     dashboard === "dashboard" &&

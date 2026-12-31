@@ -12,12 +12,13 @@ import {
   openSubmitForWrite,
   readJsonBody,
 } from "../../../../_submitWrite";
+import { projectRoute } from "../../../../_company";
 
 /**
  * The order of all steps in one call: { stepIds: [...] }. Only for who sees
  * every step — in a shorter list a step would land in the wrong place.
  */
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -61,3 +62,5 @@ export async function PUT(
     return failed(error);
   }
 }
+
+export const PUT = projectRoute(handlePut);

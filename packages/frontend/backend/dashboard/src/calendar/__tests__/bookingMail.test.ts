@@ -24,6 +24,11 @@ const view = (changes: Partial<BookingView> = {}): BookingView => ({
     { id: "t2", name: "Team Süd", color: "", labels: ["Speicher"] },
   ],
   uncovered: [],
+  company: "Synergie Montagen",
+  shortName: "Synergie",
+  isOperator: true,
+  office: "office@synergie.cc",
+  site: "https://synergie.cc",
   ...changes,
 });
 

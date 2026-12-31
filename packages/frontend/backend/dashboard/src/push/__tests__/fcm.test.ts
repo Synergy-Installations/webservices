@@ -9,7 +9,7 @@ const accountOf = (name: string) => ({
   client_email: `${name}@beispiel.example`,
   private_key: privateKey.export({ type: "pkcs8", format: "pem" }) as string,
 });
-const notice = noticeOf("bookingMoved", "/montagekalender");
+const notice = noticeOf("bookingMoved", "/dashboard/montagekalender");
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
 

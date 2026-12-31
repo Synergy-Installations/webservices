@@ -2,6 +2,7 @@
 
 import {
   handoverPdfUrl,
+  handoverZipUrl,
   useDecideHandoverMutation,
   useGetHandoverQuery,
   useSaveHandoverMutation,
@@ -10,7 +11,7 @@ import {
   formatDay,
   todayInVienna,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
-import { FileText, FolderCheck } from "lucide-react";
+import { FileText, FolderCheck, FolderDown } from "lucide-react";
 import { useState } from "react";
 import { answerText } from "../orders/answerText";
 import { ConfirmRow } from "../orders/ConfirmRow";
@@ -34,6 +35,23 @@ const CoverLink = ({ submitId }: { submitId: string }) => (
   >
     <FileText className="h-4 w-4" aria-hidden="true" />
     Deckblatt mit Inhalt (PDF)
+  </a>
+);
+
+/** One file with everything in it; for the customer the main thing here. */
+const ZipLink = ({
+  submitId,
+  isMain = false,
+}: {
+  submitId: string;
+  isMain?: boolean;
+}) => (
+  <a
+    href={handoverZipUrl(submitId)}
+    className={buttonClasses(isMain ? "primary" : "secondary")}
+  >
+    <FolderDown className="h-4 w-4" aria-hidden="true" />
+    Alles herunterladen (ZIP)
   </a>
 );
 
@@ -61,7 +79,8 @@ export const CustomerHandover = ({ submitId }: { submitId: string }) => {
         {sharedAt && `, übergeben am ${dayOf(sharedAt)}`}. Bitte gut aufheben.
       </p>
       <HandoverGroups submitId={submitId} groups={groups} />
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap gap-2">
+        <ZipLink submitId={submitId} isMain />
         <CoverLink submitId={submitId} />
       </div>
     </Card>
@@ -199,6 +218,7 @@ export const HandoverCard = ({ submitId }: { submitId: string }) => {
               </button>
             )}
             {count > 0 && <CoverLink submitId={submitId} />}
+            {count > 0 && <ZipLink submitId={submitId} />}
             {mayRelease && isShared && (
               <button
                 type="button"

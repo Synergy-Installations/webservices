@@ -13,6 +13,9 @@ const { checkRateLimit, createSubmit, updateUser, schedule } = vi.hoisted(
     };
   }
 );
+vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
+  (await import("../../dashboard/__tests__/operatorRoutes")).operatorRoutes()
+);
 vi.mock("@com.synergy/frontend-backend-dashboard/rateLimit", () => ({
   checkRateLimit,
 }));
@@ -34,6 +37,11 @@ vi.mock("@com.synergy/frontend-backend-dashboard/user", () => ({
 vi.mock(
   "@com.synergy/frontend-backend-dashboard/platform/featureStore",
   () => ({ isFeatureOn: async () => true })
+);
+// Every switch is on here; what the events set off is not the subject.
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/platform/eventReceivers",
+  () => ({ EVENT_RECEIVERS: [] })
 );
 vi.mock("@com.synergy/frontend-backend-dashboard/montageBooking", () => ({
   scheduleSubmit: schedule,

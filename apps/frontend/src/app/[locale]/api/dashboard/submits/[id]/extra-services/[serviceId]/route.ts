@@ -1,7 +1,10 @@
 import { NextRequest } from "next/server";
 import { canSeePrices } from "@com.synergy/frontend-backend-dashboard/access";
 import ExtraServiceModel from "@com.synergy/frontend-backend-dashboard/models/extraService";
-import User from "@com.synergy/frontend-backend-dashboard/user";
+import {
+  featureConfig,
+  isFeatureOn,
+} from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import {
   EXTRA_LIMITS,
   ExtraService,
@@ -15,8 +18,13 @@ import {
 import { parseOrderPhotos } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import { readExtraServices } from "@com.synergy/frontend-backend-dashboard/orders/workStore";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import {
+  agree,
+  extraRef,
+} from "@com.synergy/frontend-backend-dashboard/portal/customerCompany";
 import { recordChanges } from "../../../../_audit";
 import { json } from "../../../../_auth";
+import { guestFailed } from "../../../../_guests";
 import { OrderGate, openOrder } from "../../../../_order";
 import {
   badRequest,
@@ -25,7 +33,9 @@ import {
   notFound,
   readJsonBody,
 } from "../../../../_submitWrite";
+import { nameOf } from "../../../../_people";
 import { actorOf, answerWithWork } from "../../work/_work";
+import { projectRoute } from "../../../../_company";
 
 type Params = { params: { id: string; serviceId: string } };
 
@@ -85,7 +95,7 @@ const recordStep = (
  * { action } moves it on (orders/extraServices.ts); with "check" the office
  * may send the { price } along. Anything else changes what was written down.
  */
-export async function PATCH(req: NextRequest, context: Params) {
+async function handlePatch(req: NextRequest, context: Params) {
   const opened = await open(req, context);
   if ("error" in opened) return opened.error;
   const { gate, service, filter } = opened;
@@ -96,6 +106,9 @@ export async function PATCH(req: NextRequest, context: Params) {
 
     if (body.action !== undefined) {
       if (!isExtraAction(body.action)) return badRequest();
+      if (body.action === "confirm" && (await needsSignature())) {
+        return conflict("Bitte unterschreiben Sie dafür am Bildschirm.");
+      }
       const step = extraStep(body.action, actor, service, {
         reason: body.reason,
         now: new Date(),
@@ -112,6 +125,21 @@ export async function PATCH(req: NextRequest, context: Params) {
         const price = parseExtraPrice(body.price);
         if ("error" in price) return badRequest(price.error);
         update.price = price.value;
+      }
+      if (
+        body.action === "confirm" &&
+        !(await agree(
+          gate.submitId,
+          // Customers never see an amount here, so nobody can go by one.
+          {
+            ref: extraRef(service),
+            cents: null,
+            name: await nameOf(gate.ctx.dbUserId),
+          },
+          gate.ctx
+        ))
+      ) {
+        return await answerWithWork(gate);
       }
       const { matchedCount } = await ExtraServiceModel.updateOne(
         { ...filter, ...step.filter },
@@ -151,11 +179,11 @@ export async function PATCH(req: NextRequest, context: Params) {
     );
     return matchedCount ? await answerWithWork(gate) : conflict();
   } catch (error) {
-    return failed(error);
+    return guestFailed(error);
   }
 }
 
-export async function DELETE(req: NextRequest, context: Params) {
+async function handleDelete(req: NextRequest, context: Params) {
   const opened = await open(req, context);
   if ("error" in opened) return opened.error;
   const { gate, service, filter } = opened;
@@ -179,10 +207,10 @@ const notEditable = (service: ExtraService) =>
       : "Ändern kann das nur das Büro oder wer es eingetragen hat, solange es nicht geprüft ist."
   );
 
-async function nameOf(dbUserId: string): Promise<string> {
-  const user = await User.findById(dbUserId, "firstName lastName").lean<{
-    firstName?: string | null;
-    lastName?: string | null;
-  }>();
-  return [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim();
-}
+/** Then it goes through `signatures/sign`. */
+const needsSignature = async (): Promise<boolean> =>
+  (await isFeatureOn("signatures")) &&
+  (await featureConfig("signatures")).extraServices;
+
+export const PATCH = projectRoute(handlePatch);
+export const DELETE = projectRoute(handleDelete);

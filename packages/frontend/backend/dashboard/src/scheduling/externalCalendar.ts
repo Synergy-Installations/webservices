@@ -5,7 +5,11 @@ import mongoose from "mongoose";
 import Team from "../db/models/team";
 import TeamDayOccupancy from "../db/models/teamDayOccupancy";
 import Booking from "../db/models/booking";
+import { findCompany } from "../platform/companies";
+import { acrossCompanies, runAsCompany } from "../platform/companyContext";
+import { companyIdentity } from "../platform/companyIdentity";
 import { formatDay } from "../platform/inputs";
+import { OPERATOR_ID } from "../platform/tenant";
 import { getConfig } from "./config";
 import { activeBookings } from "./bookingState";
 import { addDays, isWorkingDay, todayKey } from "./dates";
@@ -66,12 +70,28 @@ export async function rotateIcsToken(teamId: string): Promise<string> {
 /**
  * Feed for the team behind `token` (null when unknown): confirmed bookings
  * from 60 days ago on, one all-day event per run of consecutive working days.
+ *
+ * The token is all a calendar program sends. It says which team, the team
+ * says which company; everything else happens there.
  */
 export async function buildTeamFeed(
   token: string,
   dashboardBaseUrl?: string
 ): Promise<string | null> {
   if (!token || token.length < 20) return null;
+  const team = await acrossCompanies("calendarFeed", () =>
+    Team.findOne({ icsToken: token }, "tenantId").lean<{ tenantId?: string }>()
+  );
+  if (!team) return null;
+  const company = await findCompany(team.tenantId ?? OPERATOR_ID);
+  if (!company || company.state === "closed") return null;
+  return runAsCompany(company.id, () => teamFeed(token, dashboardBaseUrl));
+}
+
+async function teamFeed(
+  token: string,
+  dashboardBaseUrl?: string
+): Promise<string | null> {
   const team = await Team.findOne({ icsToken: token }).lean<any>();
   if (!team) return null;
 
@@ -84,6 +104,18 @@ export async function buildTeamFeed(
     .sort({ startDate: 1 })
     .lean<any[]>();
 
+  const { name } = await companyIdentity();
+  return buildIcs(
+    `${name} – ${team.name}`,
+    bookingEvents(bookings, dashboardBaseUrl)
+  );
+}
+
+/** One all-day event per run of consecutive working days. */
+export function bookingEvents(
+  bookings: readonly any[],
+  dashboardBaseUrl?: string
+): IcsExportEvent[] {
   const events: IcsExportEvent[] = [];
   for (const b of bookings) {
     const runs = consecutiveRuns(b.workingDays ?? []);
@@ -114,7 +146,7 @@ export async function buildTeamFeed(
       });
     });
   }
-  return buildIcs(`Synergie Montagen – ${team.name}`, events);
+  return events;
 }
 
 /* ------------------------------------------------------------------ */

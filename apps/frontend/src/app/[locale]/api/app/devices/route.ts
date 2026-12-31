@@ -10,9 +10,10 @@ import { limitReached } from "../../../../../lib/publicForms/responses";
 import { json, requireUser } from "../../dashboard/_auth";
 import { requireFeature } from "../../dashboard/_features";
 import { badRequest, failed, readJsonBody } from "../../dashboard/_submitWrite";
+import { companyRoute, publicRoute } from "../../dashboard/_company";
 
 /** This phone gets the notifications of whoever is signed in on it. */
-export async function PUT(req: NextRequest) {
+async function handlePut(req: NextRequest) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   const off = await requireFeature("appPush");
@@ -35,7 +36,7 @@ export async function PUT(req: NextRequest) {
 }
 
 /** After signing out, so without a login: { token }. */
-export async function DELETE(
+async function handleDelete(
   req: NextRequest,
   { params }: { params: { locale: string } }
 ) {
@@ -51,3 +52,6 @@ export async function DELETE(
     return failed(error);
   }
 }
+
+export const PUT = companyRoute(handlePut, { always: true });
+export const DELETE = publicRoute(handleDelete);

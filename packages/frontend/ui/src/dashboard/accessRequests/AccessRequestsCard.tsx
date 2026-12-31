@@ -108,7 +108,7 @@ export const AccessRequestsCard = ({
                   möchte im Projekt{" "}
                   <Link
                     href={`/dashboard/submits/${request.submitId}/steps`}
-                    className="font-medium text-synergy-light-blue hover:underline"
+                    className="font-medium text-cyan-700 hover:underline"
                   >
                     {request.projectName}
                   </Link>{" "}
@@ -118,6 +118,7 @@ export const AccessRequestsCard = ({
                   {request.requester.name && (
                     <>{request.requester.emailAddress} · </>
                   )}
+                  {request.company && <>{request.company.name} · </>}
                   {timeAgo(request.requestedAt, now)}
                 </p>
                 {request.message && (
@@ -131,7 +132,7 @@ export const AccessRequestsCard = ({
                   type="button"
                   disabled={busy !== null}
                   onClick={() => onDecide(request, "approve")}
-                  className="inline-flex items-center gap-1 rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white hover:bg-synergy-light-blue/90 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center gap-1 rounded-lg bg-cyan-700 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   {busy === `${request._id}:approve` ? "…" : "Bestätigen"}

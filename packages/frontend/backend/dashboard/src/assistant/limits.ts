@@ -5,10 +5,13 @@
  * costs money. Server only.
  */
 import { costInMonth, databaseMeter } from "../ai/usage";
+import { requireRoom } from "../billing/limits";
 import { tenthsOfDollars } from "../ai/prices";
 import type { FeatureKey } from "../platform/features";
+import { currentCompanyId } from "../platform/companyContext";
 import { featureConfig, isFeatureOn } from "../platform/featureStore";
 import { todayInVienna } from "../platform/inputs";
+import { isOperatorId } from "../platform/tenant";
 import { timeLimit } from "../platform/timeLimit";
 import { type CountHit, countInMongo } from "../rateLimit/checkRateLimit";
 import { hashSender, senderFromHeaders } from "../rateLimit/sender";
@@ -47,6 +50,8 @@ export async function mayAskInDashboard(
   }: { now?: number; countHit?: CountHit } = {}
 ): Promise<boolean> {
   if (!(await isFeatureOn(feature))) return false;
+  // The subscription of the company counts everybody who asks there.
+  if (await requireRoom("assistant")) return false;
   const { questionsPerDay, dollarsPerMonth } =
     await featureConfig("dashboardAssistant");
   if (!(await isWithinBudget(DASHBOARD_FEATURES, dollarsPerMonth))) {
@@ -72,6 +77,10 @@ const dayId = (now: number) => {
   };
 };
 
+/** Only on our own website, not under the address of another company. */
+export const isWebsiteAssistantHere = async (): Promise<boolean> =>
+  isOperatorId(currentCompanyId()) && (await isFeatureOn("websiteAssistant"));
+
 /**
  * Counts one answer for this visitor and says whether Claude may give it. The
  * sender is only stored as a hash that changes every hour, like for forms.
@@ -85,7 +94,7 @@ export async function mayAnswerVisitor(
 ): Promise<boolean> {
   try {
     return await timeLimit(DATABASE_MS)(async () => {
-      if (!(await isFeatureOn("websiteAssistant"))) return false;
+      if (!(await isWebsiteAssistantHere())) return false;
       const { answersPerHour, answersPerDay, dollarsPerMonth } =
         await featureConfig("websiteAssistant");
       if (!(await isWithinBudget(["websiteAssistant"], dollarsPerMonth))) {
@@ -146,6 +155,7 @@ export async function isWebsiteAssistantOpen({
   now?: number;
   readCount?: (id: string) => Promise<number>;
 } = {}): Promise<boolean> {
+  if (!isOperatorId(currentCompanyId())) return false;
   if (status && now - status.at < STATUS_MS) return status.value;
   let value = false;
   try {

@@ -1,3 +1,4 @@
+import { companyFetch } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import { appInfo, openInApp, saveInApp } from "./app";
 import { fileName, linkUse } from "./links";
 
@@ -12,7 +13,7 @@ async function handOver(
 ): Promise<void> {
   const url = new URL(link.url, location.origin);
   if (url.protocol !== "blob:") url.searchParams.set("download", "1");
-  const answer = await fetch(url);
+  const answer = await companyFetch(url);
   if (!answer.ok) throw new Error(`file ${answer.status}`);
   const file = await answer.blob();
   const name = fileName({

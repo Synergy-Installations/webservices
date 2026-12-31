@@ -1,16 +1,41 @@
 "use client";
-import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import Image from "next/image";
-import { ImageLoader } from "@com.synergy/frontend-ui/ImageLoader";
+import {
+  Link,
+  usePathname,
+} from "@com.synergy/frontend-shared-internationalization/routing";
 import { useEffect, useRef, useState } from "react";
 import { ClerkLoading, SignedIn, SignOutButton } from "@clerk/nextjs";
-import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import {
+  useAccess,
+  useGetMeQuery,
+} from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { forgetCompany } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
+import { notePage } from "@com.synergy/frontend-backend-dashboard/platform/lastProblem";
 import dynamic from "next/dynamic";
 import AppBridge from "../../../app/AppBridge";
-import { MenuBar, MenuList } from "./MainMenu";
 import { AssistantProvider } from "../../assistant/AssistantProvider";
-import { buttonClasses } from "../page/classes";
+import {
+  CompanyAccountNeeded,
+  CompanyStateNotice,
+  LostCompany,
+  useLostCompany,
+  useNeedsCompanyAccount,
+} from "../../companies/CompanyNotice";
+import { CompanySwitcher } from "../../companies/CompanySwitcher";
+import { HeaderBrand, type HeaderCompany } from "../../companies/HeaderBrand";
+import { SupportBanner } from "../../companies/SupportBanner";
+import { useCompanyLook } from "../../companies/useCompanyLook";
+import { useIsAtOperator } from "../../companies/useCompanyName";
+import { useHasUnseenNews } from "../../daily/help/unseenNews";
+import { useHelp } from "../../daily/help/useHelp";
+import { NoticeBell } from "../../daily/NoticeBell";
+import { SearchButton } from "../../daily/SearchButton";
+import { MenuBar, MenuList } from "./MainMenu";
+import { buttonClasses, focusRing } from "../page/classes";
+import { PERSONAL_SECTIONS } from "../../personal/sections";
+import { visibleSections } from "../sections/section";
+import { useViewer } from "../viewer";
 import { NEW_SUBMIT_HREF } from "./menu";
 
 const UserButton = dynamic(
@@ -18,9 +43,14 @@ const UserButton = dynamic(
   { ssr: false }
 );
 
+const itemClasses =
+  "flex min-h-[44px] w-full items-center px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-700 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white";
+
 /* eslint-disable-next-line */
 export interface DefaultLayoutProps {
   children: React.ReactNode;
+  /** The company of the address, for the time until `me` is there. */
+  company?: HeaderCompany | null;
 }
 
 export const DefaultLayout = (props: DefaultLayoutProps) => {
@@ -29,12 +59,29 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
 
   // Role comes from MongoDB (/api/dashboard/me), not from Clerk metadata.
   const { isAdmin, hasRight, hasFailed, isFetching } = useAccess();
+  const isAtOperator = useIsAtOperator();
   // Who may enter Anfragen gets the form of the dashboard, not the public
-  // questionnaire for customers.
+  // questionnaire for customers. That one leads to SYNERGIE, never to another
+  // company.
   const newSubmitHref = hasRight("all:*", "submit:*")
     ? NEW_SUBMIT_HREF
-    : "/contact-us-funnel";
+    : isAtOperator
+      ? "/contact-us-funnel"
+      : null;
   const { isOn } = useFeatures();
+  const { viewer } = useViewer();
+  const hasOwnSettings =
+    visibleSections(PERSONAL_SECTIONS, viewer, isOn).length > 0;
+  const { hasTopics, canAsk, hasNews } = useHelp();
+  const hasUnseenNews = useHasUnseenNews();
+  // For „Hilfe“: where the person was before they ask.
+  const path = usePathname();
+  useEffect(() => notePage(path), [path]);
+  const hasLostCompany = useLostCompany();
+  const needsCompanyAccount = useNeedsCompanyAccount();
+  const here = useGetMeQuery().data?.data;
+  const isHelping = !!here?.support;
+  useCompanyLook(here?.look);
 
   const mobileNavTrigger = useRef<HTMLButtonElement>(null);
   const mobileNav = useRef<HTMLDivElement>(null);
@@ -68,40 +115,68 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
     return () => document.removeEventListener("click", clickHandler);
   });
 
-  // close the mobile menu if the esc key is pressed
+  // Escape closes, and the keyboard goes on at the button.
   useEffect(() => {
-    const keyHandler = ({ keyCode }: { keyCode: number }): void => {
-      if ((!mobileNavOpen && !userNavOpen) || keyCode !== 27) return;
+    if (!mobileNavOpen && !userNavOpen) return;
+    const keyHandler = ({ key }: KeyboardEvent): void => {
+      if (key !== "Escape") return;
+      (mobileNavOpen ? mobileNavTrigger : userNavTrigger).current?.focus();
       setMobileNavOpen(false);
+      setUserNavOpen(false);
     };
     document.addEventListener("keydown", keyHandler);
     return () => document.removeEventListener("keydown", keyHandler);
-  });
+  }, [mobileNavOpen, userNavOpen]);
 
+  // The menu at the side stands behind the whole header.
+  useEffect(() => {
+    if (mobileNavOpen) mobileNav.current?.focus();
+  }, [mobileNavOpen]);
+
+  const content = useRef<HTMLDivElement>(null);
+  const skipMenu = () => {
+    const main = content.current?.querySelector<HTMLElement>("main, h1");
+    if (!main) return;
+    main.tabIndex = -1;
+    main.style.outline = "none";
+    main.focus();
+  };
+  const closeUserNav = () => setUserNavOpen(false);
+
+  if (hasLostCompany) return <LostCompany />;
+  if (needsCompanyAccount) return <CompanyAccountNeeded />;
   return (
-    <div className="w-full h-full">
-      <nav className="fixed top-0 z-50 w-full bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+    <div
+      className={`w-full h-full ${isHelping ? "[--notice-height:4rem] sm:[--notice-height:2.75rem]" : ""}`}
+    >
+      <button
+        type="button"
+        onClick={skipMenu}
+        className={buttonClasses(
+          "primary",
+          "fixed left-2 top-2 z-[60] -translate-y-16 focus:translate-y-0"
+        )}
+      >
+        Zum Inhalt
+      </button>
+      <nav
+        aria-label="Kopfzeile"
+        className="fixed top-0 z-50 w-full bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700"
+      >
         <div className="px-3 lg:px-5 lg:pl-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center justify-start rtl:justify-end py-2">
-              {/* <button
-                data-drawer-target="logo-sidebar"
-                data-drawer-toggle="logo-sidebar"
-                aria-controls="logo-sidebar"
-                type="button"
-                className="inline-flex items-center p-2 text-sm text-gray-500 rounded-lg sm:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600"
-              >
-                <span className="sr-only">Open sidebar</span>
-              </button> */}
               <button
                 ref={mobileNavTrigger}
-                className={`group inline-flex h-8 w-8 items-center justify-center lg:hidden bg-transparent text-center text-gray-800 transition ${mobileNavOpen && "active"}`}
-                aria-controls="mobile-nav"
+                type="button"
+                className={`group -ml-2 inline-flex h-11 w-11 items-center justify-center rounded-lg lg:hidden bg-transparent text-center text-gray-800 transition ${focusRing}`}
+                aria-controls="logo-sidebar"
                 aria-expanded={mobileNavOpen}
                 onClick={() => setMobileNavOpen(!mobileNavOpen)}
               >
-                <span className="sr-only">Menu</span>
+                <span className="sr-only">Menü</span>
                 <svg
+                  aria-hidden="true"
                   className="pointer-events-none fill-current"
                   width={16}
                   height={16}
@@ -134,42 +209,36 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
               </button>
               <Link
                 href={"/dashboard"}
-                className="flex gap-1 font-semibold cursor-pointer"
+                className={`flex gap-1 rounded font-semibold cursor-pointer ${focusRing}`}
               >
-                <div className="">
-                  <Image
-                    loader={ImageLoader}
-                    src="/frontend/landingPage/icons/Synergie-montagen-icon.svg"
-                    width={42}
-                    height={25}
-                    alt="Logo"
-                  />
-                </div>
-                <div className="self-center inline-flex gap-1 text-xl font-semibold sm:text-2xl dark:text-white truncate">
-                  Synergie
-                  <span className="hidden xs:block lg:hidden xl:block">
-                    Webservices
-                  </span>
-                </div>
+                <HeaderBrand byAddress={props.company} />
               </Link>
             </div>
             <div className="hidden lg:block">
               <MenuBar />
             </div>
-            <div className="flex items-center py-2">
+            <div className="flex min-w-0 items-center py-2">
+              <SearchButton />
+              <NoticeBell />
+              <CompanySwitcher className="ms-3 max-w-[10rem] sm:max-w-[14rem] lg:max-w-[9rem] xl:max-w-[14rem]" />
               <div className="flex items-center ms-3">
                 <div className="flex items-center gap-2">
                   <button
                     ref={userNavTrigger}
                     type="button"
-                    className="flex text-sm w-max focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
-                    aria-expanded="false"
-                    data-dropdown-toggle="dropdown-user"
+                    className={`relative flex h-11 w-9 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
+                    aria-expanded={userNavOpen}
+                    aria-controls="dropdown-user"
                     onClick={() => setUserNavOpen(!userNavOpen)}
                   >
-                    <span className="sr-only">Open user menu</span>
+                    <span className="sr-only">Mein Menü</span>
+                    {hasUnseenNews && (
+                      <span className="absolute end-1 top-2 h-2 w-2 rounded-full bg-cyan-700">
+                        <span className="sr-only">Es gibt Neuigkeiten</span>
+                      </span>
+                    )}
                     <svg
-                      className="w-4 h-4 me-2 text-gray-500 dark:text-gray-400"
+                      className="h-4 w-4"
                       aria-hidden="true"
                       xmlns="http://www.w3.org/2000/svg"
                       fill="currentColor"
@@ -196,65 +265,87 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                   className={`z-50 absolute right-4 top-10 ${userNavOpen ? "block" : "hidden"} my-4 text-base list-none bg-white divide-y divide-gray-100 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-700 dark:divide-gray-600`}
                   id="dropdown-user"
                 >
-                  <div className="px-4 py-3" role="none">
-                    <p
-                      className="text-sm text-gray-900 dark:text-white"
-                      role="none"
-                    >
-                      Willkommen zurück!
-                    </p>
-                    <p
-                      className="text-sm font-medium text-gray-900 truncate dark:text-gray-300"
-                      role="none"
-                    >
-                      {/* email address */}
-                    </p>
-                  </div>
-                  <ul className="py-1" role="none">
+                  <p className="px-4 py-3 text-sm text-gray-900">
+                    Willkommen zurück!
+                  </p>
+                  <ul className="py-1">
                     <li>
                       <Link
                         href="/dashboard"
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
-                        role="menuitem"
-                      >
-                        Dashboard
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/dashboard"
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
-                        role="menuitem"
+                        onClick={closeUserNav}
+                        className={itemClasses}
                       >
                         Alle Anfragen
                       </Link>
                     </li>
-                    <li>
-                      <Link
-                        href={newSubmitHref}
-                        onClick={() => setUserNavOpen(false)}
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
-                        role="menuitem"
-                      >
-                        Neue Anfrage
-                      </Link>
-                    </li>
+                    {newSubmitHref && (
+                      <li>
+                        <Link
+                          href={newSubmitHref}
+                          onClick={closeUserNav}
+                          className={itemClasses}
+                        >
+                          Neue Anfrage
+                        </Link>
+                      </li>
+                    )}
                     {isAdmin && isOn("pvConfigurator") && (
                       <li>
                         <Link
                           href="/dashboard/pv-preise"
+                          onClick={closeUserNav}
+                          className={itemClasses}
+                        >
+                          Preise im PV-Konfigurator
+                        </Link>
+                      </li>
+                    )}
+                    {hasOwnSettings && (
+                      <li>
+                        <Link
+                          href="/dashboard/ich"
+                          onClick={closeUserNav}
+                          className={itemClasses}
+                        >
+                          Persönliche Einstellungen
+                        </Link>
+                      </li>
+                    )}
+                    {(hasTopics || canAsk) && (
+                      <li>
+                        <Link
+                          href="/dashboard/hilfe"
+                          onClick={() => setUserNavOpen(false)}
                           className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
                           role="menuitem"
                         >
-                          Preise im PV-Konfigurator
+                          Hilfe
+                        </Link>
+                      </li>
+                    )}
+                    {hasNews && (
+                      <li>
+                        <Link
+                          href="/dashboard/hilfe/neues"
+                          onClick={() => setUserNavOpen(false)}
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
+                          role="menuitem"
+                        >
+                          Was ist neu
+                          {hasUnseenNews && (
+                            <span className="ms-2 rounded-full bg-cyan-700 px-2 py-0.5 text-xs font-semibold text-white">
+                              Neu
+                            </span>
+                          )}
                         </Link>
                       </li>
                     )}
                     <li>
                       <SignOutButton>
                         <button
-                          className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
-                          role="menuitem"
+                          // The next person in this browser may belong to others.
+                          onClick={forgetCompany}
+                          className={itemClasses}
                         >
                           Abmelden
                         </button>
@@ -266,22 +357,31 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
             </div>
           </div>
         </div>
+        {here && <SupportBanner me={here} />}
       </nav>
 
       <aside
         id="logo-sidebar"
         ref={mobileNav}
-        className={`fixed top-0 left-0 z-40 w-64 h-screen pt-20 transition-transform ${mobileNavOpen ? "lg:-translate-x-full" : "-translate-x-full"} bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700`}
-        aria-label="Sidebar"
+        className={`fixed top-0 left-0 z-40 w-64 h-screen pt-[calc(5rem+var(--notice-height,0px))] lg:hidden ${mobileNavOpen ? "transition-transform" : "invisible -translate-x-full transition-[transform,visibility]"} bg-white border-r border-gray-200 focus:outline-none dark:bg-gray-800 dark:border-gray-700`}
+        tabIndex={-1}
+        aria-label="Menü"
       >
         <div className="h-full px-3 pb-4 overflow-y-auto bg-white dark:bg-gray-800">
           <MenuList onSelect={() => setMobileNavOpen(false)} />
         </div>
       </aside>
 
-      {/* <div className="p-4 sm:pl-[272px] mt-14"> */}
-      <AssistantProvider>{props.children}</AssistantProvider>
+      <AssistantProvider>
+        <div
+          ref={content}
+          className={isHelping ? "pt-[var(--notice-height)]" : "contents"}
+        >
+          {props.children}
+        </div>
+      </AssistantProvider>
       <AppBridge />
+      <CompanyStateNotice />
       {hasFailed && !isFetching && (
         <div
           role="alert"
@@ -297,7 +397,6 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
           </button>
         </div>
       )}
-      {/* </div> */}
     </div>
   );
 };

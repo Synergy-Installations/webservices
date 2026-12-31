@@ -12,7 +12,15 @@ vi.mock(
   "@com.synergy/frontend-backend-dashboard/platform/featureStore",
   () => ({ loadFeatures })
 );
+vi.mock("@com.synergy/frontend-backend-dashboard/mongodb", () => ({
+  dbConnect: async () => {},
+}));
+vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
+  (await import("../../dashboard/__tests__/operatorRoutes")).operatorRoutes()
+);
 vi.mock("@com.synergy/frontend-backend-dashboard/assistant/limits", () => ({
+  isWebsiteAssistantHere: async () =>
+    (await loadFeatures()).websiteAssistant.active,
   isWebsiteAssistantOpen,
   mayAnswerVisitor: vi.fn(),
 }));

@@ -7,7 +7,6 @@ import {
   RELIABILITY,
   REQUEST_CHANNELS,
 } from "../../material/partner";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -31,7 +30,6 @@ const text = (maxlength: number) => ({
 
 const PartnerSchema = new Schema<PartnerInterface>(
   {
-    tenantId: tenantField,
     kind: { type: String, enum: Object.keys(PARTNER_KINDS), required: true },
     name: {
       type: String,
@@ -68,4 +66,8 @@ const PartnerSchema = new Schema<PartnerInterface>(
 PartnerSchema.index({ tenantId: 1, active: -1, name: 1 });
 PartnerSchema.index({ tenantId: 1, goodsGroups: 1 });
 
-export default defineModel<PartnerInterface>("Partner", PartnerSchema);
+export default defineModel<PartnerInterface>(
+  "Partner",
+  "company",
+  PartnerSchema
+);

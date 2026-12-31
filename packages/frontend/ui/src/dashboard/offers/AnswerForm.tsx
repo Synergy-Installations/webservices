@@ -6,6 +6,7 @@ import {
   ANSWER_LIMITS,
   parseAnswer,
 } from "@com.synergy/frontend-backend-dashboard/offers/offer";
+import { useCompanyName } from "../companies/useCompanyName";
 import { ActionButton, CheckField, ProblemText, TextField } from "./fields";
 import { FIELDS_WRONG, Problem, problemOf } from "./problem";
 
@@ -33,12 +34,15 @@ export const AnswerForm = ({
   total: string;
   onClose: () => void;
 }) => {
+  const companyName = useCompanyName();
   const [name, setName] = useState(startName);
   const [reason, setReason] = useState("");
   const [binding, setBinding] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [answer, { isLoading }] = useAnswerOfferMutation();
   const errors = problem?.fields ?? {};
+  // Of a company in which two people agree together.
+  const [isWaiting, setIsWaiting] = useState(false);
 
   const submit = async () => {
     const body = { accepted, name, reason, version, binding };
@@ -50,9 +54,25 @@ export const AnswerForm = ({
     setProblem(null);
     const result = await answer({ submitId, offerId, ...body });
     if ("error" in result) setProblem(problemOf(result.error));
+    else if (result.data.data.isWaiting) setIsWaiting(true);
     else onClose();
   };
 
+  if (isWaiting) {
+    return (
+      <div
+        role="status"
+        className="rounded-lg bg-gray-50 p-3 text-sm text-gray-900 sm:p-4"
+      >
+        <p className="mb-3">
+          Ihre Freigabe ist gespeichert. In Ihrer Firma geben zwei Personen
+          gemeinsam frei: Angenommen ist das Angebot, sobald noch jemand
+          zustimmt.
+        </p>
+        <ActionButton onClick={onClose}>Schließen</ActionButton>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-3 rounded-lg bg-gray-50 p-3 sm:p-4">
       <p className="font-semibold text-gray-900">
@@ -89,7 +109,7 @@ export const AnswerForm = ({
       )}
       {online && accepted && (
         <CheckField
-          label="Ich nehme das Angebot verbindlich an und beauftrage SYNERGIE mit den angeführten Leistungen."
+          label={`Ich nehme das Angebot verbindlich an und beauftrage ${companyName} mit den angeführten Leistungen.`}
           checked={binding}
           error={errors.binding}
           onChange={setBinding}

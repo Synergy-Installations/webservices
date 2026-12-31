@@ -1,14 +1,29 @@
 import nodemailer from "nodemailer";
 import { submitIdIn } from "../../../closing/failureKinds";
 import { noteFailure } from "../../../closing/noteFailure";
+import { companyIdentity } from "../../../platform/companyIdentity";
+import { mailLook } from "../../../companies/lookStore";
+import { areMailsOff } from "../../../platform/withoutMails";
 import type { MailContent } from "./invitationMail";
+import { withLook } from "./mailLook";
 
 /**
  * Sender of every dashboard mail (invitations, step assignments, chat
- * notifications, access requests): the company's brand name, as on the
- * website, and its office mailbox, so replies reach the office.
+ * notifications, access requests): the name of the company this is about,
+ * and answers go to its office.
  */
-const MAIL_FROM = '"Synergie Montagen" <office@synergie.cc>';
+async function sender(): Promise<{
+  headers: { from: string; replyTo?: string };
+  /** The mail with logo and colours of the company. */
+  dress: (content: MailContent) => MailContent;
+}> {
+  const { from, replyTo, name } = await companyIdentity();
+  const look = await mailLook();
+  return {
+    headers: { from, ...(replyTo ? { replyTo } : {}) },
+    dress: (content) => withLook(content, look, name),
+  };
+}
 
 export interface MailAttachment {
   /** „Angebot 2027-004.pdf“ */
@@ -28,13 +43,16 @@ export async function sendDashboardMail(
   content: MailContent,
   attachments: MailAttachment[] = []
 ): Promise<void> {
+  if (areMailsOff()) return;
   try {
-    await createTransport().sendMail({
-      from: MAIL_FROM,
+    const transporter = createTransport();
+    const { headers, dress } = await sender();
+    await transporter.sendMail({
+      ...headers,
       to,
       subject: content.subject,
       text: content.text,
-      html: content.html,
+      html: dress(content).html,
       ...(attachments.length ? { attachments } : {}),
     });
   } catch (error) {
@@ -56,17 +74,20 @@ export async function sendDashboardMailEach(
   addresses: string[],
   content: MailContent
 ): Promise<{ sent: string[]; failed: string[] }> {
+  if (areMailsOff()) return { sent: [], failed: [] };
   const transporter = createTransport();
+  const { headers, dress } = await sender();
+  const { html } = dress(content);
   const sent: string[] = [];
   const failed: string[] = [];
   for (const to of addresses) {
     try {
       await transporter.sendMail({
-        from: MAIL_FROM,
+        ...headers,
         to,
         subject: content.subject,
         text: content.text,
-        html: content.html,
+        html,
       });
       sent.push(to);
     } catch (error) {

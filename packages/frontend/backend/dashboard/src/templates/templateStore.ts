@@ -5,7 +5,7 @@ import StepTemplateSettings, {
   STEP_TEMPLATE_SETTINGS_ID,
 } from "../db/models/stepTemplateSettings";
 import { isFeatureOn } from "../platform/featureStore";
-import { TENANT_ID } from "../platform/tenant";
+import { ownDocumentId } from "../platform/perCompany";
 import {
   StepText,
   StepTextEntry,
@@ -14,21 +14,26 @@ import {
 } from "./stepTexts";
 import {
   CODE_TEMPLATES,
+  parseTemplate,
   StoredTemplate,
   TemplateContent,
+  templateChanges,
   templatesFrom,
   TemplateView,
 } from "./templateList";
+import { isObject, readText } from "../platform/inputs";
 
 const FIELDS = "key name description steps version";
 
 /** Every Vorlage as stored, for the page where they are changed. */
 export async function readTemplates(): Promise<TemplateView[]> {
   const [stored, settings] = await Promise.all([
-    StepTemplate.find({ tenantId: TENANT_ID }, `${FIELDS} -_id`)
+    StepTemplate.find({}, `${FIELDS} -_id`)
       .sort({ createdAt: 1 })
       .lean<StoredTemplate[]>(),
-    StepTemplateSettings.findById(STEP_TEMPLATE_SETTINGS_ID).lean<{
+    StepTemplateSettings.findById(
+      ownDocumentId(STEP_TEMPLATE_SETTINGS_ID)
+    ).lean<{
       standardKey?: string | null;
     }>(),
   ]);
@@ -83,7 +88,7 @@ export async function saveTemplate(
     }
   }
   const { matchedCount } = await StepTemplate.updateOne(
-    { tenantId: TENANT_ID, key, version },
+    { key, version },
     { $set: { ...content }, $inc: { version: 1 } },
     { runValidators: true }
   );
@@ -103,7 +108,6 @@ export async function copyTemplate(content: TemplateContent): Promise<string> {
  */
 export async function removeTemplate(key: string): Promise<boolean> {
   const { deletedCount } = await StepTemplate.deleteOne({
-    tenantId: TENANT_ID,
     key,
   });
   return deletedCount > 0;
@@ -111,8 +115,90 @@ export async function removeTemplate(key: string): Promise<boolean> {
 
 export async function setStandardTemplate(key: string): Promise<void> {
   await StepTemplateSettings.updateOne(
-    { _id: STEP_TEMPLATE_SETTINGS_ID },
+    { _id: ownDocumentId(STEP_TEMPLATE_SETTINGS_ID) },
     { $set: { standardKey: key } },
     { upsert: true }
   );
+}
+
+/** What is stored of the Vorlagen, for „Verlauf“ and the package. */
+export interface TemplateSetup {
+  standardKey: string | null;
+  templates: (TemplateContent & { key: string })[];
+}
+
+export async function readTemplateSetup(): Promise<TemplateSetup> {
+  const all = await readTemplates();
+  return {
+    standardKey: all.find((template) => template.isStandard)?.key ?? null,
+    templates: all
+      .filter(({ origin }) => origin !== "code")
+      .map(({ key, name, description, steps }) => ({
+        key,
+        name,
+        description,
+        steps,
+      })),
+  };
+}
+
+/**
+ * Writes them all; Vorlagen that are not in there are gone afterwards.
+ * `isTry`: only says what would change.
+ */
+export async function saveTemplateSetup(
+  value: unknown,
+  isTry = false
+): Promise<{ key: string; before: unknown; after: unknown }[]> {
+  const input = isObject(value) ? value : {};
+  const before = await readTemplateSetup();
+  const next = (Array.isArray(input.templates) ? input.templates : []).flatMap(
+    (template) => {
+      const key = isObject(template) ? readText(template.key) : "";
+      const parsed = parseTemplate(template);
+      return /^[a-z0-9-]{1,80}$/.test(key) && !("error" in parsed)
+        ? [{ key, ...parsed.value }]
+        : [];
+    }
+  );
+  const changes: { key: string; before: unknown; after: unknown }[] = [];
+  const note = (
+    old: TemplateContent | null,
+    template: TemplateContent | null
+  ) => {
+    const name = (template ?? old)?.name;
+    for (const change of templateChanges(old, template)) {
+      changes.push({ ...change, key: `${name}: ${change.key}` });
+    }
+  };
+  for (const { key, ...content } of next) {
+    const old = before.templates.find((template) => template.key === key);
+    if (old && JSON.stringify(old) === JSON.stringify({ key, ...content })) {
+      continue;
+    }
+    note(old ?? null, content);
+    if (isTry) continue;
+    await StepTemplate.updateOne(
+      { key },
+      { $set: content, $inc: { version: 1 } },
+      { upsert: true, runValidators: true }
+    );
+  }
+  for (const old of before.templates) {
+    if (next.some(({ key }) => key === old.key)) continue;
+    const original = CODE_TEMPLATES.find(({ key }) => key === old.key);
+    note(old, original ?? null);
+    if (!isTry) await removeTemplate(old.key);
+  }
+  const all = await readTemplates();
+  const standard = all.find(({ key }) => key === input.standardKey);
+  if (standard && standard.key !== before.standardKey) {
+    if (!isTry) await setStandardTemplate(standard.key);
+    changes.push({
+      key: "Standard für neue Anfragen",
+      before: before.standardKey,
+      after: standard.key,
+    });
+  }
+  return changes;
 }

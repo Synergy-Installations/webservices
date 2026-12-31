@@ -1,6 +1,5 @@
 import { Document, Schema, Types } from "mongoose";
 import { FAILURE_KINDS, FailureKind } from "../../closing/failureKinds";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -20,7 +19,6 @@ export interface FailureInterface extends Document<Types.ObjectId> {
 }
 
 const FailureSchema = new Schema<FailureInterface>({
-  tenantId: tenantField,
   kind: { type: String, enum: Object.keys(FAILURE_KINDS), required: true },
   submitId: {
     type: Schema.Types.ObjectId,
@@ -39,4 +37,8 @@ FailureSchema.index(
 );
 FailureSchema.index({ submitId: 1 });
 
-export default defineModel<FailureInterface>("Failure", FailureSchema);
+export default defineModel<FailureInterface>(
+  "Failure",
+  "company",
+  FailureSchema
+);

@@ -4,6 +4,12 @@ import { RATE_LIMITS } from "../limits";
 import { hashSender, normalizeIp, senderFromHeaders } from "../sender";
 import { DAY_MS, HOUR_MS, decide, windowAt } from "../window";
 
+vi.mock("../../platform/companyContext", async (load) =>
+  (
+    await import("../../platform/__tests__/operatorByDefault")
+  ).operatorByDefault(load)
+);
+
 const NOON = Date.UTC(2026, 0, 15, 12, 0, 0);
 
 const from = (ip?: string) =>
@@ -142,10 +148,9 @@ describe("checkRateLimit", () => {
       countHit,
     });
     expect(Array.from(counters.keys()).join()).not.toContain("192.0.2");
-    expect(Array.from(counters.values()).map((c) => c.expiresAt.getTime())).toEqual([
-      NOON + HOUR_MS,
-      Date.UTC(2026, 0, 16),
-    ]);
+    expect(
+      Array.from(counters.values()).map((c) => c.expiresAt.getTime())
+    ).toEqual([NOON + HOUR_MS, Date.UTC(2026, 0, 16)]);
   });
 
   it("lets the request through if the database fails", async () => {

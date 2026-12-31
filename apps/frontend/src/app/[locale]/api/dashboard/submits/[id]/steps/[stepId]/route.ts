@@ -2,10 +2,15 @@ import { isValidObjectId } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { getAuth } from "@clerk/nextjs/server";
+import { deleteValues } from "@com.synergy/frontend-backend-dashboard/builder/customValueStore";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import Asset from "@com.synergy/frontend-backend-dashboard/asset";
+import {
+  askForRemoval,
+  pathsOf,
+} from "@com.synergy/frontend-backend-dashboard/storage/fileRemoval";
 import {
   canManageContentAccess,
   ContentAccessShape,
@@ -27,12 +32,13 @@ import {
 import { recordDeletion } from "../../../../_audit";
 import { clearDeletedCurrentStep } from "../../../../_currentStep";
 import { stepForUser } from "../../../../_stepView";
+import { projectRoute } from "../../../../_company";
 
 /** 403 text for someone who may not delete this step. */
 const NO_DELETE_RIGHT =
   "Löschen dürfen nur der Admin und wer bei diesem Schritt „Rechte zuteilen“ hat.";
 
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string; stepId: string } }
 ) {
@@ -76,7 +82,7 @@ export async function GET(
     if (!(await userCanReadContent(userId, submit, step, "steps"))) {
       return NextResponse.json(
         { success: false, error: "Unauthorized or not enough rights" },
-        { status: 401 }
+        { status: 403 }
       );
     }
 
@@ -193,7 +199,7 @@ export async function GET(
 //   }
 // }
 
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { id: string; stepId: string; locale?: string } }
 ) {
@@ -211,14 +217,13 @@ export async function PUT(
 }
 
 /**
- * Deletes a step with its chat messages and files (the database entries;
- * files in the storage stay, like when a single file is deleted). Only who
+ * Deletes a step with its chat messages and files. Only who
  * may manage who sees the step: the project's admin and members of the step
  * with "Rechte zuteilen" — editing ("Bearbeiten") is not enough. If it was
  * the current step, the Anfrage has no current step afterwards. Both go into
  * the Änderungsprotokoll; the deletion entry keeps the step's title.
  */
-export async function DELETE(
+async function handleDelete(
   req: NextRequest,
   { params }: { params: { id: string; stepId: string } }
 ) {
@@ -230,18 +235,41 @@ export async function DELETE(
   try {
     const step = await Step.findOne(
       { _id: stepId, submitId },
-      "title visibility members"
-    ).lean<ContentAccessShape & { title?: string }>();
+      "title visibility members assets tasks.id tasks.photos"
+    ).lean<
+      ContentAccessShape & {
+        title?: string;
+        assets?: unknown;
+        tasks?: { id: string; photos?: unknown }[];
+      }
+    >();
     if (!step) return notFound();
     if (!canManageContentAccess(ctx, step, "steps")) {
       return forbidden(NO_DELETE_RIGHT);
     }
 
+    const [sent, stored] = await Promise.all([
+      Message.find({ submitId, stepId }, "assets").lean<
+        { assets?: unknown }[]
+      >(),
+      Asset.find({ submitId, stepId }, "asset").lean<{ asset?: unknown }[]>(),
+    ]);
+    await askForRemoval([
+      ...pathsOf(step.assets),
+      ...(step.tasks ?? []).flatMap(({ photos }) => pathsOf(photos)),
+      ...sent.flatMap(({ assets }) => pathsOf(assets)),
+      ...pathsOf(stored.map(({ asset }) => asset)),
+    ]);
     const removed = await Step.deleteOne({ _id: stepId, submitId });
     if (!removed.deletedCount) return notFound();
     const [messages] = await Promise.all([
       Message.deleteMany({ submitId, stepId }),
       Asset.deleteMany({ submitId, stepId }),
+      deleteValues("step", [stepId]),
+      deleteValues(
+        "task",
+        (step.tasks ?? []).map(({ id }) => id)
+      ),
     ]);
 
     await recordDeletion(
@@ -260,3 +288,7 @@ export async function DELETE(
     return failed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const PUT = projectRoute(handlePut);
+export const DELETE = projectRoute(handleDelete);

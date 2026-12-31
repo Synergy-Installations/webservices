@@ -1,3 +1,4 @@
+import { DELETED_ACCOUNT } from "@com.synergy/frontend-backend-dashboard/portal/accountRules";
 import { canSeePrices } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   extraServicesFor,
@@ -9,6 +10,11 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/orders/workStore";
 import { mayEditWorkTime } from "@com.synergy/frontend-backend-dashboard/orders/workTime";
 import { omitFields } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import {
+  approvalState,
+  customerCompanyOf,
+  extraRef,
+} from "@com.synergy/frontend-backend-dashboard/portal/customerCompany";
 import { json } from "../../../_auth";
 import type { OrderGate } from "../../../_order";
 import { namesOf } from "../../../_stepView";
@@ -31,9 +37,10 @@ export async function answerWithWork(
   const { submitId, role, mayManage, ctx } = gate;
   const actor = actorOf(gate);
   const isCustomer = role === "customer";
-  const [services, times] = await Promise.all([
+  const [services, times, customerCompany] = await Promise.all([
     readExtraServices(submitId),
     isCustomer ? [] : readWorkTimes(submitId),
+    isCustomer ? customerCompanyOf(submitId) : null,
   ]);
   const names = isCustomer
     ? new Map<string, string>()
@@ -61,14 +68,22 @@ export async function answerWithWork(
             ...omitFields(service, ["createdBy"]),
             mayEdit: editable.has(service._id ?? ""),
             ...(isCustomer
-              ? {}
+              ? // A second person of the company has to agree.
+                approvalState(
+                  customerCompany,
+                  extraRef({
+                    _id: service._id ?? "",
+                    sharedAt: service.sharedAt ?? null,
+                  }),
+                  ctx.dbUserId
+                )
               : { createdByName: writers.get(service._id ?? "") ?? null }),
           })
         ),
         times: times.map((time) => ({
           ...omitFields(time, ["createdBy"]),
           mayEdit: mayEditWorkTime(actor, time),
-          createdByName: names.get(time.createdBy) ?? null,
+          createdByName: names.get(time.createdBy) ?? DELETED_ACCOUNT,
         })),
       },
     },

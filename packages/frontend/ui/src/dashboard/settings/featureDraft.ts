@@ -3,17 +3,34 @@ import {
   FEATURE_GROUPS,
   featureDefinition,
   FeatureKey,
+  FeatureState,
   FeatureStates,
+  isFeatureOf,
   isFeatureKey,
 } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import type { FeatureEffect } from "@com.synergy/frontend-backend-dashboard/platform/features/definition";
 
-export type FeatureGroup = (typeof FEATURE_GROUPS)[number];
+export interface FeatureGroup {
+  key: (typeof FEATURE_GROUPS)[number]["key"];
+  name: string;
+  features: readonly FeatureKey[];
+}
+
+/** The groups with what this company can switch itself. */
+export const featureGroupsOf = (companyId: string): FeatureGroup[] =>
+  FEATURE_GROUPS.map(({ key, name, features }) => ({
+    key,
+    name,
+    features: (features as readonly FeatureKey[]).filter((feature) =>
+      isFeatureOf(feature, companyId)
+    ),
+  })).filter(({ features }) => features.length);
 
 export interface DraftFeature {
   on: boolean;
   /** Numbers as they are typed. */
   config: Record<string, string | boolean>;
+  hiddenFor?: string[];
 }
 export type FeatureDraft = Partial<Record<FeatureKey, DraftFeature>>;
 
@@ -23,20 +40,24 @@ export function draftOf(
   states: FeatureStates
 ): FeatureDraft {
   return Object.fromEntries(
-    (group.features as readonly FeatureKey[]).map((key) => [
-      key,
-      {
-        on: states[key].on,
-        config: Object.fromEntries(
-          Object.entries(states[key].config).map(([name, value]) => [
-            name,
-            typeof value === "number" ? String(value).replace(".", ",") : value,
-          ])
-        ),
-      },
-    ])
+    group.features.map((key) => [key, draftOfFeature(states[key])])
   );
 }
+
+export const draftOfFeature = ({
+  on,
+  config,
+  hiddenFor,
+}: FeatureState): DraftFeature => ({
+  on,
+  config: Object.fromEntries(
+    Object.entries(config).map(([name, value]) => [
+      name,
+      typeof value === "number" ? String(value).replace(".", ",") : value,
+    ])
+  ),
+  ...(hiddenFor?.length ? { hiddenFor } : {}),
+});
 
 export const sameDraft = (a: FeatureDraft, b: FeatureDraft): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
@@ -49,21 +70,23 @@ const EFFECTS: Record<FeatureEffect, string> = {
 
 /**
  * What to know before switching it on; empty once it is on. `needs` names
- * the function that has to be on as well, as long as it is not.
+ * the function that has to be on as well, as long as it is not: in the same
+ * group as it is being changed, in another one as it is stored.
  */
 export function featureNotes(
   key: FeatureKey,
-  storedOn: boolean,
+  states: FeatureStates,
   draft: FeatureDraft
 ): { effects: string[]; needs: string | null } {
   const definition = featureDefinition(key);
   const required = definition.requires;
+  const isOn = (needed: FeatureKey) => (draft[needed] ?? states[needed]).on;
   return {
-    effects: storedOn
+    effects: states[key].on
       ? []
       : (definition.effects ?? []).map((effect) => EFFECTS[effect]),
     needs:
-      required && isFeatureKey(required) && !draft[required]?.on
+      required && isFeatureKey(required) && !isOn(required)
         ? featureDefinition(required).name
         : null,
   };

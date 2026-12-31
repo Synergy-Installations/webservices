@@ -1,6 +1,11 @@
 import type { OrderRole } from "@com.synergy/frontend-backend-dashboard/access";
-import type { AssistantTool } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
-import type { ToolContext } from "../_context";
+import type { ProposalDraft } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
+import {
+  type AssistantTool,
+  ToolError,
+} from "@com.synergy/frontend-backend-dashboard/assistant/tool";
+import { NOT_ALLOWED, type ToolContext } from "../_context";
+import { whereItBelongs } from "../_elsewhere";
 import { listAppointments, listFreeDays } from "./appointments";
 import {
   answerBooking,
@@ -83,5 +88,31 @@ export const TOOLS: readonly { tool: DashboardTool; roles: OrderRole[] }[] = [
   { tool: chooseDay, roles: ["customer"] },
 ];
 
+const mayUse = (name: string, role: OrderRole): boolean =>
+  TOOLS.some(({ tool, roles }) => tool.name === name && roles.includes(role));
+
+/**
+ * A tool that is asked about a project of another company runs there, with
+ * what the person may do there (_elsewhere.ts).
+ */
+const whereAsked = (tool: DashboardTool): DashboardTool => {
+  const run = async (input: any, context: ToolContext) => {
+    if (typeof input?.anfrage !== "string") return tool.run(input, context);
+    return whereItBelongs(context, input.anfrage, async (there, company) => {
+      if (!mayUse(tool.name, there.role)) throw new ToolError(NOT_ALLOWED);
+      const answer = await tool.run(input, there);
+      return company && tool.kind === "propose"
+        ? [answer as ProposalDraft | ProposalDraft[]].flat().map((draft) => ({
+            ...draft,
+            lines: [{ label: "Firma", value: company.name }, ...draft.lines],
+          }))
+        : answer;
+    });
+  };
+  return { ...tool, run } as DashboardTool;
+};
+
 export const toolsFor = (role: OrderRole): DashboardTool[] =>
-  TOOLS.filter(({ roles }) => roles.includes(role)).map(({ tool }) => tool);
+  TOOLS.filter(({ roles }) => roles.includes(role)).map(({ tool }) =>
+    whereAsked(tool)
+  );

@@ -1,3 +1,4 @@
+import ProjectClosing from "@com.synergy/frontend-backend-dashboard/models/projectClosing";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
@@ -8,6 +9,8 @@ import {
   CurrentStepView,
   StepLike,
 } from "@com.synergy/frontend-backend-dashboard/currentStep";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { setWithAudit } from "./_audit";
 
 /**
@@ -20,29 +23,79 @@ function toPlain<T>(doc: T): T {
   return typeof value?.toJSON === "function" ? value.toJSON() : doc;
 }
 
+/** What the routes add to say where an Anfrage stands. */
+interface Standing {
+  currentStep: CurrentStepView | null;
+  /** The office closed the project, at whatever step it was. */
+  isClosed: boolean;
+}
+
+/** The ids of those the office has closed. */
+async function closedAmong(submits: { _id?: unknown }[]): Promise<Set<string>> {
+  if (!submits.length || !(await isFeatureOn("projectClosing"))) {
+    return new Set();
+  }
+  const closed = await ProjectClosing.find(
+    {
+      submitId: { $in: submits.map(({ _id }) => _id) },
+      closedAt: { $ne: null },
+    },
+    "submitId"
+  ).lean<{ submitId: unknown }[]>();
+  return new Set(closed.map(({ submitId }) => String(submitId)));
+}
+
 /**
- * Anfragen with `currentStep` (title and badge of their current step), all
- * steps in one query.
+ * Anfragen with `currentStep` (title and badge of their current step) and
+ * `isClosed`, one query each for all of them.
  */
 export async function withCurrentSteps<
   T extends { _id?: unknown; currentStepId?: unknown },
->(submits: T[]): Promise<(T & { currentStep: CurrentStepView | null })[]> {
+>(submits: T[]): Promise<(T & Standing)[]> {
   const plain = submits.map(toPlain);
   const ids = currentStepIdsOf(plain);
-  const steps = ids.length
-    ? await Step.find({ _id: { $in: ids } }, "title status submitId").lean<
-        StepLike[]
-      >()
-    : [];
-  return attachCurrentSteps(plain, steps);
+  const [steps, closed] = await Promise.all([
+    ids.length
+      ? Step.find({ _id: { $in: ids } }, "title status submitId").lean<
+          StepLike[]
+        >()
+      : [],
+    closedAmong(plain),
+  ]);
+  return attachCurrentSteps(plain, steps).map((submit) => ({
+    ...submit,
+    isClosed: closed.has(String(submit._id)),
+  }));
 }
 
-/** One Anfrage with `currentStep`. */
+/** One Anfrage with `currentStep` and `isClosed`. */
 export async function withCurrentStep<
   T extends { _id?: unknown; currentStepId?: unknown },
->(submit: T): Promise<T & { currentStep: CurrentStepView | null }> {
+>(submit: T): Promise<T & Standing> {
   const [result] = await withCurrentSteps([submit]);
   return result;
+}
+
+/**
+ * Says that another step counts now, if it does. `before`: the answer of
+ * `setWithAudit`, `stepId`: what was asked for, if anything.
+ */
+export async function emitStepChange(
+  submitId: string,
+  before: Record<string, unknown> | null,
+  stepId: unknown,
+  { dbUserId }: Pick<AccessContext, "dbUserId">
+): Promise<void> {
+  const previousStepId = before?.currentStepId
+    ? String(before.currentStepId)
+    : null;
+  if (!before || !stepId || String(stepId) === previousStepId) return;
+  await emitEvent("stepChanged", {
+    submitId,
+    byUserId: dbUserId,
+    stepId: String(stepId),
+    previousStepId,
+  });
 }
 
 /**

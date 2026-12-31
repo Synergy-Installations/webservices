@@ -10,13 +10,14 @@ import { limitReached } from "../../../../../../lib/publicForms/responses";
 import { json } from "../../../dashboard/_auth";
 import { requireFeature } from "../../../dashboard/_features";
 import { badRequest, readJsonBody } from "../../../dashboard/_submitWrite";
+import { publicRoute } from "../../../dashboard/_company";
 
 /**
  * The app trades the code from the browser and its own secret for a sign-in
  * ticket: { code, verifier } → { ticket }. Without a login: this is one. The
  * answer never says what was wrong, and nothing of it goes to the log.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { locale: string } }
 ) {
@@ -48,3 +49,5 @@ export async function POST(
     return json({ success: false, error: "LOGIN_FAILED" }, 500);
   }
 }
+
+export const POST = publicRoute(handlePost);

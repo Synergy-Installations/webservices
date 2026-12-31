@@ -10,7 +10,6 @@ import {
 } from "../../closing/invoice";
 import { UNITS } from "../../material/groups";
 import { CUSTOMER_TYPES } from "../../offers/calculationValues";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 import {
   centsField,
@@ -32,6 +31,13 @@ export interface InvoiceInterface
     Document<Types.ObjectId> {
   tenantId: string;
   submitId: Types.ObjectId;
+  /**
+   * To a company the own one worked for (portal/settlementStore.ts):
+   * `submitId` is the job there, no project of this company.
+   */
+  isForJob?: boolean;
+  /** When it was noted as completely paid (closing/paymentStore.ts). */
+  paidAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -108,8 +114,8 @@ const ref = {
 
 const InvoiceSchema = new Schema<InvoiceInterface>(
   {
-    tenantId: tenantField,
     submitId: { type: Schema.Types.ObjectId, ref: "Submit", required: true },
+    isForJob: { type: Boolean, required: false },
     number: { type: String, required: false, default: null },
     issuedOn: day,
     release: { type: releaseSchema, required: true },
@@ -140,16 +146,27 @@ const InvoiceSchema = new Schema<InvoiceInterface>(
       default: null,
     },
     revision: { type: Number, required: true, default: 0 },
+    paidAt: { type: Date, required: false, default: null },
   },
   { timestamps: true, minimize: false }
 );
 
 InvoiceSchema.index({ submitId: 1, createdAt: -1 });
 InvoiceSchema.index({ tenantId: 1, issuedOn: -1 });
+// „Wartet auf Freigabe“, and what a company billed others for its work.
+InvoiceSchema.index({ tenantId: 1, "release.state": 1, updatedAt: -1 });
+InvoiceSchema.index(
+  { tenantId: 1, isForJob: 1, issuedOn: -1 },
+  { partialFilterExpression: { isForJob: true } }
+);
 // No number is given twice.
 InvoiceSchema.index(
   { tenantId: 1, number: 1 },
   { unique: true, partialFilterExpression: { number: { $type: "string" } } }
 );
 
-export default defineModel<InvoiceInterface>("Invoice", InvoiceSchema);
+export default defineModel<InvoiceInterface>(
+  "Invoice",
+  "company",
+  InvoiceSchema
+);

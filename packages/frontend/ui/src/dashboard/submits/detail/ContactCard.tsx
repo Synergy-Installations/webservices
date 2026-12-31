@@ -1,7 +1,8 @@
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { Mail, MapPin, Phone } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Card } from "../../shared/page/Card";
-import { focusRing } from "../../shared/page/classes";
+import { focusRing, linkClasses } from "../../shared/page/classes";
 import {
   addressLine,
   mailHref,
@@ -97,17 +98,24 @@ const ContactBlock = ({
 
 /**
  * „Kontakt“: the office sees the customer. Everyone else first sees how to
- * reach SYNERGIE, then the details of the customer.
+ * reach the company (SYNERGIE, unless the project belongs to another one),
+ * then the details of the customer.
  */
 export const ContactCard = ({
   customer,
+  company = SYNERGIE_CONTACT,
   isOffice,
   isCustomer,
+  contactId,
   className,
 }: {
   customer: Contact;
+  /** Whom to ask. */
+  company?: Omit<Contact, "address">;
   isOffice: boolean;
   isCustomer: boolean;
+  /** Its page in „Kontakte“, for who may open it. */
+  contactId?: string;
   className?: string;
 }) => {
   const hasCustomer = Object.values(customer).some(Boolean);
@@ -117,9 +125,7 @@ export const ContactCard = ({
       icon={Phone}
       className={className}
     >
-      {!isOffice && (
-        <ContactBlock contact={{ ...SYNERGIE_CONTACT, address: "" }} />
-      )}
+      {!isOffice && <ContactBlock contact={{ ...company, address: "" }} />}
       {hasCustomer ? (
         <div className={isOffice ? "" : "mt-3 border-t border-gray-100 pt-3"}>
           <ContactBlock
@@ -136,6 +142,14 @@ export const ContactCard = ({
             eintragen.
           </p>
         )
+      )}
+      {contactId && (
+        <Link
+          href={`/dashboard/kontakte/${contactId}`}
+          className={`mt-2 inline-block py-1 text-sm ${linkClasses}`}
+        >
+          Alles zu diesem Kontakt
+        </Link>
       )}
     </Card>
   );

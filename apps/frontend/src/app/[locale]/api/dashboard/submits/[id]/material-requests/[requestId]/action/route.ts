@@ -25,6 +25,7 @@ import {
   recordRequest,
   requestFailed,
 } from "../../_requests";
+import { projectRoute } from "../../../../../_company";
 
 export const maxDuration = 60;
 
@@ -34,7 +35,7 @@ export const maxDuration = 60;
  * { action: "send" } → the mail; { action: "markSent" } → asked in the portal
  * or on the phone; { action: "answer", asOf, note, prices } → enters prices.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string; requestId: string } }
 ) {
@@ -123,3 +124,5 @@ export async function POST(
     return requestFailed(error);
   }
 }
+
+export const POST = projectRoute(handlePost, { costs: "mail" });

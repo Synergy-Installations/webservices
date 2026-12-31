@@ -16,16 +16,23 @@ import {
   sendDashboardMail,
 } from "../helper/api/email/sendDashboardMail";
 import type { MailContent } from "../helper/api/email/invitationMail";
+import {
+  type CompanyIdentity,
+  companyIdentity,
+  siteOrigin,
+} from "../platform/companyIdentity";
+import { noteFailure } from "../closing/noteFailure";
+import { mailLook } from "../companies/lookStore";
+import { membersById, membersOfTeams } from "../platform/companyMembers";
 import { isFeatureOn } from "../platform/featureStore";
 import { isEmail } from "../platform/inputs";
-import { timeLimit } from "../platform/timeLimit";
+import { TimeLimitError, timeLimit } from "../platform/timeLimit";
 import { pushBooking } from "../push/bookingNotices";
 import {
   extractRequirements,
   labelsForCustomer,
 } from "../scheduling/capabilities";
 import { extractSubmitFields } from "../scheduling/submitFields";
-import { DEFAULT_COMPANY_EMAIL as OFFICE } from "../submits/defaultMembers";
 import {
   BookingMailKind,
   BookingView,
@@ -33,8 +40,20 @@ import {
   teamMail,
 } from "./bookingMail";
 import { bookingCalendarFile } from "./bookingIcs";
+import { ownText } from "../builder/ownText";
+import type { TextKey } from "../builder/texts";
 
 export type { BookingMailKind } from "./bookingMail";
+
+/** „Eigene Texte“ of what the customer gets. */
+const CUSTOMER_TEXTS = {
+  booked: "appointmentBooked",
+  rescheduled: "appointmentRescheduled",
+  cancelled: "appointmentCancelled",
+  reserved: "appointmentReserved",
+  reminder: "appointmentReminder",
+  expired: "appointmentExpired",
+} as const satisfies Record<Exclude<BookingMailKind, "declined">, TextKey>;
 
 export interface BookingMailOptions {
   kind: BookingMailKind;
@@ -90,6 +109,7 @@ async function sendMails(
     const mails = await prepare(String(bookingId), options);
     const within = timeLimit(MAX_WAIT_MS);
     const queue = [...mails];
+    const tooSlow: TimeLimitError[] = [];
     await Promise.all(
       Array.from({ length: PARALLEL }, async () => {
         for (let mail = queue.shift(); mail; mail = queue.shift()) {
@@ -100,15 +120,32 @@ async function sendMails(
           } catch (error) {
             count.failed++;
             console.error("BOOKING_MAIL_FAILED", error);
+            if (error instanceof TimeLimitError) tooSlow.push(error);
           }
         }
       })
     );
+    // A mail that is refused is in the Fehlerbericht already.
+    if (tooSlow.length) await noteFailed(bookingId, tooSlow[0]);
   } catch (error) {
     count.failed++;
     console.error("BOOKING_MAILS_FAILED", error);
+    await noteFailed(bookingId, error);
   }
   return count;
+}
+
+/** For the Fehlerbericht, with the Anfrage if it can still be read. */
+async function noteFailed(bookingId: unknown, error: unknown): Promise<void> {
+  const booking = await Booking.findById(bookingId)
+    .select({ inquiryId: 1 })
+    .lean<{ inquiryId?: unknown }>()
+    .catch(() => null);
+  await noteFailure(
+    "appointmentMail",
+    error,
+    booking?.inquiryId ? String(booking.inquiryId) : null
+  );
 }
 
 /**
@@ -123,9 +160,14 @@ export async function bookingMailAudience(
   const submit = await Submit.findById(submitId)
     .select({ emailAddress: 1, members: 1, data: 1, manual: 1 })
     .lean<any>();
+  const company = await companyIdentity();
   const [customers, teams] = await Promise.all([
-    customerAddresses({ email: extractSubmitFields(submit).email }, submit),
-    teamAddresses(teamIds),
+    customerAddresses(
+      { email: extractSubmitFields(submit).email },
+      submit,
+      company
+    ),
+    teamAddresses(teamIds, company),
   ]);
   return {
     hasCustomer: customers.size > 0,
@@ -150,9 +192,13 @@ export async function sendPlacedMails(
 
 /* ---------------------------------------------------------------- data -- */
 
-const normalize = (value: unknown): string | null => {
+/** The office gets its own mail, not that of a customer or team. */
+const normalize = (
+  value: unknown,
+  { office }: CompanyIdentity
+): string | null => {
   const email = typeof value === "string" ? value.trim().toLowerCase() : "";
-  return isEmail(email) && email !== OFFICE ? email : null;
+  return isEmail(email) && email !== office?.toLowerCase() ? email : null;
 };
 
 async function prepare(
@@ -168,6 +214,8 @@ async function prepare(
   ]);
   if (!booking) return [];
 
+  const company = await companyIdentity();
+  const [site, look] = await Promise.all([siteOrigin(), mailLook()]);
   const { exchangedTeam } = options;
   const teamIds: string[] = (booking.teamIds ?? []).map(String);
   const oldTeamIds: string[] = exchangedTeam
@@ -181,7 +229,7 @@ async function prepare(
     Team.find({ _id: { $in: allTeamIds } })
       .select({ name: 1, color: 1 })
       .lean<any[]>(),
-    teamAddresses(allTeamIds),
+    teamAddresses(allTeamIds, company),
     loadEquipmentNames(booking, previous),
     isFeatureOn("teamConfirmation"),
   ]);
@@ -229,6 +277,12 @@ async function prepare(
     reservedUntil: source.reservedUntil,
     equipment: equipment.now,
     asksTeams,
+    company: company.name,
+    shortName: company.shortName,
+    isOperator: company.isOperator,
+    look,
+    office: company.office ?? "",
+    site,
     ...change,
   });
   const moved =
@@ -255,6 +309,7 @@ async function prepare(
       : null,
   });
 
+  const forTeams = await ownText("appointmentTeam");
   const mails: Mail[] = [];
   const add = (
     recipients: Iterable<string>,
@@ -284,8 +339,8 @@ async function prepare(
       uncovered: labelsForCustomer(view.uncovered),
     };
     add(
-      await customerAddresses(booking, submit),
-      customerMail(forCustomer),
+      await customerAddresses(booking, submit, company),
+      customerMail(forCustomer, await ownText(CUSTOMER_TEXTS[kind])),
       forCustomer,
       true
     );
@@ -309,7 +364,7 @@ async function prepare(
               }
             : {}),
         });
-        add(recipients, teamMail(old, teamId), old);
+        add(recipients, teamMail(old, teamId, forTeams), old);
         continue;
       }
       const isNew =
@@ -322,10 +377,12 @@ async function prepare(
             previous: null,
           }
         : view;
-      add(recipients, teamMail(own, teamId), own);
+      add(recipients, teamMail(own, teamId, forTeams), own);
     }
   }
-  if (!exchangedTeam) add([OFFICE], teamMail(view, null), view);
+  if (!exchangedTeam && company.office) {
+    add([company.office], teamMail(view, null, forTeams), view);
+  }
   return mails;
 }
 
@@ -336,7 +393,8 @@ async function prepare(
  */
 async function customerAddresses(
   booking: any,
-  submit: any
+  submit: any,
+  company: CompanyIdentity
 ): Promise<Set<string>> {
   const writtenDownBy = submit?.manual?.createdBy?.dbUserId;
   const memberIds = (submit?.members ?? [])
@@ -345,8 +403,12 @@ async function customerAddresses(
       (id: unknown) =>
         id && isValidObjectId(String(id)) && String(id) !== writtenDownBy
     );
-  const members = memberIds.length
-    ? await User.find({ _id: { $in: memberIds }, montageTeamId: null })
+  const ofCompany = await membersById(memberIds);
+  const others = memberIds.filter(
+    (id: unknown) => !ofCompany.get(String(id))?.montageTeamId
+  );
+  const members = others.length
+    ? await User.find({ _id: { $in: others } })
         .select({ emailAddress: 1 })
         .lean<any[]>()
     : [];
@@ -356,19 +418,23 @@ async function customerAddresses(
       submit?.emailAddress,
       ...members.map((user) => user.emailAddress),
     ]
-      .map(normalize)
+      .map((email) => normalize(email, company))
       .filter((email): email is string => !!email)
   );
 }
 
 /** Members of each team and the contact of its application. */
 async function teamAddresses(
-  teamIds: string[]
+  teamIds: string[],
+  company: CompanyIdentity
 ): Promise<Map<string, Set<string>>> {
+  const members = await membersOfTeams(teamIds);
   const [users, applications] = await Promise.all([
-    User.find({ montageTeamId: { $in: teamIds } })
-      .select({ emailAddress: 1, montageTeamId: 1 })
-      .lean<any[]>(),
+    members.length
+      ? User.find({ _id: { $in: members.map((member) => member.userId) } })
+          .select({ emailAddress: 1 })
+          .lean<any[]>()
+      : [],
     MontageTeamApplication.find({
       teamId: { $in: teamIds },
       status: "approved",
@@ -376,12 +442,18 @@ async function teamAddresses(
       .select({ email: 1, teamId: 1 })
       .lean<any[]>(),
   ]);
+  const addressOf = new Map(
+    users.map((user) => [String(user._id), user.emailAddress])
+  );
   const byTeam = new Map(teamIds.map((id) => [id, new Set<string>()]));
   for (const [teamId, address] of [
-    ...users.map((user) => [user.montageTeamId, user.emailAddress]),
+    ...members.map((member) => [
+      member.montageTeamId,
+      addressOf.get(member.userId),
+    ]),
     ...applications.map((entry) => [entry.teamId, entry.email]),
   ]) {
-    const email = normalize(address);
+    const email = normalize(address, company);
     if (email) byTeam.get(String(teamId))?.add(email);
   }
   return byTeam;

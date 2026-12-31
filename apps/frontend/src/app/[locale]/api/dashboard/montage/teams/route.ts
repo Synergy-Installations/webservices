@@ -2,9 +2,10 @@ import { NextRequest } from "next/server";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import { requireMontageAdmin, requireMontageViewer, json } from "../_auth";
+import { companyRoute } from "../../_company";
 
 /** Admins get every team, a Monteur only their own. */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireMontageViewer(req);
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
@@ -18,7 +19,7 @@ export async function GET(req: NextRequest) {
   return json({ success: true, data: teams });
 }
 
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await requireMontageAdmin(req);
   if ("error" in gate) return gate.error;
   await dbConnect();
@@ -35,3 +36,6 @@ export async function POST(req: NextRequest) {
     return json({ success: false, error: String(error) }, 400);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost);

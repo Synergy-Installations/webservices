@@ -16,10 +16,14 @@ import {
 } from "../../../auth/participants";
 import { toObjectIdString } from "../../../auth/submitInput";
 import { messageText } from "../../../messages/message";
-import { noticeOf } from "../../../push/notice";
-import { sendPush } from "../../../push/sendPush";
+import {
+  membersById,
+  membersWithRights,
+} from "../../../platform/companyMembers";
 import { buildMessageMail, MessageMailInput } from "./messageMail";
 import { sendDashboardMailEach } from "./sendDashboardMail";
+import { ownText } from "../../../builder/ownText";
+import { tell } from "../../../daily/notify";
 
 /** How many earlier messages the mail shows. */
 const EARLIER_MESSAGES = 5;
@@ -49,7 +53,17 @@ interface NamedUser {
   lastName?: string | null;
   emailAddress?: string | null;
   createdUserAuthId?: string | null;
-  accessRights?: unknown;
+}
+
+async function adminsWithAccount(): Promise<NamedUser[]> {
+  const admins = await membersWithRights(ADMIN_RIGHTS);
+  const users = await User.find(
+    { _id: { $in: admins.map((admin) => admin.userId) } },
+    "emailAddress createdUserAuthId"
+  )
+    .limit(MAX_ADMINS)
+    .lean<NamedUser[]>();
+  return users.filter(canGetMail);
 }
 
 /** Only people with an account get the mail; the others are invited first. */
@@ -68,10 +82,10 @@ type MessagePlace = Pick<
 >;
 
 /**
- * Who gets a mail about a message in a step or chat: its members who may
- * read it and, for public ones, the members of the Anfrage who may read it
+ * Who is told about a message in a step or chat: its members who may read it
+ * and, for public ones, the members of the Anfrage who may read it
  * (`messageRecipientIds`) — never the sender. If nobody in the office would
- * learn of a message in a step (`officeMissesMessage`), the admins get it
+ * learn of a message in a step (`officeMissesMessage`), the admins are told
  * too. Only people with an account: who has not signed up yet gets the
  * invitation first. Null if the place does not exist.
  */
@@ -104,34 +118,33 @@ export async function findMessageAudience(
     submitMembers: submit.members,
     senderDbUserId: senderId,
   });
-  const [participants, sender] = await Promise.all([
+  const [participants, sender, members] = await Promise.all([
     User.find(
       { _id: { $in: recipientIds } },
-      "firstName lastName emailAddress createdUserAuthId accessRights"
+      "firstName lastName emailAddress createdUserAuthId"
     ).lean<NamedUser[]>(),
     senderId
       ? User.findById(
           senderId,
-          "firstName lastName emailAddress accessRights"
+          "firstName lastName emailAddress"
         ).lean<NamedUser>()
       : null,
+    membersById(senderId ? [...recipientIds, senderId] : recipientIds),
   ]);
   const recipients = participants.filter(canGetMail);
-  const admins = officeMissesMessage({ sender, recipients })
-    ? (
-        await User.find(
-          { accessRights: { $in: ADMIN_RIGHTS } },
-          "emailAddress createdUserAuthId"
-        )
-          .limit(MAX_ADMINS)
-          .lean<NamedUser[]>()
-      ).filter(canGetMail)
-    : [];
+  // Whoever is no member of this company is not its office.
+  const officeMisses = officeMissesMessage({
+    sender: senderId ? members.get(senderId) : null,
+    recipients: recipients.map((user) => ({
+      accessRights: members.get(String(user._id))?.accessRights,
+    })),
+  });
+  const admins = officeMisses ? await adminsWithAccount() : [];
   return { placeId, place, submit, sender, recipients, admins };
 }
 
 /**
- * Mails everybody `findMessageAudience` finds about a new message. One mail
+ * Tells everybody `findMessageAudience` finds about a new message. One mail
  * per person, so nobody sees the others' addresses. "Jetzt antworten" opens
  * the chat of the step or the chat group on the site the message was sent
  * from.
@@ -148,12 +161,6 @@ export const sendMessageNotification = async (
   if (!audience) return nothing;
   const { placeId, place, submit, sender, recipients, admins } = audience;
   if (!recipients.length && !admins.length) return nothing;
-
-  const page = isStep ? `steps/${placeId}/chat` : `chats/${placeId}/messages`;
-  const phones = sendPush(
-    [...recipients, ...admins].map((user) => String(user._id)),
-    noticeOf("message", `/submits/${input.submitId}/${page}`)
-  );
 
   const earlier = await Message.find({
     [isStep ? "stepId" : "chatId"]: placeId,
@@ -192,17 +199,33 @@ export const sendMessageNotification = async (
     replyUrl: isStep ? links.stepChatUrl(placeId) : links.chatUrl(placeId),
   };
 
+  const mailNow = await tell({
+    to: [...recipients, ...admins].map((user) => String(user._id)),
+    notices: [
+      {
+        occasion: "message",
+        text: `Nachricht von ${mail.senderName} in „${mail.placeTitle || (isStep ? "Schritt" : "Chat")}“`,
+        path: `/dashboard/submits/${input.submitId}/${
+          isStep ? `steps/${placeId}/chat` : `chats/${placeId}/messages`
+        }`,
+        submitId: input.submitId,
+        about: placeId,
+        key: `message:${placeId}`,
+      },
+    ],
+  });
+  const wantsMail = (user: NamedUser) => mailNow.has(String(user._id));
+  const own = await ownText("message");
   const results = [
     await sendDashboardMailEach(
-      addressesOf(recipients),
-      buildMessageMail(mail)
+      addressesOf(recipients.filter(wantsMail)),
+      buildMessageMail(mail, own)
     ),
     await sendDashboardMailEach(
-      addressesOf(admins),
-      buildMessageMail({ ...mail, toAdmins: true })
+      addressesOf(admins.filter(wantsMail)),
+      buildMessageMail({ ...mail, toAdmins: true }, own)
     ),
   ];
-  await phones;
   return {
     sent: results.flatMap((result) => result.sent).length,
     failed: results.flatMap((result) => result.failed).length,

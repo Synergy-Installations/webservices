@@ -1,5 +1,4 @@
 import { Document, Schema, Types } from "mongoose";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -28,7 +27,6 @@ export interface AiUsageInterface extends Document<Types.ObjectId> {
 const count = { type: Number, required: true, default: 0, min: 0 };
 
 const AiUsageSchema = new Schema<AiUsageInterface>({
-  tenantId: tenantField,
   month: { type: String, required: true, match: /^\d{4}-\d{2}$/ },
   feature: { type: String, required: true },
   calls: count,
@@ -44,6 +42,7 @@ AiUsageSchema.index({ tenantId: 1, month: 1, feature: 1 }, { unique: true });
 
 export default defineModel<AiUsageInterface>(
   "AiUsage",
+  "company",
   AiUsageSchema,
   "aiusage"
 );

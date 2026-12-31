@@ -4,7 +4,6 @@
  */
 import type { FeatureStates } from "../platform/features";
 import { loadFeatures } from "../platform/featureStore";
-import { TENANT_ID } from "../platform/tenant";
 import { type FundingInfo, type FundingInput, publicFunding } from "./funding";
 import { type AdviserRates, ratesFrom } from "./result";
 import { type AdviserGoal, GOAL_FEATURES, openTopics } from "./topics";
@@ -35,7 +34,7 @@ export async function readFunding(): Promise<FundingInfo[]> {
     const { dbConnect } = await import("../db/utils/mongodb");
     await dbConnect();
     const { default: Funding } = await import("../db/models/funding");
-    const entries = await Funding.find({ tenantId: TENANT_ID, released: true })
+    const entries = await Funding.find({ released: true })
       .sort({ agency: 1, measure: 1 })
       .lean<(FundingInput & { _id: unknown })[]>();
     return publicFunding(entries);

@@ -9,6 +9,9 @@ const { sendMail, checkRateLimit, createSubmit, isFeatureOn, noteFailure } =
     createSubmit: vi.fn(),
     noteFailure: vi.fn(),
   }));
+vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
+  (await import("../../dashboard/__tests__/operatorRoutes")).operatorRoutes()
+);
 vi.mock("resend", () => ({
   Resend: class {
     emails = { send: sendMail };

@@ -9,7 +9,14 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useGetSubmitMembersQuery } from "@com.synergy/frontend-backend-dashboard/membersApi";
+import {
+  OtherCompanyProject,
+  useAccess,
+} from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { useState } from "react";
+import { ActionButton } from "../../offers/fields";
+import { CustomerStart } from "../../portal/customer/CustomerStart";
 import { AssistantSlot } from "../../assistant/AssistantProvider";
 import { Card } from "../../shared/page/Card";
 import { focusRing, linkClasses } from "../../shared/page/classes";
@@ -19,6 +26,8 @@ import { stepParticipants } from "../../steps/stepParticipants";
 import { keyFacts } from "../answers/readAnswers";
 import { getSubmitFormInputValueByUid } from "../submitFilters";
 import { AppointmentCard } from "./AppointmentCard";
+import { useContext } from "react";
+import { ProjectTasksCard } from "../../daily/ProjectTasksCard";
 import { ContactCard } from "./ContactCard";
 import { NextStepCard } from "./NextStepCard";
 import { SubmitPage } from "./SubmitPage";
@@ -52,6 +61,10 @@ export const SubmitOverview = ({
     role,
   } = useSubmitPage(id);
   const { isOn } = useFeatures();
+  const [isPreview, setIsPreview] = useState(false);
+  const { canSeeContacts, canSearchUsers } = useAccess();
+  // „Kontakte“ of the company the person works in, not of another one.
+  const isElsewhere = !!useContext(OtherCompanyProject);
   const { data: members } = useGetSubmitMembersQuery(id);
 
   const answer = (uid: string) => getSubmitFormInputValueByUid(submit, uid);
@@ -59,6 +72,24 @@ export const SubmitOverview = ({
     (step) => String(step._id) === progress.currentStepId
   );
   const facts = keyFacts(submit);
+
+  if (isOn("customerView") && !isProgressLoading && submit) {
+    if (isCustomer || isPreview) {
+      return (
+        <SubmitPage submitId={id}>
+          {isPreview && (
+            <div className="mb-4 flex max-w-2xl flex-wrap items-center justify-between gap-2 text-sm text-gray-900">
+              So sieht es der Kunde.
+              <ActionButton onClick={() => setIsPreview(false)}>
+                Zurück zur Übersicht
+              </ActionButton>
+            </div>
+          )}
+          <CustomerStart submitId={id} />
+        </SubmitPage>
+      );
+    }
+  }
 
   return (
     <SubmitPage submitId={id}>
@@ -106,6 +137,14 @@ export const SubmitOverview = ({
           </div>
           <div className="contents lg:flex lg:flex-col lg:gap-4">
             <AssistantSlot className="order-2" />
+            {role === "office" && isOn("customerView") && (
+              <ActionButton
+                className="order-last lg:order-first"
+                onClick={() => setIsPreview(true)}
+              >
+                Ansicht des Kunden
+              </ActionButton>
+            )}
             <ContactCard
               customer={{
                 name: answer("submit-form-name"),
@@ -113,10 +152,22 @@ export const SubmitOverview = ({
                 email: submit.emailAddress || answer("submit-form-email"),
                 address: answer("submit-form-textarea-address"),
               }}
+              company={submit.company?.contact ?? undefined}
               isOffice={isOffice}
               isCustomer={isCustomer}
+              contactId={
+                isOn("contacts") &&
+                canSeeContacts &&
+                !isElsewhere &&
+                submit.contactId
+                  ? String(submit.contactId)
+                  : undefined
+              }
               className="order-2"
             />
+            {isOn("allTasks") && canSearchUsers && !isElsewhere && (
+              <ProjectTasksCard submitId={id} className="order-4" />
+            )}
             <Card title="Austausch" icon={FolderOpen} className="order-5">
               <ul className="-mx-2">
                 {[

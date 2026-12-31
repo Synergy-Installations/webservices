@@ -3,6 +3,7 @@
  * and keeps to the monthly limit of the settings page (`aiLimit`). Server
  * only. Never stores content.
  */
+import { requireRoom } from "../billing/limits";
 import AiUsage from "../db/models/aiUsage";
 import {
   featureDefinition,
@@ -11,7 +12,6 @@ import {
 } from "../platform/features";
 import { featureConfig, isFeatureOn } from "../platform/featureStore";
 import { todayInVienna } from "../platform/inputs";
-import { TENANT_ID } from "../platform/tenant";
 import type { AiTokens } from "./prices";
 
 export interface AiCall extends AiTokens {
@@ -67,7 +67,7 @@ const officeCalls = (rows: { feature: string; calls: number }[]): number =>
 /** Calls that count towards `aiLimit`. */
 export async function callsInMonth(month: string = monthOf()): Promise<number> {
   await connect();
-  const rows = await AiUsage.find({ tenantId: TENANT_ID, month })
+  const rows = await AiUsage.find({ month })
     .select({ feature: 1, calls: 1 })
     .lean<{ feature: string; calls: number }[]>();
   return officeCalls(rows);
@@ -80,7 +80,6 @@ export async function costInMonth(
 ): Promise<number> {
   await connect();
   const rows = await AiUsage.find({
-    tenantId: TENANT_ID,
     month,
     feature: { $in: [...features] },
   })
@@ -92,6 +91,7 @@ export async function costInMonth(
 /** Reads and counts in the database. */
 export const databaseMeter: AiMeter = {
   async mayCall() {
+    if (await requireRoom("assistant")) return false;
     if (!(await isFeatureOn("aiLimit"))) return true;
     const { callsPerMonth } = await featureConfig("aiLimit");
     return (await callsInMonth()) < callsPerMonth;
@@ -100,7 +100,7 @@ export const databaseMeter: AiMeter = {
     await connect();
     const count = () =>
       AiUsage.updateOne(
-        { tenantId: TENANT_ID, month: monthOf(), feature },
+        { month: monthOf(), feature },
         {
           $inc: {
             calls: followUp ? 0 : 1,
@@ -181,7 +181,6 @@ export async function aiUsageOverview(
   const month = monthOf(now);
   const months = [month, monthBefore(month)];
   const rows = await AiUsage.find({
-    tenantId: TENANT_ID,
     month: { $in: months },
   }).lean<StoredRow[]>();
   return {

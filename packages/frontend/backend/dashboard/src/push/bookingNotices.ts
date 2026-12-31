@@ -15,17 +15,23 @@ import type { BookingMailOptions } from "../calendar/sendBookingMails";
 import Booking from "../db/models/booking";
 import Submit from "../db/models/submit";
 import User from "../db/models/user";
-import { type NoticeKind, noticeOf } from "./notice";
-import { mayPush, sendPush } from "./sendPush";
+import { tellPhones } from "../daily/notify";
+import {
+  membersById,
+  membersOfTeams,
+  membersWithRights,
+} from "../platform/companyMembers";
+import type { PhoneText } from "./notice";
+import { mayPush } from "./sendPush";
 
 /** At most so many people from the office. */
 const MAX_OFFICE = 20;
 
 export interface BookingAudiences {
   /** By id of the Montageteam. */
-  teams: Map<string, NoticeKind>;
-  office?: NoticeKind;
-  customer?: NoticeKind;
+  teams: Map<string, PhoneText>;
+  office?: PhoneText;
+  customer?: PhoneText;
 }
 
 /** Who hears what about a change — pure. */
@@ -54,13 +60,13 @@ export function bookingAudiences(input: {
   // The end of a reservation is only for the mails.
   if (kind === "reminder" || kind === "expired") return { teams: new Map() };
 
-  const notice: NoticeKind =
+  const notice: PhoneText =
     kind === "cancelled"
       ? "bookingCancelled"
       : kind === "rescheduled" && !input.wasReserved
         ? "bookingMoved"
         : "bookingNew";
-  const teams = new Map<string, NoticeKind>();
+  const teams = new Map<string, PhoneText>();
   for (const id of previousTeamIds) teams.set(id, "bookingCancelled");
   for (const id of teamIds) {
     const isNew = notice === "bookingMoved" && !previousTeamIds.includes(id);
@@ -73,13 +79,6 @@ export function bookingAudiences(input: {
   };
 }
 
-interface Person {
-  _id: unknown;
-  createdUserAuthId?: string | null;
-  montageTeamId?: unknown;
-  accessRights?: unknown;
-}
-
 /** Never throws, and never tells whoever did it (`byUserId`, Clerk id). */
 export async function pushBooking(
   bookingId: string,
@@ -87,10 +86,15 @@ export async function pushBooking(
 ): Promise<void> {
   try {
     if (!isValidObjectId(bookingId) || !(await mayPush())) return;
-    const [booking, previous] = await Promise.all([
+    const [booking, previous, doer] = await Promise.all([
       Booking.findById(bookingId).lean<any>(),
       options.previousId
         ? Booking.findById(options.previousId).lean<any>()
+        : null,
+      options.byUserId
+        ? User.findOne({ createdUserAuthId: options.byUserId }, "_id").lean<{
+            _id: unknown;
+          }>()
         : null,
     ]);
     if (!booking) return;
@@ -103,60 +107,68 @@ export async function pushBooking(
       informsCustomer: options.informCustomer ?? booking.informCustomer ?? true,
     });
 
-    const submit = audiences.customer
-      ? await Submit.findById(booking.inquiryId, "members").lean<{
-          members?: MemberAccessShape[];
-        }>()
-      : null;
-    const fields = "createdUserAuthId montageTeamId accessRights";
-    const [people, office] = await Promise.all([
-      User.find(
-        {
-          $or: [
-            { montageTeamId: { $in: Array.from(audiences.teams.keys()) } },
-            { _id: { $in: readerIds(submit?.members) } },
-          ],
-        },
-        fields
-      ).lean<Person[]>(),
-      audiences.office
-        ? User.find({ accessRights: { $in: MONTAGE_ADMIN_RIGHTS } }, fields)
-            .limit(MAX_OFFICE)
-            .lean<Person[]>()
-        : [],
+    const [crew, office, submit] = await Promise.all([
+      membersOfTeams(Array.from(audiences.teams.keys())),
+      audiences.office ? membersWithRights(MONTAGE_ADMIN_RIGHTS) : [],
+      audiences.customer
+        ? Submit.findById(booking.inquiryId, "members").lean<{
+            members?: MemberAccessShape[];
+          }>()
+        : null,
     ]);
+    const readers = readerIds(submit?.members);
+    const here = await membersById(readers);
 
-    const project = `/submits/${booking.inquiryId}/montagekalender`;
-    const told = new Set<string>();
+    const submitId = String(booking.inquiryId);
+    const project = `/dashboard/submits/${submitId}/montagekalender`;
+    const told = new Set([String(doer?._id)]);
     const tell = (
-      persons: Person[],
-      kind: NoticeKind | undefined,
-      page: string
+      people: readonly string[],
+      phone: PhoneText | undefined,
+      path: string
     ) => {
-      const ids = persons
-        .filter((person) => person.createdUserAuthId !== options.byUserId)
-        .map((person) => String(person._id))
-        .filter((id) => !told.has(id));
-      ids.forEach((id) => told.add(id));
-      return kind && ids.length ? sendPush(ids, noticeOf(kind, page)) : null;
+      const to = people.filter((id) => !told.has(id));
+      to.forEach((id) => told.add(id));
+      if (!phone || !to.length) return null;
+      return tellPhones({
+        to,
+        notices: [
+          {
+            occasion: "booking",
+            phone,
+            text: "Montagetermin",
+            path,
+            submitId,
+            key: `booking:${submitId}`,
+          },
+        ],
+      });
     };
     await Promise.all([
       ...Array.from(audiences.teams, ([teamId, kind]) =>
         tell(
-          people.filter((person) => String(person.montageTeamId) === teamId),
+          crew
+            .filter((person) => person.montageTeamId === teamId)
+            .map(({ userId }) => userId),
           kind,
-          "/montagekalender"
+          "/dashboard/montagekalender"
         )
       ),
-      tell(office, audiences.office, project),
+      tell(
+        office.slice(0, MAX_OFFICE).map(({ userId }) => userId),
+        audiences.office,
+        project
+      ),
       tell(
         // Somebody from the office is on the Anfrage too, a team as well:
         // it is not their appointment.
-        people.filter(
-          (person) =>
-            !person.montageTeamId &&
-            !hasAnyRight(person.accessRights, STAFF_RIGHTS)
-        ),
+        readers.filter((id) => {
+          const member = here.get(id);
+          return (
+            !member?.montageTeamId &&
+            !hasAnyRight(member?.accessRights, STAFF_RIGHTS)
+          );
+        }),
         audiences.customer,
         project
       ),

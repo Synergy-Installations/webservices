@@ -1,5 +1,6 @@
 "use client";
 
+import { clsx } from "clsx";
 import {
   consumptionOf,
   estimateConsumption,
@@ -21,6 +22,7 @@ import {
   usePvFormats,
   usePvTexts,
 } from "./fields";
+import { usePvSetup } from "./setup";
 import type { StepProps } from "./steps";
 
 const STATES = Object.keys(
@@ -29,6 +31,7 @@ const STATES = Object.keys(
 
 export const ConsumptionStep = ({ plan, onChange }: StepProps) => {
   const t = usePvTexts();
+  const { isNarrow } = usePvSetup();
   const formats = usePvFormats();
   const kwh = (value: number) =>
     t("units.kwh", { value: formats.number(value) });
@@ -62,7 +65,10 @@ export const ConsumptionStep = ({ plan, onChange }: StepProps) => {
     <>
       <Question title={t("consumption.heating")}>
         <ChoiceCards
-          className="grid-cols-[repeat(2,minmax(0,1fr))] md:grid-cols-[repeat(4,minmax(0,1fr))]"
+          className={clsx(
+            "grid-cols-[repeat(2,minmax(0,1fr))]",
+            !isNarrow && "md:grid-cols-[repeat(4,minmax(0,1fr))]"
+          )}
           choices={PV_HEATINGS.map((heating) => ({
             value: heating,
             title: t(`heatings.${heating}.title`),

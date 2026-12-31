@@ -111,10 +111,13 @@ export const activeAreas = (plan: PvPlan): PvArea[] =>
 export const roofKwp = (plan: PvPlan): number =>
   activeAreas(plan).reduce((sum, area) => sum + areaKwp(area), 0);
 
+/** Yield at the best place on the roof; a company can have its own value. */
+const bestYield = (plan: PvPlan): number => plan.own?.yieldKwh ?? BASE_YIELD;
+
 /** kWh per kWp and year, averaged over the active areas. */
 export function averageYield(plan: PvPlan): number {
   const total = roofKwp(plan);
-  if (!total) return BASE_YIELD * 0.9;
+  if (!total) return bestYield(plan) * 0.9;
   return (
     (activeAreas(plan).reduce(
       (sum, area) =>
@@ -122,7 +125,7 @@ export function averageYield(plan: PvPlan): number {
       0
     ) /
       total) *
-    BASE_YIELD
+    bestYield(plan)
   );
 }
 
@@ -167,6 +170,16 @@ export function consumptionOf(plan: PvPlan): Consumption {
   };
 }
 
+/** The nearest storage there is, if a company only has some sizes. */
+function storageThatFits(plan: PvPlan, kwh: number): number {
+  const sizes = plan.own?.storageSizes ?? [];
+  return sizes.length
+    ? sizes.reduce((best, size) =>
+        Math.abs(size - kwh) < Math.abs(best - kwh) ? size : best
+      )
+    : kwh;
+}
+
 const oneDecimal = (value: number): number => Math.round(value * 10) / 10;
 
 /** Upper ends of the two size sliders. */
@@ -189,7 +202,10 @@ export function suggestSize(plan: PvPlan): PvSize {
     kwp: oneDecimal(
       clamp(total / averageYield(plan), Math.min(1, limits.kwp), limits.kwp)
     ),
-    storageKwh: clamp(Math.round((total / 1000) * 1.7), 0, limits.storageKwh),
+    storageKwh: storageThatFits(
+      plan,
+      clamp(Math.round((total / 1000) * 1.7), 0, limits.storageKwh)
+    ),
   };
 }
 
@@ -201,7 +217,9 @@ export function sizeOf(plan: PvPlan): PvSize {
   }
   return {
     kwp: plan.size.kwp,
-    storageKwh: clamp(plan.size.storageKwh, 0, limits.storageKwh),
+    storageKwh: plan.own?.storageSizes.length
+      ? storageThatFits(plan, plan.size.storageKwh)
+      : clamp(plan.size.storageKwh, 0, limits.storageKwh),
   };
 }
 
@@ -266,7 +284,7 @@ export function simulateYear(
         ? 0
         : areaKwp(area) *
           scale *
-          BASE_YIELD *
+          bestYield(plan) *
           relativeYield(area.azimuth, area.tilt) *
           YIELD_MONTHS[month];
       production += yieldKwh;
@@ -334,6 +352,17 @@ export function simulateYear(
     year.sold += sold * days;
     return { production, consumption };
   });
+
+  const fixedShare = plan.own?.ownUsePercent ?? null;
+  if (fixedShare !== null) {
+    // The company says what is used on site; nobody uses more than he needs.
+    const used = Math.min(
+      (year.production * fixedShare) / 100,
+      year.consumption
+    );
+    year.bought = year.consumption - used;
+    year.sold = year.production - used;
+  }
 
   return {
     ...year,

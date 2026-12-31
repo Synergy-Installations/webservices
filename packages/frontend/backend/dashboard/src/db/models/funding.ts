@@ -1,7 +1,6 @@
 import { Document, Schema, Types } from "mongoose";
 import { FUNDING_LIMITS, type FundingInput } from "../../adviser/funding";
 import { ADVISER_PRODUCTS } from "../../adviser/topics";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -25,7 +24,6 @@ const text = (maxlength: number) => ({
 
 const FundingSchema = new Schema<FundingInterface>(
   {
-    tenantId: tenantField,
     agency: text(FUNDING_LIMITS.agency),
     audience: text(FUNDING_LIMITS.audience),
     measure: text(FUNDING_LIMITS.measure),
@@ -47,4 +45,8 @@ const FundingSchema = new Schema<FundingInterface>(
 
 FundingSchema.index({ tenantId: 1, released: 1, validUntil: 1 });
 
-export default defineModel<FundingInterface>("Funding", FundingSchema);
+export default defineModel<FundingInterface>(
+  "Funding",
+  "company",
+  FundingSchema
+);

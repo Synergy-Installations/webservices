@@ -1,8 +1,10 @@
 /** What can go wrong in the background, for the Fehlerbericht — pure. */
 export const FAILURE_KINDS = {
   mail: "E-Mail aus dem Dashboard nicht verschickt",
+  appointmentMail: "E-Mails zu einem Montagetermin nicht verschickt",
   formMail: "E-Mail von einem Formular der Website nicht verschickt",
   auditLog: "Eintrag im Änderungsprotokoll fehlt",
+  event: "Automatische Folge einer Aktion nicht erledigt",
 } as const;
 export type FailureKind = keyof typeof FAILURE_KINDS;
 

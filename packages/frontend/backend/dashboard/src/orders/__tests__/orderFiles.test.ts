@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { OPERATOR_ID } from "../../platform/tenant";
 import { buildUserUploadPath } from "../../storage/bunny";
 import { isUploadOfSubmit, parseOrderPhoto } from "../orderFiles";
 
 const SUBMIT = "a".repeat(24);
 const OTHER = "b".repeat(24);
 const path = (scopeKey: string, filename = "Dach Süd.jpg") =>
-  `/${buildUserUploadPath({ area: "dashboard", scopeKey, filename })}`;
+  `/${buildUserUploadPath({ companyId: OPERATOR_ID, area: "dashboard", scopeKey, filename })}`;
 
 describe("parseOrderPhoto", () => {
   it("takes photos uploaded to this Anfrage or one of its steps", () => {
@@ -17,6 +18,18 @@ describe("parseOrderPhoto", () => {
       expect(photo).toMatchObject({ name: "Dach Süd.jpg" });
       expect(photo?.createdAt).toBeInstanceOf(Date);
     }
+  });
+
+  it("knows the folders of the other companies", () => {
+    const filePath = buildUserUploadPath({
+      companyId: OTHER,
+      area: "dashboard",
+      scopeKey: SUBMIT,
+      filename: "Dach.jpg",
+    });
+    expect(filePath).toContain(OTHER);
+    expect(isUploadOfSubmit(`/${filePath}`, SUBMIT)).toBe(true);
+    expect(isUploadOfSubmit(`/${filePath}`, OTHER)).toBe(false);
   });
 
   it("refuses files of another Anfrage, other places and other kinds", () => {

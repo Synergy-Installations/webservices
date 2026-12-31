@@ -1,6 +1,5 @@
 import { NextRequest } from "next/server";
 import dbConnect from "@com.synergy/frontend-backend-dashboard/mongodb";
-import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import {
   AccessContext,
@@ -23,8 +22,8 @@ import {
   parseManualSubmitInput,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import { json, requireUser } from "../../_auth";
-import { setWithAudit } from "../../_audit";
 import { createSubmit } from "../../_createSubmit";
+import { refuseWithoutRoom } from "../../_limits";
 import { failed, forbidden, readJsonBody } from "../../_submitWrite";
 import {
   checkLimitsFor,
@@ -32,6 +31,8 @@ import {
   resolveInvitee,
   sendInvitation,
 } from "../../_invitations";
+import { companyRoute } from "../../_company";
+import { changeMembers } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
 
 type Params = { params: { locale?: string } };
 
@@ -47,7 +48,7 @@ type Params = { params: { locale?: string } };
  * without it no mail goes out. Answers 201 with the new id; a problem with
  * the invitation does not undo the Anfrage, it comes back as a message.
  */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
@@ -68,6 +69,8 @@ export async function POST(req: NextRequest, { params }: Params) {
 
   try {
     await dbConnect();
+    const full = await refuseWithoutRoom("projects");
+    if (full) return full;
     const now = new Date();
     const creator = await User.findById(
       ctx.dbUserId,
@@ -162,16 +165,16 @@ async function inviteCustomer(args: {
       within
     );
     const rights = [...DEFAULT_MEMBER_RIGHTS];
-    const members = addMemberRights(
-      submit.members,
-      { userUid: String(user._id), userAuthId, rights },
-      now
-    );
-    await setWithAudit(Submit, { _id: submitId }, { members }, ctx, {
-      entityType: "submit",
-      entityId: submitId,
+    await changeMembers(
       submitId,
-    });
+      (members) =>
+        addMemberRights(
+          members,
+          { userUid: String(user._id), userAuthId, rights },
+          now
+        ),
+      ctx
+    );
 
     const kind = userAuthId ? "added" : "invite";
     const { mailSent } = await sendInvitation({
@@ -193,7 +196,7 @@ async function inviteCustomer(args: {
         ? kind === "invite"
           ? `Einladung an ${email} gesendet.`
           : `${email} hat schon ein Konto, ist jetzt Mitglied und wurde per E-Mail informiert.`
-        : `${email} ist eingetragen, aber die E-Mail ging nicht hinaus. Bitte später bei „Personen“ „Erneut senden“ drücken.`,
+        : `${email} ist eingetragen, aber die E-Mail ging nicht hinaus. Bitte später bei „Personen“ „Einladung erneut senden“ drücken.`,
     };
   } catch (error) {
     console.error("MANUAL_SUBMIT_INVITATION_FAILED", submitId, error);
@@ -205,3 +208,5 @@ async function inviteCustomer(args: {
     };
   }
 }
+
+export const POST = companyRoute(handlePost);

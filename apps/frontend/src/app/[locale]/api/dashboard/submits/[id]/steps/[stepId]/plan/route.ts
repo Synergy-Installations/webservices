@@ -5,6 +5,7 @@ import {
   mayBeAssignee,
   STAFF_RIGHTS,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { announce } from "@com.synergy/frontend-backend-dashboard/daily/notify";
 import { personLabel } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { parseStepPlan } from "@com.synergy/frontend-backend-dashboard/orders/stepDue";
 import { toObjectIdString } from "@com.synergy/frontend-backend-dashboard/submitInput";
@@ -22,6 +23,8 @@ import {
   forbidden,
   readJsonBody,
 } from "../../../../../_submitWrite";
+import { membersWithRights } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
+import { projectRoute } from "../../../../../_company";
 
 type Params = { params: { id: string; stepId: string } };
 
@@ -32,30 +35,31 @@ async function peopleFor(
   const memberIds = (gate.step.members ?? [])
     .map((member) => toObjectIdString(member.userUid))
     .filter((id): id is string => !!id);
-  const [customerId, users] = await Promise.all([
+  const [customerId, office] = await Promise.all([
     findCustomerId(gate.submit.emailAddress),
-    User.find(
-      {
-        $or: [
-          { _id: { $in: memberIds } },
-          { accessRights: { $in: STAFF_RIGHTS } },
-        ],
-      },
-      "firstName lastName emailAddress accessRights"
-    ).lean<
-      {
-        _id: unknown;
-        firstName?: string | null;
-        lastName?: string | null;
-        emailAddress?: string | null;
-        accessRights?: unknown;
-      }[]
-    >(),
+    membersWithRights(STAFF_RIGHTS),
   ]);
+  const rightsOf = new Map(
+    office.map((member) => [member.userId, member.accessRights])
+  );
+  const users = await User.find(
+    { _id: { $in: [...memberIds, ...Array.from(rightsOf.keys())] } },
+    "firstName lastName emailAddress"
+  ).lean<
+    {
+      _id: unknown;
+      firstName?: string | null;
+      lastName?: string | null;
+      emailAddress?: string | null;
+    }[]
+  >();
   return users
     .filter((user) =>
       mayBeAssignee(
-        { id: String(user._id), accessRights: user.accessRights },
+        {
+          id: String(user._id),
+          accessRights: rightsOf.get(String(user._id)),
+        },
         gate.step,
         customerId
       )
@@ -65,7 +69,7 @@ async function peopleFor(
 }
 
 /** The people to choose from, for who may change it. */
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const gate = await openStepTasks(req, params);
   if ("error" in gate) return gate.error;
   if (!gate.mayEdit) return forbidden(NO_TASK_EDIT_RIGHT);
@@ -77,7 +81,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 }
 
 /** Date and responsible person of a step: { dueDate?, assigneeId? }. */
-export async function PUT(req: NextRequest, { params }: Params) {
+async function handlePut(req: NextRequest, { params }: Params) {
   const gate = await openStepTasks(req, params);
   if ("error" in gate) return gate.error;
   if (!gate.mayEdit) return forbidden(NO_TASK_EDIT_RIGHT);
@@ -94,10 +98,34 @@ export async function PUT(req: NextRequest, { params }: Params) {
       }
     }
     if (Object.keys(plan.value).length) {
-      await Step.updateOne(gate.filter, { $set: plan.value });
+      const before = await Step.findOneAndUpdate(gate.filter, {
+        $set: plan.value,
+      }).lean<{ title?: string; assigneeId?: unknown }>();
+      if (
+        before &&
+        assigneeId &&
+        assigneeId !== gate.ctx.dbUserId &&
+        assigneeId !== String(before.assigneeId)
+      ) {
+        await announce({
+          to: [assigneeId],
+          notices: [
+            {
+              occasion: "taskAssigned",
+              text: `Für Sie: ${before.title?.trim() || "ein Schritt"}`,
+              path: `/dashboard/submits/${params.id}/steps/${params.stepId}/general`,
+              submitId: params.id,
+              key: `assignee:${params.stepId}`,
+            },
+          ],
+        }).catch((error) => console.error("STEP_NOT_TOLD", error));
+      }
     }
     return answerWithStep(gate);
   } catch (error) {
     return failed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const PUT = projectRoute(handlePut);

@@ -24,6 +24,7 @@ import {
   plannedDays,
 } from "@com.synergy/frontend-backend-dashboard/scheduling/duration";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { publicRoute } from "../../../dashboard/_company";
 
 /** Items that push a job onto the longer lead time (mirrors rules.ts). */
 const HEAVY_RE = /speicher|notstrom|battery|akku/i;
@@ -44,7 +45,7 @@ const json = (body: unknown, status = 200) =>
  * component option uids the customer picked); `teamId` is the customer's
  * optional preferred Montageteam.
  */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   await dbConnect();
 
   // Switched off, only the office plans: the questionnaire then says that we
@@ -131,3 +132,5 @@ export async function GET(req: NextRequest) {
     },
   });
 }
+
+export const GET = publicRoute(handleGet);

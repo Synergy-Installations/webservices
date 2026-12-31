@@ -1,4 +1,11 @@
-import { RATE_LIMITS, type RateLimitedRoute } from "./limits";
+import { NoCompanyError } from "../platform/companyContext";
+import { ownDocumentId } from "../platform/perCompany";
+import {
+  COSTLY_LIMITS,
+  type CostlyWork,
+  RATE_LIMITS,
+  type RateLimitedRoute,
+} from "./limits";
 import { hashSender, senderFromHeaders } from "./sender";
 import {
   DAY_MS,
@@ -18,6 +25,8 @@ const ALLOWED: RateLimitDecision = { allowed: true, retryAfterSeconds: 0 };
 
 /** The counters all limits share, also those of the assistants. */
 export const countInMongo: CountHit = async (id, expiresAt) => {
+  // Each company has its own limits: requests for one never block another.
+  const _id = ownDocumentId(id);
   // Loaded here because the module throws without a configured database, and
   // that must not take the form down either.
   const { dbConnect } = await import("../db/utils/mongodb");
@@ -27,7 +36,7 @@ export const countInMongo: CountHit = async (id, expiresAt) => {
 
   const increment = async (): Promise<number> => {
     const counter = await RateLimitCounter.findOneAndUpdate(
-      { _id: id },
+      { _id },
       { $inc: { count: 1 }, $setOnInsert: { expiresAt } },
       { upsert: true, new: true }
     ).lean<{ count: number }>();
@@ -56,17 +65,20 @@ async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   }
 }
 
+interface Limits {
+  perSenderPerHour: number;
+  allPerDay: number;
+}
+
 async function check(
-  route: RateLimitedRoute,
-  headers: Headers,
+  route: string,
+  { perSenderPerHour, allPerDay }: Limits,
+  sender: string | null,
   now: number,
   countHit: CountHit
 ): Promise<RateLimitDecision> {
-  const { perSenderPerHour, allPerDay } = RATE_LIMITS[route];
-
   // The sender comes first, so that one blocked sender does not use up the
   // daily limit of everybody else.
-  const sender = senderFromHeaders(headers);
   if (sender) {
     const hour = windowAt(now, HOUR_MS);
     const count = await countHit(
@@ -89,24 +101,47 @@ async function check(
   return decision;
 }
 
+interface Testing {
+  now?: number;
+  countHit?: CountHit;
+}
+
 /**
  * Counts one request and says whether it may go on. If the database does not
  * answer, the request goes on: a lost inquiry is worse than a missed limit.
  */
-export async function checkRateLimit(
+export const checkRateLimit = (
   route: RateLimitedRoute,
   headers: Headers,
-  {
-    now = Date.now(),
-    countHit = countInMongo,
-  }: { now?: number; countHit?: CountHit } = {}
+  testing?: Testing
+): Promise<RateLimitDecision> =>
+  checkLimits(route, RATE_LIMITS[route], senderFromHeaders(headers), testing);
+
+/**
+ * The same for work inside the dashboard. A whole office often has one
+ * address, so the person counts, not the connection.
+ */
+export const checkCostlyWork = (
+  work: CostlyWork,
+  personId: string,
+  testing?: Testing
+): Promise<RateLimitDecision> =>
+  checkLimits(`costs-${work}`, COSTLY_LIMITS[work], personId, testing);
+
+async function checkLimits(
+  route: string,
+  limits: Limits,
+  sender: string | null,
+  { now = Date.now(), countHit = countInMongo }: Testing = {}
 ): Promise<RateLimitDecision> {
   try {
     return await withTimeout(
-      check(route, headers, now, countHit),
+      check(route, limits, sender, now, countHit),
       DATABASE_TIMEOUT_MS
     );
   } catch (error) {
+    // A mistake in the code, not a problem of the database.
+    if (error instanceof NoCompanyError) throw error;
     console.error(`Rate limit not available, ${route} goes on:`, error);
     return ALLOWED;
   }

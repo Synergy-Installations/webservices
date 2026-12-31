@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { withHistory } from "@com.synergy/frontend-backend-dashboard/builder/history";
 import {
   clearConfigCache,
   DEFAULT_MONTAGE_CONFIG,
@@ -12,6 +13,7 @@ import {
 import { json, requireAdmin } from "../../_auth";
 import { failed, readJsonBody } from "../../_submitWrite";
 import { recordSettings, refuse } from "../_settings";
+import { companyRoute } from "../../_company";
 
 /** The Regelwerk of the Montagekalender, and the standard to go back to. */
 async function answer() {
@@ -23,7 +25,7 @@ async function answer() {
   });
 }
 
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
   try {
@@ -34,21 +36,22 @@ export async function GET(req: NextRequest) {
 }
 
 /** Saves the whole Regelwerk. Existing bookings keep their days. */
-export async function PUT(req: NextRequest) {
+async function handlePut(req: NextRequest) {
   const gate = await requireAdmin(req);
   if ("error" in gate) return gate.error;
 
   const parsed = parseMontageSettings(await readJsonBody(req));
   if ("errors" in parsed) return refuse(parsed.errors);
   try {
-    const before = await saveConfig(parsed.value);
-    await recordSettings(
-      gate.ctx,
-      "montage",
-      montageSettingsChanges(before, parsed.value)
+    const changes = await withHistory("montage", gate.ctx.dbUserId, async () =>
+      montageSettingsChanges(await saveConfig(parsed.value), parsed.value)
     );
+    await recordSettings(gate.ctx, "montage", changes);
     return await answer();
   } catch (error) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const PUT = companyRoute(handlePut);

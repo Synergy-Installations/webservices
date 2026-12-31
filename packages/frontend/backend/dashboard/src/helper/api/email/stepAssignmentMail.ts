@@ -8,6 +8,7 @@ import {
   contentCapabilities,
 } from "../../../auth/access";
 import { escapeHtml, MailContent } from "./invitationMail";
+import { buildOwnMail, type OwnText } from "./mailLayout";
 
 export interface StepAssignmentMailInput {
   stepTitle: string;
@@ -23,6 +24,8 @@ export interface StepAssignmentMailInput {
   actionUrl: string;
   /** Without an account the button leads to the registration first. */
   hasAccount: boolean;
+  /** `shortName` of the company, if nobody's name is known. */
+  companyName: string;
 }
 
 /** "Lesen, Schreiben, Dokumente" — old "write" entries read like the rules. */
@@ -35,11 +38,12 @@ export function stepRightsLabel(rights: readonly string[]): string {
 }
 
 export function buildStepAssignmentMail(
-  input: StepAssignmentMailInput
+  input: StepAssignmentMailInput,
+  own?: OwnText | null
 ): MailContent {
   const step = `„${input.stepTitle || "ohne Titel"}“`;
   const project = `„${input.projectName}“`;
-  const who = input.assignerName || "Das Team von Synergie";
+  const who = input.assignerName || `Das Team von ${input.companyName}`;
   const hello = input.assigneeName ? `Hallo ${input.assigneeName},` : "Hallo,";
   const rights = stepRightsLabel(input.rights);
 
@@ -51,6 +55,24 @@ export function buildStepAssignmentMail(
     : "Mit dem Knopf legen Sie kostenlos ein Konto an. Danach sehen Sie den Schritt direkt.";
   const footer =
     "Sie kennen das Projekt nicht? Dann ignorieren Sie diese E-Mail einfach.";
+
+  if (own) {
+    return buildOwnMail(
+      own,
+      {
+        "empfaenger.name": input.assigneeName,
+        "absender.name": who,
+        "schritt.name": input.stepTitle || "ohne Titel",
+        "projekt.name": input.projectName,
+        rechte: rights,
+      },
+      {
+        button: { label: button, url: input.actionUrl },
+        afterButton: [howTo],
+        footer,
+      }
+    );
+  }
 
   const text = [
     hello,

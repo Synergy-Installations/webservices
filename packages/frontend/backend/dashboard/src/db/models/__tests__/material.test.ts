@@ -1,5 +1,6 @@
 import { Schema, Types } from "mongoose";
 import { describe, expect, it } from "vitest";
+import { runAsCompany } from "../../../platform/companyContext";
 import { newDraft, personAuthor } from "../../../platform/release";
 import { releaseSchema } from "../../utils/platformSchemas";
 import { defineModel } from "../../utils/defineModel";
@@ -19,12 +20,16 @@ const wrong = (document: { validateSync(): unknown }): string[] =>
   );
 
 describe("Partner", () => {
-  it("belongs to Synergie and starts active", () => {
-    const partner = new Partner({
-      kind: "dealer",
-      name: "Muster Solarhandel",
-      requestChannel: "portal",
-    });
+  it("belongs to the company and starts active", async () => {
+    const partner = await runAsCompany(
+      "synergie",
+      () =>
+        new Partner({
+          kind: "dealer",
+          name: "Muster Solarhandel",
+          requestChannel: "portal",
+        })
+    );
     expect(wrong(partner)).toEqual([]);
     expect(partner).toMatchObject({
       tenantId: "synergie",
@@ -86,6 +91,7 @@ describe("BillOfMaterials", () => {
 describe("releaseSchema", () => {
   const Paper = defineModel(
     "PaperForTest",
+    "company",
     new Schema({ release: { type: releaseSchema, required: true } })
   );
 

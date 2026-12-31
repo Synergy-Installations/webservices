@@ -5,6 +5,7 @@ import {
   releaseInvoice,
 } from "@com.synergy/frontend-backend-dashboard/closing/invoiceStore";
 import { loadCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyStore";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import {
   featureConfig,
   isFeatureOn,
@@ -21,13 +22,14 @@ import {
   openInvoices,
   recordInvoiceRelease,
 } from "../../_invoices";
+import { projectRoute } from "../../../../../_company";
 
 /**
  * { action: "release", revision } gives the invoice its number;
  * { action: "cancel", reason } takes it back with a Stornorechnung. Both
  * send nothing to anybody.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string; invoiceId: string } }
 ) {
@@ -55,6 +57,11 @@ export async function POST(
         needsSecondPerson,
       });
       await recordInvoiceRelease(ctx, invoice, before.release);
+      await emitEvent("invoiceReleased", {
+        submitId,
+        byUserId: ctx.dbUserId,
+        invoiceId,
+      });
       return await answerWithInvoices(gate, { openId: invoiceId });
     }
     if (body.action === "cancel") {
@@ -74,3 +81,5 @@ export async function POST(
     return closingFailed(error);
   }
 }
+
+export const POST = projectRoute(handlePost);

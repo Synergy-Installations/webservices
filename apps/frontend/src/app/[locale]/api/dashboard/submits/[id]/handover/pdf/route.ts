@@ -7,11 +7,12 @@ import { readRecipient } from "@com.synergy/frontend-backend-dashboard/documents
 import { pdfFailed, pdfResponse } from "../../../../_pdf";
 import { notFound } from "../../../../_submitWrite";
 import { handoverFiles, isShared, openHandover } from "../_handover";
+import { projectRoute } from "../../../../_company";
 
 export const maxDuration = 60;
 
 /** Cover with table of contents; for the customer once it is released. */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -39,3 +40,5 @@ export async function GET(
     return pdfFailed(error);
   }
 }
+
+export const GET = projectRoute(handleGet, { inClosed: true, costs: "pdf" });

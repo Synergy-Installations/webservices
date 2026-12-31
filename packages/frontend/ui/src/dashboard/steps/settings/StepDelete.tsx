@@ -2,6 +2,8 @@
 import { Trash2 } from "lucide-react";
 import { useRouter } from "@com.synergy/frontend-shared-internationalization/routing";
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
+import { ActionButton, ProblemText } from "../../offers/fields";
+import { StepDeleteQuestion } from "../StepDeleteQuestion";
 import { useDeleteStep } from "../useStepsPage";
 
 /* eslint-disable-next-line */
@@ -22,13 +24,9 @@ export const StepDelete = ({ submitId, stepId, title }: StepDeleteProps) => {
   const { data: submit } = useGetSubmitQuery(submitId);
   const isCurrent =
     String((submit?.data as any)?.currentStepId ?? "") === stepId;
-  const { remove, isDeleting: isLoading, error } = useDeleteStep(submitId);
-
-  const onDelete = async () => {
-    if (await remove(stepId, title, isCurrent)) {
-      router.push(`/dashboard/submits/${submitId}/steps`);
-    }
-  };
+  const removal = useDeleteStep(submitId, () =>
+    router.push(`/dashboard/submits/${submitId}/steps`)
+  );
 
   return (
     <section className="mt-6 flex flex-col gap-2 rounded-lg border border-red-200 bg-red-50/40 p-4">
@@ -39,22 +37,20 @@ export const StepDelete = ({ submitId, stepId, title }: StepDeleteProps) => {
         {isCurrent &&
           " Das ist der aktuelle Schritt der Anfrage: Danach ist kein Schritt mehr aktiv."}
       </p>
-      <div>
-        <button
-          type="button"
-          onClick={onDelete}
-          disabled={isLoading}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <Trash2 className="h-4 w-4" aria-hidden="true" />
-          {isLoading ? "Wird gelöscht …" : "Schritt löschen"}
-        </button>
-      </div>
-      {error && (
-        <p className="text-sm text-red-600" role="alert">
-          {error}
-        </p>
+      {removal.asked ? (
+        <StepDeleteQuestion removal={removal} />
+      ) : (
+        <div>
+          <ActionButton
+            variant="danger"
+            icon={Trash2}
+            onClick={() => removal.ask({ stepId, title, isCurrent })}
+          >
+            Schritt löschen
+          </ActionButton>
+        </div>
       )}
+      <ProblemText>{removal.error}</ProblemText>
     </section>
   );
 };

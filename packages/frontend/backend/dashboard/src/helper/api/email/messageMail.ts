@@ -4,6 +4,7 @@
  * escaped in the HTML part.
  */
 import { escapeHtml, MailContent } from "./invitationMail";
+import { buildOwnMail, type OwnText } from "./mailLayout";
 
 /** Earlier messages in the mail are cut to this many characters. */
 const EARLIER_MESSAGE_LENGTH = 500;
@@ -48,7 +49,10 @@ function paragraph(text: string): string {
   return escapeHtml(text).replace(/\r?\n/g, "<br>");
 }
 
-export function buildMessageMail(input: MessageMailInput): MailContent {
+export function buildMessageMail(
+  input: MessageMailInput,
+  own?: OwnText | null
+): MailContent {
   const sender = input.senderName || "Jemand";
   const title = input.placeTitle || "ohne Titel";
   const place =
@@ -70,6 +74,33 @@ export function buildMessageMail(input: MessageMailInput): MailContent {
     text: shorten(entry.message, EARLIER_MESSAGE_LENGTH),
   }));
 
+  const before = earlier.length
+    ? [
+        "Ältere Nachrichten:",
+        ...earlier.map(
+          (entry) =>
+            `- ${entry.who}${entry.when ? ` (${entry.when})` : ""}: ${entry.text}`
+        ),
+      ]
+    : [];
+
+  if (own) {
+    return buildOwnMail(
+      own,
+      {
+        "absender.name": sender,
+        "projekt.name": input.projectName,
+        ort: place,
+        nachricht: input.message,
+      },
+      {
+        button: { label: "Jetzt antworten", url: input.replyUrl },
+        afterButton: before.length ? [before.join("\n")] : [],
+        footer: `${why} ${noReply}`,
+      }
+    );
+  }
+
   const text = [
     "Hallo,",
     "",
@@ -78,16 +109,7 @@ export function buildMessageMail(input: MessageMailInput): MailContent {
     input.message,
     "",
     `Jetzt antworten: ${input.replyUrl}`,
-    ...(earlier.length
-      ? [
-          "",
-          "Ältere Nachrichten:",
-          ...earlier.map(
-            (entry) =>
-              `- ${entry.who}${entry.when ? ` (${entry.when})` : ""}: ${entry.text}`
-          ),
-        ]
-      : []),
+    ...(before.length ? ["", ...before] : []),
     "",
     why,
     noReply,

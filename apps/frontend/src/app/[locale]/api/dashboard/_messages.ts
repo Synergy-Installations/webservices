@@ -7,6 +7,7 @@ import Message from "@com.synergy/frontend-backend-dashboard/message";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import sendMessageNotification from "@com.synergy/frontend-backend-dashboard/sendMessageNotification";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import type {
   ContentAccessShape,
   SubmitAccessShape,
@@ -28,6 +29,7 @@ import {
   type SubmitWriteGate,
   unauthorized,
 } from "./_submitWrite";
+import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { linkLocale } from "./_invitations";
 
 /** Where messages are written: a conversation or a step of an Anfrage. */
@@ -71,12 +73,7 @@ export async function openPlaceForRead(
   ]);
   if (!submit || !content) return { error: notFound() };
   if (!(await userCanReadContent(userId, submit, content, "messages"))) {
-    return {
-      error: json(
-        { success: false, error: "Unauthorized or not enough rights" },
-        401
-      ),
-    };
+    return { error: forbidden() };
   }
   return { submit, userId };
 }
@@ -156,11 +153,18 @@ export async function postMessage(
     });
     // Sent again after a lost answer: stored and mailed already.
     if (!isNew) return json({ success: true, data: message });
+    await emitEvent("messageCreated", {
+      submitId,
+      byUserId: gate.ctx.dbUserId,
+      messageId: String(message._id),
+      chatId: isStep(place) ? null : place.chatId,
+      stepId: isStep(place) ? place.stepId : null,
+    });
 
     // The participants get a mail, not the sender.
     try {
       await sendMessageNotification({
-        origin: req.nextUrl.origin,
+        origin: await linkOrigin(req.nextUrl.origin),
         locale: linkLocale(locale),
         submitId,
         ...place,

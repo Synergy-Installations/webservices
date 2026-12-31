@@ -10,6 +10,7 @@
  * before the next step of the Vorlage the Anfrage already has, else at the
  * end. So adding steps later keeps the order of the work.
  */
+import type { ProjectValues } from "../builder/valueConditions";
 import { adviserProductOf } from "../adviser/submitForm";
 import {
   AUTO_APPLY_STEP_TEMPLATES,
@@ -68,15 +69,19 @@ export function pickedOptions(
     for (const [, form] of entriesOf(forms)) {
       const entry = form as {
         uid?: unknown;
-        selected?: { selectedOptions?: unknown };
+        selected?: { selectedOptions?: unknown; knownOptions?: unknown };
       } | null;
       if (!entry || typeof entry.uid !== "string") continue;
       const uid = entry.uid;
       const question = questions.find((key) =>
         uid.startsWith(QUESTION_UIDS[key])
       );
-      const options = entry.selected?.selectedOptions;
-      if (!question || !Array.isArray(options)) continue;
+      // An own questionnaire may call them differently (forms/coreFields.ts).
+      const options = [
+        entry.selected?.selectedOptions,
+        entry.selected?.knownOptions,
+      ].flatMap((list) => (Array.isArray(list) ? list : []));
+      if (!question) continue;
       for (const option of options) {
         if (typeof option === "string" && option.trim()) {
           picked[question].push(option.trim());
@@ -158,10 +163,11 @@ export function compareWithSteps(
  */
 export function templateStepsForNewSubmit(
   submit: { data?: unknown; manual?: unknown },
-  template: Pick<TemplateDefinition, "steps"> = STANDARD_TEMPLATE
+  template: Pick<TemplateDefinition, "steps"> = STANDARD_TEMPLATE,
+  values: ProjectValues = {}
 ): TemplateStep[] {
   if (!AUTO_APPLY_STEP_TEMPLATES) return [];
-  const scope = submitScopeOf(submit);
+  const scope = { ...submitScopeOf(submit), values };
   if (!scopeIsKnown(scope) && manualEntryOf(submit)) return [];
   return buildStepTemplate(scope, template).filter((step) => step.proposed);
 }

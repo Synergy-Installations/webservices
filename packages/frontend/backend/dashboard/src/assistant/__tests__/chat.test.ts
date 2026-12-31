@@ -121,7 +121,6 @@ describe("a conversation", () => {
     ]);
     expect(await texts({ ownerId: "eva", submitId: ID })).toEqual([]);
     expect(await texts({ ownerId: "anna", submitId: null })).toEqual([]);
-    expect(stored().tenantId).toBe("synergie");
     expect(stored().run).toBeNull();
     const days = (stored().expiresAt - Date.now()) / 86_400_000;
     expect(days).toBeGreaterThan(29.9);

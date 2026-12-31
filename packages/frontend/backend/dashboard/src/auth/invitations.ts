@@ -333,6 +333,19 @@ export function invitationLinks(input: {
   return { projectUrl, signUpUrl };
 }
 
+/** The same for somebody who becomes the admin of a company. */
+export function companyInvitationLinks(input: {
+  origin: string;
+  locale: string;
+}): { dashboardUrl: string; signUpUrl: string } {
+  const start = `${input.origin.replace(/\/+$/, "")}/${input.locale}`;
+  const dashboardUrl = `${start}/dashboard`;
+  return {
+    dashboardUrl,
+    signUpUrl: `${start}/sign-up?redirect_url=${encodeURIComponent(dashboardUrl)}`,
+  };
+}
+
 /** Fields `submitHeading` reads: load them wherever it is used. */
 export const SUBMIT_HEADING_FIELDS = "title data manual";
 

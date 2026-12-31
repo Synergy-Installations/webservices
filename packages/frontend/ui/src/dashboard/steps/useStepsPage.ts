@@ -15,7 +15,7 @@ import { movedStep } from "@com.synergy/frontend-backend-dashboard/orders/stepOr
 import { useState } from "react";
 import { answerText } from "../orders/answerText";
 import { useSubmitPage } from "../submits/detail/useSubmitPage";
-import { stepDeleteError, stepDeleteQuestion } from "./stepDelete";
+import { stepDeleteError } from "./stepDelete";
 
 /**
  * What the list of steps and the page of one step need: the steps, which one
@@ -108,29 +108,32 @@ export function useMoveStep(
 export type MoveStep = ReturnType<typeof useMoveStep>;
 
 /**
- * Deletes a step after asking (its chat and files go too). `remove` says
- * whether it is gone; `error` the reason when it is not.
+ * Deletes a step after asking (its chat and files go too): `ask`, then
+ * <StepDeleteQuestion> in the page. `error` says why it is still there.
  */
-export function useDeleteStep(submitId: string) {
+export function useDeleteStep(submitId: string, onDeleted?: () => void) {
   const [deleteStep, { isLoading }] = useDeleteStepMutation();
   const [error, setError] = useState<string | null>(null);
+  const [asked, setAsked] = useState<{
+    stepId: string;
+    title: string | null | undefined;
+    isCurrent: boolean;
+  } | null>(null);
   return {
     isDeleting: isLoading,
     error,
-    remove: async (
-      stepId: string,
-      title: string | null | undefined,
-      isCurrent: boolean
-    ): Promise<boolean> => {
-      if (isLoading) return false;
-      if (!window.confirm(stepDeleteQuestion(title, isCurrent))) return false;
+    asked,
+    ask: (step: NonNullable<typeof asked>) => {
       setError(null);
-      const result = await deleteStep({ submitId, stepId });
-      if ("error" in result) {
-        setError(stepDeleteError(result.error));
-        return false;
-      }
-      return true;
+      setAsked(step);
+    },
+    cancel: () => setAsked(null),
+    confirm: async () => {
+      if (!asked || isLoading) return;
+      const result = await deleteStep({ submitId, stepId: asked.stepId });
+      setAsked(null);
+      if ("error" in result) setError(stepDeleteError(result.error));
+      else onDeleted?.();
     },
   };
 }

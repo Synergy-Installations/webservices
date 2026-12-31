@@ -3,8 +3,9 @@ import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import { parseCapabilities } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import { requireMontageAdmin, json } from "../../_auth";
+import { companyRoute } from "../../../_company";
 
-export async function PATCH(
+async function handlePatch(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -35,3 +36,5 @@ export async function PATCH(
     return json({ success: false, error: String(error) }, 400);
   }
 }
+
+export const PATCH = companyRoute(handlePatch);

@@ -7,11 +7,11 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/material/articleStore";
 import { parsePriceImport } from "@com.synergy/frontend-backend-dashboard/material/priceImport";
 import { isDocumentId } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
-import { TENANT_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { recordChanges } from "../../_audit";
 import { json } from "../../_auth";
 import { badRequest, failed, readJsonBody } from "../../_submitWrite";
 import { openPrices } from "../../partners/_prices";
+import { companyRoute } from "../../_company";
 
 export const maxDuration = 60;
 
@@ -21,15 +21,14 @@ async function readPartner(
 ): Promise<{ partnerId: string | null; name: string } | null> {
   if (!value) return { partnerId: null, name: "ohne Händler" };
   if (!isDocumentId(value)) return null;
-  const partner = await Partner.findOne(
-    { _id: value, tenantId: TENANT_ID },
-    "name"
-  ).lean<{ name: string }>();
+  const partner = await Partner.findOne({ _id: value }, "name").lean<{
+    name: string;
+  }>();
   return partner ? { partnerId: value, name: partner.name } : null;
 }
 
 /** ?partnerId= → how the list of this dealer was read last time, or null. */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await openPrices(req, "write", ["dealers"]);
   if ("error" in gate) return gate.error;
   try {
@@ -51,7 +50,7 @@ export async function GET(req: NextRequest) {
  * apply }. Without `apply` it only answers what would change. Both read the
  * list again, so nothing is applied that was not in the list.
  */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await openPrices(req, "write", ["dealers"]);
   if ("error" in gate) return gate.error;
   const body = await readJsonBody(req);
@@ -94,3 +93,6 @@ export async function POST(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost, { costs: "import" });

@@ -52,6 +52,11 @@ const COVERING_NAMES: Record<PvCovering, string> = {
   bitumen: "Flachdach Süd",
 };
 
+const FLAT_SOUTH = "Flachdach Süd";
+const FLAT_EAST_WEST = "Flachdach Ost-West";
+const GROUND = "Freifläche aufgeständert mit Beschwerung";
+const FLAT_NAMES = [FLAT_SOUTH, FLAT_EAST_WEST, GROUND];
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -140,6 +145,41 @@ export function parsePriceList(
   return { list };
 }
 
+/** Every name a price list has to have. */
+export const ROOF_NAMES = Array.from(
+  new Set([...Object.values(COVERING_NAMES), ...FLAT_NAMES])
+);
+const named = (names: readonly string[]) =>
+  names.map((name) => `„${name}“`).join(", ");
+
+/**
+ * For a list somebody uploads: also every kind of roof by the name the
+ * PV-Konfigurator looks for, and storage from 0. Otherwise it would leave out
+ * a surcharge, or count a battery nobody chose. A list that is stored already
+ * stays readable (parsePriceList).
+ */
+export function checkPriceList(
+  input: unknown
+): { list: PvPriceList } | { error: string } {
+  const result = parsePriceList(input);
+  if ("error" in result) return result;
+  const { CONS, ST } = result.list;
+  if (ST[0] !== 0) {
+    return { error: "Die Speicherstufen (ST) müssen bei 0 beginnen." };
+  }
+  const missing = ROOF_NAMES.filter((name) => !CONS.includes(name));
+  const unknown = CONS.filter((name) => !ROOF_NAMES.includes(name));
+  const twice = CONS.filter((name, index) => CONS.indexOf(name) !== index);
+  const problems = [
+    unknown.length ? `Unbekannt: ${named(unknown)}.` : "",
+    missing.length ? `Es fehlen: ${named(missing)}.` : "",
+    twice.length ? `Doppelt: ${named(twice)}.` : "",
+  ].filter(Boolean);
+  return problems.length
+    ? { error: `Die Dacharten (CONS) passen nicht. ${problems.join(" ")}` }
+    : result;
+}
+
 /** What the dashboard shows about the stored list; no prices. */
 export interface PvPriceListInfo {
   stand: string;
@@ -170,11 +210,9 @@ function roofName(area: PvArea): string | null {
     case "pitched":
       return COVERING_NAMES[area.covering ?? "tiles"];
     case "flat":
-      return Math.abs(area.azimuth) > 45
-        ? "Flachdach Ost-West"
-        : "Flachdach Süd";
+      return Math.abs(area.azimuth) > 45 ? FLAT_EAST_WEST : FLAT_SOUTH;
     case "ground":
-      return "Freifläche aufgeständert mit Beschwerung";
+      return GROUND;
     default:
       return null;
   }
@@ -231,9 +269,33 @@ export type PvGuidePrices =
       /** From the cheapest to the most expensive system. */
       prices: PvGuidePrice[];
       stand: string;
+      /** Extras somebody chose that have no price yet. */
+      without?: string[];
     }
   /** No list stored, or the system is planned in person. */
-  | { status: "personal"; reason: "noPrices" | "size" | "roof" | "noArea" };
+  | {
+      status: "personal";
+      reason: "noPrices" | "size" | "roof" | "noArea" | "hidden" | "region";
+    };
+
+/** How a company shows prices; without them they are as on synergie.cc. */
+export interface PriceTerms {
+  /** Part above and below the calculated price; 0 = exactly this one. */
+  range: number;
+  /** Steps in euro. */
+  step: number;
+  /** Part of the net price. */
+  vat: number;
+  /** Net price of the chosen extras in whole cents. */
+  extrasCents: number;
+}
+
+export const STANDARD_TERMS: PriceTerms = {
+  range: PRICE_RANGE,
+  step: PRICE_STEP,
+  vat: VAT,
+  extrasCents: 0,
+};
 
 /** The price of one system as the office sees it: exact, not a range. */
 export interface PvExactPrice {
@@ -245,7 +307,8 @@ export interface PvExactPrice {
 
 export function exactPrices(
   list: PvPriceList,
-  plan: PvPlan
+  plan: PvPlan,
+  { vat, extrasCents }: PriceTerms = STANDARD_TERMS
 ): PvExactPrice[] | null {
   const area = mainArea(plan);
   const roof = area && roofName(area);
@@ -259,12 +322,12 @@ export function exactPrices(
     .map((system) => {
       const net = netPriceParts(list, customer, system, size, roof).reduce(
         (sum, part) => sum + part,
-        0
+        extrasCents / 100
       );
       return {
         system,
         net,
-        total: customer === "private" ? net * (1 + VAT) : net,
+        total: customer === "private" ? net * (1 + vat) : net,
       };
     })
     .sort((a, b) => a.net - b.net);
@@ -273,13 +336,15 @@ export function exactPrices(
 /** The ranges for the website. */
 export function guidePrices(
   list: PvPriceList | null,
-  plan: PvPlan
+  plan: PvPlan,
+  terms: PriceTerms = STANDARD_TERMS
 ): PvGuidePrices {
+  const { range, step } = terms;
   const area = mainArea(plan);
   if (!area) return { status: "personal", reason: "noArea" };
   if (!roofName(area)) return { status: "personal", reason: "roof" };
   if (!list) return { status: "personal", reason: "noPrices" };
-  const exact = exactPrices(list, plan);
+  const exact = exactPrices(list, plan, terms);
   if (!exact) return { status: "personal", reason: "size" };
   return {
     status: "ok",
@@ -287,8 +352,12 @@ export function guidePrices(
     stand: list.stand,
     prices: exact.map(({ system, total }) => ({
       system,
-      from: Math.floor((total * (1 - PRICE_RANGE)) / PRICE_STEP) * PRICE_STEP,
-      to: Math.ceil((total * (1 + PRICE_RANGE)) / PRICE_STEP) * PRICE_STEP,
+      ...(range
+        ? {
+            from: Math.floor((total * (1 - range)) / step) * step,
+            to: Math.ceil((total * (1 + range)) / step) * step,
+          }
+        : { from: Math.round(total), to: Math.round(total) }),
     })),
   };
 }

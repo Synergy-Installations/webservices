@@ -18,6 +18,9 @@ const ctx = () => ({
   accessRights: state.rights,
 });
 
+vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
+  (await import("./operatorRoutes")).operatorRoutes()
+);
 vi.mock("@com.synergy/frontend-backend-dashboard/mongodb", () => ({
   dbConnect: async () => {},
 }));
@@ -63,6 +66,9 @@ vi.mock("@com.synergy/frontend-backend-dashboard/closing/closingStore", () => ({
     throw new Error("must not be reached");
   },
 }));
+vi.mock("@com.synergy/frontend-backend-dashboard/portal/jobMoneyStore", () => ({
+  loadJobMoney: async () => [],
+}));
 vi.mock("@com.synergy/frontend-backend-dashboard/closing/closingData", () => ({
   loadClosingFacts: async () => ({
     tasks: { total: 0, open: 0, withoutPhoto: 0 },
@@ -88,6 +94,15 @@ vi.mock("@com.synergy/frontend-backend-dashboard/closing/projects", () => ({
 vi.mock("@com.synergy/frontend-backend-dashboard/closing/teamDays", () => ({
   loadTeamDays: async () => [],
 }));
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/closing/evaluationData",
+  () => ({
+    loadBilled: async () => [],
+    loadPaid: async () => [],
+    loadStays: async () => [],
+    loadTeamHours: async () => [],
+  })
+);
 vi.mock(
   "@com.synergy/frontend-backend-dashboard/closing/weeklyCheckRun",
   () => ({ loadWeeklyCheck: async () => ({ open: [], hidden: [] }) })

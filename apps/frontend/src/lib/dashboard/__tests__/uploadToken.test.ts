@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { OPERATOR_COMPANY } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
 
 const SUBMIT = "0123456789abcdef01234567";
 const PLACE = "111111111111111111111111";
@@ -14,6 +15,13 @@ const { stored, user } = vi.hoisted(() => {
   };
 });
 
+vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
+  (await import("./operatorRoutes")).operatorRoutes()
+);
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/portal/assignmentStore",
+  () => ({ takesPartAs: async () => null })
+);
 vi.mock("@clerk/nextjs/server", () => ({
   getAuth: () => ({ userId: "user_1" }),
 }));
@@ -40,6 +48,7 @@ vi.mock("../../../app/[locale]/api/dashboard/_auth", async () => {
   return {
     getAccessContextForUserId: async (userId: string) =>
       deriveAccess({
+        company: OPERATOR_COMPANY,
         userId,
         dbUserId: DB_USER,
         accessRights: user.accessRights,
@@ -49,9 +58,13 @@ vi.mock("../../../app/[locale]/api/dashboard/_auth", async () => {
   };
 });
 
+const route = () =>
+  import("../../../app/[locale]/api/dashboard/submits/[id]/upload-token/route");
+// Loading it is slow when everything runs at once.
+beforeAll(route, 30_000);
+
 const ask = async (place: Record<string, string>) => {
-  const { POST } =
-    await import("../../../app/[locale]/api/dashboard/submits/[id]/upload-token/route");
+  const { POST } = await route();
   return POST(
     new NextRequest("http://localhost/api", {
       method: "POST",

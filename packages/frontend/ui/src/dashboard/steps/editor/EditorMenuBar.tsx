@@ -3,6 +3,7 @@
 import { Editor, useCurrentEditor } from "@tiptap/react";
 import { Tooltip } from "flowbite-react";
 import { useEffect } from "react";
+import { useIsAtOperator } from "../../companies/useCompanyName";
 
 /* eslint-disable-next-line */
 export interface EditorMenuBarProps {
@@ -11,6 +12,7 @@ export interface EditorMenuBarProps {
 
 export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
   const { editor } = useCurrentEditor();
+  const isAtOperator = useIsAtOperator();
 
   // All hooks must run on every render (React rules of hooks). The early
   // return for a missing editor therefore comes after them; before, an editor
@@ -56,7 +58,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M8 5h4.5a3.5 3.5 0 1 1 0 7H8m0-7v7m0-7H6m2 7h6.5a3.5 3.5 0 1 1 0 7H8m0-7v7m0 0H6"
                 />
               </svg>
-              <span className="sr-only">Bold</span>
+              <span className="sr-only">Fett</span>
             </button>
           </Tooltip>
           <Tooltip
@@ -87,7 +89,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="m8.874 19 6.143-14M6 19h6.33m-.66-14H18"
                 />
               </svg>
-              <span className="sr-only">Italic</span>
+              <span className="sr-only">Kursiv</span>
             </button>
           </Tooltip>
           <Tooltip
@@ -119,7 +121,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M6 19h12M8 5v9a4 4 0 0 0 8 0V5M6 5h4m4 0h4"
                 />
               </svg>
-              <span className="sr-only">Underline</span>
+              <span className="sr-only">Unterstrichen</span>
             </button>
           </Tooltip>
           <Tooltip
@@ -152,7 +154,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M7 6.2V5h12v1.2M7 19h6m.2-14-1.677 6.523M9.6 19l1.029-4M5 5l6.523 6.523M19 19l-7.477-7.477"
                 />
               </svg>
-              <span className="sr-only">Strike</span>
+              <span className="sr-only">Durchgestrichen</span>
             </button>
           </Tooltip>
           <Tooltip
@@ -195,7 +197,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M9 19.2H5.5c-.3 0-.5-.2-.5-.5V16c0-.2.2-.4.5-.4h13c.3 0 .5.2.5.4v2.7c0 .3-.2.5-.5.5H18m-6-1 1.4 1.8h.2l1.4-1.7m-7-5.4L12 4c0-.1 0-.1 0 0l4 8.8m-6-2.7h4m-7 2.7h2.5m5 0H17"
                 />
               </svg>
-              <span className="sr-only">Highlight</span>
+              <span className="sr-only">Hervorheben</span>
             </button>
           </Tooltip>
           <Tooltip
@@ -247,7 +249,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
               onClick={() => {
                 const url = window.prompt(
                   "Adresse des Links eingeben:",
-                  "https://synergie.cc"
+                  isAtOperator ? "https://synergie.cc" : "https://"
                 );
 
                 if (url == null) {
@@ -274,7 +276,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M13.213 9.787a3.391 3.391 0 0 0-4.795 0l-3.425 3.426a3.39 3.39 0 0 0 4.795 4.794l.321-.304m-.321-4.49a3.39 3.39 0 0 0 4.795 0l3.424-3.426a3.39 3.39 0 0 0-4.794-4.795l-1.028.961"
                 />
               </svg>
-              <span className="sr-only">Link</span>
+              <span className="sr-only">Link einfügen</span>
             </button>
           </Tooltip>
           <Tooltip
@@ -306,7 +308,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M13.2 9.8a3.4 3.4 0 0 0-4.8 0L5 13.2A3.4 3.4 0 0 0 9.8 18l.3-.3m-.3-4.5a3.4 3.4 0 0 0 4.8 0L18 9.8A3.4 3.4 0 0 0 13.2 5l-1 1m7.4 14-1.8-1.8m0 0L16 16.4m1.8 1.8 1.8-1.8m-1.8 1.8L16 20"
                 />
               </svg>
-              <span className="sr-only">Remove link</span>
+              <span className="sr-only">Link entfernen</span>
             </button>
           </Tooltip>
           <Tooltip
@@ -466,7 +468,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                     d="M3 6.2V5h11v1.2M8 5v14m-3 0h6m2-6.8V11h8v1.2M17 11v8m-1.5 0h3"
                   />
                 </svg>
-                <span className="sr-only">Text size</span>
+                <span className="sr-only">Schriftgröße</span>
               </button>
             </Tooltip>
           </Tooltip>
@@ -509,7 +511,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Blue</span>
+                    <span className="sr-only">Blau</span>
                   </button>
                   <button
                     type="button"
@@ -524,7 +526,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Green</span>
+                    <span className="sr-only">Grün</span>
                   </button>
                   <button
                     type="button"
@@ -539,7 +541,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Yellow</span>
+                    <span className="sr-only">Gelb</span>
                   </button>
                   <button
                     type="button"
@@ -554,7 +556,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Red</span>
+                    <span className="sr-only">Rot</span>
                   </button>
                   <button
                     type="button"
@@ -584,7 +586,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Teal</span>
+                    <span className="sr-only">Petrol</span>
                   </button>
                   <button
                     type="button"
@@ -599,7 +601,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Light indigo</span>
+                    <span className="sr-only">Helles Indigo</span>
                   </button>
                   <button
                     type="button"
@@ -629,7 +631,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Purple</span>
+                    <span className="sr-only">Violett</span>
                   </button>
                   <button
                     type="button"
@@ -644,7 +646,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Brown</span>
+                    <span className="sr-only">Braun</span>
                   </button>
                   <button
                     type="button"
@@ -659,7 +661,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Light orange</span>
+                    <span className="sr-only">Helles Orange</span>
                   </button>
                   <button
                     type="button"
@@ -674,7 +676,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Bordo</span>
+                    <span className="sr-only">Bordeaux</span>
                   </button>
                   <button
                     type="button"
@@ -689,7 +691,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Dark Purple</span>
+                    <span className="sr-only">Dunkles Violett</span>
                   </button>
                   <button
                     type="button"
@@ -704,7 +706,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Light</span>
+                    <span className="sr-only">Hell</span>
                   </button>
                   <button
                     type="button"
@@ -719,7 +721,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Dark Pink</span>
+                    <span className="sr-only">Dunkles Pink</span>
                   </button>
                   <button
                     type="button"
@@ -749,7 +751,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Cream</span>
+                    <span className="sr-only">Creme</span>
                   </button>
                   <button
                     type="button"
@@ -764,7 +766,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Light Blue</span>
+                    <span className="sr-only">Hellblau</span>
                   </button>
                   <button
                     type="button"
@@ -779,7 +781,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Dark Blue</span>
+                    <span className="sr-only">Dunkelblau</span>
                   </button>
                   <button
                     type="button"
@@ -794,7 +796,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Orange Brown</span>
+                    <span className="sr-only">Orangebraun</span>
                   </button>
                   <button
                     type="button"
@@ -809,7 +811,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Light Yellow</span>
+                    <span className="sr-only">Hellgelb</span>
                   </button>
                   <button
                     type="button"
@@ -824,7 +826,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Navy Blue</span>
+                    <span className="sr-only">Marineblau</span>
                   </button>
                   <button
                     type="button"
@@ -839,7 +841,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Light Purple</span>
+                    <span className="sr-only">Helles Violett</span>
                   </button>
                   <button
                     type="button"
@@ -854,7 +856,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Light Green</span>
+                    <span className="sr-only">Hellgrün</span>
                   </button>
                   <button
                     type="button"
@@ -869,7 +871,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Sky Blue</span>
+                    <span className="sr-only">Himmelblau</span>
                   </button>
                   <button
                     type="button"
@@ -914,7 +916,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Darker Sky Blue</span>
+                    <span className="sr-only">Dunkles Himmelblau</span>
                   </button>
                   <button
                     type="button"
@@ -929,7 +931,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Forest Green</span>
+                    <span className="sr-only">Waldgrün</span>
                   </button>
                   <button
                     type="button"
@@ -944,7 +946,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Black</span>
+                    <span className="sr-only">Schwarz</span>
                   </button>
                   <button
                     type="button"
@@ -959,7 +961,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Stone</span>
+                    <span className="sr-only">Steingrau</span>
                   </button>
                   <button
                     type="button"
@@ -974,7 +976,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Gray</span>
+                    <span className="sr-only">Grau</span>
                   </button>
                   <button
                     type="button"
@@ -989,7 +991,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Light Gray</span>
+                    <span className="sr-only">Hellgrau</span>
                   </button>
                   <button
                     type="button"
@@ -1004,7 +1006,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Cloud Gray</span>
+                    <span className="sr-only">Wolkengrau</span>
                   </button>
                   <button
                     type="button"
@@ -1019,7 +1021,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Cloud Gray</span>
+                    <span className="sr-only">Wolkengrau</span>
                   </button>
                   <button
                     type="button"
@@ -1034,7 +1036,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Heaven Gray</span>
+                    <span className="sr-only">Blaugrau</span>
                   </button>
                 </div>
                 <button
@@ -1079,7 +1081,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                     d="m6.532 15.982 1.573-4m-1.573 4h-1.1m1.1 0h1.65m-.077-4 2.725-6.93a.11.11 0 0 1 .204 0l2.725 6.93m-5.654 0H8.1m.006 0h5.654m0 0 .617 1.569m5.11 4.453c0 1.102-.854 1.996-1.908 1.996-1.053 0-1.907-.894-1.907-1.996 0-1.103 1.907-4.128 1.907-4.128s1.909 3.025 1.909 4.128Z"
                   />
                 </svg>
-                <span className="sr-only">Text color</span>
+                <span className="sr-only">Textfarbe</span>
               </button>
             </Tooltip>
           </Tooltip>
@@ -1316,7 +1318,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                     d="m10.6 19 4.298-10.93a.11.11 0 0 1 .204 0L19.4 19m-8.8 0H9.5m1.1 0h1.65m7.15 0h-1.65m1.65 0h1.1m-7.7-3.985h4.4M3.021 16l1.567-3.985m0 0L7.32 5.07a.11.11 0 0 1 .205 0l2.503 6.945h-5.44Z"
                   />
                 </svg>
-                <span className="sr-only">Font family</span>
+                <span className="sr-only">Schriftart</span>
               </button>
             </Tooltip>
           </Tooltip>
@@ -1355,7 +1357,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M6 6h8m-8 4h12M6 14h8m-8 4h12"
                 />
               </svg>
-              <span className="sr-only">Align left</span>
+              <span className="sr-only">Linksbündig</span>
             </button>
           </Tooltip>
           <Tooltip
@@ -1388,7 +1390,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M8 6h8M6 10h12M8 14h8M6 18h12"
                 />
               </svg>
-              <span className="sr-only">Align center</span>
+              <span className="sr-only">Zentriert</span>
             </button>
           </Tooltip>
           <Tooltip
@@ -1421,7 +1423,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M18 6h-8m8 4H6m12 4h-8m8 4H6"
                 />
               </svg>
-              <span className="sr-only">Align right</span>
+              <span className="sr-only">Rechtsbündig</span>
             </button>
           </Tooltip>
         </div>
@@ -1707,7 +1709,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
             onClick={() => {
               const url = window.prompt(
                 "Adresse des Bildes eingeben:",
-                "https://synergiemontagen.com/"
+                isAtOperator ? "https://synergiemontagen.com/" : "https://"
               );
               if (url) {
                 editor.chain().focus().setImage({ src: url }).run();
@@ -1734,7 +1736,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                 clipRule="evenodd"
               />
             </svg>
-            <span className="sr-only">Add image</span>
+            <span className="sr-only">Bild einfügen</span>
           </button>
         </Tooltip>
         <Tooltip
@@ -1777,7 +1779,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                 clipRule="evenodd"
               />
             </svg>
-            <span className="sr-only">Add video</span>
+            <span className="sr-only">Video einfügen</span>
           </button>
         </Tooltip>
         <Tooltip
@@ -1807,7 +1809,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                 d="M9 8h10M9 12h10M9 16h10M4.99 8H5m-.02 4h.01m0 4H5"
               />
             </svg>
-            <span className="sr-only">Toggle list</span>
+            <span className="sr-only">Aufzählung</span>
           </button>
         </Tooltip>
         <Tooltip
@@ -1840,7 +1842,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                 d="M12 6h8m-8 6h8m-8 6h8M4 16a2 2 0 1 1 3.321 1.5L4 20h5M4 5l2-1v6m-2 0h4"
               />
             </svg>
-            <span className="sr-only">Toggle ordered list</span>
+            <span className="sr-only">Nummerierte Liste</span>
           </button>
         </Tooltip>
         <Tooltip
@@ -1869,7 +1871,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                 clipRule="evenodd"
               />
             </svg>
-            <span className="sr-only">Toggle blockquote</span>
+            <span className="sr-only">Zitat</span>
           </button>
         </Tooltip>
         <Tooltip
@@ -1904,7 +1906,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                 d="M6 9.5h12m-12 9h12M6 7.5h12m-12 9h12M6 5.5h12m-12 9h12"
               />
             </svg>
-            <span className="sr-only">Toggle Horizontal Rule</span>
+            <span className="sr-only">Trennlinie</span>
           </button>
         </Tooltip>
       </div>

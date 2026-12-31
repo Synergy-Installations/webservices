@@ -4,7 +4,6 @@ import {
   HandoverFolder,
   HandoverItem,
 } from "../../documents/handover";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 import { releaseSchema } from "../utils/platformSchemas";
 
@@ -23,7 +22,6 @@ export interface HandoverFolderInterface
 
 const HandoverFolderSchema = new Schema<HandoverFolderInterface>(
   {
-    tenantId: tenantField,
     submitId: {
       type: Schema.Types.ObjectId,
       ref: "Submit",
@@ -51,5 +49,6 @@ const HandoverFolderSchema = new Schema<HandoverFolderInterface>(
 
 export default defineModel<HandoverFolderInterface>(
   "HandoverFolder",
+  "company",
   HandoverFolderSchema
 );

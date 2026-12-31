@@ -2,10 +2,7 @@ import { NextRequest } from "next/server";
 import { isValidObjectId } from "mongoose";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { canBookSubmit } from "@com.synergy/frontend-backend-dashboard/access";
-import {
-  extractSubmitFields,
-  extractWorkFacts,
-} from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
+import { extractWorkFacts } from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
 import {
   extractRequirements,
   teamsForRequirements,
@@ -20,19 +17,21 @@ import {
 import { leadTimeWeeks } from "@com.synergy/frontend-backend-dashboard/montageRules";
 import { getConfig } from "@com.synergy/frontend-backend-dashboard/montageConfig";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { loadJobFields } from "@com.synergy/frontend-backend-dashboard/scheduling/jobFields";
 import {
   durationOptions,
   durationParts,
 } from "@com.synergy/frontend-backend-dashboard/scheduling/duration";
 import { requireUser, getClerkEmailAddresses, json } from "../../../../_auth";
 import { requireFeature } from "../../../../_features";
+import { projectRoute } from "../../../../_company";
 
 /**
  * Bookable start days for the customer's own Submit (dashboard self-booking).
  * Everything is derived from the saved Submit; `teamId` is the optional
  * preferred Montageteam. Also lists the teams that can do part of the job.
  */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -58,7 +57,7 @@ export async function GET(
   const preferredTeamId = parseTeamId(
     new URL(req.url).searchParams.get("teamId")
   );
-  const fields = extractSubmitFields(submit);
+  const fields = await loadJobFields(submit);
   const requirements = extractRequirements(submit.data);
   const cfg = await getConfig();
 
@@ -95,3 +94,5 @@ export async function GET(
     },
   });
 }
+
+export const GET = projectRoute(handleGet);

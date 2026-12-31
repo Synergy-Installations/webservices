@@ -2,7 +2,13 @@
  * Texts for the Änderungsprotokoll page (/dashboard/protokoll): turns the
  * entries of GET /api/dashboard/admin/auditLog into German labels.
  */
+import { DELETED_ACCOUNT } from "@com.synergy/frontend-backend-dashboard/portal/accountRules";
 import { ACCESS_RIGHT_LABELS } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  type AuditEntityType,
+  RULE_ACTOR_ID,
+} from "@com.synergy/frontend-backend-dashboard/audit";
+import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 
 export interface AuditChangeView {
   field: string;
@@ -44,7 +50,7 @@ export interface AuditRefs {
   steps?: Record<string, { title: string | null; deleted?: boolean }>;
 }
 
-export const ENTITY_LABELS: Record<string, string> = {
+const LABELS: Record<AuditEntityType, string> = {
   submit: "Anfrage",
   step: "Schritt",
   chat: "Chat",
@@ -57,7 +63,61 @@ export const ENTITY_LABELS: Record<string, string> = {
   document: "Unterlage",
   invoice: "Rechnung",
   equipment: "Gerät",
+  company: "Firma",
+  companyAddress: "Adresse der Firma",
+  supportAccess: "Zugang für Hilfe",
+  menu: "Menü und Startseite",
+  customField: "Eigenes Feld",
+  role: "Rolle",
+  mailText: "Eigener Text",
+  automation: "Regel",
+  plan: "Paket",
+  subscription: "Abo",
+  questionnaire: "Fragebogen",
+  pvConfigurator: "PV-Konfigurator",
+  assignment: "Auftrag an Subfirma",
+  settlement: "Abrechnung mit Subfirma",
+  contact: "Kontakt",
+  signature: "Unterschrift",
+  payment: "Zahlung",
+  dataExport: "Mitgenommene Daten",
+  legalText: "Rechtliches",
+  news: "Neuigkeit",
 };
+export const ENTITY_LABELS: Record<string, string> = LABELS;
+
+/** Kinds that only exist with a function. */
+const ENTITY_FEATURES: Partial<Record<AuditEntityType, FeatureKey>> = {
+  company: "companies",
+  companyAddress: "companyAddresses",
+  supportAccess: "supportAccess",
+  menu: "menuEditor",
+  customField: "ownFields",
+  role: "ownRoles",
+  mailText: "mailTexts",
+  automation: "automations",
+  plan: "subscriptions",
+  subscription: "subscriptions",
+  questionnaire: "questionnaires",
+  pvConfigurator: "ownPvConfigurators",
+  assignment: "guestCompanies",
+  settlement: "settlements",
+  contact: "contacts",
+  signature: "signatures",
+  payment: "paymentTracking",
+  dataExport: "companies",
+  legalText: "legalDocuments",
+  news: "news",
+};
+
+/** What the filter offers: nothing of functions that are switched off. */
+export const entityChoices = (
+  isOn: (feature: FeatureKey) => boolean
+): [value: string, label: string][] =>
+  Object.entries(LABELS).filter(([type]) => {
+    const feature = ENTITY_FEATURES[type as AuditEntityType];
+    return !feature || isOn(feature);
+  });
 
 export const FIELD_LABELS: Record<string, string> = {
   status: "Status",
@@ -118,6 +178,7 @@ const EMPTY = "—";
 /** "Vorname Nachname", else the e-mail address, else a short id. */
 export function personName(id: string | null | undefined, refs: AuditRefs) {
   if (!id) return "Unbekannt";
+  if (id === RULE_ACTOR_ID) return "Automatische Regel";
   const person = refs.users[id];
   const name = [person?.firstName, person?.lastName]
     .filter((part) => part && part.trim())
@@ -125,7 +186,7 @@ export function personName(id: string | null | undefined, refs: AuditRefs) {
   if (name) return name;
   if (person?.emailAddress) return person.emailAddress;
   if (id.startsWith("auth:")) return `Konto ${id.slice(5)}`;
-  return `Unbekannt (…${id.slice(-6)})`;
+  return `${DELETED_ACCOUNT} (…${id.slice(-6)})`;
 }
 
 function labelList(values: unknown, labels: Record<string, string>) {
@@ -244,7 +305,13 @@ export function formatAuditDate(value: string | Date): string {
   return Number.isNaN(date.getTime()) ? EMPTY : DATE_FORMAT.format(date);
 }
 
-/** Dashboard link to the Anfrage an entry is about; null for users. */
+/**
+ * Dashboard link to the Anfrage an entry is about; null for users and for the
+ * entry that says it was deleted.
+ */
 export function auditEntryHref(entry: AuditEntryView): string | null {
-  return entry.submitId ? `/dashboard/submits/${entry.submitId}` : null;
+  const isGone = entry.entityType === "submit" && entry.action === "delete";
+  return entry.submitId && !isGone
+    ? `/dashboard/submits/${entry.submitId}`
+    : null;
 }

@@ -1,6 +1,9 @@
 import { NextRequest } from "next/server";
 import { readCalculationInput } from "@com.synergy/frontend-backend-dashboard/offers/calculation";
-import { contentFromCalculation } from "@com.synergy/frontend-backend-dashboard/offers/createContent";
+import {
+  contentFromCalculation,
+  offerTitle,
+} from "@com.synergy/frontend-backend-dashboard/offers/createContent";
 import { offersForCustomer } from "@com.synergy/frontend-backend-dashboard/offers/customerView";
 import {
   dayAfter,
@@ -39,7 +42,9 @@ import {
   openOffers,
   openOffice,
   recordOffer,
+  ownOfferIntro,
 } from "./_offers";
+import { projectRoute } from "../../../_company";
 
 type Params = { params: { id: string } };
 
@@ -55,7 +60,7 @@ const loadSubmit = (id: string) =>
  * The offers of an Anfrage. The office gets everything, with a start for the
  * calculation. The customer gets what customerView.ts allows, never a draft.
  */
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const opened = await openOffers(req, params.id);
   if ("error" in opened) return opened.error;
   try {
@@ -100,7 +105,7 @@ export async function GET(req: NextRequest, { params }: Params) {
  * A new draft: { from: "calculation", calculation }, { from: "empty" } or
  * { from: "copy", offerId }.
  */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const opened = await openOffice(req, params.id, "write");
   if ("error" in opened) return opened.error;
   const { ctx } = opened.gate;
@@ -127,10 +132,14 @@ export async function POST(req: NextRequest, { params }: Params) {
         validUntil: dayAfter(todayInVienna(), validDays),
         recipient: recipientOf(submit),
       };
+      const introFor = (title: string) => ownOfferIntro({ ...start, title });
       if (input.from === "empty") {
         offer = await createOffer(
           params.id,
-          emptyContent({ ...start, texts: { payment } }),
+          emptyContent({
+            ...start,
+            texts: { payment, intro: (await introFor("")) ?? "" },
+          }),
           by
         );
       } else {
@@ -141,6 +150,7 @@ export async function POST(req: NextRequest, { params }: Params) {
           contentFromCalculation(read.input, await calculateNow(read.input), {
             ...start,
             payment,
+            intro: await introFor(offerTitle(read.input)),
           }),
           by
         );
@@ -159,3 +169,6 @@ export async function POST(req: NextRequest, { params }: Params) {
     return offerFailed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const POST = projectRoute(handlePost);

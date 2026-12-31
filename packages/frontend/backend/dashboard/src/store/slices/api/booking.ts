@@ -94,7 +94,8 @@ export interface ExistingBooking {
 type AvailabilityResponse = {
   success: boolean;
   data: {
-    fields: SubmitFields;
+    /** `powerFrom`: the answers, or the offer the customer accepted. */
+    fields: SubmitFields & { powerFrom?: "answers" | "offer" };
     teamCount: number | null;
     requirements: Requirements;
     uncoverable: string[];

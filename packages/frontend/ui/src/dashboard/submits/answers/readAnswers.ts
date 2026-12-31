@@ -10,7 +10,7 @@ import {
 } from "../../../shared/funnel/utils/funnelHelpers";
 import {
   configuratorFormUids,
-  SUBMIT_SOURCE_LABELS,
+  submitSourceLabel,
   submitSourceOf,
 } from "@com.synergy/frontend-backend-dashboard/submitSources";
 import {
@@ -239,7 +239,7 @@ export function keyFacts(submit: any): KeyFact[] {
   const note = manualDetailRows(submit)?.find((row) => row.label === "Notiz");
   const received = getSubmitCreatedAt(submit);
   // The questionnaire is the usual way in; only other ways are worth a line.
-  const source = submitSourceOf(submit);
+  const isUsual = submitSourceOf(submit) === "funnel";
   return [
     { label: "Gewünscht", value: Array.from(new Set(services)).join(", ") },
     ...KEY_FACT_FORMS.map(([uid, label]) => {
@@ -262,7 +262,7 @@ export function keyFacts(submit: any): KeyFact[] {
     },
     {
       label: "Eingegangen über",
-      value: source === "funnel" ? "" : SUBMIT_SOURCE_LABELS[source],
+      value: isUsual ? "" : submitSourceLabel(submit),
     },
   ].filter((fact) => fact.value);
 }

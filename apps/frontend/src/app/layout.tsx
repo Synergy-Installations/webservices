@@ -1,6 +1,11 @@
 import "./globals.css";
 import "@com.synergy/frontend-ui/frontendUiStyles.css";
+import { CompanyDocument } from "./_components/CompanyDocument";
 import { GatedGoogleTag } from "./_components/ConsentGatedTracking";
+import { companyOfPage, operatorWebsite } from "../lib/address/page";
+import { RETURN_HEADER } from "@com.synergy/frontend-backend-dashboard/companies/addressRules";
+import { FORM_HEADER } from "@com.synergy/frontend-backend-dashboard/forms/embed";
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import {
@@ -17,19 +22,50 @@ import enCookieMessages from "@com.synergy/frontend-shared-internationalization/
 import AppGuard from "@com.synergy/frontend-ui/app/AppGuard";
 import OnWebsite from "@com.synergy/frontend-ui/app/OnWebsite";
 
-export const metadata: Metadata = {
-  title: "",
-  description: "",
-};
+export function generateMetadata(): Metadata {
+  const company = companyOfPage();
+  return company
+    ? {
+        title: company.name,
+        description: "",
+        robots: { index: false, follow: false },
+      }
+    : { title: "", description: "" };
+}
 
 export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // An own questionnaire: no login, no cookies and nothing of the website.
+  const formLanguage = headers().get(FORM_HEADER);
+  if (formLanguage) {
+    return (
+      <html lang={formLanguage}>
+        <body>{children}</body>
+      </html>
+    );
+  }
   // The root layout sits above the `[locale]` segment, so it has no `locale`
   // param. next-intl resolves the active locale from the request instead.
   const locale = await getLocale();
+  const company = companyOfPage();
+  if (company) {
+    return (
+      <CompanyDocument
+        address={company}
+        host={headers().get("host") ?? ""}
+        website={operatorWebsite()}
+        locale={locale}
+      >
+        {children}
+      </CompanyDocument>
+    );
+  }
+  // Signing in for the own domain of a company: Clerk sends people back
+  // there only if it is named.
+  const returnOrigin = headers().get(RETURN_HEADER);
 
   // c15t matches translations by language subtag (e.g. "de", "en").
   const consentLanguage = locale.split("-")[0] === "en" ? "en" : "de";
@@ -76,7 +112,17 @@ export default async function RootLayout({
 
   return (
     <ConsentManagerProvider options={options}>
-      <ClerkProvider>
+      <ClerkProvider
+        {...(returnOrigin
+          ? {
+              allowedRedirectOrigins: [
+                "https://synergie.cc",
+                "https://*.synergie.cc",
+                returnOrigin,
+              ],
+            }
+          : {})}
+      >
         <html lang={locale} className="scroll-smooth">
           <body className="relative">
             {children}

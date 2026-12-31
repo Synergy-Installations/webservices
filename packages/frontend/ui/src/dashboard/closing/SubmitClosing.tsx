@@ -1,8 +1,10 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useGetClosingQuery } from "@com.synergy/frontend-backend-dashboard/api/closing";
 import { useGetInvoicesQuery } from "@com.synergy/frontend-backend-dashboard/api/invoice";
+import { useGetAccountsQuery } from "@com.synergy/frontend-backend-dashboard/api/payments";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { QueryState } from "../offers/fields";
 import { FeatureGate } from "../platform/FeatureGate";
@@ -20,10 +22,17 @@ const Closing = ({ submitId }: { submitId: string }) => {
     refetchOnFocus: true,
   });
   const closing = query.data?.data;
-  const withInvoices = useFeatures().isOn("invoiceDrafts") && !!closing?.prices;
+  const { isOn } = useFeatures();
+  const withInvoices = isOn("invoiceDrafts") && !!closing?.prices;
   const invoicesQuery = useGetInvoicesQuery(submitId, { skip: !withInvoices });
   const invoices = withInvoices ? invoicesQuery.data?.data : undefined;
-  const [openId, setOpenId] = useState<string | null>(null);
+  const accountsQuery = useGetAccountsQuery(submitId, {
+    skip: !withInvoices || !(isOn("invoiceMails") || isOn("paymentTracking")),
+  });
+  const accounts = accountsQuery.data?.data;
+  // „Zahlungen“ and „Heute“ lead right to the invoice.
+  const wanted = useSearchParams()?.get("rechnung") ?? null;
+  const [openId, setOpenId] = useState<string | null>(wanted);
   if (!closing) {
     return (
       <QueryState query={query} failed="Das konnte nicht geladen werden." />
@@ -38,6 +47,7 @@ const Closing = ({ submitId }: { submitId: string }) => {
         submitId={submitId}
         invoice={open}
         data={invoices}
+        accounts={accounts}
         isClosed={closing.isClosed}
         onOpen={setOpenId}
         onClose={() => setOpenId(null)}
@@ -57,6 +67,7 @@ const Closing = ({ submitId }: { submitId: string }) => {
           <InvoicesCard
             submitId={submitId}
             data={invoices}
+            accounts={accounts}
             undecided={prices.totals.undecided}
             onOpen={setOpenId}
           />

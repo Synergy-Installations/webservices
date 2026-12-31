@@ -15,6 +15,24 @@ const { exports } = JSON.parse(
 
 const APP = resolve(SRC, "../../../../../apps/frontend/src");
 const ROUTE = resolve(APP, "app/[locale]/api/website-assistent/route.ts");
+/**
+ * Says for which company every route of the app runs, and reaches all of them
+ * therefore. The chat is what is behind it.
+ */
+const WRAPPERS = resolve(APP, "app/[locale]/api/dashboard/_company.ts");
+/**
+ * What everything on the platform rests on: which company, what is switched
+ * on, how much may be used. They answer with a switch or a number, never with
+ * something from a project, so what they need themselves is not followed.
+ */
+const BASIS = [
+  "billing/limits.ts",
+  "db/utils/defineModel.ts",
+  "platform/companyContext.ts",
+  // Its name and address, as on its papers.
+  "platform/companyIdentity.ts",
+  "platform/featureStore.ts",
+].map((file) => resolve(SRC, file));
 const APP_FILES = [ROUTE, resolve(APP, "lib/publicForms/responses.ts")];
 
 /** Only what the chat needs. A new folder or model has to be added by hand. */
@@ -26,7 +44,9 @@ const ALLOWED = [
   /^pvConfigurator\//,
   /^rateLimit\//,
   // The switches and small helpers. No stores of the dashboard.
-  /^platform\/(features|features\/[a-z]+|featureStore|inputs|numberPrefix|tenant|timeLimit)\.ts$/i,
+  /^platform\/(companyContext|companyIdentity|features|features\/[a-z]+|featureStore|inputs|money|numberPrefix|perCompany|provenance|tenant|timeLimit)\.ts$/i,
+  /^billing\/limits\.ts$/,
+  /^builder\/audiences\.ts$/,
   // Names of rights, without a database.
   /^auth\/access\.ts$/,
   /^db\/utils\/(databaseName|defineModel|mongodb)\.ts$/,
@@ -72,9 +92,11 @@ function reachedFrom(start: string): Map<string, string[]> {
   const open = [start];
   while (open.length) {
     const file = open.pop() as string;
+    if (BASIS.includes(file)) continue;
     for (const name of importsOf(file)) {
       const next = target(file, name);
       if (!next || next.endsWith(".json") || reached.has(next)) continue;
+      if (next === WRAPPERS) continue;
       reached.set(next, [...(reached.get(file) ?? []), relative(SRC, file)]);
       open.push(next);
     }

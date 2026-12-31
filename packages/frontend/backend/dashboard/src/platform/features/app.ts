@@ -8,6 +8,7 @@ export const APP_FEATURES = defineFeatures({
       "Wer sich im Dashboard anmelden kann, kann das auch in der App: Anmelden im Browser, dann weiter in der App.",
     startsOn: false,
     knownTo: "everyone",
+    operatorOnly: true,
   },
   appPush: {
     name: "Mitteilungen aufs Handy",
@@ -16,6 +17,7 @@ export const APP_FEATURES = defineFeatures({
     startsOn: false,
     requires: "appSignIn",
     knownTo: "everyone",
+    operatorOnly: true,
     effects: ["customers"],
   },
 });

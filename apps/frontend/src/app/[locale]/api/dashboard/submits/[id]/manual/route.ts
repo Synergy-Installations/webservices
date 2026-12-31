@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
 import Invitation from "@com.synergy/frontend-backend-dashboard/invitation";
+import { relinkSubmit } from "@com.synergy/frontend-backend-dashboard/daily/contactStore";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import {
@@ -32,6 +33,8 @@ import { setWithAudit } from "../../../_audit";
 import { resolveDefaultMembers } from "../../../_defaultMembers";
 import { revokeClerkInvitation } from "../../../_invitations";
 import { leaveSubmitContent, toObjectId } from "../../../_memberAccounts";
+import { changeMembers } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
+import { settleCustomerCompany } from "@com.synergy/frontend-backend-dashboard/portal/customerCompany";
 import {
   failed,
   forbidden,
@@ -39,6 +42,7 @@ import {
   openSubmitForWrite,
   readJsonBody,
 } from "../../../_submitWrite";
+import { projectRoute } from "../../../_company";
 
 interface StoredSubmit {
   title?: string;
@@ -58,7 +62,7 @@ interface StoredSubmit {
  * old customer leaves the Anfrage, its steps, conversations and folders; the
  * new one takes part like in a new Anfrage. No mail goes out.
  */
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -132,18 +136,21 @@ export async function PUT(
     const customer = isNewCustomer
       ? await changeCustomer({ ctx, submitId, stored, before, input })
       : null;
+    if (isNewCustomer && !customer) return notFound();
     const update = {
       manual: buildManualEntry(input, stored.manual.createdBy),
       ...(data ? { data } : {}),
-      ...(customer ? { emailAddress, members: customer.members } : {}),
+      ...(customer ? { emailAddress } : {}),
     };
-    // The e-mail address and the members go into the change log.
+    // The e-mail address goes into the change log.
     const isSaved = await setWithAudit(Submit, { _id: submitId }, update, ctx, {
       entityType: "submit",
       entityId: submitId,
       submitId,
     });
     if (!isSaved) return notFound();
+    if (customer) await settleCustomerCompany(submitId, emailAddress, ctx);
+    await relinkSubmit(submitId);
 
     await Booking.updateMany(
       { inquiryId: submitId, status: { $in: ["confirmed", "reserved"] } },
@@ -164,9 +171,10 @@ export async function PUT(
 }
 
 /**
- * The members of the Anfrage with the new customer in place of the old one.
- * The old one leaves its steps, conversations and folders first: if saving
- * fails afterwards, trying again completes it.
+ * The new customer becomes a member in place of the old one. The old one
+ * leaves the steps, conversations and folders first, and the address is saved
+ * last: if something fails on the way, trying again completes it. Null if the
+ * Anfrage is gone.
  */
 async function changeCustomer(args: {
   ctx: AccessContext;
@@ -174,16 +182,17 @@ async function changeCustomer(args: {
   stored: StoredSubmit;
   before: string;
   input: ManualSubmitInput;
-}): Promise<{ members: Record<string, unknown>[]; staysMember: boolean }> {
+}): Promise<{ staysMember: boolean } | null> {
   const { ctx, submitId, stored, before, input } = args;
   const oldUsers = before
     ? await User.find({ emailAddress: emailAddressRegex(before) }, "_id").lean<
         { _id: unknown }[]
       >()
     : [];
-  const { members, removedIds, staysMember } = withoutOldCustomer(
+  const oldIds = oldUsers.map((user) => String(user._id));
+  const { removedIds, staysMember } = withoutOldCustomer(
     stored.members,
-    oldUsers.map((user) => String(user._id))
+    oldIds
   );
   const { customer } = input.email
     ? await resolveDefaultMembers({
@@ -196,11 +205,13 @@ async function changeCustomer(args: {
       })
     : { customer: null };
 
-  const nextMembers = withDefaultMembers(
-    members,
-    { customer, companies: [] },
-    new Date()
-  );
+  const now = new Date();
+  const withNewCustomer = (members: MemberAccessShape[] | undefined) =>
+    withDefaultMembers(
+      withoutOldCustomer(members, oldIds).members,
+      { customer, companies: [] },
+      now
+    );
   // Somebody with both addresses stays.
   const goneIds = removedIds.filter((id) => id !== customer?.userUid);
   if (goneIds.length) {
@@ -214,12 +225,14 @@ async function changeCustomer(args: {
           ...goneIds.map((userUid) => ({ userUid })),
         ],
       },
-      nextMembers,
+      withNewCustomer(stored.members),
       ctx
     );
     await revokeInvitations(submitId, goneIds);
   }
-  return { members: nextMembers, staysMember };
+  return (await changeMembers(submitId, withNewCustomer, ctx))
+    ? { staysMember }
+    : null;
 }
 
 /** Links that are still open must not lead into this Anfrage any more. */
@@ -244,3 +257,5 @@ async function revokeInvitations(
     )
   );
 }
+
+export const PUT = projectRoute(handlePut);

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { noteFailure } from "@com.synergy/frontend-backend-dashboard/closing/noteFailure";
 import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
-import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { isWebsiteAssistantHere } from "@com.synergy/frontend-backend-dashboard/assistant/limits";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { parseContact } from "@com.synergy/frontend-backend-dashboard/pvContact";
 import type { Mail } from "@com.synergy/frontend-backend-dashboard/pvMail";
@@ -22,6 +22,7 @@ import {
   readForm,
 } from "../../../../../lib/publicForms/responses";
 import { createSubmit } from "../../dashboard/_createSubmit";
+import { publicRoute } from "../../dashboard/_company";
 
 export const runtime = "nodejs";
 
@@ -48,8 +49,8 @@ async function send(to: string, mail: Mail, replyTo?: string): Promise<void> {
  * The limits of the chat do not count here: whoever has the form in front of
  * them can still send it.
  */
-export async function POST(req: NextRequest) {
-  if (!(await isFeatureOn("websiteAssistant"))) {
+async function handlePost(req: NextRequest) {
+  if (!(await isWebsiteAssistantHere())) {
     return refuse("Not available", 404);
   }
   const body = await readForm(req, z.record(z.string(), z.unknown()));
@@ -99,3 +100,5 @@ export async function POST(req: NextRequest) {
   }
   return NextResponse.json({ success: true }, { status: 201 });
 }
+
+export const POST = publicRoute(handlePost);

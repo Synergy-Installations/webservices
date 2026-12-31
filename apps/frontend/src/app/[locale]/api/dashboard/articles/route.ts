@@ -11,9 +11,10 @@ import { json } from "../_auth";
 import { failed, readJsonBody } from "../_submitWrite";
 import { openPrices, refuse } from "../partners/_prices";
 import { DUPLICATE_NUMBER, readArticleBody } from "./_articles";
+import { companyRoute } from "../_company";
 
 /** All articles with their prices, also earlier ones. Office only. */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await openPrices(req, "read", ["dealers", "offers"]);
   if ("error" in gate) return gate.error;
   try {
@@ -23,7 +24,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await openPrices(req, "write", ["dealers"]);
   if ("error" in gate) return gate.error;
   try {
@@ -48,3 +49,6 @@ export async function POST(req: NextRequest) {
     return isDuplicate(error) ? refuse(DUPLICATE_NUMBER) : failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost);

@@ -1,3 +1,4 @@
+import { DELETED_ACCOUNT } from "@com.synergy/frontend-backend-dashboard/portal/accountRules";
 import {
   canManageOffers,
   canSeePrices,
@@ -65,7 +66,7 @@ export async function answerWithClosing(gate: OrderGate): Promise<Response> {
       isClosed: !!closedSince(closing.entries),
       entries: closing.entries.map(({ by, ...entry }) => ({
         ...entry,
-        byName: names.get(by) ?? "Unbekannt",
+        byName: names.get(by) ?? DELETED_ACCOUNT,
       })),
       checks,
       prices: comparison && {

@@ -1,6 +1,8 @@
 "use client";
 
 import { useGetMyStepsQuery } from "@com.synergy/frontend-backend-dashboard/api/orderSteps";
+import { useGetTasksQuery } from "@com.synergy/frontend-backend-dashboard/api/tasks";
+import { DEFAULT_TASK_FILTERS } from "@com.synergy/frontend-backend-dashboard/daily/tasks";
 import {
   dueLabel,
   dueState,
@@ -13,14 +15,25 @@ import { useState } from "react";
 import { Card } from "../../shared/page/Card";
 import { buttonClasses, focusRing } from "../../shared/page/classes";
 
+const MINE = { ...DEFAULT_TASK_FILTERS };
 /** Without „Alle anzeigen“ at most this many. */
 const SHOWN = 5;
+
+const tomorrowOf = (today: string): string =>
+  new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10);
 
 /**
  * „Meine Aufgaben“ on the overview: the open steps the user is responsible
  * for, in every Anfrage, the most urgent first. Nothing without any.
  */
-export const MyTasksCard = ({ className = "" }: { className?: string }) => {
+export const MyTasksCard = ({
+  isDueOnly = false,
+  className = "",
+}: {
+  /** Only what is due by tomorrow. */
+  isDueOnly?: boolean;
+  className?: string;
+}) => {
   const { isOn } = useFeatures();
   const [showAll, setShowAll] = useState(false);
   const { data } = useGetMyStepsQuery(undefined, {
@@ -28,16 +41,52 @@ export const MyTasksCard = ({ className = "" }: { className?: string }) => {
     refetchOnMountOrArgChange: true,
     refetchOnFocus: true,
   });
-  const steps = data?.data.steps ?? [];
-  if (!isOn("stepTasks") || !steps.length) return null;
-
+  const { data: free } = useGetTasksQuery(MINE, {
+    skip: !isOn("allTasks"),
+    refetchOnMountOrArgChange: true,
+    refetchOnFocus: true,
+  });
   const today = todayInVienna();
-  const late = steps.filter((step) => dueState(step, today) === "overdue");
-  const shown = showAll ? steps : steps.slice(0, SHOWN);
+  const entries = [
+    ...(data?.data.steps ?? []).map((step) => ({
+      key: step._id,
+      title: step.title,
+      detail: [
+        step.projectName,
+        step.company?.name,
+        step.tasks.total > 0 &&
+          `${step.tasks.done} von ${step.tasks.total} erledigt`,
+      ],
+      dueDate: step.dueDate,
+      href: `/dashboard/submits/${step.submitId}/steps/${step._id}/general`,
+    })),
+    // Those of the steps are counted there.
+    ...(free?.data.rows ?? [])
+      .filter(({ kind }) => kind === "task")
+      .map((task) => ({
+        key: task.key,
+        title: task.title,
+        detail: [task.projectName],
+        dueDate: task.dueDate,
+        href: "/dashboard/aufgaben",
+      })),
+  ]
+    .filter(
+      ({ dueDate }) => !isDueOnly || (dueDate && dueDate <= tomorrowOf(today))
+    )
+    .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
+  if (!isOn("stepTasks") || !entries.length) return null;
+
+  const late = entries.filter((entry) => dueState(entry, today) === "overdue");
+  const shown = showAll ? entries : entries.slice(0, SHOWN);
   return (
-    <Card title="Meine Aufgaben" icon={ListTodo} className={className}>
+    <Card
+      title={isDueOnly ? "Fällige Aufgaben" : "Meine Aufgaben"}
+      icon={ListTodo}
+      className={className}
+    >
       <p className="-mt-1 mb-1 text-sm text-gray-600">
-        {steps.length === 1 ? "1 Schritt" : `${steps.length} Schritte`}
+        {entries.length === 1 ? "1 offen" : `${entries.length} offen`}
         {late.length > 0 && (
           <strong className="font-semibold text-red-700">
             {" "}
@@ -46,22 +95,20 @@ export const MyTasksCard = ({ className = "" }: { className?: string }) => {
         )}
       </p>
       <ul className="-mx-2">
-        {shown.map((step) => {
-          const due = dueLabel(step.dueDate, today);
+        {shown.map((entry) => {
+          const due = dueLabel(entry.dueDate, today);
           return (
-            <li key={step._id}>
+            <li key={entry.key}>
               <Link
-                href={`/dashboard/submits/${step.submitId}/steps/${step._id}/general`}
+                href={entry.href}
                 className={`flex min-h-[52px] items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-gray-50 ${focusRing}`}
               >
                 <span className="min-w-0 flex-1">
                   <span className="block break-words font-medium text-gray-900">
-                    {step.title}
+                    {entry.title}
                   </span>
                   <span className="block break-words text-sm text-gray-600">
-                    {step.projectName}
-                    {step.tasks.total > 0 &&
-                      ` · ${step.tasks.done} von ${step.tasks.total} erledigt`}
+                    {entry.detail.filter(Boolean).join(" · ")}
                   </span>
                 </span>
                 <span
@@ -82,13 +129,13 @@ export const MyTasksCard = ({ className = "" }: { className?: string }) => {
           );
         })}
       </ul>
-      {steps.length > SHOWN && (
+      {entries.length > SHOWN && (
         <button
           type="button"
           onClick={() => setShowAll((all) => !all)}
-          className={buttonClasses("quiet", "mt-1")}
+          className={buttonClasses("flush", "mt-1")}
         >
-          {showAll ? "Weniger anzeigen" : `Alle ${steps.length} anzeigen`}
+          {showAll ? "Weniger anzeigen" : `Alle ${entries.length} anzeigen`}
         </button>
       )}
     </Card>

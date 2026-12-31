@@ -7,7 +7,11 @@ import {
   canSeePrices,
   isSubmitOwner,
 } from "@com.synergy/frontend-backend-dashboard/access";
-import { DEFAULT_COMPANY_EMAIL } from "@com.synergy/frontend-backend-dashboard/defaultMembers";
+import { officeAddress } from "@com.synergy/frontend-backend-dashboard/closing/officeAddress";
+import {
+  companyIdentity,
+  linkOrigin,
+} from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import {
   SUBMIT_HEADING_FIELDS,
   submitHeading,
@@ -43,7 +47,11 @@ import {
   featureConfig,
   isFeatureOn,
 } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
-import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
+import {
+  formatDay,
+  todayInVienna,
+} from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import {
   personAuthor,
   Release,
@@ -63,6 +71,10 @@ import {
   openSubmitForWrite,
   SubmitWriteGate,
 } from "../../../_submitWrite";
+import {
+  ownStart,
+  ownText,
+} from "@com.synergy/frontend-backend-dashboard/builder/ownText";
 
 type OfferRight = "read" | "write" | "release";
 
@@ -228,20 +240,29 @@ export async function sendOffer(
         }>()
       : null;
     const hasAccount = !!customer?.createdUserAuthId;
-    const links = { origin, locale: linkLocale(locale), submitId };
+    const links = {
+      origin: await linkOrigin(origin),
+      locale: linkLocale(locale),
+      submitId,
+    };
     const url = offerUrl(links);
     await sendDashboardMail(
       to,
-      buildOfferMail({
-        offer: offerForCustomer(current, {
-          acceptOnline: await isFeatureOn("offerAcceptOnline"),
-        }),
-        url: hasAccount ? url : dashboardLinks(links).signUpUrl(url),
-        hasAccount,
-      })
+      buildOfferMail(
+        {
+          offer: offerForCustomer(current, {
+            acceptOnline: await isFeatureOn("offerAcceptOnline"),
+          }),
+          url: hasAccount ? url : dashboardLinks(links).signUpUrl(url),
+          hasAccount,
+          companyName: (await companyIdentity()).name,
+        },
+        await ownText("offer")
+      )
     );
     const sent = await noteSent(key, personAuthor(ctx), to);
     await recordRelease(ctx, sent, current.release);
+    await emitOfferEvent("offerSent", ctx, sent);
     return { offer: sent, problem: null };
   } catch (error) {
     console.error("OFFER_NOT_SENT", error);
@@ -259,6 +280,31 @@ export async function sendOffer(
   }
 }
 
+/** What a new offer begins with, if the company wrote it itself. */
+export const ownOfferIntro = async ({
+  recipient,
+  title,
+  validUntil,
+}: {
+  recipient: string;
+  title: string;
+  validUntil: string;
+}): Promise<string | undefined> =>
+  (
+    await ownStart("offerIntro", {
+      "kunde.name": recipient.split("\n")[0],
+      "angebot.titel": title,
+      "angebot.gueltig": formatDay(validUntil),
+    })
+  )?.body;
+
+export const emitOfferEvent = (
+  name: "offerSent" | "offerAccepted" | "offerDeclined",
+  { dbUserId }: Pick<AccessContext, "dbUserId">,
+  { submitId, _id }: Pick<Offer, "submitId" | "_id">
+): Promise<void> =>
+  emitEvent(name, { submitId, byUserId: dbUserId, offerId: _id });
+
 /** Tells the office that a customer answered; never fails the request. */
 export async function sendAnswerMail(
   req: NextRequest,
@@ -267,8 +313,8 @@ export async function sendAnswerMail(
   locale: string
 ): Promise<void> {
   try {
-    const [company, submit] = await Promise.all([
-      loadCompany(),
+    const [office, submit] = await Promise.all([
+      officeAddress(),
       Submit.findById(offer.submitId, SUBMIT_HEADING_FIELDS).lean<{
         title?: string | null;
         data?: unknown;
@@ -276,17 +322,20 @@ export async function sendAnswerMail(
       }>(),
     ]);
     await sendDashboardMail(
-      company.email || DEFAULT_COMPANY_EMAIL,
-      buildOfferAnswerMail({
-        number: offer.number,
-        answer,
-        project: submit ? submitHeading(submit) : "Projekt",
-        url: offerUrl({
-          origin: req.nextUrl.origin,
-          locale: linkLocale(locale),
-          submitId: offer.submitId,
-        }),
-      })
+      office,
+      buildOfferAnswerMail(
+        {
+          number: offer.number,
+          answer,
+          project: submit ? submitHeading(submit) : "Projekt",
+          url: offerUrl({
+            origin: await linkOrigin(req.nextUrl.origin),
+            locale: linkLocale(locale),
+            submitId: offer.submitId,
+          }),
+        },
+        await ownText("offerAnswer")
+      )
     );
   } catch (error) {
     console.error("OFFER_ANSWER_MAIL_FAILED", error);

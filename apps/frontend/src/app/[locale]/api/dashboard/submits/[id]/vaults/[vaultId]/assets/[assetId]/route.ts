@@ -5,6 +5,7 @@ import {
   canManageContentAccess,
   ContentAccessShape,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { askForRemoval } from "@com.synergy/frontend-backend-dashboard/storage/fileRemoval";
 import { json } from "../../../../../../_auth";
 import {
   failed,
@@ -13,6 +14,7 @@ import {
   notFound,
   openSubmitForWrite,
 } from "../../../../../../_submitWrite";
+import { projectRoute } from "../../../../../../_company";
 
 /**
  * Removes one file entry from a vault. Own files: whoever may upload into
@@ -21,7 +23,7 @@ import {
  * every logged-in account could delete any file of a public vault, and the
  * file was not checked against vault and Submit.
  */
-export async function DELETE(
+async function handleDelete(
   req: NextRequest,
   { params }: { params: { id: string; vaultId: string; assetId: string } }
 ) {
@@ -36,8 +38,9 @@ export async function DELETE(
     ).lean<ContentAccessShape>();
     const filter = { _id: assetId, vaultId, submitId };
     const asset = vault
-      ? await Asset.findOne(filter, "createdByUserId").lean<{
+      ? await Asset.findOne(filter, "createdByUserId asset").lean<{
           createdByUserId?: unknown;
+          asset?: { filePath?: string };
         }>()
       : null;
     if (!vault || !asset) return notFound();
@@ -51,9 +54,12 @@ export async function DELETE(
         (await mayDoInContent(gate, vault, "edit", "assets"));
     if (!allowed) return forbidden();
 
+    await askForRemoval([asset.asset?.filePath ?? []].flat());
     const result = await Asset.deleteOne(filter);
     return json({ success: true, data: result });
   } catch (error) {
     return failed(error);
   }
 }
+
+export const DELETE = projectRoute(handleDelete);

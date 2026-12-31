@@ -4,12 +4,13 @@ import { readDecision } from "@com.synergy/frontend-backend-dashboard/assistant/
 import { json } from "../../_auth";
 import { badRequest, failed, readJsonBody } from "../../_submitWrite";
 import { openAssistant } from "../_open";
+import { assistantRoute } from "../../_company";
 
 /**
  * What the person decided about a card. Changes nothing else: the browser
  * then calls the route of the card with their login.
  */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await openAssistant(req);
   if ("error" in gate) return gate.error;
   const decision = readDecision(await readJsonBody(req));
@@ -23,3 +24,5 @@ export async function POST(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const POST = assistantRoute(handlePost);

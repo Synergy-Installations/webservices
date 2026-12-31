@@ -1,4 +1,5 @@
 /** Papers and the cover of the Abschlussmappe as PDFs. Server only. */
+import { ownBlocks, ownText } from "../builder/ownText";
 import type { StoredFile } from "../auth/submitInput";
 import { companyPdf } from "../pdf/companyPdf";
 import { formatDay, todayInVienna } from "../platform/inputs";
@@ -6,7 +7,12 @@ import { RELEASE_STATE_LABELS } from "../platform/release";
 import { storeSubmitFile } from "../storage/storedFiles";
 import type { HandoverFolder, HandoverGroupView } from "./handover";
 import { paperDefinition } from "./paperKinds";
-import { handoverBody, paperBody, pdfFilename } from "./paperPage";
+import {
+  handoverBody,
+  PAPER_BLOCKS,
+  paperBody,
+  pdfFilename,
+} from "./paperPage";
 import { savePdf } from "./paperStore";
 import type { Paper } from "./papers";
 import { readPhotos } from "./photoData";
@@ -28,7 +34,11 @@ export async function paperPdf(paper: Paper, origin: string): Promise<Buffer> {
         ? ["Freigegeben am", dayOf(released.at)]
         : ["Stand", RELEASE_STATE_LABELS[state]],
     ],
-    body: paperBody(paper, await readPhotos(paper.photos)),
+    body: paperBody(
+      paper,
+      await readPhotos(paper.photos),
+      await ownBlocks(PAPER_BLOCKS)
+    ),
   });
 }
 
@@ -63,7 +73,7 @@ export async function openPaperPdf(
   }
 }
 
-export const handoverPdf = (input: {
+export const handoverPdf = async (input: {
   groups: readonly HandoverGroupView[];
   release: HandoverFolder["release"];
   project: { title: string; customerName: string; address: string };
@@ -80,6 +90,10 @@ export const handoverPdf = (input: {
         ? ["Übergeben am", dayOf(release.released.at)]
         : ["Stand", RELEASE_STATE_LABELS[release.state]],
     ],
-    body: handoverBody(groups),
+    body: handoverBody(groups, {
+      text: await ownText("handoverIntro"),
+      project: project.title,
+      customer: project.customerName,
+    }),
   });
 };

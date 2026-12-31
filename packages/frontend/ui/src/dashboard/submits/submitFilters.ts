@@ -10,6 +10,7 @@ import {
   manualContactValue,
   manualServices,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
+import { isDoneStatusLabel } from "@com.synergy/frontend-backend-dashboard/closing/doneLabel";
 
 export type SubmitListFilters = {
   /** Free text: project title, customer name, e-mail, phone, address, id. */
@@ -18,6 +19,8 @@ export type SubmitListFilters = {
   status: string;
   /** "all" or a key from getSubmitServices. */
   service: string;
+  /** "all" or a key from getOwnFieldValues. */
+  own: string;
   /** "" or YYYY-MM-DD, first day of the period (inclusive). */
   from: string;
   /** "" or YYYY-MM-DD, last day of the period (inclusive). */
@@ -28,6 +31,7 @@ export const DEFAULT_SUBMIT_LIST_FILTERS: SubmitListFilters = {
   query: "",
   status: "all",
   service: "all",
+  own: "all",
   from: "",
   to: "",
 };
@@ -82,13 +86,13 @@ export type SubmitStatusView = {
 };
 
 /**
- * The status of an Anfrage as the overview and the project page show it:
- * the title of its current step (colour from the step's own status, if
+ * The current step of an Anfrage as the project page shows it:
+ * the title of the step (colour from the step's own status, if
  * set), else "Kein Schritt aktiv". The server adds the current step as
  * `currentStep` (only a step of this very Anfrage that still exists). The
  * old free-text `status` some Anfragen still carry is ignored.
  */
-export const getSubmitStatusView = (item: any): SubmitStatusView => {
+export const getSubmitStepView = (item: any): SubmitStatusView => {
   const step = item?.currentStep;
   const title = typeof step?.title === "string" ? step.title.trim() : "";
   if (title) {
@@ -103,6 +107,23 @@ export const getSubmitStatusView = (item: any): SubmitStatusView => {
     color: NO_STATUS_COLOR,
     source: "none",
   };
+};
+
+/** Closed by the office, at whatever step the project was. */
+const CLOSED_VIEW: SubmitStatusView = {
+  label: "Abgeschlossen",
+  color: NO_STATUS_COLOR,
+  source: "step",
+};
+
+/**
+ * The status of an Anfrage as the overview shows it: its current step. A
+ * project the office closed earlier is not at that step any more; only a step
+ * that says itself that the work is over („Storniert“) says more.
+ */
+export const getSubmitStatusView = (item: any): SubmitStatusView => {
+  const step = getSubmitStepView(item);
+  return item?.isClosed && !isDoneStatusLabel(step.label) ? CLOSED_VIEW : step;
 };
 
 /**
@@ -145,6 +166,7 @@ const getSearchHaystack = (submit: any): string =>
       submit?.title,
       submit?.emailAddress,
       submit?._id,
+      submit?.own?.search,
       ...CUSTOMER_FORM_UIDS.map((uid) =>
         getSubmitFormInputValueByUid(submit, uid)
       ),
@@ -212,7 +234,10 @@ export const getSubmitServices = (submit: any): SubmitService[] => {
       if (!Array.isArray(selectedOptions)) continue;
 
       const group = String(
-        question.title || form.title || form.selected?.questionTitle || questionKey
+        question.title ||
+          form.title ||
+          form.selected?.questionTitle ||
+          questionKey
       ).trim();
 
       for (const option of selectedOptions) {
@@ -241,15 +266,28 @@ export type ServiceFacetGroup = {
   options: { key: string; label: string; count: number }[];
 };
 
+/** Values of own fields the company wants as a filter (sent by the server). */
+export const getOwnFieldValues = (submit: any): SubmitService[] =>
+  (submit?.own?.filter ?? []).map(
+    ({ id, group, label }: { id: string; group: string; label: string }) => ({
+      key: id,
+      group,
+      label,
+    })
+  );
+
 /** All services that occur in the list, with the number of inquiries each. */
-export const buildServiceFacets = (submits: any[]): ServiceFacetGroup[] => {
+export const buildServiceFacets = (
+  submits: any[],
+  valuesOf: (submit: any) => SubmitService[] = getSubmitServices
+): ServiceFacetGroup[] => {
   const groups = new Map<
     string,
     Map<string, { key: string; label: string; count: number }>
   >();
 
   for (const submit of submits) {
-    for (const service of getSubmitServices(submit)) {
+    for (const service of valuesOf(submit)) {
       const options = groups.get(service.group) ?? new Map();
       groups.set(service.group, options);
       const existing = options.get(service.key);
@@ -324,6 +362,7 @@ export const hasActiveSubmitFilters = (filters: SubmitListFilters): boolean =>
   filters.query.trim() !== "" ||
   filters.status !== "all" ||
   filters.service !== "all" ||
+  filters.own !== "all" ||
   getPeriod(filters.from, filters.to) !== null;
 
 export const filterSubmits = <T>(
@@ -344,6 +383,12 @@ export const filterSubmits = <T>(
       !getSubmitServices(submit).some(
         (service) => service.key === filters.service
       )
+    )
+      return false;
+
+    if (
+      filters.own !== "all" &&
+      !getOwnFieldValues(submit).some(({ key }) => key === filters.own)
     )
       return false;
 
@@ -387,6 +432,7 @@ export const parseStoredSubmitFilters = (
     query: text("query", "").slice(0, MAX_QUERY_LENGTH),
     status: text("status", "all") || "all",
     service: text("service", "all") || "all",
+    own: text("own", "all") || "all",
     from: day("from"),
     to: day("to"),
   };

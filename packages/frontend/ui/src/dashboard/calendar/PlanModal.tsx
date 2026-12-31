@@ -258,7 +258,11 @@ const PlanSteps = ({
                   Leistung fehlt
                 </strong>
               ) : (
-                powerLabel(answer.fields.kWp)
+                `${powerLabel(answer.fields.kWp)}${
+                  answer.fields.powerFrom === "offer"
+                    ? " aus dem angenommenen Angebot"
+                    : ""
+                }`
               )}
               {answer.requirements.keys.length === 0 &&
                 answer.fields.components.length > 0 &&
@@ -418,7 +422,7 @@ const PlanSteps = ({
                   onClick={() =>
                     setVisibleCount((count) => count + FIRST_SLOTS)
                   }
-                  className={buttonClasses("quiet", "mt-1")}
+                  className={buttonClasses("flush", "mt-1")}
                 >
                   Mehr Termine anzeigen ({slots.length - visibleCount} weitere)
                 </button>
@@ -690,16 +694,19 @@ const SubmitSelect = ({
   const { data, isLoading, isError } = useGetSubmitsQuery(undefined);
   const options = useMemo<{ id: string; label: string }[]>(
     () =>
-      (Array.isArray(data?.data) ? data.data : []).map((submit: any) => {
-        const { customerName, address } = extractSubmitFields(submit);
-        return {
-          id: String(submit._id),
-          label:
-            [customerName, address].filter(Boolean).join(" · ") ||
-            submit.emailAddress ||
-            "Ohne Namen",
-        };
-      }),
+      (Array.isArray(data?.data) ? data.data : [])
+        // Projects of other companies are planned there.
+        .filter((submit: any) => !submit.company)
+        .map((submit: any) => {
+          const { customerName, address } = extractSubmitFields(submit);
+          return {
+            id: String(submit._id),
+            label:
+              [customerName, address].filter(Boolean).join(" · ") ||
+              submit.emailAddress ||
+              "Ohne Namen",
+          };
+        }),
     [data]
   );
   return (

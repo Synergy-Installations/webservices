@@ -11,7 +11,6 @@ import { OFFER_VARIANTS } from "../../offers/calculation";
 import { CUSTOMER_TYPES } from "../../offers/calculationValues";
 import type { PriceCheckResult } from "../../offers/priceCheck";
 import type { Release } from "../../platform/release";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 import { provenanceSchema, releaseSchema } from "../utils/platformSchemas";
 
@@ -124,7 +123,6 @@ const PdfSchema = new Schema(
 
 const OfferSchema = new Schema<OfferInterface>(
   {
-    tenantId: tenantField,
     submitId: { type: Schema.Types.ObjectId, ref: "Submit", required: true },
     seriesId: { type: Schema.Types.ObjectId, required: true },
     number: { type: String, required: false, default: null },
@@ -150,4 +148,4 @@ OfferSchema.index(
   { unique: true, partialFilterExpression: { number: { $type: "string" } } }
 );
 
-export default defineModel<OfferInterface>("Offer", OfferSchema);
+export default defineModel<OfferInterface>("Offer", "company", OfferSchema);

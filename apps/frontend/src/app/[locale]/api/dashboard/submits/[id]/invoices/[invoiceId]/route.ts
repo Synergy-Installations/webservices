@@ -15,11 +15,12 @@ import { badRequest, readJsonBody } from "../../../../_submitWrite";
 import { refuse } from "../../../../partners/_prices";
 import { closingFailed } from "../../closing/_closing";
 import { answerWithInvoices, openInvoices, recordInvoice } from "../_invoices";
+import { projectRoute } from "../../../../_company";
 
 type Params = { params: { id: string; invoiceId: string } };
 
 /** { revision, content }: saves a draft. */
-export async function PUT(req: NextRequest, { params }: Params) {
+async function handlePut(req: NextRequest, { params }: Params) {
   const { id: submitId, invoiceId } = params;
   const gate = await openInvoices(req, submitId, "write", invoiceId);
   if ("error" in gate) return gate.error;
@@ -49,7 +50,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
 }
 
 /** Only a draft: what has a number is cancelled, never deleted. */
-export async function DELETE(req: NextRequest, { params }: Params) {
+async function handleDelete(req: NextRequest, { params }: Params) {
   const { id: submitId, invoiceId } = params;
   const gate = await openInvoices(req, submitId, "write", invoiceId);
   if ("error" in gate) return gate.error;
@@ -68,3 +69,6 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     return closingFailed(error);
   }
 }
+
+export const PUT = projectRoute(handlePut);
+export const DELETE = projectRoute(handleDelete);

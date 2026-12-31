@@ -12,6 +12,7 @@ import {
   PV_MOUNTS,
   type PvArea,
   type PvMount,
+  type PvOwnPart,
 } from "@com.synergy/frontend-backend-dashboard/pvPlan";
 import { areaKwp } from "@com.synergy/frontend-backend-dashboard/pvEnergy";
 import {
@@ -32,6 +33,7 @@ import {
 } from "./fields";
 import { MountPicture, TiltPicture } from "./pictures";
 import { RoofMap } from "./RoofMap";
+import { hasMap, usePvSetup } from "./setup";
 
 type Way = "draw" | "area" | "modules";
 
@@ -46,23 +48,31 @@ const firstWay = (area: PvArea): Way => {
 
 export const AreaEditor = ({
   area,
+  own,
   others,
   postalCode,
   onPostalCode,
   onChange,
 }: {
   area: PvArea;
+  /** In the configurator of a company. */
+  own?: PvOwnPart;
   others: LatLng[][];
   postalCode: string;
   onPostalCode: (postalCode: string) => void;
   onChange: (changes: Partial<PvArea>) => void;
 }) => {
   const t = usePvTexts();
+  const { isNarrow } = usePvSetup();
   const formats = usePvFormats();
   const [chosenWay, setChosenWay] = useState<Way>(() => firstWay(area));
   const [mapOpen, setMapOpen] = useState(area.polygon.length > 0);
 
-  const ways: Way[] = isOnPhoto(area.mount)
+  /** Somebody outside of Austria: there is no aerial photo to draw on. */
+  const [isOutside, setIsOutside] = useState(false);
+
+  const canDraw = hasMap({ own }) && isOnPhoto(area.mount);
+  const ways: Way[] = canDraw
     ? ["draw", "area", "modules"]
     : ["area", "modules"];
   const way = ways.includes(chosenWay) ? chosenWay : "area";
@@ -84,7 +94,10 @@ export const AreaEditor = ({
       <Question title={t("roof.mount")}>
         <ChoiceCards
           small
-          className="grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-[repeat(3,minmax(0,1fr))] md:grid-cols-[repeat(5,minmax(0,1fr))]"
+          className={clsx(
+            "grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-[repeat(3,minmax(0,1fr))]",
+            !isNarrow && "md:grid-cols-[repeat(5,minmax(0,1fr))]"
+          )}
           choices={PV_MOUNTS.map((mount) => ({
             value: mount,
             title: t(`mounts.${mount}`),
@@ -125,10 +138,19 @@ export const AreaEditor = ({
           }))}
           value={way}
           onChange={(value) => {
+            setIsOutside(false);
             setChosenWay(value);
             onChange({ mode: value === "modules" ? "modules" : "area" });
           }}
         />
+        {isOnPhoto(area.mount) && (isOutside || !hasMap({ own })) && (
+          <p
+            role={isOutside ? "status" : undefined}
+            className="mt-3 text-sm text-synergy-dark-grey"
+          >
+            {t("roof.noMap")}
+          </p>
+        )}
         <div className="mt-4">
           {way === "draw" &&
             (mapOpen ? (
@@ -139,6 +161,14 @@ export const AreaEditor = ({
                 postalCode={postalCode}
                 onPostalCode={onPostalCode}
                 onDraw={draw}
+                onOutside={
+                  own &&
+                  (() => {
+                    setIsOutside(true);
+                    setChosenWay("area");
+                    onChange({ mode: "area" });
+                  })
+                }
               />
             ) : (
               <div className="rounded-2xl border-2 border-dashed border-synergy-light-grey p-5 text-center">
@@ -178,13 +208,22 @@ export const AreaEditor = ({
                 max={PV_LIMITS.moduleCount}
                 onChange={(value) => onChange({ moduleCount: value ?? 0 })}
               />
-              <NumberField
-                label={t("roof.moduleWp")}
-                unit="Wp"
-                value={area.moduleWp || null}
-                max={PV_LIMITS.moduleWp.max}
-                onChange={(value) => onChange({ moduleWp: value ?? 0 })}
-              />
+              {own?.module ? (
+                <p className="self-end pb-3 text-sm text-synergy-dark-grey">
+                  {t("roof.withModule", {
+                    name: own.module.name,
+                    value: formats.number(area.moduleWp),
+                  })}
+                </p>
+              ) : (
+                <NumberField
+                  label={t("roof.moduleWp")}
+                  unit="Wp"
+                  value={area.moduleWp || null}
+                  max={PV_LIMITS.moduleWp.max}
+                  onChange={(value) => onChange({ moduleWp: value ?? 0 })}
+                />
+              )}
             </div>
           )}
         </div>

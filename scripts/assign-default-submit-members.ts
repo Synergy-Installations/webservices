@@ -21,6 +21,7 @@ import {
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import {
+  customerFromForm,
   emailAddressRegex,
   normalizeEmailAddress,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
@@ -31,6 +32,8 @@ import {
   withDefaultMembers,
 } from "@com.synergy/frontend-backend-dashboard/defaultMembers";
 import type { MemberAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
+import { runAsCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { OPERATOR_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 
 const apply = process.argv.includes("--apply");
 
@@ -79,8 +82,17 @@ async function main() {
     companyCache.set(email, company);
   }
 
-  const submits = await Submit.find({}, "_id emailAddress members").lean<
-    { _id: unknown; emailAddress?: string | null; members?: MemberAccessShape[] }[]
+  const submits = await Submit.find(
+    {},
+    "_id emailAddress members data manual"
+  ).lean<
+    {
+      _id: unknown;
+      emailAddress?: string | null;
+      members?: MemberAccessShape[];
+      data?: unknown;
+      manual?: { firstName?: string; lastName?: string; phone?: string } | null;
+    }[]
   >();
 
   for (const submit of submits) {
@@ -103,6 +115,15 @@ async function main() {
           const created = await User.create({
             status: "missing_requirements",
             emailAddress: address,
+            // As a new Anfrage takes them over: typed in by the office, or
+            // by the customer in the questionnaire.
+            ...(submit.manual
+              ? {
+                  firstName: submit.manual.firstName || null,
+                  lastName: submit.manual.lastName || null,
+                  phoneNumber: submit.manual.phone || null,
+                }
+              : customerFromForm(submit.data)),
           });
           customer = { userUid: String(created._id), userAuthId: null };
         } else {
@@ -120,9 +141,18 @@ async function main() {
     }
     counts.updated++;
     if (apply) {
+      // The list from the start may be old by now.
+      const now = await Submit.findById(submit._id, "members").lean<{
+        members?: MemberAccessShape[];
+      }>();
+      if (!now) continue;
       await Submit.updateOne(
         { _id: submit._id },
-        { $set: { members: withDefaultMembers(submit.members, people, new Date()) } }
+        {
+          $set: {
+            members: withDefaultMembers(now.members, people, new Date()),
+          },
+        }
       );
     }
   }
@@ -131,7 +161,8 @@ async function main() {
   await mongoose.disconnect();
 }
 
-main().catch((err) => {
+// Only the operator, like everything from before there were companies.
+runAsCompany(OPERATOR_ID, main).catch((err) => {
   console.error(err);
   process.exit(1);
 });

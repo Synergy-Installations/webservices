@@ -3,11 +3,13 @@ import type {
   MemberAccessShape,
 } from "@com.synergy/frontend-backend-dashboard/access";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import type { DefaultMemberUser } from "@com.synergy/frontend-backend-dashboard/defaultMembers";
 import {
   buildNewSubmit,
   companyStepMembers,
   type NewSubmitInput,
 } from "@com.synergy/frontend-backend-dashboard/newSubmit";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import { recordAudit } from "./_audit";
 import { type CustomerPerson, resolveDefaultMembers } from "./_defaultMembers";
 import { autoApplyStepTemplates } from "./_stepTemplates";
@@ -22,7 +24,8 @@ import { creatorAsMember } from "./_submitWrite";
  *    whoever entered it by hand with `creator.rights`;
  * 2. `source`, so the dashboard knows how to show it;
  * 3. an entry in the Änderungsprotokoll when a login (`creator`) made it;
- * 4. the steps of the templates that fit, as a proposal (never fails).
+ * 4. the steps of the templates that fit, as a proposal (never fails);
+ * 5. the event „Neue Anfrage“ (never fails).
  *
  * The caller checks its input first, connects to the database and sends
  * its own mails afterwards. Throws only if the Anfrage itself is not saved.
@@ -32,15 +35,29 @@ export async function createSubmit(
     creator?: { ctx: AccessContext; rights: readonly string[] } | null;
     /** Name and phone as typed; only stored with a new user. */
     person?: CustomerPerson;
+    /** An own questionnaire can name its Vorlage; "" = the standard one. */
+    template?: string;
+    /** People of the company who take part besides the usual ones. */
+    participants?: readonly DefaultMemberUser[];
   }
 ): Promise<{ _id: string; document: InstanceType<typeof Submit> }> {
-  const { creator: by, person, ...content } = input;
+  const { creator: by, person, template, participants, ...content } = input;
   const now = new Date();
-  const people = await resolveDefaultMembers({
+  const usual = await resolveDefaultMembers({
     emailAddress: content.emailAddress,
     submit: { data: content.data },
     person,
   });
+  const people = {
+    ...usual,
+    companies: [
+      ...usual.companies,
+      ...(participants ?? []).filter(
+        ({ userUid }) =>
+          !usual.companies.some((user) => user.userUid === userUid)
+      ),
+    ],
+  };
   const creator =
     by && by.ctx.dbUserId
       ? {
@@ -79,6 +96,13 @@ export async function createSubmit(
       ...companyStepMembers(people.companies, creator, now),
     ],
     actor: by?.ctx ?? null,
+    template,
+  });
+
+  await emitEvent("submitCreated", {
+    submitId,
+    byUserId: by?.ctx.dbUserId || null,
+    source: content.source,
   });
 
   return { _id: submitId, document };

@@ -1,5 +1,4 @@
 import { Document, Schema, Types } from "mongoose";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /**
@@ -31,7 +30,6 @@ export interface AssistantUploadInterface extends Document<Types.ObjectId> {
 
 const AssistantUploadSchema = new Schema<AssistantUploadInterface>(
   {
-    tenantId: tenantField,
     ownerId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
     submitId: { type: Schema.Types.ObjectId, required: true, ref: "Submit" },
     name: { type: String, required: true },
@@ -53,6 +51,7 @@ AssistantUploadSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export default defineModel<AssistantUploadInterface>(
   "AssistantUpload",
+  "company",
   AssistantUploadSchema,
   "assistantUploads"
 );

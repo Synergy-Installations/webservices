@@ -17,6 +17,8 @@ import {
 import { issueUploadToken } from "@com.synergy/frontend-backend-dashboard/uploadToken";
 import { PHOTO_PURPOSES } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import { json } from "../../../_auth";
+import { refuseWithoutRoom } from "../../../_limits";
+import { refuseFieldUpload } from "../../../_customFields";
 import { refusePhotoUpload } from "../../../_orderFiles";
 import {
   badRequest,
@@ -28,6 +30,8 @@ import {
   openSubmitForWrite,
   readJsonBody,
 } from "../../../_submitWrite";
+import { currentCompanyId } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { projectRoute } from "../../../_company";
 
 /**
  * POST /api/dashboard/submits/:id/upload-token
@@ -35,12 +39,13 @@ import {
  * Upload token for dashboard uploads. Needs "Dokumente" in the step,
  * conversation or folder the file is meant for; without one of them the right
  * to write in the Anfrage. A photo with a `purpose` needs the right to tick
- * the task or to write down extra work instead. The browser PUTs the file to the Bunny Edge Script
+ * the task or to write down extra work instead, a file for an own field the
+ * right to fill it in. The browser PUTs the file to the Bunny Edge Script
  * with this token; the Bunny storage key stays there and is never sent to the
  * browser.
  *
  * Request:  { filename, contentType, size, stepId? | chatId? | vaultId?,
- *             purpose? }
+ *             purpose?, fieldId? }
  * Response: { token, uploadUrl, path, contentType, expiresAt }
  *           (`path` has no leading slash; assets store it as `/${path}`)
  */
@@ -54,8 +59,13 @@ const Body = z.object({
   stepId: id.optional(),
   chatId: id.optional(),
   vaultId: id.optional(),
-  /** A photo for a task (with stepId) or for work on site. */
-  purpose: z.enum(PHOTO_PURPOSES).optional(),
+  /**
+   * A photo for a task (with stepId) or for work on site; a file for an own
+   * field of the project or the step.
+   */
+  purpose: z.enum([...PHOTO_PURPOSES, "field"]).optional(),
+  /** With the purpose "field". */
+  fieldId: z.string().max(40).optional(),
 });
 
 const TOKEN_TTL_SECONDS = 10 * 60; // 10 min
@@ -70,7 +80,7 @@ function placeOf(
   return null;
 }
 
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -83,7 +93,10 @@ export async function POST(
 
   try {
     const place = placeOf(body);
-    if (body.purpose) {
+    if (body.purpose === "field") {
+      const refused = await refuseFieldUpload(gate, body);
+      if (refused) return refused;
+    } else if (body.purpose) {
       const refused = await refusePhotoUpload(gate, body.purpose, body);
       if (refused) return refused;
     } else if (place) {
@@ -97,6 +110,9 @@ export async function POST(
     } else if (!(await gate.mayWriteSubmit("assets"))) {
       return forbidden(NO_DOCUMENTS_RIGHT);
     }
+
+    const full = await refuseWithoutRoom("storage", body.size);
+    if (full) return full;
 
     const secret = process.env.UPLOAD_TOKEN_SECRET;
     let uploadUrl: string;
@@ -113,6 +129,7 @@ export async function POST(
     }
 
     const path = buildUserUploadPath({
+      companyId: currentCompanyId(),
       area: "dashboard",
       scopeKey: body.stepId ? `${params.id}-${body.stepId}` : params.id,
       filename: body.filename,
@@ -128,3 +145,5 @@ export async function POST(
     return failed(error);
   }
 }
+
+export const POST = projectRoute(handlePost, { costs: "upload" });

@@ -196,7 +196,9 @@ const PartnerRow = ({
           {RELIABILITY[partner.reliability]}
         </StatusBadge>
       )}
-      {partner.contactName && <span>{partner.contactName}</span>}
+      {partner.contactName && (
+        <span className="min-w-0 break-words">{partner.contactName}</span>
+      )}
       {partner.email && (
         <a
           href={`mailto:${partner.email}`}

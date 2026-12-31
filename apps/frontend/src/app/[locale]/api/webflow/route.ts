@@ -1,8 +1,9 @@
 // app/api/webflow/route.ts
 import { JSDOM } from "jsdom";
 import { type NextRequest } from "next/server";
+import { withoutCompany } from "../../../../lib/company";
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const pageQuery = searchParams.get("page");
@@ -29,3 +30,5 @@ export async function GET(request: NextRequest) {
     return new Response("Error fetching Webflow content", { status: 500 });
   }
 }
+
+export const GET = withoutCompany("fixedText", handleGet);

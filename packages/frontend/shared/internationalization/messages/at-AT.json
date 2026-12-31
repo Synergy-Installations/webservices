@@ -6536,7 +6536,11 @@
         "situation": "Gebäude",
         "missing": "Bitte wählen Sie zuerst das Gebäude aus.",
         "postalCode": "Postleitzahl",
-        "postalCodeHint": "Freiwillig. Damit startet das Luftbild gleich in Ihrer Nähe (nur Österreich)."
+        "postalCodeHint": "Freiwillig. Damit startet das Luftbild gleich in Ihrer Nähe (nur Österreich).",
+        "country": "Land",
+        "postalCodeOnly": "Freiwillig.",
+        "postalCodeRegion": "Daran sehen wir, ob wir bei Ihnen arbeiten.",
+        "outside": "In dieser Gegend arbeiten wir derzeit nicht. Sie können trotzdem weiterplanen und uns fragen."
       },
       "situations": {
         "house": {
@@ -6624,6 +6628,8 @@
         "remove": "Fläche {number} löschen",
         "active": "Mitrechnen",
         "noSize": "Größe fehlt noch",
+        "crossed": "Linien überkreuzen sich",
+        "crossing": "Bei einer Fläche überkreuzen sich die Linien. Schieben Sie die Ecken bitte zurecht, damit die Größe stimmt.",
         "missing": "Bitte geben Sie an, wie groß die Fläche ist.",
         "allOff": "Bitte rechnen Sie mindestens eine Fläche mit.",
         "mount": "Was für eine Fläche ist das?",
@@ -6645,7 +6651,12 @@
         "tilt": "Wie steil ist die Fläche?",
         "tiltLabel": "Neigung",
         "offMonths": "Monate ohne Ertrag",
-        "offMonthsHint": "Zum Beispiel, wenn im Winter Schnee auf den Modulen liegt."
+        "offMonthsHint": "Zum Beispiel, wenn im Winter Schnee auf den Modulen liegt.",
+        "introNoMap": "Geben Sie an, wie groß die Fläche ist. Jede Dachseite ist eine eigene Fläche.",
+        "noMap": "Das Luftbild gibt es nur für Österreich. Geben Sie die Maße bitte selbst ein.",
+        "module": "Welche Module möchten Sie?",
+        "moduleText": "{value} Watt je Modul",
+        "withModule": "Gerechnet mit {name}, {value} Watt je Modul."
       },
       "mounts": {
         "pitched": "Schrägdach",
@@ -6722,7 +6733,9 @@
         "consumption": "Verbrauch",
         "bought": "Zukauf aus dem Netz",
         "sold": "Verkauf ins Netz",
-        "perYear": "kWh im Jahr"
+        "perYear": "kWh im Jahr",
+        "noStorage": "Ohne Speicher",
+        "extras": "Was sollen wir noch für Sie machen?"
       },
       "months": {
         "title": "Ertrag und Verbrauch übers Jahr",
@@ -6745,7 +6758,9 @@
         "purchase": "Strompreis heute",
         "feedIn": "Einspeisevergütung",
         "rise": "Teuerung beim Strompreis",
-        "risePerYear": "{value} % im Jahr"
+        "risePerYear": "{value} % im Jahr",
+        "basis": "{name}: {source}, Stand {date}",
+        "basisAssumed": "{name}: {source}, Stand {date} (Annahme)"
       },
       "price": {
         "title": "Was die Anlage ungefähr kostet",
@@ -6771,8 +6786,12 @@
           "size": "Anlagen dieser Größe planen wir persönlich mit Ihnen.",
           "roof": "Bei Fassade und Balkon hängt der Preis stark vom Gebäude ab.",
           "noArea": "Geben Sie zuerst an, wie groß die Fläche ist.",
-          "error": "Der Richtwert ist gerade nicht abrufbar. Wir nennen Ihnen den Preis im Angebot."
-        }
+          "error": "Der Richtwert ist gerade nicht abrufbar. Wir nennen Ihnen den Preis im Angebot.",
+          "hidden": "Schicken Sie uns Ihre Planung. Wir nennen Ihnen den Preis im Angebot.",
+          "region": "In Ihrer Gegend nennen wir Preise nur auf Anfrage."
+        },
+        "withVatOf": "inklusive {percent} % Umsatzsteuer",
+        "without": "Noch nicht im Preis enthalten: {names}."
       },
       "method": {
         "title": "So rechnen wir",
@@ -6783,7 +6802,9 @@
           "Speicher: 90 % der Größe sind nutzbar. Module verlieren 0,5 % Leistung im Jahr.",
           "Nicht eingerechnet sind Schatten, Wartung, Finanzierung und Steuern auf verkauften Strom.",
           "Alle Werte sind Schätzungen. Im Angebot rechnen wir mit Ihrem echten Dach."
-        ]
+        ],
+        "yield": "Ertrag: {value} kWh je kWp im Jahr bei Südausrichtung und 30° Neigung. Andere Richtungen bringen weniger.",
+        "ownUse": "Eigenverbrauch: {value} % des Ertrags, als feste Zahl angenommen."
       },
       "contact": {
         "title": "Angebot anfordern",
@@ -6817,7 +6838,9 @@
           "system": "Anlage",
           "production": "Ertrag",
           "autarky": "Unabhängigkeit vom Netz",
-          "ownUse": "Eigenverbrauch"
+          "ownUse": "Eigenverbrauch",
+          "module": "Module",
+          "extras": "Zusätzlich gewünscht"
         },
         "perYear": "{value} im Jahr",
         "including": "davon {parts}",
@@ -10467,6 +10490,91 @@
         ],
         "cta": "Jetzt Partner werden"
       }
+    },
+    "PlatformTerms": {
+      "version": "Fassung: {label}, gilt ab {day}",
+      "older": "Das ist eine ältere Fassung.",
+      "toCurrent": "Zur Fassung, die jetzt gilt",
+      "onlyGerman": "Diesen Text gibt es nur auf Deutsch.",
+      "service": "Dienst",
+      "purpose": "Wofür",
+      "place": "Wo die Daten liegen",
+      "openPdf": "PDF öffnen"
+    },
+    "Pricing": {
+      "eyebrow": "Für Firmen",
+      "title": "Preise",
+      "description": "Anfragen, Termine, Angebote und Baustellen an einem Ort. Für Montagefirmen und für Kunden mit mehreren Projekten.",
+      "inApp": "Diese Seite gibt es in der App nicht.",
+      "onlyGerman": "Die Beschreibungen der Pakete sind auf Deutsch.",
+      "kind": {
+        "label": "Was passt zu Ihnen?",
+        "subcontractor": "Handwerk und Montage",
+        "business": "Kunde mit mehreren Projekten"
+      },
+      "interval": {
+        "label": "Wie möchten Sie zahlen?",
+        "month": "Monatlich",
+        "year": "Jährlich",
+        "per": {
+          "month": "im Monat",
+          "year": "im Jahr"
+        }
+      },
+      "net": "Alle Preise sind netto, die Umsatzsteuer kommt dazu.",
+      "withoutPlan": "Sie können Ihre Firma gleich anlegen und das Paket später wählen: {days, plural, one {# Tag} other {# Tage}} geht es ohne.",
+      "free": "Kostenlos",
+      "onlyMonthly": "Nur monatlich",
+      "onlyYearly": "Nur jährlich",
+      "saving": "{amount} weniger als bei monatlicher Zahlung",
+      "trial": "{days, plural, one {# Tag} other {# Tage}} kostenlos testen",
+      "persons": "{count, plural, one {# Person} other {# Personen}}",
+      "anyPersons": "Beliebig viele Personen",
+      "morePerson": "Jede weitere Person {amount} {per}",
+      "signUp": "Firma anlegen",
+      "ask": "Anfragen",
+      "contact": "Noch Fragen? Schreiben Sie uns.",
+      "compare": {
+        "title": "Pakete im Vergleich",
+        "users": "Personen",
+        "projects": "Laufende Projekte",
+        "storage": "Speicher für Dateien",
+        "questionnaires": "Eigene Fragebögen",
+        "assistant": "Assistent im Monat",
+        "dollars": "bis {n} Dollar",
+        "ownDomain": "Eigene Internetadresse",
+        "singleSignOn": "Anmeldung mit dem Firmenkonto",
+        "unlimited": "ohne Grenze",
+        "yes": "ja",
+        "no": "nein"
+      },
+      "questionsTitle": "Häufige Fragen",
+      "questions": [
+        {
+          "q": "Kommt noch etwas dazu?",
+          "a": "Nur die Umsatzsteuer. Den ganzen Betrag sehen Sie, bevor Sie bestellen."
+        },
+        {
+          "q": "Wie bezahle ich?",
+          "a": "Mit Karte oder SEPA-Lastschrift. Ihre Rechnungen finden Sie im Dashboard beim Abo."
+        },
+        {
+          "q": "Kann ich das Paket wechseln?",
+          "a": "Ja, jederzeit. Ein größeres Paket gilt sofort, ein kleineres ab dem nächsten Zeitraum."
+        },
+        {
+          "q": "Wie kündige ich?",
+          "a": "Selbst im Dashboard, unter Einstellungen beim Abo. Das Paket läuft dann bis zum Ende der bezahlten Zeit."
+        },
+        {
+          "q": "Was geschieht danach mit unseren Daten?",
+          "a": "Sie sind noch da, und Sie können sie weiter ansehen. Von selbst wird nichts gelöscht."
+        },
+        {
+          "q": "Wer sieht unsere Daten?",
+          "a": "Ihre Leute und wen Sie einladen. SYNERGIE sieht Ihre Projekte, Kunden und Preise nur, wenn Sie uns für Hilfe kurz Zugang geben."
+        }
+      ]
     },
     "Legal": {
       "Impressum": {

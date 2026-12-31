@@ -1,6 +1,8 @@
 "use client";
 
 import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submitApi";
+import { isCompanyRefusal } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
+import { ProjectCompanyGate } from "../companies/ProjectCompanyGate";
 import { AccessRequestPanel } from "./AccessRequestPanel";
 
 /**
@@ -16,12 +18,20 @@ export const SubmitAccessGate = ({
   submitId: string;
   children: React.ReactNode;
 }) => {
-  const { error, refetch } = useGetSubmitQuery(submitId);
-  const status = (error as { status?: unknown } | undefined)?.status;
+  const { data, error, refetch } = useGetSubmitQuery(submitId);
+  // The company is read-only or closed: asking for access would not help.
+  // The page says it itself.
+  const status = isCompanyRefusal(error)
+    ? null
+    : (error as { status?: unknown } | undefined)?.status;
   if (status === 403) {
     return <AccessRequestPanel submitId={submitId} onAccess={refetch} />;
   }
-  return <>{children}</>;
+  return (
+    <ProjectCompanyGate submitId={submitId} companyId={data?.data.company?.id}>
+      {children}
+    </ProjectCompanyGate>
+  );
 };
 
 export default SubmitAccessGate;

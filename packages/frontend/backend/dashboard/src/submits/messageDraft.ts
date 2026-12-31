@@ -50,7 +50,10 @@ export function parseMessageInput(
 }
 
 /** E-mail addresses of the firm are never the customer's. */
-const OWN_EMAIL_DOMAIN = "@synergie.cc";
+export type IsOwnAddress = (address: string) => boolean;
+
+export const isOperatorAddress: IsOwnAddress = (address) =>
+  address.endsWith("@synergie.cc");
 
 const EMAIL_IN_TEXT =
   /[a-z0-9À-ɏ][a-z0-9À-ɏ._%+-]*@[a-z0-9À-ɏ.-]+\.[a-zÀ-ɏ]{2,}/gi;
@@ -59,13 +62,13 @@ const EMAIL_IN_TEXT =
  * The e-mail addresses that stand in a text, each once and as the dashboard
  * stores them, without those of the firm.
  */
-export function emailAddressesIn(text: string): string[] {
+export function emailAddressesIn(
+  text: string,
+  isOwn: IsOwnAddress = isOperatorAddress
+): string[] {
   const addresses = (text.match(EMAIL_IN_TEXT) ?? [])
     .map(normalizeEmailAddress)
-    .filter(
-      (address): address is string =>
-        !!address && !address.endsWith(OWN_EMAIL_DOMAIN)
-    );
+    .filter((address): address is string => !!address && !isOwn(address));
   return Array.from(new Set(addresses));
 }
 
@@ -78,7 +81,11 @@ const digitsOf = (value: string): string => value.replace(/\D/g, "");
  * last digits do, however the number is written. Services count only from
  * the list; Claude may write them with other capitals.
  */
-export function cleanMessageDraft(answer: unknown, text: string): MessageDraft {
+export function cleanMessageDraft(
+  answer: unknown,
+  text: string,
+  isOwn?: IsOwnAddress
+): MessageDraft {
   const raw = (answer && typeof answer === "object" ? answer : {}) as Record<
     string,
     unknown
@@ -96,7 +103,7 @@ export function cleanMessageDraft(answer: unknown, text: string): MessageDraft {
     firstName: line(raw.firstName),
     lastName: line(raw.lastName),
     title: line(raw.title),
-    email: email && emailAddressesIn(text).includes(email) ? email : "",
+    email: email && emailAddressesIn(text, isOwn).includes(email) ? email : "",
     phone:
       isPhoneNumber(phone) && digitsOf(text).includes(digitsOf(phone).slice(-6))
         ? phone

@@ -201,3 +201,34 @@ describe("confirmation", () => {
     );
   });
 });
+
+describe("forms of another company", () => {
+  const brand = {
+    name: "Holz & Müller",
+    logoUrl: null,
+    color: "#1a5f7a",
+    dashboard: "https://holz.example/dashboard",
+  };
+
+  it("carry its name, and nothing of the operator", () => {
+    for (const { subject, html } of [
+      confirmationMail("contact", brand),
+      confirmationMail("funnel", brand),
+      contactOfficeMail(
+        {
+          to: "gast@example.com",
+          message: "Hallo",
+          formData: { name: "Gast" },
+        } as never,
+        brand
+      ),
+      funnelOfficeMail({ submitId: null, formData: [] } as never, brand),
+    ]) {
+      expect(`${subject} ${html}`).not.toMatch(/synergie|0cc0df/i);
+      expect(html).toContain("Holz &amp; Müller");
+    }
+    expect(confirmationMail("funnel", brand).html).toContain(
+      "https://holz.example/dashboard"
+    );
+  });
+});

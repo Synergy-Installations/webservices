@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { canCreateProjects } from "@com.synergy/frontend-backend-dashboard/access";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import { valuesForTemplate } from "@com.synergy/frontend-backend-dashboard/builder/templateValues";
 import { buildStepTemplate } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
 import {
   parseTemplateStepsInput,
@@ -18,6 +19,7 @@ import {
   readJsonBody,
 } from "../../../_submitWrite";
 import { createTemplateSteps } from "../../../_stepTemplates";
+import { projectRoute } from "../../../_company";
 
 /** 403 text for who may not use templates in this Anfrage. */
 const NO_TEMPLATE_RIGHT =
@@ -32,7 +34,7 @@ const NO_TEMPLATE_RIGHT =
  * are like a step made by hand: only for their members, the creator takes
  * part. 201 with the new steps, 200 if all were there already.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -59,9 +61,16 @@ export async function POST(
     const access = await initialContentAccess(gate, {}, "steps");
     if ("error" in access) return access.error;
 
+    const values = await valuesForTemplate(
+      { ...answers, _id: gate.submitId },
+      input.template
+    );
     const result = await createTemplateSteps({
       submitId: gate.submitId,
-      template: buildStepTemplate(submitScopeOf(answers), input.template),
+      template: buildStepTemplate(
+        { ...submitScopeOf(answers), values },
+        input.template
+      ),
       stepKeys: input.stepKeys,
       access,
       actor: gate.ctx,
@@ -74,3 +83,5 @@ export async function POST(
     return failed(error);
   }
 }
+
+export const POST = projectRoute(handlePost);

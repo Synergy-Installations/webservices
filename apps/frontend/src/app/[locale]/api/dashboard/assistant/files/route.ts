@@ -25,6 +25,7 @@ import { POST as uploadTokenRoute } from "../../submits/[id]/upload-token/route"
 import { callRoute } from "../_context";
 import { openAssistant, openProject, type ProjectGate } from "../_open";
 import { placesFor, uploadBodyFor } from "../_places";
+import { assistantRoute } from "../../_company";
 
 /**
  * Files for the assistant, before they lie anywhere (`?submitId=`):
@@ -53,7 +54,7 @@ async function open(
     : { project, place: { submitId, ownerId } };
 }
 
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await open(req);
   if ("error" in gate) return gate.error;
   try {
@@ -71,7 +72,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const gate = await open(req);
   if ("error" in gate) return gate.error;
   const { project, place } = gate;
@@ -120,7 +121,7 @@ async function readId(req: NextRequest): Promise<string | null> {
   return isObject(body) && isDocumentId(body.id) ? String(body.id) : null;
 }
 
-export async function PATCH(req: NextRequest) {
+async function handlePatch(req: NextRequest) {
   const gate = await open(req);
   if ("error" in gate) return gate.error;
   try {
@@ -134,7 +135,7 @@ export async function PATCH(req: NextRequest) {
   }
 }
 
-export async function DELETE(req: NextRequest) {
+async function handleDelete(req: NextRequest) {
   const gate = await open(req);
   if ("error" in gate) return gate.error;
   try {
@@ -146,3 +147,8 @@ export async function DELETE(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = assistantRoute(handleGet);
+export const POST = assistantRoute(handlePost);
+export const PATCH = assistantRoute(handlePatch);
+export const DELETE = assistantRoute(handleDelete);

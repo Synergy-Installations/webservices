@@ -15,6 +15,7 @@ import {
   fileMessage,
   sendStoredFile,
 } from "../_submitFiles";
+import { companyRoute } from "../_company";
 
 export const maxDuration = 60;
 
@@ -24,7 +25,7 @@ export const maxDuration = 60;
  * Opens a file somebody sent with the contact form (address:
  * `contactFileUrl`). It belongs to no Anfrage, so only the office may.
  */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const ctx = await getCurrentUser(req);
   if (!ctx) return fileMessage(FILE_LOGIN, 401);
   if (!hasAnyRight(ctx.accessRights, STAFF_RIGHTS)) {
@@ -40,3 +41,5 @@ export async function GET(req: NextRequest) {
     file: { name: uploadedFileName(filePath), filePath },
   });
 }
+
+export const GET = companyRoute(handleGet, { inClosed: true });

@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../../platform/companyContext", async (load) =>
+  (
+    await import("../../platform/__tests__/operatorByDefault")
+  ).operatorByDefault(load)
+);
 const { rows, updateOne, isFeatureOn } = vi.hoisted(() => ({
   rows: { value: [] as Record<string, unknown>[] },
   updateOne: vi.fn(),
@@ -96,7 +101,6 @@ describe("record", () => {
     expect(updateOne).toHaveBeenCalledTimes(2);
     const [filter, update, options] = updateOne.mock.calls[1];
     expect(filter).toEqual({
-      tenantId: "synergie",
       month: monthOf(),
       feature: "offerAiDraft",
     });

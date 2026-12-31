@@ -1,28 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { activeEntry, dashboardMenu, MenuViewer } from "../menu";
+import type { Viewer } from "../../viewer";
+import { activeEntry, barMenu, dashboardMenu } from "../menu";
 
-const NOBODY: MenuViewer = {
+const NOBODY: Viewer = {
   isAdmin: false,
+  isOperator: true,
   isMontageAdmin: false,
   canViewMontageCalendar: false,
   canSeePrices: false,
   canManageOffers: false,
+  canSeeContacts: false,
   canSearchUsers: false,
   canSignUpTeam: false,
+  isWithoutCompany: false,
+  hasJobs: false,
 };
-const ADMIN: MenuViewer = {
+const ADMIN: Viewer = {
   isAdmin: true,
+  isOperator: true,
   isMontageAdmin: true,
   canViewMontageCalendar: true,
   canSeePrices: true,
   canManageOffers: true,
+  canSeeContacts: true,
   canSearchUsers: true,
   canSignUpTeam: false,
+  isWithoutCompany: false,
+  hasJobs: false,
 };
-const OFFICE: MenuViewer = { ...ADMIN, isAdmin: false };
+const OFFICE: Viewer = { ...ADMIN, isAdmin: false };
 const on = () => true;
 const off = () => false;
-const labels = (viewer: MenuViewer, isOn: () => boolean) => {
+const labels = (viewer: Viewer, isOn: () => boolean) => {
   const { main, office } = dashboardMenu(viewer, isOn);
   return [main, office].map((group) => group.map(({ label }) => label));
 };
@@ -30,14 +39,27 @@ const labels = (viewer: MenuViewer, isOn: () => boolean) => {
 describe("dashboardMenu", () => {
   it("shows an administrator everything that is switched on", () => {
     expect(labels(ADMIN, on)).toEqual([
-      ["Alle Anfragen", "Angebote", "Montagekalender", "Teams & Anträge"],
       [
+        "Heute",
+        "Alle Anfragen",
+        "Aufgaben",
+        "Angebote",
+        "Kontakte",
+        "Montagekalender",
+        "Teams & Anträge",
+        "Projekte bei anderen Firmen",
+      ],
+      [
+        "Zahlungen",
         "Partner & Preise",
+        "Eingangsrechnungen",
         "Förderungen",
+        "Fragebögen",
         "Auswertung",
         "Prüfliste",
         "Änderungsprotokoll",
         "Einstellungen",
+        "Betreiber",
       ],
     ]);
     expect(labels(ADMIN, off)).toEqual([
@@ -46,9 +68,26 @@ describe("dashboardMenu", () => {
     ]);
   });
 
+  it("puts what does not fit into the bar under „Mehr“", () => {
+    const names = (isOn: () => boolean) => {
+      const { bar, rest, restLabel } = barMenu(dashboardMenu(ADMIN, isOn));
+      return [bar.length, restLabel, rest[0].label];
+    };
+    expect(names(on)).toEqual([4, "Mehr", "Kontakte"]);
+    expect(names(off)).toEqual([3, "Verwaltung", "Änderungsprotokoll"]);
+  });
+
+  it("shows „Betreiber“ only to the administrators of SYNERGIE", () => {
+    const elsewhere = { ...ADMIN, isOperator: false };
+    expect(labels(elsewhere, on)[1]).not.toContain("Betreiber");
+    expect(labels(elsewhere, on)[1]).toContain("Einstellungen");
+  });
+
   it("shows the office no pages for administrators", () => {
     expect(labels(OFFICE, on)[1]).toEqual([
+      "Zahlungen",
       "Partner & Preise",
+      "Eingangsrechnungen",
       "Förderungen",
       "Auswertung",
       "Prüfliste",
@@ -62,7 +101,13 @@ describe("dashboardMenu", () => {
       [],
     ]);
     expect(labels({ ...NOBODY, canViewMontageCalendar: true }, on)).toEqual([
-      ["Alle Anfragen", "Montagekalender"],
+      [
+        "Heute",
+        "Alle Anfragen",
+        "Aufgaben",
+        "Montagekalender",
+        "Projekte bei anderen Firmen",
+      ],
       [],
     ]);
   });
@@ -85,6 +130,9 @@ describe("activeEntry", () => {
     ["/dashboard/montagekalender/verwaltung", "teams"],
     ["/dashboard/partner/1", "partners"],
     ["/dashboard/einstellungen", "settings"],
+    ["/dashboard/einstellungen/firma", "settings"],
+    ["/dashboard/betreiber/firmen/1", "operator"],
+    ["/dashboard/ich", null],
     ["/dashboard/pv-preise", null],
   ])("%s", (path, key) => {
     expect(activeEntry(path, menu)).toBe(key);

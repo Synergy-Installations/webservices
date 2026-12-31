@@ -17,6 +17,8 @@ import {
   createHold,
   confirmBooking,
 } from "@com.synergy/frontend-backend-dashboard/montageBooking";
+import { runAsCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { OPERATOR_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 
 const TEST_TEAM = "__concurrency_test__";
 const START = "2027-03-01"; // far-future Monday, avoids real data
@@ -110,7 +112,8 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+// Only the operator, like everything from before there were companies.
+runAsCompany(OPERATOR_ID, main).catch((err) => {
   console.error(err);
   process.exit(1);
 });

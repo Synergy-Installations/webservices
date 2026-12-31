@@ -23,6 +23,7 @@ import {
   findSubmitFile,
   sendStoredFile,
 } from "../../../_submitFiles";
+import { projectRoute } from "../../../_company";
 
 /** Large videos take a while through the server; 60 s fit every hosting plan. */
 export const maxDuration = 60;
@@ -34,7 +35,7 @@ export const maxDuration = 60;
  * who are logged in and may read the step, conversation or folder the file
  * hangs in; 401 without a login, 403 without the right.
  */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -87,3 +88,5 @@ export async function GET(
     download: query.get("download") === "1",
   });
 }
+
+export const GET = projectRoute(handleGet, { inClosed: true });

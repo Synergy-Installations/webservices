@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { loadAdviser } from "@com.synergy/frontend-backend-dashboard/adviser/adviserStore";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { publicPage } from "../../../../lib/company";
 import { pageMetadata } from "../seo";
 
 export async function generateMetadata({
@@ -23,9 +24,12 @@ export async function generateMetadata({
 export const dynamic = "force-dynamic";
 
 export default async function Page(): Promise<JSX.Element> {
-  if (!(await isFeatureOn("pvConfigurator"))) notFound();
+  const { isOn, adviser } = await publicPage(async () => ({
+    isOn: await isFeatureOn("pvConfigurator"),
+    adviser: await loadAdviser(),
+  }));
+  if (!isOn) notFound();
   const t = await getTranslations("LandingPage.PvConfigurator.Page");
-  const adviser = await loadAdviser();
   const adviserTexts = await getTranslations("LandingPage.Adviser");
 
   return (

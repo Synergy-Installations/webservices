@@ -2,7 +2,12 @@ import {
   type AccessContext,
   hasAnyRight,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { emailAddressRegex } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { toObjectId } from "./_memberAccounts";
+
+/** Old Anfragen keep the address of the customer as it was typed in. */
+export const bySender = (addresses: readonly string[]) =>
+  addresses.map((address) => ({ emailAddress: emailAddressRegex(address) }));
 
 /**
  * Mongo filter for the Anfragen a user may read — the rule of `canReadSubmit`
@@ -33,7 +38,7 @@ export async function readableSubmitsFilter(
           },
         },
       },
-      { emailAddress: { $in: await getEmailAddresses() } },
+      ...bySender(await getEmailAddresses()),
     ],
   };
 }

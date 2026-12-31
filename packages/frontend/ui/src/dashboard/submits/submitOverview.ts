@@ -4,7 +4,7 @@
  */
 import { isDoneStatusLabel } from "@com.synergy/frontend-backend-dashboard/closing/doneLabel";
 import {
-  SUBMIT_SOURCE_LABELS,
+  submitSourceLabel,
   submitSourceOf,
 } from "@com.synergy/frontend-backend-dashboard/submitSources";
 import { templateStepPosition } from "@com.synergy/frontend-backend-dashboard/templateMatching";
@@ -113,8 +113,7 @@ export const receivedLabel = (submit: unknown): string => {
     month: "2-digit",
     year: "numeric",
   }).format(date);
-  const source = submitSourceOf(submit);
-  return source === "funnel"
+  return submitSourceOf(submit) === "funnel"
     ? `Eingang ${day}`
-    : `Eingang ${day} · ${SUBMIT_SOURCE_LABELS[source]}`;
+    : `Eingang ${day} · ${submitSourceLabel(submit)}`;
 };

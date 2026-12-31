@@ -25,6 +25,7 @@ import {
   notifyDeciders,
   personName,
 } from "../../../_accessRequests";
+import { projectRoute } from "../../../_company";
 
 type Params = { params: { id: string; locale?: string } };
 
@@ -45,7 +46,7 @@ const REQUEST_FIELDS = "status requestedAt decidedAt";
  * stands; nothing about the project itself (not even its name) until they
  * are let in.
  */
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const { id: submitId } = params;
   if (!isValidObjectId(submitId)) return notFound();
   const gate = await requireUser(req);
@@ -88,7 +89,7 @@ export async function GET(req: NextRequest, { params }: Params) {
  * who hands out rights in the project gets a mail and decides on the
  * dashboard overview.
  */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const { id: submitId } = params;
   if (!isValidObjectId(submitId)) return notFound();
   const gate = await requireUser(req);
@@ -220,3 +221,6 @@ export async function POST(req: NextRequest, { params }: Params) {
     return failed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const POST = projectRoute(handlePost);

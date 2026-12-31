@@ -11,7 +11,6 @@ import {
   ROOF_TYPES,
   UNITS,
 } from "../../material/groups";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 import { centsField, provenanceFields } from "../utils/platformSchemas";
 
@@ -38,7 +37,6 @@ const PriceSchema = new Schema<PurchasePrice>(
 
 const ArticleSchema = new Schema<ArticleInterface>(
   {
-    tenantId: tenantField,
     number: {
       type: String,
       required: false,
@@ -79,4 +77,8 @@ ArticleSchema.index(
 );
 ArticleSchema.index({ tenantId: 1, active: -1, group: 1, name: 1 });
 
-export default defineModel<ArticleInterface>("Article", ArticleSchema);
+export default defineModel<ArticleInterface>(
+  "Article",
+  "company",
+  ArticleSchema
+);

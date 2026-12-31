@@ -9,12 +9,13 @@ import { json } from "../../../../../_auth";
 import { badRequest } from "../../../../../_submitWrite";
 import { closingFailed } from "../../../closing/_closing";
 import { openInvoices } from "../../_invoices";
+import { projectRoute } from "../../../../../_company";
 
 /**
  * ?format=csv: the files for another program, as text in JSON, because it
  * may be more than one. Only after the release.
  */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string; invoiceId: string } }
 ) {
@@ -34,3 +35,5 @@ export async function GET(
     return closingFailed(error);
   }
 }
+
+export const GET = projectRoute(handleGet, { inClosed: true, costs: "export" });

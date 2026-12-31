@@ -17,6 +17,7 @@ import { filesForUser } from "../_projectFiles";
 import { GET as orderFilesRoute } from "../submits/[id]/order-files/route";
 import { GET as filesRoute } from "../submits/[id]/files/route";
 import { callRoute, ifAllowed, projectOf, type ToolContext } from "./_context";
+import { whereItBelongs } from "./_elsewhere";
 import type { AssistantGate } from "./_open";
 
 export interface FoundFile {
@@ -41,8 +42,24 @@ async function attachments(
   return messages.flatMap(({ assets }) => assets ?? []);
 }
 
+/** `work` for a file, in the company its project belongs to. */
+const atFile = async <T>(
+  context: ToolContext,
+  key: string,
+  work: (context: ToolContext) => Promise<T>
+): Promise<T | null> => {
+  const ref = readFileKey(key);
+  return ref && ifAllowed(whereItBelongs(context, ref.submitId, work));
+};
+
 /** The file behind a key, if it is still where the key says; else null. */
-export async function findFile(
+export const findFile = (
+  context: ToolContext,
+  key: string
+): Promise<FoundFile | null> =>
+  atFile(context, key, (there) => findHere(there, key));
+
+async function findHere(
   context: ToolContext,
   key: string
 ): Promise<FoundFile | null> {
@@ -124,9 +141,10 @@ const loadFileFor = (context: ToolContext): LoadFile => {
   return ({ id }) => {
     const known = loaded.get(id);
     if (known) return known;
-    const loading = findFile(context, id).then((file) =>
-      file ? open(context, file) : null
-    );
+    const loading = atFile(context, id, async (there) => {
+      const file = await findHere(there, id);
+      return file && open(there, file);
+    });
     loaded.set(id, loading);
     return loading;
   };

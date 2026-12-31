@@ -4,12 +4,16 @@ import {
   useAddVaultMutation,
   useGetVaultsQuery,
 } from "@com.synergy/frontend-backend-dashboard/vaultApi";
-import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import {
+  Link,
+  useRouter,
+} from "@com.synergy/frontend-shared-internationalization/routing";
 import { ChevronRight, Folder, FolderOpen, Plus } from "lucide-react";
 import { Types } from "mongoose";
 import { useState } from "react";
 import { EmptyState } from "../shared/page/EmptyState";
 import { buttonClasses, focusRing } from "../shared/page/classes";
+import { useSubmitPage } from "../submits/detail/useSubmitPage";
 import { CreateContentForm } from "../submits/members/CreateContentForm";
 
 /* eslint-disable-next-line */
@@ -18,7 +22,10 @@ export interface VaultsListProps {
   className?: string;
 }
 
-/** The folders of an Anfrage; „Neuer Ordner“ opens the form. */
+/**
+ * The folders of an Anfrage; „Neuer Ordner“ opens the form, and then the new
+ * folder.
+ */
 export const VaultsList = (props: VaultsListProps) => {
   const {
     params: { id: submitId },
@@ -40,6 +47,8 @@ export const VaultsList = (props: VaultsListProps) => {
 
   const [addVault] = useAddVaultMutation();
   const [isCreating, setIsCreating] = useState(false);
+  const { mayStart } = useSubmitPage(submitId);
+  const router = useRouter();
 
   const list = vaults?.data?.vaults ?? [];
 
@@ -47,7 +56,7 @@ export const VaultsList = (props: VaultsListProps) => {
     <div className={className}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold text-gray-900">Ordner</h2>
-        {!isCreating && !error && (
+        {!isCreating && !error && mayStart("vaults") && (
           <button
             type="button"
             onClick={() => setIsCreating(true)}
@@ -64,14 +73,17 @@ export const VaultsList = (props: VaultsListProps) => {
           submitId={submitId}
           label="Wie soll der Ordner heißen?"
           placeholder="z. B. Fotos vom Dach"
-          create={(content) =>
-            addVault({
+          create={async (content) => {
+            const created: any = await addVault({
               submitId: new Types.ObjectId(submitId),
               order: list.length + 1,
               description: "",
               ...content,
-            }).unwrap()
-          }
+            }).unwrap();
+            router.push(
+              `/dashboard/submits/${submitId}/vaults/${created.data._id}/assets`
+            );
+          }}
           onClose={() => setIsCreating(false)}
           failedText="Der Ordner konnte nicht angelegt werden."
           className="mb-4 max-w-md bg-white p-4 shadow-sm"
@@ -100,8 +112,8 @@ export const VaultsList = (props: VaultsListProps) => {
           <div className="rounded-xl border border-gray-200 bg-white">
             <EmptyState icon={FolderOpen} title="Noch keine Ordner">
               Hierher gehören zum Beispiel Pläne, Fotos vom Dach und vom
-              Zählerkasten, Angebote und Rechnungen. Legen Sie zuerst einen
-              Ordner an.
+              Zählerkasten, Angebote und Rechnungen.
+              {mayStart("vaults") && " Legen Sie zuerst einen Ordner an."}
             </EmptyState>
           </div>
         )

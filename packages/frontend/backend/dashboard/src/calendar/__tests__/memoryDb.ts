@@ -6,6 +6,7 @@
  */
 import mongoose, { Model } from "mongoose";
 import { vi } from "vitest";
+import Company from "../../db/models/company";
 
 type Doc = Record<string, any>;
 interface Pending {
@@ -27,17 +28,33 @@ const plain = (value: any): any =>
       ? value.getTime()
       : value;
 const equals = (a: any, b: any) => plain(a) === plain(b);
-function copy(value: any): any {
-  if (value instanceof mongoose.Types.ObjectId) return value;
-  if (value instanceof Date) return new Date(value);
-  // Lists and parts of a document of mongoose, like the driver gets them.
-  if (typeof value?.toObject === "function") return copy(value.toObject());
-  if (Array.isArray(value)) return value.map(copy);
-  if (!value || typeof value !== "object") return value;
-  return Object.fromEntries(
-    Object.entries(value).map(([key, entry]) => [key, copy(entry)])
-  );
-}
+const copy = (given: any): any => {
+  // The driver stores a Map as an object, too.
+  const value = given instanceof Map ? Object.fromEntries(given) : given;
+  return value instanceof mongoose.Types.ObjectId ||
+    value instanceof mongoose.mongo.Binary ||
+    Buffer.isBuffer(value)
+    ? value
+    : typeof value?.toObject === "function"
+      ? // A list or document that Mongoose made of an update.
+        copy(value.toObject())
+      : value instanceof Date
+        ? new Date(value)
+        : Array.isArray(value)
+          ? // Lists of Mongoose would make lists of their own again.
+            Array.from(value, copy)
+          : typeof value?.toBSON === "function"
+            ? // A part of a document, as the driver would store it.
+              copy(value.toBSON())
+            : value && typeof value === "object"
+              ? Object.fromEntries(
+                  Object.entries(value).map(([key, entry]) => [
+                    key,
+                    copy(entry),
+                  ])
+                )
+              : value;
+};
 
 function valuesAt(doc: Doc, path: string): any[] {
   return path.split(".").reduce<any[]>(
@@ -54,48 +71,74 @@ function valuesAt(doc: Doc, path: string): any[] {
   );
 }
 
+/** The values an index has for a path, `null` without any. */
+const keysAt = (doc: Doc, path: string): any[] => {
+  const values = path.includes(".")
+    ? valuesAt(doc, path).filter((value) => !Array.isArray(value))
+    : [doc[path]];
+  return values.length ? values : [undefined];
+};
+
 const OPERATORS: Record<string, (values: any[], wanted: any) => boolean> = {
   $in: (values, list) =>
+    // As in MongoDB: null also finds documents without the field.
+    (!values.length && list.includes(null)) ||
     values.some((v) => list.some((entry: any) => equals(v, entry))),
   $nin: (values, list) => !OPERATORS.$in(values, list),
   $eq: (values, wanted) => values.some((v) => equals(v, wanted)),
-  $ne: (values, wanted) => !values.some((v) => equals(v, wanted)),
+  // As in MongoDB: a missing field counts as null.
+  $ne: (values, wanted) =>
+    !(wanted === null && !values.length) &&
+    !values.some((v) => equals(v, wanted)),
   $gt: (values, wanted) => values.some((v) => plain(v) > plain(wanted)),
   $gte: (values, wanted) => values.some((v) => plain(v) >= plain(wanted)),
   $lt: (values, wanted) => values.some((v) => plain(v) < plain(wanted)),
   $lte: (values, wanted) => values.some((v) => plain(v) <= plain(wanted)),
   $exists: (values, wanted) => values.length > 0 === wanted,
-  $type: (values, wanted) => values.some((v) => typeof v === wanted),
+  $type: (values, wanted) =>
+    values.some((v) =>
+      wanted === "date"
+        ? v instanceof Date
+        : wanted === "objectId"
+          ? v instanceof mongoose.Types.ObjectId
+          : typeof v === wanted
+    ),
   $not: (values, wanted) => !test(values, wanted),
   $all: (values, list) => list.every((entry: any) => test(values, entry)),
   $elemMatch: (values, wanted) =>
     values.some(
       (v) =>
         v &&
-        typeof v === "object" &&
         !Array.isArray(v) &&
-        (isOperators(wanted) ? test([v], wanted) : matches(v, wanted))
+        (isOperators(wanted)
+          ? test([v], wanted)
+          : typeof v === "object" && matches(v, wanted))
     ),
-  $regex: (values, pattern) =>
-    values.some((v) => typeof v === "string" && new RegExp(pattern).test(v)),
+  $regex: (values, wanted) =>
+    values.some((value) => typeof value === "string" && wanted.test(value)),
 };
 
+/** What a value has to be; `$or` and `$and` join whole filters instead. */
 const isOperators = (value: any) =>
   !!value &&
   Object.getPrototypeOf(value) === Object.prototype &&
-  Object.keys(value).some((key) => key.startsWith("$"));
+  Object.keys(value).some(
+    (key) => key.startsWith("$") && key !== "$or" && key !== "$and"
+  );
 
 function test(values: any[], wanted: any): boolean {
+  if (wanted instanceof RegExp) return OPERATORS.$regex(values, wanted);
   if (!isOperators(wanted)) {
     return wanted === null
       ? !values.length || values.includes(null)
       : values.some((value) => equals(value, wanted));
   }
   if ("$regex" in wanted) {
-    const { $regex, $options, ...others } = wanted;
+    const { $regex, $options, ...rest } = wanted;
+    const pattern = new RegExp($regex, $options);
     return (
-      OPERATORS.$regex(values, new RegExp($regex, $options)) &&
-      (!Object.keys(others).length || test(values, others))
+      OPERATORS.$regex(values, pattern) &&
+      (!Object.keys(rest).length || test(values, rest))
     );
   }
   return Object.entries(wanted).every(([name, operand]) => {
@@ -163,10 +206,35 @@ function project(doc: Doc, projection: Doc | undefined): Doc {
 const isPlain = (value: any): boolean =>
   !!value && Object.getPrototypeOf(value) === Object.prototype;
 
-function applyUpdate(doc: Doc, update: Doc, filter: Doc = {}): Doc {
+/** `list.$[entry].field`: only `$set` of a field of the entries that fit. */
+function setInEntries(
+  doc: Doc,
+  path: string,
+  value: unknown,
+  arrayFilters: Doc[]
+): void {
+  const [, list, name, field] = /^(\w+)\.\$\[(\w+)\]\.(\w+)$/.exec(path)!;
+  const wanted = arrayFilters.find((filter) =>
+    Object.keys(filter).every((key) => key.startsWith(`${name}.`))
+  )!;
+  for (const entry of doc[list] ?? []) {
+    if (matches({ [name]: entry }, wanted)) entry[field] = copy(value);
+  }
+}
+
+function applyUpdate(
+  doc: Doc,
+  update: Doc,
+  arrayFilters: Doc[] = [],
+  filter: Doc = {}
+): Doc {
   const next = copy(doc);
   for (const [operator, fields] of Object.entries(update)) {
     for (const [path, value] of Object.entries(fields as Doc)) {
+      if (operator === "$set" && path.includes(".$[")) {
+        setInEntries(next, path, value, arrayFilters);
+        continue;
+      }
       const parts = positions(next, path, filter);
       const last = parts.pop() as string;
       const target = parts.reduce((at, part) => (at[part] ??= {}), next);
@@ -174,10 +242,21 @@ function applyUpdate(doc: Doc, update: Doc, filter: Doc = {}): Doc {
       else if (operator === "$unset") delete target[last];
       else if (operator === "$inc") target[last] = (target[last] ?? 0) + value;
       else if (operator === "$max") {
-        if (!(plain(target[last]) >= plain(value))) target[last] = copy(value);
+        const known = target[last];
+        if (known === undefined || plain(value) > plain(known)) {
+          target[last] = copy(value);
+        }
       } else if (operator === "$push" || operator === "$addToSet") {
-        const added = value?.$each ?? [value];
-        target[last] = [...(target[last] ?? []), ...added.map(copy)];
+        const added = (value?.$each ?? [value]).map(copy);
+        const known = target[last] ?? [];
+        target[last] = [
+          ...known,
+          ...(operator === "$push"
+            ? added
+            : added.filter(
+                (entry: any) => !known.some((had: any) => equals(had, entry))
+              )),
+        ];
       } else if (operator === "$pull") {
         target[last] = (target[last] ?? []).filter((entry: any) =>
           isPlain(value) ? !matches(entry, value) : !equals(entry, value)
@@ -209,6 +288,51 @@ function positions(doc: Doc, path: string, filter: Doc): string[] {
   );
   parts[at] = String(index);
   return parts;
+}
+
+const isPath = (value: unknown): value is string =>
+  typeof value === "string" && value.startsWith("$");
+const read = (doc: Doc, value: unknown) =>
+  isPath(value) ? valuesAt(doc, value.slice(1))[0] : value;
+
+function aggregated(docs: Doc[], pipeline: Doc[]): Doc[] {
+  return pipeline.reduce<Doc[]>((rows, stage) => {
+    const [[name, wanted]] = Object.entries(stage);
+    if (name === "$match") return rows.filter((row) => matches(row, wanted));
+    if (name === "$limit") return rows.slice(0, wanted);
+    if (name === "$sort") {
+      const [[key, direction]] = Object.entries(wanted) as [string, number][];
+      return [...rows].sort(
+        (a, b) => (plain(a[key]) < plain(b[key]) ? -1 : 1) * direction
+      );
+    }
+    if (name !== "$group") throw new Error(`memoryDb: ${name} is missing`);
+    const { _id, ...fields } = wanted;
+    const groups = new Map<unknown, Doc[]>();
+    for (const row of rows) {
+      const key = plain(read(row, _id));
+      groups.set(key, [...(groups.get(key) ?? []), row]);
+    }
+    return Array.from(groups.values()).map((group) => ({
+      _id: read(group[0], _id),
+      ...Object.fromEntries(
+        Object.entries(fields as Doc).map(([field, value]) => {
+          const [[operator, path]] = Object.entries(value as Doc);
+          const values = group.map((row) => read(row, path));
+          if (operator === "$sum") {
+            return [field, values.reduce((sum, v) => sum + (v ?? 0), 0)];
+          }
+          if (operator !== "$max") {
+            throw new Error(`memoryDb: ${operator} is missing`);
+          }
+          return [
+            field,
+            values.reduce((max, v) => (plain(v) > plain(max) ? v : max)),
+          ];
+        })
+      ),
+    }));
+  }, docs);
 }
 
 class Session {
@@ -259,9 +383,13 @@ export class MemoryDb {
   running = new Set<Session>();
 
   of(model: string): Map<string, Doc> {
-    if (!this.data.has(model)) this.data.set(model, new Map());
-    return this.data.get(model)!;
+    const place = this.places.get(model) ?? model;
+    if (!this.data.has(place)) this.data.set(place, new Map());
+    return this.data.get(place)!;
   }
+
+  /** Several models can share a collection, e.g. „settings“. */
+  private places = new Map<string, string>();
 
   /** All documents, for assertions. */
   all = (model: Model<any>): Doc[] =>
@@ -288,7 +416,7 @@ export class MemoryDb {
     doc: Doc | null,
     session?: Session
   ) {
-    const name = model.modelName;
+    const name = model.collection.name;
     const others = Array.from(this.running).filter((s) => s !== session);
     const unique = model.schema
       .indexes()
@@ -302,7 +430,11 @@ export class MemoryDb {
       unique.some(
         ({ keys, only }) =>
           (!only || (matches(doc, only) && matches(other, only))) &&
-          keys.every((key) => equals(doc[key], other[key]))
+          keys.every((key) =>
+            keysAt(doc, key).some((value) =>
+              keysAt(other, key).some((taken) => equals(value, taken))
+            )
+          )
       );
     if (
       others.some((other) =>
@@ -336,7 +468,8 @@ export class MemoryDb {
 
   /** The calls Mongoose makes on a collection. */
   collectionOf(model: Model<any>) {
-    const name = model.modelName;
+    const name = model.collection.name;
+    this.places.set(model.modelName, name);
     const find = (filter: Doc, options: any = {}): [string, Doc][] => {
       let found = Array.from(this.view(name, options?.session)).filter(
         ([, doc]) => matches(doc, filter)
@@ -356,10 +489,16 @@ export class MemoryDb {
       entries: [string, Doc][],
       change: Doc,
       session?: Session,
+      arrayFilters?: Doc[],
       filter?: Doc
     ) => {
       for (const [id, doc] of entries) {
-        this.write(model, id, applyUpdate(doc, change, filter), session);
+        this.write(
+          model,
+          id,
+          applyUpdate(doc, change, arrayFilters, filter),
+          session
+        );
       }
       return {
         acknowledged: true,
@@ -367,19 +506,25 @@ export class MemoryDb {
         modifiedCount: entries.length,
       };
     };
-    /** `upsert`: a document with what the filter says is equal. */
-    const insertNew = (filter: Doc, change: Doc, options: any): Doc => {
-      const fixed = Object.entries(filter).filter(
-        ([key, value]) => !key.startsWith("$") && !isOperators(value)
+    /** The plain values of the filter and `$setOnInsert` go into it. */
+    const upsert = (filter: Doc, change: Doc, options: any) => {
+      const fromFilter = Object.fromEntries(
+        Object.entries(filter).filter(
+          ([key, value]) => !key.startsWith("$") && !isOperators(value)
+        )
       );
+      const _id = fromFilter._id ?? new mongoose.Types.ObjectId();
       const doc = applyUpdate(
-        { _id: new mongoose.Types.ObjectId() },
-        { $set: { ...Object.fromEntries(fixed), ...change.$setOnInsert } }
+        { ...fromFilter, ...(change.$setOnInsert ?? {}), _id },
+        change
       );
-      const { $setOnInsert: _, ...rest } = change;
-      const full = applyUpdate(doc, rest);
-      this.write(model, String(full._id), full, options?.session);
-      return full;
+      this.write(model, String(_id), doc, options?.session);
+      return {
+        acknowledged: true,
+        matchedCount: 0,
+        modifiedCount: 0,
+        upsertedId: _id,
+      };
     };
     return {
       find: (filter: Doc, options: any) => ({
@@ -425,30 +570,58 @@ export class MemoryDb {
           insertedIds: docs.map((doc) => doc._id),
         };
       },
+      /** Only filter, group with the largest or a sum, sort and limit. */
+      aggregate: (pipeline: Doc[]) => ({
+        toArray: async () => {
+          await tick();
+          return aggregated(
+            find({}).map(([, doc]) => copy(doc)),
+            pipeline
+          );
+        },
+      }),
       updateOne: async (filter: Doc, change: Doc, options: any) => {
         await tick();
-        const found = find(filter, options).slice(0, 1);
-        if (!found.length && options?.upsert) {
-          insertNew(filter, change, options);
-          return { acknowledged: true, matchedCount: 0, upsertedCount: 1 };
-        }
-        return update(found, change, options?.session, filter);
+        const [first] = find(filter, options);
+        if (!first && options?.upsert) return upsert(filter, change, options);
+        return update(
+          first ? [first] : [],
+          change,
+          options?.session,
+          options?.arrayFilters,
+          filter
+        );
       },
       updateMany: async (filter: Doc, change: Doc, options: any) => {
         await tick();
-        return update(find(filter, options), change, options?.session, filter);
+        return update(
+          find(filter, options),
+          change,
+          options?.session,
+          options?.arrayFilters,
+          filter
+        );
       },
       findOneAndUpdate: async (filter: Doc, change: Doc, options: any) => {
         await tick();
         const [first] = find(filter, options);
-        const isAfter = options?.returnDocument === "after";
         if (!first) {
-          const added = options?.upsert && insertNew(filter, change, options);
-          return added && isAfter ? copy(added) : null;
+          if (!options?.upsert) return null;
+          const { upsertedId } = upsert(filter, change, options);
+          return options.returnDocument === "after"
+            ? copy(this.view(name, options.session).get(String(upsertedId))!)
+            : null;
         }
-        update([first], change, options?.session, filter);
-        const view = this.view(name, options?.session);
-        return copy(isAfter ? view.get(first[0]) : first[1]);
+        update(
+          [first],
+          change,
+          options?.session,
+          options?.arrayFilters,
+          filter
+        );
+        return options?.returnDocument === "after"
+          ? copy(this.view(name, options.session).get(first[0])!)
+          : copy(first[1]);
       },
       findOneAndDelete: async (filter: Doc, options: any) => {
         await tick();
@@ -474,10 +647,13 @@ export class MemoryDb {
   }
 }
 
-/** Puts these models on an empty database in memory. */
+/**
+ * Puts these models on an empty database in memory. The companies are always
+ * there: every mail asks how its company looks.
+ */
 export function useMemoryDb(models: Model<any>[]): MemoryDb {
   const db = new MemoryDb();
-  for (const model of models) {
+  for (const model of [Company, ...models]) {
     Object.assign(model.collection, db.collectionOf(model));
   }
   vi.spyOn(mongoose, "startSession").mockImplementation(

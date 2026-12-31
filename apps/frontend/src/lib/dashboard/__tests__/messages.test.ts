@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { OPERATOR_COMPANY } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
 
 const SUBMIT = "0123456789abcdef01234567";
 const CHAT = "111111111111111111111111";
@@ -9,7 +10,7 @@ const OTHER = "333333333333333333333333";
 const MESSAGE = "444444444444444444444444";
 const ID = "0123456789abcdef0123456789abcdef";
 
-const { me, db, on, mail, audit, queries } = vi.hoisted(() => ({
+const { me, db, on, mail, event, audit, queries } = vi.hoisted(() => ({
   me: { accessRights: [] as string[] },
   db: {
     messages: [] as any[],
@@ -18,10 +19,14 @@ const { me, db, on, mail, audit, queries } = vi.hoisted(() => ({
   },
   on: { features: true },
   mail: vi.fn(),
+  event: vi.fn(),
   audit: vi.fn(),
   queries: vi.fn(),
 }));
 
+vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
+  (await import("./operatorRoutes")).operatorRoutes()
+);
 vi.mock("@clerk/nextjs/server", () => ({
   getAuth: () => ({ userId: "user_1" }),
 }));
@@ -113,14 +118,25 @@ vi.mock(
   "@com.synergy/frontend-backend-dashboard/sendMessageNotification",
   () => ({ default: mail })
 );
+vi.mock("@com.synergy/frontend-backend-dashboard/platform/events", () => ({
+  emitEvent: event,
+}));
 vi.mock("../../../app/[locale]/api/dashboard/_audit", () => ({
   recordAudit: async () => {},
   recordChanges: audit,
+}));
+vi.mock("../../../app/[locale]/api/dashboard/_ownProjects", () => ({
+  inOtherCompanies: async () => [],
 }));
 vi.mock("../../../app/[locale]/api/dashboard/_features", () => ({
   requireFeature: async () =>
     on.features ? null : Response.json({}, { status: 404 }),
 }));
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/platform/featureStore",
+  // „Mitteilungen“ are off; noticeRoutes.test.ts has them on.
+  () => ({ isFeatureOn: async () => false })
+);
 vi.mock("../../../app/[locale]/api/dashboard/_invitations", () => ({
   linkLocale: () => "at-AT",
 }));
@@ -133,6 +149,7 @@ vi.mock("../../../app/[locale]/api/dashboard/_auth", async () => {
     await import("@com.synergy/frontend-backend-dashboard/access");
   const getAccessContextForUserId = async (userId: string) =>
     deriveAccess({
+      company: OPERATOR_COMPANY,
       userId,
       dbUserId: "222222222222222222222222",
       accessRights: me.accessRights,
@@ -176,7 +193,7 @@ beforeEach(() => {
   db.chatMembers = [
     { userUid: ME, rights: ["read", "write", "write:messages"] },
   ];
-  [mail, audit, queries].forEach((mock) => mock.mockReset());
+  [mail, event, audit, queries].forEach((mock) => mock.mockReset());
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -189,6 +206,18 @@ describe("sending", () => {
     expect((await again.json()).data._id).toBe("m0");
     expect(db.messages).toHaveLength(1);
     expect(mail).toHaveBeenCalledTimes(1);
+    expect(event.mock.calls).toEqual([
+      [
+        "messageCreated",
+        {
+          submitId: SUBMIT,
+          byUserId: ME,
+          messageId: "m0",
+          chatId: CHAT,
+          stepId: null,
+        },
+      ],
+    ]);
   });
 
   it("also when both arrive at the same moment", async () => {
@@ -295,7 +324,7 @@ describe("unread", () => {
       request("POST", { chatId: CHAT, upTo: "2026-01-10T08:00:00Z" }),
       { params: { id: SUBMIT } }
     );
-    expect(response.status).toBe(401);
+    expect(response.status).toBe(403);
     expect(db.reads).toHaveLength(0);
   });
 });

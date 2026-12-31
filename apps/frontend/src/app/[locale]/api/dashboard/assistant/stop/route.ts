@@ -3,9 +3,10 @@ import { stopChat } from "@com.synergy/frontend-backend-dashboard/assistant/chat
 import { json } from "../../_auth";
 import { failed } from "../../_submitWrite";
 import { identify } from "../_open";
+import { assistantRoute } from "../../_company";
 
 /** „Anhalten“, also when the assistant was switched off meanwhile. */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await identify(req);
   if ("error" in gate) return gate.error;
   try {
@@ -15,3 +16,5 @@ export async function POST(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const POST = assistantRoute(handlePost);

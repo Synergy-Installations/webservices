@@ -6,6 +6,8 @@
  * GET /api/dashboard/submits/:id/files, which checks the login and the rights.
  */
 
+import { splitCompany } from "./companyFolder";
+
 /** Where in an Anfrage a file hangs; decides which rights are checked. */
 export const SUBMIT_FILE_KINDS = [
   /** Files of a step (`itemId`: step). */
@@ -72,24 +74,47 @@ export function isCustomerFilePath(value: unknown): value is string {
   );
 }
 
+/** Name of a folder below „dashboard/“: "<Anfrage>" or "<Anfrage>-<step>". */
+export const isFolderOfSubmit = (folder: string, submitId: string): boolean =>
+  /^[0-9a-f]{24}$/i.test(submitId) &&
+  (folder === submitId ||
+    folder.startsWith(`${submitId}-`) ||
+    // Early uploads without a step.
+    folder === `${submitId}undefined`);
+
 /**
  * Was this path given out for this Anfrage (upload-token route,
- * storeSubmitFile)? The folder is "<Anfrage>" or "<Anfrage>-<step>".
+ * storeSubmitFile)?
  */
 export function isPathOfSubmit(value: unknown, submitId: string): boolean {
-  const path = plainPath(value);
-  if (!path || !/^[0-9a-f]{24}$/i.test(submitId)) return false;
+  const path = areaPath(value);
+  if (!path) return false;
   const [root, area, folder, name, ...rest] = path.split("/");
   return (
     root === "user-upload" &&
     area === "dashboard" &&
     !!name &&
     rest.length === 0 &&
-    (folder === submitId ||
-      folder.startsWith(`${submitId}-`) ||
-      // Early uploads without a step.
-      folder === `${submitId}undefined`)
+    isFolderOfSubmit(folder, submitId)
   );
+}
+
+/** The Anfrage this path was given out for, or null. */
+export function submitOfPath(value: unknown): string | null {
+  const submitId = areaPath(value)?.match(
+    /^user-upload\/dashboard\/([0-9a-f]{24})/i
+  )?.[1];
+  return submitId && isPathOfSubmit(value, submitId) ? submitId : null;
+}
+
+/** A path that was given out for some Anfrage. */
+export const isProjectFilePath = (value: unknown): value is string =>
+  submitOfPath(value) !== null;
+
+/** The path without the folder of a company, to see which area it is in. */
+function areaPath(value: unknown): string | null {
+  const path = plainPath(value);
+  return path ? (splitCompany(path)?.path ?? null) : null;
 }
 
 /** A path the public forms may have written (contact form, questionnaire). */
@@ -103,7 +128,13 @@ function isPublicFormPath(path: string): boolean {
 
 /** Files of the contact form belong to no Anfrage; only the office sees them. */
 export const isContactFormPath = (path: string): boolean =>
-  !!plainPath(path)?.startsWith("user-upload/contact-form/");
+  !!areaPath(path)?.startsWith("user-upload/contact-form/");
+
+/** Uploaded with a questionnaire, so an Anfrage may be all that names it. */
+export const isQuestionnaireFilePath = (value: unknown): value is string => {
+  const path = areaPath(value);
+  return !!path && isPublicFormPath(path) && !isContactFormPath(path);
+};
 
 /** „Plan.pdf“ of "…/synergy-upload-1a2b3c-Plan.pdf". */
 export function uploadedFileName(path: string): string {
@@ -129,7 +160,8 @@ export function answerFilePath(file: unknown): string | null {
       }
     }
     const plain = plainPath(path);
-    if (plain && isPublicFormPath(plain)) return `/${plain}`;
+    const area = areaPath(plain);
+    if (area && isPublicFormPath(area)) return `/${plain}`;
   }
   return null;
 }

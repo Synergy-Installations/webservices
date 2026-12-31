@@ -1,5 +1,6 @@
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { ArrowRight, Footprints } from "lucide-react";
+import { TeamName } from "../../companies/TeamName";
 import { StepParticipant } from "../../steps/stepParticipants";
 import { buttonClasses } from "../../shared/page/classes";
 import { Card } from "../../shared/page/Card";
@@ -18,6 +19,13 @@ const contentOf = (
   isCustomer: boolean,
   maySetStep: boolean
 ): { title: string; text: string; button: string } => {
+  if (progress.isClosed) {
+    return {
+      title: "Projekt abgeschlossen",
+      text: isCustomer ? "Hier ist nichts mehr zu tun." : "",
+      button: progress.canOpenStep ? "Zum letzten Schritt" : "",
+    };
+  }
   if (progress.current) {
     return {
       title: progress.current,
@@ -108,7 +116,7 @@ export const NextStepCard = ({
         </p>
       )}
 
-      {progress.current && (
+      {progress.current && !progress.isClosed && (
         <dl className="mt-4 space-y-3 text-sm">
           {isCustomer && (
             <div>
@@ -124,9 +132,7 @@ export const NextStepCard = ({
                 {isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?"}
               </dt>
               <dd className="text-base text-gray-700">
-                {isCustomer
-                  ? "Das Team von SYNERGIE"
-                  : names || "Noch niemand eingeteilt"}
+                {isCustomer ? <TeamName /> : names || "Noch niemand eingeteilt"}
               </dd>
             </div>
           )}

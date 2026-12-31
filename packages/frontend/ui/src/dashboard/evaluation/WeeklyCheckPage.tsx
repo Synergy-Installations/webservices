@@ -107,7 +107,7 @@ const Hidden = ({ entries }: { entries: HiddenEntry[] }) => {
       <summary className="flex min-h-[44px] cursor-pointer items-center text-gray-600">
         Ausgeblendet ({entries.length})
       </summary>
-      <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white px-4">
+      <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white !px-4">
         {entries.map((entry) => (
           <li
             key={entry.key}

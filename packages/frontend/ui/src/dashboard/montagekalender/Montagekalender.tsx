@@ -19,6 +19,8 @@ import {
 } from "date-fns";
 import { de } from "date-fns/locale";
 import { CalendarPlus, Ban, Link2 } from "lucide-react";
+import { usePageTitle } from "../shared/page/usePageTitle";
+import { HelpLink } from "../daily/help/HelpLink";
 import { CalendarSyncModal } from "./CalendarSyncModal";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
@@ -35,6 +37,7 @@ import {
   useDeleteBlockMutation,
 } from "@com.synergy/frontend-backend-dashboard/bookingApi";
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { contrastToWhite } from "@com.synergy/frontend-backend-dashboard/companies/look";
 import { AppointmentList } from "../calendar/AppointmentList";
 import {
   eventPrefix,
@@ -91,9 +94,10 @@ const startsAsList = () =>
 export interface MontagekalenderProps {}
 
 export const Montagekalender = (props: MontagekalenderProps) => {
+  usePageTitle("Montagekalender");
   const access = useAccess();
   if (access.isLoading) {
-    return <p className="mt-16 p-4 text-sm text-gray-400">Wird geladen…</p>;
+    return <p className="mt-16 p-4 text-sm text-gray-600">Wird geladen…</p>;
   }
   if (!access.canViewMontageCalendar) {
     return (
@@ -105,7 +109,7 @@ export const Montagekalender = (props: MontagekalenderProps) => {
         Montageteams sichtbar.{" "}
         <Link
           href="/dashboard/montageteam"
-          className="text-synergy-light-blue hover:underline"
+          className="text-cyan-700 hover:underline"
         >
           Als Montageteam registrieren
         </Link>
@@ -263,14 +267,17 @@ function MontagekalenderView({
   return (
     <div className="mt-12 flex flex-col gap-3 p-4 pb-24">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">
-          Montagekalender
-          {!isAdmin && ownTeamName && (
-            <span className="ml-2 text-base font-normal text-gray-500">
-              · {ownTeamName}
-            </span>
-          )}
-        </h1>
+        <div className="flex items-center gap-1">
+          <h1 className="text-2xl font-bold">
+            Montagekalender
+            {!isAdmin && ownTeamName && (
+              <span className="ml-2 text-base font-normal text-gray-500">
+                · {ownTeamName}
+              </span>
+            )}
+          </h1>
+          <HelpLink />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           {isAdmin && (
             <select
@@ -315,7 +322,7 @@ function MontagekalenderView({
       </div>
 
       {!teamsLoaded && (
-        <p className="text-xs text-gray-400">Teams werden geladen…</p>
+        <p className="text-xs text-gray-600">Teams werden geladen…</p>
       )}
       {isAdmin && teamsLoaded && teams.length === 0 && <TeamBootstrap />}
 
@@ -426,6 +433,8 @@ function MontagekalenderView({
                   : {
                       backgroundColor: e.color,
                       borderColor: e.color,
+                      color:
+                        contrastToWhite(e.color) < 4.5 ? "#111827" : "#FFFFFF",
                       opacity: e.type === "block" ? 0.6 : 1,
                     },
             })}
@@ -592,11 +601,13 @@ function TeamBootstrap() {
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
+        aria-label="Name des Teams"
         placeholder="Team-Name"
-        className="rounded-lg border border-synergy-light-grey px-3 py-2 text-sm"
+        className={`${inputClasses} sm:!w-auto`}
       />
       <input
         type="color"
+        aria-label="Farbe des Teams"
         value={color}
         onChange={(e) => setColor(e.target.value)}
         className="h-9 w-12 rounded border border-synergy-light-grey"
@@ -608,7 +619,7 @@ function TeamBootstrap() {
           addTeam({ name, color });
           setName("");
         }}
-        className="rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className={buttonClasses("primary")}
       >
         Team anlegen
       </button>
@@ -629,45 +640,51 @@ function BlockModal({ teams, onClose }: { teams: any[]; onClose: () => void }) {
 
   return (
     <SidePanel title="Team blockieren" onClose={onClose}>
-      <label className="text-xs font-medium text-gray-500">Team</label>
-      <select
-        value={teamId}
-        onChange={(e) => setTeamId(e.target.value)}
-        className="mt-1 mb-3 w-full rounded-lg border border-synergy-light-grey px-3 py-2 text-sm"
-      >
-        <option value="">Team auswählen…</option>
-        {teams.map((t: any) => (
-          <option key={t._id} value={String(t._id)}>
-            {t.name}
-          </option>
-        ))}
-      </select>
-      <div className="mb-3 flex gap-2">
-        <div className="flex-1">
-          <label className="text-xs font-medium text-gray-500">Von</label>
+      <label className="mb-3 block text-sm font-medium text-gray-900">
+        Team
+        <select
+          value={teamId}
+          onChange={(e) => setTeamId(e.target.value)}
+          className={`mt-1 ${inputClasses}`}
+        >
+          <option value="">Team auswählen…</option>
+          {teams.map((t: any) => (
+            <option key={t._id} value={String(t._id)}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="mb-3 flex flex-wrap gap-2">
+        <label className="min-w-0 flex-1 basis-36 text-sm font-medium text-gray-900">
+          Von
           <input
             type="date"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-synergy-light-grey px-3 py-2 text-sm"
+            className={`mt-1 ${inputClasses}`}
           />
-        </div>
-        <div className="flex-1">
-          <label className="text-xs font-medium text-gray-500">Bis</label>
+        </label>
+        <label className="min-w-0 flex-1 basis-36 text-sm font-medium text-gray-900">
+          Bis
           <input
             type="date"
+            min={from || undefined}
             value={to}
             onChange={(e) => setTo(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-synergy-light-grey px-3 py-2 text-sm"
+            className={`mt-1 ${inputClasses}`}
           />
-        </div>
+        </label>
       </div>
-      <input
-        value={reason}
-        onChange={(e) => setReason(e.target.value)}
-        placeholder="Grund (z. B. Urlaub)"
-        className="mb-3 w-full rounded-lg border border-synergy-light-grey px-3 py-2 text-sm"
-      />
+      <label className="mb-3 block text-sm font-medium text-gray-900">
+        Grund (freiwillig)
+        <input
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder="z. B. Urlaub"
+          className={`mt-1 ${inputClasses}`}
+        />
+      </label>
       <button
         type="button"
         disabled={isLoading || !teamId || !from || !to}
@@ -686,11 +703,15 @@ function BlockModal({ teams, onClose }: { teams: any[]; onClose: () => void }) {
             onClose();
           }
         }}
-        className="w-full rounded-lg bg-synergy-light-blue px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className={buttonClasses("primary", "w-full")}
       >
         Blockieren
       </button>
-      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
     </SidePanel>
   );
 }

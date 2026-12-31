@@ -18,9 +18,10 @@ import {
   requireMontageViewer,
 } from "../../../_auth";
 import { booked, bookingFailed, checkBookingId } from "../../../_bookings";
+import { companyRoute } from "../../../../_company";
 
 /** For the office: `?teamId=` → teams that could come instead. */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -44,7 +45,7 @@ export async function GET(
  * { accepted, reason } from a Monteur for the own team. The office may enter
  * what it heard on the phone: { teamId, accepted, reason }.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -100,3 +101,6 @@ export async function POST(
     return bookingFailed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost);

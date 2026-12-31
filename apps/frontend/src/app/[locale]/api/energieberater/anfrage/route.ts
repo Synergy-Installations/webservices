@@ -1,6 +1,5 @@
 import { createTranslator } from "next-intl";
 import { NextRequest, NextResponse } from "next/server";
-import { Resend } from "resend";
 import { z } from "zod";
 import {
   adviserRates,
@@ -12,6 +11,7 @@ import {
   adviserVisitorMail,
 } from "@com.synergy/frontend-backend-dashboard/adviser/mail";
 import { parseAdviserCase } from "@com.synergy/frontend-backend-dashboard/adviser/questions";
+import { requestOf } from "@com.synergy/frontend-backend-dashboard/adviser/result";
 import { attachAdviserRequest } from "@com.synergy/frontend-backend-dashboard/adviser/submitForm";
 import type { Translate } from "@com.synergy/frontend-backend-dashboard/adviser/summary";
 import { noteFailure } from "@com.synergy/frontend-backend-dashboard/closing/noteFailure";
@@ -20,18 +20,22 @@ import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { loadFeatures } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { parseContact } from "@com.synergy/frontend-backend-dashboard/pvContact";
-import type { Mail } from "@com.synergy/frontend-backend-dashboard/pvMail";
 import german from "@com.synergy/frontend-shared-internationalization/messages/at-AT.json";
 import english from "@com.synergy/frontend-shared-internationalization/messages/en.json";
+import { mailBrand } from "../../../../../lib/publicForms/brand";
 import {
   limitReached,
   readForm,
 } from "../../../../../lib/publicForms/responses";
+import {
+  sendFormMail,
+  sendToOffice,
+} from "../../../../../lib/publicForms/sendMail";
 import { createSubmit } from "../../dashboard/_createSubmit";
+import { siteOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
+import { publicRoute } from "../../dashboard/_company";
 
 export const runtime = "nodejs";
-
-const OFFICE = "office@synergie.cc";
 
 const textsIn = (locale: string): Translate =>
   createTranslator({
@@ -43,21 +47,11 @@ const textsIn = (locale: string): Translate =>
 const refuse = (error: string, status = 400) =>
   NextResponse.json({ success: false, error }, { status });
 
-async function send(to: string, mail: Mail, replyTo?: string): Promise<void> {
-  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
-    from: OFFICE,
-    to,
-    replyTo,
-    ...mail,
-  });
-  if (error) throw new Error(error.message);
-}
-
 /**
  * Public: an Anfrage from the Berater, on the same way as one from the
  * PV-Konfigurator. It is stored first; the e-mails never undo it.
  */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const features = await loadFeatures();
   const open = openGoals(features);
   if (!open.length) return refuse("Not available", 404);
@@ -77,8 +71,8 @@ export async function POST(req: NextRequest) {
   const limited = await limitReached("adviser-request", req, locale);
   if (limited) return limited;
 
-  // The answers the server checked, with the prices it calculates with.
-  const request = { ...parsed, rates: adviserRates(features) };
+  // The answers the server checked, with the estimate it makes of them.
+  const request = requestOf(parsed, adviserRates(features));
   const { data } = body;
   attachAdviserRequest(data, request);
 
@@ -98,15 +92,19 @@ export async function POST(req: NextRequest) {
     return refuse("Not saved", 500);
   }
 
+  const [site, brand] = await Promise.all([siteOrigin(), mailBrand()]);
   const results = await Promise.allSettled([
-    send(
-      OFFICE,
-      adviserOfficeMail({ request, contact, submitId }, texts),
+    sendToOffice(
+      adviserOfficeMail({ request, contact, submitId, site, brand }, texts),
       contact.email
     ),
-    send(
+    sendFormMail(
       contact.email,
-      adviserVisitorMail({ request, submitId }, textsIn(locale), locale)
+      adviserVisitorMail(
+        { request, submitId, site, brand },
+        textsIn(locale),
+        locale
+      )
     ),
   ]);
   for (const result of results) {
@@ -117,3 +115,5 @@ export async function POST(req: NextRequest) {
   }
   return NextResponse.json({ success: true }, { status: 201 });
 }
+
+export const POST = publicRoute(handlePost);

@@ -40,13 +40,14 @@ import {
   NO_RELEASE_RIGHT,
   openPaper,
 } from "../_papers";
+import { projectRoute } from "../../../../_company";
 
 /** Releasing also makes the PDF. */
 export const maxDuration = 60;
 
 type Params = { params: { id: string; paperId: string } };
 
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const opened = await openPaper(req, params, false);
   if ("error" in opened) return opened.error;
   try {
@@ -81,7 +82,7 @@ async function takeBack(gate: OrderGate, paper: Paper): Promise<boolean> {
  * { revision, values, photos, questions } saves the draft;
  * { revision, action: "release" | "withdraw" } decides who may read it.
  */
-export async function PATCH(req: NextRequest, { params }: Params) {
+async function handlePatch(req: NextRequest, { params }: Params) {
   const opened = await openPaper(req, params, true);
   if ("error" in opened) return opened.error;
   const { gate, paper, papers } = opened;
@@ -147,7 +148,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 }
 
 /** Throws the draft away; what was released stays. */
-export async function DELETE(req: NextRequest, { params }: Params) {
+async function handleDelete(req: NextRequest, { params }: Params) {
   const opened = await openPaper(req, params, true);
   if ("error" in opened) return opened.error;
   try {
@@ -158,3 +159,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     return failed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const PATCH = projectRoute(handlePatch);
+export const DELETE = projectRoute(handleDelete);

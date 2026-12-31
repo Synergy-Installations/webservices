@@ -24,11 +24,12 @@ import type { ToolContext } from "./_context";
 import { readableFile, toolContext } from "./_files";
 import { identify, namesFor, openAssistant } from "./_open";
 import { describeWaiting, waitingKeys } from "./_tools/sortFiles";
+import { assistantRoute } from "../_company";
 
 export const maxDuration = 60;
 
 /** The conversation as it is stored. */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await openAssistant(req);
   if ("error" in gate) return gate.error;
   try {
@@ -39,7 +40,7 @@ export async function GET(req: NextRequest) {
 }
 
 /** „Neues Gespräch“ */
-export async function DELETE(req: NextRequest) {
+async function handleDelete(req: NextRequest) {
   const gate = await identify(req);
   if ("error" in gate) return gate.error;
   try {
@@ -51,7 +52,7 @@ export async function DELETE(req: NextRequest) {
 }
 
 /** A question, or null to go on with the last one. Answers with events. */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { locale: string } }
 ) {
@@ -160,3 +161,7 @@ const texts = (value: unknown): string[] =>
   (Array.isArray(value) ? value : [])
     .slice(0, FILE_LIMITS.count)
     .filter((entry): entry is string => typeof entry === "string");
+
+export const GET = assistantRoute(handleGet);
+export const DELETE = assistantRoute(handleDelete);
+export const POST = assistantRoute(handlePost);

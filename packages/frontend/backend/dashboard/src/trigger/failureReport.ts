@@ -1,12 +1,9 @@
 import { logger, schedules } from "@trigger.dev/sdk/v3";
 
-/** Where the links lead, unless DASHBOARD_ORIGIN says otherwise. */
-const PUBLIC_ORIGIN = "https://synergie.cc";
-
 /**
  * „Fehlerbericht“: every morning one mail about what went wrong since the
- * last one, only if there was anything. Needs MONGODB_URI and the SMTP_*
- * settings.
+ * last one, only if there was anything; for each company one of its own. Needs
+ * MONGODB_URI and the SMTP_* settings.
  */
 export const failureReport = schedules.task({
   id: "failure-report",
@@ -15,10 +12,12 @@ export const failureReport = schedules.task({
   retry: { maxAttempts: 1 },
   run: async () => {
     const { sendFailureReport } = await import("../closing/failures");
-    const result = await sendFailureReport(
-      process.env.DASHBOARD_ORIGIN?.trim() || PUBLIC_ORIGIN
+    const { backgroundOrigin } = await import("../platform/companyIdentity");
+    const { forEachCompany } = await import("../platform/eachCompany");
+    const runs = await forEachCompany("failure-report", async () =>
+      sendFailureReport(await backgroundOrigin())
     );
-    logger.info("Failure report", { ...result });
-    return result;
+    logger.info("Failure report", { runs });
+    return runs;
   },
 });

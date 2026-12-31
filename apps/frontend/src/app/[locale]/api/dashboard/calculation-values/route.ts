@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { withHistory } from "@com.synergy/frontend-backend-dashboard/builder/history";
 import {
   parseValueSection,
   sectionChanges,
@@ -11,9 +12,10 @@ import { json } from "../_auth";
 import { failed, readJsonBody } from "../_submitWrite";
 import { openPrices, refuse } from "../partners/_prices";
 import { recordSettings } from "../settings/_settings";
+import { companyRoute } from "../_company";
 
 /** Prices for the work, surcharges, Aufschläge. Office only. */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await openPrices(req, "read", ["dealers", "offers"]);
   if ("error" in gate) return gate.error;
   try {
@@ -24,21 +26,27 @@ export async function GET(req: NextRequest) {
 }
 
 /** Saves one part: { section, value, provenance }. */
-export async function PUT(req: NextRequest) {
+async function handlePut(req: NextRequest) {
   const gate = await openPrices(req, "write", ["dealers"]);
   if ("error" in gate) return gate.error;
   const parsed = parseValueSection(await readJsonBody(req));
   if ("errors" in parsed) return refuse(parsed.errors);
   try {
-    const before = await saveValueSection(parsed.value);
-    const after = await loadCalculationValues();
-    await recordSettings(
-      gate.ctx,
+    const changes = await withHistory(
       "calculation",
-      sectionChanges(parsed.value.section, before, after)
+      gate.ctx.dbUserId,
+      async () => {
+        const before = await saveValueSection(parsed.value);
+        const after = await loadCalculationValues();
+        return sectionChanges(parsed.value.section, before, after);
+      }
     );
-    return json({ success: true, data: after });
+    await recordSettings(gate.ctx, "calculation", changes);
+    return json({ success: true, data: await loadCalculationValues() });
   } catch (error) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const PUT = companyRoute(handlePut);

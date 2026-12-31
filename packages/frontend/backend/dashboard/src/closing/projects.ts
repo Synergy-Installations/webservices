@@ -9,13 +9,14 @@ import Booking from "../db/models/booking";
 import Message from "../db/models/message";
 import ProjectClosing from "../db/models/projectClosing";
 import Step from "../db/models/step";
-import Submit from "../db/models/submit";
+import Submit, { NOT_SAMPLE } from "../db/models/submit";
 import { dbConnect } from "../db/utils/mongodb";
 import type { Offer } from "../offers/offer";
 import { listOffers } from "../offers/offerStore";
 import { todayInVienna } from "../platform/inputs";
 import { extractSubmitFields } from "../scheduling/submitFields";
 import { SubmitSource, submitSourceOf } from "../submits/submitSources";
+import { offerKwp } from "../offers/plantSize";
 import { isDoneStatusLabel } from "./doneLabel";
 
 /** Days are "YYYY-MM-DD" in Vienna. */
@@ -62,7 +63,7 @@ export async function loadProjects(
 ): Promise<ProjectFacts[]> {
   await dbConnect();
   const submits = await Submit.find(
-    readable,
+    { $and: [readable, NOT_SAMPLE] },
     `${SUBMIT_HEADING_FIELDS} emailAddress source createdAt currentStepId`
   )
     .sort({ createdAt: -1 })
@@ -130,6 +131,7 @@ export async function loadProjects(
     const own = offersOf.get(submitId) ?? [];
     const moved = moves.get(submitId);
     const closedDay = closed.get(submitId) ?? null;
+    const accepted = own.find(({ answer }) => answer?.accepted);
     return {
       submitId,
       title: submitHeading(submit),
@@ -147,7 +149,9 @@ export async function loadProjects(
         ...own.map(({ updatedAt }) => dayOf(updatedAt)),
       ].reduce((a, b) => (a > b ? a : b)),
       montageDay: ends.get(submitId) ?? null,
-      kwp: extractSubmitFields(submit).kWp,
+      kwp:
+        (accepted && offerKwp(accepted.content)) ||
+        extractSubmitFields(submit).kWp,
       offers: own,
     };
   });

@@ -65,7 +65,7 @@ export const TeamApplicationsCard = ({
       </ul>
       <Link
         href="/dashboard/montagekalender/verwaltung"
-        className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-synergy-light-blue hover:underline"
+        className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-cyan-700 hover:underline"
       >
         Anträge prüfen
         <ArrowRight className="h-4 w-4" aria-hidden="true" />

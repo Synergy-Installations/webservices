@@ -200,4 +200,8 @@ BookingSchema.index(
 BookingSchema.index({ teamIds: 1, startDate: 1 });
 BookingSchema.index({ status: 1, reservationExpiresAt: 1 });
 
-export default defineModel<BookingInterface>("Booking", BookingSchema);
+export default defineModel<BookingInterface>(
+  "Booking",
+  "company",
+  BookingSchema
+);

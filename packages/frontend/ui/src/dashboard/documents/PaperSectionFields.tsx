@@ -183,7 +183,7 @@ export const PaperSectionFields = ({
             type="button"
             aria-expanded={isPicking}
             onClick={() => setIsPicking(!isPicking)}
-            className={buttonClasses("quiet", "-ml-4")}
+            className={buttonClasses("flush")}
           >
             <ImagePlus className="h-4 w-4" aria-hidden="true" />
             {isPicking ? "Auswahl schließen" : "Fotos auswählen"}

@@ -25,7 +25,7 @@ import { sendPush } from "../sendPush";
 
 const db = useMemoryDb([AppDevice]);
 const [EVA, MAX] = [0, 0].map(() => String(new mongoose.Types.ObjectId()));
-const notice = noticeOf("message", "/submits/1");
+const notice = noticeOf("message", "/dashboard/submits/1");
 const device = (dbUserId: string, platform: string, token: string) =>
   AppDevice.create({ dbUserId, platform, token, lastSeenAt: new Date() });
 

@@ -83,7 +83,7 @@ export const TemplateEditor = ({
       <button
         type="button"
         onClick={() => (isDirty ? setIsLeaving(true) : onClose())}
-        className={buttonClasses("quiet", "-ml-3 text-cyan-700")}
+        className={buttonClasses("flush", "text-cyan-700")}
       >
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         Alle Vorlagen

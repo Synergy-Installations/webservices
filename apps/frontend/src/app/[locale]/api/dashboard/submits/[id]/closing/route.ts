@@ -8,15 +8,17 @@ import {
   addClosingEntry,
   readClosing,
 } from "@com.synergy/frontend-backend-dashboard/closing/closingStore";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { recordChanges } from "../../../_audit";
 import { NO_ORDER_RIGHT, openOrder } from "../../../_order";
 import { badRequest, forbidden, readJsonBody } from "../../../_submitWrite";
 import { answerWithClosing, checksOf, closingFailed } from "./_closing";
+import { projectRoute } from "../../../_company";
 
 type Params = { params: { id: string } };
 
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const gate = await openOrder(req, params.id, "projectClosing", ["office"]);
   if ("error" in gate) return gate.error;
   try {
@@ -27,7 +29,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 }
 
 /** { action: "close" | "reopen", revision, reason } */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const gate = await openOrder(req, params.id, "projectClosing", ["office"]);
   if ("error" in gate) return gate.error;
   if (!gate.mayManage) return forbidden(NO_ORDER_RIGHT);
@@ -65,8 +67,14 @@ export async function POST(req: NextRequest, { params }: Params) {
         },
       ]
     );
+    if (!isClosed) {
+      await emitEvent("projectClosed", { submitId, byUserId: ctx.dbUserId });
+    }
     return await answerWithClosing(gate);
   } catch (error) {
     return closingFailed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const POST = projectRoute(handlePost);

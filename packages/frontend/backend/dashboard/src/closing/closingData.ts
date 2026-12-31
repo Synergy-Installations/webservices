@@ -13,6 +13,7 @@ import {
 } from "../orders/workStore";
 import type { WorkSummary } from "../orders/workSummary";
 import { personHours, roundHours } from "../orders/workTime";
+import { countOpenTasks } from "../daily/taskStore";
 import { ClosingFacts } from "./closing";
 import { readClosing, StoredClosing } from "./closingStore";
 import {
@@ -28,12 +29,18 @@ import { paperSummary } from "../documents/paperStore";
 export async function loadClosingFacts(
   submitId: string
 ): Promise<ClosingFacts> {
-  const [work, papers] = await Promise.all([
+  const [work, papers, moreOpen] = await Promise.all([
     workSummary(submitId),
     paperSummary(submitId),
+    // „Alle Aufgaben“: those of the Anfrage that belong to no step.
+    countOpenTasks(submitId),
   ]);
   return {
-    tasks: work.tasks,
+    tasks: {
+      ...work.tasks,
+      open: work.tasks.open + moreOpen,
+      total: work.tasks.total + moreOpen,
+    },
     extraServices: work.extraServices,
     isReportReleased: papers.isReportReleased,
     isHandoverReleased: papers.isHandoverReleased,

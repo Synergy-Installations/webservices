@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({ doc: null as any, reads: 0 }));
+vi.mock("../../platform/companyContext", async (load) =>
+  (
+    await import("../../platform/__tests__/operatorByDefault")
+  ).operatorByDefault(load)
+);
 vi.mock("../../db/models/pvPriceList", () => ({
   PV_PRICE_LIST_ID: "pvPriceList",
   default: {

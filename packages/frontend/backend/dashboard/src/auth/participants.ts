@@ -36,6 +36,34 @@ export function messageRecipientIds(input: {
   return Array.from(ids);
 }
 
+/** The same people with the same rights, in any order. */
+export function sameMembers(
+  one: readonly MemberAccessShape[] | null | undefined,
+  other: readonly MemberAccessShape[] | null | undefined
+): boolean {
+  const written = (members: typeof one) =>
+    (members ?? [])
+      .map(
+        ({ userUid, userAuthId, rights }) =>
+          `${toObjectIdString(userUid) ?? userAuthId}:${[...(rights ?? [])].sort()}`
+      )
+      .sort()
+      .join("|");
+  return written(one) === written(other);
+}
+
+/**
+ * „Personen bearbeiten“ sends the whole list, and as `previousMembers` the
+ * list it started from. True if somebody else changed it since.
+ */
+export function membersChangedSince(
+  body: unknown,
+  stored: readonly MemberAccessShape[] | null | undefined
+): boolean {
+  const seen = (body as { previousMembers?: unknown } | null)?.previousMembers;
+  return Array.isArray(seen) && !sameMembers(seen, stored);
+}
+
 /**
  * Would the office miss this message? Steps from a template have no members
  * until someone is added, so what a customer or Subfirma writes there could

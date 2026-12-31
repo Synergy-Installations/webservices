@@ -3,7 +3,7 @@
  * React. Steps and tasks get an `id` for the page only.
  */
 import type {
-  TemplateCondition,
+  StepCondition,
   TemplateStepDefinition,
 } from "@com.synergy/frontend-backend-dashboard/templates/templateDefinition";
 import type { TemplateContent } from "@com.synergy/frontend-backend-dashboard/templates/templateList";
@@ -11,13 +11,13 @@ import type { TemplateContent } from "@com.synergy/frontend-backend-dashboard/te
 export interface DraftTask {
   id: number;
   title: string;
-  when: TemplateCondition | null;
+  when: StepCondition | null;
   needsPhoto: boolean;
 }
 
 export type DraftStep = Omit<TemplateStepDefinition, "tasks" | "when"> & {
   id: number;
-  when: TemplateCondition | null;
+  when: StepCondition | null;
   tasks: DraftTask[];
 };
 

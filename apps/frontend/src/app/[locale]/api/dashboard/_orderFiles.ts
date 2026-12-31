@@ -9,6 +9,10 @@ import {
   readHandover,
   readPapers,
 } from "@com.synergy/frontend-backend-dashboard/documents/paperStore";
+import {
+  findAcceptance,
+  findSigned,
+} from "@com.synergy/frontend-backend-dashboard/documents/signatureStore";
 import { readProjectFiles } from "@com.synergy/frontend-backend-dashboard/documents/projectFileStore";
 import type {
   OrderFileKind,
@@ -18,6 +22,7 @@ import type { StepTask } from "@com.synergy/frontend-backend-dashboard/orders/st
 import { readExtraServices } from "@com.synergy/frontend-backend-dashboard/orders/workStore";
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
+import { findFieldFile } from "./_customFields";
 import { requireFeature } from "./_features";
 import { roleIn } from "./_order";
 import { filesForUser } from "./_projectFiles";
@@ -35,6 +40,9 @@ export const FILE_FEATURE: Record<OrderFileKind, FeatureKey> = {
   extra: "extraServices",
   paper: "workDocuments",
   handover: "handoverFolder",
+  field: "ownFields",
+  acceptance: "signatures",
+  signed: "signatures",
 };
 
 type OpenedStep = ContentAccessShape & { tasks?: StepTask[] };
@@ -72,6 +80,7 @@ export async function findOrderFile(
     const file = files.find((entry) => entry.filePath === filePath);
     return file ? { name: file.name || "Datei", filePath } : null;
   };
+  if (kind === "field") return findFieldFile(gate, filePath);
   const role = await roleIn(gate);
   if (role === "guest" && kind !== "task") return null;
 
@@ -96,6 +105,17 @@ export async function findOrderFile(
             ...(paper.pdf ? [paper.pdf] : []),
           ])
         : null;
+    }
+    case "acceptance": {
+      const acceptance =
+        role === "customer"
+          ? null
+          : await findAcceptance(gate.submitId, itemId);
+      return find((acceptance?.defects ?? []).flatMap(({ photos }) => photos));
+    }
+    case "signed": {
+      const signed = await findSigned(gate.submitId, itemId);
+      return find(signed?.pdf ? [signed.pdf] : []);
     }
     case "handover": {
       const folder = await readHandover(gate.submitId);
@@ -139,5 +159,6 @@ export async function refusePhotoUpload(
     gate.getEmailAddresses
   );
   if (!isOnTeam || !mayRead) return forbidden();
-  return (await requireFeature(FILE_FEATURE.extra)) ?? null;
+  const kind = purpose === "defect" ? "acceptance" : "extra";
+  return (await requireFeature(FILE_FEATURE[kind])) ?? null;
 }

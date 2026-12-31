@@ -14,11 +14,12 @@ export const montageReservations = schedules.task({
   cron: "7 * * * *",
   maxDuration: 240,
   run: async () => {
-    const { dbConnect } = await import("../db/utils/mongodb");
     const { tendReservations } = await import("../calendar/reservations");
-    await dbConnect();
-    const result = await tendReservations();
-    logger.info("reservations", result);
-    return result;
+    const { forEachCompany } = await import("../platform/eachCompany");
+    const runs = await forEachCompany("montage-reservations", () =>
+      tendReservations()
+    );
+    logger.info("reservations", { runs });
+    return runs;
   },
 });

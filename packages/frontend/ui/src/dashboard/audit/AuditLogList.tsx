@@ -4,6 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { History } from "lucide-react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { companyHeaders } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { usePageTitle } from "../shared/page/usePageTitle";
+import { buttonClasses, linkClasses } from "../shared/page/classes";
 import {
   auditAuthor,
   auditEntryHref,
@@ -11,7 +15,7 @@ import {
   AuditRefs,
   describeChange,
   describeEntry,
-  ENTITY_LABELS,
+  entityChoices,
   FIELD_LABELS,
   formatAuditDate,
 } from "./auditDisplay";
@@ -33,7 +37,9 @@ interface AuditPage {
  * Read-only. `?submitId=<id>` opens it filtered to one Anfrage.
  */
 export const AuditLogList = () => {
+  usePageTitle("Änderungsprotokoll");
   const { isAdmin, isLoading: accessLoading } = useAccess();
+  const { isOn } = useFeatures();
   const [entityType, setEntityType] = useState("");
   const [field, setField] = useState("");
   const [submitId, setSubmitId] = useState<string | null>(null);
@@ -66,7 +72,9 @@ export const AuditLogList = () => {
       if (submitId) params.set("submitId", submitId);
       if (cursor) params.set("cursor", cursor);
       try {
-        const res = await fetch(`/api/dashboard/admin/auditLog?${params}`);
+        const res = await fetch(`/api/dashboard/admin/auditLog?${params}`, {
+          headers: companyHeaders(),
+        });
         const body: AuditPage = await res.json();
         if (request !== latestRequest.current) return;
         if (!res.ok || !body.success) throw new Error(body.error);
@@ -95,7 +103,7 @@ export const AuditLogList = () => {
   if (accessLoading) {
     return (
       <Page>
-        <p className="text-sm text-gray-400">Wird geladen…</p>
+        <p className="text-sm text-gray-600">Wird geladen…</p>
       </Page>
     );
   }
@@ -113,6 +121,14 @@ export const AuditLogList = () => {
         Wer hat wann Status, Rechte, Teams und Freigaben geändert – mit Wert
         vorher und nachher. Einträge können nicht geändert oder gelöscht werden.
       </p>
+      {isOn("fileLog") && (
+        <Link
+          href={`/dashboard/protokoll/dateien${submitId ? `?projekt=${submitId}` : ""}`}
+          className={`self-start text-sm ${linkClasses}`}
+        >
+          Wer hat welche Datei geöffnet?
+        </Link>
+      )}
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col text-sm text-gray-700">
@@ -123,7 +139,7 @@ export const AuditLogList = () => {
             className="mt-1 rounded-lg border border-gray-300 p-2 text-sm"
           >
             <option value="">Alle</option>
-            {Object.entries(ENTITY_LABELS).map(([value, label]) => (
+            {entityChoices(isOn).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
@@ -181,10 +197,7 @@ export const AuditLogList = () => {
                   {href && (
                     <>
                       {" · "}
-                      <Link
-                        href={href}
-                        className="text-blue-600 hover:underline"
-                      >
+                      <Link href={href} className={linkClasses}>
                         Anfrage öffnen
                       </Link>
                     </>
@@ -195,7 +208,7 @@ export const AuditLogList = () => {
                   {auditAuthor(entry, refs)}
                 </p>
               </div>
-              <table className="mt-2 w-full text-left text-sm">
+              <table className="mt-2 w-full text-left text-sm [&_td]:[overflow-wrap:anywhere]">
                 <thead className="text-xs text-gray-500">
                   <tr>
                     <th className="py-1 pe-3 font-normal">Was</th>
@@ -226,12 +239,12 @@ export const AuditLogList = () => {
         })}
       </ul>
 
-      {loading && <p className="text-sm text-gray-400">Wird geladen…</p>}
+      {loading && <p className="text-sm text-gray-600">Wird geladen…</p>}
       {!loading && nextCursor && (
         <button
           type="button"
           onClick={() => load(nextCursor)}
-          className="self-center rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50"
+          className={buttonClasses("secondary", "self-center")}
         >
           Ältere Einträge laden
         </button>

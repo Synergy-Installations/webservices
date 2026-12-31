@@ -12,6 +12,7 @@ import {
   scheduleSubmit,
 } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import { parseTeamId } from "@com.synergy/frontend-backend-dashboard/montageAvailability";
+import { emitPlaced } from "@com.synergy/frontend-backend-dashboard/calendar/bookingEvents";
 import { sendPlacedMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { activeBookings } from "@com.synergy/frontend-backend-dashboard/scheduling/bookingState";
@@ -22,6 +23,7 @@ import {
   bookingFailed,
   mayReserveFor,
 } from "../../../montage/_bookings";
+import { projectRoute } from "../../../_company";
 
 /**
  * The confirmed or reserved Montagetermin of one Submit, readable by everyone who may read
@@ -29,7 +31,7 @@ import {
  * current user may book / re-book it themselves (see POST), `canReserve` whether
  * they may reserve it for their Montageteam.
  */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -108,7 +110,7 @@ export async function GET(
  * teams are matched by capability, `teamId` is an optional preferred team.
  * Bookings made or changed by an admin can only be changed by an admin.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -169,6 +171,7 @@ export async function POST(
     const result = existing
       ? await rescheduleSubmit(input)
       : await scheduleSubmit(input);
+    await emitPlaced(result, { submitId: params.id, byUserId: ctx.dbUserId });
     return booked(
       result.bookingId,
       await sendPlacedMails(result, { byUserId: ctx.userId })
@@ -177,3 +180,6 @@ export async function POST(
     return bookingFailed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const POST = projectRoute(handlePost);

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { defineModel } from "../utils/defineModel";
 
 const ItemSchema = new mongoose.Schema({
   name: {
@@ -8,4 +9,4 @@ const ItemSchema = new mongoose.Schema({
   description: String,
 });
 
-export default mongoose.models.Item || mongoose.model("Item", ItemSchema);
+export default defineModel("Item", "company", ItemSchema);

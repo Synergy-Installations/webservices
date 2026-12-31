@@ -4,14 +4,12 @@ import {
   STEP_PHASES,
   textOfTemplateStep,
 } from "@com.synergy/frontend-backend-dashboard/templates/stepTexts";
-import {
-  TEMPLATE_CONDITIONS,
-  type TemplateCondition,
-} from "@com.synergy/frontend-backend-dashboard/templates/templateDefinition";
+import { conditionLabel } from "@com.synergy/frontend-backend-dashboard/templates/templateDefinition";
 import { TEMPLATE_LIMITS } from "@com.synergy/frontend-backend-dashboard/templates/templateList";
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { useId } from "react";
 import { buttonClasses, focusRing, inputClasses } from "../shared/page/classes";
+import { ConditionSelect } from "./ConditionSelect";
 import {
   type DraftStep,
   type DraftTask,
@@ -22,32 +20,6 @@ import {
 const iconButton = buttonClasses("quiet", "shrink-0 px-2.5");
 const checkboxClasses =
   "h-5 w-5 shrink-0 rounded border-gray-400 text-cyan-700 focus:ring-2 focus:ring-cyan-700";
-
-const ConditionSelect = ({
-  value,
-  label,
-  onChange,
-}: {
-  value: TemplateCondition | null;
-  label: string;
-  onChange: (value: TemplateCondition | null) => void;
-}) => (
-  <select
-    aria-label={label}
-    value={value ?? ""}
-    onChange={(event) =>
-      onChange((event.target.value || null) as TemplateCondition | null)
-    }
-    className={inputClasses}
-  >
-    <option value="">immer</option>
-    {(Object.keys(TEMPLATE_CONDITIONS) as TemplateCondition[]).map((key) => (
-      <option key={key} value={key}>
-        {TEMPLATE_CONDITIONS[key].label}
-      </option>
-    ))}
-  </select>
-);
 
 /** Up, down, delete — of a step or a task. */
 const PlaceButtons = ({
@@ -146,7 +118,7 @@ export const TemplateStepEditor = ({
                 step.tasks.length === 1
                   ? "1 Aufgabe"
                   : `${step.tasks.length} Aufgaben`,
-                step.when && TEMPLATE_CONDITIONS[step.when].label,
+                step.when && conditionLabel(step.when),
                 step.informCustomer && "Kunden informieren",
               ]
                 .filter(Boolean)

@@ -14,9 +14,10 @@ import {
   readJsonBody,
 } from "../../../_submitWrite";
 import { json, requireMontageAdmin } from "../../_auth";
+import { companyRoute } from "../../../_company";
 
 /** { name, color, active }: what was sent changes. */
-export async function PATCH(
+async function handlePatch(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -53,3 +54,5 @@ export async function PATCH(
     return failed(error);
   }
 }
+
+export const PATCH = companyRoute(handlePatch);

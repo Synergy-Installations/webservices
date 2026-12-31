@@ -1,5 +1,4 @@
-import { SettingsPage } from "@com.synergy/frontend-ui/settings/SettingsPage";
-
-export default function Page(): JSX.Element {
-  return <SettingsPage />;
+/** The first section; drawn by the layout. */
+export default function Page(): null {
+  return null;
 }

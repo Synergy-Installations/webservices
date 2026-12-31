@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { companyFrame } from "../../platform/companyContext";
 import { defineModel } from "../utils/defineModel";
 import {
   AUDIT_ACTIONS,
@@ -99,8 +100,16 @@ const AuditLogSchema = new Schema<AuditLogInterface>(
   { versionKey: false }
 );
 
+AuditLogSchema.index({ tenantId: 1, _id: -1 });
 AuditLogSchema.index({ entityType: 1, entityId: 1, _id: -1 });
 AuditLogSchema.index({ submitId: 1, _id: -1 });
+// The evaluation: when a project went on to which step.
+AuditLogSchema.index({
+  tenantId: 1,
+  entityType: 1,
+  "changes.field": 1,
+  createdAt: 1,
+});
 AuditLogSchema.index({ "actor.dbUserId": 1, _id: -1 });
 // Retention: MongoDB removes an entry once `expiresAt` has passed. Entries
 // whose `expiresAt` is null are never removed.
@@ -120,13 +129,21 @@ AuditLogSchema.pre(
     "findOneAndReplace",
     "replaceOne",
     "deleteOne",
-    "deleteMany",
     "findOneAndDelete",
   ],
   function (next) {
     next(appendOnly());
   }
 );
+/** All of them at once, together with a company that is closed for good. */
+AuditLogSchema.pre("deleteMany", function (next) {
+  const frame = companyFrame();
+  next(
+    frame && "companyId" in frame && frame.isBeingDeleted
+      ? undefined
+      : appendOnly()
+  );
+});
 AuditLogSchema.pre(
   ["updateOne", "deleteOne"],
   { document: true, query: false },
@@ -138,4 +155,8 @@ AuditLogSchema.pre("save", function (next) {
   next(this.isNew ? undefined : appendOnly());
 });
 
-export default defineModel<AuditLogInterface>("AuditLog", AuditLogSchema);
+export default defineModel<AuditLogInterface>(
+  "AuditLog",
+  "company",
+  AuditLogSchema
+);

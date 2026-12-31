@@ -39,27 +39,24 @@
         "APNS_KEY",
         "APNS_KEY_ID",
         "FCM_SERVICE_ACCOUNT",
-        "ANDROID_CERT_SHA256"
+        "ANDROID_CERT_SHA256",
+        "VERCEL_API_TOKEN",
+        "VERCEL_PROJECT_ID",
+        "VERCEL_TEAM_ID",
+        "STRIPE_SECRET_KEY",
+        "STRIPE_WEBHOOK_SECRET",
+        "CRON_SECRET",
+        "CSP_ENFORCE",
+        "SLOW_QUERY_MS"
       ],
-      "dependsOn": [
-        "^build"
-      ],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        ".env*"
-      ],
-      "outputs": [
-        "dist/**",
-        ".next/**",
-        "!.next/cache/**"
-      ]
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "lint": {},
     "type-check": {},
     "dev": {
-      "env": [
-        "MONGODB_DB"
-      ],
+      "env": ["MONGODB_DB", "BILLING_SIMULATED"],
       "cache": false,
       "persistent": true
     },

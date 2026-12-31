@@ -22,6 +22,8 @@ export interface InvoiceStart {
   /** Days with work, in order. */
   days: readonly string[];
   paymentDays: number;
+  /** Written by the company, for every new invoice. */
+  intro?: string;
 }
 
 const base = (
@@ -34,7 +36,7 @@ const base = (
   serviceFrom: null,
   serviceTo: null,
   paymentDays: start.paymentDays,
-  intro: "",
+  intro: start.intro ?? "",
   note: "",
   tax: start.offer?.content.tax ?? { rate: 20 },
   deductions: [],
@@ -132,7 +134,9 @@ export const partialDraft = (
 /** The same again after a Storno, to be corrected. */
 export const correctedDraft = (
   cancelled: { number: string | null; content: InvoiceContent },
-  deductions: readonly InvoiceDeduction[]
+  deductions: readonly InvoiceDeduction[],
+  /** What every invoice of the company begins with: not typed for this one. */
+  startIntro = ""
 ): InvoiceContent => {
   const { content } = cancelled;
   const isLast = content.kind === "full" || content.kind === "final";
@@ -142,8 +146,14 @@ export const correctedDraft = (
     ...content,
     kind: isLast ? (all.length ? "final" : "full") : content.kind,
     intro:
-      content.intro ||
-      (cancelled.number ? `Ersetzt die ${invoiceName(cancelled)}.` : ""),
+      content.intro && content.intro !== startIntro
+        ? content.intro
+        : [
+            cancelled.number ? `Ersetzt die ${invoiceName(cancelled)}.` : "",
+            startIntro,
+          ]
+            .filter(Boolean)
+            .join("\n"),
     deductions: all,
   };
 };

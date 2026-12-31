@@ -6,8 +6,10 @@ import {
   useRouter,
 } from "@com.synergy/frontend-shared-internationalization/routing";
 import { ChevronLeft } from "lucide-react";
+import { TeamName } from "../companies/TeamName";
 import { focusRing } from "../shared/page/classes";
 import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
+import { StepDeleteQuestion } from "./StepDeleteQuestion";
 import { StepMenu } from "./StepMenu";
 import { stepParticipants } from "./stepParticipants";
 import { STEP_STATE_LABELS, StepState, stepStates } from "./stepStates";
@@ -50,7 +52,9 @@ export const StepHead = ({
   } = useStepsPage(submitId);
   const { textOf } = useStepTexts();
   const change = useSetCurrentStep(submitId);
-  const removal = useDeleteStep(submitId);
+  const removal = useDeleteStep(submitId, () =>
+    router.push(`/dashboard/submits/${submitId}/steps`)
+  );
   const move = useMoveStep(submitId, steps);
   const { data } = useGetStepQuery({ submitId, stepId });
 
@@ -61,11 +65,6 @@ export const StepHead = ({
   const text = textOf(title);
   const message = String(step?.status?.message ?? "").trim();
   const mayDelete = !!step && mayDeleteStep(step);
-  const onDelete = async () => {
-    if (await removal.remove(stepId, title, state === "current")) {
-      router.push(`/dashboard/submits/${submitId}/steps`);
-    }
-  };
   const names = stepParticipants(step?.members, people)
     .map((person) => person.full)
     .join(", ");
@@ -106,7 +105,16 @@ export const StepHead = ({
             move={mayMoveSteps ? move : null}
             canMoveUp={index > 0}
             canMoveDown={index >= 0 && index < steps.length - 1}
-            onDelete={mayDelete ? onDelete : null}
+            onDelete={
+              mayDelete
+                ? () =>
+                    removal.ask({
+                      stepId,
+                      title,
+                      isCurrent: state === "current",
+                    })
+                : null
+            }
             isDeleting={removal.isDeleting}
           />
         </div>
@@ -117,6 +125,7 @@ export const StepHead = ({
         />
       )}
 
+      <StepDeleteQuestion removal={removal} />
       {change.failed && (
         <p role="alert" className="mt-2 text-sm text-red-700">
           Das hat nicht geklappt. Bitte noch einmal versuchen.
@@ -147,7 +156,7 @@ export const StepHead = ({
                   {isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?"}
                 </dt>
                 <dd className="text-base text-gray-700">
-                  {isCustomer ? "Das Team von SYNERGIE" : names}
+                  {isCustomer ? <TeamName /> : names}
                 </dd>
               </div>
             </dl>

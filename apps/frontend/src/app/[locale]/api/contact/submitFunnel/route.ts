@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { mailBrand } from "../../../../../lib/publicForms/brand";
 import {
   confirmationMail,
   funnelOfficeMail,
@@ -9,11 +10,12 @@ import {
 } from "../../../../../lib/publicForms/responses";
 import { contactFunnelSchema } from "../../../../../lib/publicForms/schemas";
 import { sendFormMails } from "../../../../../lib/publicForms/sendFormMails";
+import { publicRoute } from "../../dashboard/_company";
 
 export const runtime = "nodejs";
 
 /** Public: the mails of the questionnaire, after it has been stored. */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { locale: string } }
 ) {
@@ -35,10 +37,11 @@ export async function POST(
   );
 
   try {
+    const brand = await mailBrand();
     await sendFormMails(
       form.to,
-      funnelOfficeMail(form),
-      noConfirmation ? null : confirmationMail("funnel")
+      funnelOfficeMail(form, brand),
+      noConfirmation ? null : confirmationMail("funnel", brand)
     );
   } catch (error) {
     console.error("Questionnaire mails:", error);
@@ -47,3 +50,5 @@ export async function POST(
   // The office knows; the visitor reads that no confirmation will come.
   return noConfirmation ?? NextResponse.json({ success: true });
 }
+
+export const POST = publicRoute(handlePost);

@@ -7,6 +7,7 @@ import {
   type AssistantProposal,
   PROPOSAL_HEADER,
 } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
+import { companyFetch } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 
 const NO_CONNECTION =
   "Keine Verbindung. Bitte auf der Seite nachsehen, ob es geklappt hat.";
@@ -31,7 +32,7 @@ export type ExecutionResult =
  */
 export async function executeProposal(
   { id, action }: { id: AssistantProposal["id"]; action: ProposalAction },
-  send: typeof fetch = fetch
+  send: typeof fetch = companyFetch
 ): Promise<ExecutionResult> {
   if (!isAllowedAction(action)) {
     return { ok: false, reason: "Das lässt sich hier nicht ausführen." };

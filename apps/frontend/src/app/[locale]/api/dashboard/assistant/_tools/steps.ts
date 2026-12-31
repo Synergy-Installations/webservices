@@ -23,6 +23,7 @@ import { GET as mineRoute } from "../../steps/mine/route";
 import { GET as submitRoute } from "../../submits/[id]/route";
 import { GET as stepsRoute } from "../../submits/[id]/steps/route";
 import { readRoute, submitOf, type ToolContext } from "../_context";
+import { withoutSilentCompanies } from "../_elsewhere";
 import { anfrage, id } from "./_inputs";
 
 /** A step as the route sends it: only what this person may see. */
@@ -156,7 +157,7 @@ export const listOwnSteps = readTool({
   input: z.object({}),
   status: "Liest Ihre Aufgaben …",
   async run(_input, context: ToolContext) {
-    const { steps } = await readRoute<{
+    const own = await readRoute<{
       steps: {
         _id: string;
         submitId: string;
@@ -164,8 +165,10 @@ export const listOwnSteps = readTool({
         title: string;
         dueDate: string | null;
         tasks: { done: number; total: number };
+        company?: { id: string; name: string };
       }[];
     }>(context, mineRoute, { path: "steps/mine" });
+    const steps = await withoutSilentCompanies(own.steps);
     const today = todayInVienna();
     return {
       data: compact({
@@ -173,6 +176,7 @@ export const listOwnSteps = readTool({
         schritte: steps.slice(0, 40).map((step) => ({
           anfrage: step.submitId,
           projekt: step.projectName,
+          firma: step.company?.name,
           schritt: step._id,
           titel: step.title,
           faellig: dueLabel(step.dueDate, today),

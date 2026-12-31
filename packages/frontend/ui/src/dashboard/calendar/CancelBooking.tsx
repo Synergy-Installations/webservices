@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useCancelBookingMutation } from "@com.synergy/frontend-backend-dashboard/bookingApi";
 import { buttonClasses } from "../shared/page/classes";
+import { onEscape, useQuestionFocus } from "../shared/page/useQuestionFocus";
 import { bookingProblem } from "./bookingTexts";
 import { InformCustomer, MAILS_FAILED } from "./InformCustomer";
 
@@ -67,11 +68,7 @@ export const CancelBooking = ({
   };
 
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="rounded-xl border border-red-300 bg-white p-3 text-sm"
-    >
+    <Asked label={label} onNo={() => isLoading || setIsAsking(false)}>
       <p className="font-medium text-gray-900">
         {isReservation ? "Reservierung aufheben?" : "Termin absagen?"}
       </p>
@@ -104,6 +101,30 @@ export const CancelBooking = ({
             : `Ja, ${isReservation ? "aufheben" : "absagen"}`}
         </button>
       </div>
+    </Asked>
+  );
+};
+
+const Asked = ({
+  label,
+  onNo,
+  children,
+}: {
+  label: string;
+  onNo: () => void;
+  children: React.ReactNode;
+}) => {
+  const element = useQuestionFocus<HTMLDivElement>();
+  return (
+    <div
+      ref={element}
+      role="group"
+      tabIndex={-1}
+      aria-label={label}
+      onKeyDown={onEscape(onNo)}
+      className="rounded-xl border border-red-300 bg-white p-3 text-sm focus:outline-none"
+    >
+      {children}
     </div>
   );
 };

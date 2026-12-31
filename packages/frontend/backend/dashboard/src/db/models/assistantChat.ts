@@ -1,6 +1,5 @@
 import { Document, Schema, Types } from "mongoose";
 import type { ProposalState } from "../../assistant/proposals";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 
 /** A card of the assistant and what became of it. */
@@ -70,7 +69,6 @@ const RunSchema = new Schema(
 
 const AssistantChatSchema = new Schema<AssistantChatInterface>(
   {
-    tenantId: tenantField,
     ownerId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
     submitId: { type: Schema.Types.ObjectId, default: null, ref: "Submit" },
     messages: { type: [String], default: [] },
@@ -93,6 +91,7 @@ AssistantChatSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export default defineModel<AssistantChatInterface>(
   "AssistantChat",
+  "company",
   AssistantChatSchema,
   "assistantChats"
 );

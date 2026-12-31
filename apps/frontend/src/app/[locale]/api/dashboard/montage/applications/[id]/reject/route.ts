@@ -2,9 +2,10 @@ import { NextRequest } from "next/server";
 import { isValidObjectId } from "mongoose";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
 import { requireMontageAdmin, json } from "../../../_auth";
+import { companyRoute } from "../../../../_company";
 
 /** Reject a pending application. Body: { reviewNote? } (shown to the user). */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -37,3 +38,5 @@ export async function POST(
   }
   return json({ success: true, data: application });
 }
+
+export const POST = companyRoute(handlePost);

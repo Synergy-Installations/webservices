@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { deleted, session, model, issued } = vi.hoisted(() => {
   /** A released invoice, if there is one. */
-  const issued: { invoice: unknown } = { invoice: null };
+  const issued: { invoice: unknown; incoming: unknown } = {
+    invoice: null,
+    incoming: null,
+  };
   const deleted: { model: string; filter: any; options: any }[] = [];
   /** A model that only remembers what was deleted from it. */
   const model = (name: string) => {
@@ -19,8 +22,12 @@ const { deleted, session, model, issued } = vi.hoisted(() => {
         findOne: () => ({
           session: () => ({ lean: async () => issued.invoice }),
         }),
+        findById: () => ({ lean: async () => ({ data: {} }) }),
         deleteMany: remember,
         deleteOne: remember,
+        // Files are only written down for the night after.
+        updateOne: (filter: any, _change: any, options: any) =>
+          remember(filter, options),
       },
     };
   };
@@ -44,6 +51,8 @@ vi.mock("../../db/models/accessRequest", () => model("accessRequest"));
 vi.mock("../../db/models/billOfMaterials", () => model("billOfMaterials"));
 vi.mock("../../db/models/extraService", () => model("extraService"));
 vi.mock("../../db/models/workTime", () => model("workTime"));
+vi.mock("../../db/models/customValues", () => model("customValues"));
+vi.mock("../../db/models/automationRun", () => model("automationRun"));
 vi.mock("../../db/models/workDocument", () => model("workDocument"));
 vi.mock("../../db/models/handoverFolder", () => model("handoverFolder"));
 vi.mock("../../db/models/materialRequest", () => model("materialRequest"));
@@ -54,17 +63,39 @@ vi.mock("../../db/models/invoice", () => model("invoice"));
 vi.mock("../../db/models/projectClosing", () => model("projectClosing"));
 vi.mock("../../db/models/checkNote", () => model("checkNote"));
 vi.mock("../../db/models/failure", () => model("failure"));
+vi.mock("../../db/models/incomingInvoice", () => ({
+  default: {
+    modelName: "incomingInvoice",
+    findOne: () => ({
+      session: () => ({ lean: async () => issued.incoming }),
+    }),
+  },
+}));
+vi.mock("../../db/models/guestAssignment", () => model("guestAssignment"));
+vi.mock("../../db/models/acceptance", () => model("acceptance"));
+vi.mock("../../db/models/payment", () => model("payment"));
+vi.mock("../../db/models/invoiceLetter", () => model("invoiceLetter"));
+vi.mock("../../db/models/signedDocument", () => model("signedDocument"));
+vi.mock("../../db/models/searchEntry", () => model("searchEntry"));
+vi.mock("../../db/models/task", () => model("task"));
+vi.mock("../../db/models/notice", () => model("notice"));
+vi.mock("../../db/models/fileRemoval", () => model("fileRemoval"));
 
 import mongoose from "mongoose";
+import { runAsCompany } from "../../platform/companyContext";
 import { DeletionRefused } from "../../platform/deletionStep";
 import { SUBMIT_DELETION_STEPS } from "../../platform/submitDeletion";
 import { deleteSubmitWithBookings } from "../booking";
+
+const deleteIt = () =>
+  runAsCompany("synergie", () => deleteSubmitWithBookings(ID));
 
 const ID = "65a1b2c3d4e5f60718293a4b";
 
 beforeEach(() => {
   deleted.length = 0;
   issued.invoice = null;
+  issued.incoming = null;
   vi.spyOn(mongoose, "startSession").mockResolvedValue({
     ...session,
     withTransaction: async (run: () => Promise<unknown>) => run(),
@@ -74,7 +105,7 @@ beforeEach(() => {
 
 describe("deleteSubmitWithBookings", () => {
   it("leaves nothing of the Submit behind, in one transaction", async () => {
-    await expect(deleteSubmitWithBookings(ID)).resolves.toMatchObject({
+    await expect(deleteIt()).resolves.toMatchObject({
       deletedSubmit: 1,
     });
     const models = deleted.map((entry) => entry.model);
@@ -89,6 +120,10 @@ describe("deleteSubmitWithBookings", () => {
         "chat",
         "extraService",
         "handoverFolder",
+        "acceptance",
+        "signedDocument",
+        "payment",
+        "invoiceLetter",
         "fileAccess",
         "messageRead",
         "invitation",
@@ -98,7 +133,12 @@ describe("deleteSubmitWithBookings", () => {
         "vault",
         "workDocument",
         "workTime",
-        ...SUBMIT_DELETION_STEPS.map((step) => step.model),
+        "customValues",
+        "automationRun",
+        // What a Subfirma billed stops the deletion instead.
+        ...SUBMIT_DELETION_STEPS.map((step) => step.model).filter(
+          (name) => name !== "incomingInvoice"
+        ),
       ])
     );
     // The Anfrage itself goes last.
@@ -112,9 +152,15 @@ describe("deleteSubmitWithBookings", () => {
   it("keeps an Anfrage with a released invoice", async () => {
     issued.invoice = { _id: "invoice" };
     // Thrown inside of the transaction, so everything stays.
-    await expect(deleteSubmitWithBookings(ID)).rejects.toThrow(DeletionRefused);
+    await expect(deleteIt()).rejects.toThrow(DeletionRefused);
     const models = deleted.map((entry) => entry.model);
     expect(models).not.toContain("invoice");
     expect(models).not.toContain("submit");
+  });
+
+  it("keeps an Anfrage with the invoice of a Subfirma", async () => {
+    issued.incoming = { _id: "incoming" };
+    await expect(deleteIt()).rejects.toThrow(DeletionRefused);
+    expect(deleted.map((entry) => entry.model)).not.toContain("submit");
   });
 });

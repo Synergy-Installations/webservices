@@ -20,6 +20,7 @@ import { GET as unreadRoute } from "../../messages/unread/route";
 import { GET as submitRoute } from "../../submits/[id]/route";
 import { GET as submitsRoute } from "../../submits/route";
 import { ifAllowed, readRoute, submitOf, type ToolContext } from "../_context";
+import { withoutSilentCompanies } from "../_elsewhere";
 import { anfrage } from "./_inputs";
 import { appointmentOf } from "./appointments";
 import { stepsOf } from "./steps";
@@ -27,8 +28,10 @@ import { stepsOf } from "./steps";
 const MAX_FOUND = 15;
 const MAX_ANSWERS = 6_000;
 
-const readSubmits = (context: ToolContext) =>
-  readRoute<any[]>(context, submitsRoute, { path: "submits" });
+const readSubmits = async (context: ToolContext) =>
+  withoutSilentCompanies(
+    await readRoute<any[]>(context, submitsRoute, { path: "submits" })
+  );
 
 const readUnread = (context: ToolContext) =>
   ifAllowed(
@@ -57,6 +60,8 @@ export async function searchSubmits(context: ToolContext, query: string) {
           address,
           step,
           createdAt: submit.createdAt,
+          /** Only if it belongs to another one. */
+          company: submit.company?.name as string | undefined,
         };
       }),
     query
@@ -92,6 +97,7 @@ export const findSubmits = readTool({
         anfragen: found.slice(0, MAX_FOUND).map((entry) => ({
           anfrage: entry.submitId,
           name: entry.name,
+          firma: entry.company,
           stand: entry.step,
           adresse: entry.address,
           eingegangen: momentLabel(entry.createdAt),

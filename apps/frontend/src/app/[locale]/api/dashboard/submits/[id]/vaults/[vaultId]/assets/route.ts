@@ -9,6 +9,7 @@ import {
   ContentAccessShape,
   SubmitAccessShape,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
 import { pickAssetInput } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import { json, userCanReadContent } from "../../../../../_auth";
 import {
@@ -20,8 +21,9 @@ import {
   openSubmitForWrite,
   readJsonBody,
 } from "../../../../../_submitWrite";
+import { projectRoute } from "../../../../../_company";
 
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string; vaultId: string } }
 ) {
@@ -65,7 +67,7 @@ export async function GET(
     if (!(await userCanReadContent(userId, dbSubmit, vault, "assets"))) {
       return NextResponse.json(
         { success: false, error: "Unauthorized or not enough rights" },
-        { status: 401 }
+        { status: 403 }
       );
     }
 
@@ -94,7 +96,7 @@ export async function GET(
   }
 }
 
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string; vaultId: string } }
 ) {
@@ -133,11 +135,20 @@ export async function POST(
       vaultId,
       ...(vault.stepId ? { stepId: vault.stepId } : {}),
     });
+    await emitEvent("fileAdded", {
+      submitId,
+      byUserId: gate.ctx.dbUserId,
+      assetId: String(asset._id),
+      vaultId,
+    });
     return json({ success: true, data: asset }, 201);
   } catch (error) {
     return failed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const POST = projectRoute(handlePost);
 
 // export async function PUT(
 //   req: NextRequest,

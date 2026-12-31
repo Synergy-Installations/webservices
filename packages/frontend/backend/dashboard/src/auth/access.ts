@@ -2,7 +2,9 @@
  * Dashboard authorization — pure, framework-free logic.
  *
  * Clerk is the identity provider only (who is logged in). *What* a user may do
- * lives in MongoDB on the `User` document:
+ * lives in MongoDB and counts in one company only: for the operator on the
+ * `User` document, for other companies on `CompanyMember`
+ * (platform/companyMembers.ts hides the difference). Both hold:
  *   - `accessRights`  — the existing string vocabulary ("all:*", "submit:*",
  *                       "montage:*", "offer:*", "all:submits", …)
  *   - `montageTeamId` — set once an admin approved the user as member of a
@@ -11,6 +13,10 @@
  * Route handlers resolve the current user via `getCurrentUser()` (apps/frontend
  * …/api/dashboard/_auth.ts) and then decide with the helpers below.
  */
+
+import type { SupportGrant } from "../companies/supportRules";
+import type { CompanySummary } from "../platform/companyRules";
+import { isOperatorId } from "../platform/tenant";
 
 export type DashboardRole = "admin" | "monteur" | "customer";
 
@@ -60,9 +66,36 @@ export interface AccessContext {
    * being `active` — that flag only controls whether the team gets bookings.
    */
   montageTeamId: string | null;
+  /**
+   * Works on site without a team: employees of a company that has none, and
+   * the people of a Subfirma in a project it took on. In a project they see
+   * what a Monteur sees. Not at SYNERGIE, where a Monteur always has a team.
+   */
+  worksHere?: true;
   role: DashboardRole;
+  /**
+   * The role of the company this person has („Eigene Rollen“), for what is
+   * shown to them. What they may do is in `accessRights`.
+   */
+  roleId?: string;
   isAdmin: boolean;
   isMontageAdmin: boolean;
+  /**
+   * The company all of the above counts in. Everywhere else the person is a
+   * guest or customer.
+   */
+  company: CompanySummary;
+  /**
+   * Belongs to the operator and is working in its area. False for its
+   * customers and guests. Not a right by itself: see `isOperatorAdmin`.
+   */
+  isOperator: boolean;
+  /**
+   * An admin of the operator whom this company let in for help: no member,
+   * and only for as long as it says. The wrapper of the route stops what they
+   * may not change (api/dashboard/_company.ts).
+   */
+  support?: SupportGrant;
 }
 
 /** A right looks like "scope:action", e.g. "all:*" or "montage:*". */
@@ -104,6 +137,13 @@ export function deriveAccess(input: {
   montageTeamId?: string | null;
   /** Whether the referenced team still exists. */
   montageTeamExists?: boolean;
+  /** See `AccessContext.worksHere`; a team says it already. */
+  worksHere?: boolean;
+  roleId?: string | null;
+  /** Rights and team are those of this company. */
+  company: CompanySummary;
+  /** Let in for help; the rights then come from that. */
+  support?: SupportGrant | null;
 }): AccessContext {
   const accessRights = normalizeAccessRights(input.accessRights);
   const isAdmin = hasAnyRight(accessRights, ADMIN_RIGHTS);
@@ -113,9 +153,11 @@ export function deriveAccess(input: {
       ? String(input.montageTeamId)
       : null;
 
+  const worksHere = !!input.worksHere && !montageTeamId;
+
   const role: DashboardRole = isMontageAdmin
     ? "admin"
-    : montageTeamId
+    : montageTeamId || worksHere
       ? "monteur"
       : "customer";
 
@@ -124,11 +166,29 @@ export function deriveAccess(input: {
     dbUserId: input.dbUserId,
     accessRights,
     montageTeamId,
+    ...(worksHere ? { worksHere } : {}),
     role,
+    ...(input.roleId ? { roleId: input.roleId } : {}),
     isAdmin,
     isMontageAdmin,
+    company: input.company,
+    isOperator:
+      isOperatorId(input.company.id) &&
+      (accessRights.length > 0 || montageTeamId !== null),
+    ...(input.support
+      ? { support: { level: input.support.level, until: input.support.until } }
+      : {}),
   };
 }
+
+/**
+ * May create companies and look after the platform: full admins of the
+ * operator, while they are working there. It opens no data of other
+ * companies.
+ */
+export const isOperatorAdmin = (
+  ctx: Pick<AccessContext, "isAdmin" | "isOperator">
+): boolean => ctx.isOperator && ctx.isAdmin;
 
 /**
  * May search other users by name or e-mail (member picker): the office only.
@@ -181,6 +241,23 @@ export function canManageOffers(
  */
 export function canRelease(ctx: Pick<AccessContext, "accessRights">): boolean {
   return hasAnyRight(ctx.accessRights, ["all:*", "offer:release"]);
+}
+
+/**
+ * „Kontakte“ gather what the Anfragen say about people, so only who may read
+ * every Anfrage sees them.
+ */
+export function canSeeContacts(
+  ctx: Pick<AccessContext, "accessRights">
+): boolean {
+  return hasAnyRight(ctx.accessRights, ["all:*", "all:submits"]);
+}
+
+/** May change, merge and import contacts; deleting is for admins. */
+export function canManageContacts(
+  ctx: Pick<AccessContext, "accessRights">
+): boolean {
+  return canSeeContacts(ctx) && canCreateProjects(ctx);
 }
 
 /** May see /dashboard/montagekalender at all (admin or Monteur). */
@@ -531,6 +608,25 @@ export async function isSubmitOwner(
 }
 
 /**
+ * The rule of `canWriteSubmit` without the lookup of the addresses: the pages
+ * know already whether the user is the customer.
+ */
+export function mayWriteInSubmit(
+  ctx: Pick<AccessContext, "userId" | "dbUserId" | "accessRights">,
+  submit: Pick<SubmitAccessShape, "members">,
+  kind: SubmitContentKind,
+  /** The customer who sent the Submit (isSubmitOwner). */
+  isCustomer: boolean
+): boolean {
+  if (isCustomer || canWriteAllSubmitContent(ctx, kind)) return true;
+  const rights = memberRightsFor(submit.members, ctx);
+  return (
+    rights.includes("write") ||
+    LEGACY_MEMBER_WRITE_RIGHTS[kind].some((right) => rights.includes(right))
+  );
+}
+
+/**
  * May the user write in this Submit at all — create steps, chats and vaults,
  * post messages, upload files? Admins and the old per-kind rights, members of
  * the Submit with "write" (or the old "write:chats" / "write:vaults"), and
@@ -543,15 +639,10 @@ export async function canWriteSubmit(
   kind: SubmitContentKind,
   getEmailAddresses: () => Promise<string[]>
 ): Promise<boolean> {
-  if (canWriteAllSubmitContent(ctx, kind)) return true;
-  const rights = memberRightsFor(submit.members, ctx);
-  if (
-    rights.includes("write") ||
-    LEGACY_MEMBER_WRITE_RIGHTS[kind].some((right) => rights.includes(right))
-  ) {
-    return true;
-  }
-  return isSubmitOwner(submit, getEmailAddresses);
+  return (
+    mayWriteInSubmit(ctx, submit, kind, false) ||
+    isSubmitOwner(submit, getEmailAddresses)
+  );
 }
 
 /**
@@ -703,20 +794,23 @@ export function mayBeAssignee(
 
 /**
  * On whose side somebody looks at an Anfrage they may read: the office, the
- * customer who sent it, a Monteur of a team, or somebody else who was let in
- * („guest“). Material, papers and extra work are for the office and the crew;
+ * customer who sent it, a Monteur (of a team, or see `worksHere`), or
+ * somebody else who was let in („guest“). Material, papers and extra work are for the office and the crew;
  * the same people the switches of these functions are known to
  * (platform/features.ts).
  */
 export type OrderRole = "office" | "crew" | "customer" | "guest";
 
 export function orderRole(
-  ctx: Pick<AccessContext, "accessRights" | "isMontageAdmin" | "montageTeamId">,
+  ctx: Pick<
+    AccessContext,
+    "accessRights" | "isMontageAdmin" | "montageTeamId" | "worksHere"
+  >,
   isCustomer: boolean
 ): OrderRole {
   if (ctx.isMontageAdmin || isOfficeStaff(ctx)) return "office";
   if (isCustomer) return "customer";
-  return ctx.montageTeamId ? "crew" : "guest";
+  return ctx.montageTeamId || ctx.worksHere ? "crew" : "guest";
 }
 
 /**

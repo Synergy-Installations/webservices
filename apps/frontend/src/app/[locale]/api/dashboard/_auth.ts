@@ -5,6 +5,7 @@ import User from "@com.synergy/frontend-backend-dashboard/user";
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import {
   AccessContext,
+  ADMIN_RIGHTS,
   canReadContent,
   canReadSubmit,
   ContentAccessShape,
@@ -14,6 +15,14 @@ import {
   SubmitAccessShape,
   SubmitContentKind,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { runningSupport } from "@com.synergy/frontend-backend-dashboard/companies/supportStore";
+import { findCompany } from "@com.synergy/frontend-backend-dashboard/platform/companies";
+import { currentCompanyId } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import {
+  isAdminOfOperator,
+  membershipHere,
+} from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
+import { isOperatorId } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { linkMemberEntries, toObjectId } from "./_memberAccounts";
 
 /**
@@ -24,6 +33,9 @@ import { linkMemberEntries, toObjectId } from "./_memberAccounts";
  * the Mongo user, e.g. in local dev) the user is upserted and their legacy
  * `privateMetadata.accessRights` are copied from Clerk exactly once. From then
  * on rights are managed in the dashboard (MongoDB only).
+ *
+ * All rights are those in the company of the frame, which the wrapper of the
+ * route sets (_company.ts): an admin of one company is a guest in another.
  */
 export async function getCurrentUser(
   req: NextRequest
@@ -33,29 +45,53 @@ export async function getCurrentUser(
   return getAccessContextForUserId(userId);
 }
 
+/**
+ * The Mongo user of a Clerk account, created if it is missing. The only
+ * lookup that works without a company; it says nothing about rights.
+ */
+export async function loadDbUser(userId: string): Promise<any> {
+  await dbConnect();
+  const dbUser = await User.findOne({
+    createdUserAuthId: userId,
+  }).lean<any>();
+  return dbUser?.accessRightsSyncedAt
+    ? dbUser
+    : syncUserFromClerk(userId, dbUser);
+}
+
 /** Same as `getCurrentUser`, for code that already has the Clerk user id. */
 export async function getAccessContextForUserId(
   userId: string
 ): Promise<AccessContext> {
-  await dbConnect();
-
-  let dbUser = await User.findOne({ createdUserAuthId: userId }).lean<any>();
-
-  if (!dbUser || !dbUser.accessRightsSyncedAt) {
-    dbUser = await syncUserFromClerk(userId, dbUser);
-  }
+  // First, so that a missing company shows before anything is read.
+  const companyId = currentCompanyId();
+  const dbUser = await loadDbUser(userId);
+  const [company, member] = await Promise.all([
+    findCompany(companyId),
+    membershipHere(dbUser),
+  ]);
+  if (!company) throw new Error(`No such company: ${companyId}`);
+  // Let in for help: sees what an admin of the company sees.
+  const support =
+    !member && isAdminOfOperator(dbUser) ? await runningSupport() : null;
 
   // Membership grants access; `team.active` only controls bookability.
-  const montageTeamExists = dbUser.montageTeamId
-    ? !!(await Team.exists({ _id: dbUser.montageTeamId }))
+  const montageTeamId = member?.montageTeamId ?? null;
+  const montageTeamExists = montageTeamId
+    ? !!(await Team.exists({ _id: montageTeamId }))
     : false;
 
   return deriveAccess({
     userId,
     dbUserId: String(dbUser._id),
-    accessRights: dbUser.accessRights,
-    montageTeamId: dbUser.montageTeamId ? String(dbUser.montageTeamId) : null,
+    accessRights: member?.accessRights ?? (support ? ADMIN_RIGHTS : []),
+    montageTeamId,
     montageTeamExists,
+    // Small companies have no teams: whoever belongs to one works there.
+    worksHere: !!member && !isOperatorId(companyId),
+    roleId: member?.roleId,
+    company,
+    support,
   });
 }
 
@@ -106,19 +142,10 @@ async function syncUserFromClerk(userId: string, existingDoc: any | null) {
       },
       { new: true, sort: { createdAt: -1 } }
     ).lean<any>();
-    if (adopted) {
-      existing = adopted;
-      // Memberships stored with the Mongo user id (invitations) get the
-      // Clerk id too.
-      await linkMemberEntries(
-        String(adopted._id),
-        userId,
-        primaryEmail.emailAddress
-      );
-    }
+    if (adopted) existing = adopted;
   }
 
-  return User.findOneAndUpdate(
+  const saved = await User.findOneAndUpdate(
     { createdUserAuthId: userId },
     {
       $set: {
@@ -138,6 +165,17 @@ async function syncUserFromClerk(userId: string, existingDoc: any | null) {
     },
     { upsert: true, new: true }
   ).lean<any>();
+  // Memberships stored with the Mongo user id (invitations) get the Clerk id
+  // too, also those of another user that was made for the same address, e.g.
+  // by an invitation after the account was there.
+  if (emailVerified && primaryEmail?.emailAddress) {
+    await linkMemberEntries(
+      String(saved._id),
+      userId,
+      primaryEmail.emailAddress
+    );
+  }
+  return saved;
 }
 
 /**

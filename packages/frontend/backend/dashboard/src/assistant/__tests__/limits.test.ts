@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { state } = vi.hoisted(() => ({
-  state: { on: true, cost: 0, mayCall: true, down: false },
+  state: { on: true, cost: 0, mayCall: true, down: false, room: true },
+}));
+vi.mock("../../billing/limits", () => ({
+  requireRoom: async (room: string) =>
+    room === "assistant" && !state.room ? { error: "Voll." } : null,
 }));
 vi.mock("../../platform/featureStore", () => ({
   isFeatureOn: async () => state.on,
@@ -12,6 +16,11 @@ vi.mock("../../platform/featureStore", () => ({
     dollarsPerMonth: 20,
   }),
 }));
+vi.mock("../../platform/companyContext", async (load) =>
+  (
+    await import("../../platform/__tests__/operatorByDefault")
+  ).operatorByDefault(load)
+);
 vi.mock("../../ai/usage", () => ({
   costInMonth: async () => {
     if (state.down) throw new Error("down");
@@ -20,6 +29,7 @@ vi.mock("../../ai/usage", () => ({
   databaseMeter: { mayCall: async () => state.mayCall },
 }));
 
+import { runAsCompany } from "../../platform/companyContext";
 import {
   clearWebsiteStatus,
   isWebsiteAssistantOpen,
@@ -37,7 +47,13 @@ const from = (ip: string) => new Headers({ "x-real-ip": ip });
 beforeEach(() => {
   counters.clear();
   clearWebsiteStatus();
-  Object.assign(state, { on: true, cost: 0, mayCall: true, down: false });
+  Object.assign(state, {
+    on: true,
+    cost: 0,
+    mayCall: true,
+    down: false,
+    room: true,
+  });
   vi.stubEnv("ANTHROPIC_API_KEY", "test");
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -77,6 +93,12 @@ describe("the office", () => {
     state.on = false;
     expect(await ask({ feature: "dashboardAssistantCustomers" })).toBe(false);
   });
+
+  it("nobody asks more than the subscription of the company allows", async () => {
+    state.room = false;
+    expect(await ask({ isNew: false })).toBe(false);
+    expect(await ask({ feature: "dashboardAssistantCustomers" })).toBe(false);
+  });
 });
 
 describe("visitors", () => {
@@ -101,6 +123,18 @@ describe("visitors", () => {
     state.on = false;
     expect(await visit("192.0.2.1")).toBe(false);
     expect(counters.size).toBe(0);
+  });
+
+  it("are at our website, not under the address of another company", async () => {
+    await runAsCompany("holz", async () => {
+      expect(await visit("192.0.2.1")).toBe(false);
+      expect(await isWebsiteAssistantOpen({ readCount: async () => 0 })).toBe(
+        false
+      );
+    });
+    expect(await isWebsiteAssistantOpen({ readCount: async () => 0 })).toBe(
+      true
+    );
   });
 
   it("only see the button if there is an answer behind it", async () => {

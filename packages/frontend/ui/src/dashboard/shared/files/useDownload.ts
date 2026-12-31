@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { saveOnDevice } from "../../../app/openLinks";
+import { companyHeaders } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import { problemOf } from "../../offers/problem";
 
 /** Saves something that is already here on the device. */
@@ -26,7 +27,7 @@ export function useDownload(failed: string) {
     setIsBusy(true);
     setProblem(null);
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, { headers: companyHeaders() });
       if (!response.ok) {
         const data = await response.json().catch(() => null);
         setProblem(problemOf({ status: response.status, data }).message);

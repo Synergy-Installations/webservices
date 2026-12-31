@@ -1,4 +1,5 @@
 /** Brings one file to the server, as something the assistant can sort. */
+import { companyFetch } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import {
   putFileWithGrant,
   type UploadGrant,
@@ -11,7 +12,7 @@ const isCameraPhoto = ({ type }: File): boolean =>
   /^image\/(jpeg|heic|heif)$/i.test(type);
 
 async function call(submitId: string, method: string, body: object) {
-  const response = await fetch(
+  const response = await companyFetch(
     `/api/dashboard/assistant/files?submitId=${encodeURIComponent(submitId)}`,
     {
       method,

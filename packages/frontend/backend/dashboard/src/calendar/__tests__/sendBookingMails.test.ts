@@ -1,6 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { off, mails } = vi.hoisted(() => ({
+vi.mock("../../db/utils/mongodb", () => ({ dbConnect: vi.fn() }));
+vi.mock("../../platform/companyContext", async (load) =>
+  (
+    await import("../../platform/__tests__/operatorByDefault")
+  ).operatorByDefault(load)
+);
+const { off, mails, notes, broken } = vi.hoisted(() => ({
+  notes: [] as unknown[][],
+  broken: { look: null as Error | null, mail: null as Error | null },
   off: new Set<string>(),
   mails: [] as {
     to: string;
@@ -15,22 +23,37 @@ vi.mock("../../platform/featureStore", () => ({
 }));
 vi.mock("../../helper/api/email/sendDashboardMail", () => ({
   sendDashboardMail: async (to: string, content: any, files: any[]) => {
+    if (broken.mail) throw broken.mail;
     mails.push({ to, ...content, file: String(files[0]?.content ?? "") });
+  },
+}));
+
+vi.mock("../../closing/noteFailure", () => ({
+  noteFailure: async (...note: unknown[]) => void notes.push(note),
+}));
+vi.mock("../../companies/lookStore", async (load) => ({
+  ...(await load<object>()),
+  mailLook: async () => {
+    if (broken.look) throw broken.look;
+    return {};
   },
 }));
 
 import mongoose from "mongoose";
 import Booking from "../../db/models/booking";
+import CompanySetup from "../../db/models/companySetup";
 import Equipment from "../../db/models/equipment";
 import MontageTeamApplication from "../../db/models/montageTeamApplication";
 import Submit from "../../db/models/submit";
 import Team from "../../db/models/team";
 import User from "../../db/models/user";
+import { TimeLimitError } from "../../platform/timeLimit";
 import { sendBookingMails, sendPlacedMails } from "../sendBookingMails";
 import { useMemoryDb } from "./memoryDb";
 
 const db = useMemoryDb([
   Booking,
+  CompanySetup,
   Equipment,
   MontageTeamApplication,
   Submit,
@@ -78,6 +101,8 @@ const to = (address: string) => mails.filter((mail) => mail.to === address);
 
 beforeEach(async () => {
   db.clear();
+  notes.length = 0;
+  broken.look = broken.mail = null;
   off.clear();
   off.add("teamConfirmation");
   mails.length = 0;
@@ -253,6 +278,31 @@ describe("sendBookingMails", () => {
       "nicht mehr dabei: Kran"
     );
     expect(to("nord@example.com")[0].text).not.toContain("Kran");
+  });
+
+  it("puts into the Fehlerbericht what nobody else has written down", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const id = await book();
+    broken.look = new Error("database");
+    expect(await sendPlacedMails({ bookingId: id })).toEqual({
+      sent: 0,
+      failed: 1,
+    });
+    expect(notes).toEqual([["appointmentMail", broken.look, String(SUBMIT)]]);
+
+    // Too slow: one entry, however many mails did not get out.
+    broken.look = null;
+    notes.length = 0;
+    broken.mail = new TimeLimitError();
+    const slow = await sendPlacedMails({ bookingId: id });
+    expect(slow.failed).toBeGreaterThan(1);
+    expect(notes).toEqual([["appointmentMail", broken.mail, String(SUBMIT)]]);
+
+    // The mail itself notes that it was refused.
+    notes.length = 0;
+    broken.mail = new Error("SMTP");
+    await sendPlacedMails({ bookingId: id });
+    expect(notes).toEqual([]);
   });
 
   it("sends nothing when the mails are switched off", async () => {

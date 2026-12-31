@@ -19,6 +19,7 @@ import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi
 import { ListChecks, MoreHorizontal, Plus } from "lucide-react";
 import { useState } from "react";
 import { answerText } from "../../orders/answerText";
+import { TaskOwnFields } from "../../builder/fields/OwnFields";
 import { ConfirmRow } from "../../orders/ConfirmRow";
 import { PhotoStrip } from "../../orders/PhotoStrip";
 import { buttonClasses, inputClasses } from "../../shared/page/classes";
@@ -315,6 +316,11 @@ export const StepTasks = ({
                     />
                   </div>
                 )}
+                <TaskOwnFields
+                  submitId={submitId}
+                  stepId={stepId}
+                  taskId={task.id}
+                />
                 {deleteId === task.id && (
                   <div className="pb-2">
                     <ConfirmRow

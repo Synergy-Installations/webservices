@@ -17,7 +17,7 @@ import {
   releaseDraft,
   ReleaseResult,
 } from "../platform/release";
-import { TENANT_ID } from "../platform/tenant";
+import { companyIdentity } from "../platform/companyIdentity";
 import { PurchasePrice, withPrice } from "./article";
 import type { GoodsGroup } from "./groups";
 import {
@@ -27,8 +27,10 @@ import {
   RequestAnswer,
   RequestLine,
   RequestText,
+  ownRequestText,
   standardText,
 } from "./materialRequest";
+import { ownText } from "../builder/ownText";
 
 /** A sentence for the user, with the status of the answer. */
 export class RequestError extends Error {
@@ -109,7 +111,6 @@ export async function createRequests(
   await dbConnect();
   const partners = await PartnerModel.find({
     _id: { $in: partnerIds },
-    tenantId: TENANT_ID,
     active: true,
   }).lean<PartnerInterface[]>();
   if (partners.length !== partnerIds.length) {
@@ -118,6 +119,10 @@ export async function createRequests(
       400
     );
   }
+  const own = await ownText("materialRequest");
+  const text = own
+    ? ownRequestText(own, lines.length)
+    : standardText(lines.length);
   const docs = await MaterialRequestModel.create(
     partners.map((partner) => ({
       submitId,
@@ -128,7 +133,7 @@ export async function createRequests(
       link: partner.link,
       phone: partner.phone,
       lines,
-      text: standardText(lines.length),
+      text,
       release: newDraft(by),
     }))
   );
@@ -220,7 +225,10 @@ export async function sendRequest(
   );
   if (!reserved) throw new RequestError("Die Anfrage wird gerade gesendet.");
   try {
-    await sendDashboardMail(request.email, buildRequestMail(request));
+    await sendDashboardMail(
+      request.email,
+      buildRequestMail(request, (await companyIdentity()).name)
+    );
   } catch (error) {
     console.error("MATERIAL_REQUEST_MAIL_FAILED", error);
     await MaterialRequestModel.updateOne(keyOf(key), {
@@ -284,14 +292,12 @@ export async function answerRequest(
     const original = line.articleId
       ? await ArticleModel.findOne({
           _id: line.articleId,
-          tenantId: TENANT_ID,
         }).lean<ArticleInterface>()
       : null;
     const own =
       original && String(original.partnerId) === request.partnerId
         ? original
         : await ArticleModel.findOne({
-            tenantId: TENANT_ID,
             partnerId: request.partnerId,
             name: line.name,
             unit: line.unit,

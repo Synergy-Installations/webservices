@@ -6,6 +6,9 @@
  * upload. Documents in the dashboard (`user-upload/…`) are kept as long as
  * the project needs them and are never touched here.
  *
+ * Other companies than the operator have their own folder below it
+ * (companyFolder.ts) and their own run.
+ *
  * Runs as the Trigger.dev task `funnel-upload-cleanup`. Logs carry counts and
  * random session ids only — file names can contain customer names.
  */
@@ -199,6 +202,8 @@ export interface CleanupResult {
  */
 export async function cleanupFunnelUploads(opts: {
   storage: FileStorage;
+  /** `companyRoot("funnel-uploads", …)`; without: the operator's. */
+  prefix?: string;
   mode: Exclude<CleanupMode, "off">;
   now: Date;
   days: number;
@@ -206,6 +211,7 @@ export async function cleanupFunnelUploads(opts: {
   log?: (message: string, data: Record<string, unknown>) => void;
 }): Promise<CleanupResult> {
   const { storage, mode, now, days, maxActions = 2000, log } = opts;
+  const prefix = opts.prefix ?? FUNNEL_UPLOAD_PREFIX;
   const cutoff = new Date(now.getTime() - days * DAY_MS);
   const result: CleanupResult = {
     mode,
@@ -234,7 +240,7 @@ export async function cleanupFunnelUploads(opts: {
     }
   };
 
-  for (const entry of await storage.list(FUNNEL_UPLOAD_PREFIX)) {
+  for (const entry of await storage.list(prefix)) {
     if (result.truncated) break;
     if (!isSafeName(entry.ObjectName)) {
       result.skippedUnsafe++;
@@ -247,7 +253,7 @@ export async function cleanupFunnelUploads(opts: {
       if (!touched) result.undated++;
       else if (touched < cutoff) {
         await run(
-          { kind: "file", path: `${FUNNEL_UPLOAD_PREFIX}${entry.ObjectName}` },
+          { kind: "file", path: `${prefix}${entry.ObjectName}` },
           "(root)"
         );
       }
@@ -258,7 +264,7 @@ export async function cleanupFunnelUploads(opts: {
     if (created && created >= cutoff) continue;
 
     result.sessionsChecked++;
-    const sessionPath = `${FUNNEL_UPLOAD_PREFIX}${entry.ObjectName}/`;
+    const sessionPath = `${prefix}${entry.ObjectName}/`;
     const { actions, undated } = planSessionCleanup(
       sessionPath,
       entry,

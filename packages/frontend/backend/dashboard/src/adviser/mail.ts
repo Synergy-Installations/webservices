@@ -3,6 +3,7 @@
  * visitor and the details for the office, in the layout of the
  * PV-Konfigurator. Pure text building; sending is up to the route.
  */
+import { inNameOf, type MailBrand } from "../helper/api/email/mailBrand";
 import type { PvContact } from "../pvConfigurator/contact";
 import {
   layout,
@@ -18,6 +19,10 @@ interface AdviserMailInput {
   request: AdviserRequest;
   contact: PvContact;
   submitId: string;
+  /** Where the dashboard is; without: the website of SYNERGIE. */
+  site?: string;
+  /** Another company than the operator. */
+  brand?: MailBrand | null;
 }
 
 /** The title of the Anfrage in the dashboard: „Energieberater: Wärmepumpe“. */
@@ -31,7 +36,7 @@ export const adviserSubmitTitle = (
  * so nothing typed freely is repeated: no name, no address, no message.
  */
 export function adviserVisitorMail(
-  { request, submitId }: Omit<AdviserMailInput, "contact">,
+  { request, submitId, site, brand }: Omit<AdviserMailInput, "contact">,
   t: Translate,
   locale: string
 ): Mail {
@@ -46,16 +51,21 @@ export function adviserVisitorMail(
     { title: t("result.understood"), rows: understood },
     { paragraphs: [t("mail.account")] },
   ];
-  const button = { label: t("mail.accountLink"), href: submitLink(submitId) };
-  const closing = [t("mail.regards"), t("mail.team")];
+  const button = {
+    label: t("mail.accountLink"),
+    href: submitLink(submitId, site),
+  };
+  const closing = [t("mail.regards"), brand?.name ?? t("mail.team")];
+  const subject = inNameOf(brand, t("mail.subject"));
   return {
-    subject: t("mail.subject"),
+    subject,
     html: layout(
       locale.startsWith("en") ? "en" : "de",
-      t("mail.subject"),
+      subject,
       sections,
       button,
-      closing
+      closing,
+      brand
     ),
     text: plainText(sections, button, closing),
   };
@@ -63,7 +73,7 @@ export function adviserVisitorMail(
 
 /** Everything for the office, always in German: pass the German texts. */
 export function adviserOfficeMail(
-  { request, contact, submitId }: AdviserMailInput,
+  { request, contact, submitId, site, brand }: AdviserMailInput,
   t: Translate
 ): Mail {
   const { understood, estimate } = requestRows(
@@ -90,11 +100,18 @@ export function adviserOfficeMail(
   ];
   const button = {
     label: "Anfrage im Dashboard öffnen",
-    href: submitLink(submitId),
+    href: submitLink(submitId, site),
   };
   return {
     subject: `Neue Anfrage (${t(`products.${request.product}`)}): ${contact.name}`,
-    html: layout("de", adviserSubmitTitle(request, t), sections, button, []),
+    html: layout(
+      "de",
+      adviserSubmitTitle(request, t),
+      sections,
+      button,
+      [],
+      brand
+    ),
     text: plainText(sections, button, []),
   };
 }

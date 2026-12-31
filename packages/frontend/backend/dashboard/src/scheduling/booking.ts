@@ -34,7 +34,8 @@ import {
   WorkEffort,
   WorkFactor,
 } from "./duration";
-import { extractSubmitFields, extractWorkFacts } from "./submitFields";
+import { loadJobFields } from "./jobFields";
+import { extractWorkFacts } from "./submitFields";
 import { extractRequirements, TeamAssignment } from "./capabilities";
 import { ConflictError, orConflict, withTransaction } from "./transaction";
 
@@ -474,7 +475,7 @@ export interface JobWish {
 async function loadJob(wish: JobWish, previous?: any) {
   const submit = await Submit.findById(wish.submitId).lean<any>();
   if (!submit) throw new Error("SUBMIT_NOT_FOUND");
-  const fields = extractSubmitFields(submit);
+  const fields = await loadJobFields(submit);
   // Anfragen entered by hand may have no address yet; a clear answer instead
   // of failing on the required fields of the booking.
   if (!fields.address) throw new Error("ADDRESS_MISSING");
@@ -749,7 +750,7 @@ export const reserveSubmit = (
 export async function cancelBooking(
   bookingId: string,
   now: Date = new Date()
-): Promise<{ ok: true; wasActive: boolean }> {
+): Promise<{ ok: true; wasActive: boolean; submitId: string }> {
   return withTransaction(async (session) => {
     const booking = await Booking.findById(bookingId).session(session);
     if (!booking) throw new Error("BOOKING_NOT_FOUND");
@@ -763,7 +764,7 @@ export async function cancelBooking(
       await booking.save({ session });
     }
     await freeDays(session, [booking._id]);
-    return { ok: true, wasActive };
+    return { ok: true, wasActive, submitId: String(booking.inquiryId) };
   });
 }
 
@@ -773,8 +774,8 @@ export async function cancelBooking(
  * in the Montagekalender: its bookings (confirmed and cancelled — they carry
  * the customer's contact data) and all team-day docs (booking days and open
  * holds), so the days become bookable again. One transaction, so a failure
- * never leaves orphaned slots or a half-deleted inquiry. Uploaded files stay
- * in the storage.
+ * never leaves orphaned slots or a half-deleted inquiry. Its uploaded files
+ * go in the night after (storage/fileRemoval.ts).
  */
 export async function deleteSubmitWithBookings(submitId: string): Promise<{
   deletedSubmit: number;

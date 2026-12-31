@@ -24,6 +24,13 @@
     "./app/*": "./src/app/*.ts",
     "./push/*": "./src/push/*.ts",
     "./websiteAssistant/*": "./src/websiteAssistant/*.ts",
+    "./companies/*": "./src/companies/*.ts",
+    "./builder/*": "./src/builder/*.ts",
+    "./billing/*": "./src/billing/*.ts",
+    "./forms/*": "./src/forms/*.ts",
+    "./portal/*": "./src/portal/*.ts",
+    "./daily/*": "./src/daily/*.ts",
+    "./operations/*": "./src/operations/*.ts",
     "./pdf/*": "./src/pdf/*.ts",
     "./mail/*": "./src/helper/api/email/*.ts",
     "./models/*": "./src/db/models/*.ts",
@@ -50,6 +57,8 @@
     "./defaultMembers": "./src/submits/defaultMembers.ts",
     "./submitSources": "./src/submits/submitSources.ts",
     "./newSubmit": "./src/submits/newSubmit.ts",
+    "./submitContents": "./src/submits/submitContents.ts",
+    "./submitContentStore": "./src/submits/submitContentStore.ts",
     "./messageDraft": "./src/submits/messageDraft.ts",
     "./readMessageDraft": "./src/submits/readMessageDraft.ts",
     "./participants": "./src/auth/participants.ts",
@@ -89,6 +98,7 @@
     "./pvRoofGeometry": "./src/pvConfigurator/roofGeometry.ts",
     "./pvPostalCodes": "./src/pvConfigurator/postalCodes.ts",
     "./pvMail": "./src/pvConfigurator/mail.ts",
+    "./pvConfigurator/*": "./src/pvConfigurator/*.ts",
     "./pvPriceListStore": "./src/pvConfigurator/priceListStore.ts",
     "./pvPriceListApi": "./src/store/slices/api/pvPriceList.ts",
     "./uploadToken": "./src/storage/uploadToken.ts",
@@ -120,6 +130,7 @@
     "./counterSlice": "./src/store/slices/counter/counterSlice.ts",
     "./store": "./src/store/store.ts",
     "./item": "./src/db/models/item.ts",
+    "./companyPlugin": "./src/db/utils/companyPlugin.ts",
     "./mongodb": "./src/db/utils/mongodb.ts"
   },
   "devDependencies": {
@@ -144,6 +155,7 @@
     "@types/react": "^18.2.61",
     "aws4": "^1.13.2",
     "date-holidays": "^3.32.0",
+    "fflate": "^0.8.4",
     "immer": "^10.0.3",
     "luxon": "^3.7.2",
     "mailparser": "^3.9.9",
@@ -151,6 +163,7 @@
     "nodemailer": "^7.0.3",
     "pdf-parse": "^2.4.5",
     "react-redux": "^9.2.0",
+    "stripe": "^23.4.0",
     "zod": "^4.4.3"
   }
 }

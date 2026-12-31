@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { mailBrand } from "../../../../../lib/publicForms/brand";
 import {
   confirmationMail,
   contactOfficeMail,
@@ -10,11 +11,12 @@ import {
 } from "../../../../../lib/publicForms/responses";
 import { contactFormSchema } from "../../../../../lib/publicForms/schemas";
 import { sendFormMails } from "../../../../../lib/publicForms/sendFormMails";
+import { publicRoute } from "../../dashboard/_company";
 
 export const runtime = "nodejs";
 
 /** Public: the contact form. */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { locale: string } }
 ) {
@@ -26,10 +28,11 @@ export async function POST(
   const noConfirmation = await limitReached("contact-form", req, params.locale);
 
   try {
+    const brand = await mailBrand();
     await sendFormMails(
       form.to,
-      contactOfficeMail(form),
-      noConfirmation ? null : confirmationMail("contact")
+      contactOfficeMail(form, brand),
+      noConfirmation ? null : confirmationMail("contact", brand)
     );
   } catch (error) {
     console.error("Contact form:", error);
@@ -37,3 +40,5 @@ export async function POST(
   }
   return NextResponse.json({ success: true });
 }
+
+export const POST = publicRoute(handlePost);

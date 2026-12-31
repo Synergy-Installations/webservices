@@ -114,6 +114,7 @@ export const invoiceApi = api.injectEndpoints({
         // A released invoice decides whether the project can be opened again.
         invalidatesTags: (_result, _error, { submitId }) => [
           { type: "ProjectClosing", id: submitId },
+          "Payments",
         ],
       }),
       exportInvoice: build.mutation<

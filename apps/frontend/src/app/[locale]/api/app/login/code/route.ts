@@ -9,13 +9,14 @@ import {
   failed,
   readJsonBody,
 } from "../../../dashboard/_submitWrite";
+import { companyRoute } from "../../../dashboard/_company";
 
 /**
  * „In der App weiter“ in the browser: { challenge } → { code }. The code is
  * for the account that is signed in here and only useful to the app that made
  * the challenge.
  */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   const off = await requireFeature("appSignIn");
@@ -33,3 +34,5 @@ export async function POST(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const POST = companyRoute(handlePost, { always: true });

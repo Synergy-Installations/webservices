@@ -1,0 +1,159 @@
+"use client";
+
+import {
+  useGetOwnNoticesQuery,
+  useSaveOwnNoticesMutation,
+} from "@com.synergy/frontend-backend-dashboard/api/notices";
+import {
+  type NoticeSettings,
+  type QuietHours,
+  type Rhythm,
+  RHYTHMS,
+  WEEKDAYS,
+} from "@com.synergy/frontend-backend-dashboard/daily/notices";
+import { useState } from "react";
+import {
+  ActionButton,
+  CheckField,
+  QueryState,
+  SelectField,
+} from "../offers/fields";
+import { problemOf } from "../offers/problem";
+import { SaveRow } from "../settings/SaveRow";
+import { Card } from "../shared/page/Card";
+import { OccasionList } from "./OccasionList";
+
+const HOURS = Object.fromEntries(
+  Array.from({ length: 24 }, (_, hour) => [String(hour), `${hour} Uhr`])
+);
+const USUAL_NIGHT: QuietHours = { from: 19, to: 6, weekend: false };
+
+/** „Mitteilungen“ of a person: about what, how, and when not. */
+export const OwnNotices = () => {
+  const query = useGetOwnNoticesQuery();
+  const [save, saving] = useSaveOwnNoticesMutation();
+  const [draft, setDraft] = useState<NoticeSettings | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const own = query.data?.data;
+  if (!own) {
+    return (
+      <QueryState
+        query={query}
+        failed="Die Einstellungen konnten nicht geladen werden."
+      />
+    );
+  }
+  const settings = draft ?? own.settings;
+  const set = (change: Partial<NoticeSettings>) => {
+    setDraft({ ...settings, ...change });
+    setIsSaved(false);
+  };
+  const { quiet } = settings;
+  const setQuiet = (change: Partial<QuietHours>) =>
+    set({ quiet: { ...(quiet ?? USUAL_NIGHT), ...change } });
+  const muted = own.muted.filter(({ id }) => settings.muted.includes(id));
+
+  return (
+    <div className="space-y-6">
+      <Card title="Worüber und wie">
+        <OccasionList
+          occasions={own.occasions}
+          choices={settings.choices}
+          standards={own.standards}
+          onChange={(choices) => set({ choices })}
+        />
+      </Card>
+      <Card title="Wann">
+        <div className="space-y-4">
+          <SelectField
+            label="Gesammelte E-Mails kommen"
+            options={RHYTHMS}
+            value={settings.rhythm}
+            help={
+              settings.rhythm === "daily"
+                ? `Um ${own.digest.hour} Uhr. Was Sie schon gelesen haben, ist nicht mehr dabei.`
+                : `Am ${WEEKDAYS[own.digest.day]} um ${own.digest.hour} Uhr. Was Sie schon gelesen haben, ist nicht mehr dabei.`
+            }
+            onChange={(rhythm) => set({ rhythm: rhythm as Rhythm })}
+          />
+          <CheckField
+            label="Ruhezeit"
+            help="In dieser Zeit kommt keine E-Mail. Was sich ansammelt, kommt danach in einer."
+            checked={!!quiet}
+            onChange={(isOn) => set({ quiet: isOn ? USUAL_NIGHT : null })}
+          />
+          {quiet && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <SelectField
+                label="Von"
+                options={HOURS}
+                value={String(quiet.from)}
+                onChange={(from) => setQuiet({ from: Number(from) })}
+              />
+              <SelectField
+                label="Bis"
+                options={HOURS}
+                value={String(quiet.to)}
+                onChange={(to) => setQuiet({ to: Number(to) })}
+              />
+              <CheckField
+                label="Auch das ganze Wochenende"
+                checked={quiet.weekend}
+                onChange={(weekend) => setQuiet({ weekend })}
+              />
+            </div>
+          )}
+        </div>
+      </Card>
+      {muted.length > 0 && (
+        <Card title="Stumme Projekte">
+          <ul className="divide-y divide-gray-100">
+            {muted.map(({ id, name }) => (
+              <li
+                key={id}
+                className="flex flex-wrap items-center justify-between gap-2 py-1 text-sm text-gray-900"
+              >
+                <span className="min-w-0 break-words">{name}</span>
+                <ActionButton
+                  variant="quiet"
+                  onClick={() =>
+                    set({
+                      muted: settings.muted.filter((other) => other !== id),
+                    })
+                  }
+                >
+                  Wieder melden
+                </ActionButton>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+      <SaveRow
+        isDirty={
+          !!draft && JSON.stringify(draft) !== JSON.stringify(own.settings)
+        }
+        isSaving={saving.isLoading}
+        isSaved={isSaved}
+        problem={problem}
+        onSave={async () => {
+          setProblem(null);
+          const answer = await save(settings);
+          if ("error" in answer) {
+            setProblem(problemOf(answer.error).message);
+            return;
+          }
+          setDraft(null);
+          setIsSaved(true);
+        }}
+        onDiscard={() => {
+          setDraft(null);
+          setProblem(null);
+        }}
+      />
+    </div>
+  );
+};
+
+export default OwnNotices;

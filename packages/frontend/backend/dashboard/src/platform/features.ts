@@ -7,22 +7,37 @@
  * or `requireFeature` (routes), in the dashboard with `useFeatures`.
  */
 import { isObject, readNumber } from "./inputs";
-import { AccessContext, hasAnyRight, STAFF_RIGHTS } from "../auth/access";
 import { APP_FEATURES } from "./features/app";
 import { ASSISTANT_FEATURES } from "./features/assistant";
+import {
+  audienceName,
+  audienceOf,
+  type AudienceViewer,
+  isAudienceKey,
+  isHiddenFor,
+  isOffice,
+  parseAudiences,
+} from "../builder/audiences";
+import { BILLING_FEATURES } from "./features/billing";
+import { BUILDER_FEATURES } from "./features/builder";
 import { CALENDAR_FEATURES } from "./features/calendar";
 import { CLOSING_FEATURES } from "./features/closing";
+import { COMPANY_FEATURES } from "./features/companies";
+import { DAILY_FEATURES } from "./features/daily";
 import {
   FeatureAudience,
   FeatureConfigOf,
   FeatureDefinition,
   FeatureField,
 } from "./features/definition";
+import { FORM_FEATURES } from "./features/forms";
 import { GENERAL_FEATURES } from "./features/general";
 import { MESSAGE_FEATURES } from "./features/messages";
 import { OFFER_FEATURES } from "./features/offers";
 import { ORDER_FEATURES } from "./features/orders";
+import { PORTAL_FEATURES } from "./features/portal";
 import { WEBSITE_FEATURES } from "./features/website";
+import { isOperatorId } from "./tenant";
 
 const FEATURES = {
   ...GENERAL_FEATURES,
@@ -31,9 +46,15 @@ const FEATURES = {
   ...CALENDAR_FEATURES,
   ...MESSAGE_FEATURES,
   ...CLOSING_FEATURES,
+  ...DAILY_FEATURES,
   ...WEBSITE_FEATURES,
   ...ASSISTANT_FEATURES,
   ...APP_FEATURES,
+  ...FORM_FEATURES,
+  ...PORTAL_FEATURES,
+  ...BUILDER_FEATURES,
+  ...COMPANY_FEATURES,
+  ...BILLING_FEATURES,
 };
 
 export type FeatureKey = keyof typeof FEATURES;
@@ -52,6 +73,7 @@ export const FEATURE_GROUPS = [
   },
   { key: "messages", name: "Nachrichten", features: keysOf(MESSAGE_FEATURES) },
   { key: "closing", name: "Abschluss", features: keysOf(CLOSING_FEATURES) },
+  { key: "daily", name: "Alltag", features: keysOf(DAILY_FEATURES) },
   { key: "website", name: "Website", features: keysOf(WEBSITE_FEATURES) },
   {
     key: "assistant",
@@ -59,6 +81,15 @@ export const FEATURE_GROUPS = [
     features: keysOf(ASSISTANT_FEATURES),
   },
   { key: "app", name: "App", features: keysOf(APP_FEATURES) },
+  { key: "forms", name: "Fragebögen", features: keysOf(FORM_FEATURES) },
+  {
+    key: "portal",
+    name: "Kunden und Subfirmen",
+    features: keysOf(PORTAL_FEATURES),
+  },
+  { key: "builder", name: "Anpassen", features: keysOf(BUILDER_FEATURES) },
+  { key: "companies", name: "Firmen", features: keysOf(COMPANY_FEATURES) },
+  { key: "billing", name: "Abos", features: keysOf(BILLING_FEATURES) },
   { key: "general", name: "Allgemein", features: keysOf(GENERAL_FEATURES) },
 ] as const satisfies readonly {
   key: string;
@@ -80,6 +111,10 @@ export const isFeatureKey = (key: string): key is FeatureKey =>
 export const featureDefinition = (key: FeatureKey): FeatureDefinition =>
   FEATURES[key];
 
+/** May this company switch the function itself? See `operatorOnly`. */
+export const isFeatureOf = (key: FeatureKey, companyId: string): boolean =>
+  !featureDefinition(key).operatorOnly || isOperatorId(companyId);
+
 type FieldValue = string | number | boolean;
 
 export interface FeatureState {
@@ -88,6 +123,10 @@ export interface FeatureState {
   /** On, and so is everything it needs: this is what counts. */
   active: boolean;
   config: Record<string, FieldValue>;
+  /** Cannot be changed here: not in the subscription, or by the operator. */
+  blocked?: "plan" | "operator";
+  /** Roles that do not see it, see builder/audiences.ts. */
+  hiddenFor?: string[];
 }
 
 export type FeatureStates = Record<FeatureKey, FeatureState>;
@@ -125,30 +164,121 @@ function readConfig(
   );
 }
 
+/** What lies between the standard in the code and the switch of a company. */
+export interface FeatureLayers {
+  /** What the operator prescribes for this kind of company. */
+  standards?: unknown;
+  /** The functions the subscription allows; null = all of them. */
+  plan?: readonly FeatureKey[] | null;
+}
+
+/** Is it up to the subscription? Not what is about the platform itself. */
+const isPlanned = (key: FeatureKey): boolean => {
+  const { operatorOnly, inEveryPlan } = featureDefinition(key);
+  return !operatorOnly && !inEveryPlan;
+};
+
 /**
- * Every function with its switch and values. `stored` is what the database
- * holds: unknown functions are left out, missing or outdated values count as
- * the standard. Never throws.
+ * Every function with its switch and values, layer by layer: standard in the
+ * code → standard of the operator for this kind of company → what the
+ * subscription allows → the switch of the company. `stored` is what the
+ * database holds: unknown functions are left out, missing or outdated values
+ * count as the standard. Never throws. Why something is off: `whyOff`.
  */
-export function resolveFeatures(stored: unknown): FeatureStates {
+export function resolveFeatures(
+  stored: unknown,
+  { standards, plan = null }: FeatureLayers = {}
+): FeatureStates {
   const values = isObject(stored) ? stored : {};
+  const prescribed = isObject(standards) ? standards : {};
   const states = {} as FeatureStates;
   for (const key of FEATURE_KEYS) {
     const definition = featureDefinition(key);
     const own = isObject(values[key]) ? values[key] : {};
-    const on = typeof own.on === "boolean" ? own.on : definition.startsOn;
+    const standard = isObject(prescribed[key]) ? prescribed[key] : {};
+    const start =
+      typeof standard.on === "boolean" ? standard.on : definition.startsOn;
+    const isLocked = standard.locked === true;
+    const on = !isLocked && typeof own.on === "boolean" ? own.on : start;
+    const isLockedOff = isLocked && !on;
+    const isOutOfPlan = !!plan && isPlanned(key) && !plan.includes(key);
+    const hiddenFor = Array.isArray(own.hiddenFor)
+      ? own.hiddenFor.filter(isAudienceKey)
+      : [];
     states[key] = {
       on,
       active: on,
-      config: readConfig(definition, own.config),
+      config: readConfig(
+        definition,
+        isLocked
+          ? standard.config
+          : {
+              ...(isObject(standard.config) ? standard.config : {}),
+              ...(isObject(own.config) ? own.config : {}),
+            }
+      ),
+      ...(isLockedOff || (isLocked && !isOutOfPlan)
+        ? { blocked: "operator" as const }
+        : isOutOfPlan
+          ? { blocked: "plan" as const }
+          : {}),
+      ...(hiddenFor.length ? { hiddenFor } : {}),
     };
   }
+  return activate(states);
+}
+
+/** Works out `active` from the switches. */
+function activate(states: FeatureStates): FeatureStates {
   for (const key of FEATURE_KEYS) {
     states[key].active = [key, ...requirementsOf(key)].every(
-      (needed) => states[needed].on
+      (needed) => states[needed].on && states[needed].blocked !== "plan"
     );
   }
   return states;
+}
+
+/** Why a function does not work here, in a sentence. Null if it does. */
+export function whyOff(key: FeatureKey, states: FeatureStates): string | null {
+  const { on, active, blocked } = states[key];
+  if (active) return null;
+  if (blocked === "plan") return "Nicht in Ihrem Abo enthalten.";
+  if (!on) {
+    return blocked === "operator"
+      ? "Vom Betreiber gesperrt."
+      : "Ausgeschaltet.";
+  }
+  const missing = requirementsOf(key).find(
+    (needed) => !states[needed].on || states[needed].blocked === "plan"
+  );
+  return missing
+    ? `Wirkt erst, wenn auch „${featureDefinition(missing).name}“ eingeschaltet ist.`
+    : "Ausgeschaltet.";
+}
+
+/**
+ * Does it depend only on the operator? Then nothing about the company needs
+ * to be read to know whether it is on.
+ */
+export const isPlatformFeature = (key: FeatureKey): boolean =>
+  [key, ...requirementsOf(key)].every(
+    (needed) => featureDefinition(needed).operatorOnly
+  );
+
+/**
+ * The functions of a company: its own switches, and for what is about the
+ * platform (`operatorOnly`) those of the operator.
+ */
+export function withPlatformFeatures(
+  own: FeatureStates,
+  platform: FeatureStates
+): FeatureStates {
+  const states = {} as FeatureStates;
+  for (const key of FEATURE_KEYS) {
+    const from = featureDefinition(key).operatorOnly ? platform : own;
+    states[key] = { ...from[key] };
+  }
+  return activate(states);
 }
 
 /** What a function needs, directly and through others. */
@@ -172,28 +302,25 @@ export type KnownFeatures = Partial<
  * the dashboard. What is missing is off or none of their business.
  */
 export function featuresFor(
-  ctx: Pick<
-    AccessContext,
-    "accessRights" | "isAdmin" | "isMontageAdmin" | "montageTeamId"
-  >,
+  ctx: AudienceViewer,
   states: FeatureStates
 ): KnownFeatures {
-  const office =
-    ctx.isMontageAdmin ||
-    hasAnyRight(ctx.accessRights, [
-      ...STAFF_RIGHTS,
-      "offer:*",
-      "offer:release",
-    ]);
+  const office = isOffice(ctx);
+  const audience = audienceOf(ctx);
+  // „Menü und Startseite anpassen“ is off: everything as it was before.
+  const mayBeHidden = states.menuEditor.active;
   const audiences: FeatureAudience[] = [
     "everyone",
-    ...(office || ctx.montageTeamId ? (["crew"] as const) : []),
+    ...(office || ctx.montageTeamId || ctx.worksHere
+      ? (["crew"] as const)
+      : []),
     ...(office ? (["office"] as const) : []),
   ];
   const known: KnownFeatures = {};
   for (const key of FEATURE_KEYS) {
     if (!states[key].active) continue;
     if (!audiences.includes(featureDefinition(key).knownTo)) continue;
+    if (mayBeHidden && isHiddenFor(states[key].hiddenFor, audience)) continue;
     known[key] = states[key].config;
   }
   return known;
@@ -203,12 +330,15 @@ export function featuresFor(
 export interface FeatureInput {
   on: boolean;
   config: Record<string, unknown>;
+  hiddenFor?: readonly string[];
 }
 
 /** What to store for a function. */
 export interface StoredFeature {
   on: boolean;
   config: Record<string, FieldValue>;
+  /** Left out if everybody sees it. */
+  hiddenFor?: string[];
 }
 
 const formatNumber = (value: number) =>
@@ -297,7 +427,13 @@ export function parseFeatureGroup(body: unknown):
       Object.keys(definition.fields ?? {}).length;
     const mismatch = complete ? definition.check?.(config) : null;
     if (mismatch) errors[key] = mismatch;
-    values[key as FeatureKey] = { on: raw.on, config };
+    const hiddenFor = parseAudiences(raw.hiddenFor);
+    if (!hiddenFor) errors[key] = "Diese Rolle gibt es nicht.";
+    values[key as FeatureKey] = {
+      on: raw.on,
+      config,
+      ...(hiddenFor?.length ? { hiddenFor } : {}),
+    };
   }
   return Object.keys(errors).length ? { errors } : { group: group.key, values };
 }
@@ -312,7 +448,9 @@ export interface NamedChange {
 /** What a save really changed, with the names of the settings page. */
 export function featureChanges(
   before: FeatureStates,
-  values: Partial<Record<FeatureKey, StoredFeature>>
+  values: Partial<Record<FeatureKey, StoredFeature>>,
+  /** Of the company, for their names. */
+  ownRoles: readonly { id: string; name: string }[] = []
 ): { changed: FeatureKey[]; changes: NamedChange[] } {
   const changed: FeatureKey[] = [];
   const changes: NamedChange[] = [];
@@ -336,6 +474,24 @@ export function featureChanges(
           after: next.config[name],
         });
       }
+    }
+    const [hiddenBefore, hiddenAfter] = [
+      before[key].hiddenFor,
+      next.hiddenFor,
+    ].map((roles) =>
+      roles?.length
+        ? roles.map((role) => audienceName(role, ownRoles)).join(", ")
+        : null
+    );
+    if (
+      JSON.stringify(before[key].hiddenFor ?? []) !==
+      JSON.stringify(next.hiddenFor ?? [])
+    ) {
+      found.push({
+        key: `${definition.name}: Ausgeblendet für`,
+        before: hiddenBefore,
+        after: hiddenAfter,
+      });
     }
     if (found.length) {
       changed.push(key);

@@ -5,6 +5,7 @@ import {
   MANUAL_SUBMIT_SOURCES,
   ManualSubmitEntry,
 } from "../../submits/manualSubmit";
+import type { QuestionnaireRef } from "../../submits/newSubmit";
 import { SUBMIT_SOURCES, SubmitSource } from "../../submits/submitSources";
 
 interface Option {
@@ -108,7 +109,19 @@ export interface GetSubmitsInterface {
 
 export interface GetSubmitInterface {
   success: boolean;
-  data: SubmitInterface;
+  data: SubmitInterface & {
+    company?: ProjectCompanyView;
+    /** Belongs to the company that is the customer, and counts as them. */
+    isForCustomer?: true;
+  };
+}
+
+/** Whose project it is, for the pages of the project. */
+export interface ProjectCompanyView {
+  id: string;
+  name: string;
+  /** How to reach its office; null for SYNERGIE, which stands in the page. */
+  contact: { name: string; phone: string; email: string } | null;
 }
 
 export interface SubmitInterface extends Document<string> {
@@ -129,6 +142,8 @@ export interface SubmitInterface extends Document<string> {
    * Missing on old Anfragen: read it with submitSourceOf.
    */
   source?: SubmitSource;
+  /** The own questionnaire and its version, if it came from one. */
+  questionnaire?: QuestionnaireRef | null;
   createdAt: Date;
   assets?: AssetInterface[];
   status: SubmitStatusInterface;
@@ -141,6 +156,15 @@ export interface SubmitInterface extends Document<string> {
   currentStepId?: mongoose.Types.ObjectId | null;
   visibility: string;
   members?: MembersRights[];
+  /**
+   * The sample project of a new company (portal/sampleProject.ts): invented
+   * data, counts nowhere and never sends mails.
+   */
+  isSample?: boolean;
+  /** „Kontakte“: whose Anfrage it is (daily/contactStore.ts). */
+  contactId?: mongoose.Types.ObjectId | null;
+  /** „Suche“: missing while something in it is not found yet. */
+  searchIndexedAt?: Date | null;
 }
 
 const OptionSchema = new Schema<Option>({
@@ -234,6 +258,19 @@ const ManualEntrySchema = new Schema<ManualSubmitEntry>(
   { _id: false }
 );
 
+const QuestionnaireRefSchema = new Schema<QuestionnaireRef>(
+  {
+    id: { type: String, required: true },
+    version: { type: Number, required: true },
+    name: { type: String, default: "" },
+    visit: { type: String, default: "" },
+  },
+  { _id: false }
+);
+
+/** Leaves the sample project out: for everything that counts or reminds. */
+export const NOT_SAMPLE = { isSample: { $ne: true } } as const;
+
 const SubmitSchema = new Schema<SubmitInterface>({
   title: { type: String, required: false },
   data: { type: Map, of: Schema.Types.Mixed, required: true },
@@ -241,6 +278,7 @@ const SubmitSchema = new Schema<SubmitInterface>({
   emailAddress: { type: String, required: false },
   manual: { type: ManualEntrySchema, required: false },
   source: { type: String, enum: SUBMIT_SOURCES, required: false },
+  questionnaire: { type: QuestionnaireRefSchema, required: false },
   status: { type: SubmitStatusSchema, required: false },
   currentStepId: {
     type: Schema.Types.ObjectId,
@@ -252,6 +290,22 @@ const SubmitSchema = new Schema<SubmitInterface>({
   createdAt: { type: Date, default: Date.now, required: true },
   visibility: { type: String, required: false, default: "private" },
   members: { type: Array<MembersRights>, required: false },
+  isSample: { type: Boolean, required: false },
+  contactId: { type: Schema.Types.ObjectId, required: false },
+  searchIndexedAt: { type: Date, required: false },
 });
 
-export default defineModel<SubmitInterface>("Submit", SubmitSchema);
+// The list of a company, and what a person takes part in anywhere.
+SubmitSchema.index({ tenantId: 1, createdAt: -1 });
+SubmitSchema.index({ "members.userAuthId": 1 });
+SubmitSchema.index({ "members.userUid": 1 });
+SubmitSchema.index({ emailAddress: 1 });
+// At most one sample project per company.
+SubmitSchema.index(
+  { tenantId: 1, isSample: 1 },
+  { unique: true, partialFilterExpression: { isSample: true } }
+);
+SubmitSchema.index({ tenantId: 1, contactId: 1 });
+SubmitSchema.index({ tenantId: 1, searchIndexedAt: 1, createdAt: -1 });
+
+export default defineModel<SubmitInterface>("Submit", "company", SubmitSchema);

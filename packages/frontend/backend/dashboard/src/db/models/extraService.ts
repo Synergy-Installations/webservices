@@ -5,7 +5,6 @@ import {
   ExtraService,
 } from "../../orders/extraServices";
 import { WORK_LIMITS } from "../../orders/workTime";
-import { tenantField } from "../../platform/tenant";
 import { defineModel } from "../utils/defineModel";
 import { centsField, provenanceFields } from "../utils/platformSchemas";
 import { storedFileSchema } from "../utils/storedFileSchema";
@@ -24,7 +23,6 @@ export interface ExtraServiceInterface
 
 const ExtraServiceSchema = new Schema<ExtraServiceInterface>(
   {
-    tenantId: tenantField,
     submitId: { type: Schema.Types.ObjectId, ref: "Submit", required: true },
     day: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
     what: { type: String, required: true, maxlength: EXTRA_LIMITS.what },
@@ -75,5 +73,6 @@ ExtraServiceSchema.index({ submitId: 1, day: 1 });
 
 export default defineModel<ExtraServiceInterface>(
   "ExtraService",
+  "company",
   ExtraServiceSchema
 );

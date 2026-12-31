@@ -8036,7 +8036,11 @@
         "situation": "Building",
         "missing": "Please choose the building first.",
         "postalCode": "Postal code",
-        "postalCodeHint": "Optional. The aerial photo then opens close to your place (Austria only)."
+        "postalCodeHint": "Optional. The aerial photo then opens close to your place (Austria only).",
+        "country": "Country",
+        "postalCodeOnly": "Optional.",
+        "postalCodeRegion": "This tells us whether we work in your area.",
+        "outside": "We do not work in this area at the moment. You can go on planning and ask us anyway."
       },
       "situations": {
         "house": {
@@ -8124,6 +8128,8 @@
         "remove": "Delete area {number}",
         "active": "Include",
         "noSize": "Size still missing",
+        "crossed": "Lines cross each other",
+        "crossing": "The lines of one area cross each other. Please move the corners into place so that the size is right.",
         "missing": "Please tell us how large the area is.",
         "allOff": "Please include at least one area.",
         "mount": "What kind of area is it?",
@@ -8145,7 +8151,12 @@
         "tilt": "How steep is the area?",
         "tiltLabel": "Tilt",
         "offMonths": "Months without yield",
-        "offMonthsHint": "For example when snow covers the modules in winter."
+        "offMonthsHint": "For example when snow covers the modules in winter.",
+        "introNoMap": "Tell us how large the area is. Every side of the roof is an area of its own.",
+        "noMap": "The aerial photo covers Austria only. Please enter the measurements yourself.",
+        "module": "Which modules would you like?",
+        "moduleText": "{value} watts per module",
+        "withModule": "Calculated with {name}, {value} watts per module."
       },
       "mounts": {
         "pitched": "Pitched roof",
@@ -8222,7 +8233,9 @@
         "consumption": "Power use",
         "bought": "Bought from the grid",
         "sold": "Sold to the grid",
-        "perYear": "kWh per year"
+        "perYear": "kWh per year",
+        "noStorage": "No storage",
+        "extras": "What else can we do for you?"
       },
       "months": {
         "title": "Yield and power use over the year",
@@ -8245,7 +8258,9 @@
         "purchase": "Power price today",
         "feedIn": "Feed-in payment",
         "rise": "Rise of the power price",
-        "risePerYear": "{value}% per year"
+        "risePerYear": "{value}% per year",
+        "basis": "{name}: {source}, as of {date}",
+        "basisAssumed": "{name}: {source}, as of {date} (assumption)"
       },
       "price": {
         "title": "What the system roughly costs",
@@ -8271,8 +8286,12 @@
           "size": "We plan systems of this size with you in person.",
           "roof": "With a façade or balcony the price depends a lot on the building.",
           "noArea": "Please tell us first how large the area is.",
-          "error": "The guide price is not available at the moment. We will name the price in the offer."
-        }
+          "error": "The guide price is not available at the moment. We will name the price in the offer.",
+          "hidden": "Send us your plan. We will name the price in the offer.",
+          "region": "In your area we name prices on request only."
+        },
+        "withVatOf": "including {percent}% VAT",
+        "without": "Not included in the price yet: {names}."
       },
       "method": {
         "title": "How we calculate",
@@ -8283,7 +8302,9 @@
           "Storage: 90% of the size is usable. Modules lose 0.5% of their power per year.",
           "Not included are shade, maintenance, financing and taxes on power you sell.",
           "All figures are estimates. For the offer we calculate with your real roof."
-        ]
+        ],
+        "yield": "Yield: {value} kWh per kWp and year facing south with a tilt of 30°. Other directions yield less.",
+        "ownUse": "Own use: {value}% of the yield, assumed as a fixed figure."
       },
       "contact": {
         "title": "Request an offer",
@@ -8317,7 +8338,9 @@
           "system": "System",
           "production": "Yield",
           "autarky": "Independence from the grid",
-          "ownUse": "Own use"
+          "ownUse": "Own use",
+          "module": "Modules",
+          "extras": "Also wanted"
         },
         "perYear": "{value} per year",
         "including": "including {parts}",
@@ -11967,6 +11990,91 @@
         ],
         "cta": "Become a partner now"
       }
+    },
+    "PlatformTerms": {
+      "version": "Version: {label}, valid from {day}",
+      "older": "This is an older version.",
+      "toCurrent": "Go to the current version",
+      "onlyGerman": "This text is only available in German.",
+      "service": "Service",
+      "purpose": "What for",
+      "place": "Where the data is stored",
+      "openPdf": "Open PDF"
+    },
+    "Pricing": {
+      "eyebrow": "For companies",
+      "title": "Prices",
+      "description": "Requests, appointments, offers and sites in one place. For installation companies and for customers with several projects.",
+      "inApp": "This page is not available in the app.",
+      "onlyGerman": "The dashboard and the descriptions of the plans are in German.",
+      "kind": {
+        "label": "What suits you?",
+        "subcontractor": "Trade and installation",
+        "business": "Customer with several projects"
+      },
+      "interval": {
+        "label": "How would you like to pay?",
+        "month": "Monthly",
+        "year": "Yearly",
+        "per": {
+          "month": "per month",
+          "year": "per year"
+        }
+      },
+      "net": "All prices are net, VAT is added.",
+      "withoutPlan": "You can set up your company right away and choose a plan later: it works without one for {days, plural, one {# day} other {# days}}.",
+      "free": "Free",
+      "onlyMonthly": "Monthly only",
+      "onlyYearly": "Yearly only",
+      "saving": "{amount} less than paying monthly",
+      "trial": "Try it free for {days, plural, one {# day} other {# days}}",
+      "persons": "{count, plural, one {# person} other {# people}}",
+      "anyPersons": "Any number of people",
+      "morePerson": "Each additional person {amount} {per}",
+      "signUp": "Set up your company",
+      "ask": "Ask us",
+      "contact": "Any questions? Write to us.",
+      "compare": {
+        "title": "Plans compared",
+        "users": "People",
+        "projects": "Running projects",
+        "storage": "Storage for files",
+        "questionnaires": "Own questionnaires",
+        "assistant": "Assistant per month",
+        "dollars": "up to {n} dollars",
+        "ownDomain": "Own web address",
+        "singleSignOn": "Sign-in with the company account",
+        "unlimited": "no limit",
+        "yes": "yes",
+        "no": "no"
+      },
+      "questionsTitle": "Frequent questions",
+      "questions": [
+        {
+          "q": "Are there any extra costs?",
+          "a": "Only VAT. You see the full amount before you order."
+        },
+        {
+          "q": "How do I pay?",
+          "a": "By card or SEPA direct debit. You find your invoices in the dashboard, next to your subscription."
+        },
+        {
+          "q": "Can I change the plan?",
+          "a": "Yes, at any time. A larger plan counts at once, a smaller one from the next period."
+        },
+        {
+          "q": "How do I cancel?",
+          "a": "Yourself in the dashboard, in the settings of your subscription. The plan then runs until the end of the time you paid for."
+        },
+        {
+          "q": "What happens to our data after that?",
+          "a": "It is still there, and you can still look at it. Nothing is deleted by itself."
+        },
+        {
+          "q": "Who sees our data?",
+          "a": "Your people and those you invite. SYNERGIE only sees your projects, customers and prices if you let us in for a short time to help you."
+        }
+      ]
     },
     "Legal": {
       "Impressum": {

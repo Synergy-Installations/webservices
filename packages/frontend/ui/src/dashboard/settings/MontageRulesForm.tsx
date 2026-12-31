@@ -137,8 +137,8 @@ const RulesForm = ({
   return (
     <>
       <p className="mb-4 max-w-prose text-sm text-gray-600">
-        Danach schlägt der Montagekalender Termine vor. Bestehende Termine
-        ändern sich dadurch nicht, die neuen Regeln gelten für neue Buchungen.
+        Bestehende Termine ändern sich dadurch nicht, die neuen Regeln gelten
+        für neue Buchungen.
       </p>
       <div className="flex flex-col gap-4">
         <Card title="Arbeitstage">
@@ -256,7 +256,7 @@ const RulesForm = ({
                 });
                 change({ durationRules: rules });
               }}
-              className={buttonClasses("quiet", "-ml-4 mt-1")}
+              className={buttonClasses("flush", "mt-1")}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Größe hinzufügen
@@ -390,7 +390,7 @@ const ClosuresCard = ({
           Keine freien Tage eingetragen.
         </p>
       ) : (
-        <ul className="mb-3 divide-y divide-gray-100">
+        <ul className="!mb-3 divide-y divide-gray-100">
           {groupDays(days).map((period) => (
             <li
               key={period.from}

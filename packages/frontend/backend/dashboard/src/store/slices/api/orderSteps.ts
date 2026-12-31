@@ -28,6 +28,8 @@ export interface MyStep {
   title: string;
   dueDate: string | null;
   tasks: { done: number; total: number };
+  /** Only if the project belongs to another company. */
+  company?: { id: string; name: string };
 }
 
 type StepRef = { submitId: string; stepId: string };

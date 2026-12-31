@@ -5,13 +5,14 @@
 import { heatPumpEstimate } from "./heatPump";
 import { type AdviserPrices, parsePrices, pricesFrom } from "./prices";
 import { type AdviserCase, choiceIn, parseAdviserCase } from "./questions";
+import { parseStoredEstimate, type StoredEstimate } from "./storedEstimate";
 import { renovationEstimate } from "./renovation";
 import type { EnvelopeMeasure } from "./renovationValues";
 import { storageEstimate } from "./storage";
 import { tariffEstimate } from "./tariff";
 import { DEFAULT_YEARLY_FEE } from "./tariffValues";
 import type { Basis, Figure, Range } from "./values";
-import { isObject, readNumber } from "../platform/inputs";
+import { isObject, readNumber, todayInVienna } from "../platform/inputs";
 
 /** Why we do not calculate: the case is outside of the guide values. */
 export type TogetherReason =
@@ -90,13 +91,26 @@ export function estimateFor(
 }
 
 /**
- * What is stored with an Anfrage: the answers and the prices of that day, so
- * the office sees the numbers of the visitor also after prices changed. (Not
- * after a change of the guide values in the *Values.ts files.)
+ * What is stored with an Anfrage: the answers, the prices of that day and the
+ * estimate made of them, so the office sees the numbers of the visitor also
+ * after prices or guide values changed.
  */
 export interface AdviserRequest extends AdviserCase {
   rates: AdviserRates;
+  /** Null: from before it was stored; it is calculated again then. */
+  estimate: StoredEstimate | null;
 }
+
+/** What the server stores, with the estimate it makes itself. */
+export const requestOf = (
+  parsed: AdviserCase,
+  rates: AdviserRates,
+  day: string = todayInVienna()
+): AdviserRequest => ({
+  ...parsed,
+  rates,
+  estimate: { day, result: estimateFor(parsed, rates) },
+});
 
 export function parseAdviserRequest(input: unknown): AdviserRequest | null {
   const parsed = parseAdviserCase(input);
@@ -109,5 +123,6 @@ export function parseAdviserRequest(input: unknown): AdviserRequest | null {
       prices: parsePrices(rates.prices),
       yearlyFee: isFee(fee) ? fee : DEFAULT_YEARLY_FEE,
     },
+    estimate: parseStoredEstimate(isObject(input) ? input.estimate : null),
   };
 }

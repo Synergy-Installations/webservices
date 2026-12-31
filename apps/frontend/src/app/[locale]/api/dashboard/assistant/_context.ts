@@ -5,6 +5,7 @@ import type {
 } from "@com.synergy/frontend-backend-dashboard/access";
 import type { LoadFile } from "@com.synergy/frontend-backend-dashboard/assistant/files";
 import { ToolError } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
+import { stayHere } from "../_company";
 import { openProject, type ProjectGate } from "./_open";
 
 /** What the tools of the assistant know about who is asking. */
@@ -25,7 +26,7 @@ export interface ToolContext {
 }
 
 /** Read once for an answer, however many tools need it. */
-function once<T>(
+export function once<T>(
   { seen }: Pick<ToolContext, "seen">,
   key: string,
   read: () => Promise<T>
@@ -53,8 +54,8 @@ const OWN_HEADERS = [
   "if-modified-since",
 ];
 
-const NOT_ALLOWED = "Das darf diese Person hier nicht.";
-const NOT_THERE = "Das gibt es nicht oder nicht mehr.";
+export const NOT_ALLOWED = "Das darf diese Person hier nicht.";
+export const NOT_THERE = "Das gibt es nicht oder nicht mehr.";
 
 const isSentence = (value: unknown): value is string =>
   typeof value === "string" && /^[A-ZÄÖÜ„].* .*[.!?]$/.test(value);
@@ -84,15 +85,13 @@ export async function callRoute(
   const headers = new Headers(req.headers);
   OWN_HEADERS.forEach((name) => headers.delete(name));
   if (body !== undefined) headers.set("content-type", "application/json");
-  return handler(
-    new NextRequest(url, {
-      headers,
-      ...(body === undefined
-        ? {}
-        : { method: "POST", body: JSON.stringify(body) }),
-    }),
-    { params: { ...params, locale } }
-  );
+  const call = new NextRequest(url, {
+    headers,
+    ...(body === undefined
+      ? {}
+      : { method: "POST", body: JSON.stringify(body) }),
+  });
+  return handler(stayHere(call), { params: { ...params, locale } });
 }
 
 type ReadCall = Omit<Parameters<typeof callRoute>[2], "body">;

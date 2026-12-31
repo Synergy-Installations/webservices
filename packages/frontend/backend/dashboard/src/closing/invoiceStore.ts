@@ -11,6 +11,7 @@ import { inTransaction } from "../db/utils/inTransaction";
 import { dbConnect } from "../db/utils/mongodb";
 import type { Company } from "../platform/company";
 import { todayInVienna } from "../platform/inputs";
+import { ownDocumentId } from "../platform/perCompany";
 import {
   Author,
   editDraft,
@@ -97,11 +98,14 @@ export async function findInvoice(key: InvoiceKey): Promise<Invoice> {
 export async function createInvoice(
   submitId: string,
   content: InvoiceContent,
-  by: Author
+  by: Author,
+  /** To a company the own one worked for: `submitId` is that job. */
+  { isForJob = false }: { isForJob?: boolean } = {}
 ): Promise<Invoice> {
   await dbConnect();
   const doc = await InvoiceModel.create({
     submitId,
+    ...(isForJob ? { isForJob } : {}),
     release: newDraft(by),
     content,
   });
@@ -144,7 +148,8 @@ export async function deleteInvoiceDraft(key: InvoiceKey): Promise<Invoice> {
   return toInvoice(doc);
 }
 
-const counterIdOf = (now: Date) => `invoices-${todayInVienna(now).slice(0, 4)}`;
+const counterIdOf = (now: Date) =>
+  ownDocumentId(`invoices-${todayInVienna(now).slice(0, 4)}`);
 
 /** Outside: two first invoices of a year at once must not both create it. */
 const ensureCounter = (now: Date) =>
@@ -196,8 +201,13 @@ export async function releaseInvoice(
     issuer,
     prefix,
     needsSecondPerson,
+    isForJob = false,
     now = new Date(),
-  }: ReleaseOptions & { needsSecondPerson: boolean }
+  }: ReleaseOptions & {
+    needsSecondPerson: boolean;
+    /** Belongs to a job at another company: there is no project to close. */
+    isForJob?: boolean;
+  }
 ): Promise<{ before: Invoice; invoice: Invoice }> {
   await dbConnect();
   await ensureCounter(now);
@@ -216,16 +226,18 @@ export async function releaseInvoice(
       releaseDraft(before.release, by, needsSecondPerson, now)
     );
     // Written, not only read: so nobody opens the project at the same moment.
-    const closing = await ProjectClosing.updateOne(
-      {
-        submitId: key.submitId,
-        ...(isLastInvoice(before.content.kind)
-          ? { closedAt: { $ne: null } }
-          : {}),
-      },
-      { $inc: { revision: 1 } },
-      { session }
-    );
+    const closing = isForJob
+      ? { matchedCount: 1 }
+      : await ProjectClosing.updateOne(
+          {
+            submitId: key.submitId,
+            ...(isLastInvoice(before.content.kind)
+              ? { closedAt: { $ne: null } }
+              : {}),
+          },
+          { $inc: { revision: 1 } },
+          { session }
+        );
     if (isLastInvoice(before.content.kind) && !closing.matchedCount) {
       throw new ClosingError(
         "Zuerst das Projekt abschließen, dann die Rechnung freigeben."
@@ -256,7 +268,13 @@ export async function releaseInvoice(
 export async function cancelInvoice(
   key: InvoiceKey,
   reason: string,
-  { by, issuer, prefix, now = new Date() }: ReleaseOptions
+  {
+    by,
+    issuer,
+    prefix,
+    isForJob = false,
+    now = new Date(),
+  }: ReleaseOptions & { isForJob?: boolean }
 ): Promise<{ before: Invoice; invoice: Invoice; cancellation: Invoice }> {
   await dbConnect();
   await ensureCounter(now);
@@ -289,6 +307,7 @@ export async function cancelInvoice(
       [
         {
           submitId: key.submitId,
+          ...(isForJob ? { isForJob } : {}),
           number,
           issuedOn: today,
           issuer,

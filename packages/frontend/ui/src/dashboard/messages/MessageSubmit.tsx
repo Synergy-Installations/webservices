@@ -129,11 +129,22 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
   // What is on the screen counts as read.
   const [markRead] = useMarkMessagesReadMutation();
   const unread = useUnread().ofPlace(submitId, placeId);
+  // The entry behind the bell goes along.
+  const hasBell = isOn("notificationCenter");
   const upTo = last && new Date(last.createdAt).toISOString();
   useEffect(() => {
-    if (!isPageVisible || !unread || !upTo) return;
+    if (!isPageVisible || !(unread || hasBell) || !upTo) return;
     markRead({ submitId, ...(chatId ? { chatId } : { stepId }), upTo });
-  }, [isPageVisible, unread, upTo, markRead, submitId, chatId, stepId]);
+  }, [
+    isPageVisible,
+    unread,
+    hasBell,
+    upTo,
+    markRead,
+    submitId,
+    chatId,
+    stepId,
+  ]);
 
   const draft = useMessageDraft(placeId);
   const { text, files: attachments, setFiles: setAttachments } = draft;
@@ -273,7 +284,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
           </div>
         ) : (
           attachments.length > 0 && (
-            <ul className="mb-2 flex max-h-28 flex-col gap-1 overflow-y-auto">
+            <ul className="!mb-2 flex max-h-28 flex-col gap-1 overflow-y-auto">
               {attachments.map((asset, index) => (
                 <li
                   key={index}

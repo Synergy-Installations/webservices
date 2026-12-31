@@ -7,6 +7,7 @@ import { contentDisposition } from "@com.synergy/frontend-backend-dashboard/stor
 import { sendStoredFile } from "../../../../../_submitFiles";
 import { notFound } from "../../../../../_submitWrite";
 import { offerFailed, openOffers } from "../../_offers";
+import { projectRoute } from "../../../../../_company";
 
 export const maxDuration = 60;
 
@@ -15,7 +16,7 @@ export const maxDuration = 60;
  * the stored file, so that everybody has the same one, or made now: for a
  * draft, or if the storage does not answer.
  */
-export async function GET(
+async function handleGet(
   req: NextRequest,
   { params }: { params: { id: string; offerId: string } }
 ) {
@@ -55,3 +56,5 @@ export async function GET(
     return offerFailed(error);
   }
 }
+
+export const GET = projectRoute(handleGet, { inClosed: true, costs: "pdf" });

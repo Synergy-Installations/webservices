@@ -12,6 +12,7 @@ import {
   forbidden,
   readJsonBody,
 } from "../../../_submitWrite";
+import { companyRoute } from "../../../_company";
 
 export const maxDuration = 60;
 
@@ -21,7 +22,7 @@ export const maxDuration = 60;
  * the same people who may enter an Anfrage. Saves nothing: that is what
  * POST …/submits/manual does, after the office has checked the form.
  */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await requireUser(req);
   if ("error" in gate) return gate.error;
   if (!canCreateProjects(gate.ctx)) return forbidden(NO_CREATE_RIGHT);
@@ -39,3 +40,5 @@ export async function POST(req: NextRequest) {
     return json({ success: false, error: error.message }, error.status);
   }
 }
+
+export const POST = companyRoute(handlePost, { costs: "ai" });

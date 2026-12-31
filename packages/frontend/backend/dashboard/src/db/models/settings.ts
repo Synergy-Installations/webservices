@@ -73,6 +73,7 @@ export const MONTAGE_SETTINGS_ID = "montageScheduling";
 
 export default defineModel<MontageSettingsInterface>(
   "MontageSettings",
+  "company",
   MontageSettingsSchema,
   "settings"
 );

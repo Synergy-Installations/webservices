@@ -151,10 +151,12 @@ export function planRows(
 
   if (plan.situation) {
     const building = t(`situations.${plan.situation}.title`);
-    add(
-      "building",
-      plan.postalCode ? `${building}, ${plan.postalCode}` : building
-    );
+    const country = plan.own?.country ?? "AT";
+    const place =
+      plan.postalCode && country !== "AT"
+        ? `${country} ${plan.postalCode}`
+        : plan.postalCode;
+    add("building", place ? `${building}, ${place}` : building);
     add("consumption", describeConsumption(plan, t, f));
   }
   plan.areas.forEach((area, index) => {
@@ -167,6 +169,12 @@ export function planRows(
     );
   });
 
+  // Only in the configurator of a company.
+  if (plan.own?.module) add("module", plan.own.module.name);
+  if (plan.own?.extras.length) {
+    add("extras", plan.own.extras.map(({ name }) => name).join(", "));
+  }
+
   const result = evaluatePlan(plan);
   if (result) {
     const { size, year } = result;
@@ -176,7 +184,7 @@ export function planRows(
       size.storageKwh > 0
         ? t("summary.withStorage", {
             kwp,
-            storage: t("units.kwh", { value: f.number(size.storageKwh) }),
+            storage: t("units.kwh", { value: f.number(size.storageKwh, 1) }),
           })
         : t("summary.withoutStorage", { kwp })
     );

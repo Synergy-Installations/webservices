@@ -10,11 +10,13 @@
  *   BUNNY_UPLOAD_ENDPOINT, UPLOAD_TOKEN_SECRET   for storing
  */
 import type { StoredFile } from "../auth/submitInput";
+import { currentCompanyId } from "../platform/companyContext";
 import {
   buildUserUploadPath,
   normalizeUploadContentType,
   uploadEndpoint,
 } from "./bunny";
+import { isFileOfCompany } from "./companyFolder";
 import { ASSET_HOST } from "./ownFiles";
 import {
   encodeStoragePath,
@@ -46,11 +48,23 @@ export function privateZone(
   return null;
 }
 
+/**
+ * A path can come out of the database of a company and still name a file of
+ * another one, because browsers send paths. Here it ends.
+ */
+function refuseForeignFile(path: string): void {
+  if (!isCustomerFilePath(path)) throw new Error("Not a file of an Anfrage.");
+  if (!isFileOfCompany(path, currentCompanyId())) {
+    throw new Error("A file of another company.");
+  }
+}
+
 /** Signed address of a stored file; null if there is no private zone yet. */
 export async function signedFileUrl(
   path: string,
   options: { env?: Env; now?: Date } = {}
 ): Promise<string | null> {
+  refuseForeignFile(path);
   const zone = privateZone(options.env);
   if (!zone) return null;
   const now = (options.now ?? new Date()).getTime();
@@ -78,7 +92,7 @@ export async function fetchStoredFile(
   path: string,
   options: { range?: string | null; signal?: AbortSignal } = {}
 ): Promise<Response> {
-  if (!isCustomerFilePath(path)) throw new Error("Not a file of an Anfrage.");
+  refuseForeignFile(path);
   const url = (await signedFileUrl(path)) ?? openFileUrl(path);
   return fetch(url, {
     cache: "no-store",
@@ -123,6 +137,7 @@ export async function storeSubmitFile(input: {
   const secret = process.env.UPLOAD_TOKEN_SECRET;
   if (!secret) throw new Error("UPLOAD_TOKEN_SECRET is not configured.");
   const path = buildUserUploadPath({
+    companyId: currentCompanyId(),
     area: "dashboard",
     scopeKey: input.stepId
       ? `${input.submitId}-${input.stepId}`

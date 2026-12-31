@@ -51,14 +51,14 @@ const request = (
 
 describe("what a dealer gets", () => {
   it("has the table, and the place only if it is entered", () => {
-    const { text, subject } = buildRequestMail(request("1"));
+    const { text, subject } = buildRequestMail(request("1"), "Muster GmbH");
     expect(subject).toBe("Preisanfrage: 2 Positionen");
     expect(text).toContain("1. Mustermodul: 25 Stück");
     expect(text).not.toContain("Lieferort");
     const withPlace = request("1", {
       text: { ...standardText(2), place: "1000 Musterstadt" },
     });
-    expect(buildRequestMail(withPlace).text).toContain(
+    expect(buildRequestMail(withPlace, "Muster GmbH").text).toContain(
       "Lieferort: 1000 Musterstadt"
     );
     expect(requestAsText(withPlace)).toContain("2. Material b: 2 Stück");

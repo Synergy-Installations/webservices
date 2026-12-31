@@ -1,5 +1,4 @@
 import { Document, Schema, Types } from "mongoose";
-import { tenantField } from "../../platform/tenant";
 import {
   FILE_ACCESS_ACTIONS,
   type FileAccessAction,
@@ -34,7 +33,6 @@ export interface FileAccessInterface extends Document<Types.ObjectId> {
 
 const FileAccessSchema = new Schema<FileAccessInterface>(
   {
-    tenantId: tenantField,
     submitId: { type: Schema.Types.ObjectId, default: null, ref: "Submit" },
     dbUserId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
     kind: { type: String, required: true },
@@ -55,10 +53,13 @@ FileAccessSchema.index(
   { submitId: 1, filePath: 1, dbUserId: 1, action: 1, day: 1 },
   { unique: true }
 );
+// The log, the newest first.
+FileAccessSchema.index({ tenantId: 1, _id: -1 });
 FileAccessSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export default defineModel<FileAccessInterface>(
   "FileAccess",
+  "company",
   FileAccessSchema,
   "fileaccesses"
 );

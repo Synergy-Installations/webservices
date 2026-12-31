@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { OPERATOR_COMPANY } from "@com.synergy/frontend-backend-dashboard/platform/companyRules";
 
 const SUBMIT = "0123456789abcdef01234567";
 const OLD = "alt@example.com";
@@ -8,15 +9,41 @@ const ME = "222222222222222222222222";
 const OLD_CUSTOMER = "333333333333333333333333";
 const NEW_CUSTOMER = "444444444444444444444444";
 
-const { me, stored, saved, left, booking, revoked } = vi.hoisted(() => ({
-  me: { accessRights: [] as string[], email: "" },
-  stored: { submit: {} as any },
-  saved: vi.fn(),
-  left: vi.fn(),
-  booking: vi.fn(),
-  revoked: vi.fn(),
-}));
+const { me, stored, saved, joined, left, booking, revoked } = vi.hoisted(
+  () => ({
+    me: { accessRights: [] as string[], email: "" },
+    stored: { submit: {} as any },
+    saved: vi.fn(),
+    /** The members, whenever they were changed. */
+    joined: vi.fn(),
+    left: vi.fn(),
+    booking: vi.fn(),
+    revoked: vi.fn(),
+  })
+);
 
+vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
+  (await import("./operatorRoutes")).operatorRoutes()
+);
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/portal/assignmentStore",
+  () => ({
+    takesPartAs: async () => null,
+    changeMembers: async (_id: string, change: (members: any) => any) => {
+      const members = change(stored.submit.members);
+      joined(members.map((member: any) => member.userUid));
+      return members;
+    },
+  })
+);
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/portal/customerCompany",
+  () => ({ settleCustomerCompany: async () => {} })
+);
+// „Kontakte“ has its own tests.
+vi.mock("@com.synergy/frontend-backend-dashboard/daily/contactStore", () => ({
+  relinkSubmit: async () => {},
+}));
 vi.mock("@clerk/nextjs/server", () => ({
   getAuth: () => ({ userId: "user_1" }),
 }));
@@ -68,12 +95,12 @@ vi.mock("../../../app/[locale]/api/dashboard/_memberAccounts", () => ({
 }));
 vi.mock("../../../app/[locale]/api/dashboard/_stepAssignments", () => ({}));
 vi.mock("../../../app/[locale]/api/dashboard/_auth", async () => {
-  const { deriveAccess } = await import(
-    "@com.synergy/frontend-backend-dashboard/access"
-  );
+  const { deriveAccess } =
+    await import("@com.synergy/frontend-backend-dashboard/access");
   return {
     getAccessContextForUserId: async (userId: string) =>
       deriveAccess({
+        company: OPERATOR_COMPANY,
         userId,
         dbUserId: "222222222222222222222222",
         accessRights: me.accessRights,
@@ -104,7 +131,7 @@ const put = (body: object) =>
   );
 
 beforeEach(() => {
-  [saved, left, booking, revoked].forEach((mock) => mock.mockReset());
+  [saved, joined, left, booking, revoked].forEach((mock) => mock.mockReset());
   me.accessRights = [];
   me.email = "firma@example.com";
   stored.submit = {
@@ -180,15 +207,15 @@ describe("another e-mail address", () => {
     expect(response.status).toBe(200);
     const [update] = saved.mock.calls[0];
     expect(update.emailAddress).toBe(NEW);
-    expect(update.members.map((member: any) => member.userUid)).toEqual([
-      ME,
-      NEW_CUSTOMER,
-    ]);
-    // Leaves steps, conversations and folders before the Anfrage is saved.
+    expect(joined).toHaveBeenCalledWith([ME, NEW_CUSTOMER]);
+    // First out of steps, conversations and folders; the address comes last,
+    // so that trying again completes what failed on the way.
     expect(left.mock.calls[0][1].emailAddress).toBe(NEW);
-    expect(left.mock.invocationCallOrder[0]).toBeLessThan(
-      saved.mock.invocationCallOrder[0]
+    const [leaves, joins, saves] = [left, joined, saved].map(
+      (mock) => mock.mock.invocationCallOrder[0]
     );
+    expect(leaves).toBeLessThan(joins);
+    expect(joins).toBeLessThan(saves);
     expect(revoked).toHaveBeenCalledWith("inv_1");
     expect(booking.mock.calls[0][1].$set.email).toBe(NEW);
   });
@@ -206,7 +233,7 @@ describe("another e-mail address", () => {
     expect((await put({ email: "", previousEmail: OLD })).status).toBe(200);
     const [update] = saved.mock.calls[0];
     expect(update.emailAddress).toBe("");
-    expect(update.members.map((member: any) => member.userUid)).toEqual([ME]);
+    expect(joined).toHaveBeenCalledWith([ME]);
   });
 
   it("says so if the old address belongs to somebody who works on it", async () => {

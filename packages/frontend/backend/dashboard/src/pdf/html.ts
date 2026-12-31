@@ -5,7 +5,7 @@
  * The tag is not called `html`, because prettier would then rewrite the
  * spaces inside of it.
  */
-import { escapeHtml } from "../helper/api/email/invitationMail";
+import { escapeHtml } from "../helper/api/email/escapeHtml";
 
 /** Markup that is already safe; only `markup` and `lines` make it. */
 export class Html {

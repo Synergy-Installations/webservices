@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { AUDIT_ENTITY_TYPES } from "@com.synergy/frontend-backend-dashboard/audit";
 import {
   auditAuthor,
   auditEntryHref,
@@ -6,6 +7,7 @@ import {
   AuditRefs,
   describeChange,
   describeEntry,
+  entityChoices,
   formatAuditDate,
   formatAuditValue,
   personName,
@@ -44,7 +46,7 @@ describe("personName", () => {
   it("prefers the name, then the e-mail address, then a short id", () => {
     expect(personName(USER, refs)).toBe("Maria Muster");
     expect(personName("mailOnly", refs)).toBe("nur@mail.at");
-    expect(personName(UNKNOWN, refs)).toBe("Unbekannt (…f60719)");
+    expect(personName(UNKNOWN, refs)).toBe("Gelöschtes Konto (…f60719)");
     expect(personName("auth:user_old", refs)).toBe("Konto user_old");
     expect(personName(null, refs)).toBe("Unbekannt");
   });
@@ -207,6 +209,7 @@ describe("describeChange and describeEntry", () => {
 
   it("links to the Anfrage, not for users", () => {
     expect(auditEntryHref(entry())).toBe(`/dashboard/submits/${UNKNOWN}`);
+    expect(auditEntryHref(entry({ action: "delete" }))).toBeNull();
     expect(
       auditEntryHref(entry({ entityType: "user", submitId: null }))
     ).toBeNull();
@@ -241,6 +244,20 @@ describe("changes with their own name", () => {
         refs
       )
     ).toBe("Einstellungen „Montagekalender“ geändert");
+  });
+});
+
+describe("entityChoices", () => {
+  const values = (isOn: () => boolean) =>
+    entityChoices(isOn).map(([value]) => value);
+
+  it("has a name for every kind of entry", () => {
+    expect(values(() => true).sort()).toEqual([...AUDIT_ENTITY_TYPES].sort());
+  });
+
+  it("leaves out what belongs to functions that are off", () => {
+    expect(values(() => false)).toContain("submit");
+    expect(values(() => false)).not.toContain("role");
   });
 });
 

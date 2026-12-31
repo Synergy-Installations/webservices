@@ -15,14 +15,22 @@ import {
   RIGHTS_TEMPLATES,
   RightsTemplateKey,
 } from "@com.synergy/frontend-backend-dashboard/rightsTemplates";
+import { useOwnRoles } from "../builder/useOwnRoles";
 import { buttonClasses } from "../shared/page/classes";
 
 const RIGHT_ERRORS: Record<string, string> = {
   LAST_ADMIN:
     "Mindestens ein Administrator muss bleiben – zuerst jemand anderem Admin-Rechte geben.",
   UNKNOWN_RIGHT: "Dieses Recht ist unbekannt.",
+  ROLE_NOT_FOUND: "Diese Rolle gibt es nicht mehr.",
   Forbidden: "Dafür fehlen Ihnen die Rechte.",
 };
+
+/** New rights by hand, or a role; its rights are only for the question. */
+interface Change {
+  rights?: readonly string[];
+  roleId?: string | null;
+}
 
 const KNOWN: readonly string[] = KNOWN_ACCESS_RIGHTS;
 
@@ -41,23 +49,32 @@ export const UserRights = ({
   const [error, setError] = useState<string | null>(null);
   const [template, setTemplate] = useState<RightsTemplateKey | "">("");
   // Rights to save once the user agrees to lose their own admin rights.
-  const [leaving, setLeaving] = useState<string[] | null>(null);
+  const [leaving, setLeaving] = useState<Change | null>(null);
   const templateId = useId();
+  const roleSelectId = useId();
+  const roles = useOwnRoles();
+  const role = roles.find(({ id }) => id === user.roleId);
   const legacyRights = user.accessRights.filter((r) => !KNOWN.includes(r));
 
-  const save = async (next: string[], agreed = false) => {
+  const saveChange = async (change: Change, agreed = false) => {
     setError(null);
     if (
       isSelf &&
       !agreed &&
       user.accessRights.includes("all:*") &&
-      !next.includes("all:*")
+      change.rights &&
+      !change.rights.includes("all:*")
     ) {
-      setLeaving(next);
+      setLeaving(change);
       return;
     }
     setLeaving(null);
-    const result = await updateUser({ id: user._id, accessRights: next });
+    const result = await updateUser({
+      id: user._id,
+      ...(change.roleId !== undefined
+        ? { roleId: change.roleId }
+        : { accessRights: [...(change.rights ?? [])] }),
+    });
     if ("error" in result) {
       const { status, data } = (result.error ?? {}) as {
         status?: unknown;
@@ -71,6 +88,8 @@ export const UserRights = ({
     }
     setTemplate("");
   };
+
+  const save = (rights: string[]) => saveChange({ rights });
 
   const toggle = (right: string, on: boolean) =>
     save(
@@ -88,6 +107,38 @@ export const UserRights = ({
 
   return (
     <>
+      {(roles.length > 0 || role) && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <label htmlFor={roleSelectId} className="text-gray-600">
+            Rolle
+          </label>
+          <select
+            id={roleSelectId}
+            value={role?.id ?? ""}
+            disabled={isLoading}
+            onChange={(event) => {
+              const next = roles.find(({ id }) => id === event.target.value);
+              void saveChange({
+                roleId: next?.id ?? null,
+                rights: next?.rights,
+              });
+            }}
+            className="rounded-lg border border-synergy-light-grey py-1.5 pl-3 pr-8 text-sm"
+          >
+            <option value="">keine, Rechte einzeln</option>
+            {roles.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+          {role && (
+            <span className="text-xs text-gray-600">
+              Ein Haken einzeln geändert löst die Person von der Rolle.
+            </span>
+          )}
+        </div>
+      )}
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
         {KNOWN_ACCESS_RIGHTS.map((right) => (
           <label key={right} className="flex items-center gap-1">
@@ -189,7 +240,7 @@ export const UserRights = ({
             <button
               type="button"
               disabled={isLoading}
-              onClick={() => save(leaving, true)}
+              onClick={() => saveChange(leaving, true)}
               className={buttonClasses("danger")}
             >
               Ja, Rechte abgeben

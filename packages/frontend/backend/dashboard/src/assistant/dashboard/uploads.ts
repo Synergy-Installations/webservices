@@ -5,6 +5,7 @@
  */
 import AssistantUpload from "../../db/models/assistantUpload";
 import { readProjectFiles } from "../../documents/projectFileStore";
+import { askForRemoval } from "../../storage/fileRemoval";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const UPLOADING_MS = DAY_MS;
@@ -124,9 +125,13 @@ export const discardUpload = async (
   place: UploadPlace,
   id: string
 ): Promise<void> => {
-  await AssistantUpload.deleteOne({
+  const upload = await AssistantUpload.findOneAndDelete({
     _id: id,
     ...place,
     state: { $ne: "placed" },
-  });
+  })
+    .select("filePath")
+    .lean<{ filePath: string }>();
+  // What hangs somewhere by now is still used and stays.
+  if (upload) await askForRemoval([upload.filePath]);
 };

@@ -28,6 +28,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/offers/valuesForm";
 import { decodeFile } from "@com.synergy/frontend-backend-dashboard/material/priceSource";
 import { describeProvenance } from "@com.synergy/frontend-backend-dashboard/platform/provenance";
+import { useCompanyName } from "../companies/useCompanyName";
 import {
   ActionButton,
   newProvenance,
@@ -59,6 +60,7 @@ interface Filled {
  */
 export const ValuesPage = () => {
   const query = useGetCalculationValuesQuery();
+  const companyName = useCompanyName();
   const values = query.data?.data;
   const [filled, setFilled] = useState<Filled | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -111,8 +113,8 @@ export const ValuesPage = () => {
   return (
     <>
       <p className="mb-3 max-w-prose text-sm text-gray-600">
-        Alle Preise sind netto: was es SYNERGIE kostet. Der Aufschlag kommt in
-        der Kalkulation dazu. Was hier fehlt, sagt die Kalkulation.
+        Alle Preise sind netto: was es {companyName} kostet. Der Aufschlag kommt
+        in der Kalkulation dazu. Was hier fehlt, sagt die Kalkulation.
       </p>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <ActionButton icon={Download} onClick={download}>

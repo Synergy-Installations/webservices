@@ -4,6 +4,10 @@
  */
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import {
+  arranged,
+  type ListSetup,
+} from "@com.synergy/frontend-backend-dashboard/builder/lists";
+import {
   Boxes,
   CalendarDays,
   ClipboardList,
@@ -80,10 +84,11 @@ export const SUBMIT_TABS: readonly SubmitTab[] = [
     label: "Unterlagen",
     path: "/unterlagen",
     icon: ClipboardList,
-    features: ["workDocuments", "handoverFolder"],
-    // Customers only have the Abschlussmappe here.
+    features: ["workDocuments", "handoverFolder", "signatures"],
+    // Customers have the Abschlussmappe here, and what they signed.
     allowed: (viewer, isOn) =>
-      viewer.isOnTeam || (viewer.isCustomer && isOn("handoverFolder")),
+      viewer.isOnTeam ||
+      (viewer.isCustomer && (isOn("handoverFolder") || isOn("signatures"))),
   },
   {
     key: "appointment",
@@ -99,9 +104,16 @@ export const submitTab = (key: SubmitTabKey): SubmitTab =>
 
 export const visibleSubmitTabs = (
   viewer: SubmitTabViewer,
-  isOn: (feature: FeatureKey) => boolean
+  isOn: (feature: FeatureKey) => boolean,
+  /** How the company arranged them for this person. */
+  setup: ListSetup | null = null
 ): SubmitTab[] =>
-  SUBMIT_TABS.filter(
-    ({ features, allowed }) =>
-      (!features || features.some(isOn)) && (!allowed || allowed(viewer, isOn))
+  arranged(
+    SUBMIT_TABS.filter(
+      ({ features, allowed }) =>
+        (!features || features.some(isOn)) &&
+        (!allowed || allowed(viewer, isOn))
+    ),
+    setup,
+    "tabs"
   );

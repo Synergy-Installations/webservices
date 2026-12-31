@@ -67,6 +67,13 @@ export interface FeatureDefinition {
   knownTo: FeatureAudience;
   effects?: readonly FeatureEffect[];
   /**
+   * About the platform, not about one company: only the operator switches it,
+   * and it then holds in every company.
+   */
+  operatorOnly?: true;
+  /** Protects the company or its data, so every subscription has it. */
+  inEveryPlan?: true;
+  /**
    * Nothing behind it yet: the settings page says „Noch in Arbeit“. Remove
    * the line when the function works.
    */

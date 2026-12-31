@@ -3,18 +3,18 @@ import { parseFunding } from "@com.synergy/frontend-backend-dashboard/adviser/fu
 import Funding, {
   type FundingInterface,
 } from "@com.synergy/frontend-backend-dashboard/models/funding";
-import { TENANT_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { json } from "../_auth";
 import { failed, readJsonBody } from "../_submitWrite";
 import { refuse } from "../partners/_prices";
 import { openFunding, recordFunding } from "./_funding";
+import { companyRoute } from "../_company";
 
 /** Funding for the Berater on the website, also expired and unreleased. */
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const gate = await openFunding(req);
   if ("error" in gate) return gate.error;
   try {
-    const entries = await Funding.find({ tenantId: TENANT_ID })
+    const entries = await Funding.find({})
       .sort({ agency: 1, measure: 1 })
       .lean<FundingInterface[]>();
     return json({ success: true, data: entries });
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const gate = await openFunding(req);
   if ("error" in gate) return gate.error;
   const parsed = parseFunding(await readJsonBody(req));
@@ -36,3 +36,6 @@ export async function POST(req: NextRequest) {
     return failed(error);
   }
 }
+
+export const GET = companyRoute(handleGet);
+export const POST = companyRoute(handlePost);

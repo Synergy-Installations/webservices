@@ -10,11 +10,12 @@ import { json } from "../../../_auth";
 import { readJsonBody } from "../../../_submitWrite";
 import { refuse } from "../../../partners/_prices";
 import { customerOf, openRequests, requestFailed } from "./_requests";
+import { projectRoute } from "../../../_company";
 
 type Params = { params: { id: string } };
 
 /** Requests to dealers for this Anfrage, and the place to offer for them. */
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const opened = await openRequests(req, params.id, "read");
   if ("error" in opened) return opened.error;
   try {
@@ -30,7 +31,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 }
 
 /** { lines, partnerIds }: one draft per dealer. */
-export async function POST(req: NextRequest, { params }: Params) {
+async function handlePost(req: NextRequest, { params }: Params) {
   const opened = await openRequests(req, params.id, "write");
   if ("error" in opened) return opened.error;
   const parsed = parseNewRequests(await readJsonBody(req));
@@ -48,3 +49,6 @@ export async function POST(req: NextRequest, { params }: Params) {
     return requestFailed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const POST = projectRoute(handlePost);

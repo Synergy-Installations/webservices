@@ -3,10 +3,13 @@ import { Types } from "mongoose";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import AccessRequest from "@com.synergy/frontend-backend-dashboard/accessRequest";
-import type {
-  AccessContext,
-  MemberAccessShape,
+import {
+  type AccessContext,
+  ADMIN_RIGHTS,
+  type MemberAccessShape,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
+import { membersWithRights } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
 import {
   ACCESS_REQUEST_LIMITS,
   AccessRequestListItem,
@@ -25,6 +28,8 @@ import {
 import { sendDashboardMailEach } from "@com.synergy/frontend-backend-dashboard/sendDashboardMail";
 import { linkLocale } from "./_invitations";
 import { toObjectId } from "./_memberAccounts";
+import { tell } from "@com.synergy/frontend-backend-dashboard/daily/notify";
+import { ownText } from "@com.synergy/frontend-backend-dashboard/builder/ownText";
 
 /**
  * Database and mail side of the requests for access to an Anfrage. The
@@ -54,12 +59,12 @@ export function personName(person: PersonName | null | undefined): string {
 }
 
 /**
- * People who decide about requests for this Anfrage: full admins and the
- * members with "Rechte zuteilen" (`canManageSubmitMembers`).
+ * People who decide about requests for this Anfrage: full admins of its
+ * company and the members with "Rechte zuteilen" (`canManageSubmitMembers`).
  */
 async function deciders(
   submit: SubmitForRequests
-): Promise<AccessRequestRecipient[]> {
+): Promise<(AccessRequestRecipient & { _id: unknown })[]> {
   const assigners = (submit.members ?? []).filter((member) =>
     (member.rights ?? []).includes("assignRights")
   );
@@ -69,12 +74,15 @@ async function deciders(
   const userIds = assigners
     .map((member) => (member.userUid == null ? "" : String(member.userUid)))
     .filter((id) => Types.ObjectId.isValid(id));
-  const who: Record<string, unknown>[] = [{ accessRights: "all:*" }];
+  const admins = await membersWithRights(ADMIN_RIGHTS);
+  const who: Record<string, unknown>[] = [
+    { _id: { $in: admins.map((admin) => admin.userId) } },
+  ];
   if (clerkIds.length) who.push({ createdUserAuthId: { $in: clerkIds } });
   if (userIds.length) who.push({ _id: { $in: userIds.map(toObjectId) } });
   return User.find({ $or: who }, "emailAddress createdUserAuthId")
     .limit(100)
-    .lean<AccessRequestRecipient[]>();
+    .lean<(AccessRequestRecipient & { _id: unknown })[]>();
 }
 
 /**
@@ -91,21 +99,40 @@ export async function notifyDeciders(input: {
   message: string;
 }): Promise<number> {
   try {
+    const people = await deciders(input.submit);
+    const isOne = (person: AccessRequestRecipient) =>
+      accessRequestRecipients([person], input.requesterEmail).length > 0;
+    const submitId = String(input.submit._id);
+    const mailNow = await tell({
+      to: people.filter(isOne).map(({ _id }) => String(_id)),
+      notices: [
+        {
+          occasion: "accessRequest",
+          text: `${input.requesterName || "Jemand"} möchte Zugang`,
+          path: "/dashboard",
+          submitId,
+          key: `access:${submitId}`,
+        },
+      ],
+    });
     const addresses = accessRequestRecipients(
-      await deciders(input.submit),
+      people.filter(({ _id }) => mailNow.has(String(_id))),
       input.requesterEmail
     );
     if (!addresses.length) return 0;
-    const mail = buildAccessRequestMail({
-      projectName: submitHeading(input.submit),
-      requesterName: input.requesterName,
-      requesterEmail: input.requesterEmail,
-      message: input.message,
-      reviewUrl: accessRequestReviewUrl({
-        origin: input.req.nextUrl.origin,
-        locale: linkLocale(input.locale),
-      }),
-    });
+    const mail = buildAccessRequestMail(
+      {
+        projectName: submitHeading(input.submit),
+        requesterName: input.requesterName,
+        requesterEmail: input.requesterEmail,
+        message: input.message,
+        reviewUrl: accessRequestReviewUrl({
+          origin: await linkOrigin(input.req.nextUrl.origin),
+          locale: linkLocale(input.locale),
+        }),
+      },
+      await ownText("accessRequest")
+    );
     const { sent } = await sendDashboardMailEach(addresses, mail);
     return sent.length;
   } catch (error) {

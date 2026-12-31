@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarPlus, MapPin, X } from "lucide-react";
+import { CalendarPlus, MapPin } from "lucide-react";
 import { SubmitPage } from "../submits/detail/SubmitPage";
 import { buttonClasses, linkClasses } from "../shared/page/classes";
+import { ModalWindow } from "../shared/page/ModalDialog";
 import {
   useGetSubmitBookingQuery,
   useGetCustomerAvailabilityQuery,
@@ -290,118 +291,104 @@ function CustomerBookingModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold">
-            {hasBooking ? "Montagetermin ändern" : "Montagetermin buchen"}
-          </h2>
-          <button
-            type="button"
-            onClick={() => onClose(false)}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100"
-            aria-label="Schließen"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+    <ModalWindow
+      title={hasBooking ? "Montagetermin ändern" : "Montagetermin buchen"}
+      onClose={() => onClose(false)}
+    >
+      {requirements.length > 0 && (
+        <p className="mb-3 text-sm text-gray-600">
+          Ihre Auswahl:{" "}
+          {labelsForCustomer(requirements.map(capLabel)).join(", ")}
+        </p>
+      )}
 
-        {requirements.length > 0 && (
-          <p className="mb-3 text-sm text-gray-600">
-            Ihre Auswahl:{" "}
-            {labelsForCustomer(requirements.map(capLabel)).join(", ")}
-          </p>
-        )}
-
-        {teams.length > 0 && (
-          <div className="mb-4">
-            <TeamPreferenceSelect
-              teams={teams}
-              value={teamId}
-              onChange={(id) => {
-                setTeamId(id);
-                setChosen(null);
-              }}
-              requirements={requirements}
-            />
-          </div>
-        )}
-
-        {isFetching && (
-          <p className="text-sm text-gray-400">
-            Verfügbare Termine werden geladen…
-          </p>
-        )}
-        {!isFetching && isError && (
-          <p className="text-sm text-red-600">
-            Verfügbarkeit konnte nicht geladen werden.
-          </p>
-        )}
-        {!isFetching && !isError && slots.length === 0 && (
-          <p className="text-sm text-gray-500">
-            {uncoverable.length > 0
-              ? `Für ${labelsForCustomer(uncoverable.map(capLabel)).join(", ")} ist derzeit kein Montageteam online buchbar – wir melden uns mit einem Terminvorschlag.`
-              : teamId
-                ? "Mit diesem Montageteam ist derzeit kein Termin frei. Wählen Sie „Automatisch“ für mehr Termine."
-                : "Derzeit sind keine Montagetermine verfügbar – wir melden uns mit einem Terminvorschlag."}
-          </p>
-        )}
-
-        {!isFetching && slots.length > 0 && (
-          <MontageSlotCalendar
-            slots={slots}
-            chosen={chosen?.startDate}
-            onPick={(slot) => setChosen(slot as AvailableSlot)}
+      {teams.length > 0 && (
+        <div className="mb-4">
+          <TeamPreferenceSelect
+            teams={teams}
+            value={teamId}
+            onChange={(id) => {
+              setTeamId(id);
+              setChosen(null);
+            }}
+            requirements={requirements}
           />
-        )}
-
-        {chosen && (
-          <div className="mt-4 rounded-xl border border-synergy-light-grey p-3">
-            <p className="mb-2 text-sm font-semibold">
-              {formatDateKey(chosen.startDate)} –{" "}
-              {formatDateKey(chosen.endDate)}{" "}
-              <span className="font-normal text-gray-500">
-                ({workingDaysLabel(chosen.workingDays.length)})
-              </span>
-            </p>
-            <TeamAssignmentList
-              assignments={chosen.assignments ?? []}
-              teams={teams}
-              uncovered={chosen.uncovered}
-              forCustomer
-            />
-          </div>
-        )}
-
-        {error && (
-          <p role="alert" className="mt-3 text-sm text-red-700">
-            {error}
-          </p>
-        )}
-
-        <div className="mt-4 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => onClose(false)}
-            className={buttonClasses("secondary")}
-          >
-            Abbrechen
-          </button>
-          <button
-            type="button"
-            disabled={!chosen || booking}
-            onClick={confirm}
-            className={buttonClasses("primary")}
-          >
-            {booking
-              ? "Wird gebucht…"
-              : hasBooking
-                ? "Termin verschieben"
-                : "Termin verbindlich buchen"}
-          </button>
         </div>
+      )}
+
+      {isFetching && (
+        <p role="status" className="text-sm text-gray-600">
+          Verfügbare Termine werden geladen…
+        </p>
+      )}
+      {!isFetching && isError && (
+        <p role="alert" className="text-sm text-red-700">
+          Verfügbarkeit konnte nicht geladen werden.
+        </p>
+      )}
+      {!isFetching && !isError && slots.length === 0 && (
+        <p className="text-sm text-gray-600">
+          {uncoverable.length > 0
+            ? `Für ${labelsForCustomer(uncoverable.map(capLabel)).join(", ")} ist derzeit kein Montageteam online buchbar – wir melden uns mit einem Terminvorschlag.`
+            : teamId
+              ? "Mit diesem Montageteam ist derzeit kein Termin frei. Wählen Sie „Automatisch“ für mehr Termine."
+              : "Derzeit sind keine Montagetermine verfügbar – wir melden uns mit einem Terminvorschlag."}
+        </p>
+      )}
+
+      {!isFetching && slots.length > 0 && (
+        <MontageSlotCalendar
+          slots={slots}
+          chosen={chosen?.startDate}
+          onPick={(slot) => setChosen(slot as AvailableSlot)}
+        />
+      )}
+
+      {chosen && (
+        <div className="mt-4 rounded-xl border border-synergy-light-grey p-3">
+          <p className="mb-2 text-sm font-semibold">
+            {formatDateKey(chosen.startDate)} – {formatDateKey(chosen.endDate)}{" "}
+            <span className="font-normal text-gray-500">
+              ({workingDaysLabel(chosen.workingDays.length)})
+            </span>
+          </p>
+          <TeamAssignmentList
+            assignments={chosen.assignments ?? []}
+            teams={teams}
+            uncovered={chosen.uncovered}
+            forCustomer
+          />
+        </div>
+      )}
+
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+
+      <div className="mt-4 flex justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => onClose(false)}
+          className={buttonClasses("secondary")}
+        >
+          Abbrechen
+        </button>
+        <button
+          type="button"
+          disabled={!chosen || booking}
+          onClick={confirm}
+          className={buttonClasses("primary")}
+        >
+          {booking
+            ? "Wird gebucht…"
+            : hasBooking
+              ? "Termin verschieben"
+              : "Termin verbindlich buchen"}
+        </button>
       </div>
-    </div>
+    </ModalWindow>
   );
 }
 

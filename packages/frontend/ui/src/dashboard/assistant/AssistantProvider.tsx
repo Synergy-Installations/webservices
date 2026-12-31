@@ -45,12 +45,13 @@ const SlotContext = createContext<SlotValue>({
 
 const LOOKS: Record<"card" | "column" | "window", string> = {
   card: "rounded-xl border shadow-sm",
-  column: "fixed bottom-0 right-0 top-14 z-30 w-[25rem] border-l",
+  column:
+    "fixed bottom-0 right-0 top-[calc(3.5rem+var(--notice-height,0px))] z-30 w-[25rem] border-l",
   window: [
     // The whole page on a phone, above the menu.
     "fixed inset-0 z-[60]",
-    "sm:inset-auto sm:bottom-4 sm:right-4 sm:z-40 sm:h-[min(42rem,calc(100dvh-5.5rem))] sm:w-[25rem] sm:rounded-2xl sm:border sm:shadow-xl",
-    "xl:bottom-0 xl:right-0 xl:top-14 xl:h-auto xl:rounded-none xl:border-y-0 xl:border-r-0 xl:shadow-none",
+    "sm:inset-auto sm:bottom-4 sm:right-4 sm:z-40 sm:h-[min(42rem,calc(100dvh-5.5rem-var(--notice-height,0px)))] sm:w-[25rem] sm:rounded-2xl sm:border sm:shadow-xl",
+    "xl:bottom-0 xl:right-0 xl:top-[calc(3.5rem+var(--notice-height,0px))] xl:h-auto xl:rounded-none xl:border-y-0 xl:border-r-0 xl:shadow-none",
   ].join(" "),
 };
 
@@ -212,7 +213,8 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
           className={buttonClasses(
             "secondary",
             // On a phone the keyboard leaves no room next to a text field.
-            `peer-has-[:is(input,textarea):focus]:max-sm:hidden fixed right-4 z-30 !rounded-full !border-cyan-700 !text-cyan-800 shadow-lg ${
+            // Above a notice of the company (CompanyNotice).
+            `peer-has-[:is(input,textarea):focus]:max-sm:hidden [body:has([data-bottom-notice])_&]:!bottom-28 fixed right-4 z-30 !rounded-full !border-cyan-700 !text-cyan-800 shadow-lg ${
               isBottomBusy(page)
                 ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]"
                 : "bottom-[calc(1rem+env(safe-area-inset-bottom))]"

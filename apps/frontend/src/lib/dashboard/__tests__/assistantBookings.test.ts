@@ -25,6 +25,13 @@ const mails = vi.hoisted(() => [] as string[]);
 vi.setConfig({ testTimeout: 30_000 });
 
 vi.mock(
+  "@com.synergy/frontend-backend-dashboard/platform/companyContext",
+  async (load) =>
+    (
+      await import("../../../../../../packages/frontend/backend/dashboard/src/platform/__tests__/operatorByDefault")
+    ).operatorByDefault(load)
+);
+vi.mock(
   "@clerk/nextjs/server",
   async () => (await import("../testing/login")).clerk
 );

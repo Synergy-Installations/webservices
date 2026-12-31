@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { z } from "zod";
+import { companyIdentity } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import { checkRateLimit } from "@com.synergy/frontend-backend-dashboard/rateLimit";
 import type { RateLimitedRoute } from "@com.synergy/frontend-backend-dashboard/rateLimits";
 
@@ -26,8 +27,8 @@ const inLocale = (texts: Texts, locale: string) =>
   locale === "en" ? texts.en : texts.de;
 
 const NOT_NOW: Texts = {
-  de: "Gerade kommen sehr viele Anfragen. Bitte versuchen Sie es später noch einmal oder schreiben Sie uns direkt an office@synergie.cc.",
-  en: "We are receiving a lot of requests right now. Please try again later or write to us directly at office@synergie.cc.",
+  de: "Gerade kommen sehr viele Anfragen. Bitte versuchen Sie es später noch einmal oder schreiben Sie uns direkt an {office}.",
+  en: "We are receiving a lot of requests right now. Please try again later or write to us directly at {office}.",
 };
 // The questionnaire is already stored when its mails are sent.
 const SAVED_WITHOUT_MAIL: Texts = {
@@ -39,8 +40,22 @@ const TOO_MANY_FILES: Texts = {
   en: "A lot of files are being uploaded right now. Please try again later.",
 };
 
+/**
+ * Without the limits of the dashboard and of own questionnaires, which have
+ * their own sentences.
+ */
+type FormRoute = Exclude<
+  RateLimitedRoute,
+  | "company-invitation"
+  | "company-domain"
+  | "company-sign-up"
+  | "content-policy"
+  | "help-request"
+  | `own-form-${string}`
+>;
+
 /** The forms show these sentences to the visitor. */
-const TOO_MANY: Record<RateLimitedRoute, Texts> = {
+const TOO_MANY: Record<FormRoute, Texts> = {
   "contact-form": NOT_NOW,
   "contact-form-office": NOT_NOW,
   "contact-funnel": SAVED_WITHOUT_MAIL,
@@ -82,7 +97,7 @@ export function invalidForm(locale: string): NextResponse {
 
 /** The 429 answer if the limit of a route is reached, otherwise null. */
 export async function limitReached(
-  route: RateLimitedRoute,
+  route: FormRoute,
   req: NextRequest,
   locale: string
 ): Promise<NextResponse | null> {
@@ -91,8 +106,16 @@ export async function limitReached(
     req.headers
   );
   if (allowed) return null;
+  const { office } = await companyIdentity();
+  const message = inLocale(TOO_MANY[route], locale)
+    .replace("{office}", office ?? "")
+    // Nobody to write to yet: only „später noch einmal“ is left.
+    .replace(
+      / (oder schreiben Sie uns direkt an|or write to us directly at) \./,
+      "."
+    );
   return NextResponse.json(
-    { error: "too_many_requests", message: inLocale(TOO_MANY[route], locale) },
+    { error: "too_many_requests", message },
     { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } }
   );
 }

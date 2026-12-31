@@ -5,34 +5,38 @@
  */
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import {
+  Banknote,
   BarChart3,
+  BookUser,
+  Building2,
   CalendarDays,
+  ClipboardList,
+  Hammer,
+  FileInput,
   HandCoins,
   Handshake,
   History,
   LayoutGrid,
   ListChecks,
+  ListTodo,
   LucideIcon,
   ReceiptText,
   Settings,
+  Sun,
   UserPlus,
   Users,
 } from "lucide-react";
+import {
+  arranged,
+  type ListSetup,
+} from "@com.synergy/frontend-backend-dashboard/builder/lists";
+import { OPERATOR_SECTIONS } from "../../operator/sections";
+import { SETTINGS_SECTIONS } from "../../settings/sections";
+import { type Section, visibleSections } from "../sections/section";
+import type { Viewer } from "../viewer";
 
 /** /dashboard with the form „Neue Anfrage“ open. */
 export const NEW_SUBMIT_HREF = "/dashboard?neu=1";
-
-export interface MenuViewer {
-  isAdmin: boolean;
-  isMontageAdmin: boolean;
-  canViewMontageCalendar: boolean;
-  canSeePrices: boolean;
-  canManageOffers: boolean;
-  /** Belongs to the office. */
-  canSearchUsers: boolean;
-  /** Logged in, but not part of a Montageteam. */
-  canSignUpTeam: boolean;
-}
 
 export interface MenuEntry {
   key: string;
@@ -41,17 +45,38 @@ export interface MenuEntry {
   icon: LucideIcon;
   /** Only while this function is switched on. */
   feature?: FeatureKey;
-  allowed: (viewer: MenuViewer) => boolean;
+  allowed?: (viewer: Viewer) => boolean;
+  /** A page of sections: there while the person has one of them. */
+  sections?: readonly Section[];
 }
+
+/** In the office or in a Montageteam. */
+const worksHere = (viewer: Viewer): boolean =>
+  viewer.canSearchUsers || viewer.canViewMontageCalendar;
 
 /** What people open every day. */
 const MAIN: readonly MenuEntry[] = [
+  {
+    key: "today",
+    label: "Heute",
+    href: "/dashboard/heute",
+    icon: Sun,
+    feature: "todayPage",
+    allowed: worksHere,
+  },
   {
     key: "submits",
     label: "Alle Anfragen",
     href: "/dashboard",
     icon: LayoutGrid,
-    allowed: () => true,
+  },
+  {
+    key: "tasks",
+    label: "Aufgaben",
+    href: "/dashboard/aufgaben",
+    icon: ListTodo,
+    feature: "allTasks",
+    allowed: worksHere,
   },
   {
     key: "offers",
@@ -60,6 +85,14 @@ const MAIN: readonly MenuEntry[] = [
     icon: ReceiptText,
     feature: "offers",
     allowed: (viewer) => viewer.canSeePrices,
+  },
+  {
+    key: "contacts",
+    label: "Kontakte",
+    href: "/dashboard/kontakte",
+    icon: BookUser,
+    feature: "contacts",
+    allowed: (viewer) => viewer.canSeeContacts,
   },
   {
     key: "calendar",
@@ -76,16 +109,49 @@ const MAIN: readonly MenuEntry[] = [
     allowed: (viewer) => viewer.isMontageAdmin,
   },
   {
+    key: "jobs",
+    label: "Aufträge",
+    href: "/dashboard/auftraege",
+    icon: Hammer,
+    allowed: (viewer) => viewer.hasJobs,
+  },
+  {
+    key: "customerProjects",
+    label: "Projekte bei anderen Firmen",
+    href: "/dashboard/meine-projekte",
+    icon: Building2,
+    feature: "businessCustomers",
+    // Who works in the company, not its customers.
+    allowed: (viewer) => !viewer.canSignUpTeam,
+  },
+  {
     key: "teamSignup",
     label: "Als Montageteam registrieren",
     href: "/dashboard/montageteam",
     icon: UserPlus,
     allowed: (viewer) => viewer.canSignUpTeam,
   },
+  {
+    key: "companySignUp",
+    label: "Eigene Firma anlegen",
+    href: "/dashboard/firma-anlegen",
+    icon: Building2,
+    feature: "companySignUp",
+    // Everybody else finds it where they change between companies.
+    allowed: (viewer) => viewer.isWithoutCompany,
+  },
 ];
 
 /** What the office needs now and then: together under „Verwaltung“. */
 const OFFICE: readonly MenuEntry[] = [
+  {
+    key: "payments",
+    label: "Zahlungen",
+    href: "/dashboard/zahlungen",
+    icon: Banknote,
+    feature: "paymentTracking",
+    allowed: (viewer) => viewer.canSeePrices,
+  },
   {
     key: "partners",
     label: "Partner & Preise",
@@ -95,12 +161,28 @@ const OFFICE: readonly MenuEntry[] = [
     allowed: (viewer) => viewer.canManageOffers,
   },
   {
+    key: "incomingInvoices",
+    label: "Eingangsrechnungen",
+    href: "/dashboard/eingangsrechnungen",
+    icon: FileInput,
+    feature: "settlements",
+    allowed: (viewer) => viewer.canSeePrices,
+  },
+  {
     key: "funding",
     label: "Förderungen",
     href: "/dashboard/foerderungen",
     icon: HandCoins,
     feature: "fundingInfo",
     allowed: (viewer) => viewer.canManageOffers,
+  },
+  {
+    key: "questionnaires",
+    label: "Fragebögen",
+    href: "/dashboard/frageboegen",
+    icon: ClipboardList,
+    feature: "questionnaires",
+    allowed: (viewer) => viewer.isAdmin,
   },
   {
     key: "evaluation",
@@ -130,9 +212,22 @@ const OFFICE: readonly MenuEntry[] = [
     label: "Einstellungen",
     href: "/dashboard/einstellungen",
     icon: Settings,
-    allowed: (viewer) => viewer.isAdmin,
+    sections: SETTINGS_SECTIONS,
+  },
+  {
+    key: "operator",
+    label: "Betreiber",
+    href: "/dashboard/betreiber",
+    icon: Building2,
+    sections: OPERATOR_SECTIONS,
   },
 ];
+
+/** Everything that can stand in the menu, for „Menü und Startseite“. */
+export const MENU_ENTRIES: readonly MenuEntry[] = [...MAIN, ...OFFICE];
+
+export const isOfficeEntry = (key: string): boolean =>
+  OFFICE.some((entry) => entry.key === key);
 
 export interface DashboardMenu {
   main: MenuEntry[];
@@ -141,16 +236,37 @@ export interface DashboardMenu {
 }
 
 export function dashboardMenu(
-  viewer: MenuViewer,
-  isOn: (feature: FeatureKey) => boolean
+  viewer: Viewer,
+  isOn: (feature: FeatureKey) => boolean,
+  /** How the company arranged it for this person. */
+  setup: ListSetup | null = null
 ): DashboardMenu {
-  const visible = ({ feature, allowed }: MenuEntry) =>
-    allowed(viewer) && (!feature || isOn(feature));
-  const main = MAIN.filter(visible);
-  const office = OFFICE.filter(visible);
+  const visible = ({ feature, allowed, sections }: MenuEntry) =>
+    (!allowed || allowed(viewer)) &&
+    (!feature || isOn(feature)) &&
+    (!sections || visibleSections(sections, viewer, isOn).length > 0);
+  const main = arranged(MAIN.filter(visible), setup, "menu");
+  const office = arranged(OFFICE.filter(visible), setup, "menu");
   return office.length === 1
     ? { main: [...main, ...office], office: [] }
     : { main, office };
+}
+
+/** More of them do not fit next to each other on a small laptop. */
+const BAR_LIMIT = 4;
+
+/** The row at the top: what does not fit joins „Verwaltung“ as „Mehr“. */
+export function barMenu({ main, office }: DashboardMenu): {
+  bar: MenuEntry[];
+  rest: MenuEntry[];
+  restLabel: string;
+} {
+  const hasMore = main.length > BAR_LIMIT;
+  return {
+    bar: hasMore ? main.slice(0, BAR_LIMIT) : main,
+    rest: hasMore ? [...main.slice(BAR_LIMIT), ...office] : office,
+    restLabel: hasMore ? "Mehr" : "Verwaltung",
+  };
 }
 
 /**

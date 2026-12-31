@@ -1,4 +1,5 @@
 import mongoose, { Document } from "mongoose";
+import { defineModel } from "../utils/defineModel";
 // import User from "@com.synergy/frontend-backend-dashboard/user";
 import Submit from "./submit";
 import { AssetInterface as SingleAssetInterface } from "./step";
@@ -60,4 +61,7 @@ const AssetSchema = new mongoose.Schema<AssetInterface>({
   },
 });
 
-export default mongoose.models.Asset || mongoose.model("Asset", AssetSchema);
+AssetSchema.index({ submitId: 1 });
+AssetSchema.index({ vaultId: 1, createdAt: 1 });
+
+export default defineModel("Asset", "company", AssetSchema);

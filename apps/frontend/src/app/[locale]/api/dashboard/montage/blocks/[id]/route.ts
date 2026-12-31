@@ -5,8 +5,9 @@ import { deleteBlock } from "@com.synergy/frontend-backend-dashboard/montageBook
 import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOccupancy";
 import { canManageTeamBlocks } from "@com.synergy/frontend-backend-dashboard/access";
 import { requireMontageViewer, json } from "../../_auth";
+import { companyRoute } from "../../../_company";
 
-export async function DELETE(
+async function handleDelete(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -38,3 +39,5 @@ export async function DELETE(
     );
   }
 }
+
+export const DELETE = companyRoute(handleDelete);

@@ -36,10 +36,11 @@ import {
   isShared,
   openHandover,
 } from "./_handover";
+import { projectRoute } from "../../../_company";
 
 type Params = { params: { id: string } };
 
-export async function GET(req: NextRequest, { params }: Params) {
+async function handleGet(req: NextRequest, { params }: Params) {
   const gate = await openHandover(req, params.id);
   if ("error" in gate) return gate.error;
   try {
@@ -65,7 +66,7 @@ const record = (gate: OrderGate, before: HandoverFolder, after: Release) =>
   );
 
 /** { revision, items: [{ filePath, group }] } saves the folder. */
-export async function PUT(req: NextRequest, { params }: Params) {
+async function handlePut(req: NextRequest, { params }: Params) {
   const gate = await openHandover(req, params.id);
   if ("error" in gate) return gate.error;
   if (!gate.mayManage) return forbidden(NO_ORDER_RIGHT);
@@ -98,7 +99,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
 }
 
 /** { revision, action: "release" | "withdraw" }: may the customer see it? */
-export async function PATCH(req: NextRequest, { params }: Params) {
+async function handlePatch(req: NextRequest, { params }: Params) {
   const gate = await openHandover(req, params.id);
   if ("error" in gate) return gate.error;
   if (!gate.mayManage) return forbidden(NO_ORDER_RIGHT);
@@ -147,3 +148,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     return failed(error);
   }
 }
+
+export const GET = projectRoute(handleGet);
+export const PUT = projectRoute(handlePut);
+export const PATCH = projectRoute(handlePatch);

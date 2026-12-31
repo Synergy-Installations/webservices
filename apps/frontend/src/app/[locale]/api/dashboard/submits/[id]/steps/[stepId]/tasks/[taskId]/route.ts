@@ -1,6 +1,12 @@
 import { NextRequest } from "next/server";
+import { deleteValues } from "@com.synergy/frontend-backend-dashboard/builder/customValueStore";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { parseOrderPhoto } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
+import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
+import {
+  askForRemoval,
+  pathsOf,
+} from "@com.synergy/frontend-backend-dashboard/storage/fileRemoval";
 import {
   parseTaskInput,
   swapTasks,
@@ -19,6 +25,7 @@ import {
   notFound,
   readJsonBody,
 } from "../../../../../../_submitWrite";
+import { projectRoute } from "../../../../../../_company";
 
 type Params = { params: { id: string; stepId: string; taskId: string } };
 
@@ -30,7 +37,7 @@ type Params = { params: { id: string; stepId: string; taskId: string } };
  * - { title, needsPhoto } or { move: "up" | "down" } need „Bearbeiten“.
  * Only this task is written, so nobody's tick gets lost.
  */
-export async function PATCH(req: NextRequest, { params }: Params) {
+async function handlePatch(req: NextRequest, { params }: Params) {
   const gate = await openStepTasks(req, params);
   if ("error" in gate) return gate.error;
   const task = gate.step.tasks?.find((entry) => entry.id === params.taskId);
@@ -44,6 +51,14 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       await Step.updateOne(filter, {
         $set: tickUpdate(body.done, gate.ctx.dbUserId, new Date()),
       });
+      if (body.done && !task.done) {
+        await emitEvent("taskDone", {
+          submitId: gate.submitId,
+          byUserId: gate.ctx.dbUserId,
+          stepId: gate.stepId,
+          taskId: task.id,
+        });
+      }
       return answerWithStep(gate);
     }
 
@@ -60,6 +75,9 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     }
 
     if (typeof body.removePhoto === "string") {
+      await askForRemoval(
+        pathsOf(task.photos).filter((path) => path === body.removePhoto)
+      );
       await Step.updateOne(filter, {
         $pull: { "tasks.$.photos": { filePath: body.removePhoto } },
       });
@@ -94,16 +112,24 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: Params) {
+async function handleDelete(req: NextRequest, { params }: Params) {
   const gate = await openStepTasks(req, params);
   if ("error" in gate) return gate.error;
   if (!gate.mayEdit) return forbidden(NO_TASK_EDIT_RIGHT);
   try {
+    const task = gate.step.tasks?.find(({ id }) => id === params.taskId);
+    await askForRemoval(pathsOf(task?.photos));
     await Step.updateOne(gate.filter, {
       $pull: { tasks: { id: params.taskId } },
     });
+    if (task) {
+      await deleteValues("task", [params.taskId]);
+    }
     return answerWithStep(gate);
   } catch (error) {
     return failed(error);
   }
 }
+
+export const PATCH = projectRoute(handlePatch);
+export const DELETE = projectRoute(handleDelete);

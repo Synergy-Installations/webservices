@@ -6,7 +6,6 @@ import {
   PurchasePrice,
 } from "@com.synergy/frontend-backend-dashboard/material/article";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
-import { TENANT_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { refuse } from "../partners/_prices";
 
 export const DUPLICATE_NUMBER = {
@@ -36,7 +35,6 @@ export async function readArticleBody(
     parsed.value.partnerId &&
     !(await Partner.exists({
       _id: parsed.value.partnerId,
-      tenantId: TENANT_ID,
     }))
   ) {
     return {

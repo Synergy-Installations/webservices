@@ -27,19 +27,21 @@ export interface InvoiceExport {
 }
 
 /** Opens with the right letters in Excel. */
-const BOM = "\ufeff";
+export const BOM = "\ufeff";
 
 /**
  * A text for a CSV that is opened in Excel: quoted if it has to be, and
  * never read as a formula.
  */
 export function csvText(value: string): string {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  // „-120,50“ on its own is only a number.
+  const isRisky = /^[=+\-@\t\r]/.test(value) && !/^-\d+(,\d+)?$/.test(value);
+  const safe = isRisky ? `'${value}` : value;
   return /[";\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
 /** 123450 → „1234,50“: a number for Excel, not a text. */
-const amount = (cents: number | null): string =>
+export const amount = (cents: number | null): string =>
   cents === null
     ? ""
     : `${cents < 0 ? "-" : ""}${Math.floor(Math.abs(cents) / 100)},${String(

@@ -1,6 +1,7 @@
 import { createTranslator } from "next-intl";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { isWebsiteAssistantHere } from "@com.synergy/frontend-backend-dashboard/assistant/limits";
 import { eventStream } from "@com.synergy/frontend-backend-dashboard/assistant/stream";
 import {
   readVisitorMessages,
@@ -20,6 +21,7 @@ import {
 import german from "@com.synergy/frontend-shared-internationalization/messages/at-AT.json";
 import english from "@com.synergy/frontend-shared-internationalization/messages/en.json";
 import { readForm } from "../../../../lib/publicForms/responses";
+import { publicRoute } from "../dashboard/_company";
 
 export const runtime = "nodejs";
 /** Claude may need a moment; the run ends by itself before that. */
@@ -30,14 +32,14 @@ export const maxDuration = 60;
  * of events. The browser sends the conversation along; nothing of it is
  * stored. The limits of the settings page are checked in `runVisitorChat`.
  */
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const body = await readForm(req, z.record(z.string(), z.unknown()));
   const messages = readVisitorMessages(body);
   if (!body || !messages) {
     return NextResponse.json({ error: "Incomplete" }, { status: 400 });
   }
   const features = await loadFeatures();
-  if (!features.websiteAssistant.active) {
+  if (!(await isWebsiteAssistantHere())) {
     return NextResponse.json({ error: "Not available" }, { status: 404 });
   }
 
@@ -64,3 +66,5 @@ export async function POST(req: NextRequest) {
     })
   );
 }
+
+export const POST = publicRoute(handlePost);

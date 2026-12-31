@@ -9,7 +9,6 @@
 import { randomUUID } from "node:crypto";
 import AssistantChat, { type StoredProposal } from "../db/models/assistantChat";
 import { DAY_MS } from "../rateLimit/window";
-import { TENANT_ID } from "../platform/tenant";
 import { type HistoryMessage, isUnanswered } from "./history";
 import {
   applyEdits,
@@ -56,11 +55,8 @@ async function connect(): Promise<void> {
   await dbConnect();
 }
 
-const filterOf = ({ ownerId, submitId }: ChatPlace) => ({
-  tenantId: TENANT_ID,
-  ownerId,
-  submitId,
-});
+/** In the company of the frame: each has conversations of its own. */
+const filterOf = ({ ownerId, submitId }: ChatPlace) => ({ ownerId, submitId });
 
 async function read(place: ChatPlace): Promise<StoredChat | null> {
   await connect();

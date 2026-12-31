@@ -15,6 +15,7 @@ import {
   estimateFor,
   parseAdviserRequest,
   ratesFrom,
+  requestOf,
 } from "../result";
 import { tariffAdvantage } from "../tariff";
 import {
@@ -283,6 +284,39 @@ describe("what comes from outside", () => {
     expect(rates.prices.gasCt).toBe(STANDARD_PRICES.gasCt);
     const stored = JSON.parse(JSON.stringify({ ...caseOf("tariff"), rates }));
     expect(parseAdviserRequest(stored)?.rates).toEqual(rates);
+  });
+
+  it("keeps the estimate itself, whatever the guide values say later", () => {
+    for (const product of ADVISER_PRODUCTS) {
+      const request = requestOf(caseOf(product), RATES, "2026-12-30");
+      const stored = JSON.parse(JSON.stringify(request));
+      expect(parseAdviserRequest(stored)).toEqual(request);
+      expect(request.estimate?.result).toEqual(
+        estimateFor(caseOf(product), RATES)
+      );
+    }
+    const together = requestOf(caseOf("heat-pump", {}, "business"), RATES);
+    expect(together.estimate?.result).toEqual({ reason: "business" });
+  });
+
+  it("does not believe an estimate that is not ours", () => {
+    const request = requestOf(caseOf("storage"), RATES, "2026-12-30");
+    const change = (more: object) =>
+      parseAdviserRequest({
+        ...request,
+        estimate: {
+          day: "2026-12-30",
+          result: { ...request.estimate?.result, ...more },
+        },
+      })?.estimate;
+    expect(change({})).toEqual(request.estimate);
+    expect(change({ verdict: "sure" })).toBeNull();
+    expect(change({ figures: [{ key: "heat" }] })).toBeNull();
+    expect(change({ hints: [{ key: "<b>x</b>" }] })).toBeNull();
+    expect(change({ bases: "none" })).toBeNull();
+    // An Anfrage from before it was stored.
+    const { estimate: _none, ...before } = request;
+    expect(parseAdviserRequest(before)?.estimate).toBeNull();
   });
 
   it("marks a changed price without a source as an assumption", () => {

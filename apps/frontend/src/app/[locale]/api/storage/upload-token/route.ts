@@ -23,8 +23,10 @@ import {
   uploadEndpoint,
   USER_UPLOAD_MAX_BYTES,
 } from "@com.synergy/frontend-backend-dashboard/bunny";
+import { currentCompanyId } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
 import { limitReached } from "../../../../../lib/publicForms/responses";
 import { issueUploadToken } from "@com.synergy/frontend-backend-dashboard/uploadToken";
+import { publicRoute } from "../../dashboard/_company";
 
 // Not "edge": the limit is counted in MongoDB.
 export const runtime = "nodejs";
@@ -39,9 +41,9 @@ const Body = z.object({
 
 const TOKEN_TTL_SECONDS = 10 * 60; // 10 min
 
-export async function POST(
+async function handlePost(
   req: NextRequest,
-  { params }: { params: { locale: string } },
+  { params }: { params: { locale: string } }
 ) {
   let parsed: z.infer<typeof Body>;
   try {
@@ -58,14 +60,20 @@ export async function POST(
     uploadUrl = "";
   }
   if (!secret || !uploadUrl) {
-    console.error("upload-token: UPLOAD_TOKEN_SECRET or BUNNY_UPLOAD_ENDPOINT missing");
-    return NextResponse.json({ error: "upload_not_configured" }, { status: 500 });
+    console.error(
+      "upload-token: UPLOAD_TOKEN_SECRET or BUNNY_UPLOAD_ENDPOINT missing"
+    );
+    return NextResponse.json(
+      { error: "upload_not_configured" },
+      { status: 500 }
+    );
   }
 
   const limited = await limitReached("form-upload", req, params.locale);
   if (limited) return limited;
 
   const path = buildUserUploadPath({
+    companyId: currentCompanyId(),
     area: parsed.area,
     scopeKey: parsed.scopeKey,
     filename: parsed.filename,
@@ -74,8 +82,10 @@ export async function POST(
   const expiresAt = Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS;
   const token = await issueUploadToken(
     { path, contentType, maxBytes: parsed.size, exp: expiresAt },
-    secret,
+    secret
   );
 
   return NextResponse.json({ token, uploadUrl, path, contentType, expiresAt });
 }
+
+export const POST = publicRoute(handlePost);

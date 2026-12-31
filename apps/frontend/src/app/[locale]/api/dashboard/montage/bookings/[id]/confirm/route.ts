@@ -4,12 +4,13 @@ import { confirmHold } from "@com.synergy/frontend-backend-dashboard/calendar/co
 import { notFound } from "../../../../_submitWrite";
 import { json, requireMontageAdmin } from "../../../_auth";
 import { bookingFailed, checkBookingId } from "../../../_bookings";
+import { companyRoute } from "../../../../_company";
 
 /**
  * „Termin fix machen“: the customer has ordered. Works without the switch, so
  * that reservations are not lost when it is turned off.
  */
-export async function POST(
+async function handlePost(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
@@ -34,3 +35,5 @@ export async function POST(
     return bookingFailed(error);
   }
 }
+
+export const POST = companyRoute(handlePost);

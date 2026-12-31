@@ -12,6 +12,9 @@ const mocks = vi.hoisted(() => ({
   forgetDevice: vi.fn(),
 }));
 
+vi.mock("../../../app/[locale]/api/dashboard/_company", async () =>
+  (await import("../../dashboard/__tests__/operatorRoutes")).operatorRoutes()
+);
 vi.mock("@clerk/nextjs/server", () => ({
   clerkClient: async () => ({
     signInTokens: { createSignInToken: mocks.createSignInToken },
@@ -28,7 +31,14 @@ vi.mock("@com.synergy/frontend-backend-dashboard/rateLimit", () => ({
 }));
 vi.mock(
   "@com.synergy/frontend-backend-dashboard/platform/featureStore",
-  () => ({ isFeatureOn: async (key: string) => mocks.on.has(key) })
+  async () => {
+    const { resolveFeatures } =
+      await import("@com.synergy/frontend-backend-dashboard/platform/features");
+    return {
+      isFeatureOn: async (key: string) => mocks.on.has(key),
+      loadFeatures: async () => resolveFeatures({}),
+    };
+  }
 );
 vi.mock("@com.synergy/frontend-backend-dashboard/app/loginCodes", () => ({
   createLoginCode: mocks.createLoginCode,

@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { IsUpdateSubmitLoadingState } from "@com.synergy/frontend-ui/StepsSubmit";
+import { useArrangement } from "../../builder/useArrangement";
 import { UnreadBadge } from "../../messages/UnreadBadge";
 import { useUnread, useUnreadUpdates } from "../../messages/useUnread";
 import { buttonClasses } from "../../shared/page/classes";
@@ -43,7 +44,12 @@ export const SingleSubmitTabs = ({
   const { canSeePrices } = useAccess();
   const { isOn } = useFeatures();
   const { isCustomer, isOnTeam } = useSubmitPage(id);
-  const tabs = visibleSubmitTabs({ canSeePrices, isCustomer, isOnTeam }, isOn);
+  const { tabs: setup } = useArrangement();
+  const tabs = visibleSubmitTabs(
+    { canSeePrices, isCustomer, isOnTeam },
+    isOn,
+    setup
+  );
   const listRef = useRef<HTMLUListElement>(null);
   const unread = useUnread();
   useUnreadUpdates();
@@ -65,7 +71,7 @@ export const SingleSubmitTabs = ({
   return (
     <div className="shrink-0 border-b border-gray-200 bg-white">
       {/* Same width and left edge as the header and the content. */}
-      <div className="w-full max-w-6xl md:flex md:items-center md:justify-between md:gap-4 md:pr-6">
+      <div className="mx-auto w-full max-w-6xl md:flex md:items-center md:justify-between md:gap-4 md:pr-6">
         <nav aria-label="Bereiche der Anfrage" className="min-w-0">
           <ul
             ref={listRef}

@@ -23,6 +23,7 @@ export const PV_PRICE_LIST_ID = "pvPriceList";
 
 export default defineModel<PvPriceListInterface>(
   "PvPriceList",
+  "company",
   PvPriceListSchema,
   "settings"
 );

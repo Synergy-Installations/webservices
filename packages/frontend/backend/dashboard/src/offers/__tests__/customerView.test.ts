@@ -205,6 +205,7 @@ describe("the mails", () => {
       offer: offerForCustomer(withSecrets, options),
       url,
       hasAccount: false,
+      companyName: "Synergie Montagen",
     });
     expect(mail.subject).toBe("Ihr Angebot 2027-004 von Synergie Montagen");
     expect(mail.text).toContain(url);

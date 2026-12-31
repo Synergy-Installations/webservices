@@ -3,7 +3,7 @@
  * pure, so it can be tested without React. The current step is the status;
  * the steps before it are done, the ones after it open.
  */
-import { getSubmitStatusView } from "../submitFilters";
+import { getSubmitStepView } from "../submitFilters";
 import { isDoneStatusLabel } from "../submitOverview";
 import {
   stepText,
@@ -16,8 +16,10 @@ export interface SubmitProgress {
   currentStepId: string | null;
   /** The user may open the current step (it is in their list). */
   canOpenStep: boolean;
-  /** The current step means the work is over. */
+  /** The work is over: the step says so, or the office closed the project. */
   isDone: boolean;
+  /** The office closed the project, at whatever step it was. */
+  isClosed: boolean;
   /** Number of the current step and of all steps; null when not known. */
   position: number | null;
   total: number | null;
@@ -55,7 +57,7 @@ export function getSubmitProgress({
   textOf?: (title: string) => StepText;
 }): SubmitProgress {
   const list = steps ?? [];
-  const view = getSubmitStatusView(submit);
+  const view = getSubmitStepView(submit);
   const isActive = view.source === "step";
   const current = isActive ? view.label : "";
   const currentStepId =
@@ -64,16 +66,19 @@ export function getSubmitProgress({
     ? list.findIndex((step) => String(step._id) === currentStepId)
     : -1;
   const isCounted = seesAllSteps && index >= 0;
+  const isClosed = !!submit?.isClosed;
 
   return {
     current,
     currentStepId,
     canOpenStep: index >= 0,
-    isDone: isActive && isDoneStatusLabel(current),
+    isDone: isClosed || (isActive && isDoneStatusLabel(current)),
+    isClosed,
     position: isCounted ? index + 1 : null,
     total: isCounted ? list.length : null,
     previous: isCounted ? titleOf(list[index - 1]) : null,
-    next: isCounted ? titleOf(list[index + 1]) : null,
+    // Nothing comes after a project that is closed.
+    next: isCounted && !isClosed ? titleOf(list[index + 1]) : null,
     phase: isActive ? textOf(current).phase : null,
     hasSteps: list.length > 0,
   };
@@ -81,7 +86,11 @@ export function getSubmitProgress({
 
 /** The line above the bar, e.g. "Schritt 3 von 9: Angebot". */
 export function progressLabel(progress: SubmitProgress): string {
-  if (!progress.current) return "Gerade läuft kein Schritt.";
+  if (!progress.current) {
+    return progress.isClosed
+      ? "Das Projekt ist abgeschlossen."
+      : "Gerade läuft kein Schritt.";
+  }
   return progress.position !== null && progress.total !== null
     ? `Schritt ${progress.position} von ${progress.total}: ${progress.current}`
     : `Aktueller Schritt: ${progress.current}`;
@@ -92,8 +101,11 @@ export function progressBadge(progress: SubmitProgress): {
   label: string;
   tone: "neutral" | "info" | "success";
 } {
-  if (!progress.current) return { label: "Offen", tone: "neutral" };
-  if (!progress.isDone) return { label: "In Arbeit", tone: "info" };
+  if (!progress.isDone) {
+    return progress.current
+      ? { label: "In Arbeit", tone: "info" }
+      : { label: "Offen", tone: "neutral" };
+  }
   // "Storniert" is over too, but nothing to be green about.
   return /\b(storniert|abgesagt)/i.test(progress.current)
     ? { label: progress.current, tone: "neutral" }

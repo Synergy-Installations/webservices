@@ -6,6 +6,7 @@
  * title) is escaped in the HTML part.
  */
 import { escapeHtml, MailContent } from "./invitationMail";
+import { buildOwnMail, type OwnText } from "./mailLayout";
 
 export interface AccessRequestMailInput {
   /** As the dashboard shows it on top of the project. */
@@ -21,7 +22,8 @@ export interface AccessRequestMailInput {
 }
 
 export function buildAccessRequestMail(
-  input: AccessRequestMailInput
+  input: AccessRequestMailInput,
+  own?: OwnText | null
 ): MailContent {
   const project = `„${input.projectName}“`;
   const who = input.requesterName
@@ -36,6 +38,22 @@ export function buildAccessRequestMail(
     "Auf der Übersicht im Dashboard bestätigen Sie den Antrag oder lehnen ihn ab. Bestätigt, darf die Person im Projekt lesen und schreiben.";
   const footer =
     "Sie bekommen diese E-Mail, weil Sie in diesem Projekt Rechte zuteilen dürfen. Sie kennen die Person nicht? Dann lehnen Sie den Antrag ab.";
+
+  if (own) {
+    return buildOwnMail(
+      own,
+      {
+        "person.name": who,
+        "projekt.name": input.projectName,
+        nachricht: note,
+      },
+      {
+        button: { label: button, url: input.reviewUrl },
+        afterButton: [howTo],
+        footer,
+      }
+    );
+  }
 
   const text = [
     "Hallo,",

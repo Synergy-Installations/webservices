@@ -10,9 +10,18 @@ const SETTINGS = {
   features: { entityId: "000000000000000000000001", label: "Funktionen" },
   montage: { entityId: "000000000000000000000002", label: "Montagekalender" },
   company: { entityId: "000000000000000000000003", label: "Firmendaten" },
+  look: { entityId: "000000000000000000000004", label: "Logo und Farben" },
   calculation: {
     entityId: "000000000000000000000021",
     label: "Kalkulationswerte",
+  },
+  availability: {
+    entityId: "000000000000000000000041",
+    label: "Verfügbarkeit",
+  },
+  signIn: {
+    entityId: "000000000000000000000042",
+    label: "Anmeldung mit dem Firmenkonto",
   },
 } as const;
 

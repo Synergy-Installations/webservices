@@ -9,6 +9,9 @@ const none = vi.hoisted(() => () => {
   return query;
 });
 
+vi.mock("@com.synergy/frontend-backend-dashboard/mongodb", () => ({
+  dbConnect: vi.fn(),
+}));
 vi.mock("@clerk/nextjs/server", () => ({
   clerkClient: async () => ({ users: { getUserList: clerk } }),
 }));
@@ -34,6 +37,8 @@ vi.mock("../../../app/[locale]/api/dashboard/_memberAccounts", () => ({
   toObjectId: (id: string) => id,
 }));
 
+import { runAsCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { OPERATOR_ID } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { resolveDefaultMembers } from "../../../app/[locale]/api/dashboard/_defaultMembers";
 
 beforeEach(() => {
@@ -49,10 +54,12 @@ it("a new Anfrage does not wait for Clerk longer than three seconds", async () =
   // Never answers.
   clerk.mockImplementation(() => new Promise(() => {}));
   let people: Awaited<ReturnType<typeof resolveDefaultMembers>> | undefined;
-  const done = resolveDefaultMembers({
-    emailAddress: "kunde@example.com",
-    person: { firstName: "Anna", lastName: "Berger", phoneNumber: null },
-  }).then((result) => (people = result));
+  const done = runAsCompany(OPERATOR_ID, () =>
+    resolveDefaultMembers({
+      emailAddress: "kunde@example.com",
+      person: { firstName: "Anna", lastName: "Berger", phoneNumber: null },
+    })
+  ).then((result) => (people = result));
   await vi.advanceTimersByTimeAsync(2_900);
   expect(people).toBeUndefined();
   await vi.advanceTimersByTimeAsync(200);

@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { OPERATOR_COMPANY } from "../../platform/companyRules";
 import {
   deriveAccess,
   canManageTeamBlocks,
@@ -10,6 +11,7 @@ import {
   isReadableContent,
   normalizeAccessRights,
   readableContentFilter,
+  mayWriteInSubmit,
   memberRightsFor,
   canWriteAllSubmitContent,
   isSubmitOwner,
@@ -29,7 +31,12 @@ import {
 } from "../access";
 
 const ctx = (over: Partial<Parameters<typeof deriveAccess>[0]> = {}) =>
-  deriveAccess({ userId: "user_1", dbUserId: "db1", ...over });
+  deriveAccess({
+    userId: "user_1",
+    dbUserId: "db1",
+    company: OPERATOR_COMPANY,
+    ...over,
+  });
 
 const noEmails = async () => {
   throw new Error("should not be called");
@@ -415,6 +422,20 @@ describe("isSubmitOwner", () => {
       false
     );
     expect(await isSubmitOwner({}, noEmails)).toBe(false);
+  });
+});
+
+describe("mayWriteInSubmit", () => {
+  it("decides for the pages like canWriteSubmit", () => {
+    const with_ = (...rights: string[]) => ({
+      members: [{ userAuthId: "user_1", rights }],
+    });
+    expect(mayWriteInSubmit(ctx(), with_("read"), "chats", false)).toBe(false);
+    expect(mayWriteInSubmit(ctx(), with_("read"), "chats", true)).toBe(true);
+    expect(mayWriteInSubmit(ctx(), with_("write"), "vaults", false)).toBe(true);
+    expect(
+      mayWriteInSubmit(ctx({ accessRights: ["all:*"] }), {}, "chats", false)
+    ).toBe(true);
   });
 });
 

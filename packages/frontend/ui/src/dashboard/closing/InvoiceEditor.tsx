@@ -156,9 +156,9 @@ const LineItem = ({
             />
           </div>
           <ActionButton
-            variant="quiet"
+            variant="flush"
             icon={Trash2}
-            className="-ml-3 mt-2"
+            className="mt-2"
             onClick={onRemove}
           >
             Zeile löschen
@@ -231,12 +231,7 @@ const DeductionItem = ({
         onChange={(taxCents) => onChange({ taxCents })}
       />
       <div>
-        <ActionButton
-          variant="quiet"
-          icon={Trash2}
-          className="-ml-3"
-          onClick={onRemove}
-        >
+        <ActionButton variant="flush" icon={Trash2} onClick={onRemove}>
           Abzug löschen
         </ActionButton>
       </div>
@@ -248,11 +243,19 @@ const DeductionItem = ({
 export const InvoiceEditor = ({
   submitId,
   invoice,
+  checkLabel = "Ansehen und freigeben",
+  onStore,
   onDirty,
   onCheck,
 }: {
   submitId: string;
   invoice: Invoice;
+  checkLabel?: string;
+  /** Stored somewhere else than at the project. */
+  onStore?: (
+    revision: number,
+    content: InvoiceForm
+  ) => Promise<{ error?: unknown; invoice?: Invoice }>;
   onDirty: (isDirty: boolean) => void;
   onCheck: () => void;
 }) => {
@@ -260,7 +263,8 @@ export const InvoiceEditor = ({
   const [open, setOpen] = useState<string | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [isSaved, setIsSaved] = useState(false);
-  const [save, { isLoading }] = useSaveInvoiceMutation();
+  const [save] = useSaveInvoiceMutation();
+  const [isLoading, setIsLoading] = useState(false);
   const errors: Errors = (problem?.fields ?? {}) as InvoiceErrors;
   const sums = useMemo(() => sumsOf(form), [form]);
   const isDirty =
@@ -278,22 +282,34 @@ export const InvoiceEditor = ({
       ),
     });
 
-  const store = async (): Promise<boolean> => {
-    if (!isDirty) return true;
-    setProblem(null);
+  const storeAtProject = async (revision: number, content: InvoiceForm) => {
     const result = await save({
       submitId,
       invoiceId: invoice._id,
-      revision: invoice.revision,
-      content: form,
+      revision,
+      content,
     });
-    if ("error" in result) {
-      setProblem(problemOf(result.error));
+    return "error" in result
+      ? { error: result.error }
+      : {
+          invoice: result.data?.data.invoices.find(
+            ({ _id }) => _id === invoice._id
+          ),
+        };
+  };
+  const store = async (): Promise<boolean> => {
+    if (!isDirty) return true;
+    setProblem(null);
+    setIsLoading(true);
+    const { error, invoice: saved } = await (onStore ?? storeAtProject)(
+      invoice.revision,
+      form
+    );
+    setIsLoading(false);
+    if (error) {
+      setProblem(problemOf(error));
       return false;
     }
-    const saved = result.data?.data.invoices.find(
-      ({ _id }) => _id === invoice._id
-    );
     if (saved) setForm(formOf(saved.content));
     setIsSaved(true);
     onDirty(false);
@@ -495,7 +511,7 @@ export const InvoiceEditor = ({
               if (await store()) onCheck();
             }}
           >
-            Ansehen und freigeben
+            {checkLabel}
           </ActionButton>
           <ActionButton
             className="max-sm:w-full"

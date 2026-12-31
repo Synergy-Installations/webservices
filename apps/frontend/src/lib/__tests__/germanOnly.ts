@@ -46,6 +46,7 @@ export const TECHNICAL = [
   "Text or file is missing",
   "The login service refused: {}",
   "Bearer {}",
+  "max",
 ];
 
 /**
@@ -60,6 +61,8 @@ export const STANDARD_TEXTS = TEXT_KEYS.flatMap((key) => [
 /** Below packages/frontend/ui/src/dashboard. */
 export const GERMAN_PAGES: Record<string, string> = {
   "billing/PricingPage.tsx": WEBSITE,
+  "billing/SubscriptionSection.tsx: bezahlt": CODE,
+  "daily/help/topics.ts#HELP_TOPICS.key": CODE,
   "builder/TextsEditor.tsx#placeOnPaper": CODE,
   "offers/calculationDraft.ts#questionsAsMessage":
     "the beginning of a message to a customer",
@@ -117,6 +120,11 @@ export const GERMAN_BACKEND: Record<string, string> = {
   "closing/bankStatement.ts#NO_NAMES": CODE,
   "forms/coreFields.ts#HANDOVER_UIDS": CODE,
   "forms/look.ts#FORM_FONTS.family": CODE,
+  "forms/embed.ts: einbetten": CODE,
+  "forms/formView.ts: einbetten": CODE,
+  "forms/starters.ts: arbeiten": CODE,
+  "forms/starters.ts: haken": CODE,
+  "platform/companyRules.ts#BLOCKED_SLUGS": CODE,
   "orders/stepReminderRun.ts: Reminder not sent": CODE,
   "platform/features/daily.ts#DAILY_FEATURES.value": CODE,
   "platform/features/daily.ts#DAILY_FEATURES.standard": CODE,

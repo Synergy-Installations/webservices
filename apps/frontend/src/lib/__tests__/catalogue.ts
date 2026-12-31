@@ -63,6 +63,9 @@ export function allTexts(): Record<
   const german = germanWords();
   const isText = (text: string) =>
     isGerman(text) ||
+    // „erledigt“, „mindestens“: a word that only German sentences have.
+    (/^(\{\} )?[a-zäöüß]{3,}$/.test(text) &&
+      german.has(text.replace("{} ", ""))) ||
     (hasWords(text) &&
       !FOR_PROGRAMS.test(text) &&
       wordsOf(text).some((word) => german.has(word)));

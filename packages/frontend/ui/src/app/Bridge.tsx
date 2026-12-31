@@ -93,7 +93,10 @@ const Notices = () => {
   return (
     <section
       aria-label={t("Mitteilungen")}
-      className="fixed inset-x-4 bottom-4 z-[55] mx-auto flex max-w-md items-start gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-lg"
+      // The assistant's button waits until this is answered, see
+      // AssistantProvider. Below the open menu and above a notice of the company.
+      data-app-question
+      className="fixed inset-x-4 bottom-4 z-[35] mx-auto flex max-w-md items-start gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-lg [body:has([data-bottom-notice])_&]:bottom-28"
     >
       <Bell
         className="mt-0.5 h-5 w-5 flex-none text-cyan-700"

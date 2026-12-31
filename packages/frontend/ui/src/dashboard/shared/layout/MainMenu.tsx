@@ -149,7 +149,7 @@ export const MenuList = ({ onSelect }: { onSelect: () => void }) => {
           className="h-5 w-5 shrink-0 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white"
           aria-hidden="true"
         />
-        <span className="ms-3 flex-1 whitespace-nowrap">{t(entry.label)}</span>
+        <span className="ms-3 min-w-0 flex-1">{t(entry.label)}</span>
         <Badge entry={entry} count={pendingCount} />
       </Link>
     </li>

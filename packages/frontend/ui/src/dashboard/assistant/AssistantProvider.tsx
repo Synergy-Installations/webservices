@@ -50,7 +50,7 @@ const LOOKS: Record<"card" | "column" | "window", string> = {
     "fixed bottom-0 right-0 top-[calc(3.5rem+var(--notice-height,0px))] z-30 w-[25rem] border-l",
   window: [
     // The whole page on a phone, above the menu.
-    "fixed inset-0 z-[60]",
+    "visible fixed inset-0 z-[60]",
     "sm:inset-auto sm:bottom-4 sm:right-4 sm:z-40 sm:h-[min(42rem,calc(100dvh-5.5rem-var(--notice-height,0px)))] sm:w-[25rem] sm:rounded-2xl sm:border sm:shadow-xl",
     "xl:bottom-0 xl:right-0 xl:top-[calc(3.5rem+var(--notice-height,0px))] xl:h-auto xl:rounded-none xl:border-y-0 xl:border-r-0 xl:shadow-none",
   ].join(" "),
@@ -191,6 +191,9 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
       {/* The page makes room instead of lying under the panel. */}
       <div
         className={`peer h-full ${isPanel ? "xl:pr-[25rem]" : ""} ${
+          // With the keyboard open it would show through below the panel.
+          layout === "window" ? "max-sm:invisible" : ""
+        } ${
           // For lists that end above the button (messages).
           layout === "button" ? "[--assistant-button:3.5rem]" : ""
         }`}
@@ -216,8 +219,9 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
           className={buttonClasses(
             "secondary",
             // On a phone the keyboard leaves no room next to a text field.
-            // Above a notice of the company (CompanyNotice).
-            `peer-has-[:is(input,textarea):focus]:max-sm:hidden [body:has([data-bottom-notice])_&]:!bottom-28 fixed right-4 z-30 !rounded-full !border-cyan-700 !text-cyan-800 shadow-lg ${
+            // Above a notice of the company (CompanyNotice), and gone while the
+            // app asks about notifications (app/Bridge).
+            `peer-has-[:is(input,textarea):focus]:max-sm:hidden [body:has([data-app-question])_&]:hidden [body:has([data-bottom-notice])_&]:!bottom-28 fixed right-4 z-30 !rounded-full !border-cyan-700 !text-cyan-800 shadow-lg ${
               isBottomBusy(page)
                 ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]"
                 : "bottom-[calc(1rem+env(safe-area-inset-bottom))]"

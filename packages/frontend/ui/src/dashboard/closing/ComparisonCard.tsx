@@ -95,7 +95,7 @@ const DecisionForm = ({
     <div className="mt-2 space-y-3">
       <Choice
         label={t(`Wie soll „${row.name}“ in die Rechnung?`)}
-        options={t.all(choiceLabels(row))}
+        options={choiceLabels(row, t)}
         value={choice}
         onChange={setChoice}
       />
@@ -180,7 +180,7 @@ const Row = ({
         <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-gray-900">
           <span className="min-w-0 break-words">
             <span className="font-medium">
-              {t(choiceLabels(row)[row.decision.choice])}
+              {choiceLabels(row, t)[row.decision.choice]}
             </span>
             : {row.decision.reason}
           </span>

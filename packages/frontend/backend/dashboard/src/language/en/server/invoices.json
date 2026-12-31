@@ -18,5 +18,8 @@
   "Sie ist in der {} {} abgezogen. Bitte zuerst diese stornieren.": "It is deducted in {1t} {2}. Please cancel that one first.",
   "Stornieren lässt sich nur eine freigegebene Rechnung.": "Only a released invoice can be cancelled.",
   "Zahlungen gibt es nur bei freigegebenen Rechnungen.": "Payments are only possible for released invoices.",
-  "Zuerst das Projekt abschließen, dann die Rechnung freigeben.": "Complete the project first, then release the invoice."
+  "Zuerst das Projekt abschließen, dann die Rechnung freigeben.": "Complete the project first, then release the invoice.",
+  "bezahlt": "paid",
+  "freigegeben": "released",
+  "gleich": "the same"
 }

@@ -594,6 +594,7 @@
   "Zählt nur, wenn „Abos und Abrechnung“ eingeschaltet ist und es ein sichtbares Paket gibt. So lange gelten die Grenzen des günstigsten Pakets, danach kann die Firma nur noch lesen. Mehr Zeit geben Sie einer Firma bei „Betreiber“ unter „Firmen“.": "Only counts if “Subscriptions and billing” is on and there is a visible plan. Until then the limits of the cheapest plan apply, after that the company can only read. You give a company more time under “Operator” in “Companies”.",
   "ab {} kWp": "from {} kWp",
   "alle im Projekt": "everybody in the project",
+  "angelegt": "created",
   "aus": "off",
   "dieses Projekt": "this project",
   "ein": "on",

@@ -8,6 +8,7 @@ import companies from "./pages/companies.json";
 import daily from "./pages/daily.json";
 import documents from "./pages/documents.json";
 import enquiries from "./pages/enquiries.json";
+import funding from "./pages/funding.json";
 import invoices from "./pages/invoices.json";
 import material from "./pages/material.json";
 import offers from "./pages/offers.json";
@@ -27,6 +28,7 @@ export const pageTexts: Catalogue = {
   ...daily,
   ...documents,
   ...enquiries,
+  ...funding,
   ...invoices,
   ...material,
   ...offers,

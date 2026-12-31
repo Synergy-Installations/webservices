@@ -10,7 +10,9 @@ import { type FoundText, hasWords, isGerman, textsIn } from "./texts";
 
 const PAGES = join(UI, "dashboard");
 /** Shared with the website, or before the dashboard: named „../app/…“. */
-const BESIDE_PAGES = ["assistant", "app"].map((name) => join(UI, name));
+const BESIDE_PAGES = ["assistant", "app", "shared/montage"].map((name) =>
+  join(UI, name)
+);
 const ROUTES = join(APP, "app/[locale]/api/dashboard");
 const ENGLISH = join(BACKEND, "language/en");
 
@@ -68,6 +70,9 @@ export function allTexts(): Record<
   const german = germanWords();
   const isText = (text: string) =>
     isGerman(text) ||
+    // „erledigt“, „mindestens“: a word that only German sentences have.
+    (/^(\{\} )?[a-zäöüß]{3,}$/.test(text) &&
+      german.has(text.replace("{} ", ""))) ||
     (hasWords(text) &&
       !FOR_PROGRAMS.test(text) &&
       wordsOf(text).some((word) => german.has(word)));

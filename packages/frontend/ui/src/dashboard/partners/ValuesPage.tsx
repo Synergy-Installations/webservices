@@ -413,7 +413,7 @@ const SectionFields = ({
                   key={path}
                   label={t(label)}
                   className="sm:col-span-2"
-                  options={{ kwp: t("je kWp"), flat: "pauschal" }}
+                  options={{ kwp: t("je kWp"), flat: t("pauschal") }}
                   value={typed[path] || "kwp"}
                   onChange={(text) => onChange(path, text)}
                 />

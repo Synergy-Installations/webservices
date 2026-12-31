@@ -10,6 +10,7 @@
  * - Zusatzleistungen and material that is in no line: new.
  */
 import { OFFER_GROUPS, OfferGroup, Unit, UNITS } from "../material/groups";
+import { asWritten, type Translate } from "../language/translate";
 import type { MaterialLine } from "../material/billOfMaterials";
 import { installedQuantity, MaterialStatus } from "../material/materialStatus";
 import { ExtraService } from "../orders/extraServices";
@@ -313,27 +314,28 @@ export const undecided = (rows: readonly DecidedRow[]): DecidedRow[] =>
 
 /** „verrechnen / nicht verrechnen“, said so that nobody has to think twice. */
 export function choiceLabels(
-  row: Pick<ComparisonRow, "offered" | "actual" | "state" | "unit">
+  row: Pick<ComparisonRow, "offered" | "actual" | "state" | "unit">,
+  t: Translate = asWritten
 ): Record<ComparisonChoice, string> {
   const amount = (quantity: number) =>
-    `${quantity.toLocaleString("de-AT", { maximumFractionDigits: DIGITS })} ${UNITS[row.unit]}`;
+    `${quantity.toLocaleString("de-AT", { maximumFractionDigits: DIGITS })} ${t(UNITS[row.unit])}`;
   switch (row.state) {
     case "new":
-      return { actual: "Verrechnen", offered: "Nicht verrechnen" };
+      return { actual: t("Verrechnen"), offered: t("Nicht verrechnen") };
     case "omitted":
       return {
-        actual: "Nicht verrechnen",
-        offered: `Trotzdem ${amount(row.offered)} verrechnen`,
+        actual: t("Nicht verrechnen"),
+        offered: t(`Trotzdem ${amount(row.offered)} verrechnen`),
       };
     case "unknown":
       return {
-        actual: "Nicht verrechnen",
-        offered: `${amount(row.offered)} wie angeboten verrechnen`,
+        actual: t("Nicht verrechnen"),
+        offered: t(`${amount(row.offered)} wie angeboten verrechnen`),
       };
     default:
       return {
-        actual: `${amount(row.actual ?? 0)} verrechnen`,
-        offered: `Wie angeboten: ${amount(row.offered)}`,
+        actual: t(`${amount(row.actual ?? 0)} verrechnen`),
+        offered: t(`Wie angeboten: ${amount(row.offered)}`),
       };
   }
 }

@@ -55,6 +55,8 @@ export const eachOf = (list: string, t: Translate): string =>
     .join(", ");
 
 const HOLE = "{}";
+/** Between the texts of one line. */
+const PARTS = " · ";
 /** In the English text: `{}`, `{2}`, `{1t}`, `{1t#Hinweis}`. */
 const PLACE = /\{(\d*)([tdl]?)(?:#([^}]+))?\}/g;
 /** Texts and beginnings remembered at most. */
@@ -158,20 +160,32 @@ export function translator(catalogue: Catalogue): Translate {
       return !!values && isSure(english, values);
     });
 
-  function find(text: string): string | null {
+  /** „Projekt, Text · in der Suche“: several texts of ours in one line. */
+  const inPieces = (text: string): string | null => {
+    if (text.includes(PARTS)) {
+      return text
+        .split(PARTS)
+        .map((part) => translate(part))
+        .join(PARTS);
+    }
+    return text.includes(", ") && text.split(", ").every(isOurs)
+      ? eachOf(text, result)
+      : null;
+  };
+
+  function lookUp(text: string): string {
     const exact = texts.get(text);
     if (exact !== undefined) return exact;
-    let closest: string | null = null;
-    for (const { matcher, english } of patternsFor(text)) {
+    let closest: { key: string; filled: string } | undefined;
+    for (const { key, matcher, english } of patternsFor(text)) {
       const values = matcher.exec(text)?.slice(1);
       if (!values) continue;
       if (isSure(english, values)) return fill(english, values);
-      closest ??= fill(english, values);
+      closest ??= { key, filled: fill(english, values) };
     }
-    return closest;
+    if (closest?.key.includes(PARTS)) return closest.filled;
+    return inPieces(text) ?? closest?.filled ?? translateDays(text);
   }
-
-  const lookUp = (text: string): string => find(text) ?? translateDays(text);
 
   const known = new Map<string, string>();
   function translate(text: string, hint?: string): string {

@@ -110,6 +110,7 @@ Der Code nimmt an, was hier steht. Er ersetzt keine Beratung.
 - `companyLimits()`, `requireRoom(room, amount)` und in Routen `refuseWithoutRoom(room)`: siehe „Grenzen“ in `docs/dashboard-erweitern.md`.
 - Eigene Domain und Single Sign-on: `(await companyLimits()).ownDomain` und `.singleSignOn`.
 - Erlaubte Funktionen des Pakets: `(await companyLimits()).features`, `null` heißt alle.
+- Name des Pakets für Listen von Firmen: `planNames(companyIds)` in `B/billing/operatorBilling.ts`.
 - Neuer Zähler: `COUNTERS` in `B/billing/usage.ts`.
 
 Wo was steht:

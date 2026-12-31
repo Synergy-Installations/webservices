@@ -16,6 +16,7 @@ import {
   gatewayProblem,
   isWebhookReady,
 } from "./currentGateway";
+import { areSubscriptionsOn } from "./limits";
 import type {
   PlansPage,
   RevenuePage,
@@ -145,6 +146,25 @@ export async function subscriptionsOverview(
     lastRunAt: runs.at(-1) ?? null,
     lastEventAt: iso(lastEvent?.createdAt),
   };
+}
+
+/**
+ * Which plan runs for which company, for lists of companies: id → name.
+ * Those without one are left out.
+ */
+export async function planNames(
+  companyIds: readonly string[]
+): Promise<Record<string, string>> {
+  if (!(await areSubscriptionsOn())) return {};
+  const subscriptions = await everySubscription();
+  return Object.fromEntries(
+    companyIds.flatMap((id) => {
+      const subscription = subscriptions.get(id);
+      return subscription && isRunning(subscription.state)
+        ? [[id, subscription.planName]]
+        : [];
+    })
+  );
 }
 
 /** In the frame of the company. */

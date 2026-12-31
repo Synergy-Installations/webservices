@@ -27,6 +27,7 @@ import {
   announceNewPrice,
   endSubscription,
   markPayment,
+  planNames,
   plansPage,
   revenuePage,
   saveAgreement,
@@ -554,6 +555,7 @@ describe("the operator", () => {
   it("sees every company and what comes in", async () => {
     await asHolz(() => subscribe(small));
     await runAsCompany(DACH, () => startAgreed(choice(big)));
+    expect(await planNames([DACH, "unbekannt"])).toEqual({ [DACH]: big.name });
     const overview = await subscriptionsOverview();
     expect(
       overview.rows.map(({ company, subscription }) => [

@@ -17,6 +17,7 @@ import {
 import { issueUploadToken } from "@com.synergy/frontend-backend-dashboard/uploadToken";
 import { PHOTO_PURPOSES } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import { json } from "../../../_auth";
+import { refuseWithoutRoom } from "../../../_limits";
 import { refusePhotoUpload } from "../../../_orderFiles";
 import {
   badRequest,
@@ -99,6 +100,9 @@ async function handlePost(
     } else if (!(await gate.mayWriteSubmit("assets"))) {
       return forbidden(NO_DOCUMENTS_RIGHT);
     }
+
+    const full = await refuseWithoutRoom("storage", body.size);
+    if (full) return full;
 
     const secret = process.env.UPLOAD_TOKEN_SECRET;
     let uploadUrl: string;

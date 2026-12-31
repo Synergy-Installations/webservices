@@ -14,6 +14,7 @@ import {
 import { isOperatorId } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { requireUser, json } from "../../../_auth";
 import { setWithAudit } from "../../../_audit";
+import { refuseWithoutRoom } from "../../../_limits";
 import { companyRoute } from "../../../_company";
 
 /**
@@ -94,6 +95,12 @@ async function handlePatch(
 
   if (Object.keys(update).length === 0) {
     return json({ success: false, error: "nothing to update" }, 400);
+  }
+
+  // Somebody who had nothing in this company yet: one person more.
+  if (!(await membersById([params.id])).has(params.id)) {
+    const full = await refuseWithoutRoom("users");
+    if (full) return full;
   }
 
   // Rights and Montageteam (and with them the role) go into the change log.

@@ -20,6 +20,18 @@ describe("parseOrderPhoto", () => {
     }
   });
 
+  it("knows the folders of the other companies", () => {
+    const filePath = buildUserUploadPath({
+      companyId: OTHER,
+      area: "dashboard",
+      scopeKey: SUBMIT,
+      filename: "Dach.jpg",
+    });
+    expect(filePath).toContain(OTHER);
+    expect(isUploadOfSubmit(`/${filePath}`, SUBMIT)).toBe(true);
+    expect(isUploadOfSubmit(`/${filePath}`, OTHER)).toBe(false);
+  });
+
   it("refuses files of another Anfrage, other places and other kinds", () => {
     const refused = [
       path(OTHER),

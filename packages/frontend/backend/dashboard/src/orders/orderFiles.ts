@@ -1,5 +1,6 @@
 /** Photos and files of an Anfrage: which ones may be stored — pure. */
 import { sanitizeStoredFile, StoredFile } from "../auth/submitInput";
+import { splitCompany } from "../storage/companyFolder";
 
 /** Files with rights of their own; the others are in storage/submitFiles.ts. */
 export const ORDER_FILE_KINDS = [
@@ -52,9 +53,9 @@ export const isImageFile = (file: {
  * Otherwise somebody could name a file of another one.
  */
 export function isUploadOfSubmit(filePath: string, submitId: string): boolean {
-  const [area, dashboard, folder, name, ...rest] = filePath
-    .replace(/^\/+/, "")
-    .split("/");
+  // Each company but the operator has its own folder above.
+  const path = splitCompany(filePath)?.path ?? "";
+  const [area, dashboard, folder, name, ...rest] = path.split("/");
   return (
     area === "user-upload" &&
     dashboard === "dashboard" &&

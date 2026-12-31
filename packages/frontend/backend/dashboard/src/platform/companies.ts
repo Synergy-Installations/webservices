@@ -1,0 +1,249 @@
+/**
+ * The companies themselves: finding, listing and creating them. Server only.
+ * Needs no frame; whoever asks has to look after the rights.
+ *
+ * Every request asks for its company, so the answers stay in memory for half
+ * a minute.
+ */
+import mongoose from "mongoose";
+import CompanyModel, {
+  newCompanyId,
+  type CompanyDomain,
+  type CompanyInterface,
+} from "../db/models/company";
+import CompanyMember from "../db/models/companyMember";
+import {
+  companyAddress,
+  type CompanyState,
+  type CompanySummary,
+  inListOrder,
+  type NewCompanyInput,
+  OPERATOR_COMPANY,
+} from "./companyRules";
+import { runAsCompany } from "./companyContext";
+import { isFeatureOn } from "./featureStore";
+import { isOperatorId, OPERATOR_ID } from "./tenant";
+
+/** What the administration shows and the mails of a company need. */
+export interface CompanyDetails extends CompanySummary {
+  slug: string | null;
+  domains: CompanyDomain[];
+  look: CompanyInterface["look"];
+  createdAt: string | null;
+}
+
+const NO_LOOK = { logo: "", color: "", accentColor: "" };
+
+const OPERATOR: CompanyDetails = {
+  ...OPERATOR_COMPANY,
+  slug: null,
+  domains: [],
+  look: NO_LOOK,
+  createdAt: null,
+};
+
+/** How long another server may still answer with the old state. */
+const CACHE_TTL_MS = 30_000;
+/** Anybody can send any host: the memory must not grow with that. */
+const MAX_ENTRIES = 1000;
+
+class ShortMemory<T> {
+  private entries = new Map<string, { value: T; at: number }>();
+
+  async get(key: string, read: () => Promise<T>): Promise<T> {
+    const known = this.entries.get(key);
+    if (known && Date.now() - known.at < CACHE_TTL_MS) return known.value;
+    const value = await read();
+    if (this.entries.size >= MAX_ENTRIES) this.entries.clear();
+    this.entries.set(key, { value, at: Date.now() });
+    return value;
+  }
+
+  clear(): void {
+    this.entries.clear();
+  }
+}
+
+const byId = new ShortMemory<CompanyDetails | null>();
+const byAddress = new ShortMemory<string | null>();
+
+export function clearCompanyCache(): void {
+  byId.clear();
+  byAddress.clear();
+}
+
+async function connect(): Promise<void> {
+  // Imported here: without MONGODB_URI this module still loads (tests).
+  const { dbConnect } = await import("../db/utils/mongodb");
+  await dbConnect();
+}
+
+const toDetails = (doc: CompanyInterface): CompanyDetails => ({
+  id: doc._id,
+  name: doc.name,
+  kind: doc.kind,
+  state: doc.state,
+  slug: doc.slug ?? null,
+  domains: (doc.domains ?? []).map(({ host, purpose, state }) => ({
+    host,
+    purpose,
+    state,
+  })),
+  look: { ...NO_LOOK, ...(doc.look ?? {}) },
+  createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
+});
+
+/** The operator is always there, always active and always itself. */
+const toOperator = (doc: CompanyInterface | null): CompanyDetails => {
+  if (!doc) return OPERATOR;
+  const { name, look, domains, createdAt } = toDetails(doc);
+  return { ...OPERATOR, name, look, domains, createdAt };
+};
+
+async function readCompany(id: string): Promise<CompanyDetails | null> {
+  await connect();
+  const doc = await CompanyModel.findById(id).lean<CompanyInterface>();
+  if (isOperatorId(id)) return toOperator(doc);
+  return doc ? toDetails(doc) : null;
+}
+
+/** Null if there is no such company. */
+export async function findCompanyDetails(
+  id: string
+): Promise<CompanyDetails | null> {
+  try {
+    return await byId.get(id, () => readCompany(id));
+  } catch (error) {
+    if (!isOperatorId(id)) throw error;
+    // As before there were companies: the operator needs no document.
+    console.error("OPERATOR_NOT_READ", error);
+    return OPERATOR;
+  }
+}
+
+export async function findCompany(id: string): Promise<CompanySummary | null> {
+  const details = await findCompanyDetails(id);
+  return details && toSummary(details);
+}
+
+export const toSummary = ({
+  id,
+  name,
+  kind,
+  state,
+}: CompanySummary): CompanySummary => ({ id, name, kind, state });
+
+/** Those of these companies that exist, the operator first. */
+export async function findCompanies(
+  ids: readonly string[]
+): Promise<CompanySummary[]> {
+  const found = await Promise.all(Array.from(new Set(ids)).map(findCompany));
+  return inListOrder(
+    found.filter((company): company is CompanySummary => !!company)
+  );
+}
+
+/**
+ * The company whose address this is; null for the addresses of the operator
+ * and for unknown ones. Grants nothing: it only says where somebody is.
+ */
+export async function companyOfHost(
+  host: string | null | undefined
+): Promise<string | null> {
+  const address = companyAddress(host);
+  if (!address) return null;
+  const key = "slug" in address ? `/${address.slug}` : address.domain;
+  return byAddress.get(key, async () => {
+    await connect();
+    const doc = await CompanyModel.findOne(
+      "slug" in address
+        ? { slug: address.slug }
+        : {
+            domains: {
+              $elemMatch: { host: address.domain, state: "active" },
+            },
+          },
+      "_id"
+    ).lean<{ _id: string }>();
+    return doc?._id ?? null;
+  });
+}
+
+/** Every company, the operator first. As stored now, not from memory. */
+export async function listCompanies(): Promise<CompanyDetails[]> {
+  await connect();
+  const docs = await CompanyModel.find({}).lean<CompanyInterface[]>();
+  const operator = docs.find((doc) => isOperatorId(doc._id)) ?? null;
+  return inListOrder([
+    toOperator(operator),
+    ...docs.filter((doc) => !isOperatorId(doc._id)).map(toDetails),
+  ]);
+}
+
+/** The operator and every other company in one of these states. */
+export async function companyIds(
+  states: readonly CompanyState[] = ["active"]
+): Promise<string[]> {
+  await connect();
+  const docs = await CompanyModel.find(
+    { _id: { $ne: OPERATOR_ID }, state: { $in: states } },
+    "_id"
+  )
+    .sort({ _id: 1 })
+    .lean<{ _id: string }[]>();
+  return [OPERATOR_ID, ...docs.map((doc) => doc._id)];
+}
+
+/**
+ * „Eigene Bereiche für Firmen“: only then companies can be created and
+ * people can switch. A switch of the operator, whatever the frame.
+ */
+export const areCompaniesOn = (): Promise<boolean> =>
+  runAsCompany(OPERATOR_ID, () => isFeatureOn("companies"));
+
+/**
+ * A new company with its first admin, both or neither. "SLUG_TAKEN" if
+ * another company has the address.
+ */
+export async function createCompany(
+  input: Pick<NewCompanyInput, "name" | "kind" | "slug">,
+  people: { adminUserId: string; createdBy: string }
+): Promise<{ company: CompanyDetails } | { error: "SLUG_TAKEN" }> {
+  await connect();
+  const _id = newCompanyId();
+  const session = await mongoose.startSession();
+  try {
+    await session.withTransaction(async () => {
+      await CompanyModel.create(
+        [
+          {
+            _id,
+            name: input.name,
+            kind: input.kind,
+            slug: input.slug,
+            state: "active",
+            createdBy: people.createdBy,
+          },
+        ],
+        { session }
+      );
+      await runAsCompany(_id, () =>
+        CompanyMember.create(
+          [{ userId: people.adminUserId, accessRights: ["all:*"] }],
+          { session }
+        )
+      );
+    });
+  } catch (error) {
+    if ((error as { code?: unknown } | null)?.code === 11000) {
+      return { error: "SLUG_TAKEN" };
+    }
+    throw error;
+  } finally {
+    await session.endSession();
+  }
+  clearCompanyCache();
+  const company = await readCompany(_id);
+  if (!company) throw new Error("COMPANY_NOT_SAVED");
+  return { company };
+}

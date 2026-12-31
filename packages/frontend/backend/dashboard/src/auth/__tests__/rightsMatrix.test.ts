@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { OPERATOR_COMPANY } from "../../platform/companyRules";
 import {
   AccessContext,
   canBookSubmit,
@@ -38,6 +39,7 @@ const person = (
   over: { id?: string; montageTeamId?: string } = {}
 ): AccessContext =>
   deriveAccess({
+    company: OPERATOR_COMPANY,
     userId: `clerk_${over.id ?? "someone"}`,
     dbUserId: over.id ?? "someone",
     accessRights: [...accessRights],

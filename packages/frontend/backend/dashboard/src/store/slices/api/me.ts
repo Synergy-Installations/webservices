@@ -1,3 +1,4 @@
+import type { CompanySummary } from "../../../platform/companyRules";
 import type { KnownFeatures } from "../../../platform/features";
 import { api } from "./api";
 import type {
@@ -43,6 +44,12 @@ export interface MeData {
   isAdmin: boolean;
   isMontageAdmin: boolean;
   accessRights: string[];
+  /** The company this answer is about: rights, team and functions. */
+  company: CompanySummary;
+  /** Every company the person belongs to, the operator first. */
+  companies: CompanySummary[];
+  /** May switch between them (function on, and the address does not decide). */
+  mayChooseCompany: boolean;
   montageTeam: {
     _id: string;
     name: string;
@@ -94,6 +101,7 @@ export function useAccess() {
         dbUserId: me.dbUserId,
         accessRights: me.accessRights,
         montageTeamId: me.montageTeam?._id ?? null,
+        company: me.company,
       })
     : null;
   return {

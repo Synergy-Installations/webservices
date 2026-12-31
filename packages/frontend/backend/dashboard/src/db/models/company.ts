@@ -1,0 +1,114 @@
+import { randomBytes } from "node:crypto";
+import { Schema, Types } from "mongoose";
+import {
+  COMPANY_KINDS,
+  COMPANY_STATES,
+  type CompanyKind,
+  type CompanyState,
+} from "../../platform/companyRules";
+import { defineModel } from "../utils/defineModel";
+
+export const DOMAIN_PURPOSES = ["dashboard", "website"] as const;
+export type DomainPurpose = (typeof DOMAIN_PURPOSES)[number];
+
+/** Only an "active" domain leads to the company. */
+export const DOMAIN_STATES = ["pending", "active"] as const;
+export type DomainState = (typeof DOMAIN_STATES)[number];
+
+export interface CompanyDomain {
+  /** „kunden.example.com“, in lower case, without port. */
+  host: string;
+  purpose: DomainPurpose;
+  state: DomainState;
+}
+
+/**
+ * A company with its own area. The operator exists without a document
+ * (`OPERATOR_COMPANY` in platform/companyRules.ts); one with the `_id`
+ * „synergie“ only changes its name and look.
+ *
+ * Not to be mixed up with `CompanySettings`: that is the letterhead, one per
+ * company.
+ */
+export interface CompanyInterface {
+  _id: string;
+  name: string;
+  kind: CompanyKind;
+  state: CompanyState;
+  /** `<slug>.synergie.cc`; the operator has none. */
+  slug?: string;
+  domains: CompanyDomain[];
+  look: { logo: string; color: string; accentColor: string };
+  /** Mongo `User._id`. */
+  createdBy: Types.ObjectId | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/**
+ * Text, but written like the ids of other documents (24 hex digits), so that
+ * the Änderungsprotokoll can name a company. Part of file paths and other ids.
+ */
+export const newCompanyId = (): string => randomBytes(12).toString("hex");
+
+const color = {
+  type: String,
+  default: "",
+  match: /^(#[0-9a-fA-F]{6})?$/,
+};
+
+const CompanySchema = new Schema<CompanyInterface>(
+  {
+    _id: { type: String, default: newCompanyId, match: /^[A-Za-z0-9]{1,64}$/ },
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    kind: { type: String, enum: COMPANY_KINDS, required: true },
+    state: { type: String, enum: COMPANY_STATES, default: "active" },
+    slug: { type: String, required: false, lowercase: true },
+    domains: {
+      type: [
+        new Schema<CompanyDomain>(
+          {
+            host: { type: String, required: true, lowercase: true },
+            purpose: { type: String, enum: DOMAIN_PURPOSES, required: true },
+            state: { type: String, enum: DOMAIN_STATES, default: "pending" },
+          },
+          { _id: false }
+        ),
+      ],
+      default: [],
+    },
+    look: {
+      type: new Schema(
+        {
+          logo: { type: String, default: "", maxlength: 500 },
+          color,
+          accentColor: color,
+        },
+        { _id: false }
+      ),
+      default: () => ({}),
+    },
+    createdBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
+  },
+  { timestamps: true }
+);
+
+// Two companies never share an address.
+CompanySchema.index(
+  { slug: 1 },
+  { unique: true, partialFilterExpression: { slug: { $type: "string" } } }
+);
+CompanySchema.index(
+  { "domains.host": 1 },
+  {
+    unique: true,
+    partialFilterExpression: { "domains.host": { $type: "string" } },
+  }
+);
+
+export default defineModel<CompanyInterface>(
+  "Company",
+  "everyone",
+  CompanySchema,
+  "companies"
+);

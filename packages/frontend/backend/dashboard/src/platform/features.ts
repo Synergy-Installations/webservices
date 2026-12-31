@@ -21,6 +21,7 @@ import { MESSAGE_FEATURES } from "./features/messages";
 import { OFFER_FEATURES } from "./features/offers";
 import { ORDER_FEATURES } from "./features/orders";
 import { WEBSITE_FEATURES } from "./features/website";
+import { isOperatorId } from "./tenant";
 
 const FEATURES = {
   ...GENERAL_FEATURES,
@@ -69,6 +70,10 @@ export const isFeatureKey = (key: string): key is FeatureKey =>
 
 export const featureDefinition = (key: FeatureKey): FeatureDefinition =>
   FEATURES[key];
+
+/** Does this company have the function at all? See `operatorOnly`. */
+export const isFeatureOf = (key: FeatureKey, companyId: string): boolean =>
+  !featureDefinition(key).operatorOnly || isOperatorId(companyId);
 
 type FieldValue = string | number | boolean;
 
@@ -164,7 +169,7 @@ export type KnownFeatures = Partial<
 export function featuresFor(
   ctx: Pick<
     AccessContext,
-    "accessRights" | "isAdmin" | "isMontageAdmin" | "montageTeamId"
+    "accessRights" | "isAdmin" | "isMontageAdmin" | "montageTeamId" | "company"
   >,
   states: FeatureStates
 ): KnownFeatures {
@@ -182,7 +187,7 @@ export function featuresFor(
   ];
   const known: KnownFeatures = {};
   for (const key of FEATURE_KEYS) {
-    if (!states[key].active) continue;
+    if (!states[key].active || !isFeatureOf(key, ctx.company.id)) continue;
     if (!audiences.includes(featureDefinition(key).knownTo)) continue;
     known[key] = states[key].config;
   }

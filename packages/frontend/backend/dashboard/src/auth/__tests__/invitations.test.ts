@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { OPERATOR_COMPANY } from "../../platform/companyRules";
 import { deriveAccess } from "../access";
 import {
   addMemberRights,
@@ -22,7 +23,12 @@ import {
 } from "../invitations";
 
 const ctx = (over: Partial<Parameters<typeof deriveAccess>[0]> = {}) =>
-  deriveAccess({ userId: "user_1", dbUserId: "db1", ...over });
+  deriveAccess({
+    userId: "user_1",
+    dbUserId: "db1",
+    company: OPERATOR_COMPANY,
+    ...over,
+  });
 
 const minutes = (n: number) => n * 60 * 1000;
 const NOW = new Date("2026-12-09T12:00:00Z");

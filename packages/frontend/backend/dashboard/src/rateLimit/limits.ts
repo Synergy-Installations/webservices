@@ -1,5 +1,6 @@
 /**
- * Limits for the routes that work without a login. Adjust them here.
+ * Limits for the routes that work without a login, and for those that write
+ * to other people or ask other services. Adjust them here.
  *
  * `perSenderPerHour` counts one sender (see `senderFromHeaders`),
  * `allPerDay` counts all senders of a route together.
@@ -20,6 +21,9 @@ export const RATE_LIMITS = {
   "upload-url": { perSenderPerHour: 40, allPerDay: 1000 },
   "form-upload": { perSenderPerHour: 60, allPerDay: 1000 },
   "funnel-extract": { perSenderPerHour: 10, allPerDay: 100 },
+  // Settings of a company: mails to people, looking up its domains.
+  "company-invitation": { perSenderPerHour: 40, allPerDay: 200 },
+  "company-domain": { perSenderPerHour: 60, allPerDay: 300 },
 } as const;
 
 export type RateLimitedRoute = keyof typeof RATE_LIMITS;

@@ -330,21 +330,26 @@ export async function sendInvitation(input: {
 }
 
 /**
- * Mail to the first admin of a new company, from the operator. Without an
- * account it links to the sign-up through a Clerk invitation, as above. Not
- * recorded: the person is a member already, whether the mail arrives or not.
+ * Mail to the first admin of a company, from the operator, or to somebody
+ * the company invites itself. Without an account it links to the sign-up
+ * through a Clerk invitation, as above. Not recorded: the person is a member
+ * already, whether the mail arrives or not.
  */
 export async function sendCompanyInvitation(input: {
   req: NextRequest;
   locale: string | null | undefined;
   ctx: Pick<AccessContext, "dbUserId">;
+  /** "colleague": from the company, else its first admin. */
+  as?: "firstAdmin" | "colleague";
   companyName: string;
+  /** Where the dashboard of the company is, if not that of the frame. */
+  origin?: string;
   user: InviteeUser;
   emailAddress: string;
   hasAccount: boolean;
 }): Promise<{ mailSent: boolean }> {
   const links = companyInvitationLinks({
-    origin: await linkOrigin(input.req.nextUrl.origin),
+    origin: input.origin ?? (await linkOrigin(input.req.nextUrl.origin)),
     locale: linkLocale(input.locale),
   });
   const clerkInvitation = input.hasAccount
@@ -363,6 +368,7 @@ export async function sendCompanyInvitation(input: {
     await sendDashboardMail(
       input.emailAddress,
       buildCompanyInvitationMail({
+        as: input.as ?? "firstAdmin",
         companyName: input.companyName,
         inviterName: personLabel(inviter),
         inviteeName: inviteeName(input.user),

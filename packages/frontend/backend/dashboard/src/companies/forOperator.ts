@@ -23,6 +23,7 @@ import {
 } from "../platform/companies";
 import { acrossCompanies, runAsCompany } from "../platform/companyContext";
 import { listMembers, membersWithRights } from "../platform/companyMembers";
+import { linkOrigin } from "../platform/companyIdentity";
 import type { CompanyState } from "../platform/companyRules";
 import { isOperatorId, OPERATOR_ID } from "../platform/tenant";
 import { removeDomain } from "./domainStore";
@@ -161,6 +162,12 @@ export async function companyAdmins(
       : [];
   });
 }
+
+/** Where people of this company open their dashboard. */
+export const originOf = (
+  companyId: string,
+  requestOrigin: string
+): Promise<string> => runAsCompany(companyId, () => linkOrigin(requestOrigin));
 
 /** Does this company let the operator in right now? */
 export const supportOf = (companyId: string): Promise<SupportGrant | null> =>

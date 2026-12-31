@@ -40,8 +40,14 @@ const TOO_MANY_FILES: Texts = {
   en: "A lot of files are being uploaded right now. Please try again later.",
 };
 
+/** Without the limits of the dashboard, which has its own sentences. */
+type FormRoute = Exclude<
+  RateLimitedRoute,
+  "company-invitation" | "company-domain"
+>;
+
 /** The forms show these sentences to the visitor. */
-const TOO_MANY: Record<RateLimitedRoute, Texts> = {
+const TOO_MANY: Record<FormRoute, Texts> = {
   "contact-form": NOT_NOW,
   "contact-form-office": NOT_NOW,
   "contact-funnel": SAVED_WITHOUT_MAIL,
@@ -77,7 +83,7 @@ export function invalidForm(locale: string): NextResponse {
 
 /** The 429 answer if the limit of a route is reached, otherwise null. */
 export async function limitReached(
-  route: RateLimitedRoute,
+  route: FormRoute,
   req: NextRequest,
   locale: string
 ): Promise<NextResponse | null> {

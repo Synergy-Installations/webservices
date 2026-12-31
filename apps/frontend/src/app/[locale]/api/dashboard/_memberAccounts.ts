@@ -167,6 +167,65 @@ export async function leaveSubmitContent(
 }
 
 /**
+ * Somebody who was taken out of the company of the frame also leaves every
+ * project in it, with its steps, conversations and folders; open invitations
+ * end. Call it after their rights are gone. A person who is the customer of
+ * a project stays that. How many projects it was.
+ */
+export async function leaveProjects(
+  person: { userUid: string; userAuthId?: string },
+  actor: Pick<AccessContext, "userId" | "dbUserId">
+): Promise<number> {
+  const isIn = {
+    members: {
+      $elemMatch: {
+        $or: [
+          { userUid: { $in: [person.userUid, toObjectId(person.userUid)] } },
+          ...(person.userAuthId ? [{ userAuthId: person.userAuthId }] : []),
+        ],
+      },
+    },
+  };
+  const parts = [
+    { entityType: "step", model: Step },
+    { entityType: "chat", model: Chat },
+    { entityType: "vault", model: Vault },
+    // Last: as long as something is left, the project still shows the person.
+    { entityType: "submit", model: Submit },
+  ] as const;
+  let projects = 0;
+  for (const { entityType, model } of parts) {
+    const contents = await (model as Model<any>)
+      .find(isIn, "members submitId")
+      .lean<
+        { _id: unknown; submitId?: unknown; members?: MemberAccessShape[] }[]
+      >();
+    for (const content of contents) {
+      const members = withoutMembers(content.members, [person]);
+      if (!members) continue;
+      const entityId = String(content._id);
+      await setWithAudit(model, { _id: entityId }, { members }, actor, {
+        entityType,
+        entityId,
+        submitId:
+          entityType === "submit" ? entityId : String(content.submitId ?? ""),
+      });
+      if (entityType === "submit") projects++;
+    }
+  }
+  const userUid = toObjectId(person.userUid);
+  await Step.updateMany(
+    { assigneeId: userUid },
+    { $set: { assigneeId: null } }
+  );
+  await Invitation.updateMany(
+    { userUid, status: "pending" },
+    { $set: { status: "revoked" } }
+  );
+  return projects;
+}
+
+/**
  * Who no longer takes part in a step cannot stay responsible for it. Call
  * after the members of steps of this Anfrage changed.
  */

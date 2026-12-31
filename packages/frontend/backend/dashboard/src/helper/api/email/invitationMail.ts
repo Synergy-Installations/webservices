@@ -87,8 +87,12 @@ export function buildInvitationMail(input: InvitationMailInput): MailContent {
   };
 }
 
-/** Invitation of the first admin of a company (`operator/companies`). */
+/**
+ * Invitation into a company: of its first admin by the operator, or of
+ * somebody by the company itself.
+ */
 export function buildCompanyInvitationMail(input: {
+  as: "firstAdmin" | "colleague";
   companyName: string;
   inviterName: string;
   inviteeName: string;
@@ -98,14 +102,27 @@ export function buildCompanyInvitationMail(input: {
   dashboardUrl: string;
 }): MailContent {
   const company = `„${input.companyName}“`;
-  const who = input.inviterName || "Das Team von Synergie";
+  const texts =
+    input.as === "firstAdmin"
+      ? {
+          subject: `Ihr Bereich für ${company} ist eingerichtet`,
+          intro: `${input.inviterName || "Das Team von Synergie"} hat für ${company} einen eigenen Bereich eingerichtet. Sie sind dort Administrator: Sie sehen alles und laden selbst weitere Personen ein.`,
+          detail: "Nur Personen, die Sie einladen, sehen Ihre Daten.",
+          button: "Bereich öffnen",
+        }
+      : {
+          subject: `Einladung zu ${company}`,
+          intro: `${input.inviterName || `Das Team von ${company}`} hat Sie eingeladen, bei ${company} mitzuarbeiten.`,
+          detail: "Dort sehen Sie alles, was für Ihre Arbeit freigegeben ist.",
+          button: "Dashboard öffnen",
+        };
   return {
-    subject: `Ihr Bereich für ${company} ist eingerichtet`,
+    subject: texts.subject,
     ...invitationBody({
       hello: input.inviteeName ? `Hallo ${input.inviteeName},` : "Hallo,",
-      intro: `${who} hat für ${company} einen eigenen Bereich eingerichtet. Sie sind dort Administrator: Sie sehen alles und laden selbst weitere Personen ein.`,
-      detail: "Nur Personen, die Sie einladen, sehen Ihre Daten.",
-      button: input.hasAccount ? "Bereich öffnen" : "Einladung annehmen",
+      intro: texts.intro,
+      detail: texts.detail,
+      button: input.hasAccount ? texts.button : "Einladung annehmen",
       actionUrl: input.actionUrl,
       howTo: input.hasAccount
         ? "Melden Sie sich wie gewohnt an."

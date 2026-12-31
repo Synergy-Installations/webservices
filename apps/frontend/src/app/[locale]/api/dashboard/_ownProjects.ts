@@ -42,6 +42,29 @@ export async function inOtherCompanies<T>(
   getEmailAddresses: () => Promise<string[]>,
   work: (guest: AccessContext) => Promise<T>
 ): Promise<{ company: ProjectCompany; result: T }[]> {
+  const companies = await companiesWithOwnProjects(ctx, getEmailAddresses);
+  return Promise.all(
+    companies.map(async (company) => ({
+      company: { id: company.id, name: company.name },
+      result: await runAsCompany(company.id, () => work(asGuest(ctx, company))),
+    }))
+  );
+}
+
+const asGuest = (ctx: AccessContext, company: CompanySummary): AccessContext =>
+  deriveAccess({
+    userId: ctx.userId,
+    dbUserId: ctx.dbUserId,
+    accessRights: [],
+    company,
+  });
+
+/** Every other company with a project the person takes part in. */
+export async function companiesWithOwnProjects(
+  ctx: AccessContext,
+  /** Verified addresses only. */
+  getEmailAddresses: () => Promise<string[]>
+): Promise<CompanySummary[]> {
   // Under a domain that is not ours nothing of other companies.
   if (isConfined()) return [];
   const here = currentCompanyId();
@@ -49,15 +72,8 @@ export async function inOtherCompanies<T>(
   // As long as there is only the operator nothing more is asked.
   if (!open.length) return [];
 
-  const asGuest = (company: CompanySummary) =>
-    deriveAccess({
-      userId: ctx.userId,
-      dbUserId: ctx.dbUserId,
-      accessRights: [],
-      company,
-    });
   const takesPart = await readableSubmitsFilter(
-    asGuest(ctx.company),
+    asGuest(ctx, ctx.company),
     getEmailAddresses
   );
   const [named, old] = await acrossCompanies("ownProjects", () =>
@@ -70,14 +86,7 @@ export async function inOtherCompanies<T>(
     ])
   );
   const ids = new Set([...named.map(String), ...(old ? [OPERATOR_ID] : [])]);
-  const companies = await findCompanies(open.filter((id) => ids.has(id)));
-
-  return Promise.all(
-    companies.map(async (company) => ({
-      company: { id: company.id, name: company.name },
-      result: await runAsCompany(company.id, () => work(asGuest(company))),
-    }))
-  );
+  return findCompanies(open.filter((id) => ids.has(id)));
 }
 
 /** The entries of a list from other companies, each with its company. */

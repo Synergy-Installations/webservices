@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { useLocale, useMessages, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { adviserFormats } from "@com.synergy/frontend-backend-dashboard/adviser/summary";
 import type { AssistantCard } from "@com.synergy/frontend-backend-dashboard/assistant/events";
 import {
   type FundingSource,
@@ -85,11 +84,21 @@ const WayCard = ({ way }: { way: Way }) => {
   );
 };
 
+/** A day as 2026-12-01, the way people write it in this language. */
+const dayText = (day: string, locale: string): string => {
+  const date = new Date(`${day}T00:00:00Z`);
+  return Number.isNaN(date.getTime())
+    ? day
+    : new Intl.DateTimeFormat(locale.startsWith("en") ? "en-GB" : "de-AT", {
+        dateStyle: "long",
+        timeZone: "UTC",
+      }).format(date);
+};
+
 /** Where the released funding is described, so that nobody has to believe us. */
 const FundingCard = ({ sources }: { sources: FundingSource[] }) => {
   const t = useTranslations("LandingPage.Assistant");
   const locale = useLocale();
-  const f = useMemo(() => adviserFormats(locale), [locale]);
   return (
     <div className="rounded-2xl border-2 border-synergy-light-grey bg-white px-4 py-3">
       <p className="text-sm font-bold">{t("funding.title")}</p>
@@ -107,7 +116,7 @@ const FundingCard = ({ sources }: { sources: FundingSource[] }) => {
               <span className="sr-only">({t("newTab")})</span>
             </a>
             <span className="block text-synergy-dark-grey/75">
-              {t("funding.asOf", { day: f.day(asOf) })}
+              {t("funding.asOf", { day: dayText(asOf, locale) })}
             </span>
           </li>
         ))}

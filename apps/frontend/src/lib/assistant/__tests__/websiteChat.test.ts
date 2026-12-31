@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // No JSX here: the tests take the tsconfig of the app, which leaves it as it is.
 import { NextIntlClientProvider } from "next-intl";
-import { act, createElement as h, type ReactNode } from "react";
+import { act, createElement as h } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -104,17 +104,14 @@ const settle = (ms = 30) =>
 const show = async (locale: "at-AT" | "en" = "at-AT") => {
   await act(async () =>
     root.render(
-      h(
-        NextIntlClientProvider,
-        {
-          locale,
-          messages: (locale === "en" ? english : german) as any,
-          onError: (error) => {
-            throw error;
-          },
-        } as { children?: ReactNode; locale: string },
-        h(AssistantLauncher)
-      )
+      h(NextIntlClientProvider, {
+        locale,
+        messages: (locale === "en" ? english : german) as any,
+        onError: (error: Error) => {
+          throw error;
+        },
+        children: h(AssistantLauncher),
+      })
     )
   );
   await settle();
@@ -247,6 +244,29 @@ describe("the chat", () => {
       dialog().querySelector('a[href="/at-AT/pv-konfigurator"]')
     ).toBeTruthy();
     expect(dialog().querySelector('a[href^="tel:+43664"]')).toBeTruthy();
+  });
+
+  it("names the source of a funding and how old it is", async () => {
+    const source = {
+      measure: "Tausch der Heizung",
+      agency: "Musterland",
+      link: "https://example.com/foerderung",
+      asOf: "2026-12-01",
+    };
+    routes.chat = () =>
+      Promise.resolve(
+        answer(
+          { type: "card", card: cardFor({ kind: "funding", sources: [source] }) },
+          { type: "done" }
+        )
+      );
+    await show();
+    await open();
+    await ask("Förderung?");
+    const link = dialog().querySelector(`a[href="${source.link}"]`)!;
+    expect(link.textContent).toContain("Musterland: Tausch der Heizung");
+    expect(link.getAttribute("rel")).toContain("noopener");
+    expect(dialog().textContent).toContain("1. Dezember 2026");
   });
 
   it("keeps the conversation when it is closed, and gives the focus back", async () => {

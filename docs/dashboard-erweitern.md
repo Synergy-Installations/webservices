@@ -74,7 +74,7 @@ if (full) return full;
 | `projects`       | „Neue Anfrage“ von Hand                                                                                 |
 | `storage`        | beim Hochladen im Dashboard, `amount` in Bytes                                                          |
 | `assistant`      | vor jedem Aufruf von Claude über `askClaude`                                                            |
-| `questionnaires` | noch nirgends; wer eigene Fragebögen baut, zählt sie in `COUNTERS` (`B/billing/usage.ts`)               |
+| `questionnaires` | beim Anlegen, Kopieren und Zurückholen eines Fragebogens (`docs/frageboegen.md`)                        |
 
 Wer nur zu einem Projekt eingeladen wird, ist Gast und zählt nicht. Was Kunden von außen schicken (Fragebögen der Website samt Dateien), wird nie abgelehnt, sonst ginge es der Firma verloren. `companyLimits()` sagt auch, ob eine eigene Domain (`ownDomain`) und Single Sign-on (`singleSignOn`) dabei sind und welche Funktionen das Paket erlaubt (`features`, `null` heißt alle).
 

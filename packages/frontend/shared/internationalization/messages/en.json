@@ -8036,7 +8036,11 @@
         "situation": "Building",
         "missing": "Please choose the building first.",
         "postalCode": "Postal code",
-        "postalCodeHint": "Optional. The aerial photo then opens close to your place (Austria only)."
+        "postalCodeHint": "Optional. The aerial photo then opens close to your place (Austria only).",
+        "country": "Country",
+        "postalCodeOnly": "Optional.",
+        "postalCodeRegion": "This tells us whether we work in your area.",
+        "outside": "We do not work in this area at the moment. You can go on planning and ask us anyway."
       },
       "situations": {
         "house": {
@@ -8145,7 +8149,12 @@
         "tilt": "How steep is the area?",
         "tiltLabel": "Tilt",
         "offMonths": "Months without yield",
-        "offMonthsHint": "For example when snow covers the modules in winter."
+        "offMonthsHint": "For example when snow covers the modules in winter.",
+        "introNoMap": "Tell us how large the area is. Every side of the roof is an area of its own.",
+        "noMap": "The aerial photo covers Austria only. Please enter the measurements yourself.",
+        "module": "Which modules would you like?",
+        "moduleText": "{value} watts per module",
+        "withModule": "Calculated with {name}, {value} watts per module."
       },
       "mounts": {
         "pitched": "Pitched roof",
@@ -8222,7 +8231,9 @@
         "consumption": "Power use",
         "bought": "Bought from the grid",
         "sold": "Sold to the grid",
-        "perYear": "kWh per year"
+        "perYear": "kWh per year",
+        "noStorage": "No storage",
+        "extras": "What else can we do for you?"
       },
       "months": {
         "title": "Yield and power use over the year",
@@ -8245,7 +8256,9 @@
         "purchase": "Power price today",
         "feedIn": "Feed-in payment",
         "rise": "Rise of the power price",
-        "risePerYear": "{value}% per year"
+        "risePerYear": "{value}% per year",
+        "basis": "{name}: {source}, as of {date}",
+        "basisAssumed": "{name}: {source}, as of {date} (assumption)"
       },
       "price": {
         "title": "What the system roughly costs",
@@ -8271,8 +8284,12 @@
           "size": "We plan systems of this size with you in person.",
           "roof": "With a façade or balcony the price depends a lot on the building.",
           "noArea": "Please tell us first how large the area is.",
-          "error": "The guide price is not available at the moment. We will name the price in the offer."
-        }
+          "error": "The guide price is not available at the moment. We will name the price in the offer.",
+          "hidden": "Send us your plan. We will name the price in the offer.",
+          "region": "In your area we name prices on request only."
+        },
+        "withVatOf": "including {percent}% VAT",
+        "without": "Not included in the price yet: {names}."
       },
       "method": {
         "title": "How we calculate",
@@ -8283,7 +8300,9 @@
           "Storage: 90% of the size is usable. Modules lose 0.5% of their power per year.",
           "Not included are shade, maintenance, financing and taxes on power you sell.",
           "All figures are estimates. For the offer we calculate with your real roof."
-        ]
+        ],
+        "yield": "Yield: {value} kWh per kWp and year facing south with a tilt of 30°. Other directions yield less.",
+        "ownUse": "Own use: {value}% of the yield, assumed as a fixed figure."
       },
       "contact": {
         "title": "Request an offer",
@@ -8317,7 +8336,9 @@
           "system": "System",
           "production": "Yield",
           "autarky": "Independence from the grid",
-          "ownUse": "Own use"
+          "ownUse": "Own use",
+          "module": "Modules",
+          "extras": "Also wanted"
         },
         "perYear": "{value} per year",
         "including": "including {parts}",

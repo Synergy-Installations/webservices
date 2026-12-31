@@ -8,6 +8,7 @@ import {
   BarChart3,
   Building2,
   CalendarDays,
+  ClipboardList,
   HandCoins,
   Handshake,
   History,
@@ -99,6 +100,14 @@ const OFFICE: readonly MenuEntry[] = [
     icon: HandCoins,
     feature: "fundingInfo",
     allowed: (viewer) => viewer.canManageOffers,
+  },
+  {
+    key: "questionnaires",
+    label: "Fragebögen",
+    href: "/dashboard/frageboegen",
+    icon: ClipboardList,
+    feature: "questionnaires",
+    allowed: (viewer) => viewer.isAdmin,
   },
   {
     key: "evaluation",

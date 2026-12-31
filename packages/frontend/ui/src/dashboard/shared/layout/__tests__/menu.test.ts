@@ -37,6 +37,7 @@ describe("dashboardMenu", () => {
       [
         "Partner & Preise",
         "Förderungen",
+        "Fragebögen",
         "Auswertung",
         "Prüfliste",
         "Änderungsprotokoll",

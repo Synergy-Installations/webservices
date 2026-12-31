@@ -8,6 +8,7 @@ import Message from "../db/models/message";
 import ProjectClosing from "../db/models/projectClosing";
 import Step from "../db/models/step";
 import Submit from "../db/models/submit";
+import { countForms } from "../forms/formStore";
 import { listMembers } from "../platform/companyMembers";
 import { featureConfig } from "../platform/featureStore";
 import { todayInVienna } from "../platform/inputs";
@@ -80,8 +81,7 @@ const COUNTERS: Record<Room, () => Promise<number>> = {
   users: async () => (await listMembers()).length,
   projects: openProjects,
   storage: usedBytes,
-  // There are no own questionnaires yet: whoever adds them counts them here.
-  questionnaires: async () => 0,
+  questionnaires: countForms,
   assistant: assistantDollars,
 };
 

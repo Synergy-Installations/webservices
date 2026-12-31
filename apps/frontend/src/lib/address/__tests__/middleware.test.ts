@@ -44,6 +44,7 @@ vi.mock("next-intl/middleware", () => ({
 
 import middleware from "../../../middleware";
 import { forgetAddresses } from "../findAddress";
+import { forgetFrames } from "../formPages";
 
 const LOOK = { color: "", accentColor: "", logo: "" };
 const company = (over: object = {}): AddressInfo => ({
@@ -68,6 +69,10 @@ const open = async (
   /** What a page reads from the request. */
   page: (name: string) => string | null;
   robots: string | null;
+  /** Which websites may show it inside. */
+  frames: string | null;
+  cookies: string | null;
+  rewritten: string | null;
 }> => {
   const { host, protocol } = new URL(url);
   const response = (await middleware(
@@ -82,11 +87,16 @@ const open = async (
     text: response.status >= 400 ? await response.text() : "",
     page: (name) => response.headers.get(`x-middleware-request-${name}`),
     robots: response.headers.get("x-robots-tag"),
+    frames: response.headers.get("content-security-policy"),
+    cookies: response.headers.get("set-cookie"),
+    rewritten: response.headers.get("x-middleware-rewrite"),
   };
 };
 
 beforeEach(() => {
   forgetAddresses();
+  forgetFrames();
+  state.options = null;
   state.azp = null;
   state.asked = [];
   state.addresses = {
@@ -102,6 +112,14 @@ beforeEach(() => {
     }),
   };
   vi.stubGlobal("fetch", async (url: URL) => {
+    if (url.pathname.endsWith("/frame")) {
+      state.asked.push(url.pathname);
+      return url.pathname.includes("/holz/")
+        ? Response.json({
+            data: { origins: ["https://www.holz.example"], language: "en" },
+          })
+        : Response.json({}, { status: 503 });
+    }
     const host = url.searchParams.get("host")!;
     state.asked.push(host);
     const found = state.addresses[host];
@@ -238,6 +256,70 @@ describe("<firma>.synergie.cc", () => {
   });
 });
 
+describe("own questionnaires", () => {
+  const address = "https://synergie.cc/f/holz/anfrage";
+
+  it("open without Clerk, cookies and the website", async () => {
+    for (const url of [
+      address,
+      "https://synergie.cc/en/f/holz/anfrage",
+      "https://holz.synergie.cc/f/holz/anfrage",
+      "https://start.holz.example/f/holz/anfrage",
+    ]) {
+      const form = await open(url);
+      expect(form.status, url).toBe(200);
+      expect(form.cookies, url).toBeNull();
+      expect(form.page("x-own-form"), url).toBe("en");
+      expect(new URL(form.rewritten!).pathname, url).toBe(
+        "/at-AT/f/holz/anfrage"
+      );
+      expect(form.robots, url).toBe("noindex, nofollow");
+    }
+    expect(state.options).toBeNull();
+  });
+
+  it("only the slim version stands on the listed websites", async () => {
+    expect((await open(address)).frames).toBe("frame-ancestors 'self'");
+    expect((await open(`${address}/einbetten`)).frames).toBe(
+      "frame-ancestors 'self' https://www.holz.example"
+    );
+    // Nobody can say: nowhere else.
+    expect(
+      (await open("https://synergie.cc/f/weg/anfrage/einbetten")).frames
+    ).toBe("frame-ancestors 'self'");
+  });
+
+  it("their routes need no login and get no cookie", async () => {
+    const { status, cookies } = await open(
+      "https://synergie.cc/at-AT/api/forms/holz/anfrage/count"
+    );
+    expect(status).toBe(200);
+    expect(cookies).toBeNull();
+    expect(state.options).toBeNull();
+    expect(state.asked).toEqual([]);
+  });
+
+  it("nothing else may stand inside another website", async () => {
+    for (const url of [
+      "https://synergie.cc/at-AT",
+      "https://synergie.cc/at-AT/sign-in",
+      "https://synergie.cc/at-AT/dashboard",
+      "https://holz.synergie.cc/at-AT/dashboard",
+      "https://fehlt.synergie.cc/",
+      "https://synergie.cc/f/holz",
+    ]) {
+      expect((await open(url)).frames, url).toBe("frame-ancestors 'self'");
+    }
+  });
+
+  it("nobody can pretend to be one", async () => {
+    const { page } = await open("https://synergie.cc/at-AT", {
+      "x-own-form": "de",
+    });
+    expect(page("x-own-form")).toBeNull();
+  });
+});
+
 describe("the own domain of a company", () => {
   it("signs in on the website and comes back", async () => {
     const { to } = await open(
@@ -272,7 +354,6 @@ describe("the own domain of a company", () => {
     expect(
       (await open("https://start.holz.example/at-AT/f/holz/anfrage")).status
     ).toBe(200);
-    expect(state.options.isSatellite).toBeUndefined();
     expect((await open("https://start.holz.example/at-AT/dashboard")).to).toBe(
       "https://holz.synergie.cc/at-AT/dashboard"
     );

@@ -40,10 +40,13 @@ const TOO_MANY_FILES: Texts = {
   en: "A lot of files are being uploaded right now. Please try again later.",
 };
 
-/** Without the limits of the dashboard, which has its own sentences. */
+/**
+ * Without the limits of the dashboard and of own questionnaires, which have
+ * their own sentences.
+ */
 type FormRoute = Exclude<
   RateLimitedRoute,
-  "company-invitation" | "company-domain"
+  "company-invitation" | "company-domain" | `own-form-${string}`
 >;
 
 /** The forms show these sentences to the visitor. */

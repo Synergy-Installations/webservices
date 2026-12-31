@@ -12,6 +12,10 @@ import {
   RETURN_HEADER,
   writeAddress,
 } from "@com.synergy/frontend-backend-dashboard/companies/addressRules";
+import {
+  FORM_HEADER,
+  NO_FRAMES,
+} from "@com.synergy/frontend-backend-dashboard/forms/embed";
 import { type NextFetchEvent, NextRequest, NextResponse } from "next/server";
 import {
   messagePage,
@@ -21,6 +25,7 @@ import {
   siblingOrigin,
   wantedReturnHosts,
 } from "./lib/address/companyPages";
+import { answerForm, formRequest } from "./lib/address/formPages";
 import { findAddress, isAddressLookUp } from "./lib/address/findAddress";
 
 const intlMiddleware = createMiddleware(routing);
@@ -131,11 +136,13 @@ const withFindings = (
   const isUntouched =
     !Object.keys(findings).length &&
     !req.headers.has(ADDRESS_HEADER) &&
+    !req.headers.has(FORM_HEADER) &&
     !req.headers.has(RETURN_HEADER);
   if (isUntouched || isApiPath(req.nextUrl.pathname)) return req;
   const headers = new Headers(req.headers);
   headers.delete(ADDRESS_HEADER);
   headers.delete(RETURN_HEADER);
+  headers.delete(FORM_HEADER);
   for (const [name, value] of Object.entries(findings)) {
     headers.set(name, value);
   }
@@ -156,10 +163,23 @@ const returnOrigin = async (
   return {};
 };
 
+/**
+ * No page may be shown inside another website, neither the sign-in nor the
+ * dashboard. Only the slim version of a questionnaire says where it may.
+ */
 export default async function middleware(
   req: NextRequest,
   event: NextFetchEvent
 ) {
+  const response = await answer(req, event);
+  if (response && !response.headers.has("Content-Security-Policy")) {
+    response.headers.set("Content-Security-Policy", NO_FRAMES);
+    response.headers.set("X-Frame-Options", "SAMEORIGIN");
+  }
+  return response;
+}
+
+async function answer(req: NextRequest, event: NextFetchEvent) {
   const { pathname, search, protocol } = req.nextUrl;
   if (isAddressLookUp(pathname)) return NextResponse.next();
   const host = req.headers.get("host") ?? req.nextUrl.host;
@@ -172,6 +192,10 @@ export default async function middleware(
   };
 
   const step = nextStep(await findAddress(host, req), page);
+  const form = formRequest(pathname);
+  if (form && (step.to === "site" || step.to === "page")) {
+    return answerForm(req, form);
+  }
   switch (step.to) {
     case "site":
       return site(withFindings(req, await returnOrigin(req)), event);

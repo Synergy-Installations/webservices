@@ -4,6 +4,7 @@ import { CompanyDocument } from "./_components/CompanyDocument";
 import { GatedGoogleTag } from "./_components/ConsentGatedTracking";
 import { companyOfPage, operatorWebsite } from "../lib/address/page";
 import { RETURN_HEADER } from "@com.synergy/frontend-backend-dashboard/companies/addressRules";
+import { FORM_HEADER } from "@com.synergy/frontend-backend-dashboard/forms/embed";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -35,6 +36,15 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // An own questionnaire: no login, no cookies and nothing of the website.
+  const formLanguage = headers().get(FORM_HEADER);
+  if (formLanguage) {
+    return (
+      <html lang={formLanguage}>
+        <body>{children}</body>
+      </html>
+    );
+  }
   // The root layout sits above the `[locale]` segment, so it has no `locale`
   // param. next-intl resolves the active locale from the request instead.
   const locale = await getLocale();

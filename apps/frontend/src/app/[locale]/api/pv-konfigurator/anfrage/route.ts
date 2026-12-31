@@ -21,6 +21,7 @@ import german from "@com.synergy/frontend-shared-internationalization/messages/a
 import english from "@com.synergy/frontend-shared-internationalization/messages/en.json";
 import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { storeConfiguratorPayload } from "@com.synergy/frontend-backend-dashboard/submitSources";
+import { mailBrand } from "../../../../../lib/publicForms/brand";
 import { limitReached } from "../../../../../lib/publicForms/responses";
 import {
   sendFormMail,
@@ -101,6 +102,7 @@ async function handlePost(req: NextRequest) {
     exact: list && exactPrices(list, plan),
     submitId,
     site: await siteOrigin(),
+    brand: await mailBrand(),
   };
   const results = await Promise.allSettled([
     sendToOffice(officeMail(input, texts), contact.email),

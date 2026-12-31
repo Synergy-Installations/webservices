@@ -4,9 +4,10 @@ import { clsx } from "clsx";
 import { ArrowLeft, ArrowRight, Check, RotateCcw } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
-  EMPTY_PV_PLAN,
-  type PvPlan,
-} from "@com.synergy/frontend-backend-dashboard/pvPlan";
+  fitPlan,
+  newPlan,
+} from "@com.synergy/frontend-backend-dashboard/pvConfigurator/options";
+import type { PvPlan } from "@com.synergy/frontend-backend-dashboard/pvPlan";
 import {
   planRows,
   type Translate,
@@ -23,6 +24,7 @@ import {
 } from "./fields";
 import { ResultStep } from "./ResultStep";
 import { RoofStep } from "./RoofStep";
+import { hasMap, usePvSetup } from "./setup";
 import { missingIn, PV_STEPS, type PvStep } from "./steps";
 
 /** What has been entered so far, in lines. */
@@ -87,6 +89,7 @@ export const PvConfigurator = ({
   onApply?: () => void;
 }) => {
   const t = usePvTexts();
+  const { options, isNarrow, onShow } = usePvSetup();
   const titleId = useId();
   const frame = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -104,11 +107,13 @@ export const PvConfigurator = ({
     before.current = current;
     frame.current?.scrollIntoView({ block: "start" });
     heading.current?.focus({ preventScroll: true });
-  }, [current]);
+    if (frame.current) onShow?.(frame.current);
+  }, [current, onShow]);
 
   const change = (changes: Partial<PvPlan>): void => {
     setMissing(null);
-    onPlan({ ...plan, ...changes });
+    const next = { ...plan, ...changes };
+    onPlan(options ? fitPlan(next, options) : next);
   };
 
   /** Goes to a step, or to the first one before it that is not complete. */
@@ -136,7 +141,9 @@ export const PvConfigurator = ({
       <div
         className={clsx(
           "grid items-start gap-6",
-          current !== "result" && "lg:grid-cols-[minmax(0,1fr)_20rem]"
+          current !== "result" &&
+            !isNarrow &&
+            "lg:grid-cols-[minmax(0,1fr)_20rem]"
         )}
       >
         <div className="min-w-0 rounded-3xl border-2 border-synergy-light-blue bg-white shadow-xl">
@@ -213,7 +220,11 @@ export const PvConfigurator = ({
               {t(`${current}.title`)}
             </h2>
             <p className="mt-2 max-w-2xl text-synergy-dark-grey">
-              {t(`${current}.intro`)}
+              {t(
+                current === "roof" && !hasMap(plan) && !options?.texts.roof
+                  ? "roof.introNoMap"
+                  : `${current}.intro`
+              )}
             </p>
 
             {current === "building" && (
@@ -274,7 +285,7 @@ export const PvConfigurator = ({
           </div>
         </div>
 
-        {current !== "result" && (
+        {current !== "result" && !isNarrow && (
           <aside
             className={clsx(
               "lg:sticky lg:top-28 lg:block",
@@ -285,7 +296,7 @@ export const PvConfigurator = ({
               plan={plan}
               onRestart={() => {
                 setMissing(null);
-                onPlan(EMPTY_PV_PLAN);
+                onPlan(newPlan(options));
                 onStep("building");
               }}
             />

@@ -24,10 +24,15 @@ export async function autoApplyStepTemplates(input: {
   submit: { _id: unknown; data?: unknown; manual?: unknown };
   members: StoredMember[];
   actor: Actor | null;
+  /** Key of the Vorlage; missing or gone: the standard one. */
+  template?: string;
 }): Promise<void> {
   const submitId = String(input.submit._id);
   try {
-    const standard = standardOf(await loadTemplates());
+    const templates = await loadTemplates();
+    const standard =
+      (input.template && templates.find(({ key }) => key === input.template)) ||
+      standardOf(templates);
     const values = await valuesForTemplate(input.submit, standard);
     const steps = templateStepsForNewSubmit(input.submit, standard, values);
     if (!steps.length) return;

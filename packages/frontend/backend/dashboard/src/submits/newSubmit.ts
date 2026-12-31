@@ -14,6 +14,16 @@ import {
 import type { ManualSubmitEntry } from "./manualSubmit";
 import type { SubmitSource } from "./submitSources";
 
+/** The own questionnaire an Anfrage was made with (forms/formStore.ts). */
+export interface QuestionnaireRef {
+  id: string;
+  version: number;
+  /** Shown as „Eingegangen über“, as it was called then. */
+  name: string;
+  /** Random number of the visit: sending twice makes one Anfrage. */
+  visit: string;
+}
+
 export interface NewSubmitInput {
   source: SubmitSource;
   /** The questionnaire (see submitSources.ts). */
@@ -22,6 +32,8 @@ export interface NewSubmitInput {
   title?: string | null;
   /** Only for Anfragen entered by hand. */
   manual?: ManualSubmitEntry | null;
+  /** Only for Anfragen from an own questionnaire. */
+  questionnaire?: QuestionnaireRef | null;
 }
 
 /** Whoever entered the Anfrage, with the rights they get in it. */
@@ -69,6 +81,9 @@ export function buildNewSubmit(
     ...(emailAddress ? { emailAddress } : {}),
     ...(input.source === "manual" && input.manual
       ? { manual: input.manual }
+      : {}),
+    ...(input.source === "questionnaire" && input.questionnaire
+      ? { questionnaire: input.questionnaire }
       : {}),
     members: withDefaultMembers(members, people, now),
   };

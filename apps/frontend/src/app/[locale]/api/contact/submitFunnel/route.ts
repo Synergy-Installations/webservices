@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { mailBrand } from "../../../../../lib/publicForms/brand";
 import {
   confirmationMail,
   funnelOfficeMail,
@@ -36,10 +37,11 @@ async function handlePost(
   );
 
   try {
+    const brand = await mailBrand();
     await sendFormMails(
       form.to,
-      funnelOfficeMail(form),
-      noConfirmation ? null : confirmationMail("funnel")
+      funnelOfficeMail(form, brand),
+      noConfirmation ? null : confirmationMail("funnel", brand)
     );
   } catch (error) {
     console.error("Questionnaire mails:", error);

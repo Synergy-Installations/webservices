@@ -37,6 +37,8 @@ export interface FunnelForm {
   title?: string;
   selected?: {
     selectedOptions?: unknown;
+    /** The same as everybody knows them, see forms/coreFields.ts. */
+    knownOptions?: unknown;
     selectedValue?: unknown;
     inputValue?: unknown;
   };
@@ -75,7 +77,11 @@ function roofOf(submit: { data?: unknown }): RoofType | null {
   const picked = formsOf(submit.data)
     .filter((form) => form?.uid?.startsWith("interested-products-dachtyp"))
     .flatMap((form) => {
-      const options = form.selected?.selectedOptions;
+      const known = form.selected?.knownOptions;
+      const options =
+        Array.isArray(known) && known.length
+          ? known
+          : form.selected?.selectedOptions;
       return Array.isArray(options) ? options : [];
     });
   const roofs = new Set(

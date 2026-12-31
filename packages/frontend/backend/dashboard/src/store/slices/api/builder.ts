@@ -20,6 +20,7 @@ const TAGS = {
   texts: "MailTexts",
   automations: "Automations",
   assistant: "Settings",
+  forms: "Settings",
   starter: "FeatureStandards",
 } as const satisfies Record<SetupPart, string>;
 

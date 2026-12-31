@@ -11,6 +11,7 @@ import {
   configuratorPayloadsOf,
   findConfiguratorForm,
   storeConfiguratorPayload,
+  submitSourceLabel,
   submitSourceOf,
 } from "../submitSources";
 
@@ -51,6 +52,21 @@ describe("submitSourceOf", () => {
 
   it("ignores an unknown source", () => {
     expect(submitSourceOf({ source: "something-else" })).toBe("funnel");
+  });
+});
+
+describe("submitSourceLabel", () => {
+  it("names an own questionnaire by its name", () => {
+    const source = "questionnaire";
+    expect(
+      submitSourceLabel({ source, questionnaire: { name: "Besichtigung" } })
+    ).toBe("Besichtigung");
+    expect(submitSourceLabel({ source, questionnaire: { name: " " } })).toBe(
+      submitSourceLabel({ source })
+    );
+    expect(
+      submitSourceLabel({ source: "manual", questionnaire: { name: "X" } })
+    ).toBe(submitSourceLabel({ source: "manual" }));
   });
 });
 

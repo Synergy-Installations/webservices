@@ -4,14 +4,45 @@ import { clsx } from "clsx";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import {
+  PV_OWN_TEXT_KEYS,
+  PV_OWN_TEXTS,
+} from "@com.synergy/frontend-backend-dashboard/pvConfigurator/options";
+import {
   parseNumber,
   pvFormats,
   type PvFormats,
 } from "@com.synergy/frontend-backend-dashboard/pvSummary";
+import { usePvSetup } from "./setup";
 
 /** Small building blocks of the PV-Konfigurator, in the look of the website. */
 
-export const usePvTexts = () => useTranslations("LandingPage.PvConfigurator");
+/** Where Tailwind does not reach; a company can replace it, see its config. */
+const BRAND = "rgb(var(--brand-accent, 35 185 214))";
+
+/** Our sentences, or what a company wrote in their place. */
+export const usePvTexts = () => {
+  const ours = useTranslations("LandingPage.PvConfigurator");
+  const { options } = usePvSetup();
+  return useMemo(() => {
+    const own = new Map<string, string>(
+      options
+        ? PV_OWN_TEXT_KEYS.filter((key) => options.texts[key]).map((key) => [
+            PV_OWN_TEXTS[key].replaces,
+            options.texts[key],
+          ])
+        : []
+    );
+    if (!own.size) return ours;
+    const texts = (key: string, values?: Parameters<typeof ours>[1]) =>
+      own.get(key) ?? ours(key as Parameters<typeof ours>[0], values);
+    return Object.assign(texts, {
+      raw: ours.raw,
+      rich: ours.rich,
+      markup: ours.markup,
+      has: ours.has,
+    }) as typeof ours;
+  }, [ours, options]);
+};
 
 export function usePvFormats(): PvFormats {
   const locale = useLocale();
@@ -326,7 +357,7 @@ export function SliderField({
         className="pv-slider mt-1 h-8 w-full cursor-pointer appearance-none bg-transparent focus:outline-none"
         style={
           {
-            "--pv-track": `linear-gradient(to right, #23B9D6 ${share}%, ${rest} ${share}%)`,
+            "--pv-track": `linear-gradient(to right, ${BRAND} ${share}%, ${rest} ${share}%)`,
           } as React.CSSProperties
         }
       />
@@ -339,10 +370,10 @@ export const SliderStyles = () => (
   <style>{`
     input.pv-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: var(--pv-track); }
     input.pv-slider::-moz-range-track { height: 6px; border-radius: 9999px; background: var(--pv-track); }
-    input.pv-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 24px; width: 24px; margin-top: -9px; border-radius: 9999px; border: 3px solid #fff; background: #23B9D6; box-shadow: 0 1px 4px rgba(60,60,59,.45); }
-    input.pv-slider::-moz-range-thumb { height: 18px; width: 18px; border-radius: 9999px; border: 3px solid #fff; background: #23B9D6; box-shadow: 0 1px 4px rgba(60,60,59,.45); }
-    input.pv-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(35,185,214,.45); }
-    input.pv-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px rgba(35,185,214,.45); }
+    input.pv-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 24px; width: 24px; margin-top: -9px; border-radius: 9999px; border: 3px solid #fff; background: ${BRAND}; box-shadow: 0 1px 4px rgba(60,60,59,.45); }
+    input.pv-slider::-moz-range-thumb { height: 18px; width: 18px; border-radius: 9999px; border: 3px solid #fff; background: ${BRAND}; box-shadow: 0 1px 4px rgba(60,60,59,.45); }
+    input.pv-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgb(var(--brand-accent, 35 185 214) / .45); }
+    input.pv-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px rgb(var(--brand-accent, 35 185 214) / .45); }
   `}</style>
 );
 

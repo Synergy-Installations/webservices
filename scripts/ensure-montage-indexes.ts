@@ -18,6 +18,10 @@ import CustomValues from "@com.synergy/frontend-backend-dashboard/models/customV
 import Equipment from "@com.synergy/frontend-backend-dashboard/models/equipment";
 import EquipmentDay from "@com.synergy/frontend-backend-dashboard/models/equipmentDay";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
+import PvConfigurator from "@com.synergy/frontend-backend-dashboard/models/pvConfigurator";
+import Questionnaire from "@com.synergy/frontend-backend-dashboard/models/questionnaire";
+import QuestionnaireDay from "@com.synergy/frontend-backend-dashboard/models/questionnaireDay";
+import QuestionnaireVersion from "@com.synergy/frontend-backend-dashboard/models/questionnaireVersion";
 import StepReminder from "@com.synergy/frontend-backend-dashboard/models/stepReminder";
 import MontageSettings from "@com.synergy/frontend-backend-dashboard/settings";
 import { seedMontageSettings } from "@com.synergy/frontend-backend-dashboard/montageConfig";
@@ -43,6 +47,11 @@ async function main() {
     // Each rule once per occasion, one set of own fields per place.
     AutomationRun,
     CustomValues,
+    // One address per questionnaire, one count per day.
+    Questionnaire,
+    QuestionnaireVersion,
+    QuestionnaireDay,
+    PvConfigurator,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

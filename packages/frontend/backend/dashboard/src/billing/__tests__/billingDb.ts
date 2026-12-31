@@ -12,6 +12,7 @@ import FeatureSettings from "../../db/models/featureSettings";
 import Message from "../../db/models/message";
 import PlanModel from "../../db/models/plan";
 import ProjectClosing from "../../db/models/projectClosing";
+import Questionnaire from "../../db/models/questionnaire";
 import SimulatedAccount from "../../db/models/simulatedAccount";
 import Step from "../../db/models/step";
 import Submit from "../../db/models/submit";
@@ -91,6 +92,7 @@ export function useBillingDb(): MemoryDb {
     Message,
     PlanModel,
     ProjectClosing,
+    Questionnaire,
     SimulatedAccount,
     Step,
     Submit,

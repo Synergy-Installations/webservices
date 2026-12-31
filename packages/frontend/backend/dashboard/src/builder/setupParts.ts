@@ -4,6 +4,12 @@
  * it is stored, checked, logged, kept in „Verlauf“ and taken along in the
  * package for other companies.
  */
+import {
+  type FormSettings,
+  formSettingChanges,
+  parseFormSettings,
+  readFormSettings,
+} from "../forms/formSettings";
 import type { FeatureKey, NamedChange } from "../platform/features";
 import {
   type AssistantText,
@@ -64,6 +70,8 @@ export interface SetupValues {
   texts: TextSetup;
   automations: RuleSetup;
   assistant: AssistantText;
+  /** Websites and data protection page for own questionnaires. */
+  forms: FormSettings;
   /** Only of the operator. */
   starter: StarterSetup;
 }
@@ -150,6 +158,15 @@ export const SETUP_PARTS: {
     read: readAssistantText,
     parse: parseAssistantText,
     changes: assistantTextChanges,
+  },
+  forms: {
+    name: "Fragebögen: Websites und Datenschutz",
+    feature: "questionnaires",
+    // Addresses of this company only.
+    inPackage: false,
+    read: readFormSettings,
+    parse: parseFormSettings,
+    changes: formSettingChanges,
   },
   starter: {
     name: "Startpaket für Firmen",

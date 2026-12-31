@@ -1,11 +1,9 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { useUpdateSubmitMutation } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { withoutAdviserQuestion } from "@com.synergy/frontend-backend-dashboard/adviser/submitForm";
 import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
-import { buttonClasses } from "../../shared/page/classes";
 import { EmptyState } from "../../shared/page/EmptyState";
 import { FormErrorBoundary } from "./FormErrorBoundary";
 import {
@@ -13,6 +11,7 @@ import {
   withFileAddresses,
   withoutFileAddresses,
 } from "./readAnswers";
+import { ANSWERS_NOT_SAVED, SaveBar } from "./SaveBar";
 
 const FORM_CONFIG = {
   format: {
@@ -85,36 +84,12 @@ export const AnswersForm = ({
         </FormErrorBoundary>
       </div>
 
-      <div className="sticky bottom-0 z-10 -mx-4 mt-4 border-t border-gray-200 bg-white px-4 py-3 sm:mx-0 sm:rounded-t-xl sm:border-x">
-        {isError && (
-          <p role="alert" className="mb-2 text-sm text-red-700">
-            Das Speichern hat nicht geklappt. Ihre Änderungen stehen noch hier.
-            Bitte versuchen Sie es noch einmal.
-          </p>
-        )}
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className={buttonClasses("secondary", "max-sm:flex-1")}
-          >
-            Abbrechen
-          </button>
-          {!isBroken && (
-            <button
-              type="button"
-              onClick={save}
-              disabled={isLoading}
-              className={buttonClasses("primary", "max-sm:flex-1")}
-            >
-              {isLoading && (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              )}
-              Speichern
-            </button>
-          )}
-        </div>
-      </div>
+      <SaveBar
+        problem={isError ? ANSWERS_NOT_SAVED : null}
+        isSaving={isLoading}
+        onClose={onClose}
+        onSave={isBroken ? null : save}
+      />
     </div>
   );
 };

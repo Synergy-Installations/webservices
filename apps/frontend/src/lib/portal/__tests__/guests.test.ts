@@ -241,6 +241,19 @@ describe("offering a job", () => {
     const again = await offer({ emailAddress: "", guestCompanyId: DACH });
     expect(again.body.code).toBe("ALREADY_THERE");
   });
+
+  it("goes to a known company without its address", async () => {
+    await running();
+    await end();
+    const again = await offer({ emailAddress: "", guestCompanyId: DACH });
+    expect(again.status).toBe(201);
+    expect(theJob()).toMatchObject({
+      state: "offered",
+      guestCompanyId: DACH,
+      emailAddress: "",
+    });
+    expect((await answer({ action: "accept" })).status).toBe(200);
+  });
 });
 
 describe("answering", () => {

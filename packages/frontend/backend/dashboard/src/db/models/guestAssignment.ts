@@ -76,7 +76,15 @@ const GuestAssignmentSchema = new Schema<GuestAssignmentInterface>(
     submitId: { type: Schema.Types.ObjectId, required: true, ref: "Submit" },
     kind: { type: String, enum: ["job", "customer"], default: "job" },
     guestCompanyId: { type: String, default: null },
-    emailAddress: { type: String, required: true, lowercase: true },
+    // Empty for a company that is known already.
+    emailAddress: {
+      type: String,
+      default: "",
+      lowercase: true,
+      required: function (this: { guestCompanyId?: string | null }) {
+        return !this.guestCompanyId;
+      },
+    },
     scope: { type: String, required: true, maxlength: ASSIGNMENT_LIMITS.scope },
     from: day,
     to: day,

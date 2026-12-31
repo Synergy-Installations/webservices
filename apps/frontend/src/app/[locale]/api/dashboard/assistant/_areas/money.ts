@@ -35,7 +35,7 @@ import { needed, readingTool, valid, weighty } from "./_area";
 
 export const NO_PRICES = "Dafür fehlt das Recht „Angebote und Preise“.";
 export const NO_RELEASE =
-  "Dafür fehlt das Recht „Angebote und Unterlagen freigeben“.";
+  "Dafür fehlt das Recht „Angebote, Rechnungen und Unterlagen freigeben“.";
 
 export const readMoney = readingTool({
   name: "geld_lesen",

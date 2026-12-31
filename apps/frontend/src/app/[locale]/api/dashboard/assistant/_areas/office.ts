@@ -7,6 +7,8 @@ import {
   canViewMontageCalendar,
   deriveAccess,
 } from "@com.synergy/frontend-backend-dashboard/access";
+import { formatDollars } from "@com.synergy/frontend-backend-dashboard/ai/prices";
+import type { AiUsageOverview } from "@com.synergy/frontend-backend-dashboard/ai/usage";
 import {
   dayLabel,
   momentLabel,
@@ -49,6 +51,11 @@ import { cardLines, projectLine } from "../_tools/_cards";
 import { anfrage, day, id } from "../_tools/_inputs";
 import { readPart } from "../_tools/order";
 import { needed, readingTool, valid, weighty } from "./_area";
+
+const dollars = (tenths: number | null): string =>
+  tenths === null
+    ? "nicht gezählt"
+    : `ungefähr ${formatDollars(tenths)} (US-Dollar)`;
 
 /* Evaluation --------------------------------------------------------- */
 
@@ -358,6 +365,21 @@ export const readSubscription = readingTool({
       text: "wie oft der Assistent und andere Funktionen Claude gefragt haben",
       route: usageRoute,
       at: () => ({ path: "settings/ai-usage" }),
+      pick: ({ limitCalls, limit, months }: AiUsageOverview) => ({
+        // The two assistants have limits of their own.
+        zaehltFuerDieGrenze: `${limitCalls} Aufrufe, ${limit === null ? "ohne Grenze" : `höchstens ${limit}`}`,
+        monate: months.map(({ month, calls, cost, rows }) => ({
+          monat: month,
+          aufrufe: calls,
+          kosten: dollars(cost),
+          davon: rows.map((row) => ({
+            wofuer: row.name,
+            aufrufe: row.calls,
+            fehlgeschlagen: row.failed,
+            kosten: dollars(row.cost),
+          })),
+        })),
+      }),
     },
   },
 });

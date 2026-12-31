@@ -267,7 +267,7 @@ export const InvoiceDetail = ({
                     {!mayRelease && (
                       <Hint>
                         {t(
-                          "Freigeben darf nur, wer das Recht „Angebote und Unterlagen freigeben“ hat. Der Entwurf ist gespeichert."
+                          "Freigeben darf nur, wer das Recht „Angebote, Rechnungen und Unterlagen freigeben“ hat. Der Entwurf ist gespeichert."
                         )}
                       </Hint>
                     )}

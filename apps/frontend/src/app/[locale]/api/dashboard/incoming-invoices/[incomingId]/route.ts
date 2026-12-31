@@ -51,7 +51,7 @@ async function handlePatch(
   }
   if (action !== "ask" && !canRelease(ctx)) {
     return forbidden(
-      "Dafür fehlt das Recht „Angebote und Unterlagen freigeben“."
+      "Dafür fehlt das Recht „Angebote, Rechnungen und Unterlagen freigeben“."
     );
   }
   const more: { text?: string; paidOn?: string } = {};

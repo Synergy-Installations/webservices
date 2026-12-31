@@ -1,7 +1,6 @@
 import { NextRequest } from "next/server";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import {
-  extractSubmitFields,
   extractWorkFacts,
   isPowerMissing,
 } from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
@@ -38,6 +37,7 @@ import {
   plannedDays,
   WorkEffort,
 } from "@com.synergy/frontend-backend-dashboard/scheduling/duration";
+import { loadJobFields } from "@com.synergy/frontend-backend-dashboard/scheduling/jobFields";
 import { badRequest, forbidden } from "../../_submitWrite";
 import { requireMontageViewer, json } from "../_auth";
 import { bookingFailed, mayReserveFor } from "../_bookings";
@@ -72,7 +72,7 @@ async function handleGet(req: NextRequest) {
     const submit = await Submit.findById(submitId).lean<any>();
     if (!submit) throw new Error("SUBMIT_NOT_FOUND");
 
-    const fields = extractSubmitFields(submit);
+    const fields = await loadJobFields(submit);
     const requirements = extractRequirements(submit.data);
     const match = {
       // Explicit teams win; otherwise match by the Submit's components.

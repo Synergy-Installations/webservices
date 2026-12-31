@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Viewer } from "../../viewer";
-import { activeEntry, dashboardMenu } from "../menu";
+import { activeEntry, barMenu, dashboardMenu } from "../menu";
 
 const NOBODY: Viewer = {
   isAdmin: false,
@@ -9,6 +9,7 @@ const NOBODY: Viewer = {
   canViewMontageCalendar: false,
   canSeePrices: false,
   canManageOffers: false,
+  canSeeContacts: false,
   canSearchUsers: false,
   canSignUpTeam: false,
   isWithoutCompany: false,
@@ -21,6 +22,7 @@ const ADMIN: Viewer = {
   canViewMontageCalendar: true,
   canSeePrices: true,
   canManageOffers: true,
+  canSeeContacts: true,
   canSearchUsers: true,
   canSignUpTeam: false,
   isWithoutCompany: false,
@@ -38,13 +40,17 @@ describe("dashboardMenu", () => {
   it("shows an administrator everything that is switched on", () => {
     expect(labels(ADMIN, on)).toEqual([
       [
+        "Heute",
         "Alle Anfragen",
+        "Aufgaben",
         "Angebote",
+        "Kontakte",
         "Montagekalender",
         "Teams & Anträge",
         "Projekte bei anderen Firmen",
       ],
       [
+        "Zahlungen",
         "Partner & Preise",
         "Eingangsrechnungen",
         "Förderungen",
@@ -62,6 +68,15 @@ describe("dashboardMenu", () => {
     ]);
   });
 
+  it("puts what does not fit into the bar under „Mehr“", () => {
+    const names = (isOn: () => boolean) => {
+      const { bar, rest, restLabel } = barMenu(dashboardMenu(ADMIN, isOn));
+      return [bar.length, restLabel, rest[0].label];
+    };
+    expect(names(on)).toEqual([4, "Mehr", "Kontakte"]);
+    expect(names(off)).toEqual([3, "Verwaltung", "Änderungsprotokoll"]);
+  });
+
   it("shows „Betreiber“ only to the administrators of SYNERGIE", () => {
     const elsewhere = { ...ADMIN, isOperator: false };
     expect(labels(elsewhere, on)[1]).not.toContain("Betreiber");
@@ -70,6 +85,7 @@ describe("dashboardMenu", () => {
 
   it("shows the office no pages for administrators", () => {
     expect(labels(OFFICE, on)[1]).toEqual([
+      "Zahlungen",
       "Partner & Preise",
       "Eingangsrechnungen",
       "Förderungen",
@@ -85,7 +101,13 @@ describe("dashboardMenu", () => {
       [],
     ]);
     expect(labels({ ...NOBODY, canViewMontageCalendar: true }, on)).toEqual([
-      ["Alle Anfragen", "Montagekalender", "Projekte bei anderen Firmen"],
+      [
+        "Heute",
+        "Alle Anfragen",
+        "Aufgaben",
+        "Montagekalender",
+        "Projekte bei anderen Firmen",
+      ],
       [],
     ]);
   });

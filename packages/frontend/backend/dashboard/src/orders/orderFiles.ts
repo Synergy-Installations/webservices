@@ -14,6 +14,10 @@ export const ORDER_FILE_KINDS = [
   "handover",
   /** File in an own field of the company (`itemId`: the Anfrage). */
   "field",
+  /** Photo of a Mangel (`itemId`: the Abnahmeprotokoll). */
+  "acceptance",
+  /** PDF with signatures (`itemId`: the signed document). */
+  "signed",
 ] as const;
 export type OrderFileKind = (typeof ORDER_FILE_KINDS)[number];
 
@@ -37,7 +41,7 @@ export function orderFileUrl(
 }
 
 /** What a photo is uploaded for, if not for the files of a step. */
-export const PHOTO_PURPOSES = ["task", "work"] as const;
+export const PHOTO_PURPOSES = ["task", "work", "defect"] as const;
 export type PhotoPurpose = (typeof PHOTO_PURPOSES)[number];
 
 const IMAGE_NAME = /\.(jpe?g|png|webp|gif|heic|heif)$/i;

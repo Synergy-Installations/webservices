@@ -16,6 +16,7 @@ import { listOffers } from "../offers/offerStore";
 import { todayInVienna } from "../platform/inputs";
 import { extractSubmitFields } from "../scheduling/submitFields";
 import { SubmitSource, submitSourceOf } from "../submits/submitSources";
+import { offerKwp } from "../offers/plantSize";
 import { isDoneStatusLabel } from "./doneLabel";
 
 /** Days are "YYYY-MM-DD" in Vienna. */
@@ -130,6 +131,7 @@ export async function loadProjects(
     const own = offersOf.get(submitId) ?? [];
     const moved = moves.get(submitId);
     const closedDay = closed.get(submitId) ?? null;
+    const accepted = own.find(({ answer }) => answer?.accepted);
     return {
       submitId,
       title: submitHeading(submit),
@@ -147,7 +149,9 @@ export async function loadProjects(
         ...own.map(({ updatedAt }) => dayOf(updatedAt)),
       ].reduce((a, b) => (a > b ? a : b)),
       montageDay: ends.get(submitId) ?? null,
-      kwp: extractSubmitFields(submit).kWp,
+      kwp:
+        (accepted && offerKwp(accepted.content)) ||
+        extractSubmitFields(submit).kWp,
       offers: own,
     };
   });

@@ -28,9 +28,12 @@ import {
 export const FeatureGroupCard = ({
   group,
   states,
+  only,
 }: {
   group: FeatureGroup;
   states: FeatureStates;
+  /** Shows just this one; the others stay as they are. */
+  only?: FeatureKey;
 }) => {
   const [save, { isLoading }] = useSaveFeatureSettingsMutation();
   const stored = draftOf(group, states);
@@ -62,9 +65,9 @@ export const FeatureGroupCard = ({
   };
 
   return (
-    <Card title={group.name}>
+    <Card title={only ? "Fristen und Spesen" : group.name}>
       <ul className="divide-y divide-gray-100">
-        {group.features.map((key) => (
+        {(only ? [only] : group.features).map((key) => (
           <FeatureRow
             key={key}
             feature={key}

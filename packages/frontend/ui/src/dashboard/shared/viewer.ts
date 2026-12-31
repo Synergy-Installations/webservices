@@ -12,6 +12,8 @@ export interface Viewer {
   canViewMontageCalendar: boolean;
   canSeePrices: boolean;
   canManageOffers: boolean;
+  /** „Kontakte“: may read every Anfrage. */
+  canSeeContacts: boolean;
   /** Belongs to the office. */
   canSearchUsers: boolean;
   /** Logged in, but neither office nor Monteur. */

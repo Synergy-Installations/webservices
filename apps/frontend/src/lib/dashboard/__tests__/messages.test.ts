@@ -132,6 +132,11 @@ vi.mock("../../../app/[locale]/api/dashboard/_features", () => ({
   requireFeature: async () =>
     on.features ? null : Response.json({}, { status: 404 }),
 }));
+vi.mock(
+  "@com.synergy/frontend-backend-dashboard/platform/featureStore",
+  // „Mitteilungen“ are off; noticeRoutes.test.ts has them on.
+  () => ({ isFeatureOn: async () => false })
+);
 vi.mock("../../../app/[locale]/api/dashboard/_invitations", () => ({
   linkLocale: () => "at-AT",
 }));

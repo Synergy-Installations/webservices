@@ -73,4 +73,6 @@ const VaultSchema = new mongoose.Schema<VaultInterface>({
   members: { type: Array<MembersRights>, required: false },
 });
 
+VaultSchema.index({ submitId: 1 });
+
 export default defineModel("Vault", "company", VaultSchema);

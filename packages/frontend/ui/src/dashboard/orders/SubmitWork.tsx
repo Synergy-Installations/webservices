@@ -63,7 +63,7 @@ const Work = ({ submitId }: { submitId: string }) => {
     );
   }
 
-  const { services, times, mayManage, mayPrice } = data.data;
+  const { role, services, times, mayManage, mayPrice } = data.data;
   const timeHours = sum(times.map(personHours));
   const serviceHours = sum(
     services.filter((row) => row.state !== "returned").map(extraHours)
@@ -124,6 +124,7 @@ const Work = ({ submitId }: { submitId: string }) => {
               row={row}
               mayManage={mayManage}
               mayPrice={mayPrice}
+              maySign={mayManage || role === "crew"}
             />
           ))}
         </ul>

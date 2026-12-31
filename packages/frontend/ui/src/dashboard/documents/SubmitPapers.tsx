@@ -6,6 +6,7 @@ import { useState } from "react";
 import { EmptyState } from "../shared/page/EmptyState";
 import { useSubmitPage } from "../submits/detail/useSubmitPage";
 import { SubmitTabPage } from "../submits/tabs/SubmitTabPage";
+import { AcceptanceCard, CustomerSigned } from "./AcceptanceCard";
 import { CustomerHandover, HandoverCard } from "./HandoverCard";
 import { PapersCard } from "./PapersCard";
 
@@ -13,9 +14,22 @@ const Papers = ({ submitId }: { submitId: string }) => {
   const { isOn } = useFeatures();
   const { role } = useSubmitPage(submitId);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [isSigning, setIsSigning] = useState(false);
 
-  if (role === "customer") return <CustomerHandover submitId={submitId} />;
-  if (role === "crew" && !isOn("workDocuments")) {
+  if (role === "customer") {
+    return (
+      <div className="space-y-4">
+        {isOn("signatures") && (
+          <CustomerSigned
+            submitId={submitId}
+            isAlone={!isOn("handoverFolder")}
+          />
+        )}
+        {isOn("handoverFolder") && <CustomerHandover submitId={submitId} />}
+      </div>
+    );
+  }
+  if (role === "crew" && !isOn("workDocuments") && !isOn("signatures")) {
     return (
       <EmptyState icon={ClipboardList} title="Noch keine Unterlagen">
         Unterlagen für die Baustelle sind gerade ausgeschaltet.
@@ -24,10 +38,17 @@ const Papers = ({ submitId }: { submitId: string }) => {
   }
   return (
     <div className="space-y-4">
-      {isOn("workDocuments") && (
+      {isOn("workDocuments") && !isSigning && (
         <PapersCard submitId={submitId} openId={openId} onOpen={setOpenId} />
       )}
-      {isOn("handoverFolder") && role === "office" && !openId && (
+      {isOn("signatures") && !openId && (
+        <AcceptanceCard
+          submitId={submitId}
+          isOpen={isSigning}
+          onOpen={setIsSigning}
+        />
+      )}
+      {isOn("handoverFolder") && role === "office" && !openId && !isSigning && (
         <HandoverCard submitId={submitId} />
       )}
     </div>
@@ -35,8 +56,9 @@ const Papers = ({ submitId }: { submitId: string }) => {
 };
 
 /**
- * Tab „Unterlagen“: papers for the site and the Abschlussmappe. Customers
- * only have the folder, Monteure only the papers.
+ * Tab „Unterlagen“: papers for the site, the Abnahmeprotokoll and the
+ * Abschlussmappe. Customers have the folder and what they signed, Monteure
+ * everything but the folder.
  */
 export const SubmitPapers = ({
   params: { id },

@@ -148,6 +148,7 @@
     "@types/react": "^18.2.61",
     "aws4": "^1.13.2",
     "date-holidays": "^3.32.0",
+    "fflate": "^0.8.4",
     "immer": "^10.0.3",
     "luxon": "^3.7.2",
     "mailparser": "^3.9.9",

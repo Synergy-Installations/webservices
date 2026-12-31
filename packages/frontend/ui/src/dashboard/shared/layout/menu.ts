@@ -5,7 +5,9 @@
  */
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import {
+  Banknote,
   BarChart3,
+  BookUser,
   Building2,
   CalendarDays,
   ClipboardList,
@@ -16,9 +18,11 @@ import {
   History,
   LayoutGrid,
   ListChecks,
+  ListTodo,
   LucideIcon,
   ReceiptText,
   Settings,
+  Sun,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -46,13 +50,33 @@ export interface MenuEntry {
   sections?: readonly Section[];
 }
 
+/** In the office or in a Montageteam. */
+const worksHere = (viewer: Viewer): boolean =>
+  viewer.canSearchUsers || viewer.canViewMontageCalendar;
+
 /** What people open every day. */
 const MAIN: readonly MenuEntry[] = [
+  {
+    key: "today",
+    label: "Heute",
+    href: "/dashboard/heute",
+    icon: Sun,
+    feature: "todayPage",
+    allowed: worksHere,
+  },
   {
     key: "submits",
     label: "Alle Anfragen",
     href: "/dashboard",
     icon: LayoutGrid,
+  },
+  {
+    key: "tasks",
+    label: "Aufgaben",
+    href: "/dashboard/aufgaben",
+    icon: ListTodo,
+    feature: "allTasks",
+    allowed: worksHere,
   },
   {
     key: "offers",
@@ -61,6 +85,14 @@ const MAIN: readonly MenuEntry[] = [
     icon: ReceiptText,
     feature: "offers",
     allowed: (viewer) => viewer.canSeePrices,
+  },
+  {
+    key: "contacts",
+    label: "Kontakte",
+    href: "/dashboard/kontakte",
+    icon: BookUser,
+    feature: "contacts",
+    allowed: (viewer) => viewer.canSeeContacts,
   },
   {
     key: "calendar",
@@ -112,6 +144,14 @@ const MAIN: readonly MenuEntry[] = [
 
 /** What the office needs now and then: together under „Verwaltung“. */
 const OFFICE: readonly MenuEntry[] = [
+  {
+    key: "payments",
+    label: "Zahlungen",
+    href: "/dashboard/zahlungen",
+    icon: Banknote,
+    feature: "paymentTracking",
+    allowed: (viewer) => viewer.canSeePrices,
+  },
   {
     key: "partners",
     label: "Partner & Preise",
@@ -210,6 +250,23 @@ export function dashboardMenu(
   return office.length === 1
     ? { main: [...main, ...office], office: [] }
     : { main, office };
+}
+
+/** More of them do not fit next to each other on a small laptop. */
+const BAR_LIMIT = 4;
+
+/** The row at the top: what does not fit joins „Verwaltung“ as „Mehr“. */
+export function barMenu({ main, office }: DashboardMenu): {
+  bar: MenuEntry[];
+  rest: MenuEntry[];
+  restLabel: string;
+} {
+  const hasMore = main.length > BAR_LIMIT;
+  return {
+    bar: hasMore ? main.slice(0, BAR_LIMIT) : main,
+    rest: hasMore ? [...main.slice(BAR_LIMIT), ...office] : office,
+    restLabel: hasMore ? "Mehr" : "Verwaltung",
+  };
 }
 
 /**

@@ -1,7 +1,10 @@
 import { NextRequest } from "next/server";
 import { canSeePrices } from "@com.synergy/frontend-backend-dashboard/access";
 import ExtraServiceModel from "@com.synergy/frontend-backend-dashboard/models/extraService";
-import User from "@com.synergy/frontend-backend-dashboard/user";
+import {
+  featureConfig,
+  isFeatureOn,
+} from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import {
   EXTRA_LIMITS,
   ExtraService,
@@ -30,6 +33,7 @@ import {
   notFound,
   readJsonBody,
 } from "../../../../_submitWrite";
+import { nameOf } from "../../../../_people";
 import { actorOf, answerWithWork } from "../../work/_work";
 import { projectRoute } from "../../../../_company";
 
@@ -102,6 +106,9 @@ async function handlePatch(req: NextRequest, context: Params) {
 
     if (body.action !== undefined) {
       if (!isExtraAction(body.action)) return badRequest();
+      if (body.action === "confirm" && (await needsSignature())) {
+        return conflict("Bitte unterschreiben Sie dafür am Bildschirm.");
+      }
       const step = extraStep(body.action, actor, service, {
         reason: body.reason,
         now: new Date(),
@@ -200,13 +207,10 @@ const notEditable = (service: ExtraService) =>
       : "Ändern kann das nur das Büro oder wer es eingetragen hat, solange es nicht geprüft ist."
   );
 
-async function nameOf(dbUserId: string): Promise<string> {
-  const user = await User.findById(dbUserId, "firstName lastName").lean<{
-    firstName?: string | null;
-    lastName?: string | null;
-  }>();
-  return [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim();
-}
+/** Then it goes through `signatures/sign`. */
+const needsSignature = async (): Promise<boolean> =>
+  (await isFeatureOn("signatures")) &&
+  (await featureConfig("signatures")).extraServices;
 
 export const PATCH = projectRoute(handlePatch);
 export const DELETE = projectRoute(handleDelete);

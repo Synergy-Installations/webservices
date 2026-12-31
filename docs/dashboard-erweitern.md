@@ -58,7 +58,49 @@ export const regeln: Section = {
 - Ein Ereignis enthält nur Kennungen. Den Rest liest der Empfänger selbst.
 - Ein neues Ereignis: in `eventNames.ts` eintragen, nach dem Speichern `await emitEvent("name", { submitId, byUserId, … })` aufrufen, die Stelle in `events.test.ts` ergänzen. Nie innerhalb einer Transaktion.
 - Rechnungen an andere Firmen (`Invoice.isForJob`) lösen keine Ereignisse aus: Ihr `submitId` ist ein Auftrag, kein Projekt der eigenen Firma.
-- `invoicePaid` ist angelegt, wird aber noch nirgends ausgelöst.
+
+## Rechnungen und Geld
+
+- Eine freigegebene Rechnung ändert sich nie. Was danach kommt, steht daneben: Zahlungen in `payment`, Verschicktes in `invoiceLetter`. Gerechnet wird in `B/closing/payments.ts`, gelesen und geschrieben in `paymentStore.ts`.
+- `Invoice.paidAt` setzt nur `paymentStore.ts`. Sobald alles da ist, kommt einmal `invoicePaid`.
+- Der Kontoauszug (`B/closing/bankStatement.ts`) wird bei jedem Schritt neu mitgeschickt und nicht gespeichert. Gegen doppeltes Einlesen steht bei der Zahlung nur ein Abdruck der Zeile.
+- Der QR-Code entsteht in `B/pdf/qrCode.ts` ohne Bibliothek, der Inhalt in `B/closing/transferCode.ts`.
+
+## Auswertung
+
+- Gezählt wird in `B/closing/evaluation.ts` (nur rechnen), gelesen in `evaluationData.ts`. Eine neue Frage ist ein weiterer Abschnitt mit Zeilen aus `evaluationRow({ key, label, amount, unit, … })`.
+- Vergleich und CSV kommen von selbst dazu. Dafür braucht jede Zeile einen festen `key` und eine Zahl in `amount`.
+- `evaluate` bekommt nur die Anfragen, die die Person lesen darf. Alles andere, etwa Rechnungen und Stunden, zählt nur, wenn seine Anfrage dabei ist.
+
+## Mitteilungen
+
+Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entscheidet sich für jede Person, ob es hinter der Glocke steht, ob eine E-Mail sofort oder gesammelt kommt und ob gerade Ruhezeit ist.
+
+- **Ohne eigene E-Mail:** `await announce({ to, notices: [{ occasion, text, path, submitId, key }] })`. Wer eine E-Mail möchte, bekommt den Satz mit einem Link.
+- **Mit eigener E-Mail:** `const mailNow = await tell({ to, notices })` und die E-Mail dann nur an diese Personen schicken. Ist „Mitteilungen“ aus, sind das alle: Es bleibt wie früher (`noticeRoutes.test.ts` vergleicht das).
+- **Aus einem Ereignis:** ein Eintrag in `NEWS` (`B/daily/noticeReceiver.ts`) und der Name in `eventReceivers.ts`.
+- Anlässe mit Namen und Standard stehen in `OCCASIONS` (`B/daily/notices.ts`). Derselbe `key` ersetzt den älteren Eintrag, damit zehn Nachrichten eine Zeile sind. Im Text steht nie, was jemand geschrieben hat.
+- E-Mails an eine Adresse statt an eine Person (Büro, Händler, Kunden zu Angebot und Termin) gehen weiter direkt über `sendDashboardMail`.
+- **App:** `deliver(channel, delivery)` (`B/daily/deliver.ts`) kennt `"email"` und `"app"`. Die App trägt ihren Versand in `B/daily/appChannel.ts` ein und setzt `HAS_APP_CHANNEL` auf `true`; dann erscheint die Auswahl in den Einstellungen. In der Ruhezeit und bei stummen Projekten wird sie nicht aufgerufen.
+- Gesammelte E-Mails verschickt der Hintergrundjob `notices` (`B/trigger/notices.ts`) jede Stunde. Ohne ihn bleiben sie liegen.
+
+## Unterschreiben
+
+`documents/signatures.ts`: Was unterschrieben wird, steht als `SignedContent` noch einmal vollständig im `SignedDocument`, samt Prüfsumme. Die Seite zeigt genau das, das PDF entsteht nur daraus. Danach lässt das Modell keine Änderung mehr zu, außer das PDF einmal einzutragen. Eine weitere Art kommt in `SIGNED_KINDS`, `SIDES_OF` und `openSignable` (`signatures/_signatures.ts`), in der Oberfläche genügt `<SignPanel kind=… itemId=… />`. PDF, Mappe, Aufgaben und E-Mail macht `finishSigned.ts`. Es läuft nach dem Speichern der Unterschrift und darf scheitern.
+
+## Dateien löschen
+
+- Der Speicher-Schlüssel ist nur im Hintergrundjob, nie im Dashboard. Soll eine Datei weg, dann `await askForRemoval([filePath])` (`B/storage/fileRemoval.ts`), bevor der letzte Eintrag dazu verschwindet.
+- Jede Nacht löscht der Job `remove-files` (`B/trigger/removeFiles.ts`), was nirgends mehr vorkommt. Er braucht `MONGODB_URI`, `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_REGION` und `BUNNY_STORAGE_ACCESS_KEY`. Fehlen sie, warten die Dateien.
+- Merkt sich etwas Neues den Pfad einer Datei, gehört es in die Liste `HOLDERS` derselben Datei. Sonst geht die Datei mit einer Nachricht verloren, an der sie auch hing.
+
+## Suche
+
+`B/daily/searchIndex.ts` hält je Anfrage, Kontakt und Datei einen Eintrag mit den Wörtern darin. `projectRoute` merkt nach jeder Änderung vor, dass eine Anfrage neu gelesen werden muss (`markForSearch`); wer außerhalb einer solchen Route etwas an einer Anfrage ändert, ruft das selbst auf. Neue Inhalte: in `searchIndex.ts` lesen und in `searchStore.ts` sagen, wer sie finden darf. Jede Suche prüft die Rechte beim Finden, nicht beim Speichern.
+
+## Tests mit echten Routen
+
+`apps/frontend/src/lib/dashboard/__tests__/dailyWorld.ts` baut zwei Firmen mit Personen und Projekten im Speicher auf. `world.call("mario", route, params, { body })` ruft eine echte Route als diese Person auf. So lässt sich zeigen, dass niemand sieht, was er nicht sehen darf.
 
 ## Grenzen
 

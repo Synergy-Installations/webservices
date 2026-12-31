@@ -4,8 +4,9 @@ import { htmlToPdf } from "../pdf/htmlToPdf";
 import { documentFooter, documentPage } from "../pdf/layout";
 import { loadLogo } from "../pdf/logo";
 import { loadCompany } from "../platform/companyStore";
+import { featureConfig, isFeatureOn } from "../platform/featureStore";
 import { timeLimit } from "../platform/timeLimit";
-import { storeSubmitFile } from "../storage/storedFiles";
+import { readStoredFile, storeSubmitFile } from "../storage/storedFiles";
 import { Invoice, invoiceFilename, isIssued } from "./invoice";
 import { INVOICE_BLOCKS, invoiceDocument } from "./invoicePdf";
 import { noteInvoicePdf } from "./invoiceStore";
@@ -17,10 +18,17 @@ export async function renderInvoice(
 ): Promise<Buffer> {
   // An issued invoice keeps the data of the company from its release.
   const company = invoice.issuer ?? (await loadCompany());
-  const logo = await loadLogo(company.logo, origin);
+  const [logo, blocks, hasCode] = await Promise.all([
+    loadLogo(company.logo, origin),
+    ownBlocks(INVOICE_BLOCKS),
+    isFeatureOn("paymentTracking").then(
+      async (isOn) =>
+        isOn && (await featureConfig("paymentTracking")).transferCode
+    ),
+  ]);
   return htmlToPdf({
     html: documentPage({
-      ...invoiceDocument(invoice, company, await ownBlocks(INVOICE_BLOCKS)),
+      ...invoiceDocument(invoice, company, blocks, hasCode),
       company,
       logo,
     }),
@@ -58,4 +66,15 @@ export async function openInvoicePdf(
     console.error("INVOICE_PDF_NOT_STORED", error);
   }
   return { bytes };
+}
+
+/** The same PDF as bytes, to put it into a mail. */
+export async function invoicePdfBytes(
+  invoice: Invoice,
+  origin: string
+): Promise<Buffer> {
+  const file = await openInvoicePdf(invoice, origin);
+  return "bytes" in file
+    ? file.bytes
+    : (await readStoredFile(file.filePath)).bytes;
 }

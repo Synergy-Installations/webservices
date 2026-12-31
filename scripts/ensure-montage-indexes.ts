@@ -14,6 +14,7 @@ import Team from "@com.synergy/frontend-backend-dashboard/team";
 import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOccupancy";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
 import AutomationRun from "@com.synergy/frontend-backend-dashboard/models/automationRun";
+import Contact from "@com.synergy/frontend-backend-dashboard/models/contact";
 import CustomValues from "@com.synergy/frontend-backend-dashboard/models/customValues";
 import Equipment from "@com.synergy/frontend-backend-dashboard/models/equipment";
 import EquipmentDay from "@com.synergy/frontend-backend-dashboard/models/equipmentDay";
@@ -22,6 +23,14 @@ import PvConfigurator from "@com.synergy/frontend-backend-dashboard/models/pvCon
 import Questionnaire from "@com.synergy/frontend-backend-dashboard/models/questionnaire";
 import QuestionnaireDay from "@com.synergy/frontend-backend-dashboard/models/questionnaireDay";
 import QuestionnaireVersion from "@com.synergy/frontend-backend-dashboard/models/questionnaireVersion";
+import Acceptance from "@com.synergy/frontend-backend-dashboard/models/acceptance";
+import SearchEntry from "@com.synergy/frontend-backend-dashboard/models/searchEntry";
+import SignedDocument from "@com.synergy/frontend-backend-dashboard/models/signedDocument";
+import FileRemoval from "@com.synergy/frontend-backend-dashboard/models/fileRemoval";
+import Notice from "@com.synergy/frontend-backend-dashboard/models/notice";
+import Payment from "@com.synergy/frontend-backend-dashboard/models/payment";
+import InvoiceLetter from "@com.synergy/frontend-backend-dashboard/models/invoiceLetter";
+import Task from "@com.synergy/frontend-backend-dashboard/models/task";
 import StepReminder from "@com.synergy/frontend-backend-dashboard/models/stepReminder";
 import MontageSettings from "@com.synergy/frontend-backend-dashboard/settings";
 import { seedMontageSettings } from "@com.synergy/frontend-backend-dashboard/montageConfig";
@@ -52,6 +61,16 @@ async function main() {
     QuestionnaireVersion,
     QuestionnaireDay,
     PvConfigurator,
+    // One contact per e-mail address, and the words of the search.
+    Contact,
+    Acceptance,
+    SearchEntry,
+    SignedDocument,
+    Task,
+    FileRemoval,
+    Notice,
+    Payment,
+    InvoiceLetter,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

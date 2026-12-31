@@ -73,4 +73,6 @@ const Chatschema = new mongoose.Schema<ChatInterface>({
   members: { type: Array<MembersRights>, required: false },
 });
 
+Chatschema.index({ submitId: 1 });
+
 export default defineModel("Chat", "company", Chatschema);

@@ -50,6 +50,7 @@ beforeAll(async () => {
     answer: await import(`${api}/submits/[id]/offers/[offerId]/answer/route`),
     offers: await import(`${api}/submits/[id]/offers/route`),
     extra: await import(`${api}/submits/[id]/extra-services/[serviceId]/route`),
+    sign: await import(`${api}/submits/[id]/signatures/sign/route`),
     guest: await import(`${api}/submits/[id]/guests/[guestId]/route`),
     projects: await import(`${api}/customer-projects/route`),
     project: await import(`${api}/customer-projects/[projectId]/route`),
@@ -559,5 +560,42 @@ describe("agreeing", () => {
     expect(
       (await confirm("karl")).body.data.services[0].confirmed
     ).not.toBeNull();
+  });
+
+  it("also asks for two when they sign it: the second signature counts", async () => {
+    await switchOn(HOLZ, { ...HOLZ_ON, signatures: {} });
+    await rule(1);
+    putExtra();
+    await take();
+    await withPeople("karl");
+    const sign = async (person: Person) => {
+      as(person);
+      const about = { id: PROJECTS.holz };
+      const query = { kind: "extraService", item: EXTRA };
+      const path = `submits/${about.id}/signatures/sign?${new URLSearchParams(query)}`;
+      const { hash } = (await call(routes.sign, about, { path })).body.data;
+      return call(routes.sign, about, {
+        body: {
+          ...query,
+          hash,
+          place: "Linz",
+          signatures: [
+            {
+              side: "customer",
+              name: person,
+              strokes: [[100, 100, 400, 200, 600, 120]],
+            },
+          ],
+        },
+      });
+    };
+    for (const person of ["karl", "karl"] as const) {
+      expect((await sign(person)).body.data.isWaiting).toBe(true);
+    }
+    expect(get("ExtraService", EXTRA)!.confirmed).toBeFalsy();
+    expect(all("SignedDocument")).toEqual([]);
+    expect((await sign("kira")).status).toBe(201);
+    expect(get("ExtraService", EXTRA)!.confirmed).toBeTruthy();
+    expect(all("SignedDocument")[0].signatures[0].name).toBe("kira");
   });
 });

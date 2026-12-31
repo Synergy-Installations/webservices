@@ -1,4 +1,8 @@
 import { Types } from "mongoose";
+import {
+  leaveCompanyDaily,
+  leaveProjectDaily,
+} from "@com.synergy/frontend-backend-dashboard/daily/leaving";
 import type { Model } from "mongoose";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
@@ -20,6 +24,7 @@ import {
   removedMembers,
   withoutMembers,
 } from "@com.synergy/frontend-backend-dashboard/participants";
+import { toObjectIdString } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import CompanyMember from "@com.synergy/frontend-backend-dashboard/models/companyMember";
 import { acrossCompanies } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
 import { membersById } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
@@ -164,6 +169,10 @@ export async function leaveSubmitContent(
     }
   }
   await dropLostAssignees(submitId, submit.emailAddress);
+  await leaveProjectDaily(
+    people.flatMap(({ userUid }) => toObjectIdString(userUid) ?? []),
+    submitId
+  );
 }
 
 /**
@@ -218,6 +227,7 @@ export async function leaveProjects(
     { assigneeId: userUid },
     { $set: { assigneeId: null } }
   );
+  await leaveCompanyDaily(person.userUid);
   await Invitation.updateMany(
     { userUid, status: "pending" },
     { $set: { status: "revoked" } }

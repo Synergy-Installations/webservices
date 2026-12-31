@@ -193,6 +193,8 @@ describe("routes", () => {
         "POST dashboard/settings/support",
         // Not a change of the company: what somebody has read.
         "POST dashboard/submits/[id]/messages/read",
+        "POST dashboard/notices/read",
+        "POST dashboard/notices/mute",
         // Somebody has to be able to pay.
         "DELETE dashboard/subscription/cancel",
         "DELETE dashboard/subscription/change",
@@ -243,21 +245,26 @@ describe("routes", () => {
         "GET dashboard/submits/[id]/custom-fields",
         "GET dashboard/submits/[id]/files",
         "GET dashboard/submits/[id]/handover/pdf",
+        "GET dashboard/submits/[id]/handover/zip",
         "GET dashboard/submits/[id]/invoices",
         "GET dashboard/submits/[id]/invoices/[invoiceId]/export",
         "GET dashboard/submits/[id]/invoices/[invoiceId]/pdf",
+        "GET dashboard/submits/[id]/invoices/accounts",
         "GET dashboard/submits/[id]/offers/[offerId]/pdf",
         "GET dashboard/submits/[id]/order-files",
         "GET dashboard/submits/[id]/papers/[paperId]/pdf",
+        "GET dashboard/submits/[id]/signatures",
+        "GET dashboard/submits/[id]/signatures/[signedId]/pdf",
       ].sort()
     );
   });
 });
 
 describe("somebody from SYNERGIE who was let in for help", () => {
-  it("never changes who belongs to a company and where it is", () => {
+  it("never changes who belongs to a company and where it is, nor deletes a contact", () => {
     expect(routesWith(({ args }) => args.includes("ownOnly"))).toEqual(
       [
+        "DELETE dashboard/contacts/[contactId]/privacy",
         "DELETE dashboard/customer-projects/[projectId]",
         "DELETE dashboard/settings/address/domains/[id]",
         "DELETE dashboard/settings/people/[id]",

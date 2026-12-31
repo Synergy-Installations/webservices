@@ -66,6 +66,13 @@ vi.mock("../../db/models/incomingInvoice", () => ({
   },
 }));
 vi.mock("../../db/models/guestAssignment", () => model("guestAssignment"));
+vi.mock("../../db/models/acceptance", () => model("acceptance"));
+vi.mock("../../db/models/payment", () => model("payment"));
+vi.mock("../../db/models/invoiceLetter", () => model("invoiceLetter"));
+vi.mock("../../db/models/signedDocument", () => model("signedDocument"));
+vi.mock("../../db/models/searchEntry", () => model("searchEntry"));
+vi.mock("../../db/models/task", () => model("task"));
+vi.mock("../../db/models/notice", () => model("notice"));
 
 import mongoose from "mongoose";
 import { DeletionRefused } from "../../platform/deletionStep";
@@ -100,6 +107,10 @@ describe("deleteSubmitWithBookings", () => {
         "chat",
         "extraService",
         "handoverFolder",
+        "acceptance",
+        "signedDocument",
+        "payment",
+        "invoiceLetter",
         "fileAccess",
         "messageRead",
         "invitation",

@@ -46,6 +46,35 @@ describe("getSubmitProgress", () => {
     });
   });
 
+  it("is over once the office closed the project, at whatever step", () => {
+    const progress = getSubmitProgress({
+      submit: { ...submitAt(1), isClosed: true },
+      steps,
+      seesAllSteps: true,
+    });
+    expect(progress).toMatchObject({ isDone: true, position: 2, next: null });
+    expect(progressBadge(progress)).toEqual({
+      label: "Abgeschlossen",
+      tone: "success",
+    });
+    const without = getSubmitProgress({
+      submit: { isClosed: true },
+      steps: [],
+      seesAllSteps: true,
+    });
+    expect(progressBadge(without).label).toBe("Abgeschlossen");
+    expect(progressLabel(without)).toBe("Das Projekt ist abgeschlossen.");
+    const cancelled = getSubmitProgress({
+      submit: { currentStep: { title: "Storniert" }, isClosed: true },
+      steps: [],
+      seesAllSteps: false,
+    });
+    expect(progressBadge(cancelled)).toEqual({
+      label: "Storniert",
+      tone: "neutral",
+    });
+  });
+
   it("does not count when only some steps are shared", () => {
     const progress = getSubmitProgress({
       submit: submitAt(2),

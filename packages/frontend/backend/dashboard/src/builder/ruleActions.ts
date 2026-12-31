@@ -45,6 +45,8 @@ import { companyValues } from "./ownText";
 import type { RuleProject } from "./ruleFacts";
 import type { Rule, RuleAction } from "./rules";
 import { loadSetup } from "./setupStore";
+import { officeOf } from "../daily/noticeReceiver";
+import { tell } from "../daily/notify";
 import { fillLine, type TextValues } from "./textFormat";
 
 export interface ActionResult {
@@ -148,12 +150,32 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
         ? await officeAddress()
         : await memberAddress(action.personId);
     if (!address) return NOT_A_MEMBER;
+    const text = fillLine(action.text, {
+      ...(await companyValues()),
+      ...valuesOf(project),
+    });
+    const submitId = project?.submitId ?? null;
+    const isToOffice = action.to === "office";
+    const people = isToOffice ? await officeOf(submitId) : [action.personId];
+    const mailNow = await tell({
+      to: people,
+      notices: [
+        {
+          occasion: "rule",
+          text,
+          path: submitId ? `/dashboard/submits/${submitId}` : "/dashboard",
+          submitId,
+          key: `rule:${rule.id}:${submitId ?? ""}`,
+        },
+      ],
+    });
+    // The mailbox of the office always gets it.
+    if (!isToOffice && !mailNow.has(action.personId)) {
+      return done("Mitteilung gesendet.");
+    }
     const sent = await notifyPeople({
       addresses: [address],
-      text: fillLine(action.text, {
-        ...(await companyValues()),
-        ...valuesOf(project),
-      }),
+      text,
       url: await linkOf(project),
       from: `Regel „${rule.name}“`,
     });

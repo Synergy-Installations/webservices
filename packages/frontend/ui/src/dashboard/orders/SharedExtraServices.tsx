@@ -17,6 +17,8 @@ import { Card } from "../shared/page/Card";
 import { buttonClasses } from "../shared/page/classes";
 import { answerText } from "./answerText";
 import { ConfirmRow } from "./ConfirmRow";
+import { SignPanel } from "../documents/SignPanel";
+import { useSignsExtraServices } from "../documents/useSignsExtraServices";
 import { extraFacts } from "./ExtraServiceCard";
 import { PhotoStrip } from "./PhotoStrip";
 
@@ -29,6 +31,8 @@ const SharedService = ({
 }) => {
   const [change, { isLoading, error }] = useChangeExtraServiceMutation();
   const [isAsking, setIsAsking] = useState(false);
+  const [problems, setProblems] = useState<string[]>([]);
+  const signs = useSignsExtraServices();
   return (
     <li className="space-y-2 py-3 first:pt-0 last:pb-0">
       <p className="text-sm text-gray-600">{formatDay(row.day)}</p>
@@ -59,6 +63,19 @@ const SharedService = ({
         <p className="text-sm text-gray-700">
           Sie haben freigegeben. In Ihrer Firma muss noch jemand zustimmen.
         </p>
+      ) : isAsking && signs ? (
+        <div className="rounded-lg border border-gray-200 p-3 sm:p-4">
+          <SignPanel
+            submitId={submitId}
+            kind="extraService"
+            itemId={row._id}
+            onClose={() => setIsAsking(false)}
+            onDone={(result) => {
+              setIsAsking(false);
+              setProblems(result.problems ?? []);
+            }}
+          />
+        </div>
       ) : isAsking ? (
         <ConfirmRow
           question="Sie bestätigen, dass diese Arbeit so gemacht wurde. Das lässt sich nicht mehr ändern."
@@ -80,8 +97,14 @@ const SharedService = ({
           onClick={() => setIsAsking(true)}
           className={buttonClasses("secondary")}
         >
-          Bestätigen
+          {signs ? "Ansehen und unterschreiben" : "Bestätigen"}
         </button>
+      )}
+      {problems.length > 0 && (
+        <p role="status" className="text-sm text-gray-700">
+          Ihre Unterschrift ist gespeichert. Das PDF dazu schicken wir Ihnen
+          noch.
+        </p>
       )}
       {error && (
         <p role="alert" className="text-sm text-red-700">

@@ -34,7 +34,8 @@ import {
   WorkEffort,
   WorkFactor,
 } from "./duration";
-import { extractSubmitFields, extractWorkFacts } from "./submitFields";
+import { loadJobFields } from "./jobFields";
+import { extractWorkFacts } from "./submitFields";
 import { extractRequirements, TeamAssignment } from "./capabilities";
 import { ConflictError, orConflict, withTransaction } from "./transaction";
 
@@ -474,7 +475,7 @@ export interface JobWish {
 async function loadJob(wish: JobWish, previous?: any) {
   const submit = await Submit.findById(wish.submitId).lean<any>();
   if (!submit) throw new Error("SUBMIT_NOT_FOUND");
-  const fields = extractSubmitFields(submit);
+  const fields = await loadJobFields(submit);
   // Anfragen entered by hand may have no address yet; a clear answer instead
   // of failing on the required fields of the booking.
   if (!fields.address) throw new Error("ADDRESS_MISSING");

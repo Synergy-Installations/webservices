@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
 import Invitation from "@com.synergy/frontend-backend-dashboard/invitation";
+import { relinkSubmit } from "@com.synergy/frontend-backend-dashboard/daily/contactStore";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import {
@@ -145,6 +146,7 @@ async function handlePut(
     });
     if (!isSaved) return notFound();
     if (customer) await settleCustomerCompany(submitId, emailAddress, ctx);
+    await relinkSubmit(submitId);
 
     await Booking.updateMany(
       { inquiryId: submitId, status: { $in: ["confirmed", "reserved"] } },

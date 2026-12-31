@@ -21,6 +21,7 @@ const TAGS = {
   automations: "Automations",
   assistant: "Settings",
   forms: "Settings",
+  notices: "Settings",
   starter: "FeatureStandards",
 } as const satisfies Record<SetupPart, string>;
 

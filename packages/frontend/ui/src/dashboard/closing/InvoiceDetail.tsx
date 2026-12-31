@@ -18,6 +18,7 @@ import {
   isValidInvoice,
   seriesProblems,
 } from "@com.synergy/frontend-backend-dashboard/closing/invoice";
+import type { AccountsView } from "@com.synergy/frontend-backend-dashboard/api/payments";
 import {
   ActionButton,
   Hint,
@@ -30,6 +31,7 @@ import { problemOf } from "../offers/problem";
 import { saveBlob, useDownload } from "../shared/files/useDownload";
 import { Card } from "../shared/page/Card";
 import { InvoiceEditor } from "./InvoiceEditor";
+import { InvoiceMoney } from "./InvoiceMoney";
 import { InvoiceBadge } from "./InvoicesCard";
 import { InvoiceView } from "./InvoiceView";
 
@@ -40,6 +42,7 @@ export const InvoiceDetail = ({
   submitId,
   invoice,
   data,
+  accounts,
   isClosed,
   onOpen,
   onClose,
@@ -47,6 +50,8 @@ export const InvoiceDetail = ({
   submitId: string;
   invoice: Invoice;
   data: InvoicesView;
+  /** Sending and payments, while one of them is switched on. */
+  accounts?: AccountsView;
   /** The project is closed; the last invoice needs that. */
   isClosed: boolean;
   onOpen: (invoiceId: string) => void;
@@ -251,7 +256,8 @@ export const InvoiceDetail = ({
                   >
                     Die Rechnung bekommt jetzt ihre Nummer und das heutige
                     Datum. Danach lässt sie sich nicht mehr ändern, nur
-                    stornieren. An den Kunden geht nichts von selbst.
+                    stornieren. An den Kunden geht nichts von selbst
+                    {accounts?.sends ? ", das machen Sie danach" : ""}.
                   </Question>
                 ) : (
                   <>
@@ -285,10 +291,13 @@ export const InvoiceDetail = ({
               </div>
             </Card>
           )}
+          {issued && accounts && (
+            <InvoiceMoney invoice={invoice} view={accounts} />
+          )}
           {issued && (
             <div className="flex flex-wrap gap-2">
               <ActionButton
-                variant="primary"
+                variant={accounts ? "secondary" : "primary"}
                 icon={Download}
                 className="max-sm:w-full"
                 isBusy={pdf.isBusy}

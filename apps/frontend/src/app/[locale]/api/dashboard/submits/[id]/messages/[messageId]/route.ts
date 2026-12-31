@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import { canDeleteMessage } from "@com.synergy/frontend-backend-dashboard/messages/message";
 import { formatDay } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { askForRemoval } from "@com.synergy/frontend-backend-dashboard/storage/fileRemoval";
 import { toObjectIdString } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import { recordChanges } from "../../../../_audit";
 import { getAccessContextForUserId, json } from "../../../../_auth";
@@ -22,12 +23,14 @@ interface StoredMessage {
   createdAt: Date;
   stepId?: unknown;
   chatId: unknown;
+  assets?: { filePath?: string }[] | null;
   deletedAt?: Date | null;
 }
 
 /**
- * DELETE: takes a message back. Its text and the list of its files are gone
- * for good; „Nachricht gelöscht“ stays. The own message, admins any.
+ * DELETE: takes a message back. Its text and its files are gone for good (the
+ * files leave the storage at night); „Nachricht gelöscht“ stays. The own
+ * message, admins any.
  */
 async function handleDelete(
   req: NextRequest,
@@ -47,7 +50,7 @@ async function handleDelete(
     const filter = { _id: messageId, submitId };
     const message = await Message.findOne(
       filter,
-      "sentByUserId createdAt stepId chatId deletedAt"
+      "sentByUserId createdAt stepId chatId assets deletedAt"
     ).lean<StoredMessage>();
     if (!message) return notFound();
     const placeId = String(message.stepId ?? message.chatId);
@@ -64,6 +67,9 @@ async function handleDelete(
     if (!canDeleteMessage(ctx, message)) {
       return forbidden("Löschen können Sie nur Ihre eigenen Nachrichten.");
     }
+    await askForRemoval(
+      (message.assets ?? []).flatMap((file) => file?.filePath ?? [])
+    );
     await Message.updateOne(filter, {
       $set: {
         message: "",

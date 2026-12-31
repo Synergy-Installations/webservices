@@ -71,7 +71,7 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 - **Nachricht zur Anfrage:** Im Projekt auf „Nachrichten“ → Unterhaltung anklicken → unten schreiben → „Senden“. Neue Nachrichten erscheinen von selbst. Am Handy kommst du mit „Alle Unterhaltungen“ zurück zur Liste.
 - **Neues Thema:** „Neue Unterhaltung“ → Name eintippen → wählen, wer es sehen darf: „Nur ich und das Büro“ oder „Alle bei dieser Anfrage“. „Alle“ heißt auch Kunde und Subfirmen. Bei „Neuer Ordner“ ist es genauso.
 - **Mehrere Zeilen:** Am Computer macht Umschalt und Enter eine neue Zeile, Enter allein sendet. Am Handy sendet nur der Knopf. Was du nicht fertig geschrieben hast, steht beim Zurückkommen noch da.
-- **Nachricht zurücknehmen:** neben deiner Nachricht auf den Papierkorb → „Löschen“. Die anderen sehen dann „Nachricht gelöscht“. Die E-Mail ist da schon verschickt. Dafür muss „Nachrichten löschen“ eingeschaltet sein (Punkt 9).
+- **Nachricht zurücknehmen:** neben deiner Nachricht auf den Papierkorb → „Löschen“. Die anderen sehen dann „Nachricht gelöscht“. Die E-Mail ist da schon verschickt. Angehängte Dateien kann niemand mehr öffnen, in der Nacht darauf sind sie ganz gelöscht. Dafür muss „Nachrichten löschen“ eingeschaltet sein (Punkt 9).
 - **Nachricht zu einem Schritt:** Schritt anklicken → „Nachrichten“ → schreiben → „Senden“. Alle anderen Teilnehmer mit Konto bekommen eine E-Mail. Schreibt ein Kunde oder eine Subfirma und niemand aus dem Büro nimmt am Schritt teil, bekommen die Admins die E-Mail.
 - **WhatsApp und Telefon:** Trag das Wichtigste als Nachricht im passenden Schritt nach. Zum Beispiel: „Telefonat mit dem Kunden: Montage erst ab 12. Jänner.“ So findet es später jeder.
 - **Datei in einer Nachricht:** Links neben dem Nachrichtenfeld auf „Anhang“ (die Büroklammer) → Datei wählen → „Senden“. Text brauchst du keinen.
@@ -86,7 +86,7 @@ Einen neuen Schritt sehen zuerst nur du und das Büro. Kunde und Subfirma sehen 
 - Auf einen Tag klicken, dann auf „Ja, buchen“. Kunde, Montageteam und Büro bekommen eine E-Mail. Soll der Kunde keine bekommen, nimm vorher den Haken bei „Kunden informieren“ heraus.
 - Der Kunde kann seinen Termin hier auch selbst buchen und verschieben. Einen Termin, den du geplant hast, ändert nur ihr. Soll nur das Büro planen, schaltest du das bei den Einstellungen aus (Punkt 9).
 - Später gehen „Termin ändern“ und „Termin absagen“. Auch dabei bekommen alle eine E-Mail, beim Verschieben mit altem und neuem Termin.
-- Steht dort „Leistung fehlt“, ist die Dauer nur geschätzt. Trag die Leistung am besten zuerst ein.
+- Steht dort „Leistung fehlt“, ist die Dauer nur geschätzt. Trag die Leistung am besten zuerst ein. Hat der Kunde ein Angebot angenommen, zählt die Leistung aus dem Angebot.
 - Fehlt die Adresse? „Übersicht“ → „Alle Angaben ansehen“ → „Bearbeiten“ → Adresse eintragen → „Speichern“.
 - Alle Termine zusammen siehst du im Menü unter „Montagekalender“, als Kalender oder als Liste „Heute“, „Diese Woche“, „Später“. Ein Montageteam sieht dort nur die eigenen Termine, mit Adresse, Telefon und Unterlagen.
 
@@ -112,6 +112,7 @@ Das geht dazu, wenn du es bei den Einstellungen einschaltest (Punkt 9):
 | Material, Stunden, Unterlagen für Baustelle  | nein                            | als Montageteam  |
 | Zusatzleistungen                             | nur gezeigte, ohne Preis        | als Montageteam  |
 | Abschlussmappe                               | sobald freigegeben              | nein             |
+| Abnahmeprotokoll                             | sobald unterschrieben           | als Montageteam  |
 
 „Als Montageteam“ heißt: Das Konto ist bei „Teams & Anträge“ einem Montageteam zugeordnet und die Person steht im Projekt bei „Personen“.
 
@@ -160,7 +161,7 @@ Bei „Vorlagen für Schritte“ kannst du einen Schritt auch davon abhängig ma
 
 Rechte für Mitarbeiter vergibst du unter „Teams & Anträge“ → „Benutzer & Rechte“. Bei „Vorlage“ wählst du „Geschäftsführung“, „Büro“, „Monteur“ oder „Subfirma“, siehst, was sich ändert, und klickst auf „Übernehmen“. Danach kannst du jeden Haken noch ändern. Einkaufspreise sieht nur, wer „Angebote und Preise“ oder das Recht zum Freigeben hat.
 
-Jede Änderung steht im „Änderungsprotokoll“, auch unter „Verwaltung“.
+Jede Änderung steht im „Änderungsprotokoll“, auch unter „Verwaltung“. Ist „Wer hat welche Datei geöffnet?“ eingeschaltet, führt dort ein Link zu dieser Liste. Sie reicht 90 Tage zurück.
 
 ## 10. Angebote und Preise
 
@@ -209,11 +210,21 @@ Auch das schaltest du unter „Einstellungen“ → „Funktionen“ ein.
 - **„Texte schreiben lassen“:** Claude füllt nur leere Texte aus dem, was im Projekt steht. Was fehlt, steht oben unter „Bitte noch klären“. Name und Adresse bekommt Claude nicht. Lies alles durch.
 - **„Freigeben“:** Erst dann sieht das Montageteam die Unterlage, am Handy und als PDF. Danach ändert sie sich nicht mehr. Für Änderungen klickst du auf „Neue Fassung schreiben“.
 
+### Abnahmeprotokoll und Unterschrift
+
+Ist „Unterschrift am Handy“ eingeschaltet (Punkt 9), geht das direkt auf der Baustelle.
+
+- **Protokoll schreiben:** Reiter „Unterlagen“ → „Neues Protokoll“. Ort und Leistung stehen schon da. Bei „Mangel eintragen“ schreibst du dazu, was nicht passt, bis wann es behoben ist, und machst ein Foto.
+- **Unterschreiben:** „Weiter zum Unterschreiben“ zeigt das Protokoll noch einmal. Gib dem Kunden das Handy, dann unterschreibst du. Danach kann es niemand mehr ändern.
+- **Danach von selbst:** Beide bekommen das PDF per E-Mail, es liegt in der Abschlussmappe, und jeder Mangel ist eine Aufgabe. Klappt etwas davon nicht, steht es da. Mit „Mehr“ → „PDF noch einmal an beide senden“ versuchst du es wieder.
+- **Zusatzleistung:** Der Kunde unterschreibt in seiner Übersicht oder gleich auf deinem Handy: „Vor Ort“ → „Kunde unterschreibt hier“. Das geht, sobald das Büro sie geprüft und dem Kunden gezeigt hat.
+- Es ist eine einfache elektronische Unterschrift. Wo ein Gesetz die Schriftform verlangt, brauchst du weiter Papier.
+
 ### Für den Kunden
 
 - Unten bei **„Abschlussmappe für den Kunden“** auf „Dateien auswählen“. Hak an, was hinein soll. Hochladen musst du nichts noch einmal. „Fehlt noch“ zeigt, wovon noch nichts da ist.
 - **„Für den Kunden freigeben“** zeigt dir zuerst jede Datei, die er sehen wird. Mit „Freigabe zurücknehmen“ verschwindet die Mappe bei ihm wieder.
-- Der Kunde öffnet die Dateien einzeln und bekommt ein Deckblatt mit Inhalt als PDF. Eine E-Mail geht dabei nicht hinaus.
+- Der Kunde öffnet die Dateien einzeln oder lädt mit „Alles herunterladen (ZIP)“ die ganze Mappe mit Deckblatt. Eine E-Mail geht dabei nicht hinaus.
 
 ## 13. Abschluss, Rechnung und Auswertung
 
@@ -232,12 +243,22 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 - Auf derselben Seite: „Rechnungsentwurf anlegen“. Der Entwurf nimmt die Zeilen, wie du sie entschieden hast. Anzahlungs- und Teilrechnungen findest du unter „Mehr“. Sie werden später von selbst abgezogen.
 - „Ansehen und freigeben“ sagt dir, was noch fehlt, zum Beispiel die Adresse, der Leistungszeitraum oder die UID-Nummer bei Reverse Charge.
 - Mit „Rechnung freigeben“ bekommt sie ihre Nummer und das heutige Datum. **Danach lässt sie sich nicht mehr ändern.** Ist etwas falsch: „Mehr“ → „Stornieren“, dann „Neue Rechnung daraus“.
-- Das Dashboard verschickt keine Rechnung. Du speicherst das PDF und schickst es selbst. „Für Excel“ gibt dir zwei Dateien: eine mit dem Kopf und eine mit den Zeilen.
+- „PDF speichern“ gibt dir die Rechnung als Datei. „Für Excel“ gibt dir zwei Dateien: eine mit dem Kopf und eine mit den Zeilen.
+- **Verschicken** (Funktion „Rechnungen verschicken“): Nach der Freigabe steht bei der Rechnung „An den Kunden schicken“. Du siehst die Adresse und bestätigst noch einmal, dann geht das PDF hinaus. Von selbst geht nichts. Hast du sie mit der Post geschickt, kannst du das vermerken.
 - Eine Anfrage mit freigegebener Rechnung lässt sich nicht mehr löschen, weil Rechnungen sieben Jahre aufbewahrt werden müssen.
+
+**Zahlungen** (Funktion „Zahlungen verfolgen“, Menü → „Verwaltung“)
+
+- Hier stehen alle freigegebenen Rechnungen: überfällig, offen, bezahlt. „Zahlung eintragen“ geht auch für einen Teil.
+- **„Kontoauszug einlesen“:** Lade im Online-Banking die Umsätze als CSV oder Excel herunter und wähle die Datei. Das Dashboard schlägt vor, welcher Eingang zu welcher Rechnung gehört. Eingetragen wird nur, was du ankreuzt. Dieselbe Datei zweimal ist kein Problem.
+- Ist eine Rechnung überfällig, schlägt das Dashboard eine Zahlungserinnerung vor, später zwei Mahnungen. Sie gehen erst nach deinem Klick hinaus. Fristen und Mahnspesen: „Einstellungen“ → „Zahlungen“. Die Texte stehen unter „Texte“.
+- Auf neuen Rechnungen steht ein QR-Code. Der Kunde scannt ihn mit der App seiner Bank, dann ist die Überweisung schon ausgefüllt.
 
 **Auswertung** (Menü → „Verwaltung“)
 
-- Offene Anfragen je Schritt, wie lange es dauert, Angebotsquote, Umsatz, Auslastung der Teams und woher die Anfragen kommen. Oben wählst du den Zeitraum.
+- Offene Anfragen je Schritt, Umsatz (angeboten, angenommen, verrechnet, bezahlt), Trefferquote, woher die Anfragen kommen, wie lange es dauert, Auslastung und Stunden der Teams.
+- Oben wählst du den Zeitraum und womit du vergleichst: mit dem Zeitraum davor oder mit dem Jahr davor. Bei jeder Zahl steht dann, wie sie vorher war.
+- „Für Excel speichern“ gibt dir alle Zahlen als CSV-Datei, mit jeder Anfrage dahinter.
 - „So gezählt“ erklärt jede Zahl, „Anfragen zeigen“ zeigt, wer dahintersteckt.
 
 **Prüfliste** (Menü → „Verwaltung“)
@@ -270,11 +291,49 @@ Neben dem Fragebogen auf synergie.cc kannst du eigene bauen, zum Beispiel für e
 - **Anfragen:** Kommen wie alle anderen herein. Unter „Zahlen“ siehst du, wie viele geöffnet, begonnen und abgeschickt haben und auf welcher Seite die anderen aufgehört haben.
 - **Eigene PV-Konfiguratoren:** Mit dem gleichnamigen Schalter baust du Fassungen mit deinen Modulen, Preisen und Texten. In den Fragebogen kommt einer mit der Frage „PV-Konfigurator“. Das Luftbild gibt es nur in Österreich, sonst tragen Kunden die Maße ein.
 
+## 16. Was du jeden Tag brauchst
+
+Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen“ → „Alltag“).
+
+**Heute** (im Menü, für Büro und Montageteams)
+
+- Eine Seite für den Morgen: Termine heute und morgen, fällige Aufgaben, ungelesene Nachrichten.
+- **„Wartet auf Sie“** zeigt, was ohne dich stillsteht: Angebot oder Rechnung freigeben, Zusatzleistung prüfen, Termin bestätigen. Jeder sieht nur, was er selbst entscheiden darf.
+- „Lange nichts passiert“ zählt wie die Prüfliste.
+- Beides gibt es auch als Kacheln für die Startseite.
+
+**Suche** (die Lupe oben rechts, oder Strg/⌘ und K)
+
+- Ein Feld für alles: Anfragen, Kontakte, Nachrichten, Dateien, Schritte, Angebote, Rechnungen und Einstellungen. Jeder findet nur, was er auch öffnen darf.
+- Umlaute und ein falscher Buchstabe machen nichts. Mehrere Wörter machen es genauer, zum Beispiel „Müller Montage“.
+- Beim ersten Mal kommen die alten Anfragen nach und nach dazu. Das steht dann dort.
+
+**Mitteilungen** (die Glocke oben rechts, für alle mit Zugang)
+
+- Die Glocke zeigt, was neu ist: Nachrichten, Dateien, Termine, Aufgaben, Antworten auf Angebote. Ein Klick führt hin. Was jemand geschrieben hat, steht nicht in der Glocke, nur dass es etwas Neues gibt.
+- Jeder stellt für sich ein, was auch per E-Mail kommt: sofort, gesammelt (täglich oder wöchentlich) oder gar nicht. Das steht oben rechts unter „Persönliche Einstellungen“ → „Mitteilungen“, dort auch die Ruhezeit.
+- Mit der durchgestrichenen Glocke neben einem Eintrag wird ein Projekt stumm. Es steht dann nur noch in der Liste.
+- Ohne eigene Einstellung kommen die E-Mails wie bisher. Womit deine Leute beginnen, legst du unter „Einstellungen“ → „Mitteilungen“ fest.
+- E-Mails an die Büro-Adresse, an Händler und zu Montageterminen kommen immer.
+
+**Aufgaben** (im Menü, für Büro und Montageteams)
+
+- Alle Aufgaben aus allen Projekten, dazu Aufgaben ohne Projekt. Aus den Schritten steht da, was gerade läuft oder eine Frist oder eine Person hat.
+- „Neue Aufgabe“: was, wer, bis wann, wozu. Mit „Wiederholen“ kommt die nächste von selbst, sobald diese erledigt ist.
+- „Liste“ oder „Brett“. Deine Auswahl bleibt in diesem Browser gemerkt.
+- Das Büro sieht die Aufgaben der Projekte, die es öffnen darf. Montageteams sehen nur ihre eigenen, Kunden keine.
+
+**Kontakte** (im Menü, für das Büro)
+
+- Jede Anfrage legt ihren Kontakt selbst an. Gleiche E-Mail-Adresse heißt gleicher Kontakt. Beim ersten Öffnen kommen auch die alten Anfragen dazu.
+- Beim Kontakt stehen alle Anfragen, Angebote, Rechnungen und die letzten Nachrichten. Notiz und Markierungen sieht nur das Büro.
+- „Mehr“ → „Liste einlesen“ nimmt Excel- und CSV-Dateien. Du siehst zuerst, was geschehen würde. Was schon da steht, wird nur ergänzt.
+- „Mehr“ → „Doppelte finden“ zeigt Kontakte, die dieselbe Person sein könnten. Zusammengeführtes lässt sich beim Kontakt wieder trennen.
+- Fragt jemand, was ihr gespeichert habt, oder will gelöscht werden: beim Kontakt „Mehr“ → „Datenschutz“. Dort steht auch, was wegen einer Rechnung bleiben muss.
+
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
 - Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
-- Die Abschlussmappe lässt sich nicht als eine einzige Datei herunterladen.
-- Das Dashboard verschickt keine Rechnungen und weiß nicht, ob sie bezahlt sind.
+- Zahlungen kommen nicht von selbst von der Bank. Du liest den Kontoauszug ein.
 - Antworten der Händler kommen nicht von selbst ins Dashboard. Du trägst die Preise ein.
-- Excel-Dateien liest „Preise einlesen“ nicht direkt. Speicher sie als CSV oder kopier die Zellen.

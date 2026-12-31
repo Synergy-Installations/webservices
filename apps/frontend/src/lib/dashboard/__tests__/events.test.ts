@@ -50,7 +50,7 @@ const PLACES: Record<EventName, string[]> = {
   bookingMoved: [`${B}/calendar/bookingEvents.ts`],
   bookingCancelled: [`${API}/montage/bookings/[id]/cancel/route.ts`],
   invoiceReleased: [`${PROJECT}/invoices/[invoiceId]/action/route.ts`],
-  invoicePaid: [],
+  invoicePaid: [`${API}/_payments.ts`],
   projectClosed: [`${PROJECT}/closing/route.ts`],
 };
 

@@ -2,6 +2,7 @@
 import type { ContentAccessShape, SubmitContentKind } from "../auth/access";
 import Asset from "../db/models/asset";
 import ExtraService from "../db/models/extraService";
+import SignedDocument from "../db/models/signedDocument";
 import Step from "../db/models/step";
 import Submit from "../db/models/submit";
 import Vault from "../db/models/vault";
@@ -34,28 +35,34 @@ export async function readProjectFiles(
   submitId: string,
   reader: FileReader = EVERYTHING
 ): Promise<ProjectFile[]> {
-  const [submit, steps, services, vaults, assets, papers] = await Promise.all([
-    Submit.findById(submitId, "data").lean<{ data?: unknown }>(),
-    Step.find({ submitId }, "title assets tasks.photos visibility members")
-      .sort({ order: 1 })
-      .lean<(FileSources["steps"][number] & Holder)[]>(),
-    reader.isOnTeam
-      ? ExtraService.find({ submitId }, "photos")
-          .sort({ day: 1 })
-          .lean<FileSources["services"]>()
-      : [],
-    Vault.find({ submitId }, "title visibility members")
-      .sort({ order: 1 })
-      .lean<Holder[]>(),
-    Asset.find({ submitId }, "asset vaultId").lean<
-      { asset?: unknown; vaultId?: unknown }[]
-    >(),
-    reader.isOnTeam
-      ? WorkDocument.find({ submitId, "release.state": "released" }, "pdf")
-          .sort({ kind: 1 })
-          .lean<FileSources["papers"]>()
-      : [],
-  ]);
+  const [submit, steps, services, vaults, assets, papers, signed] =
+    await Promise.all([
+      Submit.findById(submitId, "data").lean<{ data?: unknown }>(),
+      Step.find({ submitId }, "title assets tasks.photos visibility members")
+        .sort({ order: 1 })
+        .lean<(FileSources["steps"][number] & Holder)[]>(),
+      reader.isOnTeam
+        ? ExtraService.find({ submitId }, "photos")
+            .sort({ day: 1 })
+            .lean<FileSources["services"]>()
+        : [],
+      Vault.find({ submitId }, "title visibility members")
+        .sort({ order: 1 })
+        .lean<Holder[]>(),
+      Asset.find({ submitId }, "asset vaultId").lean<
+        { asset?: unknown; vaultId?: unknown }[]
+      >(),
+      reader.isOnTeam
+        ? WorkDocument.find({ submitId, "release.state": "released" }, "pdf")
+            .sort({ kind: 1 })
+            .lean<FileSources["papers"]>()
+        : [],
+      reader.isOnTeam
+        ? SignedDocument.find({ submitId, pdf: { $ne: null } }, "pdf")
+            .sort({ signedAt: 1 })
+            .lean<FileSources["papers"]>()
+        : [],
+    ]);
 
   const readableSteps = await keep(steps, (step) =>
     reader.mayRead(step, "steps")
@@ -81,6 +88,7 @@ export async function readProjectFiles(
         .map((asset) => asset.asset),
     })),
     papers,
+    signed,
   });
 }
 

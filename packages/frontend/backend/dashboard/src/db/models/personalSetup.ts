@@ -12,6 +12,8 @@ export interface PersonalSetupInterface {
   userId: Types.ObjectId;
   /** Arrangement of the start page (`ListSetup`), see builder/lists.ts. */
   home: unknown;
+  /** `NoticeSettings`, see daily/notices.ts. */
+  notices: unknown;
   updatedAt: Date;
 }
 
@@ -19,6 +21,7 @@ const PersonalSetupSchema = new Schema<PersonalSetupInterface>(
   {
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     home: { type: Schema.Types.Mixed, required: false, default: null },
+    notices: { type: Schema.Types.Mixed, required: false, default: null },
     updatedAt: { type: Date, required: true },
   },
   { minimize: false }

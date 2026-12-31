@@ -168,7 +168,7 @@ export async function findSubmitFile(input: {
 }
 
 /** Writes who opened the file; a failure never keeps the file from opening. */
-async function logAccess(
+export async function logAccess(
   input: Omit<Parameters<typeof fileAccessUpdate>[0], "now">
 ): Promise<void> {
   const { filter, update } = fileAccessUpdate({ ...input, now: new Date() });

@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import type { Section } from "../../shared/sections/section";
 
 export const mitteilungen: Section = {
@@ -6,4 +7,5 @@ export const mitteilungen: Section = {
   description: "Worüber Ihre Leute von Anfang an Bescheid bekommen.",
   allowed: ({ isAdmin }) => isAdmin,
   feature: "notificationCenter",
+  Content: lazy(() => import("../../daily/NoticeStandards")),
 };

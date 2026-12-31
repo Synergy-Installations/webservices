@@ -22,11 +22,14 @@ import {
   centsToInput,
   formatCents,
 } from "@com.synergy/frontend-backend-dashboard/platform/money";
+import { PenLine } from "lucide-react";
 import { useState } from "react";
 import { amountText } from "../material/materialDisplay";
 import { buttonClasses } from "../shared/page/classes";
 import { StatusBadge, type StatusTone } from "../shared/page/StatusBadge";
 import { answerText } from "./answerText";
+import { SignPanel } from "../documents/SignPanel";
+import { useSignsExtraServices } from "../documents/useSignsExtraServices";
 import { ConfirmRow } from "./ConfirmRow";
 import { ExtraServiceForm, type ExtraPhotos } from "./ExtraServiceForm";
 import { TextArea, TextField } from "./Field";
@@ -54,7 +57,14 @@ const toneOf = (row: ExtraServiceRow): StatusTone =>
         ? "success"
         : "warning";
 
-type Mode = "edit" | "check" | "return" | "share" | "unshare" | "delete";
+type Mode =
+  | "edit"
+  | "check"
+  | "return"
+  | "share"
+  | "unshare"
+  | "delete"
+  | "sign";
 
 /** One Zusatzleistung for the office and the Monteure. */
 export const ExtraServiceCard = ({
@@ -62,11 +72,14 @@ export const ExtraServiceCard = ({
   row,
   mayManage,
   mayPrice,
+  maySign,
 }: {
   submitId: string;
   row: ExtraServiceRow;
   mayManage: boolean;
   mayPrice: boolean;
+  /** Hands the customer the phone to sign. */
+  maySign: boolean;
 }) => {
   const [change, changing] = useChangeExtraServiceMutation();
   const [remove, removing] = useDeleteExtraServiceMutation();
@@ -76,6 +89,7 @@ export const ExtraServiceCard = ({
   );
   const [assumed, setAssumed] = useState(row.price?.assumed ?? false);
   const [reason, setReason] = useState("");
+  const signs = useSignsExtraServices();
   const [problem, setProblem] = useState<string | null>(null);
 
   const save = async (
@@ -172,6 +186,20 @@ export const ExtraServiceCard = ({
         }
       />
 
+      {mode === "sign" && (
+        <div className="rounded-lg border border-gray-200 p-3 sm:p-4">
+          <SignPanel
+            submitId={submitId}
+            kind="extraService"
+            itemId={row._id}
+            onClose={() => setMode(null)}
+            onDone={({ problems = [] }) => {
+              setMode(null);
+              setProblem(problems.join(" ") || null);
+            }}
+          />
+        </div>
+      )}
       {mode === "check" && (
         <ConfirmRow
           question={
@@ -268,6 +296,16 @@ export const ExtraServiceCard = ({
         </p>
       )}
 
+      {mode === null && maySign && signs && row.sharedAt && !row.confirmed && (
+        <button
+          type="button"
+          onClick={() => setMode("sign")}
+          className={buttonClasses("primary")}
+        >
+          <PenLine className="h-4 w-4" aria-hidden="true" />
+          Kunde unterschreibt hier
+        </button>
+      )}
       {mode === null && (mayManage || row.mayEdit) && !row.confirmed && (
         <div className="flex flex-wrap gap-2">
           {mayManage && canStillChange && !isChecked && (

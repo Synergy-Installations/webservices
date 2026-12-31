@@ -6,6 +6,7 @@ import { History } from "lucide-react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { companyHeaders } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { linkClasses } from "../shared/page/classes";
 import {
   auditEntryHref,
   AuditEntryView,
@@ -118,6 +119,14 @@ export const AuditLogList = () => {
         Wer hat wann Status, Rechte, Teams und Freigaben geändert – mit Wert
         vorher und nachher. Einträge können nicht geändert oder gelöscht werden.
       </p>
+      {isOn("fileLog") && (
+        <Link
+          href={`/dashboard/protokoll/dateien${submitId ? `?projekt=${submitId}` : ""}`}
+          className={`self-start text-sm ${linkClasses}`}
+        >
+          Wer hat welche Datei geöffnet?
+        </Link>
+      )}
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col text-sm text-gray-700">

@@ -4,10 +4,18 @@ import type { Offer } from "../../offers/offer";
 import {
   countedOffer,
   evaluate,
-  median,
+  type EvaluationInput,
   parseRange,
   rangeOf,
 } from "../evaluation";
+import {
+  changeText,
+  comparedRange,
+  compareSections,
+} from "../evaluationCompare";
+import { evaluationCsv } from "../evaluationCsv";
+import { median } from "../evaluationRows";
+import { stepStays } from "../stepStays";
 import type { ProjectFacts } from "../projects";
 
 const TODAY = "2027-06-30";
@@ -69,6 +77,14 @@ const project = (
   ...change,
 });
 
+const invoice = (
+  submitId: string,
+  name: string,
+  day: string,
+  euro: number
+) => ({ submitId, name, day, netCents: euro * 100 });
+const NORD = { id: "t1", name: "Team Nord" };
+
 /**
  * Five Anfragen, small enough to count by hand:
  * A finished everything, B is offered and planned, C said no, D is new,
@@ -104,7 +120,7 @@ const PROJECTS: ProjectFacts[] = [
   }),
 ];
 
-const sections = evaluate({
+const INPUT: Omit<EvaluationInput, "range"> = {
   projects: PROJECTS,
   teams: [
     {
@@ -119,10 +135,38 @@ const sections = evaluate({
     },
     { teamId: "t2", name: "Team Süd", available: 0, booked: [] },
   ],
-  range: { from: "2027-01-01", to: TODAY },
+  stays: [
+    { submitId: "A", step: "Angebot", days: 9, leftDay: "2027-01-20" },
+    { submitId: "C", step: "Angebot", days: 4, leftDay: "2027-02-10" },
+    { submitId: "A", step: "Montage", days: 41, leftDay: "2027-03-02" },
+    // Last year, and one of somebody else.
+    { submitId: "E", step: "Angebot", days: 90, leftDay: "2026-12-31" },
+    { submitId: "Z", step: "Angebot", days: 90, leftDay: "2027-01-31" },
+  ],
+  invoices: [
+    invoice("A", "Anzahlungsrechnung 1", "2027-02-01", 3_000),
+    invoice("A", "Schlussrechnung 2", "2027-03-12", 7_000),
+    invoice("E", "Rechnung 3", "2027-03-01", 5_000),
+    invoice("E", "Stornorechnung 4", "2027-03-05", -5_000),
+    invoice("E", "Rechnung 0", "2026-12-31", 1_000),
+    invoice("Z", "Rechnung 5", "2027-03-01", 99_000),
+  ],
+  payments: [
+    { submitId: "A", day: "2027-02-10", cents: 3_600_00 },
+    { submitId: "Z", day: "2027-02-10", cents: 99_00 },
+  ],
+  hours: [
+    { submitId: "A", team: NORD, day: "2027-03-01", hours: 16 },
+    { submitId: "A", team: NORD, day: "2027-03-02", hours: 7.5 },
+    { submitId: "B", team: null, day: "2027-06-29", hours: 1 },
+    { submitId: "Z", team: NORD, day: "2027-03-01", hours: 100 },
+    { submitId: "A", team: NORD, day: "2026-03-01", hours: 100 },
+  ],
   today: TODAY,
   dayOf,
-});
+};
+const RANGE = { from: "2027-01-01", to: TODAY };
+const sections = evaluate({ ...INPUT, range: RANGE });
 const rows = (key: string) =>
   sections
     .find((section) => section.key === key)!
@@ -175,6 +219,51 @@ describe("evaluate, counted by hand", () => {
       ["Angeboten", expect.stringContaining("23.000,00"), "3 Angebote", "ABC"],
       // 10.000 + 20.000: E said yes this year.
       ["Angenommen", expect.stringContaining("30.000,00"), "2 Angebote", "EA"],
+      // 3.000 + 7.000; what was taken back adds up to nothing.
+      [
+        "Verrechnet",
+        expect.stringContaining("10.000,00"),
+        "4 Rechnungen",
+        "AE",
+      ],
+      [
+        "Bezahlt, mit Steuer",
+        expect.stringContaining("3.600,00"),
+        "1 Zahlung",
+        "A",
+      ],
+    ]);
+    const billed = sections.find(({ key }) => key === "revenue")!.rows[2];
+    expect(billed.items[0].detail).toContain(
+      "Anzahlungsrechnung 1, Schlussrechnung 2"
+    );
+  });
+
+  it("asks nothing about what the company does not use", () => {
+    const without = evaluate({
+      ...INPUT,
+      invoices: null,
+      payments: null,
+      hours: null,
+      range: RANGE,
+    });
+    expect(without.map(({ key }) => key)).not.toContain("hours");
+    const revenue = without.find(({ key }) => key === "revenue")!;
+    expect(revenue.rows.map(({ key }) => key)).toEqual(["offered", "accepted"]);
+    expect(revenue.counted).not.toContain("Verrechnet");
+  });
+
+  it("how long each step takes", () => {
+    expect(rows("stepDays")).toEqual([
+      ["Montage", "41 Tage", "aus einem Projekt", "A"],
+      ["Angebot", "6,5 Tage", "aus 2 Projekten", "AC"],
+    ]);
+  });
+
+  it("the hours of each team", () => {
+    expect(rows("hours")).toEqual([
+      ["Team Nord", "23,5 Stunden", "an 2 Tagen", "A"],
+      ["Ohne Team", "1 Stunde", "an einem Tag", "B"],
     ]);
   });
 
@@ -196,6 +285,10 @@ describe("evaluate, counted by hand", () => {
     const empty = evaluate({
       projects: [],
       teams: [],
+      stays: [],
+      invoices: [],
+      payments: [],
+      hours: [],
       range: { from: TODAY, to: TODAY },
       today: TODAY,
       dayOf,
@@ -219,9 +312,164 @@ it("counts one offer per Anfrage and no withdrawn one", () => {
   expect(countedOffer([withdrawn], dayOf)).toBeNull();
 });
 
+describe("compared with another time", () => {
+  const LAST_YEAR = { from: "2026-01-01", to: "2026-06-30" };
+  const compare = (range: typeof RANGE) =>
+    compareSections(sections, evaluate({ ...INPUT, range }));
+  const before = (
+    key: string,
+    range = { from: "2026-07-01", to: "2026-12-31" }
+  ) =>
+    compare(range)
+      .find((section) => section.key === key)!
+      .rows.map((row) => [
+        row.label,
+        row.value.replace(/\u00a0/g, " "),
+        row.before?.value.replace(/\u00a0/g, " "),
+        row.before?.change,
+      ]);
+
+  it("puts the earlier number next to it", () => {
+    expect(before("sources")).toEqual([
+      ["Fragebogen", "3", "1", "+200 %"],
+      ["Vom Büro aufgenommen", "1", "0", ""],
+    ]);
+    // E was offered last year; nobody else was.
+    expect(before("quota")[0]).toEqual([
+      "Angenommen",
+      "33 %",
+      "100 %",
+      "−67 Punkte",
+    ]);
+    expect(before("stepDays")).toEqual([
+      ["Montage", "41 Tage", "–", ""],
+      ["Angebot", "6,5 Tage", "90 Tage", "−83,5 Tage"],
+    ]);
+    expect(before("steps")[0][2]).toBeUndefined();
+  });
+
+  it("keeps a row that was only there before", () => {
+    const now = evaluate({
+      ...INPUT,
+      range: { from: "2027-06-28", to: TODAY },
+    });
+    const teams = compareSections(now, sections).find(
+      ({ key }) => key === "hours"
+    )!.rows;
+    expect(
+      teams.map(({ label, value, before }) => [label, value, before?.value])
+    ).toEqual([
+      ["Ohne Team", "1 Stunde", "1 Stunde"],
+      ["Team Nord", "0 Stunden", "23,5 Stunden"],
+    ]);
+  });
+
+  it("finds the time before", () => {
+    const range = (from: string, to: string) => ({ from, to });
+    expect(comparedRange(RANGE, "none")).toBeNull();
+    expect(comparedRange(RANGE, "year")).toEqual(LAST_YEAR);
+    expect(comparedRange(range("2028-02-29", "2028-02-29"), "year")).toEqual(
+      range("2027-02-28", "2027-02-28")
+    );
+    // Whole months, however long they are.
+    expect(comparedRange(range("2027-02-01", "2027-02-28"), "before")).toEqual(
+      range("2027-01-01", "2027-01-31")
+    );
+    expect(comparedRange(range("2026-01-01", "2026-12-31"), "before")).toEqual(
+      range("2025-01-01", "2025-12-31")
+    );
+    expect(comparedRange(range("2027-03-10", "2027-03-12"), "before")).toEqual(
+      range("2027-03-07", "2027-03-09")
+    );
+  });
+
+  it("says nothing where a percentage would be nonsense", () => {
+    expect(changeText({ amount: 5, unit: "count" }, 0)).toBe("");
+    expect(changeText({ amount: 5, unit: "count" }, 5)).toBe("gleich");
+    expect(changeText({ amount: 34, unit: "percent" }, 33)).toBe("+1 Punkt");
+    expect(changeText({ amount: null, unit: "days" }, 3)).toBe("");
+  });
+});
+
+it("writes a table Excel can calculate with", () => {
+  const range = { from: "2026-07-01", to: "2026-12-31" };
+  const compared = compareSections(sections, evaluate({ ...INPUT, range }));
+  const csv = evaluationCsv(compared, RANGE, range);
+  const lines = csv.split("\r\n");
+  expect(lines[0]).toBe(
+    "\ufeffFrage;Zeile;Anfrage;Wert 01.01.2027 bis 30.06.2027;Einheit;Wert 01.07.2026 bis 31.12.2026;Dazu"
+  );
+  expect(lines).toContain("Umsatz;Verrechnet;;10000;Euro;1000;4 Rechnungen");
+  expect(lines).toContain(
+    "Stunden je Team;Team Nord;Projekt A;23,5;Stunden;;23,5 Stunden"
+  );
+  // A title must not run as a formula.
+  const [first] = sections;
+  const evil = {
+    ...first,
+    rows: [
+      {
+        ...first.rows[0],
+        items: [{ ...first.rows[0].items[0], title: "=1+1;x" }],
+      },
+    ],
+  };
+  expect(evaluationCsv([evil], RANGE, null)).toContain(`;"'=1+1;x";`);
+});
+
+describe("stepStays", () => {
+  const project = (closedDay: string | null = null) => ({
+    submitId: "A",
+    createdDay: "2027-01-01",
+    closedDay,
+  });
+  const move = (day: string, before: string | null, after: string | null) => ({
+    day,
+    before,
+    after,
+  });
+
+  it("adds up the days on each step it has left", () => {
+    const moves = [
+      move("2027-01-05", "a", "b"),
+      move("2027-01-08", "b", "a"),
+      move("2027-01-10", "a", "c"),
+    ];
+    expect(stepStays(project(), moves)).toEqual([
+      { submitId: "A", stepId: "a", days: 6, leftDay: "2027-01-10" },
+      { submitId: "A", stepId: "b", days: 3, leftDay: "2027-01-08" },
+    ]);
+    // Closed on „c“; later clicks do not count.
+    expect(
+      stepStays(project("2027-01-20"), [
+        ...moves,
+        move("2027-02-01", "c", "a"),
+      ]).map(({ stepId, days }) => [stepId, days])
+    ).toEqual([
+      ["a", 6],
+      ["b", 3],
+      ["c", 10],
+    ]);
+  });
+
+  it("leaves out a step it is on again", () => {
+    expect(
+      stepStays(project(), [
+        move("2027-01-05", "a", "b"),
+        move("2027-01-08", "b", "a"),
+      ]).map(({ stepId }) => stepId)
+    ).toEqual(["b"]);
+    expect(stepStays(project(), [])).toEqual([]);
+  });
+});
+
 it("reads the time", () => {
   expect(median([])).toBeNull();
   expect(rangeOf("month", TODAY)).toEqual({ from: "2027-06-01", to: TODAY });
+  expect(rangeOf("lastMonth", TODAY)).toEqual({
+    from: "2027-05-01",
+    to: "2027-05-31",
+  });
   expect(rangeOf("lastYear", TODAY)).toEqual({
     from: "2026-01-01",
     to: "2026-12-31",

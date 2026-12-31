@@ -3,6 +3,7 @@ import {
   canManageOffers,
   canSearchUsers,
   canViewMontageCalendar,
+  canSeeContacts,
   canSeePrices,
   deriveAccess,
 } from "@com.synergy/frontend-backend-dashboard/access";
@@ -55,6 +56,7 @@ export function sampleViewer(
       canSeePrices: canSeePrices(ctx),
       canManageOffers: canManageOffers(ctx),
       canSearchUsers: canSearchUsers(ctx),
+      canSeeContacts: canSeeContacts(ctx),
       canSignUpTeam: ctx.role === "customer",
       isWithoutCompany: isCustomer,
       hasJobs: false,

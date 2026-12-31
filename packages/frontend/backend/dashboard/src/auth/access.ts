@@ -243,6 +243,23 @@ export function canRelease(ctx: Pick<AccessContext, "accessRights">): boolean {
   return hasAnyRight(ctx.accessRights, ["all:*", "offer:release"]);
 }
 
+/**
+ * „Kontakte“ gather what the Anfragen say about people, so only who may read
+ * every Anfrage sees them.
+ */
+export function canSeeContacts(
+  ctx: Pick<AccessContext, "accessRights">
+): boolean {
+  return hasAnyRight(ctx.accessRights, ["all:*", "all:submits"]);
+}
+
+/** May change, merge and import contacts; deleting is for admins. */
+export function canManageContacts(
+  ctx: Pick<AccessContext, "accessRights">
+): boolean {
+  return canSeeContacts(ctx) && canCreateProjects(ctx);
+}
+
 /** May see /dashboard/montagekalender at all (admin or Monteur). */
 export function canViewMontageCalendar(ctx: AccessContext): boolean {
   return ctx.isMontageAdmin || ctx.montageTeamId !== null;

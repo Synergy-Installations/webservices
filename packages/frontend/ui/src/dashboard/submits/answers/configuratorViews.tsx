@@ -7,6 +7,7 @@ import {
   planRows,
   type Translate,
 } from "@com.synergy/frontend-backend-dashboard/pvSummary";
+import { formatDay } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import type { AdviserRequest } from "@com.synergy/frontend-backend-dashboard/adviser/result";
 import { requestRows } from "@com.synergy/frontend-backend-dashboard/adviser/summary";
 import { useAdviserFormats, useAdviserTexts } from "../../../adviser/texts";
@@ -56,7 +57,9 @@ const AdviserCard = ({
         <DetailList rows={understood} />
       </div>
       <p className="mt-3 text-sm text-gray-600">
-        Erste Einschätzung aus Richtwerten, kein Angebot.
+        Erste Einschätzung aus Richtwerten
+        {request.estimate && ` vom ${formatDay(request.estimate.day)}`}, kein
+        Angebot.
       </p>
     </Card>
   );

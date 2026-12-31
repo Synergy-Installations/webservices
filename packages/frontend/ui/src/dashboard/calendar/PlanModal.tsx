@@ -258,7 +258,11 @@ const PlanSteps = ({
                   Leistung fehlt
                 </strong>
               ) : (
-                powerLabel(answer.fields.kWp)
+                `${powerLabel(answer.fields.kWp)}${
+                  answer.fields.powerFrom === "offer"
+                    ? " aus dem angenommenen Angebot"
+                    : ""
+                }`
               )}
               {answer.requirements.keys.length === 0 &&
                 answer.fields.components.length > 0 &&

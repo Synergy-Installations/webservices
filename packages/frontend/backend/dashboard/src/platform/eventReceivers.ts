@@ -28,4 +28,32 @@ export const EVENT_RECEIVERS: readonly EventReceiver[] = [
     receive: async (event) =>
       (await import("../builder/runAutomations")).runAutomations(event),
   },
+  {
+    // Every new Anfrage belongs to a contact; without one it makes one.
+    name: "contacts",
+    events: ["submitCreated"],
+    feature: "contacts",
+    receive: async ({ submitId }) =>
+      submitId &&
+      (await import("../daily/contactStore")).linkSubmitById(submitId),
+  },
+  {
+    // Messages and new people in a step are told where their mail goes out.
+    name: "notices",
+    events: [
+      "submitCreated",
+      "stepChanged",
+      "fileAdded",
+      "offerAccepted",
+      "offerDeclined",
+      "bookingCreated",
+      "bookingMoved",
+      "bookingCancelled",
+      "invoiceReleased",
+      "invoicePaid",
+    ],
+    feature: "notificationCenter",
+    receive: async (event) =>
+      (await import("../daily/noticeReceiver")).receiveNotice(event),
+  },
 ];

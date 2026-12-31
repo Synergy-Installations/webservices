@@ -1,7 +1,8 @@
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { Mail, MapPin, Phone } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Card } from "../../shared/page/Card";
-import { focusRing } from "../../shared/page/classes";
+import { focusRing, linkClasses } from "../../shared/page/classes";
 import {
   addressLine,
   mailHref,
@@ -105,6 +106,7 @@ export const ContactCard = ({
   company = SYNERGIE_CONTACT,
   isOffice,
   isCustomer,
+  contactId,
   className,
 }: {
   customer: Contact;
@@ -112,6 +114,8 @@ export const ContactCard = ({
   company?: Omit<Contact, "address">;
   isOffice: boolean;
   isCustomer: boolean;
+  /** Its page in „Kontakte“, for who may open it. */
+  contactId?: string;
   className?: string;
 }) => {
   const hasCustomer = Object.values(customer).some(Boolean);
@@ -138,6 +142,14 @@ export const ContactCard = ({
             eintragen.
           </p>
         )
+      )}
+      {contactId && (
+        <Link
+          href={`/dashboard/kontakte/${contactId}`}
+          className={`mt-2 inline-block py-1 text-sm ${linkClasses}`}
+        >
+          Alles zu diesem Kontakt
+        </Link>
       )}
     </Card>
   );

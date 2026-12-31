@@ -48,14 +48,15 @@ export async function openInvoices(
   req: NextRequest,
   submitId: string,
   right: InvoiceRight,
-  invoiceId?: string
+  invoiceId?: string,
+  otherIds: readonly string[] = []
 ): Promise<OrderGate | { error: Response }> {
   const gate = await openOrder(
     req,
     submitId,
     "invoiceDrafts",
     ["office"],
-    invoiceId === undefined ? [] : [invoiceId]
+    invoiceId === undefined ? [] : [invoiceId, ...otherIds]
   );
   if ("error" in gate) return gate;
   return RIGHTS[right].has(gate.ctx)

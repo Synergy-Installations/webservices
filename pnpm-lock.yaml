@@ -175,6 +175,9 @@ importers:
       date-holidays:
         specifier: ^3.32.0
         version: 3.32.0
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       immer:
         specifier: ^10.0.3
         version: 10.1.1
@@ -8389,6 +8392,10 @@ packages:
     dependencies:
       picomatch: 4.0.4
     dev: true
+
+  /fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+    dev: false
 
   /figures@3.2.0:
     resolution: {integrity: sha512-yaduQFRKLXYOGgEn6AZau90j3ggSOyiqXU0F9JZfeXYhNa+Jk4X+s45A2zg5jns87GAFa34BBm2kXw4XpNcbdg==}

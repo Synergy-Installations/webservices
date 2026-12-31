@@ -12,6 +12,7 @@ const CUSTOMER: Viewer = {
   canViewMontageCalendar: false,
   canSeePrices: false,
   canManageOffers: false,
+  canSeeContacts: false,
   canSearchUsers: false,
   canSignUpTeam: true,
   isWithoutCompany: true,

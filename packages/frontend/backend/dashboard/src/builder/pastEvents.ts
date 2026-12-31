@@ -4,7 +4,7 @@
  *
  * Nothing is written down for it beforehand, so it also knows what happened
  * before a rule was there. What leaves no day behind (a message that was
- * deleted, a payment) is simply not found.
+ * deleted) is simply not found.
  */
 import { Types } from "mongoose";
 import Asset from "../db/models/asset";
@@ -189,8 +189,7 @@ const FINDERS: Record<
   invoiceReleased: stored(InvoiceModel, "release.released.at", {
     isForJob: { $ne: true },
   }),
-  // Nothing writes it down yet.
-  invoicePaid: async () => [],
+  invoicePaid: stored(InvoiceModel, "paidAt", { isForJob: { $ne: true } }),
   projectClosed: stored(ProjectClosing, "closedAt"),
 };
 

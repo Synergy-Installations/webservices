@@ -5,6 +5,11 @@
  * package for other companies.
  */
 import {
+  noticeStandardChanges,
+  type NoticeStandards,
+  readNoticeStandards,
+} from "../daily/notices";
+import {
   type FormSettings,
   formSettingChanges,
   parseFormSettings,
@@ -72,6 +77,7 @@ export interface SetupValues {
   assistant: AssistantText;
   /** Websites and data protection page for own questionnaires. */
   forms: FormSettings;
+  notices: NoticeStandards;
   /** Only of the operator. */
   starter: StarterSetup;
 }
@@ -167,6 +173,14 @@ export const SETUP_PARTS: {
     read: readFormSettings,
     parse: parseFormSettings,
     changes: formSettingChanges,
+  },
+  notices: {
+    name: "Mitteilungen",
+    feature: "notificationCenter",
+    inPackage: true,
+    read: readNoticeStandards,
+    parse: (body) => ({ value: readNoticeStandards(body) }),
+    changes: noticeStandardChanges,
   },
   starter: {
     name: "Startpaket für Firmen",

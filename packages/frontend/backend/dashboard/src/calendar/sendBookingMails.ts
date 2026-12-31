@@ -21,11 +21,12 @@ import {
   companyIdentity,
   siteOrigin,
 } from "../platform/companyIdentity";
+import { noteFailure } from "../closing/noteFailure";
 import { mailLook } from "../companies/lookStore";
 import { membersById, membersOfTeams } from "../platform/companyMembers";
 import { isFeatureOn } from "../platform/featureStore";
 import { isEmail } from "../platform/inputs";
-import { timeLimit } from "../platform/timeLimit";
+import { TimeLimitError, timeLimit } from "../platform/timeLimit";
 import {
   extractRequirements,
   labelsForCustomer,
@@ -92,6 +93,7 @@ export async function sendBookingMails(
     const mails = await prepare(String(bookingId), options);
     const within = timeLimit(MAX_WAIT_MS);
     const queue = [...mails];
+    const tooSlow: TimeLimitError[] = [];
     await Promise.all(
       Array.from({ length: PARALLEL }, async () => {
         for (let mail = queue.shift(); mail; mail = queue.shift()) {
@@ -102,15 +104,32 @@ export async function sendBookingMails(
           } catch (error) {
             count.failed++;
             console.error("BOOKING_MAIL_FAILED", error);
+            if (error instanceof TimeLimitError) tooSlow.push(error);
           }
         }
       })
     );
+    // A mail that is refused is in the Fehlerbericht already.
+    if (tooSlow.length) await noteFailed(bookingId, tooSlow[0]);
   } catch (error) {
     count.failed++;
     console.error("BOOKING_MAILS_FAILED", error);
+    await noteFailed(bookingId, error);
   }
   return count;
+}
+
+/** For the Fehlerbericht, with the Anfrage if it can still be read. */
+async function noteFailed(bookingId: unknown, error: unknown): Promise<void> {
+  const booking = await Booking.findById(bookingId)
+    .select({ inquiryId: 1 })
+    .lean<{ inquiryId?: unknown }>()
+    .catch(() => null);
+  await noteFailure(
+    "appointmentMail",
+    error,
+    booking?.inquiryId ? String(booking.inquiryId) : null
+  );
 }
 
 /** After planning or moving: which mail it is follows from the bookings. */

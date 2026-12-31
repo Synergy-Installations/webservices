@@ -15,7 +15,7 @@ import {
 } from "../offers/offer";
 import { newestVersions } from "../offers/offerSummary";
 import { formatDay, isDayKey, isObject, readText } from "../platform/inputs";
-import { daysBetween, dayWords } from "./evaluation";
+import { daysBetween, dayWords } from "./evaluationRows";
 import type { ProjectFacts } from "./projects";
 
 export const CHECK_RULES = {

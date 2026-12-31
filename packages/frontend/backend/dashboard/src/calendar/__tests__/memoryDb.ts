@@ -86,7 +86,10 @@ const OPERATORS: Record<string, (values: any[], wanted: any) => boolean> = {
     values.some((v) => list.some((entry: any) => equals(v, entry))),
   $nin: (values, list) => !OPERATORS.$in(values, list),
   $eq: (values, wanted) => values.some((v) => equals(v, wanted)),
-  $ne: (values, wanted) => !values.some((v) => equals(v, wanted)),
+  // As in MongoDB: a missing field counts as null.
+  $ne: (values, wanted) =>
+    !(wanted === null && !values.length) &&
+    !values.some((v) => equals(v, wanted)),
   $gt: (values, wanted) => values.some((v) => plain(v) > plain(wanted)),
   $gte: (values, wanted) => values.some((v) => plain(v) >= plain(wanted)),
   $lt: (values, wanted) => values.some((v) => plain(v) < plain(wanted)),
@@ -94,7 +97,11 @@ const OPERATORS: Record<string, (values: any[], wanted: any) => boolean> = {
   $exists: (values, wanted) => values.length > 0 === wanted,
   $type: (values, wanted) =>
     values.some((v) =>
-      wanted === "date" ? v instanceof Date : typeof v === wanted
+      wanted === "date"
+        ? v instanceof Date
+        : wanted === "objectId"
+          ? v instanceof mongoose.Types.ObjectId
+          : typeof v === wanted
     ),
   $not: (values, wanted) => !test(values, wanted),
   $elemMatch: (values, wanted) =>
@@ -160,6 +167,51 @@ function applyUpdate(doc: Doc, update: Doc): Doc {
   return next;
 }
 
+const isPath = (value: unknown): value is string =>
+  typeof value === "string" && value.startsWith("$");
+const read = (doc: Doc, value: unknown) =>
+  isPath(value) ? valuesAt(doc, value.slice(1))[0] : value;
+
+function aggregated(docs: Doc[], pipeline: Doc[]): Doc[] {
+  return pipeline.reduce<Doc[]>((rows, stage) => {
+    const [[name, wanted]] = Object.entries(stage);
+    if (name === "$match") return rows.filter((row) => matches(row, wanted));
+    if (name === "$limit") return rows.slice(0, wanted);
+    if (name === "$sort") {
+      const [[key, direction]] = Object.entries(wanted) as [string, number][];
+      return [...rows].sort(
+        (a, b) => (plain(a[key]) < plain(b[key]) ? -1 : 1) * direction
+      );
+    }
+    if (name !== "$group") throw new Error(`memoryDb: ${name} is missing`);
+    const { _id, ...fields } = wanted;
+    const groups = new Map<unknown, Doc[]>();
+    for (const row of rows) {
+      const key = plain(read(row, _id));
+      groups.set(key, [...(groups.get(key) ?? []), row]);
+    }
+    return Array.from(groups.values()).map((group) => ({
+      _id: read(group[0], _id),
+      ...Object.fromEntries(
+        Object.entries(fields as Doc).map(([field, value]) => {
+          const [[operator, path]] = Object.entries(value as Doc);
+          const values = group.map((row) => read(row, path));
+          if (operator === "$sum") {
+            return [field, values.reduce((sum, v) => sum + (v ?? 0), 0)];
+          }
+          if (operator !== "$max") {
+            throw new Error(`memoryDb: ${operator} is missing`);
+          }
+          return [
+            field,
+            values.reduce((max, v) => (plain(v) > plain(max) ? v : max)),
+          ];
+        })
+      ),
+    }));
+  }, docs);
+}
+
 class Session {
   hasEnded = false;
   active = false;
@@ -208,9 +260,13 @@ export class MemoryDb {
   running = new Set<Session>();
 
   of(model: string): Map<string, Doc> {
-    if (!this.data.has(model)) this.data.set(model, new Map());
-    return this.data.get(model)!;
+    const place = this.places.get(model) ?? model;
+    if (!this.data.has(place)) this.data.set(place, new Map());
+    return this.data.get(place)!;
   }
+
+  /** Several models can share a collection, e.g. „settings“. */
+  private places = new Map<string, string>();
 
   /** All documents, for assertions. */
   all = (model: Model<any>): Doc[] =>
@@ -237,7 +293,7 @@ export class MemoryDb {
     doc: Doc | null,
     session?: Session
   ) {
-    const name = model.modelName;
+    const name = model.collection.name;
     const others = Array.from(this.running).filter((s) => s !== session);
     const unique = model.schema
       .indexes()
@@ -289,7 +345,8 @@ export class MemoryDb {
 
   /** The calls Mongoose makes on a collection. */
   collectionOf(model: Model<any>) {
-    const name = model.modelName;
+    const name = model.collection.name;
+    this.places.set(model.modelName, name);
     const find = (filter: Doc, options: any = {}): [string, Doc][] => {
       let found = Array.from(this.view(name, options?.session)).filter(
         ([, doc]) => matches(doc, filter)
@@ -366,6 +423,16 @@ export class MemoryDb {
           insertedIds: docs.map((doc) => doc._id),
         };
       },
+      /** Only filter, group with the largest or a sum, sort and limit. */
+      aggregate: (pipeline: Doc[]) => ({
+        toArray: async () => {
+          await tick();
+          return aggregated(
+            find({}).map(([, doc]) => copy(doc)),
+            pipeline
+          );
+        },
+      }),
       countDocuments: async (filter: Doc, options: any) => {
         await tick();
         return find(filter, options).length;

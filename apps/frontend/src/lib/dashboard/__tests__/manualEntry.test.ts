@@ -29,6 +29,10 @@ vi.mock(
   "@com.synergy/frontend-backend-dashboard/portal/customerCompany",
   () => ({ settleCustomerCompany: async () => {} })
 );
+// „Kontakte“ has its own tests.
+vi.mock("@com.synergy/frontend-backend-dashboard/daily/contactStore", () => ({
+  relinkSubmit: async () => {},
+}));
 vi.mock("@clerk/nextjs/server", () => ({
   getAuth: () => ({ userId: "user_1" }),
 }));

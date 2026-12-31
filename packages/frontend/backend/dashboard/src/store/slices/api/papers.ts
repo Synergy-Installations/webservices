@@ -60,6 +60,9 @@ export const paperPdfUrl = ({ submitId, paperId }: PaperRef): string =>
   `/api/${url(submitId, `papers/${paperId}/pdf`)}`;
 export const handoverPdfUrl = (submitId: string): string =>
   `/api/${url(submitId, "handover/pdf")}`;
+/** The whole Abschlussmappe as one file. */
+export const handoverZipUrl = (submitId: string): string =>
+  `/api/${url(submitId, "handover/zip")}`;
 
 /** Papers for the site and the Abschlussmappe; the routes check the rights. */
 export const papersApi = api.injectEndpoints({

@@ -7,6 +7,7 @@ import { UNITS } from "../material/groups";
 import { Html, lines, markup } from "../pdf/html";
 import type { DocumentPage } from "../pdf/layout";
 import { table, TableColumn } from "../pdf/layout";
+import { qrSvg } from "../pdf/qrCode";
 import { formatIban } from "../platform/company";
 import type { Company } from "../platform/company";
 import { formatDay } from "../platform/inputs";
@@ -20,6 +21,7 @@ import {
   invoiceTotals,
   servicePeriod,
 } from "./invoice";
+import { transferText } from "./transferCode";
 
 const COLUMNS: TableColumn[] = [
   { label: "Pos.", width: "10mm" },
@@ -48,7 +50,11 @@ const sums = (
       ];
 
 /** How and until when to pay; nothing for a Storno. */
-function payment(invoice: Invoice, company: Company): Html | null {
+function payment(
+  invoice: Invoice,
+  company: Company,
+  hasCode: boolean
+): Html | null {
   const { content, issuedOn } = invoice;
   const { due } = invoiceTotals(content);
   if (content.kind === "cancellation" || due.grossCents <= 0) return null;
@@ -61,9 +67,14 @@ function payment(invoice: Invoice, company: Company): Html | null {
   const account = company.iban
     ? ` auf das Konto ${formatIban(company.iban)}${company.bic ? `, BIC ${company.bic}` : ""}`
     : "";
-  return markup`<p>Bitte überweisen Sie ${formatCents(due.grossCents)} ${until}${account}.${
+  const words = markup`Bitte überweisen Sie ${formatCents(due.grossCents)} ${until}${account}.${
     invoice.number && ` Verwendungszweck: ${invoice.number}`
-  }</p>`;
+  }`;
+  const code = hasCode ? transferText(invoice, company) : null;
+  const svg = code && qrSvg(code);
+  return svg
+    ? markup`<div class="keep" style="display:flex;align-items:center;gap:5mm"><img alt="" style="width:28mm;height:28mm" src="data:image/svg+xml;base64,${btoa(svg)}"><div><p>${words}</p><p class="small">Oder den Code mit der App Ihrer Bank scannen („Zahlen mit Code“).</p></div></div>`
+    : markup`<p>${words}</p>`;
 }
 
 /** „Schluss“ and „Fußnote“ of the company. */
@@ -72,7 +83,9 @@ export const INVOICE_BLOCKS = ["invoiceClosing", "invoiceFootnote"] as const;
 export function invoiceDocument(
   invoice: Invoice,
   company: Company,
-  own: OwnBlocks = {}
+  own: OwnBlocks = {},
+  /** With a QR code for the transfer. */
+  hasCode = false
 ): Omit<DocumentPage, "company" | "logo"> {
   const { content, cancels, issuedOn, number } = invoice;
   const { tax, deductions, kind } = content;
@@ -149,7 +162,7 @@ ${
 }
 ${tax.rate === 0 && markup`<p>${tax.reason}</p>`}
 ${content.note && markup`<p>${lines(content.note)}</p>`}
-${payment(invoice, company)}${
+${payment(invoice, company, hasCode)}${
       kind !== "cancellation" && ownBlock(own.invoiceClosing, values)
     }${ownBlock(own.invoiceFootnote, values, { small: true })}`,
   };

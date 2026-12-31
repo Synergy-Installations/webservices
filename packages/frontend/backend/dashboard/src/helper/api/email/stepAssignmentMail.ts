@@ -23,6 +23,8 @@ export interface StepAssignmentMailInput {
   actionUrl: string;
   /** Without an account the button leads to the registration first. */
   hasAccount: boolean;
+  /** `shortName` of the company, if nobody's name is known. */
+  companyName: string;
 }
 
 /** "Lesen, Schreiben, Dokumente" — old "write" entries read like the rules. */
@@ -39,7 +41,7 @@ export function buildStepAssignmentMail(
 ): MailContent {
   const step = `„${input.stepTitle || "ohne Titel"}“`;
   const project = `„${input.projectName}“`;
-  const who = input.assignerName || "Das Team von Synergie";
+  const who = input.assignerName || `Das Team von ${input.companyName}`;
   const hello = input.assigneeName ? `Hallo ${input.assigneeName},` : "Hallo,";
   const rights = stepRightsLabel(input.rights);
 

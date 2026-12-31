@@ -13,8 +13,11 @@ import {
   formatIban,
   parseCompany,
 } from "@com.synergy/frontend-backend-dashboard/platform/company";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { Card } from "../shared/page/Card";
 import { inputClasses } from "../shared/page/classes";
+import { LookCard } from "./LookCard";
 import { SaveRow } from "./SaveRow";
 import { SettingsLoading } from "./SettingsLoading";
 import {
@@ -45,12 +48,26 @@ const shown = (company: Company): Company => ({
 /** „Firmendaten“: what stands at the top and bottom of every PDF. */
 export const CompanyForm = () => {
   const query = useGetCompanySettingsQuery();
+  const { isOperator } = useAccess();
+  const { isOn } = useFeatures();
   const data = query.data?.data;
   if (!data) return <SettingsLoading query={query} />;
-  return <CompanyFields stored={data} />;
+  return (
+    <>
+      <CompanyFields stored={data} hasFixedLogos={isOperator} />
+      {isOn("companies") && <LookCard className="mt-6" />}
+    </>
+  );
 };
 
-const CompanyFields = ({ stored }: { stored: Company }) => {
+const CompanyFields = ({
+  stored,
+  hasFixedLogos,
+}: {
+  stored: Company;
+  /** The logos that are part of the website are those of SYNERGIE. */
+  hasFixedLogos: boolean;
+}) => {
   const [save, { isLoading }] = useSaveCompanySettingsMutation();
   const [draft, setDraft] = useState<Company>(() => shown(stored));
   const [isSaved, setIsSaved] = useState(false);
@@ -112,38 +129,44 @@ const CompanyFields = ({ stored }: { stored: Company }) => {
             </div>
           </Card>
         ))}
-        <Card title="Logo">
-          <fieldset>
-            <legend className="sr-only">Logo auf PDFs</legend>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {COMPANY_LOGOS.map(({ path, label }) => (
-                <label
-                  key={path || "none"}
-                  className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border p-3 text-center text-sm text-gray-900 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-cyan-700 ${
-                    draft.logo === path
-                      ? "border-cyan-700 bg-cyan-50"
-                      : "border-gray-300 bg-white hover:border-gray-400"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name={logoName}
-                    checked={draft.logo === path}
-                    onChange={() => set("logo", path)}
-                    className="sr-only"
-                  />
-                  <span className="flex h-12 items-center">
-                    {path && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={path} alt="" className="max-h-12 max-w-full" />
-                    )}
-                  </span>
-                  {label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </Card>
+        {hasFixedLogos && (
+          <Card title="Logo auf PDFs">
+            <fieldset>
+              <legend className="sr-only">Logo auf PDFs</legend>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {COMPANY_LOGOS.map(({ path, label }) => (
+                  <label
+                    key={path || "none"}
+                    className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border p-3 text-center text-sm text-gray-900 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-cyan-700 ${
+                      draft.logo === path
+                        ? "border-cyan-700 bg-cyan-50"
+                        : "border-gray-300 bg-white hover:border-gray-400"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={logoName}
+                      checked={draft.logo === path}
+                      onChange={() => set("logo", path)}
+                      className="sr-only"
+                    />
+                    <span className="flex h-12 items-center">
+                      {path && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={path}
+                          alt=""
+                          className="max-h-12 max-w-full"
+                        />
+                      )}
+                    </span>
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </Card>
+        )}
       </div>
       <SaveRow
         isDirty={JSON.stringify(draft) !== JSON.stringify(shown(stored))}

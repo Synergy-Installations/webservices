@@ -2,16 +2,26 @@ import nodemailer from "nodemailer";
 import { submitIdIn } from "../../../closing/failureKinds";
 import { noteFailure } from "../../../closing/noteFailure";
 import { companyIdentity } from "../../../platform/companyIdentity";
+import { mailLook } from "../../../companies/lookStore";
 import type { MailContent } from "./invitationMail";
+import { withLook } from "./mailLook";
 
 /**
  * Sender of every dashboard mail (invitations, step assignments, chat
  * notifications, access requests): the name of the company this is about,
  * and answers go to its office.
  */
-async function sender(): Promise<{ from: string; replyTo?: string }> {
-  const { from, replyTo } = await companyIdentity();
-  return { from, ...(replyTo ? { replyTo } : {}) };
+async function sender(): Promise<{
+  headers: { from: string; replyTo?: string };
+  /** The mail with logo and colours of the company. */
+  dress: (content: MailContent) => MailContent;
+}> {
+  const { from, replyTo, name } = await companyIdentity();
+  const look = await mailLook();
+  return {
+    headers: { from, ...(replyTo ? { replyTo } : {}) },
+    dress: (content) => withLook(content, look, name),
+  };
 }
 
 export interface MailAttachment {
@@ -34,12 +44,13 @@ export async function sendDashboardMail(
 ): Promise<void> {
   try {
     const transporter = createTransport();
+    const { headers, dress } = await sender();
     await transporter.sendMail({
-      ...(await sender()),
+      ...headers,
       to,
       subject: content.subject,
       text: content.text,
-      html: content.html,
+      html: dress(content).html,
       ...(attachments.length ? { attachments } : {}),
     });
   } catch (error) {
@@ -62,17 +73,18 @@ export async function sendDashboardMailEach(
   content: MailContent
 ): Promise<{ sent: string[]; failed: string[] }> {
   const transporter = createTransport();
-  const from = await sender();
+  const { headers, dress } = await sender();
+  const { html } = dress(content);
   const sent: string[] = [];
   const failed: string[] = [];
   for (const to of addresses) {
     try {
       await transporter.sendMail({
-        ...from,
+        ...headers,
         to,
         subject: content.subject,
         text: content.text,
-        html: content.html,
+        html,
       });
       sent.push(to);
     } catch (error) {

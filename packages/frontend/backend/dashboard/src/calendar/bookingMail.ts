@@ -3,7 +3,9 @@
  * sendBookingMails.ts). One for the customer, one for each Montageteam and
  * one for the office. Every value is escaped in the HTML part.
  */
+import { COLOR_FIELDS } from "../companies/look";
 import { escapeHtml, MailContent } from "../helper/api/email/invitationMail";
+import type { MailLook } from "../helper/api/email/mailLook";
 
 export type BookingMailKind =
   | "booked"
@@ -51,13 +53,19 @@ export interface BookingView {
   declined?: { team: string; reason: string } | null;
   /** Whom to ask, and where the dashboard is (platform/companyIdentity.ts). */
   company: string;
+  /** „Montage durch …“ */
+  shortName: string;
+  isOperator: boolean;
   office: string;
   site: string;
+  /** Logo and colours, if the company has any. */
+  look?: MailLook;
 }
 
 const LOGO =
   "https://synergy-webservices-assets.b-cdn.net/frontend/landingPage/icons/Flyer%20Synergie%20B2C%20v1.svg";
 const BRAND = "#0cc0df";
+const BRAND_END = "#0891b2";
 const e = (value: unknown) => escapeHtml(String(value ?? ""));
 
 /** "2026-12-07" → "Mo., 07.12.2026" */
@@ -172,7 +180,7 @@ export function customerMail(view: BookingView): MailContent {
           "Wer macht was",
           `${teamTable(view.teams, null)}${open ? notice(open) : ""}`
         ),
-    isOver(view) ? "" : button(url, "Zum Montagetermin"),
+    isOver(view) ? "" : button(view, url, "Zum Montagetermin"),
     isOver(view) ? "" : small(hint),
   ].join("");
   return {
@@ -310,7 +318,7 @@ export function teamMail(
         )
       : "",
     open && !isOver(view) ? section("Noch offen", notice(open)) : "",
-    button(url, urlLabel),
+    button(view, url, urlLabel),
   ].join("");
 
   return {
@@ -418,10 +426,14 @@ const teamTable = (teams: MailTeam[], ownTeamId: string | null) =>
     )
     .join("")}</table>`;
 
-const button = (href: string, label: string) => `
+/** Colour of the head and the button. White text stands on it. */
+const brandOf = ({ look, isOperator }: BookingView): string =>
+  look?.color || (isOperator ? BRAND : COLOR_FIELDS.color.standard);
+
+const button = (view: BookingView, href: string, label: string) => `
   <tr><td style="padding:0 32px 28px;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:4px auto 0;">
-      <tr><td style="border-radius:10px;background:${BRAND};">
+      <tr><td style="border-radius:10px;background:${brandOf(view)};">
         <a href="${e(href)}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px;">${e(label)}</a>
       </td></tr>
     </table>
@@ -434,6 +446,14 @@ const section = (title: string, body: string) => `
       ${body}
     </td>
   </tr>`;
+
+/** Logo of the company, else its name. */
+const logoOf = ({ look, isOperator, company }: BookingView): string =>
+  look?.logoUrl
+    ? `<img src="${e(look.logoUrl)}" alt="${e(company)}" height="56" style="display:block;height:56px;width:auto;max-width:260px;border:0;" />`
+    : isOperator
+      ? `<img src="${LOGO}" alt="Synergiemontagen" width="140" style="display:block;max-width:140px;height:auto;border:0;" />`
+      : `<p style="margin:0;font-size:20px;line-height:28px;font-weight:bold;color:#0f172a;">${e(company)}</p>`;
 
 function layout(
   view: BookingView,
@@ -451,6 +471,9 @@ function layout(
     body: string;
   }
 ): string {
+  const brand = brandOf(view);
+  // Without colours of its own SYNERGIE keeps its two blues.
+  const brandEnd = brand === BRAND ? BRAND_END : brand;
   return `<!doctype html>
 <html lang="de">
 <head>
@@ -467,11 +490,11 @@ function layout(
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(15,23,42,0.08);">
           <tr>
             <td align="center" style="padding:24px 32px;background:#ffffff;border-bottom:1px solid #eef2f6;">
-              <img src="${LOGO}" alt="Synergiemontagen" width="140" style="display:block;max-width:140px;height:auto;border:0;" />
+              ${logoOf(view)}
             </td>
           </tr>
           <tr>
-            <td style="padding:32px;background:${BRAND};background-image:linear-gradient(135deg,${BRAND} 0%,#0891b2 100%);color:#ffffff;">
+            <td style="padding:32px;background:${brand};background-image:linear-gradient(135deg,${brand} 0%,${brandEnd} 100%);color:#ffffff;">
               <p style="margin:0 0 8px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;opacity:0.9;">${e(eyebrow)}</p>
               <h1 style="margin:0;font-size:26px;line-height:32px;font-weight:bold;color:#ffffff;">${e(title)}</h1>
               <p style="margin:10px 0 0;font-size:15px;line-height:22px;color:#ecfeff;">${e(subtitle)}</p>
@@ -481,7 +504,7 @@ function layout(
           ${body}
           <tr>
             <td style="padding:20px 32px;background:#f8fafc;border-top:1px solid #eef2f6;text-align:center;font-size:12px;line-height:18px;color:#64748b;">
-              © ${new Date().getFullYear()} Synergie.cc – Alle Rechte vorbehalten.<br />
+              © ${new Date().getFullYear()} ${view.isOperator ? "Synergie.cc" : e(view.company)} – Alle Rechte vorbehalten.<br />
               Fragen? Antworten Sie einfach auf diese E-Mail${
                 view.office
                   ? ` oder schreiben Sie an

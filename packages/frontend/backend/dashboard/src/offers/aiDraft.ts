@@ -12,6 +12,8 @@ import {
   material,
   MATERIAL_RULE,
 } from "../ai/askClaude";
+import { type AskingCompany, officeOf } from "../ai/company";
+import { companyIdentity } from "../platform/companyIdentity";
 import { isKeyOf, ROOF_TYPES, RoofType, Unit, UNITS } from "../material/groups";
 import { isObject, readText } from "../platform/inputs";
 import {
@@ -50,7 +52,9 @@ const labelsOf = <K extends string>(
     ])
   );
 
-const SYSTEM_PROMPT = `Du hilfst dem Büro der Synergie Montagen Riegler GmbH, einer Firma für Photovoltaik-Montagen in Österreich, ein Angebot vorzubereiten. Du bekommst die Angaben einer Anfrage und die Artikelliste der Firma. Das Büro prüft jeden Vorschlag, bevor der Kunde ihn sieht.
+const systemPrompt = (
+  company: AskingCompany
+): string => `Du hilfst dem Büro ${officeOf(company)}, ein Angebot vorzubereiten. Du bekommst die Angaben einer Anfrage und die Artikelliste der Firma. Das Büro prüft jeden Vorschlag, bevor der Kunde ihn sieht.
 
 Regeln:
 - ${MATERIAL_RULE}
@@ -59,16 +63,16 @@ Regeln:
 - Schreibe keine Namen, Adressen oder Kontaktdaten und mach keine Zusagen zu Terminen, Garantien, Förderungen oder Zahlung.
 
 Felder:
-- handover: wie weit Synergie montiert, jede Stufe schließt die davor ein: ${listOf(labelsOf(HANDOVER_OPTIONS))}. "" wenn es nicht klar ist.
-- components: was Synergie liefern soll: ${listOf(COMPONENT_LABELS)}.
+- handover: wie weit ${company.shortName} montiert, jede Stufe schließt die davor ein: ${listOf(labelsOf(HANDOVER_OPTIONS))}. "" wenn es nicht klar ist.
+- components: was ${company.shortName} liefern soll: ${listOf(COMPONENT_LABELS)}.
 - kwp: Größe der Anlage in kWp. modules: Zahl der Module. 0, wenn unbekannt.
 - roofType: ${listOf(ROOF_TYPES)}. "" wenn unbekannt.
 - articles: passende Artikel aus der Artikelliste, mit ihrem Schlüssel (zum Beispiel "A3") und der Menge in der Einheit des Artikels. Je Zweck nur ein Artikel. Passt keiner, nimm keinen.
 - otherArticles: was gebraucht wird und nicht in der Artikelliste steht, mit Name, Menge und Einheit: ${listOf(UNITS)}.
 - surcharges: Aufpreise, die sich aus dem Material ergeben: ${listOf(labelsOf(SURCHARGES))}. metres ist die Länge in Metern, 0 wenn sie nicht bekannt ist oder keine Rolle spielt.
 - effort: Mehraufwand, den das Büro selbst schätzt: ${listOf(EFFORT_SURCHARGES)}.
-- electrical: true, wenn Synergie auch die Elektroinstallation auf der AC-Seite macht.
-- intro, service, excluded, assumptions: Texte für das Angebot an den Kunden, auf Deutsch, in Sie-Form, in kurzen Sätzen, ohne Fachsprache. intro: höchstens drei Sätze, ohne Anrede. service: was Synergie macht und liefert, je Zeile ein Punkt. excluded: was nicht enthalten ist, je Zeile ein Punkt. assumptions: wovon das Angebot ausgeht, je Zeile ein Punkt. "" wenn es nichts zu sagen gibt.
+- electrical: true, wenn ${company.shortName} auch die Elektroinstallation auf der AC-Seite macht.
+- intro, service, excluded, assumptions: Texte für das Angebot an den Kunden, auf Deutsch, in Sie-Form, in kurzen Sätzen, ohne Fachsprache. intro: höchstens drei Sätze, ohne Anrede. service: was ${company.shortName} macht und liefert, je Zeile ein Punkt. excluded: was nicht enthalten ist, je Zeile ein Punkt. assumptions: wovon das Angebot ausgeht, je Zeile ein Punkt. "" wenn es nichts zu sagen gibt.
 - questions: höchstens acht kurze, höfliche Fragen an den Kunden, die für ein genaues Angebot noch offen sind. Frage nichts, was schon im Material steht.`;
 
 const strings = (values: readonly string[]) => ({
@@ -297,7 +301,7 @@ export async function askForOfferDraft(
   const answer = await askClaude(
     {
       feature: "offerAiDraft",
-      system: SYSTEM_PROMPT,
+      system: systemPrompt(await companyIdentity()),
       content: `Artikelliste der Firma:\n${material(list || "(leer)")}\n\nDie Anfrage:\n${material(text)}`,
       schema: SCHEMA,
       byHand: "das Angebot von Hand anlegen",

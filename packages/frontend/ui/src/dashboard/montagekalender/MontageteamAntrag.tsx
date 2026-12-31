@@ -10,6 +10,7 @@ import { useApplyAsTeamMutation } from "@com.synergy/frontend-backend-dashboard/
 import { extractRequirements } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
 import { buildCapabilityFunnel } from "../../shared/montage/capabilityFunnel";
+import { companyLabel } from "../companies/useCompanyName";
 import {
   CapabilityChips,
   useCapabilityLabel,
@@ -215,9 +216,10 @@ export const MontageteamAntrag = () => {
       {showApplicationForm && (
         <div className="flex flex-col gap-3 rounded-xl border border-synergy-light-grey bg-white p-4">
           <p className="text-sm text-gray-600">
-            Sie montieren für Synergie? Registrieren Sie sich als Montageteam.
-            Nach der Freigabe sehen Sie Ihre Aufträge im Montagekalender und
-            können Ihre Verfügbarkeit selbst pflegen.
+            Sie montieren für {companyLabel(me?.company, "Synergie")}?
+            Registrieren Sie sich als Montageteam. Nach der Freigabe sehen Sie
+            Ihre Aufträge im Montagekalender und können Ihre Verfügbarkeit
+            selbst pflegen.
           </p>
 
           {Object.keys(capabilityQuestions).length > 0 && (

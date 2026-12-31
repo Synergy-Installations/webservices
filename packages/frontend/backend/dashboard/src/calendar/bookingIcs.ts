@@ -40,7 +40,9 @@ export function bookingCalendarFile(
         uid: `montage-${view.submitId}@synergie.cc`,
         startKey: view.startDate,
         endKey: view.endDate,
-        summary: forCustomer ? "Montage durch Synergie" : `Montage: ${who}`,
+        summary: forCustomer
+          ? `Montage durch ${view.shortName}`
+          : `Montage: ${who}`,
         location: view.address || undefined,
         description: description.filter(Boolean).join("\n"),
         sequence,

@@ -132,4 +132,4 @@ async function handlePatch(
   });
 }
 
-export const PATCH = companyRoute(handlePatch);
+export const PATCH = companyRoute(handlePatch, { ownOnly: true });

@@ -76,6 +76,7 @@ describe("buildStepAssignmentMail", () => {
     actionUrl:
       "https://example.com/at-AT/dashboard/submits/s1/steps/st1/general",
     hasAccount: true,
+    companyName: "Synergie",
   };
 
   it("names step, project, rights and the link", () => {

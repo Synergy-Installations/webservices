@@ -14,6 +14,7 @@
  * …/api/dashboard/_auth.ts) and then decide with the helpers below.
  */
 
+import type { SupportGrant } from "../companies/supportRules";
 import type { CompanySummary } from "../platform/companyRules";
 import { isOperatorId } from "../platform/tenant";
 
@@ -78,6 +79,12 @@ export interface AccessContext {
    * customers and guests. Not a right by itself: see `isOperatorAdmin`.
    */
   isOperator: boolean;
+  /**
+   * An admin of the operator whom this company let in for help: no member,
+   * and only for as long as it says. The wrapper of the route stops what they
+   * may not change (api/dashboard/_company.ts).
+   */
+  support?: SupportGrant;
 }
 
 /** A right looks like "scope:action", e.g. "all:*" or "montage:*". */
@@ -121,6 +128,8 @@ export function deriveAccess(input: {
   montageTeamExists?: boolean;
   /** Rights and team are those of this company. */
   company: CompanySummary;
+  /** Let in for help; the rights then come from that. */
+  support?: SupportGrant | null;
 }): AccessContext {
   const accessRights = normalizeAccessRights(input.accessRights);
   const isAdmin = hasAnyRight(accessRights, ADMIN_RIGHTS);
@@ -148,6 +157,9 @@ export function deriveAccess(input: {
     isOperator:
       isOperatorId(input.company.id) &&
       (accessRights.length > 0 || montageTeamId !== null),
+    ...(input.support
+      ? { support: { level: input.support.level, until: input.support.until } }
+      : {}),
   };
 }
 

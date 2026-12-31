@@ -1,10 +1,11 @@
 "use client";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import Image from "next/image";
-import { ImageLoader } from "@com.synergy/frontend-ui/ImageLoader";
 import { useEffect, useRef, useState } from "react";
 import { ClerkLoading, SignedIn, SignOutButton } from "@clerk/nextjs";
-import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
+import {
+  useAccess,
+  useGetMeQuery,
+} from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { forgetCompany } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import dynamic from "next/dynamic";
@@ -14,6 +15,10 @@ import {
   useLostCompany,
 } from "../../companies/CompanyNotice";
 import { CompanySwitcher } from "../../companies/CompanySwitcher";
+import { HeaderBrand, type HeaderCompany } from "../../companies/HeaderBrand";
+import { SupportBanner } from "../../companies/SupportBanner";
+import { useCompanyLook } from "../../companies/useCompanyLook";
+import { useIsAtOperator } from "../../companies/useCompanyName";
 import { MenuBar, MenuList } from "./MainMenu";
 import { buttonClasses } from "../page/classes";
 import { PERSONAL_SECTIONS } from "../../personal/sections";
@@ -29,6 +34,8 @@ const UserButton = dynamic(
 /* eslint-disable-next-line */
 export interface DefaultLayoutProps {
   children: React.ReactNode;
+  /** The company of the address, for the time until `me` is there. */
+  company?: HeaderCompany | null;
 }
 
 export const DefaultLayout = (props: DefaultLayoutProps) => {
@@ -37,16 +44,23 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
 
   // Role comes from MongoDB (/api/dashboard/me), not from Clerk metadata.
   const { isAdmin, hasRight, hasFailed, isFetching } = useAccess();
+  const isAtOperator = useIsAtOperator();
   // Who may enter Anfragen gets the form of the dashboard, not the public
-  // questionnaire for customers.
+  // questionnaire for customers. That one leads to SYNERGIE, never to another
+  // company.
   const newSubmitHref = hasRight("all:*", "submit:*")
     ? NEW_SUBMIT_HREF
-    : "/contact-us-funnel";
+    : isAtOperator
+      ? "/contact-us-funnel"
+      : null;
   const { isOn } = useFeatures();
   const { viewer } = useViewer();
   const hasOwnSettings =
     visibleSections(PERSONAL_SECTIONS, viewer, isOn).length > 0;
   const hasLostCompany = useLostCompany();
+  const here = useGetMeQuery().data?.data;
+  const isHelping = !!here?.support;
+  useCompanyLook(here?.look);
 
   const mobileNavTrigger = useRef<HTMLButtonElement>(null);
   const mobileNav = useRef<HTMLDivElement>(null);
@@ -92,7 +106,9 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
 
   if (hasLostCompany) return <LostCompany />;
   return (
-    <div className="w-full h-full">
+    <div
+      className={`w-full h-full ${isHelping ? "[--notice-height:4rem] sm:[--notice-height:2.75rem]" : ""}`}
+    >
       <nav className="fixed top-0 z-50 w-full bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
         <div className="px-3 lg:px-5 lg:pl-3">
           <div className="flex items-center justify-between">
@@ -149,28 +165,14 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                 href={"/dashboard"}
                 className="flex gap-1 font-semibold cursor-pointer"
               >
-                <div className="">
-                  <Image
-                    loader={ImageLoader}
-                    src="/frontend/landingPage/icons/Synergie-montagen-icon.svg"
-                    width={42}
-                    height={25}
-                    alt="Logo"
-                  />
-                </div>
-                <div className="self-center inline-flex gap-1 text-xl font-semibold sm:text-2xl dark:text-white truncate">
-                  Synergie
-                  <span className="hidden xs:block lg:hidden xl:block">
-                    Webservices
-                  </span>
-                </div>
+                <HeaderBrand byAddress={props.company} />
               </Link>
             </div>
             <div className="hidden lg:block">
               <MenuBar />
             </div>
             <div className="flex min-w-0 items-center py-2">
-              <CompanySwitcher className="ms-3 max-w-[9rem] sm:max-w-[14rem]" />
+              <CompanySwitcher className="ms-3 max-w-[10rem] sm:max-w-[14rem] lg:max-w-[9rem] xl:max-w-[14rem]" />
               <div className="flex items-center ms-3">
                 <div className="flex items-center gap-2">
                   <button
@@ -243,16 +245,18 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                         Alle Anfragen
                       </Link>
                     </li>
-                    <li>
-                      <Link
-                        href={newSubmitHref}
-                        onClick={() => setUserNavOpen(false)}
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
-                        role="menuitem"
-                      >
-                        Neue Anfrage
-                      </Link>
-                    </li>
+                    {newSubmitHref && (
+                      <li>
+                        <Link
+                          href={newSubmitHref}
+                          onClick={() => setUserNavOpen(false)}
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
+                          role="menuitem"
+                        >
+                          Neue Anfrage
+                        </Link>
+                      </li>
+                    )}
                     {isAdmin && isOn("pvConfigurator") && (
                       <li>
                         <Link
@@ -294,12 +298,13 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
             </div>
           </div>
         </div>
+        {here && <SupportBanner me={here} />}
       </nav>
 
       <aside
         id="logo-sidebar"
         ref={mobileNav}
-        className={`fixed top-0 left-0 z-40 w-64 h-screen pt-20 transition-transform ${mobileNavOpen ? "lg:-translate-x-full" : "-translate-x-full"} bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700`}
+        className={`fixed top-0 left-0 z-40 w-64 h-screen pt-[calc(5rem+var(--notice-height,0px))] transition-transform ${mobileNavOpen ? "lg:-translate-x-full" : "-translate-x-full"} bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700`}
         aria-label="Sidebar"
       >
         <div className="h-full px-3 pb-4 overflow-y-auto bg-white dark:bg-gray-800">
@@ -308,7 +313,9 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
       </aside>
 
       {/* <div className="p-4 sm:pl-[272px] mt-14"> */}
-      {props.children}
+      <div className={isHelping ? "pt-[var(--notice-height)]" : "contents"}>
+        {props.children}
+      </div>
       <CompanyStateNotice />
       {hasFailed && !isFetching && (
         <div

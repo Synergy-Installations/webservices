@@ -156,17 +156,24 @@ describe("routes", () => {
         ["webflow", '"fixedText"'],
         ["dashboard/users/webhooks", '"webhook"'],
         ["montage/ics/[token]", '"calendarFeed"'],
+        // The middleware asks what opens under an address.
+        ["company-address", '"address"'],
+        ["company-logo/[companyId]/[file]", '"logo"'],
       ].sort()
     );
   });
 
   it("only these still work in a company that is read-only or closed", () => {
-    // Not a change of the company: what somebody has read.
     expect(routesWith(({ args }) => args.includes("inReadOnly"))).toEqual([
+      // Asking for help.
+      "POST dashboard/settings/support",
+      // Not a change of the company: what somebody has read.
       "POST dashboard/submits/[id]/messages/read",
     ]);
-    // Who am I, and where can I go?
     expect(routesWith(({ args }) => args.includes("always"))).toEqual([
+      // Not letting SYNERGIE in any longer.
+      "DELETE dashboard/settings/support",
+      // Who am I, and where can I go?
       "GET dashboard/me",
     ]);
     // What an admin takes along at the end: only reading.
@@ -187,6 +194,35 @@ describe("routes", () => {
         "GET dashboard/submits/[id]/papers/[paperId]/pdf",
       ].sort()
     );
+  });
+});
+
+describe("somebody from SYNERGIE who was let in for help", () => {
+  it("never changes who belongs to a company and where it is", () => {
+    expect(routesWith(({ args }) => args.includes("ownOnly"))).toEqual(
+      [
+        "DELETE dashboard/settings/address/domains/[id]",
+        "DELETE dashboard/settings/people/[id]",
+        "DELETE dashboard/settings/support",
+        "PATCH dashboard/admin/users/[id]",
+        "POST dashboard/settings/address/domains",
+        "POST dashboard/settings/address/domains/[id]/check",
+        "POST dashboard/settings/people",
+        "POST dashboard/settings/people/[id]/invite",
+        "POST dashboard/settings/support",
+        "PUT dashboard/settings/address",
+        "PUT dashboard/settings/address/domains/[id]",
+      ].sort()
+    );
+    // Whatever else changes something there needs it as well.
+    expect(
+      routesWith(
+        ({ route, method, args }) =>
+          /^dashboard\/settings\/(address|people|support)/.test(route) &&
+          method !== "GET" &&
+          !args.includes("ownOnly")
+      )
+    ).toEqual([]);
   });
 });
 

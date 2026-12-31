@@ -430,7 +430,7 @@ export const CalculationForm = ({
         )}
       </div>
 
-      <div className="min-w-0 lg:sticky lg:top-32">
+      <div className="min-w-0 lg:sticky lg:top-[calc(8rem+var(--notice-height,0px))]">
         <Card title="Ergebnis" highlight>
           {calculation && (
             <CalculationResult calculation={calculation} tax={input.tax} />

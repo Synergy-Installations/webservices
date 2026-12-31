@@ -12,11 +12,20 @@ const FAILED =
 export const FIELDS_WRONG = "Bitte die markierten Felder prüfen.";
 
 /** Reads the answer of a refused save (RTK Query error). */
-export function settingsProblem(error: unknown): SettingsProblem {
+export function settingsProblem(
+  error: unknown,
+  failed = FAILED
+): SettingsProblem {
   const answer = error as {
     status?: unknown;
-    data?: { fields?: unknown };
+    data?: { fields?: unknown; error?: unknown; code?: unknown };
   } | null;
+  const { fields, error: sentence } = answer?.data ?? {};
+  // A whole sentence is meant for people: read-only, limit reached, here to
+  // help only, a picture that does not work.
+  if (!fields && typeof sentence === "string" && /[.!?]$/.test(sentence)) {
+    return { message: sentence, fields: {} };
+  }
   if (answer?.status === 401 || answer?.status === 403) {
     return {
       message:
@@ -24,12 +33,15 @@ export function settingsProblem(error: unknown): SettingsProblem {
       fields: {},
     };
   }
-  const fields = answer?.data?.fields;
-  if (answer?.status === 400 && fields && typeof fields === "object") {
+  if (
+    (answer?.status === 400 || answer?.status === 409) &&
+    fields &&
+    typeof fields === "object"
+  ) {
     return {
       message: FIELDS_WRONG,
       fields: fields as SettingsProblem["fields"],
     };
   }
-  return { message: FAILED, fields: {} };
+  return { message: failed, fields: {} };
 }

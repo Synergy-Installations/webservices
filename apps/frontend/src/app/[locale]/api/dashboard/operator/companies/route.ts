@@ -1,6 +1,12 @@
 import { NextRequest } from "next/server";
+import {
+  companyNumbers,
+  originOf,
+} from "@com.synergy/frontend-backend-dashboard/companies/forOperator";
+import { missingForHosting } from "@com.synergy/frontend-backend-dashboard/companies/outside";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import {
+  addressSwitches,
   areCompaniesOn,
   createCompany,
   listCompanies,
@@ -29,14 +35,25 @@ const refuse = (fields: NewCompanyErrors, status = 400) =>
     status
   );
 
-/** All companies with their state; nothing of what is in them. */
+/** All companies with state and counts; nothing of what is in them. */
 async function handleGet() {
   try {
+    const companies = await listCompanies();
+    const [numbers, mayCreate, isOn] = await Promise.all([
+      companyNumbers(companies),
+      areCompaniesOn(),
+      addressSwitches(),
+    ]);
     return json({
       success: true,
       data: {
-        companies: await listCompanies(),
-        mayCreate: await areCompaniesOn(),
+        companies: companies.map(({ look: _look, ...company }) => ({
+          ...company,
+          ...numbers[company.id],
+        })),
+        mayCreate,
+        /** What is missing for own domains; only while they are on. */
+        missingForDomains: isOn.companyAddresses ? missingForHosting() : [],
       },
     });
   } catch (error) {
@@ -97,6 +114,7 @@ async function handlePost(
       locale: params.locale,
       ctx,
       companyName: company.name,
+      origin: await originOf(company.id, req.nextUrl.origin),
       user,
       emailAddress: value.adminEmail,
       hasAccount: !!userAuthId,

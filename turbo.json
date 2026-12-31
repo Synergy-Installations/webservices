@@ -34,27 +34,19 @@
         "TRIGGER_PROJECT_REF",
         "TRIGGER_SECRET_KEY",
         "ANTHROPIC_API_KEY",
-        "ANTHROPIC_EXTRACTION_MODEL"
+        "ANTHROPIC_EXTRACTION_MODEL",
+        "VERCEL_API_TOKEN",
+        "VERCEL_PROJECT_ID",
+        "VERCEL_TEAM_ID"
       ],
-      "dependsOn": [
-        "^build"
-      ],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        ".env*"
-      ],
-      "outputs": [
-        "dist/**",
-        ".next/**",
-        "!.next/cache/**"
-      ]
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "lint": {},
     "type-check": {},
     "dev": {
-      "env": [
-        "MONGODB_DB"
-      ],
+      "env": ["MONGODB_DB"],
       "cache": false,
       "persistent": true
     },

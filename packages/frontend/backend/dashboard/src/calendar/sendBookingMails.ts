@@ -21,6 +21,7 @@ import {
   companyIdentity,
   siteOrigin,
 } from "../platform/companyIdentity";
+import { mailLook } from "../companies/lookStore";
 import { membersById, membersOfTeams } from "../platform/companyMembers";
 import { isFeatureOn } from "../platform/featureStore";
 import { isEmail } from "../platform/inputs";
@@ -140,7 +141,7 @@ async function prepare(
   if (!booking) return [];
 
   const company = await companyIdentity();
-  const site = await siteOrigin();
+  const [site, look] = await Promise.all([siteOrigin(), mailLook()]);
   const { exchangedTeam } = options;
   const teamIds: string[] = (booking.teamIds ?? []).map(String);
   const oldTeamIds: string[] = exchangedTeam
@@ -203,6 +204,9 @@ async function prepare(
     equipment: equipment.now,
     asksTeams,
     company: company.name,
+    shortName: company.shortName,
+    isOperator: company.isOperator,
+    look,
     office: company.office ?? "",
     site,
     ...change,

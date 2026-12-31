@@ -26,6 +26,7 @@ const AGREED_KEYS = [
   ...["adviserHeatPump", "adviserStorage", "adviserRenovation"],
   ...["adviserTariff", "fundingInfo", "releaseSecondPerson", "aiLimit"],
   ...["companies", "companyAddresses", "supportAccess"],
+  "companyDashboardDomains",
   ...["menuEditor", "ownFields", "ownRoles", "mailTexts", "automations"],
   ...["subscriptions"],
   ...["questionnaires", "questionnaireEmbed", "ownPvConfigurators"],

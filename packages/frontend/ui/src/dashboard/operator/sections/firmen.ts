@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { isOperatorAdmin } from "@com.synergy/frontend-backend-dashboard/access";
 import type { Section } from "../../shared/sections/section";
 
@@ -7,4 +8,5 @@ export const firmen: Section = {
   description: "Alle Firmen mit eigenem Bereich.",
   allowed: isOperatorAdmin,
   feature: "companies",
+  Content: lazy(() => import("../CompanyList")),
 };

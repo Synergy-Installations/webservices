@@ -11,7 +11,11 @@ import CompanyMember, {
   type CompanyMemberInterface,
 } from "../db/models/companyMember";
 import User from "../db/models/user";
-import { ADMIN_RIGHTS, normalizeAccessRights } from "../auth/access";
+import {
+  ADMIN_RIGHTS,
+  hasAnyRight,
+  normalizeAccessRights,
+} from "../auth/access";
 import { acrossCompanies, currentCompanyId } from "./companyContext";
 import { isOperatorId, OPERATOR_ID } from "./tenant";
 
@@ -20,6 +24,13 @@ export interface Membership {
   accessRights: string[];
   montageTeamId: string | null;
 }
+
+/**
+ * An admin of SYNERGIE, wherever they are working. Opens nothing by itself:
+ * a company has to let them in (companies/supportStore.ts).
+ */
+export const isAdminOfOperator = (user: StoredUser): boolean =>
+  hasAnyRight(user.accessRights, ADMIN_RIGHTS);
 
 /** The fields of a `User` document this needs. */
 interface StoredUser {
@@ -197,4 +208,47 @@ export async function joinTeam(
     { upsert: true, session }
   );
   return true;
+}
+
+/**
+ * Makes somebody a member with these rights, also if they left once: what
+ * they had then does not come back.
+ */
+export async function addMember(
+  userId: string,
+  given: { accessRights: string[]; montageTeamId?: string | null }
+): Promise<void> {
+  const fields = {
+    accessRights: given.accessRights,
+    montageTeamId: given.montageTeamId ?? null,
+  };
+  if (isOperatorId(currentCompanyId())) {
+    await User.updateOne(
+      { _id: userId },
+      // From now on the rights are looked after here, not at Clerk.
+      { $set: { ...fields, accessRightsSyncedAt: new Date() } }
+    );
+    return;
+  }
+  await CompanyMember.updateOne(
+    { userId },
+    { $set: { ...fields, active: true } },
+    { upsert: true }
+  );
+}
+
+/** Takes rights and team; the person is a guest here at most. */
+export async function removeMember(userId: string): Promise<void> {
+  const none = { accessRights: [], montageTeamId: null };
+  if (isOperatorId(currentCompanyId())) {
+    await User.updateOne(
+      { _id: userId },
+      { $set: { ...none, accessRightsSyncedAt: new Date() } }
+    );
+    return;
+  }
+  await CompanyMember.updateOne(
+    { userId },
+    { $set: { ...none, active: false } }
+  );
 }

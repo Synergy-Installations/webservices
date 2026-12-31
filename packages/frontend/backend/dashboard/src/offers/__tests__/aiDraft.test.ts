@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { EMPTY_PV_PLAN } from "../../pvConfigurator/plan";
 import { askForOfferDraft, cleanAiDraft, contentFromAiDraft } from "../aiDraft";
 import {
@@ -16,6 +16,15 @@ import {
   MODULE,
   TODAY,
 } from "./exampleValues";
+
+vi.mock("../../db/utils/mongodb", () => ({
+  dbConnect: async () => undefined,
+}));
+vi.mock("../../platform/companyContext", async (load) =>
+  (
+    await import("../../platform/__tests__/operatorByDefault")
+  ).operatorByDefault(load)
+);
 
 const KNOWN = {
   name: "Familie Maria Muster",

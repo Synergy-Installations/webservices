@@ -71,6 +71,8 @@ Nur mit einem dieser Gründe und nur an den Stellen, die `apps/frontend/src/lib/
 | `memberships`    | Zu welchen Firmen gehört die Person?                              | nein     |
 | `peopleOfOthers` | Wer hat nur mit anderen Firmen zu tun (zum Weglassen)?            | nein     |
 | `calendarFeed`   | Zu welchem Team gehört die geheime Kalender-Adresse?              | nein     |
+| `supportAccess`  | Welche Firmen lassen den Betreiber gerade für Hilfe hinein?       | nein     |
+| `companyNumbers` | Zahlen für die Liste des Betreibers, nie Inhalte                  | nein     |
 | `accountLink`    | Ein neues Konto übernimmt die Einträge seiner bestätigten Adresse | ja       |
 | `accountDeleted` | Ein gelöschtes Konto verliert seine Zugehörigkeiten               | ja       |
 
@@ -92,15 +94,125 @@ Der Tab merkt sich seine Firma (`B/platform/chosenCompany.ts`) und schickt sie a
 
 `companyContext.ts` darf nie im Browser landen; ein Test prüft das.
 
-## Firmen anlegen
+## Schalter
 
-Der Schalter „Eigene Bereiche für Firmen“ (`companies`) ist am Anfang aus. Dann kann niemand Firmen anlegen oder wechseln. Er gehört wie alles mit `operatorOnly` zur Plattform: Der Betreiber schaltet, und es gilt in jeder Firma.
+Alle sind am Anfang aus und gehören zur Plattform (`operatorOnly`): Der Betreiber schaltet, und es gilt in jeder Firma.
 
-- `GET /api/dashboard/operator/companies`: alle Firmen mit Zustand, ohne Inhalte.
-- `POST /api/dashboard/operator/companies` mit `{ name, kind, slug, adminEmail }`; `kind` ist `subcontractor` oder `business`. Die Person mit dieser Adresse wird der erste Admin und bekommt eine Einladung.
-- `GET /api/dashboard/me`: Rechte in der jetzigen Firma, `company`, `companies` und `mayChooseCompany`.
+| Schalter                  | Was damit geht                                                        | Braucht vorher                                     |
+| ------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
+| `companies`               | Firmen anlegen und wechseln, Seite „Firmen“, „Personen“, Logo, Farben | nichts                                             |
+| `companyAddresses`        | `<slug>.synergie.cc` und eigene Domains                               | DNS für `*.synergie.cc`, für eigene Domains Vercel |
+| `companyDashboardDomains` | das Dashboard auch unter einer eigenen Domain                         | Clerk mit Satelliten-Domains                       |
+| `supportAccess`           | „Zugang für Hilfe“                                                    | nichts                                             |
 
-**Adressen.** `<slug>.synergie.cc` und eingetragene eigene Domains führen zur Firma. Dafür müssen DNS, Hosting und Anmeldung die Adresse kennen; das ist je Umgebung einzurichten. Ohne das funktioniert alles über die gemeinsame Adresse.
+## Firmen verwalten (Betreiber)
+
+Seite `/dashboard/betreiber/firmen`, Routen `API/operator/companies`, Zahlen aus `B/companies/forOperator.ts`.
+
+- **Liste:** Name, Art, Zustand, Abo, Personen, Projekte, Speicher, zuletzt aktiv. Nur Zahlen. Es gibt keine Route, über die der Betreiber Projekte, Nachrichten, Kunden oder Preise einer anderen Firma öffnet.
+- **Anlegen:** `{ name, kind, slug, adminEmail }`; `kind` ist `subcontractor` oder `business`. Die Person mit dieser Adresse wird der erste Admin und bekommt eine Einladung, die sich wiederholen lässt.
+- **Zustand ändern:** immer mit Grund; er steht im Protokoll des Betreibers.
+- **Abo:** Der Name kommt aus `planNames(companyIds)` (`B/companies/planNames.ts`). Heute antwortet sie leer.
+
+`GET /api/dashboard/me` liefert die Rechte in der jetzigen Firma, `company`, `companies`, `guestOf`, `look`, `support` und `mayChooseCompany`.
+
+## Personen
+
+Einstellungen → „Personen“ (`API/settings/people`), für jede Firma gleich: einladen, Vorlage oder einzelne Rechte, Montageteam, entfernen. Ein Admin bleibt immer übrig (`hasOtherAdmin`). Wer entfernt wird, verliert mit der nächsten Anfrage jeden Zugriff in dieser Firma; seine anderen Firmen bleiben.
+
+## Zugang für Hilfe
+
+Ein Admin der Firma lässt den Betreiber für 1, 3 oder 7 Tage hinein, „nur ansehen“ oder „auch ändern“ (`B/companies/supportRules.ts`, `supportStore.ts`).
+
+- Hinein kommen nur Admins des Betreibers. Sie sind dort keine Mitglieder; `ctx.support` sagt, dass sie zur Hilfe da sind.
+- Es endet von selbst: Gezählt wird bei jeder Anfrage, ob `until` noch in der Zukunft liegt. Es gibt keine Hintergrundaufgabe.
+- „Nur ansehen“ lehnt jede Änderung in der Hülle ab. Personen, Adressen und den Zugang selbst ändert auch mit „auch ändern“ nur die Firma.
+- Jeder Besuch steht im Protokoll der Firma: je Bereich und Projekt einmal in 30 Minuten, Änderungen immer.
+- Solange es läuft, steht oben auf jeder Seite ein gelber Balken (`U/companies/SupportBanner.tsx`).
+
+## Aussehen
+
+Einstellungen → „Firmendaten“ → „Logo und Farben“ (`B/companies/look.ts`, `logo.ts`, `svg.ts`, `lookStore.ts`).
+
+- **Logo:** PNG, JPG oder SVG bis 300 KB. Der Inhalt entscheidet, nicht die Endung. Ein SVG wird neu geschrieben, nur mit erlaubten Teilen; Skripte und Verweise nach außen fallen weg. Öffentlich unter `/api/company-logo/<firma>/<datei>`.
+- **Farben:** Hauptfarbe und Akzentfarbe. Schlecht lesbare Farben werden mit einer Erklärung abgelehnt. Das Dashboard bekommt sie als CSS-Variablen; Tailwind nennt sie wie bisher (`cyan-700`, `synergy-light-blue` …).
+- **E-Mails:** `sendDashboardMail` setzt Logo und Farbe ein (`B/helper/api/email/mailLook.ts`). Ein SVG zeigen viele Mail-Programme nicht; dann steht der Name da.
+- **PDFs:** Logo eingebettet, Linien in der Akzentfarbe (`B/pdf/companyPdf.ts`).
+- Wer nichts wählt, sieht alles wie bisher.
+
+## Name der Firma in Texten
+
+Wo „SYNERGIE“ für „unsere Firma“ steht, steht bei jeder Firma ihr eigener Name. Wo der Anbieter der Software gemeint ist, bleibt „SYNERGIE“.
+
+- Server: `companyIdentity()` mit `name` und `shortName`. Beim Betreiber ist `shortName` „Synergie“, sonst gleich dem Namen.
+- Oberfläche: `useCompanyName()`, `useIsAtOperator()` und `<TeamName />` (`U/companies/`). In einem Projekt ist es die Firma des Projekts.
+- Claude: `officeOf(…)` (`B/ai/company.ts`).
+- `operatorTexts.test.ts` hält den Wortlaut des Betreibers fest. Ändert sich dort etwas ohne Absicht, ist der Text falsch umgestellt.
+
+## Adressen
+
+Eine Firma kann drei Arten haben (Einstellungen → „Adressen“):
+
+1. `<slug>.synergie.cc`. Nach einem Wechsel führt die alte Adresse 90 Tage zur neuen und bleibt so lange gesperrt. Gesperrte Wörter stehen in `B/platform/companyRules.ts`.
+2. Eigene Domain für **Fragebögen**, ohne Anmeldung.
+3. Eigene Domain für das **Dashboard**.
+
+Die Middleware (`apps/frontend/src/middleware.ts`, Regeln in `apps/frontend/src/lib/address/companyPages.ts`) fragt zu einer fremden Adresse zuerst `/api/company-address` und entscheidet dann:
+
+- Unter der Adresse einer Firma gibt es nur Anmeldung, Dashboard und Fragebögen (`/f/…`), nie die Website von SYNERGIE. `/` führt zum Dashboard.
+- Suchmaschinen bleiben draußen (`X-Robots-Tag`, `robots` in der Seite).
+- Unbekannte Adressen bekommen eine eigene Fehlerseite.
+- Die Seiten erfahren die Firma mit `companyOfPage()` (`apps/frontend/src/lib/address/page.ts`). Die Kopfzeile dafür setzt nur die Middleware; was von außen kommt, wird gelöscht.
+- Die Adresse gibt nie Zugriff. Sie sagt nur, welche Firma gemeint ist; die Rechte prüfen die Routen.
+
+**Eigene Domain, Schritt für Schritt** (`B/companies/domainStore.ts`): Die Firma trägt zum Beispiel `portal.firma.at` ein und bekommt die nötigen DNS-Einträge angezeigt. „Prüfen“ geht so weit, wie es kommt: TXT-Beweis, dann Vercel, dann beim Dashboard Clerk, dann „Aktiv“. Hauptdomains (`firma.at`, `www.firma.at`) werden abgelehnt, weil dort meist schon eine Website steht.
+
+- Eine Domain gehört genau einer Firma. Ohne den TXT-Eintrag ist sie nur ein Wunsch, der niemand anderen sperrt. Jede Firma bekommt ihren eigenen Beweis.
+- Was einmal aktiv ist, bleibt es, auch wenn ein Eintrag kurz fehlt oder ein Dienst nicht antwortet.
+- „Entfernen“ gibt die Domain sofort frei. Der Betreiber kann das auf der Seite der Firma ebenfalls.
+
+**Lokal testen:** `http://<slug>.localhost:3000` öffnet die Firma mit diesem Kürzel, sobald `companyAddresses` an ist. Eigene Domains lassen sich lokal nicht testen.
+
+## Einrichten
+
+Jede Umgebungsvariable darf fehlen. Dann sagt die Seite „Firmen“ dem Betreiber, was fehlt; alles andere läuft.
+
+| Variable            | Wofür                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| `VERCEL_API_TOKEN`  | trägt eigene Domains bei Vercel ein. Vercel → Account Settings → Tokens, nur für dieses Team |
+| `VERCEL_PROJECT_ID` | das Projekt der Website. Project → Settings → General                                        |
+| `VERCEL_TEAM_ID`    | nur, wenn das Projekt einem Team gehört. Team → Settings → General                           |
+| `CLERK_SECRET_KEY`  | gibt es schon; trägt beim Dashboard unter eigener Domain auch die Domain bei Clerk ein       |
+
+**`*.synergie.cc`.** Einmal einrichten, dann hat jede Firma ihre Adresse.
+
+1. Im Vercel-Projekt die Domain `*.synergie.cc` hinzufügen.
+2. Liegen die Nameserver von synergie.cc bei Vercel, ist das alles.
+3. Sonst braucht Vercel das Recht, das Zertifikat selbst zu erneuern: im Vercel-Team bei der Domain die DNS-Verwaltung einrichten, die Nameserver aber lassen. Dann beim Anbieter von synergie.cc eintragen:
+
+| Typ   | Name              | Wert                       |
+| ----- | ----------------- | -------------------------- |
+| NS    | `_acme-challenge` | `ns1.vercel-dns.com`       |
+| NS    | `_acme-challenge` | `ns2.vercel-dns.com`       |
+| CNAME | `*`               | den Wert, den Vercel nennt |
+
+Bestehende Einträge wie `www`, `mail` oder `clerk` gehen vor `*` und bleiben, wie sie sind. Ein `_acme-challenge` für einen anderen Dienst darf nicht verloren gehen: vorher nachsehen. Es kann bis zu zwei Tage dauern.
+
+**Clerk.** Für `<slug>.synergie.cc` ist nichts zu tun: Eine Anmeldung auf synergie.cc gilt auch auf den Adressen darunter. Ist in Clerk bei „Domains“ die Liste „Allowed subdomains“ eingeschaltet, müssen die Adressen der Firmen hinein.
+
+Das Dashboard unter einer eigenen Domain braucht „Satellite Domains“ in einem bezahlten Tarif von Clerk; Clerk verrechnet sie je Domain. Danach `companyDashboardDomains` einschalten. Angemeldet wird immer auf synergie.cc, das die Person danach zurückschickt. Zurück geht es nur zu Domains, die aktiv für ein Dashboard eingetragen sind.
+
+**Was man dabei wissen muss:**
+
+- Wer das DNS einer eigenen Domain verwaltet, kann sie umleiten und so an die Anmeldungen kommen, die dort passieren. Eine Anmeldung von dort wird deshalb auf synergie.cc und den Adressen darunter abgelehnt (`isForeignLogin`). In der Firma selbst wirkt sie. `companyDashboardDomains` nur einschalten, wenn man den Firmen vertraut.
+- Admins des Betreibers melden sich nicht unter fremden Domains an, sondern auf synergie.cc.
+- Vercel begrenzt die Zahl der Domains je Projekt nach Tarif.
+
+## Für weitere Aufgaben
+
+- **Abos:** `planNames` ausfüllen, `companyLimits().ownDomain` sagt, ob eine Firma eigene Domains haben darf. Den Zustand ändert `Company.state`.
+- **Fragebögen:** `/f/<firma>/<kürzel>` ist auf allen Adressen offen, die für Fragebögen gedacht sind. Auf einer Domain nur für Fragebögen gibt es kein Clerk: Die Seite darf keine Hooks von Clerk verwenden. Die Firma steht in `companyOfPage()`.
+- **Anmelden und Einrichten neuer Firmen:** `suggestSlug(name)` schlägt ein Kürzel vor. `LogoField`, `ColorFields` und `LookPreview` (`U/companies/look/`) und `InviteForm` (`U/settings/people/`) laufen auch einzeln.
 
 ## Skripte
 
@@ -112,6 +224,8 @@ Der Schalter „Eigene Bereiche für Firmen“ (`companies`) ist am Anfang aus. 
 
 - `companyFrame.test.ts`: Stellen über Firmen hinweg, Wege am Filter vorbei, Browser.
 - `routeWrappers.test.ts`: jede Route in der richtigen Hülle. Eine neue öffentliche Route gehört dort in die Liste.
+- `apps/frontend/src/lib/address/__tests__/middleware.test.ts`: was unter welcher Adresse aufgeht.
+- `B/companies/__tests__/`: Aussehen, Logo, Domains, Zugang für Hilfe; Vercel, Clerk und DNS sind nachgestellt.
 - `companyRoutes.test.ts`: Betreiber und zwei Firmen auf den echten Routen, mit einer Datenbank im Speicher.
 - `ownership.test.ts`, `companyPlugin.test.ts`, `companyRules.test.ts`, `companyStores.test.ts`, `companyFolder.test.ts`.
 - Tests einzelner Routen ersetzen `_company` durch `operatorRoutes()`.

@@ -6,6 +6,7 @@
  */
 import mongoose, { Model } from "mongoose";
 import { vi } from "vitest";
+import Company from "../../db/models/company";
 
 type Doc = Record<string, any>;
 interface Pending {
@@ -28,17 +29,22 @@ const plain = (value: any): any =>
       : value;
 const equals = (a: any, b: any) => plain(a) === plain(b);
 const copy = (value: any): any =>
-  value instanceof mongoose.Types.ObjectId
+  value instanceof mongoose.Types.ObjectId ||
+  value instanceof mongoose.mongo.Binary ||
+  Buffer.isBuffer(value)
     ? value
-    : value instanceof Date
-      ? new Date(value)
-      : Array.isArray(value)
-        ? value.map(copy)
-        : value && typeof value === "object"
-          ? Object.fromEntries(
-              Object.entries(value).map(([key, entry]) => [key, copy(entry)])
-            )
-          : value;
+    : typeof value?.toObject === "function"
+      ? // A list or document that Mongoose made of an update.
+        copy(value.toObject())
+      : value instanceof Date
+        ? new Date(value)
+        : Array.isArray(value)
+          ? value.map(copy)
+          : value && typeof value === "object"
+            ? Object.fromEntries(
+                Object.entries(value).map(([key, entry]) => [key, copy(entry)])
+              )
+            : value;
 
 function valuesAt(doc: Doc, path: string): any[] {
   return path.split(".").reduce<any[]>(
@@ -54,6 +60,14 @@ function valuesAt(doc: Doc, path: string): any[] {
     [doc]
   );
 }
+
+/** The values an index has for a path, `null` without any. */
+const keysAt = (doc: Doc, path: string): any[] => {
+  const values = path.includes(".")
+    ? valuesAt(doc, path).filter((value) => !Array.isArray(value))
+    : [doc[path]];
+  return values.length ? values : [undefined];
+};
 
 const OPERATORS: Record<string, (values: any[], wanted: any) => boolean> = {
   $in: (values, list) =>
@@ -224,7 +238,11 @@ export class MemoryDb {
       unique.some(
         ({ keys, only }) =>
           (!only || (matches(doc, only) && matches(other, only))) &&
-          keys.every((key) => equals(doc[key], other[key]))
+          keys.every((key) =>
+            keysAt(doc, key).some((value) =>
+              keysAt(other, key).some((taken) => equals(value, taken))
+            )
+          )
       );
     if (
       others.some((other) =>
@@ -392,10 +410,13 @@ export class MemoryDb {
   }
 }
 
-/** Puts these models on an empty database in memory. */
+/**
+ * Puts these models on an empty database in memory. The companies are always
+ * there: every mail asks how its company looks.
+ */
 export function useMemoryDb(models: Model<any>[]): MemoryDb {
   const db = new MemoryDb();
-  for (const model of models) {
+  for (const model of [Company, ...models]) {
     Object.assign(model.collection, db.collectionOf(model));
   }
   vi.spyOn(mongoose, "startSession").mockImplementation(

@@ -6,6 +6,7 @@ import {
   ANSWER_LIMITS,
   parseAnswer,
 } from "@com.synergy/frontend-backend-dashboard/offers/offer";
+import { useCompanyName } from "../companies/useCompanyName";
 import { ActionButton, CheckField, ProblemText, TextField } from "./fields";
 import { FIELDS_WRONG, Problem, problemOf } from "./problem";
 
@@ -33,6 +34,7 @@ export const AnswerForm = ({
   total: string;
   onClose: () => void;
 }) => {
+  const companyName = useCompanyName();
   const [name, setName] = useState(startName);
   const [reason, setReason] = useState("");
   const [binding, setBinding] = useState(false);
@@ -89,7 +91,7 @@ export const AnswerForm = ({
       )}
       {online && accepted && (
         <CheckField
-          label="Ich nehme das Angebot verbindlich an und beauftrage SYNERGIE mit den angeführten Leistungen."
+          label={`Ich nehme das Angebot verbindlich an und beauftrage ${companyName} mit den angeführten Leistungen.`}
           checked={binding}
           error={errors.binding}
           onChange={setBinding}

@@ -3,6 +3,7 @@
  * result into a PDF with htmlToPdf.ts, or both at once with companyPdf.ts.
  * Nothing in it is loaded from outside: the logo is part of the page.
  */
+import { COLOR_FIELDS, readColor } from "../companies/look";
 import { Company, formatIban } from "../platform/company";
 import { Html, HtmlValue, markup } from "./html";
 
@@ -10,7 +11,8 @@ import { Html, HtmlValue, markup } from "./html";
 const CONTENT_POLICY =
   "default-src 'none'; img-src data:; style-src 'unsafe-inline'";
 
-const CSS = `
+/** `accent`: the line below the letterhead. */
+const css = (accent: string) => `
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin: 0; color: #1f2937; font: 10pt/1.45 Arial, Helvetica, "Liberation Sans", sans-serif; }
@@ -19,7 +21,7 @@ h2 { margin: 7mm 0 2mm; font-size: 11.5pt; line-height: 1.3; break-after: avoid;
 p { margin: 0 0 2.5mm; orphans: 3; widows: 3; }
 ul { margin: 0 0 2.5mm; padding-left: 5mm; }
 img { max-width: 100%; }
-.letterhead { display: flex; justify-content: space-between; gap: 10mm; margin-bottom: 12mm; padding-bottom: 4mm; border-bottom: 0.5mm solid #23b9d6; }
+.letterhead { display: flex; justify-content: space-between; gap: 10mm; margin-bottom: 12mm; padding-bottom: 4mm; border-bottom: 0.5mm solid ${accent}; }
 .letterhead > div { flex: none; }
 .letterhead img { display: block; height: 14mm; width: auto; max-width: 80mm; object-fit: contain; object-position: left top; }
 .letterhead .name { font-size: 13pt; font-weight: bold; }
@@ -72,6 +74,8 @@ export interface DocumentPage {
   company: Company;
   /** Data URI (logo.ts); null: the name of the company instead. */
   logo: string | null;
+  /** Of the company; without: the standard. */
+  accentColor?: string;
   /** Lines of the address the paper goes to. */
   recipient?: readonly string[];
   /** At the right of it: „Nummer“, „Datum“, „Gültig bis“. */
@@ -84,6 +88,7 @@ export function documentPage({
   title,
   company,
   logo,
+  accentColor,
   recipient = [],
   facts = [],
   body,
@@ -101,7 +106,7 @@ export function documentPage({
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${CONTENT_POLICY}">
 <title>${title}</title>
-<style>${new Html(CSS)}</style>
+<style>${new Html(css(readColor(accentColor) ?? COLOR_FIELDS.accentColor.standard))}</style>
 </head>
 <body>
 ${letterhead(company, logo)}

@@ -40,6 +40,10 @@ const ACROSS = [
   [`${SRC}/platform/people.ts`, "peopleOfOthers"],
   // The secret address of a calendar names the team only.
   [`${SRC}/scheduling/externalCalendar.ts`, "calendarFeed"],
+  // Which companies let the operator in for help right now?
+  [`${SRC}/companies/supportStore.ts`, "supportAccess"],
+  // Counts for the list of the operator, never contents.
+  [`${SRC}/companies/forOperator.ts`, "companyNumbers"],
 ];
 
 /** Decides for which company something runs. */
@@ -47,6 +51,7 @@ const ENTERS = [
   "apps/frontend/src/lib/company.ts",
   `${API}/_company.ts`,
   `${API}/_ownProjects.ts`,
+  `${SRC}/companies/forOperator.ts`,
   `${SRC}/platform/companies.ts`,
   `${SRC}/platform/companyContext.ts`,
   `${SRC}/platform/eachCompany.ts`,

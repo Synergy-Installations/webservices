@@ -1,11 +1,21 @@
 import { NextRequest } from "next/server";
+import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
+import { loadLook } from "@com.synergy/frontend-backend-dashboard/companies/lookStore";
 import {
   areCompaniesOn,
   companyOfHost,
+  findCompanyDetails,
 } from "@com.synergy/frontend-backend-dashboard/platform/companies";
-import { json, loadDbUser, requireUser } from "../_auth";
+import { isConfined } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import {
+  getClerkEmailAddresses,
+  json,
+  loadDbUser,
+  requireUser,
+} from "../_auth";
 import { companiesOfPerson, companyRoute } from "../_company";
 import { loadMe } from "../_me";
+import { companiesWithOwnProjects } from "../_ownProjects";
 
 /**
  * The current user's role + rights in the company they work in, and the
@@ -18,21 +28,52 @@ async function handleGet(req: NextRequest) {
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
 
-  const [me, companies] = await Promise.all([
+  const [me, look, everywhere, projectsAt] = await Promise.all([
     loadMe(ctx),
+    loadLook(),
     companiesOfPerson(await loadDbUser(ctx.userId)),
+    guestCompanies(ctx),
   ]);
+  // Under a domain that is not ours nothing of other companies.
+  const companies = isConfined()
+    ? everywhere.filter(({ id }) => id === ctx.company.id)
+    : everywhere;
   return json({
     success: true,
     data: {
       ...me,
-      companies,
+      look,
+      ...(ctx.support ? { support: ctx.support } : {}),
+      companies: await Promise.all(
+        companies.map(async (company) => ({
+          ...company,
+          logo: (await findCompanyDetails(company.id))?.look.logo ?? "",
+        }))
+      ),
+      guestOf: projectsAt.filter(
+        ({ id }) => !companies.some((company) => company.id === id)
+      ),
       mayChooseCompany:
         companies.length > 1 &&
         (await areCompaniesOn()) &&
         !(await companyOfHost(req.headers.get("host"))),
     },
   });
+}
+
+/** Where they only take part in projects. Nice to know, never an error. */
+async function guestCompanies(
+  ctx: AccessContext
+): Promise<{ id: string; name: string }[]> {
+  try {
+    const companies = await companiesWithOwnProjects(ctx, () =>
+      getClerkEmailAddresses(ctx.userId)
+    );
+    return companies.map(({ id, name }) => ({ id, name }));
+  } catch (error) {
+    console.error("GUEST_COMPANIES_NOT_LOADED", error);
+    return [];
+  }
 }
 
 export const GET = companyRoute(handleGet, { always: true });

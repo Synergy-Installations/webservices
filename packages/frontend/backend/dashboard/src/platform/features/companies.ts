@@ -18,7 +18,15 @@ export const COMPANY_FEATURES = defineFeatures({
     requires: "companies",
     knownTo: "office",
     operatorOnly: true,
-    inProgress: true,
+  },
+  companyDashboardDomains: {
+    name: "Dashboard unter eigener Domain",
+    description:
+      "Eine Firma öffnet auch das Dashboard unter ihrer eigenen Internet-Adresse, nicht nur ihre Fragebögen. Der Anmeldedienst Clerk verlangt dafür den Pro-Tarif und einen Betrag je Domain.",
+    startsOn: false,
+    requires: "companyAddresses",
+    knownTo: "office",
+    operatorOnly: true,
   },
   supportAccess: {
     name: "Zugang für Hilfe",
@@ -28,6 +36,5 @@ export const COMPANY_FEATURES = defineFeatures({
     requires: "companies",
     knownTo: "office",
     operatorOnly: true,
-    inProgress: true,
   },
 });

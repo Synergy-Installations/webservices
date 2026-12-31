@@ -8,7 +8,10 @@ import {
   isSubmitOwner,
 } from "@com.synergy/frontend-backend-dashboard/access";
 import { officeAddress } from "@com.synergy/frontend-backend-dashboard/closing/officeAddress";
-import { linkOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
+import {
+  companyIdentity,
+  linkOrigin,
+} from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import {
   SUBMIT_HEADING_FIELDS,
   submitHeading,
@@ -230,7 +233,11 @@ export async function sendOffer(
         }>()
       : null;
     const hasAccount = !!customer?.createdUserAuthId;
-    const links = { origin, locale: linkLocale(locale), submitId };
+    const links = {
+      origin: await linkOrigin(origin),
+      locale: linkLocale(locale),
+      submitId,
+    };
     const url = offerUrl(links);
     await sendDashboardMail(
       to,
@@ -240,6 +247,7 @@ export async function sendOffer(
         }),
         url: hasAccount ? url : dashboardLinks(links).signUpUrl(url),
         hasAccount,
+        companyName: (await companyIdentity()).name,
       })
     );
     const sent = await noteSent(key, personAuthor(ctx), to);

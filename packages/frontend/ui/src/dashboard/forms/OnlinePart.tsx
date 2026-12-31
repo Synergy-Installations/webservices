@@ -7,9 +7,10 @@ import {
   iframeCode,
   scriptCode,
 } from "@com.synergy/frontend-backend-dashboard/forms/embed";
-import type {
-  FormsContext,
-  FormView,
+import {
+  formState,
+  type FormsContext,
+  type FormView,
 } from "@com.synergy/frontend-backend-dashboard/forms/formView";
 import type { FormProblem } from "@com.synergy/frontend-backend-dashboard/forms/publishCheck";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
@@ -314,7 +315,9 @@ export const OnlinePart = ({
     onSave(patch).catch((error: unknown) => settingsProblem(error));
   return (
     <div className="flex flex-col gap-4">
-      <CheckCard problems={problems} onOpen={onOpen} />
+      {(problems.length > 0 || formState(form) !== "online") && (
+        <CheckCard problems={problems} onOpen={onOpen} />
+      )}
       <NameCard form={form} context={context} onSave={save} />
       {context.hasEmbed && (
         <EmbedCard form={form} context={context} onSave={save} />

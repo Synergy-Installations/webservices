@@ -29,7 +29,7 @@ export const FormSheet = ({
   return (
     <div
       lang={language}
-      className="min-w-0 text-base leading-normal text-gray-900 [overflow-wrap:anywhere]"
+      className="min-w-0 hyphens-auto text-base leading-normal text-gray-900 [overflow-wrap:anywhere]"
       style={
         {
           ...lookVariables({ color, accentColor: color }),

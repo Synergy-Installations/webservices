@@ -27,7 +27,9 @@ export const PageShell = ({
         <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
         {action}
         {intro && (
-          <p className="w-full max-w-prose text-sm text-gray-600">{intro}</p>
+          <div className="w-full">
+            <p className="max-w-prose text-sm text-gray-600">{intro}</p>
+          </div>
         )}
       </div>
       {children}

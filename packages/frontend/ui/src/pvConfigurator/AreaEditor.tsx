@@ -33,7 +33,7 @@ import {
 } from "./fields";
 import { MountPicture, TiltPicture } from "./pictures";
 import { RoofMap } from "./RoofMap";
-import { hasMap } from "./setup";
+import { hasMap, usePvSetup } from "./setup";
 
 type Way = "draw" | "area" | "modules";
 
@@ -63,6 +63,7 @@ export const AreaEditor = ({
   onChange: (changes: Partial<PvArea>) => void;
 }) => {
   const t = usePvTexts();
+  const { isNarrow } = usePvSetup();
   const formats = usePvFormats();
   const [chosenWay, setChosenWay] = useState<Way>(() => firstWay(area));
   const [mapOpen, setMapOpen] = useState(area.polygon.length > 0);
@@ -93,7 +94,10 @@ export const AreaEditor = ({
       <Question title={t("roof.mount")}>
         <ChoiceCards
           small
-          className="grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-[repeat(3,minmax(0,1fr))] md:grid-cols-[repeat(5,minmax(0,1fr))]"
+          className={clsx(
+            "grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-[repeat(3,minmax(0,1fr))]",
+            !isNarrow && "md:grid-cols-[repeat(5,minmax(0,1fr))]"
+          )}
           choices={PV_MOUNTS.map((mount) => ({
             value: mount,
             title: t(`mounts.${mount}`),

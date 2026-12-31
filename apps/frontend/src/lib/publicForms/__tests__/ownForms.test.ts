@@ -616,6 +616,7 @@ describe("with an own PV-Konfigurator", () => {
     const mail = (name: string) =>
       state.mails.find(({ to }) => to.startsWith(name))!.text;
     expect(mail("hanna")).toContain("Preis laut Ihrer Liste");
+    expect(mail("hanna")).toMatch(/Schrägdach.*200\sm²/);
     expect(mail("gast")).not.toContain("Preis");
   });
 

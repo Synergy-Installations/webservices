@@ -94,11 +94,11 @@ async function handlePost(req: NextRequest, { params }: Params) {
 
   let submitId: string;
   let data: StoredAnswers;
-  let priceRows: [string, string][];
+  let officeRows: [string, string][];
   try {
     const settled = await settlePv(checked.value);
     data = buildSubmitData(form.definition, settled.checked);
-    priceRows = settled.priceRows;
+    officeRows = settled.officeRows;
     ({ _id: submitId } = await createSubmit({
       source: "questionnaire",
       questionnaire: {
@@ -124,7 +124,7 @@ async function handlePost(req: NextRequest, { params }: Params) {
   const montage = wish && (await book(submitId, wish));
   await sendMails(req, {
     form,
-    answers: [...answerRows(data), ...priceRows],
+    answers: [...answerRows(data), ...officeRows],
     submitId,
     email: contact.email,
     wish,

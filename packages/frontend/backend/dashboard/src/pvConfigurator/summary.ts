@@ -151,10 +151,12 @@ export function planRows(
 
   if (plan.situation) {
     const building = t(`situations.${plan.situation}.title`);
-    add(
-      "building",
-      plan.postalCode ? `${building}, ${plan.postalCode}` : building
-    );
+    const country = plan.own?.country ?? "AT";
+    const place =
+      plan.postalCode && country !== "AT"
+        ? `${country} ${plan.postalCode}`
+        : plan.postalCode;
+    add("building", place ? `${building}, ${place}` : building);
     add("consumption", describeConsumption(plan, t, f));
   }
   plan.areas.forEach((area, index) => {

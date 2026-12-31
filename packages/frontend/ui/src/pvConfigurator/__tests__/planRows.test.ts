@@ -64,6 +64,25 @@ describe("planRows", () => {
     expect(spaces(production?.value ?? "")).toMatch(/^\d,\d{3} kWh/);
   });
 
+  it("names the country of a foreign postal code", () => {
+    const own = {
+      configurator: "k1",
+      name: "Eigener",
+      country: "DE" as const,
+      module: null,
+      extras: [],
+      storageSizes: [],
+      ownUsePercent: null,
+      yieldKwh: null,
+    };
+    const [building] = planRows(
+      { ...plan, postalCode: "80331", own },
+      textsIn("at-AT"),
+      pvFormats("at-AT")
+    );
+    expect(building.value).toBe("Einfamilienhaus, DE 80331");
+  });
+
   it("stays empty without any answer", () => {
     expect(
       planRows(EMPTY_PV_PLAN, textsIn("at-AT"), pvFormats("at-AT"))

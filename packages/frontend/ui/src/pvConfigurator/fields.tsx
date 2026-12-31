@@ -52,11 +52,13 @@ export function usePvFormats(): PvFormats {
 export const inputClass =
   "w-full rounded-xl border-2 border-synergy-light-grey bg-white px-4 py-3 text-base font-medium text-synergy-dark-grey shadow-sm transition-colors placeholder:font-normal placeholder:text-synergy-mid-grey hover:border-synergy-light-blue/50 focus:border-synergy-light-blue focus:outline-none focus:ring-4 focus:ring-synergy-light-blue/20";
 
-export const primaryButton =
-  "btn gap-2 !rounded-[10px] bg-synergy-light-blue !text-base !font-bold text-white hover:bg-synergy-light-blue/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-synergy-light-blue/40 disabled:cursor-not-allowed disabled:opacity-60";
+/** In words what „.btn“ is on the website: own questionnaires load without it. */
+const button =
+  "inline-flex items-center justify-center whitespace-nowrap px-4 py-[11px] transition-all";
 
-export const secondaryButton =
-  "btn gap-2 !rounded-[10px] border-2 border-synergy-light-grey bg-white !text-base !font-bold text-synergy-dark-grey !shadow-none hover:border-synergy-light-blue focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-synergy-light-blue/40 disabled:cursor-not-allowed disabled:opacity-60";
+export const primaryButton = `${button} shadow-lg gap-2 !rounded-[10px] bg-synergy-light-blue !text-base !font-bold text-white hover:bg-synergy-light-blue/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-synergy-light-blue/40 disabled:cursor-not-allowed disabled:opacity-60`;
+
+export const secondaryButton = `${button} gap-2 !rounded-[10px] border-2 border-synergy-light-grey bg-white !text-base !font-bold text-synergy-dark-grey hover:border-synergy-light-blue focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-synergy-light-blue/40 disabled:cursor-not-allowed disabled:opacity-60`;
 
 export const textButton =
   "inline-flex items-center gap-1.5 rounded text-sm font-bold text-synergy-dark-grey underline decoration-synergy-light-blue decoration-2 underline-offset-4 hover:decoration-synergy-dark-grey focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-synergy-light-blue/40";

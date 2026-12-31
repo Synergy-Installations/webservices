@@ -1,5 +1,5 @@
 /** The PV-Konfigurator as a question of an own questionnaire. Server only. */
-import type { AbstractIntlMessages } from "next-intl";
+import { type AbstractIntlMessages, createTranslator } from "next-intl";
 import type { PagePv } from "@com.synergy/frontend-ui/ownForms/FormPage";
 import german from "@com.synergy/frontend-shared-internationalization/messages/at-AT.json";
 import english from "@com.synergy/frontend-shared-internationalization/messages/en.json";
@@ -28,6 +28,11 @@ import {
   shownPvOptions,
 } from "@com.synergy/frontend-backend-dashboard/pvConfigurator/options";
 import type { PvPlan } from "@com.synergy/frontend-backend-dashboard/pvPlan";
+import {
+  planRows,
+  pvFormats,
+  type Translate,
+} from "@com.synergy/frontend-backend-dashboard/pvSummary";
 import { loadPriceList } from "@com.synergy/frontend-backend-dashboard/pvPriceListStore";
 import type {
   PvGuidePrices,
@@ -117,16 +122,30 @@ export async function pvPrices(
   return ownGuidePrices(list, options, plan);
 }
 
+/** What was planned in lines; the office reads German. */
+function officePlanRows(plan: PvPlan): [string, string][] {
+  const t = createTranslator({
+    locale: "at-AT",
+    messages: german,
+    namespace: "LandingPage.PvConfigurator",
+  }) as unknown as Translate;
+  return planRows(plan, t, pvFormats("at-AT")).map(({ label, value }) => [
+    label,
+    value,
+  ]);
+}
+
 /**
  * Before an Anfrage is stored: only what the company offers stays in the
- * plan. Also gives the lines with the exact prices for the office.
+ * plan. Also gives the lines for the office: what was planned and what it
+ * costs exactly.
  */
 export async function settlePv(checked: CheckedAnswers): Promise<{
   checked: CheckedAnswers;
-  priceRows: [string, string][];
+  officeRows: [string, string][];
 }> {
   const answers = { ...checked.answers };
-  const priceRows: [string, string][] = [];
+  const officeRows: [string, string][] = [];
   for (const question of checked.shown.flatMap((page) => page.questions)) {
     const sent = answers[question.key];
     if (question.kind !== "pv" || !sent) continue;
@@ -135,7 +154,10 @@ export async function settlePv(checked: CheckedAnswers): Promise<{
       sent as PvPlan
     );
     answers[question.key] = plan;
-    priceRows.push(...officePriceRows(list, options, plan));
+    officeRows.push(
+      ...officePlanRows(plan),
+      ...officePriceRows(list, options, plan)
+    );
   }
-  return { checked: { ...checked, answers }, priceRows };
+  return { checked: { ...checked, answers }, officeRows };
 }

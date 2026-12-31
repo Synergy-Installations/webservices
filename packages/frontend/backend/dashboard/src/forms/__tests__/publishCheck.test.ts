@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type QuestionnaireDefinition,
   readDefinition,
+  withoutKind,
   withoutReferences,
 } from "../definition";
 import { publishProblems } from "../publishCheck";
@@ -11,6 +12,7 @@ const context = {
   privacyUrl: "https://example.com/datenschutz",
   hasMontage: false,
   hasPv: false,
+  configurators: {},
 };
 const start = starterDefinition("contact");
 const contactPage = start.pages[0];
@@ -160,4 +162,46 @@ it("a deleted question goes out of every condition", () => {
   });
   expect(after.pages[0].questions[1].showIf).toBeNull();
   expect(after.pages[0].jumps).toEqual([]);
+});
+
+describe("the PV question", () => {
+  const withPv = (configurator: string) =>
+    readDefinition({
+      ...start,
+      pages: [
+        {
+          key: "plan",
+          title: "Ihre Anlage",
+          text: "Planen Sie selbst.",
+          questions: [{ kind: "pv", key: "pv", title: "PV", configurator }],
+        },
+        {
+          ...contactPage,
+          questions: [
+            { ...yesNo("x"), showIf: { question: "pv", op: "filled" } },
+            ...contactPage.questions,
+          ],
+        },
+      ],
+    });
+
+  it("only takes a configurator there is", () => {
+    const problems = (configurator: string) =>
+      publishProblems(withPv(configurator), {
+        ...context,
+        hasPv: true,
+        configurators: { a: "Haus" },
+      }).map(({ text }) => text);
+    expect(problems("")).toEqual([]);
+    expect(problems("a")).toEqual([]);
+    expect(problems("weg")).toEqual([
+      expect.stringContaining("gibt es nicht mehr"),
+    ]);
+  });
+
+  it("leaves nothing behind when it is switched off", () => {
+    const [plan, contact] = withoutKind(withPv(""), "pv").pages;
+    expect(plan).toMatchObject({ title: "", text: "", questions: [] });
+    expect(contact.questions[0].showIf).toBeNull();
+  });
 });

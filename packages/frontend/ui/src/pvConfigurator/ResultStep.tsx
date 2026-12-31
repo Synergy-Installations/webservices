@@ -15,8 +15,13 @@ import {
   PV_CUSTOMER_TYPES,
   PV_LIMITS,
 } from "@com.synergy/frontend-backend-dashboard/pvPlan";
+import {
+  PV_ASSUMPTION_KEYS,
+  type ShownPvOptions,
+} from "@com.synergy/frontend-backend-dashboard/pvConfigurator/options";
 import { CostBars, Meter, MonthChart } from "./charts";
 import {
+  checkboxClass,
   ChoiceCards,
   ChoicePills,
   Notice,
@@ -26,6 +31,7 @@ import {
   usePvFormats,
   usePvTexts,
 } from "./fields";
+import { usePvSetup } from "./setup";
 import type { StepProps } from "./steps";
 import { useGuidePrices } from "./useGuidePrices";
 
@@ -55,6 +61,8 @@ export const ResultStep = ({
   const formats = usePvFormats();
   const result = useMemo(() => evaluatePlan(plan), [plan]);
   const { result: offer, loading, failed } = useGuidePrices(plan);
+  const { options, isNarrow } = usePvSetup();
+  const { own } = plan;
 
   if (!result) {
     return (
@@ -76,7 +84,33 @@ export const ResultStep = ({
       ? offer.reason
       : null;
   const rangeOf = ({ from, to }: { from: number; to: number }): string =>
-    t("price.range", { from: formats.euro(from), to: formats.euro(to) });
+    from === to
+      ? formats.euro(from)
+      : t("price.range", { from: formats.euro(from), to: formats.euro(to) });
+  const vat = (): string => {
+    if (offer?.status === "ok" && offer.customerType === "company") {
+      return t("price.withoutVat");
+    }
+    return options
+      ? t("price.withVatOf", { percent: options.prices.vatPercent })
+      : t("price.withVat");
+  };
+  const without =
+    offer?.status === "ok" && offer.without
+      ? t("price.without", { names: offer.without.join(", ") })
+      : null;
+  const storageSizes = own?.storageSizes ?? [];
+  const extras = options?.extras ?? [];
+  const method = (t.raw("method.items") as string[]).slice();
+  if (own?.yieldKwh) {
+    // The first line is about our own value.
+    method[0] = t("method.yield", { value: formats.number(own.yieldKwh) });
+  }
+  if (own?.ownUsePercent) {
+    method.unshift(
+      t("method.ownUse", { value: formats.number(own.ownUsePercent) })
+    );
+  }
 
   const payback = (): string => {
     const after = (price: number) =>
@@ -100,8 +134,18 @@ export const ResultStep = ({
   ] as const;
 
   return (
-    <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
-      <aside className="rounded-3xl bg-synergy-dark-grey p-6 text-white lg:sticky lg:top-28 lg:order-last">
+    <div
+      className={clsx(
+        "mt-8 grid items-start gap-8",
+        !isNarrow && "lg:grid-cols-[minmax(0,1fr)_21rem]"
+      )}
+    >
+      <aside
+        className={clsx(
+          "rounded-3xl bg-synergy-dark-grey p-6 text-white",
+          isNarrow ? "min-w-0" : "lg:sticky lg:top-28 lg:order-last"
+        )}
+      >
         <h3 className="text-xl font-black uppercase tracking-wide">
           {t("result.system")}
         </h3>
@@ -116,20 +160,43 @@ export const ResultStep = ({
             step={0.1}
             onChange={(kwp) => onChange({ size: { ...size, kwp } })}
           />
-          <SliderField
-            tone="dark"
-            label={t("result.storage")}
-            value={size.storageKwh}
-            display={t("units.kwh", {
-              value: formats.number(size.storageKwh),
-            })}
-            min={0}
-            max={limits.storageKwh}
-            step={1}
-            onChange={(storageKwh) =>
-              onChange({ size: { ...size, storageKwh } })
-            }
-          />
+          {storageSizes.length === 0 && (
+            <SliderField
+              tone="dark"
+              label={t("result.storage")}
+              value={size.storageKwh}
+              display={t("units.kwh", {
+                value: formats.number(size.storageKwh),
+              })}
+              min={0}
+              max={limits.storageKwh}
+              step={1}
+              onChange={(storageKwh) =>
+                onChange({ size: { ...size, storageKwh } })
+              }
+            />
+          )}
+          {storageSizes.length > 1 && (
+            <div>
+              <p className="mb-2 text-sm font-semibold">
+                {t("result.storage")}
+              </p>
+              <ChoicePills
+                tone="dark"
+                label={t("result.storage")}
+                choices={storageSizes.map((kwh) => ({
+                  value: String(kwh),
+                  title: kwh
+                    ? t("units.kwh", { value: formats.number(kwh, 1) })
+                    : t("result.noStorage"),
+                }))}
+                value={String(size.storageKwh)}
+                onChange={(kwh) =>
+                  onChange({ size: { ...size, storageKwh: Number(kwh) } })
+                }
+              />
+            </div>
+          )}
         </div>
         {plan.size ? (
           <button
@@ -159,13 +226,9 @@ export const ResultStep = ({
                 {rangeOf(chosen)}
               </p>
               <p className="mt-1 text-sm text-white/75">
-                {chosen.system},{" "}
-                {t(
-                  offer?.status === "ok" && offer.customerType === "company"
-                    ? "price.withoutVat"
-                    : "price.withVat"
-                )}
+                {chosen.system}, {vat()}
               </p>
+              {without && <p className="mt-2 text-sm">{without}</p>}
               <p className="mt-3 font-bold">{payback()}</p>
             </>
           ) : reason ? (
@@ -224,6 +287,52 @@ export const ResultStep = ({
           </dl>
         </section>
 
+        {own && extras.length > 0 && (
+          <Section title={t("result.extras")}>
+            <ul className="space-y-3">
+              {extras.map(({ key, name, text }) => {
+                const isChosen = own.extras.some((extra) => extra.key === key);
+                return (
+                  <li key={key}>
+                    <label
+                      className={clsx(
+                        "flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4",
+                        isChosen
+                          ? "border-synergy-light-blue bg-synergy-light-blue/10"
+                          : "border-synergy-light-grey hover:border-synergy-light-blue/60"
+                      )}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChosen}
+                        onChange={() =>
+                          onChange({
+                            own: {
+                              ...own,
+                              extras: isChosen
+                                ? own.extras.filter(
+                                    (extra) => extra.key !== key
+                                  )
+                                : [...own.extras, { key, name }],
+                            },
+                          })
+                        }
+                        className={clsx(checkboxClass, "mt-0.5 h-5 w-5")}
+                      />
+                      <span className="min-w-0 text-synergy-dark-grey">
+                        <span className="block break-words font-bold">
+                          {name}
+                        </span>
+                        {text && <span className="block text-sm">{text}</span>}
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
+        )}
+
         <Section title={t("price.title")}>
           <p className="mb-2 text-sm font-semibold text-synergy-dark-grey">
             {t("price.customer")}
@@ -259,7 +368,7 @@ export const ResultStep = ({
                 {t("price.stand", {
                   date: offer.stand.split("-").reverse().join("."),
                 })}
-                .
+                .{without && ` ${without}`}
               </p>
               <div className="mt-5 max-w-sm">
                 <NumberField
@@ -331,6 +440,7 @@ export const ResultStep = ({
                 onChange={(risePercent) => onChange({ risePercent })}
               />
             </div>
+            {options && <Basis assumptions={options.assumptions} />}
           </details>
         </Section>
 
@@ -341,7 +451,7 @@ export const ResultStep = ({
         <details className="group mt-10 rounded-2xl bg-synergy-light-grey/40 p-4 sm:p-5">
           <Summary>{t("method.title")}</Summary>
           <ul className="mt-3 ml-5 list-disc space-y-1.5 text-sm text-synergy-dark-grey marker:text-synergy-light-blue">
-            {(t.raw("method.items") as string[]).map((item) => (
+            {method.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
@@ -349,6 +459,36 @@ export const ResultStep = ({
       </div>
     </div>
   );
+};
+
+/** Where the numbers of the company come from. */
+const Basis = ({ assumptions }: Pick<ShownPvOptions, "assumptions">) => {
+  const t = usePvTexts();
+  const names = {
+    purchaseCt: t("costs.purchase"),
+    feedInCt: t("costs.feedIn"),
+    risePercent: t("costs.rise"),
+    ownUsePercent: t("result.ownUse"),
+    yieldKwh: t("summary.labels.production"),
+  };
+  const lines = PV_ASSUMPTION_KEYS.flatMap((key) => {
+    const basis = assumptions[key];
+    if (!basis) return [];
+    return [
+      t(basis.assumed ? "costs.basisAssumed" : "costs.basis", {
+        name: names[key],
+        source: basis.source,
+        date: basis.asOf.split("-").reverse().join("."),
+      }),
+    ];
+  });
+  return lines.length ? (
+    <ul className="mt-4 space-y-1 text-sm text-synergy-dark-grey">
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
+  ) : null;
 };
 
 const Summary = ({ children }: { children: ReactNode }) => (

@@ -27,6 +27,8 @@ export const RATE_LIMITS = {
   "own-form-mail": { perSenderPerHour: 5, allPerDay: 500 },
   "own-form-upload": { perSenderPerHour: 60, allPerDay: 2000 },
   "own-form-look-up": { perSenderPerHour: 300, allPerDay: 10_000 },
+  // One for every slider that stands still in the PV-Konfigurator.
+  "own-form-price": { perSenderPerHour: 600, allPerDay: 20_000 },
   "own-form-count": { perSenderPerHour: 400, allPerDay: 20_000 },
   // Settings of a company: mails to people, looking up its domains.
   "company-invitation": { perSenderPerHour: 40, allPerDay: 200 },

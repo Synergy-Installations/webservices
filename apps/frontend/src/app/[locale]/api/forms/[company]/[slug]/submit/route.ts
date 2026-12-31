@@ -43,6 +43,7 @@ import { formatDay } from "@com.synergy/frontend-backend-dashboard/platform/inpu
 import { checkRateLimit } from "@com.synergy/frontend-backend-dashboard/rateLimit";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { sendOwnFormMail } from "../../../../../../../lib/publicForms/ownFormMail";
+import { settlePv } from "../../../../../../../lib/publicForms/ownFormPv";
 import { json } from "../../../../dashboard/_auth";
 import { formRoute } from "../../../../dashboard/_company";
 import { createSubmit } from "../../../../dashboard/_createSubmit";
@@ -91,9 +92,13 @@ async function handlePost(req: NextRequest, { params }: Params) {
     return refuseForm(words("dayFull"), 429);
   }
 
-  const data = buildSubmitData(form.definition, checked.value);
   let submitId: string;
+  let data: StoredAnswers;
+  let priceRows: [string, string][];
   try {
+    const settled = await settlePv(checked.value);
+    data = buildSubmitData(form.definition, settled.checked);
+    priceRows = settled.priceRows;
     ({ _id: submitId } = await createSubmit({
       source: "questionnaire",
       questionnaire: {
@@ -119,7 +124,7 @@ async function handlePost(req: NextRequest, { params }: Params) {
   const montage = wish && (await book(submitId, wish));
   await sendMails(req, {
     form,
-    data,
+    answers: [...answerRows(data), ...priceRows],
     submitId,
     email: contact.email,
     wish,
@@ -184,7 +189,7 @@ async function sendMails(
   req: NextRequest,
   input: {
     form: OnlineForm;
-    data: StoredAnswers;
+    answers: [string, string][];
     submitId: string;
     email: string;
     wish: MontageAnswer | null;
@@ -203,7 +208,7 @@ async function sendMails(
     const day = wish && formatDay(wish.day);
     const toOffice = officeFormMail({
       form: form.name,
-      answers: answerRows(input.data),
+      answers: input.answers,
       montage:
         day &&
         (montage === "booked"

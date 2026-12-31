@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx";
 import { FileText, Loader2, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useId, useRef, type ReactNode } from "react";
 import {
   type AnswerErrors,
@@ -25,8 +26,10 @@ import { readNumber } from "@com.synergy/frontend-backend-dashboard/platform/inp
 import type { CalendarSlot } from "../shared/montage/MontageSlotCalendar";
 import { FormIcon } from "./icons";
 import { MontageField } from "./MontageField";
-import { PvField } from "./PvField";
 import type { PvServer } from "./pvServer";
+
+/** Large, and only few questionnaires have it. */
+const PvField = dynamic(() => import("./PvField"), { ssr: false });
 
 export const focusRing =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--form-color)]";
@@ -60,7 +63,8 @@ export interface FieldContext {
   addFiles: (question: FormQuestion, files: File[]) => void;
   /** Free days for the answers so far. */
   loadDates: () => Promise<CalendarSlot[]>;
-  pv: PvServer;
+  pv: PvServer | null;
+  onShow?: (element: HTMLElement) => void;
 }
 
 export interface FieldProps {
@@ -714,17 +718,24 @@ const Montage = (props: FieldProps) => (
   </Group>
 );
 
-const Pv = (props: FieldProps) => (
-  <Group {...props}>
-    <PvField
-      configurator={props.question.configurator}
-      value={props.value}
-      onChange={props.onChange}
-      language={props.context.language}
-      server={props.context.pv}
-    />
-  </Group>
-);
+const Pv = (props: FieldProps) => {
+  const { pv, words, language, onShow } = props.context;
+  return (
+    <Group {...props}>
+      {pv && (
+        <PvField
+          configurator={props.question.configurator}
+          value={props.value}
+          onChange={props.onChange}
+          words={words}
+          language={language}
+          server={pv}
+          onShow={onShow}
+        />
+      )}
+    </Group>
+  );
+};
 
 const FIELDS: Record<FormQuestion["kind"], (props: FieldProps) => ReactNode> = {
   choice: Options,

@@ -91,6 +91,7 @@
     "./pvRoofGeometry": "./src/pvConfigurator/roofGeometry.ts",
     "./pvPostalCodes": "./src/pvConfigurator/postalCodes.ts",
     "./pvMail": "./src/pvConfigurator/mail.ts",
+    "./pvConfigurator/*": "./src/pvConfigurator/*.ts",
     "./pvPriceListStore": "./src/pvConfigurator/priceListStore.ts",
     "./pvPriceListApi": "./src/store/slices/api/pvPriceList.ts",
     "./uploadToken": "./src/storage/uploadToken.ts",

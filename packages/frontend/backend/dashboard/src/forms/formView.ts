@@ -48,6 +48,8 @@ export interface FormsContext {
   origins: { link: string; embed: string };
   hasMontage: boolean;
   hasPv: boolean;
+  /** Own PV-Konfiguratoren: names by id. */
+  configurators: Record<string, string>;
   hasEmbed: boolean;
 }
 

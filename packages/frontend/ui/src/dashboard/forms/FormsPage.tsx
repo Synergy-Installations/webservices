@@ -19,6 +19,7 @@ import {
   formatDay,
   todayInVienna,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import {
   Link,
   useRouter,
@@ -35,7 +36,11 @@ import { settingsProblem } from "../settings/settingsProblem";
 import { buttonClasses, linkClasses } from "../shared/page/classes";
 import { EmptyState } from "../shared/page/EmptyState";
 import { PageShell } from "../shared/page/PageShell";
-import { FORM_SETTINGS_HREF, FORMS_HREF } from "./addresses";
+import {
+  FORM_SETTINGS_HREF,
+  FORMS_HREF,
+  PV_CONFIGURATORS_HREF,
+} from "./addresses";
 import { FormStateBadge } from "./FormStateBadge";
 import { NewForm } from "./NewForm";
 
@@ -155,6 +160,7 @@ const FormRow = ({
 };
 
 const Forms = () => {
+  const { isOn } = useFeatures();
   const query = useGetQuestionnairesQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
@@ -168,7 +174,20 @@ const Forms = () => {
   return (
     <PageShell
       title="Fragebögen"
-      intro="Fragen Sie Ihre Kunden, was Sie wissen müssen. Jede Antwort wird zu einer Anfrage im Dashboard."
+      intro={
+        <>
+          Fragen Sie Ihre Kunden, was Sie wissen müssen. Jede Antwort wird zu
+          einer Anfrage im Dashboard.
+          {isOn("ownPvConfigurators") && (
+            <Link
+              href={PV_CONFIGURATORS_HREF}
+              className={`${linkClasses} flex min-h-[44px] w-fit items-center`}
+            >
+              Eigene PV-Konfiguratoren
+            </Link>
+          )}
+        </>
+      }
       action={!isNew && !!answer?.forms.length && add}
     >
       {isNew && <NewForm onClose={() => setIsNew(false)} />}

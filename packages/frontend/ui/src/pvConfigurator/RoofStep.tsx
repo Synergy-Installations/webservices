@@ -10,14 +10,18 @@ import {
   type PvArea,
 } from "@com.synergy/frontend-backend-dashboard/pvPlan";
 import { compassPoint } from "@com.synergy/frontend-backend-dashboard/pvSummary";
+import { fitPlan } from "@com.synergy/frontend-backend-dashboard/pvConfigurator/options";
 import { AreaEditor } from "./AreaEditor";
 import {
   checkboxClass,
+  ChoiceCards,
+  Question,
   secondaryButton,
   usePvFormats,
   usePvTexts,
 } from "./fields";
 import { MountPicture } from "./pictures";
+import { usePvSetup } from "./setup";
 import { areasOf, type StepProps } from "./steps";
 
 const numberOf = (area: PvArea): number => Number(area.id.split("-")[1]) || 0;
@@ -26,7 +30,13 @@ const numberOf = (area: PvArea): number => Number(area.id.split("-")[1]) || 0;
 export const RoofStep = ({ plan, onChange }: StepProps) => {
   const t = usePvTexts();
   const formats = usePvFormats();
-  const areas = areasOf(plan);
+  const { options } = usePvSetup();
+  // Before the first change, too: the area to begin with has our module.
+  const { areas } = options
+    ? fitPlan({ ...plan, areas: areasOf(plan) }, options)
+    : { areas: areasOf(plan) };
+  const { own } = plan;
+  const modules = options?.modules ?? [];
   const [openId, setOpenId] = useState<string | null>(
     () => (areas.find((area) => areaKwp(area) <= 0) ?? areas[0]).id
   );
@@ -51,6 +61,21 @@ export const RoofStep = ({ plan, onChange }: StepProps) => {
 
   return (
     <div className="mt-8 space-y-4">
+      {own && modules.length > 1 && (
+        <Question title={t("roof.module")}>
+          <ChoiceCards
+            choices={modules.map(({ key, name, wp }) => ({
+              value: key,
+              title: name,
+              text: t("roof.moduleText", { value: formats.number(wp) }),
+            }))}
+            value={own.module?.key ?? null}
+            onChange={(key) =>
+              onChange({ own: { ...own, module: { key, name: "" } } })
+            }
+          />
+        </Question>
+      )}
       {areas.map((area, index) => {
         const open = area.id === openId;
         const number = index + 1;
@@ -127,6 +152,7 @@ export const RoofStep = ({ plan, onChange }: StepProps) => {
             {open && (
               <AreaEditor
                 area={area}
+                own={own}
                 others={areas
                   .filter(({ id, polygon }) => id !== area.id && polygon.length)
                   .map(({ polygon }) => polygon)}

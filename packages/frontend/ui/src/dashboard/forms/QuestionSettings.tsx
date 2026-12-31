@@ -21,8 +21,10 @@ import {
   type QuestionKind,
 } from "@com.synergy/frontend-backend-dashboard/forms/kinds";
 import { pageName } from "@com.synergy/frontend-backend-dashboard/forms/publishCheck";
+import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { CheckField, SelectField, TextField } from "../offers/fields";
-import { focusRing } from "../shared/page/classes";
+import { focusRing, linkClasses } from "../shared/page/classes";
+import { PV_CONFIGURATORS_HREF } from "./addresses";
 import { ConditionEditor } from "./ConditionEditor";
 import { NumberField } from "./NumberField";
 import { OptionsEditor } from "./OptionsEditor";
@@ -203,13 +205,22 @@ const KindFields = ({
       );
     case "pv":
       return (
-        <SelectField
-          label="Welcher Konfigurator"
-          value={question.configurator}
-          empty="Standard"
-          options={configurators}
-          onChange={(configurator) => change({ configurator })}
-        />
+        <div>
+          <SelectField
+            label="Welcher Konfigurator"
+            help="Der Standard rechnet mit allgemeinen Werten. Eigene zeigen Ihre Module, Preise und Texte."
+            value={question.configurator}
+            empty="Standard"
+            options={configurators}
+            onChange={(configurator) => change({ configurator })}
+          />
+          <Link
+            href={PV_CONFIGURATORS_HREF}
+            className={`${linkClasses} mt-1 inline-flex min-h-[44px] items-center text-sm`}
+          >
+            Eigene PV-Konfiguratoren
+          </Link>
+        </div>
       );
     default:
       return null;

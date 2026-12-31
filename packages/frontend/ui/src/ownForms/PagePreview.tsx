@@ -6,7 +6,7 @@ import type { FormCompany } from "@com.synergy/frontend-backend-dashboard/forms/
 import { formWords } from "@com.synergy/frontend-backend-dashboard/forms/texts";
 import { type FieldContext, QuestionField, useFormId } from "./fields";
 import { FormSheet } from "./FormSheet";
-import { NO_PV, type PvServer } from "./pvServer";
+import type { PvServer } from "./pvServer";
 import { trialDates } from "./trial";
 
 /**
@@ -19,7 +19,7 @@ export const PagePreview = ({
   marked,
   company,
   today,
-  pv = NO_PV,
+  pv = null,
   conditionText,
 }: {
   definition: ShownDefinition;
@@ -28,7 +28,7 @@ export const PagePreview = ({
   marked: string | null;
   company: FormCompany;
   today: string;
-  pv?: PvServer;
+  pv?: PvServer | null;
   /** „nur, wenn …“ for a question, "" if it is always there. */
   conditionText: (question: string) => string;
 }) => {

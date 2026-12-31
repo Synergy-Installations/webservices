@@ -24,7 +24,6 @@ import {
   QuestionField,
   useFormId,
 } from "../../../ownForms/fields";
-import { NO_PV } from "../../../ownForms/pvServer";
 import { QueryState } from "../../offers/fields";
 import { Card } from "../../shared/page/Card";
 import { EmptyState } from "../../shared/page/EmptyState";
@@ -83,7 +82,7 @@ const Fields = ({
     fileState: () => ({ loading: [], problem: "" }),
     addFiles: () => {},
     loadDates: () => Promise.resolve([]),
-    pv: NO_PV,
+    pv: null,
   };
 
   const save = async () => {

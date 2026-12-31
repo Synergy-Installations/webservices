@@ -3,11 +3,13 @@ import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/input
 import type { FormFile } from "@com.synergy/frontend-backend-dashboard/forms/files";
 import type { AnswerErrors } from "@com.synergy/frontend-backend-dashboard/forms/answers";
 import type { CountReport } from "@com.synergy/frontend-backend-dashboard/forms/statistics";
+import type { PvGuidePrices } from "@com.synergy/frontend-backend-dashboard/pvPrices";
 import type { CalendarSlot } from "../shared/montage/MontageSlotCalendar";
 import {
   putFileWithGrant,
   type UploadGrant,
 } from "../shared/upload/tokenUpload";
+import type { AskPrices } from "./pvServer";
 
 export type SendResult =
   | { montage: "booked" | "taken" | null }
@@ -19,6 +21,7 @@ export interface FormServer {
   /** Rejects with a sentence for the visitor, or "". */
   upload: (question: string, file: File) => Promise<FormFile>;
   dates: (answers: Record<string, unknown>) => Promise<CalendarSlot[]>;
+  prices: AskPrices;
   send: (
     answers: Record<string, unknown>,
     extraNote: string
@@ -30,7 +33,7 @@ const textOf = (body: unknown): string =>
 
 /** `base`: „/at-AT/api/forms/<company>/<slug>“. */
 export function formServer(base: string, visit: string): FormServer {
-  const post = async (path: string, body: object) => {
+  const post = async (path: string, body: object, signal?: AbortSignal) => {
     const response = await fetch(`${base}/${path}`, {
       method: "POST",
       // Nobody signs in here, and no cookie is needed.
@@ -38,6 +41,7 @@ export function formServer(base: string, visit: string): FormServer {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ visit, ...body }),
       keepalive: path === "count",
+      signal,
     });
     const answer: unknown = await response.json().catch(() => null);
     return { isOk: response.ok, answer };
@@ -72,6 +76,15 @@ export function formServer(base: string, visit: string): FormServer {
         throw new Error(textOf(answer));
       }
       return answer.data as CalendarSlot[];
+    },
+    prices: async (configurator, plan, signal) => {
+      const { isOk, answer } = await post(
+        "price",
+        { configurator, plan },
+        signal
+      );
+      if (!isOk || !isObject(answer)) throw new Error(textOf(answer));
+      return answer.data as PvGuidePrices;
     },
     send: async (answers, extraNote) => {
       const { isOk, answer } = await post("submit", { answers, extraNote });

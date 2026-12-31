@@ -21,6 +21,7 @@ import type {
 import { personLabel } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { configuratorNames } from "@com.synergy/frontend-backend-dashboard/pvConfigurator/configuratorStore";
 import { loadTemplates } from "@com.synergy/frontend-backend-dashboard/templates/templateStore";
 import { recordChanges } from "./_audit";
 import { json, requireAdmin } from "./_auth";
@@ -54,16 +55,32 @@ export async function openForm(
 
 /** What the company has: for the check before publishing and the choices. */
 export async function formsContext(req: NextRequest): Promise<FormsContext> {
-  const [settings, company, origins, hasMontage, hasPv, hasEmbed] =
-    await Promise.all([
-      loadSetup("forms"),
-      companyInForms(),
-      formOrigins(req.nextUrl.origin),
-      isFeatureOn("customerSelfBooking"),
-      isFeatureOn("ownPvConfigurators"),
-      isFeatureOn("questionnaireEmbed"),
-    ]);
-  return { ...settings, company, origins, hasMontage, hasPv, hasEmbed };
+  const [
+    settings,
+    company,
+    origins,
+    hasMontage,
+    hasPv,
+    hasEmbed,
+    configurators,
+  ] = await Promise.all([
+    loadSetup("forms"),
+    companyInForms(),
+    formOrigins(req.nextUrl.origin),
+    isFeatureOn("customerSelfBooking"),
+    isFeatureOn("ownPvConfigurators"),
+    isFeatureOn("questionnaireEmbed"),
+    configuratorNames(),
+  ]);
+  return {
+    ...settings,
+    company,
+    origins,
+    hasMontage,
+    hasPv,
+    configurators: hasPv ? configurators : {},
+    hasEmbed,
+  };
 }
 
 /** Names to choose from in the settings of a questionnaire. */

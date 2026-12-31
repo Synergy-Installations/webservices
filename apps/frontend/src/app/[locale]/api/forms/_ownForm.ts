@@ -1,9 +1,6 @@
 import type { NextRequest } from "next/server";
 import type { AnswerRules } from "@com.synergy/frontend-backend-dashboard/forms/answers";
-import {
-  findOnlineForm,
-  type OnlineForm,
-} from "@com.synergy/frontend-backend-dashboard/forms/formStore";
+import type { OnlineForm } from "@com.synergy/frontend-backend-dashboard/forms/formStore";
 import {
   type FormWords,
   formWords,
@@ -22,6 +19,7 @@ import {
   isObject,
   todayInVienna,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { loadOnlineForm } from "../../../../lib/publicForms/ownFormPv";
 import { json } from "../dashboard/_auth";
 
 /** Answers and names of files, never the files themselves. */
@@ -58,7 +56,7 @@ export async function openVisit(
     return { error: refuseForm("Not available", 404) };
   }
   await dbConnect();
-  const form = await findOnlineForm(slug, visit.version);
+  const form = await loadOnlineForm(slug, visit.version);
   if (!form || form.id !== visit.formId) {
     return { error: refuseForm("Not available", 404) };
   }

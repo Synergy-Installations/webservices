@@ -73,6 +73,9 @@ const DE = {
     "Ihre Anfrage ist angekommen. Der gewählte Termin war gerade nicht mehr frei, wir melden uns mit einem neuen.",
   montageBooked: "Ihr Termin am {day} ist eingetragen.",
   pvOpen: "Bitte planen Sie zuerst Ihre Anlage fertig.",
+  // Only in the preview of the editor.
+  pvTooNarrow:
+    "PV-Konfigurator. Zum Ausprobieren bitte oben auf „Computer“ umschalten. Am Handy steht dort alles untereinander.",
   notHere: "Diesen Fragebogen gibt es nicht (mehr)",
   notHereText: "Bitte fragen Sie die Firma, von der Sie den Link haben.",
   trial: "Das ist nur ein Versuch: Es wird nichts gespeichert oder verschickt.",
@@ -138,6 +141,8 @@ const EN: Record<FormTextKey, string> = {
     "We have received your request. The appointment you chose has just been taken; we will get back to you with a new one.",
   montageBooked: "Your appointment on {day} is booked.",
   pvOpen: "Please finish planning your system first.",
+  pvTooNarrow:
+    "PV configurator. To try it out, please switch to “Computer” above. On a phone everything stands below each other.",
   notHere: "This questionnaire does not exist (any more)",
   notHereText: "Please ask the company that gave you the link.",
   trial: "This is only a trial: nothing is saved or sent.",

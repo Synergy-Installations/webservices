@@ -17,7 +17,6 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/forms/publishCheck";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import { NO_PV } from "../../ownForms/pvServer";
 import { ChoiceBar } from "../builder/ChoiceBar";
 import { ActionButton, ProblemText } from "../offers/fields";
 import { FeatureGate } from "../platform/FeatureGate";
@@ -33,6 +32,7 @@ import { FormStateBadge } from "./FormStateBadge";
 import { LookPart } from "./LookPart";
 import { NumbersPart } from "./NumbersPart";
 import { OnlinePart } from "./OnlinePart";
+import { usePvServer } from "./pv/usePvServer";
 import { type Place, QuestionsPart } from "./QuestionsPart";
 import { TextsPart } from "./TextsPart";
 import { useFormDraft } from "./useFormDraft";
@@ -121,6 +121,7 @@ const Editor = ({ opened }: { opened: OpenedForm }) => {
     () => publishProblems(draft, context),
     [draft, context]
   );
+  const pv = usePvServer(opened.pv);
   const status = formState(form);
   const update = (next: QuestionnaireDefinition) => {
     change(next);
@@ -283,7 +284,7 @@ const Editor = ({ opened }: { opened: OpenedForm }) => {
               place={place}
               problems={problems}
               hiddenKinds={hiddenKinds}
-              configurators={{}}
+              configurators={context.configurators}
               onPlace={setPlace}
               onChange={update}
               onDelete={(next, what) => {
@@ -325,7 +326,7 @@ const Editor = ({ opened }: { opened: OpenedForm }) => {
               place={place}
               company={company}
               maxFileMb={maxFileMb}
-              pv={NO_PV}
+              pv={pv}
             />
           </div>
         )}

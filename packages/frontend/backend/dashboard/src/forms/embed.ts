@@ -84,8 +84,11 @@ export const EMBED_MESSAGE = "synergie-fragebogen";
 export interface FrameMessage {
   type: typeof EMBED_MESSAGE;
   height: number;
-  /** A new page began: go up to where the questionnaire starts. */
-  top: boolean;
+  /**
+   * Something new began this many pixels below the top of the frame: go up to
+   * it, if it is out of sight. Null: stay.
+   */
+  top: number | null;
 }
 
 /** Does a website that may show the questionnaire ask for its height? */
@@ -134,7 +137,8 @@ export function scriptCode(address: string, title: string, id: string): string {
     if (!data || data.type !== "${EMBED_MESSAGE}") return;
     isThere = true;
     if (data.height > 0 && data.height < 20000) frame.style.height = Math.ceil(data.height) + "px";
-    if (data.top && frame.getBoundingClientRect().top < 0) frame.scrollIntoView({ behavior: "smooth", block: "start" });
+    var place = typeof data.top === "number" ? frame.getBoundingClientRect().top + data.top : 0;
+    if (place < 0) window.scrollBy({ top: place - 80, behavior: "smooth" });
   });
   var timer = setInterval(function () {
     if (isThere || ++tries > 60) return clearInterval(timer);

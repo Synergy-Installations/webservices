@@ -15,7 +15,7 @@ import { FormIcon } from "../../ownForms/icons";
 import { ActionButton } from "../offers/fields";
 import { buttonClasses, inputClasses } from "../shared/page/classes";
 
-const IconButton = ({
+export const IconButton = ({
   icon: Icon,
   label,
   disabled,

@@ -11,12 +11,18 @@ export const NumberField = ({
   help,
   unit,
   value,
+  error,
+  autoFocus,
+  className,
   onChange,
 }: {
   label: string;
   help?: string;
   unit?: string;
   value: number | null;
+  error?: string;
+  autoFocus?: boolean;
+  className?: string;
   onChange: (value: number | null) => void;
 }) => {
   const [typed, setTyped] = useState(written(value));
@@ -33,8 +39,10 @@ export const NumberField = ({
       help={help}
       unit={unit}
       numeric
+      autoFocus={autoFocus}
+      className={className}
       value={typed}
-      error={typed.trim() && read === null ? "Bitte eine Zahl." : undefined}
+      error={typed.trim() && read === null ? "Bitte eine Zahl." : error}
       onChange={(text) => {
         setTyped(text);
         const next = readNumber(text);

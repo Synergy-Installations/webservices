@@ -10,6 +10,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/forms/formView";
 import { featureConfig } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { shownCompany } from "../../../../../../lib/publicForms/ownFormPage";
+import { allPv } from "../../../../../../lib/publicForms/ownFormPv";
 import { json } from "../../_auth";
 import { companyRoute } from "../../_company";
 import {
@@ -45,6 +46,7 @@ async function handleGet(req: NextRequest, { params }: Params) {
         choices,
         company: { ...company, privacyUrl: context.privacyUrl },
         maxFileMb,
+        pv: context.hasPv ? await allPv() : null,
       },
     });
   } catch (error) {

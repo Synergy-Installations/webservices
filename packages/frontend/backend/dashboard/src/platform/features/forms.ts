@@ -52,8 +52,8 @@ export const FORM_FEATURES = defineFeatures({
     description:
       "Eigene Fassungen des PV-Konfigurators mit Ihren Geräten, Preisen und Texten.",
     startsOn: false,
+    requires: "questionnaires",
     knownTo: "office",
     effects: ["customers"],
-    inProgress: true,
   },
 });

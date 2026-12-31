@@ -66,6 +66,30 @@ export async function listFormQuestions(): Promise<FormQuestions[]> {
   );
 }
 
+/**
+ * Names of the questionnaires that show this PV-Konfigurator, in the draft
+ * or online: it must not disappear under them.
+ */
+export async function formsWithConfigurator(id: string): Promise<string[]> {
+  const isIn = (definition: QuestionnaireDefinition | null) =>
+    !!definition &&
+    questionsOf(definition).some(
+      ({ kind, configurator }) => kind === "pv" && configurator === id
+    );
+  const docs = await QuestionnaireModel.find()
+    .sort({ name: 1 })
+    .lean<QuestionnaireInterface[]>();
+  const uses = await Promise.all(
+    docs.map(
+      async (doc) =>
+        isIn(readDefinition(doc.draft)) ||
+        (!!doc.publishedVersion &&
+          isIn(await loadVersion(String(doc._id), doc.publishedVersion)))
+    )
+  );
+  return docs.filter((_, index) => uses[index]).map(({ name }) => name);
+}
+
 export const findForm = async (
   id: string
 ): Promise<QuestionnaireInterface | null> =>

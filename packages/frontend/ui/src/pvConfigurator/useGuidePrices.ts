@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { PvPlan } from "@com.synergy/frontend-backend-dashboard/pvPlan";
 import type { PvGuidePrices } from "@com.synergy/frontend-backend-dashboard/pvPrices";
+import { usePvSetup } from "./setup";
 
 /** Waits until a slider stands still. */
 const DELAY_MS = 400;
@@ -16,10 +17,12 @@ export interface GuidePriceState {
 
 /** Guide prices for the plan. Prices are calculated on the server only. */
 export function useGuidePrices(plan: PvPlan): GuidePriceState {
-  // Place and drawing do not matter for the price, so they stay here.
+  const { options, askPrices } = usePvSetup();
+  // Drawing and place do not matter for the price, so they stay here. Only
+  // a company can have a region.
   const request = JSON.stringify({
     ...plan,
-    postalCode: "",
+    postalCode: options?.regions.length ? plan.postalCode : "",
     areas: plan.areas.map((area) => ({ ...area, polygon: [] })),
   });
   const [state, setState] = useState<GuidePriceState & { request: string }>({
@@ -33,14 +36,10 @@ export function useGuidePrices(plan: PvPlan): GuidePriceState {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch("/api/pv-konfigurator/richtwert", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: request,
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error(String(response.status));
-        const result = (await response.json()) as PvGuidePrices;
+        const result = await askPrices(
+          JSON.parse(request) as PvPlan,
+          controller.signal
+        );
         if (controller.signal.aborted) return;
         setState({ result, loading: false, failed: false, request });
       } catch {
@@ -52,7 +51,7 @@ export function useGuidePrices(plan: PvPlan): GuidePriceState {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [request]);
+  }, [request, askPrices]);
 
   return { ...state, loading: state.request !== request };
 }

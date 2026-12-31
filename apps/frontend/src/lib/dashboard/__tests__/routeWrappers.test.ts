@@ -156,6 +156,7 @@ describe("routes", () => {
       "GET forms/[company]/[slug]/frame",
       "POST forms/[company]/[slug]/count",
       "POST forms/[company]/[slug]/dates",
+      "POST forms/[company]/[slug]/price",
       "POST forms/[company]/[slug]/submit",
       "POST forms/[company]/[slug]/upload",
     ];

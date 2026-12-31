@@ -9,6 +9,8 @@ import type {
 import type { FormProblem } from "../../../forms/publishCheck";
 import type { StarterKey } from "../../../forms/starters";
 import type { FormNumbers } from "../../../forms/statistics";
+import type { FormLanguage } from "../../../forms/texts";
+import type { ShownPvOptions } from "../../../pvConfigurator/options";
 import { api } from "./api";
 
 type Answer<T> = { success: boolean; data: T };
@@ -18,6 +20,12 @@ export interface FormChoices {
   people: { id: string; name: string }[];
 }
 
+/** The own PV-Konfiguratoren by id, and the texts by language. */
+export interface PvPreview {
+  configurators: Record<string, ShownPvOptions>;
+  texts: Partial<Record<FormLanguage, Record<string, any>>>;
+}
+
 export interface OpenedForm {
   form: FormDetails;
   context: FormsContext;
@@ -25,6 +33,8 @@ export interface OpenedForm {
   /** For the preview. */
   company: FormCompany;
   maxFileMb: number;
+  /** For trying out PV questions; null while they are switched off. */
+  pv: PvPreview | null;
 }
 
 export interface NumbersAnswer extends FormNumbers {

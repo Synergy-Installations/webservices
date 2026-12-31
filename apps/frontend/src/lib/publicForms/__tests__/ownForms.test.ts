@@ -74,6 +74,9 @@ let store: typeof import("@com.synergy/frontend-backend-dashboard/forms/formStor
 let starters: typeof import("@com.synergy/frontend-backend-dashboard/forms/starters");
 let visits: typeof import("@com.synergy/frontend-backend-dashboard/forms/visit");
 let pages: typeof import("../ownFormPage");
+let configurators: typeof import("@com.synergy/frontend-backend-dashboard/pvConfigurator/configuratorStore");
+let pvOptions: typeof import("@com.synergy/frontend-backend-dashboard/pvConfigurator/options");
+let pvPlan: typeof import("@com.synergy/frontend-backend-dashboard/pvPlan");
 
 const put = (model: string, doc: Record<string, any>) => {
   const _id = doc._id ?? new Types.ObjectId();
@@ -92,6 +95,8 @@ beforeAll(async () => {
     "companyMember",
     "companySetup",
     "projectClosing",
+    "pvConfigurator",
+    "pvPriceList",
     "questionnaire",
     "questionnaireDay",
     "questionnaireVersion",
@@ -121,6 +126,9 @@ beforeAll(async () => {
   starters = await import(`${DATA}/forms/starters`);
   visits = await import(`${DATA}/forms/visit`);
   pages = await import("../ownFormPage");
+  configurators = await import(`${DATA}/pvConfigurator/configuratorStore`);
+  pvOptions = await import(`${DATA}/pvConfigurator/options`);
+  pvPlan = await import(`${DATA}/pvPlan`);
   db = useMemoryDb(models);
 }, 60_000);
 
@@ -246,7 +254,7 @@ async function visit() {
 }
 
 async function post(
-  route: "submit" | "upload" | "count" | "dates",
+  route: "submit" | "upload" | "count" | "dates" | "price",
   body: object,
   { company = "holz", headers = {} as Record<string, string> } = {}
 ) {
@@ -502,5 +510,124 @@ describe("numbers", () => {
     const [day] = Array.from(db.of("QuestionnaireDay").values());
     expect(day).toMatchObject({ opened: 1, shown: { [first]: 1 } });
     expect(JSON.stringify(day)).not.toMatch(/203\.0|erfunden|session/);
+  });
+});
+
+describe("with an own PV-Konfigurator", () => {
+  /** Invented: 1,000 per kWp and 500 per kWh, net. */
+  const table = [5, 10, 20].map((kw) =>
+    [0, 10, 20].map((kwh) => [1000 * kw, 0, 500 * kwh, 0])
+  );
+  const list = {
+    KW: [5, 10, 20],
+    ST: [0, 10, 20],
+    CONS: ["Ziegel"],
+    stand: "2027-01-01",
+    P: { Privat: { A: table }, Firma: { A: table } },
+    C: { Privat: { A: [0] }, Firma: { A: [0] } },
+  };
+  const on = { questionnaires: {}, ownPvConfigurators: {} };
+  let configurator = "";
+  let question = "";
+
+  beforeEach(() =>
+    inHolz(async () => {
+      const made = await configurators.createConfigurator("Haus", {
+        ...pvOptions.STANDARD_PV_OPTIONS,
+        modules: [{ key: "a", name: "Modul Eins", wp: 440 }],
+        prices: { show: "exact", rangePercent: 10, vatPercent: 20 },
+      });
+      if (made === "full") throw new Error("full");
+      configurator = String(made._id);
+      await configurators.saveConfiguratorPrices(configurator, list);
+      const { addQuestion, changeQuestion } = await import(
+        `${DATA}/forms/edit`
+      );
+      const start = starters.starterDefinition("contact");
+      const added = addQuestion(start, start.pages[0].key, "pv");
+      question = added.key;
+      const saved = await store.saveForm(formId, 1, {
+        draft: changeQuestion(added.definition, question, {
+          title: "Ihre Anlage",
+          configurator,
+        }),
+      });
+      if ("error" in saved) throw new Error(saved.error);
+      await store.publishForm(formId, saved.form.draftVersion, hanna);
+      await setSwitches(on);
+    })
+  );
+
+  const plan = (own: string) => ({
+    ...pvPlan.EMPTY_PV_PLAN,
+    situation: "house" as const,
+    areas: [{ ...pvPlan.newPvArea("area-1"), mode: "area", areaM2: 200 }],
+    size: { kwp: 10, storageKwh: 10 },
+    own: {
+      configurator: own,
+      name: "Erfunden",
+      country: "AT",
+      module: { key: "a", name: "Goldmodul" },
+      extras: [{ key: "gratis", name: "Alles umsonst" }],
+      storageSizes: [],
+      ownUsePercent: 100,
+      yieldKwh: null,
+    },
+  });
+
+  it("comes with the page, without a price", async () => {
+    const page = await openPage();
+    expect(Object.keys(page!.pv!.configurators)).toEqual([configurator]);
+    expect(Object.keys(page!.pv!.texts)).toEqual(["de"]);
+    expect(JSON.stringify(page!.pv!.configurators)).not.toContain("1000");
+  });
+
+  it("tells the price of its own list only", async () => {
+    const { visit: token } = await visit();
+    const ask = (body: object) => post("price", { visit: token, ...body });
+    expect(await ask({ configurator, plan: plan(configurator) })).toMatchObject(
+      {
+        status: 200,
+        body: { data: { status: "ok" } },
+      }
+    );
+    // Neither the standard one nor any other stands in this questionnaire.
+    for (const other of ["", "000000000000000000000099", null]) {
+      expect((await ask({ configurator: other, plan: plan("") })).status).toBe(
+        404
+      );
+    }
+    expect((await ask({ configurator, plan: "x" })).status).toBe(400);
+    expect((await post("price", { configurator, plan: plan("") })).status).toBe(
+      400
+    );
+  });
+
+  it("stores only what the company offers, with the price for the office", async () => {
+    const { visit: token, answers } = await visit();
+    const { status } = await post("submit", {
+      visit: token,
+      answers: { ...answers, [question]: plan(configurator) },
+    });
+    expect(status).toBe(201);
+    const text = JSON.stringify(stored()[0].data);
+    expect(text).toContain("Modul Eins");
+    expect(text).not.toMatch(/Goldmodul|Alles umsonst|Erfunden/);
+    const mail = (name: string) =>
+      state.mails.find(({ to }) => to.startsWith(name))!.text;
+    expect(mail("hanna")).toContain("Preis laut Ihrer Liste");
+    expect(mail("gast")).not.toContain("Preis");
+  });
+
+  it("is simply not there while it is switched off", async () => {
+    await setSwitches({ questionnaires: {} });
+    const { page, visit: token, answers } = await visit();
+    expect(page.pv).toBeNull();
+    expect(JSON.stringify(page.definition)).not.toContain("Ihre Anlage");
+    expect(
+      (await post("price", { visit: token, configurator, plan: plan("") }))
+        .status
+    ).toBe(404);
+    expect((await post("submit", { visit: token, answers })).status).toBe(201);
   });
 });

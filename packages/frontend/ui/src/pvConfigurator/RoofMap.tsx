@@ -232,6 +232,7 @@ export const RoofMap = ({
   postalCode,
   onPostalCode,
   onDraw,
+  onOutside,
 }: {
   /** The finished area, or empty while it is being drawn. */
   polygon: LatLng[];
@@ -242,6 +243,8 @@ export const RoofMap = ({
   onPostalCode: (postalCode: string) => void;
   /** Called with the finished or changed area, or [] to draw it again. */
   onDraw: (polygon: LatLng[]) => void;
+  /** Somebody is not in Austria; without it the map only says so. */
+  onOutside?: () => void;
 }) => {
   const t = usePvTexts();
   const formats = usePvFormats();
@@ -337,6 +340,7 @@ export const RoofMap = ({
         const here: LatLng = [coords.latitude, coords.longitude];
         const inside = isInAustria(here);
         setProblem(inside ? null : "outside");
+        if (!inside) onOutside?.();
         if (inside) setView({ centre: here, zoom: 19 });
       },
       () => setProblem("locateError"),

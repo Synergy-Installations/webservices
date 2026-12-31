@@ -18,6 +18,7 @@ import CustomValues from "@com.synergy/frontend-backend-dashboard/models/customV
 import Equipment from "@com.synergy/frontend-backend-dashboard/models/equipment";
 import EquipmentDay from "@com.synergy/frontend-backend-dashboard/models/equipmentDay";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
+import PvConfigurator from "@com.synergy/frontend-backend-dashboard/models/pvConfigurator";
 import Questionnaire from "@com.synergy/frontend-backend-dashboard/models/questionnaire";
 import QuestionnaireDay from "@com.synergy/frontend-backend-dashboard/models/questionnaireDay";
 import QuestionnaireVersion from "@com.synergy/frontend-backend-dashboard/models/questionnaireVersion";
@@ -50,6 +51,7 @@ async function main() {
     Questionnaire,
     QuestionnaireVersion,
     QuestionnaireDay,
+    PvConfigurator,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

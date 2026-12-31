@@ -19,6 +19,7 @@ const context = {
   privacyUrl: "https://www.example.com/datenschutz",
   hasMontage: true,
   hasPv: true,
+  configurators: {},
 };
 
 describe("the questionnaires to start with", () => {

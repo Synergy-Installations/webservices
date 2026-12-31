@@ -22,6 +22,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { formPage } from "../company";
+import { loadOnlineForm, pagePv } from "./ownFormPv";
 
 /** What `/f/<company>/<slug>` shows; null if nothing is online there. */
 export const loadFormPage = (
@@ -34,7 +35,7 @@ export const loadFormPage = (
     if (isEmbedded && !(await isFeatureOn("questionnaireEmbed"))) return null;
     await dbConnect();
     const [form, { websites, privacyUrl }] = await Promise.all([
-      findOnlineForm(slug),
+      loadOnlineForm(slug),
       loadSetup("forms"),
     ]);
     if (!form) return null;
@@ -48,9 +49,13 @@ export const loadFormPage = (
   });
 
 async function shownForm({ definition }: OnlineForm) {
-  const { maxFileMb } = await featureConfig("questionnaires");
+  const [{ maxFileMb }, pv] = await Promise.all([
+    featureConfig("questionnaires"),
+    pagePv(definition),
+  ]);
   return {
     definition: forVisitors(definition),
+    pv,
     today: todayInVienna(),
     maxFileMb,
   };

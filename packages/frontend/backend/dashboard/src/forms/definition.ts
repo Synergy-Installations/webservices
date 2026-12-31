@@ -423,3 +423,28 @@ export function withoutReferences(
     })),
   };
 }
+
+/** The questionnaire without a kind of question the company switched off. */
+export function withoutKind(
+  definition: QuestionnaireDefinition,
+  kind: QuestionKind
+): QuestionnaireDefinition {
+  const gone = new Set(
+    questionsOf(definition)
+      .filter((question) => question.kind === kind)
+      .map(({ key }) => key)
+  );
+  if (!gone.size) return definition;
+  const { pages, ...rest } = withoutReferences(definition, {
+    question: (key) => gone.has(key),
+  });
+  return {
+    ...rest,
+    pages: pages.map((page) => {
+      const questions = page.questions.filter(({ key }) => !gone.has(key));
+      // Passed over (see flow.ts): it was only there for that question.
+      const isLeft = questions.length || !page.questions.length;
+      return { ...page, questions, ...(isLeft ? {} : { title: "", text: "" }) };
+    }),
+  };
+}

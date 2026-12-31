@@ -35,6 +35,8 @@ export interface PublishContext {
   /** Switched on in this company? */
   hasMontage: boolean;
   hasPv: boolean;
+  /** Own PV-Konfiguratoren there are, by id. */
+  configurators: Readonly<Record<string, string>>;
 }
 
 export const isHttpsAddress = (value: string): boolean => {
@@ -284,11 +286,21 @@ function checkQuestion(
       place
     );
   }
-  if (question.kind === "pv" && !context.hasPv) {
-    add(
-      "Der PV-Konfigurator braucht die Funktion „Eigene PV-Konfiguratoren“.",
-      place
-    );
+  if (question.kind === "pv") {
+    if (!context.hasPv) {
+      add(
+        "Der PV-Konfigurator braucht die Funktion „Eigene PV-Konfiguratoren“.",
+        place
+      );
+    } else if (
+      question.configurator &&
+      !(question.configurator in context.configurators)
+    ) {
+      add(
+        "Diesen PV-Konfigurator gibt es nicht mehr. Bitte einen anderen wählen.",
+        place
+      );
+    }
   }
   if (isUnfinished(question.showIf)) {
     add(`${name}: Bei „Nur zeigen, wenn“ fehlt noch ein Wert.`, place);

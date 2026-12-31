@@ -37,7 +37,7 @@ import {
 } from "./fields";
 import { FormSheet } from "./FormSheet";
 import type { FormServer } from "./formServer";
-import { NO_PV, type PvServer } from "./pvServer";
+import type { PvServer } from "./pvServer";
 import { trialDates } from "./trial";
 import { useUploads } from "./useUploads";
 
@@ -49,9 +49,11 @@ export interface FormRunnerProps {
   maxFileMb: number;
   /** Null: only a trial, nothing leaves the browser. */
   server: FormServer | null;
-  pv?: PvServer;
+  pv?: PvServer | null;
   /** Another page, or the end: the page around it goes to its beginning. */
   onStep?: () => void;
+  /** A part of a page changed far below, like a step of the PV-Konfigurator. */
+  onShow?: (element: HTMLElement) => void;
   /** Leads away afterwards; without it only the button is there. */
   onLeave?: (url: string) => void;
 }
@@ -75,8 +77,9 @@ export const FormRunner = ({
   today,
   maxFileMb,
   server,
-  pv = NO_PV,
+  pv = null,
   onStep,
+  onShow,
   onLeave,
 }: FormRunnerProps) => {
   const id = useFormId();
@@ -163,6 +166,7 @@ export const FormRunner = ({
     loadDates: () =>
       server ? server.dates(answers) : Promise.resolve(trialDates(today)),
     pv,
+    onShow,
   };
 
   // A new page begins at its top, and screen readers hear its title. Also

@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, Monitor, Pencil, RotateCcw, Smartphone } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   findQuestion,
   forVisitors,
@@ -72,9 +72,14 @@ export const FormPreview = ({
   place: Place;
   company: FormCompany;
   maxFileMb: number;
-  pv: PvServer;
+  /** Null while the PV-Konfigurator is switched off. */
+  pv: PvServer | null;
 }) => {
   const [device, setDevice] = useState<Device>("phone");
+  const shownPv = useMemo(
+    () => pv && { ...pv, isTooNarrow: device === "phone" },
+    [pv, device]
+  );
   /** Null: only looking. A number starts a new trial. */
   const [trial, setTrial] = useState<number | null>(null);
   const top = useRef<HTMLDivElement>(null);
@@ -139,7 +144,7 @@ export const FormPreview = ({
             marked={place.question}
             company={company}
             today={today}
-            pv={pv}
+            pv={shownPv}
             conditionText={conditionText}
           />
         ) : (
@@ -150,7 +155,7 @@ export const FormPreview = ({
             today={today}
             maxFileMb={maxFileMb}
             server={null}
-            pv={pv}
+            pv={shownPv}
             onStep={() => top.current?.scrollIntoView({ block: "nearest" })}
           />
         )}

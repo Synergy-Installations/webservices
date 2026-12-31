@@ -26,6 +26,7 @@ export const SUBMIT_SOURCES = [
   "adviser-storage",
   "adviser-renovation",
   "adviser-tariff",
+  "assistant",
 ] as const;
 export type SubmitSource = (typeof SUBMIT_SOURCES)[number];
 
@@ -38,6 +39,7 @@ export const SUBMIT_SOURCE_LABELS: Record<SubmitSource, string> = {
   "adviser-storage": "Energieberater (Stromspeicher)",
   "adviser-renovation": "Energieberater (Sanierung)",
   "adviser-tariff": "Energieberater (Stromtarif)",
+  assistant: "Assistent",
 };
 
 export const isSubmitSource = (value: unknown): value is SubmitSource =>

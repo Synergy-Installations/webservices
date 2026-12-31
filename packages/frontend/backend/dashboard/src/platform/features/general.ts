@@ -12,7 +12,7 @@ export const GENERAL_FEATURES = defineFeatures({
   aiLimit: {
     name: "Obergrenze für Claude",
     description:
-      "Ist die Zahl erreicht, schreibt Claude bis zum Monatsende keine Entwürfe mehr. Von Hand geht alles weiter.",
+      "Ist die Zahl erreicht, schreibt Claude bis zum Monatsende keine Entwürfe mehr und der Assistent im Büro antwortet nicht. Von Hand geht alles weiter.",
     startsOn: true,
     knownTo: "office",
     fields: {

@@ -132,8 +132,21 @@ export function applyPlan(
 }
 
 /**
+ * Takes out what the browser remembers from the questionnaire, e.g. a wish for
+ * a date typed there last week. Changes `elements` in place.
+ */
+function forgetRemembered(elements: FunnelElements): void {
+  for (const { form: forms } of Object.values<any>(elements)) {
+    for (const form of Object.values<any>(forms ?? {})) {
+      clearFormValue(form);
+    }
+  }
+}
+
+/**
  * The questionnaire of the website, filled in with the contact details and,
  * from the PV-Konfigurator, a plan: such an Anfrage looks like any other.
+ * Nothing else is in it, for these forms show all that they send.
  */
 export function questionnaireWith(
   questions: Record<string, any>,
@@ -149,6 +162,7 @@ export function questionnaireWith(
       useUidAsKey: false,
     },
   });
+  forgetRemembered(elements);
   if (plan) applyPlan(elements, plan);
   for (const [key, uid] of Object.entries(CONTACT_FORMS)) {
     const value = contact[key as keyof PvContact].trim();

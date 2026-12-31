@@ -1,6 +1,8 @@
 /**
  * Idempotent setup for the Montagekalender: builds the indexes that enforce
  * scheduling correctness and seeds the default Regelwerk settings document.
+ * Also the indexes of the assistant's conversations: one per person and
+ * Anfrage, deleted after 30 days.
  *
  * Run with the app's env loaded:
  *   pnpm db:ensure-indexes
@@ -13,6 +15,7 @@ import {
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOccupancy";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
+import AssistantChat from "@com.synergy/frontend-backend-dashboard/models/assistantChat";
 import Equipment from "@com.synergy/frontend-backend-dashboard/models/equipment";
 import EquipmentDay from "@com.synergy/frontend-backend-dashboard/models/equipmentDay";
 import MontageSettings from "@com.synergy/frontend-backend-dashboard/settings";
@@ -31,6 +34,7 @@ async function main() {
     Equipment,
     EquipmentDay,
     MontageSettings,
+    AssistantChat,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

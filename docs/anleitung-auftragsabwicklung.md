@@ -124,7 +124,11 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 - **„Funktionen“:** Hier schaltest du ein und aus, was das Dashboard und die Website können, zum Beispiel ob Kunden ihren Termin selbst buchen. Danach auf „Speichern“. Beim Ausschalten geht nichts verloren. Steht „Noch in Arbeit“ dabei, lass es bitte ausgeschaltet.
 - **„Montagekalender“:** Arbeitstage, Dauer je Anlagengröße, Zuschläge nach Aufwand, Vorlauf und Betriebsurlaub. Bestehende Termine ändern sich dadurch nicht.
 - **„Firmendaten“:** Was im Kopf und in der Fußzeile von PDFs steht.
-- **„Claude“:** Wie oft Claude in diesem und im letzten Monat gefragt wurde. Die Obergrenze für einen Monat stellst du bei „Funktionen“ ein.
+- **„Claude“:** Wie oft Claude in diesem und im letzten Monat gefragt wurde und was das ungefähr gekostet hat, in Dollar und für jede Funktion einzeln. Die Obergrenze für einen Monat stellst du bei „Funktionen“ ein.
+
+Bei „Funktionen“ gibt es auch die Gruppe „Assistent“: einen für Besucher der Website und einen für das Dashboard. Beide sind am Anfang aus. Jeder hat eigene Grenzen, zum Beispiel höchstens so viele Dollar im Monat. Ist eine Grenze erreicht, antwortet er nicht mehr, alles andere geht weiter.
+
+**Der Assistent auf der Website:** Eingeschaltet steht rechts unten auf jeder Seite „Fragen?“ statt des WhatsApp-Knopfs. Er sagt, dass er eine KI ist, antwortet aus dem, was auf der Website steht, und führt zu PV-Konfigurator, Energieberater, Kontakt, Telefon und WhatsApp. Preise nennt er nur als Richtwert aus dem PV-Konfigurator und dem Energieberater. Von Anfragen, Kunden und Angeboten weiß er nichts. Möchte jemand ein Angebot, füllt er ein kurzes Formular aus, abschicken muss es der Besucher selbst. Diese Anfrage kommt wie jede andere bei dir an, mit der Herkunft „Assistent“. Ist er aus, ausgelastet oder nicht erreichbar, steht dort wieder der WhatsApp-Knopf.
 
 Rechte für Mitarbeiter vergibst du unter „Teams & Anträge“ → „Benutzer & Rechte“. Bei „Vorlage“ wählst du „Geschäftsführung“, „Büro“, „Monteur“ oder „Subfirma“, siehst, was sich ändert, und klickst auf „Übernehmen“. Danach kannst du jeden Haken noch ändern. Einkaufspreise sieht nur, wer „Angebote und Preise“ oder das Recht zum Freigeben hat.
 

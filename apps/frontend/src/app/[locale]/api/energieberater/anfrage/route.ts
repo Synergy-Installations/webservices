@@ -14,6 +14,7 @@ import {
 import { parseAdviserCase } from "@com.synergy/frontend-backend-dashboard/adviser/questions";
 import { attachAdviserRequest } from "@com.synergy/frontend-backend-dashboard/adviser/submitForm";
 import type { Translate } from "@com.synergy/frontend-backend-dashboard/adviser/summary";
+import { noteFailure } from "@com.synergy/frontend-backend-dashboard/closing/noteFailure";
 import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
@@ -111,6 +112,7 @@ export async function POST(req: NextRequest) {
   for (const result of results) {
     if (result.status === "rejected") {
       console.error("Adviser request, e-mail:", result.reason);
+      await noteFailure("formMail", result.reason, submitId);
     }
   }
   return NextResponse.json({ success: true }, { status: 201 });

@@ -7,7 +7,7 @@ import AOS from "aos";
 import "aos/dist/aos.css";
 import DefaultFooter from "@com.synergy/frontend-ui/DefaultFooter";
 import { useMessages, useTranslations } from "next-intl";
-import WhatsappButton from "../whatsapp/WhatsappButton";
+import AssistantLauncher from "../../../websiteAssistant/AssistantLauncher";
 import SunConfigurator from "./SunConfigurator";
 import Head from "next/head";
 
@@ -44,10 +44,10 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
         {/* PV-Konfigurator (Sonne links unten), kleiner als früher */}
         <SunConfigurator />
         <DefaultHeader />
-        {/* WhatsApp-Chat, bewusst ohne Benachrichtigungston */}
-        <WhatsappButton />
         {/* Heldenbild erscheint nur noch auf der Danke-Seite (nach Formular/Buchung) */}
         <main className="grow">{props.children}</main>
+        {/* Digitaler Assistent rechts unten, sonst der WhatsApp-Chat */}
+        <AssistantLauncher />
         <DefaultFooter border={true} />
       </div>
     </div>

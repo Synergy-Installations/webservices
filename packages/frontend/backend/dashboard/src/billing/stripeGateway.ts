@@ -234,6 +234,11 @@ export function readStripeSubscription(
   };
 }
 
+/** What it is about: after a change the first line only gives money back. */
+const mainLine = (invoice: Stripe.Invoice): string =>
+  [...(invoice.lines?.data ?? [])].sort((a, b) => b.amount - a.amount)[0]
+    ?.description ?? "";
+
 /** Null for drafts and invoices over nothing (the trial). */
 export function readStripeInvoice(
   invoice: Stripe.Invoice
@@ -249,7 +254,7 @@ export function readStripeInvoice(
   return {
     id: invoice.id,
     number: invoice.number ?? "",
-    text: (invoice.lines?.data[0]?.description ?? "").slice(0, 300),
+    text: mainLine(invoice).slice(0, 300),
     state:
       invoice.status === "paid"
         ? "paid"

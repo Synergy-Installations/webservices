@@ -17,7 +17,8 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { HelpReply } from "../../daily/help/HelpReply";
 import { HELP_TONES } from "../../daily/help/helpState";
 import { HelpThread } from "../../daily/help/HelpThread";
-import { Choice } from "../../offers/fields";
+import { openCompany } from "../../companies/openCompany";
+import { ActionButton, Choice } from "../../offers/fields";
 import { SettingsLoading } from "../../settings/SettingsLoading";
 import { Card } from "../../shared/page/Card";
 import { linkClasses } from "../../shared/page/classes";
@@ -83,7 +84,7 @@ const Asked = ({ request }: { request: HelpInboxEntry }) => {
         {problem && <Fact name="Letzter Fehler">{problem}</Fact>}
         <Fact name="Zugang">
           {support
-            ? `${SUPPORT_LEVELS[support.level].label}, bis ${formatUntil(support.until)}. Zum Hineinschauen wechseln Sie oben zu dieser Firma.`
+            ? `${SUPPORT_LEVELS[support.level].label}, bis ${formatUntil(support.until)}`
             : "Keiner. Sie sehen nichts von dieser Firma."}
         </Fact>
       </dl>
@@ -93,14 +94,22 @@ const Asked = ({ request }: { request: HelpInboxEntry }) => {
         label={`Antwort an ${person.name}`}
         send={(what) => answer({ id, ...what })}
       />
-      <p className="mt-3 text-sm">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        {support && (
+          // Right to the page the question is about.
+          <ActionButton
+            onClick={() => openCompany(company.id, page || "/dashboard")}
+          >
+            In diesen Bereich wechseln
+          </ActionButton>
+        )}
         <Link
           href={`/dashboard/betreiber/firmen/${company.id}`}
           className={linkClasses}
         >
           Zur Firma
         </Link>
-      </p>
+      </div>
     </Card>
   );
 };

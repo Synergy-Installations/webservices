@@ -87,6 +87,8 @@ const ENTERS = [
   // mail about them goes to the operator. „Was ist neu“ is the operator's.
   `${SRC}/companies/helpStore.ts`,
   `${SRC}/companies/newsStore.ts`,
+  // The page with the prices is the operator's, whoever links to it.
+  `${SRC}/billing/pricingStore.ts`,
   "apps/frontend/src/lib/company.ts",
   // Subscriptions: the operator changes one company, the daily run and the
   // messages of the payment service each go to theirs. Mails to a company

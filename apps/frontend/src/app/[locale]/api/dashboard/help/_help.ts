@@ -30,7 +30,8 @@ export async function answerRequests(ctx: AccessContext, status = 200) {
   const [requests, canLetIn, support] = await Promise.all([
     ownRequests(ctx.dbUserId, isAdmin),
     isAdmin ? isFeatureOn("supportAccess") : false,
-    runningSupport(),
+    // Whether SYNERGIE is let in is a matter of the admins.
+    isAdmin ? runningSupport() : null,
   ]);
   return json(
     {

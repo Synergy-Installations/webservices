@@ -1,7 +1,7 @@
 /** „Preise“ on the website: whether there is such a page. Server only. */
-import { currentCompanyId } from "../platform/companyContext";
+import { currentCompanyId, runAsCompany } from "../platform/companyContext";
 import { featureConfig, isFeatureOn } from "../platform/featureStore";
-import { isOperatorId } from "../platform/tenant";
+import { isOperatorId, OPERATOR_ID } from "../platform/tenant";
 import { listPlans } from "./planStore";
 import { type Pricing, pricingOf } from "./pricing";
 
@@ -19,3 +19,7 @@ export async function loadPricing(): Promise<Pricing | null> {
   ]);
   return pricingOf(plans, { canSignUp, daysWithoutPlan: withoutPlanDays });
 }
+
+/** Is there such a page? For links to it, whatever company somebody is in. */
+export const hasPricing = async (): Promise<boolean> =>
+  !!(await runAsCompany(OPERATOR_ID, loadPricing));

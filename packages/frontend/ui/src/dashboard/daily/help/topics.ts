@@ -1066,7 +1066,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         feature: "helpRequests",
         text: [
           "Sie stehen unter „Hilfe“, die offenen zuerst. Ihre Antwort bekommt die Person auch per E-Mail.",
-          "Hat die Firma Zugang gegeben, steht das bei der Frage. Dann wechseln Sie oben in ihren Bereich.",
+          "Hat die Firma Zugang gegeben, steht das bei der Frage. Mit „In diesen Bereich wechseln“ kommen Sie gleich zur richtigen Seite.",
         ],
       },
       {

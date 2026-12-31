@@ -103,66 +103,73 @@ const Company = ({ company }: { company: OpenedCompany }) => {
         />
       </Card>
 
-      <ExtraTimeForm
-        key={company.withoutPlan?.extraTimeUntil ?? ""}
-        company={company}
-      />
-
-      <Card title="Zugang für Hilfe">
-        {support ? (
-          <>
-            <p className="text-sm text-gray-900">
-              Die Firma lässt Sie hinein: {SUPPORT_LEVELS[support.level].label},
-              bis {formatUntil(support.until)}. Jeder Besuch steht in ihrem
-              Änderungsprotokoll.
-            </p>
-            <div className="mt-3">
-              <ActionButton
-                onClick={() => openCompany(company.id, "/dashboard")}
-              >
-                In diesen Bereich wechseln
-              </ActionButton>
-            </div>
-          </>
-        ) : (
-          <p className="max-w-prose text-sm text-gray-600">
-            Sie können Projekte, Nachrichten, Kunden und Preise dieser Firma
-            nicht öffnen. Braucht sie Hilfe, gibt sie Ihnen selbst Zugang: bei
-            „Einstellungen“ unter „Zugang für Hilfe“.
-          </p>
-        )}
-      </Card>
-
-      <Card title="Administratoren">
-        {company.admins.length ? (
-          <ul className="divide-y divide-gray-100">
-            {company.admins.map((admin) => (
-              <AdminRow key={admin.id} admin={admin} companyId={company.id} />
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-gray-600">Hier steht niemand.</p>
-        )}
-      </Card>
-
-      <Card title="Adressen">
-        <ul className="divide-y divide-gray-100 text-sm text-gray-900">
-          {company.slug && (
-            <li className="break-all py-2.5">{slugHost(company.slug)}</li>
-          )}
-          {company.domains.map(({ host }) => (
-            <DomainRow key={host} host={host} companyId={company.id} />
-          ))}
-        </ul>
-      </Card>
-
       {!company.deletedAt && (
-        <Card title="Zustand ändern">
-          <p className="mb-3 max-w-prose text-sm text-gray-600">
-            Jetzt: {STATE_NAMES[company.state]}. {STATE_HELP[company.state]}
-          </p>
-          <StateForm key={company.state} company={company} />
-        </Card>
+        <>
+          <ExtraTimeForm
+            key={company.withoutPlan?.extraTimeUntil ?? ""}
+            company={company}
+          />
+
+          <Card title="Zugang für Hilfe">
+            {support ? (
+              <>
+                <p className="text-sm text-gray-900">
+                  Die Firma lässt Sie hinein:{" "}
+                  {SUPPORT_LEVELS[support.level].label}, bis{" "}
+                  {formatUntil(support.until)}. Jeder Besuch steht in ihrem
+                  Änderungsprotokoll.
+                </p>
+                <div className="mt-3">
+                  <ActionButton
+                    onClick={() => openCompany(company.id, "/dashboard")}
+                  >
+                    In diesen Bereich wechseln
+                  </ActionButton>
+                </div>
+              </>
+            ) : (
+              <p className="max-w-prose text-sm text-gray-600">
+                Sie können Projekte, Nachrichten, Kunden und Preise dieser Firma
+                nicht öffnen. Braucht sie Hilfe, gibt sie Ihnen selbst Zugang:
+                bei „Einstellungen“ unter „Zugang für Hilfe“.
+              </p>
+            )}
+          </Card>
+
+          <Card title="Administratoren">
+            {company.admins.length ? (
+              <ul className="divide-y divide-gray-100">
+                {company.admins.map((admin) => (
+                  <AdminRow
+                    key={admin.id}
+                    admin={admin}
+                    companyId={company.id}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-gray-600">Hier steht niemand.</p>
+            )}
+          </Card>
+
+          <Card title="Adressen">
+            <ul className="divide-y divide-gray-100 text-sm text-gray-900">
+              {company.slug && (
+                <li className="break-all py-2.5">{slugHost(company.slug)}</li>
+              )}
+              {company.domains.map(({ host }) => (
+                <DomainRow key={host} host={host} companyId={company.id} />
+              ))}
+            </ul>
+          </Card>
+
+          <Card title="Zustand ändern">
+            <p className="mb-3 max-w-prose text-sm text-gray-600">
+              Jetzt: {STATE_NAMES[company.state]}. {STATE_HELP[company.state]}
+            </p>
+            <StateForm key={company.state} company={company} />
+          </Card>
+        </>
       )}
 
       {isOn("companyClosing") && <DeleteCard company={company} />}

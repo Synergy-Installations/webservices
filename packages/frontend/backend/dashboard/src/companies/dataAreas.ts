@@ -1183,12 +1183,13 @@ export const DATA_AREAS: readonly DataArea[] = [
     export: {
       columns: [
         ["label", "Fassung"],
+        ["toldAt", "Informiert am"],
         ["acceptedAt", "Zugestimmt am"],
         ["acceptedName", "Von"],
       ],
     },
     end: {
-      keep: "Der Nachweis, welchen Bedingungen die Firma zugestimmt hat.",
+      keep: "Der Nachweis, über welche Bedingungen die Firma informiert war und welchen sie zugestimmt hat.",
     },
   },
 

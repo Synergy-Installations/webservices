@@ -13,6 +13,8 @@ import {
 import Team from "@com.synergy/frontend-backend-dashboard/team";
 import TeamDayOccupancy from "@com.synergy/frontend-backend-dashboard/teamDayOccupancy";
 import Booking from "@com.synergy/frontend-backend-dashboard/booking";
+import AutomationRun from "@com.synergy/frontend-backend-dashboard/models/automationRun";
+import CustomValues from "@com.synergy/frontend-backend-dashboard/models/customValues";
 import Equipment from "@com.synergy/frontend-backend-dashboard/models/equipment";
 import EquipmentDay from "@com.synergy/frontend-backend-dashboard/models/equipmentDay";
 import MontageTeamApplication from "@com.synergy/frontend-backend-dashboard/montageTeamApplication";
@@ -38,6 +40,9 @@ async function main() {
     // Unique per company now; the old index without it goes.
     MontageTeamApplication,
     StepReminder,
+    // Each rule once per occasion, one set of own fields per place.
+    AutomationRun,
+    CustomValues,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

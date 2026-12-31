@@ -3,20 +3,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import { lookVariables } from "@com.synergy/frontend-backend-dashboard/companies/look";
 import type { ShownDefinition } from "@com.synergy/frontend-backend-dashboard/forms/definition";
+import type { FormCompany } from "@com.synergy/frontend-backend-dashboard/forms/formView";
 import {
   formColor,
   formVariables,
 } from "@com.synergy/frontend-backend-dashboard/forms/look";
-
-/** What is shown of the company in its questionnaires. */
-export interface FormCompany {
-  name: string;
-  /** "" without. */
-  logo: string;
-  color: string;
-  /** "" as long as none is entered. */
-  privacyUrl: string;
-}
 
 /**
  * The questionnaire in the colours, font and corners somebody chose. Colours

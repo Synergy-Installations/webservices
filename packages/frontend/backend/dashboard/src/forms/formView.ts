@@ -22,6 +22,16 @@ export interface FormDetails extends FormView {
   draftVersion: number;
 }
 
+/** What is shown of the company in its questionnaires. */
+export interface FormCompany {
+  name: string;
+  /** Path of the picture; "" without. */
+  logo: string;
+  color: string;
+  /** "" as long as none is entered. */
+  privacyUrl: string;
+}
+
 /** What holds for all questionnaires of the company. */
 export interface FormsContext {
   websites: string[];

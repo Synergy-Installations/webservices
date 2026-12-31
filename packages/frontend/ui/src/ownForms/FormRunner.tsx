@@ -21,6 +21,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/forms/definition";
 import type { FormFile } from "@com.synergy/frontend-backend-dashboard/forms/files";
 import type { ShownPage } from "@com.synergy/frontend-backend-dashboard/forms/flow";
+import type { FormCompany } from "@com.synergy/frontend-backend-dashboard/forms/formView";
 import { isHttpsAddress } from "@com.synergy/frontend-backend-dashboard/forms/publishCheck";
 import type { CountReport } from "@com.synergy/frontend-backend-dashboard/forms/statistics";
 import { formWords } from "@com.synergy/frontend-backend-dashboard/forms/texts";
@@ -34,7 +35,6 @@ import {
   secondaryButton,
   useFormId,
 } from "./fields";
-import type { FormCompany } from "./FormSheet";
 import { FormSheet } from "./FormSheet";
 import type { FormServer } from "./formServer";
 import { NO_PV, type PvServer } from "./pvServer";

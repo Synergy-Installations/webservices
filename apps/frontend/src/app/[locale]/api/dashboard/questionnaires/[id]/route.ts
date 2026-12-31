@@ -8,6 +8,8 @@ import {
   parseFormName,
   parseFormSlug,
 } from "@com.synergy/frontend-backend-dashboard/forms/formView";
+import { featureConfig } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { shownCompany } from "../../../../../../lib/publicForms/ownFormPage";
 import { json } from "../../_auth";
 import { companyRoute } from "../../_company";
 import {
@@ -29,13 +31,21 @@ async function handleGet(req: NextRequest, { params }: Params) {
   const gate = await openForm(req, params.id);
   if ("error" in gate) return gate.error;
   try {
-    const [context, choices] = await Promise.all([
+    const [context, choices, company, { maxFileMb }] = await Promise.all([
       formsContext(req),
       formChoices(),
+      shownCompany(),
+      featureConfig("questionnaires"),
     ]);
     return json({
       success: true,
-      data: { form: toDetails(gate.form), context, choices },
+      data: {
+        form: toDetails(gate.form),
+        context,
+        choices,
+        company: { ...company, privacyUrl: context.privacyUrl },
+        maxFileMb,
+      },
     });
   } catch (error) {
     return failed(error);

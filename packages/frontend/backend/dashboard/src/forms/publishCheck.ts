@@ -3,8 +3,9 @@
  * the office. Pure; the editor shows them while somebody builds, the server
  * asks again before it publishes.
  */
-import { isEmail } from "../platform/inputs";
-import { isUnfinished, testsIn } from "./conditions";
+import { asksNothing } from "../builder/valueConditions";
+import { isEmail, readNumber } from "../platform/inputs";
+import { type FormCondition, isUnfinished, testsIn } from "./conditions";
 import {
   findQuestion,
   type FormPage,
@@ -21,8 +22,8 @@ export interface FormProblem {
   /** Where to go to put it right. */
   page?: string;
   question?: string;
-  /** Not on a page: a part of the settings. */
-  part?: "after" | "mail" | "look" | "settings";
+  /** Not on a page: a part of the editor, or the settings of the company. */
+  part?: "after" | "mail" | "texts" | "company";
   text: string;
   /** False: only a hint, it can go online anyway. */
   isBlocking: boolean;
@@ -69,7 +70,7 @@ export function publishProblems(
   ) => problems.push({ ...place, text, isBlocking });
 
   if (!definition.title.trim()) {
-    add("Der Fragebogen hat noch keine Überschrift.", { part: "settings" });
+    add("Der Fragebogen hat noch keine Überschrift.", { part: "texts" });
   }
 
   // --- The way through -----------------------------------------------------
@@ -108,6 +109,9 @@ export function publishProblems(
           `${name}: „Weiter zu“ fragt nach einer Antwort, die es dort noch nicht gibt.`,
           { page: page.key }
         );
+      }
+      for (const wrong of wrongValues(jump.if, known)) {
+        add(`${name}: Bei „Weiter zu“ ${wrong}`, { page: page.key });
       }
     }
   });
@@ -201,7 +205,7 @@ export function publishProblems(
   if (!isHttpsAddress(context.privacyUrl)) {
     add(
       "Die Adresse Ihrer Datenschutzseite fehlt. Tragen Sie sie bei den Einstellungen unter „Fragebögen“ ein.",
-      { part: "settings" }
+      { part: "company" }
     );
   }
 
@@ -302,20 +306,31 @@ function checkQuestion(
       place
     );
   }
-  for (const test of tests) {
-    const asked = known.find((entry) => entry.key === test.question);
-    if (
-      asked &&
-      hasOptions(asked.kind) &&
-      typeof test.value === "string" &&
-      !asked.options.some((option) => option.key === test.value)
-    ) {
-      add(
-        `${name} wird bei einer Antwort gezeigt, die es bei „${questionName(asked)}“ nicht mehr gibt.`,
-        place
-      );
-    }
+  for (const wrong of wrongValues(question.showIf, known)) {
+    add(`${name}: Bei „Nur zeigen, wenn“ ${wrong}`, place);
   }
+}
+
+/** Tests that can never be true: an answer that is gone, no number. */
+function wrongValues(
+  condition: FormCondition | null,
+  known: readonly FormQuestion[]
+): string[] {
+  return testsIn(condition).flatMap(({ question, op, value }) => {
+    const asked = known.find((entry) => entry.key === question);
+    if (!asked || asksNothing(op) || value === null || value === "") return [];
+    if (
+      hasOptions(asked.kind) &&
+      !asked.options.some((option) => option.key === value)
+    ) {
+      return [
+        `steht eine Antwort, die es bei „${questionName(asked)}“ nicht mehr gibt.`,
+      ];
+    }
+    return asked.kind === "number" && readNumber(value) === null
+      ? [`muss bei „${questionName(asked)}“ eine Zahl stehen.`]
+      : [];
+  });
 }
 
 export const mayPublish = (problems: readonly FormProblem[]): boolean =>

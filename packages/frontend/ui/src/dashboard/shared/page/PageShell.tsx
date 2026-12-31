@@ -7,15 +7,22 @@ export const PageShell = ({
   title,
   intro,
   action,
+  isWide = false,
   children,
 }: {
   title: string;
   intro?: React.ReactNode;
   action?: React.ReactNode;
+  /** Something and its preview next to each other. */
+  isWide?: boolean;
   children: React.ReactNode;
 }) => (
   <div className="min-h-screen bg-gray-50 pt-14">
-    <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
+    <main
+      className={`mx-auto w-full px-4 py-5 sm:px-6 sm:py-6 ${
+        isWide ? "max-w-7xl" : "max-w-5xl"
+      }`}
+    >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
         {action}

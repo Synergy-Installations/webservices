@@ -14,9 +14,10 @@ export interface FormSettings {
   privacyUrl: string;
 }
 
+/** Empty ones stay: the place says which field an error belongs to. */
 const websitesIn = (value: unknown): string[] =>
   isObject(value) && Array.isArray(value.websites)
-    ? value.websites.map(readText).filter(Boolean)
+    ? value.websites.map(readText)
     : [];
 
 export const readFormSettings = (stored: unknown): FormSettings => {
@@ -38,11 +39,11 @@ export function parseFormSettings(
 ): { value: FormSettings } | { errors: Record<string, string> } {
   const errors: Record<string, string> = {};
   const websites = websitesIn(body);
-  if (websites.length > MAX_WEBSITES) {
+  if (websites.filter(Boolean).length > MAX_WEBSITES) {
     errors.websites = `Bitte höchstens ${MAX_WEBSITES} Websites.`;
   }
   websites.forEach((website, index) => {
-    if (!websiteOrigin(website)) {
+    if (website && !websiteOrigin(website)) {
       errors[`websites.${index}`] =
         "Bitte eine Adresse wie www.example.com eintragen.";
     }

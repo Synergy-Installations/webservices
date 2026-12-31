@@ -56,7 +56,8 @@ async function shownForm({ definition }: OnlineForm) {
   };
 }
 
-async function shownCompany() {
+/** What a questionnaire shows of the company; the editor asks too. */
+export async function shownCompany() {
   const [{ name }, { color, logo }] = await Promise.all([
     companyIdentity(),
     lookOrStandard(),

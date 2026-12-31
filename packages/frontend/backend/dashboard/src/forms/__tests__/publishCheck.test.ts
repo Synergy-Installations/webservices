@@ -113,6 +113,37 @@ describe("publishProblems", () => {
   });
 });
 
+it("finds conditions that can never be true", () => {
+  const found = texts([
+    {
+      key: "a",
+      title: "A",
+      questions: [
+        {
+          kind: "choice",
+          key: "dach",
+          title: "Dach",
+          options: [{ key: "flach", label: "Flach" }],
+        },
+        { kind: "number", key: "zahl", title: "Fläche" },
+        {
+          ...yesNo("Kran"),
+          key: "kran",
+          showIf: { question: "dach", op: "is", value: "steil" },
+        },
+      ],
+      jumps: [
+        { if: { question: "zahl", op: "min", value: "viel" }, to: "kontakt" },
+      ],
+    },
+    contactPage,
+  ]);
+  expect(found).toEqual([
+    "„A“: Bei „Weiter zu“ muss bei „Fläche“ eine Zahl stehen.",
+    "„Kran“: Bei „Nur zeigen, wenn“ steht eine Antwort, die es bei „Dach“ nicht mehr gibt.",
+  ]);
+});
+
 it("a deleted question goes out of every condition", () => {
   const definition = readDefinition({
     pages: [

@@ -1,5 +1,6 @@
 import type { QuestionnaireDefinition } from "../../../forms/definition";
 import type {
+  FormCompany,
   FormDetails,
   FormsContext,
   FormView,
@@ -20,6 +21,9 @@ export interface OpenedForm {
   form: FormDetails;
   context: FormsContext;
   choices: FormChoices;
+  /** For the preview. */
+  company: FormCompany;
+  maxFileMb: number;
 }
 
 export interface NumbersAnswer extends FormNumbers {

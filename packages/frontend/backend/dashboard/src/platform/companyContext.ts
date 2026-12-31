@@ -43,6 +43,8 @@ export type CompanyFrame =
       readonly companyId: string;
       /** See `runAsCompany`. */
       readonly confined?: boolean;
+      /** The request came through an address of this company. */
+      readonly atOwnAddress?: boolean;
     }
   | { readonly across: AcrossReason; readonly mayWrite: boolean };
 
@@ -105,16 +107,29 @@ const COMPANY_ID = /^[A-Za-z0-9_-]{1,64}$/;
  * `confined`: the request came through a domain that is not ours. Whoever
  * looks after its DNS could stand in for it, so nothing of other companies
  * is shown there, not even in the own lists of a person.
+ *
+ * `atOwnAddress`: also below synergie.cc („holz.synergie.cc“). The lists show
+ * this company only, because the person came to it.
  */
 export function runAsCompany<T>(
   companyId: string,
   work: () => T | PromiseLike<T>,
-  { confined = false }: { confined?: boolean } = {}
+  {
+    confined = false,
+    atOwnAddress = false,
+  }: { confined?: boolean; atOwnAddress?: boolean } = {}
 ): Promise<T> {
   if (typeof companyId !== "string" || !COMPANY_ID.test(companyId)) {
     return Promise.reject(new NoCompanyError("Not a company id"));
   }
-  return runIn(confined ? { companyId, confined } : { companyId }, work);
+  return runIn(
+    {
+      companyId,
+      ...(confined ? { confined } : {}),
+      ...(atOwnAddress ? { atOwnAddress } : {}),
+    },
+    work
+  );
 }
 
 /** Runs the work without the filter. Only for the reasons above. */
@@ -142,6 +157,12 @@ export function currentCompanyId(): string {
   if (!frame || !("companyId" in frame)) throw new NoCompanyError();
   return frame.companyId;
 }
+
+/** Did this request come through an address of the company it is in? */
+export const isAtOwnAddress = (): boolean => {
+  const frame = companyFrame();
+  return !!frame && "companyId" in frame && !!frame.atOwnAddress;
+};
 
 /** May this request only show the company it is in? */
 export const isConfined = (): boolean => {

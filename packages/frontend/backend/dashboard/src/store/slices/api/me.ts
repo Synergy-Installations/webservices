@@ -21,6 +21,7 @@ import {
   orderRole,
   type OrderRole,
   canManageSubmitMembers,
+  canViewMontageCalendar,
   canRelease,
   canSearchUsers,
   canSeePrices,
@@ -47,6 +48,8 @@ export interface MeData {
   role: DashboardRole;
   isAdmin: boolean;
   isMontageAdmin: boolean;
+  /** Works on site without a team, see `AccessContext.worksHere`. */
+  worksHere?: true;
   accessRights: string[];
   /** The company this answer is about: rights, team and functions. */
   company: CompanySummary;
@@ -61,6 +64,11 @@ export interface MeData {
   companies: (CompanySummary & { logo?: string; support?: SupportGrant })[];
   /** Companies where they only take part in projects. */
   guestOf?: { id: string; name: string }[];
+  /**
+   * Only under the address of a company, whose lists show nothing else: how
+   * many projects there are at other companies, and where to see them.
+   */
+  elsewhere?: { count: number; url: string };
   /** May switch between them (function on, and the address does not decide). */
   mayChooseCompany: boolean;
   montageTeam: {
@@ -146,6 +154,7 @@ export function useAccess() {
         dbUserId: me.dbUserId,
         accessRights: me.accessRights,
         montageTeamId: me.montageTeam?._id ?? null,
+        worksHere: me.worksHere,
         company: me.company,
       })
     : null;
@@ -162,7 +171,8 @@ export function useAccess() {
     isOperator: !!ctx?.isOperator,
     isMontageAdmin: !!me?.isMontageAdmin,
     isMonteur: me?.role === "monteur",
-    canViewMontageCalendar: me?.role === "admin" || me?.role === "monteur",
+    /** The calendar shows teams: without one there is nothing to see. */
+    canViewMontageCalendar: !!ctx && canViewMontageCalendar(ctx),
     hasRight: (...wanted: string[]) => hasAnyRight(rights, wanted),
     /** Sees offers, prices and what things cost. */
     canSeePrices: !!ctx && canSeePrices(ctx),

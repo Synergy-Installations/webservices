@@ -35,6 +35,7 @@ import { useUnread, useUnreadUpdates } from "../messages/useUnread";
 import { SubmitCard } from "./overview/SubmitCard";
 import { FacetSelect, inputClassName } from "./overview/FacetSelect";
 import { StatusCards } from "./overview/StatusCards";
+import { ElsewhereNote } from "./overview/ElsewhereNote";
 import { NewSubmitForm } from "./NewSubmitForm";
 /* eslint-disable-next-line */
 export interface SubmitListProps {}
@@ -457,6 +458,8 @@ export const SubmitList = (props: SubmitListProps) => {
         </p>
       )}
       {isLoading && <ListSkeleton />}
+
+      <ElsewhereNote />
 
       {tileRows(visibleTiles(viewer, isOn, home, ownHome)).map((row) => {
         const [first] = row;

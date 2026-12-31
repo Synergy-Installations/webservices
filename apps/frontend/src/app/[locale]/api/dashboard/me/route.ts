@@ -7,6 +7,7 @@ import {
   findCompanyDetails,
 } from "@com.synergy/frontend-backend-dashboard/platform/companies";
 import { isConfined } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { sharedOrigin } from "@com.synergy/frontend-backend-dashboard/platform/companyIdentity";
 import {
   getClerkEmailAddresses,
   json,
@@ -15,7 +16,10 @@ import {
 } from "../_auth";
 import { companiesOfPerson, companyRoute } from "../_company";
 import { loadMe } from "../_me";
-import { companiesWithOwnProjects } from "../_ownProjects";
+import {
+  companiesWithOwnProjects,
+  countProjectsElsewhere,
+} from "../_ownProjects";
 
 /**
  * The current user's role + rights in the company they work in, and the
@@ -28,11 +32,12 @@ async function handleGet(req: NextRequest) {
   if ("error" in gate) return gate.error;
   const { ctx } = gate;
 
-  const [me, look, everywhere, projectsAt] = await Promise.all([
+  const [me, look, everywhere, projectsAt, elsewhere] = await Promise.all([
     loadMe(ctx),
     loadLook(),
     companiesOfPerson(await loadDbUser(ctx.userId)),
     guestCompanies(ctx),
+    projectsElsewhere(ctx, req),
   ]);
   // Under a domain that is not ours nothing of other companies.
   const companies = isConfined()
@@ -53,6 +58,7 @@ async function handleGet(req: NextRequest) {
       guestOf: projectsAt.filter(
         ({ id }) => !companies.some((company) => company.id === id)
       ),
+      ...(elsewhere ? { elsewhere } : {}),
       mayChooseCompany:
         companies.length > 1 &&
         (await areCompaniesOn()) &&
@@ -73,6 +79,24 @@ async function guestCompanies(
   } catch (error) {
     console.error("GUEST_COMPANIES_NOT_LOADED", error);
     return [];
+  }
+}
+
+/** For the sentence under the list at the address of a company. */
+async function projectsElsewhere(
+  ctx: AccessContext,
+  req: NextRequest
+): Promise<{ count: number; url: string } | null> {
+  try {
+    const count = await countProjectsElsewhere(ctx, () =>
+      getClerkEmailAddresses(ctx.userId)
+    );
+    return count
+      ? { count, url: `${sharedOrigin(req.nextUrl.origin)}/dashboard` }
+      : null;
+  } catch (error) {
+    console.error("PROJECTS_ELSEWHERE_NOT_COUNTED", error);
+    return null;
   }
 }
 

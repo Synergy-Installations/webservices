@@ -9,6 +9,7 @@ import {
 import {
   acrossCompanies,
   currentCompanyId,
+  isAtOwnAddress,
   isConfined,
   runAsCompany,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
@@ -65,8 +66,40 @@ export async function companiesWithOwnProjects(
   /** Verified addresses only. */
   getEmailAddresses: () => Promise<string[]>
 ): Promise<CompanySummary[]> {
-  // Under a domain that is not ours nothing of other companies.
-  if (isConfined()) return [];
+  // Under the address of a company there is only that company.
+  if (isConfined() || isAtOwnAddress()) return [];
+  return companiesElsewhere(ctx, getEmailAddresses);
+}
+
+/**
+ * Under the address of a company: how many projects the person takes part in
+ * at others. Only the number, no names; null everywhere else.
+ */
+export async function countProjectsElsewhere(
+  ctx: AccessContext,
+  getEmailAddresses: () => Promise<string[]>
+): Promise<number | null> {
+  if (!isAtOwnAddress()) return null;
+  const companies = await companiesElsewhere(ctx, getEmailAddresses);
+  const counts = await Promise.all(
+    companies.map(({ id }) =>
+      runAsCompany(id, async () =>
+        Submit.countDocuments(
+          await readableSubmitsFilter(
+            asGuest(ctx, ctx.company),
+            getEmailAddresses
+          )
+        )
+      )
+    )
+  );
+  return counts.reduce((sum, count) => sum + count, 0);
+}
+
+async function companiesElsewhere(
+  ctx: AccessContext,
+  getEmailAddresses: () => Promise<string[]>
+): Promise<CompanySummary[]> {
   const here = currentCompanyId();
   const open = (await openCompanyIds()).filter((id) => id !== here);
   // As long as there is only the operator nothing more is asked.

@@ -66,6 +66,12 @@ export interface AccessContext {
    * being `active` — that flag only controls whether the team gets bookings.
    */
   montageTeamId: string | null;
+  /**
+   * Works on site without a team: employees of a company that has none, and
+   * the people of a Subfirma in a project it took on. In a project they see
+   * what a Monteur sees. Not at SYNERGIE, where a Monteur always has a team.
+   */
+  worksHere?: true;
   role: DashboardRole;
   /**
    * The role of the company this person has („Eigene Rollen“), for what is
@@ -131,6 +137,8 @@ export function deriveAccess(input: {
   montageTeamId?: string | null;
   /** Whether the referenced team still exists. */
   montageTeamExists?: boolean;
+  /** See `AccessContext.worksHere`; a team says it already. */
+  worksHere?: boolean;
   roleId?: string | null;
   /** Rights and team are those of this company. */
   company: CompanySummary;
@@ -145,9 +153,11 @@ export function deriveAccess(input: {
       ? String(input.montageTeamId)
       : null;
 
+  const worksHere = !!input.worksHere && !montageTeamId;
+
   const role: DashboardRole = isMontageAdmin
     ? "admin"
-    : montageTeamId
+    : montageTeamId || worksHere
       ? "monteur"
       : "customer";
 
@@ -156,6 +166,7 @@ export function deriveAccess(input: {
     dbUserId: input.dbUserId,
     accessRights,
     montageTeamId,
+    ...(worksHere ? { worksHere } : {}),
     role,
     ...(input.roleId ? { roleId: input.roleId } : {}),
     isAdmin,
@@ -752,20 +763,23 @@ export function mayBeAssignee(
 
 /**
  * On whose side somebody looks at an Anfrage they may read: the office, the
- * customer who sent it, a Monteur of a team, or somebody else who was let in
- * („guest“). Material, papers and extra work are for the office and the crew;
+ * customer who sent it, a Monteur (of a team, or see `worksHere`), or
+ * somebody else who was let in („guest“). Material, papers and extra work are for the office and the crew;
  * the same people the switches of these functions are known to
  * (platform/features.ts).
  */
 export type OrderRole = "office" | "crew" | "customer" | "guest";
 
 export function orderRole(
-  ctx: Pick<AccessContext, "accessRights" | "isMontageAdmin" | "montageTeamId">,
+  ctx: Pick<
+    AccessContext,
+    "accessRights" | "isMontageAdmin" | "montageTeamId" | "worksHere"
+  >,
   isCustomer: boolean
 ): OrderRole {
   if (ctx.isMontageAdmin || isOfficeStaff(ctx)) return "office";
   if (isCustomer) return "customer";
-  return ctx.montageTeamId ? "crew" : "guest";
+  return ctx.montageTeamId || ctx.worksHere ? "crew" : "guest";
 }
 
 /**

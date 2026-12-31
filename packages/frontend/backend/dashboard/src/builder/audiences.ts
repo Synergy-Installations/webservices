@@ -37,7 +37,7 @@ export interface Audience {
 /** What it takes to know somebody's audience. */
 export type AudienceViewer = Pick<
   AccessContext,
-  "accessRights" | "isAdmin" | "isMontageAdmin" | "montageTeamId"
+  "accessRights" | "isAdmin" | "isMontageAdmin" | "montageTeamId" | "worksHere"
 > & { roleId?: string | null };
 
 /** The office: whoever has rights in the company beyond their own team. */
@@ -56,7 +56,7 @@ export const audienceOf = (viewer: AudienceViewer): Audience => ({
     ? "admin"
     : isOffice(viewer)
       ? "office"
-      : viewer.montageTeamId
+      : viewer.montageTeamId || viewer.worksHere
         ? "crew"
         : "customer",
   own: viewer.roleId ? ownRoleKey(viewer.roleId) : null,

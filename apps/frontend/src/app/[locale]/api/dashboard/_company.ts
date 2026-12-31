@@ -126,9 +126,10 @@ async function runIn(
   },
   work: () => Response | Promise<Response>
 ): Promise<Response> {
-  const [company, domainOf] = await Promise.all([
+  const [company, domainOf, addressOf] = await Promise.all([
     findCompany(companyId),
     companyOfOwnDomain(req),
+    companyOfHost(req.headers.get("host")),
   ]);
   if (!company || (domainOf && domainOf !== company.id)) return notFound();
   const run = async () => {
@@ -149,7 +150,10 @@ async function runIn(
     const refused = rules.isPublic ? null : await lookAfterHelper(req, rules);
     return refused ? refuse(refused) : work();
   };
-  return runAsCompany(company.id, run, { confined: !!domainOf });
+  return runAsCompany(company.id, run, {
+    confined: !!domainOf,
+    atOwnAddress: addressOf === company.id,
+  });
 }
 
 /**

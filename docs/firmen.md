@@ -77,7 +77,9 @@ Nur mit einem dieser Gründe und nur an den Stellen, die `apps/frontend/src/lib/
 | `accountDeleted` | Ein gelöschtes Konto verliert seine Zugehörigkeiten               | ja       |
 | `subscriptions`  | Was haben und zahlen die Firmen (für den Betreiber)?              | nein     |
 
-Eigene Listen („Alle Anfragen“, ungelesene Nachrichten, eigene Schritte, Zugriffsanfragen) zeigen auch Projekte anderer Firmen, an denen die Person teilnimmt: `inOtherCompanies` und `listFromOtherCompanies` (`API/_ownProjects.ts`). Dort läuft die Liste als Gast, ohne irgendein Recht aus der eigenen Firma. Jeder Eintrag trägt `company: { id, name }`.
+**Mitarbeiter ohne Team.** Kleine Firmen haben oft keine Montageteams. Wer zu einer Firma gehört und kein Team hat, gilt dort als Monteur (`AccessContext.worksHere`): Er sieht nur Projekte, zu denen er eingeladen ist, dort aber Schritte, Material und Unterlagen für die Baustelle, nie Preise. Beim Betreiber bleibt es dabei, dass ein Monteur ein Team hat.
+
+Eigene Listen („Alle Anfragen“, ungelesene Nachrichten, eigene Schritte, Zugriffsanfragen) zeigen auch Projekte anderer Firmen, an denen die Person teilnimmt: `inOtherCompanies` und `listFromOtherCompanies` (`API/_ownProjects.ts`). Dort läuft die Liste als Gast, ohne irgendein Recht aus der eigenen Firma. Jeder Eintrag trägt `company: { id, name }`. Unter der Adresse einer Firma (`isAtOwnAddress()`) stehen dort nur ihre eigenen Projekte; `me.elsewhere` nennt die Zahl der übrigen und den Weg zu synergie.cc, ohne Namen.
 
 ## Dateien, E-Mails, Links
 

@@ -22,6 +22,7 @@ import {
   isAdminOfOperator,
   membershipHere,
 } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
+import { isOperatorId } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { linkMemberEntries, toObjectId } from "./_memberAccounts";
 
 /**
@@ -86,6 +87,8 @@ export async function getAccessContextForUserId(
     accessRights: member?.accessRights ?? (support ? ADMIN_RIGHTS : []),
     montageTeamId,
     montageTeamExists,
+    // Small companies have no teams: whoever belongs to one works there.
+    worksHere: !!member && !isOperatorId(companyId),
     roleId: member?.roleId,
     company,
     support,

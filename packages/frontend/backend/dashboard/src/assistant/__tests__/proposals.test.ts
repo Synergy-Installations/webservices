@@ -187,6 +187,34 @@ describe("applyEdits", () => {
     expect("lines" in edited && shownValue(edited.lines[1])).toBe("Pläne");
   });
 
+  it("finds the name where the chosen call has it", () => {
+    const place = (list: string) =>
+      proposalAction(
+        "stepFiles",
+        { submitId: ID, stepId: ID },
+        { [list]: [{ ...FILE }] }
+      );
+    const step: ProposalDraft = {
+      title: "Datei einsortieren",
+      lines: [
+        {
+          label: "Name",
+          value: "scan.pdf",
+          edit: {
+            field: "asset.fileName",
+            type: "text",
+            orField: ["addAssets.1.fileName", "addAssets.0.fileName"],
+          },
+        },
+      ],
+      action: place("addAssets"),
+    };
+    expect(applyEdits(step, { "asset.fileName": "Plan.pdf" })).toMatchObject({
+      action: { body: { addAssets: [{ ...FILE, fileName: "Plan.pdf" }] } },
+    });
+    expect(step.action.body).toEqual({ addAssets: [FILE] });
+  });
+
   it.each([
     [message, { message: " " }, "ausfüllen"],
     [message, { message: "x".repeat(21) }, "höchstens 20"],

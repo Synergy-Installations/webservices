@@ -21,6 +21,7 @@ import { parsePvPlan, type PvPlan } from "../pvConfigurator/plan";
 export const SUBMIT_SOURCES = [
   "funnel",
   "pv-configurator",
+  "questionnaire",
   "manual",
   "adviser-heat-pump",
   "adviser-storage",
@@ -33,6 +34,7 @@ export type SubmitSource = (typeof SUBMIT_SOURCES)[number];
 export const SUBMIT_SOURCE_LABELS: Record<SubmitSource, string> = {
   funnel: "Fragebogen",
   "pv-configurator": "PV-Konfigurator",
+  questionnaire: "Eigener Fragebogen",
   manual: "Vom Büro aufgenommen",
   "adviser-heat-pump": "Energieberater (Wärmepumpe)",
   "adviser-storage": "Energieberater (Stromspeicher)",

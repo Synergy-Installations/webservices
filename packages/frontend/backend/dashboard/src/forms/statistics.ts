@@ -84,3 +84,8 @@ export function sumNumbers(
     }),
   };
 }
+
+export const NUMBER_PERIODS = [7, 30, 90, 365] as const;
+
+export const numberPeriod = (value: unknown): number =>
+  NUMBER_PERIODS.find((days) => String(days) === String(value)) ?? 30;

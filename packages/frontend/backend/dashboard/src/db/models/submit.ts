@@ -5,6 +5,7 @@ import {
   MANUAL_SUBMIT_SOURCES,
   ManualSubmitEntry,
 } from "../../submits/manualSubmit";
+import type { QuestionnaireRef } from "../../submits/newSubmit";
 import { SUBMIT_SOURCES, SubmitSource } from "../../submits/submitSources";
 
 interface Option {
@@ -137,6 +138,8 @@ export interface SubmitInterface extends Document<string> {
    * Missing on old Anfragen: read it with submitSourceOf.
    */
   source?: SubmitSource;
+  /** The own questionnaire and its version, if it came from one. */
+  questionnaire?: QuestionnaireRef | null;
   createdAt: Date;
   assets?: AssetInterface[];
   status: SubmitStatusInterface;
@@ -242,6 +245,15 @@ const ManualEntrySchema = new Schema<ManualSubmitEntry>(
   { _id: false }
 );
 
+const QuestionnaireRefSchema = new Schema<QuestionnaireRef>(
+  {
+    id: { type: String, required: true },
+    version: { type: Number, required: true },
+    name: { type: String, default: "" },
+  },
+  { _id: false }
+);
+
 const SubmitSchema = new Schema<SubmitInterface>({
   title: { type: String, required: false },
   data: { type: Map, of: Schema.Types.Mixed, required: true },
@@ -249,6 +261,7 @@ const SubmitSchema = new Schema<SubmitInterface>({
   emailAddress: { type: String, required: false },
   manual: { type: ManualEntrySchema, required: false },
   source: { type: String, enum: SUBMIT_SOURCES, required: false },
+  questionnaire: { type: QuestionnaireRefSchema, required: false },
   status: { type: SubmitStatusSchema, required: false },
   currentStepId: {
     type: Schema.Types.ObjectId,

@@ -3,6 +3,7 @@ import type {
   MemberAccessShape,
 } from "@com.synergy/frontend-backend-dashboard/access";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import type { DefaultMemberUser } from "@com.synergy/frontend-backend-dashboard/defaultMembers";
 import {
   buildNewSubmit,
   companyStepMembers,
@@ -34,15 +35,29 @@ export async function createSubmit(
     creator?: { ctx: AccessContext; rights: readonly string[] } | null;
     /** Name and phone as typed; only stored with a new user. */
     person?: CustomerPerson;
+    /** An own questionnaire can name its Vorlage; "" = the standard one. */
+    template?: string;
+    /** People of the company who take part besides the usual ones. */
+    participants?: readonly DefaultMemberUser[];
   }
 ): Promise<{ _id: string; document: InstanceType<typeof Submit> }> {
-  const { creator: by, person, ...content } = input;
+  const { creator: by, person, template, participants, ...content } = input;
   const now = new Date();
-  const people = await resolveDefaultMembers({
+  const usual = await resolveDefaultMembers({
     emailAddress: content.emailAddress,
     submit: { data: content.data },
     person,
   });
+  const people = {
+    ...usual,
+    companies: [
+      ...usual.companies,
+      ...(participants ?? []).filter(
+        ({ userUid }) =>
+          !usual.companies.some((user) => user.userUid === userUid)
+      ),
+    ],
+  };
   const creator =
     by && by.ctx.dbUserId
       ? {
@@ -81,6 +96,7 @@ export async function createSubmit(
       ...companyStepMembers(people.companies, creator, now),
     ],
     actor: by?.ctx ?? null,
+    template,
   });
 
   await emitEvent("submitCreated", {

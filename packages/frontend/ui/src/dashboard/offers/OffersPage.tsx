@@ -20,6 +20,7 @@ import { StatusBadge } from "../shared/page/StatusBadge";
 import { focusRing } from "../shared/page/classes";
 import { Choice, QueryState, TextField } from "./fields";
 import { OFFER_TONES } from "./offerDisplay";
+import { useT } from "../shared/language/useT";
 
 const FILTERS = {
   open: "Offen",
@@ -35,15 +36,19 @@ const isShown: Record<Filter, (offer: OfferSummary) => boolean> = {
 };
 
 /** „Angebote“: all open offers. */
-export const OffersPage = () => (
-  <PageShell title="Angebote">
-    <FeatureGate feature="offers" allowed={(access) => access.canSeePrices}>
-      <OffersList />
-    </FeatureGate>
-  </PageShell>
-);
+export const OffersPage = () => {
+  const t = useT();
+  return (
+    <PageShell title={t("Angebote")}>
+      <FeatureGate feature="offers" allowed={(access) => access.canSeePrices}>
+        <OffersList />
+      </FeatureGate>
+    </PageShell>
+  );
+};
 
 const OffersList = () => {
+  const t = useT();
   const query = useGetOffersQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
@@ -66,14 +71,14 @@ const OffersList = () => {
     return (
       <QueryState
         query={query}
-        failed="Die Angebote konnten nicht geladen werden."
+        failed={t("Die Angebote konnten nicht geladen werden.")}
       />
     );
   }
   if (!offers.length) {
     return (
-      <EmptyState icon={ReceiptText} title="Noch keine Angebote">
-        Ein Angebot legen Sie in der Anfrage an, unter „Angebot“.
+      <EmptyState icon={ReceiptText} title={t("Noch keine Angebote")}>
+        {t("Ein Angebot legen Sie in der Anfrage an, unter „Angebot“.")}
       </EmptyState>
     );
   }
@@ -87,16 +92,16 @@ const OffersList = () => {
     <>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <Choice
-          label="Welche Angebote?"
+          label={t("Welche Angebote?")}
           options={labels}
           value={filter}
           onChange={setFilter}
         />
         <TextField
-          label="Suchen"
+          label={t("Suchen")}
           hideLabel
           type="search"
-          placeholder="Nummer, Kunde oder Titel"
+          placeholder={t("Nummer, Kunde oder Titel")}
           className="w-full sm:w-72"
           value={search}
           onChange={setSearch}
@@ -117,9 +122,9 @@ const OffersList = () => {
                     </p>
                     <p className="break-words text-sm text-gray-600">
                       {[
-                        offer.number ?? "Noch ohne Nummer",
-                        offer.version > 1 && `Fassung ${offer.version}`,
-                        OFFER_KINDS[offer.kind],
+                        offer.number ?? t("Noch ohne Nummer"),
+                        offer.version > 1 && t(`Fassung ${offer.version}`),
+                        t(OFFER_KINDS[offer.kind]),
                         offer.title,
                       ]
                         .filter(Boolean)
@@ -132,11 +137,11 @@ const OffersList = () => {
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                   <StatusBadge tone={OFFER_TONES[offer.status]}>
-                    {OFFER_STATUS[offer.status]}
+                    {t(OFFER_STATUS[offer.status])}
                   </StatusBadge>
                   {isOpenStatus(offer.status) && (
                     <span className="text-gray-600">
-                      gültig bis {formatDay(offer.validUntil)}
+                      {t(`gültig bis ${formatDay(offer.validUntil)}`)}
                     </span>
                   )}
                   {offer.attention.length > 0 && (
@@ -152,10 +157,12 @@ const OffersList = () => {
           ))}
         </ul>
       ) : (
-        <EmptyState title="Hier ist gerade nichts.">
-          {filter === "attention"
-            ? "Bei keinem Angebot ist etwas zu tun."
-            : "Bitte Suche oder Auswahl ändern."}
+        <EmptyState title={t("Hier ist gerade nichts.")}>
+          {t(
+            filter === "attention"
+              ? "Bei keinem Angebot ist etwas zu tun."
+              : "Bitte Suche oder Auswahl ändern."
+          )}
         </EmptyState>
       )}
     </>

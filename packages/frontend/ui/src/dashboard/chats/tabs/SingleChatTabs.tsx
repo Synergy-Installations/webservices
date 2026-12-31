@@ -8,6 +8,7 @@ import { useGetSubmitQuery } from "@com.synergy/frontend-backend-dashboard/submi
 import type { ContentAccessShape } from "@com.synergy/frontend-backend-dashboard/access";
 import { ChevronLeft, Settings } from "lucide-react";
 import { buttonClasses, focusRing } from "../../shared/page/classes";
+import { useT } from "../../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface SingleChatTabsProps {
@@ -23,6 +24,7 @@ const backClasses = `-ml-2 inline-flex min-h-[44px] items-center gap-0.5 rounded
  * may change something — the settings.
  */
 export const SingleChatTabs = (props: SingleChatTabsProps) => {
+  const t = useT();
   const {
     params: { id, chatId },
     edit,
@@ -51,7 +53,7 @@ export const SingleChatTabs = (props: SingleChatTabsProps) => {
       {isSettings ? (
         <Link href={messagesHref} className={backClasses}>
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          Zurück zur Unterhaltung
+          {t("Zurück zur Unterhaltung")}
         </Link>
       ) : (
         <Link
@@ -59,7 +61,7 @@ export const SingleChatTabs = (props: SingleChatTabsProps) => {
           className={`${backClasses} md:!hidden`}
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          Alle Unterhaltungen
+          {t("Alle Unterhaltungen")}
         </Link>
       )}
       <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -79,7 +81,7 @@ export const SingleChatTabs = (props: SingleChatTabsProps) => {
             className={buttonClasses("quiet", "shrink-0 max-sm:!px-2.5")}
           >
             <Settings className="h-5 w-5" aria-hidden="true" />
-            <span className="max-sm:sr-only">Einstellungen</span>
+            <span className="max-sm:sr-only">{t("Einstellungen")}</span>
           </Link>
         )}
         {/* „Abbrechen“ and „Speichern“ stand below the form. */}
@@ -90,7 +92,7 @@ export const SingleChatTabs = (props: SingleChatTabsProps) => {
               onClick={() => edit.setIsEditing(true)}
               className={buttonClasses("secondary")}
             >
-              Bearbeiten
+              {t("Bearbeiten")}
             </button>
           </div>
         )}

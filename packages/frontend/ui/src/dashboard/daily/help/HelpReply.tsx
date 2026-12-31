@@ -7,6 +7,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/companies/helpRules";
 import { ActionButton, ProblemText, TextField } from "../../offers/fields";
 import { settingsProblem } from "../../settings/settingsProblem";
+import { useT } from "../../shared/language/useT";
 
 const FAILED =
   "Das hat nicht geklappt. Ihr Text steht noch da, bitte gleich noch einmal versuchen.";
@@ -24,6 +25,7 @@ export const HelpReply = ({
     what: { text: string } | { isDone: true }
   ) => PromiseLike<{ error?: unknown }>;
 }) => {
+  const t = useT();
   const [text, setText] = useState("");
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -46,14 +48,14 @@ export const HelpReply = ({
         value={text}
         onChange={setText}
       />
-      <ProblemText>{problem}</ProblemText>
+      <ProblemText>{t(problem)}</ProblemText>
       <div className="flex flex-wrap gap-2">
         <ActionButton
           isBusy={isBusy}
           disabled={!text.trim()}
           onClick={() => doIt({ text })}
         >
-          Senden
+          {t("Senden")}
         </ActionButton>
         {state !== "closed" && (
           <ActionButton
@@ -61,7 +63,7 @@ export const HelpReply = ({
             disabled={isBusy || !!text.trim()}
             onClick={() => doIt({ isDone: true })}
           >
-            Ist erledigt
+            {t("Ist erledigt")}
           </ActionButton>
         )}
       </div>

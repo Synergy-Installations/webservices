@@ -20,6 +20,7 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { ActionButton, QueryState } from "../../offers/fields";
 import { Card } from "../../shared/page/Card";
 import { focusRing } from "../../shared/page/classes";
+import { useT } from "../../shared/language/useT";
 
 const WEEKS = 4;
 const mondayOf = (day: string) => nextDay(day, -weekdayOf(day));
@@ -31,11 +32,12 @@ const Week = ({
   from: string;
   entries: CalendarEntry[];
 }) => {
+  const t = useT();
   const to = nextDay(from, 6);
   const here = entries.filter((entry) => entry.from <= to && entry.to >= from);
   return (
     <section
-      aria-label={`Woche ab ${formatDay(from)}`}
+      aria-label={t(`Woche ab ${formatDay(from)}`)}
       className="border-t border-gray-200 py-2 first:border-t-0"
     >
       <div className="grid grid-cols-7 text-xs text-gray-600" aria-hidden>
@@ -56,7 +58,7 @@ const Week = ({
             <Link
               key={entry.id}
               href={`/dashboard/submits/${entry.submitId}`}
-              title={`${text}, ${periodText(entry)}`}
+              title={`${text}, ${t(periodText(entry))}`}
               style={{ gridColumn: `${start + 1} / ${end + 2}` }}
               className={`flex min-h-[44px] min-w-0 items-center rounded px-2 text-sm sm:min-h-[32px] ${focusRing} ${
                 entry.owner
@@ -75,34 +77,38 @@ const Week = ({
 
 /** Own appointments and jobs at others in one calendar, four weeks. */
 export const JobsCalendar = () => {
+  const t = useT();
   const [from, setFrom] = useState(() => mondayOf(todayInVienna()));
   const query = useGetJobsCalendarQuery(from);
   const entries = query.data?.data.entries ?? [];
   return (
-    <Card title="Kalender">
+    <Card title={t("Kalender")}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <ActionButton
           variant="quiet"
           icon={ChevronLeft}
           onClick={() => setFrom(nextDay(from, -7 * WEEKS))}
         >
-          <span className="sr-only">Vier Wochen </span>Zurück
+          <span className="sr-only">{t("Vier Wochen")} </span>
+          {t("Zurück")}
         </ActionButton>
         <p className="text-sm text-gray-900">
-          {formatDay(from)} bis {formatDay(nextDay(from, 7 * WEEKS - 1))}
+          {t(
+            `${formatDay(from)} bis ${formatDay(nextDay(from, 7 * WEEKS - 1))}`
+          )}
         </p>
         <ActionButton
           variant="quiet"
           icon={ChevronRight}
           onClick={() => setFrom(nextDay(from, 7 * WEEKS))}
         >
-          Weiter
+          {t("Weiter")}
         </ActionButton>
       </div>
       {!query.data ? (
         <QueryState
           query={query}
-          failed="Der Kalender konnte nicht geladen werden."
+          failed={t("Der Kalender konnte nicht geladen werden.")}
         />
       ) : (
         <>
@@ -112,11 +118,11 @@ export const JobsCalendar = () => {
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
             <span className="flex items-center gap-1.5">
               <span className="h-3 w-3 rounded bg-cyan-200" aria-hidden />
-              Eigene Projekte
+              {t("Eigene Projekte")}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="h-3 w-3 rounded bg-amber-200" aria-hidden />
-              Bei anderen Firmen
+              {t("Bei anderen Firmen")}
             </span>
           </p>
         </>

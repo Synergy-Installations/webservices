@@ -13,6 +13,7 @@ import { ChevronDown } from "lucide-react";
 import { AudienceChecks } from "../builder/AudienceChecks";
 import { useOwnRoles } from "../builder/useOwnRoles";
 import { focusRing } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /**
  * „Wer sieht das?“ of a function. Only roles that may know about it at all;
@@ -27,6 +28,7 @@ export const HiddenFor = ({
   value: string[];
   onChange: (hiddenFor: string[]) => void;
 }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   const roles = useOwnRoles();
   if (!isOn("menuEditor")) return null;
@@ -47,10 +49,9 @@ export const HiddenFor = ({
           className="h-4 w-4 text-gray-500 transition-transform group-open:rotate-180"
           aria-hidden="true"
         />
-        Wer sieht das?{" "}
-        {value.length
-          ? ["Administratoren", ...seenBy.map(({ name }) => name)].join(", ")
-          : "Alle, die es brauchen"}
+        {t(
+          `Wer sieht das? ${value.length ? [t("Administratoren"), ...seenBy.map(({ name }) => name)].join(", ") : "Alle, die es brauchen"}`
+        )}
       </summary>
       <AudienceChecks
         choices={choices}
@@ -62,7 +63,9 @@ export const HiddenFor = ({
         }
       />
       <p className="text-sm text-gray-600">
-        Hier geht es nur um die Anzeige. Was jemand darf, steht bei den Rechten.
+        {t(
+          "Hier geht es nur um die Anzeige. Was jemand darf, steht bei den Rechten."
+        )}
       </p>
     </details>
   );

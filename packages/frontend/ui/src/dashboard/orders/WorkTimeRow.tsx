@@ -16,6 +16,7 @@ import { buttonClasses } from "../shared/page/classes";
 import { answerText } from "./answerText";
 import { ConfirmRow } from "./ConfirmRow";
 import { WorkTimeForm } from "./WorkTimeForm";
+import { useT } from "../shared/language/useT";
 
 /** The hours of one day. */
 export const WorkTimeRow = ({
@@ -25,6 +26,7 @@ export const WorkTimeRow = ({
   submitId: string;
   row: Row;
 }) => {
+  const t = useT();
   const [change, changing] = useChangeWorkTimeMutation();
   const [remove, removing] = useDeleteWorkTimeMutation();
   const [mode, setMode] = useState<"edit" | "delete" | null>(null);
@@ -49,15 +51,15 @@ export const WorkTimeRow = ({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0 flex-1 basis-60">
             <p className="font-medium text-gray-900">
-              {formatDay(row.day)} · {hoursLabel(personHours(row))}
+              {formatDay(row.day)} · {t(hoursLabel(personHours(row)))}
             </p>
             <p className="break-words text-sm text-gray-700">
               {[
-                `${row.from} bis ${row.to}`,
-                row.breakMinutes > 0 && `${row.breakMinutes} min Pause`,
-                row.persons === 1 ? "1 Person" : `${row.persons} Personen`,
+                t(`${row.from} bis ${row.to}`),
+                row.breakMinutes > 0 && t(`${row.breakMinutes} min Pause`),
+                t(row.persons === 1 ? "1 Person" : `${row.persons} Personen`),
                 row.names,
-                row.km > 0 && `${amountText(row.km)} km`,
+                row.km > 0 && t(`${amountText(row.km)} km`),
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -73,14 +75,14 @@ export const WorkTimeRow = ({
                 onClick={() => setMode("edit")}
                 className={buttonClasses("quiet", "!px-2")}
               >
-                Ändern
+                {t("Ändern")}
               </button>
               <button
                 type="button"
                 onClick={() => setMode("delete")}
                 className={buttonClasses("quiet", "!px-2 text-red-700")}
               >
-                Löschen
+                {t("Löschen")}
               </button>
             </div>
           )}
@@ -88,8 +90,8 @@ export const WorkTimeRow = ({
       )}
       {mode === "delete" && (
         <ConfirmRow
-          question={`Die Stunden vom ${formatDay(row.day)} löschen?`}
-          yes="Ja, löschen"
+          question={t(`Die Stunden vom ${formatDay(row.day)} löschen?`)}
+          yes={t("Ja, löschen")}
           isDanger
           isBusy={removing.isLoading}
           onNo={() => setMode(null)}
@@ -103,7 +105,7 @@ export const WorkTimeRow = ({
       )}
       {problem && (
         <p role="alert" className="text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
     </li>

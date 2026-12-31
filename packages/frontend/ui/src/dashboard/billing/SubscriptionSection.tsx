@@ -23,6 +23,7 @@ import { PlanOrder } from "./PlanOrder";
 import { TestModeNotice } from "./TestModeNotice";
 import { UsageList } from "./UsageList";
 import { appSentence, stateTone } from "./texts";
+import { useT } from "../shared/language/useT";
 
 const FAILED = "Ihr Abo konnte nicht geladen werden.";
 
@@ -32,6 +33,7 @@ const PAUSE_MS = 3_000;
 
 /** Back from paying („?bezahlt=1“): asks until the plan runs. */
 function useReturn(isOrder: boolean | undefined, refetch: () => unknown) {
+  const t = useT();
   const [isBack] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -54,22 +56,27 @@ function useReturn(isOrder: boolean | undefined, refetch: () => unknown) {
     }
   }, [isBack, isOrder]);
   if (!isBack || isOrder === undefined) return null;
-  if (!isOrder) return "Danke! Ihr Paket läuft.";
-  return isWaiting
-    ? "Ihre Bestellung wird geprüft. Das dauert nur einen Moment…"
-    : "Ihre Bestellung ist noch nicht da. Sobald sie bestätigt ist, läuft Ihr Paket von selbst.";
+  if (!isOrder) return t("Danke! Ihr Paket läuft.");
+  return t(
+    isWaiting
+      ? "Ihre Bestellung wird geprüft. Das dauert nur einen Moment…"
+      : "Ihre Bestellung ist noch nicht da. Sobald sie bestätigt ist, läuft Ihr Paket von selbst."
+  );
 }
 
-const Usage = ({ page }: { page: SubscriptionPage }) => (
-  <Card title="Verbrauch">
-    <UsageList usage={page.usage} warnPercent={page.warnPercent} />
-    {page.usage.some(({ room }) => room === "users") && (
-      <p className="mt-3 text-sm text-gray-600">
-        Kunden und Gäste in Projekten zählen nicht als Personen.
-      </p>
-    )}
-  </Card>
-);
+const Usage = ({ page }: { page: SubscriptionPage }) => {
+  const t = useT();
+  return (
+    <Card title={t("Verbrauch")}>
+      <UsageList usage={page.usage} warnPercent={page.warnPercent} />
+      {page.usage.some(({ room }) => room === "users") && (
+        <p className="mt-3 text-sm text-gray-600">
+          {t("Kunden und Gäste in Projekten zählen nicht als Personen.")}
+        </p>
+      )}
+    </Card>
+  );
+};
 
 const PlanChoice = ({
   page,
@@ -78,6 +85,7 @@ const PlanChoice = ({
   page: SubscriptionPage;
   onDone: (text: string) => void;
 }) => {
+  const t = useT();
   const { plans, plan: current, subscription, isOrder } = page;
   // Whoever has a plan that is not offered any more may keep changing it.
   const offered =
@@ -93,24 +101,24 @@ const PlanChoice = ({
 
   if (!offered.length) {
     return (
-      <Card title="Pakete">
-        <EmptyState title="Im Moment gibt es keine Pakete zur Auswahl.">
-          Bitte melden Sie sich bei uns.
+      <Card title={t("Pakete")}>
+        <EmptyState title={t("Im Moment gibt es keine Pakete zur Auswahl.")}>
+          {t("Bitte melden Sie sich bei uns.")}
         </EmptyState>
       </Card>
     );
   }
   return (
     <>
-      <Card title={isOrder ? "Paket wählen" : "Paket wechseln"}>
+      <Card title={t(isOrder ? "Paket wählen" : "Paket wechseln")}>
         {has("month") && has("year") && (
           <div className="mb-4">
             <Choice
-              label="Wie oft bezahlen?"
-              options={{
+              label={t("Wie oft bezahlen?")}
+              options={t.all({
                 month: INTERVALS.month.name,
                 year: INTERVALS.year.name,
-              }}
+              })}
               value={interval}
               onChange={setInterval}
             />
@@ -142,15 +150,16 @@ const PlanChoice = ({
 };
 
 const InvoiceData = ({ page }: { page: SubscriptionPage }) => {
+  const t = useT();
   const [isEditing, setIsEditing] = useState(false);
   const { invoiceData: data, uidCheck, tax } = page;
   return (
     <Card
-      title="Daten für die Rechnung"
+      title={t("Daten für die Rechnung")}
       action={
         !isEditing && (
           <ActionButton variant="quiet" onClick={() => setIsEditing(true)}>
-            Ändern
+            {t("Ändern")}
           </ActionButton>
         )
       }
@@ -166,13 +175,13 @@ const InvoiceData = ({ page }: { page: SubscriptionPage }) => {
         <DetailList
           rows={[
             {
-              label: "Adresse",
+              label: t("Adresse"),
               value: `${data.company}\n${data.street}\n${data.postalCode} ${data.city}`,
             },
             { label: "E-Mail", value: data.email },
             ...(data.uid ? [{ label: "UID-Nummer", value: data.uid }] : []),
             {
-              label: "Umsatzsteuer",
+              label: t("Umsatzsteuer"),
               value: tax.percent
                 ? `${String(tax.percent).replace(".", ",")} %`
                 : tax.note,
@@ -185,47 +194,51 @@ const InvoiceData = ({ page }: { page: SubscriptionPage }) => {
 };
 
 /** In the apps: which plan and how much of it is used, nothing else. */
-const InApp = ({ page }: { page: SubscriptionPage }) => (
-  <div className="flex flex-col gap-4">
-    <Card
-      title={page.subscription.planName || "Ihr Bereich"}
-      action={
-        page.subscription.isLocked && (
-          <StatusBadge tone={stateTone(page.subscription)}>
-            Nur lesen
-          </StatusBadge>
-        )
-      }
-      highlight
-    >
-      <p className="text-gray-900">{appSentence(page.subscription)}</p>
-    </Card>
-    <Usage page={page} />
-  </div>
-);
+const InApp = ({ page }: { page: SubscriptionPage }) => {
+  const t = useT();
+  return (
+    <div className="flex flex-col gap-4">
+      <Card
+        title={page.subscription.planName || t("Ihr Bereich")}
+        action={
+          page.subscription.isLocked && (
+            <StatusBadge tone={stateTone(page.subscription)}>
+              {t("Nur lesen")}
+            </StatusBadge>
+          )
+        }
+        highlight
+      >
+        <p className="text-gray-900">{t(appSentence(page.subscription))}</p>
+      </Card>
+      <Usage page={page} />
+    </div>
+  );
+};
 
 /** „Einstellungen“ → „Abo“: everything a company does with its plan. */
 const SubscriptionSection = () => {
+  const t = useT();
   const query = useGetSubscriptionQuery();
   const isApp = useIsApp();
   const page = query.data?.data;
   const returned = useReturn(page?.isOrder, query.refetch);
   const [done, setDone] = useState<string | null>(null);
-  if (!page) return <QueryState query={query} failed={FAILED} />;
+  if (!page) return <QueryState query={query} failed={t(FAILED)} />;
   if (isApp) return <InApp page={page} />;
   return (
     <div className="flex flex-col gap-4">
       <TestModeNotice mode={page.mode} />
       {/* Always there, so that a screen reader hears the change. */}
       <p role="status" className="font-medium text-green-800 empty:hidden">
-        {done ?? returned}
+        {t(done ?? returned)}
       </p>
       <CurrentPlan page={page} />
       <Usage page={page} />
       <PlanChoice page={page} onDone={setDone} />
       {page.isInvoiceDataSaved && <InvoiceData page={page} />}
       {page.payments.length > 0 && (
-        <Card title="Rechnungen">
+        <Card title={t("Rechnungen")}>
           <PaymentList payments={page.payments} />
         </Card>
       )}

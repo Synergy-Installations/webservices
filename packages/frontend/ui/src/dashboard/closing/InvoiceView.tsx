@@ -13,6 +13,7 @@ import {
   Tax,
   Totals,
 } from "@com.synergy/frontend-backend-dashboard/platform/money";
+import { useT } from "../shared/language/useT";
 
 /** Sums of an invoice: with 0 % there is no line for the tax. */
 export const InvoiceSums = ({
@@ -23,27 +24,31 @@ export const InvoiceSums = ({
   totals: Totals;
   tax: Tax;
   label: string;
-}) => (
-  <dl className="ml-auto grid w-full max-w-xs grid-cols-[1fr_auto] gap-x-6 gap-y-1 text-sm text-gray-900">
-    {(tax.rate !== 0 || totals.taxCents !== 0) && (
-      <>
-        <dt>Netto</dt>
-        <dd className="text-right">{formatCents(totals.netCents)}</dd>
-        <dt>Umsatzsteuer{tax.rate ? ` ${tax.rate} %` : ""}</dt>
-        <dd className="text-right">{formatCents(totals.taxCents)}</dd>
-      </>
-    )}
-    <dt className="border-t border-gray-200 pt-1 text-base font-semibold">
-      {label}
-    </dt>
-    <dd className="border-t border-gray-200 pt-1 text-right text-base font-semibold">
-      {formatCents(totals.grossCents)}
-    </dd>
-  </dl>
-);
+}) => {
+  const t = useT();
+  return (
+    <dl className="ml-auto grid w-full max-w-xs grid-cols-[1fr_auto] gap-x-6 gap-y-1 text-sm text-gray-900">
+      {(tax.rate !== 0 || totals.taxCents !== 0) && (
+        <>
+          <dt>{t("Netto")}</dt>
+          <dd className="text-right">{formatCents(totals.netCents)}</dd>
+          <dt>{t(`Umsatzsteuer${tax.rate ? ` ${tax.rate} %` : ""}`)}</dt>
+          <dd className="text-right">{formatCents(totals.taxCents)}</dd>
+        </>
+      )}
+      <dt className="border-t border-gray-200 pt-1 text-base font-semibold">
+        {label}
+      </dt>
+      <dd className="border-t border-gray-200 pt-1 text-right text-base font-semibold">
+        {formatCents(totals.grossCents)}
+      </dd>
+    </dl>
+  );
+};
 
 /** What stands on the paper, for reading on the page. */
 export const InvoiceView = ({ invoice }: { invoice: Invoice }) => {
+  const t = useT();
   const { content, issuedOn, cancels } = invoice;
   const totals = invoiceTotals(content);
   const period = servicePeriod(content);
@@ -51,27 +56,28 @@ export const InvoiceView = ({ invoice }: { invoice: Invoice }) => {
     <article className="flex flex-col gap-5 text-sm text-gray-900">
       <header>
         <h2 className="break-words text-xl font-bold">
-          {invoiceName(invoice)}
+          {t(invoiceName(invoice))}
         </h2>
         <p className="mt-1 break-words text-gray-600">
           {[
             content.title,
-            issuedOn && `vom ${formatDay(issuedOn)}`,
-            content.offerNumber && `zu Angebot ${content.offerNumber}`,
+            issuedOn && t(`vom ${formatDay(issuedOn)}`),
+            content.offerNumber && t(`zu Angebot ${content.offerNumber}`),
           ]
             .filter(Boolean)
             .join(" · ")}
         </p>
         <p className="mt-3 whitespace-pre-line break-words">
-          {content.recipient || "Kein Empfänger eingetragen"}
+          {content.recipient || t("Kein Empfänger eingetragen")}
         </p>
-        {content.customerUid && <p>UID: {content.customerUid}</p>}
-        {period && <p className="mt-2">Leistungszeitraum: {period}</p>}
+        {content.customerUid && <p>{t(`UID: ${content.customerUid}`)}</p>}
+        {period && <p className="mt-2">{t(`Leistungszeitraum: ${period}`)}</p>}
       </header>
       {cancels && (
         <p>
-          Hebt die Rechnung {cancels.number} vom {formatDay(cancels.day)} auf.
-          Grund: {cancels.reason}
+          {t(
+            `Hebt die Rechnung ${cancels.number} vom ${formatDay(cancels.day)} auf. Grund: ${cancels.reason}`
+          )}
         </p>
       )}
       {content.intro && (
@@ -93,16 +99,16 @@ export const InvoiceView = ({ invoice }: { invoice: Invoice }) => {
                 <span className="block text-gray-600">{lineWords(line)}</span>
               </span>
               <span className="font-medium">
-                {net === null ? "Preis fehlt" : formatCents(net)}
+                {net === null ? t("Preis fehlt") : formatCents(net)}
               </span>
             </li>
           );
         })}
       </ol>
-      <InvoiceSums totals={totals.sum} tax={content.tax} label="Gesamt" />
+      <InvoiceSums totals={totals.sum} tax={content.tax} label={t("Gesamt")} />
       {content.deductions.length > 0 && (
         <section>
-          <h3 className="font-semibold">Schon verrechnet</h3>
+          <h3 className="font-semibold">{t("Schon verrechnet")}</h3>
           <ul className="mt-1 divide-y divide-gray-100">
             {content.deductions.map((entry) => (
               <li
@@ -111,12 +117,12 @@ export const InvoiceView = ({ invoice }: { invoice: Invoice }) => {
               >
                 <span className="min-w-0 break-words">
                   {entry.label} {entry.number}
-                  {entry.day && ` vom ${formatDay(entry.day)}`}
+                  {entry.day && t(` vom ${formatDay(entry.day)}`)}
                 </span>
                 <span>
                   {formatCents(entry.netCents + entry.taxCents)}
                   {entry.taxCents !== 0 &&
-                    `, davon USt ${formatCents(entry.taxCents)}`}
+                    t(`, davon USt ${formatCents(entry.taxCents)}`)}
                 </span>
               </li>
             ))}
@@ -125,20 +131,22 @@ export const InvoiceView = ({ invoice }: { invoice: Invoice }) => {
             <InvoiceSums
               totals={totals.due}
               tax={content.tax}
-              label="Offener Betrag"
+              label={t("Offener Betrag")}
             />
           </div>
         </section>
       )}
-      {content.tax.rate === 0 && <p>{content.tax.reason}</p>}
+      {content.tax.rate === 0 && <p>{t(content.tax.reason)}</p>}
       {content.note && (
         <p className="whitespace-pre-line break-words">{content.note}</p>
       )}
       {content.kind !== "cancellation" && (
         <p className="text-gray-600">
-          {issuedOn
-            ? `Zu zahlen bis ${formatDay(dueDay(issuedOn, content.paymentDays))}`
-            : `Zu zahlen innerhalb von ${content.paymentDays} Tagen`}
+          {t(
+            issuedOn
+              ? `Zu zahlen bis ${formatDay(dueDay(issuedOn, content.paymentDays))}`
+              : `Zu zahlen innerhalb von ${content.paymentDays} Tagen`
+          )}
         </p>
       )}
     </article>

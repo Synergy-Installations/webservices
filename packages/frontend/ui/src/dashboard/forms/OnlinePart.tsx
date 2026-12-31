@@ -31,6 +31,7 @@ import { Card } from "../shared/page/Card";
 import { inputClasses, linkClasses } from "../shared/page/classes";
 import { FORM_SETTINGS_HREF } from "./addresses";
 import type { FormDetailsPatch } from "./useFormDraft";
+import { useT } from "../shared/language/useT";
 
 /** What still has to be put right, each with the way to it. */
 export const ProblemList = ({
@@ -39,41 +40,44 @@ export const ProblemList = ({
 }: {
   problems: readonly FormProblem[];
   onOpen: (problem: FormProblem) => void;
-}) => (
-  <ul className="flex flex-col gap-1">
-    {problems.map((problem) => (
-      <li
-        key={`${problem.page}-${problem.question}-${problem.text}`}
-        className="flex flex-wrap items-center gap-x-3 text-sm text-gray-900"
-      >
-        <span className="min-w-0 flex-1 basis-60 py-1">
-          {!problem.isBlocking && (
-            <span className="font-medium">Hinweis: </span>
-          )}
-          {problem.text}
-        </span>
-        {problem.part === "company" ? (
-          <Link
-            href={FORM_SETTINGS_HREF}
-            className={`${linkClasses} inline-flex min-h-[44px] items-center`}
-          >
-            Zu den Einstellungen
-          </Link>
-        ) : (
-          (problem.page || problem.part) && (
-            <button
-              type="button"
-              onClick={() => onOpen(problem)}
-              className={`${linkClasses} min-h-[44px]`}
+}) => {
+  const t = useT();
+  return (
+    <ul className="flex flex-col gap-1">
+      {problems.map((problem) => (
+        <li
+          key={`${problem.page}-${problem.question}-${problem.text}`}
+          className="flex flex-wrap items-center gap-x-3 text-sm text-gray-900"
+        >
+          <span className="min-w-0 flex-1 basis-60 py-1">
+            {!problem.isBlocking && (
+              <span className="font-medium">{t("Hinweis:")} </span>
+            )}
+            {t(problem.text)}
+          </span>
+          {problem.part === "company" ? (
+            <Link
+              href={FORM_SETTINGS_HREF}
+              className={`${linkClasses} inline-flex min-h-[44px] items-center`}
             >
-              Dorthin
-            </button>
-          )
-        )}
-      </li>
-    ))}
-  </ul>
-);
+              {t("Zu den Einstellungen")}
+            </Link>
+          ) : (
+            (problem.page || problem.part) && (
+              <button
+                type="button"
+                onClick={() => onOpen(problem)}
+                className={`${linkClasses} min-h-[44px]`}
+              >
+                {t("Dorthin")}
+              </button>
+            )
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+};
 
 const CheckCard = ({
   problems,
@@ -82,10 +86,11 @@ const CheckCard = ({
   problems: readonly FormProblem[];
   onOpen: (problem: FormProblem) => void;
 }) => {
+  const t = useT();
   const isReady = !problems.some(({ isBlocking }) => isBlocking);
   return (
     <Card
-      title={isReady ? "Der Fragebogen kann online gehen" : "Das fehlt noch"}
+      title={t(isReady ? "Der Fragebogen kann online gehen" : "Das fehlt noch")}
       highlight={!isReady}
     >
       {problems.length ? (
@@ -93,8 +98,9 @@ const CheckCard = ({
       ) : (
         <p className="flex items-center gap-2 text-sm text-gray-700">
           <CheckCircle2 className="h-5 w-5 text-green-700" aria-hidden="true" />
-          Alles in Ordnung. Mit „Veröffentlichen“ oben geht diese Fassung
-          online.
+          {t(
+            "Alles in Ordnung. Mit „Veröffentlichen“ oben geht diese Fassung online."
+          )}
         </p>
       )}
     </Card>
@@ -111,6 +117,7 @@ const NameCard = ({
   context: FormsContext;
   onSave: (patch: FormDetailsPatch) => Promise<SettingsProblem | null>;
 }) => {
+  const t = useT();
   const [name, setName] = useState(form.name);
   const [slug, setSlug] = useState(form.slug);
   const [problem, setProblem] = useState<SettingsProblem | null>(null);
@@ -124,28 +131,28 @@ const NameCard = ({
     setState(refused ? "idle" : "saved");
   };
   return (
-    <Card title="Name und Adresse">
+    <Card title={t("Name und Adresse")}>
       {form.publishedVersion !== null && !form.isRetired && (
         <div className="mb-4">
           <p className="break-all text-sm text-gray-900">{address}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <CopyButton text={address}>Adresse kopieren</CopyButton>
+            <CopyButton text={address}>{t("Adresse kopieren")}</CopyButton>
             <a
               href={address}
               target="_blank"
               rel="noreferrer"
               className={`${linkClasses} inline-flex min-h-[44px] items-center gap-1.5 text-sm`}
             >
-              Öffnen
+              {t("Öffnen")}
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">(neues Fenster)</span>
+              <span className="sr-only">{t("(neues Fenster)")}</span>
             </a>
           </div>
         </div>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
-          label="Name (nur für Sie)"
+          label={t("Name (nur für Sie)")}
           value={name}
           maxLength={80}
           error={problem?.fields.name}
@@ -155,13 +162,15 @@ const NameCard = ({
           }}
         />
         <TextField
-          label="Ende der Adresse"
+          label={t("Ende der Adresse")}
           value={slug}
           maxLength={50}
           error={problem?.fields.slug}
           help={
             slug !== form.slug && form.publishedVersion !== null
-              ? "Wer noch die alte Adresse hat, kommt dann nicht mehr hin. Auch der Code auf Ihrer Website muss neu kopiert werden."
+              ? t(
+                  "Wer noch die alte Adresse hat, kommt dann nicht mehr hin. Auch der Code auf Ihrer Website muss neu kopiert werden."
+                )
               : `…${formPath(context.company, slug || "name")}`
           }
           onChange={(text) => {
@@ -174,7 +183,7 @@ const NameCard = ({
         isDirty={isDirty}
         isSaving={state === "saving"}
         isSaved={state === "saved"}
-        problem={problem?.message ?? null}
+        problem={t(problem?.message ?? null)}
         onSave={save}
         onDiscard={() => {
           setName(form.name);
@@ -200,6 +209,7 @@ const EmbedCard = ({
   context: FormsContext;
   onSave: (patch: FormDetailsPatch) => Promise<SettingsProblem | null>;
 }) => {
+  const t = useT();
   const id = useId();
   const [kind, setKind] = useState<keyof typeof CODES>("script");
   const [problem, setProblem] = useState<string | null>(null);
@@ -223,14 +233,15 @@ const EmbedCard = ({
     context.websites.includes(website)
   );
   return (
-    <Card title="Auf Ihrer Website">
+    <Card title={t("Auf Ihrer Website")}>
       <p className="mb-3 text-sm text-gray-600">
-        Der Fragebogen erscheint nur auf Websites, die Sie hier erlauben. Sonst
-        bleibt der Rahmen leer.
+        {t(
+          "Der Fragebogen erscheint nur auf Websites, die Sie hier erlauben. Sonst bleibt der Rahmen leer."
+        )}
       </p>
       {context.websites.length ? (
         <fieldset disabled={isSaving}>
-          <legend className="sr-only">Erlaubte Websites</legend>
+          <legend className="sr-only">{t("Erlaubte Websites")}</legend>
           {context.websites.map((website) => (
             <CheckField
               key={website}
@@ -242,33 +253,35 @@ const EmbedCard = ({
         </fieldset>
       ) : (
         <Hint>
-          Tragen Sie zuerst Ihre Website bei den{" "}
+          {t("Tragen Sie zuerst Ihre Website bei den ")}
           <Link href={FORM_SETTINGS_HREF} className={linkClasses}>
-            Einstellungen unter „Fragebögen“
+            {t("Einstellungen unter „Fragebögen“")}
           </Link>{" "}
-          ein.
+          {t("ein.")}
         </Hint>
       )}
-      <ProblemText className="mt-2">{problem}</ProblemText>
+      <ProblemText className="mt-2">{t(problem)}</ProblemText>
       {context.websites.length > 0 && !isAnyAllowed && (
         <p className="mt-2 text-sm font-medium text-amber-900">
-          Noch ist keine Website erlaubt.
+          {t("Noch ist keine Website erlaubt.")}
         </p>
       )}
       <div className="mt-5">
         <Choice
-          label="Welcher Code"
-          options={CODES}
+          label={t("Welcher Code")}
+          options={t.all(CODES)}
           value={kind}
           onChange={setKind}
         />
         <p className="mt-2 text-sm text-gray-600">
-          {kind === "script"
-            ? "Der Rahmen wird so hoch wie der Fragebogen und springt beim Seitenwechsel nach oben. Das ist fast immer die bessere Wahl."
-            : "Geht überall, auch wo Ihre Website keine Skripte erlaubt. Die Höhe bleibt fest."}
+          {t(
+            kind === "script"
+              ? "Der Rahmen wird so hoch wie der Fragebogen und springt beim Seitenwechsel nach oben. Das ist fast immer die bessere Wahl."
+              : "Geht überall, auch wo Ihre Website keine Skripte erlaubt. Die Höhe bleibt fest."
+          )}
         </p>
         <label htmlFor={id} className="mb-1 mt-3 block text-sm text-gray-900">
-          Code zum Einfügen
+          {t("Code zum Einfügen")}
         </label>
         <textarea
           id={id}
@@ -279,17 +292,17 @@ const EmbedCard = ({
           className={`${inputClasses} !font-mono !text-xs`}
         />
         <div className="mt-2">
-          <CopyButton text={code}>Code kopieren</CopyButton>
+          <CopyButton text={code}>{t("Code kopieren")}</CopyButton>
         </div>
       </div>
       <h3 className="mb-2 mt-5 text-sm font-semibold text-gray-900">
-        So kommt er auf die Seite
+        {t("So kommt er auf die Seite")}
       </h3>
       <dl className="flex flex-col gap-3 text-sm">
         {EMBED_GUIDES.map(({ name, text }) => (
           <div key={name}>
-            <dt className="font-medium text-gray-900">{name}</dt>
-            <dd className="text-gray-700">{text}</dd>
+            <dt className="font-medium text-gray-900">{t(name)}</dt>
+            <dd className="text-gray-700">{t(text)}</dd>
           </div>
         ))}
       </dl>

@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { useAnswerBookingMutation } from "@com.synergy/frontend-backend-dashboard/bookingApi";
 import { buttonClasses, inputClasses } from "../shared/page/classes";
 import { bookingProblem } from "./bookingTexts";
+import { useT } from "../shared/language/useT";
 
 /**
  * „Bitte bestätigen“: a Montageteam says yes, or no with a reason. A no only
@@ -17,6 +18,7 @@ export const TeamAnswer = ({
   /** Only from the office, for a team that called. */
   teamId?: string;
 }) => {
+  const t = useT();
   const [answer, { isLoading }] = useAnswerBookingMutation();
   const [isDeclining, setIsDeclining] = useState(false);
   const [reason, setReason] = useState("");
@@ -53,7 +55,7 @@ export const TeamAnswer = ({
       {isDeclining ? (
         <>
           <label htmlFor={reasonId} className="mb-1 block text-gray-900">
-            Warum geht es nicht?
+            {t("Warum geht es nicht?")}
           </label>
           <textarea
             id={reasonId}
@@ -64,8 +66,9 @@ export const TeamAnswer = ({
             className={inputClasses}
           />
           <p className="mt-1 text-gray-600">
-            Das Büro bekommt eine Nachricht und plant um. Bis dahin bleibt der
-            Termin stehen.
+            {t(
+              "Das Büro bekommt eine Nachricht und plant um. Bis dahin bleibt der Termin stehen."
+            )}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button
@@ -74,7 +77,7 @@ export const TeamAnswer = ({
               onClick={() => send(false)}
               className={buttonClasses("danger")}
             >
-              Ablehnen
+              {t("Ablehnen")}
             </button>
             <button
               type="button"
@@ -85,7 +88,7 @@ export const TeamAnswer = ({
               }}
               className={buttonClasses("quiet")}
             >
-              Zurück
+              {t("Zurück")}
             </button>
           </div>
         </>
@@ -97,7 +100,7 @@ export const TeamAnswer = ({
             onClick={() => send(true)}
             className={buttonClasses(teamId ? "secondary" : "primary")}
           >
-            {teamId ? "Team hat zugesagt" : "Termin bestätigen"}
+            {t(teamId ? "Team hat zugesagt" : "Termin bestätigen")}
           </button>
           <button
             type="button"
@@ -105,13 +108,13 @@ export const TeamAnswer = ({
             onClick={() => setIsDeclining(true)}
             className={buttonClasses("quiet")}
           >
-            {teamId ? "Team hat abgelehnt" : "Geht nicht"}
+            {t(teamId ? "Team hat abgelehnt" : "Geht nicht")}
           </button>
         </div>
       )}
       {problem && (
         <p role="alert" className="mt-2 text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
     </div>

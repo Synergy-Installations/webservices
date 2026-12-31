@@ -19,6 +19,7 @@ import {
   formatAuditDate,
   personName,
 } from "./auditDisplay";
+import { useT } from "../shared/language/useT";
 
 interface AuditPage {
   success: boolean;
@@ -37,7 +38,8 @@ interface AuditPage {
  * Read-only. `?submitId=<id>` opens it filtered to one Anfrage.
  */
 export const AuditLogList = () => {
-  usePageTitle("Änderungsprotokoll");
+  const t = useT();
+  usePageTitle(t("Änderungsprotokoll"));
   const { isAdmin, isLoading: accessLoading } = useAccess();
   const { isOn } = useFeatures();
   const [entityType, setEntityType] = useState("");
@@ -103,14 +105,14 @@ export const AuditLogList = () => {
   if (accessLoading) {
     return (
       <Page>
-        <p className="text-sm text-gray-600">Wird geladen…</p>
+        <p className="text-sm text-gray-600">{t("Wird geladen…")}</p>
       </Page>
     );
   }
   if (!isAdmin) {
     return (
       <Page>
-        <p className="text-sm text-gray-600">Nur für Administratoren.</p>
+        <p className="text-sm text-gray-600">{t("Nur für Administratoren.")}</p>
       </Page>
     );
   }
@@ -118,57 +120,58 @@ export const AuditLogList = () => {
   return (
     <Page>
       <p className="text-sm text-gray-500">
-        Wer hat wann Status, Rechte, Teams und Freigaben geändert – mit Wert
-        vorher und nachher. Einträge können nicht geändert oder gelöscht werden.
+        {t(
+          "Wer hat wann Status, Rechte, Teams und Freigaben geändert – mit Wert vorher und nachher. Einträge können nicht geändert oder gelöscht werden."
+        )}
       </p>
       {isOn("fileLog") && (
         <Link
           href={`/dashboard/protokoll/dateien${submitId ? `?projekt=${submitId}` : ""}`}
           className={`self-start text-sm ${linkClasses}`}
         >
-          Wer hat welche Datei geöffnet?
+          {t("Wer hat welche Datei geöffnet?")}
         </Link>
       )}
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col text-sm text-gray-700">
-          Bereich
+          {t("Bereich")}
           <select
             value={entityType}
             onChange={(e) => setEntityType(e.target.value)}
             className="mt-1 rounded-lg border border-gray-300 p-2 text-sm"
           >
-            <option value="">Alle</option>
+            <option value="">{t("Alle")}</option>
             {entityChoices(isOn).map(([value, label]) => (
               <option key={value} value={value}>
-                {label}
+                {t(label)}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col text-sm text-gray-700">
-          Was
+          {t("Was")}
           <select
             value={field}
             onChange={(e) => setField(e.target.value)}
             className="mt-1 rounded-lg border border-gray-300 p-2 text-sm"
           >
-            <option value="">Alles</option>
+            <option value="">{t("Alles")}</option>
             {Object.entries(FIELD_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
-                {label}
+                {t(label)}
               </option>
             ))}
           </select>
         </label>
         {submitId && (
           <span className="flex items-center rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700">
-            Nur Anfrage …{submitId.slice(-6)}
+            {t(`Nur Anfrage …${submitId.slice(-6)}`)}
             <button
               type="button"
               onClick={() => setSubmitId(null)}
               className="ms-2 text-gray-500 hover:text-gray-900"
-              aria-label="Filter auf diese Anfrage entfernen"
+              aria-label={t("Filter auf diese Anfrage entfernen")}
             >
               ×
             </button>
@@ -177,10 +180,12 @@ export const AuditLogList = () => {
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>
+        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          {t(error)}
+        </p>
       )}
       {!loading && !error && entries.length === 0 && (
-        <p className="text-sm text-gray-500">Keine Einträge.</p>
+        <p className="text-sm text-gray-500">{t("Keine Einträge.")}</p>
       )}
 
       <ul className="flex flex-col gap-3">
@@ -198,7 +203,7 @@ export const AuditLogList = () => {
                     <>
                       {" · "}
                       <Link href={href} className={linkClasses}>
-                        Anfrage öffnen
+                        {t("Anfrage öffnen")}
                       </Link>
                     </>
                   )}
@@ -211,9 +216,9 @@ export const AuditLogList = () => {
               <table className="mt-2 w-full text-left text-sm [&_td]:[overflow-wrap:anywhere]">
                 <thead className="text-xs text-gray-500">
                   <tr>
-                    <th className="py-1 pe-3 font-normal">Was</th>
-                    <th className="py-1 pe-3 font-normal">Vorher</th>
-                    <th className="py-1 font-normal">Nachher</th>
+                    <th className="py-1 pe-3 font-normal">{t("Was")}</th>
+                    <th className="py-1 pe-3 font-normal">{t("Vorher")}</th>
+                    <th className="py-1 font-normal">{t("Nachher")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -224,7 +229,9 @@ export const AuditLogList = () => {
                         key={index}
                         className="border-t border-gray-100 align-top"
                       >
-                        <td className="py-1 pe-3 text-gray-700">{row.label}</td>
+                        <td className="py-1 pe-3 text-gray-700">
+                          {t(row.label)}
+                        </td>
                         <td className="py-1 pe-3 text-gray-500">
                           {row.before}
                         </td>
@@ -239,14 +246,14 @@ export const AuditLogList = () => {
         })}
       </ul>
 
-      {loading && <p className="text-sm text-gray-600">Wird geladen…</p>}
+      {loading && <p className="text-sm text-gray-600">{t("Wird geladen…")}</p>}
       {!loading && nextCursor && (
         <button
           type="button"
           onClick={() => load(nextCursor)}
           className={buttonClasses("secondary", "self-center")}
         >
-          Ältere Einträge laden
+          {t("Ältere Einträge laden")}
         </button>
       )}
     </Page>
@@ -254,11 +261,12 @@ export const AuditLogList = () => {
 };
 
 function Page({ children }: { children: React.ReactNode }) {
+  const t = useT();
   return (
     <div className="mx-auto mt-16 flex max-w-5xl flex-col gap-4 p-4">
       <div className="flex items-center gap-2">
         <History className="h-6 w-6 text-gray-500" aria-hidden="true" />
-        <h1 className="text-2xl font-bold">Änderungsprotokoll</h1>
+        <h1 className="text-2xl font-bold">{t("Änderungsprotokoll")}</h1>
       </div>
       {children}
     </div>

@@ -12,6 +12,7 @@ import { pageName } from "@com.synergy/frontend-backend-dashboard/forms/publishC
 import { ActionButton, SelectField, TextField } from "../offers/fields";
 import { buttonClasses } from "../shared/page/classes";
 import { ConditionEditor } from "./ConditionEditor";
+import { useT } from "../shared/language/useT";
 
 /** Title and text of a page, and where it goes on. */
 export const PageSettings = ({
@@ -23,12 +24,13 @@ export const PageSettings = ({
   page: FormPage;
   onChange: (definition: QuestionnaireDefinition) => void;
 }) => {
+  const t = useT();
   const change = (patch: Partial<FormPage>) =>
     onChange(changePage(definition, page.key, patch));
   const { pages } = definition;
   const index = pages.findIndex(({ key }) => key === page.key);
   const next = pages[index + 1];
-  const nextName = next ? pageName(next, index + 1) : "Absenden";
+  const nextName = next ? pageName(next, index + 1) : t("Absenden");
   const targets = Object.fromEntries([
     ...pages
       .map((entry, at) => [entry.key, pageName(entry, at)] as const)
@@ -46,13 +48,13 @@ export const PageSettings = ({
   return (
     <div className="flex flex-col gap-4 border-t border-gray-200 p-3 sm:p-4">
       <TextField
-        label="Titel der Seite"
+        label={t("Titel der Seite")}
         value={page.title}
         maxLength={FORM_LIMITS.title}
         onChange={(title) => change({ title })}
       />
       <TextField
-        label="Text darunter (freiwillig)"
+        label={t("Text darunter (freiwillig)")}
         value={page.text}
         maxLength={FORM_LIMITS.text}
         rows={2}
@@ -60,8 +62,9 @@ export const PageSettings = ({
       />
       <div className="text-sm text-gray-900">
         <p className="mb-2">
-          Danach kommt {nextName}
-          {jumps.length > 0 && ", außer es trifft davor etwas zu:"}
+          {t(
+            `Danach kommt ${nextName}${jumps.length > 0 ? ", außer es trifft davor etwas zu:" : ""}`
+          )}
         </p>
         <ol className="flex flex-col gap-3">
           {jumps.map((jump, at) => (
@@ -73,9 +76,9 @@ export const PageSettings = ({
               <div className="flex items-start gap-2">
                 <SelectField
                   className="flex-1"
-                  label="Weiter zu"
+                  label={t("Weiter zu")}
                   value={jump.to}
-                  empty={targets[jump.to] ? undefined : "Seite wählen"}
+                  empty={t(targets[jump.to] ? undefined : "Seite wählen")}
                   options={targets}
                   onChange={(to) => changeJump(at, { to })}
                 />
@@ -87,14 +90,14 @@ export const PageSettings = ({
                   className={buttonClasses("quiet", "mt-6 px-2.5")}
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
-                  <span className="sr-only">„Weiter zu“ entfernen</span>
+                  <span className="sr-only">{t("„Weiter zu“ entfernen")}</span>
                 </button>
               </div>
-              <p className="mb-1 mt-3">{jump.if ? "wenn …" : "immer"}</p>
+              <p className="mb-1 mt-3">{t(jump.if ? "wenn …" : "immer")}</p>
               <ConditionEditor
                 value={jump.if}
                 questions={questionsBefore(definition, { page: page.key })}
-                add="Nur, wenn …"
+                add={t("Nur, wenn …")}
                 onChange={(condition) => changeJump(at, { if: condition })}
               />
             </li>
@@ -114,7 +117,7 @@ export const PageSettings = ({
               })
             }
           >
-            Auf eine andere Seite weiterleiten
+            {t("Auf eine andere Seite weiterleiten")}
           </ActionButton>
         )}
       </div>

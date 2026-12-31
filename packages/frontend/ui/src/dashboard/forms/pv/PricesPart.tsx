@@ -23,6 +23,7 @@ import { Card } from "../../shared/page/Card";
 import { buttonClasses } from "../../shared/page/classes";
 import { NumberField } from "../NumberField";
 import type { PartProps } from "./parts";
+import { useT } from "../../shared/language/useT";
 
 const FAILED = "Das hat nicht geklappt. Bitte gleich noch einmal versuchen.";
 const NO_LIST =
@@ -43,6 +44,7 @@ function downloadSample() {
 
 /** Holds at once, unlike everything else on the page. */
 const PriceList = ({ id, prices }: ListedConfigurator) => {
+  const t = useT();
   const [upload, uploading] = useUploadPvConfiguratorPricesMutation();
   const [remove, removing] = useRemovePvConfiguratorPricesMutation();
   const [isAsking, setIsAsking] = useState(false);
@@ -63,7 +65,7 @@ const PriceList = ({ id, prices }: ListedConfigurator) => {
     setProblem(null);
     try {
       const list: unknown = JSON.parse(await file.text());
-      show(await upload({ id, list }), "Die neue Preisliste gilt ab jetzt.");
+      show(await upload({ id, list }), t("Die neue Preisliste gilt ab jetzt."));
     } catch {
       setProblem(NO_LIST);
     } finally {
@@ -72,46 +74,51 @@ const PriceList = ({ id, prices }: ListedConfigurator) => {
     }
   };
   return (
-    <Card title="Preisliste">
+    <Card title={t("Preisliste")}>
       {prices ? (
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           {[
-            ["Stand der Preise", formatDay(prices.stand)],
-            ["Systeme", prices.systems.join(", ")],
+            [t("Stand der Preise"), formatDay(prices.stand)],
+            [t("Systeme"), prices.systems.join(", ")],
             [
-              "Rechnet bis",
-              `${prices.maxKwp} kWp und ${prices.maxStorageKwh} kWh Speicher`,
+              t("Rechnet bis"),
+              t(
+                `${prices.maxKwp} kWp und ${prices.maxStorageKwh} kWh Speicher`
+              ),
             ],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt className="text-gray-600">{label}</dt>
+              <dt className="text-gray-600">{t(label)}</dt>
               <dd className="break-words font-medium text-gray-900">{value}</dd>
             </div>
           ))}
         </dl>
       ) : (
         <p className="text-sm text-gray-600">
-          Noch keine Preisliste. Statt eines Preises steht im Konfigurator, dass
-          Sie ein persönliches Angebot machen.
+          {t(
+            "Noch keine Preisliste. Statt eines Preises steht im Konfigurator, dass Sie ein persönliches Angebot machen."
+          )}
         </p>
       )}
-      <ProblemText className="mt-3">{problem}</ProblemText>
+      <ProblemText className="mt-3">{t(problem)}</ProblemText>
       <p role="status" className="mt-3 text-sm text-green-800 empty:hidden">
-        {done}
+        {t(done)}
       </p>
       {isAsking ? (
         <div className="mt-3">
           <Question
-            confirm="Ja, löschen"
+            confirm={t("Ja, löschen")}
             variant="danger"
             isBusy={isBusy}
             onCancel={() => setIsAsking(false)}
             onConfirm={async () => {
-              show(await remove(id), "Die Preisliste ist gelöscht.");
+              show(await remove(id), t("Die Preisliste ist gelöscht."));
               setIsAsking(false);
             }}
           >
-            Preisliste löschen? Besucher sehen dann ab sofort keine Preise mehr.
+            {t(
+              "Preisliste löschen? Besucher sehen dann ab sofort keine Preise mehr."
+            )}
           </Question>
         </div>
       ) : (
@@ -129,7 +136,7 @@ const PriceList = ({ id, prices }: ListedConfigurator) => {
             ) : (
               <Upload className="h-4 w-4" aria-hidden="true" />
             )}
-            {prices ? "Neue Preisliste hochladen" : "Preisliste hochladen"}
+            {t(prices ? "Neue Preisliste hochladen" : "Preisliste hochladen")}
             <input
               type="file"
               accept=".json,application/json"
@@ -143,7 +150,7 @@ const PriceList = ({ id, prices }: ListedConfigurator) => {
             icon={Download}
             onClick={downloadSample}
           >
-            Muster-Datei herunterladen
+            {t("Muster-Datei herunterladen")}
           </ActionButton>
           {prices && (
             <ActionButton
@@ -152,14 +159,15 @@ const PriceList = ({ id, prices }: ListedConfigurator) => {
               disabled={isBusy}
               onClick={() => setIsAsking(true)}
             >
-              Preisliste löschen
+              {t("Preisliste löschen")}
             </ActionButton>
           )}
         </div>
       )}
       <Hint>
-        Gilt sofort, auch ohne „Speichern“. Die Liste selbst sieht niemand, der
-        den Fragebogen ausfüllt.
+        {t(
+          "Gilt sofort, auch ohne „Speichern“. Die Liste selbst sieht niemand, der den Fragebogen ausfüllt."
+        )}
       </Hint>
     </Card>
   );
@@ -170,48 +178,53 @@ export const PricesPart = ({
   draft: { prices },
   errors,
   onChange,
-}: PartProps & { configurator: ListedConfigurator }) => (
-  <div className="flex flex-col gap-4">
-    <PriceList {...configurator} />
-    <Card title="Was Besucher sehen">
-      <Choice
-        label="Was Besucher sehen"
-        options={PRICE_DISPLAYS}
-        value={prices.show}
-        onChange={(show) => onChange({ prices: { ...prices, show } })}
-      />
-      <p className="mt-3 text-sm text-gray-600">
-        {prices.show === "none"
-          ? "Besucher sehen keinen Preis. In der E-Mail ans Büro steht er trotzdem, wenn es eine Preisliste gibt."
-          : "Der Preis ist immer unverbindlich. Das steht auch dabei."}
-      </p>
-      <div className="mt-4 flex flex-wrap gap-4">
-        {prices.show === "range" && (
+}: PartProps & { configurator: ListedConfigurator }) => {
+  const t = useT();
+  return (
+    <div className="flex flex-col gap-4">
+      <PriceList {...configurator} />
+      <Card title={t("Was Besucher sehen")}>
+        <Choice
+          label={t("Was Besucher sehen")}
+          options={t.all(PRICE_DISPLAYS)}
+          value={prices.show}
+          onChange={(show) => onChange({ prices: { ...prices, show } })}
+        />
+        <p className="mt-3 text-sm text-gray-600">
+          {t(
+            prices.show === "none"
+              ? "Besucher sehen keinen Preis. In der E-Mail ans Büro steht er trotzdem, wenn es eine Preisliste gibt."
+              : "Der Preis ist immer unverbindlich. Das steht auch dabei."
+          )}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-4">
+          {prices.show === "range" && (
+            <NumberField
+              className="w-44"
+              label={t("Nach unten und oben")}
+              unit="%"
+              value={prices.rangePercent}
+              error={t(errors["prices.rangePercent"])}
+              onChange={(rangePercent) =>
+                onChange({ prices: { ...prices, rangePercent } })
+              }
+            />
+          )}
           <NumberField
             className="w-44"
-            label="Nach unten und oben"
+            label={t("Umsatzsteuer")}
             unit="%"
-            value={prices.rangePercent}
-            error={errors["prices.rangePercent"]}
-            onChange={(rangePercent) =>
-              onChange({ prices: { ...prices, rangePercent } })
+            help={t("Für Privatkunden")}
+            value={prices.vatPercent}
+            error={t(errors["prices.vatPercent"])}
+            onChange={(vatPercent) =>
+              onChange({ prices: { ...prices, vatPercent } })
             }
           />
-        )}
-        <NumberField
-          className="w-44"
-          label="Umsatzsteuer"
-          unit="%"
-          help="Für Privatkunden"
-          value={prices.vatPercent}
-          error={errors["prices.vatPercent"]}
-          onChange={(vatPercent) =>
-            onChange({ prices: { ...prices, vatPercent } })
-          }
-        />
-      </div>
-    </Card>
-  </div>
-);
+        </div>
+      </Card>
+    </div>
+  );
+};
 
 export default PricesPart;

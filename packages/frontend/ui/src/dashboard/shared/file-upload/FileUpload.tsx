@@ -14,6 +14,7 @@ import {
   requestUploadGrant,
 } from "../../../shared/upload/tokenUpload";
 import { storedFileOf, type UploadFile } from "./uploads";
+import { useT } from "../language/useT";
 
 export interface FileUploadProps {
   submitId: string;
@@ -74,6 +75,7 @@ export const FileUpload = ({
   onRemove,
   storedImage,
 }: FileUploadProps) => {
+  const t = useT();
   const inputId = useId();
 
   const onDrop = useCallback(
@@ -153,15 +155,15 @@ export const FileUpload = ({
             <Upload className="h-6 w-6" aria-hidden="true" />
           </span>
           <span className="text-sm font-semibold text-gray-900">
-            <span className="sm:hidden">Foto oder Datei auswählen</span>
+            <span className="sm:hidden">{t("Foto oder Datei auswählen")}</span>
             <span className="hidden sm:inline">
-              Dateien auswählen oder hierher ziehen
+              {t("Dateien auswählen oder hierher ziehen")}
             </span>
           </span>
           {/* The upload route enforces this limit:
               USER_UPLOAD_MAX_BYTES.dashboard in storage/bunny.ts */}
           <span className="text-xs text-gray-600">
-            Alle Dateiarten, bis 500 MB pro Datei
+            {t("Alle Dateiarten, bis 500 MB pro Datei")}
           </span>
         </label>
       </div>
@@ -184,7 +186,7 @@ export const FileUpload = ({
               <p
                 className={`mt-1 text-sm ${STATUS_COLOR[file.status] ?? "text-gray-600"}`}
               >
-                {STATUS_TEXT[file.status]}
+                {t(STATUS_TEXT[file.status])}
               </p>
               {file.status === "uploading" && (
                 <span
@@ -196,7 +198,7 @@ export const FileUpload = ({
             {onRemove && (
               <button
                 type="button"
-                aria-label={`${file.name} entfernen`}
+                aria-label={t(`${file.name} entfernen`)}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700"
                 onClick={() => onRemove(file)}
               >

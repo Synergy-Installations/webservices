@@ -19,9 +19,11 @@ import {
 } from "../../offers/fields";
 import { Card } from "../../shared/page/Card";
 import { settingsProblem } from "../settingsProblem";
+import { useT } from "../../shared/language/useT";
 
 /** `<firma>.synergie.cc`: to copy, and to change after a question. */
 export const SlugCard = ({ slug }: { slug: string | null }) => {
+  const t = useT();
   const [save, { isLoading }] = useSaveCompanySlugMutation();
   const [draft, setDraft] = useState<string | null>(null);
   const [isAsking, setIsAsking] = useState(false);
@@ -54,31 +56,34 @@ export const SlugCard = ({ slug }: { slug: string | null }) => {
   };
 
   return (
-    <Card title="Ihre Adresse bei SYNERGIE">
+    <Card title={t("Ihre Adresse bei SYNERGIE")}>
       {host && (
         <p className="break-all text-lg font-semibold text-gray-900">{host}</p>
       )}
       <p className="mt-1 max-w-prose text-sm text-gray-600">
-        Dort melden sich Ihre Leute und Kunden an. Links in E-Mails führen
-        dorthin.
+        {t(
+          "Dort melden sich Ihre Leute und Kunden an. Links in E-Mails führen dorthin."
+        )}
       </p>
       {draft === null ? (
         <div className="mt-4 flex flex-wrap gap-2">
           {host && (
-            <CopyButton text={`https://${host}`}>Adresse kopieren</CopyButton>
+            <CopyButton text={t(`https://${host}`)}>
+              {t("Adresse kopieren")}
+            </CopyButton>
           )}
           <ActionButton variant="quiet" onClick={() => setDraft(slug ?? "")}>
-            Ändern
+            {t("Ändern")}
           </ActionButton>
         </div>
       ) : (
         <div className="mt-4 flex max-w-md flex-col gap-3">
           <TextField
-            label="Neues Kürzel"
+            label={t("Neues Kürzel")}
             autoFocus
             value={draft}
             unit={`.${COMPANY_BASE_DOMAIN}`}
-            error={error}
+            error={t(error)}
             disabled={isLoading}
             onChange={(value) => {
               setDraft(value);
@@ -86,17 +91,17 @@ export const SlugCard = ({ slug }: { slug: string | null }) => {
               setIsAsking(false);
             }}
           />
-          <ProblemText>{problem}</ProblemText>
+          <ProblemText>{t(problem)}</ProblemText>
           {isAsking && "value" in parsed ? (
             <Question
-              confirm="Ja, ändern"
+              confirm={t("Ja, ändern")}
               isBusy={isLoading}
               onConfirm={submit}
               onCancel={() => setIsAsking(false)}
             >
-              Ihre Adresse ist dann {slugHost(parsed.value)}.
-              {host &&
-                ` Die alte führt noch ${FORMER_SLUG_DAYS} Tage zur neuen, danach nicht mehr.`}
+              {t(
+                `Ihre Adresse ist dann ${slugHost(parsed.value)}.${host ? ` Die alte führt noch ${FORMER_SLUG_DAYS} Tage zur neuen, danach nicht mehr.` : ""}`
+              )}
             </Question>
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -105,10 +110,10 @@ export const SlugCard = ({ slug }: { slug: string | null }) => {
                 disabled={"value" in parsed && parsed.value === slug}
                 onClick={ask}
               >
-                Weiter
+                {t("Weiter")}
               </ActionButton>
               <ActionButton variant="quiet" onClick={close}>
-                Abbrechen
+                {t("Abbrechen")}
               </ActionButton>
             </div>
           )}

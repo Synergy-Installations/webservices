@@ -15,6 +15,7 @@ import { typedAmount } from "../material/materialDisplay";
 import { buttonClasses } from "../shared/page/classes";
 import { TextArea, TextField } from "./Field";
 import { PhotoStrip } from "./PhotoStrip";
+import { useT } from "../shared/language/useT";
 
 export type ExtraPhotos = ExtraServiceRow["photos"];
 
@@ -46,6 +47,7 @@ export const ExtraServiceForm = ({
   ) => Promise<boolean>;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [input, setInput] = useState(() => typed(row));
   const [photos, setPhotos] = useState<ExtraPhotos>(row?.photos ?? []);
   const set = (key: keyof ExtraServiceInput) => (value: string) =>
@@ -60,7 +62,7 @@ export const ExtraServiceForm = ({
       }}
     >
       <TextArea
-        label="Was wurde zusätzlich gemacht?"
+        label={t("Was wurde zusätzlich gemacht?")}
         required
         autoFocus
         value={input.what}
@@ -69,7 +71,7 @@ export const ExtraServiceForm = ({
       />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <TextField
-          label="Tag"
+          label={t("Tag")}
           type="date"
           required
           max={todayInVienna()}
@@ -78,35 +80,35 @@ export const ExtraServiceForm = ({
           className="max-sm:col-span-2"
         />
         <TextField
-          label="Personen"
+          label={t("Personen")}
           inputMode="numeric"
           required
           value={input.persons}
           onChange={set("persons")}
         />
         <TextField
-          label="Stunden je Person"
+          label={t("Stunden je Person")}
           inputMode="decimal"
           value={input.hours}
           onChange={set("hours")}
         />
         <TextField
-          label="Fahrt (km gesamt)"
+          label={t("Fahrt (km gesamt)")}
           inputMode="decimal"
           value={input.km}
           onChange={set("km")}
         />
       </div>
       <TextArea
-        label="Material dafür"
+        label={t("Material dafür")}
         rows={2}
-        placeholder="z. B. 12 m Kabel, 4 Schellen"
+        placeholder={t("z. B. 12 m Kabel, 4 Schellen")}
         value={input.material}
         maxLength={EXTRA_LIMITS.material}
         onChange={set("material")}
       />
       <TextField
-        label="Wer hat es gemacht?"
+        label={t("Wer hat es gemacht?")}
         value={input.performedBy}
         maxLength={EXTRA_LIMITS.performedBy}
         onChange={set("performedBy")}
@@ -137,7 +139,7 @@ export const ExtraServiceForm = ({
           disabled={isSaving}
           className={buttonClasses("primary")}
         >
-          Speichern
+          {t("Speichern")}
         </button>
         <button
           type="button"
@@ -145,7 +147,7 @@ export const ExtraServiceForm = ({
           onClick={onClose}
           className={buttonClasses("secondary")}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
       </div>
     </form>

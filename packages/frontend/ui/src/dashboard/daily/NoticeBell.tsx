@@ -7,12 +7,14 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { usePageVisible } from "../messages/usePageVisible";
 import { focusRing } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 const NoticePanel = dynamic(() => import("./NoticePanel"), { ssr: false });
 const POLL_MS = 60_000;
 
 /** The bell in the header, with how many are new. */
 export const NoticeBell = () => {
+  const t = useT();
   const isOff = !useFeatures().isOn("notificationCenter");
   const isVisible = usePageVisible(() => {
     // A query that is skipped cannot be asked again.
@@ -34,7 +36,7 @@ export const NoticeBell = () => {
       >
         <Bell className="h-5 w-5" aria-hidden="true" />
         <span className="sr-only">
-          Mitteilungen{unread ? `, ${unread} neue` : ""}
+          {t(`Mitteilungen${unread ? `, ${unread} neue` : ""}`)}
         </span>
         {unread > 0 && (
           <span

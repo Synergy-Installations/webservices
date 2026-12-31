@@ -14,6 +14,7 @@ import { ChevronRight, ListTodo } from "lucide-react";
 import { useState } from "react";
 import { Card } from "../../shared/page/Card";
 import { buttonClasses, focusRing } from "../../shared/page/classes";
+import { useT } from "../../shared/language/useT";
 
 const MINE = { ...DEFAULT_TASK_FILTERS };
 /** Without „Alle anzeigen“ at most this many. */
@@ -34,6 +35,7 @@ export const MyTasksCard = ({
   isDueOnly?: boolean;
   className?: string;
 }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   const [showAll, setShowAll] = useState(false);
   const { data } = useGetMyStepsQuery(undefined, {
@@ -55,7 +57,7 @@ export const MyTasksCard = ({
         step.projectName,
         step.company?.name,
         step.tasks.total > 0 &&
-          `${step.tasks.done} von ${step.tasks.total} erledigt`,
+          t(`${step.tasks.done} von ${step.tasks.total} erledigt`),
       ],
       dueDate: step.dueDate,
       href: `/dashboard/submits/${step.submitId}/steps/${step._id}/general`,
@@ -81,16 +83,15 @@ export const MyTasksCard = ({
   const shown = showAll ? entries : entries.slice(0, SHOWN);
   return (
     <Card
-      title={isDueOnly ? "Fällige Aufgaben" : "Meine Aufgaben"}
+      title={t(isDueOnly ? "Fällige Aufgaben" : "Meine Aufgaben")}
       icon={ListTodo}
       className={className}
     >
       <p className="-mt-1 mb-1 text-sm text-gray-600">
-        {entries.length === 1 ? "1 offen" : `${entries.length} offen`}
+        {t(entries.length === 1 ? "1 offen" : `${entries.length} offen`)}
         {late.length > 0 && (
           <strong className="font-semibold text-red-700">
-            {" "}
-            · {late.length} überfällig
+            {t(` · ${late.length} überfällig`)}
           </strong>
         )}
       </p>
@@ -118,7 +119,7 @@ export const MyTasksCard = ({
                       : "text-gray-700"
                   }`}
                 >
-                  {due || "Ohne Frist"}
+                  {t(due || "Ohne Frist")}
                 </span>
                 <ChevronRight
                   className="h-5 w-5 shrink-0 text-gray-400 max-sm:hidden"
@@ -135,7 +136,7 @@ export const MyTasksCard = ({
           onClick={() => setShowAll((all) => !all)}
           className={buttonClasses("flush", "mt-1")}
         >
-          {showAll ? "Weniger anzeigen" : `Alle ${entries.length} anzeigen`}
+          {t(showAll ? "Weniger anzeigen" : `Alle ${entries.length} anzeigen`)}
         </button>
       )}
     </Card>

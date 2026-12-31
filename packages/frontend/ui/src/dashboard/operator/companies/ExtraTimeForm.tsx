@@ -9,6 +9,7 @@ import { TextField } from "../../offers/fields";
 import { SaveRow } from "../../settings/SaveRow";
 import { settingsProblem } from "../../settings/settingsProblem";
 import { Card } from "../../shared/page/Card";
+import { useT } from "../../shared/language/useT";
 
 /** Without a plan: until when that goes, and more time for this company. */
 export const ExtraTimeForm = ({
@@ -16,6 +17,7 @@ export const ExtraTimeForm = ({
 }: {
   company: Pick<OpenedCompany, "id" | "withoutPlan">;
 }) => {
+  const t = useT();
   const { withoutPlan } = company;
   const stored = withoutPlan?.extraTimeUntil
     ? todayInVienna(new Date(withoutPlan.extraTimeUntil))
@@ -25,17 +27,19 @@ export const ExtraTimeForm = ({
   if (!withoutPlan) return null;
   const lockDay = dayText(withoutPlan.lockAt);
   return (
-    <Card title="Noch kein Paket">
+    <Card title={t("Noch kein Paket")}>
       <p className="mb-3 max-w-prose text-sm text-gray-900">
-        {withoutPlan.isLocked
-          ? `Seit ${lockDay} kann die Firma nur noch lesen, weil ein Paket fehlt. Aufträge anderer Firmen kann sie weiterhin erledigen.`
-          : `Bis ${lockDay} geht es ohne Paket. Danach kann die Firma nur noch lesen.`}
+        {t(
+          withoutPlan.isLocked
+            ? `Seit ${lockDay} kann die Firma nur noch lesen, weil ein Paket fehlt. Aufträge anderer Firmen kann sie weiterhin erledigen.`
+            : `Bis ${lockDay} geht es ohne Paket. Danach kann die Firma nur noch lesen.`
+        )}
       </p>
       <TextField
-        label="Mehr Zeit bis"
+        label={t("Mehr Zeit bis")}
         type="date"
         className="max-w-xs"
-        help="Bis zu diesem Tag kann die Firma auch ohne Paket arbeiten."
+        help={t("Bis zu diesem Tag kann die Firma auch ohne Paket arbeiten.")}
         value={until}
         onChange={setUntil}
       />
@@ -43,7 +47,7 @@ export const ExtraTimeForm = ({
         isDirty={until !== stored}
         isSaving={isLoading}
         isSaved={isSuccess}
-        problem={error ? settingsProblem(error).message : null}
+        problem={t(error ? settingsProblem(error).message : null)}
         onSave={() =>
           save({ companyId: company.id, extraTimeUntil: until || null })
         }

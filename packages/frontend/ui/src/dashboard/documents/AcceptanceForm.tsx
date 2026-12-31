@@ -21,6 +21,7 @@ import { ActionButton, ProblemText, TextField } from "../offers/fields";
 import { type Problem, problemOf } from "../offers/problem";
 import { PhotoStrip } from "../orders/PhotoStrip";
 import { focusRing } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 const newId = () =>
   Math.random().toString(36).slice(2, 12).padEnd(6, "0").toLowerCase();
@@ -46,6 +47,7 @@ export const AcceptanceForm = ({
   onSign: (acceptanceId: string) => void;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [input, setInput] = useState<AcceptanceInput>(() => ({
     ...(draft ?? start),
   }));
@@ -92,7 +94,7 @@ export const AcceptanceForm = ({
     });
     if (Object.keys(missing).length) {
       setProblem({
-        message: "Bitte die markierten Felder prüfen.",
+        message: t("Bitte die markierten Felder prüfen."),
         fields: missing,
       });
       return;
@@ -105,38 +107,38 @@ export const AcceptanceForm = ({
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
-          label="Tag"
+          label={t("Tag")}
           type="date"
           value={input.day}
-          error={errors.day}
+          error={t(errors.day)}
           onChange={(day) => set({ day })}
         />
         <TextField
-          label="Montageort"
+          label={t("Montageort")}
           value={input.place}
           maxLength={ACCEPTANCE_LIMITS.place}
-          error={errors.place}
+          error={t(errors.place)}
           onChange={(place) => set({ place })}
         />
       </div>
       <TextField
-        label="Wer ist dabei?"
-        placeholder="z. B. Kunde, Montageleiter"
+        label={t("Wer ist dabei?")}
+        placeholder={t("z. B. Kunde, Montageleiter")}
         value={input.people}
         maxLength={ACCEPTANCE_LIMITS.people}
-        error={errors.people}
+        error={t(errors.people)}
         onChange={(people) => set({ people })}
       />
       <TextField
-        label="Was wird übernommen?"
+        label={t("Was wird übernommen?")}
         rows={3}
         value={input.scope}
         maxLength={ACCEPTANCE_LIMITS.scope}
-        error={errors.scope}
+        error={t(errors.scope)}
         onChange={(scope) => set({ scope })}
       />
       <fieldset>
-        <legend className="mb-1 text-sm text-gray-900">Ergebnis</legend>
+        <legend className="mb-1 text-sm text-gray-900">{t("Ergebnis")}</legend>
         {(Object.keys(ACCEPTANCE_RESULTS) as AcceptanceResult[]).map((key) => (
           <label
             key={key}
@@ -149,15 +151,15 @@ export const AcceptanceForm = ({
               onChange={() => set({ result: key })}
               className={`h-5 w-5 border-gray-400 accent-cyan-700 ${focusRing}`}
             />
-            {ACCEPTANCE_RESULTS[key]}
+            {t(ACCEPTANCE_RESULTS[key])}
           </label>
         ))}
-        <ProblemText>{errors.result}</ProblemText>
+        <ProblemText>{t(errors.result)}</ProblemText>
       </fieldset>
 
       <section className="space-y-3">
         <h3 className="text-sm font-semibold text-gray-900">
-          Vorbehalte und Mängel
+          {t("Vorbehalte und Mängel")}
         </h3>
         {input.defects.map((defect, index) => (
           <div
@@ -165,18 +167,18 @@ export const AcceptanceForm = ({
             className="space-y-3 rounded-lg bg-gray-50 p-3 sm:p-4"
           >
             <TextField
-              label={`${index + 1}. Was passt nicht?`}
+              label={t(`${index + 1}. Was passt nicht?`)}
               rows={2}
               autoFocus={!defect.text}
               value={defect.text}
               maxLength={ACCEPTANCE_LIMITS.defect}
-              error={errors[`defects.${defect.id}`]}
+              error={t(errors[`defects.${defect.id}`])}
               onChange={(text) =>
                 setDefect(defect.id, (before) => ({ ...before, text }))
               }
             />
             <TextField
-              label="Zu beheben bis"
+              label={t("Zu beheben bis")}
               type="date"
               value={defect.dueDate ?? ""}
               onChange={(day) =>
@@ -227,11 +229,11 @@ export const AcceptanceForm = ({
                 })
               }
             >
-              Entfernen
+              {t("Entfernen")}
             </ActionButton>
           </div>
         ))}
-        <ProblemText>{errors.defects}</ProblemText>
+        <ProblemText>{t(errors.defects)}</ProblemText>
         {input.defects.length < ACCEPTANCE_LIMITS.defects && (
           <ActionButton
             icon={Plus}
@@ -249,19 +251,19 @@ export const AcceptanceForm = ({
               })
             }
           >
-            Mangel eintragen
+            {t("Mangel eintragen")}
           </ActionButton>
         )}
       </section>
       <TextField
-        label="Anmerkungen"
+        label={t("Anmerkungen")}
         rows={3}
         value={input.remarks}
         maxLength={ACCEPTANCE_LIMITS.remarks}
-        error={errors.remarks}
+        error={t(errors.remarks)}
         onChange={(remarks) => set({ remarks })}
       />
-      <ProblemText>{problem?.message}</ProblemText>
+      <ProblemText>{t(problem?.message)}</ProblemText>
       <div className="flex flex-col gap-2 sm:flex-row">
         <ActionButton
           variant="primary"
@@ -269,7 +271,7 @@ export const AcceptanceForm = ({
           isBusy={saving.isLoading}
           onClick={goOn}
         >
-          Weiter zum Unterschreiben
+          {t("Weiter zum Unterschreiben")}
         </ActionButton>
         <ActionButton
           disabled={saving.isLoading}
@@ -278,14 +280,14 @@ export const AcceptanceForm = ({
             if (id) onSaved(id);
           }}
         >
-          Als Entwurf speichern
+          {t("Als Entwurf speichern")}
         </ActionButton>
         <ActionButton
           variant="quiet"
           disabled={saving.isLoading}
           onClick={onClose}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </div>

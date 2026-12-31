@@ -5,6 +5,7 @@ import type {
 import { inputClasses } from "../../shared/page/classes";
 import { checkClasses } from "../formClasses";
 import { FieldFiles, type FieldUpload } from "./FieldFiles";
+import { useT } from "../../shared/language/useT";
 
 /** One own field to fill in. */
 export const FieldInput = ({
@@ -21,6 +22,7 @@ export const FieldInput = ({
   upload: FieldUpload | null;
   onChange: (value: unknown) => void;
 }) => {
+  const t = useT();
   const id = `own-field-${field.id}`;
   const hintId = `${id}-hint`;
   const text = typeof value === "string" ? value : "";
@@ -38,9 +40,9 @@ export const FieldInput = ({
   const isGroup = ["yesNo", "choices", "file"].includes(field.type);
   const label = (
     <>
-      {field.label || "Ohne Namen"}
+      {field.label || t("Ohne Namen")}
       {field.required && (
-        <span className="font-normal text-gray-600"> (Pflicht)</span>
+        <span className="font-normal text-gray-600"> {t("(Pflicht)")}</span>
       )}
     </>
   );
@@ -73,7 +75,7 @@ export const FieldInput = ({
           onChange={(event) => onChange(event.target.value || null)}
           className={inputClasses}
         >
-          <option value="">Bitte wählen</option>
+          <option value="">{t("Bitte wählen")}</option>
           {options.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}
@@ -88,9 +90,9 @@ export const FieldInput = ({
         >
           {(
             [
-              [true, "Ja"],
-              [false, "Nein"],
-              ...(field.required ? [] : [[null, "Offen"]]),
+              [true, t("Ja")],
+              [false, t("Nein")],
+              ...(field.required ? [] : [[null, t("Offen")]]),
             ] as [boolean | null, string][]
           ).map(([answer, name]) => (
             <label
@@ -104,7 +106,7 @@ export const FieldInput = ({
                 onChange={() => onChange(answer)}
                 className="h-5 w-5 border-gray-400 text-cyan-700 focus:ring-2 focus:ring-cyan-700"
               />
-              {name}
+              {t(name)}
             </label>
           ))}
         </div>

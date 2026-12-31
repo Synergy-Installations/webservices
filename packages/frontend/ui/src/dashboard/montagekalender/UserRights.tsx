@@ -17,6 +17,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/rightsTemplates";
 import { useOwnRoles } from "../builder/useOwnRoles";
 import { buttonClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 const RIGHT_ERRORS: Record<string, string> = {
   LAST_ADMIN:
@@ -45,6 +46,7 @@ export const UserRights = ({
   user: AdminUser;
   isSelf: boolean;
 }) => {
+  const t = useT();
   const [updateUser, { isLoading }] = useUpdateAdminUserMutation();
   const [error, setError] = useState<string | null>(null);
   const [template, setTemplate] = useState<RightsTemplateKey | "">("");
@@ -110,7 +112,7 @@ export const UserRights = ({
       {(roles.length > 0 || role) && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <label htmlFor={roleSelectId} className="text-gray-600">
-            Rolle
+            {t("Rolle")}
           </label>
           <select
             id={roleSelectId}
@@ -125,7 +127,7 @@ export const UserRights = ({
             }}
             className="rounded-lg border border-synergy-light-grey py-1.5 pl-3 pr-8 text-sm"
           >
-            <option value="">keine, Rechte einzeln</option>
+            <option value="">{t("keine, Rechte einzeln")}</option>
             {roles.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}
@@ -134,7 +136,7 @@ export const UserRights = ({
           </select>
           {role && (
             <span className="text-xs text-gray-600">
-              Ein Haken einzeln geändert löst die Person von der Rolle.
+              {t("Ein Haken einzeln geändert löst die Person von der Rolle.")}
             </span>
           )}
         </div>
@@ -148,13 +150,13 @@ export const UserRights = ({
               checked={user.accessRights.includes(right)}
               onChange={(e) => toggle(right, e.target.checked)}
             />
-            {ACCESS_RIGHT_LABELS[right]}
+            {t(ACCESS_RIGHT_LABELS[right])}
           </label>
         ))}
       </div>
       {legacyRights.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1 text-xs text-gray-500">
-          Weitere Rechte:
+          {t("Weitere Rechte:")}
           {legacyRights.map((r) => (
             <span
               key={r}
@@ -165,7 +167,7 @@ export const UserRights = ({
                 type="button"
                 disabled={isLoading}
                 onClick={() => toggle(r, false)}
-                aria-label={`${r} entfernen`}
+                aria-label={t(`${r} entfernen`)}
                 className="text-gray-400 hover:text-red-600"
               >
                 <X className="h-3 w-3" />
@@ -177,7 +179,7 @@ export const UserRights = ({
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <label htmlFor={templateId} className="text-gray-600">
-          Vorlage
+          {t("Vorlage")}
         </label>
         <select
           id={templateId}
@@ -189,22 +191,22 @@ export const UserRights = ({
           }}
           className="rounded-lg border border-synergy-light-grey py-1.5 pl-3 pr-8 text-sm"
         >
-          <option value="">auswählen …</option>
+          <option value="">{t("auswählen …")}</option>
           {(Object.keys(RIGHTS_TEMPLATES) as RightsTemplateKey[]).map((key) => (
             <option key={key} value={key}>
-              {RIGHTS_TEMPLATES[key].name}
+              {t(RIGHTS_TEMPLATES[key].name)}
             </option>
           ))}
         </select>
       </div>
       {preview && (
         <div role="status" className="mt-2 rounded-lg bg-gray-50 p-3">
-          {changesNothing && <p>Diese Haken sind schon so gesetzt.</p>}
+          {changesNothing && <p>{t("Diese Haken sind schon so gesetzt.")}</p>}
           {preview.added.length > 0 && (
-            <p>Kommt dazu: {preview.added.join(", ")}</p>
+            <p>{t(`Kommt dazu: ${preview.added.join(", ")}`)}</p>
           )}
           {preview.removed.length > 0 && (
-            <p>Fällt weg: {preview.removed.join(", ")}</p>
+            <p>{t(`Fällt weg: ${preview.removed.join(", ")}`)}</p>
           )}
           {hint && <p className="mt-1 text-gray-600">{hint}</p>}
           <div className="mt-2 flex flex-wrap gap-2">
@@ -215,7 +217,7 @@ export const UserRights = ({
                 onClick={() => save(preview.rights)}
                 className={buttonClasses("primary")}
               >
-                Übernehmen
+                {t("Übernehmen")}
               </button>
             )}
             <button
@@ -224,7 +226,7 @@ export const UserRights = ({
               onClick={() => setTemplate("")}
               className={buttonClasses("quiet")}
             >
-              {changesNothing ? "Schließen" : "Abbrechen"}
+              {t(changesNothing ? "Schließen" : "Abbrechen")}
             </button>
           </div>
         </div>
@@ -233,8 +235,9 @@ export const UserRights = ({
       {leaving && (
         <div role="alert" className="mt-2 rounded-lg bg-amber-50 p-3">
           <p className="text-amber-900">
-            Sie nehmen sich selbst die Admin-Rechte. Danach haben Sie auf diese
-            Seite keinen Zugriff mehr.
+            {t(
+              "Sie nehmen sich selbst die Admin-Rechte. Danach haben Sie auf diese Seite keinen Zugriff mehr."
+            )}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button
@@ -243,7 +246,7 @@ export const UserRights = ({
               onClick={() => saveChange(leaving, true)}
               className={buttonClasses("danger")}
             >
-              Ja, Rechte abgeben
+              {t("Ja, Rechte abgeben")}
             </button>
             <button
               type="button"
@@ -251,14 +254,14 @@ export const UserRights = ({
               onClick={() => setLeaving(null)}
               className={buttonClasses("secondary")}
             >
-              Abbrechen
+              {t("Abbrechen")}
             </button>
           </div>
         </div>
       )}
       {error && (
         <p role="alert" className="mt-1 text-red-600">
-          {error}
+          {t(error)}
         </p>
       )}
     </>

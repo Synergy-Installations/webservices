@@ -5,6 +5,7 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { ActionButton } from "../offers/fields";
 import { linkClasses } from "../shared/page/classes";
 import { PageShell } from "../shared/page/PageShell";
+import { useT } from "../shared/language/useT";
 
 const home = (
   <Link href="/dashboard" className={linkClasses}>
@@ -13,14 +14,19 @@ const home = (
 );
 
 /** For an address that leads nowhere. */
-export const MissingPage = () => (
-  <PageShell
-    title="Diese Seite gibt es nicht"
-    intro="Vielleicht ist die Adresse nicht vollständig, oder die Seite ist umgezogen."
-  >
-    {home}
-  </PageShell>
-);
+export const MissingPage = () => {
+  const t = useT();
+  return (
+    <PageShell
+      title={t("Diese Seite gibt es nicht")}
+      intro={t(
+        "Vielleicht ist die Adresse nicht vollständig, oder die Seite ist umgezogen."
+      )}
+    >
+      {home}
+    </PageShell>
+  );
+};
 
 /** For a page that broke while it was shown. The menu stays. */
 export const BrokenPage = ({
@@ -30,20 +36,27 @@ export const BrokenPage = ({
   error: Error & { digest?: string };
   reset: () => void;
 }) => {
+  const t = useT();
   useEffect(() => {
     console.error(error);
   }, [error]);
   return (
     <PageShell
-      title="Hier ist etwas schiefgegangen"
-      intro="Was schon gespeichert war, ist noch da. Hilft ein neuer Versuch nicht, geben Sie uns bitte Bescheid."
+      title={t("Hier ist etwas schiefgegangen")}
+      intro={t(
+        "Was schon gespeichert war, ist noch da. Hilft ein neuer Versuch nicht, geben Sie uns bitte Bescheid."
+      )}
     >
       <div role="alert" className="flex flex-wrap items-center gap-4">
-        <ActionButton onClick={reset}>Noch einmal versuchen</ActionButton>
+        <ActionButton onClick={reset}>
+          {t("Noch einmal versuchen")}
+        </ActionButton>
         {home}
       </div>
       {error.digest && (
-        <p className="mt-4 text-sm text-gray-600">Fehlercode: {error.digest}</p>
+        <p className="mt-4 text-sm text-gray-600">
+          {t(`Fehlercode: ${error.digest}`)}
+        </p>
       )}
     </PageShell>
   );

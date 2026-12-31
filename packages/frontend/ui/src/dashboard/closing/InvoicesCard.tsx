@@ -26,15 +26,18 @@ import { problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { PaymentBadge } from "./PaymentBadge";
+import { useT } from "../shared/language/useT";
 
-export const InvoiceBadge = ({ invoice }: { invoice: Invoice }) =>
-  invoice.cancelledBy ? (
-    <StatusBadge tone="warning">Storniert</StatusBadge>
+export const InvoiceBadge = ({ invoice }: { invoice: Invoice }) => {
+  const t = useT();
+  return invoice.cancelledBy ? (
+    <StatusBadge tone="warning">{t("Storniert")}</StatusBadge>
   ) : isIssued(invoice) ? (
-    <StatusBadge tone="success">Freigegeben</StatusBadge>
+    <StatusBadge tone="success">{t("Freigegeben")}</StatusBadge>
   ) : (
-    <StatusBadge>Entwurf</StatusBadge>
+    <StatusBadge>{t("Entwurf")}</StatusBadge>
   );
+};
 
 /** „Rechnungen“: what there is, and a new draft. */
 export const InvoicesCard = ({
@@ -52,6 +55,7 @@ export const InvoicesCard = ({
   undecided: number;
   onOpen: (invoiceId: string) => void;
 }) => {
+  const t = useT();
   const { invoices, hasOffer, mayWrite } = data;
   const [create, { isLoading, error }] = useCreateInvoiceMutation();
   const [isAsking, setIsAsking] = useState(false);
@@ -71,7 +75,7 @@ export const InvoicesCard = ({
   };
 
   return (
-    <Card title="Rechnungen" icon={Receipt}>
+    <Card title={t("Rechnungen")} icon={Receipt}>
       {invoices.length > 0 ? (
         <ul className="divide-y divide-gray-100">
           {invoices.map((invoice) => (
@@ -81,14 +85,14 @@ export const InvoicesCard = ({
             >
               <span className="min-w-0 flex-1 basis-52 text-sm">
                 <span className="block break-words font-medium text-gray-900">
-                  {invoiceName(invoice)}
+                  {t(invoiceName(invoice))}
                 </span>
                 <span className="block break-words text-gray-600">
                   {[
                     formatCents(invoiceTotals(invoice.content).due.grossCents),
                     invoice.issuedOn && formatDay(invoice.issuedOn),
                     invoice.cancelledBy &&
-                      `Storno ${invoice.cancelledBy.number}`,
+                      t(`Storno ${invoice.cancelledBy.number}`),
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -108,8 +112,8 @@ export const InvoicesCard = ({
                   variant="quiet"
                   onClick={() => onOpen(invoice._id)}
                 >
-                  Öffnen
-                  <span className="sr-only">: {invoiceName(invoice)}</span>
+                  {t("Öffnen")}
+                  <span className="sr-only">: {t(invoiceName(invoice))}</span>
                 </ActionButton>
               </span>
             </li>
@@ -117,7 +121,7 @@ export const InvoicesCard = ({
         </ul>
       ) : (
         <p className="text-sm text-gray-600">
-          Noch keine Rechnung. An den Kunden geht nichts von selbst.
+          {t("Noch keine Rechnung. An den Kunden geht nichts von selbst.")}
         </p>
       )}
 
@@ -125,18 +129,20 @@ export const InvoicesCard = ({
         <div className="mt-4 space-y-3">
           {undecided > 0 && (
             <p className="text-sm text-gray-600">
-              Für die Rechnung bitte zuerst oben jede Abweichung entscheiden.
+              {t(
+                "Für die Rechnung bitte zuerst oben jede Abweichung entscheiden."
+              )}
             </p>
           )}
           {isAsking ? (
             <Question
-              confirm="Entwurf anlegen"
+              confirm={t("Entwurf anlegen")}
               isBusy={isLoading}
               onConfirm={() => make({ from: "advance", percent })}
               onCancel={() => setIsAsking(false)}
             >
               <TextField
-                label="Anzahlung vom Angebotspreis"
+                label={t("Anzahlung vom Angebotspreis")}
                 numeric
                 unit="%"
                 value={percent}
@@ -152,19 +158,19 @@ export const InvoicesCard = ({
                 disabled={undecided > 0}
                 onClick={() => make({ from: "work" })}
               >
-                Rechnungsentwurf anlegen
+                {t("Rechnungsentwurf anlegen")}
               </ActionButton>
               {hasOffer && (
                 <MoreMenu
-                  about="Rechnungen"
+                  about={t("Rechnungen")}
                   disabled={isLoading}
                   actions={[
                     {
-                      label: "Anzahlungsrechnung",
+                      label: t("Anzahlungsrechnung"),
                       onClick: () => setIsAsking(true),
                     },
                     {
-                      label: "Teilrechnung",
+                      label: t("Teilrechnung"),
                       onClick: () => make({ from: "partial" }),
                     },
                   ]}
@@ -172,7 +178,7 @@ export const InvoicesCard = ({
               )}
             </div>
           )}
-          <ProblemText>{error && problemOf(error).message}</ProblemText>
+          <ProblemText>{t(error && problemOf(error).message)}</ProblemText>
         </div>
       )}
     </Card>

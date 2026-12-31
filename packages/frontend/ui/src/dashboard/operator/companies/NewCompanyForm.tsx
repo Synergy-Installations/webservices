@@ -21,6 +21,7 @@ import {
   settingsProblem,
 } from "../../settings/settingsProblem";
 import { Card } from "../../shared/page/Card";
+import { useT } from "../../shared/language/useT";
 
 /** Creates a company and invites its first admin. */
 export const NewCompanyForm = ({
@@ -31,6 +32,7 @@ export const NewCompanyForm = ({
   onDone: (message: string) => void;
   onCancel: () => void;
 }) => {
+  const t = useT();
   const [create, { isLoading }] = useCreateCompanyMutation();
   const [name, setName] = useState("");
   const [kind, setKind] = useState<NewCompanyKind>("subcontractor");
@@ -54,49 +56,49 @@ export const NewCompanyForm = ({
   };
 
   return (
-    <Card title="Neue Firma" highlight>
+    <Card title={t("Neue Firma")} highlight>
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
-          label="Name"
+          label={t("Name")}
           autoFocus
           className="sm:col-span-2"
           value={name}
-          error={errors.name}
+          error={t(errors.name)}
           onChange={setName}
         />
         <div className="text-sm text-gray-900 sm:col-span-2">
-          <p className="mb-1">Art</p>
+          <p className="mb-1">{t("Art")}</p>
           <Choice
-            label="Art"
-            options={NEW_COMPANY_KINDS}
+            label={t("Art")}
+            options={t.all(NEW_COMPANY_KINDS)}
             value={kind}
             onChange={setKind}
           />
-          <ProblemText className="mt-1">{errors.kind}</ProblemText>
+          <ProblemText className="mt-1">{t(errors.kind)}</ProblemText>
         </div>
         <TextField
-          label="Kürzel für die Adresse"
+          label={t("Kürzel für die Adresse")}
           value={slug}
           unit={`.${COMPANY_BASE_DOMAIN}`}
-          error={errors.slug}
+          error={t(errors.slug)}
           onChange={setTypedSlug}
         />
         <TextField
-          label="E-Mail-Adresse der ersten Person"
+          label={t("E-Mail-Adresse der ersten Person")}
           type="email"
-          help="Sie bekommt eine Einladung und richtet alles Weitere ein."
+          help={t("Sie bekommt eine Einladung und richtet alles Weitere ein.")}
           value={adminEmail}
-          error={errors.adminEmail}
+          error={t(errors.adminEmail)}
           onChange={setAdminEmail}
         />
       </div>
-      <ProblemText className="mt-3">{problem?.message}</ProblemText>
+      <ProblemText className="mt-3">{t(problem?.message)}</ProblemText>
       <div className="mt-4 flex flex-wrap gap-2">
         <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-          Anlegen und einladen
+          {t("Anlegen und einladen")}
         </ActionButton>
         <ActionButton variant="quiet" disabled={isLoading} onClick={onCancel}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </Card>

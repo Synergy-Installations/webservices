@@ -13,6 +13,7 @@ import { Download, FileText } from "lucide-react";
 import { EmptyState } from "../../shared/page/EmptyState";
 import { focusRing } from "../../shared/page/classes";
 import type { SaveStep } from "../useStepEditing";
+import { useT } from "../../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface StepAssetsListProps {
@@ -90,6 +91,7 @@ const StepAssetsForm = ({
 };
 
 export const StepAssetsList = (props: StepAssetsListProps) => {
+  const t = useT();
   const {
     params: { id: submitId, stepId },
     isEditing,
@@ -118,12 +120,15 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
         !isGetStepLoading &&
         (error ? (
           <p role="alert" className="text-red-700">
-            Die Dokumente konnten nicht geladen werden. Bitte laden Sie die
-            Seite neu.
+            {t(
+              "Die Dokumente konnten nicht geladen werden. Bitte laden Sie die Seite neu."
+            )}
           </p>
         ) : !step?.data?.step?.assets?.length ? (
-          <EmptyState icon={FileText} title="Noch keine Dokumente">
-            Fotos, Pläne und andere Dateien zu diesem Schritt stehen hier.
+          <EmptyState icon={FileText} title={t("Noch keine Dokumente")}>
+            {t(
+              "Fotos, Pläne und andere Dateien zu diesem Schritt stehen hier."
+            )}
           </EmptyState>
         ) : null)}
       {isGetStepLoading && (
@@ -131,7 +136,7 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
           role="status"
           className="h-14 animate-pulse rounded-lg bg-gray-200"
         >
-          <span className="sr-only">Dokumente werden geladen…</span>
+          <span className="sr-only">{t("Dokumente werden geladen…")}</span>
         </div>
       )}
       <div className="relative flex flex-col w-full gap-2">
@@ -146,17 +151,17 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
                   className={`text-sm ${file.status === "error" ? "text-red-600 dark:text-red-500" : file.status === "warning" ? "text-orange-600 dark:text-orange-500" : "text-green-600 dark:text-green-500"} `}
                 >
                   {file.status === "uploading"
-                    ? "Wird hochgeladen…"
+                    ? t("Wird hochgeladen…")
                     : file.status === "uploaded"
-                      ? "Hochgeladen"
-                      : file.status === "error" && "Fehler beim Hochladen"}
+                      ? t("Hochgeladen")
+                      : file.status === "error" && t("Fehler beim Hochladen")}
                 </p>
                 <a
                   href={submitFileUrl(
                     { ...place, filePath: file.filePath },
                     { download: true }
                   )}
-                  aria-label={`„${file.name}“ herunterladen`}
+                  aria-label={t(`„${file.name}“ herunterladen`)}
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
                 >
                   <Download className="h-5 w-5" aria-hidden="true" />
@@ -172,7 +177,7 @@ export const StepAssetsList = (props: StepAssetsListProps) => {
                       })}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`„${file.name}“ ansehen (neuer Tab)`}
+                      aria-label={t(`„${file.name}“ ansehen (neuer Tab)`)}
                       className={`rounded-lg ${focusRing}`}
                     >
                       <FileImage

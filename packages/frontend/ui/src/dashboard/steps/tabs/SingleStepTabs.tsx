@@ -6,6 +6,7 @@ import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useGetStepQuery } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import { UnreadBadge } from "../../messages/UnreadBadge";
 import { useUnread } from "../../messages/useUnread";
+import { useT } from "../../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface SingleStepTabsProps {
@@ -28,6 +29,7 @@ const TABS = [
 export const SingleStepTabs = ({
   params: { id, stepId },
 }: SingleStepTabsProps) => {
+  const t = useT();
   const active = usePathname()?.split("/").filter(Boolean).pop();
 
   const access = useAccess();
@@ -43,7 +45,7 @@ export const SingleStepTabs = ({
 
   return (
     <nav
-      aria-label="Bereiche des Schritts"
+      aria-label={t("Bereiche des Schritts")}
       className="mt-3 border-b border-gray-200"
     >
       <ul className="-ml-2 flex flex-wrap">
@@ -62,7 +64,7 @@ export const SingleStepTabs = ({
                     : "border-transparent font-medium text-gray-600 hover:border-gray-300 hover:text-gray-900"
                 }`}
               >
-                {label}
+                {t(label)}
                 {path === "chat" && <UnreadBadge count={unread} />}
               </Link>
             </li>

@@ -22,6 +22,7 @@ import { questionName } from "@com.synergy/frontend-backend-dashboard/forms/publ
 import { Pick } from "../builder/rules/RuleInputs";
 import { ActionButton } from "../offers/fields";
 import { buttonClasses, inputClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 const JOINS = [
   ["all", "Alles davon muss zutreffen"],
@@ -38,16 +39,17 @@ export const TestValue = ({
   value: PlainValue;
   onChange: (value: PlainValue) => void;
 }) => {
-  const label = `Antwort auf „${questionName(question)}“`;
+  const t = useT();
+  const label = t(`Antwort auf „${questionName(question)}“`);
   if (question.kind === "yesNo") {
     return (
       <Pick
         label={label}
         value={value === null ? "" : String(value)}
-        empty="Bitte wählen"
+        empty={t("Bitte wählen")}
         options={[
-          ["true", "Ja"],
-          ["false", "Nein"],
+          ["true", t("Ja")],
+          ["false", t("Nein")],
         ]}
         onChange={(next) => onChange(next === "true")}
       />
@@ -58,9 +60,10 @@ export const TestValue = ({
       <Pick
         label={label}
         value={String(value ?? "")}
-        empty={value ? "Gibt es nicht mehr" : "Bitte wählen"}
+        empty={t(value ? "Gibt es nicht mehr" : "Bitte wählen")}
         options={question.options.map(
-          ({ key, label: name }) => [key, name.trim() || "(noch leer)"] as const
+          ({ key, label: name }) =>
+            [key, name.trim() || t("(noch leer)")] as const
         )}
         onChange={onChange}
       />
@@ -95,13 +98,14 @@ export const TestFields = ({
   test: ValueTest;
   onChange: (question: FormQuestion, test: ValueTest) => void;
 }) => {
+  const t = useT();
   const question = questions.find(({ key }) => key === chosen);
   return (
     <>
       <Pick
-        label="Frage"
+        label={t("Frage")}
         value={chosen}
-        empty={chosen ? "Gibt es hier nicht" : "Frage wählen"}
+        empty={t(chosen ? "Gibt es hier nicht" : "Frage wählen")}
         options={questions
           .filter(({ kind }) => canBeAsked(kind))
           .map((entry) => [entry.key, questionName(entry)] as const)}
@@ -112,7 +116,7 @@ export const TestFields = ({
       />
       {question && (
         <Pick
-          label="Vergleich"
+          label={t("Vergleich")}
           value={test.op}
           options={testsFor(question)}
           onChange={(op) =>
@@ -144,28 +148,31 @@ const Test = ({
   questions: readonly FormQuestion[];
   onChange: (test: AnswerTest) => void;
   onRemove: () => void;
-}) => (
-  <div className="flex items-start gap-2">
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
-      <TestFields
-        questions={questions}
-        chosen={test.question}
-        test={test}
-        onChange={(question, next) =>
-          onChange({ ...next, question: question.key })
-        }
-      />
+}) => {
+  const t = useT();
+  return (
+    <div className="flex items-start gap-2">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
+        <TestFields
+          questions={questions}
+          chosen={test.question}
+          test={test}
+          onChange={(question, next) =>
+            onChange({ ...next, question: question.key })
+          }
+        />
+      </div>
+      <button
+        type="button"
+        onClick={onRemove}
+        className={buttonClasses("quiet", "px-2.5")}
+      >
+        <X className="h-4 w-4" aria-hidden="true" />
+        <span className="sr-only">{t("Bedingung entfernen")}</span>
+      </button>
     </div>
-    <button
-      type="button"
-      onClick={onRemove}
-      className={buttonClasses("quiet", "px-2.5")}
-    >
-      <X className="h-4 w-4" aria-hidden="true" />
-      <span className="sr-only">Bedingung entfernen</span>
-    </button>
-  </div>
-);
+  );
+};
 
 const newTest = (questions: readonly FormQuestion[]): AnswerTest | null => {
   // Usually it depends on the question right before.
@@ -185,22 +192,23 @@ const Group = ({
   /** Null: nothing is left in it. */
   onChange: (group: ConditionGroup | null) => void;
 }) => {
+  const t = useT();
   const put = (of: FormCondition[]) =>
     onChange(of.length ? { ...group, of } : null);
   const add = (part: FormCondition | null) => part && put([...group.of, part]);
   return (
     <div
       role="group"
-      aria-label={depth === 1 ? "Bedingungen" : "Gruppe von Bedingungen"}
+      aria-label={t(depth === 1 ? "Bedingungen" : "Gruppe von Bedingungen")}
       className={`flex flex-col gap-2 ${
         depth > 1 ? "rounded-lg border-l-4 border-cyan-700/40 pl-3" : ""
       }`}
     >
       {group.of.length > 1 && (
         <Pick
-          label="Wie viele davon zutreffen müssen"
+          label={t("Wie viele davon zutreffen müssen")}
           value={group.join}
-          options={JOINS}
+          options={t.all(JOINS)}
           onChange={(join) => onChange({ ...group, join })}
         />
       )}
@@ -237,7 +245,7 @@ const Group = ({
           icon={Plus}
           onClick={() => add(newTest(questions))}
         >
-          Noch eine Bedingung
+          {t("Noch eine Bedingung")}
         </ActionButton>
         {depth < MAX_CONDITION_DEPTH && group.of.length > 1 && (
           <ActionButton
@@ -250,7 +258,7 @@ const Group = ({
               add(test && { join, of: [test, test] });
             }}
           >
-            Gruppe
+            {t("Gruppe")}
           </ActionButton>
         )}
       </div>
@@ -272,6 +280,7 @@ export const ConditionEditor = ({
   add: string;
   onChange: (value: FormCondition | null) => void;
 }) => {
+  const t = useT();
   if (!value) {
     return newTest(questions) ? (
       <ActionButton icon={Plus} onClick={() => onChange(newTest(questions))}>
@@ -279,7 +288,7 @@ export const ConditionEditor = ({
       </ActionButton>
     ) : (
       <p className="text-sm text-gray-600">
-        Davor gibt es noch keine Frage, von der es abhängen könnte.
+        {t("Davor gibt es noch keine Frage, von der es abhängen könnte.")}
       </p>
     );
   }

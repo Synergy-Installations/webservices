@@ -32,6 +32,7 @@ import { problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
 import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
+import { useT } from "../shared/language/useT";
 
 type Prices = NonNullable<ClosingView["prices"]>;
 
@@ -79,6 +80,7 @@ const DecisionForm = ({
   onSave: (choice: ComparisonChoice, reason: string) => void;
   onCancel?: () => void;
 }) => {
+  const t = useT();
   const [choice, setChoice] = useState<ComparisonChoice>(
     row.decision?.choice ??
       (row.blocked || row.state === "unknown" ? "offered" : "actual")
@@ -87,16 +89,16 @@ const DecisionForm = ({
   return (
     <div className="mt-2 space-y-3">
       <Choice
-        label={`Wie soll „${row.name}“ in die Rechnung?`}
+        label={t(`Wie soll „${row.name}“ in die Rechnung?`)}
         options={choiceLabels(row)}
         value={choice}
         onChange={setChoice}
       />
       <TextField
-        label="Grund"
+        label={t("Grund")}
         value={reason}
         maxLength={DECISION_LIMITS.reason}
-        placeholder="z. B. mit dem Kunden am Telefon ausgemacht"
+        placeholder={t("z. B. mit dem Kunden am Telefon ausgemacht")}
         onChange={setReason}
       />
       <div className="flex flex-wrap gap-2">
@@ -105,11 +107,11 @@ const DecisionForm = ({
           disabled={!reason.trim()}
           onClick={() => onSave(choice, reason)}
         >
-          Festhalten
+          {t("Festhalten")}
         </ActionButton>
         {onCancel && (
           <ActionButton variant="quiet" disabled={isBusy} onClick={onCancel}>
-            Abbrechen
+            {t("Abbrechen")}
           </ActionButton>
         )}
       </div>
@@ -126,6 +128,7 @@ const Row = ({
   row: DecidedRow;
   mayDecide: boolean;
 }) => {
+  const t = useT();
   const [decide, { isLoading, error }] = useDecideComparisonMutation();
   const [isEditing, setIsEditing] = useState(false);
   const isOpen = needsDecision(row) && (!row.decision || isEditing);
@@ -142,41 +145,43 @@ const Row = ({
         <div className="min-w-0 flex-1 basis-56">
           <p className="break-words font-medium text-gray-900">{row.name}</p>
           <p className="break-words text-sm text-gray-600">
-            {[COMPARISON_GROUPS[row.group], row.detail, amounts(row)]
+            {[t(COMPARISON_GROUPS[row.group]), row.detail, t(amounts(row))]
               .filter(Boolean)
               .join(" · ")}
           </p>
           {(row.blocked || row.note) && (
-            <p className="text-sm text-gray-600">{row.blocked ?? row.note}</p>
+            <p className="text-sm text-gray-600">
+              {t(row.blocked ?? row.note)}
+            </p>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-3">
           {needsDecision(row) && (
             <span className="text-sm font-medium text-gray-900">
-              {difference(row)}
+              {t(difference(row))}
             </span>
           )}
           <StatusBadge tone={TONES[row.state]}>
-            {COMPARISON_STATES[row.state]}
+            {t(COMPARISON_STATES[row.state])}
           </StatusBadge>
         </div>
       </div>
       {row.isOutdated && (
         <p className="mt-1 text-sm text-amber-900">
-          Die Zahlen haben sich geändert. Bitte noch einmal entscheiden.
+          {t("Die Zahlen haben sich geändert. Bitte noch einmal entscheiden.")}
         </p>
       )}
       {row.decision && !isEditing && (
         <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-gray-900">
           <span className="min-w-0 break-words">
             <span className="font-medium">
-              {choiceLabels(row)[row.decision.choice]}
+              {t(choiceLabels(row)[row.decision.choice])}
             </span>
             : {row.decision.reason}
           </span>
           {mayDecide && (
             <ActionButton variant="quiet" onClick={() => setIsEditing(true)}>
-              Ändern
+              {t("Ändern")}
             </ActionButton>
           )}
         </div>
@@ -192,10 +197,12 @@ const Row = ({
             onCancel={isEditing ? () => setIsEditing(false) : undefined}
           />
         ) : (
-          <p className="mt-1 text-sm text-gray-600">Noch nicht entschieden.</p>
+          <p className="mt-1 text-sm text-gray-600">
+            {t("Noch nicht entschieden.")}
+          </p>
         ))}
       <ProblemText className="mt-2">
-        {error && problemOf(error).message}
+        {t(error && problemOf(error).message)}
       </ProblemText>
     </li>
   );
@@ -209,20 +216,21 @@ const DecideAll = ({
   submitId: string;
   rows: DecidedRow[];
 }) => {
+  const t = useT();
   const [decide, { isLoading, error }] = useDecideComparisonMutation();
   const [isAsking, setIsAsking] = useState(false);
   const [reason, setReason] = useState("");
   if (!isAsking) {
     return (
       <ActionButton className="mt-3" onClick={() => setIsAsking(true)}>
-        {`${rows.length} nicht eingetragene wie angeboten verrechnen`}
+        {t(`${rows.length} nicht eingetragene wie angeboten verrechnen`)}
       </ActionButton>
     );
   }
   return (
     <div className="mt-3">
       <Question
-        confirm="Festhalten"
+        confirm={t("Festhalten")}
         isBusy={isLoading}
         onCancel={() => setIsAsking(false)}
         onConfirm={async () => {
@@ -239,18 +247,19 @@ const DecideAll = ({
         }}
       >
         <p>
-          Bei diesen Zeilen hat niemand eingetragen, was verbaut wurde. Alle mit
-          der Menge aus dem Angebot verrechnen?
+          {t(
+            "Bei diesen Zeilen hat niemand eingetragen, was verbaut wurde. Alle mit der Menge aus dem Angebot verrechnen?"
+          )}
         </p>
         <TextField
           className="mt-3"
-          label="Grund, gilt für alle"
+          label={t("Grund, gilt für alle")}
           value={reason}
           maxLength={DECISION_LIMITS.reason}
           onChange={setReason}
         />
         <ProblemText className="mt-2">
-          {error && problemOf(error).message}
+          {t(error && problemOf(error).message)}
         </ProblemText>
       </Question>
     </div>
@@ -265,6 +274,7 @@ export const ComparisonCard = ({
   submitId: string;
   prices: Prices;
 }) => {
+  const t = useT();
   const { offer, rows, totals, mayDecide } = prices;
   const [showsSame, setShowsSame] = useState(false);
   const different = rows.filter(needsDecision);
@@ -273,25 +283,30 @@ export const ComparisonCard = ({
     (row) => row.state === "unknown" && !row.decision
   );
   return (
-    <Card title="Angebot gegen Leistung" icon={Scale}>
+    <Card title={t("Angebot gegen Leistung")} icon={Scale}>
       {!rows.length ? (
-        <EmptyState title="Noch nichts zu vergleichen">
-          Dafür braucht es ein angenommenes Angebot, Zusatzleistungen oder
-          verbautes Material.
+        <EmptyState title={t("Noch nichts zu vergleichen")}>
+          {t(
+            "Dafür braucht es ein angenommenes Angebot, Zusatzleistungen oder verbautes Material."
+          )}
         </EmptyState>
       ) : (
         <>
           <p className="text-sm text-gray-600">
-            {offer
-              ? `Verglichen mit ${offer.name}. `
-              : "Es gibt kein angenommenes Angebot. "}
-            {totals.undecided
-              ? totals.undecided === 1
-                ? "Eine Abweichung ist noch offen."
-                : `${totals.undecided} Abweichungen sind noch offen.`
-              : different.length
-                ? "Alle Abweichungen sind entschieden."
-                : "Alles wie angeboten."}
+            {t(
+              offer
+                ? `Verglichen mit ${offer.name}. `
+                : "Es gibt kein angenommenes Angebot. "
+            )}
+            {t(
+              totals.undecided
+                ? totals.undecided === 1
+                  ? "Eine Abweichung ist noch offen."
+                  : `${totals.undecided} Abweichungen sind noch offen.`
+                : different.length
+                  ? "Alle Abweichungen sind entschieden."
+                  : "Alles wie angeboten."
+            )}
           </p>
           {mayDecide && unknown.length > 1 && (
             <DecideAll submitId={submitId} rows={unknown} />
@@ -311,25 +326,29 @@ export const ComparisonCard = ({
               variant="flush"
               onClick={() => setShowsSame((shown) => !shown)}
             >
-              {showsSame
-                ? "Gleiche Zeilen ausblenden"
-                : same.length === 1
-                  ? "1 Zeile ist gleich, anzeigen"
-                  : `${same.length} Zeilen sind gleich, anzeigen`}
+              {t(
+                showsSame
+                  ? "Gleiche Zeilen ausblenden"
+                  : same.length === 1
+                    ? "1 Zeile ist gleich, anzeigen"
+                    : `${same.length} Zeilen sind gleich, anzeigen`
+              )}
             </ActionButton>
           )}
           <dl className="mt-3 grid gap-x-4 gap-y-1 border-t border-gray-200 pt-3 text-sm sm:grid-cols-2">
             <div className="flex justify-between gap-4 sm:block">
-              <dt className="text-gray-600">Angebot netto</dt>
+              <dt className="text-gray-600">{t("Angebot netto")}</dt>
               <dd className="font-medium text-gray-900">
                 {formatCents(totals.offeredCents)}
               </dd>
             </div>
             <div className="flex justify-between gap-4 sm:block">
               <dt className="text-gray-600">
-                {totals.undecided
-                  ? "Nach jetzigem Stand netto"
-                  : "Zu verrechnen netto"}
+                {t(
+                  totals.undecided
+                    ? "Nach jetzigem Stand netto"
+                    : "Zu verrechnen netto"
+                )}
               </dt>
               <dd className="font-semibold text-gray-900">
                 {formatCents(totals.billedCents)}
@@ -338,9 +357,11 @@ export const ComparisonCard = ({
           </dl>
           {totals.withoutPrice > 0 && (
             <p className="mt-2 text-sm text-amber-900">
-              {totals.withoutPrice === 1
-                ? "Bei einer Zeile fehlt der Preis, sie ist nicht mitgezählt."
-                : `Bei ${totals.withoutPrice} Zeilen fehlt der Preis, sie sind nicht mitgezählt.`}
+              {t(
+                totals.withoutPrice === 1
+                  ? "Bei einer Zeile fehlt der Preis, sie ist nicht mitgezählt."
+                  : `Bei ${totals.withoutPrice} Zeilen fehlt der Preis, sie sind nicht mitgezählt.`
+              )}
             </p>
           )}
         </>

@@ -8,9 +8,11 @@ import { ActionButton, QueryState } from "../../offers/fields";
 import { Card } from "../../shared/page/Card";
 import { GuestRow } from "./GuestRow";
 import { OfferForm } from "./OfferForm";
+import { useT } from "../../shared/language/useT";
 
 /** „Subfirmen“ of a project, for whoever may let people into it. */
 export const GuestCompaniesCard = ({ submitId }: { submitId: string }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   const isActive = isOn("guestCompanies");
   const query = useGetGuestsQuery(submitId);
@@ -22,25 +24,26 @@ export const GuestCompaniesCard = ({ submitId }: { submitId: string }) => {
 
   return (
     <Card
-      title={
+      title={t(
         jobs.some(({ kind }) => kind === "customer")
           ? "Andere Firmen"
           : "Subfirmen"
-      }
+      )}
       icon={Handshake}
       className="mt-4"
     >
       {!query.data ? (
         <QueryState
           query={query}
-          failed="Die Subfirmen konnten nicht geladen werden."
+          failed={t("Die Subfirmen konnten nicht geladen werden.")}
         />
       ) : (
         <>
           {!jobs.length && !isOffering && (
             <p className="text-sm text-gray-600">
-              Geben Sie eine Arbeit an eine andere Firma weiter. Deren Leute
-              sehen nur dieses Projekt und nie Ihre Preise.
+              {t(
+                "Geben Sie eine Arbeit an eine andere Firma weiter. Deren Leute sehen nur dieses Projekt und nie Ihre Preise."
+              )}
             </p>
           )}
           {jobs.length > 0 && (
@@ -51,7 +54,7 @@ export const GuestCompaniesCard = ({ submitId }: { submitId: string }) => {
             </ul>
           )}
           <p role="status" className="text-sm text-gray-900">
-            {message && <span className="mt-3 block">{message}</span>}
+            {message && <span className="mt-3 block">{t(message)}</span>}
           </p>
           {isActive &&
             (isOffering ? (
@@ -77,7 +80,7 @@ export const GuestCompaniesCard = ({ submitId }: { submitId: string }) => {
                     setIsOffering(true);
                   }}
                 >
-                  Subfirma einladen
+                  {t("Subfirma einladen")}
                 </ActionButton>
               </div>
             ))}

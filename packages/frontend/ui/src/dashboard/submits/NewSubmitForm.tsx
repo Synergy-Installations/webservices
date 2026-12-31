@@ -12,6 +12,7 @@ import {
   manualSubmitErrorText,
   newSubmitStepsHint,
 } from "./manualSubmitDisplay";
+import { useT } from "../shared/language/useT";
 
 export interface NewSubmitFormProps {
   /** The empty questionnaire of the funnel, stored with the Anfrage. */
@@ -30,6 +31,7 @@ export const NewSubmitForm = ({
   questionnaire,
   onClose,
 }: NewSubmitFormProps) => {
+  const t = useT();
   const router = useRouter();
   const canPasteMessage = useFeatures().isOn("messagePasteDraft");
   const [addManualSubmit, { isLoading }] = useAddManualSubmitMutation();
@@ -74,23 +76,23 @@ export const NewSubmitForm = ({
         className="flex flex-col gap-3 rounded-2xl border border-synergy-light-grey bg-white p-4 shadow-sm"
       >
         <p className="text-sm font-semibold text-gray-900">
-          Die Anfrage ist angelegt.
+          {t("Die Anfrage ist angelegt.")}
         </p>
-        <p className="text-sm text-amber-700">{created.message}</p>
+        <p className="text-sm text-amber-700">{t(created.message)}</p>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => openSteps(created.id)}
             className="inline-flex h-10 items-center rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white hover:bg-cyan-800"
           >
-            Zur Anfrage
+            {t("Zur Anfrage")}
           </button>
           <button
             type="button"
             onClick={onClose}
             className="inline-flex h-10 items-center rounded-lg border border-synergy-light-grey bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
-            Schließen
+            {t("Schließen")}
           </button>
         </div>
       </div>
@@ -109,11 +111,12 @@ export const NewSubmitForm = ({
     >
       <div>
         <h2 id="new-submit-title" className="text-lg font-bold text-gray-900">
-          Neue Anfrage
+          {t("Neue Anfrage")}
         </h2>
         <p className="text-sm text-gray-500">
-          Für Anfragen per WhatsApp, E-Mail, Telefon oder persönlich. Nötig ist
-          nur ein Name oder ein Projektname.
+          {t(
+            "Für Anfragen per WhatsApp, E-Mail, Telefon oder persönlich. Nötig ist nur ein Name oder ein Projektname."
+          )}
         </p>
       </div>
 
@@ -122,7 +125,7 @@ export const NewSubmitForm = ({
       <ManualSubmitFields
         fields={fields}
         startsHere={!canPasteMessage}
-        servicesHint={newSubmitStepsHint(form.services)}
+        servicesHint={t(newSubmitStepsHint(form.services))}
       >
         <label
           className={`flex items-start gap-2 text-sm sm:mt-7 ${
@@ -137,11 +140,13 @@ export const NewSubmitForm = ({
             className="mt-0.5 h-4 w-4 accent-synergy-light-blue"
           />
           <span>
-            <span className="font-medium">Kunden einladen</span>
+            <span className="font-medium">{t("Kunden einladen")}</span>
             <span className="block text-xs text-gray-500">
-              {hasEmail
-                ? "Der Kunde bekommt eine E-Mail mit einem Link zur Anfrage. Ohne Häkchen geht keine E-Mail hinaus."
-                : "Geht nur mit einer E-Mail-Adresse."}
+              {t(
+                hasEmail
+                  ? "Der Kunde bekommt eine E-Mail mit einem Link zur Anfrage. Ohne Häkchen geht keine E-Mail hinaus."
+                  : "Geht nur mit einer E-Mail-Adresse."
+              )}
             </span>
           </span>
         </label>
@@ -149,7 +154,7 @@ export const NewSubmitForm = ({
 
       {formError && (
         <p className="text-sm text-red-600" role="alert">
-          {formError}
+          {t(formError)}
         </p>
       )}
 
@@ -162,14 +167,14 @@ export const NewSubmitForm = ({
           {isLoading && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           )}
-          Anlegen
+          {t("Anlegen")}
         </button>
         <button
           type="button"
           onClick={onClose}
           className="inline-flex h-10 items-center rounded-lg border border-synergy-light-grey bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
       </div>
     </form>

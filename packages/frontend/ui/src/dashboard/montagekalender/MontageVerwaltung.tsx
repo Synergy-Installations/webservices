@@ -29,6 +29,7 @@ import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/us
 import { AskFirst } from "../calendar/AskFirst";
 import { EquipmentTab } from "../calendar/EquipmentTab";
 import { UserRights } from "./UserRights";
+import { useT } from "../shared/language/useT";
 
 type Tab = "antraege" | "teams" | "geraete" | "benutzer";
 
@@ -38,7 +39,8 @@ type Tab = "antraege" | "teams" | "geraete" | "benutzer";
  * only) manage dashboard rights stored in MongoDB.
  */
 export const MontageVerwaltung = () => {
-  usePageTitle("Teams & Anträge");
+  const t = useT();
+  usePageTitle(t("Teams & Anträge"));
   const { isLoading, isAdmin, isMontageAdmin } = useAccess();
   const [tab, setTab] = useState<Tab>("antraege");
   const { isOn } = useFeatures();
@@ -49,12 +51,14 @@ export const MontageVerwaltung = () => {
   const pendingCount = pendingRes?.data?.length ?? 0;
 
   if (isLoading) {
-    return <p className="mt-16 p-4 text-sm text-gray-600">Wird geladen…</p>;
+    return (
+      <p className="mt-16 p-4 text-sm text-gray-600">{t("Wird geladen…")}</p>
+    );
   }
   if (!isMontageAdmin) {
     return (
       <p className="mt-16 p-4 text-sm text-gray-600">
-        Dieser Bereich ist nur für Administratoren.
+        {t("Dieser Bereich ist nur für Administratoren.")}
       </p>
     );
   }
@@ -63,14 +67,14 @@ export const MontageVerwaltung = () => {
     <div className="mx-auto mt-12 flex max-w-5xl flex-col break-words gap-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
-          <h1 className="text-2xl font-bold">Teams &amp; Anträge</h1>
+          <h1 className="text-2xl font-bold">{t("Teams & Anträge")}</h1>
           <HelpLink />
         </div>
         <Link
           href="/dashboard/montagekalender"
           className="inline-flex items-center gap-1 text-sm text-cyan-700 hover:underline"
         >
-          <ArrowLeft className="h-4 w-4" /> Zum Montagekalender
+          <ArrowLeft className="h-4 w-4" /> {t("Zum Montagekalender")}
         </Link>
       </div>
 
@@ -79,7 +83,7 @@ export const MontageVerwaltung = () => {
           active={tab === "antraege"}
           onClick={() => setTab("antraege")}
         >
-          Anträge
+          {t("Anträge")}
           {pendingCount > 0 && (
             <span className="ml-1 rounded-full bg-red-500 px-1.5 text-xs text-white">
               {pendingCount}
@@ -87,14 +91,14 @@ export const MontageVerwaltung = () => {
           )}
         </TabButton>
         <TabButton active={tab === "teams"} onClick={() => setTab("teams")}>
-          Teams
+          {t("Teams")}
         </TabButton>
         {isOn("equipment") && (
           <TabButton
             active={tab === "geraete"}
             onClick={() => setTab("geraete")}
           >
-            Geräte
+            {t("Geräte")}
           </TabButton>
         )}
         {isAdmin && (
@@ -102,7 +106,7 @@ export const MontageVerwaltung = () => {
             active={tab === "benutzer"}
             onClick={() => setTab("benutzer")}
           >
-            Benutzer &amp; Rechte
+            {t("Benutzer & Rechte")}
           </TabButton>
         )}
       </div>
@@ -120,6 +124,7 @@ export const MontageVerwaltung = () => {
 /* ---------------------------------------------------------------- */
 
 function ApplicationsTab() {
+  const t = useT();
   const [showAll, setShowAll] = useState(false);
   const { data, isFetching, isError } = useGetApplicationsQuery(
     showAll ? undefined : { status: "pending" }
@@ -134,12 +139,14 @@ function ApplicationsTab() {
           checked={showAll}
           onChange={(e) => setShowAll(e.target.checked)}
         />
-        Auch bearbeitete Anträge anzeigen
+        {t("Auch bearbeitete Anträge anzeigen")}
       </label>
-      {isFetching && <p className="text-xs text-gray-600">Wird geladen…</p>}
+      {isFetching && (
+        <p className="text-xs text-gray-600">{t("Wird geladen…")}</p>
+      )}
       {isError && !isFetching && <LoadFailed />}
       {!isFetching && !isError && applications.length === 0 && (
-        <p className="text-sm text-gray-500">Keine offenen Anträge.</p>
+        <p className="text-sm text-gray-500">{t("Keine offenen Anträge.")}</p>
       )}
       {applications.map((a) => (
         <ApplicationCard key={a._id} application={a} />
@@ -149,6 +156,7 @@ function ApplicationsTab() {
 }
 
 function ApplicationCard({ application: a }: { application: TeamApplication }) {
+  const t = useT();
   const { data: teamsRes } = useGetTeamsQuery();
   const teams = teamsRes?.data ?? [];
   const [approve, { isLoading: approving }] = useApproveApplicationMutation();
@@ -171,19 +179,21 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
           <p className="font-semibold">{a.companyName}</p>
           <p className="text-sm text-gray-600">
             {a.contactName} · {a.email} · {a.phone}
-            {a.memberCount ? ` · ${a.memberCount} Monteure` : ""}
+            {t(a.memberCount ? ` · ${a.memberCount} Monteure` : "")}
           </p>
           <p className="text-xs text-gray-600">
-            eingereicht am {new Date(a.createdAt).toLocaleDateString("de-AT")}
+            {t(
+              `eingereicht am ${new Date(a.createdAt).toLocaleDateString("de-AT")}`
+            )}
           </p>
           {a.note && <p className="mt-1 text-sm italic">„{a.note}“</p>}
           <div className="mt-2">
             <span className="mb-1 block text-xs text-gray-500">
-              Fähigkeiten:
+              {t("Fähigkeiten:")}
             </span>
             <CapabilityChips
               labels={(a.capabilities ?? []).map(capLabel)}
-              empty="keine Angabe"
+              empty={t("keine Angabe")}
             />
           </div>
         </div>
@@ -199,7 +209,7 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
                 checked={mode === "new"}
                 onChange={() => setMode("new")}
               />
-              Neues Team anlegen
+              {t("Neues Team anlegen")}
             </label>
             <label className="flex items-center gap-1">
               <input
@@ -208,7 +218,7 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
                 disabled={teams.length === 0}
                 onChange={() => setMode("existing")}
               />
-              Bestehendem Team zuordnen
+              {t("Bestehendem Team zuordnen")}
             </label>
           </div>
           {mode === "new" ? (
@@ -216,13 +226,13 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                aria-label="Name des Teams"
-                placeholder="Team-Name"
+                aria-label={t("Name des Teams")}
+                placeholder={t("Team-Name")}
                 className="rounded-lg border border-synergy-light-grey px-3 py-2"
               />
               <input
                 type="color"
-                aria-label="Farbe des Teams"
+                aria-label={t("Farbe des Teams")}
                 value={color}
                 onChange={(e) => setColor(e.target.value)}
                 className="h-9 w-12 rounded border border-synergy-light-grey"
@@ -233,24 +243,24 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
                   checked={activate}
                   onChange={(e) => setActivate(e.target.checked)}
                 />
-                sofort für Kundenbuchungen freigeben
+                {t("sofort für Kundenbuchungen freigeben")}
               </label>
               {!activate && (
                 <span className="w-full text-xs text-gray-600">
-                  Das Team sieht den Kalender sofort und kann Abwesenheiten
-                  eintragen. Unter „Teams“ auf „aktiv“ stellen, sobald es
-                  Termine bekommen soll.
+                  {t(
+                    "Das Team sieht den Kalender sofort und kann Abwesenheiten eintragen. Unter „Teams“ auf „aktiv“ stellen, sobald es Termine bekommen soll."
+                  )}
                 </span>
               )}
             </div>
           ) : (
             <select
-              aria-label="Team"
+              aria-label={t("Team")}
               value={teamId}
               onChange={(e) => setTeamId(e.target.value)}
               className="rounded-lg border border-synergy-light-grey px-3 py-2"
             >
-              <option value="">Team auswählen…</option>
+              <option value="">{t("Team auswählen…")}</option>
               {teams.map((t: any) => (
                 <option key={t._id} value={String(t._id)}>
                   {t.name}
@@ -273,13 +283,13 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
               }}
               className="inline-flex items-center gap-1 rounded-lg bg-cyan-700 px-3 py-2 font-medium text-white disabled:opacity-50"
             >
-              <Check className="h-4 w-4" /> Freigeben
+              <Check className="h-4 w-4" /> {t("Freigeben")}
             </button>
             <input
               value={rejectNote}
               onChange={(e) => setRejectNote(e.target.value)}
-              aria-label="Begründung (optional, sieht der Antragsteller)"
-              placeholder="Begründung (optional, sieht der Antragsteller)"
+              aria-label={t("Begründung (optional, sieht der Antragsteller)")}
+              placeholder={t("Begründung (optional, sieht der Antragsteller)")}
               className="min-w-0 flex-1 basis-64 rounded-lg border border-synergy-light-grey px-3 py-2"
             />
             <button
@@ -295,33 +305,36 @@ function ApplicationCard({ application: a }: { application: TeamApplication }) {
               }}
               className="inline-flex items-center gap-1 rounded-lg border border-red-300 px-3 py-2 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
             >
-              <X className="h-4 w-4" /> Ablehnen
+              <X className="h-4 w-4" /> {t("Ablehnen")}
             </button>
           </div>
           {error && (
             <p role="alert" className="text-red-700">
-              {error}
+              {t(error)}
             </p>
           )}
         </div>
       )}
       {!pending && a.reviewNote && (
-        <p className="mt-2 text-sm text-gray-500">Begründung: {a.reviewNote}</p>
+        <p className="mt-2 text-sm text-gray-500">
+          {t(`Begründung: ${a.reviewNote}`)}
+        </p>
       )}
     </div>
   );
 }
 
 function StatusBadge({ status }: { status: TeamApplication["status"] }) {
+  const t = useT();
   const map = {
-    pending: ["Offen", "bg-amber-100 text-amber-800"],
-    approved: ["Freigegeben", "bg-green-100 text-green-800"],
-    rejected: ["Abgelehnt", "bg-red-100 text-red-800"],
+    pending: [t("Offen"), "bg-amber-100 text-amber-800"],
+    approved: [t("Freigegeben"), "bg-green-100 text-green-800"],
+    rejected: [t("Abgelehnt"), "bg-red-100 text-red-800"],
   } as const;
   const [label, cls] = map[status];
   return (
     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${cls}`}>
-      {label}
+      {t(label)}
     </span>
   );
 }
@@ -331,6 +344,7 @@ function StatusBadge({ status }: { status: TeamApplication["status"] }) {
 /* ---------------------------------------------------------------- */
 
 function TeamsTab() {
+  const t = useT();
   const { data: teamsRes, isLoading, isError } = useGetTeamsQuery();
   const teams = teamsRes?.data ?? [];
   const { data: usersRes } = useGetAdminUsersQuery({
@@ -361,23 +375,20 @@ function TeamsTab() {
     <div className="flex flex-col gap-3">
       {isLoading && (
         <p role="status" className="text-sm text-gray-600">
-          Wird geladen…
+          {t("Wird geladen…")}
         </p>
       )}
       {isError && <LoadFailed />}
       {teamsRes && teams.length === 0 && (
         <p className="text-sm text-gray-600">
-          Es gibt noch kein Team. Legen Sie unten das erste an.
+          {t("Es gibt noch kein Team. Legen Sie unten das erste an.")}
         </p>
       )}
       {unmatched.length > 0 && (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          {unmatched.length === 1
-            ? "1 aktives Team hat"
-            : `${unmatched.length} aktive Teams haben`}{" "}
-          noch keine Fähigkeiten hinterlegt und{" "}
-          {unmatched.length === 1 ? "wird" : "werden"} nicht automatisch
-          eingeplant: {unmatched.map((t: any) => t.name).join(", ")}.
+          {t(
+            `${unmatched.length === 1 ? "1 aktives Team hat" : `${unmatched.length} aktive Teams haben`} noch keine Fähigkeiten hinterlegt und ${unmatched.length === 1 ? "wird" : "werden"} nicht automatisch eingeplant: ${unmatched.map((t: any) => t.name).join(", ")}.`
+          )}
         </p>
       )}
       {teams.map((t: any) => (
@@ -388,17 +399,17 @@ function TeamsTab() {
         />
       ))}
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-synergy-light-grey bg-gray-50 p-3 text-sm">
-        <span className="font-medium text-gray-700">Neues Team:</span>
+        <span className="font-medium text-gray-700">{t("Neues Team:")}</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          aria-label="Name des Teams"
-          placeholder="Team-Name"
+          aria-label={t("Name des Teams")}
+          placeholder={t("Team-Name")}
           className="rounded-lg border border-synergy-light-grey px-3 py-2"
         />
         <input
           type="color"
-          aria-label="Farbe des Teams"
+          aria-label={t("Farbe des Teams")}
           value={color}
           onChange={(e) => setColor(e.target.value)}
           className="h-9 w-12 rounded border border-synergy-light-grey"
@@ -412,7 +423,7 @@ function TeamsTab() {
           }}
           className="rounded-lg bg-cyan-700 px-3 py-2 font-medium text-white disabled:opacity-50"
         >
-          Team anlegen
+          {t("Team anlegen")}
         </button>
       </div>
     </div>
@@ -420,6 +431,7 @@ function TeamsTab() {
 }
 
 function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
+  const t = useT();
   const [updateTeam] = useUpdateTeamMutation();
   const [updateUser, { isLoading: updatingUser }] =
     useUpdateAdminUserMutation();
@@ -437,7 +449,7 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="color"
-          aria-label={`Farbe von „${team.name}“`}
+          aria-label={t(`Farbe von „${team.name}“`)}
           defaultValue={team.color}
           onBlur={(e) =>
             e.target.value !== team.color &&
@@ -446,7 +458,7 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
           className="h-8 w-10 rounded border border-synergy-light-grey"
         />
         <input
-          aria-label={`Name von „${team.name}“`}
+          aria-label={t(`Name von „${team.name}“`)}
           defaultValue={team.name}
           onBlur={(e) =>
             e.target.value.trim() &&
@@ -463,7 +475,7 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
               updateTeam({ _id: String(team._id), active: e.target.checked })
             }
           />
-          aktiv (bekommt Termine)
+          {t("aktiv (bekommt Termine)")}
         </label>
       </div>
 
@@ -475,9 +487,11 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
       />
 
       <div className="mt-3">
-        <p className="mb-1 text-xs font-medium text-gray-500">Mitglieder</p>
+        <p className="mb-1 text-xs font-medium text-gray-500">
+          {t("Mitglieder")}
+        </p>
         {members.length === 0 && (
-          <p className="text-gray-600">Noch keine Mitglieder.</p>
+          <p className="text-gray-600">{t("Noch keine Mitglieder.")}</p>
         )}
         <ul className="flex flex-col gap-1">
           {members.map((u) => (
@@ -491,12 +505,12 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
               </span>
               <AskFirst
                 disabled={updatingUser}
-                question={`Aus „${team.name}“ entfernen?`}
-                yes="Ja, entfernen"
+                question={t(`Aus „${team.name}“ entfernen?`)}
+                yes={t("Ja, entfernen")}
                 onYes={() => updateUser({ id: u._id, montageTeamId: null })}
                 className="inline-flex items-center gap-1 text-red-700 hover:underline"
               >
-                <UserMinus className="h-4 w-4" /> entfernen
+                <UserMinus className="h-4 w-4" /> {t("entfernen")}
               </AskFirst>
             </li>
           ))}
@@ -509,14 +523,18 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            aria-label={`Benutzer zu „${team.name}“ hinzufügen`}
-            placeholder="Benutzer per Name oder E-Mail hinzufügen…"
+            aria-label={t(`Benutzer zu „${team.name}“ hinzufügen`)}
+            placeholder={t("Benutzer per Name oder E-Mail hinzufügen…")}
             className="w-full border-none py-2 text-base focus:ring-0"
           />
         </div>
-        {searching && <p className="mt-1 text-xs text-gray-600">Suche…</p>}
+        {searching && (
+          <p className="mt-1 text-xs text-gray-600">{t("Suche…")}</p>
+        )}
         {search.trim().length >= 2 && !searching && candidates.length === 0 && (
-          <p className="mt-1 text-xs text-gray-600">Kein Benutzer gefunden.</p>
+          <p className="mt-1 text-xs text-gray-600">
+            {t("Kein Benutzer gefunden.")}
+          </p>
         )}
         <ul className="mt-1 flex flex-col gap-1">
           {candidates.map((u) => (
@@ -526,7 +544,7 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
                 <span className="text-gray-600">{u.emailAddress}</span>
                 {u.montageTeamId && (
                   <span className="ml-1 text-xs text-amber-700">
-                    (in anderem Team)
+                    {t("(in anderem Team)")}
                   </span>
                 )}
               </span>
@@ -542,7 +560,7 @@ function TeamCard({ team, members }: { team: any; members: AdminUser[] }) {
                 }}
                 className="text-cyan-700 hover:underline"
               >
-                hinzufügen
+                {t("hinzufügen")}
               </button>
             </li>
           ))}
@@ -564,6 +582,7 @@ function CapabilityEditor({
   value: string[];
   onSave: (capabilities: string[]) => void;
 }) {
+  const t = useT();
   const catalog = useCapabilityCatalog();
   const known = new Set(catalog.map((c) => c.key));
   const legacy = value.filter((k) => !known.has(k));
@@ -598,23 +617,23 @@ function CapabilityEditor({
       }`}
     >
       {on && <Check className="h-3 w-3" />}
-      {text}
+      {t(text)}
     </button>
   );
 
   return (
     <div className="mt-3 flex flex-col gap-2">
       <p className="text-xs font-medium text-gray-500">
-        Fähigkeiten{" "}
+        {t("Fähigkeiten ")}
         {value.length === 0 && (
           <span className="text-amber-700">
-            (nichts gewählt – wird nicht automatisch eingeplant)
+            {t("(nichts gewählt – wird nicht automatisch eingeplant)")}
           </span>
         )}
       </p>
       {groups.map((g) => (
         <div key={g.group}>
-          <p className="mb-1 text-xs text-gray-600">{g.title}</p>
+          <p className="mb-1 text-xs text-gray-600">{t(g.title)}</p>
           <div className="flex flex-wrap gap-1">
             {g.options.map((c) => chip(c.key, c.title, value.includes(c.key)))}
           </div>
@@ -627,10 +646,10 @@ function CapabilityEditor({
               key={k}
               type="button"
               onClick={() => toggle(k)}
-              title="Nicht mehr im Funnel – zum Entfernen klicken"
+              title={t("Nicht mehr im Funnel – zum Entfernen klicken")}
               className="inline-flex items-center gap-1 rounded-full border border-dashed border-amber-400 px-2.5 py-1 text-xs text-amber-700"
             >
-              {k} (nicht mehr im Funnel) <X className="h-3 w-3" />
+              {t(`${k} (nicht mehr im Funnel)`)} <X className="h-3 w-3" />
             </button>
           ))}
         </div>
@@ -644,6 +663,7 @@ function CapabilityEditor({
 /* ---------------------------------------------------------------- */
 
 function UsersTab() {
+  const t = useT();
   const { me } = useAccess();
   const [search, setSearch] = useState("");
   const [scope, setScope] = useState<"all" | "privileged">("all");
@@ -666,13 +686,13 @@ function UsersTab() {
               setSearch(e.target.value);
               setLimit(50);
             }}
-            aria-label="Benutzer suchen"
-            placeholder="Benutzer suchen (Name oder E-Mail)…"
+            aria-label={t("Benutzer suchen")}
+            placeholder={t("Benutzer suchen (Name oder E-Mail)…")}
             className="w-full border-none py-2 text-base focus:ring-0"
           />
         </div>
         <select
-          aria-label="Welche Benutzer"
+          aria-label={t("Welche Benutzer")}
           value={scope}
           disabled={searching}
           onChange={(e) => {
@@ -681,23 +701,25 @@ function UsersTab() {
           }}
           className="rounded-lg border border-synergy-light-grey px-3 py-2 text-sm disabled:opacity-50"
         >
-          <option value="all">Alle Benutzer</option>
-          <option value="privileged">Nur mit Rechten oder Team</option>
+          <option value="all">{t("Alle Benutzer")}</option>
+          <option value="privileged">{t("Nur mit Rechten oder Team")}</option>
         </select>
         <select
-          aria-label="Reihenfolge"
+          aria-label={t("Reihenfolge")}
           value={sort}
           onChange={(e) => setSort(e.target.value as "newest" | "name")}
           className="rounded-lg border border-synergy-light-grey px-3 py-2 text-sm"
         >
-          <option value="newest">Neueste zuerst</option>
-          <option value="name">Nach Name</option>
+          <option value="newest">{t("Neueste zuerst")}</option>
+          <option value="name">{t("Nach Name")}</option>
         </select>
       </div>
-      {isFetching && <p className="text-xs text-gray-600">Wird geladen…</p>}
+      {isFetching && (
+        <p className="text-xs text-gray-600">{t("Wird geladen…")}</p>
+      )}
       {isError && !isFetching && <LoadFailed />}
       {!isFetching && !isError && users.length === 0 && (
-        <p className="text-gray-500">Keine Benutzer gefunden.</p>
+        <p className="text-gray-500">{t("Keine Benutzer gefunden.")}</p>
       )}
       {users.map((u) => (
         <UserRightsRow key={u._id} user={u} isSelf={u._id === me?.dbUserId} />
@@ -709,7 +731,7 @@ function UsersTab() {
           onClick={() => setLimit((l) => l + 50)}
           className="self-center rounded-lg border border-synergy-light-grey px-3 py-2 hover:bg-synergy-light-grey disabled:opacity-50"
         >
-          Mehr anzeigen
+          {t("Mehr anzeigen")}
         </button>
       )}
     </div>
@@ -717,15 +739,18 @@ function UsersTab() {
 }
 
 function UserRightsRow({ user, isSelf }: { user: AdminUser; isSelf: boolean }) {
+  const t = useT();
   return (
     <div className="rounded-xl border border-synergy-light-grey bg-white p-3">
       <p className="font-medium">
         {displayName(user)}
-        {isSelf && <span className="ml-1 text-cyan-700">(Sie)</span>}{" "}
+        {isSelf && (
+          <span className="ml-1 text-cyan-700">{t("(Sie)")}</span>
+        )}{" "}
         <span className="font-normal text-gray-600">{user.emailAddress}</span>
         {user.createdAt && (
           <span className="ml-2 text-xs font-normal text-gray-600">
-            seit {new Date(user.createdAt).toLocaleDateString("de-AT")}
+            {t(`seit ${new Date(user.createdAt).toLocaleDateString("de-AT")}`)}
           </span>
         )}
       </p>
@@ -761,11 +786,14 @@ function TabButton({
   );
 }
 
-const LoadFailed = () => (
-  <p role="alert" className="text-sm text-red-700">
-    Das konnte nicht geladen werden. Bitte laden Sie die Seite neu.
-  </p>
-);
+const LoadFailed = () => {
+  const t = useT();
+  return (
+    <p role="alert" className="text-sm text-red-700">
+      {t("Das konnte nicht geladen werden. Bitte laden Sie die Seite neu.")}
+    </p>
+  );
+};
 
 function displayName(u: AdminUser) {
   return [u.firstName, u.lastName].filter(Boolean).join(" ") || u.emailAddress;

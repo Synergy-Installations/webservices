@@ -40,6 +40,7 @@ import { StatusCards } from "./overview/StatusCards";
 import { ElsewhereNote } from "./overview/ElsewhereNote";
 import { SampleNote } from "../portal/SampleNote";
 import { NewSubmitForm } from "./NewSubmitForm";
+import { useT } from "../shared/language/useT";
 /* eslint-disable-next-line */
 export interface SubmitListProps {}
 
@@ -57,21 +58,24 @@ const readStoredFilters = (): SubmitListFilters => {
   }
 };
 
-const ListSkeleton = () => (
-  <div role="status" className="flex animate-pulse flex-col gap-6">
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {Array.from({ length: 4 }).map((_, index) => (
-        <div key={index} className="h-[5.5rem] rounded-xl bg-gray-200" />
-      ))}
+const ListSkeleton = () => {
+  const t = useT();
+  return (
+    <div role="status" className="flex animate-pulse flex-col gap-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="h-[5.5rem] rounded-xl bg-gray-200" />
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <div key={index} className="h-[8.5rem] rounded-xl bg-gray-200" />
+        ))}
+      </div>
+      <span className="sr-only">{t("Wird geladen…")}</span>
     </div>
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {Array.from({ length: 6 }).map((_, index) => (
-        <div key={index} className="h-[8.5rem] rounded-xl bg-gray-200" />
-      ))}
-    </div>
-    <span className="sr-only">Wird geladen…</span>
-  </div>
-);
+  );
+};
 
 /**
  * /dashboard: the overview in cards. On top what waits for the user
@@ -80,7 +84,8 @@ const ListSkeleton = () => (
  * grouped by status.
  */
 export const SubmitList = (props: SubmitListProps) => {
-  usePageTitle("Übersicht");
+  const t = useT();
+  usePageTitle(t("Übersicht"));
   // Rights come from MongoDB (/api/dashboard/me), not from Clerk metadata.
   const { isAdmin, hasRight } = useAccess();
   const { viewer } = useViewer();
@@ -235,7 +240,7 @@ export const SubmitList = (props: SubmitListProps) => {
         {sample && <SampleNote submit={sample} isLinked />}
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative flex min-w-[16rem] flex-1 items-center">
-            <span className="sr-only">Anfragen durchsuchen</span>
+            <span className="sr-only">{t("Anfragen durchsuchen")}</span>
             <Search
               className="pointer-events-none absolute left-3 h-4 w-4 text-gray-400"
               aria-hidden="true"
@@ -244,24 +249,24 @@ export const SubmitList = (props: SubmitListProps) => {
               type="search"
               value={filters.query}
               onChange={(event) => setFilter("query", event.target.value)}
-              placeholder="Suchen: Name, E-Mail, Telefon, Adresse, Projekt"
+              placeholder={t("Suchen: Name, E-Mail, Telefon, Adresse, Projekt")}
               maxLength={200}
               className={`${inputClassName} w-full pl-9 pr-3`}
             />
           </label>
 
           <FacetSelect
-            label="Nach Leistung filtern"
-            all="Alle Leistungen"
-            gone="Gewählte Leistung (kommt nicht mehr vor)"
+            label={t("Nach Leistung filtern")}
+            all={t("Alle Leistungen")}
+            gone={t("Gewählte Leistung (kommt nicht mehr vor)")}
             facets={serviceFacets}
             value={filters.service}
             onChange={(value) => setFilter("service", value)}
           />
           <FacetSelect
-            label="Nach eigenen Feldern filtern"
-            all="Eigene Felder: alle"
-            gone="Gewählter Wert (kommt nicht mehr vor)"
+            label={t("Nach eigenen Feldern filtern")}
+            all={t("Eigene Felder: alle")}
+            gone={t("Gewählter Wert (kommt nicht mehr vor)")}
             facets={ownFacets}
             value={filters.own}
             onChange={(value) => setFilter("own", value)}
@@ -269,7 +274,7 @@ export const SubmitList = (props: SubmitListProps) => {
 
           <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
             <label className="flex items-center gap-1">
-              <span>Eingang von</span>
+              <span>{t("Eingang von")}</span>
               <input
                 type="date"
                 value={filters.from}
@@ -279,7 +284,7 @@ export const SubmitList = (props: SubmitListProps) => {
               />
             </label>
             <label className="flex items-center gap-1">
-              <span>bis</span>
+              <span>{t("bis")}</span>
               <input
                 type="date"
                 value={filters.to}
@@ -297,7 +302,7 @@ export const SubmitList = (props: SubmitListProps) => {
               className="inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm font-medium text-cyan-700 transition-colors hover:bg-synergy-light-grey focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
             >
               <X className="h-4 w-4" aria-hidden="true" />
-              Alle Filter zurücksetzen
+              {t("Alle Filter zurücksetzen")}
             </button>
           )}
         </div>
@@ -309,13 +314,15 @@ export const SubmitList = (props: SubmitListProps) => {
             </div>
             <div>
               <p className="font-semibold text-gray-900">
-                {!isFiltered || submitItems.length === 0
-                  ? "Noch keine Anfragen vorhanden."
-                  : "Keine Anfragen passen zu den gewählten Filtern."}
+                {t(
+                  !isFiltered || submitItems.length === 0
+                    ? "Noch keine Anfragen vorhanden."
+                    : "Keine Anfragen passen zu den gewählten Filtern."
+                )}
               </p>
               {isFiltered && submitItems.length > 0 && (
                 <p className="mt-1 text-sm text-gray-500">
-                  Ändern Sie die Suche oder setzen Sie die Filter zurück.
+                  {t("Ändern Sie die Suche oder setzen Sie die Filter zurück.")}
                 </p>
               )}
             </div>
@@ -326,7 +333,7 @@ export const SubmitList = (props: SubmitListProps) => {
                 className="inline-flex items-center gap-1 rounded-lg bg-cyan-700 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
-                Filter zurücksetzen
+                {t("Filter zurücksetzen")}
               </button>
             )}
           </div>
@@ -355,7 +362,7 @@ export const SubmitList = (props: SubmitListProps) => {
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: group.color }}
                     ></span>
-                    <span className="truncate">{group.label}</span>
+                    <span className="truncate">{t(group.label)}</span>
                     <span className="rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-500">
                       {group.submits.length}
                     </span>
@@ -367,9 +374,11 @@ export const SubmitList = (props: SubmitListProps) => {
                         onClick={() => toggleGroup(group.key)}
                         className="shrink-0 text-sm font-medium text-cyan-700 hover:underline"
                       >
-                        {isExpanded
-                          ? "Weniger anzeigen"
-                          : `Alle ${group.submits.length} anzeigen`}
+                        {t(
+                          isExpanded
+                            ? "Weniger anzeigen"
+                            : `Alle ${group.submits.length} anzeigen`
+                        )}
                       </button>
                     )}
                 </div>
@@ -385,14 +394,14 @@ export const SubmitList = (props: SubmitListProps) => {
                       isDeleting={
                         isDeleteSubmitLoading && deletedSubmitId === item._id
                       }
-                      problem={
+                      problem={t(
                         deleteError && deletedSubmitId === item._id
                           ? answerText(
                               deleteError,
                               "Die Anfrage konnte nicht gelöscht werden. Bitte noch einmal versuchen."
                             )
                           : null
-                      }
+                      )}
                       onDelete={() => onDelete(item)}
                     />
                   ))}
@@ -403,7 +412,7 @@ export const SubmitList = (props: SubmitListProps) => {
                     onClick={() => toggleGroup(group.key)}
                     className="self-start text-sm font-medium text-gray-500 hover:text-cyan-700"
                   >
-                    + {hidden} weitere
+                    {t(`+ ${hidden} weitere`)}
                   </button>
                 )}
               </section>
@@ -423,14 +432,16 @@ export const SubmitList = (props: SubmitListProps) => {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="flex items-center gap-1">
-            <h1 className="text-2xl font-bold text-gray-900">Übersicht</h1>
+            <h1 className="text-2xl font-bold text-gray-900">
+              {t("Übersicht")}
+            </h1>
             <HelpLink />
           </div>
           <p className="text-sm text-gray-500" aria-live="polite">
-            {loaded && countLabel(submitItems.length)}
+            {loaded && t(countLabel(submitItems.length))}
             {loaded &&
               isFiltered &&
-              ` · ${filteredSubmits.length} passen zu den Filtern`}
+              t(` · ${filteredSubmits.length} passen zu den Filtern`)}
           </p>
         </div>
         {canCreate && !isCreateOpen && (
@@ -440,7 +451,7 @@ export const SubmitList = (props: SubmitListProps) => {
             className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-synergy-light-blue/30"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            Neue Anfrage
+            {t("Neue Anfrage")}
           </button>
         )}
       </header>
@@ -458,9 +469,11 @@ export const SubmitList = (props: SubmitListProps) => {
           role="alert"
           className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
         >
-          {loaded
-            ? "Die Liste konnte nicht aktualisiert werden, sie ist vielleicht nicht auf dem neuesten Stand."
-            : "Die Anfragen konnten nicht geladen werden. Bitte laden Sie die Seite neu oder versuchen Sie es später noch einmal."}
+          {t(
+            loaded
+              ? "Die Liste konnte nicht aktualisiert werden, sie ist vielleicht nicht auf dem neuesten Stand."
+              : "Die Anfragen konnten nicht geladen werden. Bitte laden Sie die Seite neu oder versuchen Sie es später noch einmal."
+          )}
         </p>
       )}
       {isLoading && <ListSkeleton />}

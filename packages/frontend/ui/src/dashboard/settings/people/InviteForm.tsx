@@ -19,6 +19,7 @@ import {
   type SettingsProblem,
   settingsProblem,
 } from "../settingsProblem";
+import { useT } from "../../shared/language/useT";
 
 const EMPTY = {
   emailAddress: "",
@@ -51,6 +52,7 @@ export const InviteForm = ({
   onDone: (message: string) => void;
   onCancel: () => void;
 }) => {
+  const t = useT();
   const [invite, { isLoading }] = useInviteCompanyPersonMutation();
   const [draft, setDraft] = useState(EMPTY);
   const [problem, setProblem] = useState<SettingsProblem | null>(null);
@@ -84,14 +86,16 @@ export const InviteForm = ({
     }
     const address = parsed.value.emailAddress;
     onDone(
-      result.data!.data.mailSent
-        ? `Die Einladung ging an ${address}.`
-        : `${address} gehört jetzt zu Ihrer Firma. Die E-Mail ging aber nicht hinaus: Bitte sagen Sie der Person, dass sie sich mit genau dieser Adresse anmelden kann.`
+      t(
+        result.data!.data.mailSent
+          ? `Die Einladung ging an ${address}.`
+          : `${address} gehört jetzt zu Ihrer Firma. Die E-Mail ging aber nicht hinaus: Bitte sagen Sie der Person, dass sie sich mit genau dieser Adresse anmelden kann.`
+      )
     );
   };
 
   return (
-    <Card title="Person einladen" highlight>
+    <Card title={t("Person einladen")} highlight>
       <form
         noValidate
         onSubmit={(event) => {
@@ -101,59 +105,61 @@ export const InviteForm = ({
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField
-            label="E-Mail-Adresse"
+            label={t("E-Mail-Adresse")}
             type="email"
             autoFocus
             className="sm:col-span-2"
             value={draft.emailAddress}
-            error={errors.emailAddress}
+            error={t(errors.emailAddress)}
             onChange={set("emailAddress")}
           />
           <TextField
-            label="Vorname"
+            label={t("Vorname")}
             value={draft.firstName}
-            error={errors.firstName}
+            error={t(errors.firstName)}
             onChange={set("firstName")}
           />
           <TextField
-            label="Nachname"
+            label={t("Nachname")}
             value={draft.lastName}
-            error={errors.lastName}
+            error={t(errors.lastName)}
             onChange={set("lastName")}
           />
           <SelectField
-            label="Arbeitet als"
-            empty="Bitte wählen"
+            label={t("Arbeitet als")}
+            empty={t("Bitte wählen")}
             options={templateNames(isOperator)}
             value={draft.template}
-            error={errors.template}
+            error={t(errors.template)}
             help={
               !isOperator &&
               draft.template === "installer" &&
               !draft.montageTeamId
-                ? "Sieht nur Projekte, zu denen Sie die Person einladen, und dort alles für die Arbeit. Preise nie."
-                : (hint ?? "Einzelne Rechte können Sie danach ändern.")
+                ? t(
+                    "Sieht nur Projekte, zu denen Sie die Person einladen, und dort alles für die Arbeit. Preise nie."
+                  )
+                : (hint ?? t("Einzelne Rechte können Sie danach ändern."))
             }
             onChange={set("template")}
           />
           {Object.keys(teams).length > 0 && (
             <SelectField
-              label="Montageteam"
-              empty="Kein Team"
+              label={t("Montageteam")}
+              empty={t("Kein Team")}
               options={teams}
               value={draft.montageTeamId}
-              error={errors.montageTeamId}
+              error={t(errors.montageTeamId)}
               onChange={set("montageTeamId")}
             />
           )}
         </div>
-        <ProblemText className="mt-3">{problem?.message}</ProblemText>
+        <ProblemText className="mt-3">{t(problem?.message)}</ProblemText>
         <div className="mt-4 flex flex-wrap gap-2">
           <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-            Einladen
+            {t("Einladen")}
           </ActionButton>
           <ActionButton variant="quiet" disabled={isLoading} onClick={onCancel}>
-            Abbrechen
+            {t("Abbrechen")}
           </ActionButton>
           {/* Return in a field sends the form as well. */}
           <button

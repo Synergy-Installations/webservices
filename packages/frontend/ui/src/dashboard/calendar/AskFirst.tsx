@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { buttonClasses } from "../shared/page/classes";
 import { onEscape, useQuestionFocus } from "../shared/page/useQuestionFocus";
+import { useT } from "../shared/language/useT";
 
 /** A button that asks right where it is before it does something. */
 export const AskFirst = ({
@@ -21,6 +22,7 @@ export const AskFirst = ({
   onYes: () => unknown;
   disabled?: boolean;
 }) => {
+  const t = useT();
   const [isAsking, setIsAsking] = useState(false);
   if (!isAsking) {
     return (
@@ -52,7 +54,7 @@ export const AskFirst = ({
         onClick={() => setIsAsking(false)}
         className={buttonClasses("quiet")}
       >
-        Abbrechen
+        {t("Abbrechen")}
       </button>
     </Asked>
   );

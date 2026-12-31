@@ -15,8 +15,10 @@ import { ComparisonCard } from "./ComparisonCard";
 import { InvoiceDetail } from "./InvoiceDetail";
 import { InvoicesCard } from "./InvoicesCard";
 import { PostCalculationCard } from "./PostCalculationCard";
+import { useT } from "../shared/language/useT";
 
 const Closing = ({ submitId }: { submitId: string }) => {
+  const t = useT();
   const query = useGetClosingQuery(submitId, {
     refetchOnMountOrArgChange: true,
     refetchOnFocus: true,
@@ -35,7 +37,10 @@ const Closing = ({ submitId }: { submitId: string }) => {
   const [openId, setOpenId] = useState<string | null>(wanted);
   if (!closing) {
     return (
-      <QueryState query={query} failed="Das konnte nicht geladen werden." />
+      <QueryState
+        query={query}
+        failed={t("Das konnte nicht geladen werden.")}
+      />
     );
   }
   const { prices } = closing;
@@ -74,7 +79,7 @@ const Closing = ({ submitId }: { submitId: string }) => {
         ) : (
           <QueryState
             query={invoicesQuery}
-            failed="Die Rechnungen konnten nicht geladen werden."
+            failed={t("Die Rechnungen konnten nicht geladen werden.")}
           />
         ))}
     </div>

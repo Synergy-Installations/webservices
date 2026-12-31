@@ -23,13 +23,15 @@ import {
   settingsProblem,
 } from "../../settings/settingsProblem";
 import { Card } from "../../shared/page/Card";
+import { useT } from "../../shared/language/useT";
 
 /** „Firma löschen“: what goes and what stays, then the name typed by hand. */
 export const DeleteCard = ({ company }: { company: OpenedCompany }) => {
+  const t = useT();
   const query = useGetDeletionQuery(company.id);
   const page = query.data?.data;
   return (
-    <Card title="Firma löschen">
+    <Card title={t("Firma löschen")}>
       {!page ? (
         <SettingsLoading query={query} />
       ) : (
@@ -37,7 +39,7 @@ export const DeleteCard = ({ company }: { company: OpenedCompany }) => {
           <WhereItStands page={page} />
           {page.whyNot ? (
             !page.deletion?.finishedAt && (
-              <p className="max-w-prose text-gray-700">{page.whyNot}</p>
+              <p className="max-w-prose text-gray-700">{t(page.whyNot)}</p>
             )
           ) : (
             <>
@@ -52,41 +54,49 @@ export const DeleteCard = ({ company }: { company: OpenedCompany }) => {
 };
 
 const WhereItStands = ({ page }: { page: DeletionPage }) => {
+  const t = useT();
   const { closing, deletion } = page;
   if (deletion?.finishedAt) {
     return (
       <div className="max-w-prose text-gray-900">
         <p>
-          Die Daten dieser Firma sind seit {dayText(deletion.finishedAt)}{" "}
-          gelöscht.
+          {t(
+            `Die Daten dieser Firma sind seit ${dayText(deletion.finishedAt)} gelöscht.`
+          )}
         </p>
         <p className="mt-1 text-gray-600">
-          {deletion.areFilesGone
-            ? "Auch die Dateien sind aus dem Speicher gelöscht."
-            : "Die Dateien löscht der Speicher in den nächsten Nächten."}
+          {t(
+            deletion.areFilesGone
+              ? "Auch die Dateien sind aus dem Speicher gelöscht."
+              : "Die Dateien löscht der Speicher in den nächsten Nächten."
+          )}
           {deletion.keptUntil &&
-            ` Rechnungen bleiben bis ${formatDay(deletion.keptUntil)} aufbewahrt.`}
+            t(
+              ` Rechnungen bleiben bis ${formatDay(deletion.keptUntil)} aufbewahrt.`
+            )}
         </p>
       </div>
     );
   }
   if (deletion) {
     return (
-      <Hint title="Das Löschen ist noch nicht fertig">
-        Es wurde am {dayText(deletion.startedAt)} begonnen. Bitte noch einmal
-        auf „Löschen“ klicken, dann geht es weiter.
+      <Hint title={t("Das Löschen ist noch nicht fertig")}>
+        {t(
+          `Es wurde am ${dayText(deletion.startedAt)} begonnen. Bitte noch einmal auf „Löschen“ klicken, dann geht es weiter.`
+        )}
       </Hint>
     );
   }
   return closing ? (
     <div className="max-w-prose text-gray-900">
       <p>
-        {closing.askedBy} hat am {dayText(closing.askedAt)} beantragt, die Firma
-        zu schließen.
+        {t(
+          `${closing.askedBy} hat am ${dayText(closing.askedAt)} beantragt, die Firma zu schließen.`
+        )}
       </p>
       {closing.reason && (
         <p className="mt-1 whitespace-pre-wrap break-words text-gray-600">
-          Grund: {closing.reason}
+          {t(`Grund: ${closing.reason}`)}
         </p>
       )}
     </div>
@@ -102,6 +112,7 @@ const Delete = ({
   name: string;
   page: DeletionPage;
 }) => {
+  const t = useT();
   const [remove] = useDeleteCompanyMutation();
   const [isAsking, setIsAsking] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
@@ -132,14 +143,14 @@ const Delete = ({
     return (
       <div>
         <ActionButton variant="danger" onClick={() => setIsAsking(true)}>
-          {page.deletion?.finishedAt ? "Rest löschen …" : "Löschen …"}
+          {t(page.deletion?.finishedAt ? "Rest löschen …" : "Löschen …")}
         </ActionButton>
       </div>
     );
   }
   return (
     <Question
-      confirm="Endgültig löschen"
+      confirm={t("Endgültig löschen")}
       variant="danger"
       isBusy={isWorking}
       onConfirm={work}
@@ -148,24 +159,25 @@ const Delete = ({
         setProblem(null);
       }}
     >
-      <p className="font-semibold">Die Daten von „{name}“ löschen?</p>
+      <p className="font-semibold">{t(`Die Daten von „${name}“ löschen?`)}</p>
       <p className="mb-3 mt-1 max-w-prose">
-        Das lässt sich nicht rückgängig machen. Die Firma ist sofort
-        geschlossen, und ihre Leute kommen nicht mehr hinein.
+        {t(
+          "Das lässt sich nicht rückgängig machen. Die Firma ist sofort geschlossen, und ihre Leute kommen nicht mehr hinein."
+        )}
       </p>
       <TextField
-        label="Zur Sicherheit den Namen der Firma eintippen"
+        label={t("Zur Sicherheit den Namen der Firma eintippen")}
         value={typed}
         error={problem?.fields.name}
         onChange={setTyped}
       />
       {isWorking && (
         <p role="status" className="mt-2 text-gray-600">
-          Wird gelöscht. Bitte die Seite offen lassen.
+          {t("Wird gelöscht. Bitte die Seite offen lassen.")}
         </p>
       )}
       <ProblemText className="mt-2">
-        {problem && !problem.fields.name ? problem.message : null}
+        {t(problem && !problem.fields.name ? problem.message : null)}
       </ProblemText>
     </Question>
   );

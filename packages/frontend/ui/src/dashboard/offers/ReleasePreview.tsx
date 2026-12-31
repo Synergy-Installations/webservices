@@ -18,6 +18,7 @@ import { ActionButton, Hint, ProblemText } from "./fields";
 import { OfferView } from "./OfferView";
 import { problemOf } from "./problem";
 import { useOfferPdf } from "./useOfferPdf";
+import { useT } from "../shared/language/useT";
 
 /**
  * „Ansehen und freigeben“: exactly what the customer will see, and only then
@@ -37,6 +38,7 @@ export const ReleasePreview = ({
   /** With what is left to do, if anything. */
   onDone: (problem: string | null) => void;
 }) => {
+  const t = useT();
   const { canRelease } = useAccess();
   const [run, { isLoading, originalArgs }] = useRunOfferActionMutation();
   const [problem, setProblem] = useState<string | null>(null);
@@ -73,55 +75,59 @@ export const ReleasePreview = ({
           disabled={isLoading}
           onClick={onBack}
         >
-          Weiter bearbeiten
+          {t("Weiter bearbeiten")}
         </ActionButton>
       </div>
       <p className="text-sm text-gray-600">
-        Genau das sieht der Kunde.
-        {!offer.number && " Die Nummer kommt bei der Freigabe dazu."}
+        {t(
+          `Genau das sieht der Kunde.${!offer.number ? " Die Nummer kommt bei der Freigabe dazu." : ""}`
+        )}
       </p>
       <section
-        aria-label="Vorschau"
+        aria-label={t("Vorschau")}
         className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6"
       >
         <OfferView offer={view} />
         {view.canAnswer && (
           <p className="mt-6 border-t border-gray-200 pt-4 text-sm text-gray-600">
-            Darunter stehen für den Kunden „Annehmen“ und „Ablehnen“.
+            {t("Darunter stehen für den Kunden „Annehmen“ und „Ablehnen“.")}
           </p>
         )}
       </section>
 
-      <Card title="Freigeben" highlight>
+      <Card title={t("Freigeben")} highlight>
         <div className="flex flex-col gap-4">
           {problems.length > 0 && (
-            <Hint title="Vorher noch zu tun">
+            <Hint title={t("Vorher noch zu tun")}>
               <ul className="ml-5 list-disc">
                 {problems.map((text) => (
-                  <li key={text}>{text}</li>
+                  <li key={text}>{t(text)}</li>
                 ))}
               </ul>
             </Hint>
           )}
           {companyMissing && (
             <Hint>
-              Die Firmendaten sind noch leer. Dem PDF fehlen Name, Adresse und
-              Bankverbindung. Ein Administrator trägt sie unter „Einstellungen“
-              ein.
+              {t(
+                "Die Firmendaten sind noch leer. Dem PDF fehlen Name, Adresse und Bankverbindung. Ein Administrator trägt sie unter „Einstellungen“ ein."
+              )}
             </Hint>
           )}
           <p className="text-sm text-gray-900">
-            {customerEmail
-              ? `Der Kunde bekommt eine E-Mail an ${customerEmail} mit dem Link zum Angebot. Danach lässt es sich nicht mehr ändern, nur mit einer neuen Fassung.`
-              : "Bei dieser Anfrage gibt es keine E-Mail-Adresse. Geben Sie das Angebot frei, speichern Sie das PDF und schicken Sie es selbst."}
+            {t(
+              customerEmail
+                ? `Der Kunde bekommt eine E-Mail an ${customerEmail} mit dem Link zum Angebot. Danach lässt es sich nicht mehr ändern, nur mit einer neuen Fassung.`
+                : "Bei dieser Anfrage gibt es keine E-Mail-Adresse. Geben Sie das Angebot frei, speichern Sie das PDF und schicken Sie es selbst."
+            )}
           </p>
           {!canRelease && (
             <Hint>
-              Freigeben darf nur, wer das Recht „Angebote und Unterlagen
-              freigeben“ hat. Der Entwurf ist gespeichert.
+              {t(
+                "Freigeben darf nur, wer das Recht „Angebote und Unterlagen freigeben“ hat. Der Entwurf ist gespeichert."
+              )}
             </Hint>
           )}
-          <ProblemText>{problem ?? pdf.problem}</ProblemText>
+          <ProblemText>{t(problem ?? pdf.problem)}</ProblemText>
           <div className="flex flex-wrap gap-2">
             {canRelease && (
               <>
@@ -133,7 +139,7 @@ export const ReleasePreview = ({
                     isBusy={isLoading && isSending}
                     onClick={() => release(true)}
                   >
-                    Freigeben und senden
+                    {t("Freigeben und senden")}
                   </ActionButton>
                 )}
                 <ActionButton
@@ -142,7 +148,7 @@ export const ReleasePreview = ({
                   isBusy={isLoading && !isSending}
                   onClick={() => release(false)}
                 >
-                  Nur freigeben
+                  {t("Nur freigeben")}
                 </ActionButton>
               </>
             )}
@@ -160,7 +166,7 @@ export const ReleasePreview = ({
                 )
               }
             >
-              PDF ansehen
+              {t("PDF ansehen")}
             </ActionButton>
           </div>
         </div>

@@ -11,6 +11,7 @@ import { centsToInput } from "@com.synergy/frontend-backend-dashboard/platform/m
 import { useState } from "react";
 import { ActionButton, ProblemText, TextField } from "../offers/fields";
 import { FIELDS_WRONG, problemOf, type Problem } from "../offers/problem";
+import { useT } from "../shared/language/useT";
 
 /** Money that arrived; starts with everything that is open. */
 export const PaymentForm = ({
@@ -24,6 +25,7 @@ export const PaymentForm = ({
   balance: Balance;
   onDone: () => void;
 }) => {
+  const t = useT();
   const [draft, setDraft] = useState({
     cents: balance.openCents ? centsToInput(balance.openCents) : "",
     day: todayInVienna(),
@@ -56,17 +58,17 @@ export const PaymentForm = ({
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
-          label="Betrag"
+          label={t("Betrag")}
           numeric
           unit="€"
           autoFocus
           value={draft.cents}
           error={problem?.fields.cents}
-          help="Auch ein Teil geht. Rückzahlung mit Minus davor."
+          help={t("Auch ein Teil geht. Rückzahlung mit Minus davor.")}
           onChange={set("cents")}
         />
         <TextField
-          label="Eingegangen am"
+          label={t("Eingegangen am")}
           type="date"
           value={draft.day}
           error={problem?.fields.day}
@@ -75,20 +77,20 @@ export const PaymentForm = ({
       </div>
       <TextField
         className="mt-3"
-        label="Notiz (wenn Sie möchten)"
-        placeholder="z. B. bar bezahlt"
+        label={t("Notiz (wenn Sie möchten)")}
+        placeholder={t("z. B. bar bezahlt")}
         maxLength={PAYMENT_LIMITS.note}
         value={draft.note}
         error={problem?.fields.note}
         onChange={set("note")}
       />
-      <ProblemText className="mt-3">{problem?.message}</ProblemText>
+      <ProblemText className="mt-3">{t(problem?.message)}</ProblemText>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <ActionButton variant="primary" isBusy={isLoading} onClick={save}>
-          Zahlung speichern
+          {t("Zahlung speichern")}
         </ActionButton>
         <ActionButton disabled={isLoading} onClick={onDone}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </form>

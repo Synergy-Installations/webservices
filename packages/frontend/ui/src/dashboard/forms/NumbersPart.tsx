@@ -5,6 +5,7 @@ import { ChoiceBar } from "../builder/ChoiceBar";
 import { QueryState } from "../offers/fields";
 import { Card } from "../shared/page/Card";
 import { EmptyState } from "../shared/page/EmptyState";
+import { useT } from "../shared/language/useT";
 
 const PERIODS = NUMBER_PERIODS.map((days) => ({
   key: String(days),
@@ -20,6 +21,7 @@ const Tile = ({ label, value }: { label: string; value: string }) => (
 
 /** How many opened, began and sent it, and where the others stopped. */
 export const NumbersPart = ({ id }: { id: string }) => {
+  const t = useT();
   const [days, setDays] = useState("30");
   const query = useGetQuestionnaireNumbersQuery(
     { id, days: Number(days) },
@@ -31,9 +33,9 @@ export const NumbersPart = ({ id }: { id: string }) => {
     ...(numbers?.stopped.map((page) => page.shown) ?? [])
   );
   return (
-    <Card title="Zahlen">
+    <Card title={t("Zahlen")}>
       <ChoiceBar
-        label="Zeitraum"
+        label={t("Zeitraum")}
         choices={PERIODS}
         value={days}
         onChange={setDays}
@@ -41,23 +43,25 @@ export const NumbersPart = ({ id }: { id: string }) => {
       {!numbers ? (
         <QueryState
           query={query}
-          failed="Die Zahlen konnten nicht geladen werden."
+          failed={t("Die Zahlen konnten nicht geladen werden.")}
         />
       ) : !numbers.opened && !numbers.submitted ? (
-        <EmptyState title="In dieser Zeit hat niemand den Fragebogen geöffnet." />
+        <EmptyState
+          title={t("In dieser Zeit hat niemand den Fragebogen geöffnet.")}
+        />
       ) : (
         <>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Tile label="Geöffnet" value={String(numbers.opened)} />
-            <Tile label="Begonnen" value={String(numbers.started)} />
-            <Tile label="Abgeschickt" value={String(numbers.submitted)} />
+            <Tile label={t("Geöffnet")} value={String(numbers.opened)} />
+            <Tile label={t("Begonnen")} value={String(numbers.started)} />
+            <Tile label={t("Abgeschickt")} value={String(numbers.submitted)} />
             <Tile
-              label="Von denen, die begonnen haben"
+              label={t("Von denen, die begonnen haben")}
               value={numbers.share === null ? "–" : `${numbers.share} %`}
             />
           </dl>
           <h3 className="mb-1 mt-5 text-sm font-semibold text-gray-900">
-            Wo aufgehört wurde
+            {t("Wo aufgehört wurde")}
           </h3>
           <ul className="divide-y divide-gray-200">
             {numbers.stopped.map(({ page, name, shown, stopped }) => (
@@ -67,11 +71,13 @@ export const NumbersPart = ({ id }: { id: string }) => {
                     {name}
                   </span>
                   <span className="text-gray-700">
-                    {stopped
-                      ? `${stopped} von ${shown} haben hier aufgehört`
-                      : shown
-                        ? `${shown} gesehen, niemand hat aufgehört`
-                        : "noch nicht gesehen"}
+                    {t(
+                      stopped
+                        ? `${stopped} von ${shown} haben hier aufgehört`
+                        : shown
+                          ? `${shown} gesehen, niemand hat aufgehört`
+                          : "noch nicht gesehen"
+                    )}
                   </span>
                 </div>
                 {/* Says nothing the words do not say. */}
@@ -94,8 +100,9 @@ export const NumbersPart = ({ id }: { id: string }) => {
         </>
       )}
       <p className="mt-4 text-sm text-gray-600">
-        Gezählt wird ohne Cookies und ohne zu wissen, wer es war. Neu geladene
-        Seiten zählen noch einmal.
+        {t(
+          "Gezählt wird ohne Cookies und ohne zu wissen, wer es war. Neu geladene Seiten zählen noch einmal."
+        )}
       </p>
     </Card>
   );

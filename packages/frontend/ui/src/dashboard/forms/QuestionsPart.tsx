@@ -43,6 +43,7 @@ import { buttonClasses, focusRing } from "../shared/page/classes";
 import { AddQuestion, KIND_ICONS } from "./AddQuestion";
 import { PageSettings } from "./PageSettings";
 import { QuestionSettings } from "./QuestionSettings";
+import { useT } from "../shared/language/useT";
 
 /** Where somebody is: the preview shows this page and marks the question. */
 export interface Place {
@@ -96,12 +97,15 @@ const Arrow = ({
   );
 };
 
-const Warning = () => (
-  <span className="inline-flex items-center gap-1 text-amber-800">
-    <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-    Bitte prüfen
-  </span>
-);
+const Warning = () => {
+  const t = useT();
+  return (
+    <span className="inline-flex items-center gap-1 text-amber-800">
+      <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+      {t("Bitte prüfen")}
+    </span>
+  );
+};
 
 interface RowActions {
   onMove: (by: 1 | -1) => void;
@@ -133,6 +137,7 @@ const QuestionRow = ({
   isLast: boolean;
   children: React.ReactNode;
 } & RowActions) => {
+  const t = useT();
   const Icon = KIND_ICONS[question.kind];
   const name = questionName(question);
   return (
@@ -154,12 +159,15 @@ const QuestionRow = ({
             <span className="line-clamp-2 break-words font-medium text-gray-900">
               {name}
               {question.required && (
-                <span className="font-normal text-gray-600"> (Pflicht)</span>
+                <span className="font-normal text-gray-600">
+                  {" "}
+                  {t("(Pflicht)")}
+                </span>
               )}
             </span>
             {question.showIf && (
               <span className="line-clamp-2 break-words text-gray-600">
-                nur, wenn {wordsIn(definition, question.showIf)}
+                {t(`nur, wenn ${wordsIn(definition, question.showIf)}`)}
               </span>
             )}
             {hasProblem && <Warning />}
@@ -173,23 +181,23 @@ const QuestionRow = ({
           <Arrow
             to="up"
             id={`up-${question.key}`}
-            label={`„${name}“ nach oben`}
+            label={t(`„${name}“ nach oben`)}
             disabled={isFirst}
             onClick={() => onMove(-1)}
           />
           <Arrow
             to="down"
             id={`down-${question.key}`}
-            label={`„${name}“ nach unten`}
+            label={t(`„${name}“ nach unten`)}
             disabled={isLast}
             onClick={() => onMove(1)}
           />
           <MoreMenu
             about={`„${name}“`}
             actions={[
-              !!onCopy && { label: "Kopieren", onClick: onCopy },
+              !!onCopy && { label: t("Kopieren"), onClick: onCopy },
               !!onDelete && {
-                label: "Löschen",
+                label: t("Löschen"),
                 onClick: onDelete,
                 isDanger: true,
               },
@@ -240,6 +248,7 @@ export const QuestionsPart = ({
   /** Like a change, but one can take it back. */
   onDelete: (definition: QuestionnaireDefinition, what: string) => void;
 }) => {
+  const t = useT();
   const { pages } = definition;
   // A row that goes to another page is drawn anew and would lose the focus.
   const focus = useRef<string[]>([]);
@@ -274,7 +283,7 @@ export const QuestionsPart = ({
 
   return (
     <div>
-      <ol aria-label="Seiten" className="flex flex-col gap-4">
+      <ol aria-label={t("Seiten")} className="flex flex-col gap-4">
         {pages.map((page, index) => {
           const name = pageName(page, index);
           const isOpen = isAt(page.key, null) && place.isOpen;
@@ -304,11 +313,11 @@ export const QuestionsPart = ({
                       <span className="block break-words text-base font-semibold text-gray-900">
                         {page.title.trim()
                           ? `${index + 1}. ${page.title}`
-                          : `Seite ${index + 1}`}
+                          : t(`Seite ${index + 1}`)}
                       </span>
                       {jumpWords(definition, page).map((words, at) => (
                         <span key={at} className="block text-sm text-gray-600">
-                          weiter {words}
+                          {t(`weiter ${words}`)}
                         </span>
                       ))}
                       {problems.some(
@@ -330,14 +339,14 @@ export const QuestionsPart = ({
                   <Arrow
                     to="up"
                     id={`up-${page.key}`}
-                    label={`${name} nach oben`}
+                    label={t(`${name} nach oben`)}
                     disabled={index === 0}
                     onClick={() => onChange(movePage(definition, page.key, -1))}
                   />
                   <Arrow
                     to="down"
                     id={`down-${page.key}`}
-                    label={`${name} nach unten`}
+                    label={t(`${name} nach unten`)}
                     disabled={index === pages.length - 1}
                     onClick={() => onChange(movePage(definition, page.key, 1))}
                   />
@@ -345,11 +354,11 @@ export const QuestionsPart = ({
                     about={name}
                     actions={[
                       mayAddPage(definition) && {
-                        label: "Seite kopieren",
+                        label: t("Seite kopieren"),
                         onClick: copy,
                       },
                       pages.length > 1 && {
-                        label: "Seite mit allen Fragen löschen",
+                        label: t("Seite mit allen Fragen löschen"),
                         isDanger: true,
                         onClick: () => {
                           const next = pages[index + 1] ?? pages[index - 1];
@@ -374,7 +383,7 @@ export const QuestionsPart = ({
                 />
               )}
               <ol
-                aria-label={`Fragen auf ${name}`}
+                aria-label={t(`Fragen auf ${name}`)}
                 className="flex flex-col gap-2 px-2 empty:hidden sm:px-3"
               >
                 {page.questions.map((question, at) => (
@@ -464,7 +473,7 @@ export const QuestionsPart = ({
           className="mt-4"
           onClick={() => openNew(addPage(definition), null)}
         >
-          Seite hinzufügen
+          {t("Seite hinzufügen")}
         </ActionButton>
       )}
     </div>

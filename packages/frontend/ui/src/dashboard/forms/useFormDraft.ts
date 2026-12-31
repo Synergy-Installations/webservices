@@ -13,6 +13,7 @@ import {
   settingsProblem,
 } from "../settings/settingsProblem";
 import { createAutosave, type SaveState } from "./autosave";
+import { useT } from "../shared/language/useT";
 
 const NOT_PUBLISHED =
   "Der Fragebogen konnte nicht online gehen. Bitte gleich noch einmal versuchen.";
@@ -26,6 +27,7 @@ export type FormDetailsPatch = Partial<
 
 /** The questionnaire while it is being changed; it saves itself. */
 export function useFormDraft({ form }: Pick<OpenedForm, "form">) {
+  const t = useT();
   const [draft, setDraft] = useState(form.draft);
   const [state, setState] = useState<SaveState>({ at: "saved" });
   const [saveForm] = useSaveQuestionnaireMutation();
@@ -107,8 +109,9 @@ export function useFormDraft({ form }: Pick<OpenedForm, "form">) {
   } | null> => {
     if (!(await autosave.flush())) {
       return {
-        message:
-          "Ihre letzten Änderungen sind noch nicht gespeichert. Danach kann der Fragebogen online gehen.",
+        message: t(
+          "Ihre letzten Änderungen sind noch nicht gespeichert. Danach kann der Fragebogen online gehen."
+        ),
         problems: [],
       };
     }

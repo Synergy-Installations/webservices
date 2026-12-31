@@ -10,6 +10,7 @@ import {
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { buttonClasses, inputClasses } from "../shared/page/classes";
 import { checkClasses } from "./formClasses";
+import { useT } from "../shared/language/useT";
 
 export interface ArrangeEntry {
   key: string;
@@ -51,6 +52,7 @@ export const ArrangeList = ({
   canRename?: boolean;
   onChange: (setup: ListSetup) => void;
 }) => {
+  const t = useT();
   const sorted = sortedEntries(entries, setup.order);
   const keys = sorted.map(({ key }) => key);
   const move = (key: string, by: 1 | -1) =>
@@ -76,7 +78,7 @@ export const ArrangeList = ({
             <div className="flex items-center gap-2">
               <input
                 type="checkbox"
-                aria-label={`${label} anzeigen`}
+                aria-label={t(`${label} anzeigen`)}
                 checked={isShown}
                 disabled={isFixed}
                 onChange={(event) =>
@@ -93,7 +95,7 @@ export const ArrangeList = ({
                 {canRename ? (
                   <input
                     type="text"
-                    aria-label={`Name für „${label}“`}
+                    aria-label={t(`Name für „${label}“`)}
                     maxLength={LIST_LIMITS.name}
                     placeholder={label}
                     value={setup.names[key] ?? ""}
@@ -128,7 +130,7 @@ export const ArrangeList = ({
                   className={buttonClasses("quiet", "px-2.5")}
                 >
                   <ArrowUp className="h-4 w-4" aria-hidden="true" />
-                  <span className="sr-only">{label} nach oben</span>
+                  <span className="sr-only">{t(`${label} nach oben`)}</span>
                 </button>
                 <button
                   type="button"
@@ -137,7 +139,7 @@ export const ArrangeList = ({
                   className={buttonClasses("quiet", "px-2.5")}
                 >
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                  <span className="sr-only">{label} nach unten</span>
+                  <span className="sr-only">{t(`${label} nach unten`)}</span>
                 </button>
               </span>
             </div>
@@ -145,8 +147,8 @@ export const ArrangeList = ({
               <p
                 className={`mt-1 pl-7 text-sm ${error ? "text-red-700" : "text-gray-600"}`}
               >
-                {error ||
-                  [description, isFixed && "Bleibt immer da."]
+                {t(error) ||
+                  [description, isFixed && t("Bleibt immer da.")]
                     .filter(Boolean)
                     .join(" ")}
               </p>

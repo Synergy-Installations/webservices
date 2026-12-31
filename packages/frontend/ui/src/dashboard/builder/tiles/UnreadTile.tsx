@@ -8,11 +8,13 @@ import { useUnread } from "../../messages/useUnread";
 import { Card } from "../../shared/page/Card";
 import { focusRing } from "../../shared/page/classes";
 import { getSubmitTitle } from "../../submits/submitDisplay";
+import { useT } from "../../shared/language/useT";
 
 const SHOWN = 5;
 
 /** Anfragen with messages this person has not read. Nothing without any. */
 export const UnreadTile = ({ className = "" }: { className?: string }) => {
+  const t = useT();
   const unread = useUnread();
   const { data } = useGetSubmitsQuery();
   const submits: any[] = Array.isArray(data?.data) ? data.data : [];
@@ -26,7 +28,7 @@ export const UnreadTile = ({ className = "" }: { className?: string }) => {
   if (!waiting.length) return null;
   return (
     <Card
-      title="Ungelesene Nachrichten"
+      title={t("Ungelesene Nachrichten")}
       icon={MessageSquare}
       className={className}
     >
@@ -47,7 +49,7 @@ export const UnreadTile = ({ className = "" }: { className?: string }) => {
       </ul>
       {waiting.length > SHOWN && (
         <p className="mt-1 text-sm text-gray-600">
-          und {waiting.length - SHOWN} weitere
+          {t(`und ${waiting.length - SHOWN} weitere`)}
         </p>
       )}
     </Card>

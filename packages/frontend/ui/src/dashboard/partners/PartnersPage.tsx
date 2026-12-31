@@ -8,6 +8,7 @@ import { ArticleList } from "./ArticleList";
 import { PartnerList } from "./PartnerList";
 import { PriceImport } from "./PriceImport";
 import { ValuesPage } from "./ValuesPage";
+import { useT } from "../shared/language/useT";
 
 const SECTIONS = {
   partners: { label: "Partner", Content: PartnerList },
@@ -23,6 +24,7 @@ const LABELS = Object.fromEntries(
 
 /** „Partner & Preise“: what the calculation of an offer works with. */
 export const PartnersPage = () => {
+  const t = useT();
   const [open, setOpen] = useState<SectionKey>("partners");
   // A section stays there once opened, so that nothing typed is lost.
   const [visited, setVisited] = useState<SectionKey[]>(["partners"]);
@@ -32,8 +34,8 @@ export const PartnersPage = () => {
   };
   return (
     <PageShell
-      title="Partner & Preise"
-      intro="Einkaufspreise und Aufschläge sieht nur das Büro."
+      title={t("Partner & Preise")}
+      intro={t("Einkaufspreise und Aufschläge sieht nur das Büro.")}
     >
       <FeatureGate
         feature="dealers"
@@ -41,7 +43,7 @@ export const PartnersPage = () => {
       >
         <div className="mb-4">
           <Choice
-            label="Bereich"
+            label={t("Bereich")}
             options={LABELS}
             value={open}
             onChange={show}

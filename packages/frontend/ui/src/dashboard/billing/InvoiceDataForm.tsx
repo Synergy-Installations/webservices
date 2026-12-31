@@ -17,6 +17,7 @@ import {
   TextField,
 } from "../offers/fields";
 import { FIELDS_WRONG, type Problem, problemOf } from "../offers/problem";
+import { useT } from "../shared/language/useT";
 
 const UID_TEXTS: Record<UidCheck["state"], string> = {
   none: "",
@@ -50,6 +51,7 @@ export const InvoiceDataForm = ({
   onSaved: () => void;
   onCancel?: () => void;
 }) => {
+  const t = useT();
   const [save, { isLoading }] = useSaveInvoiceDataMutation();
   const [draft, setDraft] = useState(stored);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -69,12 +71,12 @@ export const InvoiceDataForm = ({
 
   const field = (name: InvoiceField, help?: string) => (
     <TextField
-      label={INVOICE_FIELDS[name].label}
+      label={t(INVOICE_FIELDS[name].label)}
       type={name === "email" ? "email" : "text"}
       maxLength={INVOICE_FIELDS[name].maxLength}
       value={draft[name]}
-      error={problem?.fields[name]}
-      help={help}
+      error={t(problem?.fields[name])}
+      help={t(help)}
       onChange={(value) => setDraft({ ...draft, [name]: value })}
     />
   );
@@ -89,7 +91,7 @@ export const InvoiceDataForm = ({
         {field("postalCode")}
         {field("city")}
         <SelectField
-          label={INVOICE_FIELDS.country.label}
+          label={t(INVOICE_FIELDS.country.label)}
           options={countries}
           value={draft.country}
           error={problem?.fields.country}
@@ -98,20 +100,22 @@ export const InvoiceDataForm = ({
         {field(
           "uid",
           (isSameUid && UID_TEXTS[uidCheck.state]) ||
-            (draft.country === "AT"
-              ? "Wenn Sie eine haben, z. B. ATU12345678."
-              : "Mit geprüfter UID kommt in anderen EU-Ländern keine Umsatzsteuer dazu.")
+            t(
+              draft.country === "AT"
+                ? "Wenn Sie eine haben, z. B. ATU12345678."
+                : "Mit geprüfter UID kommt in anderen EU-Ländern keine Umsatzsteuer dazu."
+            )
         )}
-        {field("email", "Dorthin kommen Rechnungen und Hinweise zum Abo.")}
+        {field("email", t("Dorthin kommen Rechnungen und Hinweise zum Abo."))}
       </div>
-      <ProblemText className="mt-3">{problem?.message}</ProblemText>
+      <ProblemText className="mt-3">{t(problem?.message)}</ProblemText>
       <div className="mt-4 flex flex-wrap gap-2">
         <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-          {onCancel ? "Speichern" : "Speichern und weiter"}
+          {t(onCancel ? "Speichern" : "Speichern und weiter")}
         </ActionButton>
         {onCancel && (
           <ActionButton disabled={isLoading} onClick={onCancel}>
-            Abbrechen
+            {t("Abbrechen")}
           </ActionButton>
         )}
       </div>

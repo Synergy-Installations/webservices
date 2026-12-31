@@ -14,6 +14,7 @@ import { Repeat } from "lucide-react";
 import { useState } from "react";
 import { problemOf } from "../offers/problem";
 import { focusRing, linkClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /** Sets the state of a task, wherever it lives. */
 export function useTaskState(task: TaskRow) {
@@ -53,6 +54,7 @@ export const TaskItem = ({
   /** Under the text, e.g. the state on the board. */
   children?: React.ReactNode;
 }) => {
+  const t = useT();
   const { isBusy, problem, setState } = useTaskState(task);
   const today = todayInVienna();
   const isDone = task.state === "done";
@@ -76,7 +78,7 @@ export const TaskItem = ({
             }
             className={`h-5 w-5 rounded border-gray-400 accent-cyan-700 ${focusRing}`}
           />
-          <span className="sr-only">„{task.title}“ erledigt</span>
+          <span className="sr-only">{t(`„${task.title}“ erledigt`)}</span>
         </label>
       ) : (
         <span className="h-11 w-11 shrink-0" />
@@ -105,16 +107,16 @@ export const TaskItem = ({
                 due.startsWith("Überfällig") ? "font-semibold text-red-700" : ""
               }
             >
-              {due}
+              {t(due)}
             </span>
           )}
           {task.repeat && (
             <span className="inline-flex items-center gap-1">
               <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
-              {TASK_REPEATS[task.repeat]}
+              {t(TASK_REPEATS[task.repeat])}
             </span>
           )}
-          <span>{task.assigneeName ?? "Noch niemand zuständig"}</span>
+          <span>{task.assigneeName ?? t("Noch niemand zuständig")}</span>
           {!hideProject && task.projectName && (
             <Link
               href={`/dashboard/submits/${task.submitId}`}
@@ -125,14 +127,14 @@ export const TaskItem = ({
           )}
           {task.stepTitle && (
             <span className="min-w-0 break-words">
-              Schritt „{task.stepTitle}“
+              {t(`Schritt „${task.stepTitle}“`)}
             </span>
           )}
-          {task.needsPhoto && !isDone && <span>Foto fehlt noch</span>}
+          {task.needsPhoto && !isDone && <span>{t("Foto fehlt noch")}</span>}
         </p>
         {problem && (
           <p role="alert" className="mt-1 text-red-700">
-            {problem}
+            {t(problem)}
           </p>
         )}
         {children}

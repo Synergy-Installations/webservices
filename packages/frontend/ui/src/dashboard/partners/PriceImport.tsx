@@ -41,6 +41,7 @@ import {
 import { problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
 import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
+import { useT } from "../shared/language/useT";
 
 const KIND_LABELS = Object.fromEntries(
   Object.entries(PRICE_SOURCES).map(([key, { label }]) => [key, label])
@@ -70,6 +71,7 @@ const RESULT_WORDS = [
  * change, take it over. Until the last button nothing is stored.
  */
 export const PriceImport = () => {
+  const t = useT();
   const partnersQuery = useGetPartnersQuery();
   const partners = partnersQuery.data?.data ?? [];
   const [partnerId, setPartnerId] = useState("");
@@ -156,15 +158,15 @@ export const PriceImport = () => {
       <p role="status" className="empty:hidden">
         {result && (
           <span className="block rounded-lg bg-green-50 p-3 text-sm font-medium text-green-900">
-            {result}
+            {t(result)}
           </span>
         )}
       </p>
-      <Card title="1. Preisliste">
+      <Card title={t("1. Preisliste")}>
         <div className="flex flex-col gap-4">
           <SelectField
-            label="Von welchem Händler?"
-            empty="Ohne Händler"
+            label={t("Von welchem Händler?")}
+            empty={t("Ohne Händler")}
             className="sm:max-w-sm"
             options={Object.fromEntries(
               partners
@@ -175,7 +177,7 @@ export const PriceImport = () => {
             onChange={setPartnerId}
           />
           <Choice
-            label="Woher kommt die Liste?"
+            label={t("Woher kommt die Liste?")}
             options={KIND_LABELS}
             value={kind}
             onChange={(next) => {
@@ -197,7 +199,9 @@ export const PriceImport = () => {
             />
           ) : (
             <TextField
-              label="Zellen aus Excel hier einfügen, am besten mit der Kopfzeile"
+              label={t(
+                "Zellen aus Excel hier einfügen, am besten mit der Kopfzeile"
+              )}
               rows={6}
               value={content}
               onChange={(value) => {
@@ -206,12 +210,14 @@ export const PriceImport = () => {
               }}
             />
           )}
-          <ProblemText>{read && "error" in read && read.error}</ProblemText>
+          <ProblemText>
+            {t((read && "error" in read && read.error) || null)}
+          </ProblemText>
         </div>
       </Card>
 
       {table && (
-        <Card title="2. Was steht wo?">
+        <Card title={t("2. Was steht wo?")}>
           <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
             {(Object.keys(IMPORT_FIELDS) as ImportField[]).map((field) => {
               const { label, required } = IMPORT_FIELDS[field];
@@ -224,17 +230,19 @@ export const PriceImport = () => {
               return (
                 <SelectField
                   key={field}
-                  label={label + (required ? "" : " (wenn vorhanden)")}
-                  empty={required ? "Bitte wählen" : "Steht nicht in der Liste"}
+                  label={label + t(required ? "" : " (wenn vorhanden)")}
+                  empty={t(
+                    required ? "Bitte wählen" : "Steht nicht in der Liste"
+                  )}
                   options={Object.fromEntries(
                     table.columns.map((name) => [name, name])
                   )}
                   value={mapping[field] ?? ""}
-                  help={
+                  help={t(
                     example
                       ? `Zum Beispiel: ${example.slice(0, 80)}`
                       : undefined
-                  }
+                  )}
                   onChange={(value) =>
                     setMapping((before) => ({
                       ...before,
@@ -246,12 +254,12 @@ export const PriceImport = () => {
             })}
           </div>
           <h3 className="mb-2 mt-5 text-sm font-semibold text-gray-900">
-            Neue Artikel gehören zu
+            {t("Neue Artikel gehören zu")}
           </h3>
           <div className="grid gap-x-4 gap-y-3 sm:grid-cols-3">
             <SelectField
-              label="Warengruppe"
-              options={GOODS_GROUPS}
+              label={t("Warengruppe")}
+              options={t.all(GOODS_GROUPS)}
               value={defaults.goodsGroup}
               onChange={(value) =>
                 setDefaults({
@@ -261,8 +269,8 @@ export const PriceImport = () => {
               }
             />
             <SelectField
-              label="Teil des Angebots"
-              options={OFFER_GROUPS}
+              label={t("Teil des Angebots")}
+              options={t.all(OFFER_GROUPS)}
               value={defaults.group}
               onChange={(value) =>
                 setDefaults({
@@ -272,8 +280,8 @@ export const PriceImport = () => {
               }
             />
             <SelectField
-              label="Einheit, wenn keine dasteht"
-              options={UNITS}
+              label={t("Einheit, wenn keine dasteht")}
+              options={t.all(UNITS)}
               value={defaults.unit}
               onChange={(value) =>
                 setDefaults({
@@ -284,10 +292,12 @@ export const PriceImport = () => {
             />
           </div>
           <h3 className="mb-2 mt-5 text-sm font-semibold text-gray-900">
-            Woher die Preise sind
+            {t("Woher die Preise sind")}
           </h3>
           <ProvenanceFields value={provenance} onChange={setProvenance} />
-          <ProblemText className="mt-3">{!rows && problem}</ProblemText>
+          <ProblemText className="mt-3">
+            {t((!rows && problem) || null)}
+          </ProblemText>
           {!rows && (
             <div className="mt-4">
               <ActionButton
@@ -295,7 +305,7 @@ export const PriceImport = () => {
                 isBusy={isLoading}
                 onClick={() => run(false)}
               >
-                Vorschau zeigen
+                {t("Vorschau zeigen")}
               </ActionButton>
             </div>
           )}
@@ -303,7 +313,7 @@ export const PriceImport = () => {
       )}
 
       {rows && (
-        <Card title="3. Das würde sich ändern">
+        <Card title={t("3. Das würde sich ändern")}>
           <ImportPreview
             rows={rows}
             accepted={accepted}
@@ -313,7 +323,7 @@ export const PriceImport = () => {
               )
             }
           />
-          <ProblemText className="mt-3">{problem}</ProblemText>
+          <ProblemText className="mt-3">{t(problem)}</ProblemText>
           <div className="mt-4">
             {toTake ? (
               <ActionButton
@@ -321,13 +331,17 @@ export const PriceImport = () => {
                 isBusy={isLoading}
                 onClick={() => run(true)}
               >
-                {toTake === 1
-                  ? "1 Preis übernehmen"
-                  : `${toTake} Preise übernehmen`}
+                {t(
+                  toTake === 1
+                    ? "1 Preis übernehmen"
+                    : `${toTake} Preise übernehmen`
+                )}
               </ActionButton>
             ) : (
               <p className="text-sm text-gray-600">
-                Es gibt nichts zu übernehmen. Bitte oben die Spalten prüfen.
+                {t(
+                  "Es gibt nichts zu übernehmen. Bitte oben die Spalten prüfen."
+                )}
               </p>
             )}
           </div>
@@ -354,6 +368,7 @@ const ImportPreview = ({
   accepted: readonly number[];
   onAccept: (row: number, on: boolean) => void;
 }) => {
+  const t = useT();
   const counts = countStates(rows);
   const states = (Object.keys(IMPORT_STATES) as ImportState[]).filter(
     (state) => counts[state]
@@ -366,7 +381,7 @@ const ImportPreview = ({
   return (
     <>
       <Choice
-        label="Welche Zeilen?"
+        label={t("Welche Zeilen?")}
         options={
           Object.fromEntries(
             states.map((key) => [key, `${IMPORT_STATES[key]} (${counts[key]})`])
@@ -380,8 +395,9 @@ const ImportPreview = ({
       />
       {state === "unclear" && (
         <p className="mt-3 max-w-prose text-sm text-gray-600">
-          Unklare Zeilen werden ausgelassen. Stimmt eine trotzdem, haken Sie sie
-          an.
+          {t(
+            "Unklare Zeilen werden ausgelassen. Stimmt eine trotzdem, haken Sie sie an."
+          )}
         </p>
       )}
       <ul className="mt-3 divide-y divide-gray-100">
@@ -390,7 +406,7 @@ const ImportPreview = ({
             {row.canAccept && (
               <input
                 type="checkbox"
-                aria-label={`Zeile ${row.row} trotzdem übernehmen`}
+                aria-label={t(`Zeile ${row.row} trotzdem übernehmen`)}
                 checked={accepted.includes(row.row)}
                 onChange={(event) => onAccept(row.row, event.target.checked)}
                 className="mt-0.5 h-5 w-5 shrink-0 accent-cyan-700"
@@ -398,13 +414,14 @@ const ImportPreview = ({
             )}
             <div className="min-w-0 flex-1">
               <p className="break-words text-gray-900">
-                {row.name || "(ohne Bezeichnung)"}
+                {row.name || t("(ohne Bezeichnung)")}
               </p>
               <p className="break-words text-gray-600">
-                Zeile {row.row}
-                {row.number && ` · Nr. ${row.number}`}
+                {t(
+                  `Zeile ${row.row}${row.number ? ` · Nr. ${row.number}` : ""}`
+                )}
               </p>
-              {row.reason && <p className="text-amber-900">{row.reason}</p>}
+              {row.reason && <p className="text-amber-900">{t(row.reason)}</p>}
             </div>
             <div className="shrink-0 text-right">
               {row.cents !== null && (
@@ -414,11 +431,13 @@ const ImportPreview = ({
               )}
               {row.beforeCents !== null && row.beforeCents !== row.cents && (
                 <p className="text-gray-600">
-                  bisher {formatCents(row.beforeCents)}
+                  {t(`bisher ${formatCents(row.beforeCents)}`)}
                 </p>
               )}
               {accepted.includes(row.row) && (
-                <StatusBadge tone={TONES.changed}>Wird übernommen</StatusBadge>
+                <StatusBadge tone={TONES.changed}>
+                  {t("Wird übernommen")}
+                </StatusBadge>
               )}
             </div>
           </li>
@@ -426,7 +445,7 @@ const ImportPreview = ({
       </ul>
       {shown.length > count && (
         <ActionButton className="mt-2" onClick={() => setCount(count + SHOWN)}>
-          Weitere anzeigen
+          {t("Weitere anzeigen")}
         </ActionButton>
       )}
     </>

@@ -21,6 +21,7 @@ import {
   movedEntry,
 } from "./templateDraft";
 import { TemplateStepEditor } from "./TemplateStepEditor";
+import { useT } from "../shared/language/useT";
 
 /**
  * Changes one Vorlage. Nothing is saved before „Speichern“; if somebody else
@@ -33,6 +34,7 @@ export const TemplateEditor = ({
   template: TemplateView;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [saveTemplate, { isLoading }] = useSaveStepTemplateMutation();
   const [saved, setSaved] = useState(() => draftOf(template));
   // The version these entries belong to, not the newest one of the list.
@@ -86,22 +88,24 @@ export const TemplateEditor = ({
         className={buttonClasses("flush", "text-cyan-700")}
       >
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        Alle Vorlagen
+        {t("Alle Vorlagen")}
       </button>
       {isLeaving && (
         <ConfirmRow
-          question="Ihre Änderungen sind noch nicht gespeichert. Trotzdem zurück?"
-          yes="Ja, Änderungen verwerfen"
+          question={t(
+            "Ihre Änderungen sind noch nicht gespeichert. Trotzdem zurück?"
+          )}
+          yes={t("Ja, Änderungen verwerfen")}
           isDanger
           onYes={onClose}
           onNo={() => setIsLeaving(false)}
         />
       )}
 
-      <Card title="Vorlage">
+      <Card title={t("Vorlage")}>
         <div className="space-y-3">
           <label className="block text-sm font-medium text-gray-900">
-            <span className="mb-1 block">Name</span>
+            <span className="mb-1 block">{t("Name")}</span>
             <input
               type="text"
               value={draft.name}
@@ -114,7 +118,7 @@ export const TemplateEditor = ({
             />
           </label>
           <label className="block text-sm font-medium text-gray-900">
-            <span className="mb-1 block">Wofür ist sie?</span>
+            <span className="mb-1 block">{t("Wofür ist sie?")}</span>
             <input
               type="text"
               value={draft.description}
@@ -134,7 +138,7 @@ export const TemplateEditor = ({
           id="template-steps"
           className="mb-2 text-base font-semibold text-gray-900"
         >
-          Schritte
+          {t("Schritte")}
         </h2>
         <ol className="space-y-2">
           {draft.steps.map((step, index) => (
@@ -173,7 +177,7 @@ export const TemplateEditor = ({
             className={buttonClasses("secondary", "mt-3")}
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            Schritt hinzufügen
+            {t("Schritt hinzufügen")}
           </button>
         )}
       </section>
@@ -183,7 +187,7 @@ export const TemplateEditor = ({
           isDirty={isDirty}
           isSaving={isLoading}
           isSaved={isSaved}
-          problem={problem}
+          problem={t(problem)}
           onSave={save}
           onDiscard={() => {
             setDraft(saved);

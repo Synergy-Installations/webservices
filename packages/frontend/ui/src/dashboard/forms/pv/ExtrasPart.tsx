@@ -13,6 +13,7 @@ import { Card } from "../../shared/page/Card";
 import { IconButton } from "../OptionsEditor";
 import { newExtra, type TypedExtra } from "./optionsDraft";
 import { changed, movedUp, type PartProps } from "./parts";
+import { useT } from "../../shared/language/useT";
 
 const ExtraFields = ({
   extra,
@@ -28,29 +29,32 @@ const ExtraFields = ({
   errors: PartProps["errors"];
   onChange: (patch: Partial<TypedExtra>) => void;
 }) => {
+  const t = useT();
   const { price } = extra;
   return (
     <>
       <TextField
-        label="Name"
+        label={t("Name")}
         autoFocus={isNew}
-        placeholder="z. B. Ladestation fürs Auto"
+        placeholder={t("z. B. Ladestation fürs Auto")}
         maxLength={PV_OPTION_LIMITS.name}
         value={extra.name}
-        error={errors[`${field}.name`]}
+        error={t(errors[`${field}.name`])}
         onChange={(name) => onChange({ name })}
       />
       <TextField
         className="mt-3"
-        label="Kurze Erklärung (freiwillig)"
+        label={t("Kurze Erklärung (freiwillig)")}
         rows={2}
         maxLength={PV_OPTION_LIMITS.text}
         value={extra.text}
         onChange={(text) => onChange({ text })}
       />
       <CheckField
-        label="Mit Preis"
-        help="Er kommt zum Preis der Anlage dazu. Ohne Preis steht dort, dass die Leistung noch nicht enthalten ist."
+        label={t("Mit Preis")}
+        help={t(
+          "Er kommt zum Preis der Anlage dazu. Ohne Preis steht dort, dass die Leistung noch nicht enthalten ist."
+        )}
         checked={!!price}
         onChange={(isOn) =>
           onChange({ price: isOn ? { euros: "", ...newProvenance() } : null })
@@ -60,11 +64,11 @@ const ExtraFields = ({
         <div className="flex flex-col gap-3">
           <TextField
             className="max-w-[12rem]"
-            label="Preis ohne Steuer"
+            label={t("Preis ohne Steuer")}
             unit="€"
             numeric
             value={price.euros}
-            error={errors[`${field}.price`]}
+            error={t(errors[`${field}.price`])}
             onChange={(euros) => onChange({ price: { ...price, euros } })}
           />
           <ProvenanceFields
@@ -89,16 +93,18 @@ export const ExtrasPart = ({
   errors,
   onChange,
 }: PartProps) => {
+  const t = useT();
   const [added, setAdded] = useState("");
   return (
-    <Card title="Zusatzleistungen">
+    <Card title={t("Zusatzleistungen")}>
       <p className="mb-3 text-sm text-gray-600">
-        Ihre Kunden kreuzen sie beim Ergebnis an, zum Beispiel Ladestation,
-        Notstrom oder Blitzschutz.
+        {t(
+          "Ihre Kunden kreuzen sie beim Ergebnis an, zum Beispiel Ladestation, Notstrom oder Blitzschutz."
+        )}
       </p>
       <ul className="flex flex-col gap-3">
         {extras.map((extra, index) => {
-          const name = extra.name.trim() || `Zusatzleistung ${index + 1}`;
+          const name = extra.name.trim() || t(`Zusatzleistung ${index + 1}`);
           return (
             <li
               key={extra.key}
@@ -107,7 +113,7 @@ export const ExtrasPart = ({
               <ExtraFields
                 extra={extra}
                 isNew={extra.key === added}
-                field={`extras.${index}`}
+                field={t(`extras.${index}`)}
                 errors={errors}
                 onChange={(patch) =>
                   onChange({ extras: changed(extras, extra.key, patch) })
@@ -117,13 +123,13 @@ export const ExtrasPart = ({
                 {index > 0 && (
                   <IconButton
                     icon={ArrowUp}
-                    label={`${name} nach oben`}
+                    label={t(`${name} nach oben`)}
                     onClick={() => onChange({ extras: movedUp(extras, index) })}
                   />
                 )}
                 <IconButton
                   icon={Trash2}
-                  label={`${name} löschen`}
+                  label={t(`${name} löschen`)}
                   onClick={() =>
                     onChange({
                       extras: extras.filter(({ key }) => key !== extra.key),
@@ -135,7 +141,7 @@ export const ExtrasPart = ({
           );
         })}
       </ul>
-      <ProblemText className="mt-2">{errors.extras ?? null}</ProblemText>
+      <ProblemText className="mt-2">{t(errors.extras ?? null)}</ProblemText>
       {extras.length < PV_OPTION_LIMITS.extras && (
         <ActionButton
           className="mt-3"
@@ -146,7 +152,7 @@ export const ExtrasPart = ({
             onChange({ extras: [...extras, extra] });
           }}
         >
-          Zusatzleistung hinzufügen
+          {t("Zusatzleistung hinzufügen")}
         </ActionButton>
       )}
     </Card>

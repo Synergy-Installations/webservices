@@ -13,6 +13,7 @@ import {
 import { ActionButton, CheckField, SelectField } from "../offers/fields";
 import { Card } from "../shared/page/Card";
 import { inputClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 const labels = <K extends string>(
   list: Record<K, { label: string }>
@@ -31,6 +32,7 @@ const ColorField = ({
   companyColor: string;
   onChange: (value: string) => void;
 }) => {
+  const t = useT();
   const id = useId();
   const [typed, setTyped] = useState(value);
   useEffect(() => setTyped(value), [value]);
@@ -44,12 +46,12 @@ const ColorField = ({
   return (
     <div className="text-sm text-gray-900">
       <label htmlFor={id} className="mb-1 block">
-        Farbe für Knöpfe und Linien
+        {t("Farbe für Knöpfe und Linien")}
       </label>
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="color"
-          aria-label="Farbe auswählen"
+          aria-label={t("Farbe auswählen")}
           value={formColor({ color: value }, { color: companyColor })}
           onChange={(event) => take(event.target.value)}
           className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-gray-400 bg-white p-1"
@@ -60,7 +62,7 @@ const ColorField = ({
           autoComplete="off"
           spellCheck={false}
           maxLength={7}
-          placeholder="wie Firma"
+          placeholder={t("wie Firma")}
           value={typed}
           aria-invalid={isWrong}
           aria-describedby={`${id}-text`}
@@ -69,7 +71,7 @@ const ColorField = ({
         />
         {value && (
           <ActionButton variant="quiet" onClick={() => onChange("")}>
-            Farbe der Firma nehmen
+            {t("Farbe der Firma nehmen")}
           </ActionButton>
         )}
       </div>
@@ -77,9 +79,11 @@ const ColorField = ({
         id={`${id}-text`}
         className={`mt-1 ${isWrong ? "text-red-700" : "text-gray-600"}`}
       >
-        {isWrong
-          ? "Bitte eine Farbe wie #0e7490."
-          : "Sehr helle Farben werden etwas dunkler, damit man die weiße Schrift auf den Knöpfen lesen kann."}
+        {t(
+          isWrong
+            ? "Bitte eine Farbe wie #0e7490."
+            : "Sehr helle Farben werden etwas dunkler, damit man die weiße Schrift auf den Knöpfen lesen kann."
+        )}
       </p>
     </div>
   );
@@ -95,9 +99,10 @@ export const LookPart = ({
   company: { color: string; logo: string };
   onChange: (look: FormLook) => void;
 }) => {
+  const t = useT();
   const change = (patch: Partial<FormLook>) => onChange({ ...look, ...patch });
   return (
-    <Card title="Aussehen">
+    <Card title={t("Aussehen")}>
       <div className="flex flex-col gap-5">
         <ColorField
           value={look.color}
@@ -105,34 +110,34 @@ export const LookPart = ({
           onChange={(color) => change({ color })}
         />
         <CheckField
-          label="Logo oben zeigen"
-          help={
+          label={t("Logo oben zeigen")}
+          help={t(
             company.logo
               ? undefined
               : "Sie haben noch kein Logo. Sie laden es bei den Einstellungen unter „Firma“ hoch."
-          }
+          )}
           checked={look.showLogo}
           onChange={(showLogo) => change({ showLogo })}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField
-            label="Schrift"
+            label={t("Schrift")}
             value={look.font}
-            options={labels(FORM_FONTS)}
+            options={t.all(labels(FORM_FONTS))}
             onChange={(font) => change({ font: font as FormLook["font"] })}
           />
           <SelectField
-            label="Ecken"
+            label={t("Ecken")}
             value={look.corners}
-            options={labels(FORM_CORNERS)}
+            options={t.all(labels(FORM_CORNERS))}
             onChange={(corners) =>
               change({ corners: corners as FormLook["corners"] })
             }
           />
           <SelectField
-            label="Hintergrund"
+            label={t("Hintergrund")}
             value={look.background}
-            options={labels(FORM_BACKGROUNDS)}
+            options={t.all(labels(FORM_BACKGROUNDS))}
             onChange={(background) =>
               change({ background: background as FormLook["background"] })
             }

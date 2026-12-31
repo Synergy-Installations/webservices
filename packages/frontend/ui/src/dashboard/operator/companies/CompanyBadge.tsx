@@ -3,6 +3,7 @@ import { STATE_NAMES } from "@com.synergy/frontend-backend-dashboard/companies/a
 import { dayText } from "../../billing/texts";
 import { StatusBadge } from "../../shared/page/StatusBadge";
 import { STATE_TONES } from "./companyDisplay";
+import { useT } from "../../shared/language/useT";
 
 /** Where a company stands: what waits for the operator goes first. */
 export const CompanyBadge = ({
@@ -13,21 +14,25 @@ export const CompanyBadge = ({
     "state" | "awaitsRelease" | "deleteFrom" | "deletedAt"
   >;
 }) => {
+  const t = useT();
   const { state, awaitsRelease, deleteFrom, deletedAt } = company;
-  if (deletedAt) return <StatusBadge tone="neutral">Gelöscht</StatusBadge>;
+  if (deletedAt)
+    return <StatusBadge tone="neutral">{t("Gelöscht")}</StatusBadge>;
   if (deleteFrom) {
     return (
       <StatusBadge tone="warning">
-        {new Date(deleteFrom) <= new Date()
-          ? "Möchte gelöscht werden"
-          : `Schließt am ${dayText(deleteFrom)}`}
+        {t(
+          new Date(deleteFrom) <= new Date()
+            ? "Möchte gelöscht werden"
+            : `Schließt am ${dayText(deleteFrom)}`
+        )}
       </StatusBadge>
     );
   }
   return awaitsRelease ? (
-    <StatusBadge tone="warning">Wartet auf Freigabe</StatusBadge>
+    <StatusBadge tone="warning">{t("Wartet auf Freigabe")}</StatusBadge>
   ) : (
-    <StatusBadge tone={STATE_TONES[state]}>{STATE_NAMES[state]}</StatusBadge>
+    <StatusBadge tone={STATE_TONES[state]}>{t(STATE_NAMES[state])}</StatusBadge>
   );
 };
 

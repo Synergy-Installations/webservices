@@ -4,6 +4,7 @@ import { Editor, useCurrentEditor } from "@tiptap/react";
 import { Tooltip } from "flowbite-react";
 import { useEffect } from "react";
 import { useIsAtOperator } from "../../companies/useCompanyName";
+import { useT } from "../../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface EditorMenuBarProps {
@@ -11,6 +12,7 @@ export interface EditorMenuBarProps {
 }
 
 export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
+  const t = useT();
   const { editor } = useCurrentEditor();
   const isAtOperator = useIsAtOperator();
 
@@ -32,7 +34,9 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
         <div className="flex items-center space-x-1 rtl:space-x-reverse flex-wrap">
           <Tooltip
             style="light"
-            content={<div className="inline-block font-normal">Fett</div>}
+            content={
+              <div className="inline-block font-normal">{t("Fett")}</div>
+            }
           >
             <button
               id="toggleBoldButton"
@@ -58,12 +62,14 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M8 5h4.5a3.5 3.5 0 1 1 0 7H8m0-7v7m0-7H6m2 7h6.5a3.5 3.5 0 1 1 0 7H8m0-7v7m0 0H6"
                 />
               </svg>
-              <span className="sr-only">Fett</span>
+              <span className="sr-only">{t("Fett")}</span>
             </button>
           </Tooltip>
           <Tooltip
             style="light"
-            content={<div className="inline-block font-normal">Kursiv</div>}
+            content={
+              <div className="inline-block font-normal">{t("Kursiv")}</div>
+            }
           >
             <button
               id="toggleItalicButton"
@@ -89,13 +95,15 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="m8.874 19 6.143-14M6 19h6.33m-.66-14H18"
                 />
               </svg>
-              <span className="sr-only">Kursiv</span>
+              <span className="sr-only">{t("Kursiv")}</span>
             </button>
           </Tooltip>
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Unterstrichen</div>
+              <div className="inline-block font-normal">
+                {t("Unterstrichen")}
+              </div>
             }
           >
             <button
@@ -121,13 +129,15 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M6 19h12M8 5v9a4 4 0 0 0 8 0V5M6 5h4m4 0h4"
                 />
               </svg>
-              <span className="sr-only">Unterstrichen</span>
+              <span className="sr-only">{t("Unterstrichen")}</span>
             </button>
           </Tooltip>
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Durchgestrichen</div>
+              <div className="inline-block font-normal">
+                {t("Durchgestrichen")}
+              </div>
             }
           >
             <button
@@ -154,13 +164,13 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M7 6.2V5h12v1.2M7 19h6m.2-14-1.677 6.523M9.6 19l1.029-4M5 5l6.523 6.523M19 19l-7.477-7.477"
                 />
               </svg>
-              <span className="sr-only">Durchgestrichen</span>
+              <span className="sr-only">{t("Durchgestrichen")}</span>
             </button>
           </Tooltip>
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Hervorheben</div>
+              <div className="inline-block font-normal">{t("Hervorheben")}</div>
             }
           >
             <button
@@ -197,14 +207,14 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M9 19.2H5.5c-.3 0-.5-.2-.5-.5V16c0-.2.2-.4.5-.4h13c.3 0 .5.2.5.4v2.7c0 .3-.2.5-.5.5H18m-6-1 1.4 1.8h.2l1.4-1.7m-7-5.4L12 4c0-.1 0-.1 0 0l4 8.8m-6-2.7h4m-7 2.7h2.5m5 0H17"
                 />
               </svg>
-              <span className="sr-only">Hervorheben</span>
+              <span className="sr-only">{t("Hervorheben")}</span>
             </button>
           </Tooltip>
           <Tooltip
             style="light"
             content={
               <div className="inline-block font-normal">
-                Als Code formatieren
+                {t("Als Code formatieren")}
               </div>
             }
           >
@@ -232,13 +242,15 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="m8 8-4 4 4 4m8 0 4-4-4-4m-2-3-4 14"
                 />
               </svg>
-              <span className="sr-only">Code</span>
+              <span className="sr-only">{t("Code")}</span>
             </button>
           </Tooltip>
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Link hinzufügen</div>
+              <div className="inline-block font-normal">
+                {t("Link hinzufügen")}
+              </div>
             }
           >
             <button
@@ -248,7 +260,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
               className="p-1.5 text-gray-500 rounded-sm cursor-pointer hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600"
               onClick={() => {
                 const url = window.prompt(
-                  "Adresse des Links eingeben:",
+                  t("Adresse des Links eingeben:"),
                   isAtOperator ? "https://synergie.cc" : "https://"
                 );
 
@@ -276,13 +288,15 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M13.213 9.787a3.391 3.391 0 0 0-4.795 0l-3.425 3.426a3.39 3.39 0 0 0 4.795 4.794l.321-.304m-.321-4.49a3.39 3.39 0 0 0 4.795 0l3.424-3.426a3.39 3.39 0 0 0-4.794-4.795l-1.028.961"
                 />
               </svg>
-              <span className="sr-only">Link einfügen</span>
+              <span className="sr-only">{t("Link einfügen")}</span>
             </button>
           </Tooltip>
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Link entfernen</div>
+              <div className="inline-block font-normal">
+                {t("Link entfernen")}
+              </div>
             }
           >
             <button
@@ -308,7 +322,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M13.2 9.8a3.4 3.4 0 0 0-4.8 0L5 13.2A3.4 3.4 0 0 0 9.8 18l.3-.3m-.3-4.5a3.4 3.4 0 0 0 4.8 0L18 9.8A3.4 3.4 0 0 0 13.2 5l-1 1m7.4 14-1.8-1.8m0 0L16 16.4m1.8 1.8 1.8-1.8m-1.8 1.8L16 20"
                 />
               </svg>
-              <span className="sr-only">Link entfernen</span>
+              <span className="sr-only">{t("Link entfernen")}</span>
             </button>
           </Tooltip>
           <Tooltip
@@ -336,7 +350,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      16px (Standard)
+                      {t("16px (Standard)")}
                     </button>
                   </li>
                   <li>
@@ -355,7 +369,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      12px (Sehr klein)
+                      {t("12px (Sehr klein)")}
                     </button>
                   </li>
                   <li>
@@ -374,7 +388,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      14px (Klein)
+                      {t("14px (Klein)")}
                     </button>
                   </li>
                   <li>
@@ -393,7 +407,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      18px (Groß)
+                      {t("18px (Groß)")}
                     </button>
                   </li>
                   <li>
@@ -412,7 +426,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      24px (Größer)
+                      {t("24px (Größer)")}
                     </button>
                   </li>
                   <li>
@@ -431,7 +445,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      36px (Riesig)
+                      {t("36px (Riesig)")}
                     </button>
                   </li>
                 </ul>
@@ -441,7 +455,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
             <Tooltip
               style="light"
               content={
-                <div className="inline-block font-normal">Textgröße</div>
+                <div className="inline-block font-normal">{t("Textgröße")}</div>
               }
             >
               <button
@@ -468,7 +482,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                     d="M3 6.2V5h11v1.2M8 5v14m-3 0h6m2-6.8V11h8v1.2M17 11v8m-1.5 0h3"
                   />
                 </svg>
-                <span className="sr-only">Schriftgröße</span>
+                <span className="sr-only">{t("Schriftgröße")}</span>
               </button>
             </Tooltip>
           </Tooltip>
@@ -494,7 +508,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                     htmlFor="color"
                     className="text-gray-500 dark:text-gray-400 text-sm font-medium col-span-3 group-hover:text-gray-900 dark:group-hover:text-white"
                   >
-                    Farbe wählen
+                    {t("Farbe wählen")}
                   </label>
                 </div>
                 <div className="grid grid-cols-6 gap-1 mb-3">
@@ -511,7 +525,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Blau</span>
+                    <span className="sr-only">{t("Blau")}</span>
                   </button>
                   <button
                     type="button"
@@ -526,7 +540,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Grün</span>
+                    <span className="sr-only">{t("Grün")}</span>
                   </button>
                   <button
                     type="button"
@@ -541,7 +555,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Gelb</span>
+                    <span className="sr-only">{t("Gelb")}</span>
                   </button>
                   <button
                     type="button"
@@ -556,7 +570,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Rot</span>
+                    <span className="sr-only">{t("Rot")}</span>
                   </button>
                   <button
                     type="button"
@@ -571,7 +585,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Orange</span>
+                    <span className="sr-only">{t("Orange")}</span>
                   </button>
                   <button
                     type="button"
@@ -586,7 +600,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Petrol</span>
+                    <span className="sr-only">{t("Petrol")}</span>
                   </button>
                   <button
                     type="button"
@@ -601,7 +615,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Helles Indigo</span>
+                    <span className="sr-only">{t("Helles Indigo")}</span>
                   </button>
                   <button
                     type="button"
@@ -616,7 +630,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Indigo</span>
+                    <span className="sr-only">{t("Indigo")}</span>
                   </button>
                   <button
                     type="button"
@@ -631,7 +645,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Violett</span>
+                    <span className="sr-only">{t("Violett")}</span>
                   </button>
                   <button
                     type="button"
@@ -646,7 +660,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Braun</span>
+                    <span className="sr-only">{t("Braun")}</span>
                   </button>
                   <button
                     type="button"
@@ -661,7 +675,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Helles Orange</span>
+                    <span className="sr-only">{t("Helles Orange")}</span>
                   </button>
                   <button
                     type="button"
@@ -676,7 +690,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Bordeaux</span>
+                    <span className="sr-only">{t("Bordeaux")}</span>
                   </button>
                   <button
                     type="button"
@@ -691,7 +705,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Dunkles Violett</span>
+                    <span className="sr-only">{t("Dunkles Violett")}</span>
                   </button>
                   <button
                     type="button"
@@ -706,7 +720,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Hell</span>
+                    <span className="sr-only">{t("Hell")}</span>
                   </button>
                   <button
                     type="button"
@@ -721,7 +735,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Dunkles Pink</span>
+                    <span className="sr-only">{t("Dunkles Pink")}</span>
                   </button>
                   <button
                     type="button"
@@ -736,7 +750,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Pink</span>
+                    <span className="sr-only">{t("Pink")}</span>
                   </button>
                   <button
                     type="button"
@@ -751,7 +765,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Creme</span>
+                    <span className="sr-only">{t("Creme")}</span>
                   </button>
                   <button
                     type="button"
@@ -766,7 +780,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Hellblau</span>
+                    <span className="sr-only">{t("Hellblau")}</span>
                   </button>
                   <button
                     type="button"
@@ -781,7 +795,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Dunkelblau</span>
+                    <span className="sr-only">{t("Dunkelblau")}</span>
                   </button>
                   <button
                     type="button"
@@ -796,7 +810,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Orangebraun</span>
+                    <span className="sr-only">{t("Orangebraun")}</span>
                   </button>
                   <button
                     type="button"
@@ -811,7 +825,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Hellgelb</span>
+                    <span className="sr-only">{t("Hellgelb")}</span>
                   </button>
                   <button
                     type="button"
@@ -826,7 +840,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Marineblau</span>
+                    <span className="sr-only">{t("Marineblau")}</span>
                   </button>
                   <button
                     type="button"
@@ -841,7 +855,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Helles Violett</span>
+                    <span className="sr-only">{t("Helles Violett")}</span>
                   </button>
                   <button
                     type="button"
@@ -856,7 +870,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Hellgrün</span>
+                    <span className="sr-only">{t("Hellgrün")}</span>
                   </button>
                   <button
                     type="button"
@@ -871,7 +885,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Himmelblau</span>
+                    <span className="sr-only">{t("Himmelblau")}</span>
                   </button>
                   <button
                     type="button"
@@ -886,7 +900,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Cyan</span>
+                    <span className="sr-only">{t("Cyan")}</span>
                   </button>
                   <button
                     type="button"
@@ -901,7 +915,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Pink</span>
+                    <span className="sr-only">{t("Pink")}</span>
                   </button>
                   <button
                     type="button"
@@ -916,7 +930,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Dunkles Himmelblau</span>
+                    <span className="sr-only">{t("Dunkles Himmelblau")}</span>
                   </button>
                   <button
                     type="button"
@@ -931,7 +945,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Waldgrün</span>
+                    <span className="sr-only">{t("Waldgrün")}</span>
                   </button>
                   <button
                     type="button"
@@ -946,7 +960,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Schwarz</span>
+                    <span className="sr-only">{t("Schwarz")}</span>
                   </button>
                   <button
                     type="button"
@@ -961,7 +975,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Steingrau</span>
+                    <span className="sr-only">{t("Steingrau")}</span>
                   </button>
                   <button
                     type="button"
@@ -976,7 +990,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Grau</span>
+                    <span className="sr-only">{t("Grau")}</span>
                   </button>
                   <button
                     type="button"
@@ -991,7 +1005,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Hellgrau</span>
+                    <span className="sr-only">{t("Hellgrau")}</span>
                   </button>
                   <button
                     type="button"
@@ -1006,7 +1020,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Wolkengrau</span>
+                    <span className="sr-only">{t("Wolkengrau")}</span>
                   </button>
                   <button
                     type="button"
@@ -1021,7 +1035,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Wolkengrau</span>
+                    <span className="sr-only">{t("Wolkengrau")}</span>
                   </button>
                   <button
                     type="button"
@@ -1036,7 +1050,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                       editor.chain().focus().setColor(selectedColor).run();
                     }}
                   >
-                    <span className="sr-only">Blaugrau</span>
+                    <span className="sr-only">{t("Blaugrau")}</span>
                   </button>
                 </div>
                 <button
@@ -1047,7 +1061,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                     editor.commands.unsetColor();
                   }}
                 >
-                  Farbe zurücksetzen
+                  {t("Farbe zurücksetzen")}
                 </button>
               </div>
             }
@@ -1055,7 +1069,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
             <Tooltip
               style="light"
               content={
-                <div className="inline-block font-normal">Textfarbe</div>
+                <div className="inline-block font-normal">{t("Textfarbe")}</div>
               }
             >
               <button
@@ -1081,7 +1095,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                     d="m6.532 15.982 1.573-4m-1.573 4h-1.1m1.1 0h1.65m-.077-4 2.725-6.93a.11.11 0 0 1 .204 0l2.725 6.93m-5.654 0H8.1m.006 0h5.654m0 0 .617 1.569m5.11 4.453c0 1.102-.854 1.996-1.908 1.996-1.053 0-1.907-.894-1.907-1.996 0-1.103 1.907-4.128 1.907-4.128s1.909 3.025 1.909 4.128Z"
                   />
                 </svg>
-                <span className="sr-only">Textfarbe</span>
+                <span className="sr-only">{t("Textfarbe")}</span>
               </button>
             </Tooltip>
           </Tooltip>
@@ -1111,7 +1125,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      Standard
+                      {t("Standard")}
                     </button>
                   </li>
                   <li>
@@ -1132,7 +1146,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      Arial
+                      {t("Arial")}
                     </button>
                   </li>
                   <li>
@@ -1153,7 +1167,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      Courier New
+                      {t("Courier New")}
                     </button>
                   </li>
                   <li>
@@ -1174,7 +1188,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      Georgia
+                      {t("Georgia")}
                     </button>
                   </li>
                   <li>
@@ -1197,7 +1211,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      Lucida Sans Unicode
+                      {t("Lucida Sans Unicode")}
                     </button>
                   </li>
                   <li>
@@ -1218,7 +1232,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      Tahoma
+                      {t("Tahoma")}
                     </button>
                   </li>
                   <li>
@@ -1239,7 +1253,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      Times New Roman
+                      {t("Times New Roman")}
                     </button>
                   </li>
                   <li>
@@ -1260,7 +1274,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      Trebuchet MS
+                      {t("Trebuchet MS")}
                     </button>
                   </li>
                   <li>
@@ -1281,7 +1295,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                           .run();
                       }}
                     >
-                      Verdana
+                      {t("Verdana")}
                     </button>
                   </li>
                 </ul>
@@ -1291,7 +1305,9 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
             <Tooltip
               style="light"
               content={
-                <div className="inline-block font-normal">Schriftart</div>
+                <div className="inline-block font-normal">
+                  {t("Schriftart")}
+                </div>
               }
             >
               <button
@@ -1318,7 +1334,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                     d="m10.6 19 4.298-10.93a.11.11 0 0 1 .204 0L19.4 19m-8.8 0H9.5m1.1 0h1.65m7.15 0h-1.65m1.65 0h1.1m-7.7-3.985h4.4M3.021 16l1.567-3.985m0 0L7.32 5.07a.11.11 0 0 1 .205 0l2.503 6.945h-5.44Z"
                   />
                 </svg>
-                <span className="sr-only">Schriftart</span>
+                <span className="sr-only">{t("Schriftart")}</span>
               </button>
             </Tooltip>
           </Tooltip>
@@ -1330,7 +1346,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Linksbündig</div>
+              <div className="inline-block font-normal">{t("Linksbündig")}</div>
             }
           >
             <button
@@ -1357,12 +1373,14 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M6 6h8m-8 4h12M6 14h8m-8 4h12"
                 />
               </svg>
-              <span className="sr-only">Linksbündig</span>
+              <span className="sr-only">{t("Linksbündig")}</span>
             </button>
           </Tooltip>
           <Tooltip
             style="light"
-            content={<div className="inline-block font-normal">Zentriert</div>}
+            content={
+              <div className="inline-block font-normal">{t("Zentriert")}</div>
+            }
           >
             <button
               id="toggleCenterAlignButton"
@@ -1390,13 +1408,15 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M8 6h8M6 10h12M8 14h8M6 18h12"
                 />
               </svg>
-              <span className="sr-only">Zentriert</span>
+              <span className="sr-only">{t("Zentriert")}</span>
             </button>
           </Tooltip>
           <Tooltip
             style="light"
             content={
-              <div className="inline-block font-normal">Rechtsbündig</div>
+              <div className="inline-block font-normal">
+                {t("Rechtsbündig")}
+              </div>
             }
           >
             <button
@@ -1423,7 +1443,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                   d="M18 6h-8m8 4H6m12 4h-8m8 4H6"
                 />
               </svg>
-              <span className="sr-only">Rechtsbündig</span>
+              <span className="sr-only">{t("Rechtsbündig")}</span>
             </button>
           </Tooltip>
         </div>
@@ -1456,13 +1476,13 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Absatz
+                    {t("Absatz")}
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Cmd
+                        {t("Cmd")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Alt
+                        {t("Alt")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         0
@@ -1488,13 +1508,13 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Überschrift 1
+                    {t("Überschrift 1")}
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Cmd
+                        {t("Cmd")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Alt
+                        {t("Alt")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         1
@@ -1520,13 +1540,13 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Überschrift 2
+                    {t("Überschrift 2")}
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Cmd
+                        {t("Cmd")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Alt
+                        {t("Alt")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         2
@@ -1552,13 +1572,13 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Überschrift 3
+                    {t("Überschrift 3")}
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Cmd
+                        {t("Cmd")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Alt
+                        {t("Alt")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         3
@@ -1584,13 +1604,13 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Überschrift 4
+                    {t("Überschrift 4")}
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Cmd
+                        {t("Cmd")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Alt
+                        {t("Alt")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         4
@@ -1616,13 +1636,13 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Überschrift 5
+                    {t("Überschrift 5")}
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Cmd
+                        {t("Cmd")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Alt
+                        {t("Alt")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         5
@@ -1648,13 +1668,13 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                         .run();
                     }}
                   >
-                    Überschrift 6
+                    {t("Überschrift 6")}
                     <div className="space-x-1.5">
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Cmd
+                        {t("Cmd")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
-                        Alt
+                        {t("Alt")}
                       </kbd>
                       <kbd className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-400 dark:border-gray-500">
                         6
@@ -1672,7 +1692,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
             className="flex items-center justify-center rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-500 hover:bg-gray-200 hover:text-gray-900 focus:z-10 focus:outline-none focus:ring-4 focus:ring-gray-50 dark:bg-gray-600 dark:text-gray-400 dark:hover:bg-gray-500 dark:hover:text-white dark:focus:ring-gray-600"
             type="button"
           >
-            Format
+            {t("Format")}
             <svg
               className="-me-0.5 ms-1.5 h-3.5 w-3.5"
               aria-hidden="true"
@@ -1698,7 +1718,9 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
         <Tooltip
           style="light"
           content={
-            <div className="inline-block font-normal">Bild hinzufügen</div>
+            <div className="inline-block font-normal">
+              {t("Bild hinzufügen")}
+            </div>
           }
         >
           <button
@@ -1708,7 +1730,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
             className="p-1.5 text-gray-500 rounded-sm cursor-pointer hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600"
             onClick={() => {
               const url = window.prompt(
-                "Adresse des Bildes eingeben:",
+                t("Adresse des Bildes eingeben:"),
                 isAtOperator ? "https://synergiemontagen.com/" : "https://"
               );
               if (url) {
@@ -1736,13 +1758,15 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                 clipRule="evenodd"
               />
             </svg>
-            <span className="sr-only">Bild einfügen</span>
+            <span className="sr-only">{t("Bild einfügen")}</span>
           </button>
         </Tooltip>
         <Tooltip
           style="light"
           content={
-            <div className="inline-block font-normal">Video hinzufügen</div>
+            <div className="inline-block font-normal">
+              {t("Video hinzufügen")}
+            </div>
           }
         >
           <button
@@ -1779,12 +1803,14 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                 clipRule="evenodd"
               />
             </svg>
-            <span className="sr-only">Video einfügen</span>
+            <span className="sr-only">{t("Video einfügen")}</span>
           </button>
         </Tooltip>
         <Tooltip
           style="light"
-          content={<div className="inline-block font-normal">Aufzählung</div>}
+          content={
+            <div className="inline-block font-normal">{t("Aufzählung")}</div>
+          }
         >
           <button
             id="toggleListButton"
@@ -1809,13 +1835,15 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                 d="M9 8h10M9 12h10M9 16h10M4.99 8H5m-.02 4h.01m0 4H5"
               />
             </svg>
-            <span className="sr-only">Aufzählung</span>
+            <span className="sr-only">{t("Aufzählung")}</span>
           </button>
         </Tooltip>
         <Tooltip
           style="light"
           content={
-            <div className="inline-block font-normal">Nummerierte Liste</div>
+            <div className="inline-block font-normal">
+              {t("Nummerierte Liste")}
+            </div>
           }
         >
           <button
@@ -1842,12 +1870,12 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                 d="M12 6h8m-8 6h8m-8 6h8M4 16a2 2 0 1 1 3.321 1.5L4 20h5M4 5l2-1v6m-2 0h4"
               />
             </svg>
-            <span className="sr-only">Nummerierte Liste</span>
+            <span className="sr-only">{t("Nummerierte Liste")}</span>
           </button>
         </Tooltip>
         <Tooltip
           style="light"
-          content={<div className="inline-block font-normal">Zitat</div>}
+          content={<div className="inline-block font-normal">{t("Zitat")}</div>}
         >
           <button
             id="toggleBlockquoteButton"
@@ -1871,12 +1899,14 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                 clipRule="evenodd"
               />
             </svg>
-            <span className="sr-only">Zitat</span>
+            <span className="sr-only">{t("Zitat")}</span>
           </button>
         </Tooltip>
         <Tooltip
           style="light"
-          content={<div className="inline-block font-normal">Trennlinie</div>}
+          content={
+            <div className="inline-block font-normal">{t("Trennlinie")}</div>
+          }
         >
           <button
             id="toggleHRButton"
@@ -1906,7 +1936,7 @@ export const EditorMenuBar = ({ onEditor }: EditorMenuBarProps) => {
                 d="M6 9.5h12m-12 9h12M6 7.5h12m-12 9h12M6 5.5h12m-12 9h12"
               />
             </svg>
-            <span className="sr-only">Trennlinie</span>
+            <span className="sr-only">{t("Trennlinie")}</span>
           </button>
         </Tooltip>
       </div>

@@ -39,6 +39,7 @@ import {
   useStepsPage,
 } from "./useStepsPage";
 import { useStepTexts } from "./useStepTexts";
+import { useT } from "../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface StepsListProps {
@@ -124,6 +125,7 @@ const CurrentStepCard = ({
   change: SetCurrentStep;
   customerEmail: string;
 }) => {
+  const t = useT();
   const { textOf } = useStepTexts();
   const text = textOf(step.title);
   const message = String(step.status?.message ?? "").trim();
@@ -131,7 +133,7 @@ const CurrentStepCard = ({
     <div className="relative min-w-0 flex-1 rounded-xl border border-l-4 border-gray-200 border-l-synergy-light-blue bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <StatusBadge tone="info">{STEP_STATE_LABELS.current}</StatusBadge>
+          <StatusBadge tone="info">{t(STEP_STATE_LABELS.current)}</StatusBadge>
           <h3 className="mt-2 break-words text-xl font-bold text-gray-900">
             <Link href={href} className={stretchedLink} aria-current="step">
               {step.title}
@@ -140,20 +142,22 @@ const CurrentStepCard = ({
         </div>
         {menu && <div className="-mr-2 -mt-2">{menu}</div>}
       </div>
-      {text.meaning && <p className="mt-1 text-gray-700">{text.meaning}</p>}
+      {text.meaning && <p className="mt-1 text-gray-700">{t(text.meaning)}</p>}
       {message && <p className="mt-1 text-gray-700">{message}</p>}
       <TaskSummary step={step} due={dueText(step)} />
       <dl className="mt-3 space-y-2 text-sm">
         {isCustomer && (
           <div>
-            <dt className="font-semibold text-gray-900">Muss ich etwas tun?</dt>
+            <dt className="font-semibold text-gray-900">
+              {t("Muss ich etwas tun?")}
+            </dt>
             <dd className="text-base text-gray-700">{text.customer}</dd>
           </div>
         )}
         {(isCustomer || names) && (
           <div>
             <dt className="font-semibold text-gray-900">
-              {isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?"}
+              {t(isCustomer ? "Wer kümmert sich darum?" : "Wer ist dabei?")}
             </dt>
             <dd className="text-base text-gray-700">
               {isCustomer ? <TeamName /> : names}
@@ -174,7 +178,7 @@ const CurrentStepCard = ({
           aria-hidden="true"
           className="mt-3 flex items-center gap-1 text-sm font-medium text-cyan-700"
         >
-          Schritt öffnen
+          {t("Schritt öffnen")}
           <ChevronRight className="h-4 w-4" />
         </p>
       )}
@@ -182,21 +186,24 @@ const CurrentStepCard = ({
   );
 };
 
-const Loading = () => (
-  <div role="status" className="max-w-3xl animate-pulse space-y-3">
-    <span className="sr-only">Schritte werden geladen…</span>
-    {[14, 36, 14, 14].map((height, index) => (
-      <div key={index} className="flex gap-3">
-        <div className="h-8 w-8 shrink-0 rounded-full bg-gray-200" />
-        <div
-          className={`flex-1 rounded-xl bg-gray-200 ${
-            height === 36 ? "h-36" : "h-14"
-          }`}
-        />
-      </div>
-    ))}
-  </div>
-);
+const Loading = () => {
+  const t = useT();
+  return (
+    <div role="status" className="max-w-3xl animate-pulse space-y-3">
+      <span className="sr-only">{t("Schritte werden geladen…")}</span>
+      {[14, 36, 14, 14].map((height, index) => (
+        <div key={index} className="flex gap-3">
+          <div className="h-8 w-8 shrink-0 rounded-full bg-gray-200" />
+          <div
+            className={`flex-1 rounded-xl bg-gray-200 ${
+              height === 36 ? "h-36" : "h-14"
+            }`}
+          />
+        </div>
+      ))}
+    </div>
+  );
+};
 
 /**
  * The steps of an Anfrage as a timeline, like tracking a parcel: what is
@@ -206,6 +213,7 @@ export const StepsList = ({
   params: { id: submitId },
   className = "",
 }: StepsListProps) => {
+  const t = useT();
   const {
     submit,
     steps,
@@ -234,18 +242,18 @@ export const StepsList = ({
       <div role="alert" className="max-w-3xl">
         <EmptyState
           icon={TriangleAlert}
-          title="Die Schritte konnten nicht geladen werden."
+          title={t("Die Schritte konnten nicht geladen werden.")}
           action={
             <button
               type="button"
               onClick={() => window.location.reload()}
               className={buttonClasses("secondary")}
             >
-              Seite neu laden
+              {t("Seite neu laden")}
             </button>
           }
         >
-          Bitte versuchen Sie es noch einmal.
+          {t("Bitte versuchen Sie es noch einmal.")}
         </EmptyState>
       </div>
     );
@@ -274,11 +282,13 @@ export const StepsList = ({
       className={buttonClasses(hasSteps ? "secondary" : "primary")}
     >
       {!hasSteps && <ListChecks className="h-4 w-4" aria-hidden="true" />}
-      {showTemplates
-        ? "Vorlage ausblenden"
-        : hasSteps
-          ? "Mit Vorlage vergleichen"
-          : "Vorlage verwenden"}
+      {t(
+        showTemplates
+          ? "Vorlage ausblenden"
+          : hasSteps
+            ? "Mit Vorlage vergleichen"
+            : "Vorlage verwenden"
+      )}
     </button>
   );
   const addButton = mayAddStep && !isAdding && (
@@ -288,19 +298,19 @@ export const StepsList = ({
       className={buttonClasses("secondary")}
     >
       <Plus className="h-4 w-4" aria-hidden="true" />
-      {hasSteps ? "Schritt hinzufügen" : "Schritt selbst anlegen"}
+      {t(hasSteps ? "Schritt hinzufügen" : "Schritt selbst anlegen")}
     </button>
   );
 
   return (
     <div className={`max-w-3xl ${className}`}>
-      <h2 className="sr-only">Schritte</h2>
+      <h2 className="sr-only">{t("Schritte")}</h2>
       {change.failed && !next && (
         <p
           role="alert"
           className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
         >
-          Das hat nicht geklappt. Bitte noch einmal versuchen.
+          {t("Das hat nicht geklappt. Bitte noch einmal versuchen.")}
         </p>
       )}
       <CustomerMailNotice change={change} />
@@ -309,7 +319,7 @@ export const StepsList = ({
           role="alert"
           className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
         >
-          {move.error}
+          {t(move.error)}
         </p>
       )}
       {removal.error && (
@@ -317,7 +327,7 @@ export const StepsList = ({
           role="alert"
           className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
         >
-          {removal.error}
+          {t(removal.error)}
         </p>
       )}
 
@@ -325,9 +335,9 @@ export const StepsList = ({
         <div className="rounded-xl border border-gray-200 bg-white">
           <EmptyState
             icon={ListChecks}
-            title={
+            title={t(
               mayAddStep ? "Noch keine Schritte" : "Hier ist noch nichts zu tun"
-            }
+            )}
             action={
               (templatesButton || addButton) && (
                 <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
@@ -337,11 +347,13 @@ export const StepsList = ({
               )
             }
           >
-            {mayUseTemplates
-              ? "Am schnellsten geht es mit der Vorlage: Sie schlägt die Schritte passend zur Anfrage vor."
-              : mayAddStep
-                ? "In den Schritten sehen alle, was gerade passiert und was noch kommt."
-                : "Sobald es einen Schritt für Sie gibt, sehen Sie ihn hier."}
+            {t(
+              mayUseTemplates
+                ? "Am schnellsten geht es mit der Vorlage: Sie schlägt die Schritte passend zur Anfrage vor."
+                : mayAddStep
+                  ? "In den Schritten sehen alle, was gerade passiert und was noch kommt."
+                  : "Sobald es einen Schritt für Sie gibt, sehen Sie ihn hier."
+            )}
           </EmptyState>
         </div>
       ) : (
@@ -349,14 +361,16 @@ export const StepsList = ({
           {!currentStepId && (
             <div className="mb-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
               <p className="font-semibold text-gray-900">
-                Gerade läuft kein Schritt.
+                {t("Gerade läuft kein Schritt.")}
               </p>
               <p className="mt-1 text-sm text-gray-700">
-                {!maySetStep
-                  ? "Sobald es weitergeht, sehen Sie es hier."
-                  : startWith
-                    ? "Starten Sie mit dem ersten Schritt. Einen anderen wählen Sie bei ihm unter „Mehr“."
-                    : "Wählen Sie beim richtigen Schritt „Mehr“ und dann „Als aktuellen Schritt setzen“."}
+                {t(
+                  !maySetStep
+                    ? "Sobald es weitergeht, sehen Sie es hier."
+                    : startWith
+                      ? "Starten Sie mit dem ersten Schritt. Einen anderen wählen Sie bei ihm unter „Mehr“."
+                      : "Wählen Sie beim richtigen Schritt „Mehr“ und dann „Als aktuellen Schritt setzen“."
+                )}
               </p>
               {startWith && (
                 <button
@@ -368,7 +382,9 @@ export const StepsList = ({
                     "mt-3 text-left max-sm:w-full"
                   )}
                 >
-                  Mit „{startWith.title}“ starten
+                  {t("Mit „")}
+                  {startWith.title}
+                  {t("“ starten")}
                 </button>
               )}
             </div>
@@ -388,7 +404,7 @@ export const StepsList = ({
                   onClick={() => setIsFoldOpen((open) => !open)}
                   className={`-mt-1.5 flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-left text-sm font-medium text-gray-700 hover:bg-white hover:text-gray-900 ${focusRing}`}
                 >
-                  {foldLabel(folded, isFoldOpen)}
+                  {t(foldLabel(folded, isFoldOpen))}
                   {!isFoldOpen && (
                     <UnreadBadge
                       count={steps
@@ -499,7 +515,7 @@ export const StepsList = ({
       {/* For screen readers: what changed after „Ja, weiter“. */}
       <p role="status" className="sr-only">
         {hasCurrent &&
-          `Läuft gerade: ${steps[states.indexOf("current")]?.title}`}
+          t(`Läuft gerade: ${steps[states.indexOf("current")]?.title}`)}
       </p>
 
       {mayAddStep && isAdding && (

@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { STEP_PHASES } from "@com.synergy/frontend-backend-dashboard/templates/stepTexts";
 import { progressLabel, SubmitProgress } from "./submitProgress";
+import { useT } from "../../shared/language/useT";
 
 const segment = (state: "done" | "current" | "open"): string =>
   state === "done"
@@ -30,13 +31,14 @@ export const SubmitProgressBar = ({
   /** Phone: only the sentence and the bar. */
   compact?: boolean;
 }) => {
+  const t = useT();
   const { position, total, previous, next, phase, isDone } = progress;
   const isCounted = position !== null && total !== null;
 
   return (
     <div>
       <p className="text-sm font-semibold text-gray-900 sm:text-base">
-        {progressLabel(progress)}
+        {t(progressLabel(progress))}
       </p>
       {isCounted && (
         <>
@@ -63,13 +65,15 @@ export const SubmitProgressBar = ({
                       className="h-4 w-4 shrink-0 text-cyan-700"
                       aria-hidden="true"
                     />
-                    <span className="truncate">Erledigt: {previous}</span>
+                    <span className="truncate">
+                      {t(`Erledigt: ${previous}`)}
+                    </span>
                   </>
                 )}
               </span>
               {next && (
                 <span className="min-w-0 truncate text-right">
-                  Danach: {next}
+                  {t(`Danach: ${next}`)}
                 </span>
               )}
             </div>
@@ -79,7 +83,7 @@ export const SubmitProgressBar = ({
       {!isCounted && phase !== null && (
         <ol
           className="mt-2 grid grid-cols-5 gap-1"
-          aria-label="Abschnitte des Projekts"
+          aria-label={t("Abschnitte des Projekts")}
         >
           {STEP_PHASES.map((name, index) => {
             const state = stateAt(index, phase, isDone);
@@ -99,7 +103,7 @@ export const SubmitProgressBar = ({
                 />
                 {name}
                 {state === "done" && (
-                  <span className="sr-only">, erledigt</span>
+                  <span className="sr-only">{t(", erledigt")}</span>
                 )}
               </li>
             );

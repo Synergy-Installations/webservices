@@ -23,6 +23,7 @@ import { Card } from "../shared/page/Card";
 import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { PlanForm } from "./PlanForm";
+import { useT } from "../shared/language/useT";
 
 type PlanRow = PlansPage["plans"][number];
 
@@ -48,6 +49,7 @@ const PlanLine = ({
   onEdit: () => void;
   onDone: (text: string) => void;
 }) => {
+  const t = useT();
   const [question, setQuestion] = useState<"delete" | "announce" | null>(null);
   const [retire, retiring] = useRetirePlanMutation();
   const [remove, removing] = useDeletePlanMutation();
@@ -73,86 +75,94 @@ const PlanLine = ({
         <StatusBadge
           tone={plan.retired ? "neutral" : plan.visible ? "success" : "info"}
         >
-          {plan.retired
-            ? "Ausgelaufen"
-            : plan.visible
-              ? "Zur Auswahl"
-              : "Nicht zur Auswahl"}
+          {t(
+            plan.retired
+              ? "Ausgelaufen"
+              : plan.visible
+                ? "Zur Auswahl"
+                : "Nicht zur Auswahl"
+          )}
         </StatusBadge>
       </div>
       <p className="mt-1 text-sm text-gray-600">
         {[
           pricesText(plan),
           plan.kinds.map((kind) => NEW_COMPANY_KINDS[kind]).join(", "),
-          companiesText(plan.companies),
+          t(companiesText(plan.companies)),
         ].join(" · ")}
       </p>
       {plan.oldPrices > 0 && question !== "announce" && (
         <p className="mt-1 text-sm text-amber-900">
-          {companiesText(plan.oldPrices)} mit altem Preis
+          {t(`${companiesText(plan.oldPrices)} mit altem Preis`)}
         </p>
       )}
       {question === "announce" ? (
         <div className="mt-3">
           <Question
-            confirm="Neuen Preis ankündigen"
+            confirm={t("Neuen Preis ankündigen")}
             isBusy={announcing.isLoading}
             onConfirm={async () => {
               const result = await announce(plan.id);
               if ("error" in result) return;
               setQuestion(null);
               onDone(
-                `Angekündigt: ${companiesText(result.data?.data.companies ?? 0)}.`
+                t(
+                  `Angekündigt: ${companiesText(result.data?.data.companies ?? 0)}.`
+                )
               );
             }}
             onCancel={() => setQuestion(null)}
           >
-            {companiesText(plan.oldPrices)}{" "}
-            {plan.oldPrices === 1 ? "bekommt" : "bekommen"} jetzt eine E-Mail.
-            Der neue Preis gilt ab der ersten Rechnung, die mindestens{" "}
-            {noticeDays} Tage danach kommt.
+            {t(
+              `${companiesText(plan.oldPrices)} ${plan.oldPrices === 1 ? "bekommt" : "bekommen"} jetzt eine E-Mail. Der neue Preis gilt ab der ersten Rechnung, die mindestens ${noticeDays} Tage danach kommt.`
+            )}
           </Question>
         </div>
       ) : question === "delete" ? (
         <div className="mt-3">
           <Question
-            confirm="Löschen"
+            confirm={t("Löschen")}
             variant="danger"
             isBusy={removing.isLoading}
             onConfirm={() =>
-              run(remove(plan.id), `„${plan.name}“ ist gelöscht.`)
+              run(remove(plan.id), t(`„${plan.name}“ ist gelöscht.`))
             }
             onCancel={() => setQuestion(null)}
           >
-            „{plan.name}“ löschen? Das geht nur, solange es niemand hatte.
+            {t(
+              `„${plan.name}“ löschen? Das geht nur, solange es niemand hatte.`
+            )}
           </Question>
         </div>
       ) : (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <ActionButton onClick={onEdit}>
-            Ändern<span className="sr-only">: {plan.name}</span>
+            {t("Ändern")}
+            <span className="sr-only">: {plan.name}</span>
           </ActionButton>
           <MoreMenu
             about={plan.name}
             disabled={retiring.isLoading}
             actions={[
               plan.oldPrices > 0 && {
-                label: "Neuen Preis ankündigen",
+                label: t("Neuen Preis ankündigen"),
                 onClick: () => setQuestion("announce"),
               },
               {
-                label: plan.retired ? "Wieder anbieten" : "Auslaufen lassen",
+                label: t(plan.retired ? "Wieder anbieten" : "Auslaufen lassen"),
                 onClick: () => {
                   run(
                     retire({ id: plan.id, retired: !plan.retired }),
-                    plan.retired
-                      ? `„${plan.name}“ gibt es wieder.`
-                      : `„${plan.name}“ kann niemand mehr neu wählen. Wer es hat, behält es.`
+                    t(
+                      plan.retired
+                        ? `„${plan.name}“ gibt es wieder.`
+                        : `„${plan.name}“ kann niemand mehr neu wählen. Wer es hat, behält es.`
+                    )
                   ).catch(() => undefined);
                 },
               },
               plan.companies === 0 && {
-                label: "Löschen",
+                label: t("Löschen"),
                 isDanger: true,
                 onClick: () => setQuestion("delete"),
               },
@@ -161,7 +171,7 @@ const PlanLine = ({
         </div>
       )}
       <ProblemText className="mt-2">
-        {error && problemOf(error).message}
+        {t(error && problemOf(error).message)}
       </ProblemText>
     </li>
   );
@@ -169,6 +179,7 @@ const PlanLine = ({
 
 /** What can be chosen, and what it costs. */
 export const OperatorPlans = () => {
+  const t = useT();
   const query = useGetPlansQuery();
   const [editing, setEditing] = useState<PlanRow | "new" | null>(null);
   const [done, setDone] = useState("");
@@ -177,7 +188,7 @@ export const OperatorPlans = () => {
     return (
       <QueryState
         query={query}
-        failed="Die Pakete konnten nicht geladen werden."
+        failed={t("Die Pakete konnten nicht geladen werden.")}
       />
     );
   }
@@ -204,16 +215,16 @@ export const OperatorPlans = () => {
         setEditing("new");
       }}
     >
-      Neues Paket
+      {t("Neues Paket")}
     </ActionButton>
   );
   return (
-    <Card title="Pakete" action={page.plans.length > 0 && add(false)}>
+    <Card title={t("Pakete")} action={page.plans.length > 0 && add(false)}>
       <p
         role="status"
         className="mb-3 text-sm font-medium text-green-800 empty:hidden"
       >
-        {done}
+        {t(done)}
       </p>
       {page.plans.length ? (
         <ul className="divide-y divide-gray-100">
@@ -231,8 +242,8 @@ export const OperatorPlans = () => {
           ))}
         </ul>
       ) : (
-        <EmptyState title="Noch keine Pakete" action={add(true)}>
-          Ohne Paket gibt es keine Grenzen und keine Rechnungen.
+        <EmptyState title={t("Noch keine Pakete")} action={add(true)}>
+          {t("Ohne Paket gibt es keine Grenzen und keine Rechnungen.")}
         </EmptyState>
       )}
     </Card>

@@ -19,6 +19,7 @@ import { useSubmitPage } from "./detail/useSubmitPage";
 import { getSubmitTitle, SubmitLoadError } from "./submitDisplay";
 import { getSubmitFormInputValueByUid } from "./submitFilters";
 import { activeSubmitTab } from "./tabs/activeSubmitTab";
+import { useT } from "../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface SubmitSingleProps {
@@ -40,6 +41,7 @@ export const SubmitSingle = ({
   stepsListOpen,
   setStepsListOpen,
 }: SubmitSingleProps) => {
+  const t = useT();
   const {
     submit,
     progress,
@@ -66,7 +68,7 @@ export const SubmitSingle = ({
     <header className="mt-14 w-full shrink-0 bg-white">
       {/* Same width and left edge as the tabs and the content below. */}
       <div className="mx-auto w-full max-w-6xl px-4 pb-3 pt-1 sm:px-6">
-        <nav aria-label="Sie sind hier" className="text-sm">
+        <nav aria-label={t("Sie sind hier")} className="text-sm">
           <ol className="flex items-center gap-1 text-gray-600">
             <li className="shrink-0">
               <Link
@@ -74,7 +76,7 @@ export const SubmitSingle = ({
                 className={`-ml-1 inline-flex min-h-[44px] items-center gap-0.5 rounded px-1 font-medium text-cyan-700 hover:text-cyan-900 hover:underline ${focusRing}`}
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                Alle Anfragen
+                {t("Alle Anfragen")}
               </Link>
             </li>
             {submit && (
@@ -95,7 +97,7 @@ export const SubmitSingle = ({
           </p>
         ) : isLoading ? (
           <div className="animate-pulse py-1" role="status">
-            <span className="sr-only">Anfrage wird geladen…</span>
+            <span className="sr-only">{t("Anfrage wird geladen…")}</span>
             <div className="mb-3 h-7 w-2/3 max-w-md rounded bg-gray-200" />
             <div className="h-4 w-1/2 max-w-sm rounded bg-gray-200" />
           </div>
@@ -121,8 +123,8 @@ export const SubmitSingle = ({
                   </h1>
                   {!isProgressLoading && (
                     <StatusBadge tone={badge.tone}>
-                      <span className="sr-only">Status: </span>
-                      {badge.label}
+                      <span className="sr-only">{t("Status:")} </span>
+                      {t(badge.label)}
                     </StatusBadge>
                   )}
                   <HelpLink />
@@ -137,14 +139,14 @@ export const SubmitSingle = ({
                   {customer && (
                     <span className="inline-flex min-w-0 items-center gap-1.5">
                       <User className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span className="sr-only">Kunde: </span>
+                      <span className="sr-only">{t("Kunde:")} </span>
                       <span className="min-w-0 break-words">{customer}</span>
                     </span>
                   )}
                   {address && (
                     <span className="inline-flex min-w-0 items-center gap-1.5">
                       <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span className="sr-only">Adresse: </span>
+                      <span className="sr-only">{t("Adresse:")} </span>
                       <span className="min-w-0 break-words">{address}</span>
                     </span>
                   )}
@@ -161,7 +163,7 @@ export const SubmitSingle = ({
                   className={buttonClasses("secondary", "md:hidden")}
                 >
                   <List className="h-4 w-4" aria-hidden="true" />
-                  {stepsListOpen ? "Schließen" : "Liste"}
+                  {t(stepsListOpen ? "Schließen" : "Liste")}
                 </button>
               )}
               {(mayRename || mayClose) && !isRenaming && (
@@ -170,7 +172,7 @@ export const SubmitSingle = ({
                     className={buttonClasses("quiet", "max-sm:px-2.5")}
                   >
                     <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
-                    <span className="max-sm:sr-only">Mehr</span>
+                    <span className="max-sm:sr-only">{t("Mehr")}</span>
                   </MenuButton>
                   <MenuItems
                     anchor="bottom end"
@@ -183,7 +185,7 @@ export const SubmitSingle = ({
                           onClick={() => setIsRenaming(true)}
                           className={menuItemClasses}
                         >
-                          Titel ändern
+                          {t("Titel ändern")}
                         </button>
                       </MenuItem>
                     )}
@@ -192,7 +194,7 @@ export const SubmitSingle = ({
                         href={`/dashboard/submits/${id}/angaben`}
                         className={menuItemClasses}
                       >
-                        Alle Angaben ansehen
+                        {t("Alle Angaben ansehen")}
                       </Link>
                     </MenuItem>
                     {mayClose && (
@@ -201,7 +203,7 @@ export const SubmitSingle = ({
                           href={`/dashboard/submits/${id}/abschluss`}
                           className={menuItemClasses}
                         >
-                          Projekt abschließen
+                          {t("Projekt abschließen")}
                         </Link>
                       </MenuItem>
                     )}

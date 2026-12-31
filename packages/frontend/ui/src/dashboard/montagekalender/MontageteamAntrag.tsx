@@ -16,6 +16,7 @@ import {
   CapabilityChips,
   useCapabilityLabel,
 } from "../../shared/montage/TeamAssignmentList";
+import { useT } from "../shared/language/useT";
 
 /**
  * /dashboard/montageteam — a logged-in user applies to be registered as a
@@ -27,7 +28,8 @@ import {
  * their calendar.
  */
 export const MontageteamAntrag = () => {
-  usePageTitle("Montageteam");
+  const t = useT();
+  usePageTitle(t("Montageteam"));
   const { me, isLoading, role } = useAccess();
   const { user } = useUser();
   const messages: any = useMessages();
@@ -124,21 +126,24 @@ export const MontageteamAntrag = () => {
         showApplicationForm ? "max-w-3xl" : "max-w-xl"
       }`}
     >
-      <h1 className="text-2xl font-bold">Montageteam</h1>
+      <h1 className="text-2xl font-bold">{t("Montageteam")}</h1>
 
-      {isLoading && <p className="text-sm text-gray-600">Wird geladen…</p>}
+      {isLoading && (
+        <p className="text-sm text-gray-600">{t("Wird geladen…")}</p>
+      )}
 
       {!isLoading && role === "monteur" && me?.montageTeam && (
         <StatusBox
           icon={<CheckCircle2 className="h-5 w-5 text-green-600" />}
-          title={`Sie sind Mitglied von „${me.montageTeam.name}“`}
+          title={t(`Sie sind Mitglied von „${me.montageTeam.name}“`)}
         >
-          Im Montagekalender sehen Sie die Aufträge Ihres Teams und können Tage
-          blockieren, an denen Sie nicht verfügbar sind.
+          {t(
+            "Im Montagekalender sehen Sie die Aufträge Ihres Teams und können Tage blockieren, an denen Sie nicht verfügbar sind."
+          )}
           {(me.montageTeam.capabilities ?? []).length > 0 && (
             <span className="mt-2 block">
               <span className="mb-1 block text-xs text-gray-500">
-                Ihr Team übernimmt:
+                {t("Ihr Team übernimmt:")}
               </span>
               <CapabilityChips
                 labels={(me.montageTeam.capabilities ?? []).map(capLabel)}
@@ -149,7 +154,7 @@ export const MontageteamAntrag = () => {
             href="/dashboard/montagekalender"
             className="mt-3 inline-flex items-center gap-1 rounded-lg bg-cyan-700 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-800"
           >
-            <CalendarDays className="h-4 w-4" /> Zum Montagekalender
+            <CalendarDays className="h-4 w-4" /> {t("Zum Montagekalender")}
           </Link>
         </StatusBox>
       )}
@@ -157,14 +162,14 @@ export const MontageteamAntrag = () => {
       {!isLoading && role === "admin" && (
         <StatusBox
           icon={<CheckCircle2 className="h-5 w-5 text-green-600" />}
-          title="Sie sind Administrator"
+          title={t("Sie sind Administrator")}
         >
-          Anträge von Montageteams prüfen Sie unter{" "}
+          {t("Anträge von Montageteams prüfen Sie unter ")}
           <Link
             href="/dashboard/montagekalender/verwaltung"
             className="text-cyan-700 hover:underline"
           >
-            Montagekalender → Teams &amp; Anträge
+            {t("Montagekalender → Teams & Anträge")}
           </Link>
           .
         </StatusBox>
@@ -175,16 +180,15 @@ export const MontageteamAntrag = () => {
         application?.status === "pending" && (
           <StatusBox
             icon={<Clock className="h-5 w-5 text-amber-500" />}
-            title="Ihr Antrag wird geprüft"
+            title={t("Ihr Antrag wird geprüft")}
           >
-            Antrag für „{application.companyName}“ vom{" "}
-            {new Date(application.createdAt).toLocaleDateString("de-AT")}. Sie
-            werden freigeschaltet, sobald ein Administrator den Antrag bestätigt
-            hat.
+            {t(
+              `Antrag für „${application.companyName}“ vom ${new Date(application.createdAt).toLocaleDateString("de-AT")}. Sie werden freigeschaltet, sobald ein Administrator den Antrag bestätigt hat.`
+            )}
             {(application.capabilities ?? []).length > 0 && (
               <span className="mt-2 block">
                 <span className="mb-1 block text-xs text-gray-500">
-                  Angegebene Fähigkeiten:
+                  {t("Angegebene Fähigkeiten:")}
                 </span>
                 <CapabilityChips
                   labels={(application.capabilities ?? []).map(capLabel)}
@@ -200,7 +204,7 @@ export const MontageteamAntrag = () => {
         !showForm && (
           <StatusBox
             icon={<XCircle className="h-5 w-5 text-red-500" />}
-            title="Ihr Antrag wurde abgelehnt"
+            title={t("Ihr Antrag wurde abgelehnt")}
           >
             {application.reviewNote && (
               <span className="block italic">„{application.reviewNote}“</span>
@@ -210,7 +214,7 @@ export const MontageteamAntrag = () => {
               onClick={() => setShowForm(true)}
               className="mt-3 rounded-lg border border-synergy-light-grey px-3 py-2 text-sm font-medium hover:bg-synergy-light-grey"
             >
-              Neuen Antrag stellen
+              {t("Neuen Antrag stellen")}
             </button>
           </StatusBox>
         )}
@@ -218,10 +222,9 @@ export const MontageteamAntrag = () => {
       {showApplicationForm && (
         <div className="flex flex-col gap-3 rounded-xl border border-synergy-light-grey bg-white p-4">
           <p className="text-sm text-gray-600">
-            Sie montieren für {companyLabel(me?.company, "Synergie")}?
-            Registrieren Sie sich als Montageteam. Nach der Freigabe sehen Sie
-            Ihre Aufträge im Montagekalender und können Ihre Verfügbarkeit
-            selbst pflegen.
+            {t(
+              `Sie montieren für ${companyLabel(me?.company, "Synergie")}? Registrieren Sie sich als Montageteam. Nach der Freigabe sehen Sie Ihre Aufträge im Montagekalender und können Ihre Verfügbarkeit selbst pflegen.`
+            )}
           </p>
 
           {Object.keys(capabilityQuestions).length > 0 && (
@@ -249,7 +252,7 @@ export const MontageteamAntrag = () => {
           {capabilities.length > 0 && (
             <div className="text-sm">
               <span className="mb-1 block text-xs text-gray-500">
-                Ihre Auswahl ({capabilities.length}):
+                {t(`Ihre Auswahl (${capabilities.length}):`)}
               </span>
               <CapabilityChips labels={capabilities.map(capLabel)} />
             </div>
@@ -258,27 +261,27 @@ export const MontageteamAntrag = () => {
           {/* Kept outside the funnel above so its buttons never submit this form. */}
           <form onSubmit={submit} className="flex flex-col gap-3">
             <Field
-              label="Firma / Teamname *"
+              label={t("Firma / Teamname *")}
               value={form.companyName}
               onChange={(v) => setForm({ ...form, companyName: v })}
               required
             />
             <Field
-              label="Ansprechperson *"
+              label={t("Ansprechperson *")}
               value={form.contactName}
               onChange={(v) => setForm({ ...form, contactName: v })}
               required
             />
             <div className="grid gap-3 sm:grid-cols-2">
               <Field
-                label="E-Mail *"
+                label={t("E-Mail *")}
                 type="email"
                 value={form.email}
                 onChange={(v) => setForm({ ...form, email: v })}
                 required
               />
               <Field
-                label="Telefon *"
+                label={t("Telefon *")}
                 type="tel"
                 value={form.phone}
                 onChange={(v) => setForm({ ...form, phone: v })}
@@ -286,13 +289,15 @@ export const MontageteamAntrag = () => {
               />
             </div>
             <Field
-              label="Anzahl Monteure"
+              label={t("Anzahl Monteure")}
               type="number"
               value={form.memberCount}
               onChange={(v) => setForm({ ...form, memberCount: v })}
             />
             <label className="flex flex-col gap-1 text-sm">
-              <span className="font-medium text-gray-600">Nachricht</span>
+              <span className="font-medium text-gray-600">
+                {t("Nachricht")}
+              </span>
               <textarea
                 value={form.note}
                 onChange={(e) => setForm({ ...form, note: e.target.value })}
@@ -301,13 +306,13 @@ export const MontageteamAntrag = () => {
                 className="rounded-lg border border-synergy-light-grey px-3 py-2 text-sm"
               />
             </label>
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-red-600">{t(error)}</p>}
             <button
               type="submit"
               disabled={sending}
               className="rounded-lg bg-cyan-700 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-800 disabled:opacity-50"
             >
-              {sending ? "Wird gesendet…" : "Antrag senden"}
+              {t(sending ? "Wird gesendet…" : "Antrag senden")}
             </button>
           </form>
         </div>

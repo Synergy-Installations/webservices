@@ -16,6 +16,7 @@ import type { PvServer } from "../../ownForms/pvServer";
 import { ActionButton } from "../offers/fields";
 import { buttonClasses } from "../shared/page/classes";
 import { type Place, wordsIn } from "./QuestionsPart";
+import { useT } from "../shared/language/useT";
 
 /** Pixels across. The questionnaire itself has no other width to know. */
 const WIDTHS = { phone: 375, computer: 900 } as const;
@@ -75,6 +76,7 @@ export const FormPreview = ({
   /** Null while the PV-Konfigurator is switched off. */
   pv: PvServer | null;
 }) => {
+  const t = useT();
   const [device, setDevice] = useState<Device>("phone");
   const shownPv = useMemo(
     () => pv && { ...pv, isTooNarrow: device === "phone" },
@@ -87,12 +89,12 @@ export const FormPreview = ({
   const shown = forVisitors(definition);
   const conditionText = (key: string) => {
     const condition = findQuestion(definition, key)?.question.showIf;
-    return condition ? `Nur, wenn ${wordsIn(definition, condition)}` : "";
+    return t(condition ? `Nur, wenn ${wordsIn(definition, condition)}` : "");
   };
   return (
-    <section aria-label="Vorschau" ref={top} className="min-w-0">
+    <section aria-label={t("Vorschau")} ref={top} className="min-w-0">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Vorschau für" className="flex gap-1">
+        <div role="group" aria-label={t("Vorschau für")} className="flex gap-1">
           {DEVICES.map(({ key, name, icon: Icon }) => (
             <button
               key={key}
@@ -105,14 +107,14 @@ export const FormPreview = ({
               )}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
-              {name}
+              {t(name)}
             </button>
           ))}
         </div>
         <span className="ml-auto flex flex-wrap gap-2">
           {trial === null ? (
             <ActionButton icon={Eye} onClick={() => setTrial(1)}>
-              Ausprobieren
+              {t("Ausprobieren")}
             </ActionButton>
           ) : (
             <>
@@ -121,10 +123,10 @@ export const FormPreview = ({
                 icon={RotateCcw}
                 onClick={() => setTrial(trial + 1)}
               >
-                Von vorne
+                {t("Von vorne")}
               </ActionButton>
               <ActionButton icon={Pencil} onClick={() => setTrial(null)}>
-                Zurück zum Bearbeiten
+                {t("Zurück zum Bearbeiten")}
               </ActionButton>
             </>
           )}
@@ -132,8 +134,9 @@ export const FormPreview = ({
       </div>
       {trial !== null && (
         <p role="status" className="mb-3 text-sm text-gray-700">
-          Sie probieren den Fragebogen aus. Es entsteht keine Anfrage und es
-          geht keine E-Mail hinaus.
+          {t(
+            "Sie probieren den Fragebogen aus. Es entsteht keine Anfrage und es geht keine E-Mail hinaus."
+          )}
         </p>
       )}
       <Screen device={device}>
@@ -162,7 +165,7 @@ export const FormPreview = ({
       </Screen>
       {FORM_BACKGROUNDS[definition.look.background].color === "transparent" && (
         <p className="mt-2 text-sm text-gray-600">
-          Eingebettet sieht man dahinter den Hintergrund Ihrer Website.
+          {t("Eingebettet sieht man dahinter den Hintergrund Ihrer Website.")}
         </p>
       )}
     </section>

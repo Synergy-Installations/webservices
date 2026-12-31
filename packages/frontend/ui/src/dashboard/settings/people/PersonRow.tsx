@@ -20,6 +20,7 @@ import { buttonClasses } from "../../shared/page/classes";
 import { StatusBadge } from "../../shared/page/StatusBadge";
 import { settingsProblem } from "../settingsProblem";
 import { isInstaller, personName } from "./personDisplay";
+import { useT } from "../../shared/language/useT";
 
 const LAST_ADMIN =
   "Mindestens ein Administrator muss bleiben. Geben Sie zuerst jemand anderem Admin-Rechte.";
@@ -42,6 +43,7 @@ export const PersonRow = ({
   /** With a sentence about what happened. */
   onDone: (message: string) => void;
 }) => {
+  const t = useT();
   const [remind, { isLoading: isReminding }] = useRemindCompanyPersonMutation();
   const [remove, { isLoading: isRemoving }] = useRemoveCompanyPersonMutation();
   const [update, { isLoading: isMoving }] = useUpdateAdminUserMutation();
@@ -66,7 +68,7 @@ export const PersonRow = ({
       return;
     }
     if (result.data!.data.mailSent) {
-      onDone(`Die Einladung ging noch einmal an ${person.emailAddress}.`);
+      onDone(t(`Die Einladung ging noch einmal an ${person.emailAddress}.`));
     } else setProblem("Die Einladung ging nicht hinaus.");
   };
 
@@ -87,7 +89,9 @@ export const PersonRow = ({
     }
     const { projects } = result.data!.data;
     onDone(
-      `${name} ist entfernt${projects ? ` und aus ${projects === 1 ? "einem Projekt" : `${projects} Projekten`} herausgenommen` : ""}.`
+      t(
+        `${name} ist entfernt${projects ? ` und aus ${projects === 1 ? "einem Projekt" : `${projects} Projekten`} herausgenommen` : ""}.`
+      )
     );
   };
 
@@ -107,7 +111,7 @@ export const PersonRow = ({
           <p className="break-words font-semibold text-gray-900">
             {name}
             {isSelf && (
-              <span className="font-normal text-gray-600"> (Sie)</span>
+              <span className="font-normal text-gray-600"> {t("(Sie)")}</span>
             )}
           </p>
           {name !== person.emailAddress && (
@@ -117,13 +121,17 @@ export const PersonRow = ({
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          {isAdmin && <StatusBadge tone="info">Administrator</StatusBadge>}
+          {isAdmin && (
+            <StatusBadge tone="info">{t("Administrator")}</StatusBadge>
+          )}
           {team && <StatusBadge>{team}</StatusBadge>}
           {isInstaller(person) && !team && (
-            <StatusBadge>{RIGHTS_TEMPLATES.installer.name}</StatusBadge>
+            <StatusBadge>{t(RIGHTS_TEMPLATES.installer.name)}</StatusBadge>
           )}
           {!person.hasAccount && (
-            <StatusBadge tone="warning">Noch nicht angemeldet</StatusBadge>
+            <StatusBadge tone="warning">
+              {t("Noch nicht angemeldet")}
+            </StatusBadge>
           )}
         </div>
         <div className="flex flex-wrap items-center">
@@ -134,8 +142,8 @@ export const PersonRow = ({
             onClick={() => setIsOpen(!isOpen)}
             className={buttonClasses("quiet", "!px-3")}
           >
-            Rechte
-            <span className="sr-only"> von {name}</span>
+            {t("Rechte")}
+            <span className="sr-only"> {t(`von ${name}`)}</span>
             <ChevronDown
               className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
               aria-hidden="true"
@@ -146,12 +154,12 @@ export const PersonRow = ({
             disabled={isReminding || isRemoving}
             actions={[
               !person.hasAccount && {
-                label: "Einladung noch einmal senden",
+                label: t("Einladung noch einmal senden"),
                 icon: Mail,
                 onClick: sendAgain,
               },
               {
-                label: "Aus der Firma entfernen",
+                label: t("Aus der Firma entfernen"),
                 icon: UserMinus,
                 isDanger: true,
                 onClick: () => {
@@ -166,24 +174,22 @@ export const PersonRow = ({
       {isAsking && (
         <div className="mt-3">
           <Question
-            confirm={isSelf ? "Ja, mich entfernen" : "Ja, entfernen"}
+            confirm={t(isSelf ? "Ja, mich entfernen" : "Ja, entfernen")}
             variant="danger"
             isBusy={isRemoving}
             onConfirm={takeOut}
             onCancel={() => setIsAsking(false)}
           >
-            <p className="font-semibold">{name} entfernen?</p>
+            <p className="font-semibold">{t(`${name} entfernen?`)}</p>
             <p className="mt-1">
-              {isSelf
-                ? "Sie haben danach sofort keinen Zugriff mehr."
-                : `Entfernen nimmt sofort jeden Zugriff in ${companyName}.`}{" "}
-              Was die Person geschrieben und hochgeladen hat, bleibt. Wo sie
-              selbst Kunde eines Projekts ist, bleibt sie das auch.
+              {t(
+                `${isSelf ? "Sie haben danach sofort keinen Zugriff mehr." : `Entfernen nimmt sofort jeden Zugriff in ${companyName}.`} Was die Person geschrieben und hochgeladen hat, bleibt. Wo sie selbst Kunde eines Projekts ist, bleibt sie das auch.`
+              )}
             </p>
           </Question>
         </div>
       )}
-      <ProblemText className="mt-2">{problem}</ProblemText>
+      <ProblemText className="mt-2">{t(problem)}</ProblemText>
       <div
         id={panel}
         hidden={!isOpen}
@@ -194,8 +200,8 @@ export const PersonRow = ({
             <UserRights user={person} isSelf={isSelf} />
             {Object.keys(teams).length > 0 && (
               <SelectField
-                label="Montageteam"
-                empty="Kein Team"
+                label={t("Montageteam")}
+                empty={t("Kein Team")}
                 className="mt-3 max-w-xs"
                 options={teams}
                 value={person.montageTeamId ?? ""}

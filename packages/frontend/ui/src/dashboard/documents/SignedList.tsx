@@ -14,6 +14,7 @@ import { useState } from "react";
 import { MoreMenu, ProblemText } from "../offers/fields";
 import { problemOf } from "../offers/problem";
 import { buttonClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /** What is signed: who, when, and the PDF. */
 export const SignedList = ({
@@ -25,6 +26,7 @@ export const SignedList = ({
   rows: readonly SignedRow[];
   maySend?: boolean;
 }) => {
+  const t = useT();
   const [send, sending] = useSendSignedMutation();
   const [said, setSaid] = useState<{ id: string; text: string } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -38,9 +40,9 @@ export const SignedList = ({
                 {row.title}
               </p>
               <p className="break-words text-sm text-gray-600">
-                Unterschrieben am{" "}
-                {formatDay(todayInVienna(new Date(row.signedAt)))} von{" "}
-                {row.names.join(" und ")}
+                {t(
+                  `Unterschrieben am ${formatDay(todayInVienna(new Date(row.signedAt)))} von ${row.names.join(" und ")}`
+                )}
               </p>
             </div>
             <div className="flex items-center gap-1">
@@ -51,8 +53,8 @@ export const SignedList = ({
                 className={buttonClasses("secondary")}
               >
                 <FileText className="h-4 w-4" aria-hidden="true" />
-                PDF
-                <span className="sr-only"> zu {row.title}</span>
+                {t("PDF")}
+                <span className="sr-only"> {t(`zu ${row.title}`)}</span>
               </a>
               {maySend && (
                 <MoreMenu
@@ -60,7 +62,7 @@ export const SignedList = ({
                   disabled={sending.isLoading}
                   actions={[
                     {
-                      label: "PDF noch einmal an beide senden",
+                      label: t("PDF noch einmal an beide senden"),
                       icon: Send,
                       onClick: async () => {
                         setSaid(null);
@@ -76,7 +78,7 @@ export const SignedList = ({
                         const { problems = [] } = result.data.data;
                         setProblem(problems.join(" ") || null);
                         if (!problems.length) {
-                          setSaid({ id: row._id, text: "Gesendet." });
+                          setSaid({ id: row._id, text: t("Gesendet.") });
                         }
                       },
                     },
@@ -87,12 +89,12 @@ export const SignedList = ({
           </div>
           {said?.id === row._id && (
             <p role="status" className="mt-1 text-sm text-green-800">
-              {said.text}
+              {t(said.text)}
             </p>
           )}
         </li>
       ))}
-      <ProblemText className="pt-2">{problem}</ProblemText>
+      <ProblemText className="pt-2">{t(problem)}</ProblemText>
     </ul>
   );
 };

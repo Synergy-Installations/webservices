@@ -24,6 +24,7 @@ import {
   type SettingsProblem,
   settingsProblem,
 } from "../../settings/settingsProblem";
+import { useT } from "../../shared/language/useT";
 
 const EMPTY_SERVICE: UsedService = { name: "", purpose: "", place: "" };
 
@@ -46,6 +47,7 @@ export const LegalTextForm = ({
   current?: LegalText;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [publish, { isLoading }] = usePublishLegalTextMutation();
   const fileId = useId();
   const [draft, setDraft] = useState<LegalInput>({
@@ -77,7 +79,9 @@ export const LegalTextForm = ({
       setProblem({
         message: "",
         fields: {
-          pdf: `Das PDF ist zu groß. Bitte höchstens ${LEGAL_LIMITS.pdfBytes / 1_000_000} MB.`,
+          pdf: t(
+            `Das PDF ist zu groß. Bitte höchstens ${LEGAL_LIMITS.pdfBytes / 1_000_000} MB.`
+          ),
         },
       });
       return;
@@ -88,7 +92,7 @@ export const LegalTextForm = ({
     } catch {
       setProblem({
         message: "",
-        fields: { pdf: "Die Datei konnte nicht gelesen werden." },
+        fields: { pdf: t("Die Datei konnte nicht gelesen werden.") },
       });
     }
   };
@@ -116,29 +120,29 @@ export const LegalTextForm = ({
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
-          label="Name der Fassung"
-          placeholder="z. B. Jänner 2027"
+          label={t("Name der Fassung")}
+          placeholder={t("z. B. Jänner 2027")}
           autoFocus
           maxLength={LEGAL_LIMITS.label}
           value={draft.label}
-          error={errors.label}
+          error={t(errors.label)}
           onChange={(label) => change({ label })}
         />
         <TextField
-          label="Gilt ab"
+          label={t("Gilt ab")}
           type="date"
           value={draft.validFrom}
-          error={errors.validFrom}
+          error={t(errors.validFrom)}
           onChange={(validFrom) => change({ validFrom })}
         />
       </div>
       <TextField
-        label="Was ist neu? (freiwillig)"
-        help="Steht in der E-Mail an die Firmen und bei der Zustimmung."
+        label={t("Was ist neu? (freiwillig)")}
+        help={t("Steht in der E-Mail an die Firmen und bei der Zustimmung.")}
         rows={2}
         maxLength={LEGAL_LIMITS.changes}
         value={draft.changes}
-        error={errors.changes}
+        error={t(errors.changes)}
         onChange={(changes) => change({ changes })}
       />
       {kind === "services" ? (
@@ -149,22 +153,22 @@ export const LegalTextForm = ({
               className="grid gap-3 rounded-lg border border-gray-200 p-3 sm:grid-cols-3"
             >
               <legend className="px-1 text-sm font-medium text-gray-700">
-                Dienst {index + 1}
+                {t(`Dienst ${index + 1}`)}
               </legend>
               <TextField
-                label="Name"
+                label={t("Name")}
                 maxLength={LEGAL_LIMITS.serviceText}
                 value={service.name}
                 onChange={(name) => changeService(index, { name })}
               />
               <TextField
-                label="Wofür"
+                label={t("Wofür")}
                 maxLength={LEGAL_LIMITS.serviceText}
                 value={service.purpose}
                 onChange={(purpose) => changeService(index, { purpose })}
               />
               <TextField
-                label="Wo die Daten liegen"
+                label={t("Wo die Daten liegen")}
                 maxLength={LEGAL_LIMITS.serviceText}
                 value={service.place}
                 onChange={(place) => changeService(index, { place })}
@@ -180,12 +184,12 @@ export const LegalTextForm = ({
                     })
                   }
                 >
-                  Entfernen
+                  {t("Entfernen")}
                 </ActionButton>
               )}
             </fieldset>
           ))}
-          <ProblemText>{errors.services}</ProblemText>
+          <ProblemText>{t(errors.services)}</ProblemText>
           <div>
             <ActionButton
               icon={Plus}
@@ -193,23 +197,25 @@ export const LegalTextForm = ({
                 change({ services: [...draft.services, EMPTY_SERVICE] })
               }
             >
-              Weiterer Dienst
+              {t("Weiterer Dienst")}
             </ActionButton>
           </div>
         </div>
       ) : (
         <>
           <TextField
-            label="Text"
-            help="„# “ am Anfang einer Zeile macht eine Überschrift, „- “ eine Liste. Eine leere Zeile beginnt einen neuen Absatz."
+            label={t("Text")}
+            help={t(
+              "„# “ am Anfang einer Zeile macht eine Überschrift, „- “ eine Liste. Eine leere Zeile beginnt einen neuen Absatz."
+            )}
             rows={14}
             value={draft.text}
-            error={errors.text}
+            error={t(errors.text)}
             onChange={(text) => change({ text })}
           />
           <div className="text-sm text-gray-900">
             <label htmlFor={fileId} className="mb-1 block">
-              Oder als PDF, auch zusätzlich zum Text
+              {t("Oder als PDF, auch zusätzlich zum Text")}
             </label>
             <input
               id={fileId}
@@ -221,33 +227,31 @@ export const LegalTextForm = ({
             />
             {draft.pdf && (
               <p className="mt-1 break-words text-gray-600">
-                Gewählt: {draft.pdf.name}{" "}
+                {t(`Gewählt: ${draft.pdf.name} `)}
               </p>
             )}
-            <ProblemText className="mt-1">{errors.pdf}</ProblemText>
+            <ProblemText className="mt-1">{t(errors.pdf)}</ProblemText>
           </div>
         </>
       )}
-      <ProblemText>{problem?.message}</ProblemText>
+      <ProblemText>{t(problem?.message)}</ProblemText>
       {checked ? (
         <Question
-          confirm="Veröffentlichen"
+          confirm={t("Veröffentlichen")}
           isBusy={isLoading}
           onConfirm={submit}
           onCancel={() => setChecked(null)}
         >
-          „{checked.label}“ gilt dann für alle Firmen
-          {LEGAL_KINDS[kind].mustAccept
-            ? " und muss von jeder bestätigt werden."
-            : "."}{" "}
-          Danach lässt sich der Text nicht mehr ändern.
+          {t(
+            `„${checked.label}“ gilt dann für alle Firmen${LEGAL_KINDS[kind].mustAccept ? " und muss von jeder bestätigt werden." : "."} Danach lässt sich der Text nicht mehr ändern.`
+          )}
         </Question>
       ) : (
         <div className="flex flex-col gap-2 sm:flex-row">
           <ActionButton variant="primary" onClick={check}>
-            Veröffentlichen
+            {t("Veröffentlichen")}
           </ActionButton>
-          <ActionButton onClick={onClose}>Abbrechen</ActionButton>
+          <ActionButton onClick={onClose}>{t("Abbrechen")}</ActionButton>
         </div>
       )}
     </div>

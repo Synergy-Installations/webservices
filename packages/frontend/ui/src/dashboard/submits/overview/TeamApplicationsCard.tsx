@@ -4,6 +4,7 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { ArrowRight, Users } from "lucide-react";
 import { useGetApplicationsQuery } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
 import { timeAgo } from "../../accessRequests/accessRequestDisplay";
+import { useT } from "../../shared/language/useT";
 
 const SHOWN = 3;
 
@@ -17,6 +18,7 @@ export const TeamApplicationsCard = ({
 }: {
   className?: string;
 }) => {
+  const t = useT();
   const { data } = useGetApplicationsQuery({ status: "pending" });
   const applications = data?.data ?? [];
   if (!applications.length) return null;
@@ -36,12 +38,14 @@ export const TeamApplicationsCard = ({
             id="team-applications-title"
             className="text-base font-semibold text-gray-900"
           >
-            Montageteam-Anträge
+            {t("Montageteam-Anträge")}
           </h2>
           <p className="text-xs text-gray-600">
-            {applications.length === 1
-              ? "1 Antrag wartet auf Prüfung."
-              : `${applications.length} Anträge warten auf Prüfung.`}
+            {t(
+              applications.length === 1
+                ? "1 Antrag wartet auf Prüfung."
+                : `${applications.length} Anträge warten auf Prüfung.`
+            )}
           </p>
         </div>
         <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-sm font-semibold text-white">
@@ -58,7 +62,7 @@ export const TeamApplicationsCard = ({
               {application.companyName}
             </span>
             <span className="shrink-0 text-xs text-gray-500">
-              {timeAgo(application.createdAt, now)}
+              {t(timeAgo(application.createdAt, now))}
             </span>
           </li>
         ))}
@@ -67,7 +71,7 @@ export const TeamApplicationsCard = ({
         href="/dashboard/montagekalender/verwaltung"
         className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-cyan-700 hover:underline"
       >
-        Anträge prüfen
+        {t("Anträge prüfen")}
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </section>

@@ -6,6 +6,7 @@ import type { PhotoPurpose } from "@com.synergy/frontend-backend-dashboard/order
 import { FileImage } from "../shared/files/FileImage";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import { type UploadedPhoto, uploadPhoto } from "./photoUpload";
+import { useT } from "../shared/language/useT";
 
 const THUMBNAIL =
   "h-16 w-16 rounded-lg border border-gray-200 bg-gray-100 object-cover";
@@ -38,6 +39,7 @@ export const PhotoStrip = ({
   /** A quiet button, for a photo inside a list. */
   compact?: boolean;
 }) => {
+  const t = useT();
   const input = useRef<HTMLInputElement>(null);
   const [left, setLeft] = useState(0);
   const [hasFailed, setHasFailed] = useState(false);
@@ -80,7 +82,7 @@ export const PhotoStrip = ({
         <span key={photo.filePath} className="relative">
           <a
             href={previews[photo.filePath] ?? urlOf(photo.filePath)}
-            aria-label={`Foto ${photo.name} ansehen`}
+            aria-label={t(`Foto ${photo.name} ansehen`)}
             target="_blank"
             rel="noreferrer"
             className={`block rounded-lg ${focusRing}`}
@@ -107,7 +109,9 @@ export const PhotoStrip = ({
               className={`absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-700 shadow-sm hover:text-red-700 ${focusRing}`}
             >
               <X className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">Foto {photo.name} entfernen</span>
+              <span className="sr-only">
+                {t(`Foto ${photo.name} entfernen`)}
+              </span>
             </button>
           )}
         </span>
@@ -137,13 +141,13 @@ export const PhotoStrip = ({
             ) : (
               <Camera className="h-4 w-4" aria-hidden="true" />
             )}
-            {left > 0 ? "Wird hochgeladen…" : label}
+            {left > 0 ? t("Wird hochgeladen…") : label}
           </button>
         </>
       )}
       {hasFailed && (
         <p role="alert" className="w-full text-sm text-red-700">
-          Nicht jedes Foto kam an. Bitte noch einmal versuchen.
+          {t("Nicht jedes Foto kam an. Bitte noch einmal versuchen.")}
         </p>
       )}
     </div>

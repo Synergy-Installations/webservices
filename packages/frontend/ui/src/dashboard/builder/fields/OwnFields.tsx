@@ -22,6 +22,7 @@ import { DetailList } from "../../shared/page/DetailList";
 import { changedInputs, type FieldInputs, inputsOf } from "./fieldDraft";
 import { FieldFileLinks } from "./FieldFiles";
 import { FieldInput } from "./FieldInput";
+import { useT } from "../../shared/language/useT";
 
 type Values = Readonly<Record<string, unknown>>;
 
@@ -45,11 +46,12 @@ const FieldValueView = ({
   field: FieldView;
   value: unknown;
 }) => {
+  const t = useT();
   const text = valueText(field, value);
   if (!text) {
     return (
       <span className="text-gray-500">
-        {field.required ? "Fehlt noch" : "–"}
+        {t(field.required ? "Fehlt noch" : "–")}
       </span>
     );
   }
@@ -84,6 +86,7 @@ const FieldForm = ({
   values: Values;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [save, { isLoading }] = useSaveCustomFieldsMutation();
   const [opened] = useState<FieldInputs>(() => inputsOf(fields, values));
   const [inputs, setInputs] = useState(opened);
@@ -111,7 +114,7 @@ const FieldForm = ({
           key={field.id}
           field={field}
           value={inputs[field.id]}
-          error={errors[field.id]}
+          error={t(errors[field.id])}
           upload={{ submitId: place.submitId, stepId: place.stepId }}
           onChange={(value) =>
             setInputs((current) => ({ ...current, [field.id]: value }))
@@ -120,7 +123,7 @@ const FieldForm = ({
       ))}
       {problem && (
         <p role="alert" className="text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -129,7 +132,7 @@ const FieldForm = ({
           disabled={isLoading}
           className={buttonClasses("primary")}
         >
-          Speichern
+          {t("Speichern")}
         </button>
         <button
           type="button"
@@ -137,7 +140,7 @@ const FieldForm = ({
           onClick={onClose}
           className={buttonClasses("secondary")}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
       </div>
     </form>
@@ -156,6 +159,7 @@ const FieldGroup = ({
   fields: readonly FieldView[];
   values: Values;
 }) => {
+  const t = useT();
   const [isEditing, setIsEditing] = useState(false);
   const open = fields.filter(({ mayChange }) => mayChange);
   // Empty lines only for people who can fill them in.
@@ -175,7 +179,7 @@ const FieldGroup = ({
             className={buttonClasses("quiet", "!text-cyan-700")}
           >
             <Pencil className="h-4 w-4" aria-hidden="true" />
-            Bearbeiten
+            {t("Bearbeiten")}
             <span className="sr-only">: {title}</span>
           </button>
         )
@@ -243,6 +247,7 @@ export const TaskOwnFields = ({
   stepId: string;
   taskId: string;
 }) => {
+  const t = useT();
   const place: FieldPlace = { submitId, of: "task", stepId };
   const { groups, valuesOf } = useOwnFields(place);
   const [isEditing, setIsEditing] = useState(false);
@@ -289,7 +294,7 @@ export const TaskOwnFields = ({
           className={buttonClasses("flush")}
         >
           <Pencil className="h-4 w-4" aria-hidden="true" />
-          {filled.length ? "Angaben ändern" : "Angaben eintragen"}
+          {t(filled.length ? "Angaben ändern" : "Angaben eintragen")}
         </button>
       )}
     </div>

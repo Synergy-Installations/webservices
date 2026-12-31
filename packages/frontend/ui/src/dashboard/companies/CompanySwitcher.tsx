@@ -18,12 +18,14 @@ import { useEffect, useState } from "react";
 import { focusRing } from "../shared/page/classes";
 import { CompanyMark } from "./CompanyMark";
 import { openCompany } from "./openCompany";
+import { useT } from "../shared/language/useT";
 
 /**
  * Which company the person works in, the way to another one, and where they
  * are only a guest. Nothing for everybody who has one company and no more.
  */
 export const CompanySwitcher = ({ className = "" }: { className?: string }) => {
+  const t = useT();
   const { me } = useAccess();
   const { isOn } = useFeatures();
   const pathname = usePathname();
@@ -82,7 +84,7 @@ export const CompanySwitcher = ({ className = "" }: { className?: string }) => {
           className="h-4 w-4 shrink-0 text-gray-500"
           aria-hidden="true"
         />
-        <span className="sr-only">Firma wechseln</span>
+        <span className="sr-only">{t("Firma wechseln")}</span>
       </MenuButton>
       <MenuItems
         anchor="bottom end"
@@ -103,12 +105,12 @@ export const CompanySwitcher = ({ className = "" }: { className?: string }) => {
                 </span>
                 {company.support ? (
                   <span className="block text-amber-800">
-                    Als Hilfe, bis {formatUntil(company.support.until)}
+                    {t(`Als Hilfe, bis ${formatUntil(company.support.until)}`)}
                   </span>
                 ) : (
                   company.state !== "active" && (
                     <span className="block text-gray-600">
-                      {STATE_NAMES[company.state]}
+                      {t(STATE_NAMES[company.state])}
                     </span>
                   )
                 )}
@@ -129,7 +131,7 @@ export const CompanySwitcher = ({ className = "" }: { className?: string }) => {
               className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-cyan-700 data-[focus]:bg-gray-100"
             >
               <Plus className="h-5 w-5 shrink-0" aria-hidden="true" />
-              Eigene Firma anlegen
+              {t("Eigene Firma anlegen")}
             </Link>
           </MenuItem>
         )}
@@ -138,13 +140,13 @@ export const CompanySwitcher = ({ className = "" }: { className?: string }) => {
             className={`px-3 py-2 text-sm text-gray-600 ${mayChoose ? "mt-1 border-t border-gray-100" : ""}`}
           >
             <p>
-              Gast bei{" "}
+              {t("Gast bei ")}
               <span className="font-medium text-gray-900">
                 {guestOf.map(({ name }) => name).join(", ")}
               </span>
             </p>
             <p className="mt-0.5">
-              Diese Projekte stehen in Ihrer Liste dabei.
+              {t("Diese Projekte stehen in Ihrer Liste dabei.")}
             </p>
           </div>
         )}

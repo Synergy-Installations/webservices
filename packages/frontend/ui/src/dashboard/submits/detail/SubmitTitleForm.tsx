@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useUpdateSubmitMutation } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { buttonClasses, inputClasses } from "../../shared/page/classes";
+import { useT } from "../../shared/language/useT";
 
 /** „Titel ändern“, in the place of the title. Escape cancels. */
 export const SubmitTitleForm = ({
@@ -15,6 +16,7 @@ export const SubmitTitleForm = ({
   title: string;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [value, setValue] = useState(title);
   const [updateSubmit, { isLoading, isError }] = useUpdateSubmitMutation();
 
@@ -30,7 +32,7 @@ export const SubmitTitleForm = ({
         htmlFor="submit-title"
         className="mb-1 block text-sm font-medium text-gray-700"
       >
-        Titel des Projekts
+        {t("Titel des Projekts")}
       </label>
       <div className="flex flex-wrap gap-2">
         <input
@@ -39,7 +41,7 @@ export const SubmitTitleForm = ({
           autoFocus
           maxLength={300}
           value={value}
-          placeholder="z. B. PV-Anlage mit Speicher"
+          placeholder={t("z. B. PV-Anlage mit Speicher")}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={(event) => event.key === "Escape" && onClose()}
           className={`${inputClasses} sm:w-auto sm:flex-1`}
@@ -52,20 +54,21 @@ export const SubmitTitleForm = ({
           {isLoading && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           )}
-          Speichern
+          {t("Speichern")}
         </button>
         <button
           type="button"
           onClick={onClose}
           className={buttonClasses("secondary")}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
       </div>
       {isError && (
         <p role="alert" className="mt-2 text-sm text-red-700">
-          Der Titel konnte nicht gespeichert werden. Bitte noch einmal
-          versuchen.
+          {t(
+            "Der Titel konnte nicht gespeichert werden. Bitte noch einmal versuchen."
+          )}
         </p>
       )}
     </form>

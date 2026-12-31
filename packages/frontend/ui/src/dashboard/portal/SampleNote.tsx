@@ -12,6 +12,7 @@ import {
 import { ActionButton, ProblemText } from "../offers/fields";
 import { settingsProblem } from "../settings/settingsProblem";
 import { linkClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /** Marks the sample project; admins remove it with one click. */
 export const SampleNote = ({
@@ -22,6 +23,7 @@ export const SampleNote = ({
   /** In the list: with the way to the project. */
   isLinked?: boolean;
 }) => {
+  const t = useT();
   const { isAdmin } = useAccess();
   const router = useRouter();
   const pathname = usePathname();
@@ -41,21 +43,23 @@ export const SampleNote = ({
             href={`/dashboard/submits/${submit._id}`}
             className={linkClasses}
           >
-            {submit.title || "Beispielprojekt"}
+            {submit.title || t("Beispielprojekt")}
           </Link>
         ) : (
           <strong className="font-semibold">
-            Das ist ein Beispielprojekt.
+            {t("Das ist ein Beispielprojekt.")}
           </strong>
         )}{" "}
-        Alles darin ist erfunden. Es zählt nicht mit und schickt keine E-Mails.
+        {t(
+          "Alles darin ist erfunden. Es zählt nicht mit und schickt keine E-Mails."
+        )}
       </p>
       {isAdmin && (
         <ActionButton icon={Trash2} isBusy={isLoading} onClick={onRemove}>
-          Beispiel entfernen
+          {t("Beispiel entfernen")}
         </ActionButton>
       )}
-      <ProblemText className="w-full">{problem}</ProblemText>
+      <ProblemText className="w-full">{t(problem)}</ProblemText>
     </div>
   );
 };

@@ -36,6 +36,7 @@ import {
   settingsProblem,
 } from "../../settings/settingsProblem";
 import { DayStrip } from "../crew/DayStrip";
+import { useT } from "../../shared/language/useT";
 
 const LEVELS = {
   work: ASSIGNMENT_LEVELS.work.name,
@@ -53,8 +54,9 @@ const Ticks = ({
   entries: { id: string; name: string }[];
   chosen: string[];
   onChange: (ids: string[]) => void;
-}) =>
-  entries.length ? (
+}) => {
+  const t = useT();
+  return entries.length ? (
     <fieldset className="text-sm text-gray-900">
       <legend className="flex items-center gap-2">{legend}</legend>
       <ActionButton
@@ -65,7 +67,7 @@ const Ticks = ({
           )
         }
       >
-        {chosen.length === entries.length ? "Keine" : "Alle"} ankreuzen
+        {t(`${chosen.length === entries.length ? "Keine" : "Alle"} ankreuzen`)}
       </ActionButton>
       <div className="max-h-60 overflow-y-auto">
         {entries.map(({ id, name }) => (
@@ -83,14 +85,18 @@ const Ticks = ({
       </div>
     </fieldset>
   ) : null;
+};
 
 /** When a company shows it: is it free on these days? */
 const FreeDays = ({ companyId, from }: { companyId: string; from: string }) => {
+  const t = useT();
   const start = isDayKey(from) ? from : todayInVienna();
   const { data } = useGetGuestDaysQuery({ companyId, from: start });
   return data?.data ? (
     <div className="sm:col-span-6">
-      <p className="mb-1 text-sm text-gray-900">Freie Tage dieser Firma</p>
+      <p className="mb-1 text-sm text-gray-900">
+        {t("Freie Tage dieser Firma")}
+      </p>
       <DayStrip days={data.data.slice(0, 28)} />
     </div>
   ) : null;
@@ -106,6 +112,7 @@ export const OfferForm = ({
   onDone: (mailSent: boolean) => void;
   onCancel: () => void;
 }) => {
+  const t = useT();
   const access = useAccess();
   const { configOf } = useFeatures();
   const { data: known } = useGetKnownGuestsQuery();
@@ -164,68 +171,70 @@ export const OfferForm = ({
     <div className="grid gap-4 sm:grid-cols-6">
       {Object.keys(companies).length > 0 && (
         <SelectField
-          label="Firma"
+          label={t("Firma")}
           className="sm:col-span-6"
           value={companyId}
           options={companies}
-          empty="Neue Firma"
+          empty={t("Neue Firma")}
           onChange={setCompanyId}
         />
       )}
       {!companyId && (
         <TextField
-          label="E-Mail-Adresse der Firma"
+          label={t("E-Mail-Adresse der Firma")}
           type="email"
           className="sm:col-span-6"
-          help="Annehmen kann nur, wer sich mit dieser Adresse anmeldet."
+          help={t("Annehmen kann nur, wer sich mit dieser Adresse anmeldet.")}
           value={emailAddress}
-          error={errors.emailAddress}
+          error={t(errors.emailAddress)}
           onChange={setEmailAddress}
         />
       )}
       <TextField
-        label="Worum geht es?"
+        label={t("Worum geht es?")}
         className="sm:col-span-6"
-        placeholder="Montage der Module am Süddach"
-        help="Ein Satz ohne Namen des Kunden: Das Projekt sieht die Firma erst, wenn sie annimmt."
+        placeholder={t("Montage der Module am Süddach")}
+        help={t(
+          "Ein Satz ohne Namen des Kunden: Das Projekt sieht die Firma erst, wenn sie annimmt."
+        )}
         value={scope}
-        error={errors.scope}
+        error={t(errors.scope)}
         onChange={setScope}
       />
       <TextField
-        label="Erster Tag"
+        label={t("Erster Tag")}
         type="date"
         className="sm:col-span-3"
         value={from}
-        error={errors.from}
+        error={t(errors.from)}
         onChange={setFrom}
       />
       <TextField
-        label="Letzter Tag"
+        label={t("Letzter Tag")}
         type="date"
         className="sm:col-span-3"
         value={to}
-        error={errors.to}
+        error={t(errors.to)}
         onChange={setTo}
       />
       {companyId && <FreeDays companyId={companyId} from={from} />}
       <div className="text-sm text-gray-900 sm:col-span-6">
-        <p className="mb-1">Was dürfen die Leute der Firma?</p>
+        <p className="mb-1">{t("Was dürfen die Leute der Firma?")}</p>
         <Choice
-          label="Was dürfen die Leute der Firma?"
+          label={t("Was dürfen die Leute der Firma?")}
           options={LEVELS}
           value={level}
           onChange={setLevel}
         />
-        <p className="mt-1 text-gray-600">{ASSIGNMENT_LEVELS[level].help}</p>
+        <p className="mt-1 text-gray-600">{t(ASSIGNMENT_LEVELS[level].help)}</p>
       </div>
       <details className="sm:col-span-6">
         <summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-medium text-cyan-800">
-          Schritte, Unterlagen und Nachweise
+          {t("Schritte, Unterlagen und Nachweise")}
         </summary>
         <div className="grid gap-4 pt-1 sm:grid-cols-2">
           <Ticks
-            legend="Welche Schritte sieht die Firma?"
+            legend={t("Welche Schritte sieht die Firma?")}
             entries={((steps?.data?.steps ?? []) as any[]).map((step) => ({
               id: String(step._id),
               name: step.title,
@@ -234,7 +243,7 @@ export const OfferForm = ({
             onChange={setStepIds}
           />
           <Ticks
-            legend="Welche Ordner sieht die Firma?"
+            legend={t("Welche Ordner sieht die Firma?")}
             entries={((vaults?.data?.vaults ?? []) as any[]).map((vault) => ({
               id: String(vault._id),
               name: vault.title,
@@ -243,12 +252,12 @@ export const OfferForm = ({
             onChange={setVaultIds}
           />
           <fieldset className="text-sm text-gray-900">
-            <legend>Was muss die Firma gültig eingetragen haben?</legend>
+            <legend>{t("Was muss die Firma gültig eingetragen haben?")}</legend>
             {(Object.keys(QUALIFICATION_KINDS) as QualificationKind[]).map(
               (kind) => (
                 <CheckField
                   key={kind}
-                  label={QUALIFICATION_KINDS[kind]}
+                  label={t(QUALIFICATION_KINDS[kind])}
                   checked={requirements.includes(kind)}
                   onChange={(isOn) =>
                     setPicked(
@@ -263,25 +272,27 @@ export const OfferForm = ({
           </fieldset>
           {access.canSeePrices && (
             <TextField
-              label="Vereinbarter Betrag (freiwillig)"
+              label={t("Vereinbarter Betrag (freiwillig)")}
               numeric
-              unit="€ netto"
-              help="Sehen nur Ihr Büro und die Administratoren der Subfirma."
+              unit={t("€ netto")}
+              help={t(
+                "Sehen nur Ihr Büro und die Administratoren der Subfirma."
+              )}
               value={amount}
-              error={errors.amountCents}
+              error={t(errors.amountCents)}
               onChange={setAmount}
             />
           )}
         </div>
       </details>
       <div className="sm:col-span-6">
-        <ProblemText className="mb-3">{problem?.message}</ProblemText>
+        <ProblemText className="mb-3">{t(problem?.message)}</ProblemText>
         <div className="flex flex-col gap-2 sm:flex-row">
           <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-            Auftrag anbieten
+            {t("Auftrag anbieten")}
           </ActionButton>
           <ActionButton disabled={isLoading} onClick={onCancel}>
-            Abbrechen
+            {t("Abbrechen")}
           </ActionButton>
         </div>
       </div>

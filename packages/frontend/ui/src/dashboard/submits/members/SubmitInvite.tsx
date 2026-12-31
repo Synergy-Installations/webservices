@@ -6,6 +6,7 @@ import {
 import { Loader2, UserPlus } from "lucide-react";
 import { buttonClasses, inputClasses } from "../../shared/page/classes";
 import { SUBMIT_RIGHT_HINTS } from "./rightsWords";
+import { useT } from "../../shared/language/useT";
 
 /* eslint-disable-next-line */
 export interface SubmitInviteProps {
@@ -32,6 +33,7 @@ const DEFAULT_RIGHTS = ["write"];
  * checks it again).
  */
 export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const [emailAddress, setEmailAddress] = useState("");
   const [name, setName] = useState("");
@@ -58,7 +60,7 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
     const data = result.data?.data;
     setNotice({
       ok: data?.mailSent !== false || data?.status === "already-member",
-      text: data?.message ?? "Erledigt.",
+      text: data?.message ?? t("Erledigt."),
     });
     setEmailAddress("");
     setName("");
@@ -75,11 +77,11 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
           className={buttonClasses("primary")}
         >
           <UserPlus className="h-5 w-5" aria-hidden="true" />
-          Person einladen
+          {t("Person einladen")}
         </button>
         {disabled && (
           <p className="mt-2 text-sm text-gray-600">
-            Zum Einladen bitte zuerst speichern oder abbrechen.
+            {t("Zum Einladen bitte zuerst speichern oder abbrechen.")}
           </p>
         )}
       </div>
@@ -96,20 +98,21 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
     >
       <div>
         <h4 className="text-base font-semibold text-gray-900">
-          Person einladen
+          {t("Person einladen")}
         </h4>
         <p className="mt-1 text-sm text-gray-600">
-          Die Person bekommt eine E-Mail mit einem Link. Wer noch kein Konto
-          hat, legt dort kostenlos eines an.
+          {t(
+            "Die Person bekommt eine E-Mail mit einem Link. Wer noch kein Konto hat, legt dort kostenlos eines an."
+          )}
         </p>
       </div>
       <label className="text-sm font-medium text-gray-900">
-        E-Mail-Adresse
+        {t("E-Mail-Adresse")}
         <input
           type="email"
           required
           autoFocus
-          placeholder="name@beispiel.at"
+          placeholder={t("name@beispiel.at")}
           value={emailAddress}
           disabled={disabled || isLoading}
           onChange={(event) => setEmailAddress(event.target.value)}
@@ -117,7 +120,7 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
         />
       </label>
       <label className="text-sm font-medium text-gray-900">
-        Name (freiwillig)
+        {t("Name (freiwillig)")}
         <input
           type="text"
           value={name}
@@ -128,7 +131,7 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
       </label>
       <fieldset>
         <legend className="text-sm font-medium text-gray-900">
-          Was darf die Person?
+          {t("Was darf die Person?")}
         </legend>
         <label className="flex min-h-[44px] items-center gap-3 py-1.5">
           <input
@@ -139,8 +142,11 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
             className={checkboxClasses}
           />
           <span className="text-sm">
-            <span className="font-medium text-gray-900">Lesen</span>
-            <span className="text-gray-600"> – {SUBMIT_RIGHT_HINTS.read}</span>
+            <span className="font-medium text-gray-900">{t("Lesen")}</span>
+            <span className="text-gray-600">
+              {" "}
+              – {t(SUBMIT_RIGHT_HINTS.read)}
+            </span>
           </span>
         </label>
         {RIGHT_OPTIONS.map((option) => (
@@ -162,10 +168,12 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
               }
             />
             <span className="text-sm">
-              <span className="font-medium text-gray-900">{option.label}</span>
+              <span className="font-medium text-gray-900">
+                {t(option.label)}
+              </span>
               <span className="text-gray-600">
                 {" "}
-                – {SUBMIT_RIGHT_HINTS[option.value]}
+                – {t(SUBMIT_RIGHT_HINTS[option.value])}
               </span>
             </span>
           </label>
@@ -176,12 +184,12 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
           role="status"
           className={`text-sm ${notice.ok ? "text-green-800" : "text-red-700"}`}
         >
-          {notice.text}
+          {t(notice.text)}
         </p>
       )}
       {disabled && (
         <p className="text-sm text-gray-600">
-          Zum Einladen bitte zuerst speichern oder abbrechen.
+          {t("Zum Einladen bitte zuerst speichern oder abbrechen.")}
         </p>
       )}
       <div className="flex flex-wrap justify-end gap-2">
@@ -193,7 +201,7 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
           }}
           className={buttonClasses("quiet")}
         >
-          Schließen
+          {t("Schließen")}
         </button>
         <button
           type="submit"
@@ -203,7 +211,7 @@ export const SubmitInvite = ({ submitId, disabled }: SubmitInviteProps) => {
           {isLoading && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           )}
-          Einladung senden
+          {t("Einladung senden")}
         </button>
       </div>
     </form>

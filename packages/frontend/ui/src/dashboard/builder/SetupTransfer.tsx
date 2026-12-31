@@ -15,11 +15,13 @@ import { ChangeList } from "./ChangeList";
 import { FileButton } from "./FileButton";
 import { checkClasses } from "./formClasses";
 import { NO_SETUP_FILE, readSetupFile, setupFileName } from "./setupFile";
+import { useT } from "../shared/language/useT";
 
 const FAILED = "Das hat nicht geklappt. Bitte gleich noch einmal versuchen.";
 
 /** The setup as a file: take it along, or put one in. */
 export const SetupTransfer = () => {
+  const t = useT();
   const [load, loading] = useLazyGetSetupPackageQuery();
   const [apply, applying] = useApplySetupPackageMutation();
   const [setup, setSetup] = useState<SetupPackage | null>(null);
@@ -87,10 +89,11 @@ export const SetupTransfer = () => {
   };
 
   return (
-    <Card title="Einstellungen mitnehmen">
+    <Card title={t("Einstellungen mitnehmen")}>
       <p className="mb-3 max-w-prose text-sm text-gray-700">
-        Laden Sie Ihre Einstellungen als Datei herunter, zum Beispiel für eine
-        andere Firma. Personen, Kunden, Firmendaten und Preise sind nicht dabei.
+        {t(
+          "Laden Sie Ihre Einstellungen als Datei herunter, zum Beispiel für eine andere Firma. Personen, Kunden, Firmendaten und Preise sind nicht dabei."
+        )}
       </p>
       <div className="flex flex-wrap gap-2">
         <button
@@ -100,7 +103,7 @@ export const SetupTransfer = () => {
           className={buttonClasses("secondary")}
         >
           <Download className="h-4 w-4" aria-hidden />
-          Herunterladen
+          {t("Herunterladen")}
         </button>
         <FileButton
           accept=".json,application/json"
@@ -108,26 +111,27 @@ export const SetupTransfer = () => {
           onFile={(file) => void look(file)}
         >
           <Upload className="h-4 w-4" aria-hidden />
-          Datei übernehmen
+          {t("Datei übernehmen")}
         </FileButton>
       </div>
       <div role="status" className="mt-3 text-sm text-gray-700">
-        {message}
-        {problem && <span className="text-red-700">{problem}</span>}
-        {applying.isLoading && !found && "Wird angesehen …"}
+        {t(message)}
+        {problem && <span className="text-red-700">{t(problem)}</span>}
+        {applying.isLoading && !found && t("Wird angesehen …")}
       </div>
       {found && (
         <div className="mt-3 border-t border-gray-100 pt-3">
           <p className="font-medium text-gray-900">
-            {found.name}, vom {formatDay(found.madeAt.slice(0, 10))}
+            {t(`${found.name}, vom ${formatDay(found.madeAt.slice(0, 10))}`)}
           </p>
           <p className="mb-3 max-w-prose text-sm text-gray-600">
-            Noch ist nichts geändert. Was Sie schon haben, bleibt: Es kommt nur
-            etwas dazu oder wird umgestellt. Regeln kommen ausgeschaltet an.
+            {t(
+              "Noch ist nichts geändert. Was Sie schon haben, bleibt: Es kommt nur etwas dazu oder wird umgestellt. Regeln kommen ausgeschaltet an."
+            )}
           </p>
           {!parts.length && (
             <p className="text-sm text-gray-700">
-              In der Datei steht nichts, was hier anders ist.
+              {t("In der Datei steht nichts, was hier anders ist.")}
             </p>
           )}
           <ul className="space-y-3">
@@ -147,14 +151,14 @@ export const SetupTransfer = () => {
                       }
                       className={checkClasses}
                     />
-                    {name}
+                    {t(name)}
                   </label>
                   <ChangeList changes={changes} limit={10} />
                 </li>
               ) : (
                 why && (
                   <li key={area} className="text-sm text-gray-600">
-                    <span className="font-medium">{name}:</span> {why}
+                    <span className="font-medium">{t(name)}:</span> {t(why)}
                   </li>
                 )
               )
@@ -168,7 +172,7 @@ export const SetupTransfer = () => {
                 onClick={() => void take()}
                 className={buttonClasses("primary")}
               >
-                {applying.isLoading ? "Wird übernommen …" : "Übernehmen"}
+                {t(applying.isLoading ? "Wird übernommen …" : "Übernehmen")}
               </button>
             )}
             <button
@@ -176,7 +180,7 @@ export const SetupTransfer = () => {
               onClick={start}
               className={buttonClasses("quiet")}
             >
-              Abbrechen
+              {t("Abbrechen")}
             </button>
           </div>
         </div>

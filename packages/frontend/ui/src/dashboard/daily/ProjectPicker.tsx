@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { focusRing, inputClasses } from "../shared/page/classes";
 import { getSubmitTitle } from "../submits/submitDisplay";
+import { useT } from "../shared/language/useT";
 
 const SHOWN = 8;
 
@@ -21,6 +22,7 @@ export const ProjectPicker = ({
   error?: string;
   onChange: (submitId: string | null) => void;
 }) => {
+  const t = useT();
   const id = useId();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -57,12 +59,12 @@ export const ProjectPicker = ({
         <p className="mb-1">{label}</p>
         <div className="flex min-h-[44px] items-center justify-between gap-2 rounded-lg border border-gray-300 bg-gray-50 pl-3">
           <span className="min-w-0 break-words">
-            {chosen ? chosen.title : isLoading ? "Wird geladen…" : "Anfrage"}
+            {chosen ? chosen.title : t(isLoading ? "Wird geladen…" : "Anfrage")}
           </span>
           <button
             type="button"
             onClick={() => choose(null)}
-            aria-label="Anfrage wegnehmen"
+            aria-label={t("Anfrage wegnehmen")}
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -82,7 +84,7 @@ export const ProjectPicker = ({
         type="search"
         role="combobox"
         autoComplete="off"
-        placeholder="Name oder Ort eintippen"
+        placeholder={t("Name oder Ort eintippen")}
         aria-expanded={found.length > 0}
         aria-controls={`${id}-list`}
         aria-activedescendant={found[active] && `${id}-${found[active].id}`}
@@ -138,7 +140,7 @@ export const ProjectPicker = ({
           ))}
           {!found.length && (
             <li className="px-2 py-2.5 text-gray-600">
-              {isLoading ? "Wird geladen…" : "Nichts gefunden."}
+              {t(isLoading ? "Wird geladen…" : "Nichts gefunden.")}
             </li>
           )}
         </ul>

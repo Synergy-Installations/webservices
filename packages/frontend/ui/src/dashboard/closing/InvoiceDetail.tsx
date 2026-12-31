@@ -34,6 +34,7 @@ import { InvoiceEditor } from "./InvoiceEditor";
 import { InvoiceMoney } from "./InvoiceMoney";
 import { InvoiceBadge } from "./InvoicesCard";
 import { InvoiceView } from "./InvoiceView";
+import { useT } from "../shared/language/useT";
 
 type Asking = "leave" | "delete" | "release" | "cancel" | null;
 
@@ -57,6 +58,7 @@ export const InvoiceDetail = ({
   onOpen: (invoiceId: string) => void;
   onClose: () => void;
 }) => {
+  const t = useT();
   const { invoices, issuer, mayRelease, mayWrite } = data;
   const issued = isIssued(invoice);
   const [isChecking, setIsChecking] = useState(!mayWrite);
@@ -79,7 +81,7 @@ export const InvoiceDetail = ({
     ? []
     : [
         ...(isLast && !isClosed
-          ? ["Das Projekt ist noch nicht abgeschlossen."]
+          ? [t("Das Projekt ist noch nicht abgeschlossen.")]
           : []),
         ...seriesProblems(invoice, invoices),
         ...invoiceProblems(invoice.content, issuer),
@@ -126,9 +128,11 @@ export const InvoiceDetail = ({
             else onClose();
           }}
         >
-          {!issued && isChecking && mayWrite
-            ? "Weiter bearbeiten"
-            : "Zurück zum Abschluss"}
+          {t(
+            !issued && isChecking && mayWrite
+              ? "Weiter bearbeiten"
+              : "Zurück zum Abschluss"
+          )}
         </ActionButton>
         <span className="flex items-center gap-2">
           <InvoiceBadge invoice={invoice} />
@@ -138,12 +142,12 @@ export const InvoiceDetail = ({
               about="dieser Rechnung"
               actions={[
                 !issued && {
-                  label: "Entwurf löschen",
+                  label: t("Entwurf löschen"),
                   isDanger: true,
                   onClick: () => setAsking("delete"),
                 },
                 issued && {
-                  label: "Stornieren",
+                  label: t("Stornieren"),
                   isDanger: true,
                   onClick: () => setAsking("cancel"),
                 },
@@ -155,17 +159,17 @@ export const InvoiceDetail = ({
 
       {asking === "leave" && (
         <Question
-          confirm="Ohne Speichern zurück"
+          confirm={t("Ohne Speichern zurück")}
           variant="danger"
           onConfirm={onClose}
           onCancel={() => setAsking(null)}
         >
-          Sie haben etwas geändert und noch nicht gespeichert.
+          {t("Sie haben etwas geändert und noch nicht gespeichert.")}
         </Question>
       )}
       {asking === "delete" && (
         <Question
-          confirm="Löschen"
+          confirm={t("Löschen")}
           variant="danger"
           isBusy={removing.isLoading}
           onConfirm={async () => {
@@ -173,13 +177,14 @@ export const InvoiceDetail = ({
           }}
           onCancel={() => setAsking(null)}
         >
-          Diesen Entwurf löschen? Eine Nummer hat er noch nicht, es entsteht
-          also keine Lücke.
+          {t(
+            "Diesen Entwurf löschen? Eine Nummer hat er noch nicht, es entsteht also keine Lücke."
+          )}
         </Question>
       )}
       {asking === "cancel" && (
         <Question
-          confirm="Stornieren"
+          confirm={t("Stornieren")}
           variant="danger"
           isBusy={running.isLoading}
           onConfirm={async () => {
@@ -189,13 +194,13 @@ export const InvoiceDetail = ({
           onCancel={() => setAsking(null)}
         >
           <p>
-            Die Rechnung {invoice.number} bleibt, wie sie ist. Dazu entsteht
-            eine Stornorechnung mit eigener Nummer, die sie aufhebt. Danach
-            können Sie eine neue Rechnung schreiben.
+            {t(
+              `Die Rechnung ${invoice.number ?? ""} bleibt, wie sie ist. Dazu entsteht eine Stornorechnung mit eigener Nummer, die sie aufhebt. Danach können Sie eine neue Rechnung schreiben.`
+            )}
           </p>
           <TextField
             className="mt-3"
-            label="Grund, steht auf der Stornorechnung"
+            label={t("Grund, steht auf der Stornorechnung")}
             value={reason}
             maxLength={INVOICE_LIMITS.reason}
             onChange={setReason}
@@ -213,19 +218,19 @@ export const InvoiceDetail = ({
       ) : (
         <>
           <section
-            aria-label="Rechnung"
+            aria-label={t("Rechnung")}
             className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6"
           >
             <InvoiceView invoice={invoice} />
           </section>
           {!issued && (
-            <Card title="Freigeben" highlight>
+            <Card title={t("Freigeben")} highlight>
               <div className="flex flex-col gap-4">
                 {problems.length > 0 && (
-                  <Hint title="Vorher noch zu tun">
+                  <Hint title={t("Vorher noch zu tun")}>
                     <ul className="ml-5 list-disc">
                       {problems.map((text) => (
-                        <li key={text}>{text}</li>
+                        <li key={text}>{t(text)}</li>
                       ))}
                     </ul>
                   </Hint>
@@ -233,13 +238,13 @@ export const InvoiceDetail = ({
                 {hints.length > 0 && (
                   <ul className="ml-5 list-disc text-sm text-gray-600">
                     {hints.map((text) => (
-                      <li key={text}>{text}</li>
+                      <li key={text}>{t(text)}</li>
                     ))}
                   </ul>
                 )}
                 {asking === "release" ? (
                   <Question
-                    confirm="Freigeben"
+                    confirm={t("Freigeben")}
                     variant="primary"
                     isBusy={running.isLoading}
                     onConfirm={() =>
@@ -253,17 +258,17 @@ export const InvoiceDetail = ({
                     }
                     onCancel={() => setAsking(null)}
                   >
-                    Die Rechnung bekommt jetzt ihre Nummer und das heutige
-                    Datum. Danach lässt sie sich nicht mehr ändern, nur
-                    stornieren. An den Kunden geht nichts von selbst
-                    {accounts?.sends ? ", das machen Sie danach" : ""}.
+                    {t(
+                      `Die Rechnung bekommt jetzt ihre Nummer und das heutige Datum. Danach lässt sie sich nicht mehr ändern, nur stornieren. An den Kunden geht nichts von selbst${accounts?.sends ? ", das machen Sie danach" : ""}.`
+                    )}
                   </Question>
                 ) : (
                   <>
                     {!mayRelease && (
                       <Hint>
-                        Freigeben darf nur, wer das Recht „Angebote und
-                        Unterlagen freigeben“ hat. Der Entwurf ist gespeichert.
+                        {t(
+                          "Freigeben darf nur, wer das Recht „Angebote und Unterlagen freigeben“ hat. Der Entwurf ist gespeichert."
+                        )}
                       </Hint>
                     )}
                     <div className="flex flex-wrap gap-2">
@@ -273,7 +278,7 @@ export const InvoiceDetail = ({
                           disabled={problems.length > 0}
                           onClick={() => setAsking("release")}
                         >
-                          Rechnung freigeben
+                          {t("Rechnung freigeben")}
                         </ActionButton>
                       )}
                       <ActionButton
@@ -282,7 +287,7 @@ export const InvoiceDetail = ({
                         isBusy={pdf.isBusy}
                         onClick={savePdf}
                       >
-                        Entwurf als PDF
+                        {t("Entwurf als PDF")}
                       </ActionButton>
                     </div>
                   </>
@@ -302,7 +307,7 @@ export const InvoiceDetail = ({
                 isBusy={pdf.isBusy}
                 onClick={savePdf}
               >
-                PDF speichern
+                {t("PDF speichern")}
               </ActionButton>
               <ActionButton
                 icon={FileSpreadsheet}
@@ -310,7 +315,7 @@ export const InvoiceDetail = ({
                 isBusy={exporting.isLoading}
                 onClick={saveExport}
               >
-                Für Excel (2 CSV-Dateien)
+                {t("Für Excel (2 CSV-Dateien)")}
               </ActionButton>
               {invoice.cancelledBy && mayWrite && !isReplaced && (
                 <ActionButton
@@ -327,20 +332,21 @@ export const InvoiceDetail = ({
                     if (answer?.data.openId) onOpen(answer.data.openId);
                   }}
                 >
-                  Neue Rechnung daraus
+                  {t("Neue Rechnung daraus")}
                 </ActionButton>
               )}
             </div>
           )}
           {issued && (
             <p className="text-sm text-gray-600">
-              Freigegebene Rechnungen bleiben mindestens 7 Jahre gespeichert.
-              Deshalb lässt sich diese Anfrage nicht mehr löschen.
+              {t(
+                "Freigegebene Rechnungen bleiben mindestens 7 Jahre gespeichert. Deshalb lässt sich diese Anfrage nicht mehr löschen."
+              )}
             </p>
           )}
         </>
       )}
-      <ProblemText>{problem ?? pdf.problem}</ProblemText>
+      <ProblemText>{t(problem ?? pdf.problem)}</ProblemText>
     </div>
   );
 };

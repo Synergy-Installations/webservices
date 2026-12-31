@@ -10,6 +10,7 @@ import { Card } from "../shared/page/Card";
 import { MonthColumns } from "./MonthColumns";
 import { TestModeNotice } from "./TestModeNotice";
 import { dayText } from "./texts";
+import { useT } from "../shared/language/useT";
 
 const Figure = ({
   label,
@@ -50,6 +51,7 @@ const Nothing = ({ children }: { children: string }) => (
 
 /** „Betreiber“ → „Umsatz“: what the subscriptions bring in. */
 const RevenueSection = () => {
+  const t = useT();
   const query = useGetRevenueQuery();
   const download = useDownload("Die Datei konnte nicht geladen werden.");
   const page = query.data?.data;
@@ -57,7 +59,7 @@ const RevenueSection = () => {
     return (
       <QueryState
         query={query}
-        failed="Der Umsatz konnte nicht geladen werden."
+        failed={t("Der Umsatz konnte nicht geladen werden.")}
       />
     );
   }
@@ -66,20 +68,23 @@ const RevenueSection = () => {
       <TestModeNotice mode={page.mode} />
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Figure
-          label="Im Monat, netto"
+          label={t("Im Monat, netto")}
           value={formatCents(page.monthlyCents)}
         />
-        <Figure label="Laufende Abos" value={page.running} />
-        <Figure label="In der Probezeit" value={page.trials} />
-        <Figure label="Gekündigt" value={page.leaving.length} />
-        <Figure label="Offen, mit Steuer" value={formatCents(page.openCents)} />
+        <Figure label={t("Laufende Abos")} value={page.running} />
+        <Figure label={t("In der Probezeit")} value={page.trials} />
+        <Figure label={t("Gekündigt")} value={page.leaving.length} />
+        <Figure
+          label={t("Offen, mit Steuer")}
+          value={formatCents(page.openCents)}
+        />
       </dl>
 
-      <Card title="Bezahlt in den letzten 12 Monaten">
+      <Card title={t("Bezahlt in den letzten 12 Monaten")}>
         <MonthColumns months={page.months} />
       </Card>
 
-      <Card title="Offene Zahlungen">
+      <Card title={t("Offene Zahlungen")}>
         {page.open.length ? (
           <ul className="divide-y divide-gray-100">
             {page.open.map((entry, index) => (
@@ -88,9 +93,11 @@ const RevenueSection = () => {
                 title={entry.companyName}
                 detail={[
                   entry.text,
-                  entry.dueAt
-                    ? `${entry.isLate ? "überfällig seit" : "zu zahlen bis"} ${dayText(entry.dueAt)}`
-                    : "",
+                  t(
+                    entry.dueAt
+                      ? `${entry.isLate ? "überfällig seit" : "zu zahlen bis"} ${dayText(entry.dueAt)}`
+                      : ""
+                  ),
                 ]
                   .filter(Boolean)
                   .join(" · ")}
@@ -99,43 +106,43 @@ const RevenueSection = () => {
             ))}
           </ul>
         ) : (
-          <Nothing>Alles bezahlt.</Nothing>
+          <Nothing>{t("Alles bezahlt.")}</Nothing>
         )}
       </Card>
 
-      <Card title="Gekündigt, läuft noch">
+      <Card title={t("Gekündigt, läuft noch")}>
         {page.leaving.length ? (
           <ul className="divide-y divide-gray-100">
             {page.leaving.map((entry) => (
               <Line
                 key={entry.companyId}
                 title={entry.companyName}
-                detail={entry.reason || "Ohne Grund"}
+                detail={entry.reason || t("Ohne Grund")}
                 value={entry.day ? `bis ${dayText(entry.day)}` : ""}
               />
             ))}
           </ul>
         ) : (
-          <Nothing>Niemand hat gekündigt.</Nothing>
+          <Nothing>{t("Niemand hat gekündigt.")}</Nothing>
         )}
       </Card>
 
-      <Card title="Nach Paket">
+      <Card title={t("Nach Paket")}>
         {page.plans.length ? (
           <ul className="divide-y divide-gray-100">
             {page.plans.map((plan) => (
               <Line
                 key={plan.planName}
                 title={plan.planName}
-                detail={
+                detail={t(
                   plan.companies === 1 ? "1 Firma" : `${plan.companies} Firmen`
-                }
-                value={`${formatCents(plan.monthlyCents)} im Monat`}
+                )}
+                value={t(`${formatCents(plan.monthlyCents)} im Monat`)}
               />
             ))}
           </ul>
         ) : (
-          <Nothing>Es läuft noch kein bezahltes Paket.</Nothing>
+          <Nothing>{t("Es läuft noch kein bezahltes Paket.")}</Nothing>
         )}
       </Card>
 
@@ -150,9 +157,9 @@ const RevenueSection = () => {
             )
           }
         >
-          Alle Rechnungen für Excel
+          {t("Alle Rechnungen für Excel")}
         </ActionButton>
-        <ProblemText className="mt-2">{download.problem}</ProblemText>
+        <ProblemText className="mt-2">{t(download.problem)}</ProblemText>
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import {
   type ValueTest,
 } from "@com.synergy/frontend-backend-dashboard/builder/valueConditions";
 import { FieldValuePick, Pick } from "./RuleInputs";
+import { useT } from "../../shared/language/useT";
 
 export const SIZE = [
   ["min", "mindestens"],
@@ -50,14 +51,15 @@ export const FieldTest = ({
   test: ValueTest & { fieldId: string };
   onChange: (test: ValueTest & { fieldId: string }) => void;
 }) => {
+  const t = useT();
   const { fieldId, op, value } = test;
   const field = fields.find(({ id }) => id === fieldId);
   return (
     <>
       <Pick
-        label="Feld"
+        label={t("Feld")}
         value={fieldId}
-        empty={fieldId ? "Gibt es nicht mehr" : "Feld wählen"}
+        empty={t(fieldId ? "Gibt es nicht mehr" : "Feld wählen")}
         options={fields.map(({ id, label }) => [id, label] as const)}
         onChange={(next) => {
           const chosen = fields.find(({ id }) => id === next);
@@ -70,7 +72,7 @@ export const FieldTest = ({
       />
       {field && (
         <Pick
-          label="Vergleich"
+          label={t("Vergleich")}
           value={op}
           options={fieldQuestions(field)}
           onChange={(next) => onChange({ fieldId, op: next, value })}

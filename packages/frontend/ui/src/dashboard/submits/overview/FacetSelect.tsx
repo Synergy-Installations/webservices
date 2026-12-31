@@ -1,4 +1,5 @@
 import type { ServiceFacetGroup } from "../submitFilters";
+import { useT } from "../../shared/language/useT";
 
 /** Fields of the row with search and filters. */
 export const inputClassName =
@@ -23,6 +24,7 @@ export const FacetSelect = ({
   value: string;
   onChange: (value: string) => void;
 }) => {
+  const t = useT();
   if (!facets.length && value === "all") return null;
   const isKnown = facets.some((group) =>
     group.options.some((option) => option.key === value)
@@ -42,10 +44,10 @@ export const FacetSelect = ({
         <option value="all">{all}</option>
         {value !== "all" && !isKnown && <option value={value}>{gone}</option>}
         {facets.map((group) => (
-          <optgroup key={group.group} label={group.group}>
+          <optgroup key={group.group} label={t(group.group)}>
             {group.options.map((option) => (
               <option key={option.key} value={option.key}>
-                {option.label} ({option.count})
+                {t(option.label)} ({option.count})
               </option>
             ))}
           </optgroup>

@@ -20,6 +20,7 @@ import { problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
 import { linkClasses } from "../shared/page/classes";
 import { StatusBadge } from "../shared/page/StatusBadge";
+import { useT } from "../shared/language/useT";
 
 const dayOf = (at: Date | string): string =>
   formatDay(todayInVienna(new Date(at)));
@@ -32,6 +33,7 @@ export const ClosingCard = ({
   submitId: string;
   closing: ClosingView;
 }) => {
+  const t = useT();
   const { checks, entries, isClosed, mayManage, revision } = closing;
   const [change, { isLoading, error, reset }] = useChangeClosingMutation();
   const [isAsking, setIsAsking] = useState(false);
@@ -57,12 +59,12 @@ export const ClosingCard = ({
 
   return (
     <Card
-      title="Projekt abschließen"
+      title={t("Projekt abschließen")}
       icon={Flag}
       highlight={!isClosed}
       action={
         <StatusBadge tone={isClosed ? "success" : "neutral"}>
-          {isClosed ? "Abgeschlossen" : "Offen"}
+          {t(isClosed ? "Abgeschlossen" : "Offen")}
         </StatusBadge>
       }
     >
@@ -84,16 +86,18 @@ export const ClosingCard = ({
               />
             )}
             <span className="min-w-0 flex-1 text-gray-900">
-              <span className="font-medium">{check.label}</span>
-              <span className="block text-sm text-gray-600">{check.text}</span>
+              <span className="font-medium">{t(check.label)}</span>
+              <span className="block text-sm text-gray-600">
+                {t(check.text)}
+              </span>
             </span>
             {!check.isDone && (
               <Link
                 href={`/dashboard/submits/${submitId}${check.path}`}
                 className={`inline-flex min-h-[44px] items-center text-sm ${linkClasses}`}
               >
-                Ansehen
-                <span className="sr-only">: {check.label}</span>
+                {t("Ansehen")}
+                <span className="sr-only">: {t(check.label)}</span>
               </Link>
             )}
           </li>
@@ -101,17 +105,19 @@ export const ClosingCard = ({
       </ul>
       {!checks.length && (
         <p className="text-sm text-gray-600">
-          Es ist nichts eingeschaltet, was hier geprüft werden könnte.
+          {t("Es ist nichts eingeschaltet, was hier geprüft werden könnte.")}
         </p>
       )}
 
       {last && (
         <p className="mt-3 break-words text-sm text-gray-600">
-          {last.action === "close" ? "Abgeschlossen" : "Wieder geöffnet"} am{" "}
-          {dayOf(last.at)} von {last.byName}
-          {last.reason && `: ${last.reason}`}
+          {t(
+            `${last.action === "close" ? "Abgeschlossen" : "Wieder geöffnet"} am ${dayOf(last.at)} von ${last.byName}${last.reason ? `: ${last.reason}` : ""}`
+          )}
           {last.missing.length > 0 && (
-            <span className="block">Offen war: {last.missing.join("; ")}</span>
+            <span className="block">
+              {t(`Offen war: ${last.missing.join("; ")}`)}
+            </span>
           )}
         </p>
       )}
@@ -120,31 +126,33 @@ export const ClosingCard = ({
         <div className="mt-4">
           {isAsking ? (
             <Question
-              confirm={isClosed ? "Wieder öffnen" : "Abschließen"}
+              confirm={t(isClosed ? "Wieder öffnen" : "Abschließen")}
               isBusy={isLoading}
               onConfirm={run}
               onCancel={() => setIsAsking(false)}
             >
               <p>
-                {isClosed
-                  ? "Projekt wieder öffnen? Danach lässt sich alles wieder ändern."
-                  : missing.length
-                    ? `Es fehlt noch etwas: ${missing.map(({ label }) => label).join(", ")}. Trotzdem abschließen?`
-                    : "Alles da. Projekt abschließen?"}
+                {t(
+                  isClosed
+                    ? "Projekt wieder öffnen? Danach lässt sich alles wieder ändern."
+                    : missing.length
+                      ? `Es fehlt noch etwas: ${missing.map(({ label }) => label).join(", ")}. Trotzdem abschließen?`
+                      : "Alles da. Projekt abschließen?"
+                )}
               </p>
               <TextField
                 className="mt-3"
-                label={
+                label={t(
                   !isClosed && missing.length
                     ? "Grund"
                     : "Notiz (muss nicht sein)"
-                }
+                )}
                 value={reason}
                 maxLength={CLOSING_LIMITS.reason}
                 onChange={setReason}
               />
               <ProblemText className="mt-2">
-                {error && problemOf(error).message}
+                {t(error && problemOf(error).message)}
               </ProblemText>
             </Question>
           ) : (
@@ -153,7 +161,7 @@ export const ClosingCard = ({
               className="max-sm:w-full"
               onClick={ask}
             >
-              {isClosed ? "Wieder öffnen" : "Projekt abschließen"}
+              {t(isClosed ? "Wieder öffnen" : "Projekt abschließen")}
             </ActionButton>
           )}
         </div>

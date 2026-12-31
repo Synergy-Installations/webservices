@@ -1,4 +1,5 @@
 import { LayoutGrid } from "lucide-react";
+import { useT } from "../../shared/language/useT";
 
 export interface StatusCardItem {
   key: string;
@@ -23,28 +24,31 @@ export const StatusCards = ({
   /** "all" or the key of the chosen status. */
   selected: string;
   onSelect: (key: string) => void;
-}) => (
-  <section aria-label="Anfragen nach Status">
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
-      <StatusTile
-        label="Alle"
-        count={total}
-        selected={selected === "all"}
-        onClick={() => onSelect("all")}
-      />
-      {items.map((item) => (
+}) => {
+  const t = useT();
+  return (
+    <section aria-label={t("Anfragen nach Status")}>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
         <StatusTile
-          key={item.key}
-          label={item.label}
-          color={item.color}
-          count={item.count}
-          selected={selected === item.key}
-          onClick={() => onSelect(selected === item.key ? "all" : item.key)}
+          label={t("Alle")}
+          count={total}
+          selected={selected === "all"}
+          onClick={() => onSelect("all")}
         />
-      ))}
-    </div>
-  </section>
-);
+        {items.map((item) => (
+          <StatusTile
+            key={item.key}
+            label={t(item.label)}
+            color={item.color}
+            count={item.count}
+            selected={selected === item.key}
+            onClick={() => onSelect(selected === item.key ? "all" : item.key)}
+          />
+        ))}
+      </div>
+    </section>
+  );
+};
 
 const StatusTile = ({
   label,

@@ -22,6 +22,7 @@ import {
 } from "../shared/page/classes";
 import type { EditedPhoto } from "./paperEdit";
 import { PhotoPicker } from "./PhotoPicker";
+import { useT } from "../shared/language/useT";
 
 const FieldInput = ({
   field,
@@ -40,6 +41,7 @@ const FieldInput = ({
   suggested: string;
   onChange: (value: string) => void;
 }) => {
+  const t = useT();
   const common = {
     value,
     placeholder: field.placeholder,
@@ -52,7 +54,7 @@ const FieldInput = ({
   return (
     <div>
       <label className="block text-sm font-medium text-gray-900">
-        {!isAlone && <span className="mb-1 block">{field.label}</span>}
+        {!isAlone && <span className="mb-1 block">{t(field.label)}</span>}
         {field.kind === "line" ? (
           <input
             type="text"
@@ -70,11 +72,13 @@ const FieldInput = ({
         )}
       </label>
       {field.kind === "list" && (
-        <p className="mt-1 text-sm text-gray-600">Eine Zeile je Eintrag.</p>
+        <p className="mt-1 text-sm text-gray-600">
+          {t("Eine Zeile je Eintrag.")}
+        </p>
       )}
       {isOutdated && (
         <p className="mt-1 text-sm text-gray-600">
-          Im Projekt steht:{" "}
+          {t("Im Projekt steht: ")}
           <span className="line-clamp-2 whitespace-pre-line break-words text-gray-800">
             {suggested}
           </span>
@@ -83,7 +87,7 @@ const FieldInput = ({
             onClick={() => onChange(suggested)}
             className={`min-h-[44px] ${linkClasses}`}
           >
-            Übernehmen
+            {t("Übernehmen")}
           </button>
         </p>
       )}
@@ -114,6 +118,7 @@ export const PaperSectionFields = ({
   onValue: (key: string, value: string) => void;
   onPhotos: (photos: EditedPhoto[]) => void;
 }) => {
+  const t = useT();
   const [isPicking, setIsPicking] = useState(false);
   const own = photos.filter((photo) => photo.section === section.key);
   const isChosen = (filePath: string) =>
@@ -126,16 +131,16 @@ export const PaperSectionFields = ({
   };
 
   return (
-    <Card title={section.title}>
+    <Card title={t(section.title)}>
       <div className="space-y-3">
         {section.fields.map((field) => (
           <FieldInput
             key={field.key}
             field={field}
             isAlone={section.fields.length === 1}
-            title={section.title}
+            title={t(section.title)}
             value={values[field.key] ?? ""}
-            suggested={suggested[field.key] ?? ""}
+            suggested={t(suggested[field.key] ?? "")}
             onChange={(value) => onValue(field.key, value)}
           />
         ))}
@@ -151,8 +156,8 @@ export const PaperSectionFields = ({
                   type="text"
                   value={photo.caption}
                   maxLength={PAPER_LIMITS.caption}
-                  placeholder="Was sieht man?"
-                  aria-label={`Bildtext zu ${photo.name}`}
+                  placeholder={t("Was sieht man?")}
+                  aria-label={t(`Bildtext zu ${photo.name}`)}
                   onChange={(event) =>
                     onPhotos(
                       photos.map((other) =>
@@ -172,7 +177,9 @@ export const PaperSectionFields = ({
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-red-700 ${focusRing}`}
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
-                  <span className="sr-only">Foto {photo.name} entfernen</span>
+                  <span className="sr-only">
+                    {t(`Foto ${photo.name} entfernen`)}
+                  </span>
                 </button>
               </li>
             ))}
@@ -186,7 +193,7 @@ export const PaperSectionFields = ({
             className={buttonClasses("flush")}
           >
             <ImagePlus className="h-4 w-4" aria-hidden="true" />
-            {isPicking ? "Auswahl schließen" : "Fotos auswählen"}
+            {t(isPicking ? "Auswahl schließen" : "Fotos auswählen")}
           </button>
         )}
         {isPicking && (

@@ -22,21 +22,25 @@ import { StatusBadge } from "../shared/page/StatusBadge";
 import { HandoverGroups } from "./HandoverGroups";
 import { HandoverPicker } from "./HandoverPicker";
 import { LoadState } from "./LoadState";
+import { useT } from "../shared/language/useT";
 
 const useHandover = (submitId: string) =>
   useGetHandoverQuery(submitId, { refetchOnMountOrArgChange: true });
 
-const CoverLink = ({ submitId }: { submitId: string }) => (
-  <a
-    href={handoverPdfUrl(submitId)}
-    target="_blank"
-    rel="noreferrer"
-    className={buttonClasses("secondary")}
-  >
-    <FileText className="h-4 w-4" aria-hidden="true" />
-    Deckblatt mit Inhalt (PDF)
-  </a>
-);
+const CoverLink = ({ submitId }: { submitId: string }) => {
+  const t = useT();
+  return (
+    <a
+      href={handoverPdfUrl(submitId)}
+      target="_blank"
+      rel="noreferrer"
+      className={buttonClasses("secondary")}
+    >
+      <FileText className="h-4 w-4" aria-hidden="true" />
+      {t("Deckblatt mit Inhalt (PDF)")}
+    </a>
+  );
+};
 
 /** One file with everything in it; for the customer the main thing here. */
 const ZipLink = ({
@@ -45,20 +49,24 @@ const ZipLink = ({
 }: {
   submitId: string;
   isMain?: boolean;
-}) => (
-  <a
-    href={handoverZipUrl(submitId)}
-    className={buttonClasses(isMain ? "primary" : "secondary")}
-  >
-    <FolderDown className="h-4 w-4" aria-hidden="true" />
-    Alles herunterladen (ZIP)
-  </a>
-);
+}) => {
+  const t = useT();
+  return (
+    <a
+      href={handoverZipUrl(submitId)}
+      className={buttonClasses(isMain ? "primary" : "secondary")}
+    >
+      <FolderDown className="h-4 w-4" aria-hidden="true" />
+      {t("Alles herunterladen (ZIP)")}
+    </a>
+  );
+};
 
 const dayOf = (at: string): string => formatDay(todayInVienna(new Date(at)));
 
 /** For the customer: the released folder, nothing before that. */
 export const CustomerHandover = ({ submitId }: { submitId: string }) => {
+  const t = useT();
   const { data, isLoading, error, refetch } = useHandover(submitId);
   if (!data || error) {
     return <LoadState isLoading={isLoading} onRetry={() => refetch()} />;
@@ -66,17 +74,19 @@ export const CustomerHandover = ({ submitId }: { submitId: string }) => {
   const { isShared, sharedAt, groups } = data.data;
   if (!isShared || !groups.length) {
     return (
-      <EmptyState icon={FolderCheck} title="Ihre Unterlagen kommen noch">
-        Wenn Ihre Anlage fertig ist, finden Sie hier Datenblätter, Pläne und
-        Prüfbefund.
+      <EmptyState icon={FolderCheck} title={t("Ihre Unterlagen kommen noch")}>
+        {t(
+          "Wenn Ihre Anlage fertig ist, finden Sie hier Datenblätter, Pläne und Prüfbefund."
+        )}
       </EmptyState>
     );
   }
   return (
-    <Card title="Ihre Abschlussmappe" icon={FolderCheck}>
+    <Card title={t("Ihre Abschlussmappe")} icon={FolderCheck}>
       <p className="mb-3 text-sm text-gray-600">
-        Alle Unterlagen zu Ihrer Anlage
-        {sharedAt && `, übergeben am ${dayOf(sharedAt)}`}. Bitte gut aufheben.
+        {t(
+          `Alle Unterlagen zu Ihrer Anlage${sharedAt ? `, übergeben am ${dayOf(sharedAt)}` : ""}. Bitte gut aufheben.`
+        )}
       </p>
       <HandoverGroups submitId={submitId} groups={groups} />
       <div className="mt-4 flex flex-wrap gap-2">
@@ -89,6 +99,7 @@ export const CustomerHandover = ({ submitId }: { submitId: string }) => {
 
 /** For the office: put it together and hand it over. */
 export const HandoverCard = ({ submitId }: { submitId: string }) => {
+  const t = useT();
   const { data, isLoading, error, refetch } = useHandover(submitId);
   const [save, saving] = useSaveHandoverMutation();
   const [decide, deciding] = useDecideHandoverMutation();
@@ -120,16 +131,17 @@ export const HandoverCard = ({ submitId }: { submitId: string }) => {
   };
 
   return (
-    <Card title="Abschlussmappe für den Kunden" icon={FolderCheck}>
+    <Card title={t("Abschlussmappe für den Kunden")} icon={FolderCheck}>
       <div className="space-y-3">
         {isShared && sharedAt ? (
           <StatusBadge tone="success">
-            Der Kunde sieht sie seit {dayOf(sharedAt)}
+            {t(`Der Kunde sieht sie seit ${dayOf(sharedAt)}`)}
           </StatusBadge>
         ) : (
           <p className="text-sm text-gray-600">
-            Datenblätter, Pläne, Prüfbefund, Fertigmeldung und Fotos an einem
-            Ort. Der Kunde sieht sie erst, wenn Sie sie freigeben.
+            {t(
+              "Datenblätter, Pläne, Prüfbefund, Fertigmeldung und Fotos an einem Ort. Der Kunde sieht sie erst, wenn Sie sie freigeben."
+            )}
           </p>
         )}
         {mode === "pick" ? (
@@ -154,15 +166,19 @@ export const HandoverCard = ({ submitId }: { submitId: string }) => {
         )}
         {hidden > 0 && (
           <p className="text-sm text-amber-900">
-            {hidden === 1
-              ? "Eine weitere Datei dürfen Sie nicht sehen."
-              : `${hidden} weitere Dateien dürfen Sie nicht sehen.`}
+            {t(
+              hidden === 1
+                ? "Eine weitere Datei dürfen Sie nicht sehen."
+                : `${hidden} weitere Dateien dürfen Sie nicht sehen.`
+            )}
           </p>
         )}
         {mode === "release" && (
           <ConfirmRow
-            question="Der Kunde sieht dann genau diese Dateien, auch wenn sie sonst nur für das Büro sind:"
-            yes="Ja, für den Kunden freigeben"
+            question={t(
+              "Der Kunde sieht dann genau diese Dateien, auch wenn sie sonst nur für das Büro sind:"
+            )}
+            yes={t("Ja, für den Kunden freigeben")}
             isBusy={deciding.isLoading}
             onNo={() => setMode(null)}
             onYes={() => run(decide({ submitId, revision, action: "release" }))}
@@ -180,8 +196,10 @@ export const HandoverCard = ({ submitId }: { submitId: string }) => {
         )}
         {mode === "withdraw" && (
           <ConfirmRow
-            question="Der Kunde sieht die Mappe dann nicht mehr. Sie können sie ändern und neu freigeben."
-            yes="Ja, zurücknehmen"
+            question={t(
+              "Der Kunde sieht die Mappe dann nicht mehr. Sie können sie ändern und neu freigeben."
+            )}
+            yes={t("Ja, zurücknehmen")}
             isBusy={deciding.isLoading}
             onNo={() => setMode(null)}
             onYes={() =>
@@ -191,7 +209,7 @@ export const HandoverCard = ({ submitId }: { submitId: string }) => {
         )}
         {problem && (
           <p role="alert" className="text-sm text-red-700">
-            {problem}
+            {t(problem)}
           </p>
         )}
         {mode === null && (
@@ -205,7 +223,7 @@ export const HandoverCard = ({ submitId }: { submitId: string }) => {
                 }}
                 className={buttonClasses("secondary")}
               >
-                {count ? "Dateien ändern" : "Dateien auswählen"}
+                {t(count ? "Dateien ändern" : "Dateien auswählen")}
               </button>
             )}
             {mayRelease && !isShared && count > 0 && (
@@ -214,7 +232,7 @@ export const HandoverCard = ({ submitId }: { submitId: string }) => {
                 onClick={() => setMode("release")}
                 className={buttonClasses("primary")}
               >
-                Für den Kunden freigeben
+                {t("Für den Kunden freigeben")}
               </button>
             )}
             {count > 0 && <CoverLink submitId={submitId} />}
@@ -225,7 +243,7 @@ export const HandoverCard = ({ submitId }: { submitId: string }) => {
                 onClick={() => setMode("withdraw")}
                 className={buttonClasses("quiet")}
               >
-                Freigabe zurücknehmen
+                {t("Freigabe zurücknehmen")}
               </button>
             )}
           </div>

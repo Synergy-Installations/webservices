@@ -26,10 +26,12 @@ import {
 import { problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
 import { ListFile } from "./ListFile";
+import { useT } from "../shared/language/useT";
 
 const SHOWN = 100;
 
 const Preview = ({ rows }: { rows: readonly ContactImportRow[] }) => {
+  const t = useT();
   const counts = countImportStates(rows);
   const states = (Object.keys(IMPORT_STATES) as ContactImportState[]).filter(
     (state) => counts[state]
@@ -39,7 +41,7 @@ const Preview = ({ rows }: { rows: readonly ContactImportRow[] }) => {
   return (
     <>
       <Choice
-        label="Welche Zeilen?"
+        label={t("Welche Zeilen?")}
         options={
           Object.fromEntries(
             states.map((key) => [key, `${IMPORT_STATES[key]} (${counts[key]})`])
@@ -52,15 +54,15 @@ const Preview = ({ rows }: { rows: readonly ContactImportRow[] }) => {
         {shown.slice(0, SHOWN).map((row) => (
           <li key={row.row} className="py-2 text-sm">
             <p className="break-words text-gray-900">
-              {row.name || "(ohne Namen)"}
+              {row.name || t("(ohne Namen)")}
               {row.detail && (
-                <span className="text-gray-600"> · {row.detail}</span>
+                <span className="text-gray-600"> · {t(row.detail)}</span>
               )}
             </p>
             <p className="text-gray-600">
-              Zeile {row.row}
+              {t(`Zeile ${row.row}`)}
               {row.reason && (
-                <span className="text-amber-900"> · {row.reason}</span>
+                <span className="text-amber-900"> · {t(row.reason)}</span>
               )}
             </p>
           </li>
@@ -68,7 +70,7 @@ const Preview = ({ rows }: { rows: readonly ContactImportRow[] }) => {
       </ul>
       {shown.length > SHOWN && (
         <p className="mt-2 text-sm text-gray-600">
-          Und {shown.length - SHOWN} weitere.
+          {t(`Und ${shown.length - SHOWN} weitere.`)}
         </p>
       )}
     </>
@@ -77,6 +79,7 @@ const Preview = ({ rows }: { rows: readonly ContactImportRow[] }) => {
 
 /** Contacts out of a list; until the last button nothing is stored. */
 export const ContactImport = ({ onClose }: { onClose: () => void }) => {
+  const t = useT();
   const [kind, setKind] = useState<PriceSourceKey>("file");
   const [content, setContent] = useState("");
   const [fileName, setFileName] = useState("");
@@ -129,24 +132,24 @@ export const ContactImport = ({ onClose }: { onClose: () => void }) => {
       <p role="status" className="empty:hidden">
         {result && (
           <span className="block rounded-lg bg-green-50 p-3 text-sm font-medium text-green-900">
-            {result}
+            {t(result)}
           </span>
         )}
       </p>
       <Card
-        title="1. Liste"
+        title={t("1. Liste")}
         action={
           <ActionButton variant="quiet" onClick={onClose}>
-            Zurück zu den Kontakten
+            {t("Zurück zu den Kontakten")}
           </ActionButton>
         }
       >
         <div className="space-y-4">
           <Choice
-            label="Woher kommt die Liste?"
+            label={t("Woher kommt die Liste?")}
             options={{
-              file: "Datei (Excel oder CSV)",
-              paste: "Aus Excel einfügen",
+              file: t("Datei (Excel oder CSV)"),
+              paste: t("Aus Excel einfügen"),
             }}
             value={kind}
             onChange={(next) => {
@@ -167,7 +170,9 @@ export const ContactImport = ({ onClose }: { onClose: () => void }) => {
             />
           ) : (
             <TextField
-              label="Zellen aus Excel hier einfügen, am besten mit der Kopfzeile"
+              label={t(
+                "Zellen aus Excel hier einfügen, am besten mit der Kopfzeile"
+              )}
               rows={6}
               value={content}
               onChange={(value) => {
@@ -176,12 +181,14 @@ export const ContactImport = ({ onClose }: { onClose: () => void }) => {
               }}
             />
           )}
-          <ProblemText>{read && "error" in read && read.error}</ProblemText>
+          <ProblemText>
+            {t((read && "error" in read && read.error) || null)}
+          </ProblemText>
         </div>
       </Card>
 
       {table && (
-        <Card title="2. Was steht wo?">
+        <Card title={t("2. Was steht wo?")}>
           <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
             {(Object.keys(CONTACT_COLUMNS) as ContactColumn[]).map((field) => {
               const column = mapping[field]
@@ -193,17 +200,17 @@ export const ContactImport = ({ onClose }: { onClose: () => void }) => {
               return (
                 <SelectField
                   key={field}
-                  label={CONTACT_COLUMNS[field]}
-                  empty="Steht nicht in der Liste"
+                  label={t(CONTACT_COLUMNS[field])}
+                  empty={t("Steht nicht in der Liste")}
                   options={Object.fromEntries(
                     table.columns.map((name) => [name, name])
                   )}
                   value={mapping[field] ?? ""}
-                  help={
+                  help={t(
                     example
                       ? `Zum Beispiel: ${example.slice(0, 80)}`
                       : undefined
-                  }
+                  )}
                   onChange={(value) =>
                     setMapping((before) => ({
                       ...before,
@@ -215,13 +222,15 @@ export const ContactImport = ({ onClose }: { onClose: () => void }) => {
             })}
           </div>
           <TextField
-            label="Markierung für alle aus dieser Liste (wenn Sie möchten)"
-            placeholder="z. B. Messe 2027"
+            label={t("Markierung für alle aus dieser Liste (wenn Sie möchten)")}
+            placeholder={t("z. B. Messe 2027")}
             className="mt-4 sm:max-w-sm"
             value={tag}
             onChange={setTag}
           />
-          <ProblemText className="mt-3">{!rows && problem}</ProblemText>
+          <ProblemText className="mt-3">
+            {t((!rows && problem) || null)}
+          </ProblemText>
           {!rows && (
             <div className="mt-4">
               <ActionButton
@@ -229,7 +238,7 @@ export const ContactImport = ({ onClose }: { onClose: () => void }) => {
                 isBusy={isLoading}
                 onClick={() => run(false)}
               >
-                Vorschau zeigen
+                {t("Vorschau zeigen")}
               </ActionButton>
             </div>
           )}
@@ -237,12 +246,14 @@ export const ContactImport = ({ onClose }: { onClose: () => void }) => {
       )}
 
       {rows && (
-        <Card title="3. Das würde geschehen">
+        <Card title={t("3. Das würde geschehen")}>
           <p className="mb-3 max-w-prose text-sm text-gray-600">
-            Was bei einem Kontakt schon steht, wird nicht geändert, nur ergänzt.
+            {t(
+              "Was bei einem Kontakt schon steht, wird nicht geändert, nur ergänzt."
+            )}
           </p>
           <Preview rows={rows} />
-          <ProblemText className="mt-3">{problem}</ProblemText>
+          <ProblemText className="mt-3">{t(problem)}</ProblemText>
           <div className="mt-4">
             {toTake ? (
               <ActionButton
@@ -250,13 +261,17 @@ export const ContactImport = ({ onClose }: { onClose: () => void }) => {
                 isBusy={isLoading}
                 onClick={() => run(true)}
               >
-                {toTake === 1
-                  ? "1 Kontakt übernehmen"
-                  : `${toTake} Kontakte übernehmen`}
+                {t(
+                  toTake === 1
+                    ? "1 Kontakt übernehmen"
+                    : `${toTake} Kontakte übernehmen`
+                )}
               </ActionButton>
             ) : (
               <p className="text-sm text-gray-600">
-                Es gibt nichts zu übernehmen. Bitte oben die Spalten prüfen.
+                {t(
+                  "Es gibt nichts zu übernehmen. Bitte oben die Spalten prüfen."
+                )}
               </p>
             )}
           </div>

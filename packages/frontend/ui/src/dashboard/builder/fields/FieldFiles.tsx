@@ -13,6 +13,7 @@ import {
   requestUploadGrant,
 } from "../../../shared/upload/tokenUpload";
 import { buttonClasses, linkClasses } from "../../shared/page/classes";
+import { useT } from "../../shared/language/useT";
 
 /** Where a file goes: the project and, if it belongs to one, the step. */
 export interface FieldUpload {
@@ -35,6 +36,7 @@ export const FieldFiles = ({
   upload: FieldUpload | null;
   onChange: (files: FileValue[]) => void;
 }) => {
+  const t = useT();
   const input = useRef<HTMLInputElement>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -80,7 +82,7 @@ export const FieldFiles = ({
             className={buttonClasses("quiet", "px-2.5")}
           >
             <X className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only">{name} entfernen</span>
+            <span className="sr-only">{t(`${name} entfernen`)}</span>
           </button>
         </p>
       ))}
@@ -107,12 +109,12 @@ export const FieldFiles = ({
           ) : (
             <Paperclip className="h-4 w-4" aria-hidden="true" />
           )}
-          {isBusy ? "Wird hochgeladen…" : "Datei hinzufügen"}
+          {t(isBusy ? "Wird hochgeladen…" : "Datei hinzufügen")}
         </button>
       )}
       {problem && (
         <p role="alert" className="mt-1 text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
     </div>

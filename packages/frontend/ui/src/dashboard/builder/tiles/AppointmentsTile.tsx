@@ -9,6 +9,7 @@ import { Link } from "@com.synergy/frontend-shared-internationalization/routing"
 import { CalendarDays } from "lucide-react";
 import { Card } from "../../shared/page/Card";
 import { focusRing } from "../../shared/page/classes";
+import { useT } from "../../shared/language/useT";
 
 const DAYS = 14;
 const inDays = (day: string, days: number): string =>
@@ -21,6 +22,7 @@ export const AppointmentsTile = ({
 }: {
   className?: string;
 }) => {
+  const t = useT();
   const today = todayInVienna();
   const { data } = useGetCalendarQuery({
     from: today,
@@ -31,7 +33,11 @@ export const AppointmentsTile = ({
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
   if (!next.length) return null;
   return (
-    <Card title="Nächste Termine" icon={CalendarDays} className={className}>
+    <Card
+      title={t("Nächste Termine")}
+      icon={CalendarDays}
+      className={className}
+    >
       <ul className="-mx-2">
         {next.slice(0, SHOWN).map((booking) => {
           const text = (
@@ -40,10 +46,12 @@ export const AppointmentsTile = ({
                 {booking.customerName}
               </span>
               <span className="shrink-0 text-sm text-gray-700">
-                {booking.startDate <= today
-                  ? `bis ${formatDay(booking.endDate)}`
-                  : `ab ${formatDay(booking.startDate)}`}
-                {booking.status === "reserved" && " (reserviert)"}
+                {t(
+                  booking.startDate <= today
+                    ? `bis ${formatDay(booking.endDate)}`
+                    : `ab ${formatDay(booking.startDate)}`
+                )}
+                {booking.status === "reserved" && t(" (reserviert)")}
               </span>
             </>
           );
@@ -70,7 +78,7 @@ export const AppointmentsTile = ({
           href="/dashboard/montagekalender"
           className={`mt-1 inline-block rounded text-sm font-medium text-cyan-700 underline ${focusRing}`}
         >
-          Alle {next.length} im Kalender
+          {t(`Alle ${next.length} im Kalender`)}
         </Link>
       )}
     </Card>

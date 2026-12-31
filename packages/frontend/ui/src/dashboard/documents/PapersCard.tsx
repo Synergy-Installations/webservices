@@ -24,6 +24,7 @@ import { StatusBadge } from "../shared/page/StatusBadge";
 import { LoadState } from "./LoadState";
 import { PaperEditor } from "./PaperEditor";
 import { PaperReader } from "./PaperReader";
+import { useT } from "../shared/language/useT";
 
 const OpenPaper = ({
   submitId,
@@ -76,6 +77,7 @@ export const PapersCard = ({
   openId: string | null;
   onOpen: (paperId: string | null) => void;
 }) => {
+  const t = useT();
   const { data, isLoading, error, refetch } = useGetPapersQuery(submitId, {
     refetchOnMountOrArgChange: true,
   });
@@ -87,7 +89,7 @@ export const PapersCard = ({
   };
   const failed = starting.error ? (
     <p role="alert" className="mt-3 text-sm text-red-700">
-      {answerText(starting.error)}
+      {t(answerText(starting.error))}
     </p>
   ) : null;
   if (openId) {
@@ -116,10 +118,10 @@ export const PapersCard = ({
   );
 
   return (
-    <Card title="Für die Baustelle" icon={ClipboardList}>
+    <Card title={t("Für die Baustelle")} icon={ClipboardList}>
       {shown.length === 0 && (
-        <EmptyState title="Noch keine Unterlagen">
-          Sobald das Büro eine Unterlage freigibt, steht sie hier.
+        <EmptyState title={t("Noch keine Unterlagen")}>
+          {t("Sobald das Büro eine Unterlage freigibt, steht sie hier.")}
         </EmptyState>
       )}
       <ul className="divide-y divide-gray-100">
@@ -130,24 +132,26 @@ export const PapersCard = ({
           >
             <div className="min-w-0 flex-1 basis-60">
               <p className="font-medium text-gray-900">
-                {PAPER_KINDS[kind].label}
+                {t(PAPER_KINDS[kind].label)}
               </p>
               <p className="text-sm text-gray-600">
-                {PAPER_KINDS[kind].description}
+                {t(PAPER_KINDS[kind].description)}
               </p>
               <div className="mt-1 flex flex-wrap gap-2 empty:hidden">
                 {released && (
                   <StatusBadge tone="success">
-                    Freigegeben
-                    {released.at &&
-                      ` am ${formatDay(todayInVienna(new Date(released.at)))}`}
+                    {t(
+                      `Freigegeben${released.at ? ` am ${formatDay(todayInVienna(new Date(released.at)))}` : ""}`
+                    )}
                   </StatusBadge>
                 )}
                 {draft && (
                   <StatusBadge tone="warning">
-                    {released ? `Entwurf, Fassung ${draft.version}` : "Entwurf"}
+                    {t(
+                      released ? `Entwurf, Fassung ${draft.version}` : "Entwurf"
+                    )}
                     {draft.openQuestions > 0 &&
-                      ` · ${draft.openQuestions} zu klären`}
+                      t(` · ${draft.openQuestions} zu klären`)}
                   </StatusBadge>
                 )}
               </div>
@@ -159,7 +163,7 @@ export const PapersCard = ({
                   onClick={() => onOpen(released._id)}
                   className={buttonClasses("secondary")}
                 >
-                  Ansehen
+                  {t("Ansehen")}
                 </button>
               )}
               {draft ? (
@@ -168,7 +172,7 @@ export const PapersCard = ({
                   onClick={() => onOpen(draft._id)}
                   className={buttonClasses("secondary")}
                 >
-                  {mayManage ? "Weiter schreiben" : "Entwurf ansehen"}
+                  {t(mayManage ? "Weiter schreiben" : "Entwurf ansehen")}
                 </button>
               ) : (
                 !released && (
@@ -178,7 +182,7 @@ export const PapersCard = ({
                     onClick={() => write(kind)}
                     className={buttonClasses("secondary")}
                   >
-                    Anlegen
+                    {t("Anlegen")}
                   </button>
                 )
               )}

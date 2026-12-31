@@ -23,6 +23,7 @@ import {
 } from "../offers/fields";
 import { problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
+import { useT } from "../shared/language/useT";
 
 /** Per line of the statement: ticked, and for which invoice. */
 type Choices = Record<number, { isOn: boolean; invoiceId: string }>;
@@ -53,41 +54,47 @@ const Line = ({
   /** Label by the id of the invoice. */
   invoices: Record<string, string>;
   onChange: (next: Choices[number]) => void;
-}) => (
-  <li className="py-3">
-    <CheckField
-      label={
-        <span className="break-words">
-          <strong>{formatCents(line.cents)}</strong> am {formatDay(line.day)}
-          {line.payer && ` von ${line.payer}`}
-          <span className="block text-gray-600">{line.purpose}</span>
-        </span>
-      }
-      checked={choice.isOn}
-      disabled={!choice.invoiceId}
-      onChange={(isOn) => onChange({ ...choice, isOn })}
-    />
-    <div className="sm:ml-8 sm:max-w-md">
-      <SelectField
-        label="Für welche Rechnung?"
-        empty="Keine davon"
-        options={invoices}
-        value={choice.invoiceId}
-        help={
-          line.match && line.match.invoiceId === choice.invoiceId
-            ? `Vorschlag: ${MATCHES[line.match.kind]}`
-            : undefined
+}) => {
+  const t = useT();
+  return (
+    <li className="py-3">
+      <CheckField
+        label={
+          <span className="break-words">
+            <strong>{formatCents(line.cents)}</strong>{" "}
+            {t(
+              `am ${formatDay(line.day)}${line.payer ? ` von ${line.payer}` : ""}`
+            )}
+            <span className="block text-gray-600">{line.purpose}</span>
+          </span>
         }
-        onChange={(invoiceId) =>
-          onChange({ invoiceId, isOn: invoiceId !== "" })
-        }
+        checked={choice.isOn}
+        disabled={!choice.invoiceId}
+        onChange={(isOn) => onChange({ ...choice, isOn })}
       />
-    </div>
-  </li>
-);
+      <div className="sm:ml-8 sm:max-w-md">
+        <SelectField
+          label={t("Für welche Rechnung?")}
+          empty={t("Keine davon")}
+          options={invoices}
+          value={choice.invoiceId}
+          help={t(
+            line.match && line.match.invoiceId === choice.invoiceId
+              ? `Vorschlag: ${MATCHES[line.match.kind]}`
+              : undefined
+          )}
+          onChange={(invoiceId) =>
+            onChange({ invoiceId, isOn: invoiceId !== "" })
+          }
+        />
+      </div>
+    </li>
+  );
+};
 
 /** A bank statement: suggests, and enters only what is ticked. */
 export const BankImport = ({ onClose }: { onClose: () => void }) => {
+  const t = useT();
   const [content, setContent] = useState("");
   const [fileName, setFileName] = useState("");
   const [mapping, setMapping] = useState<BankMapping>({});
@@ -150,7 +157,7 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
       return;
     }
     setResult(
-      `${count(sent.data!.data.applied ?? 0, "Zahlung", "Zahlungen")} eingetragen.`
+      `${count(sent.data!.data.applied ?? 0, t("Zahlung"), t("Zahlungen"))} eingetragen.`
     );
     setAnswer(null);
     setContent("");
@@ -183,25 +190,26 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
       <p role="status" className="empty:hidden">
         {result && (
           <span className="block rounded-lg bg-green-50 p-3 text-sm font-medium text-green-900">
-            {result}
+            {t(result)}
           </span>
         )}
       </p>
       <Card
-        title="Kontoauszug"
+        title={t("Kontoauszug")}
         action={
           <ActionButton variant="quiet" onClick={onClose}>
-            Zurück zu den Zahlungen
+            {t("Zurück zu den Zahlungen")}
           </ActionButton>
         }
       >
         <p className="mb-3 max-w-prose text-sm text-gray-600">
-          Die Liste der Umsätze laden Sie im Online-Banking als CSV oder Excel
-          herunter. Gespeichert wird nur, was Sie am Ende ankreuzen.
+          {t(
+            "Die Liste der Umsätze laden Sie im Online-Banking als CSV oder Excel herunter. Gespeichert wird nur, was Sie am Ende ankreuzen."
+          )}
         </p>
         <ListFile name={fileName} isMain={!table} onRead={open} />
         <ProblemText className="mt-2">
-          {read && "error" in read && read.error}
+          {t((read && "error" in read && read.error) || null)}
         </ProblemText>
         {table && (
           <details
@@ -210,14 +218,14 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
             className="mt-4"
           >
             <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-gray-900">
-              Welche Spalte ist was?
+              {t("Welche Spalte ist was?")}
             </summary>
             <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
               {(Object.keys(BANK_COLUMNS) as BankColumn[]).map((field) => (
                 <SelectField
                   key={field}
-                  label={BANK_COLUMNS[field]}
-                  empty="Steht nicht in der Liste"
+                  label={t(BANK_COLUMNS[field])}
+                  empty={t("Steht nicht in der Liste")}
                   options={Object.fromEntries(
                     table.columns.map((name) => [name, name])
                   )}
@@ -234,7 +242,9 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
             </div>
           </details>
         )}
-        <ProblemText className="mt-3">{!answer && problem}</ProblemText>
+        <ProblemText className="mt-3">
+          {t((!answer && problem) || null)}
+        </ProblemText>
         {table && !answer && (
           <ActionButton
             className="mt-3"
@@ -242,19 +252,21 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
             isBusy={isLoading}
             onClick={() => look(content, mapping)}
           >
-            Zahlungen suchen
+            {t("Zahlungen suchen")}
           </ActionButton>
         )}
       </Card>
 
       {answer && (
-        <Card title="Passende Zahlungen">
+        <Card title={t("Passende Zahlungen")}>
           <p className="text-sm text-gray-600">
             {[
-              count(fresh.length, "neuer Eingang", "neue Eingänge"),
-              known && `${known} schon eingetragen`,
+              count(fresh.length, t("neuer Eingang"), t("neue Eingänge")),
+              known && t(`${known} schon eingetragen`),
               answer.skipped &&
-                `${count(answer.skipped, "Zeile", "Zeilen")} ohne Eingang`,
+                t(
+                  `${count(answer.skipped, t("Zeile"), t("Zeilen"))} ohne Eingang`
+                ),
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -263,7 +275,7 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
             lines(suggested)
           ) : (
             <p className="mt-3 text-sm text-gray-900">
-              Zu keiner offenen Rechnung passt ein Eingang.
+              {t("Zu keiner offenen Rechnung passt ein Eingang.")}
             </p>
           )}
           {rest.length > 0 && answer.open.length > 0 && (
@@ -273,14 +285,16 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
                 className="mt-2"
                 onClick={() => setWithRest(!withRest)}
               >
-                {withRest
-                  ? "Andere Eingänge ausblenden"
-                  : `${count(rest.length, "anderen Eingang", "andere Eingänge")} zeigen`}
+                {t(
+                  withRest
+                    ? "Andere Eingänge ausblenden"
+                    : `${count(rest.length, "anderen Eingang", t("andere Eingänge"))} zeigen`
+                )}
               </ActionButton>
               {withRest && lines(rest)}
             </>
           )}
-          <ProblemText className="mt-3">{problem}</ProblemText>
+          <ProblemText className="mt-3">{t(problem)}</ProblemText>
           {answer.open.length > 0 && fresh.length > 0 && (
             <ActionButton
               className="mt-4 max-sm:w-full"
@@ -289,9 +303,11 @@ export const BankImport = ({ onClose }: { onClose: () => void }) => {
               isBusy={isLoading}
               onClick={enter}
             >
-              {ticked.length
-                ? `${count(ticked.length, "Zahlung", "Zahlungen")} eintragen`
-                : "Bitte Zahlungen ankreuzen"}
+              {t(
+                ticked.length
+                  ? `${count(ticked.length, t("Zahlung"), t("Zahlungen"))} eintragen`
+                  : "Bitte Zahlungen ankreuzen"
+              )}
             </ActionButton>
           )}
         </Card>

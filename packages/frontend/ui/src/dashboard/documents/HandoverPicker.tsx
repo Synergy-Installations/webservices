@@ -14,6 +14,7 @@ import {
   inputClasses,
   linkClasses,
 } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /** Tick files, step by step, and say what they are. */
 export const HandoverPicker = ({
@@ -31,6 +32,7 @@ export const HandoverPicker = ({
   onSave: (items: HandoverItem[]) => void;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [picked, setPicked] = useState<Record<string, HandoverGroup>>(() =>
     Object.fromEntries(chosen.map(({ filePath, group }) => [filePath, group]))
   );
@@ -51,8 +53,9 @@ export const HandoverPicker = ({
     >
       {files.length === 0 && (
         <p className="text-sm text-gray-600">
-          In dieser Anfrage gibt es noch keine Dateien. Laden Sie sie zuerst bei
-          einem Schritt oder unter „Dokumente“ hoch.
+          {t(
+            "In dieser Anfrage gibt es noch keine Dateien. Laden Sie sie zuerst bei einem Schritt oder unter „Dokumente“ hoch."
+          )}
         </p>
       )}
       {sources.map((source) => (
@@ -91,13 +94,13 @@ export const HandoverPicker = ({
                       rel="noreferrer"
                       className={`py-2 text-sm ${linkClasses}`}
                     >
-                      Ansehen
+                      {t("Ansehen")}
                       <span className="sr-only">: {file.name}</span>
                     </a>
                     {group && (
                       <select
                         value={group}
-                        aria-label={`Was ist ${file.name}?`}
+                        aria-label={t(`Was ist ${file.name}?`)}
                         onChange={(event) =>
                           setPicked({
                             ...picked,
@@ -109,7 +112,7 @@ export const HandoverPicker = ({
                       >
                         {HANDOVER_GROUP_KEYS.map((key) => (
                           <option key={key} value={key}>
-                            {HANDOVER_GROUPS[key]}
+                            {t(HANDOVER_GROUPS[key])}
                           </option>
                         ))}
                       </select>
@@ -126,7 +129,9 @@ export const HandoverPicker = ({
           disabled={isSaving}
           className={buttonClasses("primary")}
         >
-          {count === 1 ? "1 Datei übernehmen" : `${count} Dateien übernehmen`}
+          {t(
+            count === 1 ? "1 Datei übernehmen" : `${count} Dateien übernehmen`
+          )}
         </button>
         <button
           type="button"
@@ -134,7 +139,7 @@ export const HandoverPicker = ({
           onClick={onClose}
           className={buttonClasses("secondary")}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
       </div>
     </form>

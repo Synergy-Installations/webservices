@@ -6,6 +6,7 @@ import { countryName } from "../../../pvConfigurator/setup";
 import { CheckField, SelectField, TextField } from "../../offers/fields";
 import { Card } from "../../shared/page/Card";
 import type { PartProps } from "./parts";
+import { useT } from "../../shared/language/useT";
 
 const NAMES = Object.fromEntries(
   PV_COUNTRY_KEYS.map((country) => [country, countryName(country, "de")])
@@ -19,27 +20,28 @@ export const GeneralPart = ({
   errors,
   onChange,
 }: PartProps & { name: string; onName: (name: string) => void }) => {
+  const t = useT();
   const [home, ...others] = draft.countries;
   return (
     <div className="flex flex-col gap-4">
-      <Card title="Name">
+      <Card title={t("Name")}>
         <TextField
           className="max-w-md"
-          label="Name"
-          help="Er steht auch in der Anfrage."
+          label={t("Name")}
+          help={t("Er steht auch in der Anfrage.")}
           value={name}
           maxLength={80}
-          error={errors.name}
+          error={t(errors.name)}
           onChange={onName}
         />
       </Card>
-      <Card title="Wo Sie arbeiten">
+      <Card title={t("Wo Sie arbeiten")}>
         <SelectField
           className="max-w-xs"
-          label="Land"
+          label={t("Land")}
           options={NAMES}
           value={home}
-          error={errors.countries}
+          error={t(errors.countries)}
           onChange={(country) =>
             onChange({
               countries: [
@@ -50,13 +52,13 @@ export const GeneralPart = ({
           }
         />
         <fieldset className="mt-4">
-          <legend className="text-sm text-gray-900">Auch in</legend>
+          <legend className="text-sm text-gray-900">{t("Auch in")}</legend>
           <div className="grid gap-x-4 sm:grid-cols-3">
             {PV_COUNTRY_KEYS.filter((country) => country !== home).map(
               (country) => (
                 <CheckField
                   key={country}
-                  label={NAMES[country]}
+                  label={t(NAMES[country])}
                   checked={others.includes(country)}
                   onChange={(isOn) =>
                     onChange({
@@ -71,20 +73,24 @@ export const GeneralPart = ({
           </div>
         </fieldset>
         <p className="mt-2 text-sm text-gray-600">
-          Das Luftbild zum Einzeichnen gibt es nur für Österreich. Überall sonst
-          tragen Ihre Kunden die Maße des Daches ein.
+          {t(
+            "Das Luftbild zum Einzeichnen gibt es nur für Österreich. Überall sonst tragen Ihre Kunden die Maße des Daches ein."
+          )}
         </p>
         <TextField
           className="mt-4"
-          label="Nur in diesen Postleitzahlen (freiwillig)"
-          help={`Anfänge genügen, mit Beistrich getrennt: „80, 81“ gilt für alles von 8000 bis 8199. Für ein anderes Land als ${NAMES[home]} das Kürzel davor, zum Beispiel „DE 88“. Leer: überall.`}
+          label={t("Nur in diesen Postleitzahlen (freiwillig)")}
+          help={t(
+            `Anfänge genügen, mit Beistrich getrennt: „80, 81“ gilt für alles von 8000 bis 8199. Für ein anderes Land als ${NAMES[home]} das Kürzel davor, zum Beispiel „DE 88“. Leer: überall.`
+          )}
           value={draft.regions}
-          error={errors.regions}
+          error={t(errors.regions)}
           onChange={(regions) => onChange({ regions })}
         />
         <p className="mt-2 text-sm text-gray-600">
-          Wer weiter weg wohnt, sieht einen Hinweis und keinen Preis. Anfragen
-          kann er trotzdem.
+          {t(
+            "Wer weiter weg wohnt, sieht einen Hinweis und keinen Preis. Anfragen kann er trotzdem."
+          )}
         </p>
       </Card>
     </div>

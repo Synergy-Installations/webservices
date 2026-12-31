@@ -19,6 +19,7 @@ import { ConfirmRow } from "../orders/ConfirmRow";
 import { buttonClasses, inputClasses } from "../shared/page/classes";
 import { amountText, typedAmount } from "./materialDisplay";
 import { MaterialForm } from "./MaterialForm";
+import { useT } from "../shared/language/useT";
 
 /** How much was really used; shown as soon as the line is „Verbaut“. */
 const InstalledField = ({
@@ -28,11 +29,12 @@ const InstalledField = ({
   row: Row;
   onSave: (installed: string) => Promise<boolean>;
 }) => {
+  const t = useT();
   const stored = row.installed === null ? "" : typedAmount(row.installed);
   const [value, setValue] = useState(stored);
   return (
     <label className="flex items-center gap-2 text-sm text-gray-700">
-      Tatsächlich verbaut
+      {t("Tatsächlich verbaut")}
       <input
         type="text"
         inputMode="decimal"
@@ -46,7 +48,7 @@ const InstalledField = ({
         }}
         className={`${inputClasses} !w-24 text-right`}
       />
-      {UNITS[row.unit]}
+      {t(UNITS[row.unit])}
     </label>
   );
 };
@@ -67,6 +69,7 @@ export const MaterialRow = ({
   mayManage: boolean;
   dealers: readonly string[];
 }) => {
+  const t = useT();
   const [change, changing] = useChangeMaterialMutation();
   const [remove, removing] = useDeleteMaterialMutation();
   const [mode, setMode] = useState<"edit" | "delete" | null>(null);
@@ -104,7 +107,7 @@ export const MaterialRow = ({
         />
         {problem && (
           <p role="alert" className="mt-2 text-sm text-red-700">
-            {problem}
+            {t(problem)}
           </p>
         )}
       </li>
@@ -117,7 +120,7 @@ export const MaterialRow = ({
         <div className="min-w-0 flex-1">
           <p className="break-words font-medium text-gray-900">
             <span className="whitespace-nowrap">
-              {amountText(row.quantity)} {UNITS[row.unit]}
+              {amountText(row.quantity)} {t(UNITS[row.unit])}
             </span>{" "}
             {row.name}
           </p>
@@ -129,13 +132,13 @@ export const MaterialRow = ({
           {row.source && row.asOf && row.source !== "von Hand" && (
             <p className="break-words text-xs text-gray-500">
               {row.source}, {formatDay(row.asOf)}
-              {row.assumed && " · Annahme, bitte prüfen"}
+              {row.assumed && t(" · Annahme, bitte prüfen")}
             </p>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select
-            aria-label={`Stand von „${row.name}“`}
+            aria-label={t(`Stand von „${row.name}“`)}
             value={row.state}
             onChange={(event) =>
               save({ state: event.target.value as MaterialState })
@@ -144,7 +147,7 @@ export const MaterialRow = ({
           >
             {(Object.keys(MATERIAL_STATES) as MaterialState[]).map((state) => (
               <option key={state} value={state}>
-                {MATERIAL_STATES[state]}
+                {t(MATERIAL_STATES[state])}
               </option>
             ))}
           </select>
@@ -154,7 +157,7 @@ export const MaterialRow = ({
               onClick={() => save({ state: next })}
               className={buttonClasses("secondary")}
             >
-              {MATERIAL_STATES[next]}
+              {t(MATERIAL_STATES[next])}
               <span className="sr-only">: „{row.name}“</span>
             </button>
           )}
@@ -166,7 +169,7 @@ export const MaterialRow = ({
               onClick={() => setMode("edit")}
               className={buttonClasses("quiet", "!px-2")}
             >
-              Ändern
+              {t("Ändern")}
               <span className="sr-only">: „{row.name}“</span>
             </button>
             <button
@@ -174,7 +177,7 @@ export const MaterialRow = ({
               onClick={() => setMode("delete")}
               className={buttonClasses("quiet", "!px-2 text-red-700")}
             >
-              Löschen
+              {t("Löschen")}
               <span className="sr-only">: „{row.name}“</span>
             </button>
           </div>
@@ -192,8 +195,8 @@ export const MaterialRow = ({
       {mode === "delete" && (
         <div className="mt-2">
           <ConfirmRow
-            question={`„${row.name}“ aus der Liste löschen?`}
-            yes="Ja, löschen"
+            question={t(`„${row.name}“ aus der Liste löschen?`)}
+            yes={t("Ja, löschen")}
             isDanger
             isBusy={removing.isLoading}
             onNo={() => setMode(null)}
@@ -208,7 +211,7 @@ export const MaterialRow = ({
       )}
       {problem && (
         <p role="alert" className="mt-2 text-sm text-red-700">
-          {problem}
+          {t(problem)}
         </p>
       )}
     </li>

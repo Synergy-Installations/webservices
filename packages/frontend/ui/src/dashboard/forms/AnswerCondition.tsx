@@ -7,6 +7,7 @@ import { questionName } from "@com.synergy/frontend-backend-dashboard/forms/publ
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { Pick } from "../builder/rules/RuleInputs";
 import { TestFields } from "./ConditionEditor";
+import { useT } from "../shared/language/useT";
 
 const NONE: FormQuestions[] = [];
 
@@ -32,6 +33,7 @@ export const AnswerCondition = ({
   test: ValueTest;
   onChange: (key: string, test: ValueTest, words: string) => void;
 }) => {
+  const t = useT();
   const [picked, setPicked] = useState("");
   const form =
     forms.find(({ id }) => id === picked) ??
@@ -41,14 +43,16 @@ export const AnswerCondition = ({
     forms[0];
   if (!form) {
     return (
-      <span className="text-gray-600">Es gibt noch keinen Fragebogen.</span>
+      <span className="text-gray-600">
+        {t("Es gibt noch keinen Fragebogen.")}
+      </span>
     );
   }
   return (
     <>
       {forms.length > 1 && (
         <Pick
-          label="Fragebogen"
+          label={t("Fragebogen")}
           value={form.id}
           options={forms.map(({ id, name }) => [id, name] as const)}
           onChange={setPicked}

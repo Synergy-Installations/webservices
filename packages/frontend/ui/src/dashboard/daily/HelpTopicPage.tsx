@@ -9,11 +9,13 @@ import { PageShell } from "../shared/page/PageShell";
 import { useViewer } from "../shared/viewer";
 import { helpTopics, partsOf } from "./help/topics";
 import { useHelp } from "./help/useHelp";
+import { useT } from "../shared/language/useT";
 
 const HELP = "/dashboard/hilfe";
 
 /** /dashboard/hilfe/<topic> */
 export const HelpTopicPage = ({ topicKey }: { topicKey: string }) => {
+  const t = useT();
   const { viewer } = useViewer();
   const { isOn } = useFeatures();
   const { hasTopics, canAsk, isLoading } = useHelp();
@@ -21,17 +23,17 @@ export const HelpTopicPage = ({ topicKey }: { topicKey: string }) => {
     hasTopics && helpTopics(viewer, isOn).find(({ key }) => key === topicKey);
   if (isLoading || !topic) {
     return (
-      <PageShell title="Hilfe">
+      <PageShell title={t("Hilfe")}>
         {isLoading ? (
           <p role="status" className="text-sm text-gray-600">
-            Wird geladen…
+            {t("Wird geladen…")}
           </p>
         ) : (
           <EmptyState
-            title="Diese Hilfeseite gibt es nicht."
+            title={t("Diese Hilfeseite gibt es nicht.")}
             action={
               <Link href={HELP} className={buttonClasses()}>
-                Alle Themen
+                {t("Alle Themen")}
               </Link>
             }
           />
@@ -41,22 +43,22 @@ export const HelpTopicPage = ({ topicKey }: { topicKey: string }) => {
   }
   return (
     <PageShell
-      title={topic.title}
-      intro={topic.short}
+      title={t(topic.title)}
+      intro={t(topic.short)}
       action={
         <Link href={HELP} className={buttonClasses("quiet")}>
-          Alle Themen
+          {t("Alle Themen")}
         </Link>
       }
     >
       <div className="flex max-w-3xl flex-col gap-4">
         {partsOf(topic, isOn).map(({ title, steps, text }) => (
-          <Card key={title} title={title}>
+          <Card key={title} title={t(title)}>
             {steps && (
               <ol className="flex list-decimal flex-col gap-2 ps-5 text-sm text-gray-900">
                 {steps.map((step) => (
                   <li key={step} className="ps-1">
-                    {step}
+                    {t(step)}
                   </li>
                 ))}
               </ol>
@@ -66,7 +68,7 @@ export const HelpTopicPage = ({ topicKey }: { topicKey: string }) => {
                 className={`flex max-w-prose flex-col gap-2 text-sm text-gray-900 ${steps ? "mt-3" : ""}`}
               >
                 {text.map((sentence) => (
-                  <p key={sentence}>{sentence}</p>
+                  <p key={sentence}>{t(sentence)}</p>
                 ))}
               </div>
             )}
@@ -74,9 +76,9 @@ export const HelpTopicPage = ({ topicKey }: { topicKey: string }) => {
         ))}
         {canAsk && (
           <p className="text-sm text-gray-600">
-            Nicht gefunden, was Sie brauchen?{" "}
+            {t("Nicht gefunden, was Sie brauchen? ")}
             <Link href={`${HELP}/frage`} className={linkClasses}>
-              SYNERGIE fragen
+              {t("SYNERGIE fragen")}
             </Link>
           </p>
         )}

@@ -10,58 +10,71 @@ import { EmptyState } from "../../shared/page/EmptyState";
 import { PageShell } from "../../shared/page/PageShell";
 import { JobCard } from "./JobCard";
 import { JobsCalendar } from "./JobsCalendar";
+import { useT } from "../../shared/language/useT";
 
 /** „Aufträge“: what this company does in projects of others. */
 export const JobsPage = () => {
+  const t = useT();
   const query = useGetJobsQuery(undefined, { refetchOnMountOrArgChange: true });
   const { isOn } = useFeatures();
   const { jobs = [], people = [], needsCompany } = query.data?.data ?? {};
   const groups = [
     {
-      title: "Wartet auf Ihre Antwort",
+      title: t("Wartet auf Ihre Antwort"),
       jobs: jobs.filter(({ state }) => state === "offered"),
     },
-    { title: "Läuft", jobs: jobs.filter(({ state }) => state === "accepted") },
     {
-      title: "Vorbei",
+      title: t("Läuft"),
+      jobs: jobs.filter(({ state }) => state === "accepted"),
+    },
+    {
+      title: t("Vorbei"),
       jobs: jobs.filter(({ state }) => ["declined", "ended"].includes(state)),
     },
   ].filter((group) => group.jobs.length);
 
   return (
     <PageShell
-      title="Aufträge"
-      intro="Arbeiten für andere Firmen. Ihre eigenen Projekte stehen bei „Alle Anfragen“."
+      title={t("Aufträge")}
+      intro={t(
+        "Arbeiten für andere Firmen. Ihre eigenen Projekte stehen bei „Alle Anfragen“."
+      )}
     >
       {!query.data ? (
         <QueryState
           query={query}
-          failed="Die Aufträge konnten nicht geladen werden."
+          failed={t("Die Aufträge konnten nicht geladen werden.")}
         />
       ) : (
         <div className="space-y-6">
           {needsCompany && jobs.length > 0 && (
-            <Hint title="Legen Sie zuerst Ihre Firma an">
-              <p>Danach können Sie annehmen. Für Aufträge kostet das nichts.</p>
+            <Hint title={t("Legen Sie zuerst Ihre Firma an")}>
+              <p>
+                {t(
+                  "Danach können Sie annehmen. Für Aufträge kostet das nichts."
+                )}
+              </p>
               {isOn("companySignUp") && (
                 <Link
                   href="/dashboard/firma-anlegen"
                   className={buttonClasses("primary", "mt-3")}
                 >
-                  Eigene Firma anlegen
+                  {t("Eigene Firma anlegen")}
                 </Link>
               )}
             </Hint>
           )}
           {!groups.length && (
-            <EmptyState icon={Hammer} title="Noch keine Aufträge">
-              Wenn eine Firma Ihnen einen Auftrag anbietet, steht er hier.
+            <EmptyState icon={Hammer} title={t("Noch keine Aufträge")}>
+              {t(
+                "Wenn eine Firma Ihnen einen Auftrag anbietet, steht er hier."
+              )}
             </EmptyState>
           )}
           {groups.map((group) => (
             <section key={group.title}>
               <h2 className="mb-2 text-lg font-semibold text-gray-900">
-                {group.title}
+                {t(group.title)}
               </h2>
               <div className="space-y-3">
                 {group.jobs.map((job) => (

@@ -13,6 +13,7 @@ import { MATERIAL_TEXT_LIMITS } from "@com.synergy/frontend-backend-dashboard/ma
 import { useId, useRef, useState } from "react";
 import { buttonClasses, inputClasses } from "../shared/page/classes";
 import { typedAmount } from "./materialDisplay";
+import { useT } from "../shared/language/useT";
 
 const EMPTY: MaterialInput = {
   name: "",
@@ -45,6 +46,7 @@ export const MaterialForm = ({
   onSave: (input: MaterialInput) => Promise<boolean>;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [input, setInput] = useState<MaterialInput>(row ? typed(row) : EMPTY);
   const first = useRef<HTMLInputElement>(null);
   const dealerList = useId();
@@ -64,7 +66,7 @@ export const MaterialForm = ({
     >
       <div className="grid gap-3 sm:grid-cols-6">
         <label className="block text-sm font-medium text-gray-900 sm:col-span-4">
-          <span className="mb-1 block">Was wird gebraucht?</span>
+          <span className="mb-1 block">{t("Was wird gebraucht?")}</span>
           <input
             ref={first}
             type="text"
@@ -78,7 +80,7 @@ export const MaterialForm = ({
         </label>
         <div className="grid grid-cols-2 gap-3 sm:col-span-2">
           <label className="block text-sm font-medium text-gray-900">
-            <span className="mb-1 block">Menge</span>
+            <span className="mb-1 block">{t("Menge")}</span>
             <input
               type="text"
               inputMode="decimal"
@@ -89,7 +91,7 @@ export const MaterialForm = ({
             />
           </label>
           <label className="block text-sm font-medium text-gray-900">
-            <span className="mb-1 block">Einheit</span>
+            <span className="mb-1 block">{t("Einheit")}</span>
             <select
               value={input.unit}
               onChange={(event) => set({ unit: event.target.value as Unit })}
@@ -97,14 +99,14 @@ export const MaterialForm = ({
             >
               {(Object.keys(UNITS) as Unit[]).map((unit) => (
                 <option key={unit} value={unit}>
-                  {UNITS[unit]}
+                  {t(UNITS[unit])}
                 </option>
               ))}
             </select>
           </label>
         </div>
         <label className="block text-sm font-medium text-gray-900 sm:col-span-3">
-          <span className="mb-1 block">Händler</span>
+          <span className="mb-1 block">{t("Händler")}</span>
           <input
             type="text"
             list={dealerList}
@@ -120,7 +122,7 @@ export const MaterialForm = ({
           </datalist>
         </label>
         <label className="block text-sm font-medium text-gray-900 sm:col-span-3">
-          <span className="mb-1 block">Notiz</span>
+          <span className="mb-1 block">{t("Notiz")}</span>
           <input
             type="text"
             value={input.note}
@@ -131,7 +133,7 @@ export const MaterialForm = ({
         </label>
       </div>
       <p className="mt-2 text-sm text-gray-600">
-        Händler und Notiz sieht auch das Montageteam. Bitte keine Preise.
+        {t("Händler und Notiz sieht auch das Montageteam. Bitte keine Preise.")}
       </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <button
@@ -139,7 +141,7 @@ export const MaterialForm = ({
           disabled={isSaving}
           className={buttonClasses("primary")}
         >
-          {row ? "Speichern" : "Hinzufügen"}
+          {t(row ? "Speichern" : "Hinzufügen")}
         </button>
         <button
           type="button"
@@ -147,7 +149,7 @@ export const MaterialForm = ({
           onClick={onClose}
           className={buttonClasses("secondary")}
         >
-          {row ? "Abbrechen" : "Fertig"}
+          {t(row ? "Abbrechen" : "Fertig")}
         </button>
       </div>
     </form>

@@ -5,6 +5,7 @@ import { ImageLoader } from "@com.synergy/frontend-ui/ImageLoader";
 import { useGetMeQuery } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { isOperatorId } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { CompanyMark } from "./CompanyMark";
+import { useT } from "../shared/language/useT";
 
 export interface HeaderCompany {
   id: string;
@@ -22,6 +23,7 @@ export const HeaderBrand = ({
   /** The company of the address, known before anybody is. */
   byAddress?: HeaderCompany | null;
 }) => {
+  const t = useT();
   const me = useGetMeQuery().data?.data;
   const company = me
     ? { ...me.company, logo: me.look?.logo }
@@ -48,7 +50,7 @@ export const HeaderBrand = ({
         />
       </div>
       <div className="self-center text-xl font-semibold sm:text-2xl dark:text-white truncate">
-        Synergie
+        {t("Synergie")}
       </div>
     </>
   );

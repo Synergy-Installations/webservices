@@ -32,8 +32,10 @@ import { type PartKey, PARTS, wrongParts } from "./parts";
 import { PricesPart } from "./PricesPart";
 import { TextsPart } from "./TextsPart";
 import { TryPart } from "./TryPart";
+import { useT } from "../../shared/language/useT";
 
 const Editor = ({ opened }: { opened: ListedConfigurator }) => {
+  const t = useT();
   const [save, { isLoading: isSaving }] = useSavePvConfiguratorMutation();
   /** What is saved; `opened` can already be what somebody else saved. */
   const [stored, setStored] = useState(opened);
@@ -75,7 +77,7 @@ const Editor = ({ opened }: { opened: ListedConfigurator }) => {
   const submit = async () => {
     // The same check as on the server, for an answer without waiting.
     const fields = {
-      ...(name.trim() ? {} : { name: "Bitte einen Namen eintragen." }),
+      ...(name.trim() ? {} : { name: t("Bitte einen Namen eintragen.") }),
       ...("errors" in parsed ? parsed.errors : {}),
     };
     if (Object.keys(fields).length) {
@@ -109,21 +111,23 @@ const Editor = ({ opened }: { opened: ListedConfigurator }) => {
             className={`${linkClasses} inline-flex min-h-[44px] items-center gap-1.5`}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Alle PV-Konfiguratoren
+            {t("Alle PV-Konfiguratoren")}
           </Link>
           <span className="block">
-            {opened.usedIn.length
-              ? `Was Sie speichern, gilt sofort in: ${opened.usedIn.join(", ")}.`
-              : "Er steht noch in keinem Fragebogen. Wählen Sie ihn dort bei der Frage „PV-Konfigurator“ aus."}
+            {t(
+              opened.usedIn.length
+                ? `Was Sie speichern, gilt sofort in: ${opened.usedIn.join(", ")}.`
+                : "Er steht noch in keinem Fragebogen. Wählen Sie ihn dort bei der Frage „PV-Konfigurator“ aus."
+            )}
           </span>
         </>
       }
     >
       <ChoiceBar
-        label="Bereich"
+        label={t("Bereich")}
         choices={PARTS.map((entry) =>
           wrong.includes(entry.key)
-            ? { ...entry, mark: "(bitte prüfen)" }
+            ? { ...entry, mark: t("(bitte prüfen)") }
             : entry
         )}
         value={part}
@@ -156,7 +160,7 @@ const Editor = ({ opened }: { opened: ListedConfigurator }) => {
         isDirty={isDirty}
         isSaving={isSaving}
         isSaved={isSaved}
-        problem={problem?.message ?? null}
+        problem={t(problem?.message ?? null)}
         onSave={submit}
         onDiscard={() => reset(stored)}
       />
@@ -165,6 +169,7 @@ const Editor = ({ opened }: { opened: ListedConfigurator }) => {
 };
 
 const Opened = ({ id }: { id: string }) => {
+  const t = useT();
   const { data, isError, isFetching, refetch, fulfilledTimeStamp } =
     useGetPvConfiguratorQuery(id, { refetchOnMountOrArgChange: true });
   // What is in the cache may be older than what somebody else saved.
@@ -173,29 +178,29 @@ const Opened = ({ id }: { id: string }) => {
     return <Editor key={id} opened={data.data} />;
   }
   return (
-    <PageShell title="PV-Konfigurator">
+    <PageShell title={t("PV-Konfigurator")}>
       {isError && !isFetching ? (
         <EmptyState
-          title="Der PV-Konfigurator konnte nicht geladen werden"
+          title={t("Der PV-Konfigurator konnte nicht geladen werden")}
           action={
             <span className="flex flex-wrap justify-center gap-2">
               <ActionButton onClick={refetch}>
-                Noch einmal versuchen
+                {t("Noch einmal versuchen")}
               </ActionButton>
               <Link
                 href={PV_CONFIGURATORS_HREF}
                 className={buttonClasses("quiet")}
               >
-                Alle PV-Konfiguratoren
+                {t("Alle PV-Konfiguratoren")}
               </Link>
             </span>
           }
         >
-          Vielleicht wurde er gelöscht.
+          {t("Vielleicht wurde er gelöscht.")}
         </EmptyState>
       ) : (
         <p role="status" className="text-sm text-gray-600">
-          Wird geladen…
+          {t("Wird geladen…")}
         </p>
       )}
     </PageShell>

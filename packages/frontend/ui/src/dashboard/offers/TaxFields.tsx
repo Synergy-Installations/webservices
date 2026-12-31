@@ -5,6 +5,7 @@ import {
   TAX_REASONS,
 } from "@com.synergy/frontend-backend-dashboard/platform/money";
 import { SelectField, TextField } from "./fields";
+import { useT } from "../shared/language/useT";
 
 const OWN = "own";
 
@@ -21,6 +22,7 @@ export const TaxFields = ({
   paper?: string;
   onChange: (tax: Tax) => void;
 }) => {
+  const t = useT();
   const known =
     tax.rate === 0
       ? Object.entries(TAX_REASONS).find(([, text]) => text === tax.reason)?.[0]
@@ -28,7 +30,7 @@ export const TaxFields = ({
   return (
     <div className="grid gap-3">
       <SelectField
-        label="Umsatzsteuer"
+        label={t("Umsatzsteuer")}
         options={{
           standard: "20 %",
           reverseCharge: "0 %, Reverse Charge",
@@ -50,7 +52,7 @@ export const TaxFields = ({
       />
       {tax.rate === 0 && !known && (
         <TextField
-          label={`Grund, steht auf ${paper}`}
+          label={t(`Grund, steht auf ${paper}`)}
           value={tax.reason}
           maxLength={200}
           error={error}

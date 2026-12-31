@@ -22,6 +22,7 @@ import { AcceptanceForm } from "./AcceptanceForm";
 import { LoadState } from "./LoadState";
 import { SignedList } from "./SignedList";
 import { SignPanel } from "./SignPanel";
+import { useT } from "../shared/language/useT";
 
 type Mode =
   | { kind: "edit"; id?: string }
@@ -55,6 +56,7 @@ export const AcceptanceCard = ({
   isOpen: boolean;
   onOpen: (isOpen: boolean) => void;
 }) => {
+  const t = useT();
   const { data, isLoading, error, refetch } = useGetSignaturesQuery(submitId, {
     refetchOnMountOrArgChange: true,
   });
@@ -75,7 +77,7 @@ export const AcceptanceCard = ({
 
   if (isOpen && mode?.kind === "sign") {
     return (
-      <Card title="Unterschreiben" icon={PenLine}>
+      <Card title={t("Unterschreiben")} icon={PenLine}>
         <SignPanel
           submitId={submitId}
           kind="acceptance"
@@ -92,7 +94,7 @@ export const AcceptanceCard = ({
   if (isOpen && mode?.kind === "edit" && start) {
     const draft = drafts.find(({ _id }) => _id === mode.id);
     return (
-      <Card title="Abnahmeprotokoll" icon={PenLine}>
+      <Card title={t("Abnahmeprotokoll")} icon={PenLine}>
         <AcceptanceForm
           key={draft ? `${draft._id}-${draft.revision}` : "new"}
           submitId={submitId}
@@ -108,17 +110,17 @@ export const AcceptanceCard = ({
   }
 
   return (
-    <Card title="Abnahmeprotokoll" icon={PenLine}>
+    <Card title={t("Abnahmeprotokoll")} icon={PenLine}>
       <div className="space-y-4">
         {result && (
           <div role="status" className="space-y-2">
             <p className="text-sm font-medium text-green-800">
-              {signedText(result)}
+              {t(signedText(result))}
             </p>
             {!!result.problems?.length && (
-              <Hint title="Das hat nicht geklappt">
+              <Hint title={t("Das hat nicht geklappt")}>
                 {result.problems.map((text) => (
-                  <p key={text}>{text}</p>
+                  <p key={text}>{t(text)}</p>
                 ))}
               </Hint>
             )}
@@ -126,8 +128,9 @@ export const AcceptanceCard = ({
         )}
         {!signed.length && !drafts.length && (
           <p className="text-sm text-gray-600">
-            Die fertige Arbeit gemeinsam ansehen, Mängel festhalten und beide
-            gleich am Bildschirm unterschreiben lassen.
+            {t(
+              "Die fertige Arbeit gemeinsam ansehen, Mängel festhalten und beide gleich am Bildschirm unterschreiben lassen."
+            )}
           </p>
         )}
         {drafts.length > 0 && (
@@ -137,10 +140,10 @@ export const AcceptanceCard = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0 flex-1 basis-56">
                     <p className="font-medium text-gray-900">
-                      Abnahmeprotokoll vom {formatDay(draft.day)}
+                      {t(`Abnahmeprotokoll vom ${formatDay(draft.day)}`)}
                     </p>
                     <p className="text-sm text-gray-600">
-                      Entwurf, noch nicht unterschrieben
+                      {t("Entwurf, noch nicht unterschrieben")}
                     </p>
                   </div>
                   {mayWrite && (
@@ -149,13 +152,13 @@ export const AcceptanceCard = ({
                         icon={Pencil}
                         onClick={() => go({ kind: "edit", id: draft._id })}
                       >
-                        Weiter
+                        {t("Weiter")}
                       </ActionButton>
                       <MoreMenu
                         about="diesem Entwurf"
                         actions={[
                           draft.mayDelete && {
-                            label: "Entwurf löschen",
+                            label: t("Entwurf löschen"),
                             icon: Trash2,
                             isDanger: true,
                             onClick: () =>
@@ -169,7 +172,7 @@ export const AcceptanceCard = ({
                 {mode?.kind === "delete" && mode.id === draft._id && (
                   <div className="mt-2">
                     <Question
-                      confirm="Ja, löschen"
+                      confirm={t("Ja, löschen")}
                       variant="danger"
                       isBusy={removing.isLoading}
                       onCancel={() => go(null)}
@@ -184,7 +187,7 @@ export const AcceptanceCard = ({
                         }
                       }}
                     >
-                      Diesen Entwurf löschen?
+                      {t("Diesen Entwurf löschen?")}
                     </Question>
                   </div>
                 )}
@@ -195,14 +198,14 @@ export const AcceptanceCard = ({
         {signed.length > 0 && (
           <SignedList submitId={submitId} rows={signed} maySend={mayWrite} />
         )}
-        <ProblemText>{problem}</ProblemText>
+        <ProblemText>{t(problem)}</ProblemText>
         {mayWrite && (
           <ActionButton
             icon={Plus}
             variant={drafts.length || signed.length ? "secondary" : "primary"}
             onClick={() => go({ kind: "edit" })}
           >
-            Neues Protokoll
+            {t("Neues Protokoll")}
           </ActionButton>
         )}
       </div>
@@ -219,19 +222,20 @@ export const CustomerSigned = ({
   /** Nothing else on the page: then it says so if there is none. */
   isAlone: boolean;
 }) => {
+  const t = useT();
   const { data } = useGetSignaturesQuery(submitId, {
     refetchOnMountOrArgChange: true,
   });
   const signed = data?.data.signed ?? [];
   if (!signed.length) {
     return isAlone && data ? (
-      <EmptyState icon={PenLine} title="Noch nichts unterschrieben">
-        Was Sie am Bildschirm unterschreiben, finden Sie danach hier.
+      <EmptyState icon={PenLine} title={t("Noch nichts unterschrieben")}>
+        {t("Was Sie am Bildschirm unterschreiben, finden Sie danach hier.")}
       </EmptyState>
     ) : null;
   }
   return (
-    <Card title="Von Ihnen unterschrieben" icon={PenLine}>
+    <Card title={t("Von Ihnen unterschrieben")} icon={PenLine}>
       <SignedList submitId={submitId} rows={signed} />
     </Card>
   );

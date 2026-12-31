@@ -15,6 +15,7 @@ import { Card } from "../shared/page/Card";
 import { linkClasses } from "../shared/page/classes";
 import { PageShell } from "../shared/page/PageShell";
 import { formatAuditDate } from "./auditDisplay";
+import { useT } from "../shared/language/useT";
 
 /** What the list is narrowed down to; the names are for the page. */
 interface Chosen {
@@ -28,42 +29,45 @@ const Row = ({
 }: {
   row: FileLogRow;
   onChoose: (chosen: Partial<Chosen>) => void;
-}) => (
-  <li className="py-3 text-sm">
-    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
-      <p className="min-w-0 break-words text-gray-900">
-        <button
-          type="button"
-          onClick={() =>
-            onChoose({ person: { id: row.personId, name: row.person } })
-          }
-          title={`Nur ${row.person} zeigen`}
-          className={linkClasses}
-        >
-          {row.person}
-        </button>{" "}
-        hat <strong className="font-medium">{row.fileName}</strong>{" "}
-        {row.action === "download" ? "heruntergeladen" : "angesehen"}
-        {row.count > 1 && ` (${row.count}-mal an diesem Tag)`}
-      </p>
-      <p className="shrink-0 text-gray-600">{formatAuditDate(row.lastAt)}</p>
-    </div>
-    <p className="break-words text-gray-600">
-      {row.place}
-      {row.submitId && row.project && (
-        <>
-          {" · "}
-          <Link
-            href={`/dashboard/submits/${row.submitId}`}
+}) => {
+  const t = useT();
+  return (
+    <li className="py-3 text-sm">
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+        <p className="min-w-0 break-words text-gray-900">
+          <button
+            type="button"
+            onClick={() =>
+              onChoose({ person: { id: row.personId, name: row.person } })
+            }
+            title={t(`Nur ${row.person} zeigen`)}
             className={linkClasses}
           >
-            {row.project}
-          </Link>
-        </>
-      )}
-    </p>
-  </li>
-);
+            {row.person}
+          </button>{" "}
+          {t("hat")} <strong className="font-medium">{row.fileName}</strong>{" "}
+          {t(row.action === "download" ? "heruntergeladen" : "angesehen")}
+          {row.count > 1 && t(` (${row.count}-mal an diesem Tag)`)}
+        </p>
+        <p className="shrink-0 text-gray-600">{formatAuditDate(row.lastAt)}</p>
+      </div>
+      <p className="break-words text-gray-600">
+        {row.place}
+        {row.submitId && row.project && (
+          <>
+            {" · "}
+            <Link
+              href={`/dashboard/submits/${row.submitId}`}
+              className={linkClasses}
+            >
+              {row.project}
+            </Link>
+          </>
+        )}
+      </p>
+    </li>
+  );
+};
 
 /** One part of the list; the last one offers the next. */
 const Part = ({
@@ -77,6 +81,7 @@ const Part = ({
   onOlder: (before: string) => void;
   onChoose: (chosen: Partial<Chosen>) => void;
 }) => {
+  const t = useT();
   const query = useGetFileLogQuery(choice);
   const data = query.data?.data;
   if (!data) {
@@ -84,7 +89,7 @@ const Part = ({
       <li className="py-3">
         <QueryState
           query={query}
-          failed="Das Protokoll konnte nicht geladen werden."
+          failed={t("Das Protokoll konnte nicht geladen werden.")}
         />
       </li>
     );
@@ -93,7 +98,7 @@ const Part = ({
     <>
       {!choice.before && !data.rows.length && (
         <li className="py-3 text-sm text-gray-600">
-          In den letzten 90 Tagen wurde nichts geöffnet.
+          {t("In den letzten 90 Tagen wurde nichts geöffnet.")}
         </li>
       )}
       {data.rows.map((row) => (
@@ -105,7 +110,7 @@ const Part = ({
             variant="secondary"
             onClick={() => onOlder(data.rows[data.rows.length - 1]._id)}
           >
-            Ältere anzeigen
+            {t("Ältere anzeigen")}
           </ActionButton>
         </li>
       )}
@@ -114,6 +119,7 @@ const Part = ({
 };
 
 const FileLog = () => {
+  const t = useT();
   const given = useSearchParams().get("projekt");
   const [chosen, setChosen] = useState<Chosen>({
     project: given ? { id: given, name: "dieses Projekt" } : null,
@@ -129,7 +135,7 @@ const FileLog = () => {
     person: chosen.person?.id,
   };
   return (
-    <Card title="Geöffnete Dateien">
+    <Card title={t("Geöffnete Dateien")}>
       <div className="flex flex-wrap gap-2">
         {(["project", "person"] as const).map((key) => {
           const entry = chosen[key];
@@ -141,9 +147,9 @@ const FileLog = () => {
                 onClick={() => choose({ [key]: null })}
                 className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-gray-100 px-3 text-sm text-gray-900 hover:bg-gray-200"
               >
-                Nur {entry.name}
+                {t(`Nur ${entry.name}`)}
                 <X className="h-4 w-4" aria-hidden="true" />
-                <span className="sr-only">, wieder alle zeigen</span>
+                <span className="sr-only">{t(", wieder alle zeigen")}</span>
               </button>
             )
           );
@@ -165,20 +171,25 @@ const FileLog = () => {
 };
 
 /** /dashboard/protokoll/dateien, for admins. */
-export const FileLogPage = () => (
-  <PageShell
-    title="Wer hat welche Datei geöffnet?"
-    intro="Je Person, Datei und Tag ein Eintrag. Nach 90 Tagen verschwindet er von selbst."
-    action={
-      <Link href="/dashboard/protokoll" className={linkClasses}>
-        Änderungsprotokoll
-      </Link>
-    }
-  >
-    <FeatureGate feature="fileLog" allowed={({ isAdmin }) => isAdmin}>
-      <FileLog />
-    </FeatureGate>
-  </PageShell>
-);
+export const FileLogPage = () => {
+  const t = useT();
+  return (
+    <PageShell
+      title={t("Wer hat welche Datei geöffnet?")}
+      intro={t(
+        "Je Person, Datei und Tag ein Eintrag. Nach 90 Tagen verschwindet er von selbst."
+      )}
+      action={
+        <Link href="/dashboard/protokoll" className={linkClasses}>
+          {t("Änderungsprotokoll")}
+        </Link>
+      }
+    >
+      <FeatureGate feature="fileLog" allowed={({ isAdmin }) => isAdmin}>
+        <FileLog />
+      </FeatureGate>
+    </PageShell>
+  );
+};
 
 export default FileLogPage;

@@ -5,9 +5,11 @@ import { useGetFeatureSettingsQuery } from "@com.synergy/frontend-backend-dashbo
 import { featureGroupsOf } from "./featureDraft";
 import { FeatureGroupCard } from "./FeatureGroupCard";
 import { SettingsLoading } from "./SettingsLoading";
+import { useT } from "../shared/language/useT";
 
 /** „Funktionen“: what the platform can do, group by group. */
 export const FeatureSettings = () => {
+  const t = useT();
   const query = useGetFeatureSettingsQuery();
   const states = query.data?.data;
   const { me } = useAccess();
@@ -16,8 +18,9 @@ export const FeatureSettings = () => {
   return (
     <>
       <p className="mb-4 max-w-prose text-sm text-gray-600">
-        Beim Ausschalten geht nichts verloren. Nach dem Speichern gilt es für
-        alle, spätestens nach einer halben Minute.
+        {t(
+          "Beim Ausschalten geht nichts verloren. Nach dem Speichern gilt es für alle, spätestens nach einer halben Minute."
+        )}
       </p>
       <div className="flex flex-col gap-4">
         {groups.map((group) => (

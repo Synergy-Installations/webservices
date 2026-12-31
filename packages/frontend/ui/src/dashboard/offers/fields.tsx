@@ -11,6 +11,7 @@ import {
   inputClasses,
 } from "../shared/page/classes";
 import { onEscape, useQuestionFocus } from "../shared/page/useQuestionFocus";
+import { useT } from "../shared/language/useT";
 
 /** Parts of the forms of „Angebote“ and „Partner & Preise“. */
 
@@ -269,6 +270,7 @@ export const Question = ({
   onConfirm: () => void;
   onCancel: () => void;
 }) => {
+  const t = useT();
   const element = useQuestionFocus<HTMLDivElement>();
   const id = useId();
   return (
@@ -286,7 +288,7 @@ export const Question = ({
           {confirm}
         </ActionButton>
         <ActionButton disabled={isBusy} onClick={onCancel}>
-          Abbrechen
+          {t("Abbrechen")}
         </ActionButton>
       </div>
     </div>
@@ -311,14 +313,15 @@ export const MoreMenu = ({
   actions: (MenuAction | false)[];
   disabled?: boolean;
 }) => {
+  const t = useT();
   const shown = actions.filter((action): action is MenuAction => !!action);
   if (!shown.length) return null;
   return (
     <Menu>
       <MenuButton disabled={disabled} className={buttonClasses("quiet")}>
         <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
-        Mehr
-        <span className="sr-only"> zu {about}</span>
+        {t("Mehr")}
+        <span className="sr-only"> {t(`zu ${about}`)}</span>
       </MenuButton>
       <MenuItems
         anchor="bottom end"
@@ -336,7 +339,7 @@ export const MoreMenu = ({
               }`}
             >
               {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
-              {label}
+              {t(label)}
             </button>
           </MenuItem>
         ))}
@@ -380,19 +383,21 @@ export const QueryState = ({
   query: { isError: boolean; isFetching: boolean; refetch: () => unknown };
   /** „Die Partner konnten nicht geladen werden.“ */
   failed: string;
-}) =>
-  query.isError && !query.isFetching ? (
+}) => {
+  const t = useT();
+  return query.isError && !query.isFetching ? (
     <div role="alert" className="text-sm text-gray-900">
       <p className="mb-3">{failed}</p>
       <ActionButton onClick={() => query.refetch()}>
-        Noch einmal versuchen
+        {t("Noch einmal versuchen")}
       </ActionButton>
     </div>
   ) : (
     <p role="status" className="text-sm text-gray-600">
-      Wird geladen…
+      {t("Wird geladen…")}
     </p>
   );
+};
 
 export const CopyButton = ({
   text,
@@ -401,6 +406,7 @@ export const CopyButton = ({
   text: string;
   children: React.ReactNode;
 }) => {
+  const t = useT();
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");
   const copy = async () => {
     try {
@@ -417,9 +423,9 @@ export const CopyButton = ({
         {children}
       </ActionButton>
       <span role="status" className="text-sm text-gray-600">
-        {state === "done" && "Kopiert"}
+        {state === "done" && t("Kopiert")}
         {state === "failed" &&
-          "Kopieren geht hier nicht. Bitte den Text markieren."}
+          t("Kopieren geht hier nicht. Bitte den Text markieren.")}
       </span>
     </span>
   );
@@ -440,33 +446,38 @@ export const ProvenanceFields = ({
   value: TypedProvenance;
   onChange: (value: TypedProvenance) => void;
   errors?: { source?: string; asOf?: string };
-}) => (
-  <div className="grid gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-    <TextField
-      label="Quelle"
-      placeholder="z. B. Preisliste, Telefonat"
-      value={value.source}
-      maxLength={200}
-      error={errors.source}
-      onChange={(source) => onChange({ ...value, source })}
-    />
-    <TextField
-      label="Stand"
-      type="date"
-      value={value.asOf}
-      error={errors.asOf}
-      onChange={(asOf) => onChange({ ...value, asOf })}
-    />
-    <div className="sm:col-span-2">
-      <CheckField
-        label="Nur eine Annahme"
-        help="Wird überall dazugeschrieben, bis jemand die Zahl bestätigt."
-        checked={value.assumed}
-        onChange={(assumed) => onChange({ ...value, assumed })}
+}) => {
+  const t = useT();
+  return (
+    <div className="grid gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <TextField
+        label={t("Quelle")}
+        placeholder={t("z. B. Preisliste, Telefonat")}
+        value={value.source}
+        maxLength={200}
+        error={t(errors.source)}
+        onChange={(source) => onChange({ ...value, source })}
       />
+      <TextField
+        label={t("Stand")}
+        type="date"
+        value={value.asOf}
+        error={t(errors.asOf)}
+        onChange={(asOf) => onChange({ ...value, asOf })}
+      />
+      <div className="sm:col-span-2">
+        <CheckField
+          label={t("Nur eine Annahme")}
+          help={t(
+            "Wird überall dazugeschrieben, bis jemand die Zahl bestätigt."
+          )}
+          checked={value.assumed}
+          onChange={(assumed) => onChange({ ...value, assumed })}
+        />
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const newProvenance = (): TypedProvenance => ({
   source: "",

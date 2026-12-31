@@ -13,6 +13,7 @@ import {
 import FileImage from "../shared/files/FileImage";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import { messageTime } from "./messageDays";
+import { useT } from "../shared/language/useT";
 
 /** Where the files of the messages hang. */
 export type FilePlace = Omit<SubmitFileRef, "filePath">;
@@ -25,6 +26,7 @@ const MessageFile = ({
   asset: AssetInterface;
   place: FilePlace;
 }) => {
+  const t = useT();
   const file = { ...place, filePath: asset.filePath };
   const isImage =
     !!asset.type?.startsWith("image/") && asset.status === "uploaded";
@@ -35,7 +37,7 @@ const MessageFile = ({
           href={submitFileUrl(file)}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${asset.name} ansehen (neuer Tab)`}
+          aria-label={t(`${asset.name} ansehen (neuer Tab)`)}
           className={`block ${focusRing}`}
         >
           <FileImage file={file} className="max-h-48 w-full object-cover" />
@@ -54,10 +56,10 @@ const MessageFile = ({
         <a
           href={submitFileUrl(file, { download: true })}
           className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-cyan-700 hover:bg-cyan-50 hover:text-cyan-900 ${focusRing}`}
-          title="Herunterladen"
+          title={t("Herunterladen")}
         >
           <Download className="h-5 w-5" aria-hidden="true" />
-          <span className="sr-only">{asset.name} herunterladen</span>
+          <span className="sr-only">{t(`${asset.name} herunterladen`)}</span>
         </a>
       </div>
     </li>
@@ -74,23 +76,25 @@ const DeleteQuestion = ({
   messageId: string;
   onClose: () => void;
 }) => {
+  const t = useT();
   const [deleteMessage, { isLoading, error }] = useDeleteMessageMutation();
   return (
     <div
       role="group"
-      aria-label="Nachricht löschen"
+      aria-label={t("Nachricht löschen")}
       className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-700"
     >
       <p>
         <strong className="font-semibold text-gray-900">
-          Nachricht löschen?
+          {t("Nachricht löschen?")}
         </strong>{" "}
-        Text und Anhänge sind dann hier weg. Die E-Mail an die anderen ist schon
-        verschickt.
+        {t(
+          "Text und Anhänge sind dann hier weg. Die E-Mail an die anderen ist schon verschickt."
+        )}
       </p>
       {error && (
         <p role="alert" className="mt-2 text-red-700">
-          Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.
+          {t("Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.")}
         </p>
       )}
       <div className="mt-2 flex flex-wrap justify-end gap-2">
@@ -99,7 +103,7 @@ const DeleteQuestion = ({
           onClick={onClose}
           className={buttonClasses("quiet")}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
         <button
           type="button"
@@ -113,7 +117,7 @@ const DeleteQuestion = ({
           {isLoading && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           )}
-          Löschen
+          {t("Löschen")}
         </button>
       </div>
     </div>
@@ -134,6 +138,7 @@ export const MessageBubble = ({
   place: FilePlace;
   className?: string;
 }) => {
+  const t = useT();
   const [isAsking, setIsAsking] = useState(false);
   const { sentByUserId: sender, deletedAt } = message;
   const name =
@@ -163,7 +168,7 @@ export const MessageBubble = ({
               isOwn ? "sr-only" : "mb-0.5 text-xs font-semibold text-cyan-800"
             }
           >
-            {isOwn ? "Sie" : name}
+            {t(isOwn ? "Sie" : name)}
           </p>
           {text && (
             <p
@@ -184,12 +189,12 @@ export const MessageBubble = ({
           <button
             type="button"
             onClick={() => setIsAsking(true)}
-            title="Nachricht löschen"
+            title={t("Nachricht löschen")}
             className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 ${focusRing}`}
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             <span className="sr-only">
-              Nachricht von {messageTime(message.createdAt)} löschen
+              {t(`Nachricht von ${messageTime(message.createdAt)} löschen`)}
             </span>
           </button>
         )}

@@ -17,15 +17,17 @@ import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { SettingsLoading } from "./SettingsLoading";
 import { settingsProblem } from "./settingsProblem";
+import { useT } from "../shared/language/useT";
 
 /** „Rechtliches“: what counts between the company and the operator. */
 export const LegalSettings = () => {
+  const t = useT();
   const query = useGetLegalPageQuery();
   const data = query.data?.data;
   if (!data) return <SettingsLoading query={query} />;
   const { texts, before } = data;
   if (!texts.length && !before.length) {
-    return <EmptyState title="Hier ist noch nichts hinterlegt." />;
+    return <EmptyState title={t("Hier ist noch nichts hinterlegt.")} />;
   }
   const open = texts.filter(
     ({ kind, consent }) => LEGAL_KINDS[kind].mustAccept && !consent
@@ -33,17 +35,17 @@ export const LegalSettings = () => {
   return (
     <div className="flex flex-col gap-4">
       {open.length > 0 && <Accept texts={open} />}
-      <Card title="Das gilt jetzt">
+      <Card title={t("Das gilt jetzt")}>
         <ul className="divide-y divide-gray-100">
           {texts.map((text) => (
             <li key={text.id} className="py-3 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-medium text-gray-900">
-                    {LEGAL_KINDS[text.kind].title}
+                    {t(LEGAL_KINDS[text.kind].title)}
                   </p>
                   <p className="text-sm text-gray-600">
-                    {text.label}, gilt ab {formatDay(text.validFrom)}
+                    {t(`${text.label}, gilt ab ${formatDay(text.validFrom)}`)}
                   </p>
                 </div>
                 <a
@@ -52,24 +54,25 @@ export const LegalSettings = () => {
                   rel="noopener noreferrer"
                   className={buttonClasses("secondary")}
                 >
-                  Lesen
+                  {t("Lesen")}
                   <span className="sr-only">
-                    : {LEGAL_KINDS[text.kind].name}
+                    : {t(LEGAL_KINDS[text.kind].name)}
                   </span>
                 </a>
               </div>
               {text.consent ? (
                 <p className="mt-2 text-sm text-gray-600">
-                  <StatusBadge tone="success">Zugestimmt</StatusBadge>{" "}
+                  <StatusBadge tone="success">{t("Zugestimmt")}</StatusBadge>{" "}
                   <span className="break-words">
-                    am {dayText(text.consent.at)}
-                    {text.consent.by && ` von ${text.consent.by}`}
+                    {t(
+                      `am ${dayText(text.consent.at)}${text.consent.by ? ` von ${text.consent.by}` : ""}`
+                    )}
                   </span>
                 </p>
               ) : (
                 LEGAL_KINDS[text.kind].mustAccept && (
                   <p className="mt-2">
-                    <StatusBadge tone="warning">Noch offen</StatusBadge>
+                    <StatusBadge tone="warning">{t("Noch offen")}</StatusBadge>
                   </p>
                 )
               )}
@@ -78,7 +81,7 @@ export const LegalSettings = () => {
         </ul>
       </Card>
       {before.length > 0 && (
-        <Card title="Früher zugestimmt">
+        <Card title={t("Früher zugestimmt")}>
           <ul className="divide-y divide-gray-100 text-sm">
             {before.map((entry) => (
               <li key={entry.textId} className="py-2 first:pt-0 last:pb-0">
@@ -88,11 +91,12 @@ export const LegalSettings = () => {
                   rel="noopener noreferrer"
                   className={linkClasses}
                 >
-                  {LEGAL_KINDS[entry.kind].name}, {entry.label}
+                  {t(LEGAL_KINDS[entry.kind].name)}, {entry.label}
                 </a>
                 <span className="block break-words text-gray-600">
-                  am {dayText(entry.at)}
-                  {entry.by && ` von ${entry.by}`}
+                  {t(
+                    `am ${dayText(entry.at)}${entry.by ? ` von ${entry.by}` : ""}`
+                  )}
                 </span>
               </li>
             ))}
@@ -104,6 +108,7 @@ export const LegalSettings = () => {
 };
 
 const Accept = ({ texts }: { texts: LegalPage["texts"] }) => {
+  const t = useT();
   const [accept, { isLoading }] = useAcceptLegalTextsMutation();
   const [isRead, setIsRead] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -126,14 +131,14 @@ const Accept = ({ texts }: { texts: LegalPage["texts"] }) => {
   };
 
   return (
-    <Card title="Bitte ansehen und zustimmen" highlight>
+    <Card title={t("Bitte ansehen und zustimmen")} highlight>
       {texts.some(({ changes }) => changes) && (
         <ul className="!mb-3 ml-5 max-w-prose list-disc space-y-1 text-sm text-gray-900">
           {texts.map(
             ({ id, kind, changes }) =>
               changes && (
                 <li key={id}>
-                  {LEGAL_KINDS[kind].name}: {changes}
+                  {t(LEGAL_KINDS[kind].name)}: {changes}
                 </li>
               )
           )}
@@ -144,20 +149,20 @@ const Accept = ({ texts }: { texts: LegalPage["texts"] }) => {
         onChange={setIsRead}
         label={
           <>
-            Ich habe{" "}
+            {t("Ich habe ")}
             <LegalLinks
               links={texts.map((text) => ({
                 ...text,
                 name: LEGAL_KINDS[text.kind].name,
               }))}
             />{" "}
-            gelesen und stimme für meine Firma zu.
+            {t("gelesen und stimme für meine Firma zu.")}
           </>
         }
       />
-      <ProblemText className="mb-2">{problem}</ProblemText>
+      <ProblemText className="mb-2">{t(problem)}</ProblemText>
       <ActionButton variant="primary" isBusy={isLoading} onClick={submit}>
-        Zustimmen
+        {t("Zustimmen")}
       </ActionButton>
     </Card>
   );

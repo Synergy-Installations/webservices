@@ -22,6 +22,7 @@ import { problemOf } from "../offers/problem";
 import { SaveRow } from "../settings/SaveRow";
 import { Card } from "../shared/page/Card";
 import { OccasionList } from "./OccasionList";
+import { useT } from "../shared/language/useT";
 
 const HOURS = Object.fromEntries(
   Array.from({ length: 24 }, (_, hour) => [String(hour), `${hour} Uhr`])
@@ -30,6 +31,7 @@ const USUAL_NIGHT: QuietHours = { from: 19, to: 6, weekend: false };
 
 /** „Mitteilungen“ of a person: about what, how, and when not. */
 export const OwnNotices = () => {
+  const t = useT();
   const query = useGetOwnNoticesQuery();
   const [save, saving] = useSaveOwnNoticesMutation();
   const [draft, setDraft] = useState<NoticeSettings | null>(null);
@@ -40,7 +42,7 @@ export const OwnNotices = () => {
     return (
       <QueryState
         query={query}
-        failed="Die Einstellungen konnten nicht geladen werden."
+        failed={t("Die Einstellungen konnten nicht geladen werden.")}
       />
     );
   }
@@ -56,7 +58,7 @@ export const OwnNotices = () => {
 
   return (
     <div className="space-y-6">
-      <Card title="Worüber und wie">
+      <Card title={t("Worüber und wie")}>
         <OccasionList
           occasions={own.occasions}
           choices={settings.choices}
@@ -64,41 +66,43 @@ export const OwnNotices = () => {
           onChange={(choices) => set({ choices })}
         />
       </Card>
-      <Card title="Wann">
+      <Card title={t("Wann")}>
         <div className="space-y-4">
           <SelectField
-            label="Gesammelte E-Mails kommen"
-            options={RHYTHMS}
+            label={t("Gesammelte E-Mails kommen")}
+            options={t.all(RHYTHMS)}
             value={settings.rhythm}
-            help={
+            help={t(
               settings.rhythm === "daily"
                 ? `Um ${own.digest.hour} Uhr. Was Sie schon gelesen haben, ist nicht mehr dabei.`
                 : `Am ${WEEKDAYS[own.digest.day]} um ${own.digest.hour} Uhr. Was Sie schon gelesen haben, ist nicht mehr dabei.`
-            }
+            )}
             onChange={(rhythm) => set({ rhythm: rhythm as Rhythm })}
           />
           <CheckField
-            label="Ruhezeit"
-            help="In dieser Zeit kommt keine E-Mail. Was sich ansammelt, kommt danach in einer."
+            label={t("Ruhezeit")}
+            help={t(
+              "In dieser Zeit kommt keine E-Mail. Was sich ansammelt, kommt danach in einer."
+            )}
             checked={!!quiet}
             onChange={(isOn) => set({ quiet: isOn ? USUAL_NIGHT : null })}
           />
           {quiet && (
             <div className="grid gap-3 sm:grid-cols-2">
               <SelectField
-                label="Von"
+                label={t("Von")}
                 options={HOURS}
                 value={String(quiet.from)}
                 onChange={(from) => setQuiet({ from: Number(from) })}
               />
               <SelectField
-                label="Bis"
+                label={t("Bis")}
                 options={HOURS}
                 value={String(quiet.to)}
                 onChange={(to) => setQuiet({ to: Number(to) })}
               />
               <CheckField
-                label="Auch das ganze Wochenende"
+                label={t("Auch das ganze Wochenende")}
                 checked={quiet.weekend}
                 onChange={(weekend) => setQuiet({ weekend })}
               />
@@ -107,7 +111,7 @@ export const OwnNotices = () => {
         </div>
       </Card>
       {muted.length > 0 && (
-        <Card title="Stumme Projekte">
+        <Card title={t("Stumme Projekte")}>
           <ul className="divide-y divide-gray-100">
             {muted.map(({ id, name }) => (
               <li
@@ -123,7 +127,7 @@ export const OwnNotices = () => {
                     })
                   }
                 >
-                  Wieder melden
+                  {t("Wieder melden")}
                 </ActionButton>
               </li>
             ))}
@@ -136,7 +140,7 @@ export const OwnNotices = () => {
         }
         isSaving={saving.isLoading}
         isSaved={isSaved}
-        problem={problem}
+        problem={t(problem)}
         onSave={async () => {
           setProblem(null);
           const answer = await save(settings);

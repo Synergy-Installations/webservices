@@ -43,6 +43,7 @@ import {
 } from "./addresses";
 import { FormStateBadge } from "./FormStateBadge";
 import { NewForm } from "./NewForm";
+import { useT } from "../shared/language/useT";
 
 const MAX_NAME = 80;
 
@@ -56,6 +57,7 @@ const FormRow = ({
   form: FormView;
   context: FormsContext;
 }) => {
+  const t = useT();
   const router = useRouter();
   const [create, creating] = useCreateQuestionnaireMutation();
   const [retire, retiring] = useRetireQuestionnaireMutation();
@@ -93,7 +95,7 @@ const FormRow = ({
         <FormStateBadge state={state} />
       </div>
       <p className="mt-1 text-sm text-gray-600">
-        Zuletzt geändert am {dayOf(form.updatedAt)}
+        {t(`Zuletzt geändert am ${dayOf(form.updatedAt)}`)}
       </p>
       {(state === "online" || state === "changed") && (
         <a
@@ -103,14 +105,14 @@ const FormRow = ({
           className={`${linkClasses} mt-1 inline-flex min-h-[44px] items-center break-all text-sm`}
         >
           {address.replace("https://", "")}
-          <span className="sr-only"> (neues Fenster)</span>
+          <span className="sr-only"> {t("(neues Fenster)")}</span>
         </a>
       )}
-      <ProblemText className="mt-2">{problem}</ProblemText>
+      <ProblemText className="mt-2">{t(problem)}</ProblemText>
       {isAsking ? (
         <div className="mt-3">
           <Question
-            confirm="Ja, löschen"
+            confirm={t("Ja, löschen")}
             variant="danger"
             isBusy={isBusy}
             onCancel={() => setIsAsking(false)}
@@ -119,7 +121,7 @@ const FormRow = ({
               setIsAsking(false);
             }}
           >
-            „{form.name}“ löschen? Er war noch nie online.
+            {t(`„${form.name}“ löschen? Er war noch nie online.`)}
           </Question>
         </div>
       ) : (
@@ -128,26 +130,26 @@ const FormRow = ({
             href={`${FORMS_HREF}/${form.id}`}
             className={buttonClasses("secondary")}
           >
-            Bearbeiten
+            {t("Bearbeiten")}
             <span className="sr-only">: {form.name}</span>
           </Link>
           <MoreMenu
             about={`„${form.name}“`}
             disabled={isBusy}
             actions={[
-              { label: "Kopieren", onClick: copy },
+              { label: t("Kopieren"), onClick: copy },
               (state === "online" || state === "changed") && {
-                label: "Vom Netz nehmen",
+                label: t("Vom Netz nehmen"),
                 onClick: async () =>
                   show(await retire({ id: form.id, isRetired: true })),
               },
               state === "retired" && {
-                label: "Wieder online stellen",
+                label: t("Wieder online stellen"),
                 onClick: async () =>
                   show(await retire({ id: form.id, isRetired: false })),
               },
               form.publishedVersion === null && {
-                label: "Löschen",
+                label: t("Löschen"),
                 isDanger: true,
                 onClick: () => setIsAsking(true),
               },
@@ -160,6 +162,7 @@ const FormRow = ({
 };
 
 const Forms = () => {
+  const t = useT();
   const { isOn } = useFeatures();
   const query = useGetQuestionnairesQuery(undefined, {
     refetchOnMountOrArgChange: true,
@@ -168,22 +171,23 @@ const Forms = () => {
   const answer = query.data?.data;
   const add = (
     <ActionButton variant="primary" icon={Plus} onClick={() => setIsNew(true)}>
-      Neuer Fragebogen
+      {t("Neuer Fragebogen")}
     </ActionButton>
   );
   return (
     <PageShell
-      title="Fragebögen"
+      title={t("Fragebögen")}
       intro={
         <>
-          Fragen Sie Ihre Kunden, was Sie wissen müssen. Jede Antwort wird zu
-          einer Anfrage im Dashboard.
+          {t(
+            "Fragen Sie Ihre Kunden, was Sie wissen müssen. Jede Antwort wird zu einer Anfrage im Dashboard."
+          )}
           {isOn("ownPvConfigurators") && (
             <Link
               href={PV_CONFIGURATORS_HREF}
               className={`${linkClasses} flex min-h-[44px] w-fit items-center`}
             >
-              Eigene PV-Konfiguratoren
+              {t("Eigene PV-Konfiguratoren")}
             </Link>
           )}
         </>
@@ -194,18 +198,19 @@ const Forms = () => {
       {!answer ? (
         <QueryState
           query={query}
-          failed="Die Fragebögen konnten nicht geladen werden."
+          failed={t("Die Fragebögen konnten nicht geladen werden.")}
         />
       ) : answer.forms.length ? (
         <>
           {!answer.context.privacyUrl && (
             <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-gray-900">
-              Bevor ein Fragebogen online geht, braucht er die Adresse Ihrer
-              Datenschutzseite. Tragen Sie sie einmal bei den{" "}
+              {t(
+                "Bevor ein Fragebogen online geht, braucht er die Adresse Ihrer Datenschutzseite. Tragen Sie sie einmal bei den "
+              )}
               <Link href={FORM_SETTINGS_HREF} className={linkClasses}>
-                Einstellungen
+                {t("Einstellungen")}
               </Link>{" "}
-              ein.
+              {t("ein.")}
             </p>
           )}
           <ul className="flex flex-col gap-4">
@@ -219,11 +224,12 @@ const Forms = () => {
           <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
             <EmptyState
               icon={ClipboardList}
-              title="Noch kein Fragebogen"
+              title={t("Noch kein Fragebogen")}
               action={add}
             >
-              Beginnen Sie mit einer Vorlage, zum Beispiel für PV-Montage oder
-              eine Besichtigung, und ändern Sie, was Sie möchten.
+              {t(
+                "Beginnen Sie mit einer Vorlage, zum Beispiel für PV-Montage oder eine Besichtigung, und ändern Sie, was Sie möchten."
+              )}
             </EmptyState>
           </div>
         )

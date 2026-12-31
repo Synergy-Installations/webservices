@@ -28,6 +28,7 @@ import { buttonClasses } from "../../shared/page/classes";
 import { StatusBadge } from "../../shared/page/StatusBadge";
 import { AssignmentNotes } from "../guests/AssignmentNotes";
 import { JobInvoices } from "../settlement/JobInvoices";
+import { useT } from "../../shared/language/useT";
 
 type Ask = "question" | "decline" | "end" | null;
 
@@ -39,6 +40,7 @@ const JobPeople = ({
   job: GuestJob;
   people: { id: string; name: string }[];
 }) => {
+  const t = useT();
   const [save, { isLoading }] = useSetJobPeopleMutation();
   const [chosen, setChosen] = useState(job.people);
   const [message, setMessage] = useState("");
@@ -70,18 +72,18 @@ const JobPeople = ({
   return (
     <fieldset className="mt-3">
       <legend className="text-sm font-medium text-gray-900">
-        Wer arbeitet mit?
+        {t("Wer arbeitet mit?")}
       </legend>
       <div className="grid sm:grid-cols-2">
         {people.map(({ id, name }) => (
           <CheckField
             key={id}
             label={name}
-            help={
+            help={t(
               job.keptOut.includes(id)
                 ? `Von ${job.owner.name} herausgenommen.`
                 : undefined
-            }
+            )}
             disabled={job.keptOut.includes(id)}
             checked={chosen.includes(id)}
             onChange={(isOn) =>
@@ -92,9 +94,9 @@ const JobPeople = ({
           />
         ))}
       </div>
-      <ProblemText>{problem}</ProblemText>
+      <ProblemText>{t(problem)}</ProblemText>
       <p role="status" className="text-sm text-gray-600">
-        {message}
+        {t(message)}
       </p>
       {!isSame && (
         <ActionButton
@@ -103,7 +105,7 @@ const JobPeople = ({
           isBusy={isLoading}
           onClick={submit}
         >
-          Einteilen
+          {t("Einteilen")}
         </ActionButton>
       )}
     </fieldset>
@@ -121,6 +123,7 @@ export const JobCard = ({
   /** Nobody can answer for a company that does not exist yet. */
   isReadOnly?: boolean;
 }) => {
+  const t = useT();
   const { me } = useAccess();
   const [answer, { isLoading }] = useAnswerJobMutation();
   const [asking, setAsking] = useState<Ask>(null);
@@ -157,31 +160,32 @@ export const JobCard = ({
         <h3 className="min-w-0 break-words font-semibold text-gray-900">
           {job.scope}
         </h3>
-        <StatusBadge tone={tone}>{state}</StatusBadge>
+        <StatusBadge tone={tone}>{t(state)}</StatusBadge>
       </div>
       <p className="mt-1 text-sm text-gray-600">
-        {job.owner.name} · {periodText(job)}
+        {job.owner.name} · {t(periodText(job))}
       </p>
       <p className="mt-1 text-sm text-gray-600">
-        {ASSIGNMENT_LEVELS[job.level].name}
-        {job.amountCents !== null && ` · ${formatCents(job.amountCents)} netto`}
-        {needed.length > 0 && ` · Verlangt: ${needed.join(", ")}`}
+        {t(ASSIGNMENT_LEVELS[job.level].name)}
+        {job.amountCents !== null &&
+          t(` · ${formatCents(job.amountCents)} netto`)}
+        {needed.length > 0 && t(` · Verlangt: ${needed.join(", ")}`)}
       </p>
       <AssignmentNotes notes={job.notes} side="guest" other={job.owner.name} />
 
       {job.project && (
         <div className="mt-3 text-sm text-gray-900">
-          <p>Projekt: {job.project.title}</p>
+          <p>{t(`Projekt: ${job.project.title}`)}</p>
           {me && job.people.includes(me.dbUserId) ? (
             <Link
               href={`/dashboard/submits/${job.project.id}`}
               className={buttonClasses("secondary", "mt-2")}
             >
-              Projekt öffnen
+              {t("Projekt öffnen")}
             </Link>
           ) : (
             <p className="mt-1 text-gray-600">
-              Öffnen können es alle, die unten eingeteilt sind.
+              {t("Öffnen können es alle, die unten eingeteilt sind.")}
             </p>
           )}
         </div>
@@ -194,18 +198,20 @@ export const JobCard = ({
         <section className="mt-4 border-t border-gray-200 pt-3">
           {isBilling ? (
             <>
-              <h4 className="mb-2 font-semibold text-gray-900">Abrechnung</h4>
+              <h4 className="mb-2 font-semibold text-gray-900">
+                {t("Abrechnung")}
+              </h4>
               <JobInvoices jobId={job.id} owner={job.owner.name} />
             </>
           ) : (
             <ActionButton onClick={() => setIsBilling(true)}>
-              Abrechnung
+              {t("Abrechnung")}
             </ActionButton>
           )}
         </section>
       )}
 
-      <ProblemText className="mt-3">{problem}</ProblemText>
+      <ProblemText className="mt-3">{t(problem)}</ProblemText>
       {!isReadOnly && isOffer && asking === null && (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <ActionButton
@@ -213,27 +219,27 @@ export const JobCard = ({
             isBusy={isLoading}
             onClick={() => run({ action: "accept" })}
           >
-            Annehmen
+            {t("Annehmen")}
           </ActionButton>
           <ActionButton
             disabled={isLoading}
             onClick={() => setAsking("question")}
           >
-            Rückfrage stellen
+            {t("Rückfrage stellen")}
           </ActionButton>
           <ActionButton
             variant="quiet"
             disabled={isLoading}
             onClick={() => setAsking("decline")}
           >
-            Ablehnen
+            {t("Ablehnen")}
           </ActionButton>
         </div>
       )}
       {asking === "question" && (
         <div className="mt-3 space-y-3">
           <TextField
-            label={`Ihre Frage an ${job.owner.name}`}
+            label={t(`Ihre Frage an ${job.owner.name}`)}
             rows={3}
             autoFocus
             value={text}
@@ -241,10 +247,10 @@ export const JobCard = ({
           />
           <div className="flex flex-col gap-2 sm:flex-row">
             <ActionButton variant="primary" isBusy={isLoading} onClick={ask}>
-              Frage senden
+              {t("Frage senden")}
             </ActionButton>
             <ActionButton disabled={isLoading} onClick={() => setAsking(null)}>
-              Abbrechen
+              {t("Abbrechen")}
             </ActionButton>
           </div>
         </div>
@@ -252,13 +258,14 @@ export const JobCard = ({
       {asking === "decline" && (
         <div className="mt-3">
           <Question
-            confirm="Ablehnen"
+            confirm={t("Ablehnen")}
             isBusy={isLoading}
             onConfirm={() => run({ action: "decline" })}
             onCancel={() => setAsking(null)}
           >
-            {job.owner.name} bekommt eine Nachricht. Annehmen geht danach nicht
-            mehr.
+            {t(
+              `${job.owner.name} bekommt eine Nachricht. Annehmen geht danach nicht mehr.`
+            )}
           </Question>
         </div>
       )}
@@ -266,13 +273,13 @@ export const JobCard = ({
         (asking === "end" ? (
           <div className="mt-3">
             <Question
-              confirm="Auftrag beenden"
+              confirm={t("Auftrag beenden")}
               variant="danger"
               isBusy={isLoading}
               onConfirm={() => run({ action: "end" })}
               onCancel={() => setAsking(null)}
             >
-              Ihre Leute sehen das Projekt dann nicht mehr.
+              {t("Ihre Leute sehen das Projekt dann nicht mehr.")}
             </Question>
           </div>
         ) : (
@@ -281,7 +288,7 @@ export const JobCard = ({
             className="mt-2"
             onClick={() => setAsking("end")}
           >
-            Auftrag beenden
+            {t("Auftrag beenden")}
           </ActionButton>
         ))}
     </article>

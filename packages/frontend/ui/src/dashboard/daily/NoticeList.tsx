@@ -14,6 +14,7 @@ import { ActionButton, ProblemText, QueryState } from "../offers/fields";
 import { problemOf } from "../offers/problem";
 import { EmptyState } from "../shared/page/EmptyState";
 import { focusRing, linkClasses } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 const DAY = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Vienna" });
 const TIME = new Intl.DateTimeFormat("de-AT", {
@@ -37,6 +38,7 @@ const Entry = ({
   notice: NoticeRow;
   onOpen?: () => void;
 }) => {
+  const t = useT();
   const [read] = useReadNoticesMutation();
   const [mute, muting] = useMuteProjectMutation();
   const { submitId, isMuted, isNew } = notice;
@@ -53,11 +55,11 @@ const Entry = ({
         <span
           className={`block break-words text-gray-900 ${isNew ? "font-semibold" : ""}`}
         >
-          {isNew && <span className="sr-only">Neu: </span>}
-          {notice.text}
+          {isNew && <span className="sr-only">{t("Neu:")} </span>}
+          {t(notice.text)}
         </span>
         <span className="mt-0.5 block break-words text-gray-600">
-          {[notice.projectName, when(notice.at), isMuted && "stumm"]
+          {[notice.projectName, when(notice.at), isMuted && t("stumm")]
             .filter(Boolean)
             .join(" · ")}
         </span>
@@ -67,7 +69,9 @@ const Entry = ({
           type="button"
           disabled={muting.isLoading}
           onClick={() => void mute({ submitId, muted: !isMuted })}
-          title={isMuted ? "Projekt wieder melden" : "Projekt stumm schalten"}
+          title={t(
+            isMuted ? "Projekt wieder melden" : "Projekt stumm schalten"
+          )}
           className={`m-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 ${focusRing}`}
         >
           {isMuted ? (
@@ -76,7 +80,7 @@ const Entry = ({
             <BellOff className="h-4 w-4" aria-hidden="true" />
           )}
           <span className="sr-only">
-            {isMuted ? "Projekt wieder melden" : "Projekt stumm schalten"}
+            {t(isMuted ? "Projekt wieder melden" : "Projekt stumm schalten")}
           </span>
         </button>
       )}
@@ -86,6 +90,7 @@ const Entry = ({
 
 /** What is new for the person, newest first. */
 export const NoticeList = ({ onOpen }: { onOpen?: () => void }) => {
+  const t = useT();
   const query = useGetNoticesQuery();
   const [read, reading] = useReadNoticesMutation();
   const [problem, setProblem] = useState("");
@@ -94,7 +99,7 @@ export const NoticeList = ({ onOpen }: { onOpen?: () => void }) => {
     return (
       <QueryState
         query={query}
-        failed="Die Mitteilungen konnten nicht geladen werden."
+        failed={t("Die Mitteilungen konnten nicht geladen werden.")}
       />
     );
   }
@@ -106,7 +111,7 @@ export const NoticeList = ({ onOpen }: { onOpen?: () => void }) => {
           onClick={onOpen}
           className={`text-sm ${linkClasses}`}
         >
-          Einstellen
+          {t("Einstellen")}
         </Link>
         {list.unread > 0 && (
           <ActionButton
@@ -120,11 +125,11 @@ export const NoticeList = ({ onOpen }: { onOpen?: () => void }) => {
               }
             }}
           >
-            Alle gelesen
+            {t("Alle gelesen")}
           </ActionButton>
         )}
       </div>
-      <ProblemText>{problem}</ProblemText>
+      <ProblemText>{t(problem)}</ProblemText>
       {list.rows.length ? (
         <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white">
           {list.rows.map((notice) => (
@@ -132,7 +137,7 @@ export const NoticeList = ({ onOpen }: { onOpen?: () => void }) => {
           ))}
         </ul>
       ) : (
-        <EmptyState icon={Bell} title="Nichts Neues" />
+        <EmptyState icon={Bell} title={t("Nichts Neues")} />
       )}
     </>
   );

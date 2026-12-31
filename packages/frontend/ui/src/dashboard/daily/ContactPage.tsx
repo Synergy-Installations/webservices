@@ -55,6 +55,7 @@ import {
 } from "../submits/detail/contactLinks";
 import { ContactForm } from "./ContactForm";
 import { TagList } from "./TagList";
+import { useT } from "../shared/language/useT";
 
 const dayOf = (at: Date | string) => formatDay(todayInVienna(new Date(at)));
 
@@ -83,9 +84,10 @@ const Lines = ({ children }: { children: React.ReactNode[] }) => (
 );
 
 const Facts = ({ contact }: { contact: ContactPageData["contact"] }) => {
+  const t = useT();
   const rows: (DetailRow | false)[] = [
     !!(personName(contact) && contact.companyName) && {
-      label: contact.kind === "company" ? "Person" : "Firma",
+      label: t(contact.kind === "company" ? "Person" : "Firma"),
       value:
         contact.kind === "company" ? personName(contact) : contact.companyName,
     },
@@ -100,7 +102,7 @@ const Facts = ({ contact }: { contact: ContactPageData["contact"] }) => {
       ),
     },
     contact.phones.length > 0 && {
-      label: "Telefon",
+      label: t("Telefon"),
       value: (
         <Lines>
           {contact.phones.map((phone) => (
@@ -110,7 +112,7 @@ const Facts = ({ contact }: { contact: ContactPageData["contact"] }) => {
       ),
     },
     contact.addresses.length > 0 && {
-      label: contact.addresses.length === 1 ? "Adresse" : "Adressen",
+      label: t(contact.addresses.length === 1 ? "Adresse" : "Adressen"),
       value: (
         <Lines>
           {contact.addresses.map(({ label, text }) => (
@@ -123,7 +125,7 @@ const Facts = ({ contact }: { contact: ContactPageData["contact"] }) => {
       ),
     },
     contact.people.length > 0 && {
-      label: "Ansprechpersonen",
+      label: t("Ansprechpersonen"),
       value: (
         <Lines>
           {contact.people.map((person, index) => (
@@ -147,17 +149,18 @@ const Facts = ({ contact }: { contact: ContactPageData["contact"] }) => {
         </Lines>
       ),
     },
-    !!contact.note && { label: "Notiz", value: contact.note },
+    !!contact.note && { label: t("Notiz"), value: contact.note },
   ];
   const shown = rows.filter((row): row is DetailRow => !!row);
   return shown.length ? (
     <DetailList rows={shown} />
   ) : (
-    <p className="text-sm text-gray-600">Noch keine Angaben.</p>
+    <p className="text-sm text-gray-600">{t("Noch keine Angaben.")}</p>
   );
 };
 
 const OwnContactFields = ({ data }: { data: ContactPageData }) => {
+  const t = useT();
   const { fields, values } = data.own;
   const [save, { isLoading }] = useSaveContactFieldsMutation();
   const [opened, setOpened] = useState<Record<string, unknown> | null>(null);
@@ -172,7 +175,7 @@ const OwnContactFields = ({ data }: { data: ContactPageData }) => {
   if (!shown.length) return null;
   if (opened) {
     return (
-      <Card title="Weitere Angaben">
+      <Card title={t("Weitere Angaben")}>
         <form
           className="space-y-4"
           onSubmit={async (event) => {
@@ -190,24 +193,24 @@ const OwnContactFields = ({ data }: { data: ContactPageData }) => {
               key={field.id}
               field={field}
               value={inputs[field.id]}
-              error={problem?.fields[field.id]}
+              error={t(problem?.fields[field.id])}
               upload={null}
               onChange={(value) =>
                 setInputs((before) => ({ ...before, [field.id]: value }))
               }
             />
           ))}
-          <ProblemText>{problem?.message}</ProblemText>
+          <ProblemText>{t(problem?.message)}</ProblemText>
           <div className="flex flex-col gap-2 sm:flex-row">
             <button
               type="submit"
               disabled={isLoading}
               className={buttonClasses("primary")}
             >
-              Speichern
+              {t("Speichern")}
             </button>
             <ActionButton disabled={isLoading} onClick={() => setOpened(null)}>
-              Abbrechen
+              {t("Abbrechen")}
             </ActionButton>
           </div>
         </form>
@@ -233,7 +236,7 @@ const OwnContactFields = ({ data }: { data: ContactPageData }) => {
                   setOpened(start);
                 }}
               >
-                Bearbeiten
+                {t("Bearbeiten")}
               </ActionButton>
             )
           }
@@ -304,6 +307,7 @@ const Privacy = ({
   data: ContactPageData;
   onClose: () => void;
 }) => {
+  const t = useT();
   const query = useGetContactPrivacyQuery(data._id);
   const report = query.currentData?.data;
   const download = useDownload(
@@ -318,22 +322,21 @@ const Privacy = ({
   if (done) {
     const { deleted, kept } = done.data;
     return (
-      <Card title="Gelöscht" highlight>
+      <Card title={t("Gelöscht")} highlight>
         <p className="text-sm text-gray-900">
-          Der Kontakt ist gelöscht
-          {deleted > 0 &&
-            (deleted === 1
-              ? ", dazu 1 Anfrage mit allem darin"
-              : `, dazu ${deleted} Anfragen mit allem darin`)}
-          .
+          {t(
+            `Der Kontakt ist gelöscht${deleted > 0 ? (deleted === 1 ? ", dazu 1 Anfrage mit allem darin" : `, dazu ${deleted} Anfragen mit allem darin`) : ""}.`
+          )}
         </p>
         {kept.length > 0 && (
           <>
-            <p className="mt-3 text-sm text-gray-900">Das ist geblieben:</p>
+            <p className="mt-3 text-sm text-gray-900">
+              {t("Das ist geblieben:")}
+            </p>
             <ul className="ml-5 mt-1 list-disc text-sm text-gray-900">
               {kept.map(({ title, reason }, index) => (
                 <li key={index}>
-                  {title}: <span className="text-gray-600">{reason}</span>
+                  {title}: <span className="text-gray-600">{t(reason)}</span>
                 </li>
               ))}
             </ul>
@@ -344,7 +347,7 @@ const Privacy = ({
             variant="primary"
             onClick={() => router.push("/dashboard/kontakte")}
           >
-            Zu den Kontakten
+            {t("Zu den Kontakten")}
           </ActionButton>
         </div>
       </Card>
@@ -352,30 +355,35 @@ const Privacy = ({
   }
   if (!report) {
     return (
-      <Card title="Datenschutz">
-        <QueryState query={query} failed="Das konnte nicht geladen werden." />
+      <Card title={t("Datenschutz")}>
+        <QueryState
+          query={query}
+          failed={t("Das konnte nicht geladen werden.")}
+        />
       </Card>
     );
   }
   const keptCount = report.projects.filter(({ kept }) => kept).length;
   return (
     <Card
-      title="Datenschutz"
+      title={t("Datenschutz")}
       action={
         <ActionButton variant="quiet" onClick={onClose}>
-          Schließen
+          {t("Schließen")}
         </ActionButton>
       }
     >
       <p className="max-w-prose text-sm text-gray-900">
-        {report.counts.length
-          ? `Gespeichert sind neben dem Kontakt: ${report.counts
-              .map(({ label, count }) => `${count} × ${label}`)
-              .join(", ")}.`
-          : "Außer dem Kontakt selbst ist nichts gespeichert."}
+        {t(
+          report.counts.length
+            ? `Gespeichert sind neben dem Kontakt: ${report.counts
+                .map(({ label, count }) => `${count} × ${label}`)
+                .join(", ")}.`
+            : "Außer dem Kontakt selbst ist nichts gespeichert."
+        )}
       </p>
       <h3 className="mb-1 mt-4 text-sm font-semibold text-gray-900">
-        Wenn jemand wissen will, was Sie gespeichert haben
+        {t("Wenn jemand wissen will, was Sie gespeichert haben")}
       </h3>
       <ActionButton
         icon={FileDown}
@@ -387,13 +395,13 @@ const Privacy = ({
           )
         }
       >
-        Auskunft als PDF
+        {t("Auskunft als PDF")}
       </ActionButton>
-      <ProblemText className="mt-2">{download.problem}</ProblemText>
+      <ProblemText className="mt-2">{t(download.problem)}</ProblemText>
       {data.mayDelete && (
         <>
           <h3 className="mb-1 mt-5 text-sm font-semibold text-gray-900">
-            Wenn jemand gelöscht werden will
+            {t("Wenn jemand gelöscht werden will")}
           </h3>
           {report.projects.length > 0 && (
             <ul className="!mb-3 max-w-prose text-sm text-gray-900">
@@ -401,9 +409,11 @@ const Privacy = ({
                 <li key={project._id} className="py-1">
                   {project.title}, {project.day}:{" "}
                   <span className="text-gray-600">
-                    {project.kept
-                      ? `bleibt. ${project.kept}.`
-                      : "wird gelöscht"}
+                    {t(
+                      project.kept
+                        ? `bleibt. ${project.kept}.`
+                        : "wird gelöscht"
+                    )}
                   </span>
                 </li>
               ))}
@@ -411,13 +421,14 @@ const Privacy = ({
           )}
           {report.hasAccount && (
             <p className="mb-3 max-w-prose text-sm text-gray-600">
-              Die Person hat ein eigenes Konto. Das löscht sie selbst in ihrem
-              Profil.
+              {t(
+                "Die Person hat ein eigenes Konto. Das löscht sie selbst in ihrem Profil."
+              )}
             </p>
           )}
           {isAsking ? (
             <Question
-              confirm="Endgültig löschen"
+              confirm={t("Endgültig löschen")}
               variant="danger"
               isBusy={isLoading}
               onCancel={() => setIsAsking(false)}
@@ -430,18 +441,19 @@ const Privacy = ({
               }}
             >
               <p>
-                Name, Adressen, Nummern und Notizen dieses Kontakts werden
-                gelöscht. Das lässt sich nicht rückgängig machen.
+                {t(
+                  "Name, Adressen, Nummern und Notizen dieses Kontakts werden gelöscht. Das lässt sich nicht rückgängig machen."
+                )}
               </p>
               {report.projects.length > keptCount && (
                 <CheckField
-                  label="Auch die Anfragen löschen"
-                  help="Mit Nachrichten, Dateien, Angeboten und Terminen."
+                  label={t("Auch die Anfragen löschen")}
+                  help={t("Mit Nachrichten, Dateien, Angeboten und Terminen.")}
                   checked={withProjects}
                   onChange={setWithProjects}
                 />
               )}
-              <ProblemText>{problem}</ProblemText>
+              <ProblemText>{t(problem)}</ProblemText>
             </Question>
           ) : (
             <ActionButton
@@ -449,7 +461,7 @@ const Privacy = ({
               icon={Trash2}
               onClick={() => setIsAsking(true)}
             >
-              Löschen
+              {t("Löschen")}
             </ActionButton>
           )}
         </>
@@ -459,6 +471,7 @@ const Privacy = ({
 };
 
 const Contact = ({ data }: { data: ContactPageData }) => {
+  const t = useT();
   const [view, setView] = useState<"read" | "edit" | "privacy">("read");
   const [save] = useSaveContactMutation();
   const [merge, { isLoading: isMerging }] = useMergeContactsMutation();
@@ -484,7 +497,7 @@ const Contact = ({ data }: { data: ContactPageData }) => {
         <Privacy data={data} onClose={() => setView("read")} />
       )}
       <Card
-        title="Angaben"
+        title={t("Angaben")}
         action={
           data.mayChange && (
             <span className="flex items-center">
@@ -493,13 +506,13 @@ const Contact = ({ data }: { data: ContactPageData }) => {
                 icon={Pencil}
                 onClick={() => setView("edit")}
               >
-                Bearbeiten
+                {t("Bearbeiten")}
               </ActionButton>
               <MoreMenu
                 about={data.name}
                 actions={[
                   {
-                    label: "Datenschutz: Auskunft und Löschen",
+                    label: t("Datenschutz: Auskunft und Löschen"),
                     onClick: () => setView("privacy"),
                   },
                 ]}
@@ -520,7 +533,9 @@ const Contact = ({ data }: { data: ContactPageData }) => {
             className="mt-3 flex flex-wrap items-center justify-between gap-x-4 border-t border-gray-100 pt-2 text-sm text-gray-600"
           >
             <span>
-              „{name}“ wurde am {dayOf(at)} mit diesem Kontakt zusammengeführt.
+              {t(
+                `„${name}“ wurde am ${dayOf(at)} mit diesem Kontakt zusammengeführt.`
+              )}
             </span>
             {data.mayChange && (
               <ActionButton
@@ -537,15 +552,15 @@ const Contact = ({ data }: { data: ContactPageData }) => {
                   }
                 }}
               >
-                Wieder trennen
+                {t("Wieder trennen")}
               </ActionButton>
             )}
           </div>
         ))}
-        <ProblemText className="mt-2">{problem}</ProblemText>
+        <ProblemText className="mt-2">{t(problem)}</ProblemText>
       </Card>
       <OwnContactFields data={data} />
-      <Items title="Anfragen" empty="Noch keine Anfrage.">
+      <Items title={t("Anfragen")} empty={t("Noch keine Anfrage.")}>
         {data.projects.map((entry) => (
           <Item
             key={entry._id}
@@ -558,26 +573,26 @@ const Contact = ({ data }: { data: ContactPageData }) => {
         ))}
       </Items>
       {data.offers && (
-        <Items title="Angebote" empty="Noch kein Angebot.">
+        <Items title={t("Angebote")} empty={t("Noch kein Angebot.")}>
           {data.offers.map((offer) => (
             <Item
               key={offer._id}
               href={project(offer.submitId, "/angebot")}
               title={[offer.number, offer.title].filter(Boolean).join(" · ")}
-              detail={`${OFFER_STATUS[offer.status]} · ${formatCents(offer.grossCents)}`}
+              detail={`${t(OFFER_STATUS[offer.status])} · ${formatCents(offer.grossCents)}`}
             />
           ))}
         </Items>
       )}
       {data.invoices && (
-        <Items title="Rechnungen" empty="Noch keine Rechnung.">
+        <Items title={t("Rechnungen")} empty={t("Noch keine Rechnung.")}>
           {data.invoices.map((invoice) => (
             <Item
               key={invoice._id}
               href={project(invoice.submitId, "/abschluss")}
               title={invoice.name}
               detail={[
-                RELEASE_STATE_LABELS[invoice.state],
+                t(RELEASE_STATE_LABELS[invoice.state]),
                 invoice.issuedOn && formatDay(invoice.issuedOn),
                 formatCents(invoice.grossCents),
               ]
@@ -587,7 +602,7 @@ const Contact = ({ data }: { data: ContactPageData }) => {
           ))}
         </Items>
       )}
-      <Items title="Letzte Nachrichten" empty="Noch keine Nachricht.">
+      <Items title={t("Letzte Nachrichten")} empty={t("Noch keine Nachricht.")}>
         {data.messages.map((message) => (
           <li key={message._id} className="py-2">
             <Link
@@ -613,6 +628,7 @@ const Contact = ({ data }: { data: ContactPageData }) => {
 
 /** One contact with everything that belongs to it. */
 export const ContactPage = ({ contactId }: { contactId: string }) => {
+  const t = useT();
   const { isOn } = useFeatures();
   const { canSeeContacts } = useAccess();
   const query = useGetContactQuery(contactId, {
@@ -621,10 +637,10 @@ export const ContactPage = ({ contactId }: { contactId: string }) => {
   const data = query.data?.data;
   return (
     <PageShell
-      title={data?.name ?? "Kontakt"}
+      title={data?.name ?? t("Kontakt")}
       action={
         <Link href="/dashboard/kontakte" className={`py-2 ${linkClasses}`}>
-          Alle Kontakte
+          {t("Alle Kontakte")}
         </Link>
       }
     >
@@ -634,7 +650,9 @@ export const ContactPage = ({ contactId }: { contactId: string }) => {
         ) : (
           <QueryState
             query={query}
-            failed="Diesen Kontakt gibt es nicht, oder er konnte nicht geladen werden."
+            failed={t(
+              "Diesen Kontakt gibt es nicht, oder er konnte nicht geladen werden."
+            )}
           />
         )}
       </FeatureGate>

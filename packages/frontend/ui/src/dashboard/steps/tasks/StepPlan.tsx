@@ -11,6 +11,7 @@ import { CalendarClock, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { answerText } from "../../orders/answerText";
 import { buttonClasses, inputClasses } from "../../shared/page/classes";
+import { useT } from "../../shared/language/useT";
 
 /** The form, only there while it is open: it loads whom one can choose. */
 const PlanForm = ({
@@ -22,6 +23,7 @@ const PlanForm = ({
   step: any;
   onClose: () => void;
 }) => {
+  const t = useT();
   const stepId = String(step._id);
   const { data, isLoading, error } = useGetStepPeopleQuery({
     submitId,
@@ -50,14 +52,14 @@ const PlanForm = ({
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm font-medium text-gray-900">
-          <span className="mb-1 block">Zuständig</span>
+          <span className="mb-1 block">{t("Zuständig")}</span>
           <select
             value={assigneeId}
             disabled={isLoading}
             onChange={(event) => setAssigneeId(event.target.value)}
             className={inputClasses}
           >
-            <option value="">Niemand</option>
+            <option value="">{t("Niemand")}</option>
             {people.map((person) => (
               <option key={person._id} value={person._id}>
                 {person.name}
@@ -67,13 +69,13 @@ const PlanForm = ({
             {assigneeId &&
               !people.some((person) => person._id === assigneeId) && (
                 <option value={assigneeId}>
-                  {step.assigneeName ?? "Bisherige Person"}
+                  {step.assigneeName ?? t("Bisherige Person")}
                 </option>
               )}
           </select>
         </label>
         <label className="block text-sm font-medium text-gray-900">
-          <span className="mb-1 block">Bis wann</span>
+          <span className="mb-1 block">{t("Bis wann")}</span>
           <input
             type="date"
             value={dueDate}
@@ -83,12 +85,13 @@ const PlanForm = ({
         </label>
       </div>
       <p className="mt-2 text-sm text-gray-600">
-        Zur Wahl stehen das Büro und wer bei diesem Schritt dabei ist. Kunden
-        sehen beides nicht.
+        {t(
+          "Zur Wahl stehen das Büro und wer bei diesem Schritt dabei ist. Kunden sehen beides nicht."
+        )}
       </p>
       {(error || saving.error) && (
         <p role="alert" className="mt-2 text-sm text-red-700">
-          {answerText(saving.error ?? error)}
+          {t(answerText(saving.error ?? error))}
         </p>
       )}
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -100,7 +103,7 @@ const PlanForm = ({
           {saving.isLoading && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           )}
-          Speichern
+          {t("Speichern")}
         </button>
         <button
           type="button"
@@ -108,7 +111,7 @@ const PlanForm = ({
           onClick={onClose}
           className={buttonClasses("secondary")}
         >
-          Abbrechen
+          {t("Abbrechen")}
         </button>
       </div>
     </form>
@@ -128,6 +131,7 @@ export const StepPlan = ({
   step: any;
   isDone: boolean;
 }) => {
+  const t = useT();
   const access = useAccess();
   const [isOpen, setIsOpen] = useState(false);
   // Without the right the fields are missing.
@@ -145,13 +149,13 @@ export const StepPlan = ({
           aria-hidden="true"
         />
         <span className="text-gray-900">
-          Zuständig: {step.assigneeName || "noch niemand"}
+          {t("Zuständig:")} {step.assigneeName || t("noch niemand")}
         </span>
         {due && (
           <span
             className={isLate ? "font-semibold text-red-700" : "text-gray-700"}
           >
-            {due}
+            {t(due)}
           </span>
         )}
         {mayEdit && !isOpen && (
@@ -160,9 +164,11 @@ export const StepPlan = ({
             onClick={() => setIsOpen(true)}
             className={buttonClasses("quiet", "text-cyan-700")}
           >
-            {step.assigneeName || step.dueDate
-              ? "Ändern"
-              : "Person und Frist festlegen"}
+            {t(
+              step.assigneeName || step.dueDate
+                ? "Ändern"
+                : "Person und Frist festlegen"
+            )}
           </button>
         )}
       </div>

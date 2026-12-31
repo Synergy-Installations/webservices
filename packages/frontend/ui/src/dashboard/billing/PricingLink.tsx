@@ -2,6 +2,7 @@
 
 import { linkClasses } from "../shared/page/classes";
 import { useIsApp } from "./inApp";
+import { useT } from "../shared/language/useT";
 
 /** Address of the page with the prices on the website. */
 export const PRICING_PATH = "/preise";
@@ -11,17 +12,19 @@ export const PRICING_PATH = "/preise";
  * do not allow a hint at where to buy. `isThere` comes from the server, as
  * the page needs a plan with a price besides its switch.
  */
-export const PricingLink = ({ isThere }: { isThere: boolean }) =>
-  useIsApp() || !isThere ? null : (
+export const PricingLink = ({ isThere }: { isThere: boolean }) => {
+  const t = useT();
+  return useIsApp() || !isThere ? null : (
     <a
       href={`/at-AT${PRICING_PATH}`}
       target="_blank"
       rel="noopener noreferrer"
       className={linkClasses}
     >
-      Pakete und Preise ansehen
-      <span className="sr-only"> (neuer Tab)</span>
+      {t("Pakete und Preise ansehen")}
+      <span className="sr-only"> {t("(neuer Tab)")}</span>
     </a>
   );
+};
 
 export default PricingLink;

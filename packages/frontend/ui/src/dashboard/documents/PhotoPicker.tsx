@@ -6,6 +6,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/documents/projectFiles";
 import { FileImage } from "../shared/files/FileImage";
 import { focusRing } from "../shared/page/classes";
+import { useT } from "../shared/language/useT";
 
 /** The photos of the Anfrage that are not on the paper yet; a tap adds one. */
 export const PhotoPicker = ({
@@ -17,11 +18,13 @@ export const PhotoPicker = ({
   files: readonly ProjectFile[];
   onPick: (file: ProjectFile) => void;
 }) => {
+  const t = useT();
   if (!files.length) {
     return (
       <p className="text-sm text-gray-600">
-        Keine weiteren Fotos. Hier stehen Fotos aus der Anfrage, den Schritten,
-        Aufgaben und Zusatzleistungen (JPG oder PNG).
+        {t(
+          "Keine weiteren Fotos. Hier stehen Fotos aus der Anfrage, den Schritten, Aufgaben und Zusatzleistungen (JPG oder PNG)."
+        )}
       </p>
     );
   }
@@ -50,7 +53,9 @@ export const PhotoPicker = ({
                         </span>
                       }
                     />
-                    <span className="sr-only">Foto {file.name} hinzufügen</span>
+                    <span className="sr-only">
+                      {t(`Foto ${file.name} hinzufügen`)}
+                    </span>
                   </button>
                 </li>
               ))}

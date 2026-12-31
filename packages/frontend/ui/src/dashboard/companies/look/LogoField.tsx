@@ -4,6 +4,7 @@ import { ImageIcon, Trash2, Upload } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { MAX_LOGO_BYTES } from "@com.synergy/frontend-backend-dashboard/companies/logoAddress";
 import { ActionButton, ProblemText } from "../../offers/fields";
+import { useT } from "../../shared/language/useT";
 
 /**
  * The logo with „Hochladen“ and „Entfernen“; both count at once. What the
@@ -23,6 +24,7 @@ export const LogoField = ({
   onPick: (file: File) => void;
   onRemove: () => void;
 }) => {
+  const t = useT();
   const input = useRef<HTMLInputElement>(null);
   const textId = useId();
   const [isTooBig, setIsTooBig] = useState(false);
@@ -31,8 +33,11 @@ export const LogoField = ({
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <div className="flex h-24 w-full items-center justify-center rounded-lg border border-gray-200 bg-white p-3 sm:w-48">
         {src ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="Ihr Logo" className="max-h-full max-w-full" />
+          <img
+            src={src}
+            alt={t("Ihr Logo")}
+            className="max-h-full max-w-full"
+          />
         ) : (
           <ImageIcon className="h-8 w-8 text-gray-300" aria-hidden="true" />
         )}
@@ -42,7 +47,7 @@ export const LogoField = ({
           ref={input}
           type="file"
           accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml"
-          aria-label="Logo auswählen"
+          aria-label={t("Logo auswählen")}
           tabIndex={-1}
           className="sr-only"
           onChange={(event) => {
@@ -60,7 +65,7 @@ export const LogoField = ({
             isBusy={isBusy}
             onClick={() => input.current?.click()}
           >
-            {src ? "Anderes Logo" : "Logo hochladen"}
+            {t(src ? "Anderes Logo" : "Logo hochladen")}
           </ActionButton>
           {src && (
             <ActionButton
@@ -69,17 +74,18 @@ export const LogoField = ({
               disabled={isBusy}
               onClick={onRemove}
             >
-              Entfernen
+              {t("Entfernen")}
             </ActionButton>
           )}
         </div>
         <p id={textId} className="mt-2 text-sm text-gray-600">
-          PNG, JPG oder SVG, höchstens {limit}. In E-Mails erscheint nur PNG
-          oder JPG.
+          {t(
+            `PNG, JPG oder SVG, höchstens ${limit}. In E-Mails erscheint nur PNG oder JPG.`
+          )}
         </p>
         <ProblemText className="mt-1">
           {isTooBig
-            ? `Die Datei ist zu groß. Bitte höchstens ${limit}.`
+            ? t(`Die Datei ist zu groß. Bitte höchstens ${limit}.`)
             : problem}
         </ProblemText>
       </div>

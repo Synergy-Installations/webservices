@@ -31,12 +31,14 @@ import {
   NO_FILTER,
   priceState,
 } from "./articleFilter";
+import { useT } from "../shared/language/useT";
 
 /** More rows at once make the page slow; the search finds the rest. */
 const PAGE = 50;
 
 /** Everything with a purchase price. */
 export const ArticleList = () => {
+  const t = useT();
   const query = useGetArticlesQuery();
   const partners = useGetPartnersQuery().data?.data ?? [];
   const { priceMaxAgeDays } = useFeatures().configOf("dealers");
@@ -62,7 +64,7 @@ export const ArticleList = () => {
     return (
       <QueryState
         query={query}
-        failed="Die Artikel konnten nicht geladen werden."
+        failed={t("Die Artikel konnten nicht geladen werden.")}
       />
     );
   }
@@ -79,18 +81,18 @@ export const ArticleList = () => {
     return (
       <EmptyState
         icon={Package}
-        title="Noch keine Artikel"
+        title={t("Noch keine Artikel")}
         action={
           <ActionButton
             variant="primary"
             icon={Plus}
             onClick={() => setOpen("new")}
           >
-            Artikel anlegen
+            {t("Artikel anlegen")}
           </ActionButton>
         }
       >
-        Ganze Preislisten kommen über „Preise einlesen“ herein.
+        {t("Ganze Preislisten kommen über „Preise einlesen“ herein.")}
       </EmptyState>
     );
   }
@@ -105,22 +107,22 @@ export const ArticleList = () => {
     <>
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <TextField
-          label="Suchen"
+          label={t("Suchen")}
           type="search"
-          placeholder="Bezeichnung oder Nummer"
+          placeholder={t("Bezeichnung oder Nummer")}
           value={filter.search}
           onChange={(value) => set("search", value)}
         />
         <SelectField
-          label="Warengruppe"
-          empty="Alle"
-          options={GOODS_GROUPS}
+          label={t("Warengruppe")}
+          empty={t("Alle")}
+          options={t.all(GOODS_GROUPS)}
           value={filter.goodsGroup}
           onChange={(value) => set("goodsGroup", value)}
         />
         <SelectField
-          label="Händler"
-          empty="Alle"
+          label={t("Händler")}
+          empty={t("Alle")}
           options={partnerNames}
           value={filter.partnerId}
           onChange={(value) => set("partnerId", value)}
@@ -132,17 +134,19 @@ export const ArticleList = () => {
           icon={Plus}
           onClick={() => setOpen("new")}
         >
-          Artikel anlegen
+          {t("Artikel anlegen")}
         </ActionButton>
         <div className="flex flex-wrap gap-x-6">
           <CheckField
-            label={`Nur alte und fehlende Preise${old ? ` (${old} älter als ${priceMaxAgeDays} Tage)` : ""}`}
+            label={t(
+              `Nur alte und fehlende Preise${old ? ` (${old} älter als ${priceMaxAgeDays} Tage)` : ""}`
+            )}
             checked={filter.onlyOld}
             onChange={(value) => set("onlyOld", value)}
           />
           {articles.some(({ active }) => !active) && (
             <CheckField
-              label="Auch stillgelegte"
+              label={t("Auch stillgelegte")}
               checked={filter.withInactive}
               onChange={(value) => set("withInactive", value)}
             />
@@ -150,7 +154,7 @@ export const ArticleList = () => {
         </div>
       </div>
       <p role="status" className="mb-2 text-sm text-gray-600">
-        {found.length === 1 ? "1 Artikel" : `${found.length} Artikel`}
+        {t(found.length === 1 ? "1 Artikel" : `${found.length} Artikel`)}
       </p>
       {found.length ? (
         <ul className="flex flex-col gap-2">
@@ -177,14 +181,14 @@ export const ArticleList = () => {
           ))}
         </ul>
       ) : (
-        <EmptyState title="Dazu gibt es keinen Artikel.">
-          Bitte Suche oder Auswahl ändern.
+        <EmptyState title={t("Dazu gibt es keinen Artikel.")}>
+          {t("Bitte Suche oder Auswahl ändern.")}
         </EmptyState>
       )}
       {found.length > count && (
         <div className="mt-3">
           <ActionButton onClick={() => setCount(count + PAGE)}>
-            Weitere anzeigen
+            {t("Weitere anzeigen")}
           </ActionButton>
         </div>
       )}
@@ -205,6 +209,7 @@ const ArticleRow = ({
   maxAgeDays: number;
   onEdit: () => void;
 }) => {
+  const t = useT();
   const state = priceState(article, today, maxAgeDays);
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:px-4">
@@ -215,9 +220,9 @@ const ArticleRow = ({
           </h2>
           <p className="break-words text-sm text-gray-600">
             {[
-              GOODS_GROUPS[article.goodsGroup],
+              t(GOODS_GROUPS[article.goodsGroup]),
               partnerName,
-              article.number && `Nr. ${article.number}`,
+              article.number && t(`Nr. ${article.number}`),
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -229,8 +234,8 @@ const ArticleRow = ({
           className="-my-1"
           onClick={onEdit}
         >
-          <span className="max-sm:sr-only">Ändern</span>
-          <span className="sr-only"> von {article.name}</span>
+          <span className="max-sm:sr-only">{t("Ändern")}</span>
+          <span className="sr-only"> {t(`von ${article.name}`)}</span>
         </ActionButton>
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -239,23 +244,25 @@ const ArticleRow = ({
             <span className="font-semibold text-gray-900">
               {formatCents(article.price.cents)}
               <span className="font-normal text-gray-600">
-                {article.unit === "flat"
-                  ? " pauschal"
-                  : ` je ${UNITS[article.unit]}`}
+                {t(
+                  article.unit === "flat"
+                    ? " pauschal"
+                    : ` je ${UNITS[article.unit]}`
+                )}
               </span>
             </span>
             <span className="text-gray-600">
-              {describeProvenance(article.price)}
+              {t(describeProvenance(article.price))}
             </span>
           </>
         )}
         {state === "missing" && (
-          <StatusBadge tone="warning">Preis fehlt</StatusBadge>
+          <StatusBadge tone="warning">{t("Preis fehlt")}</StatusBadge>
         )}
         {state === "old" && (
-          <StatusBadge tone="warning">Alter Preis</StatusBadge>
+          <StatusBadge tone="warning">{t("Alter Preis")}</StatusBadge>
         )}
-        {!article.active && <StatusBadge>Stillgelegt</StatusBadge>}
+        {!article.active && <StatusBadge>{t("Stillgelegt")}</StatusBadge>}
       </div>
     </div>
   );

@@ -38,13 +38,18 @@ const CLERK_ANYWHERE = "https://*.clerk.accounts.dev";
 const GOOGLE_SCRIPTS = [
   "https://www.googletagmanager.com",
   "https://*.google-analytics.com",
+  "https://www.googleadservices.com",
+  "https://googleads.g.doubleclick.net",
 ];
 const GOOGLE_DATA = [
   "https://www.googletagmanager.com",
   "https://*.google-analytics.com",
   "https://*.analytics.google.com",
-  "https://*.g.doubleclick.net",
+  "https://*.doubleclick.net",
+  "https://www.googleadservices.com",
+  "https://pagead2.googlesyndication.com",
   "https://www.google.com",
+  "https://google.com",
 ];
 const TOOLBAR = "https://vercel.live";
 /** Videos in the description of a step, see StepEditor.tsx. */
@@ -132,6 +137,7 @@ export function contentPolicy({
       ...clerk,
       CHALLENGES,
       "https://www.googletagmanager.com",
+      "https://td.doubleclick.net",
       ...VIDEOS,
       ...toolbar,
     ],

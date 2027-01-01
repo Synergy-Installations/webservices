@@ -55,6 +55,14 @@ function occasionOf(event: PlatformEvent): string {
       case "invoiceReleased":
       case "invoicePaid":
         return event.invoiceId;
+      case "requestCreated":
+        return event.requestId;
+      case "requestAnswered":
+      case "requestAccepted":
+      case "requestOverdue":
+      case "requestsComplete":
+        // Needed again, it can happen again.
+        return `${event.requestId}:${event.at.getTime()}`;
     }
   })();
   return `${event.name}:${about}`;

@@ -325,6 +325,40 @@ export const PROPOSAL_ROUTES = {
     weight: "one",
   },
 
+  /* What is still needed („Fehlendes anfordern“). --------------------- */
+  /** `add`: one more file, besides what is there already. */
+  requestAnswer: {
+    method: "POST",
+    path: "submits/[submitId]/requests/[requestId]/answer",
+    fields: ["text", "add"],
+  },
+  requestInside: {
+    method: "PATCH",
+    path: "submits/[submitId]/requests/[requestId]",
+    fields: ["action", "dueDate", "revision"],
+    fixed: { action: ["accept", "deadline"] },
+  },
+  /** A mail goes out, or somebody does not see it any more. */
+  requestOut: {
+    method: "PATCH",
+    path: "submits/[submitId]/requests/[requestId]",
+    fields: ["action", "reason", "dueDate", "revision"],
+    fixed: { action: ["again", "remind", "withdraw"] },
+    weight: "one",
+  },
+  requestsAsk: {
+    method: "POST",
+    path: "submits/[submitId]/requests",
+    fields: ["requests"],
+    weight: "one",
+  },
+  requestsRemind: {
+    method: "POST",
+    path: "requests/remind",
+    fields: ["submitIds"],
+    weight: "one",
+  },
+
   /* Release: what somebody outside gets to see. ----------------------- */
   offerRelease: {
     method: "POST",

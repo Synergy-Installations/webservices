@@ -15,6 +15,7 @@ import HandoverFolder from "../db/models/handoverFolder";
 import Invoice from "../db/models/invoice";
 import Message from "../db/models/message";
 import Offer from "../db/models/offer";
+import ProjectRequest from "../db/models/projectRequest";
 import SignedDocument from "../db/models/signedDocument";
 import Step from "../db/models/step";
 import Submit from "../db/models/submit";
@@ -51,6 +52,7 @@ export const HOLDERS: readonly [Model<any>, ...string[]][] = [
   [HandoverFolder, "items.filePath"],
   [Offer, "pdf.filePath"],
   [Invoice, "pdf.filePath"],
+  [ProjectRequest, "answer.files.filePath", "drafts.filePath"],
 ];
 
 const plain = (filePath: string) => filePath.replace(/^\/+/, "");

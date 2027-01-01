@@ -14,9 +14,11 @@ import InvoiceModel from "../db/models/invoice";
 import Message from "../db/models/message";
 import OfferModel from "../db/models/offer";
 import ProjectClosing from "../db/models/projectClosing";
+import ProjectRequest from "../db/models/projectRequest";
 import Step from "../db/models/step";
 import Submit, { NOT_SAMPLE } from "../db/models/submit";
 import type { EventName } from "../platform/eventNames";
+import type { RequestStep } from "../requests/request";
 
 export interface PastEvent {
   /** Names it for good: „offerSent:<id>“. */
@@ -84,6 +86,32 @@ const bookings =
             String(other.inquiryId) === submitId &&
             new Date(other.createdAt) < at
         ) === isMoved
+    );
+  };
+
+/** What is noted in the history of „Anforderungen“, each time it happened. */
+const requests =
+  (...steps: RequestStep[]) =>
+  async (name: EventName, span: Span): Promise<PastEvent[]> => {
+    const docs: Doc[] = await ProjectRequest.find(
+      { "history.at": within(span) },
+      "submitId history"
+    )
+      .limit(MAX_EVENTS)
+      .lean<Doc[]>();
+    return docs.flatMap((doc) =>
+      (doc.history ?? []).flatMap((entry: Doc) => {
+        const at = new Date(entry.at);
+        return steps.includes(entry.what) && at >= span.from && at < span.to
+          ? [
+              {
+                key: `${name}:${String(doc._id)}:${at.getTime()}`,
+                submitId: String(doc.submitId),
+                at,
+              },
+            ]
+          : [];
+      })
     );
   };
 
@@ -191,6 +219,25 @@ const FINDERS: Record<
   }),
   invoicePaid: stored(InvoiceModel, "paidAt", { isForJob: { $ne: true } }),
   projectClosed: stored(ProjectClosing, "closedAt"),
+  requestCreated: requests("created"),
+  requestAnswered: requests("answered", "replaced"),
+  requestAccepted: requests("accepted"),
+  requestOverdue: async (name, span) => {
+    const dayOf = (at: Date) => at.toISOString().slice(0, 10);
+    const late: Doc[] = await ProjectRequest.find(
+      { overdueFor: { $gte: dayOf(span.from), $lt: dayOf(span.to) } },
+      "submitId overdueFor"
+    )
+      .limit(MAX_EVENTS)
+      .lean<Doc[]>();
+    return late.map((doc) => ({
+      key: `${name}:${String(doc._id)}:${doc.overdueFor}`,
+      submitId: String(doc.submitId),
+      at: new Date(`${doc.overdueFor}T22:00:00Z`),
+    }));
+  },
+  // Whether it was the last one is only known in that moment.
+  requestsComplete: async () => [],
 };
 
 /** In the order it happened. */

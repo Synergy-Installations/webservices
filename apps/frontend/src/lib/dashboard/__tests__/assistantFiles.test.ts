@@ -4,6 +4,7 @@ import {
   fakeClaude,
 } from "@com.synergy/frontend-backend-dashboard/assistant/testing/fakeClaude";
 import Asset from "@com.synergy/frontend-backend-dashboard/asset";
+import ProjectRequest from "@com.synergy/frontend-backend-dashboard/models/projectRequest";
 import AssistantUpload from "@com.synergy/frontend-backend-dashboard/models/assistantUpload";
 import { readHandover } from "@com.synergy/frontend-backend-dashboard/documents/paperStore";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
@@ -173,6 +174,32 @@ describe("sorting", () => {
     cardFor(person, "dateien_einsortieren", {
       dateien: [{ datei, ort, ...(name ? { name } : {}) }],
     });
+
+  it("hands over what was asked for, several one after the other", async () => {
+    const ort = `anforderung:${IDS.requests.customer}`;
+    const photo = (name: string) => waitingFile("customer", name, "image/jpeg");
+    const first = await card("customer", await photo("zaehler.jpg"), ort);
+    expect(first.title).toBe("Als „Foto vom Zählerkasten“ abgeben");
+    await click("customer", first);
+    await click(
+      "customer",
+      await card("customer", await photo("nah.jpg"), ort)
+    );
+    const stored = await ProjectRequest.findById(IDS.requests.customer).lean();
+    expect(stored).toMatchObject({
+      state: "answered",
+      answer: { files: [{ name: "zaehler.jpg" }, { name: "nah.jpg" }] },
+    });
+    // A photo is a photo, and nobody hands over for somebody else.
+    await expect(
+      card("customer", await waitingFile("customer", "scan.pdf"), ort)
+    ).rejects.toThrow();
+    for (const person of ["office", "crew", "partner"] as const) {
+      await expect(
+        card(person, await waitingFile(person, "x.jpg", "image/jpeg"), ort)
+      ).rejects.toThrow();
+    }
+  });
 
   it("puts a file into the folder, with the name from the card", async () => {
     const key = await waitingFile("office", "scan.pdf");

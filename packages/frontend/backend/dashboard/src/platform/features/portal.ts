@@ -135,6 +135,106 @@ export const PORTAL_FEATURES = defineFeatures({
       },
     },
   },
+  customerProgress: {
+    name: "Neue Projektseite für Kunden",
+    description:
+      "Kunden sehen zuerst, was Sie von ihnen brauchen, dann den Verlauf mit Datum, was zuletzt passiert ist und wann jemand kommt.",
+    startsOn: false,
+    knownTo: "everyone",
+    effects: ["customers"],
+    fields: {
+      showNews: {
+        type: "yesNo",
+        label: "Was zuletzt passiert ist",
+        help: "Nur, was für Kunden gedacht ist. Interne Notizen, Aufgaben und Namen stehen nie dort. Die anderen Teile der Seite stellen Sie bei „Startseite für Kunden“ ein.",
+        standard: true,
+      },
+      mailUpdates: {
+        type: "choice",
+        label: "Neuigkeiten als E-Mail",
+        help: "So fängt es für jeden Kunden an, danach wählt er selbst. Braucht „Mitteilungen“. Was Sie von ihm brauchen, kommt immer.",
+        options: [
+          { value: "all", label: "Bei jeder Neuigkeit" },
+          { value: "weekly", label: "Einmal pro Woche" },
+          { value: "needed", label: "Nur wenn er etwas tun muss" },
+        ],
+        standard: "weekly",
+      },
+      appUpdates: {
+        type: "choice",
+        label: "Neuigkeiten in der App",
+        options: [
+          { value: "all", label: "Bei jeder Neuigkeit" },
+          { value: "weekly", label: "Einmal pro Woche" },
+          { value: "needed", label: "Nur wenn er etwas tun muss" },
+        ],
+        standard: "all",
+      },
+    },
+  },
+  customerRequests: {
+    name: "Fehlendes anfordern",
+    description:
+      "Sie fordern Fotos, Dokumente, Antworten oder einen Termin an. Kunde oder Montageteam geben es mit dem Handy ab, das Dashboard erinnert.",
+    startsOn: false,
+    knownTo: "everyone",
+    effects: ["customers", "mails"],
+    fields: {
+      daysToAnswer: {
+        type: "number",
+        label: "Frist als Vorschlag",
+        help: "0 heißt: ohne Frist.",
+        unit: "Tage",
+        min: 0,
+        max: 90,
+        standard: 7,
+      },
+      remindBefore: {
+        type: "number",
+        label: "Vor der Frist erinnern",
+        help: "0 heißt: vorher nicht erinnern.",
+        unit: "Tage vorher",
+        min: 0,
+        max: 14,
+        standard: 1,
+      },
+      remindEvery: {
+        type: "number",
+        label: "Danach wieder erinnern",
+        unit: "Tage Abstand",
+        min: 1,
+        max: 30,
+        standard: 3,
+      },
+      remindCount: {
+        type: "number",
+        label: "Nach der Frist höchstens",
+        help: "Danach bekommt das Büro einen Hinweis.",
+        unit: "Mal erinnern",
+        min: 0,
+        max: 10,
+        standard: 3,
+      },
+      remindHour: {
+        type: "number",
+        label: "Erinnern ab",
+        help: "Nachts geht nie etwas hinaus.",
+        unit: "Uhr",
+        min: 7,
+        max: 19,
+        standard: 9,
+      },
+    },
+  },
+  requestPhotoCheck: {
+    name: "Fotos gleich ansehen lassen",
+    description:
+      "Claude schaut, ob auf einem abgegebenen Foto das Verlangte zu sehen und lesbar ist, und sagt es freundlich. Abschicken geht trotzdem, prüfen tut das Büro.",
+    startsOn: false,
+    requires: "customerRequests",
+    knownTo: "everyone",
+    effects: ["customers", "claude"],
+  },
   businessCustomers: {
     name: "Projekte bei anderen Firmen",
     description:

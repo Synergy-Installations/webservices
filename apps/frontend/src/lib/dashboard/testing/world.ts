@@ -25,6 +25,7 @@ import Equipment from "@com.synergy/frontend-backend-dashboard/models/equipment"
 import ExtraService from "@com.synergy/frontend-backend-dashboard/models/extraService";
 import FeatureSettings from "@com.synergy/frontend-backend-dashboard/models/featureSettings";
 import Offer from "@com.synergy/frontend-backend-dashboard/models/offer";
+import ProjectRequest from "@com.synergy/frontend-backend-dashboard/models/projectRequest";
 import WorkDocument from "@com.synergy/frontend-backend-dashboard/models/workDocument";
 import WorkTime from "@com.synergy/frontend-backend-dashboard/models/workTime";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
@@ -71,6 +72,7 @@ export const IDS = {
   paperDraft: id("f4"),
   booking: id("f5"),
   foreignBooking: id("f6"),
+  requests: { customer: id("aa1"), crew: id("aa2") },
   equipment: id("f7"),
 } as const;
 
@@ -392,6 +394,25 @@ export async function newWorld(): Promise<MemoryDb> {
         asOf: todayKey(),
       },
     ],
+  });
+  const asked = {
+    submitId: IDS.submit,
+    kind: "photo",
+    origin: "office",
+    createdByUserId: PEOPLE.office.dbUserId,
+    askedOn: todayKey(),
+  };
+  await ProjectRequest.create({
+    ...asked,
+    _id: IDS.requests.customer,
+    title: "Foto vom Zählerkasten",
+    to: "customer",
+  });
+  await ProjectRequest.create({
+    ...asked,
+    _id: IDS.requests.crew,
+    title: "Foto vom Gerüst",
+    to: "crew",
   });
   await WorkTime.create({
     submitId: IDS.submit,

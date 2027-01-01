@@ -22,6 +22,7 @@ import { Card } from "../shared/page/Card";
 import { focusRing, linkClasses } from "../shared/page/classes";
 import { EmptyState } from "../shared/page/EmptyState";
 import { PageShell } from "../shared/page/PageShell";
+import { MissingTile } from "../requests/MissingTile";
 import { MyTasksCard } from "../steps/tasks/MyTasksCard";
 import { QuietTile } from "./QuietTile";
 import { WaitingTile } from "./WaitingTile";
@@ -190,6 +191,7 @@ export const TodayPage = () => {
           </div>
           <div className="contents lg:block lg:space-y-4">
             <WaitingTile />
+            <MissingTile />
             <UnreadTile />
             <QuietTile />
           </div>

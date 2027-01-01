@@ -9,6 +9,8 @@ export const ASSISTANT_AREAS = {
   schritte:
     "Schritte und Aufgaben eines Projekts ändern, weiterrücken, Fristen; was der Kunde sehen darf",
   termine: "freie Tage, Montagen reservieren, buchen, verschieben, zusagen",
+  anforderungen:
+    "Fehlendes vom Kunden oder Montageteam anfordern (Fotos, Dokumente, Antworten, Terminwahl), annehmen, nochmal verlangen, erinnern; worauf gerade gewartet wird",
   alltag:
     "Seite „Heute“, freie Aufgaben, Mitteilungen, eigene Felder ausfüllen",
   kontakte: "Kunden und andere Kontakte lesen, speichern, zusammenführen",

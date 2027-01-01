@@ -51,9 +51,18 @@ export const EVENT_RECEIVERS: readonly EventReceiver[] = [
       "bookingCancelled",
       "invoiceReleased",
       "invoicePaid",
+      "requestAnswered",
     ],
     feature: "notificationCenter",
     receive: async (event) =>
       (await import("../daily/noticeReceiver")).receiveNotice(event),
+  },
+  {
+    // „Auf dem Laufenden bleiben“, for the customer alone.
+    name: "customerNews",
+    events: ["stepChanged", "requestAccepted"],
+    feature: "customerProgress",
+    receive: async (event) =>
+      (await import("../portal/customerNews")).receiveCustomerNews(event),
   },
 ];

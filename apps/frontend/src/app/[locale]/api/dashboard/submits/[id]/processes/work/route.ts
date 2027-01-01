@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import ProcessRun from "@com.synergy/frontend-backend-dashboard/db/models/processRun";
+import ProcessRun from "@com.synergy/frontend-backend-dashboard/models/processRun";
 import { workOn } from "@com.synergy/frontend-backend-dashboard/processes/hourly";
 import { json } from "../../../../_auth";
 import { projectRoute } from "../../../../_company";

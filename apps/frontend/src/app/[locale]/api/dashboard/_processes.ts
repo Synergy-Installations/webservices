@@ -1,6 +1,5 @@
 import { NextRequest } from "next/server";
 import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
-import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { ProcessProblem } from "@com.synergy/frontend-backend-dashboard/processes/problem";
 import { oneRunView } from "@com.synergy/frontend-backend-dashboard/processes/runView";
 import {
@@ -128,5 +127,3 @@ export async function goOnAndShow(
     data: { run: now && (await oneRunView(now)), ...more },
   });
 }
-
-export const PAUSED = () => say("Alle Abläufe sind gerade angehalten.");

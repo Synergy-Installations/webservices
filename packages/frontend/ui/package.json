@@ -32,6 +32,7 @@
     "./portal/*": "./src/dashboard/portal/*.tsx",
     "./daily/*": "./src/dashboard/daily/*.tsx",
     "./requests/*": "./src/dashboard/requests/*.tsx",
+    "./processes/*": "./src/dashboard/processes/*.tsx",
     "./language/*": "./src/dashboard/shared/language/*.tsx",
     "./adviser/*": "./src/adviser/*.tsx",
     "./assistant/*": "./src/assistant/*.tsx",

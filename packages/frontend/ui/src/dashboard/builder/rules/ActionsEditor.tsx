@@ -28,11 +28,16 @@ const RECEIVERS = {
 } as const;
 const FROM_WHOM = { customer: "vom Kunden", crew: "vom Montageteam" } as const;
 
+const FOR_RULES =
+  "Diese E-Mail geht ohne Rückfrage an Kunden, jedes Mal, wenn die Regel läuft. Bitte vorher ausprobieren, wie oft das wäre.";
+
 /** What goes to customers without anybody in between needs a clear yes. */
-const WithoutAsking = ({
+export const WithoutAsking = ({
+  text = FOR_RULES,
   isConfirmed,
   onConfirm,
 }: {
+  text?: string;
   isConfirmed: boolean;
   onConfirm: (isConfirmed: boolean) => void;
 }) => {
@@ -41,11 +46,7 @@ const WithoutAsking = ({
     <div className="rounded-lg bg-amber-50 p-3 text-amber-900">
       <p className="flex gap-2">
         <TriangleAlert className="mt-0.5 h-4 w-4 flex-none" aria-hidden />
-        <span>
-          {t(
-            "Diese E-Mail geht ohne Rückfrage an Kunden, jedes Mal, wenn die Regel läuft. Bitte vorher ausprobieren, wie oft das wäre."
-          )}
-        </span>
+        <span>{t(text)}</span>
       </p>
       <label className="mt-1 flex min-h-[44px] cursor-pointer items-center gap-2 font-medium">
         <input
@@ -60,16 +61,22 @@ const WithoutAsking = ({
   );
 };
 
-const ActionInputs = ({
+export const ActionInputs = ({
   action,
   choices,
   isForCompany,
+  placeholders,
+  askText,
   onChange,
 }: {
   action: RuleAction;
   choices: RuleChoices;
   /** Not about one project. */
   isForCompany: boolean;
+  /** Further {{…}}, never for customers. */
+  placeholders?: readonly (readonly [string, string])[];
+  /** What a clear yes is needed for, if not for a rule. */
+  askText?: string;
   onChange: (action: RuleAction) => void;
 }) => {
   const t = useT();
@@ -126,10 +133,12 @@ const ActionInputs = ({
             className={inputClasses}
           />
           <PlaceholderButtons
+            more={action.to === "customer" ? undefined : placeholders}
             onInsert={(tag) => onChange({ ...action, body: action.body + tag })}
           />
           {action.to === "customer" && (
             <WithoutAsking
+              text={askText}
               isConfirmed={action.confirmed}
               onConfirm={(confirmed) => onChange({ ...action, confirmed })}
             />
@@ -166,6 +175,7 @@ const ActionInputs = ({
             className={inputClasses}
           />
           <PlaceholderButtons
+            more={placeholders}
             onInsert={(tag) => onChange({ ...action, text: action.text + tag })}
           />
         </div>
@@ -339,6 +349,7 @@ const ActionInputs = ({
           </label>
           {action.to === "customer" && (
             <WithoutAsking
+              text={askText}
               isConfirmed={action.confirmed}
               onConfirm={(confirmed) => onChange({ ...action, confirmed })}
             />

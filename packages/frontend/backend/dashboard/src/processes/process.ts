@@ -192,11 +192,15 @@ function readProcess(
   };
 }
 
+/** As the server will read it, for the checks on the page. */
+export const asRead = (process: Process): Process =>
+  readProcess(process)?.process ?? process;
+
 // --- From outside --------------------------------------------------------
 
 const MAX_INPUT = 500;
 
-/** „daten.quelle“ in what was sent; only plain values. */
+/** „data.source“ in what was sent; only plain values. */
 export function valueAt(body: unknown, path: string): string {
   let current: unknown = body;
   for (const part of path.split(".")) {
@@ -280,7 +284,7 @@ export function processErrors(
       errors[`inputs.${index}`] = "Bitte Name und Fundort eintragen.";
     } else if (!PATH.test(from)) {
       errors[`inputs.${index}`] =
-        "Der Fundort besteht aus Wörtern mit Punkten dazwischen, zum Beispiel daten.quelle.";
+        "Der Fundort besteht aus Wörtern mit Punkten dazwischen, zum Beispiel data.source.";
     }
   });
   if (!process.blocks.length) {
@@ -546,7 +550,7 @@ export const startWords = (
 ): string =>
   processTriggerWords(trigger, t) +
   (conditions.length
-    ? `. ${t("Nur wenn")} ${conditions
+    ? `. ${t("Nur wenn")}: ${conditions
         .map((condition) => conditionWords(condition, names, t))
         .join(` ${t("und")} `)}`
     : "");

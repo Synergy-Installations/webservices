@@ -15,6 +15,7 @@ import material from "./pages/material.json";
 import offers from "./pages/offers.json";
 import partners from "./pages/partners.json";
 import people from "./pages/people.json";
+import processes from "./pages/processes.json";
 import questionnaires from "./pages/questionnaires.json";
 import serviceWork from "./pages/serviceWork.json";
 import requests from "./pages/requests.json";
@@ -39,6 +40,7 @@ export const pageTexts: Catalogue = {
   ...offers,
   ...partners,
   ...people,
+  ...processes,
   ...questionnaires,
   ...requests,
   ...services,

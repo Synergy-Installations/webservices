@@ -318,7 +318,9 @@ export async function processCounts(
     }),
   ]);
   return Object.fromEntries(
-    Array.from(new Set([...live.keys(), ...done.keys()])).map((id) => [
+    Array.from(
+      new Set([...Array.from(live.keys()), ...Array.from(done.keys())])
+    ).map((id) => [
       id,
       {
         live: live.get(id) ?? 0,

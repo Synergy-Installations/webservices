@@ -881,6 +881,9 @@ function untilWords(until: WaitUntil, names: ProcessNames, t: Translate) {
   }
 }
 
+const capital = (text: string): string =>
+  text.charAt(0).toUpperCase() + text.slice(1);
+
 /** One sentence for the diagram; what is inside stands below it. */
 export function blockWords(
   block: Block,
@@ -889,7 +892,7 @@ export function blockWords(
 ): string {
   switch (block.kind) {
     case "action":
-      return processActionWords(block.action, names, t);
+      return capital(processActionWords(block.action, names, t));
     case "wait":
       return untilWords(block.until, names, t);
     case "branch":
@@ -951,7 +954,7 @@ export function listWords(
     block.kind === "branch"
       ? block.paths.find(({ id }) => key === `path:${id}`)
       : undefined;
-  return path ? t(`Wenn ${pathWords(path, names, t)}`) : "";
+  return path ? t(`Wenn: ${pathWords(path, names, t)}`) : "";
 }
 
 // --- To start with -------------------------------------------------------

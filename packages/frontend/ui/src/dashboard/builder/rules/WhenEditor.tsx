@@ -6,7 +6,6 @@ import {
   LATER_EVENTS,
   readTrigger,
   RULE_EVENTS,
-  type Rule,
   RULE_LIMITS,
   type RuleCondition,
   type RuleTrigger,
@@ -115,7 +114,7 @@ export const TriggerEditor = ({
   );
 };
 
-const ConditionInputs = ({
+export const ConditionInputs = ({
   condition,
   choices,
   listId,
@@ -330,7 +329,7 @@ export const ConditionsEditor = ({
   errors,
   onChange,
 }: {
-  rule: Rule;
+  rule: { id: string; conditions: RuleCondition[] };
   choices: RuleChoices;
   errors: Record<string, string | undefined>;
   onChange: (conditions: RuleCondition[]) => void;

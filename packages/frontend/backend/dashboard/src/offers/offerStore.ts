@@ -144,10 +144,17 @@ export async function lastPaymentText(): Promise<string> {
 export async function createOffer(
   submitId: string,
   content: OfferContent,
-  by: Author
+  by: Author,
+  /** The same one when it is made again: then it is there already. */
+  id?: string
 ): Promise<Offer> {
   await dbConnect();
+  const made = id
+    ? await OfferModel.findOne({ _id: id, submitId }).lean<OfferInterface>()
+    : null;
+  if (made) return toOffer(made);
   const doc = await OfferModel.create({
+    ...(id ? { _id: new Types.ObjectId(id) } : {}),
     submitId,
     seriesId: new Types.ObjectId(),
     number: null,

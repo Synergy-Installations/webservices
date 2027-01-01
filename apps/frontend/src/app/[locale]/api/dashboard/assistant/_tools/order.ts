@@ -359,12 +359,14 @@ export const readPapersTool = readTool({
               paper.state as keyof typeof RELEASE_STATE_LABELS
             ],
           offeneFragen: paper.questions,
-          inhalt: paperDefinition(kind).sections.map((section) => ({
-            teil: section.title,
-            ...Object.fromEntries(
-              section.fields.map((field) => [field.label, values[field.key]])
-            ),
-          })),
+          inhalt: paperDefinition(kind, paper.services).sections.map(
+            (section) => ({
+              teil: section.title,
+              ...Object.fromEntries(
+                section.fields.map((field) => [field.label, values[field.key]])
+              ),
+            })
+          ),
           fotos: paper.photos?.length || null,
           link,
         }),

@@ -50,7 +50,9 @@ const FieldInput = ({
   };
   // A text somebody wrote is not measured against the project.
   const isOutdated =
-    !!suggested && suggested !== value && !(field.drafted && value);
+    !!suggested &&
+    suggested !== value &&
+    !((field.drafted || field.isStart) && value);
   return (
     <div>
       <label className="block text-sm font-medium text-gray-900">

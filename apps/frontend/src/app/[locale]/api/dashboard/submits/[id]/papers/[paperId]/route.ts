@@ -130,13 +130,18 @@ async function handlePatch(req: NextRequest, { params }: Params) {
 
     const edited = editDraft(paper.release, by);
     if ("error" in edited) return changedMeanwhile(edited.error);
-    const photos = parsePaperPhotos(paper.kind, body.photos, [
-      ...paper.photos.map((photo) => photo.file),
-      ...(await filesForUser(gate)).map(storedFileOf),
-    ]);
+    const photos = parsePaperPhotos(
+      paper.kind,
+      body.photos,
+      [
+        ...paper.photos.map((photo) => photo.file),
+        ...(await filesForUser(gate)).map(storedFileOf),
+      ],
+      paper.services
+    );
     if ("error" in photos) return badRequest(photos.error);
     const saved = await saveDraft(submitId, paper, {
-      values: parsePaperValues(paper.kind, body.values),
+      values: parsePaperValues(paper.kind, body.values, paper.services),
       photos: photos.value,
       questions: parseQuestions(body.questions),
       release: edited.release,

@@ -2,6 +2,7 @@ import { Document, Schema, Types } from "mongoose";
 import type { StoredFile } from "../../auth/submitInput";
 import { PAPER_KIND_KEYS, PaperKind } from "../../documents/paperKinds";
 import { PAPER_LIMITS, PaperPhoto } from "../../documents/papers";
+import type { PaperService } from "../../documents/serviceSheets";
 import type { Release } from "../../platform/release";
 import { defineModel } from "../utils/defineModel";
 import { releaseSchema } from "../utils/platformSchemas";
@@ -16,6 +17,8 @@ export interface WorkDocumentInterface extends Document<Types.ObjectId> {
   tenantId: string;
   submitId: Types.ObjectId;
   kind: PaperKind;
+  /** Only with other services than Photovoltaik. */
+  services?: PaperService[];
   /** By the keys of paperKinds.ts. */
   values: Record<string, string>;
   photos: PaperPhoto[];
@@ -32,6 +35,20 @@ const WorkDocumentSchema = new Schema<WorkDocumentInterface>(
   {
     submitId: { type: Schema.Types.ObjectId, ref: "Submit", required: true },
     kind: { type: String, enum: PAPER_KIND_KEYS, required: true },
+    services: {
+      type: [
+        new Schema<PaperService>(
+          {
+            key: { type: String, required: true, maxlength: 40 },
+            name: { type: String, required: true, maxlength: 60 },
+            origin: { type: String, default: "", maxlength: 40 },
+          },
+          { _id: false }
+        ),
+      ],
+      // No empty list on papers for Photovoltaik.
+      default: undefined,
+    },
     values: { type: Schema.Types.Mixed, required: true, default: {} },
     photos: {
       type: [

@@ -12,6 +12,7 @@ import {
   readText,
   todayInVienna,
 } from "../platform/inputs";
+import type { AcceptanceCheck } from "./serviceSheets";
 import type { SignedContent } from "./signatures";
 
 export const ACCEPTANCE_RESULTS = {
@@ -40,6 +41,11 @@ export interface AcceptanceInput {
   /** Vorbehalte and everything else worth noting. */
   remarks: string;
   defects: Defect[];
+  /**
+   * What was looked at together, for each service. Missing in projects for
+   * Photovoltaik alone.
+   */
+  checks?: AcceptanceCheck[];
 }
 
 export interface Acceptance extends AcceptanceInput {
@@ -61,6 +67,8 @@ export const ACCEPTANCE_LIMITS = {
   photos: 10,
   /** Of the whole Protokoll, so that the PDF can still be mailed. */
   allPhotos: 30,
+  checks: 100,
+  check: 300,
 } as const;
 
 const isResult = (value: unknown): value is AcceptanceResult =>
@@ -69,6 +77,40 @@ const isResult = (value: unknown): value is AcceptanceResult =>
 
 /** `id` keeps a Mangel the same from save to save, also for its task. */
 const DEFECT_ID = /^[a-z0-9]{6,32}$/i;
+
+const CHECK_ID = /^[a-z0-9-]{1,60}$/;
+
+/** Undefined without any, so that such a Protokoll is as ever. */
+function readChecks(sent: unknown): AcceptanceCheck[] | undefined {
+  const ids = new Set<string>();
+  const checks = (Array.isArray(sent) ? sent : [])
+    .filter(isObject)
+    .slice(0, ACCEPTANCE_LIMITS.checks)
+    .flatMap((entry): AcceptanceCheck[] => {
+      const id = readText(entry.id);
+      const text = readText(entry.text).slice(0, ACCEPTANCE_LIMITS.check);
+      if (!CHECK_ID.test(id) || ids.has(id) || !text) return [];
+      ids.add(id);
+      return [
+        {
+          id,
+          service: readText(entry.service).slice(0, 60),
+          text,
+          done: entry.done === true,
+        },
+      ];
+    });
+  return checks.length ? checks : undefined;
+}
+
+/** The checks under the names of their services, in order. */
+export const checksByService = (
+  checks: readonly AcceptanceCheck[] = []
+): { service: string; checks: AcceptanceCheck[] }[] =>
+  Array.from(new Set(checks.map(({ service }) => service))).map((service) => ({
+    service,
+    checks: checks.filter((check) => check.service === service),
+  }));
 
 /** What is typed so far; it may still be incomplete. Errors by field. */
 export function parseAcceptance(
@@ -124,6 +166,7 @@ export function parseAcceptance(
   ) {
     errors.defects = `Bitte höchstens ${ACCEPTANCE_LIMITS.allPhotos} Fotos im ganzen Protokoll.`;
   }
+  const checks = readChecks(input.checks);
   const value: AcceptanceInput = {
     day: String(input.day),
     place: text("place"),
@@ -132,6 +175,7 @@ export function parseAcceptance(
     result: isResult(input.result) ? input.result : null,
     remarks: text("remarks"),
     defects,
+    ...(checks ? { checks } : {}),
   };
   return Object.keys(errors).length ? { errors } : { value };
 }
@@ -177,6 +221,13 @@ export function acceptanceContent(
     facts: facts.filter(([, value]) => value),
     parts: [
       { title: "Was übernommen wird", text: acceptance.scope, photos: [] },
+      ...checksByService(acceptance.checks).map(({ service, checks }) => ({
+        title: `${service}: gemeinsam angesehen`,
+        text: checks
+          .map(({ text, done }) => `${done ? "Ja" : "Nein"}: ${text}`)
+          .join("\n"),
+        photos: [],
+      })),
       {
         title: "Ergebnis",
         text: acceptance.result ? ACCEPTANCE_RESULTS[acceptance.result] : "",

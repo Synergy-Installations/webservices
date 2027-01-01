@@ -21,6 +21,8 @@ import {
   paperFields,
   PaperKind,
 } from "./paperKinds";
+import { paperServices } from "./prefill";
+import { isWithoutPlant, type PaperService } from "./serviceSheets";
 import { PAPER_LIMITS, parseQuestions } from "./papers";
 import type { ProjectKnowledge } from "./projectFactStore";
 
@@ -64,6 +66,16 @@ const schemaFor = (fields: readonly PaperField[]) => ({
   additionalProperties: false,
 });
 
+/** Said in front of the material where it is not about Photovoltaik alone. */
+const aboutServices = (services: readonly PaperService[] | undefined) =>
+  services
+    ? `Leistungen dieses Projekts: ${services.map(({ name }) => name).join(", ")}.${
+        isWithoutPlant(services)
+          ? " Es geht nicht um Photovoltaik: `cable` ist der Weg der Leitungen dieser Arbeiten."
+          : ""
+      }\n`
+    : "";
+
 /** Everything Claude gets to read about the project. */
 export function draftMaterial(
   kind: PaperKind,
@@ -77,7 +89,7 @@ export function draftMaterial(
   const text = [
     block(
       "Schon auf der Unterlage",
-      paperFields(kind)
+      paperFields(kind, paperServices(facts))
         .filter(({ key }) => !CONTACT_FIELDS.includes(key) && values[key])
         .map(({ key, label }) => `${label}: ${values[key]}`)
     ),
@@ -148,7 +160,7 @@ export async function draftPaper(
     {
       feature: "workDocumentAiDraft",
       system: SYSTEM_PROMPT,
-      content: `Unterlage: ${paperDefinition(kind).label}\nFelder: ${fields
+      content: `Unterlage: ${paperDefinition(kind).label}\n${aboutServices(paperServices(project.facts))}Felder: ${fields
         .map(({ key }) => key)
         .join(", ")}\n\n${material(draftMaterial(kind, values, project))}`,
       schema: schemaFor(fields),

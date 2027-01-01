@@ -54,11 +54,14 @@ export const PAPER_BLOCKS = [
 
 /** Everything below the title; empty sections are left out. Pure. */
 export function paperBody(
-  paper: Pick<Paper, "kind" | "values">,
+  paper: Pick<Paper, "kind" | "values" | "services">,
   photos: readonly PhotoData[],
   own: OwnBlocks = {}
 ): Html {
-  const { sections, closing, landscape, label } = paperDefinition(paper.kind);
+  const { sections, closing, landscape, label } = paperDefinition(
+    paper.kind,
+    paper.services
+  );
   const values = {
     "projekt.name": paper.values.project,
     "kunde.name": paper.values.customer,

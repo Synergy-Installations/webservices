@@ -111,7 +111,7 @@ export function readingTool({
       const wanted = asked as ReadingInput;
       const { route, at, pick, isRaw } = readings[wanted.was];
       const answer = await readRoute(context, route, at(wanted, context));
-      const data = pick ? pick(answer, wanted, context) : answer;
+      const data = pick ? await pick(answer, wanted, context) : answer;
       const shown = isRaw ? data : readable(data);
       return { data: isEmpty(shown) ? NOTHING : shown };
     },

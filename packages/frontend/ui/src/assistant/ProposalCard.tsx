@@ -10,6 +10,7 @@ import {
   type ProposalLine,
   shownValue,
 } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
+import { ProcessDiagramView } from "../dashboard/processes/ProcessDiagramView";
 import { type LookProps, lookOf } from "./look";
 
 /** Changed lines of a card by `field`. */
@@ -53,7 +54,7 @@ export const ProposalCard = ({
 }: ProposalCardProps) => {
   const { texts, classes, t } = lookOf(look);
   const headingId = useId();
-  const { title, lines, state, reason, meaning, verb } = proposal;
+  const { title, lines, diagram, state, reason, meaning, verb } = proposal;
   const isOpen = !isReadOnly && isUndecided(proposal);
   const isRunning = state === "running";
   const isTwice = asksTwice(proposal);
@@ -104,6 +105,11 @@ export const ProposalCard = ({
           />
         ))}
       </dl>
+      {diagram && (
+        <div className="mt-3">
+          <ProcessDiagramView rows={diagram} label={title} />
+        </div>
+      )}
       {meaning && (
         <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-gray-900">
           {[meaning.what, meaning.who, meaning.undo].join(" ")}

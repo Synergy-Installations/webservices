@@ -4,6 +4,7 @@
  * server and the browser.
  */
 import { isObject } from "../platform/inputs";
+import type { DiagramRow } from "../processes/diagram";
 import {
   isAllowedAction,
   type ProposalAction,
@@ -62,6 +63,8 @@ export interface ProposalDraft {
   /** „Termin reservieren“ */
   title: string;
   lines: ProposalLine[];
+  /** An „Ablauf“ from top to bottom, below the lines. */
+  diagram?: DiagramRow[];
   action: ProposalAction;
   /** Only with a weight, and then always. */
   meaning?: ProposalMeaning;

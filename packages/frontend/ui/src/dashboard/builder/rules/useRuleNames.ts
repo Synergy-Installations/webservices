@@ -7,6 +7,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/montageAdminApi";
 import type { TemplateView } from "@com.synergy/frontend-backend-dashboard/templates/templateList";
 import { useMemo } from "react";
+import { useServices } from "../../services/useServices";
 import { useProjectFields } from "./useProjectFields";
 
 export interface RuleChoices {
@@ -16,6 +17,8 @@ export interface RuleChoices {
   templates: TemplateView[];
   /** Titles of all steps of the Vorlagen, each once. */
   stepTitles: string[];
+  /** „Leistungen“; none while switched off. */
+  services: { key: string; name: string }[];
   names: RuleNames;
 }
 
@@ -27,6 +30,7 @@ export function useRuleNames(): RuleChoices {
   const people = useGetAdminUsersQuery({ scope: "privileged", limit: 500 });
   const templates = useGetStepTemplatesQuery();
   const { fields, field, fieldValue } = useProjectFields();
+  const services = useServices();
   return useMemo(() => {
     const persons = (people.data?.data ?? []).map((person) => ({
       id: String(person._id),
@@ -40,12 +44,14 @@ export function useRuleNames(): RuleChoices {
       stepTitles: Array.from(
         new Set(lists.flatMap(({ steps }) => steps.map(({ title }) => title)))
       ),
+      services,
       names: {
+        service: (key) => services.find((service) => service.key === key)?.name,
         person: (id) => persons.find((person) => person.id === id)?.name,
         field,
         fieldValue,
         template: (key) => lists.find((template) => template.key === key)?.name,
       },
     };
-  }, [people.data, templates.data, fields, field, fieldValue]);
+  }, [people.data, templates.data, fields, field, fieldValue, services]);
 }

@@ -25,7 +25,7 @@ type Actor = Pick<AccessContext, "userId" | "dbUserId">;
 export async function createTemplateSteps(input: {
   submitId: string;
   /** The Vorlage of this Anfrage (buildStepTemplate), all its steps. */
-  template: readonly TemplateStep[];
+  template: readonly (TemplateStep & { services?: readonly string[] })[];
   stepKeys: readonly string[];
   access: { visibility: "public" | "private"; members: StoredMember[] };
   actor: Actor | null;

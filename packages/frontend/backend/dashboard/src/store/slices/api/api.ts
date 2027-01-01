@@ -137,6 +137,7 @@ export const api = createApi({
     // builder
     "FeatureStandards",
     "MenuSettings",
+    "Services",
     "HomeTiles",
     "CustomFields",
     "Roles",

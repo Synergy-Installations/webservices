@@ -12,6 +12,7 @@ import {
   withDefaultMembers,
 } from "./defaultMembers";
 import type { ManualSubmitEntry } from "./manualSubmit";
+import type { SubmitService } from "../services/ofProject";
 import type { SubmitSource } from "./submitSources";
 
 /** The own questionnaire an Anfrage was made with (forms/formStore.ts). */
@@ -36,6 +37,8 @@ export interface NewSubmitInput {
   questionnaire?: QuestionnaireRef | null;
   /** From `uploadsToKeep` (storage/uploadNoticeStore.ts), never as sent. */
   keptUploads?: readonly string[];
+  /** „Leistungen“, if anything says which (services/ofNewSubmit.ts). */
+  services?: readonly SubmitService[];
 }
 
 /** Whoever entered the Anfrage, with the rights they get in it. */
@@ -89,6 +92,9 @@ export function buildNewSubmit(
       : {}),
     ...(input.keptUploads?.length
       ? { keptUploads: [...input.keptUploads] }
+      : {}),
+    ...(input.services?.length
+      ? { services: input.services.map(({ key, name }) => ({ key, name })) }
       : {}),
     members: withDefaultMembers(members, people, now),
   };

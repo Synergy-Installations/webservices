@@ -9,6 +9,13 @@ export const BUILDER_FEATURES = defineFeatures({
     startsOn: false,
     knownTo: "everyone",
   },
+  services: {
+    name: "Leistungen",
+    description:
+      "Sie legen fest, was Ihre Firma anbietet: mit Fragebogen, Schritten und allem, was dafür gebraucht wird.",
+    startsOn: false,
+    knownTo: "everyone",
+  },
   ownFields: {
     name: "Eigene Felder",
     description:

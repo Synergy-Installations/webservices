@@ -58,6 +58,7 @@ const setupRoute = <P extends string, W extends "one" | "two">(
   }) as const;
 const SETUP_ROUTES = {
   setup_menu: setupRoute("menu", "one"),
+  setup_services: setupRoute("services", "one"),
   setup_customFields: setupRoute("customFields", "one"),
   setup_roles: setupRoute("roles", "two"),
   setup_texts: setupRoute("texts", "one"),
@@ -224,6 +225,12 @@ export const PROPOSAL_ROUTES = {
       "source",
     ],
   },
+  /** What the project is about; it gets the steps it does not have yet. */
+  submitServices: {
+    method: "PUT",
+    path: "submits/[submitId]/services",
+    fields: ["keys", "stepKeys"],
+  },
   /** Without „Kunden einladen“. */
   newSubmit: {
     method: "POST",
@@ -239,6 +246,7 @@ export const PROPOSAL_ROUTES = {
       "note",
       "source",
       "data",
+      "serviceKeys",
     ],
   },
   /** Claude writes a draft; the office checks and releases it on its page. */
@@ -520,6 +528,12 @@ export const PROPOSAL_ROUTES = {
     method: "POST",
     path: "questionnaires",
     fields: ["name", "starter", "copyOf", "draft"],
+  },
+  /** One for several „Leistungen“; a draft as well. */
+  formForServices: {
+    method: "POST",
+    path: "services/questionnaire",
+    fields: ["name", "keys"],
   },
   formChange: {
     method: "PUT",

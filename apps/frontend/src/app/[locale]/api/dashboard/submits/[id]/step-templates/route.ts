@@ -52,9 +52,13 @@ async function handlePost(
     );
     if ("error" in input) return badRequest(input.error);
 
-    const answers = await Submit.findById(gate.submitId, "data manual").lean<{
+    const answers = await Submit.findById(
+      gate.submitId,
+      "data manual services"
+    ).lean<{
       data?: unknown;
       manual?: unknown;
+      services?: unknown;
     }>();
     if (!answers) return notFound();
 

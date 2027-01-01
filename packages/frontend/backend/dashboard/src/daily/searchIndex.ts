@@ -17,6 +17,7 @@ import SubmitModel from "../db/models/submit";
 import { dbConnect } from "../db/utils/mongodb";
 import { answersText } from "../documents/answersText";
 import { submitHeading } from "../auth/invitations";
+import { servicesOf } from "../services/ofProject";
 import { manualEntryOf } from "../submits/manualSubmit";
 import { contactOfSubmit, personName } from "./contacts";
 import { entriesOf, MAX_INDEXED_MESSAGES, type ProjectContent } from "./search";
@@ -126,6 +127,7 @@ async function readProject(
     answers: [
       answersText(submit.data),
       ...(manualEntryOf(submit)?.services ?? []),
+      ...servicesOf(submit).map(({ name }) => name),
     ].join("\n"),
     at: dateOf(submit.createdAt),
     steps: steps.map((step) => ({

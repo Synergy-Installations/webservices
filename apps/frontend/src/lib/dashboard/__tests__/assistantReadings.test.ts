@@ -178,6 +178,8 @@ const READINGS: Reading[] = [
   }),
   ...parts("einrichtung_lesen", {
     menue: ADMINS,
+    leistungen: ADMINS,
+    eine_leistung: [ADMINS, { suche: "new:klima" }],
     eigene_felder: ADMINS,
     rollen: ADMINS,
     texte: ADMINS,

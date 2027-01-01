@@ -4,7 +4,7 @@
  * rights and the switch are up to the route.
  */
 import { readFeatures } from "../platform/featureStore";
-import { restoredFields } from "./exchange";
+import { restoredFields, restoredServices } from "./exchange";
 import { removedFields, typeErrors } from "./customFields";
 import { deleteFieldValues } from "./customValueStore";
 import {
@@ -25,6 +25,7 @@ import {
 } from "./setupParts";
 import { type ChangedPerson, checkRoles, followRoles } from "./rolePeople";
 import { withSince } from "./rules";
+import { usedServices } from "../services/serviceStore";
 import { loadSetup, readStoredSetup, writeSetup } from "./setupStore";
 
 export interface SetupActor {
@@ -79,6 +80,11 @@ const FOLLOWS: { [P in SetupPart]?: Follow<SetupValues[P]> } = {
     after: followRoles,
   },
   automations: { complete: withSince },
+  services: {
+    check: usedServices,
+    // An old version: what projects have since then is switched off.
+    restore: restoredServices,
+  },
 };
 
 export async function saveSetup<P extends SetupPart>(

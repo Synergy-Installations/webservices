@@ -42,6 +42,7 @@ import {
 } from "../../_customerMail";
 import { emitStepChange, withCurrentStep } from "../../_currentStep";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
+import { measuresOfProject } from "@com.synergy/frontend-backend-dashboard/services/serviceStore";
 import { isStepOfSubmit } from "@com.synergy/frontend-backend-dashboard/currentStep";
 import { deleteSubmitWithBookings } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import { DeletionRefused } from "@com.synergy/frontend-backend-dashboard/platform/deletionStep";
@@ -116,10 +117,11 @@ async function handleGet(
       );
     }
 
-    const [data, company, part] = await Promise.all([
+    const [data, company, part, measures] = await Promise.all([
       withCurrentStep(submit),
       companyOfProjectPage(ctx.company),
       guestPart(ctx, id, submit),
+      measuresOfProject(submit),
     ]);
     if (part === "customer") {
       await findCustomerId(submit.emailAddress)
@@ -132,6 +134,7 @@ async function handleGet(
       data: {
         ...data,
         company,
+        ...(measures.length ? { measures } : {}),
         ...(part === "customer" ? { isForCustomer: true } : {}),
       },
     });

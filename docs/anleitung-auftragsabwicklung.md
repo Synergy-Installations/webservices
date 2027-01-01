@@ -176,11 +176,22 @@ Bei „Funktionen“ gibt es auch die Gruppe „Assistent“: einen für Besuche
 Jede dieser Seiten gibt es erst, wenn du sie bei „Funktionen“ unter „Anpassen“ einschaltest. Links änderst du, rechts siehst du, wie es aussieht. Nichts gilt vor „Speichern“, und „Auf Standard zurücksetzen“ bringt den Anfang zurück.
 
 - **„Menü und Startseite“:** Punkte verschieben, umbenennen oder für eine Rolle ausblenden. Wer mag, ordnet seine eigene Startseite zusätzlich selbst.
+- **„Leistungen“:** Was die Firma anbietet, zum Beispiel Photovoltaik, Wärmepumpe oder Klimaanlage. Das ist der längste Teil, darum steht er unten noch einmal genau.
 - **„Eigene Felder“:** Angaben, die dir bei Projekten, Schritten oder Aufgaben fehlen. Du bestimmst, wer sie sieht und wer sie ausfüllt.
 - **„Rollen“:** Ein Name für Rechte, die zusammengehören. Änderst du die Rolle, ändern sich die Rechte aller, die sie haben.
 - **„Texte“:** Was in E-Mails, Angeboten, Rechnungen und Protokollen steht. Mit „Testmail an mich“ siehst du es im eigenen Postfach.
 - **„Regeln“:** „Wenn das passiert, mach das.“ Fang mit einem Beispiel an, klick auf „Ausprobieren“ und schau, wie oft die Regel in den letzten 30 Tagen gelaufen wäre. Erst dann einschalten und speichern. Eine Regel gibt nie etwas frei und löscht nie etwas. Geht eine E-Mail an Kunden, fragt das Dashboard vorher nach.
 - **„Verlauf“:** Jede frühere Fassung der Einstellungen. „Wiederherstellen“ zeigt zuerst, was sich ändert. Unten lädst du die Einstellungen als Datei herunter oder übernimmst eine.
+
+**Leistungen:** Einschalten bei „Funktionen“ → „Leistungen“. Solange das aus ist, bleibt alles wie bisher. Danach gibt es unter „Einstellungen“ die Seite „Leistungen“. Photovoltaik steht schon dort und arbeitet wie immer. So kommt eine dazu:
+
+- „Neue Leistung“ → einen Anfang wählen: Stromspeicher, Wärmepumpe, Wallbox, Klimaanlage, Elektroarbeiten, leer oder eine Kopie von einer eigenen. Bei den mitgelieferten steht „Entwurf, bitte prüfen“, bis du sie geprüft hast.
+- In den Reitern stellst du ein: Fragebogen, Schritte, Anforderungen (welche Fotos und Unterlagen von wem und bis wann), Größe und Team, Texte für Kunden. Rechts siehst du, wie es der Kunde sieht.
+- Auswählbar ist sie erst, wenn du sie einschaltest und speicherst. Löschen geht nur, solange kein Projekt sie hat. Sonst schaltest du sie aus.
+- **Ein Fragebogen für alles:** Unten auf der Seite auf „Fragebogen zusammenstellen“ → Leistungen wählen. Er fragt zuerst „Was brauchen Sie?“ und danach nur, was dazu gehört. Er ist ein Entwurf unter „Fragebögen“.
+- **Im Projekt:** Die Leistung steht oben unter dem Titel. Mit „Mehr“ → „Leistungen ändern“ nimmst du eine dazu. Ihre fehlenden Schritte sind angehakt, vorhandene bleiben, und doppelt wird nichts angelegt. Bei „Neue Anfrage“ wählst du die Leistung ganz oben.
+- **Finden:** Bei „Alle Anfragen“ gibt es den Filter nach Leistung. In Regeln und Vorlagen gibt es die Bedingung „Leistung des Projekts“.
+- Angebote, Montagekalender und Auswertung rechnen vorerst weiter wie bei Photovoltaik.
 
 Bei „Vorlagen für Schritte“ kannst du einen Schritt auch davon abhängig machen, was in einem eigenen Feld steht.
 

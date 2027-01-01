@@ -4,7 +4,14 @@ import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import { ChevronLeft, List, MapPin, MoreHorizontal, User } from "lucide-react";
+import {
+  ChevronLeft,
+  List,
+  MapPin,
+  MoreHorizontal,
+  User,
+  Wrench,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { SubmitKeepingWindow } from "../assistant/KeepingFields";
@@ -12,6 +19,8 @@ import { OfficeChats } from "../assistant/OfficeChats";
 import { HelpLink } from "../daily/help/HelpLink";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import { usePageTitle } from "../shared/page/usePageTitle";
+import { serviceNames } from "../services/projectServices";
+import { ProjectServicesDialog } from "../services/ProjectServicesDialog";
 import { SampleNote } from "../portal/SampleNote";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { addressLine } from "./detail/contactLinks";
@@ -55,7 +64,8 @@ export const SubmitSingle = ({
     role,
     isCustomer,
   } = useSubmitPage(id);
-  const { isAdmin, canEditManualEntry } = useAccess();
+  const access = useAccess();
+  const { isAdmin, canEditManualEntry } = access;
   const { isOn } = useFeatures();
   const mayClose = role === "office" && isOn("projectClosing");
   // Both rules are the server's; it checks them again.
@@ -63,6 +73,14 @@ export const SubmitSingle = ({
     isOn("dashboardAssistant") && canEditManualEntry(submit, isCustomer);
   const mayReadChats = isAdmin && isOn("assistantOfficeReads");
   const [shown, setShown] = useState<"keeping" | "chats" | null>(null);
+  const hasServices = isOn("services");
+  const services = hasServices ? serviceNames(submit) : "";
+  // As on the server: like using a Vorlage.
+  const mayChoose =
+    hasServices &&
+    access.hasRight("all:*", "submit:*") &&
+    access.canCreateSteps(submit, role === "customer");
+  const [isChoosing, setIsChoosing] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
   // On a phone the content needs the room: only the overview shows it all.
   const isOverview = activeSubmitTab(usePathname()).tab === "overview";
@@ -140,7 +158,7 @@ export const SubmitSingle = ({
                   <HelpLink />
                 </div>
               )}
-              {(customer || address) && (
+              {(customer || address || services) && (
                 <div
                   className={`mt-1 flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600 ${
                     isOverview ? "flex" : "hidden sm:flex"
@@ -151,6 +169,13 @@ export const SubmitSingle = ({
                       <User className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span className="sr-only">{t("Kunde:")} </span>
                       <span className="min-w-0 break-words">{customer}</span>
+                    </span>
+                  )}
+                  {services && (
+                    <span className="inline-flex min-w-0 items-center gap-1.5">
+                      <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="sr-only">{t("Leistungen:")} </span>
+                      <span className="min-w-0 break-words">{services}</span>
                     </span>
                   )}
                   {address && (
@@ -176,72 +201,84 @@ export const SubmitSingle = ({
                   {t(stepsListOpen ? "Schließen" : "Liste")}
                 </button>
               )}
-              {(mayRename || mayClose || mayKeep) && !isRenaming && (
-                <Menu>
-                  <MenuButton
-                    className={buttonClasses("quiet", "max-sm:px-2.5")}
-                  >
-                    <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
-                    <span className="max-sm:sr-only">{t("Mehr")}</span>
-                  </MenuButton>
-                  <MenuItems
-                    anchor="bottom end"
-                    className="z-50 mt-1 w-64 rounded-xl border border-gray-200 bg-white p-1 shadow-lg focus:outline-none"
-                  >
-                    {mayRename && (
-                      <MenuItem>
-                        <button
-                          type="button"
-                          onClick={() => setIsRenaming(true)}
-                          className={menuItemClasses}
-                        >
-                          {t("Titel ändern")}
-                        </button>
-                      </MenuItem>
-                    )}
-                    <MenuItem>
-                      <Link
-                        href={`/dashboard/submits/${id}/angaben`}
-                        className={menuItemClasses}
-                      >
-                        {t("Alle Angaben ansehen")}
-                      </Link>
-                    </MenuItem>
-                    {mayClose && (
+              {(mayRename || mayClose || mayKeep || mayChoose) &&
+                !isRenaming && (
+                  <Menu>
+                    <MenuButton
+                      className={buttonClasses("quiet", "max-sm:px-2.5")}
+                    >
+                      <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+                      <span className="max-sm:sr-only">{t("Mehr")}</span>
+                    </MenuButton>
+                    <MenuItems
+                      anchor="bottom end"
+                      className="z-50 mt-1 w-64 rounded-xl border border-gray-200 bg-white p-1 shadow-lg focus:outline-none"
+                    >
+                      {mayRename && (
+                        <MenuItem>
+                          <button
+                            type="button"
+                            onClick={() => setIsRenaming(true)}
+                            className={menuItemClasses}
+                          >
+                            {t("Titel ändern")}
+                          </button>
+                        </MenuItem>
+                      )}
+                      {mayChoose && (
+                        <MenuItem>
+                          <button
+                            type="button"
+                            onClick={() => setIsChoosing(true)}
+                            className={menuItemClasses}
+                          >
+                            {t("Leistungen ändern")}
+                          </button>
+                        </MenuItem>
+                      )}
                       <MenuItem>
                         <Link
-                          href={`/dashboard/submits/${id}/abschluss`}
+                          href={`/dashboard/submits/${id}/angaben`}
                           className={menuItemClasses}
                         >
-                          {t("Projekt abschließen")}
+                          {t("Alle Angaben ansehen")}
                         </Link>
                       </MenuItem>
-                    )}
-                    {mayKeep && (
-                      <MenuItem>
-                        <button
-                          type="button"
-                          onClick={() => setShown("keeping")}
-                          className={menuItemClasses}
-                        >
-                          {t("Gespräche behalten")}
-                        </button>
-                      </MenuItem>
-                    )}
-                    {mayReadChats && (
-                      <MenuItem>
-                        <button
-                          type="button"
-                          onClick={() => setShown("chats")}
-                          className={menuItemClasses}
-                        >
-                          {t("Gespräche mit dem Assistenten")}
-                        </button>
-                      </MenuItem>
-                    )}
-                  </MenuItems>
-                </Menu>
-              )}
+                      {mayClose && (
+                        <MenuItem>
+                          <Link
+                            href={`/dashboard/submits/${id}/abschluss`}
+                            className={menuItemClasses}
+                          >
+                            {t("Projekt abschließen")}
+                          </Link>
+                        </MenuItem>
+                      )}
+                      {mayKeep && (
+                        <MenuItem>
+                          <button
+                            type="button"
+                            onClick={() => setShown("keeping")}
+                            className={menuItemClasses}
+                          >
+                            {t("Gespräche behalten")}
+                          </button>
+                        </MenuItem>
+                      )}
+                      {mayReadChats && (
+                        <MenuItem>
+                          <button
+                            type="button"
+                            onClick={() => setShown("chats")}
+                            className={menuItemClasses}
+                          >
+                            {t("Gespräche mit dem Assistenten")}
+                          </button>
+                        </MenuItem>
+                      )}
+                    </MenuItems>
+                  </Menu>
+                )}
             </div>
           </div>
         )}
@@ -251,6 +288,12 @@ export const SubmitSingle = ({
         )}
         {shown === "chats" && (
           <OfficeChats submitId={id} onClose={() => setShown(null)} />
+        )}
+        {isChoosing && (
+          <ProjectServicesDialog
+            submitId={id}
+            onClose={() => setIsChoosing(false)}
+          />
         )}
 
         {submit?.isSample && (

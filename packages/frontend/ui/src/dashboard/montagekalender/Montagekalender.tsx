@@ -40,11 +40,7 @@ import {
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { contrastToWhite } from "@com.synergy/frontend-backend-dashboard/companies/look";
 import { AppointmentList } from "../calendar/AppointmentList";
-import {
-  eventPrefix,
-  oneYearAfter,
-  powerLabel,
-} from "../calendar/bookingTexts";
+import { eventPrefix, oneYearAfter, sizeLabel } from "../calendar/bookingTexts";
 import { JobCard } from "../calendar/JobCard";
 import { PlanModal } from "../calendar/PlanModal";
 import { PanelRow, SidePanel } from "../calendar/SidePanel";
@@ -222,7 +218,7 @@ function MontagekalenderView({
         for (const day of b.workingDays ?? []) {
           out.push({
             id: `${b._id}-${teamId}-${day}`,
-            title: `${eventPrefix(b, String(teamId), { isOffice: isAdmin }, t)}${b.customerName || t("Kunde")} · ${t(powerLabel(b.kWp))}`,
+            title: `${eventPrefix(b, String(teamId), { isOffice: isAdmin }, t)}${b.customerName || t("Kunde")} · ${t(sizeLabel(b))}`,
             start: keyToDate(day, 8),
             end: keyToDate(day, 16),
             resourceId: String(teamId),

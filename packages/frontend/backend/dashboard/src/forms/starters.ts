@@ -21,7 +21,7 @@ type OptionStart = [
   extra?: { icon?: FormIcon; means?: string; help?: string },
 ];
 
-const options = (list: OptionStart[]): FormOption[] =>
+export const options = (list: OptionStart[]): FormOption[] =>
   list.map(([key, label, extra]) => ({
     ...EMPTY_OPTION,
     key,
@@ -29,14 +29,14 @@ const options = (list: OptionStart[]): FormOption[] =>
     ...extra,
   }));
 
-const ask = (
+export const ask = (
   kind: QuestionKind,
   key: string,
   title: string,
   extra: Partial<FormQuestion> & { coreField?: CoreField } = {}
 ): FormQuestion => ({ ...emptyQuestion(kind, key), title, ...extra });
 
-const page = (
+export const page = (
   key: string,
   title: string,
   questions: FormQuestion[],
@@ -44,7 +44,7 @@ const page = (
 ): FormPage => ({ key, title, text: "", questions, jumps: [], ...extra });
 
 /** The last page of all of them. */
-const contactPage = (
+export const contactPage = (
   text = "Wohin dürfen wir uns melden?",
   before: FormQuestion[] = []
 ): FormPage =>
@@ -68,11 +68,11 @@ const contactPage = (
     { text }
   );
 
-const address = ask("address", "adresse", "Wo ist die Baustelle?", {
+export const address = ask("address", "adresse", "Wo ist die Baustelle?", {
   required: true,
   coreField: "address",
 });
-const photos = (title: string, help: string) =>
+export const photos = (title: string, help: string) =>
   ask("files", "fotos", title, { help, fileKinds: "all", maxFiles: 10 });
 
 const ROOFS = options([
@@ -85,7 +85,7 @@ const ROOFS = options([
   ["anderes", "Etwas anderes", { icon: "frage", means: "klimasysteme-1" }],
 ]);
 
-interface Starter {
+export interface Starter {
   name: string;
   description: string;
   definition: Partial<QuestionnaireDefinition>;
@@ -421,12 +421,13 @@ export const STARTER_KEYS = Object.keys(STARTERS) as StarterKey[];
 export const isStarterKey = (value: unknown): value is StarterKey =>
   STARTER_KEYS.includes(value as StarterKey);
 
-/** A new questionnaire; without a starter one empty page with the contact. */
+/** One empty page with the contact. */
+export const EMPTY_START: Partial<QuestionnaireDefinition> = {
+  pages: [page("start", "", []), contactPage()],
+};
+
+/** A new questionnaire; without a starter an empty one. */
 export const starterDefinition = (
   key: StarterKey | null
 ): QuestionnaireDefinition =>
-  readDefinition(
-    key
-      ? STARTERS[key].definition
-      : { pages: [page("start", "", []), contactPage()] }
-  );
+  readDefinition(key ? STARTERS[key].definition : EMPTY_START);

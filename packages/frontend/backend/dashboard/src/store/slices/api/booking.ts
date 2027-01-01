@@ -83,6 +83,8 @@ export interface ExistingBooking {
   customerName?: string;
   address?: string;
   kWp?: number;
+  /** Instead of kWp, if it is not about Photovoltaik: „Wallbox, 2 Stück“. */
+  size?: string;
   components?: string[];
   assignments?: BookingAssignmentView[];
   uncovered?: string[];

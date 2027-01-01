@@ -98,6 +98,16 @@ const getSelectedByUid = (
   formUid: string
 ): FormSelected | undefined => getFormByUid(submit, formUid)?.selected;
 
+/** The number in the answer with this uid, null if there is none. */
+export function numberByUid(submit: any, formUid: string): number | null {
+  const selected = getSelectedByUid(submit, formUid);
+  return (
+    parseLocaleNumber(selected?.selectedValue) ??
+    parseLocaleNumber(selected?.inputValue) ??
+    null
+  );
+}
+
 const inputString = (s?: FormSelected): string => s?.inputValue?.trim() ?? "";
 
 export interface SubmitFields {
@@ -115,11 +125,7 @@ export const isPowerMissing = (kWp: number | null | undefined): boolean =>
   !kWp || kWp <= 0;
 
 export function extractSubmitFields(submit: any): SubmitFields {
-  const kwpSel = getSelectedByUid(submit, KWP_UID);
-  const kWp =
-    parseLocaleNumber(kwpSel?.selectedValue) ??
-    parseLocaleNumber(kwpSel?.inputValue) ??
-    0;
+  const kWp = numberByUid(submit, KWP_UID) ?? 0;
 
   const componentsSel = getSelectedByUid(submit, COMPONENTS_UID);
   const components = componentsSel?.selectedOptions?.length

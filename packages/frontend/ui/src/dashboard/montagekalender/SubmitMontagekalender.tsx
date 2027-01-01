@@ -14,7 +14,7 @@ import {
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import {
   mapsUrl,
-  powerLabel,
+  sizeLabel,
   workingDaysLabel,
   reservedLabel,
 } from "../calendar/bookingTexts";
@@ -155,8 +155,11 @@ export const SubmitMontagekalender = (props: SubmitMontagekalenderProps) => {
                 value={t(workingDaysLabel(booking.workingDays?.length ?? 0))}
               />
               {/* That it is missing is a hint for the office only. */}
-              {(isAdmin || !!booking.kWp) && (
-                <Row label={t("Leistung")} value={t(powerLabel(booking.kWp))} />
+              {(isAdmin || !!booking.kWp || !!booking.size) && (
+                <Row
+                  label={booking.size ? t("Auftrag") : t("Leistung")}
+                  value={t(sizeLabel(booking))}
+                />
               )}
               {booking.components && booking.components.length > 0 && (
                 <Row

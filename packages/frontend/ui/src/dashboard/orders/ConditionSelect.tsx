@@ -5,14 +5,17 @@ import {
   TEMPLATE_CONDITIONS,
   type TemplateCondition,
 } from "@com.synergy/frontend-backend-dashboard/templates/templateDefinition";
-import { FieldTest } from "../builder/rules/FieldTest";
+import { FieldTest, IS } from "../builder/rules/FieldTest";
+import { Pick } from "../builder/rules/RuleInputs";
 import { useProjectFields } from "../builder/rules/useProjectFields";
 import { AnswerCondition, useFormQuestions } from "../forms/AnswerCondition";
+import { useServices } from "../services/useServices";
 import { inputClasses } from "../shared/page/classes";
 import { useT } from "../shared/language/useT";
 
 const OWN_FIELD = "field";
 const ANSWER = "answer";
+const SERVICE = "service";
 
 const NO_ANSWER_YET: StepCondition = {
   from: "answer",
@@ -26,15 +29,19 @@ const NO_ANSWER_YET: StepCondition = {
 export const ConditionSelect = ({
   value,
   label,
+  onlyValues = false,
   onChange,
 }: {
   value: StepCondition | null;
   label: string;
+  /** Inside a service: only own fields and answers. */
+  onlyValues?: boolean;
   onChange: (value: StepCondition | null) => void;
 }) => {
   const t = useT();
   const { fields, ...names } = useProjectFields();
   const forms = useFormQuestions();
+  const services = useServices();
   const test = value && typeof value !== "string" ? value : null;
   const change = (next: ValueTest & { fieldId: string }) =>
     onChange({
@@ -44,6 +51,19 @@ export const ConditionSelect = ({
       value: next.value,
       words: next.fieldId
         ? conditionWords({ kind: "field", ...next }, names)
+        : "",
+    });
+  const changeService = (isIt: boolean, service: string) =>
+    onChange({
+      from: "service",
+      key: "service",
+      op: isIt ? "is" : "isNot",
+      value: service || null,
+      words: service
+        ? conditionWords(
+            { kind: "service", is: isIt, service },
+            { service: (key) => services.find((own) => own.key === key)?.name }
+          )
         : "",
     });
   return (
@@ -56,22 +76,28 @@ export const ConditionSelect = ({
             ? change({ fieldId: "", op: "is", value: null })
             : target.value === ANSWER
               ? onChange(NO_ANSWER_YET)
-              : onChange((target.value || null) as TemplateCondition | null)
+              : target.value === SERVICE
+                ? changeService(true, "")
+                : onChange((target.value || null) as TemplateCondition | null)
         }
         className={inputClasses}
       >
         <option value="">{t("immer")}</option>
-        {(Object.keys(TEMPLATE_CONDITIONS) as TemplateCondition[]).map(
-          (key) => (
-            <option key={key} value={key}>
-              {t(TEMPLATE_CONDITIONS[key].label)}
-            </option>
-          )
-        )}
+        {!onlyValues &&
+          (Object.keys(TEMPLATE_CONDITIONS) as TemplateCondition[]).map(
+            (key) => (
+              <option key={key} value={key}>
+                {t(TEMPLATE_CONDITIONS[key].label)}
+              </option>
+            )
+          )}
         {(fields.length > 0 || test?.from === "field") && (
           <option value={OWN_FIELD}>
             {t("wenn ein eigenes Feld passt …")}
           </option>
+        )}
+        {((services.length > 0 && !onlyValues) || test?.from === "service") && (
+          <option value={SERVICE}>{t("wenn die Leistung passt …")}</option>
         )}
         {(forms.length > 0 || test?.from === "answer") && (
           <option value={ANSWER}>
@@ -89,6 +115,25 @@ export const ConditionSelect = ({
             fields={fields}
             test={{ fieldId: test.key, op: test.op, value: test.value }}
             onChange={change}
+          />
+        </div>
+      )}
+      {test?.from === "service" && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm font-normal">
+          <Pick
+            label={t("Vergleich")}
+            value={test.op === "isNot" ? "isNot" : "is"}
+            options={t.all(IS)}
+            onChange={(op) =>
+              changeService(op === "is", String(test.value ?? ""))
+            }
+          />
+          <Pick
+            label={t("Leistung des Projekts")}
+            value={String(test.value ?? "")}
+            empty={t("Leistung wählen")}
+            options={services.map(({ key, name }) => [key, name] as const)}
+            onChange={(key) => changeService(test.op !== "isNot", key)}
           />
         </div>
       )}

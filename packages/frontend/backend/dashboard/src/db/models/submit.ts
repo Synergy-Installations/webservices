@@ -8,6 +8,7 @@ import {
 } from "../../submits/manualSubmit";
 import type { QuestionnaireRef } from "../../submits/newSubmit";
 import { SUBMIT_SOURCES, SubmitSource } from "../../submits/submitSources";
+import type { SubmitService } from "../../services/ofProject";
 
 interface Option {
   text: string;
@@ -145,6 +146,11 @@ export interface SubmitInterface extends Document<string> {
   source?: SubmitSource;
   /** The own questionnaire and its version, if it came from one. */
   questionnaire?: QuestionnaireRef | null;
+  /**
+   * „Leistungen“ it is about, with their names as they were then. Missing:
+   * nobody has chosen any, see services/ofProject.ts.
+   */
+  services?: SubmitService[];
   createdAt: Date;
   assets?: AssetInterface[];
   status: SubmitStatusInterface;
@@ -280,6 +286,14 @@ const QuestionnaireRefSchema = new Schema<QuestionnaireRef>(
   { _id: false }
 );
 
+const SubmitServiceSchema = new Schema<SubmitService>(
+  {
+    key: { type: String, required: true },
+    name: { type: String, default: "" },
+  },
+  { _id: false }
+);
+
 /** Leaves the sample project out: for everything that counts or reminds. */
 export const NOT_SAMPLE = { isSample: { $ne: true } } as const;
 
@@ -291,6 +305,11 @@ const SubmitSchema = new Schema<SubmitInterface>({
   manual: { type: ManualEntrySchema, required: false },
   source: { type: String, enum: SUBMIT_SOURCES, required: false },
   questionnaire: { type: QuestionnaireRefSchema, required: false },
+  services: {
+    type: [SubmitServiceSchema],
+    required: false,
+    default: undefined,
+  },
   status: { type: SubmitStatusSchema, required: false },
   currentStepId: {
     type: Schema.Types.ObjectId,
@@ -325,6 +344,8 @@ SubmitSchema.index(
   { unique: true, partialFilterExpression: { isSample: true } }
 );
 SubmitSchema.index({ tenantId: 1, contactId: 1 });
+// Whether a service may be deleted.
+SubmitSchema.index({ tenantId: 1, "services.key": 1 });
 SubmitSchema.index({ tenantId: 1, searchIndexedAt: 1, createdAt: -1 });
 
 export default defineModel<SubmitInterface>("Submit", "company", SubmitSchema);

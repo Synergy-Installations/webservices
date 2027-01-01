@@ -21,6 +21,11 @@ import {
 import { usePageTitle } from "../shared/page/usePageTitle";
 import { HelpLink } from "../daily/help/HelpLink";
 import {
+  TRADE_GROUP,
+  TRADE_GROUP_TITLE,
+  TRADE_OPTIONS,
+} from "@com.synergy/frontend-backend-dashboard/services/capabilities";
+import {
   CapabilityChips,
   useCapabilityCatalog,
   useCapabilityLabel,
@@ -583,7 +588,24 @@ function CapabilityEditor({
   onSave: (capabilities: string[]) => void;
 }) {
   const t = useT();
-  const catalog = useCapabilityCatalog();
+  const { isOn } = useFeatures();
+  const ofWebsite = useCapabilityCatalog();
+  const catalog = [
+    ...ofWebsite.map(({ key, title, group, groupTitle }) => ({
+      key,
+      title,
+      group,
+      groupTitle,
+    })),
+    // What only other „Leistungen“ need.
+    ...(isOn("services")
+      ? TRADE_OPTIONS.map((option) => ({
+          ...option,
+          group: TRADE_GROUP,
+          groupTitle: TRADE_GROUP_TITLE,
+        }))
+      : []),
+  ];
   const known = new Set(catalog.map((c) => c.key));
   const legacy = value.filter((k) => !known.has(k));
 

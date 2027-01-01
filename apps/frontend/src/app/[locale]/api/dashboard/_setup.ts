@@ -35,6 +35,7 @@ const AREAS: Record<HistoryArea, { type: AuditEntityType; id: string }> = {
   assistant: { type: "settings", id: "000000000000000000000038" },
   forms: { type: "settings", id: "000000000000000000000039" },
   notices: { type: "settings", id: "000000000000000000000040" },
+  services: { type: "settings", id: "000000000000000000000043" },
 };
 
 /** Entry in the Änderungsprotokoll for a change of a whole part. */

@@ -28,6 +28,9 @@ import type { StoredAssignment } from "@com.synergy/frontend-backend-dashboard/p
 import { customerCompanyOf } from "@com.synergy/frontend-backend-dashboard/portal/customerCompany";
 import { customerView } from "@com.synergy/frontend-backend-dashboard/portal/customerView";
 import { activeBookings } from "@com.synergy/frontend-backend-dashboard/scheduling/bookingState";
+import { textForServices } from "@com.synergy/frontend-backend-dashboard/services/ofProject";
+import { chosenServices } from "@com.synergy/frontend-backend-dashboard/services/serviceStore";
+import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { loadStepTexts } from "@com.synergy/frontend-backend-dashboard/templates/templateStore";
 import User from "@com.synergy/frontend-backend-dashboard/user";
@@ -73,7 +76,7 @@ async function handleGet(
   const off = await requireFeature("customerView");
   if (off) return off;
   try {
-    const project = await Submit.findById(submitId, "currentStepId");
+    const project = await Submit.findById(submitId, "currentStepId services");
     if (!project) return notFound();
     const customerId = await findCustomerId(submit.emailAddress);
     const link = await customerCompanyOf(submitId);
@@ -87,6 +90,7 @@ async function handleGet(
       loadStepTexts(),
     ]);
     const step = currentStep?.title?.trim() ?? "";
+    const services = await chosenServices(project);
     const [offers, extras, unread, appointment, contact, documents, messages] =
       await Promise.all([
         show.showNeeds ? openOffersFor(submitId, link, reader) : [],
@@ -103,7 +107,14 @@ async function handleGet(
         isPreview,
         step,
         isDone: !!step && isDoneStatusLabel(step),
-        text: textOf(step),
+        text: services.length
+          ? textForServices(
+              textOf(step),
+              services,
+              await servicesOfStep(project.currentStepId)
+            )
+          : textOf(step),
+        services: services.map(({ name }) => name),
         offers,
         extras,
         unread,
@@ -116,6 +127,15 @@ async function handleGet(
   } catch (error) {
     return failed(error);
   }
+}
+
+async function servicesOfStep(stepId: unknown): Promise<string[]> {
+  const step = stepId
+    ? await Step.findById(stepId, "serviceKeys").lean<{
+        serviceKeys?: string[];
+      }>()
+    : null;
+  return step?.serviceKeys ?? [];
 }
 
 async function readerOf(customerId: string | null): Promise<Reader> {

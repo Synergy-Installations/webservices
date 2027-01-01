@@ -22,6 +22,8 @@ export interface CustomerView {
     phase: number | null;
     phases: readonly string[];
     isDone: boolean;
+    /** What the project is about, by name; missing: not chosen. */
+    services?: string[];
   };
   /** Null: nothing is planned after this. */
   next?: string | null;
@@ -44,6 +46,7 @@ export interface CustomerFacts {
   step: string;
   isDone: boolean;
   text: StepText;
+  services?: string[];
   offers: { title: string; needsSecond: boolean; isMine: boolean }[];
   extras: { needsSecond: boolean; isMine: boolean }[];
   unread: number;
@@ -136,6 +139,7 @@ export function customerView(
         phase: text.phase,
         phases: STEP_PHASES,
         isDone,
+        ...(facts.services?.length ? { services: facts.services } : {}),
       },
     }),
     ...(show.showNext && { next: nextPhase(text.phase, isDone) }),

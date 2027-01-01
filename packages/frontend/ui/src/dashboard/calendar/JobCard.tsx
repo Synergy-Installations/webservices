@@ -22,7 +22,7 @@ import { StatusBadge } from "../shared/page/StatusBadge";
 import {
   bookingProblem,
   mapsUrl,
-  powerLabel,
+  sizeLabel,
   reservedLabel,
   responseOf,
   workingDaysLabel,
@@ -195,8 +195,8 @@ export const JobCard = ({
                       .join(", ")}
               </PanelRow>
             )}
-          <PanelRow label={t("Leistung")}>
-            {t(powerLabel(booking.kWp))}
+          <PanelRow label={booking.size ? t("Auftrag") : t("Leistung")}>
+            {t(sizeLabel(booking))}
           </PanelRow>
           {booking.components?.length > 0 && (
             <PanelRow label={t("Komponenten")}>

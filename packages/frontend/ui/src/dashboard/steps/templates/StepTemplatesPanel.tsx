@@ -5,6 +5,7 @@ import { useGetCustomFieldsQuery } from "@com.synergy/frontend-backend-dashboard
 import { useGetStepTemplatesQuery } from "@com.synergy/frontend-backend-dashboard/api/orderSteps";
 import { answersByKey } from "@com.synergy/frontend-backend-dashboard/builder/answerValues";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { serviceKeysOf } from "@com.synergy/frontend-backend-dashboard/services/ofProject";
 import { valueSourcesOf } from "@com.synergy/frontend-backend-dashboard/templates/templateDefinition";
 import { useApplyStepTemplatesMutation } from "@com.synergy/frontend-backend-dashboard/stepApi";
 import { buildStepTemplate } from "@com.synergy/frontend-backend-dashboard/stepTemplates";
@@ -25,12 +26,16 @@ import {
   taskCountText,
   templateErrorText,
 } from "./templateDisplay";
+import { useServices } from "../../services/useServices";
 import { useT } from "../../shared/language/useT";
 
 export interface StepTemplatesPanelProps {
   submitId: string;
   /** The Anfrage: its answers say which steps the Vorlage proposes. */
-  submit: { data?: unknown; manual?: unknown } | null | undefined;
+  submit:
+    | { data?: unknown; manual?: unknown; services?: unknown }
+    | null
+    | undefined;
   /** Titles of the steps the Anfrage has (to see what is there already). */
   stepTitles: string[];
 }
@@ -78,15 +83,17 @@ export const StepTemplatesPanel = ({
           !valueSourcesOf(template).has("field"),
       }
     );
+  const services = useServices();
   const scope = useMemo(
     () => ({
       ...submitScopeOf(submit),
       values: {
         answer: answersByKey(submit),
         field: ownFields?.data.values[submitId],
+        service: { service: serviceKeysOf(submit, services) },
       },
     }),
-    [ownFields, submit, submitId]
+    [ownFields, services, submit, submitId]
   );
   const rows = useMemo(
     () => compareWithSteps(buildStepTemplate(scope, template), stepTitles),

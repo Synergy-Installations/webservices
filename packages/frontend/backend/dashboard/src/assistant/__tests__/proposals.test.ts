@@ -90,6 +90,7 @@ const ONE_CLICK: readonly ProposalRoute[] = [
   "contactsTogether",
   "pvChange",
   "setup_menu",
+  "setup_services",
   "setup_customFields",
   "setup_texts",
   "setup_automations",

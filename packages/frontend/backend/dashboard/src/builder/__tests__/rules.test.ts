@@ -31,6 +31,7 @@ const errorsOf = (changes: Partial<Rule>) => {
 const facts = (changes: Partial<RuleFacts> = {}): RuleFacts => ({
   source: "funnel",
   stepTitle: "Angebot",
+  serviceKeys: ["pv"],
   kWp: 10,
   amountCents: 1_200_000,
   offerAnswered: false,
@@ -126,6 +127,13 @@ describe("conditions", () => {
     [{ kind: "power", op: "max", value: 9.5 }, {}, false],
     // Not known is not small.
     [{ kind: "power", op: "max", value: 20 }, { kWp: 0 }, false],
+    [{ kind: "service", is: true, service: "pv" }, {}, true],
+    [{ kind: "service", is: false, service: "pv" }, {}, false],
+    [
+      { kind: "service", is: true, service: "klima" },
+      { serviceKeys: ["pv", "klima"] },
+      true,
+    ],
     [{ kind: "amount", op: "min", cents: 1_000_000 }, {}, true],
     [
       { kind: "amount", op: "max", cents: 9_000_000 },

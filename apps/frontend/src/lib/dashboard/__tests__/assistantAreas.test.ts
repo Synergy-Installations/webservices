@@ -6,6 +6,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
 import { runInLanguage } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { FEATURE_KEYS } from "@com.synergy/frontend-backend-dashboard/platform/features";
+import { STEP_TITLES } from "@com.synergy/frontend-backend-dashboard/templates/stepTemplates";
 import { TOOLS } from "../../../app/[locale]/api/dashboard/assistant/_tools";
 import {
   askIn,
@@ -105,8 +106,12 @@ const cardsOf = async (
 const cardOf = async (...args: Parameters<typeof cardsOf>) =>
   (await cardsOf(...args))[0];
 
-/** Names, and what stands in a questionnaire: for customers, not of ours. */
+/**
+ * Names, the steps of a Vorlage and what stands in a questionnaire: for
+ * customers, not of ours.
+ */
 const THEIR_WORDS = [
+  ...Object.values(STEP_TITLES),
   "SYNERGIE Montagen",
   "Passend zur Anfrage",
   "Ihre Kontaktdaten",
@@ -439,6 +444,48 @@ const CASES: Case[] = [
     clicks: 1,
     isOwn: true,
     refused: ["otto", "petra", "preis", ...OUTSIDE],
+  },
+  {
+    tool: "einrichtung_aendern",
+    name: "neue Leistung",
+    input: {
+      teil: "leistungen",
+      inhalt: { anfang: "new:klima", name: "Klimaanlage am Dach" },
+    },
+    clicks: 1,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(
+        last("CompanySetup").value.services.map(
+          ({ key, isOn, isDraft }: any) => [key, isOn, isDraft]
+        )
+      ).toEqual([
+        ["pv", true, true],
+        ["klimaanlage-am-dach", false, true],
+      ]),
+  },
+  {
+    tool: "leistungen_zuordnen",
+    input: { anfrage: PROJECT, dazu: ["Photovoltaik"] },
+    clicks: 0,
+    refused: ["petra", "preis", ...OUTSIDE],
+    after: () => {
+      expect(world.get("Submit", PROJECT)!.services).toEqual([
+        { key: "pv", name: "Photovoltaik" },
+      ]);
+      // The steps of before, and those that were missing.
+      expect(world.get("Step", STEP)).toBeTruthy();
+      expect(world.list("Step").length).toBeGreaterThan(8);
+    },
+  },
+  {
+    tool: "gemeinsamen_fragebogen_anlegen",
+    input: { name: "Strom", leistungen: ["Photovoltaik"] },
+    clicks: 0,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(last("Questionnaire").name).toBe("Strom"),
   },
   {
     tool: "einrichtung_aendern",

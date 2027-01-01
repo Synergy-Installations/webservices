@@ -122,6 +122,11 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
               <p className="text-xl font-bold text-gray-900">
                 {t(state.title || "Wir sehen uns Ihre Anfrage an.")}
               </p>
+              {state.services && (
+                <p className="text-sm text-gray-600">
+                  {state.services.join(", ")}
+                </p>
+              )}
               {state.text && (
                 <p className="mt-1 text-gray-700">{t(state.text)}</p>
               )}

@@ -339,9 +339,13 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
     );
     if (!template) return failed("Die Vorlage gibt es nicht mehr.");
     const { submitId } = project;
-    const submit = await Submit.findById(submitId, "data manual").lean<{
+    const submit = await Submit.findById(
+      submitId,
+      "data manual services"
+    ).lean<{
       data?: unknown;
       manual?: unknown;
+      services?: unknown;
     }>();
     const values = await valuesForTemplate(
       { ...submit, _id: submitId },

@@ -1103,6 +1103,42 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     ],
   },
   {
+    key: "leistungen",
+    title: "Leistungen",
+    short: "Was Ihre Firma anbietet, mit Fragen, Schritten und Fotos.",
+    group: "company",
+    allowed: inOffice,
+    feature: "services",
+    pages: ["/dashboard/einstellungen/leistungen"],
+    words: "Photovoltaik Wärmepumpe Klimaanlage Wallbox Speicher Elektro",
+    parts: [
+      {
+        title: "Worum geht es bei einem Projekt?",
+        text: [
+          "Das steht im Projekt oben unter dem Titel. Ändern können Sie es mit „Mehr“ → „Leistungen ändern“.",
+          "Kommt eine Leistung dazu, schlägt das Dashboard die Schritte vor, die noch fehlen. Was schon da ist, bleibt.",
+          "Bei „Alle Anfragen“ zeigt der Filter „Leistung“ nur, was Sie gerade brauchen.",
+        ],
+      },
+      {
+        title: "Eine Leistung einrichten",
+        steps: [
+          "Wählen Sie unter „Einstellungen“ → „Leistungen“ bei „Neue Leistung“ einen Anfang, zum Beispiel „Mitgeliefert: Klimaanlage“.",
+          "Gehen Sie die Reiter durch und ändern Sie, was bei Ihnen anders ist.",
+          "Schalten Sie die Leistung ein und klicken Sie auf „Speichern“.",
+        ],
+      },
+      {
+        title: "Ein Fragebogen für mehrere Leistungen",
+        feature: "questionnaires",
+        text: [
+          "Klicken Sie unten auf derselben Seite auf „Fragebogen zusammenstellen“ und wählen Sie die Leistungen. Der Fragebogen fragt zuerst „Was brauchen Sie?“ und danach nur, was dazu gehört.",
+          "Er ist ein Entwurf. Online ist er erst, wenn Sie ihn veröffentlichen.",
+        ],
+      },
+    ],
+  },
+  {
     key: "abo",
     title: "Ihr Abo",
     short: "Paket wählen, zahlen und kündigen.",

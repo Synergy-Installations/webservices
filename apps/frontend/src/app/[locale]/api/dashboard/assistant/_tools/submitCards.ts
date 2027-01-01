@@ -25,6 +25,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
+import { chosenFrom, offeredServices } from "../_areas/services";
 import { projectOf, type ToolContext } from "../_context";
 import { cardLines, projectLine } from "./_cards";
 import { anfrage } from "./_inputs";
@@ -162,6 +163,13 @@ export const createProject = proposeTool({
       .string()
       .optional()
       .describe("Nur wenn einer genannt ist oder kein Name bekannt ist"),
+    worum_geht_es: z
+      .array(z.string().max(80))
+      .max(10)
+      .optional()
+      .describe(
+        "Namen der Leistungen, nur wenn die Firma die Funktion „Leistungen“ verwendet (Photovoltaik, Wärmepumpe …)"
+      ),
     herkunft: z
       .enum(MANUAL_SUBMIT_SOURCES)
       .describe(
@@ -173,6 +181,9 @@ export const createProject = proposeTool({
   status: "Bereitet die Anfrage vor …",
   async run(input, context: ToolContext) {
     if (!canCreateProjects(context.ctx)) throw new ToolError(NO_CREATE_RIGHT);
+    const chosen = input.worum_geht_es?.length
+      ? chosenFrom(input.worum_geht_es, await offeredServices(context))
+      : [];
     const { phones, emails } = contactDataOf(context.question);
     const next = parsed({
       title: input.projektname,
@@ -200,6 +211,10 @@ export const createProject = proposeTool({
         { label: say("Telefon"), value: phone, edit: text("phone") },
         { label: say("E-Mail"), value: email, edit: text("email") },
         { label: say("Adresse"), value: address, edit: text("address") },
+        {
+          label: say("Worum geht es?"),
+          value: chosen.map((service) => service.name).join(", "),
+        },
         { label: say("Leistungen"), value: next.services.join(", ") },
         !!note && { label: say("Notiz"), value: note, edit: text("note") },
         {
@@ -234,6 +249,9 @@ export const createProject = proposeTool({
           services: next.services,
           note,
           source: next.source,
+          ...(chosen.length
+            ? { serviceKeys: chosen.map(({ key }) => key) }
+            : {}),
         }
       ),
     };

@@ -3,7 +3,14 @@ import {
   useDeleteSubmitMutation,
 } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { Filter, Plus, Search, X } from "lucide-react";
-import { Fragment, Suspense, useEffect, useMemo, useState } from "react";
+import {
+  Fragment,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { useMessages } from "next-intl";
@@ -23,6 +30,8 @@ import {
   buildServiceFacets,
   filterSubmits,
   getOwnFieldValues,
+  getProjectServices,
+  getSubmitServices,
   getSubmitStatusView,
   statusLabel,
   hasActiveSubmitFilters,
@@ -39,6 +48,8 @@ import { SubmitCard } from "./overview/SubmitCard";
 import { FacetSelect, inputClassName } from "./overview/FacetSelect";
 import { StatusCards } from "./overview/StatusCards";
 import { ElsewhereNote } from "./overview/ElsewhereNote";
+import { serviceNames } from "../services/projectServices";
+import { useServices } from "../services/useServices";
 import { SampleNote } from "../portal/SampleNote";
 import { NewSubmitForm } from "./NewSubmitForm";
 import { useT } from "../shared/language/useT";
@@ -93,6 +104,7 @@ export const SubmitList = (props: SubmitListProps) => {
   const { isOn } = useFeatures();
   const { home, ownHome } = useArrangement();
   const canCreate = hasRight("all:*", "submit:*");
+  const seesServices = hasRight("all:*", "all:submits", "submit:*");
   const messages: any = useMessages();
   const unread = useUnread();
   useUnreadUpdates();
@@ -176,9 +188,21 @@ export const SubmitList = (props: SubmitListProps) => {
     [submitItems, stepOrder]
   );
 
+  // Only the office knows them all; others see those of their projects.
+  const hasServices = isOn("services");
+  const offered = useServices({ skip: !seesServices });
+  const servicesOfSubmit = useCallback(
+    (submit: any) => [
+      ...(hasServices
+        ? getProjectServices(submit, offered, t("Leistung", "Angebot"))
+        : []),
+      ...getSubmitServices(submit),
+    ],
+    [hasServices, offered, t]
+  );
   const serviceFacets = useMemo(
-    () => buildServiceFacets(submitItems),
-    [submitItems]
+    () => buildServiceFacets(submitItems, servicesOfSubmit),
+    [servicesOfSubmit, submitItems]
   );
 
   const ownFacets = useMemo(
@@ -187,8 +211,8 @@ export const SubmitList = (props: SubmitListProps) => {
   );
 
   const filteredSubmits = useMemo(
-    () => filterSubmits(submitItems, filters),
-    [filters, submitItems]
+    () => filterSubmits(submitItems, filters, servicesOfSubmit),
+    [filters, servicesOfSubmit, submitItems]
   );
 
   const groups = useMemo(
@@ -390,6 +414,7 @@ export const SubmitList = (props: SubmitListProps) => {
                       submit={item}
                       fallbackLabel={getSubmitFallbackLabel(item)}
                       color={getSubmitStatusView(item).color}
+                      services={hasServices ? serviceNames(item) : ""}
                       unread={unread.ofSubmit(item._id)}
                       canDelete={isAdmin}
                       isDeleting={

@@ -16,6 +16,7 @@ import {
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { isDayKey } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { activeBookings } from "@com.synergy/frontend-backend-dashboard/scheduling/bookingState";
+import { sizesOfProjects } from "@com.synergy/frontend-backend-dashboard/services/serviceStore";
 import { getClerkEmailAddresses } from "../../_auth";
 import { badRequest, failed } from "../../_submitWrite";
 import { requireMontageViewer, json } from "../_auth";
@@ -56,11 +57,10 @@ async function handleGet(req: NextRequest) {
         ...(teamId ? { teamId } : {}),
       }).lean(),
     ]);
-    const [openable, equipment, asksTeams] = await Promise.all([
-      openableSubmits(
-        ctx,
-        bookings.map((booking) => booking.inquiryId)
-      ),
+    const projects = bookings.map((booking) => booking.inquiryId);
+    const [openable, sizeOf, equipment, asksTeams] = await Promise.all([
+      openableSubmits(ctx, projects),
+      sizesOfProjects(projects),
       equipmentOf(bookings),
       isFeatureOn("teamConfirmation"),
     ]);
@@ -70,6 +70,7 @@ async function handleGet(req: NextRequest) {
         teams,
         bookings: bookings.map((booking) => ({
           ...bookingForViewer(ctx, booking),
+          ...withSize(sizeOf(booking.inquiryId)),
           // Switched off again: nobody is asked for an answer any more.
           ...(asksTeams ? {} : { teamResponses: [] }),
           canOpenSubmit: openable(booking.inquiryId),
@@ -82,6 +83,8 @@ async function handleGet(req: NextRequest) {
     return failed(error);
   }
 }
+
+const withSize = (size: string | null) => (size ? { size } : {});
 
 async function openableSubmits(
   ctx: AccessContext,

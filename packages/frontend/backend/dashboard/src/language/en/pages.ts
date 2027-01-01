@@ -24,6 +24,7 @@ import services from "./pages/services.json";
 import settings from "./pages/settings.json";
 import shared from "./pages/shared.json";
 import steps from "./pages/steps.json";
+import tour from "./pages/tour.json";
 
 export const pageTexts: Catalogue = {
   ...assistant,
@@ -50,4 +51,5 @@ export const pageTexts: Catalogue = {
   ...settings,
   ...shared,
   ...steps,
+  ...tour,
 };

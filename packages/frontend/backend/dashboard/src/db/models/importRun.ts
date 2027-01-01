@@ -67,7 +67,8 @@ const ImportRunSchema = new Schema<ImportRunInterface>(
         new Schema<ImportFile>(
           {
             name: { type: String, required: true },
-            filePath: { type: String, required: true },
+            // Empty once it is gone before the rest.
+            filePath: { type: String, default: "" },
             bytes: { type: Number, required: true },
             isOpened: { type: Boolean, default: false },
           },

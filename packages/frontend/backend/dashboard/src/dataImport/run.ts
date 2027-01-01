@@ -10,6 +10,8 @@ export const RUN_STATES = {
   draft: "Zum Ansehen bereit",
   reading: "Claude liest",
   applying: "Wird übernommen",
+  /** In the middle, after several tries: on from there, or back. */
+  stopped: "Stehen geblieben",
   done: "Übernommen",
   undoing: "Wird zurückgenommen",
   undone: "Zurückgenommen",

@@ -80,8 +80,18 @@ function byHeadings(
   samples: readonly string[][],
   fields: readonly FieldKey[]
 ): Mapping {
+  // Our own words first: a template, or a file this program made.
   const mapping: Mapping = columns.map(() => null);
+  for (const [index, heading] of Array.from(columns.entries())) {
+    const key = fields.find(
+      (field) =>
+        !mapping.includes(field) &&
+        wordKey(IMPORT_FIELDS[field].label) === wordKey(heading)
+    );
+    if (key && !contradicts(key, samples[index] ?? [])) mapping[index] = key;
+  }
   for (const key of fields) {
+    if (mapping.includes(key)) continue;
     const index = columns.findIndex(
       (heading, at) =>
         mapping[at] === null &&

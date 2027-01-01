@@ -48,6 +48,10 @@ import FileRemoval from "../db/models/fileRemoval";
 import Funding from "../db/models/funding";
 import GuestAssignment from "../db/models/guestAssignment";
 import HandoverFolder from "../db/models/handoverFolder";
+import ImportEntry from "../db/models/importEntry";
+import ImportMemory from "../db/models/importMemory";
+import ImportPiece from "../db/models/importPiece";
+import ImportRun from "../db/models/importRun";
 import IncomingInvoice from "../db/models/incomingInvoice";
 import HelpRequest from "../db/models/helpRequest";
 import Invitation from "../db/models/invitation";
@@ -1320,6 +1324,32 @@ export const DATA_AREAS: readonly DataArea[] = [
     export: {
       not: "Enthält Schlüssel; Ihre Adressen stehen in den Firmendaten.",
     },
+    end: "delete",
+  },
+  {
+    models: [ImportRun],
+    name: "Importierte Listen",
+    export: {
+      not: "Ihre eigenen Listen, auf dem Weg hierher. Was daraus wurde, steht bei den Kontakten, Projekten, Artikeln, Terminen, Aufgaben und Rechnungen.",
+    },
+    end: "delete",
+  },
+  {
+    models: [ImportPiece],
+    name: "Zeilen importierter Listen",
+    export: { not: "Gehören zu den importierten Listen." },
+    end: "delete",
+  },
+  {
+    models: [ImportEntry],
+    name: "Was ein Import angelegt hat",
+    export: { not: "Nur, damit sich ein Import zurücknehmen lässt." },
+    end: "delete",
+  },
+  {
+    models: [ImportMemory],
+    name: "Gemerkte Spalten beim Importieren",
+    export: { not: "Nur, welche Überschrift zu welchem Feld gehört." },
     end: "delete",
   },
   {

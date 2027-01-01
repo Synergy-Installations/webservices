@@ -64,6 +64,8 @@ const ACROSS = [
   [`${SRC}/companies/legalStore.ts`, "legalConsents"],
   // The background: which company waits for its data. Then each in its own.
   [`${SRC}/companies/dataExportStore.ts`, "dataExports"],
+  // The background: which company has an import that goes on?
+  [`${SRC}/dataImport/importWork.ts`, "imports"],
   // The operator: what do the companies ask, and which one asked this?
   [`${SRC}/companies/helpStore.ts`, "helpRequests"],
   [`${SRC}/companies/helpStore.ts`, "helpRequests"],
@@ -73,6 +75,8 @@ const ACROSS = [
 const ENTERS = [
   // „Daten mitnehmen“: goes on in the company that asked for it.
   `${SRC}/companies/dataExportStore.ts`,
+  // „Importieren“: the same.
+  `${SRC}/dataImport/importWork.ts`,
   // An account goes: out of every company it belongs to.
   `${API}/_accountDeletion.ts`,
   // A company is closed for good: the operator deletes the one of the page,

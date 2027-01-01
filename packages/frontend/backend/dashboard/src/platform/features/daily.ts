@@ -177,4 +177,30 @@ export const DAILY_FEATURES = defineFeatures({
       },
     },
   },
+  dataImport: {
+    name: "Daten importieren",
+    description:
+      "Kunden, Projekte, Artikel, Termine, Aufgaben und offene Rechnungen aus Excel, CSV und Word übernehmen, mit Vorschau und Zurücknehmen.",
+    startsOn: false,
+    knownTo: "office",
+    fields: {
+      keepDays: {
+        type: "number",
+        label: "Dateien und Zurücknehmen aufheben",
+        unit: "Tage",
+        min: 7,
+        max: 365,
+        standard: 90,
+      },
+    },
+  },
+  dataImportReading: {
+    name: "PDF und Fotos von Claude lesen lassen",
+    description:
+      "Claude liest beim Importieren auch PDF, Fotos und Word-Texte und hilft beim Zuordnen der Spalten.",
+    startsOn: false,
+    knownTo: "office",
+    requires: "dataImport",
+    effects: ["claude"],
+  },
 });

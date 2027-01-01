@@ -56,6 +56,10 @@ import MessageRead from "@com.synergy/frontend-backend-dashboard/models/messageR
 import Offer from "@com.synergy/frontend-backend-dashboard/models/offer";
 import OperationNote from "@com.synergy/frontend-backend-dashboard/models/operationNote";
 import PersonalSetup from "@com.synergy/frontend-backend-dashboard/models/personalSetup";
+import ImportEntry from "@com.synergy/frontend-backend-dashboard/models/importEntry";
+import ImportMemory from "@com.synergy/frontend-backend-dashboard/models/importMemory";
+import ImportPiece from "@com.synergy/frontend-backend-dashboard/models/importPiece";
+import ImportRun from "@com.synergy/frontend-backend-dashboard/models/importRun";
 import ProjectRequest from "@com.synergy/frontend-backend-dashboard/models/projectRequest";
 import Qualification from "@com.synergy/frontend-backend-dashboard/models/qualification";
 import ServicePicture from "@com.synergy/frontend-backend-dashboard/models/servicePicture";
@@ -128,6 +132,11 @@ async function main() {
     ServicePicture,
     // What customers and teams are asked for.
     ProjectRequest,
+    // „Importieren“: lists on their way in, and the way back.
+    ImportRun,
+    ImportPiece,
+    ImportEntry,
+    ImportMemory,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

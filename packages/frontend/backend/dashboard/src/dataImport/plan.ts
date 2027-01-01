@@ -43,6 +43,7 @@ import {
 } from "./run";
 import {
   type FieldKey,
+  FIELD_KEYS,
   IMPORT_FIELDS,
   IMPORT_TARGETS,
   type ImportTarget,
@@ -264,6 +265,10 @@ function suggestionFor(
     : "add";
 }
 
+const PROJECT_FIELDS = FIELD_KEYS.filter(
+  (key) => IMPORT_FIELDS[key].target === "project"
+);
+
 export function planImport({ tables, known, makeId }: PlanInput): Planned[] {
   const contacts = contactIndex(known.contacts.map((entry) => ({ ...entry })));
   const projects = known.projects.map(({ _id, title, contactId }) => ({
@@ -457,7 +462,17 @@ export function planImport({ tables, known, makeId }: PlanInput): Planned[] {
           later.push(() => contacts.add({ _id: id, contact }));
         }
       }
-      if (targets.length === 1 && does("contact") && !isSomebody) {
+      // Customers with and without a project in one list: nothing stands in
+      // the columns of a project, so this one has none.
+      const hasNoProject =
+        targets.length === 2 &&
+        does("contact") &&
+        does("project") &&
+        table.mapping.includes("project.title") &&
+        PROJECT_FIELDS.every((key) => !cell(key));
+      const isOnlyContact =
+        hasNoProject || (targets.length === 1 && does("contact"));
+      if (isOnlyContact && !isSomebody) {
         if (!problems.list.length) {
           problems.note(
             null,
@@ -469,9 +484,9 @@ export function planImport({ tables, known, makeId }: PlanInput): Planned[] {
 
       // --- Its project -------------------------------------------------------
       const title = cell("project.title").replace(/\s+/g, " ");
-      const needsProject = targets.some(
-        (target) => target !== "contact" && target !== "task"
-      );
+      const needsProject =
+        !hasNoProject &&
+        targets.some((target) => target !== "contact" && target !== "task");
       let projectId: string | null = null;
       if (needsProject || (does("task") && (title || contactId))) {
         const sameTitle = title ? (byTitle.get(wordKey(title)) ?? []) : [];

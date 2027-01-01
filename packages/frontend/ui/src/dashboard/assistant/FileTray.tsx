@@ -1,4 +1,8 @@
 import { FileText, Loader2, TriangleAlert } from "lucide-react";
+import {
+  formatDay,
+  todayInVienna,
+} from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { buttonClasses } from "../shared/page/classes";
 import type { NewFile, NewFiles } from "./useFiles";
 import { useT } from "../shared/language/useT";
@@ -78,6 +82,13 @@ export const FileTray = ({
               </p>
               {STATES[file.state] && (
                 <p className="text-gray-600">{t(STATES[file.state])}</p>
+              )}
+              {file.goesAt && (
+                <p className="text-gray-600">
+                  {t(
+                    `Wird am ${formatDay(todayInVienna(new Date(file.goesAt)))} gelöscht, wenn sie nicht einsortiert ist`
+                  )}
+                </p>
               )}
               {file.reason && <p className="text-red-800">{t(file.reason)}</p>}
             </div>

@@ -5,15 +5,15 @@ Stand: 09.12.2026, Branch `feat/audit-log`.
 
 ## Was protokolliert wird
 
-| Bereich | Felder | Route |
-|---|---|---|
-| Anfrage | Status, Sichtbarkeit, Mitglieder und ihre Rechte, E-Mail-Adresse des Kunden | `PUT /api/dashboard/submits/[id]` |
-| Schritt, Chat, Ablage | Sichtbarkeit, Mitglieder und ihre Rechte | `PUT …/steps/[stepId]`, `…/chats/[chatId]`, `…/vaults/[vaultId]` |
-| Neuer Schritt, Chat, Ablage | Startwerte von Sichtbarkeit und Mitgliedern (`action: "create"`) | `POST …/steps`, `…/chats`, `…/vaults` |
-| Benutzer | Rechte (`accessRights`), Montageteam (`montageTeamId`) | `PATCH /api/dashboard/admin/users/[id]` |
-| Einstellungen | jede geänderte Einstellung mit ihrem Namen (`field: "setting"`) | `PUT /api/dashboard/settings/features`, `…/montage`, `…/company` |
-| Neue Firma | Art, Kürzel und erster Admin (`field: "value"`, `entityType: "company"`), im Protokoll des Betreibers | `POST /api/dashboard/operator/companies` |
-| Partner, Artikel, Angebot, Unterlage, Rechnung, Gerät | was sich geändert hat, mit deutschem Namen (`field: "value"`), und die Freigabe (`field: "release"`) | Hilfsfunktion `recordChanges` in `_audit.ts` |
+| Bereich                                               | Felder                                                                                                | Route                                                            |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Anfrage                                               | Status, Sichtbarkeit, Mitglieder und ihre Rechte, E-Mail-Adresse des Kunden                           | `PUT /api/dashboard/submits/[id]`                                |
+| Schritt, Chat, Ablage                                 | Sichtbarkeit, Mitglieder und ihre Rechte                                                              | `PUT …/steps/[stepId]`, `…/chats/[chatId]`, `…/vaults/[vaultId]` |
+| Neuer Schritt, Chat, Ablage                           | Startwerte von Sichtbarkeit und Mitgliedern (`action: "create"`)                                      | `POST …/steps`, `…/chats`, `…/vaults`                            |
+| Benutzer                                              | Rechte (`accessRights`), Montageteam (`montageTeamId`)                                                | `PATCH /api/dashboard/admin/users/[id]`                          |
+| Einstellungen                                         | jede geänderte Einstellung mit ihrem Namen (`field: "setting"`)                                       | `PUT /api/dashboard/settings/features`, `…/montage`, `…/company` |
+| Neue Firma                                            | Art, Kürzel und erster Admin (`field: "value"`, `entityType: "company"`), im Protokoll des Betreibers | `POST /api/dashboard/operator/companies`                         |
+| Partner, Artikel, Angebot, Unterlage, Rechnung, Gerät | was sich geändert hat, mit deutschem Namen (`field: "value"`), und die Freigabe (`field: "release"`)  | Hilfsfunktion `recordChanges` in `_audit.ts`                     |
 
 - Bei `setting`, `value` und `release` ist `key` der Name, der angezeigt wird. Neue Bereiche brauchen deshalb kein eigenes Feld in `audit.ts`.
 - Die Rolle (Admin, Monteur, Kunde) folgt aus Rechten und Team. Sie wird deshalb nicht extra gespeichert.
@@ -22,6 +22,11 @@ Stand: 09.12.2026, Branch `feat/audit-log`.
 - Jeder Eintrag: `actor` (Clerk-ID und Mongo-ID), `entityType`, `entityId`, `submitId` (zugehörige Anfrage), `action`, `changes` (`field`, `key`, `before`, `after`), `createdAt`, `expiresAt`. `via: "assistant"` steht dabei, wenn die Person eine Karte des Assistenten bestätigt hat (in der Liste „über den Assistenten“). Das meldet der Browser; es ist nur ein Hinweis und entscheidet nichts.
 - Jede Firma hat ihr eigenes Protokoll (siehe `firmen.md`).
 - Code: Regeln in `packages/frontend/backend/dashboard/src/auth/audit.ts` (mit Tests), Modell in `src/db/models/auditLog.ts`, Anbindung an die Routen in `apps/frontend/src/app/[locale]/api/dashboard/_audit.ts`.
+
+## Auch gelesen wird protokolliert
+
+- Öffnet ein Administrator das Gespräch einer anderen Person mit dem Assistenten (`assistantOfficeReads`), steht das jedes Mal im Protokoll: „Gespräch mit dem Assistenten gelesen“, mit dem Namen der Person und der Anfrage.
+- Wie lange Gespräche behalten werden, steht dort wie jede Einstellung.
 
 ## Was (noch) nicht protokolliert wird
 
@@ -70,15 +75,15 @@ Stand: 09.12.2026, Branch `feat/audit-log`.
 
 `GET /api/dashboard/admin/auditLog`, nur für volle Admins (`all:*`). Neueste zuerst.
 
-| Parameter | Bedeutung |
-|---|---|
+| Parameter    | Bedeutung                                                                                                                    |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | `entityType` | `submit`, `step`, `chat`, `vault`, `user`, `settings`, `partner`, `article`, `offer`, `document`, `invoice` oder `equipment` |
-| `entityId` | ein bestimmtes Objekt |
-| `submitId` | alles zu einer Anfrage, auch ihre Schritte, Chats und Ablagen |
-| `actorId` | alles, was eine Person geändert hat (Mongo-ID) |
-| `field` | z. B. `status` für den Statusverlauf |
-| `cursor` | `nextCursor` der vorigen Seite |
-| `limit` | Einträge pro Seite, Standard 50, höchstens 200 |
+| `entityId`   | ein bestimmtes Objekt                                                                                                        |
+| `submitId`   | alles zu einer Anfrage, auch ihre Schritte, Chats und Ablagen                                                                |
+| `actorId`    | alles, was eine Person geändert hat (Mongo-ID)                                                                               |
+| `field`      | z. B. `status` für den Statusverlauf                                                                                         |
+| `cursor`     | `nextCursor` der vorigen Seite                                                                                               |
+| `limit`      | Einträge pro Seite, Standard 50, höchstens 200                                                                               |
 
 Antwort: `data` (Einträge), `hasMore`, `nextCursor`, dazu `users` und `teams` (Namen zu den IDs in den Einträgen).
 

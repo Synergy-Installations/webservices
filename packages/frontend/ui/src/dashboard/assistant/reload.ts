@@ -55,4 +55,5 @@ export const reloadPage = () =>
     "PvConfigurators",
     "Subscriptions",
     "HelpRequests",
+    "AssistantChats",
   ]);

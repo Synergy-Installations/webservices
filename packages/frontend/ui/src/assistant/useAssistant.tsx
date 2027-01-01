@@ -69,8 +69,18 @@ export function useAssistant({
     session.getSnapshot,
     session.getSnapshot
   );
-  const { ask, stop, retry, reset, run, runAll, reject } = session;
-  return { ...snapshot, ask, stop, retry, reset, run, runAll, reject };
+  const { ask, stop, retry, reset, reload, run, runAll, reject } = session;
+  return {
+    ...snapshot,
+    ask,
+    stop,
+    retry,
+    reset,
+    reload,
+    run,
+    runAll,
+    reject,
+  };
 }
 
 export default useAssistant;

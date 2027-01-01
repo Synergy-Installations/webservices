@@ -150,6 +150,8 @@ const t = useT(); // U/shared/language/useT.ts, nur in "use client"
 
 Der Assistent benutzt dieselben Routen wie die Seiten, mit der Anmeldung der Person. Er kann darum nie mehr als sie. `assistantRoute` legt die Firma fest; Gespräch, Dateien, Verbrauch und Grenze gehören dieser Firma. Ein Projekt einer anderen Firma beantwortet er als Gast (`API/assistant/_elsewhere.ts`).
 
+**Gespräche.** Das laufende liegt in `assistantChats` (eines je Person und Anfrage), frühere in `assistantPastChats`; „Weiterführen“ tauscht die beiden (`B/assistant/pastChats.ts`). Der Verlauf bleibt dabei Zeichen für Zeichen gleich. Wie lange beides bleibt, steht in `keeping.ts` und `keepingStore.ts`: je Firma, mit einer Ausnahme je Anfrage (`assistantKeep`), gezählt ab der letzten Nachricht. `expiresAt` leer heißt: kein Ablauf. Wird eine Frist kürzer, antwortet die Route mit 409 und der Zahl, die sofort wegfiele; erst mit derselben Zahl als `confirmed` wird gespeichert. Was ein Administrator bei `assistantOfficeReads` lesen darf, schneidet `officeReads.ts` zu: nur Fragen, über denen der Hinweis stand (`noticed`), und nur, was die Person selbst sieht.
+
 **Werkzeuge kosten bei jeder Frage.** Darum sind nur die häufigsten immer dabei. Die übrigen stehen in Bereichen (`ASSISTANT_AREAS`, `B/assistant/dashboard/areas.ts`). Claude sieht davon einen Satz und holt sich die Werkzeuge eines Bereichs mit `bereich_oeffnen`, wenn eine Frage sie braucht.
 
 Neue Seite oder neue Route? Dann:

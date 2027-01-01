@@ -1,11 +1,14 @@
 "use client";
 
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { ChevronLeft, List, MapPin, MoreHorizontal, User } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { SubmitKeepingWindow } from "../assistant/KeepingFields";
+import { OfficeChats } from "../assistant/OfficeChats";
 import { HelpLink } from "../daily/help/HelpLink";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import { usePageTitle } from "../shared/page/usePageTitle";
@@ -50,9 +53,16 @@ export const SubmitSingle = ({
     error,
     mayRename,
     role,
+    isCustomer,
   } = useSubmitPage(id);
+  const { isAdmin, canEditManualEntry } = useAccess();
   const { isOn } = useFeatures();
   const mayClose = role === "office" && isOn("projectClosing");
+  // Both rules are the server's; it checks them again.
+  const mayKeep =
+    isOn("dashboardAssistant") && canEditManualEntry(submit, isCustomer);
+  const mayReadChats = isAdmin && isOn("assistantOfficeReads");
+  const [shown, setShown] = useState<"keeping" | "chats" | null>(null);
   const [isRenaming, setIsRenaming] = useState(false);
   // On a phone the content needs the room: only the overview shows it all.
   const isOverview = activeSubmitTab(usePathname()).tab === "overview";
@@ -166,7 +176,7 @@ export const SubmitSingle = ({
                   {t(stepsListOpen ? "Schließen" : "Liste")}
                 </button>
               )}
-              {(mayRename || mayClose) && !isRenaming && (
+              {(mayRename || mayClose || mayKeep) && !isRenaming && (
                 <Menu>
                   <MenuButton
                     className={buttonClasses("quiet", "max-sm:px-2.5")}
@@ -176,7 +186,7 @@ export const SubmitSingle = ({
                   </MenuButton>
                   <MenuItems
                     anchor="bottom end"
-                    className="z-50 mt-1 w-56 rounded-xl border border-gray-200 bg-white p-1 shadow-lg focus:outline-none"
+                    className="z-50 mt-1 w-64 rounded-xl border border-gray-200 bg-white p-1 shadow-lg focus:outline-none"
                   >
                     {mayRename && (
                       <MenuItem>
@@ -207,11 +217,40 @@ export const SubmitSingle = ({
                         </Link>
                       </MenuItem>
                     )}
+                    {mayKeep && (
+                      <MenuItem>
+                        <button
+                          type="button"
+                          onClick={() => setShown("keeping")}
+                          className={menuItemClasses}
+                        >
+                          {t("Gespräche behalten")}
+                        </button>
+                      </MenuItem>
+                    )}
+                    {mayReadChats && (
+                      <MenuItem>
+                        <button
+                          type="button"
+                          onClick={() => setShown("chats")}
+                          className={menuItemClasses}
+                        >
+                          {t("Gespräche mit dem Assistenten")}
+                        </button>
+                      </MenuItem>
+                    )}
                   </MenuItems>
                 </Menu>
               )}
             </div>
           </div>
+        )}
+
+        {shown === "keeping" && (
+          <SubmitKeepingWindow submitId={id} onClose={() => setShown(null)} />
+        )}
+        {shown === "chats" && (
+          <OfficeChats submitId={id} onClose={() => setShown(null)} />
         )}
 
         {submit?.isSample && (

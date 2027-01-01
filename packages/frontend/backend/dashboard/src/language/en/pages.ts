@@ -5,6 +5,7 @@ import billing from "./pages/billing.json";
 import builder from "./pages/builder.json";
 import calendar from "./pages/calendar.json";
 import companies from "./pages/companies.json";
+import conversations from "./pages/conversations.json";
 import daily from "./pages/daily.json";
 import documents from "./pages/documents.json";
 import enquiries from "./pages/enquiries.json";
@@ -25,6 +26,7 @@ export const pageTexts: Catalogue = {
   ...builder,
   ...calendar,
   ...companies,
+  ...conversations,
   ...daily,
   ...documents,
   ...enquiries,

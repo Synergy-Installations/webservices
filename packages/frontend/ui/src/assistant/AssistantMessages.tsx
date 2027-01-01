@@ -41,6 +41,8 @@ const textOf = (message?: AssistantMessage): string =>
 interface AssistantMessagesProps extends LookProps {
   /** What useAssistant returns. */
   assistant: AssistantControls;
+  /** An earlier conversation: starts at its top, its cards do nothing. */
+  isReadOnly?: boolean;
   /** Shows cards of tools (`AssistantCard`) by their `kind`. */
   renderCard?: (card: AssistantCard) => ReactNode;
   /** In an empty conversation, above the questions to start with. */
@@ -59,6 +61,7 @@ interface AssistantMessagesProps extends LookProps {
  */
 export const AssistantMessages = ({
   assistant,
+  isReadOnly = false,
   renderCard,
   welcome,
   startQuestions = [],
@@ -72,7 +75,7 @@ export const AssistantMessages = ({
   const last = messages[messages.length - 1];
 
   const thread = useRef<HTMLDivElement>(null);
-  const isAtEnd = useRef(true);
+  const isAtEnd = useRef(!isReadOnly);
   useEffect(() => {
     const element = thread.current;
     if (element && isAtEnd.current) element.scrollTop = element.scrollHeight;
@@ -90,6 +93,7 @@ export const AssistantMessages = ({
       onScroll={({
         currentTarget: { scrollHeight, scrollTop, clientHeight },
       }) => {
+        if (isReadOnly) return;
         isAtEnd.current = scrollHeight - scrollTop - clientHeight < NEAR_END_PX;
       }}
       className={`relative ${classes.thread} ${className}`}
@@ -154,7 +158,14 @@ export const AssistantMessages = ({
                       className="flex items-center gap-2 break-all text-sm"
                     >
                       <FileText aria-hidden className="h-4 w-4 shrink-0" />
-                      {part.name}
+                      <span>
+                        {part.name}
+                        {part.isGone && (
+                          <span className={`block ${classes.note}`}>
+                            {texts.fileGone}
+                          </span>
+                        )}
+                      </span>
                     </p>
                   );
                 case "card":
@@ -165,6 +176,7 @@ export const AssistantMessages = ({
                       key={part.proposals[0].id}
                       {...look}
                       proposals={part.proposals}
+                      isReadOnly={isReadOnly}
                       onRun={(...card) => void assistant.run(...card)}
                       onRunAll={(cards) => void assistant.runAll(cards)}
                       onReject={(id) => void assistant.reject(id)}
@@ -220,6 +232,27 @@ export const AssistantMessages = ({
     </div>
   );
 };
+
+const nothing = async () => {};
+
+/** An earlier conversation as `assistant`, together with `isReadOnly`. */
+export const readOnly = (
+  messages: readonly AssistantMessage[]
+): AssistantControls => ({
+  messages,
+  phase: "ready",
+  status: null,
+  failure: null,
+  info: null,
+  ask: () => false,
+  stop: () => {},
+  retry: nothing,
+  reset: nothing,
+  reload: nothing,
+  run: nothing,
+  runAll: nothing,
+  reject: nothing,
+});
 
 /**
  * For screen readers: what is happening, then the whole answer at once. Says

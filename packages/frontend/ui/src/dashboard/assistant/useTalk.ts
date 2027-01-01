@@ -82,7 +82,16 @@ export function useTalk({
     ...controls,
     ask: (question: AssistantQuestion) => {
       setResult(null);
-      return controls.ask({ ...question, data: { ...question.data, page } });
+      return controls.ask({
+        ...question,
+        data: {
+          ...question.data,
+          page,
+          // It stands above the field (Conversation): the server counts only
+          // questions that say so.
+          ...(controls.info?.officeReads ? { officeNotice: true } : {}),
+        },
+      });
     },
     result: result?.of === name ? result : null,
     draft: drafts[name] ?? "",

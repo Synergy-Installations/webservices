@@ -1,5 +1,5 @@
 /** How the two assistants reach their routes. */
-import type { ChatView } from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
+import type { StoredConversation } from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
 import { companyFetch } from "@com.synergy/frontend-backend-dashboard/platform/chosenCompany";
 import type { AssistantMessage, AssistantTransport } from "./session";
 
@@ -10,9 +10,9 @@ const JSON_HEADERS = { "Content-Type": "application/json" };
  * below `url` ("/api/dashboard/assistant"), all with `?submitId=` for the
  * conversation of an Anfrage:
  *
- * - GET    url           → { success, data: ChatView }   (readChat)
+ * - GET    url           → { success, data: StoredConversation }
  * - POST   url           { question: { text, …data } | null, …always } → events (runChat)
- * - DELETE url           (resetChat)
+ * - DELETE url           (putAside)
  * - POST   url/stop      (stopChat)
  * - POST   url/decision  ProposalDecision → { success, data }  (decideProposal)
  */
@@ -56,7 +56,7 @@ export function storedTransport({
         credentials: "same-origin",
         signal,
       }),
-    load: () => call("") as Promise<ChatView>,
+    load: () => call("") as Promise<StoredConversation>,
     stop: async () => {
       await call("/stop", post({}));
     },

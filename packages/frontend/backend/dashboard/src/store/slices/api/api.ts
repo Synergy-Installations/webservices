@@ -127,6 +127,7 @@ export const api = createApi({
     "Evaluation",
     "WeeklyCheck",
     "FailureReports",
+    "AssistantChats",
     // companies
     "Companies",
     "CompanyLook",

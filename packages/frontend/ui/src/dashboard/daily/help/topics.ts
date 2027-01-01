@@ -65,6 +65,14 @@ const ASSISTANT_CARDS: HelpPart = {
   ],
 };
 
+const PAST_CHATS: HelpPart = {
+  title: "Frühere Gespräche",
+  text: [
+    "„Neues Gespräch“ legt das jetzige zu den früheren. Mit der Uhr oben im Fenster finden Sie sie wieder: suchen, lesen, umbenennen, weiterführen oder löschen. Nur Sie sehen Ihre Gespräche.",
+    "Wie lange ein Gespräch bleibt, steht unter dem Eingabefeld. Steht darüber „Das Büro kann dieses Gespräch lesen“, können Administratoren lesen, was Sie ab dann schreiben.",
+  ],
+};
+
 export const HELP_TOPICS: readonly HelpTopic[] = [
   // --- For customers
   {
@@ -331,6 +339,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         ],
       },
       ASSISTANT_CARDS,
+      PAST_CHATS,
     ],
   },
   {
@@ -351,6 +360,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         ],
       },
       ASSISTANT_CARDS,
+      PAST_CHATS,
     ],
   },
   {
@@ -370,6 +380,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         ],
       },
       ASSISTANT_CARDS,
+      PAST_CHATS,
       {
         title: "Wichtiges und Verbotenes",
         text: [
@@ -382,6 +393,12 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         feature: "assistantKnowledge",
         text: [
           "Unter „Einstellungen“ → „Claude“ schreiben Administratoren auf, was er über die Firma wissen soll.",
+        ],
+      },
+      {
+        title: "Wie lange Gespräche bleiben",
+        text: [
+          "Administratoren legen das unter „Einstellungen“ → „Claude“ fest. Für ein einzelnes Projekt geht es dort unter „Mehr“ → „Gespräche behalten“. Wird eine Frist kürzer, sehen Sie vorher, wie viele Gespräche sofort wegfallen.",
         ],
       },
     ],

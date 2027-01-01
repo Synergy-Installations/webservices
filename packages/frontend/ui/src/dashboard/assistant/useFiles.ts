@@ -17,6 +17,8 @@ export interface NewFile {
   /** stored: uploaded and not yet sorted. */
   state: "stored" | QueuedFile["state"];
   reason?: string;
+  /** Goes by itself on this day (ISO), if nobody sorts it. */
+  goesAt?: string | null;
 }
 
 export interface NewFiles {
@@ -67,9 +69,10 @@ export function useFiles(submitId: string | null, isShown: boolean): NewFiles {
     const isUploading = own.some(({ state }) => state === "uploading");
     return {
       list: [
-        ...stored.map(({ id, name }) => ({
+        ...stored.map(({ id, name, goesAt }) => ({
           id,
           name,
+          goesAt,
           state: "stored" as const,
         })),
         ...own.map(({ key, name, state, reason }) => ({

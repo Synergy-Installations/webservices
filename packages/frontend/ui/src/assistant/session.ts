@@ -4,7 +4,10 @@
  * cards. Without React, so that it can be tested; useAssistant.tsx connects
  * it to a component.
  */
-import type { ChatView } from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
+import type {
+  ChatView,
+  StoredConversation,
+} from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
 import {
   type AssistantEvent,
   type AssistantFailure,
@@ -37,11 +40,14 @@ export interface SendRequest {
   messages: readonly AssistantMessage[];
 }
 
+/** What the page says around a stored conversation. */
+export type ChatInfo = Omit<StoredConversation, keyof ChatView>;
+
 /** How the browser talks to the routes; see transports.ts. */
 export interface AssistantTransport {
   send(request: SendRequest, signal: AbortSignal): Promise<Response>;
   /** Only if the server stores the conversation. */
-  load?(): Promise<ChatView>;
+  load?(): Promise<ChatView & Partial<ChatInfo>>;
   stop?(): Promise<void>;
   reset?(): Promise<void>;
   decide?(
@@ -56,6 +62,8 @@ export interface AssistantSnapshot {
   /** What Claude is doing: „Liest Nachrichten …“ */
   status: string | null;
   failure: { code: AssistantFailure; canRetry: boolean } | null;
+  /** Null until it is loaded, and where nothing is stored. */
+  info: ChatInfo | null;
 }
 
 export interface SessionOptions {
@@ -77,6 +85,8 @@ export interface AssistantSession {
   stop(): void;
   retry(): Promise<void>;
   reset(): Promise<void>;
+  /** Another conversation is the running one now: loads that. */
+  reload(): Promise<void>;
   /** Carries out a card, with changed lines by field and the second click. */
   run(
     id: string,
@@ -100,6 +110,7 @@ const EMPTY: AssistantSnapshot = {
   phase: "ready",
   status: null,
   failure: null,
+  info: null,
 };
 
 const wait = (ms: number) =>
@@ -297,6 +308,10 @@ export function createSession({
             ? { code: "no_answer", canRetry: true }
             : null,
         status: null,
+        info:
+          view.kept === undefined
+            ? null
+            : { kept: view.kept, officeReads: !!view.officeReads },
       });
       if (view.state !== "running") {
         current = null;
@@ -354,6 +369,24 @@ export function createSession({
     else if (result.isPartly) onExecuted?.(final);
   }
 
+  async function start(): Promise<void> {
+    if (!transport.load) return;
+    try {
+      await load();
+    } catch {
+      current = null;
+      fail("network", true);
+    }
+  }
+
+  /** What was on the screen and on its way is over. */
+  const clear = (phase: AssistantSnapshot["phase"]) => {
+    current?.abort();
+    current = null;
+    lastQuestion = null;
+    set({ ...EMPTY, phase, info: snapshot.info });
+  };
+
   return {
     subscribe(listener) {
       listeners.add(listener);
@@ -363,15 +396,7 @@ export function createSession({
     },
     getSnapshot: () => snapshot,
 
-    async start() {
-      if (!transport.load) return;
-      try {
-        await load();
-      } catch {
-        current = null;
-        fail("network", true);
-      }
-    },
+    start,
 
     ask(question) {
       const text = question.text.trim();
@@ -437,11 +462,13 @@ export function createSession({
       }
     },
 
+    async reload() {
+      clear("loading");
+      await start();
+    },
+
     async reset() {
-      current?.abort();
-      current = null;
-      lastQuestion = null;
-      set({ ...EMPTY });
+      clear("ready");
       const reset = transport.reset?.() ?? Promise.resolve();
       // A question asked right away must not be deleted with the old ones.
       stopping = reset.catch(() => {});

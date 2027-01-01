@@ -8,6 +8,7 @@ import billing from "./server/billing.json";
 import builder from "./server/builder.json";
 import calendar from "./server/calendar.json";
 import companies from "./server/companies.json";
+import conversations from "./server/conversations.json";
 import daily from "./server/daily.json";
 import enquiries from "./server/enquiries.json";
 import invoices from "./server/invoices.json";
@@ -26,6 +27,7 @@ export const serverTexts: Catalogue = {
   ...builder,
   ...calendar,
   ...companies,
+  ...conversations,
   ...daily,
   ...enquiries,
   ...invoices,

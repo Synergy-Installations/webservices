@@ -7,6 +7,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { OrderRole } from "@com.synergy/frontend-backend-dashboard/access";
+import {
+  KEEP_RULES,
+  KEPT_SENTENCES,
+} from "@com.synergy/frontend-backend-dashboard/assistant/keeping";
 import { placeOf } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/page";
 import { proposalAction } from "@com.synergy/frontend-backend-dashboard/assistant/proposalRoutes";
 import type {
@@ -73,7 +77,7 @@ const MESSAGES: AssistantMessage[] = [
     role: "user",
     parts: [
       { type: "text", text: "Xyz" },
-      { type: "file", name: "xyz.pdf" },
+      { type: "file", name: "xyz.pdf", isGone: true },
     ],
   },
   {
@@ -87,6 +91,7 @@ const MESSAGES: AssistantMessage[] = [
       card("v4", "done"),
       card("v5", "rejected"),
       card("v6", "failed", release, "Diese Rechnung gibt es nicht."),
+      card("v7", "old"),
     ],
   },
   { id: "3", role: "assistant", note: "cut", parts: [] },
@@ -111,6 +116,7 @@ const windowFor = (
           phase: "ready",
           status: null,
           failure: null,
+          info: null,
           draft: "",
           setDraft: nothing,
           result: null,
@@ -126,6 +132,7 @@ const windowFor = (
         onAsk: nothing,
         onSortNext: nothing,
         onChooseSubmit: nothing,
+        onResumed: nothing,
         onOpen: nothing,
         onClose: nothing,
       })
@@ -156,6 +163,20 @@ describe("the window of the assistant in English", () => {
     });
     expect(html).toContain("Release invoice");
     expect(stillGerman(shownWords(html), [])).toEqual([]);
+  });
+
+  it("says how long it is kept and who can read it", () => {
+    for (const rule of KEEP_RULES) {
+      const html = windowFor("crew", `/en/dashboard/submits/${SUBMIT}`, {
+        info: { kept: KEPT_SENTENCES[rule], officeReads: true },
+      });
+      expect(html).toContain("The office can read this conversation");
+      expect(stillGerman(shownWords(html), [])).toEqual([]);
+    }
+    const html = windowFor("crew", "/en/dashboard", {
+      info: { kept: KEPT_SENTENCES["3y"], officeReads: false },
+    });
+    expect(html).not.toContain("The office can read");
   });
 
   it("says what it is doing, and what went wrong", () => {

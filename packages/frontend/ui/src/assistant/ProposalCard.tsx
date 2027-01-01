@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Ban, Check, Loader2, TriangleAlert } from "lucide-react";
+import { Ban, Check, History, Loader2, TriangleAlert } from "lucide-react";
 import {
   asksTwice,
   type AssistantProposal,
@@ -20,6 +20,7 @@ const STATE_ICONS = {
   done: Check,
   failed: TriangleAlert,
   rejected: Ban,
+  old: History,
 } as const;
 
 interface ProposalCardProps extends LookProps {
@@ -31,6 +32,8 @@ interface ProposalCardProps extends LookProps {
   onReject: () => void;
   /** Another card is being carried out. */
   isBlocked?: boolean;
+  /** Only to read: no buttons. */
+  isReadOnly?: boolean;
 }
 
 /**
@@ -45,12 +48,13 @@ export const ProposalCard = ({
   onRun,
   onReject,
   isBlocked = false,
+  isReadOnly = false,
   ...look
 }: ProposalCardProps) => {
   const { texts, classes, t } = lookOf(look);
   const headingId = useId();
   const { title, lines, state, reason, meaning, verb } = proposal;
-  const isOpen = isUndecided(proposal);
+  const isOpen = !isReadOnly && isUndecided(proposal);
   const isRunning = state === "running";
   const isTwice = asksTwice(proposal);
   const [isAsking, setIsAsking] = useState(false);
@@ -241,6 +245,7 @@ interface ProposalGroupProps extends LookProps {
   onRun: (id: string, values?: ProposalEdits, confirmed?: boolean) => void;
   onRunAll: (cards: { id: string; values?: ProposalEdits }[]) => void;
   onReject: (id: string) => void;
+  isReadOnly?: boolean;
 }
 
 /**
@@ -252,13 +257,16 @@ export const ProposalGroup = ({
   onRun,
   onRunAll,
   onReject,
+  isReadOnly = false,
   ...look
 }: ProposalGroupProps) => {
   const { texts, classes } = lookOf(look);
   const [edits, setEdits] = useState<Record<string, ProposalEdits>>({});
-  const open = proposals.filter(
-    (proposal) => isUndecided(proposal) && !isWeighty(proposal)
-  );
+  const open = isReadOnly
+    ? []
+    : proposals.filter(
+        (proposal) => isUndecided(proposal) && !isWeighty(proposal)
+      );
   const isBlocked = proposals.some(({ state }) => state === "running");
   const groupRef = useRef<HTMLDivElement>(null);
   return (
@@ -277,6 +285,7 @@ export const ProposalGroup = ({
           }
           onReject={() => onReject(proposal.id)}
           isBlocked={isBlocked}
+          isReadOnly={isReadOnly}
         />
       ))}
       {open.length > 1 && (

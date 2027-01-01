@@ -39,6 +39,8 @@ export interface AssistantTexts {
   running: string;
   runAll: string;
   reject: string;
+  /** Behind the name of a file that has been deleted. */
+  fileGone: string;
   /** The second click, and before the word on its button: „Ja, löschen“ */
   really: string;
   yes: string;
@@ -66,6 +68,7 @@ export const GERMAN: AssistantTexts = {
   running: "Wird ausgeführt …",
   runAll: "Alle ausführen",
   reject: "Verwerfen",
+  fileGone: "Datei nicht mehr da",
   really: "Wirklich?",
   yes: "Ja,",
   keep: "Doch nicht",
@@ -74,6 +77,7 @@ export const GERMAN: AssistantTexts = {
     done: "Ausgeführt",
     failed: "Nicht ausgeführt",
     rejected: "Verworfen",
+    old: "Nicht mehr ausführbar",
   },
   failures: {
     not_available: "Der Assistent ist gerade nicht verfügbar.",
@@ -109,6 +113,7 @@ export const ENGLISH: AssistantTexts = {
   running: "In progress …",
   runAll: "Confirm all",
   reject: "Discard",
+  fileGone: "File no longer there",
   really: "Are you sure?",
   yes: "Yes,",
   keep: "No, keep it",
@@ -117,6 +122,7 @@ export const ENGLISH: AssistantTexts = {
     done: "Done",
     failed: "Not done",
     rejected: "Discarded",
+    old: "Can no longer be carried out",
   },
   failures: {
     not_available: "The assistant is not available right now.",

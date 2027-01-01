@@ -133,6 +133,17 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
     router.push(`/dashboard/submits/${target}`);
   };
 
+  // „Weiterführen“ also goes to another page; the conversation is open there.
+  const opensNext = useRef(false);
+  const resume = (target: string | null) => {
+    if (target === submitId) {
+      void talk.reload();
+      return;
+    }
+    opensNext.current = true;
+    router.push(target ? `/dashboard/submits/${target}` : "/dashboard");
+  };
+
   // Whoever talks on the overview and goes on to another tab keeps the
   // conversation in sight, if there is room beside the page. On a phone the
   // window would hide the page someone has just opened.
@@ -145,7 +156,10 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [page]);
   useEffect(() => {
-    if (!window.matchMedia(`(min-width: ${WINDOW_FROM_PX}px)`).matches) {
+    if (opensNext.current) {
+      opensNext.current = false;
+      setIsOpen(true);
+    } else if (!window.matchMedia(`(min-width: ${WINDOW_FROM_PX}px)`).matches) {
       setIsOpen(false);
     }
   }, [pathname]);
@@ -173,6 +187,7 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
       files={files}
       onSortNext={() => setSortNext({ submitId, text: t(SORT_FILES) })}
       onChooseSubmit={goOnIn}
+      onResumed={resume}
       onAsk={() => {
         setSortNext(null);
         isTalking.current = page === "overview";

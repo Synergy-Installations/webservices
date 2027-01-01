@@ -457,20 +457,24 @@ async function finishApplying(run: Run): Promise<void> {
   const made: TargetCounts = {};
   for (const target of TARGET_KEYS) {
     const [created, changed] = await Promise.all(
-      (["create", "change"] as const).map(
-        async (does) =>
-          // Several rows can add something to the same contact.
-          (
-            await ImportEntry.distinct("docId", {
-              runId: run._id,
-              target,
-              does,
-              state: "done",
-            })
-          ).length
+      (["create", "change"] as const).map(async (does) =>
+        (
+          await ImportEntry.distinct("docId", {
+            runId: run._id,
+            target,
+            does,
+            state: "done",
+          })
+        ).map(String)
       )
     );
-    if (created || changed) made[target] = { created, changed };
+    // Several rows can add something to the same contact, also to a new one:
+    // counted as in the preview (countTargets).
+    const isNew = new Set(created);
+    const old = changed.filter((id) => !isNew.has(id));
+    if (created.length || old.length) {
+      made[target] = { created: created.length, changed: old.length };
+    }
   }
   await remember(run);
   await save(run, {

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, Download } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   importUrls,
   useDiscardImportMutation,
@@ -84,11 +84,26 @@ const Run = ({ run }: { run: ImportRunView }) => {
   const t = useT();
   const targets = useGetImportsQuery().data?.data.targets ?? [];
   const names = run.files.map(({ name }) => name).join(", ");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const isBusy = isWorking(run.state);
+  const wasBusy = useRef(isBusy);
+  // The long list is gone with the click: to where it goes on.
+  useEffect(() => {
+    if (isBusy && !wasBusy.current) {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView();
+    }
+    wasBusy.current = isBusy;
+  }, [isBusy]);
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="break-words text-lg font-semibold text-gray-900">
+          <h2
+            ref={heading}
+            tabIndex={-1}
+            className="scroll-mt-32 break-words text-lg font-semibold text-gray-900 focus:outline-none"
+          >
             {names || t("Import")}
           </h2>
           <p className="text-sm text-gray-600">
@@ -113,7 +128,7 @@ const Run = ({ run }: { run: ImportRunView }) => {
           </div>
         </Card>
       )}
-      {isWorking(run.state) && <Working run={run} />}
+      {isBusy && <Working run={run} />}
       {run.state === "draft" && (
         <>
           <Unread problems={run.problems} />
@@ -137,7 +152,7 @@ const Run = ({ run }: { run: ImportRunView }) => {
           )}
         </>
       )}
-      {!isBefore(run.state) && !isWorking(run.state) && <Result run={run} />}
+      {!isBefore(run.state) && !isBusy && <Result run={run} />}
     </>
   );
 };

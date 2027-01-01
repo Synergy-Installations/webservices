@@ -278,6 +278,36 @@ describe("taking a list over", () => {
     ).toHaveLength(1);
   });
 
+  it("gives every project its steps, and the one the list says it is at", async () => {
+    const id = await bring(
+      customers([
+        ["Vorname", "Nachname", "E-Mail", "Leistung", "Status", "Notiz"],
+        ["Ines", "Straß", "ines@example.org", "Photovoltaik", "Angebot", ""],
+        ["Ines", "Straß", "ines@example.org", "Wallbox", "", "ruft zurück"],
+      ])
+    );
+    const done = await tell(id, { do: "apply" });
+    // The note is added to a contact of this very list: nothing old changed.
+    expect(done.counts).toEqual({
+      contact: { created: 1, changed: 0 },
+      project: { created: 2, changed: 0 },
+    });
+    const stepsOf = (title: string) => {
+      const project = imported("Submit").find((one) => one.title === title)!;
+      const steps = world
+        .list("Step")
+        .filter(({ submitId }) => String(submitId) === String(project._id));
+      const at = steps.find(
+        ({ _id }) => String(_id) === String(project.currentStepId)
+      );
+      return { titles: steps.map((step) => step.title), at: at?.title };
+    };
+    // Entered by hand it would have none: there the office chooses them.
+    expect(stepsOf("Ines Straß").titles).toContain("Anfragebearbeitung");
+    expect(stepsOf("Ines Straß").at).toBe("Angebot");
+    expect(stepsOf("Ines Straß, Wallbox").at).toBe("Anfragebearbeitung");
+  });
+
   it("sets off no rule, whatever it waits for", async () => {
     world.put("CompanySetup", {
       _id: "setup-automations",

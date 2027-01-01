@@ -82,6 +82,7 @@ export const TourNotes = ({
   if (!isAtHome || !tour.chapters.length) return null;
 
   if (tour.isDue) {
+    const isOffice = ["admin", "office"].includes(tour.viewer.kind);
     return (
       <ModalWindow
         title={t("Willkommen!")}
@@ -95,10 +96,10 @@ export const TourNotes = ({
         )}
         <p className="text-gray-900">
           {t(
-            tour.viewer.kind === "customer"
-              ? "Wir zeigen Ihnen kurz, wo Sie was finden."
-              : tour.viewer.kind === "admin" || tour.viewer.kind === "office"
-                ? "Wir zeigen Ihnen das Dashboard an einem erfundenen Projekt. Sie probieren alles selbst aus, auch den Assistenten, und es geht nichts hinaus."
+            isOffice
+              ? "Wir zeigen Ihnen das Dashboard an einem erfundenen Projekt. Sie probieren alles selbst aus, auch den Assistenten, und es geht nichts hinaus."
+              : tour.viewer.kind === "customer" || !tour.project
+                ? "Wir zeigen Ihnen kurz, wo Sie was finden."
                 : "Wir zeigen Ihnen das Dashboard an Ihrem eigenen Projekt. Geändert wird dabei nichts."
           )}{" "}
           {t(

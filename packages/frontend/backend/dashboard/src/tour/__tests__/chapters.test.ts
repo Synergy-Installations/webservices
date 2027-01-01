@@ -135,14 +135,23 @@ describe("who sees which", () => {
     );
   });
 
-  it("the office has the assistant also where he is switched off", () => {
+  it("nobody is shown an assistant that is switched off", () => {
+    for (const kind of ["admin", "office", "crew", "customer"] as const) {
+      const quiet = viewer(kind, { hasAssistant: false });
+      const project = kind === "admin" || kind === "office" ? SAMPLE : OWN;
+      const chapters = chaptersFor(quiet, on, project);
+      const steps = chapters.flatMap((chapter) =>
+        stepsOf(chapter, quiet, on, project)
+      );
+      expect(steps.length).toBeGreaterThan(0);
+      expect(steps.filter(({ isInAssistant }) => isInAssistant)).toEqual([]);
+      expect(chapters.map(({ key }) => key)).not.toContain("limits");
+    }
+    // The rest of a chapter stays.
     const quiet = viewer("admin", { hasAssistant: false });
-    expect(keys(quiet, off, SAMPLE)).toContain("assistant");
-    const [, assistant] = chaptersFor(quiet, off, SAMPLE);
-    // His earlier conversations are not there then.
-    expect(
-      stepsOf(assistant, quiet, off, SAMPLE).map(({ key }) => key)
-    ).toEqual(["question", "card"]);
+    expect(keys(quiet, on, SAMPLE)).toEqual(
+      expect.arrayContaining(["overview", "requests", "offers", "import"])
+    );
   });
 
   it("Monteure, Subfirmen and customers have their own, shorter one", () => {

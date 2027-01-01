@@ -666,8 +666,7 @@ export const TOUR_CHAPTERS: readonly TourChapter[] = [
     title: "Was er nicht tut",
     short: "Wo der Assistent aufhört und Sie entscheiden",
     kinds: [...OFFICE, ...OUTSIDE],
-    allowed: ({ kind, hasAssistant }) =>
-      hasAssistant || kind === "admin" || kind === "office",
+    allowed: ({ hasAssistant }) => hasAssistant,
     pages: [],
     steps: [LIMITS],
   },
@@ -713,6 +712,9 @@ export const stepsOf = (
     ];
     return (
       fits(step, viewer, isOn) &&
+      // Nobody is shown an assistant they do not have. Used up for today is
+      // something else: then there are the stored answers.
+      (!step.isInAssistant || viewer.hasAssistant) &&
       (!step.needsProject || !!project) &&
       addresses.every((address) => isFilled(address, project))
     );

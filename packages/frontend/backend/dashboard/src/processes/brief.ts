@@ -25,6 +25,7 @@ import { requestsOf } from "../requests/requestStore";
 import type { RequestSuggestion } from "../requests/suggestions";
 import { activeBookings } from "../scheduling/bookingState";
 import { servicesOf } from "../services/ofProject";
+import { manualEntryOf } from "../submits/manualSubmit";
 import { foldersOf, type ProjectFile, type ProjectFolder } from "./folders";
 import { peopleOfProject, type ProjectPerson } from "./people";
 import type { MemberAccessShape } from "../auth/access";
@@ -132,6 +133,8 @@ export async function projectBrief(
       projekt: submitHeading(submit),
       leistungen: servicesOf(submit).map(({ name }) => name),
       angaben: shorten(answersText(submit.data), MAX_ANSWERS),
+      // An Anfrage from the phone often says it all in there.
+      notizDesBueros: shorten(manualEntryOf(submit)?.note ?? "", MAX_ANSWERS),
       schritte: steps.map(({ title, description }, index) => ({
         titel: title ?? "",
         stand:

@@ -491,6 +491,17 @@ describe("what stands in the project is never an order", () => {
     }
   });
 
+  it("reads the note of the office, too, as material", async () => {
+    world.get("Submit", PROJECT)!.manual = {
+      firstName: "Karl",
+      note: "Heizung ausgefallen, bitte rasch. Tel. 0664 765 43 21",
+    };
+    const { requests, sent } = await runs(LATER, [finished()]);
+    const inside = requests[0].messages[0].content[0].text.split("<material>");
+    expect(inside[1]).toContain("Heizung ausgefallen, bitte rasch.");
+    expect(sent).not.toContain("765 43 21");
+  });
+
   it("even if Claude falls for it: a message goes to people of the project only", async () => {
     says(ORDER);
     await runs(

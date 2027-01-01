@@ -71,6 +71,18 @@ const load = async () => ({
   file: await import(`${API}/imports/[importId]/file/route`),
   problems: await import(`${API}/imports/[importId]/problems/route`),
   template: await import(`${API}/imports/templates/[target]/route`),
+  invoicePdf: await import(
+    `${API}/submits/[id]/invoices/[invoiceId]/pdf/route`
+  ),
+  invoiceAction: await import(
+    `${API}/submits/[id]/invoices/[invoiceId]/action/route`
+  ),
+  sendInvoice: await import(
+    `${API}/submits/[id]/invoices/[invoiceId]/send/route`
+  ),
+  remind: await import(
+    `${API}/submits/[id]/invoices/[invoiceId]/reminder/route`
+  ),
 });
 let world: World;
 let route: Awaited<ReturnType<typeof load>>;
@@ -439,6 +451,39 @@ describe("invoices, appointments and tasks", () => {
     expect(world.list("Invoice")).toEqual([]);
     expect(world.list("Payment")).toEqual([]);
     expect(imported("Submit")).toEqual([]);
+  });
+
+  it("writes no paper of its own for it, and reminds only when asked to", async () => {
+    await world.setSwitches({ ...ON, invoiceMails: true });
+    const id = await bring({
+      "Offen.csv": INVOICES.replace(/12\.2026/, "10.2026").replace(
+        "01.2027",
+        "11.2026"
+      ),
+    });
+    await tell(id, { do: "apply" });
+    const [invoice] = imported("Invoice");
+    const at = {
+      id: String(invoice.submitId),
+      invoiceId: String(invoice._id),
+    };
+    const refused = async (which: keyof typeof route, body?: object) => {
+      const answer = await world.call("olga", route[which], at, { body });
+      expect(answer.status).toBe(409);
+      expect(answer.body.error).toContain("aus einer Liste übernommen");
+    };
+    await refused("invoicePdf");
+    await refused("invoiceAction", { action: "cancel", reason: "Falsch" });
+    const to = "huber@example.org";
+    await refused("sendInvoice", { to, seen: 0 });
+    expect(mails).toEqual([]);
+
+    await ok("olga", "remind", at, {
+      body: { kind: "reminder", to, termDay: "2099-01-31" },
+    });
+    expect(mails).toHaveLength(1);
+    expect(mails[0].attachments ?? []).toEqual([]);
+    expect(mails[0].text).toContain("haben Sie schon bekommen");
   });
 });
 

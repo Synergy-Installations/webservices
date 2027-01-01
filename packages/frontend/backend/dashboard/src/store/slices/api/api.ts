@@ -168,6 +168,7 @@ export const api = createApi({
     "Requests",
     // for the end
     "DataExports",
+    "Imports",
     "HelpRequests",
     "News",
     "LegalTexts",

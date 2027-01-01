@@ -32,6 +32,7 @@ import {
   invoiceProblems,
   isLastInvoice,
   isValidInvoice,
+  ONLY_AN_ENTRY,
   seriesProblems,
 } from "./invoice";
 
@@ -297,6 +298,7 @@ export async function cancelInvoice(
     const all = await invoicesOfSubmit(key.submitId, session);
     const before = all.find(({ _id }) => _id === key.invoiceId);
     if (!before) throw GONE();
+    if (before.isImported) throw new ClosingError(ONLY_AN_ENTRY);
     if (!isValidInvoice(before) || !before.number || !before.issuedOn) {
       throw new ClosingError(
         before.cancelledBy

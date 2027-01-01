@@ -1,6 +1,9 @@
 import { NextRequest } from "next/server";
 import { ClosingError } from "@com.synergy/frontend-backend-dashboard/closing/closingStore";
-import { isValidInvoice } from "@com.synergy/frontend-backend-dashboard/closing/invoice";
+import {
+  isValidInvoice,
+  ONLY_AN_ENTRY,
+} from "@com.synergy/frontend-backend-dashboard/closing/invoice";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { projectRoute } from "../../../../../_company";
 import { badRequest, readJsonBody } from "../../../../../_submitWrite";
@@ -33,6 +36,9 @@ async function handlePost(
       throw new ClosingError(
         "Diese Rechnung ist storniert und geht nicht mehr hinaus."
       );
+    }
+    if (opened.invoice.isImported && receiver.to) {
+      throw new ClosingError(ONLY_AN_ENTRY);
     }
     await letterOut(req, opened, {
       kind: "invoice",

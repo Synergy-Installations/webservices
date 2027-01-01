@@ -141,6 +141,10 @@ export interface Invoice {
   updatedAt: Date | string;
 }
 
+/** Why there is no PDF and no Stornorechnung for it here. */
+export const ONLY_AN_ENTRY =
+  "Diese Rechnung ist aus einer Liste übernommen. Das Original liegt in Ihrem früheren Programm.";
+
 /* ------------------------------------------------------------------ */
 /* Sums                                                                 */
 /* ------------------------------------------------------------------ */

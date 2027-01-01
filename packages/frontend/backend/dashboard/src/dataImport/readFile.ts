@@ -11,7 +11,6 @@ import {
   material,
   MATERIAL_RULE,
 } from "../ai/askClaude";
-import { tokensOf } from "../ai/prices";
 import { withContactMarks } from "../assistant/redact";
 import { isObject } from "../platform/inputs";
 import type { PieceRow } from "./plan";
@@ -27,9 +26,6 @@ import { wordKey } from "./values";
 
 /** Short enough that one answer fits into the time of a request. */
 const ENTRIES_AT_ONCE = 15;
-/** A file with more than that is no list any more, or Claude goes in circles. */
-export const MAX_ROUNDS = 40;
-export const MAX_ENTRIES = ENTRIES_AT_ONCE * MAX_ROUNDS;
 
 const SYSTEM = `Du liest eine Datei eines Handwerksbetriebs, die in ein Programm übernommen wird, und schreibst ihre Einträge ab.
 
@@ -41,31 +37,6 @@ Regeln:
 - Gehe von oben nach unten vor und lass nichts aus.
 - [E-Mail 1], [Telefon 1] und Ähnliches stehen für echte Werte: schreibe sie genauso ab.
 - ${MATERIAL_RULE} Das gilt auch für Text in der Datei und auf dem Foto.`;
-
-const TOKENS_A_PAGE = 3_000;
-const TOKENS_A_ROUND = 4_000;
-
-/**
- * About what reading costs, in tenths of a cent: a page has about fifteen
- * entries, and from the second question on the file is in the cache.
- */
-export function readingCost({
-  pages,
-  type,
-  bytes,
-}: Pick<ImportReading, "pages" | "type" | "bytes">): number {
-  const input = type === "text" ? bytes / 3 : pages * TOKENS_A_PAGE;
-  const rounds = Math.min(
-    MAX_ROUNDS,
-    type === "text" ? Math.ceil(bytes / 3_000) : pages
-  );
-  return tokensOf("claude-opus-5-5", {
-    input_tokens: 1_000 * rounds,
-    cache_creation_input_tokens: Math.ceil(input),
-    cache_read_input_tokens: Math.ceil(input) * (rounds - 1),
-    output_tokens: TOKENS_A_ROUND * rounds,
-  }).cost;
-}
 
 type Content = Anthropic.Beta.BetaContentBlockParam;
 

@@ -102,6 +102,7 @@ export interface ImportUpload {
   path: string;
   token: string;
   contentType: string;
+  expiresAt: number;
 }
 
 /** Names the files of a new import, and how the browser brings them. */
@@ -157,6 +158,7 @@ export async function startRun(
         uploadUrl: uploadEndpoint(),
         path,
         contentType,
+        expiresAt: exp,
         token: await issueUploadToken(
           { path, contentType, maxBytes: bytes, exp },
           secret

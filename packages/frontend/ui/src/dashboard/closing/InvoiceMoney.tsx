@@ -306,7 +306,7 @@ const PaymentsCard = ({
             onClose={() => setAsking(null)}
           >
             {t(
-              `Offen sind ${formatCents(balance.openCents)}.${next.chargeCents > 0 ? ` Dazu kommen ${formatCents(next.chargeCents)} Mahnspesen.` : ""} Das PDF der Rechnung ist dabei.`
+              `Offen sind ${formatCents(balance.openCents)}.${next.chargeCents > 0 ? ` Dazu kommen ${formatCents(next.chargeCents)} Mahnspesen.` : ""}${invoice.isImported ? "" : " Das PDF der Rechnung ist dabei."}`
             )}
           </LetterForm>
         )}
@@ -354,7 +354,7 @@ export const InvoiceMoney = ({
   const isValid = isValidInvoice(invoice);
   return (
     <>
-      {view.sends && isValid && <SendCard {...common} />}
+      {view.sends && isValid && !invoice.isImported && <SendCard {...common} />}
       {view.tracks && (isValid || account.payments.length > 0) && (
         <PaymentsCard {...common} />
       )}

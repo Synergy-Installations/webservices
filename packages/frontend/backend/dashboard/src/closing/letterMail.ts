@@ -20,7 +20,7 @@ export const LETTER_TEXTS = {
 
 export interface LetterInput {
   kind: LetterKind;
-  invoice: Pick<Invoice, "number" | "issuedOn"> & {
+  invoice: Pick<Invoice, "number" | "issuedOn" | "isImported"> & {
     content: Pick<Invoice["content"], "title" | "recipient">;
   };
   /** Before this letter. */
@@ -38,7 +38,7 @@ export interface LetterInput {
 export function letterMail(
   {
     kind,
-    invoice: { number, issuedOn, content },
+    invoice: { number, issuedOn, content, isImported },
     balance,
     chargeCents,
     termDay,
@@ -84,7 +84,9 @@ export function letterMail(
             ]
           : []),
       ],
-      footer: "Die Rechnung ist als PDF angehängt.",
+      footer: isImported
+        ? "Die Rechnung selbst haben Sie schon bekommen."
+        : "Die Rechnung ist als PDF angehängt.",
     }
   );
 }

@@ -46,7 +46,8 @@ import {
   type PlannedRow,
   planImport,
 } from "./plan";
-import { columnsOfReading, MAX_ROUNDS, readNext } from "./readFile";
+import { columnsOfReading, readNext } from "./readFile";
+import { MAX_ROUNDS } from "./readingCost";
 import {
   type ImportReading,
   type ImportTable,

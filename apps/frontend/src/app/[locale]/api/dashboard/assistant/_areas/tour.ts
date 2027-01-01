@@ -3,16 +3,19 @@ import {
   readTool,
   ToolError,
 } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
-import { chapterCard } from "@com.synergy/frontend-backend-dashboard/tour/chapterCard";
+import {
+  chapterCard,
+  TOUR_TOOL,
+} from "@com.synergy/frontend-backend-dashboard/tour/chapterCard";
 import { findChapter } from "@com.synergy/frontend-backend-dashboard/tour/chapters";
 import type { Tour } from "@com.synergy/frontend-backend-dashboard/tour/tour";
 import { GET as tourRoute } from "../../tour/route";
 import { readRoute, type ToolContext } from "../_context";
 
 export const showTour = readTool({
-  name: "rundgang_zeigen",
+  name: TOUR_TOOL,
   description:
-    "Der Rundgang zeigt auf den echten Seiten, wie etwas geht, und die Person macht es dabei selbst. Ohne Angabe: welche Kapitel es für sie gibt. Mit kapitel: ein Knopf unter deiner Antwort, mit dem dieses Kapitel startet. Nimm ihn, wenn jemand gezeigt bekommen will, wie etwas geht („Zeig mir, wie Abläufe gehen“).",
+    "Der Rundgang zeigt auf den echten Seiten, wie etwas geht, und die Person macht es dabei selbst. Ohne Angabe: welche Kapitel es für sie gibt. Mit kapitel: ein Knopf in deiner Antwort, mit dem dieses Kapitel startet. Nimm ihn, wenn jemand gezeigt bekommen will, wie etwas geht („Zeig mir, wie Abläufe gehen“).",
   input: z.object({
     kapitel: z
       .string()
@@ -43,7 +46,7 @@ export const showTour = readTool({
       );
     }
     return {
-      data: `Der Knopf zum Kapitel „${chapter.title}“ steht unter deiner Antwort.`,
+      data: `Der Knopf zum Kapitel „${chapter.title}“ steht jetzt in deiner Antwort, über dem, was du noch schreibst.`,
       cards: [chapterCard(chapter)],
     };
   },

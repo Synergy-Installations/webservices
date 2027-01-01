@@ -93,6 +93,7 @@ export const OfficeOffers = ({
       return (
         <CalculationForm
           start={data.start.calculation}
+          project={data.start.calculation}
           submitLabel={t("Angebot anlegen")}
           isBusy={creating.isLoading}
           problem={problem}
@@ -131,6 +132,7 @@ export const OfficeOffers = ({
           <CalculationForm
             key={offer._id}
             start={offer.content.calculation ?? data.start.calculation}
+            project={data.start.calculation}
             submitLabel={t("Ins Angebot übernehmen")}
             isBusy={running.isLoading}
             problem={problem}

@@ -16,7 +16,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/offers/offerPdf";
 import { formatDay } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { formatCents } from "@com.synergy/frontend-backend-dashboard/platform/money";
-import { TotalsList } from "./CalculationResult";
+import { PartHeading, serviceName, TotalsList } from "./CalculationResult";
 import { useT } from "../shared/language/useT";
 
 const Text = ({ title, text }: { title: string; text: string }) =>
@@ -97,20 +97,30 @@ export const OfferView = ({ offer }: { offer: CustomerOffer }) => {
           {offer.texts.intro}
         </p>
       )}
-      {(Object.keys(OFFER_GROUPS) as OfferGroup[]).map((group) => {
-        const lines = counted.filter((line) => line.group === group);
-        const sum = offer.groups.find((entry) => entry.group === group);
-        if (!lines.length || !sum) return null;
-        return (
-          <section key={group} aria-label={t(OFFER_GROUPS[group])}>
-            <div className="flex items-baseline justify-between gap-4 border-b border-gray-300 pb-1 font-semibold text-gray-900">
-              <h3>{t(OFFER_GROUPS[group])}</h3>
-              <span>{formatCents(sum.netCents)}</span>
-            </div>
-            <Lines lines={lines} />
-          </section>
-        );
-      })}
+      {offer.parts?.map((part) => (
+        <section key={part.key} aria-label={serviceName(part, t)}>
+          <PartHeading part={part} />
+          <Lines
+            lines={counted.filter(({ service }) => service === part.key)}
+          />
+        </section>
+      ))}
+      {(offer.parts ? [] : (Object.keys(OFFER_GROUPS) as OfferGroup[])).map(
+        (group) => {
+          const lines = counted.filter((line) => line.group === group);
+          const sum = offer.groups.find((entry) => entry.group === group);
+          if (!lines.length || !sum) return null;
+          return (
+            <section key={group} aria-label={t(OFFER_GROUPS[group])}>
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-300 pb-1 font-semibold text-gray-900">
+                <h3>{t(OFFER_GROUPS[group])}</h3>
+                <span>{formatCents(sum.netCents)}</span>
+              </div>
+              <Lines lines={lines} />
+            </section>
+          );
+        }
+      )}
       <TotalsList totals={offer.totals} tax={offer.tax} />
       {offer.tax.rate === 0 && (
         <p className="text-sm text-gray-600">{t(offer.tax.reason)}</p>

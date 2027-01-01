@@ -54,7 +54,7 @@ const GOODS_OF_SERVICES: readonly GoodsGroup[] = [
 export const goodsGroups = (
   withServices: boolean,
   kept: readonly string[] = []
-): Partial<Record<GoodsGroup, string>> =>
+): Record<string, string> =>
   Object.fromEntries(
     Object.entries(GOODS_GROUPS).filter(
       ([key]) =>

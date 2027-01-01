@@ -1,7 +1,9 @@
 import { Types } from "mongoose";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { proposalAction } from "@com.synergy/frontend-backend-dashboard/assistant/proposalRoutes";
-import type { ProposalAction } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
+import {
+  type ProposalAction,
+  proposalAction,
+} from "@com.synergy/frontend-backend-dashboard/assistant/proposalRoutes";
 import {
   all,
   as,

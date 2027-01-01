@@ -11,6 +11,10 @@ import {
   type Service,
   SERVICE_LIMITS,
 } from "@com.synergy/frontend-backend-dashboard/services/definition";
+import {
+  serviceFrom,
+  withKeys,
+} from "@com.synergy/frontend-backend-dashboard/services/newService";
 import { SHIPPED_TEMPLATES } from "@com.synergy/frontend-backend-dashboard/services/shippedTemplates";
 import { ArrowDown, ArrowUp, Pencil } from "lucide-react";
 import { useState } from "react";
@@ -30,13 +34,7 @@ import { useT } from "../shared/language/useT";
 import { CombinedForm } from "./CombinedForm";
 import { QuestionnairePart } from "./QuestionnairePart";
 import { RequirementsPart } from "./RequirementsPart";
-import {
-  errorsOf,
-  moved,
-  newServiceChoices,
-  serviceFrom,
-  withKeys,
-} from "./serviceEditing";
+import { errorsOf, moved, newServiceChoices } from "./serviceEditing";
 import { ServicePreview } from "./ServicePreview";
 import { SizePart } from "./SizePart";
 import { StepsPart } from "./StepsPart";

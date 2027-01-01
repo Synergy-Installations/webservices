@@ -7,6 +7,9 @@ import {
   SUBMIT_SOURCE_LABELS,
   submitSourceOf,
 } from "@com.synergy/frontend-backend-dashboard/submitSources";
+import { servicesOf } from "@com.synergy/frontend-backend-dashboard/services/ofProject";
+import type { MeasureLine } from "@com.synergy/frontend-backend-dashboard/services/serviceStore";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { search } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/search";
 import {
   compact,
@@ -56,7 +59,12 @@ export async function searchSubmits(context: ToolContext, query: string) {
         return {
           submitId: String(submit._id),
           name,
-          text: [address, step, ...components].join(" "),
+          text: [
+            address,
+            step,
+            ...components,
+            ...servicesOf(submit).map((service) => service.name),
+          ].join(" "),
           address,
           step,
           createdAt: submit.createdAt,
@@ -117,15 +125,18 @@ export const submitOverview = readTool({
   status: "Liest das Projekt …",
   async run({ anfrage: named }, context: ToolContext) {
     const submitId = submitOf(context, named);
-    const [submit, steps, appointment, unread] = await Promise.all([
-      readRoute<any>(context, submitRoute, {
-        path: `submits/${submitId}`,
-        params: { id: submitId },
-      }),
-      ifAllowed(stepsOf(context, submitId)),
-      ifAllowed(appointmentOf(context, submitId)),
-      readUnread(context),
-    ]);
+    const [submit, steps, appointment, unread, hasServices] = await Promise.all(
+      [
+        readRoute<any>(context, submitRoute, {
+          path: `submits/${submitId}`,
+          params: { id: submitId },
+        }),
+        ifAllowed(stepsOf(context, submitId)),
+        ifAllowed(appointmentOf(context, submitId)),
+        readUnread(context),
+        isFeatureOn("services"),
+      ]
+    );
     const fields = extractSubmitFields(submit);
     const at = (steps ?? []).findIndex(({ stand }) => stand === "aktuell");
     return {
@@ -137,6 +148,13 @@ export const submitOverview = readTool({
         ueber: SUBMIT_SOURCE_LABELS[submitSourceOf(submit)],
         adresse: fields.address,
         kWp: fields.kWp || null,
+        // What somebody chose, e.g. „Wärmepumpe“, with its „Kennzahl“.
+        worumEsGeht: hasServices
+          ? servicesOf(submit).map(({ name }) => name)
+          : [],
+        kennzahlen: (submit.measures as MeasureLine[] | undefined)?.map(
+          ({ label, text }) => `${label}: ${text}`
+        ),
         leistungen: fields.components,
         angaben: shorten(answersText(submit.data), MAX_ANSWERS),
         // The office wrote it for itself.

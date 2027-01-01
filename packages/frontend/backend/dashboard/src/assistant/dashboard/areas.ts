@@ -5,7 +5,7 @@
  */
 export const ASSISTANT_AREAS = {
   auftrag:
-    "Angebote, Material, Stunden und Zusatzleistungen, Unterlagen, Unterschriften und Abnahme, Abschluss: lesen, eintragen, entwerfen, freigeben, verschicken; Anfragen anlegen und ihre Angaben ändern",
+    "Angebote, Material, Stunden und Zusatzleistungen, Unterlagen, Unterschriften und Abnahme, Abschluss: lesen, eintragen, entwerfen, freigeben, verschicken; Anfragen anlegen, ihre Angaben und Leistungen ändern",
   schritte:
     "Schritte und Aufgaben eines Projekts ändern, weiterrücken, Fristen; was der Kunde sehen darf",
   termine: "freie Tage, Montagen reservieren, buchen, verschieben, zusagen",
@@ -20,7 +20,7 @@ export const ASSISTANT_AREAS = {
   frageboegen:
     "Fragebögen und PV-Konfiguratoren entwerfen, ändern, online stellen",
   einrichtung:
-    "Einstellungen: Funktionen, Menü, eigene Felder, Rollen, Regeln, Texte, Vorlagen, Firmendaten, Montagekalender, Verlauf der Einstellungen",
+    "Einstellungen: Funktionen, Menü, Leistungen, die die Firma anbietet, eigene Felder, Rollen, Regeln, Texte, Vorlagen, Firmendaten, Montagekalender, Verlauf der Einstellungen",
   personen:
     "wer dabei ist und was er darf: Personen, Rechte, Einladungen, Teams, Zugriffsanfragen, wer was geändert hat",
   abo: "Paket, Verbrauch, Paket wechseln",

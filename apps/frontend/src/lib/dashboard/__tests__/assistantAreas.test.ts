@@ -441,6 +441,48 @@ const CASES: Case[] = [
   },
   {
     tool: "einrichtung_aendern",
+    name: "neue Leistung",
+    input: {
+      teil: "leistungen",
+      inhalt: { anfang: "new:klima", name: "Klimaanlage am Dach" },
+    },
+    clicks: 1,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(
+        last("CompanySetup").value.services.map(
+          ({ key, isOn, isDraft }: any) => [key, isOn, isDraft]
+        )
+      ).toEqual([
+        ["pv", true, true],
+        ["klimaanlage-am-dach", false, true],
+      ]),
+  },
+  {
+    tool: "leistungen_zuordnen",
+    input: { anfrage: PROJECT, dazu: ["Photovoltaik"] },
+    clicks: 0,
+    refused: ["petra", "preis", ...OUTSIDE],
+    after: () => {
+      expect(world.get("Submit", PROJECT)!.services).toEqual([
+        { key: "pv", name: "Photovoltaik" },
+      ]);
+      // The steps of before, and those that were missing.
+      expect(world.get("Step", STEP)).toBeTruthy();
+      expect(world.list("Step").length).toBeGreaterThan(8);
+    },
+  },
+  {
+    tool: "gemeinsamen_fragebogen_anlegen",
+    input: { name: "Strom", leistungen: ["Photovoltaik"] },
+    clicks: 0,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(last("Questionnaire").name).toBe("Strom"),
+  },
+  {
+    tool: "einrichtung_aendern",
     name: "rollen",
     input: {
       teil: "rollen",

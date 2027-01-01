@@ -68,6 +68,7 @@ import {
   restoreSettings,
   switchFeature,
 } from "../_areas/setup";
+import { chooseServices, combineQuestionnaires } from "../_areas/services";
 import {
   changeMember,
   changeRights,
@@ -170,6 +171,7 @@ export const TOOLS: readonly Entry[] = [
     [addMaterial, OFFICE],
     [changeDetails, OFFICE],
     [createProject, OFFICE],
+    [chooseServices, OFFICE],
     [draftOffer, OFFICE],
     [handleOffer, OFFICE],
     [draftPaperCard, OFFICE],
@@ -231,6 +233,7 @@ export const TOOLS: readonly Entry[] = [
     [readForms, OFFICE],
     [draftForm, OFFICE],
     [publishForm, OFFICE],
+    [combineQuestionnaires, OFFICE],
     [changeConfigurator, OFFICE],
   ]),
   ...inArea("einrichtung", [

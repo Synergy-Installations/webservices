@@ -212,7 +212,9 @@ export const ProcessEditor = ({
         ))}
       {view === "log" && <LogPanel processId={process.id} />}
       {/* A long process would end far below what was just changed. */}
-      <div className="sticky bottom-0 z-10 max-w-2xl bg-gray-50/95 pb-3">
+      <div
+        className={`max-w-2xl pb-3 ${isDirty ? "sticky bottom-0 z-10 bg-gray-50/95" : ""}`}
+      >
         {saveRow}
       </div>
       {adding && (

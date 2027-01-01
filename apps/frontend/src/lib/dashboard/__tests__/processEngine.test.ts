@@ -211,6 +211,36 @@ describe("waiting", () => {
     expect(p.tasks()).toEqual([]);
   });
 
+  it("goes on when the office withdraws the last thing it waits for", async () => {
+    await p.set([
+      ablauf([{ id: "alles", kind: "wait", until: { kind: "requests" } }]),
+    ]);
+    const ask = (title: string) =>
+      world.put("ProjectRequest", {
+        submitId: oid(PROJECT),
+        kind: "text",
+        to: "customer",
+        title,
+        state: "open",
+        isRequired: true,
+        history: [],
+        files: [],
+        createdAt: new Date(),
+      });
+    const both = [ask("Zählernummer"), ask("Baujahr")];
+    await accepted();
+    const { requestWithdrawn } =
+      await import("@com.synergy/frontend-backend-dashboard/processes/receive");
+    const withdraw = async (requestId: string) => {
+      world.get("ProjectRequest", requestId)!.state = "withdrawn";
+      await world.in("synergie", () => requestWithdrawn(PROJECT));
+    };
+    await withdraw(both[0]);
+    expect(p.runs()).toMatchObject([{ state: "waiting", at: "alles" }]);
+    await withdraw(both[1]);
+    expect(p.runs()).toMatchObject([{ state: "done" }]);
+  });
+
   it("ends with the project: closed or deleted", async () => {
     await p.set([ablauf([pauseOf("w", 2), taskFor("a")])]);
     await accepted();

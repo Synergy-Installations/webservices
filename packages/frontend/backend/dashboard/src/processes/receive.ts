@@ -28,8 +28,31 @@ export async function receiveProcesses(
   }
 }
 
+/**
+ * The office has withdrawn something it had asked for. That is no event of
+ * its own, but what waits for „alles Angeforderte“ may go on. It never
+ * throws: the withdrawing has worked.
+ */
+export async function requestWithdrawn(
+  submitId: string,
+  now: Date = new Date()
+): Promise<void> {
+  try {
+    const until = Date.now() + WORK_MS;
+    const woken = await wake({ name: "requestAnswered", submitId }, now);
+    if (!woken.length) return;
+    const { advance } = await import("./engine");
+    for (const runId of woken) await advance(runId, { until });
+  } catch (error) {
+    console.error("PROCESS_WAKE_FAILED", submitId, error);
+  }
+}
+
 /** Notes it in the runs of this project, also while they are stopped. */
-async function wake(event: PlatformEvent, now: Date): Promise<string[]> {
+async function wake(
+  event: Pick<PlatformEvent, "name" | "submitId">,
+  now: Date
+): Promise<string[]> {
   const { name, submitId } = event;
   const states = { $in: ["waiting", "paused"] as const };
   const waiting = await ProcessRun.find(

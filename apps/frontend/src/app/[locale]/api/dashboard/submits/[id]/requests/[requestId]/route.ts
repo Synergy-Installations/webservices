@@ -5,6 +5,7 @@ import {
   readText,
   todayInVienna,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { requestWithdrawn } from "@com.synergy/frontend-backend-dashboard/processes/receive";
 import {
   isOpen,
   type StoredRequest,
@@ -56,7 +57,10 @@ const ACTIONS: Record<
     );
     await tellAsked([next], "again");
   },
-  withdraw: (gate, request) => withdraw(request, gate.ctx.dbUserId),
+  withdraw: async (gate, request) => {
+    await withdraw(request, gate.ctx.dbUserId);
+    await requestWithdrawn(request.submitId);
+  },
   deadline: (_gate, request, body) => {
     const dueDate = readDeadline(body.dueDate);
     if (dueDate === undefined) throw new RequestProblem(DEADLINE_OVER, 400);

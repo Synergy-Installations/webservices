@@ -168,7 +168,8 @@ const Step = ({
             ...(step.cost ? [t(`ungefähr ${dollars(step.cost)} Dollar`)] : []),
           ].join(" · ")}
         </p>
-        {step.text && (
+        {/* One deed often says the same as the whole step. */}
+        {step.text && !step.deeds.some(({ text }) => text === step.text) && (
           <p className="whitespace-pre-line break-words text-gray-700">
             {t(step.text)}
           </p>

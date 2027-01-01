@@ -21,7 +21,23 @@ export interface Sending {
   percent: number;
   /** What to say if it did not arrive; it stays here for another try. */
   problem: string | null;
+  /** It is stored; the list just does not have it yet. */
+  filePath?: string;
 }
+
+/**
+ * What is still on its way. A file that is stored stays until the list has it:
+ * on a slow phone it would be gone for some seconds and look lost.
+ */
+export const stillOnTheWay = (
+  sending: Sending[],
+  stored: readonly { filePath: string }[]
+): Sending[] => {
+  const left = sending.filter(
+    (entry) => !stored.some(({ filePath }) => filePath === entry.filePath)
+  );
+  return left.length === sending.length ? sending : left;
+};
 
 const FAILED = "Nicht angekommen. Bitte noch einmal versuchen.";
 
@@ -57,6 +73,13 @@ export function useRequestFiles({
       made.forEach((url) => URL.revokeObjectURL(url));
     };
   }, []);
+
+  // For good: a file that is taken away again must not come back from here.
+  const { drafts } = request;
+  useEffect(
+    () => setSending((before) => stillOnTheWay(before, drafts)),
+    [drafts, sending]
+  );
 
   const change = (key: number, next: Partial<Sending>) =>
     setSending((before) =>
@@ -96,7 +119,7 @@ export function useRequestFiles({
         urls.current.push(url);
         setPreviews((before) => ({ ...before, [filePath]: url }));
       }
-      setSending((before) => before.filter((entry) => entry.key !== key));
+      change(key, { percent: 100, filePath });
       if (!isPhoto) return;
       const { problem, copy } = await lookAtPhoto(file, hasPhotoCheck);
       if (problem) setHints((before) => ({ ...before, [filePath]: problem }));
@@ -125,13 +148,14 @@ export function useRequestFiles({
     queue.current = queue.current.then(() => send(entry));
   };
 
+  const onTheWay = stillOnTheWay(sending, drafts);
   return {
-    sending,
+    sending: onTheWay,
     /** What the program itself noticed, by file. */
     hints,
     /** Shown from here, without loading them again. */
     previews,
-    isSending: sending.some(({ problem }) => !problem),
+    isSending: onTheWay.some(({ problem, filePath }) => !problem && !filePath),
     isChecking: checking > 0,
     addFiles: (files: readonly File[]) => {
       const added = files.map((file) => ({

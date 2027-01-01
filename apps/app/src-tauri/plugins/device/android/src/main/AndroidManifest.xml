@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- <input type="file" accept="image/*" capture> opens the camera app. -->
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-
     <queries>
+        <!-- <input type="file" accept="image/*" capture> opens the camera app. No
+             permission CAMERA here: that app needs none from us. If we had it,
+             „Only this time“ would end our app, and lose the photo, as soon as
+             somebody takes longer than a minute for it. -->
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>

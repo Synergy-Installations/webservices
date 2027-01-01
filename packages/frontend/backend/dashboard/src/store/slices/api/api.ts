@@ -143,6 +143,7 @@ export const api = createApi({
     "Roles",
     "MailTexts",
     "Automations",
+    "Processes",
     "SettingsHistory",
     // billing
     "Plans",

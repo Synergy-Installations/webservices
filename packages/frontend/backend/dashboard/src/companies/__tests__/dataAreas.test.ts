@@ -114,6 +114,7 @@ describe("what a company has", () => {
       "Belegte Tage der Teams.dateKey",
       "Belegte Tage der Geräte.dateKey",
       "Abo.terms.url",
+      "Was Abläufe getan haben.deeds.key",
       "Verbrauch der Texterkennung.cacheReadTokens",
       "Verbrauch der Texterkennung.cacheWriteTokens",
       "Verbrauch der Texterkennung.inputTokens",

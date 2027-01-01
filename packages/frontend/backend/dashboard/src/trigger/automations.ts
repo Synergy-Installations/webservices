@@ -10,6 +10,9 @@ import { logger, schedules } from "@trigger.dev/sdk/v3";
  * customers and teams are reminded of what is still missing
  * (requests/reminderRun.ts).
  *
+ * And „Abläufe“ go on whose waiting is over, and those with a day of their
+ * own begin (processes/hourly.ts).
+ *
  * Needs MONGODB_URI and the SMTP_* settings; DASHBOARD_ORIGIN only for
  * another address than the website. Rules for what happens right now do not
  * need this task.
@@ -27,7 +30,7 @@ export const automations = schedules.task({
     const { runRequestReminders } = await import("../requests/reminderRun");
     const { COMPANY_STATES } = await import("../platform/companyRules");
     // One after the other, and neither keeps the other from its turn.
-    const [rules, upkeep, reminders] = [
+    const [rules, upkeep, reminders, processes] = [
       await settled(forEachCompany("automations", () => runTimedRules())),
       await settled(
         forEachCompany("assistantUpkeep", () => assistantUpkeep(), [
@@ -37,16 +40,30 @@ export const automations = schedules.task({
       await settled(
         forEachCompany("requestReminders", () => runRequestReminders())
       ),
+      // Last: the assistant takes its time, and what is left follows later.
+      await settled(processesEverywhere()),
     ];
     if (rules.status === "fulfilled") {
       logger.info("Rules", { runs: rules.value });
     }
-    for (const part of [rules, upkeep, reminders]) {
+    for (const part of [rules, upkeep, reminders, processes]) {
       if (part.status === "rejected") throw part.reason;
     }
     return rules.status === "fulfilled" ? rules.value : [];
   },
 });
+
+/** Together no longer than that, so that the whole task ends in time. */
+const PROCESSES_MS = 120_000;
+const PER_COMPANY_MS = 45_000;
+async function processesEverywhere() {
+  const { runProcesses } = await import("../processes/hourly");
+  const { forEachCompany } = await import("../platform/eachCompany");
+  const end = Date.now() + PROCESSES_MS;
+  return forEachCompany("processes", () =>
+    runProcesses({ until: Math.min(Date.now() + PER_COMPANY_MS, end) })
+  );
+}
 
 const settled = async <T>(work: Promise<T>): Promise<PromiseSettledResult<T>> =>
   (await Promise.allSettled([work]))[0];

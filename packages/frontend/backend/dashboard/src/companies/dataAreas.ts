@@ -70,6 +70,9 @@ import Partner from "../db/models/partner";
 import Payment from "../db/models/payment";
 import PersonalSetup from "../db/models/personalSetup";
 import PriceMapping from "../db/models/priceMapping";
+import ProcessHook from "../db/models/processHook";
+import ProcessRun from "../db/models/processRun";
+import ProcessStep from "../db/models/processStep";
 import ProjectClosing from "../db/models/projectClosing";
 import ProjectRequest from "../db/models/projectRequest";
 import PvConfigurator from "../db/models/pvConfigurator";
@@ -112,6 +115,7 @@ import { isObject, readText } from "../platform/inputs";
 import type { Totals } from "../platform/money";
 import { RELEASE_STATE_LABELS } from "../platform/release";
 import { QUALIFICATION_KINDS } from "../portal/guestRules";
+import { RUN_STATES, STEP_STATES } from "../processes/run";
 import { REQUEST_KINDS, REQUEST_STATES, REQUEST_TO } from "../requests/request";
 import { INCOMING_STATES } from "../portal/settlement";
 import { answerFiles, uploadedFileName } from "../storage/submitFiles";
@@ -1125,6 +1129,53 @@ export const DATA_AREAS: readonly DataArea[] = [
     name: "Ausgeführte Regeln",
     export: {
       columns: [["at", "Am"], PROJECT, ["results.text", "Was geschah"]],
+    },
+    end: "delete",
+  },
+  {
+    models: [ProcessRun],
+    name: "Abläufe in Projekten",
+    export: {
+      columns: [
+        ["name", "Ablauf"],
+        PROJECT,
+        ["state", "Stand", RUN_STATES],
+        ["startedAt", "Begonnen am"],
+        ["endedAt", "Beendet am"],
+        ["startedBy", "Gestartet von", "person"],
+        ["facts.text", "Zusammenfassung"],
+        ["note", "Hinweis"],
+      ],
+      // What it was told to do stands in the settings.
+      without: ["lease", "liveKey", "occasion", "blocks"],
+    },
+    end: "delete",
+  },
+  {
+    models: [ProcessStep],
+    name: "Was Abläufe getan haben",
+    export: {
+      columns: [
+        ["at", "Am"],
+        PROJECT,
+        ["state", "Stand", STEP_STATES],
+        ["text", "Was geschah"],
+        ["deeds.text", "Im Einzelnen"],
+      ],
+    },
+    end: "delete",
+  },
+  {
+    models: [ProcessHook],
+    name: "Andere Programme in Abläufen",
+    export: {
+      columns: [
+        ["kind", "Richtung", { in: "herein", out: "hinaus" }],
+        CREATED,
+        ["lastUsedAt", "Zuletzt benutzt am"],
+      ],
+      // Keys.
+      without: ["nonce", "addressHash"],
     },
     end: "delete",
   },

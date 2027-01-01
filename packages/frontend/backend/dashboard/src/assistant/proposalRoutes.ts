@@ -64,6 +64,7 @@ const SETUP_ROUTES = {
   setup_roles: setupRoute("roles", "two"),
   setup_texts: setupRoute("texts", "one"),
   setup_automations: setupRoute("automations", "one"),
+  setup_processes: setupRoute("processes", "one"),
   setup_assistant: setupRoute("assistant", "one"),
   setup_forms: setupRoute("forms", "one"),
   setup_notices: setupRoute("notices", "one"),

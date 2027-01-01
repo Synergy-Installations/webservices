@@ -56,6 +56,12 @@ export const OCCASIONS = {
     for: "crew",
     mail: "now",
   },
+  process: {
+    name: "Ein Ablauf braucht Sie",
+    help: "Er fragt um Ihre Zustimmung oder kommt nicht weiter.",
+    for: "crew",
+    mail: "now",
+  },
   taskAssigned: {
     name: "Eine Aufgabe ist für Sie",
     for: "everyone",
@@ -281,6 +287,7 @@ export const OCCASION_FEATURES: Partial<Record<Occasion, FeatureKey>> = {
   request: "customerRequests",
   requestAnswer: "customerRequests",
   progress: "customerProgress",
+  process: "processes",
 };
 
 /** What somebody can be told about at all. */

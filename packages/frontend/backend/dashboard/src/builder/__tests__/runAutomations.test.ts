@@ -115,6 +115,7 @@ beforeEach(async () => {
   state.off.add("notificationCenter");
   // Another receiver of the same events.
   state.off.add("customerProgress");
+  state.off.add("processes");
   state.perHour = 50;
   state.rules = [];
   state.fields = [];

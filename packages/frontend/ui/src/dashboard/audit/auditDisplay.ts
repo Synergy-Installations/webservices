@@ -6,6 +6,7 @@ import { DELETED_ACCOUNT } from "@com.synergy/frontend-backend-dashboard/portal/
 import { ACCESS_RIGHT_LABELS } from "@com.synergy/frontend-backend-dashboard/access";
 import {
   type AuditEntityType,
+  PROCESS_ACTOR_ID,
   RULE_ACTOR_ID,
 } from "@com.synergy/frontend-backend-dashboard/audit";
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
@@ -75,6 +76,7 @@ const LABELS: Record<AuditEntityType, string> = {
   role: "Rolle",
   mailText: "Eigener Text",
   automation: "Regel",
+  process: "Ablauf",
   plan: "Paket",
   subscription: "Abo",
   questionnaire: "Fragebogen",
@@ -100,6 +102,7 @@ const ENTITY_FEATURES: Partial<Record<AuditEntityType, FeatureKey>> = {
   role: "ownRoles",
   mailText: "mailTexts",
   automation: "automations",
+  process: "processes",
   plan: "subscriptions",
   subscription: "subscriptions",
   questionnaire: "questionnaires",
@@ -189,6 +192,7 @@ export function personName(
 ) {
   if (!id) return t("Unbekannt");
   if (id === RULE_ACTOR_ID) return t("Automatische Regel");
+  if (id === PROCESS_ACTOR_ID) return t("Automatischer Ablauf");
   const person = refs.users[id];
   const name = [person?.firstName, person?.lastName]
     .filter((part) => part && part.trim())

@@ -45,6 +45,10 @@ const TEXTS: Record<PhoneText, { title: string; body: string }> = {
     title: "Sie sind an der Reihe",
     body: "Ein Schritt, um den Sie sich kümmern, ist jetzt dran",
   },
+  process: {
+    title: "Ein Ablauf braucht Sie",
+    body: "In einem Projekt wartet etwas auf Ihre Entscheidung",
+  },
   request: {
     title: "Wir brauchen etwas von Ihnen",
     body: "Für ein Projekt fehlt noch etwas",

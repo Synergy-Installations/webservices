@@ -18,6 +18,12 @@ import {
 import type { Translate } from "../language/translate";
 import type { FeatureKey, NamedChange } from "../platform/features";
 import {
+  parseProcessSetup,
+  processChanges,
+  type ProcessSetup,
+  readProcessSetup,
+} from "../processes/process";
+import {
   parseServiceSetup,
   serviceChanges,
   type ServiceSetup,
@@ -82,6 +88,7 @@ export interface SetupValues {
   roles: RoleSetup;
   texts: TextSetup;
   automations: RuleSetup;
+  processes: ProcessSetup;
   assistant: AssistantText;
   /** Websites and data protection page for own questionnaires. */
   forms: FormSettings;
@@ -179,6 +186,14 @@ export const SETUP_PARTS: {
     read: readRuleSetup,
     parse: parseRuleSetup,
     changes: (before, after, _roles, t) => ruleChanges(before, after, t),
+  },
+  processes: {
+    name: "Abläufe",
+    feature: "processes",
+    inPackage: true,
+    read: readProcessSetup,
+    parse: parseProcessSetup,
+    changes: (before, after, _roles, t) => processChanges(before, after, t),
   },
   assistant: {
     name: "Wissen für den Assistenten",

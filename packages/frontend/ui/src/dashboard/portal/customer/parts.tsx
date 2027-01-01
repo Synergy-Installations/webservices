@@ -8,8 +8,10 @@ import {
   MessageSquare,
   Phone,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import type { CustomerView } from "@com.synergy/frontend-backend-dashboard/portal/customerView";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
+import { AssistantSlot } from "../../assistant/AssistantProvider";
 import { Card } from "../../shared/page/Card";
 import { focusRing } from "../../shared/page/classes";
 import { StatusBadge } from "../../shared/page/StatusBadge";
@@ -17,7 +19,30 @@ import { periodLabel } from "../../submits/answers/readAnswers";
 import { mailHref, telHref } from "../../submits/detail/contactLinks";
 import { useT } from "../../shared/language/useT";
 
-/** Cards both pages for customers have: CustomerStart and CustomerProgress. */
+/** What both pages for customers have: CustomerStart and CustomerProgress. */
+
+/**
+ * What is needed and where we are, then the assistant, then the rest. With
+ * room the assistant stands beside them. „Ansicht des Kunden“ shows none: it
+ * would be the conversation of the office.
+ */
+export const CustomerColumns = ({
+  first,
+  isPreview,
+  children,
+}: {
+  first: ReactNode;
+  isPreview: boolean;
+  children: ReactNode;
+}) => (
+  <div className="flex max-w-2xl flex-col gap-4 lg:grid lg:max-w-none lg:grid-cols-3 lg:items-start">
+    <div className="contents lg:col-span-2 lg:flex lg:flex-col lg:gap-4">
+      <div className="order-1 flex flex-col gap-4 empty:hidden">{first}</div>
+      <div className="order-3 flex flex-col gap-4 empty:hidden">{children}</div>
+    </div>
+    {!isPreview && <AssistantSlot className="order-2" />}
+  </div>
+);
 
 const rowClasses = `flex min-h-[48px] items-center gap-3 rounded-lg px-2 py-2 text-gray-900 hover:bg-gray-50 ${focusRing}`;
 

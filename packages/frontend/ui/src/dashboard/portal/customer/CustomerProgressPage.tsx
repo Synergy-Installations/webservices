@@ -21,6 +21,7 @@ import type { Translate } from "@com.synergy/frontend-backend-dashboard/language
 import {
   AppointmentCard,
   ContactCard,
+  CustomerColumns,
   DocumentsCard,
   MessagesCard,
   Row,
@@ -250,8 +251,8 @@ export const CustomerProgressPage = ({
     </ul>
   ) : null;
 
-  return (
-    <div className="flex max-w-2xl flex-col gap-4">
+  const first = (
+    <>
       {isOn("customerRequests") ? (
         <AskedRequests submitId={submitId} isPreview={isPreview}>
           {waiting}
@@ -274,6 +275,11 @@ export const CustomerProgressPage = ({
           lines[0] && <Stages stages={lines[0].stages} />
         )}
       </Card>
+    </>
+  );
+
+  return (
+    <CustomerColumns first={first} isPreview={isPreview}>
       {news && news.length > 0 && <News news={news} base={base} />}
       {appointment !== undefined && (
         <AppointmentCard appointment={appointment} />
@@ -292,7 +298,7 @@ export const CustomerProgressPage = ({
           </Link>
         </p>
       )}
-    </div>
+    </CustomerColumns>
   );
 };
 

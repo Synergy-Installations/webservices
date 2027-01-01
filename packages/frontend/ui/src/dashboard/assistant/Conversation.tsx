@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
+  ArrowRight,
   Eye,
   History,
   Maximize2,
@@ -15,6 +16,7 @@ import type { OrderRole } from "@com.synergy/frontend-backend-dashboard/access";
 import type { AssistantPlace } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/page";
 import {
   FIND_SUBMIT,
+  GO_ON,
   LOOK_AT_LIST,
   SORT_FILES,
   startQuestions,
@@ -33,6 +35,7 @@ import type { AssistantQuestion } from "../../assistant/session";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import type { AssistantLayout } from "./assistantLayout";
 import { FileTray } from "./FileTray";
+import { goesOn } from "./goesOn";
 import { PastChats } from "./PastChats";
 import type { ResultLink } from "./resultLink";
 import type { NewFiles } from "./useFiles";
@@ -236,6 +239,9 @@ export const Conversation = ({
     chooseFiles();
   };
   const { messages, phase, failure, info } = talk;
+  // The „Rundgang“ has its own „Weiter“, to the next step.
+  const mayGoOn =
+    !exercise && phase === "ready" && !failure && goesOn(messages);
   const [isPast, setIsPast] = useState(false);
   const isCard = layout === "card";
   const isWindow = layout === "window";
@@ -399,13 +405,27 @@ export const Conversation = ({
             }
           />
 
-          {talk.result && (
-            <div className="shrink-0 border-t border-gray-200 px-3 py-2">
-              <Result
-                link={talk.result}
-                hasFiles={!isInSubmit && files.list.length > 0}
-                onChooseSubmit={onChooseSubmit}
-              />
+          {(talk.result || mayGoOn) && (
+            <div className="flex shrink-0 gap-2 border-t border-gray-200 px-3 py-2">
+              {talk.result && (
+                <div className="min-w-0 flex-1">
+                  <Result
+                    link={talk.result}
+                    hasFiles={!isInSubmit && files.list.length > 0}
+                    onChooseSubmit={onChooseSubmit}
+                  />
+                </div>
+              )}
+              {mayGoOn && (
+                <button
+                  type="button"
+                  onClick={() => ask({ text: t(GO_ON) })}
+                  className={buttonClasses("secondary", "shrink-0")}
+                >
+                  {t("Weiter")}
+                  <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+              )}
             </div>
           )}
           <FileTray

@@ -89,10 +89,11 @@ export const AskForDialog = ({
           {
             to,
             ...requestWords(
-              asked.map(({ title, hint }) => ({
+              asked.map(({ title, hint, isRequired }) => ({
                 title: title!.trim(),
                 hint: hint?.trim() ?? "",
                 dueDate: dueDate || null,
+                isRequired,
               })),
               "asked"
             ),

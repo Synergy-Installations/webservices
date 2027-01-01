@@ -17,6 +17,8 @@ export type MailReason =
   | "late";
 
 export type MailItem = Pick<RequestInput, "title" | "hint" | "dueDate"> & {
+  /** False: it goes on without it. Missing: needed. */
+  isRequired?: boolean;
   /** Why it is needed again. */
   reason?: string;
 };
@@ -37,13 +39,18 @@ export const BEGINNINGS: Record<MailReason, string> = {
 };
 
 export const requestEntry = (
-  { title, hint, dueDate, reason }: MailItem,
+  { title, hint, dueDate, isRequired, reason }: MailItem,
   t: Translate
-): string =>
-  [
-    `– ${title}${dueDate ? ` (${t(`bitte bis ${formatDay(dueDate)}`)})` : ""}`,
+): string => {
+  const notes = [
+    ...(isRequired === false ? [t("freiwillig")] : []),
+    ...(dueDate ? [t(`bitte bis ${formatDay(dueDate)}`)] : []),
+  ];
+  return [
+    `– ${title}${notes.length ? ` (${notes.join(", ")})` : ""}`,
     ...[reason || hint].filter(Boolean).map((text) => `  ${text}`),
   ].join("\n");
+};
 
 export const HOW =
   "Am einfachsten geht es mit dem Handy: Tippen Sie auf den Knopf, melden Sie sich an und geben Sie es gleich ab.";

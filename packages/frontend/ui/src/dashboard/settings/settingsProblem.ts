@@ -49,3 +49,18 @@ export function settingsProblem(
   }
   return { message: failed, fields: {} };
 }
+
+/**
+ * After a change: what was marked stays marked only as long as it is wrong.
+ * What has become wrong meanwhile is said with the next try to save, so that
+ * nobody is corrected in the middle of typing.
+ */
+export function stillWrong(
+  { message, fields }: SettingsProblem,
+  errors: SettingsProblem["fields"]
+): SettingsProblem | null {
+  const left = Object.keys(fields).filter((key) => errors[key]);
+  return left.length
+    ? { message, fields: Object.fromEntries(left.map((k) => [k, errors[k]])) }
+    : null;
+}

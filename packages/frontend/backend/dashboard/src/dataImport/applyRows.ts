@@ -424,6 +424,7 @@ async function createProject(
     members,
     actor: null,
     services: service ? [service] : [],
+    fromList: { at: data.step ?? "" },
   });
   if (data.step) await setStep(part.id, data.step);
   await emitEvent("submitCreated", {

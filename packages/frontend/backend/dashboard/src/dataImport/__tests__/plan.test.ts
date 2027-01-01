@@ -317,6 +317,25 @@ describe("Projekte", () => {
       ]);
     });
 
+    it("nennt auch ein Projekt ohne Titel beim Namen", () => {
+      const [row] = made([anna("")], {
+        contacts: CONTACTS,
+        projects: [
+          {
+            _id: "p1",
+            title: "",
+            label: "Anfrage vom 01.12.2026",
+            contactId: "c1",
+          },
+          { _id: "p2", title: "Dach", contactId: "c1" },
+        ],
+      });
+      expect(row.projects).toEqual([
+        { key: "p1", name: "Anfrage vom 01.12.2026" },
+        { key: "p2", name: "Dach" },
+      ]);
+    });
+
     it("lässt wählen, wenn es nicht zu erkennen ist", () => {
       const known: Partial<Known> = {
         contacts: CONTACTS,

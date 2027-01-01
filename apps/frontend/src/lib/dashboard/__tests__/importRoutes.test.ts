@@ -301,6 +301,36 @@ describe("taking a list over", () => {
     expect(after.importId ?? null).toBeNull();
   });
 
+  it("gives every project its steps, and the one the list says it is at", async () => {
+    const id = await bring(
+      customers([
+        ["Vorname", "Nachname", "E-Mail", "Leistung", "Status", "Notiz"],
+        ["Ines", "Straß", "ines@example.org", "Photovoltaik", "Angebot", ""],
+        ["Ines", "Straß", "ines@example.org", "Wallbox", "", "ruft zurück"],
+      ])
+    );
+    const done = await tell(id, { do: "apply" });
+    // The note is added to a contact of this very list: nothing old changed.
+    expect(done.counts).toEqual({
+      contact: { created: 1, changed: 0 },
+      project: { created: 2, changed: 0 },
+    });
+    const stepsOf = (title: string) => {
+      const project = imported("Submit").find((one) => one.title === title)!;
+      const steps = world
+        .list("Step")
+        .filter(({ submitId }) => String(submitId) === String(project._id));
+      const at = steps.find(
+        ({ _id }) => String(_id) === String(project.currentStepId)
+      );
+      return { titles: steps.map((step) => step.title), at: at?.title };
+    };
+    // Entered by hand it would have none: there the office chooses them.
+    expect(stepsOf("Ines Straß").titles).toContain("Anfragebearbeitung");
+    expect(stepsOf("Ines Straß").at).toBe("Angebot");
+    expect(stepsOf("Ines Straß, Wallbox").at).toBe("Anfragebearbeitung");
+  });
+
   it("sets off no rule, whatever it waits for", async () => {
     world.put("CompanySetup", {
       _id: "setup-automations",
@@ -592,6 +622,27 @@ describe("invoices, appointments and tasks", () => {
 });
 
 describe("taking it back", () => {
+  it("takes a customer back that two rows of the list are about", async () => {
+    const before = world.list("Contact").length;
+    const id = await bring(
+      customers([
+        ["Vorname", "Nachname", "E-Mail", "Projekt", "Notiz"],
+        ["Ines", "Straß", "ines@example.org", "PV Straß", ""],
+        ["Ines", "Straß", "ines@example.org", "Speicher Straß", "ruft an"],
+      ])
+    );
+    await tell(id, { do: "apply" });
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 60_000 });
+    const shown = await ok("olga", "undo", { importId: id });
+    expect(shown.removes).toEqual({
+      contact: { created: 1, changed: 0 },
+      project: { created: 2, changed: 0 },
+    });
+    await ok("olga", "undo", { importId: id }, { body: {} });
+    expect(await work(id)).toMatchObject({ state: "undone", kept: 0 });
+    expect(world.list("Contact")).toHaveLength(before);
+  });
+
   it("leaves what was changed or is in use by now", async () => {
     const mine = world.put("Contact", {
       kind: "private",

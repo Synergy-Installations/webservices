@@ -29,6 +29,7 @@ import {
   type AssistantBlock,
   type Block,
   blockWords,
+  inDays,
   INPUT_PREFIX,
   listWords,
   type ProcessAction,
@@ -81,8 +82,6 @@ interface Trial {
 
 type Preview = { text: string; detail?: string; isProblem?: boolean };
 const problem = (text: string): Preview => ({ text, isProblem: true });
-
-const dayCount = (days: number) => `${days} ${days === 1 ? "Tag" : "Tage"}`;
 
 async function whoIsAsked(
   to: "customer" | "crew",
@@ -144,7 +143,7 @@ async function preview(action: ProcessAction, trial: Trial): Promise<Preview> {
       return {
         text: action.days
           ? say(
-              `Würde eine Aufgabe anlegen, fällig in ${dayCount(action.days)}: „${fillLine(action.title, values)}“`
+              `Würde eine Aufgabe anlegen, fällig in ${inDays(action.days)}: „${fillLine(action.title, values)}“`
             )
           : say(
               `Würde eine Aufgabe anlegen: „${fillLine(action.title, values)}“`

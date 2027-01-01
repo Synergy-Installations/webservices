@@ -8,7 +8,11 @@ import { createTemplateSteps } from "./createSteps";
 import { buildStepTemplate } from "./stepTemplates";
 import type { TemplateStep } from "./templateDefinition";
 import { standardOf } from "./templateList";
-import { submitScopeOf, templateStepsForNewSubmit } from "./templateMatching";
+import {
+  normalizeLabel,
+  submitScopeOf,
+  templateStepsForNewSubmit,
+} from "./templateMatching";
 import { loadTemplates } from "./templateStore";
 
 type Actor = Pick<AccessContext, "userId" | "dbUserId">;
@@ -27,10 +31,18 @@ export async function autoApplyStepTemplates(input: {
   template?: string;
   /** „Leistungen“ it is about: then their Vorlagen count. */
   services?: readonly Service[];
+  /**
+   * From a list: there nobody chooses steps, so it gets the proposed ones
+   * whatever is known about it, and the one it is at (`at`, its title).
+   */
+  fromList?: { at: string };
 }): Promise<void> {
   const submitId = String(input.submit._id);
   const services = input.services ?? [];
   const submit = { ...input.submit, services };
+  const isAt = ({ title }: { title: string }) =>
+    !!input.fromList?.at &&
+    normalizeLabel(title) === normalizeLabel(input.fromList.at);
   const create = (
     template: readonly (TemplateStep & { services?: readonly string[] })[],
     stepKeys: string[]
@@ -55,18 +67,24 @@ export async function autoApplyStepTemplates(input: {
       const steps = await stepsForProject(submit, services);
       await create(
         steps,
-        steps.filter(({ proposed }) => proposed).map(({ key }) => key)
+        steps
+          .filter((step) => step.proposed || isAt(step))
+          .map(({ key }) => key)
       );
       return;
     }
     const standard = named || standardOf(templates);
     const values = await valuesForTemplate(submit, standard);
-    const steps = templateStepsForNewSubmit(submit, standard, values);
+    const all = buildStepTemplate(
+      { ...submitScopeOf(submit), values },
+      standard
+    );
+    const steps = input.fromList
+      ? all.filter((step) => step.proposed || isAt(step))
+      : templateStepsForNewSubmit(submit, standard, values);
     const only = services.length === 1 ? [services[0].key] : [];
     await create(
-      buildStepTemplate({ ...submitScopeOf(submit), values }, standard).map(
-        (step) => ({ ...step, services: only })
-      ),
+      all.map((step) => ({ ...step, services: only })),
       steps.map((step) => step.key)
     );
   } catch (error) {

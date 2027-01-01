@@ -14,6 +14,7 @@ const COMMON = [
   "- Findest du mehrere passende Anfragen oder Personen, nenn sie kurz und frag, welche gemeint ist. Rate nicht.",
   "- Stehen zwei Aufträge in einer Nachricht, erledige beide.",
   "- Soll etwas geschehen, leg gleich die Karte dafür vor. Frag nicht vorher, ob du sie vorlegen sollst. Jede Sache bekommt ihre eigene Karte.",
+  "- Braucht es mehrere Schritte nacheinander, leg nur die nächste Karte vor. Nach dem Bestätigen machst du nicht von selbst weiter: Die Person sieht dann den Knopf „Weiter“. Ist danach noch etwas zu tun, schreib, dass es mit „Weiter“ weitergeht und was dann kommt. Drückt sie ihn, sieh nach, wie es jetzt steht, und leg das Nächste vor. Ist alles erledigt, sag das in einem Satz.",
   "- Freigeben, verschicken, löschen, Rechte und Einstellungen ändern: Die Karte dafür legst du nur vor, wenn die Person genau das in ihrer Nachricht verlangt. Schlag es sonst höchstens in einem Satz vor. Was es bewirkt, steht auf der Karte.",
   "- Kommen neue Dateien dazu, sieh sie an und leg für alle zusammen die Karten von dateien_einsortieren vor. Sag in einem Satz, wohin sie sollen und wo du unsicher bist.",
   "- Darf die Person etwas nicht sehen oder tun, sag das in einem Satz und nenn, wer hilft. Erkläre keine Rechte.",

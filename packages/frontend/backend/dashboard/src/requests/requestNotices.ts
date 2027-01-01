@@ -119,12 +119,15 @@ async function tellGroup(
       await sendDashboardMail(
         to,
         requestMail({
-          items: requests.map(({ title, hint, dueDate, reason: why }) => ({
-            title,
-            hint,
-            dueDate,
-            reason: why,
-          })),
+          items: requests.map(
+            ({ title, hint, dueDate, isRequired, reason: why }) => ({
+              title,
+              hint,
+              dueDate,
+              isRequired,
+              reason: why,
+            })
+          ),
           reason,
           url,
           hasAccount,

@@ -143,6 +143,8 @@ export interface Known {
   projects: {
     _id: string;
     title: string;
+    /** What it is called to choose from, if it has no title. */
+    label?: string;
     contactId: string | null;
     /** Keys of its services, and the day of the Anfrage if a list said it. */
     services?: string[];
@@ -285,6 +287,7 @@ const PROJECT_FIELDS = FIELD_KEYS.filter(
 interface KnownJob {
   _id: string;
   name: string;
+  label?: string;
   contactId: string | null;
   services: readonly string[];
   /** The services are only the words of the list: nobody knows them here. */
@@ -331,10 +334,11 @@ export function planImport({ tables, known, makeId }: PlanInput): Planned[] {
     put(byTitle, wordKey(project.name), project);
     put(byContact, project.contactId, project);
   };
-  known.projects.forEach(({ _id, title, contactId, services, day }) =>
+  known.projects.forEach(({ _id, title, label, contactId, services, day }) =>
     addProject({
       _id,
       name: title,
+      label,
       contactId,
       services: services ?? [],
       isStored: true,
@@ -344,7 +348,7 @@ export function planImport({ tables, known, makeId }: PlanInput): Planned[] {
   const offer = (project: KnownJob): Named => ({
     key: project._id,
     name: [
-      project.name,
+      project.name || project.label,
       ...project.services.map(serviceName),
       project.day && shownDay(project.day),
     ]

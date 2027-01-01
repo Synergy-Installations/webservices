@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useChangeImportRowMutation } from "@com.synergy/frontend-backend-dashboard/api/imports";
 import {
   type ImportTable,
+  NEW_PROJECT,
   type PreviewRow,
   ROW_CHOICES,
   ROW_STATES,
@@ -103,6 +104,31 @@ export const PreviewRowItem = ({
               value={row.choice ?? ""}
               disabled={isLoading}
               onChange={(value) => choose((value || null) as RowChoice | null)}
+            />
+          )}
+          {row.projects.length > 0 && (
+            <SelectField
+              className="w-72 max-w-full"
+              label={t(`Zu welchem Projekt gehört ${at}?`)}
+              empty={t("Wie vorgeschlagen")}
+              options={{
+                ...Object.fromEntries(
+                  row.projects.map(({ key, name }) => [key, name])
+                ),
+                ...(table.targets.includes("project")
+                  ? { [NEW_PROJECT]: t("Ein neues Projekt") }
+                  : {}),
+              }}
+              value={row.project ?? ""}
+              disabled={isLoading}
+              onChange={(value) =>
+                change({
+                  id,
+                  table: table.id,
+                  row: row.row,
+                  project: value || null,
+                })
+              }
             />
           )}
           {!row.twin && !row.choice && row.state !== "skipped" && (

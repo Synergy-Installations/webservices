@@ -13,6 +13,7 @@ import { personLabel } from "../auth/invitations";
 import { readContact } from "../daily/contacts";
 import { listMembers } from "../platform/companyMembers";
 import { isFeatureOn } from "../platform/featureStore";
+import { todayInVienna } from "../platform/inputs";
 import { loadServices } from "../services/serviceStore";
 import { activeBookings } from "../scheduling/bookingState";
 import { getConfig } from "../scheduling/config";
@@ -85,6 +86,15 @@ export function firstDay(
   return first;
 }
 
+interface StoredProject {
+  _id: unknown;
+  title?: string;
+  contactId?: unknown;
+  services?: { key: string }[];
+  importId?: unknown;
+  createdAt?: Date;
+}
+
 export async function loadKnown(
   tables: readonly {
     table: ImportTable;
@@ -123,10 +133,11 @@ export async function loadKnown(
         ).lean<ContactInterface[]>()
       : none<ContactInterface>(),
     needsProjects
-      ? Submit.find(NOT_SAMPLE, "title contactId").lean<
-          { _id: unknown; title?: string; contactId?: unknown }[]
-        >()
-      : none<{ _id: unknown; title?: string; contactId?: unknown }>(),
+      ? Submit.find(
+          NOT_SAMPLE,
+          "title contactId services importId createdAt"
+        ).lean<StoredProject[]>()
+      : none<StoredProject>(),
     has("article")
       ? Article.find({}, "-earlierPrices").lean<ArticleInterface[]>()
       : none<ArticleInterface>(),
@@ -156,10 +167,16 @@ export async function loadKnown(
       _id: String(doc._id),
       contact: readContact(doc),
     })),
-    projects: projects.map(({ _id, title, contactId }) => ({
-      _id: String(_id),
-      title: text(title),
-      contactId: contactId ? String(contactId) : null,
+    projects: projects.map((doc) => ({
+      _id: String(doc._id),
+      title: text(doc.title),
+      contactId: doc.contactId ? String(doc.contactId) : null,
+      services: (doc.services ?? []).map(({ key }) => key),
+      // Else it is the day it was entered here, not that of the Anfrage.
+      day:
+        doc.importId && doc.createdAt
+          ? todayInVienna(new Date(doc.createdAt))
+          : null,
     })),
     articles: articles.map((doc) => ({
       _id: String(doc._id),

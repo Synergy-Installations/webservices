@@ -54,6 +54,7 @@ import {
   type ImportTable,
   isBefore,
   isWorking,
+  NEW_PROJECT,
   PREVIEW_PAGE,
   ROW_CHOICES,
   ROW_STATES,
@@ -420,6 +421,11 @@ export async function changeRow(
   if (body.choice !== undefined) {
     if (isKeyOf(ROW_CHOICES, body.choice)) set["rows.$.choice"] = body.choice;
     else unset["rows.$.choice"] = "";
+  }
+  if (body.project !== undefined) {
+    if (body.project === NEW_PROJECT || isDocumentId(body.project)) {
+      set["rows.$.project"] = body.project;
+    } else unset["rows.$.project"] = "";
   }
   if (body.cells !== undefined) {
     if (!isObject(body.cells)) throw GONE();

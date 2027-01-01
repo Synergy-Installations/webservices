@@ -29,12 +29,13 @@ import {
 import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { GET as keepingRoute } from "../../settings/assistant-keeping/route";
 import { GET as submitKeepingRoute } from "../../submits/[id]/assistant-keeping/route";
+import { assistantRoute } from "../../_company";
 import { readRoute, type ToolContext } from "../_context";
+import { currentConversation } from "../_current";
 import { cardLines, projectLine } from "../_tools/_cards";
 import { anfrage, id } from "../_tools/_inputs";
 import { GET as chatRoute } from "../chats/[chatId]/route";
 import { GET as chatsRoute } from "../chats/route";
-import { GET as conversationRoute } from "../route";
 import { needed, readingTool, weighty } from "./_area";
 
 /** „Gespräche“: what the person has talked about with the assistant before. */
@@ -114,7 +115,7 @@ export const readChats = readingTool({
     },
     dieses: {
       text: "Wie lange das jetzige Gespräch bleibt und ob Administratoren der Firma es lesen können.",
-      route: conversationRoute,
+      route: assistantRoute(currentConversation),
       at: (_, { submitId }) => ({
         path: "assistant",
         query: { submitId: submitId ?? undefined },

@@ -59,6 +59,7 @@ import {
   isOperatorId,
   OPERATOR_ID,
 } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
+import { isSampleProject } from "@com.synergy/frontend-backend-dashboard/portal/isSample";
 import {
   mayTryInSample,
   NOT_IN_SAMPLE,
@@ -327,13 +328,6 @@ export function projectRoute<H extends Handler>(
     });
   });
 }
-
-/** Asked in the company of the project; most projects are none. */
-const isSampleProject = async (submitId: unknown): Promise<boolean> =>
-  typeof submitId === "string" &&
-  isValidObjectId(submitId) &&
-  !isOperatorId(currentCompanyId()) &&
-  !!(await Submit.exists({ _id: submitId, isSample: true }));
 
 /**
  * Only whose project it is, nothing about it. An unknown id counts as one of

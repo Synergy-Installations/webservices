@@ -709,6 +709,23 @@ describe("reminders by themselves", () => {
     expect(mails).toHaveLength(0);
   });
 
+  it("never come from the sample project, and nobody waits for it", async () => {
+    // That asking there tells nobody: portal/__tests__/tour.test.ts.
+    await ask([{ ...PHOTO, dueDate: day(1) }]);
+    const submits = world.db.of("Submit");
+    submits.set(PROJECT, { ...submits.get(PROJECT)!, isSample: true });
+    mails.length = 0;
+    for (const ahead of [2, 5, 8, 11]) {
+      expect(await run(NOON(ahead))).toMatchObject({
+        reminded: 0,
+        givenUp: 0,
+      });
+    }
+    expect(mails).toEqual([]);
+    const { body } = await world.call("olga", await overview(), {});
+    expect(body.data.projects).toEqual([]);
+  });
+
   it("end with a word to the office", async () => {
     await ask([{ ...PHOTO, dueDate: day(1) }]);
     for (const ahead of [2, 5, 8]) {

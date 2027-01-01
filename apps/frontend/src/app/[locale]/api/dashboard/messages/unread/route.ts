@@ -9,6 +9,7 @@ import {
   type UnreadMessage,
   unreadSince,
 } from "@com.synergy/frontend-backend-dashboard/messages/unread";
+import { findSample } from "@com.synergy/frontend-backend-dashboard/portal/sampleProject";
 import { getClerkEmailAddresses, json, requireUser } from "../../_auth";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { requireFeature } from "../../_features";
@@ -55,12 +56,17 @@ async function unreadFor(
   ctx: AccessContext,
   getEmailAddresses: () => Promise<string[]>
 ): Promise<UnreadBySubmit> {
+  // What somebody tries out in the sample project is news to nobody.
+  const sampleId = await findSample();
   const messages = await Message.find(
     {
       createdAt: { $gt: unreadSince(new Date()) },
       sentByUserId: { $ne: ctx.dbUserId },
       deletedAt: null,
-      ...(await inReadableSubmits(ctx, getEmailAddresses)),
+      $and: [
+        await inReadableSubmits(ctx, getEmailAddresses),
+        sampleId ? { submitId: { $ne: sampleId } } : {},
+      ],
     },
     "submitId stepId chatId createdAt"
   ).lean<UnreadMessage[]>();

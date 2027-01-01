@@ -54,6 +54,17 @@ Kopfzeile und Cookie zählen nur, wenn die Person dazugehört. Eine Kopfzeile f�
 
 Die Hülle sagt nur, _wo_ eine Anfrage ist. Ob die Person das darf, prüft weiter die Route: `getCurrentUser` liefert die Rechte in dieser Firma, dazu `ctx.company` und `ctx.isOperator`. Ein Admin der einen Firma ist in der anderen höchstens Gast. `isOperatorAdmin(ctx)` gilt für die Plattform und öffnet keine Inhalte anderer Firmen.
 
+**Öffentlich, für andere Programme:** `POST /at-AT/api/ablauf/<geheime Adresse>` (`withoutCompany`) startet einen Ablauf. Die Adresse sagt, welche Firma und welcher Ablauf es ist; gespeichert ist nur ihr Abdruck. Dazu gehört ein eigener Schlüssel je Ablauf, entweder als Kopfzeile `x-ablauf-schluessel` oder, besser, als Unterschrift:
+
+```
+x-ablauf-signatur: t=<Sekunden seit 1970>,v1=<HMAC-SHA-256 von „<t>.<Inhalt>“ als Hex>
+x-ablauf-kennung: <eigene Kennung der Nachricht; dieselbe noch einmal zählt nicht doppelt>
+```
+
+Eine Unterschrift gilt fünf Minuten. Der Inhalt ist JSON, höchstens 64 KB. Gilt der Ablauf einem Projekt, steht dessen Kennung in `projekt`; sie zählt nur, wenn das Projekt dieser Firma gehört. Antworten: 202 angenommen, 200 Bedingungen passen nicht, 401 Schlüssel falsch, 404 Adresse falsch oder Funktion aus, 409 ausgeschaltet oder angehalten, 422 Projekt fehlt, 429 zu viele. Was mitkommt, steht nie in einem Text an Kunden.
+
+Hinaus gehen Nachrichten mit denselben Kopfzeilen und einem Schlüssel je Firma, nur mit `https` und nie an eine Adresse im eigenen oder in einem internen Netz (`B/platform/publicAddress.ts`, geprüft nach dem Auflösen des Namens). Mit gehen Kennungen und die angekreuzten Felder. Alle Schlüssel hängen an `UPLOAD_TOKEN_SECRET`: Wird es geändert, sind Adressen und Schlüssel neu zu erstellen.
+
 Seiten, die beim Laden aus der Datenbank lesen, nehmen `publicPage` (`apps/frontend/src/lib/company.ts`), Fragebögen `formPage`.
 
 **Zustand der Firma.** `active`: alles geht. `readOnly`: Lesen geht, Ändern wird abgelehnt (`COMPANY_READ_ONLY`). `closed`: nur Admins, nur die Routen für den Export (`COMPANY_CLOSED`). Ausnahmen stehen an der Route: `inReadOnly`, `inClosed`, `always`. Auch ein Abo stellt auf `readOnly`, wenn eine Zahlung lange offen oder das Paket zu Ende ist, und nach dem Bezahlen wieder auf `active` (`docs/abos.md`).
@@ -120,7 +131,7 @@ Alle sind am Anfang aus und gehören zur Plattform (`operatorOnly`): Der Betreib
 | `supportAccess`           | „Zugang für Hilfe“                                                    | nichts                                             |
 | `legalDocuments`          | AGB, Auftragsverarbeitung, Datenschutz und Dienste, mit Zustimmung    | die Texte selbst, geprüft                          |
 
-Diese schaltet jede Firma selbst, am Anfang sind auch sie aus: `guestCompanies`, `settlements`, `customerView`, `customerProgress`, `customerRequests`, `requestPhotoCheck`, `businessCustomers`, `personalProfile`, `personalCalendar`, `singleSignOn`. `companySignUp` gehört dem Betreiber.
+Diese schaltet jede Firma selbst, am Anfang sind auch sie aus: `guestCompanies`, `settlements`, `customerView`, `customerProgress`, `customerRequests`, `requestPhotoCheck`, `businessCustomers`, `personalProfile`, `personalCalendar`, `singleSignOn`, `processes`, `processAssistant`, `processWebhooks`. `companySignUp` gehört dem Betreiber.
 
 ## Firmen verwalten (Betreiber)
 

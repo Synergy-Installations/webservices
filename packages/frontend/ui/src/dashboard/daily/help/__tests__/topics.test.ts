@@ -114,6 +114,7 @@ describe("who sees which", () => {
   it("nothing about functions that are switched off", () => {
     expect(keys(OPERATOR, off)).not.toContain("angebote");
     expect(keys(OPERATOR, off)).not.toContain("auswertung");
+    expect(keys(OPERATOR, off)).not.toContain("ablaeufe");
     const steps = HELP_TOPICS.find(({ key }) => key === "schritte")!;
     expect(partsOf(steps, off).map(({ title }) => title)).not.toContain(
       "Vorlagen ändern"
@@ -139,6 +140,7 @@ describe("„?“ leads to the right topic", () => {
     ["/dashboard/montagekalender/verwaltung", OPERATOR, "teams"],
     ["/dashboard/einstellungen/firma", OPERATOR, "einstellungen"],
     ["/dashboard/einstellungen/abo", COMPANY, "abo"],
+    ["/dashboard/einstellungen/ablaeufe", COMPANY, "ablaeufe"],
     ["/dashboard/betreiber/firmen/x", OPERATOR, "betreiber"],
     ["/dashboard/nirgends", OPERATOR, undefined],
   ])("%s", (path, viewer, key) => {

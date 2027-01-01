@@ -220,6 +220,7 @@ Alles, was eine Firma selbst einrichtet, hat dieselbe Bauart. Ein **Teil** ist e
 | Rollen          | `B/builder/roles.ts`                | Rollen geben Rechte und ordnen die Ansicht; geprüft werden immer die Rechte, nie die Rolle                                                            |
 | Texte           | `B/builder/texts.ts`                | Eintrag mit Standard und Platzhaltern; `await ownText("key")` als letztes Argument der E-Mail                                                         |
 | Regeln          | `B/builder/rules.ts`                | siehe unten                                                                                                                                           |
+| Abläufe         | `B/processes/`                      | siehe unten                                                                                                                                           |
 | Vorlagen        | `B/templates/templateDefinition.ts` | Bedingungen fragen nach eigenen Feldern und nach Antworten: `answersByKey` (`B/builder/answerValues.ts`) gibt sie nach dem Schlüssel der Frage zurück |
 | Verlauf         | `B/builder/history.ts`              | ältere Einstellungen: `OTHER_AREAS`, beim Speichern `withHistory(…)`                                                                                  |
 | Startpaket      | `B/builder/packages.ts`             | `applyStarter(company)` läuft nach dem Anlegen einer Firma                                                                                            |
@@ -255,3 +256,28 @@ Rollen und ausgeblendete Funktionen ändern nur, was man sieht. Wer etwas darf, 
 - **Neue Aktion:** Typ, Leser, Prüfung und Worte in `rules.ts`, Ausführung in `ruleActions.ts`, Eingabe in `U/builder/rules/ActionsEditor.tsx`.
 - **Mitteilungen** gehen über `notifyPeople` (`B/builder/notifyPeople.ts`), heute als E-Mail. Andere Wege kommen dort dazu.
 - Im Änderungsprotokoll steht als Person „Automatische Regel“ (`RULE_ACTOR_ID`). Code außerhalb der Routen schreibt über `B/platform/auditStore.ts` hinein.
+
+## Abläufe
+
+Ein Ablauf ist der Teil `processes` des Baukastens (`B/processes/process.ts`), sein Lauf ein `ProcessRun`. Was er tun kann, sind die Aktionen der Regeln und dazu die aus `processActions.ts` und `officeTasks.ts`. Auch hier gilt: nichts freigeben, nichts löschen, keine Rechte.
+
+| Datei in `B/processes/`                                        | Was dort steht                                                                                         |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `blocks.ts`, `tree.ts`, `process.ts`                           | Bausteine, Leser, Prüfung und Worte; rein, auch im Browser. Ein Baum, kein Graph: Im Kreis geht es nie |
+| `engine.ts`, `runStore.ts`, `time.ts`                          | führt einen Lauf weiter, hält ihn fest, rechnet Fristen in Wiener Zeit                                 |
+| `receive.ts`, `hourly.ts`, `work.ts`, `trigger/processWork.ts` | wodurch es weitergeht: ein Ereignis, die stündliche Aufgabe, der Hintergrund                           |
+| `rights.ts`, `assistantBlock.ts`, `assistantTools.ts`          | was der Assistent darf, seine Werkzeuge und sein Auftrag                                               |
+| `performAct.ts`, `undo.ts`                                     | führt eine Handlung aus, gleich oder nach dem Ja des Büros, und nimmt sie zurück                       |
+| `webhookOut.ts`, `receiveHook.ts`, `hookSecret.ts`             | andere Programme, hinaus und herein (`docs/firmen.md`)                                                 |
+| `tryProcess.ts`                                                | der Probelauf; er hat keinen Zugang zu etwas, das speichert oder sendet                                |
+| `fromAssistant.ts`, `diagram.ts`                               | der Entwurf aus dem Gespräch und seine Zeichnung auf der Karte                                         |
+
+- **Genau einmal:** Ein Anlass beginnt einen Ablauf in einem Projekt nur einmal (eindeutiger Schlüssel am `ProcessRun`). Vor jedem Baustein kommt ein Eintrag in `ProcessStep`, eindeutig je Lauf und Baustein. Stürzt etwas mittendrin ab, wird nur wiederholt, was sich ohne Schaden wiederholen lässt; eine E-Mail nicht, dann „hängt“ der Lauf und das Büro sieht nach.
+- **Fassungen:** Der Lauf trägt seine Bausteine bei sich. Eine Änderung gilt für alles, was danach beginnt.
+- **Wiederholt** wird nach 15 Minuten und nach 3 Stunden, danach „hängt“ er.
+- **Kette:** Regeln und Abläufe zählen zusammen (`B/builder/chain.ts`), höchstens `RULE_LIMITS.chain` hintereinander, auch über den Umweg eines anderen Programms.
+- **Ereignisse aus einem Import** tragen `viaImport: true` und beginnen keinen Ablauf.
+- **Langsame Bausteine** (Assistent, andere Programme) laufen in `process-work` bei Trigger.dev. Ohne Trigger.dev stößt die offene Projektseite sie an (`submits/[id]/processes/work`), sonst die stündliche Aufgabe.
+- **Neue Aktion:** Typ, Leser, Prüfung und Worte in `blocks.ts`, Ausführung in `processActions.ts`, was der Probelauf dazu sagt in `tryProcess.ts`, Eingabe in `U/processes/forms/ActionForm.tsx`. Braucht sie eine Funktion, eine Zeile in `needs.ts`.
+- **Neues Recht für den Assistenten:** `PROCESS_RIGHTS` in `rights.ts`. `judge` entscheidet am Server bei jedem Aufruf: angekreuzt und für dieses Projekt erlaubt, sonst wird es ein Vorschlag an das Büro. Was unter `FORBIDDEN` steht, wird auch kein Vorschlag.
+- **Mitgelieferte** stehen in `shipped.ts`, je Leistung einer und drei kleine. Sie erscheinen als Vorlagen und gehören erst nach dem Speichern der Firma.

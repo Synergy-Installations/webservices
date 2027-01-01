@@ -195,7 +195,13 @@ export interface PreviewRow {
   /** Somebody who is probably the same. */
   twin: RowTwin | null;
   choice: RowChoice | null;
+  /** The projects of the customer, if the list does not say which one. */
+  projects: { key: string; name: string }[];
+  /** The one that was chosen, or NEW_PROJECT. */
+  project: string | null;
 }
+/** Chosen instead of a project that is there. */
+export const NEW_PROJECT = "new";
 export type PartAction = "create" | "change" | "use";
 
 export interface RowTwin {

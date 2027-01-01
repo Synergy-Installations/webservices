@@ -112,6 +112,8 @@ const row = (state: RowState, n: number): PreviewRow => ({
     state === "error" ? PROBLEMS.map((text) => ({ column: 0, text })) : [],
   parts: [{ target: "contact", does: "create" }],
   twin: null,
+  projects: [{ key: "p1", name: "Xyz" }],
+  project: null,
   choice: null,
 });
 

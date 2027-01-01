@@ -235,6 +235,121 @@ describe("Projekte", () => {
     expect(row.state).toBe("same");
   });
 
+  describe("ohne Namen in der Liste", () => {
+    const JOBS = ["Kunde", "E-Mail", "Gewerk", "Anfrage vom"];
+    const SERVICES = [
+      { key: "pv", name: "Photovoltaik" },
+      { key: "wallbox", name: "Wallbox" },
+    ];
+    const anna = (service: string, day = "") => [
+      "Anna Muster",
+      "anna@example.com",
+      service,
+      day,
+    ];
+    const made = (rows: string[][], known: Partial<Known> = {}) =>
+      rowsOf(list(JOBS, rows), { services: SERVICES, ...known });
+    const projectsIn = (rows: ReturnType<typeof rowsOf>) =>
+      rows.map(({ parts }) => {
+        const part = parts.find(({ target }) => target === "project");
+        return part && [part.does, part.id];
+      });
+    const CONTACTS = [
+      {
+        _id: "c1",
+        contact: person("Anna", "Muster", { emails: ["anna@example.com"] }),
+      },
+    ];
+
+    it("sind eine andere Leistung und ein anderer Tag ein zweites Projekt", () => {
+      const rows = made([
+        anna("Photovoltaik"),
+        anna("Wallbox"),
+        anna("Zauberei"),
+        anna("Wallbox"),
+      ]);
+      expect(projectsIn(rows)).toEqual([
+        ["create", "project-t1-2"],
+        ["create", "project-t1-3"],
+        ["create", "project-t1-4"],
+        // The same once more is no other job.
+        ["use", "project-t1-3"],
+      ]);
+      expect(rows[0].parts.at(-1)).toMatchObject({
+        data: { title: "Anna Muster" },
+      });
+      expect(rows[1].parts.at(-1)).toMatchObject({
+        data: { title: "Anna Muster, Wallbox" },
+      });
+      expect(
+        projectsIn(
+          made([anna("Wallbox", "03.11.2026"), anna("Wallbox", "03.12.2026")])
+        ).map((entry) => entry?.[0])
+      ).toEqual(["create", "create"]);
+    });
+
+    it("findet beim zweiten Mal jedes wieder", () => {
+      const rows = made(
+        [anna("Zauberei", "03.11.2026"), anna("Wallbox", "03.12.2026")],
+        {
+          contacts: CONTACTS,
+          projects: [
+            {
+              _id: "p1",
+              title: "Anna Muster",
+              contactId: "c1",
+              services: [],
+              day: "2026-11-03",
+            },
+            {
+              _id: "p2",
+              title: "Anna Muster, Wallbox",
+              contactId: "c1",
+              services: ["wallbox"],
+              day: "2026-12-03",
+            },
+          ],
+        }
+      );
+      expect(projectsIn(rows)).toEqual([
+        ["use", "p1"],
+        ["use", "p2"],
+      ]);
+    });
+
+    it("lässt wählen, wenn es nicht zu erkennen ist", () => {
+      const known: Partial<Known> = {
+        contacts: CONTACTS,
+        projects: [
+          { _id: "p1", title: "Dach", contactId: "c1", services: ["pv"] },
+          {
+            _id: "p2",
+            title: "Garage",
+            contactId: "c1",
+            services: ["wallbox"],
+          },
+        ],
+      };
+      const table = list(JOBS, [anna("")]);
+      const look = () => rowsOf(table, { services: SERVICES, ...known })[0];
+      expect(look()).toMatchObject({
+        state: "error",
+        projects: [
+          { key: "p1", name: "Dach · Photovoltaik" },
+          { key: "p2", name: "Garage · Wallbox" },
+        ],
+      });
+      const choose = (project: string) => {
+        table.rows = table.rows.map((row) => ({ ...row, project }));
+        return projectsIn([look()])[0];
+      };
+      expect(choose("p2")).toEqual(["use", "p2"]);
+      expect(choose("new")).toEqual(["create", "project-t1-2"]);
+      // Of another customer: as if nothing was chosen.
+      expect(choose("p9")).toBeUndefined();
+    });
+  });
+
   it("fragt nach unbekannten Wörtern, das häufigste zuerst, und merkt sich die Antwort", () => {
     const table = list(COLUMNS, [
       ["A", "", "P1", "PV", "offen"],

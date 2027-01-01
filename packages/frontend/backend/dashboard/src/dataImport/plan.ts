@@ -31,6 +31,7 @@ import {
   type ImportPreview,
   type ImportQuestion,
   type ImportTable,
+  NEW_PROJECT,
   NO_ROWS,
   type PreviewRow,
   QUESTIONS_AT_ONCE,
@@ -58,6 +59,8 @@ export interface PieceRow {
   place?: string;
   isFixed?: boolean;
   choice?: RowChoice;
+  /** Chosen for this row: a project of the customer, or NEW_PROJECT. */
+  project?: string;
 }
 
 export interface NewProject {
@@ -125,6 +128,8 @@ export interface PlannedRow {
   problems: RowProblem[];
   parts: Part[];
   twin: RowTwin | null;
+  /** The list names no project, and the customer has these. */
+  projects?: Named[];
 }
 
 interface Named {
@@ -135,7 +140,14 @@ interface Named {
 /** What the company has, and what it allows. */
 export interface Known {
   contacts: { _id: string; contact: ContactData }[];
-  projects: { _id: string; title: string; contactId: string | null }[];
+  projects: {
+    _id: string;
+    title: string;
+    contactId: string | null;
+    /** Keys of its services, and the day of the Anfrage if a list said it. */
+    services?: string[];
+    day?: string | null;
+  }[];
   articles: (KnownArticle & { partnerId: string | null })[];
   dealers: Named[];
   services: Named[];
@@ -269,30 +281,77 @@ const PROJECT_FIELDS = FIELD_KEYS.filter(
   (key) => IMPORT_FIELDS[key].target === "project"
 );
 
+/** A project, and what tells it apart from others of the same customer. */
+interface KnownJob {
+  _id: string;
+  name: string;
+  contactId: string | null;
+  services: readonly string[];
+  /** The services are only the words of the list: nobody knows them here. */
+  isUnread?: boolean;
+  /** It was there before this import. */
+  isStored?: boolean;
+  day: string | null;
+}
+
+/** „Wallbox“ beside „Photovoltaik“, or another day: that is a second job. */
+const isOtherJob = (
+  row: Pick<KnownJob, "services" | "isUnread" | "day">,
+  project: KnownJob
+): boolean =>
+  (row.services.length > 0 &&
+    project.services.length > 0 &&
+    // An unknown word says nothing about a project that was there before.
+    !(row.isUnread && project.isStored) &&
+    !row.services.some((service) => project.services.includes(service))) ||
+  (!!row.day && !!project.day && row.day !== project.day);
+
+const shownDay = (day: string) => day.split("-").reverse().join(".");
+
+/** So many projects of one customer are offered to choose from. */
+const MAX_OFFERED = 30;
+
 export function planImport({ tables, known, makeId }: PlanInput): Planned[] {
   const contacts = contactIndex(known.contacts.map((entry) => ({ ...entry })));
-  const projects = known.projects.map(({ _id, title, contactId }) => ({
-    _id,
-    title: wordKey(title),
-    contactId,
-  }));
-  const byTitle = new Map<string, typeof projects>();
-  const byContact = new Map<string, typeof projects>();
+  const serviceName = (key: string) =>
+    known.services.find((service) => service.key === key)?.name ?? "";
+  const byTitle = new Map<string, KnownJob[]>();
+  const byContact = new Map<string, KnownJob[]>();
   const put = (
-    map: Map<string, typeof projects>,
+    map: Map<string, KnownJob[]>,
     key: string | null,
-    project: (typeof projects)[number]
+    project: KnownJob
   ) => {
     if (!key) return;
     const list = map.get(key);
     if (list) list.push(project);
     else map.set(key, [project]);
   };
-  const addProject = (project: (typeof projects)[number]) => {
-    put(byTitle, project.title, project);
+  const addProject = (project: KnownJob) => {
+    put(byTitle, wordKey(project.name), project);
     put(byContact, project.contactId, project);
   };
-  projects.forEach(addProject);
+  known.projects.forEach(({ _id, title, contactId, services, day }) =>
+    addProject({
+      _id,
+      name: title,
+      contactId,
+      services: services ?? [],
+      isStored: true,
+      day: day ?? null,
+    })
+  );
+  const offer = (project: KnownJob): Named => ({
+    key: project._id,
+    name: [
+      project.name,
+      ...project.services.map(serviceName),
+      project.day && shownDay(project.day),
+    ]
+      .filter(Boolean)
+      .join(" · ")
+      .slice(0, 200),
+  });
   const numbers = new Set(known.invoiceNumbers.map(wordKey));
   const booked = new Set(known.bookedProjects);
   const busy = new Set(known.busyDays);
@@ -317,6 +376,7 @@ export function planImport({ tables, known, makeId }: PlanInput): Planned[] {
       // What later rows may count on, only if this one is taken over.
       const later: (() => void)[] = [];
       let twin: RowTwin | null = null;
+      let offered: readonly KnownJob[] = [];
       const cell = (field: FieldKey): string => {
         const index = indexOf.get(field);
         return index === undefined ? "" : (row.cells[index] ?? "").trim();
@@ -349,7 +409,15 @@ export function planImport({ tables, known, makeId }: PlanInput): Planned[] {
         return found || null;
       };
       const done = (name: string): PlannedRow => {
-        const base = { n: row.n, name, problems: problems.list, twin };
+        const base = {
+          n: row.n,
+          name,
+          problems: problems.list,
+          twin,
+          ...(offered.length
+            ? { projects: offered.slice(0, MAX_OFFERED).map(offer) }
+            : {}),
+        };
         if (problems.isError) return { ...base, state: "error", parts: [] };
         later.forEach((note) => note());
         return { ...base, state: stateOf(parts), parts };
@@ -490,6 +558,21 @@ export function planImport({ tables, known, makeId }: PlanInput): Planned[] {
       let projectId: string | null = null;
       if (needsProject || (does("task") && (title || contactId))) {
         const sameTitle = title ? (byTitle.get(wordKey(title)) ?? []) : [];
+        offered =
+          !title && contactId ? (byContact.get(contactId) ?? []).slice() : [];
+        const serviceWord = does("project") ? cell("project.service") : "";
+        const serviceKey = serviceWord
+          ? findWord(table, "project.service", serviceWord, known.services)
+          : "";
+        const job = {
+          services:
+            serviceWord && serviceKey !== ""
+              ? [serviceKey ?? wordKey(serviceWord)]
+              : [],
+          isUnread: !!serviceWord && serviceKey === undefined,
+          day: does("project") ? readDay(cell("project.day")) : null,
+        };
+        const chosen = offered.find(({ _id }) => _id === row.project);
         // „PV-Anlage“ can be the name of many projects.
         const own = title
           ? sameTitle.filter(
@@ -498,16 +581,18 @@ export function planImport({ tables, known, makeId }: PlanInput): Planned[] {
                 !project.contactId ||
                 project.contactId === contactId
             )
-          : contactId
-            ? (byContact.get(contactId) ?? [])
-            : [];
+          : row.project === NEW_PROJECT && does("project")
+            ? []
+            : chosen
+              ? [chosen]
+              : offered.filter((project) => !isOtherJob(job, project));
         if (own.length === 1 || (own.length > 1 && title && contactId)) {
           projectId = own[0]._id;
           parts.push({ target: "project", does: "use", id: projectId });
         } else if (own.length > 1) {
           const text = title
             ? `Mehrere Projekte heißen „${title.slice(0, 60)}“. Bitte den Kunden dazu angeben.`
-            : "Zu diesem Kunden gibt es mehrere Projekte. Bitte den Namen des Projekts angeben.";
+            : "Zu diesem Kunden gibt es mehrere Projekte. Bitte wählen, zu welchem die Zeile gehört.";
           if (needsProject) problems.error("project.title", text);
           else problems.note("project.title", text);
         } else if (does("project")) {
@@ -517,8 +602,17 @@ export function planImport({ tables, known, makeId }: PlanInput): Planned[] {
             const id = makeId(table.id, row.n, "project");
             projectId = id;
             const email = contact.emails[0] ?? "";
+            // A second one of the same customer needs a name of its own.
+            const mark = offered.length
+              ? (serviceKey && serviceName(serviceKey)) ||
+                serviceWord ||
+                (job.day ? shownDay(job.day) : `${offered.length + 1}`)
+              : "";
             const project: NewProject = {
-              title: (title || name).slice(0, MANUAL_SUBMIT_LIMITS.title),
+              title: (title || [name, mark].filter(Boolean).join(", ")).slice(
+                0,
+                MANUAL_SUBMIT_LIMITS.title
+              ),
               emailAddress: email,
               firstName: contact.firstName.slice(0, MANUAL_SUBMIT_LIMITS.name),
               lastName: (personName(contact)
@@ -543,8 +637,9 @@ export function planImport({ tables, known, makeId }: PlanInput): Planned[] {
               id,
               data: project,
             });
-            const key = wordKey(project.title);
-            later.push(() => addProject({ _id: id, title: key, contactId }));
+            later.push(() =>
+              addProject({ _id: id, name: project.title, contactId, ...job })
+            );
           }
         } else if (needsProject) {
           problems.error(
@@ -839,8 +934,11 @@ function findWord(
   options: readonly Named[]
 ): string | undefined {
   const key = wordKey(text);
-  const answered = words[field]?.[key];
-  if (answered !== undefined) return answered;
+  const answers = words[field];
+  // A cell can also say „constructor“.
+  if (answers && Object.prototype.hasOwnProperty.call(answers, key)) {
+    return answers[key];
+  }
   return options.find(({ name }) => wordKey(name) === key)?.key;
 }
 
@@ -1003,7 +1101,14 @@ export function previewOf(
     counts: countRows(planned),
     targets: countTargets(planned),
     rows: fitting.slice(offset, offset + limit).map((entry): PreviewRow => {
-      const { n, state: rowState, problems, parts, twin } = entry.row;
+      const {
+        n,
+        state: rowState,
+        problems,
+        parts,
+        twin,
+        projects = [],
+      } = entry.row;
       const row = cells.get(entry.table)?.get(n);
       return {
         table: entry.table,
@@ -1016,6 +1121,8 @@ export function previewOf(
         parts: parts.map(({ target, does }) => ({ target, does })),
         twin,
         choice: row?.choice ?? null,
+        projects,
+        project: row?.project ?? null,
       };
     }),
     total: fitting.length,

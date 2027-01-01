@@ -2,6 +2,7 @@
 
 import {
   type MaterialInput,
+  type MaterialListView,
   type MaterialRow as Row,
   useChangeMaterialMutation,
   useDeleteMaterialMutation,
@@ -64,11 +65,13 @@ export const MaterialRow = ({
   row,
   mayManage,
   dealers,
+  services,
 }: {
   submitId: string;
   row: Row;
   mayManage: boolean;
   dealers: readonly string[];
+  services?: MaterialListView["services"];
 }) => {
   const t = useT();
   const [change, changing] = useChangeMaterialMutation();
@@ -98,6 +101,7 @@ export const MaterialRow = ({
         <MaterialForm
           row={row}
           dealers={dealers}
+          services={services}
           isSaving={changing.isLoading}
           onClose={() => setMode(null)}
           onSave={async (input) => {

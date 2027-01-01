@@ -1,0 +1,62 @@
+[
+ {
+  "customerType": "private",
+  "variant": "complete",
+  "handover": null,
+  "components": [],
+  "kwp": null,
+  "modules": null,
+  "roofType": null,
+  "articles": [],
+  "surcharges": [],
+  "effort": [],
+  "electrical": false,
+  "kmPerDay": null,
+  "days": 1,
+  "nights": null,
+  "nightPersons": null,
+  "storage": false,
+  "management": false,
+  "margins": {},
+  "lineMargins": {},
+  "hours": null,
+  "persons": null,
+  "kilometres": 0,
+  "externalCents": 0,
+  "partnerScope": null,
+  "partnerExtras": [],
+  "tax": {
+   "rate": 20
+  }
+ },
+ {
+  "customerType": "private",
+  "variant": "complete",
+  "handover": null,
+  "components": [],
+  "kwp": null,
+  "modules": null,
+  "roofType": null,
+  "articles": [],
+  "surcharges": [],
+  "effort": [],
+  "electrical": false,
+  "kmPerDay": null,
+  "days": 1,
+  "nights": null,
+  "nightPersons": null,
+  "storage": false,
+  "management": false,
+  "margins": {},
+  "lineMargins": {},
+  "hours": null,
+  "persons": null,
+  "kilometres": 0,
+  "externalCents": 0,
+  "partnerScope": null,
+  "partnerExtras": [],
+  "tax": {
+   "rate": 20
+  }
+ }
+]

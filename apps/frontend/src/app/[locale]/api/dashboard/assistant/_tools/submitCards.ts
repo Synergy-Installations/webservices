@@ -25,7 +25,8 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
-import { chosenFrom, offeredServices } from "../_areas/services";
+import { offeredServices } from "../_areas/services";
+import { chosenFrom } from "./_services";
 import { projectOf, type ToolContext } from "../_context";
 import { cardLines, projectLine } from "./_cards";
 import { anfrage } from "./_inputs";

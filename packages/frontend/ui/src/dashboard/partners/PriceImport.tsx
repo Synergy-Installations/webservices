@@ -7,7 +7,6 @@ import {
   useImportPricesMutation,
 } from "@com.synergy/frontend-backend-dashboard/api/prices";
 import {
-  GOODS_GROUPS,
   OFFER_GROUPS,
   UNITS,
 } from "@com.synergy/frontend-backend-dashboard/material/groups";
@@ -41,6 +40,7 @@ import {
 import { problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
 import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
+import { useGoodsGroups } from "./useGoodsGroups";
 import { useT } from "../shared/language/useT";
 
 const KIND_LABELS = Object.fromEntries(
@@ -72,6 +72,7 @@ const RESULT_WORDS = [
  */
 export const PriceImport = () => {
   const t = useT();
+  const goodsGroups = useGoodsGroups();
   const partnersQuery = useGetPartnersQuery();
   const partners = partnersQuery.data?.data ?? [];
   const [partnerId, setPartnerId] = useState("");
@@ -261,7 +262,7 @@ export const PriceImport = () => {
           <div className="grid gap-x-4 gap-y-3 sm:grid-cols-3">
             <SelectField
               label={t("Warengruppe")}
-              options={t.all(GOODS_GROUPS)}
+              options={goodsGroups}
               value={defaults.goodsGroup}
               onChange={(value) =>
                 setDefaults({

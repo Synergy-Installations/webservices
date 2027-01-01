@@ -1,0 +1,10 @@
+{
+  "Diese Leistung gibt es nicht.": "This service does not exist.",
+  "Diese Position bitte löschen und neu anlegen.": "Please delete this item and add it again.",
+  "Es fehlt": "Missing",
+  "Es sind höchstens {} Positionen möglich.": "At most {} items are possible.",
+  "Zu dieser Leistung gibt es kein Projekt.": "There is no project for this service.",
+  "{}. Die Dauer ist nur geschätzt.": "{}. The duration is only an estimate.",
+  "{}: Quelle": "{}: source",
+  "{}: {}, {}, nur auf Wahl": "{1}: {2t}, {3t}, only if chosen"
+}

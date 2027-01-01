@@ -95,7 +95,10 @@ export const MEASURE_CORE_FIELDS: readonly CoreField[] = CORE_FIELD_KEYS.filter(
   (key) => coreField(key).kinds.includes("number")
 );
 
-/** A rough guess; the calendar goes by its own rules until it asks here. */
+/**
+ * What the calendar and the Kalkulation reckon with. Without hours a
+ * Photovoltaik service goes by the rules of the Montagekalender (kWp).
+ */
 export interface ServiceDuration {
   /** Hours for every job, whatever its size. */
   baseHours: number;

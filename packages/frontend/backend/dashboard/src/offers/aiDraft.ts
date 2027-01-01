@@ -27,7 +27,18 @@ import {
   CalculationInput,
   COMPONENT_LABELS,
   PricedArticle,
+  withServices,
 } from "./calculation";
+import {
+  neededGoods,
+  type PositionsForClaude,
+  positionsForClaude,
+  readServiceAnswer,
+  serviceRules,
+  serviceSchema,
+} from "./aiServices";
+import { withoutOwnServices } from "./serviceCalculation";
+import type { PricesByService } from "../services/positions";
 import {
   EFFORT_SURCHARGES,
   EffortKey,
@@ -52,8 +63,28 @@ const labelsOf = <K extends string>(
     ])
   );
 
-const systemPrompt = (
+/** Without other services it is always about a plant. */
+const withPlant = (start?: CalculationInput): boolean =>
+  !start?.services || !!start.plant;
+
+const plantScope = (
   company: AskingCompany
+): string => `- handover: wie weit ${company.shortName} montiert, jede Stufe schließt die davor ein: ${listOf(labelsOf(HANDOVER_OPTIONS))}. "" wenn es nicht klar ist.
+- components: was ${company.shortName} liefern soll: ${listOf(COMPONENT_LABELS)}.
+- kwp: Größe der Anlage in kWp. modules: Zahl der Module. 0, wenn unbekannt.
+- roofType: ${listOf(ROOF_TYPES)}. "" wenn unbekannt.
+`;
+
+const plantWork = (
+  company: AskingCompany
+): string => `- surcharges: Aufpreise, die sich aus dem Material ergeben: ${listOf(labelsOf(SURCHARGES))}. metres ist die Länge in Metern, 0 wenn sie nicht bekannt ist oder keine Rolle spielt.
+- effort: Mehraufwand, den das Büro selbst schätzt: ${listOf(EFFORT_SURCHARGES)}.
+- electrical: true, wenn ${company.shortName} auch die Elektroinstallation auf der AC-Seite macht.
+`;
+
+const systemPrompt = (
+  company: AskingCompany,
+  start?: CalculationInput
 ): string => `Du hilfst dem Büro ${officeOf(company)}, ein Angebot vorzubereiten. Du bekommst die Angaben einer Anfrage und die Artikelliste der Firma. Das Büro prüft jeden Vorschlag, bevor der Kunde ihn sieht.
 
 Regeln:
@@ -63,17 +94,10 @@ Regeln:
 - Schreibe keine Namen, Adressen oder Kontaktdaten und mach keine Zusagen zu Terminen, Garantien, Förderungen oder Zahlung.
 
 Felder:
-- handover: wie weit ${company.shortName} montiert, jede Stufe schließt die davor ein: ${listOf(labelsOf(HANDOVER_OPTIONS))}. "" wenn es nicht klar ist.
-- components: was ${company.shortName} liefern soll: ${listOf(COMPONENT_LABELS)}.
-- kwp: Größe der Anlage in kWp. modules: Zahl der Module. 0, wenn unbekannt.
-- roofType: ${listOf(ROOF_TYPES)}. "" wenn unbekannt.
-- articles: passende Artikel aus der Artikelliste, mit ihrem Schlüssel (zum Beispiel "A3") und der Menge in der Einheit des Artikels. Je Zweck nur ein Artikel. Passt keiner, nimm keinen.
+${withPlant(start) ? plantScope(company) : ""}- articles: passende Artikel aus der Artikelliste, mit ihrem Schlüssel (zum Beispiel "A3") und der Menge in der Einheit des Artikels. Je Zweck nur ein Artikel. Passt keiner, nimm keinen.
 - otherArticles: was gebraucht wird und nicht in der Artikelliste steht, mit Name, Menge und Einheit: ${listOf(UNITS)}.
-- surcharges: Aufpreise, die sich aus dem Material ergeben: ${listOf(labelsOf(SURCHARGES))}. metres ist die Länge in Metern, 0 wenn sie nicht bekannt ist oder keine Rolle spielt.
-- effort: Mehraufwand, den das Büro selbst schätzt: ${listOf(EFFORT_SURCHARGES)}.
-- electrical: true, wenn ${company.shortName} auch die Elektroinstallation auf der AC-Seite macht.
-- intro, service, excluded, assumptions: Texte für das Angebot an den Kunden, auf Deutsch, in Sie-Form, in kurzen Sätzen, ohne Fachsprache. intro: höchstens drei Sätze, ohne Anrede. service: was ${company.shortName} macht und liefert, je Zeile ein Punkt. excluded: was nicht enthalten ist, je Zeile ein Punkt. assumptions: wovon das Angebot ausgeht, je Zeile ein Punkt. "" wenn es nichts zu sagen gibt.
-- questions: höchstens acht kurze, höfliche Fragen an den Kunden, die für ein genaues Angebot noch offen sind. Frage nichts, was schon im Material steht.`;
+${withPlant(start) ? plantWork(company) : ""}- intro, service, excluded, assumptions: Texte für das Angebot an den Kunden, auf Deutsch, in Sie-Form, in kurzen Sätzen, ohne Fachsprache. intro: höchstens drei Sätze, ohne Anrede. service: was ${company.shortName} macht und liefert, je Zeile ein Punkt. excluded: was nicht enthalten ist, je Zeile ein Punkt. assumptions: wovon das Angebot ausgeht, je Zeile ein Punkt. "" wenn es nichts zu sagen gibt.
+- questions: höchstens acht kurze, höfliche Fragen an den Kunden, die für ein genaues Angebot noch offen sind. Frage nichts, was schon im Material steht.${start?.services ? serviceRules(start) : ""}`;
 
 const strings = (values: readonly string[]) => ({
   type: "string",
@@ -117,11 +141,16 @@ const PROPERTIES = {
   questions: { type: "array", items: { type: "string" } },
 };
 
-const SCHEMA = {
-  type: "object" as const,
-  properties: PROPERTIES,
-  required: Object.keys(PROPERTIES),
-  additionalProperties: false,
+const schemaFor = (start: CalculationInput) => {
+  const properties: Record<string, unknown> = start.services
+    ? serviceSchema(PROPERTIES, start)
+    : PROPERTIES;
+  return {
+    type: "object" as const,
+    properties,
+    required: Object.keys(properties),
+    additionalProperties: false,
+  };
 };
 
 export interface AiDraft {
@@ -158,7 +187,8 @@ const positive = (value: unknown, max: number): number | null =>
 export function cleanAiDraft(
   answer: unknown,
   start: CalculationInput,
-  byKey: ReadonlyMap<string, PricedArticle>
+  byKey: ReadonlyMap<string, PricedArticle>,
+  positions: PositionsForClaude = { list: "", byKey: new Map() }
 ): AiDraft {
   const raw = isObject(answer) ? answer : {};
   const list = (value: unknown): Record<string, unknown>[] =>
@@ -172,8 +202,13 @@ export function cleanAiDraft(
     const key = readText(row.key).toUpperCase();
     const article = byKey.get(key);
     const quantity = positive(row.quantity, OFFER_LIMITS.quantity);
+    // Articles of other services stand with them, see below.
+    const isOther = !!start.services?.some(
+      (service) => service.key === row.service
+    );
     if (article) {
-      if (!articles.has(article._id)) articles.set(article._id, quantity);
+      if (!isOther && !articles.has(article._id))
+        articles.set(article._id, quantity);
     } else if (key) {
       // An invented key: somebody has to look what was meant.
       unknown.push({
@@ -210,28 +245,40 @@ export function cleanAiDraft(
   const text = (key: keyof AiDraft["texts"]) =>
     withoutAmounts(readText(raw[key])).slice(0, OFFER_TEXTS[key].maxLength);
 
+  const input: CalculationInput = {
+    ...start,
+    handover,
+    components,
+    variant: components.length || !handover ? "complete" : "labourOnly",
+    kwp: start.kwp ?? positive(raw.kwp, 100_000),
+    modules: start.modules ?? (modules && Math.round(modules)),
+    roofType:
+      start.roofType ??
+      (isKeyOf(ROOF_TYPES, raw.roofType) ? (raw.roofType as RoofType) : null),
+    articles: Array.from(articles, ([articleId, quantity]) => ({
+      articleId,
+      quantity,
+    })),
+    surcharges: Array.from(surcharges, ([key, metres]) => ({ key, metres })),
+    effort: keys(raw.effort, Object.keys(EFFORT_SURCHARGES) as EffortKey[]).map(
+      (key) => ({ key, cents: null })
+    ),
+    electrical: start.electrical || raw.electrical === true,
+  };
   return {
-    input: {
-      ...start,
-      handover,
-      components,
-      variant: components.length || !handover ? "complete" : "labourOnly",
-      kwp: start.kwp ?? positive(raw.kwp, 100_000),
-      modules: start.modules ?? (modules && Math.round(modules)),
-      roofType:
-        start.roofType ??
-        (isKeyOf(ROOF_TYPES, raw.roofType) ? (raw.roofType as RoofType) : null),
-      articles: Array.from(articles, ([articleId, quantity]) => ({
-        articleId,
-        quantity,
-      })),
-      surcharges: Array.from(surcharges, ([key, metres]) => ({ key, metres })),
-      effort: keys(
-        raw.effort,
-        Object.keys(EFFORT_SURCHARGES) as EffortKey[]
-      ).map((key) => ({ key, cents: null })),
-      electrical: start.electrical || raw.electrical === true,
-    },
+    input: start.services
+      ? withServices(
+          {
+            ...input,
+            components: withoutOwnServices(components, start.services),
+            variant: start.variant,
+          },
+          {
+            services: readServiceAnswer(raw, start, byKey, positions),
+            plant: start.plant,
+          }
+        )
+      : input,
     unknown: unknown.slice(0, 30),
     texts: {
       intro: text("intro"),
@@ -253,6 +300,9 @@ export function contentFromAiDraft(
   start: Parameters<typeof contentFromCalculation>[2]
 ): OfferContent {
   const content = contentFromCalculation(draft.input, calculation, start);
+  // What is not in our list belongs to the only service there is.
+  const only =
+    content.services?.length === 1 ? content.services[0].key : undefined;
   const texts = { ...content.texts };
   for (const key of Object.keys(draft.texts) as (keyof AiDraft["texts"])[]) {
     if (draft.texts[key]) texts[key] = draft.texts[key];
@@ -279,6 +329,7 @@ export function contentFromAiDraft(
         markupPercent: null,
         price: null,
         fromClaude: true,
+        ...(only ? { service: only } : {}),
       })),
     ],
   };
@@ -289,26 +340,37 @@ export async function askForOfferDraft(
     text,
     start,
     articles,
+    prices,
   }: {
     /** From `materialOfSubmit`. */
     text: string;
     start: CalculationInput;
     articles: readonly PricedArticle[];
+    /** „Typische Positionen“ of the company, if it has its own. */
+    prices?: PricesByService;
   },
   deps?: ClaudeDeps
 ): Promise<AiDraft> {
-  const { list, byKey } = articlesForClaude(articles, start);
+  const { list, byKey } = articlesForClaude(
+    articles,
+    start,
+    neededGoods(start, prices)
+  );
+  const positions = positionsForClaude(start.services ?? [], prices);
+  const ownPositions = start.services
+    ? `Positionen der Firma:\n${material(positions.list || "(leer)")}\n\n`
+    : "";
   const answer = await askClaude(
     {
       feature: "offerAiDraft",
-      system: systemPrompt(await companyIdentity()),
-      content: `Artikelliste der Firma:\n${material(list || "(leer)")}\n\nDie Anfrage:\n${material(text)}`,
-      schema: SCHEMA,
+      system: systemPrompt(await companyIdentity(), start),
+      content: `${ownPositions}Artikelliste der Firma:\n${material(list || "(leer)")}\n\nDie Anfrage:\n${material(text)}`,
+      schema: schemaFor(start),
       byHand: "das Angebot von Hand anlegen",
       effort: "medium",
       timeoutMs: 27_000,
     },
     deps
   );
-  return cleanAiDraft(answer, start, byKey);
+  return cleanAiDraft(answer, start, byKey, positions);
 }

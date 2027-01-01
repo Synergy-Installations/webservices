@@ -12,6 +12,7 @@ import {
   daysBetween,
   formatPeriod,
   groupDays,
+  HOURS_PER_DAY,
   MAX_CLOSED_DAYS,
   MAX_DURATION_RULES,
   MONTAGE_NUMBERS,
@@ -43,6 +44,7 @@ interface RulesDraft extends Record<MontageNumber, string> {
   durationRules: { maxKwp: string; daysPerTeam: string }[];
   surcharges: SurchargesDraft;
   twoTeamHalving: boolean;
+  hoursPerDay: string;
   additionalNonWorkingDays: string[];
 }
 
@@ -57,6 +59,7 @@ const draftOf = (config: MontageConfig): RulesDraft => ({
   })),
   surcharges: surchargesDraftOf(config.surcharges),
   twoTeamHalving: config.twoTeamHalving,
+  hoursPerDay: typed(config.hoursPerDay),
   additionalNonWorkingDays: [...config.additionalNonWorkingDays].sort(),
   ...(Object.fromEntries(
     NUMBER_NAMES.map((name) => [name, typed(config[name])])
@@ -283,6 +286,20 @@ const RulesForm = ({
               t("Reserve, die jeder Termin dazubekommt.")
             )}
           </div>
+          {(isOn("services") || errors.hoursPerDay) && (
+            <div className="mt-2">
+              <NumberInput
+                label={t(HOURS_PER_DAY.label)}
+                unit={t(HOURS_PER_DAY.unit)}
+                help={t(
+                  "So werden aus den Stunden Ihrer Leistungen ganze Arbeitstage. Die Stunden stehen bei jeder Leistung unter „Größe und Team“."
+                )}
+                value={draft.hoursPerDay}
+                error={t(errors.hoursPerDay)}
+                onChange={(hoursPerDay) => change({ hoursPerDay })}
+              />
+            </div>
+          )}
         </Card>
 
         {(isOn("complexityDuration") || errors.surcharges) && (

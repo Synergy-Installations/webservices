@@ -1179,6 +1179,28 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         ],
       },
       {
+        title: "Angebot und Material",
+        text: [
+          "Beginnen Sie mit „Angebot kalkulieren“. Für jede Leistung stehen die typischen Positionen schon da, und das Angebot zeigt die Summe je Leistung.",
+          "Was eine Position kostet, tragen Sie unter „Partner & Preise“ bei „Typische Positionen je Leistung“ ein. Fehlt ein Preis, sagt das die Kalkulation.",
+          "Die Materialliste ist nach Leistungen geordnet und schlägt vor, was üblich ist.",
+        ],
+      },
+      {
+        title: "Termin und Dauer",
+        text: [
+          "Die Stunden aller Leistungen werden zusammengezählt. Beim Planen steht dabei, wie die Dauer zustande kommt.",
+          "Kann kein Team alles, schlägt der Kalender vor, wie Sie die Arbeit aufteilen.",
+        ],
+      },
+      {
+        title: "Auswertung",
+        feature: "evaluation",
+        text: [
+          "Bei „Leistung“ wählen Sie, ob nur Projekte mit einer Leistung zählen. Mit „Alle Leistungen“ stehen sie nebeneinander.",
+        ],
+      },
+      {
         title: "Ein Fragebogen für mehrere Leistungen",
         feature: "questionnaires",
         text: [

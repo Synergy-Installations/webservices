@@ -23,6 +23,10 @@ export interface SubmitService {
 /** What projects without a service are, as far as the platform counts. */
 export const PV_SERVICE = "pv";
 
+/** Photovoltaik, also as the company copied or renamed it. */
+export const isPlant = ({ key, origin }: Pick<Service, "key" | "origin">) =>
+  key === PV_SERVICE || origin === PV_SERVICE;
+
 /** Only what was really chosen; [] for everything from before. */
 export function servicesOf(
   submit: { services?: unknown } | null | undefined

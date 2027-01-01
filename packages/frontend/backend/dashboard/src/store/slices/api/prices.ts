@@ -148,6 +148,20 @@ export const pricesApi = api.injectEndpoints({
         }
       },
     }),
+    /** „Typische Positionen“ of one service. */
+    saveServicePrices: build.mutation<
+      Answer<CalculationValues>,
+      { service: string; positions: unknown; provenance: Provenance | null }
+    >({
+      extraOptions: { maxRetries: 0 },
+      query: (body) => ({
+        url: "dashboard/calculation-values/services",
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: (_result, error) =>
+        error ? [] : [{ type: "Settings", id: "CALCULATION" }],
+    }),
   }),
 });
 
@@ -160,4 +174,5 @@ export const {
   useImportPricesMutation,
   useGetCalculationValuesQuery,
   useSaveCalculationValuesMutation,
+  useSaveServicePricesMutation,
 } = pricesApi;

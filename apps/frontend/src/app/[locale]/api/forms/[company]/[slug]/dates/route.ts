@@ -25,7 +25,7 @@ async function handlePost(req: NextRequest, { params }: Params) {
       form.definition,
       sortAnswers(form.definition, body.answers, rules)
     );
-    return json({ success: true, data: await freeDates(data) });
+    return json({ success: true, data: await freeDates(data, form) });
   } catch (error) {
     console.error("OWN_FORM_DATES_FAILED", error);
     return refuseForm(words("montageNone"), 500);

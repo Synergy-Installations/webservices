@@ -3,6 +3,7 @@ import {
   readMaterialList,
 } from "@com.synergy/frontend-backend-dashboard/material/materialListStore";
 import { newOfferLines } from "@com.synergy/frontend-backend-dashboard/material/materialStatus";
+import { servicesOfMaterial } from "@com.synergy/frontend-backend-dashboard/material/serviceMaterialStore";
 import { offerLines } from "@com.synergy/frontend-backend-dashboard/material/offerLines";
 import { omitFields } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { json } from "../../../_auth";
@@ -16,7 +17,10 @@ export async function answerWithMaterial(
   { submitId, mayManage }: OrderGate,
   status = 200
 ): Promise<Response> {
-  const lines = await readMaterialList(submitId);
+  const [lines, services] = await Promise.all([
+    readMaterialList(submitId),
+    servicesOfMaterial(submitId),
+  ]);
   if (!mayManage) {
     return json(
       {
@@ -28,6 +32,10 @@ export async function answerWithMaterial(
           ),
           dealers: [],
           fromOffer: 0,
+          // What is usual is for who writes the list.
+          ...(services.length
+            ? { services: services.map(({ key, name }) => ({ key, name })) }
+            : {}),
         },
       },
       status
@@ -45,6 +53,7 @@ export async function answerWithMaterial(
         lines,
         dealers,
         fromOffer: newOfferLines(lines, offered).length,
+        ...(services.length ? { services } : {}),
       },
     },
     status

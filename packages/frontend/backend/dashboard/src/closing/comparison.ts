@@ -91,6 +91,12 @@ export interface PerformedWork {
 const sameText = (a: string, b: string): boolean =>
   a.trim().toLowerCase() === b.trim().toLowerCase();
 
+/** „Kleinmaterial“ of the Wärmepumpe is not that of the Wallbox. */
+const isSameService = (
+  a: { service?: string },
+  b: { service?: string }
+): boolean => (a.service ?? "") === (b.service ?? "");
+
 export function compareWithOffer(
   lines: readonly OfferLine[],
   work: PerformedWork
@@ -110,8 +116,9 @@ export function compareWithOffer(
         .filter((other) => other.unit === line.unit && fit(other))
         .sort(
           (a, b) =>
+            Number(isSameService(b, line)) - Number(isSameService(a, line)) ||
             Number(b.quantity === line.quantity) -
-            Number(a.quantity === line.quantity)
+              Number(a.quantity === line.quantity)
         )[0];
       if (found) return left.splice(left.indexOf(found), 1)[0];
     }
@@ -177,17 +184,21 @@ export function compareWithOffer(
     const actual = installedQuantity(line);
     if (!actual) continue;
     // More of something that is in the offer, noted as a line of its own.
-    const index = rows.findIndex(
-      (entry) =>
-        entry.actual !== null &&
-        entry.unit === line.unit &&
-        lines.some(
-          (offered) =>
-            entry.key === `offer:${offered.id}` &&
-            ((!!offered.articleId && offered.articleId === line.articleId) ||
-              sameText(offered.type || offered.description, line.name))
-        )
-    );
+    const rowWhere = (isFit: (offered: OfferLine) => boolean) =>
+      rows.findIndex(
+        (entry) =>
+          entry.actual !== null &&
+          entry.unit === line.unit &&
+          lines.some(
+            (offered) =>
+              entry.key === `offer:${offered.id}` &&
+              isFit(offered) &&
+              ((!!offered.articleId && offered.articleId === line.articleId) ||
+                sameText(offered.type || offered.description, line.name))
+          )
+      );
+    const own = rowWhere((offered) => isSameService(offered, line));
+    const index = own >= 0 ? own : rowWhere(() => true);
     if (index >= 0) {
       const sum = rounded((rows[index].actual ?? 0) + actual);
       rows[index] = {

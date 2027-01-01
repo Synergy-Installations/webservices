@@ -5,6 +5,7 @@ import {
   type AcceptanceInput,
   type Defect,
 } from "../../documents/acceptance";
+import type { AcceptanceCheck } from "../../documents/serviceSheets";
 import { defineModel } from "../utils/defineModel";
 import { storedFileSchema } from "../utils/storedFileSchema";
 
@@ -51,6 +52,25 @@ const AcceptanceSchema = new Schema<AcceptanceInterface>(
       default: null,
     },
     remarks: text(ACCEPTANCE_LIMITS.remarks),
+    checks: {
+      type: [
+        new Schema<AcceptanceCheck>(
+          {
+            id: { type: String, required: true, maxlength: 60 },
+            service: text(60),
+            text: {
+              type: String,
+              required: true,
+              maxlength: ACCEPTANCE_LIMITS.check,
+            },
+            done: { type: Boolean, required: true, default: false },
+          },
+          { _id: false }
+        ),
+      ],
+      // No empty list in a Protokoll for Photovoltaik.
+      default: undefined,
+    },
     defects: { type: [DefectSchema], required: true, default: [] },
     revision: { type: Number, required: true, default: 1 },
     createdBy: { type: String, required: true },

@@ -18,6 +18,8 @@ import {
 import { isCents, parseEuro, parseTax, Tax } from "../platform/money";
 import { parseProvenance, Provenance } from "../platform/provenance";
 import type { Release } from "../platform/release";
+import { SERVICE_LIMITS } from "../services/definition";
+import { servicesOf, type SubmitService } from "../services/ofProject";
 import {
   CalculationInput,
   isLineId,
@@ -83,6 +85,12 @@ export interface OfferContent {
   calculation: CalculationInput | null;
   /** The texts are from Claude, and nobody has checked them yet. */
   textsFromClaude: boolean;
+
+  /**
+   * What the offer is about, in its order; missing for Photovoltaik alone.
+   * From two on it has a heading and a sum for each.
+   */
+  services?: SubmitService[];
 }
 
 export type OfferErrors = Record<string, string>;
@@ -141,7 +149,8 @@ function parseLine(
   raw: Record<string, unknown>,
   place: string,
   errors: OfferErrors,
-  today: string
+  today: string,
+  services: readonly SubmitService[]
 ): OfferLine {
   const isBlank = (value: unknown) =>
     typeof value !== "number" && readText(value) === "";
@@ -226,6 +235,9 @@ function parseLine(
     unitCents,
     price,
     fromClaude: raw.fromClaude === true,
+    ...(services.some(({ key }) => key === raw.service)
+      ? { service: raw.service as string }
+      : {}),
   };
 }
 
@@ -290,12 +302,18 @@ export function parseOfferContent(
     errors.lines = `Es sind höchstens ${OFFER_LIMITS.lines} Zeilen möglich.`;
   }
   const ids = new Set<string>();
+  const services = servicesOf(input)
+    .map(({ key, name }) => ({
+      key,
+      name: name.slice(0, SERVICE_LIMITS.name),
+    }))
+    .slice(0, SERVICE_LIMITS.services);
   const lines = rawLines.slice(0, OFFER_LIMITS.lines).map((raw, index) => {
     const place = `lines.${index}`;
     if (!isLineId(raw.id) || ids.has(raw.id)) {
       errors[place] = "Diese Zeile bitte löschen und neu anlegen.";
     } else ids.add(raw.id);
-    return parseLine(raw, place, errors, today);
+    return parseLine(raw, place, errors, today, services);
   });
   if (!errors.lines && !isCountable(lines)) {
     errors.lines = "Ein Betrag ist zu groß.";
@@ -342,6 +360,7 @@ export function parseOfferContent(
         ? readCalculationInput(input.calculation).input
         : null,
       textsFromClaude: input.textsFromClaude === true,
+      ...(services.length ? { services } : {}),
     },
   };
 }

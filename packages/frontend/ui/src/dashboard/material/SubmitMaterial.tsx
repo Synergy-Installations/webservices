@@ -9,6 +9,7 @@ import {
   hereLabel,
   isHere,
 } from "@com.synergy/frontend-backend-dashboard/material/materialStatus";
+import { materialParts } from "@com.synergy/frontend-backend-dashboard/material/serviceMaterial";
 import { Boxes, ClipboardPaste, Plus } from "lucide-react";
 import { useState } from "react";
 import { answerText } from "../orders/answerText";
@@ -58,7 +59,7 @@ const Material = ({ submitId }: { submitId: string }) => {
     );
   }
 
-  const { lines, mayManage, dealers, fromOffer } = data.data;
+  const { lines, mayManage, dealers, fromOffer, services } = data.data;
   const missing = lines.filter((line) => !isHere(line)).length;
   const shown = showOpen ? lines.filter((line) => !isHere(line)) : lines;
   const save = async (
@@ -141,15 +142,33 @@ const Material = ({ submitId }: { submitId: string }) => {
           </EmptyState>
         ) : (
           <ul className="divide-y divide-gray-100">
-            {shown.map((row) => (
-              <MaterialRow
-                key={row._id}
-                submitId={submitId}
-                row={row}
-                mayManage={mayManage}
-                dealers={dealers}
-              />
-            ))}
+            {materialParts(shown, services).flatMap((part) => [
+              ...(part.name
+                ? [
+                    <li
+                      key={`part:${part.key}`}
+                      className="bg-gray-50 px-3 py-2 sm:px-4"
+                    >
+                      <h3 className="break-words text-sm font-semibold text-gray-900">
+                        {part.key ? part.name : t(part.name)}{" "}
+                        <span className="font-normal text-gray-600">
+                          ({t(hereLabel(part.lines))})
+                        </span>
+                      </h3>
+                    </li>,
+                  ]
+                : []),
+              ...part.lines.map((row) => (
+                <MaterialRow
+                  key={row._id}
+                  submitId={submitId}
+                  row={row}
+                  mayManage={mayManage}
+                  dealers={dealers}
+                  services={services}
+                />
+              )),
+            ])}
             {shown.length === 0 && lines.length > 0 && (
               <li className="p-4 text-sm text-gray-600">
                 {t("Alles ist da.")}
@@ -167,6 +186,7 @@ const Material = ({ submitId }: { submitId: string }) => {
       {mode === "form" && (
         <MaterialForm
           dealers={dealers}
+          services={services}
           isSaving={adding.isLoading}
           onSave={(input) => save({ lines: [input] })}
           onClose={() => setMode(null)}

@@ -33,6 +33,7 @@ export interface ReadingInput {
   seite?: string;
   von?: string;
   bis?: string;
+  leistung?: string;
 }
 
 export interface Reading {
@@ -66,6 +67,11 @@ const INPUTS = {
     .optional(),
   von: z.string().max(10).describe("Erster Tag, JJJJ-MM-TT").optional(),
   bis: z.string().max(10).describe("Letzter Tag, JJJJ-MM-TT").optional(),
+  leistung: z
+    .string()
+    .max(80)
+    .describe("Nur Projekte mit dieser Leistung, zum Beispiel „Wärmepumpe“")
+    .optional(),
 };
 
 const NOTHING = "Dazu gibt es noch nichts.";

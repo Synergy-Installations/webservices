@@ -1,25 +1,19 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   useGetArticlesQuery,
   useGetCalculationValuesQuery,
 } from "@com.synergy/frontend-backend-dashboard/api/prices";
 import {
-  GOODS_GROUPS,
-  GoodsGroup,
   OFFER_GROUPS,
   OfferGroup,
   ROOF_TYPES,
-  UNITS,
 } from "@com.synergy/frontend-backend-dashboard/material/groups";
-import type { StoredArticle } from "@com.synergy/frontend-backend-dashboard/material/articleStore";
 import {
   calculate,
   CalculationInput,
   COMPONENT_LABELS,
-  fitsRoof,
   OFFER_VARIANTS,
   OfferVariant,
   readCalculationInput,
@@ -32,8 +26,8 @@ import {
   PARTNER_SCOPES,
   SURCHARGES,
 } from "@com.synergy/frontend-backend-dashboard/offers/calculationValues";
+import { servicesOfInput } from "@com.synergy/frontend-backend-dashboard/offers/serviceCalculation";
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
-import { formatCents } from "@com.synergy/frontend-backend-dashboard/platform/money";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import {
   COMPONENT_KEYS,
@@ -41,7 +35,7 @@ import {
   HANDOVER_OPTIONS,
 } from "@com.synergy/frontend-backend-dashboard/templates/stepTemplates";
 import { Card } from "../shared/page/Card";
-import { linkClasses } from "../shared/page/classes";
+import { ArticleChoice } from "./ArticleChoice";
 import {
   bodyOf,
   CalculationDraft,
@@ -59,6 +53,7 @@ import {
   TextField,
 } from "./fields";
 import type { Problem } from "./problem";
+import { ServiceChoice, ServiceFields } from "./ServiceFields";
 import { TaxFields } from "./TaxFields";
 import { useT } from "../shared/language/useT";
 
@@ -70,6 +65,7 @@ const COMPONENTS = COMPONENT_KEYS;
  */
 export const CalculationForm = ({
   start,
+  project,
   submitLabel,
   isBusy,
   problem,
@@ -77,6 +73,8 @@ export const CalculationForm = ({
   onCancel,
 }: {
   start: CalculationInput;
+  /** What the Anfrage itself begins with: all its services to choose from. */
+  project: CalculationInput;
   submitLabel: string;
   isBusy: boolean;
   problem: Problem | null;
@@ -133,6 +131,8 @@ export const CalculationForm = ({
   });
   const withWork = draft.variant !== "materialOnly";
   const withMaterial = draft.variant !== "labourOnly";
+  // Without other services it is about a plant, as ever.
+  const hasPlant = !draft.services?.length || !!draft.plant;
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -145,6 +145,7 @@ export const CalculationForm = ({
               value={draft.variant}
               onChange={(variant: OfferVariant) => set({ variant })}
             />
+            <ServiceChoice project={project} draft={draft} onChange={set} />
             <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
               <SelectField
                 label={t("Kunde")}
@@ -154,49 +155,58 @@ export const CalculationForm = ({
                   set({ customerType: value as CustomerType })
                 }
               />
-              <SelectField
-                label={t("Dachart")}
-                empty={t("Nicht bekannt")}
-                options={t.all(ROOF_TYPES)}
-                value={draft.roofType ?? ""}
-                onChange={(value) =>
-                  set({
-                    roofType: (value || null) as CalculationInput["roofType"],
-                  })
-                }
-              />
-              <TextField
-                label={t("Größe der Anlage")}
-                unit="kWp"
-                {...number("kwp")}
-              />
-              <TextField label={t("Zahl der Module")} {...number("modules")} />
-              {withWork && (
-                <SelectField
-                  label={t("Wir montieren bis")}
-                  empty={t("Keine Montage am Dach")}
-                  className="sm:col-span-2"
-                  options={t.all(
-                    Object.fromEntries(
-                      HANDOVER_LEVELS.map((level) => [
-                        level,
-                        HANDOVER_OPTIONS[level].label,
-                      ])
-                    )
+              {hasPlant && (
+                <>
+                  <SelectField
+                    label={t("Dachart")}
+                    empty={t("Nicht bekannt")}
+                    options={t.all(ROOF_TYPES)}
+                    value={draft.roofType ?? ""}
+                    onChange={(value) =>
+                      set({
+                        roofType: (value ||
+                          null) as CalculationInput["roofType"],
+                      })
+                    }
+                  />
+                  <TextField
+                    label={t("Größe der Anlage")}
+                    unit="kWp"
+                    {...number("kwp")}
+                  />
+                  <TextField
+                    label={t("Zahl der Module")}
+                    {...number("modules")}
+                  />
+                  {withWork && (
+                    <SelectField
+                      label={t("Wir montieren bis")}
+                      empty={t("Keine Montage am Dach")}
+                      className="sm:col-span-2"
+                      options={t.all(
+                        Object.fromEntries(
+                          HANDOVER_LEVELS.map((level) => [
+                            level,
+                            HANDOVER_OPTIONS[level].label,
+                          ])
+                        )
+                      )}
+                      value={draft.handover ?? ""}
+                      onChange={(value) =>
+                        set({
+                          handover: (value ||
+                            null) as CalculationInput["handover"],
+                        })
+                      }
+                    />
                   )}
-                  value={draft.handover ?? ""}
-                  onChange={(value) =>
-                    set({
-                      handover: (value || null) as CalculationInput["handover"],
-                    })
-                  }
-                />
+                </>
               )}
             </div>
           </div>
         </Card>
 
-        {withMaterial && (
+        {hasPlant && withMaterial && (
           <Card title={t("Material")}>
             <fieldset>
               <legend className="text-sm text-gray-900">
@@ -220,16 +230,17 @@ export const CalculationForm = ({
               </div>
             </fieldset>
             <ArticleChoice
-              draft={draft}
-              input={input}
+              chosen={draft.articles}
               articles={articles}
-              errors={errors}
+              roofType={draft.roofType}
+              errorOf={(id) => errors[`articles.${id}`]}
+              usualOf={(article) => usualQuantity(article, input)}
               onChange={(chosen) => set({ articles: chosen })}
             />
           </Card>
         )}
 
-        {withWork && (
+        {hasPlant && withWork && (
           <Card title={t("Aufpreise")}>
             {(Object.keys(SURCHARGES) as (keyof typeof SURCHARGES)[]).map(
               (key) => {
@@ -317,25 +328,50 @@ export const CalculationForm = ({
           </Card>
         )}
 
+        {draft.services?.map((service) => (
+          <ServiceFields
+            key={service.key}
+            service={service}
+            read={input.services?.find(({ key }) => key === service.key)}
+            values={values}
+            articles={articles}
+            variant={draft.variant}
+            errors={errors}
+            onChange={(next) =>
+              set({
+                services: draft.services?.map((entry) =>
+                  entry.key === service.key ? next : entry
+                ),
+              })
+            }
+          />
+        ))}
+
         {withWork && (
-          <Card title={t("Elektro, Fahrt und Organisation")}>
-            <CheckField
-              label={t(
-                "Elektroinstallation (AC) mit Einreichung und Prüfbefund"
-              )}
-              checked={draft.electrical}
-              onChange={(electrical) => set({ electrical })}
-            />
-            <CheckField
-              label={t("Lagerhaltung")}
-              checked={draft.storage}
-              onChange={(storage) => set({ storage })}
-            />
-            <CheckField
-              label={t("Projektmanagement")}
-              checked={draft.management}
-              onChange={(management) => set({ management })}
-            />
+          <Card
+            title={t(hasPlant ? "Elektro, Fahrt und Organisation" : "Fahrt")}
+          >
+            {hasPlant && (
+              <>
+                <CheckField
+                  label={t(
+                    "Elektroinstallation (AC) mit Einreichung und Prüfbefund"
+                  )}
+                  checked={draft.electrical}
+                  onChange={(electrical) => set({ electrical })}
+                />
+                <CheckField
+                  label={t("Lagerhaltung")}
+                  checked={draft.storage}
+                  onChange={(storage) => set({ storage })}
+                />
+                <CheckField
+                  label={t("Projektmanagement")}
+                  checked={draft.management}
+                  onChange={(management) => set({ management })}
+                />
+              </>
+            )}
             <div className="mt-2 grid gap-x-4 gap-y-3 sm:grid-cols-2">
               <TextField
                 label={t("Fahrt je Tag, hin und zurück")}
@@ -405,20 +441,23 @@ export const CalculationForm = ({
                 error={t(errors.externalCents)}
                 onChange={(externalCents) => set({ externalCents })}
               />
-              <SelectField
-                label={t("Montagepartner")}
-                empty={t("Wir machen es selbst")}
-                options={t.all(PARTNER_SCOPES)}
-                value={draft.partnerScope ?? ""}
-                onChange={(value) =>
-                  set({
-                    partnerScope: (value ||
-                      null) as CalculationInput["partnerScope"],
-                  })
-                }
-              />
+              {hasPlant && (
+                <SelectField
+                  label={t("Montagepartner")}
+                  empty={t("Wir machen es selbst")}
+                  options={t.all(PARTNER_SCOPES)}
+                  value={draft.partnerScope ?? ""}
+                  onChange={(value) =>
+                    set({
+                      partnerScope: (value ||
+                        null) as CalculationInput["partnerScope"],
+                    })
+                  }
+                />
+              )}
             </div>
-            {draft.partnerScope &&
+            {hasPlant &&
+              draft.partnerScope &&
               values.partner.extras.map(({ label }) => (
                 <CheckField
                   key={label}
@@ -442,7 +481,11 @@ export const CalculationForm = ({
       <div className="min-w-0 lg:sticky lg:top-[calc(8rem+var(--notice-height,0px))]">
         <Card title={t("Ergebnis")} highlight>
           {calculation && (
-            <CalculationResult calculation={calculation} tax={input.tax} />
+            <CalculationResult
+              calculation={calculation}
+              tax={input.tax}
+              services={servicesOfInput(input)}
+            />
           )}
           <ProblemText className="mt-3">
             {t(
@@ -469,159 +512,6 @@ export const CalculationForm = ({
           </div>
         </Card>
       </div>
-    </div>
-  );
-};
-
-/** Which articles, and how many. */
-const ArticleChoice = ({
-  draft,
-  input,
-  articles,
-  errors,
-  onChange,
-}: {
-  draft: CalculationDraft;
-  input: CalculationInput;
-  articles: readonly StoredArticle[];
-  errors: Record<string, string | undefined>;
-  onChange: (articles: CalculationDraft["articles"]) => void;
-}) => {
-  const t = useT();
-  const [goods, setGoods] = useState("");
-  const [showAll, setShowAll] = useState(false);
-  const chosen = draft.articles.flatMap((choice) => {
-    const article = articles.find(({ _id }) => _id === choice.articleId);
-    return article ? [{ choice, article }] : [];
-  });
-  const usable = articles.filter(
-    (article) =>
-      article.active &&
-      !draft.articles.some(({ articleId }) => articleId === article._id)
-  );
-  const options = usable.filter(
-    (article) =>
-      (!goods || article.goodsGroup === goods) &&
-      (showAll || fitsRoof(article, draft.roofType))
-  );
-  const hidden = usable.filter(
-    (article) =>
-      (!goods || article.goodsGroup === goods) &&
-      !fitsRoof(article, draft.roofType)
-  ).length;
-  const present = new Set<GoodsGroup>(
-    articles.filter(({ active }) => active).map(({ goodsGroup }) => goodsGroup)
-  );
-
-  return (
-    <div className="mt-4">
-      <h3 className="text-sm font-semibold text-gray-900">{t("Artikel")}</h3>
-      {chosen.length > 0 && (
-        <ul className="mt-2 divide-y divide-gray-100">
-          {chosen.map(({ choice, article }) => {
-            const usual = usualQuantity(article, input);
-            return (
-              <li
-                key={article._id}
-                className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5"
-              >
-                <div className="min-w-0 flex-1 basis-48 text-sm">
-                  <p className="break-words text-gray-900">{article.name}</p>
-                  <p className="text-gray-600">
-                    {t(
-                      article.price
-                        ? `Einkauf ${formatCents(article.price.cents)}`
-                        : "Preis fehlt"
-                    )}
-                  </p>
-                </div>
-                <TextField
-                  label={t(`Menge von ${article.name}`)}
-                  hideLabel
-                  numeric
-                  className="w-32"
-                  unit={t(UNITS[article.unit])}
-                  placeholder={numberText(usual)}
-                  value={choice.quantity}
-                  error={t(errors[`articles.${article._id}`])}
-                  onChange={(quantity) =>
-                    onChange(
-                      draft.articles.map((entry) =>
-                        entry.articleId === article._id
-                          ? { ...entry, quantity }
-                          : entry
-                      )
-                    )
-                  }
-                />
-                <ActionButton
-                  variant="quiet"
-                  icon={Trash2}
-                  onClick={() =>
-                    onChange(
-                      draft.articles.filter(
-                        ({ articleId }) => articleId !== article._id
-                      )
-                    )
-                  }
-                >
-                  <span className="sr-only">
-                    {t(`${article.name} entfernen`)}
-                  </span>
-                </ActionButton>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {articles.length ? (
-        <div className="mt-2 grid gap-x-4 gap-y-3 sm:grid-cols-2">
-          <SelectField
-            label={t("Warengruppe")}
-            empty={t("Alle")}
-            options={t.all(
-              Object.fromEntries(
-                Object.entries(GOODS_GROUPS).filter(([key]) =>
-                  present.has(key as GoodsGroup)
-                )
-              )
-            )}
-            value={goods}
-            onChange={setGoods}
-          />
-          <SelectField
-            label={t("Artikel dazu")}
-            empty={t(options.length ? "Bitte wählen" : "Nichts Passendes da")}
-            options={Object.fromEntries(
-              options.map(({ _id, name }) => [_id, name])
-            )}
-            value=""
-            onChange={(articleId) =>
-              articleId &&
-              onChange([...draft.articles, { articleId, quantity: "" }])
-            }
-          />
-          {hidden > 0 && (
-            <button
-              type="button"
-              onClick={() => setShowAll(!showAll)}
-              className={`${linkClasses} justify-self-start py-2 text-sm sm:col-span-2`}
-            >
-              {t(
-                showAll
-                  ? "Nur zeigen, was zur Dachart passt"
-                  : `Auch ${hidden} für andere Dächer zeigen`
-              )}
-            </button>
-          )}
-        </div>
-      ) : (
-        <p className="mt-1 text-sm text-gray-600">
-          {t(
-            "Es gibt noch keine Artikel. Sie kommen unter „Partner & Preise“ herein."
-          )}
-        </p>
-      )}
     </div>
   );
 };

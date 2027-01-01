@@ -13,6 +13,7 @@ import {
   Release,
 } from "../platform/release";
 import type { PaperKind } from "./paperKinds";
+import { type PaperService, SHEET_FIELDS } from "./serviceSheets";
 import { draftPaper, Paper, releasedPaper } from "./papers";
 
 const isDuplicate = (error: unknown): boolean =>
@@ -21,6 +22,15 @@ const isDuplicate = (error: unknown): boolean =>
 const toPaper = (stored: WorkDocumentInterface): Paper => ({
   _id: String(stored._id),
   kind: stored.kind,
+  ...(stored.services?.length
+    ? {
+        services: stored.services.map(({ key, name, origin }) => ({
+          key,
+          name,
+          origin: origin ?? "",
+        })),
+      }
+    : {}),
   values: stored.values ?? {},
   photos: stored.photos ?? [],
   questions: stored.questions ?? [],
@@ -37,20 +47,51 @@ export async function readPapers(submitId: string): Promise<Paper[]> {
   return stored.map(toPaper);
 }
 
+/** Fields of services that came to the project since the last version. */
+const onlyNew = (
+  values: Record<string, string>,
+  before: Record<string, string>
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(values).filter(
+      ([key]) => key.startsWith(SHEET_FIELDS) && !(key in before)
+    )
+  );
+
 /**
  * The draft of this kind. If there is none: a new one with `values`, or the
- * next version of the released one, with its content.
+ * next version of the released one, with its content. `services`: what the
+ * project is about now; an open draft gets to know them as well.
  */
 export async function openDraft(input: {
   submitId: string;
   kind: PaperKind;
   values: Record<string, string>;
+  services?: PaperService[];
   by: Author;
 }): Promise<string> {
-  const { submitId, kind, values, by } = input;
+  const { submitId, kind, values, services = [], by } = input;
   const papers = await readPapers(submitId);
   const existing = draftPaper(papers, kind);
-  if (existing) return existing._id;
+  if (existing) {
+    if (
+      services.length &&
+      JSON.stringify(services) !== JSON.stringify(existing.services)
+    ) {
+      const before = existing.values;
+      await WorkDocument.updateOne(
+        { _id: existing._id, submitId, ...onlyDraft },
+        {
+          $set: {
+            services,
+            values: { ...onlyNew(values, before), ...before },
+          },
+        },
+        { runValidators: true }
+      );
+    }
+    return existing._id;
+  }
 
   const versions = papers.filter((paper) => paper.kind === kind);
   const base = releasedPaper(papers, kind) ?? versions[0];
@@ -64,7 +105,10 @@ export async function openDraft(input: {
     const created = await WorkDocument.create({
       submitId,
       kind,
-      values: base?.values ?? values,
+      ...(services.length ? { services } : {}),
+      values: base
+        ? { ...onlyNew(values, base.values), ...base.values }
+        : values,
       photos: base?.photos ?? [],
       release,
     });

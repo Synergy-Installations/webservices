@@ -13,6 +13,7 @@ import {
   paperFields,
   photoSections,
 } from "./paperKinds";
+import type { PaperService } from "./serviceSheets";
 
 export const PAPER_LIMITS = {
   text: 6_000,
@@ -35,6 +36,11 @@ export interface PaperPhoto {
 export interface Paper {
   _id: string;
   kind: PaperKind;
+  /**
+   * The services it is about, as they were when it was started. Missing:
+   * Photovoltaik alone, or nobody has chosen any.
+   */
+  services?: PaperService[];
   values: Record<string, string>;
   photos: PaperPhoto[];
   /** What Claude could not find; for the office, never on the paper. */
@@ -49,11 +55,12 @@ export interface Paper {
 /** Only fields of this kind, as text and not too long. */
 export function parsePaperValues(
   kind: PaperKind,
-  input: unknown
+  input: unknown,
+  services?: readonly PaperService[]
 ): Record<string, string> {
   const typed = isObject(input) ? input : {};
   const values: Record<string, string> = {};
-  for (const field of paperFields(kind)) {
+  for (const field of paperFields(kind, services)) {
     const isLine = field.kind === "line";
     const value = readText(typed[field.key]).slice(
       0,
@@ -79,9 +86,10 @@ export const isPrintablePhoto = (file: {
 export function parsePaperPhotos(
   kind: PaperKind,
   input: unknown,
-  known: readonly StoredFile[]
+  known: readonly StoredFile[],
+  services?: readonly PaperService[]
 ): { value: PaperPhoto[] } | { error: string } {
-  const sections = photoSections(kind).map((section) => section.key);
+  const sections = photoSections(kind, services).map((section) => section.key);
   const photos: PaperPhoto[] = [];
   for (const entry of Array.isArray(input) ? input : []) {
     if (!isObject(entry)) continue;

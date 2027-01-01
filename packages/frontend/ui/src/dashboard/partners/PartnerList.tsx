@@ -34,6 +34,7 @@ import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { linkClasses } from "../shared/page/classes";
 import { PartnerForm } from "./PartnerForm";
+import { useGoodsGroups } from "./useGoodsGroups";
 import { useT } from "../shared/language/useT";
 
 /** Dealers, Subfirmen and others, with what they sell. */
@@ -41,6 +42,9 @@ export const PartnerList = () => {
   const t = useT();
   const query = useGetPartnersQuery();
   const partners = query.data?.data;
+  const goodsGroups = useGoodsGroups(
+    partners?.flatMap(({ goodsGroups: own }) => own)
+  );
   const [search, setSearch] = useState("");
   const [goods, setGoods] = useState("");
   const [kind, setKind] = useState("");
@@ -109,7 +113,7 @@ export const PartnerList = () => {
         <SelectField
           label={t("Warengruppe")}
           empty={t("Alle")}
-          options={t.all(GOODS_GROUPS)}
+          options={goodsGroups}
           value={goods}
           onChange={setGoods}
         />

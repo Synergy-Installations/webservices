@@ -36,7 +36,10 @@ export const PaperReader = ({
   const t = useT();
   const [decide, { isLoading, error }] = useDecidePaperMutation();
   const [isAsking, setIsAsking] = useState(false);
-  const { label, sections, closing } = paperDefinition(paper.kind);
+  const { label, sections, closing } = paperDefinition(
+    paper.kind,
+    paper.services
+  );
   const isReleased = paper.state === "released";
 
   return (

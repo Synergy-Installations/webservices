@@ -118,7 +118,7 @@ export function compareSections(
           ...row,
           before: {
             amount,
-            value: amountText(amount, row.unit),
+            value: amountText(amount, row.unit, row.measure),
             change: changeText(row, amount),
           },
         };

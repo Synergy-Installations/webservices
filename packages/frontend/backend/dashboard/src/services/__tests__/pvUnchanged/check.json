@@ -1,0 +1,56 @@
+[
+ {
+  "key": "noStep:cccccccccccccccccccccccc",
+  "rule": "noStep",
+  "submitId": "cccccccccccccccccccccccc",
+  "title": "Projekt c",
+  "text": "Es ist kein aktueller Schritt eingestellt.",
+  "path": "/dashboard/submits/cccccccccccccccccccccccc/steps",
+  "fingerprint": "none"
+ },
+ {
+  "key": "unchanged:bbbbbbbbbbbbbbbbbbbbbbbb",
+  "rule": "unchanged",
+  "submitId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+  "title": "Projekt b",
+  "text": "Seit 49 Tagen hat sich nichts geändert (Angebot).",
+  "path": "/dashboard/submits/bbbbbbbbbbbbbbbbbbbbbbbb",
+  "fingerprint": "2027-02-10"
+ },
+ {
+  "key": "unchanged:cccccccccccccccccccccccc",
+  "rule": "unchanged",
+  "submitId": "cccccccccccccccccccccccc",
+  "title": "Projekt c",
+  "text": "Seit 29 Tagen hat sich nichts geändert.",
+  "path": "/dashboard/submits/cccccccccccccccccccccccc",
+  "fingerprint": "2027-03-02"
+ },
+ {
+  "key": "expires:111111111111111111111111:expiresSoon",
+  "rule": "expires",
+  "submitId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+  "title": "Projekt b",
+  "text": "Angebot 2027-004: ist gültig bis 31.03.2027, noch keine Antwort.",
+  "path": "/dashboard/submits/bbbbbbbbbbbbbbbbbbbbbbbb/angebot",
+  "fingerprint": "1|2027-03-31|expiresSoon"
+ },
+ {
+  "key": "power:bbbbbbbbbbbbbbbbbbbbbbbb",
+  "rule": "power",
+  "submitId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+  "title": "Projekt b",
+  "text": "Die Leistung in kWp ist nicht eingetragen.",
+  "path": "/dashboard/submits/bbbbbbbbbbbbbbbbbbbbbbbb/angaben",
+  "fingerprint": "none"
+ },
+ {
+  "key": "power:cccccccccccccccccccccccc",
+  "rule": "power",
+  "submitId": "cccccccccccccccccccccccc",
+  "title": "Projekt c",
+  "text": "Die Leistung in kWp ist nicht eingetragen.",
+  "path": "/dashboard/submits/cccccccccccccccccccccccc/angaben",
+  "fingerprint": "none"
+ }
+]

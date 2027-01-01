@@ -21,6 +21,14 @@ import {
   workOf,
 } from "../templates/scope";
 import { PaperKind, paperFields } from "./paperKinds";
+import {
+  isWithoutPlant,
+  otherServices,
+  type PaperService,
+  type ServiceFacts,
+  sheetField,
+  serviceValues,
+} from "./serviceSheets";
 
 export interface RoofFact {
   /** „20 Module × 440 Wp, Süden, 30° …“ */
@@ -47,7 +55,17 @@ export interface ProjectFacts {
   tasks: { title: string; done: boolean }[];
   services: ExtraService[];
   times: WorkTimeInput[];
+  /** The „Leistungen“, if it is about more than Photovoltaik. */
+  works?: ServiceFacts[];
 }
+
+/** The services as a paper keeps them; undefined for Photovoltaik alone. */
+export const paperServices = ({
+  works = [],
+}: Pick<ProjectFacts, "works">): PaperService[] | undefined =>
+  otherServices(works).length
+    ? works.map(({ key, name, origin }) => ({ key, name, origin }))
+    : undefined;
 
 const FROM_CUSTOMER = " (laut Anfrage, bitte prüfen)";
 
@@ -83,6 +101,15 @@ function workText(scope: SubmitScope): string {
   ].filter((part): part is string => !!part);
   return parts.length ? `Montage: ${joinGerman(parts)}.` : "";
 }
+
+/** The services besides the plant, with their size. */
+const worksText = (works: readonly ServiceFacts[] = []): string =>
+  otherServices(works)
+    .map(({ key, name }) => {
+      const size = works.find((work) => work.key === key)?.size;
+      return `${name}${size ? ` (${size})` : ""}`;
+    })
+    .join("\n");
 
 const serviceText = (service: ExtraService): string => {
   const hours = extraHours(service);
@@ -123,7 +150,12 @@ function workDays(facts: ProjectFacts): string {
 
 /** Every value the project can fill in, by the key of the field. */
 function allValues(facts: ProjectFacts): Record<string, string> {
-  const { scope, roofs } = facts;
+  const { scope, roofs, works = [] } = facts;
+  /** „ (Wallbox)“, as soon as it could be for more than one. */
+  const forService = (key: string | undefined): string => {
+    const name = works.length > 1 && works.find((w) => w.key === key)?.name;
+    return name ? ` (${name})` : "";
+  };
   const withModules = roofs.flatMap(({ modules }) =>
     modules ? [modules] : []
   );
@@ -134,7 +166,7 @@ function allValues(facts: ProjectFacts): Record<string, string> {
   const material = lines(
     facts.material.map(
       (line) =>
-        `${amount(line.quantity, line.unit)}${line.name}: ${whereItIs(line)}`
+        `${amount(line.quantity, line.unit)}${line.name}${forService(line.service)}: ${whereItIs(line)}`
     )
   );
   return {
@@ -151,7 +183,8 @@ function allValues(facts: ProjectFacts): Record<string, string> {
       .filter(Boolean)
       .join(", "),
     contactSite: [facts.customerName, facts.phone].filter(Boolean).join(", "),
-    work: workText(scope),
+    // Without a plant nothing is said of Paneele and Kabelweg.
+    work: lines([!isWithoutPlant(works) && workText(scope), worksText(works)]),
     material,
     power: fromCustomer(facts.kwp > 0 ? `${number(facts.kwp)} kWp` : ""),
     modules: fromCustomer(
@@ -190,10 +223,12 @@ function allValues(facts: ProjectFacts): Record<string, string> {
       facts.material.map((line) => {
         const quantity = installedQuantity(line);
         return (
-          quantity !== null && `${amount(quantity, line.unit)}${line.name}`
+          quantity !== null &&
+          `${amount(quantity, line.unit)}${line.name}${forService(line.service)}`
         );
       })
     ),
+    ...serviceValues(works),
   };
 }
 
@@ -203,8 +238,17 @@ export function prefillPaper(
   facts: ProjectFacts
 ): Record<string, string> {
   const known = allValues(facts);
-  if (kind === "workReport") known.appointment = workDays(facts);
+  if (kind === "workReport") {
+    known.appointment = workDays(facts);
+    // Only somebody who was there can say what was checked.
+    for (const { key } of facts.works ?? []) {
+      known[sheetField(key, "checks")] = "";
+    }
+  }
   return Object.fromEntries(
-    paperFields(kind).map(({ key }) => [key, known[key] ?? ""])
+    paperFields(kind, paperServices(facts)).map(({ key }) => [
+      key,
+      known[key] ?? "",
+    ])
   );
 }

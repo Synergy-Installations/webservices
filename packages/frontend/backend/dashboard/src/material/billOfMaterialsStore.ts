@@ -20,6 +20,7 @@ export async function loadMaterialLines(
     name: line.name,
     quantity: line.quantity,
     unit: line.unit,
+    ...(line.service ? { service: line.service } : {}),
     source: line.source,
     assumed: line.assumed,
     asOf: line.asOf,

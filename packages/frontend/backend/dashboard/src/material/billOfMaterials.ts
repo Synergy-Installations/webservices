@@ -10,6 +10,7 @@ import {
   readText,
 } from "../platform/inputs";
 import { parseProvenance, Provenance } from "../platform/provenance";
+import { isServiceKey } from "../services/definition";
 import { isKeyOf, Unit, UNITS } from "./groups";
 
 /** `source` says where the line comes from: „Angebot 2027-004“, „von Hand“. */
@@ -20,6 +21,8 @@ export interface MaterialLine extends Provenance {
   name: string;
   quantity: number;
   unit: Unit;
+  /** The „Leistung“ it is for; missing or "": for the whole project. */
+  service?: string;
 }
 
 export const MATERIAL_LIMITS = {
@@ -66,6 +69,9 @@ export function parseMaterialLine(
       name,
       quantity,
       unit: input.unit,
+      ...("service" in input
+        ? { service: isServiceKey(input.service) ? input.service : "" }
+        : {}),
       ...provenance.value,
     },
   };

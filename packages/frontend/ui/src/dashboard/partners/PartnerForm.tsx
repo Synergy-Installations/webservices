@@ -5,7 +5,7 @@ import {
   StoredPartner,
   useSavePartnerMutation,
 } from "@com.synergy/frontend-backend-dashboard/api/prices";
-import { GOODS_GROUPS } from "@com.synergy/frontend-backend-dashboard/material/groups";
+import type { GoodsGroup } from "@com.synergy/frontend-backend-dashboard/material/groups";
 import {
   PARTNER_KINDS,
   PARTNER_LIMITS,
@@ -23,6 +23,7 @@ import {
 } from "../offers/fields";
 import { FIELDS_WRONG, Problem, problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
+import { useGoodsGroups } from "./useGoodsGroups";
 import { useT } from "../shared/language/useT";
 
 const NEW_PARTNER: PartnerInput = {
@@ -47,6 +48,7 @@ export const PartnerForm = ({
   onClose: () => void;
 }) => {
   const t = useT();
+  const goods = useGoodsGroups(partner?.goodsGroups);
   const [draft, setDraft] = useState<PartnerInput>(partner ?? NEW_PARTNER);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [save, { isLoading }] = useSavePartnerMutation();
@@ -118,23 +120,21 @@ export const PartnerForm = ({
       <fieldset className="mt-4">
         <legend className="text-sm text-gray-900">{t("Warengruppen")}</legend>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3">
-          {(Object.keys(GOODS_GROUPS) as (keyof typeof GOODS_GROUPS)[]).map(
-            (group) => (
-              <CheckField
-                key={group}
-                label={t(GOODS_GROUPS[group])}
-                checked={draft.goodsGroups.includes(group)}
-                onChange={(on) =>
-                  set(
-                    "goodsGroups",
-                    on
-                      ? [...draft.goodsGroups, group]
-                      : draft.goodsGroups.filter((entry) => entry !== group)
-                  )
-                }
-              />
-            )
-          )}
+          {(Object.keys(goods) as GoodsGroup[]).map((group) => (
+            <CheckField
+              key={group}
+              label={goods[group]}
+              checked={draft.goodsGroups.includes(group)}
+              onChange={(on) =>
+                set(
+                  "goodsGroups",
+                  on
+                    ? [...draft.goodsGroups, group]
+                    : draft.goodsGroups.filter((entry) => entry !== group)
+                )
+              }
+            />
+          ))}
         </div>
       </fieldset>
       <TextField

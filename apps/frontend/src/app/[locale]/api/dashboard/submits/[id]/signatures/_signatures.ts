@@ -10,6 +10,7 @@ import {
   acceptanceContent,
   signingProblems,
 } from "@com.synergy/frontend-backend-dashboard/documents/acceptance";
+import { acceptanceChecks } from "@com.synergy/frontend-backend-dashboard/documents/serviceSheets";
 import { extraServiceContent } from "@com.synergy/frontend-backend-dashboard/documents/extraServiceContent";
 import type { FinishInput } from "@com.synergy/frontend-backend-dashboard/documents/finishSigned";
 import {
@@ -35,6 +36,7 @@ import {
   todayInVienna,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { personAuthor } from "@com.synergy/frontend-backend-dashboard/platform/release";
+import { chosenServices } from "@com.synergy/frontend-backend-dashboard/services/serviceStore";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { json } from "../../../_auth";
 import { requireFeature } from "../../../_features";
@@ -89,8 +91,9 @@ export async function openAcceptance(
 export async function projectFacts(submitId: string) {
   const submit = await Submit.findById(
     submitId,
-    `${SUBMIT_HEADING_FIELDS} emailAddress`
+    `${SUBMIT_HEADING_FIELDS} emailAddress services`
   ).lean<{
+    services?: unknown;
     title?: string | null;
     data?: unknown;
     manual?: unknown;
@@ -103,6 +106,7 @@ export async function projectFacts(submitId: string) {
     address: fields.address.replace(/\s*\n\s*/g, ", "),
     components: fields.components,
     email: (submit?.emailAddress ?? fields.email).trim(),
+    chosen: submit?.services,
   };
 }
 
@@ -129,6 +133,8 @@ export async function answerWithSignatures(
     acceptedOffer(submitId),
     featureConfig("signatures"),
   ]);
+  const services = await chosenServices({ services: facts.chosen });
+  const checks = acceptanceChecks(services);
   return json(
     {
       success: true,
@@ -148,10 +154,14 @@ export async function answerWithSignatures(
           day: todayInVienna(),
           place: facts.address,
           people: "",
-          scope: offer?.content.title || facts.components.join(", "),
+          scope:
+            offer?.content.title ||
+            facts.components.join(", ") ||
+            (checks.length ? services.map(({ name }) => name).join(", ") : ""),
           result: null,
           remarks: "",
           defects: [],
+          ...(checks.length ? { checks } : {}),
         },
         defectDays,
         ...more,

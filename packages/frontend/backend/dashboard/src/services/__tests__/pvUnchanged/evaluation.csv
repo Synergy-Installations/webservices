@@ -1,0 +1,30 @@
+﻿Frage;Zeile;Anfrage;Wert 01.01.2027 bis 31.03.2027;Einheit;Dazu
+Offene Anfragen je Schritt;Angebot;;1;Anzahl;im Mittel 49 Tage, am längsten 49 Tage
+Offene Anfragen je Schritt;Angebot;Projekt b;;;seit 49 Tagen
+Offene Anfragen je Schritt;Noch ohne Schritt;;1;Anzahl;im Mittel 29 Tage, am längsten 29 Tage
+Offene Anfragen je Schritt;Noch ohne Schritt;Projekt c;;;seit 29 Tagen
+Umsatz;Angeboten;;2073,4;Euro;2 Angebote
+Umsatz;Angeboten;Projekt a;1036,7;Euro;1.036,70 € netto, vom 01.03.2027
+Umsatz;Angeboten;Projekt b;1036,7;Euro;1.036,70 € netto, vom 01.03.2027
+Umsatz;Angenommen;;1036,7;Euro;1 Angebot
+Umsatz;Angenommen;Projekt a;1036,7;Euro;1.036,70 € netto, vom 01.03.2027
+Umsatz;Verrechnet;;0;Euro;0 Rechnungen
+Umsatz;Bezahlt, mit Steuer;;0;Euro;0 Zahlungen
+Trefferquote;Angenommen;;50;%;1 von 2
+Trefferquote;Angenommen;Projekt a;;;1.036,70 € netto, vom 01.03.2027
+Trefferquote;Abgelehnt;;0;%;0 von 2
+Trefferquote;Ohne Antwort;;50;%;1 von 2
+Trefferquote;Ohne Antwort;Projekt b;;;1.036,70 € netto, vom 01.03.2027
+Woher die Anfragen kommen;Fragebogen;;3;Anzahl;100 %, davon 1 angenommen
+Woher die Anfragen kommen;Fragebogen;Projekt a;;;vom 01.02.2027
+Woher die Anfragen kommen;Fragebogen;Projekt b;;;vom 10.02.2027
+Woher die Anfragen kommen;Fragebogen;Projekt c;;;vom 02.03.2027
+Wie lange es dauert;Anfrage bis Angebot;;23,5;Tage;aus 2 Projekten
+Wie lange es dauert;Anfrage bis Angebot;Projekt a;28;Tage;28 Tage (01.02.2027 bis 01.03.2027)
+Wie lange es dauert;Anfrage bis Angebot;Projekt b;19;Tage;19 Tage (10.02.2027 bis 01.03.2027)
+Wie lange es dauert;Angebot bis Montage;;19;Tage;aus einem Projekt
+Wie lange es dauert;Angebot bis Montage;Projekt a;19;Tage;19 Tage (01.03.2027 bis 20.03.2027)
+Wie lange es dauert;Montage bis Abschluss;;5;Tage;aus einem Projekt
+Wie lange es dauert;Montage bis Abschluss;Projekt a;5;Tage;5 Tage (20.03.2027 bis 25.03.2027)
+Wie lange es dauert;Anfrage bis Abschluss;;52;Tage;aus einem Projekt
+Wie lange es dauert;Anfrage bis Abschluss;Projekt a;52;Tage;52 Tage (01.02.2027 bis 25.03.2027)

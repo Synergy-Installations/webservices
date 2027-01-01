@@ -7,6 +7,19 @@ import Team from "../db/models/team";
 import { readMaterialList } from "../material/materialListStore";
 import type { StepTask } from "../orders/stepTasks";
 import { readExtraServices, readWorkTimes } from "../orders/workStore";
+import {
+  isPlant,
+  measureOf,
+  measureText,
+  requirementsFor,
+} from "../services/ofProject";
+import { REQUIREMENT_KINDS } from "../services/definition";
+import {
+  chosenServices,
+  type ProjectOfServices,
+  valuesOfProject,
+} from "../services/serviceStore";
+import type { ServiceFacts } from "./serviceSheets";
 import { loadCompany } from "../platform/companyStore";
 import { activeAreas, areaKwp, sizeOf } from "../pvConfigurator/energy";
 import { planRows, pvFormats, Translate } from "../pvConfigurator/summary";
@@ -23,6 +36,26 @@ export interface ProjectKnowledge {
   answers: string;
 }
 
+/** What the project says about its „Leistungen“; [] for Photovoltaik alone. */
+async function readWorks(submit: ProjectOfServices): Promise<ServiceFacts[]> {
+  const chosen = await chosenServices(submit);
+  if (chosen.every(isPlant)) return [];
+  const values = await valuesOfProject(submit);
+  return chosen.map((service) => {
+    const measured = measureOf(service, submit, values);
+    const size = measured ? measureText(measured) : "";
+    return {
+      key: service.key,
+      name: service.name,
+      origin: service.origin,
+      size: size && measured?.label ? `${measured.label}: ${size}` : size,
+      proof: requirementsFor({ services: [service], values })
+        .filter(({ from }) => from === "crew")
+        .map(({ kind, title }) => `${REQUIREMENT_KINDS[kind]}: ${title}`),
+    };
+  });
+}
+
 /** `translate`: texts of the PV-Konfigurator („LandingPage.PvConfigurator“). */
 export async function readProject(
   submitId: string,
@@ -30,7 +63,12 @@ export async function readProject(
 ): Promise<ProjectKnowledge | null> {
   const [submit, booking, steps, material, services, times, company] =
     await Promise.all([
-      Submit.findById(submitId, "title data manual emailAddress").lean<{
+      Submit.findById(
+        submitId,
+        "title data manual emailAddress services"
+      ).lean<{
+        _id: unknown;
+        services?: unknown;
         title?: string;
         data?: unknown;
         manual?: { note?: string } | null;
@@ -53,6 +91,7 @@ export async function readProject(
       loadCompany(),
     ]);
   if (!submit) return null;
+  const works = await readWorks(submit);
 
   const teamIds = (booking?.teamIds ?? []).map(String).filter(isValidObjectId);
   const teams = teamIds.length
@@ -110,6 +149,7 @@ export async function readProject(
       ),
       services,
       times,
+      ...(works.length ? { works } : {}),
     },
     answers: [
       answersText(submit.data),

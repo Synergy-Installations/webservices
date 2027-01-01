@@ -10,6 +10,7 @@ import { acrossCompanies, runAsCompany } from "../platform/companyContext";
 import { companyIdentity } from "../platform/companyIdentity";
 import { formatDay } from "../platform/inputs";
 import { OPERATOR_ID } from "../platform/tenant";
+import { withSizes } from "../services/serviceStore";
 import { getConfig } from "./config";
 import { activeBookings } from "./bookingState";
 import { addDays, isWorkingDay, todayKey } from "./dates";
@@ -107,7 +108,7 @@ async function teamFeed(
   const { name } = await companyIdentity();
   return buildIcs(
     `${name} – ${team.name}`,
-    bookingEvents(bookings, dashboardBaseUrl)
+    bookingEvents(await withSizes(bookings), dashboardBaseUrl)
   );
 }
 
@@ -121,7 +122,7 @@ export function bookingEvents(
     const runs = consecutiveRuns(b.workingDays ?? []);
     const description = [
       b.reservedUntil ? `Reserviert bis ${formatDay(b.reservedUntil)}` : null,
-      b.kWp ? `Leistung: ${b.kWp} kWp` : null,
+      b.size ? `Umfang: ${b.size}` : b.kWp ? `Leistung: ${b.kWp} kWp` : null,
       b.components?.length ? `Komponenten: ${b.components.join(", ")}` : null,
       b.phone ? `Telefon: ${b.phone}` : null,
       b.email ? `E-Mail: ${b.email}` : null,
@@ -136,7 +137,7 @@ export function bookingEvents(
         uid: `${b._id}-${i}@montage.synergie.cc`,
         startKey,
         endKey,
-        summary: `${b.status === "reserved" ? "Reserviert" : "Montage"}: ${b.customerName || "Kunde"}${b.kWp ? ` · ${b.kWp} kWp` : ""}`,
+        summary: `${b.status === "reserved" ? "Reserviert" : "Montage"}: ${b.customerName || "Kunde"}${b.size ? ` · ${b.size}` : b.kWp ? ` · ${b.kWp} kWp` : ""}`,
         location: b.address,
         description,
         url: dashboardBaseUrl

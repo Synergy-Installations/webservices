@@ -5,9 +5,14 @@ import type {
   MissingValue,
 } from "@com.synergy/frontend-backend-dashboard/offers/calculation";
 import {
+  FOR_ALL_SERVICES,
+  isInPart,
   lineName,
   lineNet,
   Margin,
+  OfferLine,
+  ServicePart,
+  serviceParts,
 } from "@com.synergy/frontend-backend-dashboard/offers/lines";
 import type { PriceCheckResult } from "@com.synergy/frontend-backend-dashboard/offers/priceCheck";
 import {
@@ -15,6 +20,8 @@ import {
   Tax,
   Totals,
 } from "@com.synergy/frontend-backend-dashboard/platform/money";
+import type { SubmitService } from "@com.synergy/frontend-backend-dashboard/services/ofProject";
+import type { Translate } from "@com.synergy/frontend-backend-dashboard/language/translate";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { DetailList } from "../shared/page/DetailList";
 import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
@@ -164,39 +171,75 @@ export const MissingList = ({
   );
 };
 
+const LineSums = ({ lines }: { lines: readonly OfferLine[] }) => {
+  const t = useT();
+  return (
+    <ul className="divide-y divide-gray-100 text-sm">
+      {lines.map((line) => {
+        const net = lineNet(line);
+        return (
+          <li key={line.id} className="flex justify-between gap-3 py-1.5">
+            <span className="min-w-0 break-words text-gray-900">
+              {lineName(line)}
+            </span>
+            <span className="shrink-0 text-gray-900">
+              {net === null ? (
+                <span className="font-medium text-amber-900">
+                  {t("Preis fehlt")}
+                </span>
+              ) : (
+                formatCents(net)
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+};
+
+/** „Für alle Leistungen“ is ours, the other names are the company's. */
+export const serviceName = (
+  { key, name }: Pick<ServicePart, "key" | "name">,
+  t: Translate
+): string => (key ? name : t(FOR_ALL_SERVICES));
+
+/** A service in an offer with several, and what it comes to. */
+export const PartHeading = ({ part }: { part: ServicePart }) => {
+  const t = useT();
+  return (
+    <div className="flex items-baseline justify-between gap-4 border-b border-gray-300 pb-1 font-semibold text-gray-900">
+      <h3 className="min-w-0 break-words">{serviceName(part, t)}</h3>
+      <span className="shrink-0">{formatCents(part.netCents)}</span>
+    </div>
+  );
+};
+
 export const CalculationResult = ({
   calculation,
   tax,
+  services,
 }: {
   calculation: Calculation;
   tax: Tax;
+  services: readonly SubmitService[];
 }) => {
   const t = useT();
   const { lines, missing, notes, totals, margin, priceCheck } = calculation;
+  const parts = serviceParts(lines, services);
   return (
     <div className="flex flex-col gap-4">
-      {lines.length ? (
-        <ul className="divide-y divide-gray-100 text-sm">
-          {lines.map((line) => {
-            const net = lineNet(line);
-            return (
-              <li key={line.id} className="flex justify-between gap-3 py-1.5">
-                <span className="min-w-0 break-words text-gray-900">
-                  {lineName(line)}
-                </span>
-                <span className="shrink-0 text-gray-900">
-                  {net === null ? (
-                    <span className="font-medium text-amber-900">
-                      {t("Preis fehlt")}
-                    </span>
-                  ) : (
-                    formatCents(net)
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+      {parts.length ? (
+        parts.map((part) => (
+          <section key={part.key} aria-label={serviceName(part, t)}>
+            <PartHeading part={part} />
+            <LineSums
+              lines={lines.filter((line) => isInPart(line, part, services))}
+            />
+          </section>
+        ))
+      ) : lines.length ? (
+        <LineSums lines={lines} />
       ) : (
         <p className="text-sm text-gray-600">
           {t("Wählen Sie, was angeboten wird. Der Preis erscheint hier.")}

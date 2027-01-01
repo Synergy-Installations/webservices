@@ -398,6 +398,7 @@ export const DATA_AREAS: readonly DataArea[] = [
         ["content.title", "Titel"],
         ["content.kind", "Art", OFFER_KINDS],
         ["content.recipient", "An", "address"],
+        ["content.services.name", "Leistungen"],
         ["content.validUntil", "Gültig bis"],
         ...OFFER_SUMS,
         RELEASE,
@@ -520,6 +521,8 @@ export const DATA_AREAS: readonly DataArea[] = [
         ["address", "Adresse"],
         ["kWp", "kWp"],
         ["components", "Komponenten"],
+        // Only if the appointment is for a part of the work.
+        ["serviceKeys", "Leistungen"],
         [
           "status",
           "Stand",

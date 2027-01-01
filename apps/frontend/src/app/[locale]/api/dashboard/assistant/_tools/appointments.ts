@@ -25,7 +25,9 @@ import {
   submitOf,
   type ToolContext,
 } from "../_context";
+import type { PlannedServices } from "@com.synergy/frontend-backend-dashboard/api/booking";
 import { anfrage, day, id } from "./_inputs";
+import { chosenInProject, serviceNames } from "./_services";
 
 interface NamedTeam {
   _id: string;
@@ -47,6 +49,8 @@ function bookingView(booking: any, teams: readonly NamedTeam[]) {
     termin: booking._id,
     wann: spanLabel(booking.startDate, booking.endDate),
     tage: booking.workingDays?.length,
+    // „Wallbox, 2 Stück“; missing for Photovoltaik.
+    umfang: booking.size,
     stand:
       booking.status === "reserved"
         ? `reserviert bis ${dayLabel(booking.reservedUntil) ?? "auf Weiteres"}, noch nicht fix`
@@ -187,6 +191,10 @@ export interface FreeDays {
   /** Last day a reservation can run to, in days from today. */
   holdDays: number | null;
   days: number | null;
+  /** How the duration comes about; not for the customer. */
+  durationLines: string[];
+  /** What the appointment is about; null: nobody chose any services. */
+  services: PlannedServices | null;
   earliestStart: string;
   leadTimeWeeks: number;
   isPowerMissing: boolean;
@@ -203,19 +211,38 @@ export interface FreeDays {
 export async function freeDaysOf(
   context: ToolContext,
   submitId: string,
-  teamIds: readonly string[] = []
+  teamIds: readonly string[] = [],
+  /** Names of services: only the appointment for these. */
+  wanted: readonly string[] = []
 ): Promise<FreeDays> {
   const { role, ctx } = await projectOf(context, submitId);
   const isPlanner =
     ctx.isMontageAdmin || (role !== "customer" && !!ctx.montageTeamId);
+  if (wanted.length && !isPlanner) {
+    throw new ToolError(
+      "Einen Termin für einen Teil der Arbeit plant das Büro."
+    );
+  }
+  const planned = (services?: string) =>
+    readRoute<any>(context, availabilityRoute, {
+      path: "montage/availability",
+      query: {
+        submitId,
+        teamIds: teamIds.length ? teamIds.join(",") : undefined,
+        services,
+      },
+    });
+  const inCalendar = async () => {
+    const all = await planned();
+    if (!wanted.length) return all;
+    return planned(
+      chosenInProject(wanted, all.services?.all)
+        .map(({ key }) => key)
+        .join(",")
+    );
+  };
   const data = isPlanner
-    ? await readRoute<any>(context, availabilityRoute, {
-        path: "montage/availability",
-        query: {
-          submitId,
-          teamIds: teamIds.length ? teamIds.join(",") : undefined,
-        },
-      })
+    ? await inCalendar()
     : await readRoute<any>(context, customerDaysRoute, {
         path: `submits/${submitId}/booking/availability`,
         params: { id: submitId },
@@ -233,6 +260,8 @@ export async function freeDaysOf(
     teams: isPlanner ? data.capableTeams : data.teams,
     holdDays: data.holdDays ?? null,
     days: data.duration?.days ?? null,
+    durationLines: data.duration?.lines ?? [],
+    services: data.services ?? null,
     earliestStart: data.earliestStart,
     leadTimeWeeks: data.leadTimeWeeks,
     isPowerMissing: data.isPowerMissing ?? false,
@@ -243,12 +272,20 @@ export async function freeDaysOf(
   };
 }
 
+/** „Wärmepumpe: Team Nord, 3 Tage“, when no team can do all of it. */
+const splitView = ({ services }: FreeDays) =>
+  services?.split?.map(({ services: part, teams, days }) => ({
+    leistungen: part.map(({ name }) => name),
+    teams: teams.map(({ name }) => name),
+    dauer: formatDays(days),
+  }));
+
 const MAX_SLOTS = 12;
 
 export const listFreeDays = readTool({
   name: "freie_tage",
   description:
-    "Freie Tage für die Montage einer Anfrage, vom Kalender berechnet: Teams, Dauer, Vorlaufzeit und besetzte Tage sind schon berücksichtigt. Nenn nur Tage von hier. Bevor du einen Termin vorschlägst, sieh hier nach.",
+    "Freie Tage für die Montage einer Anfrage, vom Kalender berechnet: Teams, Dauer, Vorlaufzeit und besetzte Tage sind schon berücksichtigt. Auch für „Wie lange dauert das?“: `dauerEntstehtAus` sagt, wie die Dauer zustande kommt. Kann kein Team alles, steht unter `aufteilung`, welche Termine zusammenpassen; frag dann nach jedem Teil einzeln mit `leistungen`. Nenn nur Tage von hier. Bevor du einen Termin vorschlägst, sieh hier nach.",
   input: z.object({
     anfrage,
     ab: day("Frühester Beginn").optional(),
@@ -258,11 +295,18 @@ export const listFreeDays = readTool({
       .max(2)
       .optional()
       .describe("Nur wenn ein bestimmtes Team kommen soll"),
+    leistungen: serviceNames
+      .optional()
+      .describe("Nur für diese Leistungen der Anfrage, als eigener Termin"),
   }),
   status: "Sucht freie Tage …",
-  async run({ anfrage: named, ab, bis, teams }, context: ToolContext) {
+  async run(
+    { anfrage: named, ab, bis, teams, leistungen },
+    context: ToolContext
+  ) {
     const submitId = submitOf(context, named);
-    const free = await freeDaysOf(context, submitId, teams);
+    const free = await freeDaysOf(context, submitId, teams, leistungen);
+    const { services } = free;
     const fitting = free.slots.filter(
       ({ startDate }) => (!ab || startDate >= ab) && (!bis || startDate <= bis)
     );
@@ -274,10 +318,20 @@ export const listFreeDays = readTool({
     return {
       data: compact({
         anfrage: submitId,
+        leistungen: services?.all
+          .filter(
+            ({ key }) =>
+              !services.chosen.length || services.chosen.includes(key)
+          )
+          .map(({ name }) => name),
         dauer: free.days ? formatDays(free.days) : null,
+        dauerEntstehtAus: services ? free.durationLines : null,
+        aufteilung: splitView(free),
         hinweis: [
           free.isPowerMissing &&
             "Die Größe der Anlage (kWp) fehlt, die Dauer ist nur geschätzt.",
+          services?.missing.length &&
+            `Es fehlt: ${services.missing.join(", ")}. Die Dauer ist nur geschätzt.`,
           free.uncoverable.length &&
             `Kein Team kann: ${free.uncoverable.join(", ")}.`,
           !fitting.length &&

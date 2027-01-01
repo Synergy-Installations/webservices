@@ -59,6 +59,9 @@ export const STANDARD_SURCHARGES: DurationSurcharges = {
   dismantling: 1,
 };
 
+/** To begin with; only the services of a company count in hours. */
+export const STANDARD_HOURS_PER_DAY = 8;
+
 export const WORK_FACTORS = [
   "roof",
   "steepRoof",
@@ -82,11 +85,32 @@ export interface DurationOption extends DurationPart {
   isFound: boolean;
 }
 
+/** The time one service of the project takes („Leistungen“). */
+export interface ServiceWork {
+  key: string;
+  name: string;
+  /** „4 Stück“; "" while nobody has said it. */
+  size: string;
+  /** For the whole job; 0: nobody has entered how long it takes. */
+  hours: number;
+  /** Only the basis counts: „Heizlast“ is missing. */
+  missing?: string;
+}
+
+/** Services that take their time by themselves, not by the size of a plant. */
+export interface ServiceEffort {
+  /** A plant is part of the job, so the rules for its size count as well. */
+  hasPlant: boolean;
+  work: ServiceWork[];
+}
+
 /** What a booking keeps of it. */
 export interface WorkEffort {
   parts: DurationPart[];
   /** Working days in the calendar the office set itself. */
   fixedDays: number | null;
+  /** Only with services beside Photovoltaik; without them as ever. */
+  services?: ServiceEffort | null;
 }
 
 export const MAX_FIXED_DAYS = 120;
@@ -172,6 +196,30 @@ export const durationParts = (
 const sumOf = (parts: readonly DurationPart[]): number =>
   parts.reduce((sum, part) => sum + part.days, 0);
 
+/** Days one team needs for the plant, what makes it harder and the services. */
+function daysWithServices(
+  kWp: number,
+  cfg: MontageConfig,
+  { parts, services }: WorkEffort
+): number {
+  const hours = (services?.work ?? []).reduce(
+    (sum, { hours }) => sum + hours,
+    0
+  );
+  return (
+    (services?.hasPlant ? durationDaysPerTeam(kWp, cfg) : 0) +
+    sumOf(parts) +
+    hours / cfg.hoursPerDay
+  );
+}
+
+const spanOf = (perTeam: number, teamCount: number, cfg: MontageConfig) =>
+  cfg.twoTeamHalving ? perTeam / teamCount : perTeam;
+
+/** 2.0000001 days are 2: hours do not always divide without a rest. */
+const wholeDays = (days: number): number =>
+  Math.max(1, Math.ceil(Math.round(days * 10_000) / 10_000));
+
 /** Working days in the calendar for each team of the job. */
 export const plannedDays = (
   kWp: number,
@@ -180,7 +228,12 @@ export const plannedDays = (
   effort?: WorkEffort | null
 ): number =>
   effort?.fixedDays ??
-  calendarDays(kWp, teamCount, cfg, sumOf(effort?.parts ?? []));
+  (effort?.services
+    ? wholeDays(spanOf(daysWithServices(kWp, cfg, effort), teamCount, cfg)) +
+      cfg.bufferDays
+    : calendarDays(kWp, teamCount, cfg, sumOf(effort?.parts ?? [])));
+
+const decimal = (value: number): string => String(value).replace(".", ",");
 
 /** 0.5 → „½ Tag“, 1.5 → „1½ Tage“ */
 export function formatDays(days: number): string {
@@ -200,17 +253,55 @@ export function describePlannedDays(
   effort?: WorkEffort | null
 ): string[] {
   if (effort?.fixedDays) return ["Vom Büro festgelegt"];
+  if (effort?.services) {
+    return describeWithServices(kWp, teamCount, cfg, effort, effort.services);
+  }
   const base = durationDaysPerTeam(kWp, cfg);
   const parts = effort?.parts ?? [];
   const isHalved = cfg.twoTeamHalving && teamCount > 1;
   const perTeam = (base + sumOf(parts)) / (isHalved ? teamCount : 1);
   return [
-    kWp > 0
-      ? `${String(kWp).replace(".", ",")} kWp: ${formatDays(base)}`
-      : `Leistung fehlt, gerechnet wie die kleinste Anlage: ${formatDays(base)}`,
+    plantLine(kWp, base),
     ...parts.map((part) => `${part.label}: + ${formatDays(part.days)}`),
     ...(isHalved ? [`${teamCount} Teams teilen sich die Arbeit`] : []),
     ...(perTeam % 1 ? ["Aufgerundet auf ganze Tage"] : []),
+    ...(cfg.bufferDays ? [`Puffer: + ${formatDays(cfg.bufferDays)}`] : []),
+  ];
+}
+
+const plantLine = (kWp: number, days: number): string =>
+  kWp > 0
+    ? `${decimal(kWp)} kWp: ${formatDays(days)}`
+    : `Leistung fehlt, gerechnet wie die kleinste Anlage: ${formatDays(days)}`;
+
+const hoursWords = (hours: number): string =>
+  hours === 1 ? "1 Stunde" : `${decimal(hours)} Stunden`;
+
+/** „Klimaanlage (3 Stück): 16 Stunden“, one line for each service. */
+function describeWithServices(
+  kWp: number,
+  teamCount: number,
+  cfg: MontageConfig,
+  effort: WorkEffort,
+  { hasPlant, work }: ServiceEffort
+): string[] {
+  const isShared = cfg.twoTeamHalving && teamCount > 1;
+  const days = spanOf(daysWithServices(kWp, cfg, effort), teamCount, cfg);
+  return [
+    ...(hasPlant ? [plantLine(kWp, durationDaysPerTeam(kWp, cfg))] : []),
+    ...work.map(({ name, size, hours, missing }) => {
+      const what = size ? `${name} (${size})` : name;
+      if (!hours) return `${what}: noch keine Dauer eingetragen`;
+      return missing
+        ? `${what}: mindestens ${hoursWords(hours)}, ${missing} fehlt`
+        : `${what}: ${hoursWords(hours)}`;
+    }),
+    ...effort.parts.map((part) => `${part.label}: + ${formatDays(part.days)}`),
+    ...(work.some(({ hours }) => hours)
+      ? [`Ein Arbeitstag hat ${hoursWords(cfg.hoursPerDay)}`]
+      : []),
+    ...(isShared ? [`${teamCount} Teams teilen sich die Arbeit`] : []),
+    ...(wholeDays(days) > days + 0.0001 ? ["Aufgerundet auf ganze Tage"] : []),
     ...(cfg.bufferDays ? [`Puffer: + ${formatDays(cfg.bufferDays)}`] : []),
   ];
 }

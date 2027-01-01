@@ -59,6 +59,8 @@ export interface BookingInterface extends Document<string> {
   equipmentIds: mongoose.Types.ObjectId[];
   /** With „Dauer nach Aufwand“: what the days were planned with. */
   effort?: WorkEffort | null;
+  /** Only for these services of the project; none: for all of it. */
+  serviceKeys?: string[];
   // Snapshot for the job card (denormalised):
   customerName: string;
   phone?: string;
@@ -145,9 +147,27 @@ const BookingSchema = new Schema<BookingInterface>({
         },
       ],
       fixedDays: { type: Number, default: null },
+      services: {
+        type: {
+          _id: false,
+          hasPlant: { type: Boolean, required: true },
+          work: [
+            {
+              _id: false,
+              key: { type: String, required: true },
+              name: { type: String, required: true },
+              size: { type: String, default: "" },
+              hours: { type: Number, required: true },
+              missing: { type: String, required: false },
+            },
+          ],
+        },
+        required: false,
+      },
     },
     required: false,
   },
+  serviceKeys: { type: [String], default: undefined },
   customerName: { type: String, required: true },
   phone: { type: String, required: false },
   email: { type: String, required: false },

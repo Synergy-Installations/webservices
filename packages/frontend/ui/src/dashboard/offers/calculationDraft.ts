@@ -7,6 +7,7 @@ import type {
   CalculationInput,
   ChosenArticle,
 } from "@com.synergy/frontend-backend-dashboard/offers/calculation";
+import type { ServiceInput } from "@com.synergy/frontend-backend-dashboard/offers/serviceCalculation";
 import {
   OfferLine,
   unitPriceOf,
@@ -32,6 +33,22 @@ const NUMBERS = [
 ] as const;
 type NumberField = (typeof NUMBERS)[number];
 
+export interface ArticleDraft {
+  articleId: string;
+  /** "" = as many as usual. */
+  quantity: string;
+}
+
+/** A service other than Photovoltaik. */
+export interface ServiceDraft extends Omit<
+  ServiceInput,
+  "units" | "positions" | "articles"
+> {
+  units: string;
+  positions: { id: string; quantity: string }[];
+  articles: ArticleDraft[];
+}
+
 export interface CalculationDraft extends Omit<
   CalculationInput,
   | NumberField
@@ -42,9 +59,11 @@ export interface CalculationDraft extends Omit<
   | "lineMargins"
   | "externalCents"
   | "kilometres"
+  | "services"
 > {
   numbers: Record<NumberField, string>;
-  articles: { articleId: string; quantity: string }[];
+  articles: ArticleDraft[];
+  services?: ServiceDraft[];
   surcharges: { key: string; metres: string }[];
   effort: { key: string; cents: string }[];
   margins: Partial<Record<OfferGroup, string>>;
@@ -63,17 +82,31 @@ const textsOf = <K extends string>(values: Partial<Record<K, number>>) =>
     ])
   ) as Partial<Record<K, string>>;
 
+const articleDrafts = (articles: readonly ChosenArticle[]): ArticleDraft[] =>
+  articles.map(({ articleId, quantity }) => ({
+    articleId,
+    quantity: numberText(quantity),
+  }));
+
+export const serviceDraftOf = (service: ServiceInput): ServiceDraft => ({
+  ...service,
+  units: numberText(service.units),
+  positions: service.positions.map(({ id, quantity }) => ({
+    id,
+    quantity: numberText(quantity),
+  })),
+  articles: articleDrafts(service.articles),
+});
+
 export const draftOf = (input: CalculationInput): CalculationDraft => {
-  const { kilometres: _calculated, ...rest } = input;
+  const { kilometres: _calculated, services, ...rest } = input;
   return {
     ...rest,
     numbers: Object.fromEntries(
       NUMBERS.map((field) => [field, numberText(input[field])])
     ) as Record<NumberField, string>,
-    articles: input.articles.map(({ articleId, quantity }: ChosenArticle) => ({
-      articleId,
-      quantity: numberText(quantity),
-    })),
+    articles: articleDrafts(input.articles),
+    ...(services ? { services: services.map(serviceDraftOf) } : {}),
     surcharges: input.surcharges.map(({ key, metres }) => ({
       key,
       metres: numberText(metres),
@@ -161,16 +194,19 @@ export function editLine(
   return next;
 }
 
-/** One place up or down, within its group. */
-export function moveLine<T extends { id: string; group: OfferGroup }>(
-  lines: readonly T[],
-  id: string,
-  step: -1 | 1
-): T[] {
+/** One place up or down, within its group and its service. */
+export function moveLine<
+  T extends { id: string; group: OfferGroup; service?: string },
+>(lines: readonly T[], id: string, step: -1 | 1): T[] {
   const index = lines.findIndex((line) => line.id === id);
-  const { group } = lines[index] ?? {};
+  const { group, service } = lines[index] ?? {};
   let other = index + step;
-  while (lines[other] && lines[other].group !== group) other += step;
+  while (
+    lines[other] &&
+    (lines[other].group !== group || lines[other].service !== service)
+  ) {
+    other += step;
+  }
   if (index < 0 || !lines[other]) return [...lines];
   const next = [...lines];
   [next[index], next[other]] = [next[other], next[index]];

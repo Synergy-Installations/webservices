@@ -23,6 +23,7 @@ export interface MontageSettingsInterface extends Document<string> {
   durationRules: DurationRule[]; // first match where kWp <= maxKwp (null = any)
   surcharges?: DurationSurcharges; // days that difficult work adds
   twoTeamHalving: boolean; // 2 teams ⇒ ceil(daysPerTeam / teamCount)
+  hoursPerDay?: number; // working hours of a day, for the hours of services
   bufferDays: number;
   leadBaseWeeks: number; // no heavy material
   leadHeavyWeeks: number; // heavy material (Speicher/Notstrom …)
@@ -61,6 +62,7 @@ const MontageSettingsSchema = new Schema<MontageSettingsInterface>({
   durationRules: { type: [DurationRuleSchema], required: true },
   surcharges: { type: SurchargesSchema, required: false },
   twoTeamHalving: { type: Boolean, required: true, default: true },
+  hoursPerDay: { type: Number, required: false },
   bufferDays: { type: Number, required: true, default: 0 },
   leadBaseWeeks: { type: Number, required: true, default: 2 },
   leadHeavyWeeks: { type: Number, required: true, default: 3 },

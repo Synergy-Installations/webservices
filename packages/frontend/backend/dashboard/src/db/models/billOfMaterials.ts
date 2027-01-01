@@ -39,6 +39,8 @@ const LineSchema = new Schema<StoredMaterialLine>({
   },
   quantity: { type: Number, required: true, min: 0 },
   unit: { type: String, enum: Object.keys(UNITS), required: true },
+  // Only in projects with „Leistungen“; nothing stands for all of them.
+  service: { type: String, required: false, maxlength: 40 },
   state: {
     type: String,
     enum: Object.keys(MATERIAL_STATES),

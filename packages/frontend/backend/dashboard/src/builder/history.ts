@@ -16,8 +16,11 @@ import {
 } from "../offers/calculationValues";
 import {
   loadCalculationValues,
+  replaceServicePrices,
   saveValueSection,
+  servicePriceChanges,
 } from "../offers/calculationValuesStore";
+import { readPricesByService } from "../services/positions";
 import { companyChanges, readCompany } from "../platform/company";
 import { currentCompanyId } from "../platform/companyContext";
 import { loadCompany, saveCompany } from "../platform/companyStore";
@@ -152,7 +155,11 @@ const OTHER_AREAS = {
           : await loadCalculationValues();
         changes.push(...sectionChanges(section, before, after));
       }
-      return changes;
+      // Before „Leistungen“ there were none: then there are none again.
+      const services = readPricesByService(stored.services);
+      const { services: before } = await loadCalculationValues();
+      if (!isTry && (services || before)) await replaceServicePrices(services);
+      return [...changes, ...(await servicePriceChanges(before, services))];
     },
   },
 } satisfies Record<string, OtherArea>;

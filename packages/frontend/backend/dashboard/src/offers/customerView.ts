@@ -15,7 +15,15 @@ import {
   OfferStatus,
   OfferTexts,
 } from "./offer";
-import { GroupTotal, groupTotals, lineNet, offerTotals } from "./lines";
+import {
+  GroupTotal,
+  groupTotals,
+  lineNet,
+  type OfferLine,
+  offerTotals,
+  type ServicePart,
+  serviceParts,
+} from "./lines";
 
 export interface CustomerLine {
   id: string;
@@ -27,6 +35,8 @@ export interface CustomerLine {
   optional: boolean;
   unitCents: number;
   netCents: number;
+  /** Key of the part it stands in, if the offer has several. */
+  service?: string;
 }
 
 export interface CustomerOffer {
@@ -44,6 +54,8 @@ export interface CustomerOffer {
   lines: CustomerLine[];
   groups: GroupTotal[];
   totals: Totals;
+  /** One for each service; missing unless there are several. */
+  parts?: ServicePart[];
   /** Day of the release. */
   date: string | null;
   answer: { accepted: boolean; name: string; at: Date | string } | null;
@@ -70,6 +82,15 @@ export function offerForCustomer(
   const { content, answer, release } = offer;
   const status = offerStatus(offer, today);
   const day = release.released?.at;
+  const { services = [] } = content;
+  const parts = serviceParts(content.lines, services);
+  const serviceOf = ({ service: key }: OfferLine) =>
+    services.find((service) => service.key === key);
+  // „Auf Wunsch“ stands below all parts: there it says what it is for.
+  const typeOf = (line: OfferLine) =>
+    line.optional && services.length > 1
+      ? [line.type, serviceOf(line)?.name].filter(Boolean).join(", ")
+      : line.type;
   return {
     _id: offer._id,
     number: offer.number,
@@ -93,15 +114,25 @@ export function offerForCustomer(
       id: line.id,
       group: line.group,
       description: line.description,
-      type: line.type,
+      type: typeOf(line),
       quantity: line.quantity,
       unit: line.unit,
       optional: line.optional,
       unitCents: line.unitCents ?? 0,
       netCents: lineNet(line) ?? 0,
+      ...(parts.length ? { service: serviceOf(line)?.key ?? "" } : {}),
     })),
     groups: groupTotals(content.lines),
     totals: offerTotals(content.lines, content.tax),
+    ...(parts.length
+      ? {
+          parts: parts.map(({ key, name, netCents }) => ({
+            key,
+            name,
+            netCents,
+          })),
+        }
+      : {}),
     date: day ? todayInVienna(new Date(day)) : null,
     answer: answer && {
       accepted: answer.accepted,

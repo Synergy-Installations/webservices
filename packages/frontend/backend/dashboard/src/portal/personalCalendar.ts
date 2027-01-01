@@ -25,6 +25,7 @@ import { activeBookings } from "../scheduling/bookingState";
 import { addDays, todayKey } from "../scheduling/dates";
 import { bookingEvents, newIcsToken } from "../scheduling/externalCalendar";
 import { buildIcs, type IcsExportEvent } from "../scheduling/ics";
+import { withSizes } from "../services/serviceStore";
 
 const DAYS_BACK = 60;
 const MAX_PROJECTS = 5_000;
@@ -201,7 +202,11 @@ async function eventsHere({
     companyIdentity(),
   ]);
   return [
-    ...bookingEvents(bookings, dashboardBaseUrl).map((event) =>
+    ...bookingEvents(
+      // Only members read what it is about.
+      isMember ? await withSizes(bookings) : bookings,
+      dashboardBaseUrl
+    ).map((event) =>
       isMember
         ? event
         : {

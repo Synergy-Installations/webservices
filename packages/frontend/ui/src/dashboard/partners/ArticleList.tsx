@@ -31,6 +31,7 @@ import {
   NO_FILTER,
   priceState,
 } from "./articleFilter";
+import { useGoodsGroups } from "./useGoodsGroups";
 import { useT } from "../shared/language/useT";
 
 /** More rows at once make the page slow; the search finds the rest. */
@@ -43,6 +44,9 @@ export const ArticleList = () => {
   const partners = useGetPartnersQuery().data?.data ?? [];
   const { priceMaxAgeDays } = useFeatures().configOf("dealers");
   const articles = query.data?.data;
+  const goodsGroups = useGoodsGroups(
+    articles?.map(({ goodsGroup }) => goodsGroup)
+  );
   const [filter, setFilter] = useState<ArticleFilter>(NO_FILTER);
   const [count, setCount] = useState(PAGE);
   const [open, setOpen] = useState<string | null>(null);
@@ -116,7 +120,7 @@ export const ArticleList = () => {
         <SelectField
           label={t("Warengruppe")}
           empty={t("Alle")}
-          options={t.all(GOODS_GROUPS)}
+          options={goodsGroups}
           value={filter.goodsGroup}
           onChange={(value) => set("goodsGroup", value)}
         />

@@ -18,9 +18,10 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/offers/offerStore";
 import {
   PREFILL_FIELDS,
-  prefillCalculation,
   recipientOf,
 } from "@com.synergy/frontend-backend-dashboard/offers/prefill";
+import { servicesOfInput } from "@com.synergy/frontend-backend-dashboard/offers/serviceCalculation";
+import { startCalculation } from "@com.synergy/frontend-backend-dashboard/offers/startCalculation";
 import { loadCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyStore";
 import {
   featureConfig,
@@ -50,10 +51,12 @@ type Params = { params: { id: string } };
 
 const loadSubmit = (id: string) =>
   Submit.findById(id, PREFILL_FIELDS).lean<{
+    _id: unknown;
     title?: string | null;
     data?: unknown;
     manual?: unknown;
     emailAddress?: string | null;
+    services?: unknown;
   }>();
 
 /**
@@ -89,7 +92,7 @@ async function handleGet(req: NextRequest, { params }: Params) {
         offers,
         acceptOnline,
         start: {
-          calculation: prefillCalculation(submit),
+          calculation: await startCalculation(submit),
           recipient: recipientOf(submit),
         },
         customerEmail: submit.emailAddress?.trim() || null,
@@ -134,11 +137,13 @@ async function handlePost(req: NextRequest, { params }: Params) {
       };
       const introFor = (title: string) => ownOfferIntro({ ...start, title });
       if (input.from === "empty") {
+        const services = servicesOfInput(await startCalculation(submit));
         offer = await createOffer(
           params.id,
           emptyContent({
             ...start,
             texts: { payment, intro: (await introFor("")) ?? "" },
+            ...(services.length ? { services } : {}),
           }),
           by
         );

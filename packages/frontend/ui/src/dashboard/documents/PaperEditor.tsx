@@ -43,7 +43,7 @@ export const PaperEditor = ({
   const [decide, deciding] = useDecidePaperMutation();
   const [remove, removing] = useDeletePaperMutation();
 
-  const { label, sections } = paperDefinition(paper.kind);
+  const { label, sections } = paperDefinition(paper.kind, paper.services);
   const ref = { submitId, paperId: paper._id };
   const hasChanges = isChanged(editOf(paper), edit);
   const isBusy =

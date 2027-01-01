@@ -33,12 +33,36 @@ export const GOODS_GROUPS = {
   smallParts: "Kleinmaterial",
   wallboxes: "Wallboxen",
   heatPumps: "Wärmepumpen",
+  airConditioners: "Klimageräte",
+  refrigerantLines: "Kältemittelleitungen",
+  electrical: "Elektromaterial",
   roofWork: "Dachmontage",
   electricalWork: "Elektroinstallation",
   transport: "Transport und Geräte",
   other: "Sonstiges",
 } as const;
 export type GoodsGroup = keyof typeof GOODS_GROUPS;
+
+/** Only offered together with „Leistungen“. */
+const GOODS_OF_SERVICES: readonly GoodsGroup[] = [
+  "airConditioners",
+  "refrigerantLines",
+  "electrical",
+];
+
+/** What there is to choose; `kept`: what is stored already stays in the list. */
+export const goodsGroups = (
+  withServices: boolean,
+  kept: readonly string[] = []
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(GOODS_GROUPS).filter(
+      ([key]) =>
+        withServices ||
+        !GOODS_OF_SERVICES.includes(key as GoodsGroup) ||
+        kept.includes(key)
+    )
+  );
 
 /** Roofs an article fits; prices often depend on it. */
 export const ROOF_TYPES = {

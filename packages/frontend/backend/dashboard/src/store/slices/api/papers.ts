@@ -5,6 +5,7 @@ import type {
 } from "../../../documents/handover";
 import type { PaperKind } from "../../../documents/paperKinds";
 import type { PaperOverview, PaperPhoto } from "../../../documents/papers";
+import type { PaperService } from "../../../documents/serviceSheets";
 import type { ProjectFile } from "../../../documents/projectFiles";
 import type { ReleaseState } from "../../../platform/release";
 import { api } from "./api";
@@ -21,6 +22,8 @@ export interface PapersView extends Rights {
 export interface PaperView extends Rights {
   _id: string;
   kind: PaperKind;
+  /** Only with other services than Photovoltaik. */
+  services?: PaperService[];
   values: Record<string, string>;
   photos: PaperPhoto[];
   revision: number;

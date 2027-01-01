@@ -24,6 +24,12 @@ export const GET = companyRoute(handleGet, { costs: "export" });
 
 Neue Suche, neues PDF, neuer Export oder Import, neuer Aufruf von Claude: bitte `costs` dazuschreiben.
 
+## Importe
+
+Der Job `data-import` öffnet Dateien, übernimmt und nimmt zurück. Die Website startet ihn, sobald es etwas zu tun gibt; einen Zeitplan hat er nicht. Er braucht `MONGODB_URI`, `BUNNY_PRIVATE_HOSTNAME` und `BUNNY_PRIVATE_TOKEN_KEY`, und `ANTHROPIC_API_KEY` nur, wenn Claude lesen oder zuordnen soll. Gestartet wird er nur, wenn auf der Website `TRIGGER_SECRET_KEY` steht.
+
+Fehlt der Job, arbeitet die offene Seite, und der stündliche Job `automations` macht liegen Gebliebenes fertig. Er räumt auch Importe weg, deren Tage vorbei sind. Bleibt ein Import fünfmal an derselben Stelle stehen, hört er auf und zeigt „Stehen geblieben“; ein Administrator kann weitermachen oder alles zurücknehmen. Neue Umgebungsvariablen gibt es nicht.
+
 ## Was Seiten laden dürfen
 
 `apps/frontend/src/lib/contentPolicy.ts` ist die Liste der Adressen, von denen Seiten Skripte, Dateien und Daten holen dürfen (Content Security Policy). Sie blockiert zu Beginn nichts: Browser melden nur, was nicht auf der Liste steht. Die Meldungen landen unter „Betreiber“ → „Betrieb“ → „Fremde Inhalte auf den Seiten“, nur mit Regel und Adresse des fremden Servers.

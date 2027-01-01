@@ -151,6 +151,16 @@ Bei „Funktionen“ gibt es auch die Gruppe „Assistent“: einen für Besuche
 
 **Alle Daten mitnehmen:** Einschalten bei „Funktionen“ → „Daten mitnehmen“. Dann gibt es unter „Einstellungen“ → „Daten“ den Knopf „Daten zusammenstellen“, bei dir und bei jeder anderen Firma. Du bekommst eine E-Mail, wenn alles bereit ist, und holst die Pakete auf derselben Seite. Es sind Tabellen für Excel und alle Dateien der Projekte.
 
+**Listen übernehmen:** Einschalten bei „Funktionen“ → „Daten importieren“. Dann gibt es unter „Einstellungen“ die Seite „Importieren“. Dort holst du Kunden, Projekte, Artikel, Termine, Aufgaben und offene Rechnungen aus deinen alten Listen, ohne sie abzutippen.
+
+- Zieh die Datei hinein: Excel (.xlsx), CSV, Word oder ein ZIP mit mehreren. Hast du keine Liste, lade dir unten eine leere Tabelle herunter.
+- Schau bei „Spalten ansehen“ nach, ob alles richtig erkannt ist. Was nicht stimmt, änderst du dort. Beim nächsten Mal weiß das Dashboard es noch.
+- In der Vorschau steht, was neu ist, was es schon gibt und welche Zeilen einen Fehler haben. Den Fehler besserst du gleich dort aus, oder du lädst die Zeilen herunter.
+- Erst mit „Übernehmen“ wird gespeichert. Die Seite kannst du schließen. Niemand bekommt eine E-Mail, und deine Regeln laufen dabei nicht.
+- War es die falsche Liste, klickst du auf „Import zurücknehmen …“. Weg kommt nur, was dieser Import angelegt hat. Das geht 90 Tage lang; die Zahl stellst du am Schalter ein. Danach sind auch die Dateien gelöscht.
+- Übernommene Rechnungen behalten ihre alte Nummer und haben kein eigenes PDF. Du trägst nur noch die Zahlung ein. Eine Zahlungserinnerung geht nur hinaus, wenn du sie selbst verschickst.
+- Mit „PDF und Fotos von Claude lesen lassen“ liest Claude auch Listen auf Papier. Was das etwa kostet, steht vorher dabei. Dabei sieht Claude den ganzen Inhalt, auch Telefonnummern. Vergleich die Werte, bevor du übernimmst.
+
 **Eine Firma schließt:** Mit „Firma schließen“ (bei „Funktionen“) kann eine Firma beantragen, dass ihre Daten gelöscht werden. Du bekommst eine E-Mail. 30 Tage lang kann sie es zurücknehmen. Danach öffnest du „Betreiber“ → „Firmen“ → die Firma. Ganz unten bei „Firma löschen“ siehst du, was gelöscht wird und was bleibt. Zum Löschen tippst du den Namen der Firma ein. Von selbst wird nie etwas gelöscht. Rechnungen bleiben sieben Jahre.
 
 **Sein Konto löschen:** Mit „Eigenes Konto löschen“ kann das jede Person selbst, bei ihren persönlichen Einstellungen. Nachrichten und Fotos bleiben im Projekt. Dort steht dann „Gelöschtes Konto“.
@@ -400,6 +410,7 @@ Der Assistent sieht für dich nach und bereitet vor, was du sagst. Du findest ih
 - **Erledigen:** „Reservier nächste Woche einen Termin“, „Leg zwei Aufgaben an“, „Trag ein: heute 7 bis 15:30, zu zweit“, „Schreib der Kundin, dass …“. Er legt dir dafür eine Karte vor. **Erst wenn du auf „Ausführen“ klickst, geschieht etwas.** Vorher kannst du Text, Ort oder Person auf der Karte noch ändern. Bei Terminen steht dabei, wer eine E-Mail bekommt.
 - **Dateien einsortieren:** Zieh Dateien in das Fenster oder tippe auf die Büroklammer, am Handy auch für Fotos. „Einsortieren“ schlägt für jede einen Ort und einen Namen vor. „Alle ausführen“ legt sie ab. Was noch nicht einsortiert ist, bleibt über dem Eingabefeld stehen, bis du es ablegst oder verwirfst.
 - **Was noch fehlt:** „Was brauchen wir bei Huber noch?“, „Fordere ein Foto vom Dach an“, „Worauf warten wir am längsten?“ Auch das gibt es als Karte. Dein Kunde gibt dem Assistenten sein Foto, und der legt es ihm zum Abgeben vor.
+- **Listen übernehmen:** Gib ihm eine Excel-Datei und klick auf „Als Liste übernehmen“, oder schreib „Übernimm diese Kundenliste“. Er sagt, was er erkannt hat, und legt eine Karte mit den Zahlen vor. Auch zurücknehmen kann er einen Import. In einem Projekt liest er Excel, CSV und Word nur, zum Beispiel um etwas darin zu finden.
 - **Neue Anfrage:** Kopier eine Nachricht hinein und schreib „Leg daraus eine Anfrage an“.
 - **Wichtige Karten:** Freigeben, versenden, Einstellungen ändern oder das Paket wechseln steht immer allein auf einer Karte. Darauf steht, was geschieht, wen es betrifft und ob du es zurücknehmen kannst. Beim Löschen, bei Rechten, beim Einladen und beim Entfernen von Personen fragt sie nach dem ersten Klick noch einmal.
 - **Das macht er nie:** Karte oder Bankdaten eintragen, ein Abo abschließen oder kündigen, jemandem Zugang für Hilfe geben, einen Schutz ausschalten, eine Firma schließen, für andere annehmen oder unterschreiben. Er sagt dir aber, wo es geht.
@@ -418,6 +429,7 @@ Einschalten: „Einstellungen“ → „Funktionen“ → „Assistent“, getre
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
 - Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
-- Der Assistent verschiebt keine Dateien, die schon in einem Ordner liegen, und liest keine Word- oder Excel-Dateien.
+- Der Assistent verschiebt keine Dateien, die schon in einem Ordner liegen.
+- Alte Excel-Dateien (.xls) lassen sich nicht übernehmen. Speichere sie in Excel zuerst als „.xlsx“.
 - Zahlungen kommen nicht von selbst von der Bank. Du liest den Kontoauszug ein.
 - Antworten der Händler kommen nicht von selbst ins Dashboard. Du trägst die Preise ein.

@@ -204,6 +204,16 @@ Der Betreiber veröffentlicht unter „Betreiber“ → „Rechtliches“ Fassun
 - Gearbeitet wird in Stücken (`dataPieces.ts`), die in eine Anfrage passen. `DataExport` merkt sich, wo es weitergeht, und wer gerade dran ist. Es arbeiten: der Job `data-export` bei Trigger.dev, die offene Seite und zur Not der tägliche Lauf der Website. Der Job braucht `MONGODB_URI`, `SMTP_*`, `UPLOAD_TOKEN_SECRET`, `BUNNY_UPLOAD_ENDPOINT`, `BUNNY_PRIVATE_HOSTNAME` und `BUNNY_PRIVATE_TOKEN_KEY`; gestartet wird er nur, wenn auf der Website `TRIGGER_SECRET_KEY` steht.
 - Der Link in der E-Mail führt auf die Seite. Geholt wird nur angemeldet und als Administrator dieser Firma, nie von jemandem, der zum Helfen da ist. Nach den Tagen am Schalter löscht der Betreiber die Pakete.
 
+## Daten mitbringen (`dataImport`)
+
+„Einstellungen“ → „Importieren“, nur für Administratoren der Firma, nicht für jemanden, der zum Helfen da ist. Auf der Startliste neuer Firmen steht es als „Vorhandene Listen mitbringen“.
+
+- Gesucht und angelegt wird immer nur in der eigenen Firma. Was in einer Datei als Kennung steht, ist nur ein Name.
+- Die Dateien liegen privat im Ordner der Firma. Nach den Tagen am Schalter (90) gehen Dateien, Zeilen und die Möglichkeit zurückzunehmen; die Zahlen bleiben in der Liste.
+- Hat eine Firma ein Paket mit ausgewählten Funktionen, muss dort „Daten importieren“ angehakt sein, für PDF und Fotos auch das Lesen durch Claude. Die Grenze für Projekte gilt auch beim Import.
+- Kunden bekommen kein Konto und keine E-Mail. Meldet sich jemand später mit der Adresse aus der Liste an, sieht er sein Projekt.
+- Gearbeitet wird in Stücken. Es arbeiten: der Job `data-import` bei Trigger.dev, die offene Seite und zur Not der stündliche Lauf `automations` (`docs/betrieb.md`).
+
 ## Firma schließen (`companyClosing`)
 
 1. Ein Administrator beantragt es bei „Einstellungen“ → „Daten“. Er sieht vorher, was gelöscht wird und was bleibt. Ein laufendes Abo muss gekündigt sein. Alle Administratoren und der Betreiber bekommen eine E-Mail.

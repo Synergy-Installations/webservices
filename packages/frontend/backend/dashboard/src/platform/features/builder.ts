@@ -12,7 +12,7 @@ export const BUILDER_FEATURES = defineFeatures({
   services: {
     name: "Leistungen",
     description:
-      "Sie legen fest, was Ihre Firma anbietet: mit Fragebogen, Schritten und allem, was dafür gebraucht wird.",
+      "Sie legen fest, was Ihre Firma anbietet: mit Fragebogen, Schritten und allem, was dafür gebraucht wird. Angebot, Termin und Auswertung richten sich danach.",
     startsOn: false,
     knownTo: "everyone",
   },

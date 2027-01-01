@@ -1,11 +1,11 @@
 /**
- * Reads the first sheet of an Excel file (.xlsx) as the text of a CSV file,
- * so everything that reads a list keeps working (material/priceSource.ts).
- * Runs in the browser; import it only when a file is opened, because of the
- * unpacking.
+ * Reads an Excel file (.xlsx): its first sheet as the text of a CSV file, so
+ * everything that reads a list keeps working (material/priceSource.ts), or
+ * all sheets with their rows (`readSheets`, for dataImport). Runs in the
+ * browser; import it only when a file is opened, because of the unpacking.
  *
  * Only what stands in the cells: formulas give their last result, nothing in
- * the file is executed or loaded.
+ * the file is executed or loaded. Macros are never even unpacked.
  */
 import { strFromU8, unzipSync } from "fflate";
 import { TABLE_LIMITS } from "../material/priceSource";
@@ -29,7 +29,8 @@ const ENTITIES: Record<string, string> = {
   apos: "'",
 };
 
-const decode = (xml: string): string =>
+/** „&amp;“ → „&“ */
+export const decodeXml = (xml: string): string =>
   xml.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, name: string) => {
     if (!name.startsWith("#")) return ENTITIES[name] ?? whole;
     const code = /^#x/i.test(name)
@@ -42,7 +43,7 @@ const attribute = (tag: string, name: string): string | null => {
   const found = new RegExp(`(?:^|\\s)(?:\\w+:)?${name}\\s*=\\s*"([^"]*)"`).exec(
     tag
   );
-  return found ? decode(found[1]) : null;
+  return found ? decodeXml(found[1]) : null;
 };
 
 /** Every `<name …>…</name>` with its attributes; also under a prefix. */
@@ -63,7 +64,7 @@ function elements(
 /** The text of a cell or shared string; not how it is pronounced. */
 const textIn = (xml: string): string =>
   elements(xml.replace(/<(?:\w+:)?rPh[\s\S]*?<\/(?:\w+:)?rPh>/g, ""), "t")
-    .map(({ inner }) => decode(inner))
+    .map(({ inner }) => decodeXml(inner))
     .join("");
 
 /** „BC12“ → 54 */
@@ -124,8 +125,16 @@ const numberText = (value: number): string => {
 const quoted = (text: string): string =>
   /[";\n\r\t]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 
-/** The bytes of an .xlsx file as CSV text, or a sentence. */
-export function readSpreadsheet(bytes: Uint8Array): Sheet {
+/** An opened file: its visible sheets, and how to read a cell of them. */
+interface Workbook {
+  sheets: { name: string; xml: string }[];
+  cellText: (cell: { head: string; inner: string }) => string;
+}
+
+function openWorkbook(
+  bytes: Uint8Array,
+  maxUnpacked: number
+): Workbook | { error: string } {
   let files: Record<string, string>;
   try {
     let size = 0;
@@ -136,7 +145,7 @@ export function readSpreadsheet(bytes: Uint8Array): Sheet {
             name
           );
         if (wanted) size += originalSize;
-        if (size > MAX_UNPACKED) throw new Error("TOO_LARGE");
+        if (size > maxUnpacked) throw new Error("TOO_LARGE");
         return wanted;
       },
     });
@@ -171,7 +180,9 @@ export function readSpreadsheet(bytes: Uint8Array): Sheet {
     .filter(({ head }) => (attribute(head, "state") ?? "visible") === "visible")
     .flatMap(({ head }) => {
       const path = targets.get(attribute(head, "id")) ?? "";
-      return files[path] ? [files[path]] : [];
+      return files[path]
+        ? [{ name: attribute(head, "name") ?? "", xml: files[path] }]
+        : [];
     });
   const shared = elements(files["xl/sharedstrings.xml"] ?? "", "si").map(
     ({ inner }) => textIn(inner)
@@ -182,7 +193,7 @@ export function readSpreadsheet(bytes: Uint8Array): Sheet {
   const cellText = ({ head, inner }: { head: string; inner: string }) => {
     const type = attribute(head, "t") ?? "n";
     if (type === "inlineStr") return textIn(inner);
-    const value = decode(elements(inner, "v")[0]?.inner ?? "");
+    const value = decodeXml(elements(inner, "v")[0]?.inner ?? "");
     if (type === "s") return shared[Number(value)] ?? "";
     if (type === "b") return value === "1" ? "ja" : "nein";
     if (type === "e") return "";
@@ -197,16 +208,27 @@ export function readSpreadsheet(bytes: Uint8Array): Sheet {
       ? dayOf(number, from1904)
       : numberText(number);
   };
+  return {
+    sheets: sheets.length
+      ? sheets
+      : Object.entries(files)
+          .filter(([name]) => name.startsWith("xl/worksheets/"))
+          .map(([, xml]) => ({ name: "", xml })),
+    cellText,
+  };
+}
 
-  for (const sheet of sheets.length
-    ? sheets
-    : Object.entries(files)
-        .filter(([name]) => name.startsWith("xl/worksheets/"))
-        .map(([, content]) => content)) {
+const MAX_COLUMNS = 200;
+
+/** The bytes of an .xlsx file as CSV text, or a sentence. */
+export function readSpreadsheet(bytes: Uint8Array): Sheet {
+  const opened = openWorkbook(bytes, MAX_UNPACKED);
+  if ("error" in opened) return opened;
+  for (const { xml } of opened.sheets) {
     const rows: string[] = [];
     let isFilled = false;
     let next = 0;
-    for (const { head, inner } of elements(sheet, "row")) {
+    for (const { head, inner } of elements(xml, "row")) {
       const at = Number(attribute(head, "r") ?? next + 1) - 1;
       // Empty rows are left out of the file; the numbers have to stay right.
       while (next < at && rows.length <= TABLE_LIMITS.rows * 2) {
@@ -216,23 +238,101 @@ export function readSpreadsheet(bytes: Uint8Array): Sheet {
       if (rows.length > TABLE_LIMITS.rows * 2) {
         return { error: "Die Liste ist zu lang. Bitte in Teilen einlesen." };
       }
-      const cells: string[] = [];
-      for (const cell of elements(inner, "c")) {
-        const column = columnOf(attribute(cell.head, "r")) ?? cells.length;
-        const text = cellText(cell).trim();
-        if (column >= 200) {
-          if (text) return { error: "Die Liste hat zu viele Spalten." };
-          continue;
-        }
-        while (cells.length < column) cells.push("");
-        cells[column] = quoted(text);
-        isFilled ||= !!text;
-      }
-      while (cells.length && !cells[cells.length - 1]) cells.pop();
-      rows.push(cells.join(";"));
+      const cells = cellsIn(inner, opened.cellText);
+      if (!cells) return { error: TOO_WIDE };
+      isFilled ||= cells.some(Boolean);
+      rows.push(cells.map(quoted).join(";"));
       next++;
     }
     if (isFilled) return { text: rows.join("\n") };
   }
   return { error: "In der Datei steht nichts." };
+}
+
+const TOO_WIDE = "Die Liste hat zu viele Spalten.";
+
+/** The cells of a row, without empty ones at the end; null: too many. */
+function cellsIn(row: string, cellText: Workbook["cellText"]): string[] | null {
+  const cells: string[] = [];
+  for (const cell of elements(row, "c")) {
+    const column = columnOf(attribute(cell.head, "r")) ?? cells.length;
+    const text = cellText(cell).trim();
+    if (column >= MAX_COLUMNS) {
+      if (text) return null;
+      continue;
+    }
+    while (cells.length < column) cells.push("");
+    cells[column] = text;
+  }
+  while (cells.length && !cells[cells.length - 1]) cells.pop();
+  return cells;
+}
+
+/** A row that holds something, with its number in the file, from 1. */
+export interface SheetRow {
+  number: number;
+  cells: string[];
+}
+
+export interface NamedSheet {
+  name: string;
+  rows: SheetRow[];
+}
+
+/**
+ * Cells joined over several rows say their text for each of them: „Huber“
+ * beside three projects is the customer of all three.
+ */
+function fillJoined(xml: string, rows: readonly SheetRow[]): void {
+  const byNumber = new Map(rows.map((row) => [row.number, row]));
+  for (const { head } of elements(xml, "mergeCell")) {
+    const range = /^([A-Z]{1,3})(\d+):[A-Z]{1,3}(\d+)$/i.exec(
+      attribute(head, "ref") ?? ""
+    );
+    if (!range) continue;
+    const column = columnOf(`${range[1]}1`) ?? MAX_COLUMNS;
+    const [from, to] = [Number(range[2]), Number(range[3])];
+    const text = byNumber.get(from)?.cells[column];
+    if (!text || column >= MAX_COLUMNS) continue;
+    // Only rows that hold something else as well.
+    for (
+      let number = from + 1;
+      number <= Math.min(to, from + 5_000);
+      number++
+    ) {
+      const row = byNumber.get(number);
+      if (!row || row.cells[column]) continue;
+      while (row.cells.length < column) row.cells.push("");
+      row.cells[column] = text;
+    }
+  }
+}
+
+/** All visible sheets that hold something, or a sentence. */
+export function readSheets(
+  bytes: Uint8Array,
+  limits: { rows: number; sheets: number; unpacked: number }
+): { sheets: NamedSheet[] } | { error: string } {
+  const opened = openWorkbook(bytes, limits.unpacked);
+  if ("error" in opened) return opened;
+  const sheets: NamedSheet[] = [];
+  let count = 0;
+  for (const { name, xml } of opened.sheets.slice(0, limits.sheets)) {
+    const rows: SheetRow[] = [];
+    let number = 0;
+    for (const { head, inner } of elements(xml, "row")) {
+      number = Number(attribute(head, "r") ?? number + 1);
+      const cells = cellsIn(inner, opened.cellText);
+      if (!cells) return { error: TOO_WIDE };
+      if (!cells.length) continue;
+      if (++count > limits.rows) {
+        return { error: "Die Liste ist zu lang. Bitte in Teilen einlesen." };
+      }
+      rows.push({ number, cells });
+    }
+    if (!rows.length) continue;
+    fillJoined(xml, rows);
+    sheets.push({ name, rows });
+  }
+  return sheets.length ? { sheets } : { error: "In der Datei steht nichts." };
 }

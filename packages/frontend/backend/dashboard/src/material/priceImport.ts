@@ -270,9 +270,23 @@ export interface ImportRow {
 /** From here on a change looks like another unit or a slip. */
 const BIG_CHANGE = 2;
 
-const sameText = (a: string, b: string) =>
-  a.replace(/\s+/g, " ").trim().toLowerCase() ===
-  b.replace(/\s+/g, " ").trim().toLowerCase();
+const plainText = (text: string) =>
+  text.replace(/\s+/g, " ").trim().toLowerCase();
+
+/** A list can have thousands of rows: each is looked up, not searched for. */
+function byText(
+  articles: readonly KnownArticle[],
+  field: "number" | "name"
+): (text: string) => KnownArticle[] {
+  const found = new Map<string, KnownArticle[]>();
+  for (const article of articles) {
+    const key = plainText(article[field]);
+    const same = found.get(key);
+    if (same) same.push(article);
+    else found.set(key, [article]);
+  }
+  return (text) => found.get(plainText(text)) ?? [];
+}
 
 export function compareRows(
   table: PriceTable,
@@ -307,19 +321,17 @@ export function compareRows(
     seen.set(key, (seen.get(key) ?? 0) + 1);
   }
 
+  const withNumber = byText(articles, "number");
+  const withName = byText(articles, "name");
+  const isAccepted = new Set(accepted);
   const rows = table.rows.map(({ number: row, cells }): ImportRow => {
     const number = cell(cells, "number");
     const name = cell(cells, "name");
     const unitText = cell(cells, "unit");
-    const byNumber = number
-      ? articles.filter((article) => sameText(article.number, number))
-      : [];
+    const byNumber = number ? withNumber(number) : [];
     const matches = byNumber.length
       ? byNumber
-      : articles.filter(
-          (article) =>
-            sameText(article.name, name) && (!number || !article.number)
-        );
+      : withName(name).filter((article) => !number || !article.number);
     const article = matches.length === 1 ? matches[0] : null;
     const unit =
       readUnit(unitText) ??
@@ -364,7 +376,7 @@ export function compareRows(
     if (matches.length > 1) {
       return unclear("Es gibt mehrere Artikel mit diesem Namen.");
     }
-    if (accepted.includes(row)) return clear;
+    if (isAccepted.has(row)) return clear;
     if (!unit) {
       return unclear(
         `Die Einheit „${unitText.slice(0, 20)}“ ist nicht bekannt. Eingetragen wird „${UNITS[base.unit]}“.`,

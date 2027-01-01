@@ -6,7 +6,9 @@ import { logger, schedules } from "@trigger.dev/sdk/v3";
  * once per occasion; what the cap per hour holds back follows an hour later.
  *
  * Along with it: conversations with the assistant follow the rule that
- * counts for them, and files nobody has sorted go (assistant/upkeep.ts).
+ * counts for them, files nobody has sorted go (assistant/upkeep.ts), and
+ * customers and teams are reminded of what is still missing
+ * (requests/reminderRun.ts).
  *
  * Needs MONGODB_URI and the SMTP_* settings; DASHBOARD_ORIGIN only for
  * another address than the website. Rules for what happens right now do not
@@ -22,26 +24,29 @@ export const automations = schedules.task({
     const { runTimedRules } = await import("../builder/runAutomations");
     const { forEachCompany } = await import("../platform/eachCompany");
     const { assistantUpkeep } = await import("../assistant/upkeep");
+    const { runRequestReminders } = await import("../requests/reminderRun");
     const { COMPANY_STATES } = await import("../platform/companyRules");
     // One after the other, and neither keeps the other from its turn.
-    const [rules, upkeep] = [
+    const [rules, upkeep, reminders] = [
       await settled(forEachCompany("automations", () => runTimedRules())),
       await settled(
         forEachCompany("assistantUpkeep", () => assistantUpkeep(), [
           ...COMPANY_STATES,
         ])
       ),
+      await settled(
+        forEachCompany("requestReminders", () => runRequestReminders())
+      ),
     ];
     if (rules.status === "fulfilled") {
       logger.info("Rules", { runs: rules.value });
     }
-    for (const part of [rules, upkeep]) {
+    for (const part of [rules, upkeep, reminders]) {
       if (part.status === "rejected") throw part.reason;
     }
     return rules.status === "fulfilled" ? rules.value : [];
   },
 });
 
-const settled = async <T>(
-  work: Promise<T>
-): Promise<PromiseSettledResult<T>> => (await Promise.allSettled([work]))[0];
+const settled = async <T>(work: Promise<T>): Promise<PromiseSettledResult<T>> =>
+  (await Promise.allSettled([work]))[0];

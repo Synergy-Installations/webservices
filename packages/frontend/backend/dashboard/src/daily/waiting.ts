@@ -7,6 +7,7 @@ export const WAITING_KINDS = {
   teamDeclined: "Team hat abgesagt",
   extraCheck: "Zusatzleistung prüfen",
   extraReturned: "Zusatzleistung ergänzen",
+  requestCheck: "Angefordertes ansehen",
   offerRelease: "Angebot freigeben",
   invoiceRelease: "Rechnung freigeben",
   paymentReminder: "An Zahlung erinnern",

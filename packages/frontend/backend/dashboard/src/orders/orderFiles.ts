@@ -18,6 +18,8 @@ export const ORDER_FILE_KINDS = [
   "acceptance",
   /** PDF with signatures (`itemId`: the signed document). */
   "signed",
+  /** Handed over for a request, or about to be (`itemId`: the request). */
+  "request",
 ] as const;
 export type OrderFileKind = (typeof ORDER_FILE_KINDS)[number];
 

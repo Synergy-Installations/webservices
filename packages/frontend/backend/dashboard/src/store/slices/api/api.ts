@@ -165,6 +165,7 @@ export const api = createApi({
     "Notifications",
     "Signatures",
     "Payments",
+    "Requests",
     // for the end
     "DataExports",
     "HelpRequests",

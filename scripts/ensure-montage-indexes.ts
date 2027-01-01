@@ -56,6 +56,7 @@ import MessageRead from "@com.synergy/frontend-backend-dashboard/models/messageR
 import Offer from "@com.synergy/frontend-backend-dashboard/models/offer";
 import OperationNote from "@com.synergy/frontend-backend-dashboard/models/operationNote";
 import PersonalSetup from "@com.synergy/frontend-backend-dashboard/models/personalSetup";
+import ProjectRequest from "@com.synergy/frontend-backend-dashboard/models/projectRequest";
 import Qualification from "@com.synergy/frontend-backend-dashboard/models/qualification";
 import ServicePicture from "@com.synergy/frontend-backend-dashboard/models/servicePicture";
 import SettingsVersion from "@com.synergy/frontend-backend-dashboard/models/settingsVersion";
@@ -125,6 +126,8 @@ async function main() {
     NewsItem,
     // „So sieht ein gutes Foto aus“, for the „Leistungen“.
     ServicePicture,
+    // What customers and teams are asked for.
+    ProjectRequest,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

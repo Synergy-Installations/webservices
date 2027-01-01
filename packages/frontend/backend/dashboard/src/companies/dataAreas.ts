@@ -71,6 +71,7 @@ import Payment from "../db/models/payment";
 import PersonalSetup from "../db/models/personalSetup";
 import PriceMapping from "../db/models/priceMapping";
 import ProjectClosing from "../db/models/projectClosing";
+import ProjectRequest from "../db/models/projectRequest";
 import PvConfigurator from "../db/models/pvConfigurator";
 import PvPriceList from "../db/models/pvPriceList";
 import Qualification from "../db/models/qualification";
@@ -111,6 +112,7 @@ import { isObject, readText } from "../platform/inputs";
 import type { Totals } from "../platform/money";
 import { RELEASE_STATE_LABELS } from "../platform/release";
 import { QUALIFICATION_KINDS } from "../portal/guestRules";
+import { REQUEST_KINDS, REQUEST_STATES, REQUEST_TO } from "../requests/request";
 import { INCOMING_STATES } from "../portal/settlement";
 import { answerFiles, uploadedFileName } from "../storage/submitFiles";
 import { SUBMIT_SOURCE_LABELS } from "../submits/submitSources";
@@ -638,6 +640,29 @@ export const DATA_AREAS: readonly DataArea[] = [
       ],
       without: SEARCH_HELP,
       files: filesAt("photos", "Aufgaben"),
+    },
+    end: "delete",
+  },
+  {
+    models: [ProjectRequest],
+    name: "Angefordertes",
+    export: {
+      columns: [
+        ["title", "Was"],
+        PROJECT,
+        ["kind", "Art", REQUEST_KINDS],
+        ["to", "Von wem", REQUEST_TO],
+        ["toUserId", "Person", "person"],
+        ["dueDate", "Bis"],
+        ["state", "Stand", REQUEST_STATES],
+        ["answer.text", "Antwort"],
+        ["answer.at", "Abgegeben am"],
+        ["createdByUserId", "Angefordert von", "person"],
+        CREATED,
+      ],
+      // Clicks, counters and what nobody has handed over yet.
+      without: ["drafts"],
+      files: filesAt("answer.files", "Angefordertes"),
     },
     end: "delete",
   },

@@ -15,6 +15,7 @@ import { MESSAGE_DELETION } from "../messages/submitDeletion";
 import { OFFER_DELETION } from "../offers/submitDeletion";
 import { ORDER_DELETION } from "../orders/submitDeletion";
 import { PORTAL_DELETION } from "../portal/submitDeletion";
+import { REQUEST_DELETION } from "../requests/submitDeletion";
 import { FILE_DELETION } from "../storage/submitDeletion";
 import { SUBMIT_DELETION } from "../submits/submitDeletion";
 import type { DeletionStep } from "./deletionStep";
@@ -33,5 +34,6 @@ export const SUBMIT_DELETION_STEPS: readonly DeletionStep[] = [
   ...BUILDER_DELETION,
   ...PORTAL_DELETION,
   ...DAILY_DELETION,
+  ...REQUEST_DELETION,
   ...FILE_DELETION,
 ];

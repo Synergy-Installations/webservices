@@ -120,6 +120,46 @@ export async function sendCollected(
   return result;
 }
 
+/**
+ * The phones of customers who hear of news once a week, and of those whose
+ * quiet hours are over: one notification for everything that is new.
+ */
+export async function sendCollectedPhones(now = new Date()): Promise<number> {
+  const due = await NoticeModel.find({ appAt: { $ne: null, $lte: now } })
+    .sort({ at: -1 })
+    .limit(5_000)
+    .lean<NoticeInterface[]>();
+  const byPerson = new Map<string, NoticeInterface[]>();
+  for (const notice of due) {
+    const userId = String(notice.userId);
+    byPerson.set(userId, [...(byPerson.get(userId) ?? []), notice]);
+  }
+  let sent = 0;
+  for (const [userId, waiting] of Array.from(byPerson).slice(0, MAX_PEOPLE)) {
+    const { modifiedCount } = await NoticeModel.updateMany(
+      { _id: { $in: waiting.map(({ _id }) => _id) }, appAt: { $ne: null } },
+      { $set: { appAt: null } }
+    );
+    const [first, ...others] = modifiedCount
+      ? await stillReadable(userId, waiting)
+      : [];
+    if (!first) continue;
+    await deliver("app", {
+      userId,
+      notices: [
+        {
+          occasion: "progress",
+          text: first.text,
+          path: others.length ? "/dashboard/mitteilungen" : first.path,
+          projectName: null,
+        },
+      ],
+    });
+    sent++;
+  }
+  return sent;
+}
+
 /** Tasks of „Alle Aufgaben“ that are due today, once. */
 export async function tellDueTasks(now = new Date()): Promise<number> {
   if (!(await isFeatureOn("allTasks"))) return 0;
@@ -159,5 +199,9 @@ export async function runNotices(now = new Date()): Promise<NoticeRun> {
       at: { $lt: new Date(now.getTime() - keepDays * DAY_MS) },
     });
   }
+  // Apart from the mails: one does not keep the other from going out.
+  await sendCollectedPhones(now).catch((error) =>
+    console.error("PHONES_NOT_TOLD", error)
+  );
   return { dueTasks, ...(await sendCollected(now)) };
 }

@@ -15,6 +15,7 @@ import {
   readText,
 } from "../platform/inputs";
 import { centsToInput, formatCents } from "../platform/money";
+import { REQUEST_LIMITS, type RequestKind } from "../requests/request";
 import { isServiceKey } from "../services/definition";
 import {
   isSubmitSource,
@@ -58,6 +59,9 @@ export const LATER_EVENTS = [
   "invoiceReleased",
   "invoicePaid",
   "projectClosed",
+  "requestCreated",
+  "requestAnswered",
+  "requestAccepted",
 ] as const satisfies readonly EventName[];
 
 export type RuleTrigger =
@@ -100,6 +104,15 @@ export const CONDITION_KINDS: Record<ConditionKind, string> = {
   field: "Eigenes Feld",
 };
 
+/** What a rule can ask for; a choice or a day needs somebody to think of it. */
+export const RULE_REQUEST_KINDS = [
+  "photo",
+  "document",
+  "text",
+  "number",
+] as const satisfies readonly RequestKind[];
+export type RuleRequestKind = (typeof RULE_REQUEST_KINDS)[number];
+
 export type RuleAction =
   | {
       kind: "mail";
@@ -119,7 +132,19 @@ export type RuleAction =
       fieldId: string;
       value: PlainValue;
     }
-  | { kind: "template"; templateKey: string };
+  | { kind: "template"; templateKey: string }
+  | {
+      kind: "request";
+      to: "customer" | "crew";
+      what: RuleRequestKind;
+      title: string;
+      hint: string;
+      /** Until when; 0: no deadline. */
+      days: number;
+      isRequired: boolean;
+      /** As with a mail: it goes to customers without asking. */
+      confirmed: boolean;
+    };
 export type ActionKind = RuleAction["kind"];
 
 export const ACTION_KINDS: Record<ActionKind, string> = {
@@ -130,6 +155,7 @@ export const ACTION_KINDS: Record<ActionKind, string> = {
   nextStep: "Einen Schritt weiter",
   setField: "Eigenes Feld ausfüllen",
   template: "Schritte aus einer Vorlage anlegen",
+  request: "Etwas anfordern",
 };
 
 /** Without a project these make sense, too. */
@@ -302,6 +328,20 @@ function readAction(value: unknown): RuleAction | null {
         kind: "template",
         templateKey: readText(value.templateKey).slice(0, 80),
       };
+    case "request":
+      return {
+        kind: "request",
+        to: oneOf(value.to, ["customer", "crew"]),
+        what: oneOf(value.what, RULE_REQUEST_KINDS),
+        title: readText(value.title).replace(/\s+/g, " "),
+        hint: readText(value.hint).slice(0, REQUEST_LIMITS.hint),
+        days: Math.min(
+          Math.max(Math.round(readNumber(value.days) ?? 0), 0),
+          RULE_LIMITS.days
+        ),
+        isRequired: value.isRequired !== false,
+        confirmed: value.confirmed === true,
+      };
     default:
       return null;
   }
@@ -406,6 +446,14 @@ function actionError(action: RuleAction, trigger: RuleTrigger): string | null {
       return action.fieldId ? null : "Bitte ein Feld wählen.";
     case "template":
       return action.templateKey ? null : "Bitte eine Vorlage wählen.";
+    case "request":
+      if (!action.title) return "Bitte schreiben, was gebraucht wird.";
+      if (action.title.length > REQUEST_LIMITS.title) {
+        return `Bitte höchstens ${REQUEST_LIMITS.title} Zeichen.`;
+      }
+      return action.to === "customer" && !action.confirmed
+        ? "Bitte bestätigen, dass die E-Mail ohne Rückfrage an Kunden geht."
+        : null;
     default:
       return null;
   }
@@ -715,6 +763,12 @@ export function actionWords(
       return t(
         `Schritte aus „${names.template?.(action.templateKey) ?? t("einer Vorlage")}“ anlegen`
       );
+    case "request":
+      return t(
+        action.to === "customer"
+          ? `vom Kunden anfordern: „${action.title}“`
+          : `vom Montageteam anfordern: „${action.title}“`
+      );
   }
 }
 
@@ -739,7 +793,9 @@ export const ruleWords = (
 /** Does anything of it reach customers without a person in between? */
 export const mailsCustomers = (rule: Pick<Rule, "actions">): boolean =>
   rule.actions.some(
-    (action) => action.kind === "mail" && action.to === "customer"
+    (action) =>
+      (action.kind === "mail" || action.kind === "request") &&
+      action.to === "customer"
   );
 
 export function ruleChanges(
@@ -812,6 +868,16 @@ export const EMPTY_ACTIONS: { [K in ActionKind]: RuleAction } = {
   nextStep: { kind: "nextStep" },
   setField: { kind: "setField", fieldId: "", value: null },
   template: { kind: "template", templateKey: "" },
+  request: {
+    kind: "request",
+    to: "customer",
+    what: "photo",
+    title: "",
+    hint: "",
+    days: 7,
+    isRequired: true,
+    confirmed: false,
+  },
 };
 
 type Example = Pick<Rule, "name" | "trigger" | "conditions" | "actions">;

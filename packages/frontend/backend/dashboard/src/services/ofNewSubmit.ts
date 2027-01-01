@@ -19,6 +19,28 @@ const BY_SOURCE: Partial<Record<SubmitSource, ShippedKey>> = {
   "adviser-storage": "speicher",
 };
 
+const pickedServices = (data: unknown): readonly string[] => {
+  const picked = plainAnswersOfData(data)[SERVICE_QUESTION];
+  if (Array.isArray(picked)) return picked;
+  return typeof picked === "string" ? [picked] : [];
+};
+
+/**
+ * A common questionnaire is called „Was brauchen Sie?“; the Anfrage is better
+ * named after the answer.
+ */
+export const titleForNewSubmit = (
+  {
+    source,
+    data,
+    title,
+  }: { source: SubmitSource; data: unknown; title?: string | null },
+  services: readonly SubmitService[]
+): string | null | undefined =>
+  source === "questionnaire" && services.length && pickedServices(data).length
+    ? services.map(({ name }) => name).join(", ")
+    : title;
+
 export function servicesForNewSubmit(
   input: {
     source: SubmitSource;
@@ -38,13 +60,7 @@ export function servicesForNewSubmit(
     );
   if (input.serviceKeys) return known(input.serviceKeys);
   if (input.source === "questionnaire") {
-    const picked = plainAnswersOfData(input.data)[SERVICE_QUESTION];
-    const keys = Array.isArray(picked)
-      ? picked
-      : typeof picked === "string"
-        ? [picked]
-        : [];
-    const chosen = known(keys);
+    const chosen = known(pickedServices(input.data));
     if (chosen.length) return chosen;
     // With more than one service behind it, the office chooses.
     const linked = offered.filter(

@@ -17,7 +17,7 @@ import {
   textForServices,
   valuesForService,
 } from "../ofProject";
-import { servicesForNewSubmit } from "../ofNewSubmit";
+import { servicesForNewSubmit, titleForNewSubmit } from "../ofNewSubmit";
 import { shippedService } from "../shipped";
 
 const pv = { ...shippedService("pv"), isOn: true };
@@ -109,6 +109,23 @@ describe("the services of a new Anfrage", () => {
       ])
     ).toEqual(["klima", "wallbox"]);
     expect(of({ ...(form as object), data: data(["fort"]) })).toEqual([]);
+
+    // „Was brauchen Sie?“ as a name would say nothing.
+    const title = "Was brauchen Sie?";
+    const named = (answer: unknown, services: { name: string }[]) =>
+      titleForNewSubmit(
+        { source: "questionnaire", data: data(answer), title },
+        services as never
+      );
+    expect(
+      named(["klima", "wallbox"], [{ name: "Klima" }, { name: "Wallbox" }])
+    ).toBe("Klima, Wallbox");
+    expect(named(["fort"], [])).toBe(title);
+    expect(
+      titleForNewSubmit({ source: "questionnaire", data: {}, title }, [
+        { name: "Klima" },
+      ] as never)
+    ).toBe(title);
   });
 });
 

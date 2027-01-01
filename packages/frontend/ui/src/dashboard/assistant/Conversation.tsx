@@ -15,9 +15,11 @@ import type { OrderRole } from "@com.synergy/frontend-backend-dashboard/access";
 import type { AssistantPlace } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/page";
 import {
   FIND_SUBMIT,
+  LOOK_AT_LIST,
   SORT_FILES,
   startQuestions,
 } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/startQuestions";
+import { isImportCard } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/importChoice";
 import {
   type SubmitOption,
   submitOptions,
@@ -33,6 +35,7 @@ import { FileTray } from "./FileTray";
 import { PastChats } from "./PastChats";
 import type { ResultLink } from "./resultLink";
 import type { NewFiles } from "./useFiles";
+import { useListUpload } from "./useListUpload";
 import type { Talk } from "./useTalk";
 import { useLanguage, useT } from "../shared/language/useT";
 
@@ -185,6 +188,10 @@ export const Conversation = ({
     return isSent;
   };
 
+  const lists = useListUpload(files, (importId) =>
+    ask({ text: t(LOOK_AT_LIST), data: { importId } })
+  );
+
   // Chosen with „Dateien einsortieren“ they are sorted without another click;
   // dropped or added they wait for a word or „Einsortieren“.
   const sortsNext = useRef(false);
@@ -327,14 +334,30 @@ export const Conversation = ({
             startQuestions={startQuestions(role, place)
               .filter((question) => question !== SORT_FILES || files.mayAdd)
               .map((question) => t(question))}
-            renderCard={(card) => (
-              <SubmitChoice
-                options={submitOptions(card)}
-                onChoose={(submitId) =>
-                  onChooseSubmit(submitId, lastAsked(messages, t(FIND_SUBMIT)))
-                }
-              />
-            )}
+            renderCard={(card) =>
+              isImportCard(card) ? (
+                lists.isPossible && (
+                  <button
+                    type="button"
+                    disabled={phase !== "ready" || lists.isBusy}
+                    onClick={() => void lists.start()}
+                    className={buttonClasses("primary", "w-full")}
+                  >
+                    {t("Hochladen und ansehen")}
+                  </button>
+                )
+              ) : (
+                <SubmitChoice
+                  options={submitOptions(card)}
+                  onChoose={(submitId) =>
+                    onChooseSubmit(
+                      submitId,
+                      lastAsked(messages, t(FIND_SUBMIT))
+                    )
+                  }
+                />
+              )
+            }
             failureAction={
               failure && !failure.canRetry ? (
                 <button
@@ -359,6 +382,7 @@ export const Conversation = ({
           )}
           <FileTray
             files={files}
+            lists={lists}
             isInSubmit={isInSubmit}
             isBlocked={phase !== "ready"}
             onSort={sort}

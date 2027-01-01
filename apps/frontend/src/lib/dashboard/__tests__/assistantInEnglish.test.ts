@@ -30,6 +30,19 @@ vi.mock("@com.synergy/frontend-shared-internationalization/routing", () => ({
     createElement("a", null, children as string),
 }));
 
+vi.mock(
+  "../../../../../../packages/frontend/ui/src/dashboard/assistant/useListUpload",
+  () => ({
+    useListUpload: () => ({
+      isPossible: true,
+      isBusy: false,
+      percent: 40,
+      problem: null,
+      start: async () => {},
+    }),
+  })
+);
+
 const t = wordsIn("en");
 const SUBMIT = "a".repeat(24);
 const nothing = () => {};

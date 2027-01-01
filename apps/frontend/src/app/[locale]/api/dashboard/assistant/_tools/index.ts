@@ -42,6 +42,12 @@ import {
   sendSigned,
   settleCheck,
 } from "../_areas/office";
+import {
+  changeImport,
+  readImports,
+  runImport,
+  uploadLists,
+} from "../_areas/imports";
 import { answerCompany, readOperator } from "../_areas/operator";
 import {
   answerJob,
@@ -264,6 +270,12 @@ export const TOOLS: readonly Entry[] = [
     [changeCalendarRules, OFFICE],
     [changeTemplate, OFFICE],
     [restoreSettings, OFFICE],
+  ]),
+  ...inArea("import", [
+    [readImports, OFFICE],
+    [uploadLists, OFFICE],
+    [changeImport, OFFICE],
+    [runImport, OFFICE],
   ]),
   ...inArea("gespraeche", [
     [readChats, EVERYONE],

@@ -113,6 +113,9 @@ const ONE_CLICK: readonly ProposalRoute[] = [
   "submitKeepingLonger",
   // Changes no right.
   "accessRefuse",
+  // Can be taken back as a whole.
+  "importApply",
+  "importRead",
 ];
 /** Changes rights, or cannot be taken back; and every `remove_…`. */
 const TWO_CLICKS: readonly ProposalRoute[] = [
@@ -130,6 +133,7 @@ const TWO_CLICKS: readonly ProposalRoute[] = [
   "memberInvite",
   "members",
   "accessGrant",
+  "importUndo",
 ];
 const isRemoval = ({ route }: Entry) => route.startsWith("remove_");
 

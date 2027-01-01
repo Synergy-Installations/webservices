@@ -27,7 +27,7 @@ import { Card } from "../shared/page/Card";
 import { focusRing } from "../shared/page/classes";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { FileDrop } from "./FileDrop";
-import { countLines, IMPORT_PAGE, TONES } from "./texts";
+import { countLines, FILE_NAMES, IMPORT_PAGE, TONES } from "./texts";
 
 /** „Importieren“: new lists in, and what was taken over so far. */
 export const ImportSection = () => {
@@ -116,10 +116,7 @@ const Templates = ({ targets }: { targets: readonly ImportTarget[] }) => {
             icon={Download}
             disabled={isBusy}
             onClick={() =>
-              open(
-                importUrls.template(target),
-                `Vorlage ${IMPORT_TARGETS[target].name}.xlsx`
-              )
+              open(importUrls.template(target), FILE_NAMES.template(target))
             }
           >
             {t(IMPORT_TARGETS[target].name)}

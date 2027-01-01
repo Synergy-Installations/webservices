@@ -24,7 +24,7 @@ export const UndoCard = ({ run }: { run: ImportRunView }) => {
   const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   return (
-    <Card title={t("Zurücknehmen")}>
+    <Card title={t("Import zurücknehmen")}>
       {isOpen ? (
         <Undo id={run._id} onClose={() => setIsOpen(false)} />
       ) : (

@@ -27,7 +27,7 @@ import { useT } from "../shared/language/useT";
 import { Card } from "../shared/page/Card";
 import { PreviewRowItem } from "./PreviewRowItem";
 import { QuestionFields } from "./QuestionFields";
-import { countLines } from "./texts";
+import { countLines, FILE_NAMES } from "./texts";
 
 /** What becomes of each row, and „Übernehmen“. */
 export const PreviewCard = ({
@@ -183,10 +183,7 @@ export const PreviewCard = ({
                 icon={Download}
                 isBusy={file.isBusy}
                 onClick={() =>
-                  file.open(
-                    importUrls.problems(run._id),
-                    "Zeilen mit Fehlern.csv"
-                  )
+                  file.open(importUrls.problems(run._id), FILE_NAMES.problems)
                 }
               >
                 {t("Zeilen mit Fehlern herunterladen")}

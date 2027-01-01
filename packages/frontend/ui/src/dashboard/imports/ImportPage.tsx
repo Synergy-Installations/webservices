@@ -34,7 +34,7 @@ import { PreviewCard } from "./PreviewCard";
 import { ProgressBar } from "./ProgressBar";
 import { ReadingCard } from "./ReadingCard";
 import { TableCard } from "./TableCard";
-import { countLines, IMPORT_PAGE, percentOf, TONES } from "./texts";
+import { countLines, FILE_NAMES, IMPORT_PAGE, percentOf, TONES } from "./texts";
 import { UndoCard } from "./UndoCard";
 
 /** Until the open page does the next piece. */
@@ -274,10 +274,7 @@ const Result = ({ run }: { run: ImportRunView }) => {
                 icon={Download}
                 disabled={file.isBusy}
                 onClick={() =>
-                  file.open(
-                    importUrls.problems(run._id),
-                    "Zeilen mit Fehlern.csv"
-                  )
+                  file.open(importUrls.problems(run._id), FILE_NAMES.problems)
                 }
               >
                 {t(

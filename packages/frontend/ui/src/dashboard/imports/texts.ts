@@ -15,6 +15,13 @@ import type { StatusTone } from "../shared/page/StatusBadge";
 
 export const IMPORT_PAGE = "/dashboard/einstellungen/importieren";
 
+/** What lands on the computer; the tables themselves are German as well. */
+export const FILE_NAMES = {
+  problems: "Zeilen mit Fehlern.csv",
+  template: (target: ImportTarget) =>
+    `Vorlage ${IMPORT_TARGETS[target].name}.xlsx`,
+};
+
 export const TONES: Record<RunState, StatusTone> = {
   uploading: "neutral",
   opening: "info",

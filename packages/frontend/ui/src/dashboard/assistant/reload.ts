@@ -56,4 +56,5 @@ export const reloadPage = () =>
     "Subscriptions",
     "HelpRequests",
     "AssistantChats",
+    "Imports",
   ]);

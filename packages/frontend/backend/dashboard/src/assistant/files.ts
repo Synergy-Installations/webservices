@@ -1,11 +1,12 @@
 /**
- * PDFs and images in a conversation. The history only holds a reference; the
+ * PDFs, images and lists in a conversation. The history only holds a reference; the
  * content is loaded again for every request. Claude must always get the same:
  * a file that has changed or gone is replaced by a fixed note, for good.
  * Server only.
  */
 import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
+import { listText } from "../dataImport/listText";
 import { withoutContactData } from "./redact";
 
 export interface AssistantFile {
@@ -41,11 +42,21 @@ type ImageType = (typeof IMAGES)[number];
 const isImage = (type: string): type is ImageType =>
   (IMAGES as readonly string[]).includes(type);
 
+/** Excel, CSV and Word: Claude gets the first rows of them as text. */
+export const LIST_FILE = "text/x-list";
+
 /** Can Claude look at this kind of file? */
 export const isReadableFile = (mediaType: string): boolean =>
-  mediaType === PDF || isImage(mediaType);
+  mediaType === PDF || mediaType === LIST_FILE || isImage(mediaType);
 
 const GONE = "[Diese Datei ist nicht mehr verfügbar.]";
+
+/** What stands in the request for it: base64, or the text of a list. */
+function contentFor({ name, mediaType }: AssistantFile, bytes: Uint8Array) {
+  if (mediaType !== LIST_FILE) return Buffer.from(bytes).toString("base64");
+  const read = listText(name, bytes);
+  return "text" in read ? read.text : GONE;
+}
 
 const hashOf = (bytes: Uint8Array): string =>
   createHash("sha256").update(bytes).digest("hex");
@@ -105,9 +116,13 @@ export function fileShelf(
       ) {
         return { problem: "Die Datei ist zu groß zum Lesen." };
       }
+      if (file.mediaType === LIST_FILE) {
+        const read = listText(file.name, bytes);
+        if ("problem" in read) return read;
+      }
       count += 1;
       allBytes += bytes.byteLength;
-      encoded.set(file.id, Buffer.from(bytes).toString("base64"));
+      encoded.set(file.id, contentFor(file, bytes));
       return {
         type: "assistant_file",
         id: file.id,
@@ -127,9 +142,10 @@ export function fileShelf(
           missing.add(block.id);
           return { type: "text", text: GONE };
         }
-        data = Buffer.from(bytes).toString("base64");
+        data = contentFor(block, bytes);
         encoded.set(block.id, data);
       }
+      if (block.mediaType === LIST_FILE) return { type: "text", text: data };
       return isImage(block.mediaType)
         ? {
             type: "image",

@@ -27,6 +27,9 @@ import { wordKey } from "./values";
 /** Short enough that one answer fits into the time of a request. */
 const ENTRIES_AT_ONCE = 15;
 
+const BY_HAND = "die Liste als Excel oder CSV hochladen";
+const NO_PLACE = "ohne Angabe";
+
 const SYSTEM = `Du liest eine Datei eines Handwerksbetriebs, die in ein Programm übernommen wird, und schreibst ihre Einträge ab.
 
 Regeln:
@@ -143,7 +146,7 @@ export async function readNext(
         required: ["entries", "more"],
         additionalProperties: false,
       },
-      byHand: "die Liste als Excel oder CSV hochladen",
+      byHand: BY_HAND,
       effort: "low",
       maxTokens: 12_000,
       timeoutMs: 28_000,
@@ -174,7 +177,7 @@ export async function readNext(
         (typeof entry.place === "string" ? entry.place.trim() : "").slice(
           0,
           80
-        ) || "ohne Angabe",
+        ) || NO_PLACE,
     });
   }
   return {

@@ -793,7 +793,36 @@ export const PROPOSAL_ROUTES = {
     weight: "one",
   },
 
+  /* Lists that are taken over. ------------------------------------------ */
+  importTable: {
+    method: "PATCH",
+    path: "imports/[importId]/tables/[tableId]",
+    fields: ["isOn", "targets", "mapping", "options", "words"],
+  },
+  importApply: {
+    method: "POST",
+    path: "imports/[importId]",
+    fields: ["do"],
+    fixed: { do: ["apply", "resume"] },
+    weight: "one",
+  },
+  /** PDF and photos go to Claude, which costs something. */
+  importRead: {
+    method: "POST",
+    path: "imports/[importId]",
+    fields: ["do", "readings"],
+    fixed: { do: ["read"] },
+    weight: "one",
+  },
+  importUndo: {
+    method: "POST",
+    path: "imports/[importId]/undo",
+    fields: ["withChanged"],
+    weight: "two",
+  },
+
   /* Deleting. ---------------------------------------------------------- */
+  remove_import: removal("imports/[importId]"),
   remove_submit: removal("submits/[submitId]"),
   remove_step: removal("submits/[submitId]/steps/[stepId]"),
   remove_task: removal("submits/[submitId]/steps/[stepId]/tasks/[taskId]"),

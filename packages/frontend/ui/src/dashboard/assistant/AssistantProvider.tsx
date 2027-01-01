@@ -30,9 +30,10 @@ import {
 } from "./assistantLayout";
 import { Conversation } from "./Conversation";
 import { useIsWide } from "./useWindowWidth";
-import { useFiles } from "./useFiles";
+import { type NewFiles, useFiles } from "./useFiles";
 import { useTalk } from "./useTalk";
 import { useT } from "../shared/language/useT";
+import { type Exercise, useTour } from "../tour/context";
 
 interface SlotValue {
   layout: AssistantLayout | null;
@@ -58,6 +59,19 @@ const LOOKS: Record<"card" | "column" | "window", string> = {
 
 const lookOf = (layout: "card" | "column" | "window") =>
   `border-gray-200 bg-white ${LOOKS[layout]}`;
+
+/** With a stored answer nothing is uploaded: an invented list lies there. */
+const filesOf = (exercise: Exercise, files: NewFiles): NewFiles => ({
+  ...files,
+  list: [],
+  mayAdd: false,
+  isUploading: false,
+  forQuestion: () => ({
+    names: exercise.files.map(({ name }) => ({ name })),
+    data: {},
+    told: () => {},
+  }),
+});
 
 /**
  * The place on the overview of an Anfrage, above the contact. Opened larger,
@@ -85,7 +99,14 @@ export const AssistantSlot = ({ className = "" }: { className?: string }) => {
 export const AssistantProvider = ({ children }: { children: ReactNode }) => {
   const t = useT();
   const pathname = usePathname();
-  const place = useMemo(() => placeOf(pathname), [pathname]);
+  const { exercise, setInWindow, windowWanted } = useTour();
+  // In the „Rundgang“ it is about its project, whatever page is open.
+  const about = exercise
+    ? exercise.submitId
+      ? `/dashboard/submits/${exercise.submitId}`
+      : "/dashboard"
+    : pathname;
+  const place = useMemo(() => placeOf(about), [about]);
   const { submitId, page } = place;
 
   const { isOn } = useFeatures();
@@ -96,17 +117,26 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
 
   const [isOpen, setIsOpen] = useState(false);
   const isColumnWide = useIsWide(COLUMN_FROM_PX);
-  const layout =
-    status && status.isOn
+  const layout = exercise
+    ? // Also where the assistant is off: then the answers are stored ones.
+      isOpen
+      ? "window"
+      : "button"
+    : status && status.isOn
       ? assistantLayout({ page, isOpen, isColumnWide })
       : null;
 
   const talk = useTalk({
     submitId,
-    page: pathname,
+    page: about,
     isShown: !!layout && layout !== "button",
+    exercise,
   });
-  const files = useFiles(submitId, talk.wasShown);
+  const ownFiles = useFiles(submitId, talk.wasShown && !exercise?.saved);
+  const files = useMemo(
+    () => (exercise?.saved ? filesOf(exercise, ownFiles) : ownFiles),
+    [exercise, ownFiles]
+  );
 
   // Files that were chosen to be sorted: the question goes out when they have
   // arrived, in the Anfrage they belong to.
@@ -164,6 +194,19 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [pathname]);
 
+  // Each step there opens the window; a step on the page gives the view back.
+  const exerciseKey = exercise?.key;
+  const hadExercise = useRef(false);
+  useEffect(() => {
+    if (exerciseKey) setIsOpen(true);
+    else if (hadExercise.current) setIsOpen(false);
+    hadExercise.current = !!exerciseKey;
+  }, [exerciseKey, windowWanted]);
+  useEffect(
+    () => setInWindow(!!exerciseKey && isOpen),
+    [exerciseKey, isOpen, setInWindow]
+  );
+
   const button = useRef<HTMLButtonElement>(null);
   const [wasClosed, setWasClosed] = useState(false);
   useEffect(() => {
@@ -177,11 +220,13 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
     setWasClosed(true);
   };
 
-  const conversation = status && layout && (
+  const role = exercise?.role ?? (status ? status.role : null);
+  const conversation = role && layout && (
     <Conversation
-      key={submitId ?? "all"}
+      key={exerciseKey ?? submitId ?? "all"}
       place={place}
-      role={status.role}
+      role={role}
+      exercise={exercise}
       layout={layout}
       talk={talk}
       files={files}
@@ -190,14 +235,14 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
       onResumed={resume}
       onAsk={() => {
         setSortNext(null);
-        isTalking.current = page === "overview";
+        isTalking.current = page === "overview" && !exercise;
       }}
       onOpen={() => setIsOpen(true)}
       onClose={close}
     />
   );
   // The card on the overview grows in its place; everything else stands here.
-  const isInSlot = page === "overview" && layout !== "column";
+  const isInSlot = page === "overview" && layout !== "column" && !exercise;
   const isPanel = layout === "column" || layout === "window";
   return (
     <SlotContext.Provider

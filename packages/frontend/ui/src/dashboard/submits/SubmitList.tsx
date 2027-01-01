@@ -407,7 +407,10 @@ export const SubmitList = (props: SubmitListProps) => {
                       </button>
                     )}
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                <div
+                  data-tour="submit-list"
+                  className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+                >
                   {shown.map((item: any) => (
                     <SubmitCard
                       key={item._id}

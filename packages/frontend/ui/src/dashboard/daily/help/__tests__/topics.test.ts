@@ -79,6 +79,7 @@ describe("who sees which", () => {
       "ihr-projekt",
       "ihr-termin",
       "ihr-angebot",
+      "rundgang",
       "nachrichten",
       "konto",
       "app",

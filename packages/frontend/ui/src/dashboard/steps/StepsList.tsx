@@ -142,7 +142,10 @@ const CurrentStepCard = ({
   const text = textOf(step.title);
   const message = String(step.status?.message ?? "").trim();
   return (
-    <div className="relative min-w-0 flex-1 rounded-xl border border-l-4 border-gray-200 border-l-synergy-light-blue bg-white p-4 shadow-sm sm:p-5">
+    <div
+      data-tour="current-step"
+      className="relative min-w-0 flex-1 rounded-xl border border-l-4 border-gray-200 border-l-synergy-light-blue bg-white p-4 shadow-sm sm:p-5"
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <StatusBadge tone="info">{t(STEP_STATE_LABELS.current)}</StatusBadge>

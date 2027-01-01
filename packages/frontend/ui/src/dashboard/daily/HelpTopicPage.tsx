@@ -7,6 +7,7 @@ import { buttonClasses, linkClasses } from "../shared/page/classes";
 import { EmptyState } from "../shared/page/EmptyState";
 import { PageShell } from "../shared/page/PageShell";
 import { useViewer } from "../shared/viewer";
+import { ShowTopic } from "../tour/TourLink";
 import { helpTopics, partsOf } from "./help/topics";
 import { useHelp } from "./help/useHelp";
 import { useT } from "../shared/language/useT";
@@ -74,6 +75,7 @@ export const HelpTopicPage = ({ topicKey }: { topicKey: string }) => {
             )}
           </Card>
         ))}
+        <ShowTopic pages={topic.pages} />
         {canAsk && (
           <p className="text-sm text-gray-600">
             {t("Nicht gefunden, was Sie brauchen?")}{" "}

@@ -397,6 +397,7 @@ export const OfficeRequests = ({
         {mayManage && (
           <ActionButton
             icon={Plus}
+            tourPlace="ask-for"
             onClick={() => {
               setTold(null);
               setIsAsking(true);

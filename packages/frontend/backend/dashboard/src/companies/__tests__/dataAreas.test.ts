@@ -98,6 +98,7 @@ describe("what a company has", () => {
     /** Looks like one and is none: text somebody wrote, or our own word. */
     const FINE = [
       "Angefordertes.originKey",
+      "Dateien in Ordnern.requestId",
       "Montagetermine.documentsUrl",
       "Projekte.services.key",
       "Angebote.content.services.key",

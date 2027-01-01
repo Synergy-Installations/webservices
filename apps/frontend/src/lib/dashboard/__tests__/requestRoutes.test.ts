@@ -377,6 +377,14 @@ describe("a day somebody picks", () => {
     // Another day instead: the first one is free again.
     await hand("karl", mine, { text: days[1] });
     expect(booked()).toEqual([[PROJECT, days[1], "reserved", "customer"]]);
+
+    // Not stored after all: as if nothing had happened.
+    const { reserveDay } = await import(`${BACKEND}/requests/pickDay`);
+    const actor = { userId: "clerk_karl", dbUserId: PEOPLE.karl._id };
+    await world.in("synergie", async () =>
+      (await reserveDay(PROJECT, days[0], actor)).undo()
+    );
+    expect(booked()).toEqual([[PROJECT, days[1], "reserved", "customer"]]);
   });
 });
 

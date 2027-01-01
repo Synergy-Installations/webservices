@@ -77,6 +77,17 @@ export async function reserveDay(
       );
     },
     undo: async () => {
+      // The day they had before is theirs again, if it can be.
+      const earlier =
+        before && defaultReservationEnd(before.startDate, holdDays);
+      if (before && earlier) {
+        await rescheduleSubmit({
+          ...wish,
+          startDate: before.startDate,
+          reservedUntil: earlier,
+        });
+        return;
+      }
       await cancelBooking(String(placed.bookingId));
     },
   };

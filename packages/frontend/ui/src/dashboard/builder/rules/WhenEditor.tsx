@@ -183,6 +183,26 @@ const ConditionInputs = ({
           </datalist>
         </>
       );
+    case "service":
+      return (
+        <>
+          <Pick
+            label={t("Vergleich")}
+            value={condition.is ? "is" : "isNot"}
+            options={t.all(IS)}
+            onChange={(is) => onChange({ ...condition, is: is === "is" })}
+          />
+          <Pick
+            label={t("Leistung des Projekts")}
+            value={condition.service}
+            empty={t("Leistung wählen")}
+            options={choices.services.map(
+              ({ key, name }) => [key, name] as const
+            )}
+            onChange={(service) => onChange({ ...condition, service })}
+          />
+        </>
+      );
     case "power":
       return (
         <>
@@ -318,7 +338,9 @@ export const ConditionsEditor = ({
   const t = useT();
   const { conditions, id } = rule;
   const kinds = entries(CONDITION_KINDS).filter(
-    ([kind]) => kind !== "field" || choices.fields.length > 0
+    ([kind]) =>
+      (kind !== "field" || choices.fields.length > 0) &&
+      (kind !== "service" || choices.services.length > 0)
   );
   return (
     <>

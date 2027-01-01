@@ -7,6 +7,8 @@ import { offerTotals } from "../offers/lines";
 import { newestVersions } from "../offers/offerSummary";
 import { offersOfSubmit } from "../offers/offerStore";
 import { extractSubmitFields } from "../scheduling/submitFields";
+import { serviceKeysOf } from "../services/ofProject";
+import { loadServices } from "../services/serviceStore";
 import { submitSourceOf } from "../submits/submitSources";
 import { loadValues } from "./customValueStore";
 import type { ConditionKind, Rule, RuleFacts } from "./rules";
@@ -37,13 +39,14 @@ export async function loadRuleProject(
 ): Promise<RuleProject | null> {
   const submit = await Submit.findById(
     submitId,
-    "title data manual source emailAddress members currentStepId"
+    "title data manual source services emailAddress members currentStepId"
   ).lean<{
     _id: unknown;
     title?: string;
     data?: unknown;
     manual?: unknown;
     source?: unknown;
+    services?: unknown;
     emailAddress?: string;
     members?: RuleProject["members"];
     currentStepId?: unknown;
@@ -53,7 +56,7 @@ export async function loadRuleProject(
   const currentStepId = submit.currentStepId
     ? String(submit.currentStepId)
     : null;
-  const [step, offers, values] = await Promise.all([
+  const [step, offers, values, services] = await Promise.all([
     currentStepId
       ? Step.findOne({ _id: currentStepId, submitId }, "title").lean<{
           title?: string;
@@ -63,6 +66,7 @@ export async function loadRuleProject(
       ? offersOfSubmit(submitId)
       : [],
     asked.has("field") ? loadValues("project", submitId) : {},
+    asked.has("service") ? loadServices() : [],
   ]);
   const offer = newestVersions(offers)
     .filter(({ release }) => release.state !== "withdrawn")
@@ -79,6 +83,7 @@ export async function loadRuleProject(
     facts: {
       source: submitSourceOf(submit),
       stepTitle: step?.title ?? "",
+      serviceKeys: serviceKeysOf(submit, services),
       kWp,
       amountCents: offer
         ? offerTotals(offer.content.lines, offer.content.tax).grossCents

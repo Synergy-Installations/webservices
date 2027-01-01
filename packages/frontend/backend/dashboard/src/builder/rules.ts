@@ -15,6 +15,7 @@ import {
   readText,
 } from "../platform/inputs";
 import { centsToInput, formatCents } from "../platform/money";
+import { isServiceKey } from "../services/definition";
 import {
   isSubmitSource,
   SUBMIT_SOURCE_LABELS,
@@ -76,6 +77,8 @@ export const TRIGGER_KINDS: Record<RuleTrigger["kind"], string> = {
 export type RuleCondition =
   | { kind: "source"; sources: SubmitSource[] }
   | { kind: "step"; is: boolean; title: string }
+  /** One of „Leistungen“, by its key. */
+  | { kind: "service"; is: boolean; service: string }
   /** kWp */
   | { kind: "power"; op: "min" | "max"; value: number }
   /** Of the newest offer, with tax. */
@@ -89,6 +92,7 @@ export type ConditionKind = RuleCondition["kind"];
 export const CONDITION_KINDS: Record<ConditionKind, string> = {
   source: "Woher die Anfrage kommt",
   step: "Aktueller Schritt",
+  service: "Leistung des Projekts",
   power: "Leistung in kWp",
   amount: "Betrag des Angebots",
   offerAnswered: "Antwort auf das Angebot",
@@ -225,6 +229,12 @@ function readCondition(value: unknown): RuleCondition | null {
       };
     case "step":
       return { kind: "step", is, title: readText(value.title).slice(0, 300) };
+    case "service":
+      return {
+        kind: "service",
+        is,
+        service: isServiceKey(value.service) ? value.service : "",
+      };
     case "power":
       return { kind: "power", op, value: readNumber(value.value) ?? 0 };
     case "amount":
@@ -345,6 +355,8 @@ function conditionError(condition: RuleCondition): string | null {
       return condition.sources.length ? null : "Bitte mindestens eine wählen.";
     case "step":
       return condition.title ? null : "Bitte einen Schritt eintragen.";
+    case "service":
+      return condition.service ? null : "Bitte eine Leistung wählen.";
     case "power":
       return condition.value > 0 ? null : "Bitte eine Zahl über 0 eintragen.";
     case "amount":
@@ -526,6 +538,8 @@ export const rulesForOthers = ({ rules }: RuleSetup): RuleSetup => ({
 export interface RuleFacts {
   source: SubmitSource;
   stepTitle: string;
+  /** What the project is about (services/ofProject.ts). */
+  serviceKeys: readonly string[];
   /** 0: not known. */
   kWp: number;
   /** Of the newest offer with tax; null without one. */
@@ -543,6 +557,8 @@ export function applies(condition: RuleCondition, facts: RuleFacts): boolean {
       return condition.sources.includes(facts.source);
     case "step":
       return sameWords(facts.stepTitle, condition.title) === condition.is;
+    case "service":
+      return facts.serviceKeys.includes(condition.service) === condition.is;
     case "power":
       return (
         facts.kWp > 0 &&
@@ -578,6 +594,7 @@ export interface RuleNames {
   /** „Ja“, the label of a choice, a number with its unit. */
   fieldValue?: (id: string, value: unknown) => string | undefined;
   template?: (key: string) => string | undefined;
+  service?: (key: string) => string | undefined;
 }
 
 export function triggerWords(
@@ -616,6 +633,10 @@ export function conditionWords(
       return t(
         `der Schritt ist ${condition.is ? "" : "nicht "}„${condition.title}“`
       );
+    case "service": {
+      const name = names.service?.(condition.service) ?? condition.service;
+      return t(`die Leistung ist ${condition.is ? "" : "nicht "}„${name}“`);
+    }
     case "power":
       return t(
         `die Leistung ist ${limitWords(condition.op, `${String(condition.value).replace(".", ",")} kWp`, t)}`
@@ -768,6 +789,7 @@ export const amountInput = (cents: number): string =>
 export const EMPTY_CONDITIONS: { [K in ConditionKind]: RuleCondition } = {
   source: { kind: "source", sources: [] },
   step: { kind: "step", is: true, title: "" },
+  service: { kind: "service", is: true, service: "" },
   power: { kind: "power", op: "min", value: 0 },
   amount: { kind: "amount", op: "min", cents: 0 },
   offerAnswered: { kind: "offerAnswered", is: false },

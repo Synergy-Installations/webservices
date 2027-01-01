@@ -31,7 +31,12 @@ export const ProjectServicesDialog = ({
   const first = useGetProjectServicesQuery({ submitId, keys: [] });
   const [picked, setPicked] = useState<string[] | null>(null);
   const stored = first.data?.data.services.map(({ key }) => key) ?? [];
-  const keys = picked ?? stored;
+  // What it counts as so far is ticked, too: whoever adds a Wallbox to a
+  // photovoltaic project does not mean to take photovoltaics away.
+  const assumed = (first.data?.data.assumed ?? []).filter((key) =>
+    first.data?.data.choices.some((choice) => choice.key === key)
+  );
+  const keys = picked ?? (stored.length ? stored : assumed);
   const isSame = keys.join() === stored.join();
   const steps = useGetProjectServicesQuery(
     { submitId, keys },
@@ -46,7 +51,10 @@ export const ProjectServicesDialog = ({
   // Somebody may have deleted a step of the services that are already there.
   const isTicked = ({ key, proposed, services }: MissingStep) =>
     ticked[key] ??
-    (proposed && services.some((service) => !stored.includes(service)));
+    (proposed &&
+      services.some(
+        (service) => !stored.includes(service) && !assumed.includes(service)
+      ));
   const chosen = missing.filter(isTicked).map(({ key }) => key);
   const nameOf = (key: string) =>
     view?.choices.find((choice) => choice.key === key)?.name ?? key;
@@ -71,7 +79,7 @@ export const ProjectServicesDialog = ({
               {t(
                 view.services.length || !view.assumed.length
                   ? "Worum geht es? Mehrere sind möglich."
-                  : `Noch nichts gewählt. Das Projekt zählt als „${nameOf(view.assumed[0])}“.`
+                  : `Bisher zählt das Projekt als „${nameOf(view.assumed[0])}“. Mehrere sind möglich.`
               )}
             </legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -108,7 +116,12 @@ export const ProjectServicesDialog = ({
           </fieldset>
 
           {view.mayChange && keys.length > 0 && (
-            <section aria-label={t("Schritte, die dazukommen")}>
+            // As high as with a few steps: otherwise the window jumps while
+            // somebody is ticking, and the next click hits the wrong one.
+            <section
+              aria-label={t("Schritte, die dazukommen")}
+              className="min-h-[17rem]"
+            >
               <h3 className="text-sm font-semibold text-gray-900">
                 {t("Schritte, die dazukommen")}
               </h3>

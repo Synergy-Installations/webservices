@@ -105,22 +105,25 @@ export const MyTasksCard = ({
                 href={entry.href}
                 className={`flex min-h-[52px] items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-gray-50 ${focusRing}`}
               >
-                <span className="min-w-0 flex-1">
-                  <span className="block break-words font-medium text-gray-900">
-                    {entry.title}
+                {/* In a narrow card the deadline goes below the title. */}
+                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
+                  <span className="min-w-0 flex-[1_1_9rem]">
+                    <span className="block break-words font-medium text-gray-900">
+                      {entry.title}
+                    </span>
+                    <span className="block break-words text-sm text-gray-600">
+                      {entry.detail.filter(Boolean).join(" · ")}
+                    </span>
                   </span>
-                  <span className="block break-words text-sm text-gray-600">
-                    {entry.detail.filter(Boolean).join(" · ")}
+                  <span
+                    className={`text-sm ${
+                      due.startsWith("Überfällig")
+                        ? "font-semibold text-red-700"
+                        : "text-gray-700"
+                    }`}
+                  >
+                    {t(due || "Ohne Frist")}
                   </span>
-                </span>
-                <span
-                  className={`shrink-0 text-right text-sm ${
-                    due.startsWith("Überfällig")
-                      ? "font-semibold text-red-700"
-                      : "text-gray-700"
-                  }`}
-                >
-                  {t(due || "Ohne Frist")}
                 </span>
                 <ChevronRight
                   className="h-5 w-5 shrink-0 text-gray-400 max-sm:hidden"

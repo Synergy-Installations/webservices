@@ -31,6 +31,8 @@ interface PastChatsProps {
   /** The Anfrage that is open; what goes on here is not in the list. */
   submitId: string | null;
   texts: AssistantTexts;
+  /** The office may read what is written here about this Anfrage. */
+  officeReads: boolean;
   /** Height of the scrolling part. */
   className: string;
   onBack: () => void;
@@ -42,6 +44,7 @@ interface PastChatsProps {
 export const PastChats = ({
   submitId,
   texts,
+  officeReads,
   className,
   onBack,
   onResumed,
@@ -104,7 +107,11 @@ export const PastChats = ({
           </ActionButton>
           <ProblemText>{t(download.problem)}</ProblemText>
           <p className="px-2 text-sm text-gray-600">
-            {t("Nur Sie sehen diese Liste.")}
+            {t(
+              officeReads
+                ? "Nur Sie sehen diese Liste. Was Sie unter dem Hinweis „Das Büro kann dieses Gespräch lesen“ geschrieben haben, sehen auch die Administratoren."
+                : "Nur Sie sehen diese Liste."
+            )}
           </p>
         </div>
       </div>

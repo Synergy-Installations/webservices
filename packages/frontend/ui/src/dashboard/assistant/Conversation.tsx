@@ -7,7 +7,7 @@ import {
   Maximize2,
   MessageCircleQuestion,
   Paperclip,
-  RotateCcw,
+  SquarePen,
   X,
 } from "lucide-react";
 import { useDropzone } from "react-dropzone";
@@ -271,7 +271,7 @@ export const Conversation = ({
         </HeaderButton>
         {messages.length > 0 && !isPast && (
           <HeaderButton label={t("Neues Gespräch")} onClick={startAnew}>
-            <RotateCcw className="h-5 w-5" aria-hidden="true" />
+            <SquarePen className="h-5 w-5" aria-hidden="true" />
           </HeaderButton>
         )}
         {isCard && (
@@ -290,6 +290,7 @@ export const Conversation = ({
         <PastChats
           submitId={place.submitId}
           texts={texts}
+          officeReads={!!info?.officeReads}
           className={height}
           onBack={() => setIsPast(false)}
           onResumed={(submitId) => {

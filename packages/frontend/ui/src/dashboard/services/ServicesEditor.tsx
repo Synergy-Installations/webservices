@@ -16,7 +16,7 @@ import {
   withKeys,
 } from "@com.synergy/frontend-backend-dashboard/services/newService";
 import { SHIPPED_TEMPLATES } from "@com.synergy/frontend-backend-dashboard/services/shippedTemplates";
-import { ArrowDown, ArrowUp, Pencil } from "lucide-react";
+import { ArrowDown, ArrowUp, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 import { FormIcon } from "../../ownForms/icons";
 import { ChoiceBar } from "../builder/ChoiceBar";
@@ -34,7 +34,12 @@ import { useT } from "../shared/language/useT";
 import { CombinedForm } from "./CombinedForm";
 import { QuestionnairePart } from "./QuestionnairePart";
 import { RequirementsPart } from "./RequirementsPart";
-import { errorsOf, moved, newServiceChoices } from "./serviceEditing";
+import {
+  errorsOf,
+  moved,
+  newServiceChoices,
+  shippedChoices,
+} from "./serviceEditing";
 import { ServicePreview } from "./ServicePreview";
 import { SizePart } from "./SizePart";
 import { StepsPart } from "./StepsPart";
@@ -263,6 +268,12 @@ export const ServicesEditor = () => {
     change(final);
     void draft.submit({ services: final });
   };
+  const ready = shippedChoices(services);
+  const add = (choice: string) => {
+    const service = serviceFrom(choice, services, t("Neue Leistung"));
+    change([...services, service]);
+    setOpenKey(service.key);
+  };
   const link = (key: string, formId: string, isNew: boolean) => {
     const next = services.map((service) =>
       service.key === key
@@ -390,18 +401,43 @@ export const ServicesEditor = () => {
         })}
       </ul>
       {services.length < SERVICE_LIMITS.services && (
-        <Pick
-          label={t("Neue Leistung")}
-          className="mt-4"
-          value=""
-          empty={t("Neue Leistung …")}
-          options={newServiceChoices(services, t)}
-          onChange={(choice) => {
-            const service = serviceFrom(choice, services, t("Neue Leistung"));
-            change([...services, service]);
-            setOpenKey(service.key);
-          }}
-        />
+        <>
+          {ready.length > 0 && (
+            <section aria-label={t("Schon vorbereitet")} className="mt-5">
+              <h3 className="text-sm font-semibold text-gray-900">
+                {t("Schon vorbereitet")}
+              </h3>
+              <p className="text-sm text-gray-600">
+                {t(
+                  "Mit Fragebogen, Schritten und allem, was dafür gebraucht wird. Anklicken, prüfen, einschalten."
+                )}
+              </p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {ready.map(({ key, choice, name, icon }) => (
+                  <li key={key}>
+                    <button
+                      type="button"
+                      onClick={() => add(choice)}
+                      className={buttonClasses("secondary")}
+                    >
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      <FormIcon name={icon} className="h-5 w-5 text-cyan-800" />
+                      {t(name)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <Pick
+            label={t("Neue Leistung")}
+            className="mt-4"
+            value=""
+            empty={t("Neue Leistung …")}
+            options={newServiceChoices(services, t)}
+            onChange={add}
+          />
+        </>
       )}
       <SaveRow {...draft.row} onSave={() => save()} />
       {isOn("questionnaires") && <CombinedForm services={stored} />}

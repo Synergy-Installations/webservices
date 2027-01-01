@@ -11,6 +11,7 @@ import { findCompany } from "../platform/companies";
 import { runAsCompany } from "../platform/companyContext";
 import { isFeatureOn } from "../platform/featureStore";
 import { isDocumentId, isObject } from "../platform/inputs";
+import { checkRateLimit } from "../rateLimit/checkRateLimit";
 import { advance, chainKey, startRun } from "./engine";
 import { conditionsApply, projectState } from "./facts";
 import { HOOK_HEADERS, knowsSecret, mayHaveHooks } from "./hookSecret";
@@ -25,8 +26,10 @@ export const MAX_HOOK_BYTES = 64 * 1024;
 const WORK_MS = 6_000;
 
 export interface HookAnswer {
-  status: 200 | 202 | 400 | 401 | 404 | 409 | 413 | 422;
+  status: 200 | 202 | 400 | 401 | 404 | 409 | 413 | 422 | 429;
   body: Record<string, unknown>;
+  /** With 429: try again after so many seconds. */
+  retryAfter?: number;
 }
 const no = (status: HookAnswer["status"], error: string): HookAnswer => ({
   status,
@@ -59,6 +62,14 @@ async function inCompany(
   text: string,
   now: Date
 ): Promise<HookAnswer> {
+  // Before the key is looked at: nobody tries out many of them.
+  const limit = await checkRateLimit("process-hook", headers);
+  if (!limit.allowed) {
+    return {
+      ...no(429, "Zu viele Nachrichten. Bitte später noch einmal."),
+      retryAfter: limit.retryAfterSeconds,
+    };
+  }
   const secret = await inSecret(processId);
   if (!secret || !(await isFeatureOn("processWebhooks"))) return NOT_HERE;
   if (!knowsSecret(headers, secret, text, now)) {

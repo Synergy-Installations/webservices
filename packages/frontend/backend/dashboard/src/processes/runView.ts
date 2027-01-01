@@ -300,34 +300,31 @@ const MONTH_MS = 30 * 24 * 60 * 60_000;
 export async function processCounts(
   now: Date = new Date()
 ): Promise<Record<string, ProcessCounts>> {
-  const rows = await ProcessRun.aggregate<{
-    _id: { processId: string; state: RunState };
-    count: number;
-  }>([
-    {
-      $match: {
-        $or: [
-          { state: { $in: [...LIVE_STATES] } },
-          {
-            state: "done",
-            startedAt: { $gte: new Date(now.getTime() - MONTH_MS) },
-          },
-        ],
-      },
-    },
-    {
-      $group: {
-        _id: { processId: "$processId", state: "$state" },
-        count: { $sum: 1 },
-      },
-    },
+  const countOf = async (where: object): Promise<Map<string, number>> =>
+    new Map(
+      (
+        await ProcessRun.aggregate<{ _id: string; count: number }>([
+          { $match: where },
+          { $group: { _id: "$processId", count: { $sum: 1 } } },
+        ])
+      ).map(({ _id, count }) => [_id, count])
+    );
+  const [live, stuck, done] = await Promise.all([
+    countOf({ state: { $in: [...LIVE_STATES] } }),
+    countOf({ state: "stuck" }),
+    countOf({
+      state: "done",
+      startedAt: { $gte: new Date(now.getTime() - MONTH_MS) },
+    }),
   ]);
-  const counts: Record<string, ProcessCounts> = {};
-  for (const { _id, count } of rows) {
-    const entry = (counts[_id.processId] ??= { live: 0, stuck: 0, done: 0 });
-    if (_id.state === "done") entry.done += count;
-    else entry.live += count;
-    if (_id.state === "stuck") entry.stuck += count;
-  }
-  return counts;
+  return Object.fromEntries(
+    Array.from(new Set([...live.keys(), ...done.keys()])).map((id) => [
+      id,
+      {
+        live: live.get(id) ?? 0,
+        stuck: stuck.get(id) ?? 0,
+        done: done.get(id) ?? 0,
+      },
+    ])
+  );
 }

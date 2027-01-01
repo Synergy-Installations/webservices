@@ -4,15 +4,18 @@ import {
   MAX_HOOK_BYTES,
   receiveHook,
 } from "@com.synergy/frontend-backend-dashboard/processes/receiveHook";
-import { checkRateLimit } from "@com.synergy/frontend-backend-dashboard/rateLimit/checkRateLimit";
 import { withoutCompany } from "../../../../../lib/company";
 
 export const maxDuration = 60;
 
-const answer = (status: number, body: object) =>
+const answer = (status: number, body: object, retryAfter?: number) =>
   Response.json(body, {
     status,
-    headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+    headers: {
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex",
+      ...(retryAfter ? { "Retry-After": String(retryAfter) } : {}),
+    },
   });
 
 /**
@@ -26,18 +29,16 @@ async function handlePost(
 ) {
   try {
     await dbConnect();
-    const limit = await checkRateLimit("process-hook", req.headers);
-    if (!limit.allowed) return answer(429, { success: false });
     // Said to be too long: not even read.
     if (Number(req.headers.get("content-length") ?? 0) > MAX_HOOK_BYTES) {
       return answer(413, { success: false, error: "Höchstens 64 KB." });
     }
-    const { status, body } = await receiveHook(
+    const { status, body, retryAfter } = await receiveHook(
       params.token,
       req.headers,
       await req.text()
     );
-    return answer(status, body);
+    return answer(status, body, retryAfter);
   } catch (error) {
     console.error("PROCESS_HOOK_FAILED", error);
     return answer(500, { success: false });

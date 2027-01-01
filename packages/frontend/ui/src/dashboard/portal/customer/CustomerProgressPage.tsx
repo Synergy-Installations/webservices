@@ -274,10 +274,10 @@ export const CustomerProgressPage = ({
           lines[0] && <Stages stages={lines[0].stages} />
         )}
       </Card>
+      {news && news.length > 0 && <News news={news} base={base} />}
       {appointment !== undefined && (
         <AppointmentCard appointment={appointment} />
       )}
-      {news && news.length > 0 && <News news={news} base={base} />}
       {contact && <ContactCard contact={contact} />}
       {messages && <MessagesCard messages={messages} base={base} />}
       {documents && <DocumentsCard documents={documents} base={base} />}

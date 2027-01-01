@@ -574,7 +574,8 @@ describe("„Warten auf Kunden“", () => {
 });
 
 describe("reminders by themselves", () => {
-  const run = async (now: Date) => {
+  type Count = Record<"overdue" | "reminded" | "givenUp", number>;
+  const run = async (now: Date): Promise<Count> => {
     const { runRequestReminders } = await import(
       `${BACKEND}/requests/reminderRun`
     );

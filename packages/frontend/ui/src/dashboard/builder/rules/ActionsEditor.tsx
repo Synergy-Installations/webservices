@@ -277,7 +277,10 @@ const ActionInputs = ({
             <Pick
               label={t("Von wem?")}
               value={action.to}
-              options={t.all(FROM_WHOM)}
+              options={t.all([
+                ["customer", FROM_WHOM.customer],
+                ["crew", FROM_WHOM.crew],
+              ])}
               onChange={(to) => onChange({ ...action, to, confirmed: false })}
             />
           </div>

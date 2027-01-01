@@ -63,14 +63,16 @@ async function shownForm({ definition }: OnlineForm) {
 
 /** What a questionnaire shows of the company; the editor asks too. */
 export async function shownCompany() {
-  const [{ name }, { color, logo }] = await Promise.all([
+  const [{ name }, { color, logo }, saysFilesStay] = await Promise.all([
     companyIdentity(),
     lookOrStandard(),
+    isFeatureOn("keepQuestionnaireFiles"),
   ]);
   return {
     name,
     color,
     logo: logoPath(currentCompanyId(), logo) ?? "",
+    saysFilesStay,
   };
 }
 

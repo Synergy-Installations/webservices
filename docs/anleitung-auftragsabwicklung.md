@@ -317,6 +317,8 @@ Neben dem Fragebogen auf synergie.cc kannst du eigene bauen, zum Beispiel für e
 - **Anfragen:** Kommen wie alle anderen herein. Unter „Zahlen“ siehst du, wie viele geöffnet, begonnen und abgeschickt haben und auf welcher Seite die anderen aufgehört haben.
 - **Eigene PV-Konfiguratoren:** Mit dem gleichnamigen Schalter baust du Fassungen mit deinen Modulen, Preisen und Texten. In den Fragebogen kommt einer mit der Frage „PV-Konfigurator“. Das Luftbild gibt es nur in Österreich, sonst tragen Kunden die Maße ein.
 
+**Dateien aus dem Fragebogen behalten:** Was Kunden auf synergie.cc für die automatische Auswertung hochladen, wird nach höchstens 30 Tagen gelöscht. Mit dem Schalter „Dateien aus dem Fragebogen behalten“ (Einstellungen → „Funktionen“) bleiben diese Dateien, solange es die Anfrage gibt, und gehen mit ihr. Der Hinweis beim Hochladen und der Satz auf der Datenschutzseite ändern sich im selben Moment. Schalte ihn erst ein, wenn Verträge und Datenschutztexte das auch sagen. Er gilt nur für Dateien, die danach hochgeladen werden. Schaltest du ihn wieder aus, bleibt, was den Kunden schon versprochen war. Was niemand abschickt, geht immer nach 30 Tagen.
+
 ## 16. Was du jeden Tag brauchst
 
 Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen“ → „Alltag“).

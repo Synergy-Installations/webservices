@@ -90,6 +90,7 @@ Eigene Listen („Alle Anfragen“, ungelesene Nachrichten, eigene Schritte, Zug
 ## Dateien, E-Mails, Links
 
 - **Dateien:** Die Pfade des Betreibers bleiben. Andere Firmen liegen unter `user-upload/firma/<id>/…` und `funnel-uploads/firma/<id>/…` (`B/storage/companyFolder.ts`). `signedFileUrl` und `fetchStoredFile` lehnen Dateien einer anderen Firma ab.
+- **Gespräche und Fristen:** Wie lange Gespräche mit dem Assistenten bleiben (`B/assistant/keepingStore.ts`), ob das Büro sie lesen darf (`assistantOfficeReads`) und ob Dateien aus dem Fragebogen bleiben (`keepQuestionnaireFiles`), stellt jede Firma für sich ein.
 - **E-Mails:** Name, Büro-Adresse, Absender und Antwort-Adresse kommen aus `companyIdentity()` (`B/platform/companyIdentity.ts`). Alle gehen über dasselbe Postfach hinaus; Antworten gehen an die Firma. Hat eine Firma keine Adresse, bekommt nie der Betreiber ihre Post.
 - **Links:** `linkOrigin(origin)`, `siteOrigin()` und in Hintergrundaufgaben `backgroundOrigin()`: die eigene Adresse der Firma, sonst wie bisher.
 
@@ -209,7 +210,7 @@ Der Betreiber veröffentlicht unter „Betreiber“ → „Rechtliches“ Fassun
 
 - Was geht und was bleibt, steht je Sammlung in `DATA_AREAS` (`end`). Freigegebene Rechnungen, Zahlungen, Mahnungen und Eingangsrechnungen bleiben bis zum Ende des siebten Jahres; danach lässt sich der Rest löschen. Abo, Rechnungen für das Abo und Zustimmungen gehören zur Buchhaltung des Betreibers.
 - Von der Firma bleiben Name und Adresse, damit niemand die Adresse übernimmt. Ihre Anmeldung bei Clerk und eigene Domains werden dort gelöscht, ihre Aufträge für andere enden.
-- Die Dateien löscht der nächtliche Job `remove-files` in den Ordnern der Firma (`companyFiles.ts`), außer den PDFs der aufbewahrten Rechnungen.
+- Die Dateien löscht der nächtliche Job `remove-files` in den Ordnern der Firma (`companyFiles.ts`), außer den PDFs der aufbewahrten Rechnungen. Auch was aus dem Fragebogen behalten wurde, geht dabei.
 - Das Änderungsprotokoll lässt sich sonst nie löschen. Nur im Rahmen `isBeingDeleted` von `runAsCompany` geht es mit seiner Firma.
 
 ## Eigenes Konto löschen (`accountDeletion`)

@@ -295,6 +295,12 @@ describe("the page", () => {
     ]);
   });
 
+  it("says that files stay once the company switched that on", async () => {
+    expect((await openPage())!.company.saysFilesStay).toBe(false);
+    await setSwitches({ questionnaires: {}, keepQuestionnaireFiles: {} });
+    expect((await openPage())!.company.saysFilesStay).toBe(true);
+  });
+
   it("is nowhere else", async () => {
     expect(await openPage("glas")).toBeNull();
     expect(await openPage("synergie")).toBeNull();

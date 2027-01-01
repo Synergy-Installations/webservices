@@ -44,6 +44,8 @@ const DE = {
   fileFailed: "Konnte nicht hochgeladen werden: {name}. Bitte noch einmal.",
   filesUploading: "Bitte warten, bis alles hochgeladen ist.",
   uploading: "Wird hochgeladen …",
+  filesStay:
+    "Ihre Dateien bleiben gespeichert, solange Ihre Anfrage besteht, und werden mit ihr gelöscht.",
   remove: "Entfernen",
   name: "Name",
   emailLabel: "E-Mail",
@@ -113,6 +115,8 @@ const EN: Record<FormTextKey, string> = {
   fileFailed: "Could not be uploaded: {name}. Please try again.",
   filesUploading: "Please wait until everything is uploaded.",
   uploading: "Uploading …",
+  filesStay:
+    "Your files are stored for as long as your request exists and are deleted along with it.",
   remove: "Remove",
   name: "Name",
   emailLabel: "Email",

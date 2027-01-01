@@ -81,6 +81,7 @@ const Fields = ({
     today: rules.today,
     id,
     privacyUrl: "",
+    saysFilesStay: false,
     fileState: () => ({ loading: [], problem: "" }),
     addFiles: () => {},
     loadDates: () => Promise.resolve([]),

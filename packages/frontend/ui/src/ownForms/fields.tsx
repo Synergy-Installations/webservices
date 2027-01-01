@@ -59,6 +59,8 @@ export interface FieldContext {
   /** Start of every id, so that two on one page do not mix. */
   id: string;
   privacyUrl: string;
+  /** Say below the files that they stay as long as the Anfrage. */
+  saysFilesStay: boolean;
   fileState: (question: string) => FileState;
   addFiles: (question: FormQuestion, files: File[]) => void;
   /** Free days for the answers so far. */
@@ -621,6 +623,11 @@ const FilesField = (props: FieldProps) => {
         >
           {context.words("addFiles")}
         </button>
+      )}
+      {context.saysFilesStay && (
+        <p className="mt-1.5 text-sm text-gray-600">
+          {context.words("filesStay")}
+        </p>
       )}
       <p role="status" className="mt-1.5 text-sm font-medium text-red-700">
         {problem}

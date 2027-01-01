@@ -155,6 +155,7 @@ export const FormRunner = ({
     today,
     id,
     privacyUrl: company.privacyUrl,
+    saysFilesStay: company.saysFilesStay,
     fileState,
     addFiles: (question, files) => {
       begin();

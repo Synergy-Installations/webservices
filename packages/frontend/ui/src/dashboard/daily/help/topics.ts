@@ -506,6 +506,13 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
           "Trägt eine Anfrage eine E-Mail-Adresse, sieht der Kunde sie, sobald er sich damit anmeldet. Auch die Notiz.",
         ],
       },
+      {
+        title: "Dateien aus dem Fragebogen",
+        feature: "keepQuestionnaireFiles",
+        text: [
+          "Sie bleiben, solange es die Anfrage gibt, und werden mit ihr gelöscht. Das gilt für alles, was Kunden hochgeladen haben, seit „Dateien aus dem Fragebogen behalten“ eingeschaltet ist. Früheres und nie Abgeschicktes geht nach 30 Tagen.",
+        ],
+      },
     ],
   },
   {

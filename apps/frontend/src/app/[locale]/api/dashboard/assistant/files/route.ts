@@ -63,7 +63,12 @@ async function handleGet(req: NextRequest) {
       placesFor(gate.project),
     ]);
     const data: WaitingFiles = {
-      files: files.map(({ id, name, size }) => ({ id, name, size })),
+      files: files.map(({ id, name, size, sortBefore }) => ({
+        id,
+        name,
+        size,
+        goesAt: sortBefore ? new Date(sortBefore).toISOString() : null,
+      })),
       mayUpload: places.length > 0,
     };
     return json({ success: true, data });

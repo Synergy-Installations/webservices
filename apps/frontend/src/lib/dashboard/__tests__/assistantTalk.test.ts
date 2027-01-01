@@ -3,7 +3,7 @@ import {
   type FakeAnswer,
   fakeClaude,
 } from "@com.synergy/frontend-backend-dashboard/assistant/testing/fakeClaude";
-import { memoryChats } from "@com.synergy/frontend-backend-dashboard/assistant/testing/memoryChats";
+import AssistantChat from "@com.synergy/frontend-backend-dashboard/models/assistantChat";
 import {
   DELETE,
   GET,
@@ -46,14 +46,6 @@ vi.mock(
     clientFromEnv: () => claude.current.client,
   })
 );
-vi.mock(
-  "@com.synergy/frontend-backend-dashboard/models/assistantChat",
-  async () => ({
-    default: (
-      await import("@com.synergy/frontend-backend-dashboard/assistant/testing/memoryChats")
-    ).memoryChats,
-  })
-);
 
 const address = (submitId?: string) =>
   `/api/dashboard/assistant${submitId ? `?submitId=${submitId}` : ""}`;
@@ -86,7 +78,6 @@ const chatOf = async (person: Person, submitId?: string) => {
 };
 
 beforeEach(async () => {
-  memoryChats.clear();
   await newWorld();
 });
 
@@ -152,7 +143,7 @@ describe("a conversation in the dashboard", () => {
     expect((await ask("partner", "Hallo", [], IDS.foreign)).status).toBe(403);
     expect((await ask(null, "Hallo", [])).status).toBe(401);
     expect(await chatOf("stranger", IDS.submit)).toBe(403);
-    expect(memoryChats.all()).toEqual([]);
+    expect(await AssistantChat.find({}).lean()).toEqual([]);
   });
 
   it("is closed when the switch of the side is off, but can be emptied", async () => {
@@ -166,6 +157,6 @@ describe("a conversation in the dashboard", () => {
         )
       ).status
     ).toBe(200);
-    expect(memoryChats.all()).toEqual([]);
+    expect(await AssistantChat.find({}).lean()).toEqual([]);
   });
 });

@@ -64,7 +64,7 @@ export const STANDARD_TEXTS = TEXT_KEYS.flatMap((key) => [
  * of a tool. That no card forgets it: assistantCards.test.ts, assistantAreas.test.ts.
  */
 export const FOR_CLAUDE =
-  /^assistant\/(?!chatStore|proposals|dashboard\/startQuestions|files\/)/;
+  /^assistant\/(?!chatStore|keeping|talkText|proposals|dashboard\/startQuestions|files\/)/;
 
 /** Below packages/frontend/ui/src/dashboard. */
 export const GERMAN_PAGES: Record<string, string> = {

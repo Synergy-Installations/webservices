@@ -5,6 +5,9 @@ import { logger, schedules } from "@trigger.dev/sdk/v3";
  * „jeden Montag“). They run from the hour on that the company has set, each
  * once per occasion; what the cap per hour holds back follows an hour later.
  *
+ * Along with it: conversations with the assistant follow the rule that
+ * counts for them, and files nobody has sorted go (assistant/upkeep.ts).
+ *
  * Needs MONGODB_URI and the SMTP_* settings; DASHBOARD_ORIGIN only for
  * another address than the website. Rules for what happens right now do not
  * need this task.
@@ -18,8 +21,27 @@ export const automations = schedules.task({
   run: async () => {
     const { runTimedRules } = await import("../builder/runAutomations");
     const { forEachCompany } = await import("../platform/eachCompany");
-    const runs = await forEachCompany("automations", () => runTimedRules());
-    logger.info("Rules", { runs });
-    return runs;
+    const { assistantUpkeep } = await import("../assistant/upkeep");
+    const { COMPANY_STATES } = await import("../platform/companyRules");
+    // One after the other, and neither keeps the other from its turn.
+    const [rules, upkeep] = [
+      await settled(forEachCompany("automations", () => runTimedRules())),
+      await settled(
+        forEachCompany("assistantUpkeep", () => assistantUpkeep(), [
+          ...COMPANY_STATES,
+        ])
+      ),
+    ];
+    if (rules.status === "fulfilled") {
+      logger.info("Rules", { runs: rules.value });
+    }
+    for (const part of [rules, upkeep]) {
+      if (part.status === "rejected") throw part.reason;
+    }
+    return rules.status === "fulfilled" ? rules.value : [];
   },
 });
+
+const settled = async <T>(
+  work: Promise<T>
+): Promise<PromiseSettledResult<T>> => (await Promise.allSettled([work]))[0];

@@ -8,7 +8,12 @@ import type { AssistantProposal } from "./proposals";
 
 export type AssistantPart =
   | { type: "text"; text: string }
-  | { type: "file"; name: string }
+  | {
+      type: "file";
+      name: string;
+      /** „Datei nicht mehr da“ */
+      isGone?: true;
+    }
   | { type: "proposal"; proposal: AssistantProposal }
   | { type: "card"; card: AssistantCard };
 
@@ -28,11 +33,15 @@ const MARKS: [string, AssistantMessage["note"]][] = [
   [NOTES.unanswered, undefined],
 ];
 
-const PROPOSED = /^Der Person zur Bestätigung vorgelegt: (v\d+(?:, v\d+)*)\./;
+/** What the results of tools say where a card belongs. */
+export const PROPOSED =
+  /^Der Person zur Bestätigung vorgelegt: (v\d+(?:, v\d+)*)\./;
 
 export function transcriptOf(
   history: readonly HistoryMessage[],
-  proposals: readonly AssistantProposal[] = []
+  proposals: readonly AssistantProposal[] = [],
+  /** `id`s of files that are no longer there. */
+  gone: ReadonlySet<string> = new Set()
 ): AssistantMessage[] {
   const messages: AssistantMessage[] = [];
   const byId = new Map(proposals.map((entry) => [entry.id, entry]));
@@ -62,7 +71,13 @@ export function transcriptOf(
             : []),
           ...rest.flatMap((block) =>
             block.type === "assistant_file"
-              ? [{ type: "file" as const, name: block.name }]
+              ? [
+                  {
+                    type: "file" as const,
+                    name: block.name,
+                    ...(gone.has(block.id) ? { isGone: true as const } : {}),
+                  },
+                ]
               : []
           ),
         ],

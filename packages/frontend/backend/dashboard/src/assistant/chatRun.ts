@@ -46,6 +46,8 @@ export interface ChatQuestion {
    * conversation once, and again only after somebody has changed it.
    */
   background?: string;
+  /** „Das Büro kann dieses Gespräch lesen“ stood above the question. */
+  noticed?: boolean;
 }
 
 export interface ChatRequest<Context> {
@@ -63,6 +65,7 @@ const OUTCOMES: Partial<Record<AssistantProposal["state"], string>> = {
   done: "ausgeführt",
   rejected: "von der Person verworfen",
   failed: "fehlgeschlagen",
+  old: "nie entschieden und nicht mehr ausführbar, weil das Gespräch beiseitegelegt war. Schlag es neu vor, falls es noch gebraucht wird",
 };
 
 /** What became of the cards: ids for the system message, reasons apart. */
@@ -117,7 +120,7 @@ async function addQuestion(
       ...problems,
     ],
   });
-  await chat.append({ messages, told: true });
+  await chat.append({ messages, told: true, noticed: question.noticed });
   chat.history.push(...messages);
 }
 

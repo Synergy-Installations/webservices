@@ -2,10 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 vi.mock("../../db/utils/mongodb", () => ({ dbConnect: async () => undefined }));
-vi.mock("../../db/models/assistantChat", async () => ({
-  default: (await import("../testing/memoryChats")).memoryChats,
-}));
+vi.mock("../../platform/companyContext", async (load) =>
+  (
+    await import("../../platform/__tests__/operatorByDefault")
+  ).operatorByDefault(load)
+);
 
+import { useMemoryDb } from "../../calendar/__tests__/memoryDb";
+import AssistantChat from "../../db/models/assistantChat";
+import AssistantPastChat from "../../db/models/assistantPastChat";
+import AssistantUpload from "../../db/models/assistantUpload";
+import CompanySetup from "../../db/models/companySetup";
+import Submit from "../../db/models/submit";
 import { runChat } from "../chatRun";
 import {
   type ChatPlace,
@@ -13,19 +21,28 @@ import {
   MAX_CONTEXT_TOKENS,
   openChat,
   readChat,
-  resetChat,
   stopChat,
 } from "../chatStore";
 import type { AssistantEvent } from "../events";
 import { NOTES } from "../history";
+import { putAside } from "../pastChats";
 import { proposalAction } from "../proposalRoutes";
 import type { Assistant } from "../run";
 import { type FakeAnswer, fakeClaude } from "../testing/fakeClaude";
-import { memoryChats } from "../testing/memoryChats";
 import { proposeTool } from "../tool";
 
 const ID = "0123456789abcdef01234567";
-const PLACE: ChatPlace = { ownerId: "anna", submitId: ID };
+const ANNA = "0000000000000000000000a1";
+const EVA = "0000000000000000000000a2";
+const PLACE: ChatPlace = { ownerId: ANNA, submitId: ID };
+
+const db = useMemoryDb([
+  AssistantChat,
+  AssistantPastChat,
+  AssistantUpload,
+  CompanySetup,
+  Submit,
+]);
 
 const writeMessage = proposeTool({
   name: "nachricht_vorschlagen",
@@ -101,7 +118,8 @@ async function ask(
   return { ...claude, events, mayAsk, last: events[events.length - 1] };
 }
 
-const stored = () => memoryChats.all()[0];
+/** The document itself, so a test can also change it. */
+const stored = (): any => Array.from(db.of("AssistantChat").values())[0];
 const texts = async (place = PLACE) =>
   (await readChat(place)).messages.map(({ role, parts, note }) =>
     [
@@ -118,11 +136,10 @@ const texts = async (place = PLACE) =>
   );
 
 beforeEach(() => {
-  memoryChats.clear();
+  db.clear();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {
-  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -135,11 +152,11 @@ describe("a conversation", () => {
       "user | Was ist neu?",
       "assistant | Nichts.",
     ]);
-    expect(await texts({ ownerId: "eva", submitId: ID })).toEqual([]);
-    expect(await texts({ ownerId: "anna", submitId: null })).toEqual([]);
+    expect(await texts({ ownerId: EVA, submitId: ID })).toEqual([]);
+    expect(await texts({ ownerId: ANNA, submitId: null })).toEqual([]);
     expect(stored().run).toBeNull();
-    const days = (stored().expiresAt - Date.now()) / 86_400_000;
-    expect(days).toBeGreaterThan(29.9);
+    // As long as the project is there: nothing for Mongo to delete.
+    expect(stored().expiresAt).toBeNull();
   });
 
   it("goes on where it was, with the history of the server", async () => {
@@ -155,12 +172,12 @@ describe("a conversation", () => {
   it("does not give Claude phone numbers from a question", async () => {
     const { requests } = await ask("Ruf 0664 9876543 an", [{ text: "Nein." }]);
     expect(JSON.stringify(requests)).not.toContain("9876543");
-    expect(JSON.stringify(memoryChats.all())).not.toContain("9876543");
+    expect(JSON.stringify(stored())).not.toContain("9876543");
   });
 
   it("starts anew with „Neues Gespräch“", async () => {
     await ask("Was ist neu?", [{ text: "Nichts." }]);
-    await resetChat(PLACE);
+    await putAside(PLACE);
     expect(await readChat(PLACE)).toEqual({
       messages: [],
       state: "ready",
@@ -184,7 +201,7 @@ describe("a conversation", () => {
     });
     expect(last).toMatchObject({ code: "limit_reached" });
     expect(requests).toHaveLength(0);
-    expect(memoryChats.all()).toEqual([]);
+    expect(db.all(AssistantChat)).toEqual([]);
   });
 
   it("goes on after an error without asking twice", async () => {
@@ -261,7 +278,7 @@ describe("one answer at a time", () => {
 
   it("who has lost the lock adds nothing", async () => {
     const chat = await openChat(PLACE);
-    await resetChat(PLACE);
+    await putAside(PLACE);
     await openChat(PLACE);
     await expect(chat!.append({ messages: [] })).rejects.toThrow("CHAT_LOST");
     await chat!.close();
@@ -269,13 +286,11 @@ describe("one answer at a time", () => {
   });
 
   it("„Anhalten“ stores what is there; the next question works", async () => {
-    vi.useFakeTimers();
     const running = ask("Erzähl", [{ text: "Es war einmal", hangs: true }]);
-    await vi.advanceTimersByTimeAsync(100);
+    await vi.waitFor(() => expect(stored()?.messages).toHaveLength(2));
+    await new Promise((resolve) => setTimeout(resolve, 50));
     await stopChat(PLACE);
-    await vi.advanceTimersByTimeAsync(2_000);
     expect((await running).last).toEqual({ type: "done", note: "stopped" });
-    vi.useRealTimers();
     expect(await texts()).toEqual([
       "user | Erzähl",
       "assistant | Es war einmal | (stopped)",
@@ -323,18 +338,14 @@ describe("cards", () => {
 
   it("run once, also if two windows click at the same moment", async () => {
     await propose();
-    const { findOne } = memoryChats;
-    vi.spyOn(memoryChats, "findOne").mockImplementationOnce((filter) => {
-      const found = findOne(filter);
-      return {
-        lean: async () => {
-          const before = await found.lean();
-          // The other window is faster than our write.
-          stored().proposals[0].state = "running";
-          return before;
-        },
-      };
-    });
+    const before = await AssistantChat.findOne({}).lean();
+    vi.spyOn(AssistantChat, "findOne").mockReturnValueOnce({
+      lean: async () => {
+        // The other window is faster than our write.
+        stored().proposals[0].state = "running";
+        return before;
+      },
+    } as never);
     expect(await decideProposal(PLACE, { id: "v1", to: "running" })).toEqual({
       problem: "Das ist schon entschieden.",
     });
@@ -344,7 +355,7 @@ describe("cards", () => {
     await propose();
     expect(
       await decideProposal(
-        { ownerId: "eva", submitId: ID },
+        { ownerId: EVA, submitId: ID },
         { id: "v1", to: "running" }
       )
     ).toEqual({ problem: "Diesen Vorschlag gibt es nicht mehr." });

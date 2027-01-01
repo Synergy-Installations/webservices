@@ -29,6 +29,7 @@ const AGREED_KEYS = [
   ...["adviserTariff", "fundingInfo", "releaseSecondPerson", "aiLimit"],
   ...["websiteAssistant", "dashboardAssistant", "dashboardAssistantCrew"],
   ...["dashboardAssistantCustomers", "dashboardAssistantPartners"],
+  ...["assistantOfficeReads", "keepQuestionnaireFiles"],
   ...["appSignIn", "appPush"],
   ...["companies", "companyAddresses", "supportAccess"],
   "companyDashboardDomains",

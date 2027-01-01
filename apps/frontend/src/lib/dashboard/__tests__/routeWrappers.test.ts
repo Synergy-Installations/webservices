@@ -135,12 +135,18 @@ describe("routes", () => {
   it("conversations with the assistant belong to one company", () => {
     const own = [
       "DELETE dashboard/assistant",
+      "DELETE dashboard/assistant/chats/[chatId]",
       "DELETE dashboard/assistant/files",
       "GET dashboard/assistant",
+      "GET dashboard/assistant/chats",
+      "GET dashboard/assistant/chats/[chatId]",
+      "GET dashboard/assistant/chats/download",
       "GET dashboard/assistant/files",
       "GET dashboard/assistant/status",
+      "PATCH dashboard/assistant/chats/[chatId]",
       "PATCH dashboard/assistant/files",
       "POST dashboard/assistant",
+      "POST dashboard/assistant/chats/[chatId]",
       "POST dashboard/assistant/decision",
       "POST dashboard/assistant/files",
       "POST dashboard/assistant/stop",
@@ -370,6 +376,11 @@ describe("somebody from SYNERGIE who was let in for help", () => {
         // And only the company itself closes the company.
         "DELETE dashboard/settings/data/closing",
         "POST dashboard/settings/data/closing",
+        // What people say to the assistant, and how long it is kept.
+        "GET dashboard/submits/[id]/assistant-chats",
+        "GET dashboard/submits/[id]/assistant-chats/[chatId]",
+        "PUT dashboard/settings/assistant-keeping",
+        "PUT dashboard/submits/[id]/assistant-keeping",
       ].sort()
     );
     // Whatever else changes something there needs it as well.

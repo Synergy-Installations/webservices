@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document } from "mongoose";
 import { defineModel } from "../utils/defineModel";
+import { KEEP_RULES, type KeepRule } from "../../assistant/keeping";
 import { MembersRights } from "@com.synergy/frontend-backend-dashboard/membersTypes";
 import {
   MANUAL_SUBMIT_SOURCES,
@@ -165,6 +166,11 @@ export interface SubmitInterface extends Document<string> {
   contactId?: mongoose.Types.ObjectId | null;
   /** „Suche“: missing while something in it is not found yet. */
   searchIndexedAt?: Date | null;
+  /**
+   * How long conversations with the assistant about it are kept, if not as
+   * the company says (assistant/keeping.ts).
+   */
+  assistantKeep?: KeepRule | null;
 }
 
 const OptionSchema = new Schema<Option>({
@@ -293,6 +299,11 @@ const SubmitSchema = new Schema<SubmitInterface>({
   isSample: { type: Boolean, required: false },
   contactId: { type: Schema.Types.ObjectId, required: false },
   searchIndexedAt: { type: Date, required: false },
+  assistantKeep: {
+    type: String,
+    enum: [...KEEP_RULES, null],
+    required: false,
+  },
 });
 
 // The list of a company, and what a person takes part in anywhere.

@@ -124,6 +124,12 @@ const READINGS: Reading[] = [
     ],
     doppelte: "olga otto hanna",
   }),
+  ...parts("gespraeche_lesen", {
+    liste: EVERYBODY,
+    // Each asks for the one of Karl.
+    eines: ["karl", async () => ({ kennung: await seeds.pastChat("karl") })],
+    dieses: EVERYBODY,
+  }),
   ...parts("geld_lesen", {
     offene_und_bezahlte: "olga preis hanna",
     zahlungen_einer_anfrage: "olga",

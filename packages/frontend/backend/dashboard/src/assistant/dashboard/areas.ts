@@ -21,6 +21,8 @@ export const ASSISTANT_AREAS = {
     "Fragebögen und PV-Konfiguratoren entwerfen, ändern, online stellen",
   einrichtung:
     "Einstellungen: Funktionen, Menü, eigene Felder, Rollen, Regeln, Texte, Vorlagen, Firmendaten, Montagekalender, Verlauf der Einstellungen",
+  gespraeche:
+    "frühere Gespräche dieser Person mit dir suchen, lesen, umbenennen, löschen; wie lange Gespräche bleiben",
   personen:
     "wer dabei ist und was er darf: Personen, Rechte, Einladungen, Teams, Zugriffsanfragen, wer was geändert hat",
   abo: "Paket, Verbrauch, Paket wechseln",

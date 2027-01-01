@@ -3,7 +3,6 @@ import {
   type FakeAnswer,
   fakeClaude,
 } from "@com.synergy/frontend-backend-dashboard/assistant/testing/fakeClaude";
-import { memoryChats } from "@com.synergy/frontend-backend-dashboard/assistant/testing/memoryChats";
 import Asset from "@com.synergy/frontend-backend-dashboard/asset";
 import AssistantUpload from "@com.synergy/frontend-backend-dashboard/models/assistantUpload";
 import { readHandover } from "@com.synergy/frontend-backend-dashboard/documents/paperStore";
@@ -64,21 +63,12 @@ vi.mock(
     clientFromEnv: () => claude.current.client,
   })
 );
-vi.mock(
-  "@com.synergy/frontend-backend-dashboard/models/assistantChat",
-  async () => ({
-    default: (
-      await import("@com.synergy/frontend-backend-dashboard/assistant/testing/memoryChats")
-    ).memoryChats,
-  })
-);
 
 const PDF = Buffer.from(
   "%PDF-1.4\n1 0 obj<</Type/Pages/Count 1>>endobj\n2 0 obj<</Type /Page/Parent 1 0 R>>endobj\n%%EOF"
 );
 
 beforeEach(async () => {
-  memoryChats.clear();
   await newWorld();
   vi.stubGlobal("fetch", async () => new Response(PDF));
 });
@@ -127,7 +117,7 @@ describe("files for the assistant", () => {
       expect(token).toBeTruthy();
       expect(path).toContain(IDS.submit);
       expect(await list(person)).toEqual({
-        files: [{ id, name: "scan.pdf", size: 9 }],
+        files: [{ id, name: "scan.pdf", size: 9, goesAt: expect.any(String) }],
         mayUpload: true,
       });
       const other = person === "office" ? "reader" : "office";

@@ -288,6 +288,8 @@ describe("reading tools", () => {
       "datei_lesen",
       "dateien_einsortieren",
       "dokumente_auflisten",
+      "gespraech_aendern",
+      "gespraeche_lesen",
       "hilfe_lesen",
       "loeschen",
       "mitteilungen_aendern",

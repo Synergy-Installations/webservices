@@ -4,6 +4,8 @@ import {
   ISSUER,
 } from "../../../../../../packages/frontend/backend/dashboard/src/closing/__tests__/exampleInvoice";
 import { exampleOffer } from "../../../../../../packages/frontend/backend/dashboard/src/offers/__tests__/exampleOffer";
+import { openChat } from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
+import { putAside } from "@com.synergy/frontend-backend-dashboard/assistant/pastChats";
 import { fileKey } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/fileRef";
 import { newDraft } from "@com.synergy/frontend-backend-dashboard/platform/release";
 import {
@@ -42,6 +44,28 @@ export const seedsOf = (world: World) => ({
   company: (): string => {
     const { _id: _none, ...issuer } = { _id: "", ...ISSUER };
     return world.put("CompanySettings", { _id: "company", ...issuer });
+  },
+  /** An earlier conversation about the project; answers its id. */
+  async pastChat(person: Person): Promise<string> {
+    const place = { ownerId: PEOPLE[person]._id, submitId: PROJECT };
+    await world.in("synergie", async () => {
+      const chat = (await openChat(place))!;
+      await chat.append({
+        messages: [
+          {
+            role: "user",
+            content: [{ type: "text", text: "Wie weit ist Karl?" }],
+          },
+          {
+            role: "assistant",
+            content: [{ type: "text", text: "Fast fertig." }],
+          },
+        ],
+      });
+      await chat.close();
+      await putAside(place);
+    });
+    return String(world.list("AssistantPastChat").at(-1)!._id);
   },
   payment: (invoiceId: string): string =>
     world.put("Payment", {

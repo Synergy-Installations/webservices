@@ -75,9 +75,17 @@ export interface ProposalDraft {
  * - open: waits for the person;
  * - running: the browser is calling the route;
  * - done, failed: what came of it;
- * - rejected: „Verwerfen“.
+ * - rejected: „Verwerfen“;
+ * - old: nobody had decided when the conversation was put aside. It stays
+ *   that way, also if the conversation goes on one day.
  */
-export type ProposalState = "open" | "running" | "done" | "failed" | "rejected";
+export type ProposalState =
+  | "open"
+  | "running"
+  | "done"
+  | "failed"
+  | "rejected"
+  | "old";
 
 export interface AssistantProposal extends ProposalDraft {
   /** "v1", "v2" … within a conversation. */
@@ -90,7 +98,7 @@ export interface AssistantProposal extends ProposalDraft {
 /** What the browser sends to say what became of a card. */
 export interface ProposalDecision {
   id: string;
-  to: Exclude<ProposalState, "open">;
+  to: Exclude<ProposalState, "open" | "old">;
   /** Changed lines by `field`, only with "running". */
   values?: Record<string, string>;
   /** Only with "running": the second click, where a card asks for one. */
@@ -106,6 +114,7 @@ const NEXT: Record<ProposalState, readonly ProposalState[]> = {
   failed: ["running", "rejected"],
   done: [],
   rejected: [],
+  old: [],
 };
 
 /** The states a card may have for this decision. */

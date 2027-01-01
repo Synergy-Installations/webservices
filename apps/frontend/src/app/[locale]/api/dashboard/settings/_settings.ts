@@ -23,6 +23,7 @@ const SETTINGS = {
     entityId: "000000000000000000000042",
     label: "Anmeldung mit dem Firmenkonto",
   },
+  assistant: { entityId: "000000000000000000000043", label: "Assistent" },
 } as const;
 
 /** Entry in the Änderungsprotokoll for a save on the settings page. */

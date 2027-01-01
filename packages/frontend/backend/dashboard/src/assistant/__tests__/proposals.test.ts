@@ -104,11 +104,16 @@ const ONE_CLICK: readonly ProposalRoute[] = [
   "teamNew",
   "teamChange",
   "planChange",
+  // Nothing goes earlier than before.
+  "keepingLonger",
+  "submitKeepingLonger",
   // Changes no right.
   "accessRefuse",
 ];
 /** Changes rights, or cannot be taken back; and every `remove_…`. */
 const TWO_CLICKS: readonly ProposalRoute[] = [
+  "keepingShorter",
+  "submitKeepingShorter",
   "invoiceCancel",
   "guestEnd",
   "jobEnd",

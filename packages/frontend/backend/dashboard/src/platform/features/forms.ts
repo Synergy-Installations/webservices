@@ -56,4 +56,13 @@ export const FORM_FEATURES = defineFeatures({
     knownTo: "office",
     effects: ["customers"],
   },
+  keepQuestionnaireFiles: {
+    name: "Dateien aus dem Fragebogen behalten",
+    description:
+      "Was jemand im Fragebogen hochlädt, bleibt, solange die Anfrage besteht, und geht mit ihr. Erst einschalten, wenn Verträge und Datenschutztexte das auch sagen. Der Hinweis beim Hochladen und die Datenschutzseite ändern sich von selbst mit. Aus: Was Claude auf der Website ausgelesen hat, wird nach höchstens 30 Tagen gelöscht.",
+    startsOn: false,
+    knownTo: "office",
+    effects: ["customers"],
+    inEveryPlan: true,
+  },
 });

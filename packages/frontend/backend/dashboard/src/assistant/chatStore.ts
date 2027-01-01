@@ -1,15 +1,21 @@
 /**
- * Conversations of the assistant in the dashboard. Server only; for the
- * assistant on the website nothing is stored.
+ * The conversations with the assistant in the dashboard that are going on.
+ * Earlier ones are in pastChats.ts, how long they are kept in
+ * keepingStore.ts. Server only; for the assistant on the website nothing is
+ * stored.
  *
  * `ownerId` is always the person who is logged in, never something from the
  * request. For a conversation about an Anfrage the route first checks that
  * the person may still read it.
  */
 import { randomUUID } from "node:crypto";
-import AssistantChat, { type StoredProposal } from "../db/models/assistantChat";
-import { DAY_MS } from "../rateLimit/window";
-import { type HistoryMessage, isUnanswered } from "./history";
+import AssistantChat, {
+  type StoredProposal,
+  type StoredTalk,
+} from "../db/models/assistantChat";
+import { type HistoryMessage, isQuestion, isUnanswered } from "./history";
+import { expiresAtOf, type KeepRule } from "./keeping";
+import { ruleFor } from "./keepingStore";
 import {
   applyEdits,
   asksTwice,
@@ -18,6 +24,7 @@ import {
   type ProposalDraft,
   statesBefore,
 } from "./proposals";
+import { titleOf, wordsIn } from "./talkText";
 import { type AssistantMessage, transcriptOf } from "./transcript";
 
 export interface ChatPlace {
@@ -27,8 +34,6 @@ export interface ChatPlace {
   submitId: string | null;
 }
 
-/** How long a conversation is kept after its last message. */
-const KEEP_MS = 30 * DAY_MS;
 /** A route ends after 60 seconds; then its lock counts no more. */
 const LOCK_MS = 70_000;
 /** After this time the browser will no longer say what came of a call. */
@@ -39,17 +44,16 @@ const STOP_WAIT_MS = 5_000;
 /** Tokens; above that a conversation gets slow and expensive. */
 export const MAX_CONTEXT_TOKENS = 200_000;
 
-const UNKNOWN_RESULT =
+export const UNKNOWN_RESULT =
   "Unklar, ob es geklappt hat. Bitte auf der Seite nachsehen.";
 
-interface StoredChat {
-  messages: string[];
-  proposals: StoredProposal[];
-  goneFiles: string[];
-  toldUntil: Date;
-  contextTokens: number;
-  run: { id: string; until: Date; stop: boolean } | null;
-}
+/** As it is stored. What came later is missing in old ones. */
+export type StoredChat = Omit<StoredTalk, "lastAt"> & {
+  _id: unknown;
+  lastAt?: Date | null;
+  updatedAt?: Date;
+  run?: { id: string; until: Date; stop: boolean } | null;
+};
 
 async function connect(): Promise<void> {
   const { dbConnect } = await import("../db/utils/mongodb");
@@ -64,8 +68,9 @@ async function read(place: ChatPlace): Promise<StoredChat | null> {
   return AssistantChat.findOne(filterOf(place)).lean<StoredChat>();
 }
 
-const historyOf = (chat: StoredChat): HistoryMessage[] =>
-  chat.messages.map((message) => JSON.parse(message));
+export const historyOf = (
+  chat: Pick<StoredTalk, "messages">
+): HistoryMessage[] => chat.messages.map((message) => JSON.parse(message));
 
 const isRunning = (chat: StoredChat, now: number): boolean =>
   !!chat.run && new Date(chat.run.until).getTime() > now;
@@ -96,6 +101,28 @@ export interface ChatView {
   isFull: boolean;
 }
 
+/** Answer of GET /api/dashboard/assistant. */
+export interface StoredConversation extends ChatView {
+  /** „Wird behalten, solange das Projekt besteht.“ */
+  kept: string;
+  /**
+   * The office may read what is asked from now on (assistant/officeReads.ts):
+   * the page says so all the time, and with each question that it did.
+   */
+  officeReads: boolean;
+}
+
+/** What the person sees of it, cards and all. */
+export const messagesOf = (
+  chat: Pick<StoredTalk, "messages" | "proposals" | "goneFiles">,
+  now: number = Date.now()
+): AssistantMessage[] =>
+  transcriptOf(
+    historyOf(chat),
+    chat.proposals.map((entry) => proposalOf(entry, now)),
+    new Set(chat.goneFiles)
+  );
+
 /** The conversation for the person it belongs to. */
 export async function readChat(
   place: ChatPlace,
@@ -105,10 +132,7 @@ export async function readChat(
   if (!chat) return { messages: [], state: "ready", isFull: false };
   const history = historyOf(chat);
   return {
-    messages: transcriptOf(
-      history,
-      chat.proposals.map((entry) => proposalOf(entry, now))
-    ),
+    messages: messagesOf(chat, now),
     state: isRunning(chat, now)
       ? "running"
       : isUnanswered(history)
@@ -118,10 +142,26 @@ export async function readChat(
   };
 }
 
-/** „Neues Gespräch“: the old one is gone at once. */
-export async function resetChat(place: ChatPlace): Promise<void> {
+/**
+ * For „Neues Gespräch“: takes the conversation away from whoever writes an
+ * answer in it, so that nothing is added any more. Null: there is none.
+ */
+export async function takeOver(place: ChatPlace): Promise<StoredChat | null> {
   await connect();
-  await AssistantChat.deleteOne(filterOf(place));
+  return AssistantChat.findOneAndUpdate(
+    filterOf(place),
+    {
+      $set: {
+        // `stop`: a question that comes right now waits until it is free.
+        run: {
+          id: randomUUID(),
+          until: new Date(Date.now() + LOCK_MS),
+          stop: true,
+        },
+      },
+    },
+    { new: true }
+  ).lean<StoredChat>();
 }
 
 /** „Anhalten“: the answer that is being written notices within seconds. */
@@ -184,12 +224,7 @@ export async function decideProposal(
         },
       },
     },
-    {
-      $set: {
-        "proposals.$": next,
-        expiresAt: new Date(now + KEEP_MS),
-      },
-    }
+    { $set: { "proposals.$": next } }
   );
   return modifiedCount
     ? { proposal: proposalOf(next, now) }
@@ -212,6 +247,11 @@ export interface ChatStep {
   goneFiles?: string[];
   /** Claude knows now what became of the cards. */
   told?: boolean;
+  /**
+   * „Das Büro kann dieses Gespräch lesen“ stood above the question in these
+   * messages.
+   */
+  noticed?: boolean;
 }
 
 /** A conversation while an answer is written; nobody else can add to it. */
@@ -233,20 +273,23 @@ const wait = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Takes the lock, or null if another answer is being written. */
-async function lock(place: ChatPlace): Promise<[string, StoredChat] | null> {
-  const now = Date.now();
+async function lock(
+  place: ChatPlace,
+  keep: KeepRule
+): Promise<[string, StoredChat] | null> {
+  const now = new Date();
   const id = randomUUID();
   try {
     const chat = await AssistantChat.findOneAndUpdate(
       {
         ...filterOf(place),
-        $or: [{ run: null }, { "run.until": { $lt: new Date(now) } }],
+        $or: [{ run: null }, { "run.until": { $lt: now } }],
       },
       {
         $set: {
-          run: { id, until: new Date(now + LOCK_MS), stop: false },
-          expiresAt: new Date(now + KEEP_MS),
+          run: { id, until: new Date(now.getTime() + LOCK_MS), stop: false },
         },
+        $setOnInsert: { lastAt: now, keep, expiresAt: expiresAtOf(keep, now) },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     ).lean<StoredChat>();
@@ -261,12 +304,13 @@ async function lock(place: ChatPlace): Promise<[string, StoredChat] | null> {
 /** Opens the conversation for an answer; null if one is being written. */
 export async function openChat(place: ChatPlace): Promise<OpenChat | null> {
   await connect();
-  let locked = await lock(place);
+  const keep = await ruleFor(place.submitId);
+  let locked = await lock(place, keep);
   for (let waited = 0; !locked && waited < STOP_WAIT_MS; waited += 500) {
     // After „Anhalten“ the person may ask the next question at once.
     if (!(await read(place))?.run?.stop) break;
     await wait(500);
-    locked = await lock(place);
+    locked = await lock(place, keep);
   }
   if (!locked) return null;
 
@@ -274,8 +318,13 @@ export async function openChat(place: ChatPlace): Promise<OpenChat | null> {
   const own = { ...filterOf(place), "run.id": id };
   const openedAt = Date.now();
   const toldUntil = new Date(chat.toldUntil).getTime();
+  const history = historyOf(chat);
+  let count = history.length;
+  let title = chat.title ?? titleOf(history);
+  // From before there was a search.
+  let missingWords = chat.lastAt ? [] : wordsIn(history);
   return {
-    history: historyOf(chat),
+    history,
     news: chat.proposals
       .filter(({ changedAt }) => new Date(changedAt).getTime() > toldUntil)
       .map((entry) => proposalOf(entry, openedAt))
@@ -284,8 +333,17 @@ export async function openChat(place: ChatPlace): Promise<OpenChat | null> {
     goneFiles: chat.goneFiles,
     contextTokens: chat.contextTokens,
 
-    async append({ messages, proposals, contextTokens, goneFiles, told }) {
+    async append({
+      messages,
+      proposals,
+      contextTokens,
+      goneFiles,
+      told,
+      noticed,
+    }) {
       const now = new Date();
+      title ??= titleOf(messages);
+      const question = messages.findIndex(isQuestion);
       const stored: StoredProposal[] = (proposals ?? []).map(
         ({ id: proposalId, state, reason, ...card }) => ({
           id: proposalId,
@@ -301,16 +359,27 @@ export async function openChat(place: ChatPlace): Promise<OpenChat | null> {
             $each: messages.map((message) => JSON.stringify(message)),
           },
           proposals: { $each: stored },
+          ...(noticed && question >= 0
+            ? { noticed: { $each: [count + question] } }
+            : {}),
+        },
+        $addToSet: {
+          words: { $each: [...missingWords, ...wordsIn(messages)] },
         },
         $set: {
           "run.until": new Date(now.getTime() + LOCK_MS),
-          expiresAt: new Date(now.getTime() + KEEP_MS),
+          title,
+          lastAt: now,
+          keep,
+          expiresAt: expiresAtOf(keep, now),
           ...(contextTokens ? { contextTokens } : {}),
           ...(goneFiles ? { goneFiles } : {}),
           ...(told ? { toldUntil: new Date(openedAt) } : {}),
         },
       });
       if (!matchedCount) throw new ChatLostError();
+      count += messages.length;
+      missingWords = [];
     },
 
     async isStopped() {

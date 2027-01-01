@@ -10,6 +10,7 @@ import {
   ToolError,
 } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
 import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
+import { changeChat, changeKeeping, readChats } from "../_areas/chats";
 import { joinContacts, readContacts, saveContact } from "../_areas/contacts";
 import {
   changeNotices,
@@ -241,6 +242,11 @@ export const TOOLS: readonly Entry[] = [
     [changeCalendarRules, OFFICE],
     [changeTemplate, OFFICE],
     [restoreSettings, OFFICE],
+  ]),
+  ...inArea("gespraeche", [
+    [readChats, EVERYONE],
+    [changeChat, EVERYONE],
+    [changeKeeping, OFFICE],
   ]),
   ...inArea("personen", [
     [listPeople, EVERYONE],

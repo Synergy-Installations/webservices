@@ -67,7 +67,42 @@ const SETUP_ROUTES = {
   setup_notices: setupRoute("notices", "one"),
 } as const;
 
+/** How long conversations are kept; shorter ones go for good. */
+const KEEPING = {
+  company: {
+    method: "PUT",
+    path: "settings/assistant-keeping",
+    fields: ["projects", "others"],
+  },
+  submit: {
+    method: "PUT",
+    path: "submits/[submitId]/assistant-keeping",
+    fields: ["own"],
+  },
+} as const;
+
 export const PROPOSAL_ROUTES = {
+  /** An earlier conversation of the person. */
+  chatName: {
+    method: "PATCH",
+    path: "assistant/chats/[chatId]",
+    fields: ["title"],
+  },
+  remove_pastChat: removal("assistant/chats/[chatId]"),
+  /** The server refuses it if anything is kept shorter. */
+  keepingLonger: { ...KEEPING.company, weight: "one" },
+  /** `confirmed`: how many go at once; the server counts again. */
+  keepingShorter: {
+    ...KEEPING.company,
+    fields: [...KEEPING.company.fields, "confirmed"],
+    weight: "two",
+  },
+  submitKeepingLonger: { ...KEEPING.submit, weight: "one" },
+  submitKeepingShorter: {
+    ...KEEPING.submit,
+    fields: [...KEEPING.submit.fields, "confirmed"],
+    weight: "two",
+  },
   /** Plan or, with `reservedUntil`, reserve the Montage. */
   bookingPlan: {
     method: "POST",

@@ -156,6 +156,7 @@ const stored = () =>
         "Message",
         "Asset",
         "SettingsVersion",
+        "AssistantPastChat",
       ].map((model) => [model, world.list(model)])
     ),
     // Whoever looks at the subscription brings it up to date.
@@ -970,6 +971,63 @@ const CASES: Case[] = [
     clicks: 2,
     refused: ["petra", ...OUTSIDE],
     after: () => expect(world.get("Submit", PROJECT)!.members).toHaveLength(1),
+  },
+  {
+    tool: "gespraech_aendern",
+    name: "umbenennen",
+    input: async () => ({
+      kennung: await seeds.pastChat("olga"),
+      name: "Dach von Karl",
+    }),
+    clicks: 0,
+    // Everybody has their own, and nobody those of others.
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(last("AssistantPastChat").title).toBe("Dach von Karl"),
+  },
+  {
+    tool: "gespraech_aendern",
+    name: "löschen",
+    who: "karl",
+    input: async () => ({
+      kennung: await seeds.pastChat("karl"),
+      loeschen: true,
+    }),
+    clicks: 2,
+    refused: ["olga", "otto", "petra", "preis", "fremd", "mario"],
+    after: () => expect(world.list("AssistantPastChat")).toEqual([]),
+  },
+  {
+    tool: "gespraeche_behalten",
+    name: "länger",
+    input: { andere: "7y" },
+    clicks: 1,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+  },
+  {
+    tool: "gespraeche_behalten",
+    name: "kürzer",
+    input: async () => {
+      await seeds.pastChat("karl");
+      last("AssistantPastChat").lastAt = new Date("2020-01-01");
+      return { projekt: "1y" };
+    },
+    clicks: 2,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(last("AssistantPastChat").expiresAt.getTime()).toBeLessThan(
+        Date.now()
+      ),
+  },
+  {
+    tool: "gespraeche_behalten",
+    name: "ein Projekt",
+    input: { anfrage: PROJECT, projekt: "30d" },
+    clicks: 2,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(world.get("Submit", PROJECT)!.assistantKeep).toBe("30d"),
   },
 ];
 

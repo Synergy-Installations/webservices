@@ -1,8 +1,8 @@
 /**
  * Idempotent setup for the Montagekalender: builds the indexes that enforce
  * scheduling correctness and seeds the default Regelwerk settings document.
- * Also the indexes of the assistant's conversations: one per person and
- * Anfrage, deleted after 30 days. And those of the app: sign-in codes that
+ * Also the indexes of the assistant's conversations: one running per person
+ * and Anfrage, the earlier ones, and when each is deleted. And those of the app: sign-in codes that
  * are gone after two minutes, and the phones that get notifications.
  *
  * Run with the app's env loaded:
@@ -19,6 +19,7 @@ import Booking from "@com.synergy/frontend-backend-dashboard/booking";
 import AppDevice from "@com.synergy/frontend-backend-dashboard/models/appDevice";
 import AppLoginCode from "@com.synergy/frontend-backend-dashboard/models/appLoginCode";
 import AssistantChat from "@com.synergy/frontend-backend-dashboard/models/assistantChat";
+import AssistantPastChat from "@com.synergy/frontend-backend-dashboard/models/assistantPastChat";
 import AssistantUpload from "@com.synergy/frontend-backend-dashboard/models/assistantUpload";
 import AutomationRun from "@com.synergy/frontend-backend-dashboard/models/automationRun";
 import Contact from "@com.synergy/frontend-backend-dashboard/models/contact";
@@ -88,6 +89,7 @@ async function main() {
     // One conversation per person, Anfrage and company; also the switch to
     // that: before there was only one company.
     AssistantChat,
+    AssistantPastChat,
     AssistantUpload,
     AppLoginCode,
     AppDevice,

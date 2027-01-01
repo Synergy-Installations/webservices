@@ -4,6 +4,7 @@ import Invitation from "@com.synergy/frontend-backend-dashboard/invitation";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import AppDevice from "@com.synergy/frontend-backend-dashboard/models/appDevice";
 import AssistantChat from "@com.synergy/frontend-backend-dashboard/models/assistantChat";
+import AssistantPastChat from "@com.synergy/frontend-backend-dashboard/models/assistantPastChat";
 import AssistantUpload from "@com.synergy/frontend-backend-dashboard/models/assistantUpload";
 import CompanyMember from "@com.synergy/frontend-backend-dashboard/models/companyMember";
 import MessageRead from "@com.synergy/frontend-backend-dashboard/models/messageRead";
@@ -147,6 +148,8 @@ export async function forgetAccount(clerkUserId: string): Promise<boolean> {
       Invitation.deleteMany({ userUid: _id }),
       MontageTeamApplication.deleteMany({ userId: clerkUserId }),
       AssistantChat.deleteMany({ ownerId: _id }),
+      // Also what a company could still read after they had left it.
+      AssistantPastChat.deleteMany({ ownerId: _id }),
       AssistantUpload.deleteMany({ ownerId: _id }),
     ])
   );

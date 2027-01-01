@@ -299,6 +299,8 @@ const SUBMIT_FIXED_FIELDS = [
   "previousMembers",
   // Has a route of its own that keeps who entered it (submits/[id]/manual).
   "manual",
+  // Has one too: making it shorter asks first (submits/[id]/assistant-keeping).
+  "assistantKeep",
 ];
 
 /**

@@ -12,6 +12,7 @@ import {
 import { useIsApp } from "../billing/inApp";
 import { reloadPage } from "./reload";
 import { resultLink, type ResultLink } from "./resultLink";
+import { importOfCard, useImportHelp } from "./useImportHelp";
 
 const URL = "/api/dashboard/assistant";
 
@@ -68,12 +69,15 @@ export function useTalk({
   const [result, setResult] = useState<(ResultLink & { of: string }) | null>(
     null
   );
+  const helpImport = useImportHelp();
   const controls = useAssistant({
     transport,
     onExecuted: ({ action }, data) => {
       dispatch(reloadPage());
       const link = resultLink(action, data);
       if (link) setResult({ ...link, of: name });
+      const importId = importOfCard(action);
+      if (importId) void helpImport(importId);
     },
   });
 

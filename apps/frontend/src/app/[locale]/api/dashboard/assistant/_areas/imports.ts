@@ -182,7 +182,7 @@ export const uploadLists = readTool({
     // Refuses whoever may not import.
     await readRoute(context, importsRoute, { path: "imports" });
     return {
-      data: "Der Knopf steht unter deiner Antwort. Nach dem Hochladen geht es hier weiter.",
+      data: "Der Knopf heißt „Hochladen und ansehen“ und steht gleich hier im Gespräch. Nach dem Hochladen geht es hier von selbst weiter.",
       cards: [{ kind: IMPORT_FILES, data: {} }],
     };
   },

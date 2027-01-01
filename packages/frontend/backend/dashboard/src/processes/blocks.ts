@@ -759,7 +759,11 @@ export interface ProcessNames extends RuleNames {
   input?: (key: string) => string | undefined;
 }
 
+/** „8 Tage lang“ */
 const dayCount = (days: number) => `${days} ${days === 1 ? "Tag" : "Tage"}`;
+/** „nach 8 Tagen“, „in 8 Tagen“ */
+export const inDays = (days: number) =>
+  `${days} ${days === 1 ? "Tag" : "Tagen"}`;
 
 export function processActionWords(
   action: ProcessAction,
@@ -786,7 +790,7 @@ export function processActionWords(
         : t("das Büro");
       return action.days
         ? t(
-            `Aufgabe für ${who}, fällig nach ${dayCount(action.days)}: „${action.title}“`
+            `Aufgabe für ${who}, fällig nach ${inDays(action.days)}: „${action.title}“`
           )
         : t(`Aufgabe für ${who}: „${action.title}“`);
     }
@@ -923,7 +927,7 @@ export function blockDetail(block: Block, t: Translate = asWritten): string {
       return block.action.kind === "mail" ? block.action.body : "";
     case "wait":
       return block.late
-        ? t(`Spätestens nach ${dayCount(block.late.days)} geht es weiter.`)
+        ? t(`Spätestens nach ${inDays(block.late.days)} geht es weiter.`)
         : "";
     default:
       return "";
@@ -949,7 +953,7 @@ export function listWords(
     return t(`Kommt ${dayCount(block.late.days)} lang nichts`);
   }
   if (key === "no" && block.kind === "approval") {
-    return t(`Bei Nein, oder nach ${dayCount(block.days)} ohne Antwort`);
+    return t(`Bei Nein, oder nach ${inDays(block.days)} ohne Antwort`);
   }
   if (key === "else") return t("Sonst");
   const path =

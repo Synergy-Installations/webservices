@@ -98,9 +98,16 @@ const shape = (request: AskedRequest | OfficeRequest) =>
   });
 
 /** „Planung (seit Mo, 12. Jänner)“ for each service. */
-const progressWords = ({ lines, now, isDone }: CustomerProgress) => ({
+const progressWords = (
+  { lines, now, isDone, needs }: CustomerProgress,
+  submitId: string
+) => ({
   geradeGeschieht: now,
   fertig: isDone || null,
+  // What waits for the customer besides the requests: an offer, a message.
+  wartetAufKunden: needs?.map(({ text, path }) =>
+    path ? `${text} (${linkTo.submit(submitId, path)})` : text
+  ),
   stufen: lines.map(({ service, stages }) =>
     compact({
       leistung: service,
@@ -120,7 +127,7 @@ const progressWords = ({ lines, now, isDone }: CustomerProgress) => ({
 export const readRequests = readTool({
   name: "was_noch_fehlt",
   description:
-    "Was für ein Projekt noch gebraucht wird und was schon da ist: angeforderte Fotos, Dokumente, Antworten, mit Frist. Beim Kunden auch, wie weit das Projekt ist. Für das Büro zusätzlich Vorschläge aus den Leistungen, die noch niemand angefordert hat.",
+    "Was für ein Projekt noch gebraucht wird und was schon da ist: angeforderte Fotos, Dokumente, Antworten, mit Frist. Beim Kunden auch, wie weit das Projekt ist und was sonst auf ihn wartet (wartetAufKunden), zum Beispiel ein Angebot: Nenn das immer mit, es gehört zu dem, was er noch tun muss. Für das Büro zusätzlich Vorschläge aus den Leistungen, die noch niemand angefordert hat.",
   input: z.object({ anfrage }),
   status: "Sieht nach, was noch fehlt …",
   async run({ anfrage: named }, context: ToolContext) {
@@ -143,7 +150,7 @@ export const readRequests = readTool({
     return {
       data: readable({
         link: linkTo.submit(submitId),
-        ...(progress && { projekt: progressWords(progress) }),
+        ...(progress && { projekt: progressWords(progress, submitId) }),
         da: data.isOffice
           ? `${data.count.there} von ${data.count.all}`
           : undefined,

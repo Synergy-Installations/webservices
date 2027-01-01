@@ -2,23 +2,28 @@ import type { Box } from "./places";
 
 const SPACE_PX = 6;
 
+/** What lies above the page, and what an open menu or the window lies above. */
+const LAYERS = {
+  page: "z-[55]",
+  menu: "z-[61]",
+  window: "z-[65]",
+} as const;
+
 /**
  * A frame around the place. It lies above the page and lets every click
  * through: people press the real button, not ours.
  */
 export const TourMark = ({
   box,
-  isInWindow = false,
+  layer = "page",
 }: {
   box: Box;
-  /** In the window of the assistant, which lies above everything. */
-  isInWindow?: boolean;
+  /** Where the place is: on the page, in an open menu, in the assistant. */
+  layer?: keyof typeof LAYERS;
 }) => (
   <div
     aria-hidden="true"
-    className={`pointer-events-none fixed rounded-xl border-4 border-cyan-600 shadow-[0_0_0_4px_rgba(255,255,255,0.85)] motion-safe:transition-[top,left,width,height] ${
-      isInWindow ? "z-[65]" : "z-[55]"
-    }`}
+    className={`pointer-events-none fixed rounded-xl border-4 border-cyan-600 shadow-[0_0_0_4px_rgba(255,255,255,0.85)] motion-safe:transition-[top,left,width,height] ${LAYERS[layer]}`}
     style={{
       top: box.top - SPACE_PX,
       left: Math.max(2, box.left - SPACE_PX),

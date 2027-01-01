@@ -1,30 +1,11 @@
 import { useEffect, useRef } from "react";
-import { api } from "@com.synergy/frontend-backend-dashboard/api/api";
 import { useMakeAppStore } from "@com.synergy/frontend-backend-dashboard/hooks";
 import {
   isPage,
   type TourGoal,
 } from "@com.synergy/frontend-backend-dashboard/tour/chapters";
+import { onSaved } from "@com.synergy/frontend-backend-dashboard/tour/saved";
 import { isPlace } from "./places";
-
-interface StoredMutation {
-  status?: string;
-  endpointName?: string;
-  startedTimeStamp?: number;
-}
-
-/** Was one of these saved since then? Reads what the pages have sent. */
-export const wasSaved = (
-  mutations: Record<string, StoredMutation | undefined>,
-  names: readonly string[],
-  since: number
-): boolean =>
-  Object.values(mutations).some(
-    (entry) =>
-      entry?.status === "fulfilled" &&
-      names.includes(entry.endpointName ?? "") &&
-      (entry.startedTimeStamp ?? 0) >= since
-  );
 
 /**
  * Waits until the step is really done: a page is open, a place was pressed,
@@ -86,11 +67,6 @@ export function useGoal({
   const names = goal?.by === "save" ? goal.what.join() : "";
   useEffect(() => {
     if (!stepKey || kind !== "save") return;
-    const since = Date.now();
-    const look = () => {
-      const { mutations } = store.getState()[api.reducerPath];
-      if (wasSaved(mutations, names.split(","), since)) finish(stepKey);
-    };
-    return store.subscribe(look);
+    return onSaved(store, names.split(","), () => finish(stepKey));
   }, [finish, kind, names, stepKey, store]);
 }

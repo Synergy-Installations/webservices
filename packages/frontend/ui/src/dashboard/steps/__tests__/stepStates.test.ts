@@ -3,6 +3,7 @@ import {
   advanceTarget,
   foldedDoneSteps,
   foldLabel,
+  stepNote,
   stepNeighbours,
   stepStates,
 } from "../stepStates";
@@ -70,5 +71,19 @@ describe("advanceTarget", () => {
     expect(
       advanceTarget({ ...office, currentStepId: "b", seesAllSteps: false })
     ).toBeNull();
+  });
+});
+
+describe("stepNote", () => {
+  it("is what somebody has written under the name of a step", () => {
+    expect(stepNote({ status: { message: " Gerüst kommt Montag " } })).toBe(
+      "Gerüst kommt Montag"
+    );
+  });
+
+  it("is empty where only the database has filled something in", () => {
+    expect(stepNote({ status: { message: "No status" } })).toBe("");
+    expect(stepNote({ status: null })).toBe("");
+    expect(stepNote(undefined)).toBe("");
   });
 });

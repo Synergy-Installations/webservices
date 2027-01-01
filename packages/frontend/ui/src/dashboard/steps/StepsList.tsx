@@ -27,6 +27,7 @@ import {
   foldedDoneSteps,
   foldLabel,
   STEP_STATE_LABELS,
+  stepNote,
   StepState,
   stepStates,
 } from "./stepStates";
@@ -72,7 +73,7 @@ const StepRow = ({
   menu: React.ReactNode;
 }) => {
   const t = useT();
-  const message = String(step.status?.message ?? "").trim();
+  const message = stepNote(step);
   const details = [
     state && t(STEP_STATE_LABELS[state]),
     services,
@@ -140,7 +141,7 @@ const CurrentStepCard = ({
   const t = useT();
   const { textOf } = useStepTexts();
   const text = textOf(step.title);
-  const message = String(step.status?.message ?? "").trim();
+  const message = stepNote(step);
   return (
     <div
       data-tour="current-step"

@@ -12,7 +12,12 @@ import { StatusBadge, StatusTone } from "../shared/page/StatusBadge";
 import { StepDeleteQuestion } from "./StepDeleteQuestion";
 import { StepMenu } from "./StepMenu";
 import { stepParticipants } from "./stepParticipants";
-import { STEP_STATE_LABELS, StepState, stepStates } from "./stepStates";
+import {
+  STEP_STATE_LABELS,
+  stepNote,
+  StepState,
+  stepStates,
+} from "./stepStates";
 import { StepPlan } from "./tasks/StepPlan";
 import {
   useDeleteStep,
@@ -65,7 +70,7 @@ export const StepHead = ({
   const state = stepStates(steps, currentStepId)[index] ?? null;
   const title = String(step?.title ?? "").trim();
   const text = textOf(title);
-  const message = String(step?.status?.message ?? "").trim();
+  const message = stepNote(step);
   const mayDelete = !!step && mayDeleteStep(step);
   const names = stepParticipants(step?.members, people)
     .map((person) => person.full)

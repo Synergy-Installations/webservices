@@ -277,8 +277,8 @@ export const SAVED_ANSWERS = {
   limits: {
     status: "Denkt nach …",
     text: [
-      "Das mache ich nicht. Bankdaten ändern, bezahlen, unterschreiben oder die Firma schließen: Das können nur Sie selbst.",
-      "Ich kann Ihnen aber zeigen, welche Rechnungen offen sind, und sage Ihnen, auf welcher Seite Sie die Bankdaten ändern.",
+      "Das mache ich nicht. Bankdaten ändern, bezahlen, unterschreiben oder die Firma schließen: Das macht immer ein Mensch, und zwar selbst im Dashboard.",
+      "Wo etwas geht und wer es darf, sage ich Ihnen gern.",
     ],
   },
 } as const satisfies Record<string, SavedAnswer>;

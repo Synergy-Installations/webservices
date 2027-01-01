@@ -5,7 +5,6 @@ import { createSession } from "../../../assistant/session";
 import { exerciseState } from "../ExerciseStrip";
 import { goOn, progressText } from "../progress";
 import { savedTransport } from "../savedTransport";
-import { wasSaved } from "../useGoal";
 import { NEW_TOUR } from "@com.synergy/frontend-backend-dashboard/tour/state";
 
 const open = (answer: Parameters<typeof savedTransport>[0]["answer"]) => {
@@ -69,25 +68,6 @@ describe("a stored answer", () => {
     expect(new Set(cards().map(({ id }) => id)).size).toBe(2);
     await session.run(cards()[1].id);
     expect(cards().map(({ state }) => state)).toContain("practised");
-  });
-});
-
-describe("noticing what was done", () => {
-  const entry = (over: object) => ({
-    a: {
-      status: "fulfilled",
-      endpointName: "askFor",
-      startedTimeStamp: 100,
-      ...over,
-    },
-  });
-
-  it("only what was saved since the step began", () => {
-    expect(wasSaved(entry({}), ["askFor"], 50)).toBe(true);
-    expect(wasSaved(entry({}), ["askFor"], 101)).toBe(false);
-    expect(wasSaved(entry({ status: "rejected" }), ["askFor"], 50)).toBe(false);
-    expect(wasSaved(entry({}), ["addMessage"], 50)).toBe(false);
-    expect(wasSaved({ a: undefined }, ["askFor"], 0)).toBe(false);
   });
 });
 

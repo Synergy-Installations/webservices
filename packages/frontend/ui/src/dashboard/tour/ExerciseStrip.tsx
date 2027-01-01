@@ -107,6 +107,18 @@ export const ExerciseStrip = ({
   const { box } = usePlace(isPressed ? undefined : step.places);
 
   const isDone = isQuestion ? state === "done" : isPressed;
+  // Once the question is sent, the room belongs to the answer and its card.
+  const isShort = isQuestion && ["waiting", "card", "done"].includes(state);
+  useEffect(() => {
+    if (state !== "card") return;
+    // After the note has become short, and the answer is at its end.
+    const frame = requestAnimationFrame(() => {
+      const cards = document.querySelectorAll('[role="log"] article');
+      cards[cards.length - 1]?.scrollIntoView({ block: "nearest" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [state]);
+
   const go = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (isDone) go.current?.querySelector("button")?.focus();
@@ -117,7 +129,7 @@ export const ExerciseStrip = ({
       aria-label={t("Rundgang")}
       className="shrink-0 border-b border-gray-200 bg-cyan-50 px-4 py-3 text-sm text-gray-900"
     >
-      {box && <TourMark box={box} isInWindow />}
+      {box && <TourMark box={box} layer="window" />}
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className="text-gray-700">
@@ -136,25 +148,30 @@ export const ExerciseStrip = ({
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-      <p className="mt-1">{t(step.text)}</p>
-      {files.length > 0 && (
+      {!isShort && <p className="mt-1">{t(step.text)}</p>}
+      {!isShort && files.length > 0 && (
         <p className="mt-2 flex items-center gap-2">
           <Paperclip className="h-4 w-4 shrink-0" aria-hidden="true" />
           {t("Liegt bei:")} {files.map(({ name }) => name).join(", ")}
         </p>
       )}
-      <p role="status" className="mt-2 font-medium">
+      <p role="status" className="mt-1 font-medium">
         {isQuestion ? t(HINTS[state]) : isPressed ? t("Geschafft!") : ""}
       </p>
       {saved && (
         <p className="mt-2 rounded-lg bg-white px-3 py-2">
           <strong className="font-semibold">
-            {t("Beispiel: gespeicherte Antwort.")}
-          </strong>{" "}
-          {t(
-            wasStuck
-              ? "Der Assistent kann hier gerade nicht selbst antworten."
-              : "Sie ist erfunden, kostet nichts und passt nur zu diesem Satz."
+            {t("Beispiel: gespeicherte Antwort, alles erfunden.")}
+          </strong>
+          {!isShort && (
+            <>
+              {" "}
+              {t(
+                wasStuck
+                  ? "Der Assistent kann hier gerade nicht selbst antworten."
+                  : "Sie kostet nichts und passt nur zu diesem Satz."
+              )}
+            </>
           )}
         </p>
       )}
@@ -169,7 +186,7 @@ export const ExerciseStrip = ({
             {t("Schritt auslassen")}
           </ActionButton>
         )}
-        {isQuestion && !isDone && state !== "waiting" && (
+        {isQuestion && !isShort && (
           <>
             {!saved && (
               <ActionButton variant="quiet" onClick={() => setSaved(true)}>

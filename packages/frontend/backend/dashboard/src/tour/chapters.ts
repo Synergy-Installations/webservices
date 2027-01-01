@@ -224,7 +224,7 @@ export const TOUR_CHAPTERS: readonly TourChapter[] = [
       {
         key: "send",
         title: "Was noch fehlt",
-        text: "Fehlt ein Foto oder eine Antwort? Öffnen Sie „Etwas anfordern“, schreiben Sie, was Sie brauchen, und fordern Sie es an. Im echten Projekt bekommt der Kunde Bescheid und wird erinnert. Aus dem Beispiel geht nichts hinaus.",
+        text: "Fehlt ein Foto oder eine Antwort? Öffnen Sie „Etwas anfordern“, wählen oder schreiben Sie, was Sie brauchen, und fordern Sie es an. Im echten Projekt bekommt der Kunde Bescheid und wird erinnert. Aus dem Beispiel geht nichts hinaus.",
         page: PROJECT,
         places: ["ask-for"],
         goal: { by: "save", what: ["askFor"] },

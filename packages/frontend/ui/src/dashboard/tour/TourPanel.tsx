@@ -43,7 +43,7 @@ export const TourPanel = ({
   const router = useRouter();
   const { act, next, isBusy, problem, openWindow } = useTour();
   const isInAssistant = !!step.isInAssistant;
-  const { box, isMissing, jump } = usePlace(
+  const { box, isInMenu, isMissing, jump } = usePlace(
     isInAssistant ? undefined : step.places
   );
   const [height, setHeight] = useState(0);
@@ -59,7 +59,7 @@ export const TourPanel = ({
   const isGone = isMissing && !isElsewhere;
   return (
     <>
-      {box && <TourMark box={box} />}
+      {box && <TourMark box={box} layer={isInMenu ? "menu" : "page"} />}
       <TourCard
         title={t(step.title)}
         above={`${t(chapter.title)} · ${t(`Schritt ${index} von ${count}`)}`}

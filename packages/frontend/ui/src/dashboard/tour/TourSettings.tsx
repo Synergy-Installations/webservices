@@ -2,7 +2,10 @@
 
 import { CheckCircle2, Circle } from "lucide-react";
 import { useGetTourPeopleQuery } from "@com.synergy/frontend-backend-dashboard/api/tour";
-import { TOUR_CHAPTERS } from "@com.synergy/frontend-backend-dashboard/tour/chapters";
+import {
+  TOUR_CHAPTERS,
+  type TourChapter,
+} from "@com.synergy/frontend-backend-dashboard/tour/chapters";
 import {
   mayHide,
   WELCOME_MAX,
@@ -70,12 +73,28 @@ const PeopleCard = () => {
   );
 };
 
+const OFFICE = ["admin", "office"];
+const OUTSIDE = ["crew", "guest"];
+
+/** Who sees a chapter: two of them have the same name otherwise. */
+const AUDIENCES = ["Büro", "Montageteam und Subfirmen", "Kunden", "Alle"];
+const audienceOf = ({ kinds }: TourChapter): string => {
+  const isOnly = (group: readonly string[]) =>
+    kinds.every((kind) => group.includes(kind));
+  if (isOnly(OFFICE)) return AUDIENCES[0];
+  if (isOnly(OUTSIDE)) return AUDIENCES[1];
+  return AUDIENCES[isOnly(["customer"]) ? 2 : 3];
+};
+
 /** „Einstellungen“ → „Rundgang“ */
 export const TourSettings = () => {
   const t = useT();
   const draft = useSetupDraft("tour");
   const { isOn } = useFeatures();
   const { value, errors } = draft;
+  const chapters = TOUR_CHAPTERS.filter(
+    ({ key, feature }) => mayHide(key) && (!feature || isOn(feature))
+  );
   return (
     <div className="flex flex-col gap-5">
       <Card title={t("Begrüßung und Kapitel")}>
@@ -103,23 +122,29 @@ export const TourSettings = () => {
                   "Jede Person sieht davon nur, was sie auch benutzen darf. Kapitel zu ausgeschalteten Funktionen kommen von selbst nicht vor."
                 )}
               </p>
-              {TOUR_CHAPTERS.filter(
-                ({ key, feature }) =>
-                  mayHide(key) && (!feature || isOn(feature))
-              ).map(({ key, title, short }) => (
-                <CheckField
-                  key={key}
-                  label={`${t(title)}: ${t(short)}`}
-                  checked={!value.hidden.includes(key)}
-                  onChange={(isShown) =>
-                    draft.change({
-                      ...value,
-                      hidden: isShown
-                        ? value.hidden.filter((entry) => entry !== key)
-                        : [...value.hidden, key],
-                    })
-                  }
-                />
+              {AUDIENCES.map((audience) => (
+                <div key={audience} role="group" aria-label={t(audience)}>
+                  <p className="mt-3 text-sm font-semibold text-gray-900">
+                    {t(audience)}
+                  </p>
+                  {chapters
+                    .filter((chapter) => audienceOf(chapter) === audience)
+                    .map(({ key, title, short }) => (
+                      <CheckField
+                        key={key}
+                        label={`${t(title)}: ${t(short)}`}
+                        checked={!value.hidden.includes(key)}
+                        onChange={(isShown) =>
+                          draft.change({
+                            ...value,
+                            hidden: isShown
+                              ? value.hidden.filter((entry) => entry !== key)
+                              : [...value.hidden, key],
+                          })
+                        }
+                      />
+                    ))}
+                </div>
               ))}
             </fieldset>
             <SaveRow {...draft.row} />

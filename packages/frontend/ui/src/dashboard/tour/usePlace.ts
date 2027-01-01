@@ -12,11 +12,14 @@ const PATIENCE_MS = 4_000;
  */
 export function usePlace(names: readonly string[] | undefined): {
   box: Box | null;
+  /** In a menu that is open above the page. */
+  isInMenu: boolean;
   isMissing: boolean;
   /** For the keyboard: goes to the place itself. */
   jump: () => void;
 } {
   const [box, setBox] = useState<Box | null>(null);
+  const [isInMenu, setIsInMenu] = useState(false);
   const [isMissing, setIsMissing] = useState(false);
   const element = useRef<HTMLElement | null>(null);
   const wanted = names?.join() ?? "";
@@ -35,6 +38,7 @@ export function usePlace(names: readonly string[] | undefined): {
       if (found && found !== shown) scrollTo(found);
       shown = found;
       const next = found && boxOf(found);
+      setIsInMenu(!!found?.closest('[role="menu"]'));
       setBox((current) => (isSameBox(current, next) ? current : next));
       setIsMissing(!found && Date.now() - since > PATIENCE_MS);
     };
@@ -59,5 +63,5 @@ export function usePlace(names: readonly string[] | undefined): {
     const isItself = place.matches("a[href], button, input, textarea, select");
     (isItself ? place : target).focus();
   };
-  return { box, isMissing, jump };
+  return { box, isInMenu, isMissing, jump };
 }

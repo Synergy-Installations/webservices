@@ -25,6 +25,7 @@ export const ManualSubmitFields = ({
   showsEmail = true,
   startsHere = false,
   servicesHint,
+  servicesTitle = "Leistungen",
   children,
 }: {
   fields: Pick<ManualSubmitForm, "form" | "errors" | "set">;
@@ -33,6 +34,8 @@ export const ManualSubmitFields = ({
   /** The cursor starts in the first field. */
   startsHere?: boolean;
   servicesHint?: string;
+  /** Null: not asked, the chosen services have no such parts. */
+  servicesTitle?: string | null;
   /** Beside „Quelle“. */
   children?: React.ReactNode;
 }) => {
@@ -144,9 +147,12 @@ export const ManualSubmitFields = ({
         </label>
       </div>
 
-      <fieldset className="flex flex-col gap-2">
+      <fieldset
+        hidden={servicesTitle === null}
+        className={servicesTitle === null ? "hidden" : "flex flex-col gap-2"}
+      >
         <legend className="mb-1 text-sm font-medium text-gray-700">
-          {t("Leistungen")}
+          {t(servicesTitle ?? "")}
         </legend>
         <div className="flex flex-wrap gap-2">
           {MANUAL_SERVICE_OPTIONS.map((service) => {

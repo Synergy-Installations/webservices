@@ -10,6 +10,10 @@ import {
   manualContactValue,
   manualServices,
 } from "@com.synergy/frontend-backend-dashboard/manualSubmit";
+import {
+  serviceKeysOf,
+  servicesOf,
+} from "@com.synergy/frontend-backend-dashboard/services/ofProject";
 import { isDoneStatusLabel } from "@com.synergy/frontend-backend-dashboard/closing/doneLabel";
 import {
   asWritten,
@@ -174,6 +178,7 @@ const CUSTOMER_FORM_UIDS = [
 const getSearchHaystack = (submit: any): string =>
   normalizeSearchText(
     [
+      ...servicesOf(submit).map(({ name }) => name),
       submit?.title,
       submit?.emailAddress,
       submit?._id,
@@ -271,6 +276,25 @@ export const getSubmitServices = (submit: any): SubmitService[] => {
 
   return services;
 };
+
+/**
+ * „Leistungen“ of the project (services/definition.ts) as entries of the same
+ * filter, before the answers. `offered`: what the company has; without a
+ * choice a project counts like everywhere else (`serviceKeysOf`).
+ */
+export const getProjectServices = (
+  submit: any,
+  offered: readonly { key: string; name: string }[],
+  group: string
+): SubmitService[] =>
+  serviceKeysOf(submit, offered).map((key) => ({
+    key: JSON.stringify(["service", key]),
+    group,
+    label:
+      offered.find((service) => service.key === key)?.name ??
+      servicesOf(submit).find((service) => service.key === key)?.name ??
+      key,
+  }));
 
 export type ServiceFacetGroup = {
   group: string;
@@ -378,7 +402,8 @@ export const hasActiveSubmitFilters = (filters: SubmitListFilters): boolean =>
 
 export const filterSubmits = <T>(
   submits: T[],
-  filters: SubmitListFilters
+  filters: SubmitListFilters,
+  servicesOfSubmit: (submit: any) => SubmitService[] = getSubmitServices
 ): T[] => {
   const period = getPeriod(filters.from, filters.to);
 
@@ -391,7 +416,7 @@ export const filterSubmits = <T>(
 
     if (
       filters.service !== "all" &&
-      !getSubmitServices(submit).some(
+      !servicesOfSubmit(submit).some(
         (service) => service.key === filters.service
       )
     )

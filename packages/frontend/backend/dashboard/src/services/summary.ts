@@ -6,6 +6,8 @@ export interface ServiceSummary {
   name: string;
   icon: string;
   isOn: boolean;
+  /** Which of the shipped ones it was made from; "" = none. */
+  origin: string;
   measure: ServiceMeasure;
 }
 
@@ -14,5 +16,6 @@ export const summaryOf = ({
   name,
   icon,
   isOn,
+  origin,
   measure,
-}: Service): ServiceSummary => ({ key, name, icon, isOn, measure });
+}: Service): ServiceSummary => ({ key, name, icon, isOn, origin, measure });

@@ -1,14 +1,24 @@
 "use client";
 
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
+import { useAccess } from "@com.synergy/frontend-backend-dashboard/meApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
-import { ChevronLeft, List, MapPin, MoreHorizontal, User } from "lucide-react";
+import {
+  ChevronLeft,
+  List,
+  MapPin,
+  MoreHorizontal,
+  User,
+  Wrench,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { HelpLink } from "../daily/help/HelpLink";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import { usePageTitle } from "../shared/page/usePageTitle";
+import { serviceNames } from "../services/projectServices";
+import { ProjectServicesDialog } from "../services/ProjectServicesDialog";
 import { SampleNote } from "../portal/SampleNote";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { addressLine } from "./detail/contactLinks";
@@ -53,6 +63,10 @@ export const SubmitSingle = ({
   } = useSubmitPage(id);
   const { isOn } = useFeatures();
   const mayClose = role === "office" && isOn("projectClosing");
+  const hasServices = isOn("services");
+  const services = hasServices ? serviceNames(submit) : "";
+  const mayChoose = useAccess().hasRight("all:*", "submit:*") && hasServices;
+  const [isChoosing, setIsChoosing] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
   // On a phone the content needs the room: only the overview shows it all.
   const isOverview = activeSubmitTab(usePathname()).tab === "overview";
@@ -130,7 +144,7 @@ export const SubmitSingle = ({
                   <HelpLink />
                 </div>
               )}
-              {(customer || address) && (
+              {(customer || address || services) && (
                 <div
                   className={`mt-1 flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600 ${
                     isOverview ? "flex" : "hidden sm:flex"
@@ -141,6 +155,13 @@ export const SubmitSingle = ({
                       <User className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span className="sr-only">{t("Kunde:")} </span>
                       <span className="min-w-0 break-words">{customer}</span>
+                    </span>
+                  )}
+                  {services && (
+                    <span className="inline-flex min-w-0 items-center gap-1.5">
+                      <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="sr-only">{t("Leistungen:")} </span>
+                      <span className="min-w-0 break-words">{services}</span>
                     </span>
                   )}
                   {address && (
@@ -166,7 +187,7 @@ export const SubmitSingle = ({
                   {t(stepsListOpen ? "Schließen" : "Liste")}
                 </button>
               )}
-              {(mayRename || mayClose) && !isRenaming && (
+              {(mayRename || mayClose || mayChoose) && !isRenaming && (
                 <Menu>
                   <MenuButton
                     className={buttonClasses("quiet", "max-sm:px-2.5")}
@@ -186,6 +207,17 @@ export const SubmitSingle = ({
                           className={menuItemClasses}
                         >
                           {t("Titel ändern")}
+                        </button>
+                      </MenuItem>
+                    )}
+                    {mayChoose && (
+                      <MenuItem>
+                        <button
+                          type="button"
+                          onClick={() => setIsChoosing(true)}
+                          className={menuItemClasses}
+                        >
+                          {t("Leistungen ändern")}
                         </button>
                       </MenuItem>
                     )}
@@ -212,6 +244,13 @@ export const SubmitSingle = ({
               )}
             </div>
           </div>
+        )}
+
+        {isChoosing && (
+          <ProjectServicesDialog
+            submitId={id}
+            onClose={() => setIsChoosing(false)}
+          />
         )}
 
         {submit?.isSample && (

@@ -4,6 +4,8 @@ import { Loader2 } from "lucide-react";
 import { useRouter } from "@com.synergy/frontend-shared-internationalization/routing";
 import { useAddManualSubmitMutation } from "@com.synergy/frontend-backend-dashboard/submitApi";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import { FormIcon } from "../../ownForms/icons";
+import { useServices } from "../services/useServices";
 import { MessageDraftBox } from "./MessageDraftBox";
 import { EMPTY_FORM } from "./messageDraftForm";
 import { ManualSubmitFields } from "./ManualSubmitFields";
@@ -43,6 +45,15 @@ export const NewSubmitForm = ({
     message: string;
   } | null>(null);
 
+  // „Leistungen“: what it is about. The parts are only for Photovoltaik.
+  const services = useServices().filter(({ isOn }) => isOn);
+  const [serviceKeys, setServiceKeys] = useState<string[]>([]);
+  const asksForParts =
+    !services.length ||
+    services.some(
+      ({ key, origin }) => origin === "pv" && serviceKeys.includes(key)
+    );
+
   const hasEmail = form.email.trim() !== "";
   const openSteps = (id: string) =>
     router.push(`/dashboard/submits/${id}/steps`);
@@ -51,6 +62,8 @@ export const NewSubmitForm = ({
     if (isLoading) return;
     const body = {
       ...form,
+      ...(asksForParts ? {} : { services: [] }),
+      ...(serviceKeys.length ? { serviceKeys } : {}),
       inviteCustomer: form.inviteCustomer && hasEmail,
       data: questionnaire,
     };
@@ -122,10 +135,50 @@ export const NewSubmitForm = ({
 
       {canPasteMessage && <MessageDraftBox form={form} onFill={fields.fill} />}
 
+      {services.length > 0 && (
+        <fieldset>
+          <legend className="mb-1 text-sm font-medium text-gray-700">
+            {t("Worum geht es?")}
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {services.map(({ key, name, icon }) => (
+              <label
+                key={key}
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-synergy-light-grey px-3 text-sm text-gray-900 has-[:checked]:border-synergy-light-blue has-[:checked]:bg-synergy-light-blue/10"
+              >
+                <input
+                  type="checkbox"
+                  checked={serviceKeys.includes(key)}
+                  onChange={({ target }) =>
+                    setServiceKeys(
+                      target.checked
+                        ? [...serviceKeys, key]
+                        : serviceKeys.filter((other) => other !== key)
+                    )
+                  }
+                  className="h-4 w-4 accent-synergy-light-blue"
+                />
+                <FormIcon name={icon} className="h-5 w-5 text-cyan-800" />
+                {name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       <ManualSubmitFields
         fields={fields}
-        startsHere={!canPasteMessage}
-        servicesHint={t(newSubmitStepsHint(form.services))}
+        startsHere={!canPasteMessage && !services.length}
+        servicesTitle={
+          asksForParts
+            ? services.length
+              ? "Teile der PV-Anlage"
+              : "Leistungen"
+            : null
+        }
+        servicesHint={
+          services.length ? undefined : t(newSubmitStepsHint(form.services))
+        }
       >
         <label
           className={`flex items-start gap-2 text-sm sm:mt-7 ${

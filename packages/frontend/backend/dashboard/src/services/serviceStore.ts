@@ -9,7 +9,14 @@ import { submitScopeOf } from "../templates/templateMatching";
 import { standardOf } from "../templates/templateList";
 import { loadTemplates } from "../templates/templateStore";
 import type { Service, ServiceSetup } from "./definition";
-import { serviceKeysOf } from "./ofProject";
+import type { StepText } from "../templates/stepTexts";
+import {
+  measureOf,
+  measureText,
+  serviceKeysOf,
+  servicesOf,
+  textForServices,
+} from "./ofProject";
 import { buildServiceSteps, type ServiceStep } from "./steps";
 
 /** All of them, also those switched off; [] while the function is off. */
@@ -17,6 +24,58 @@ export async function loadServices(): Promise<Service[]> {
   return (await isFeatureOn("services"))
     ? (await loadSetup("services")).services
     : [];
+}
+
+/**
+ * What somebody chose for this project, as it is set up now. [] without a
+ * choice: then everything stays as it is without „Leistungen“.
+ */
+export async function chosenServices(
+  submit: { services?: unknown } | null | undefined
+): Promise<Service[]> {
+  const keys = servicesOf(submit).map(({ key }) => key);
+  if (!keys.length) return [];
+  return (await loadServices()).filter(({ key }) => keys.includes(key));
+}
+
+/** „Innengeräte: 3 Stück“, for everything that says what a project is. */
+export interface MeasureLine {
+  label: string;
+  text: string;
+}
+
+/**
+ * The „Kennzahl“ of every chosen service that is known. What the
+ * questionnaire asks for itself („Leistung: 9,8 kWp“) stands there anyway.
+ */
+export async function measuresOfProject(
+  submit: ProjectOfServices
+): Promise<MeasureLine[]> {
+  const services = (await chosenServices(submit)).filter(
+    ({ measure }) => measure.from === "answer" || measure.from === "field"
+  );
+  if (!services.length) return [];
+  const values = await valuesOfProject(submit);
+  return services.flatMap((service) => {
+    const measured = measureOf(service, submit, values);
+    const text = measured ? measureText(measured) : "";
+    return measured && text
+      ? [{ label: measured.label || service.name, text }]
+      : [];
+  });
+}
+
+/**
+ * The text of a step as the customer of this project reads it: with the
+ * words of its services, where somebody wrote some.
+ */
+export async function projectStepText(
+  submit: { services?: unknown } | null | undefined,
+  text: StepText,
+  stepServices?: readonly string[]
+): Promise<StepText> {
+  const services = await chosenServices(submit);
+  return services.length ? textForServices(text, services, stepServices) : text;
 }
 
 export interface ProjectOfServices {

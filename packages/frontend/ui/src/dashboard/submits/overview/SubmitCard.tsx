@@ -6,6 +6,7 @@ import {
   MapPin,
   Tag,
   Trash2,
+  Wrench,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { UnreadBadge } from "../../messages/UnreadBadge";
@@ -23,6 +24,7 @@ export const SubmitCard = ({
   submit,
   fallbackLabel,
   color,
+  services = "",
   unread,
   canDelete,
   isDeleting,
@@ -33,6 +35,8 @@ export const SubmitCard = ({
   /** Number shown for Anfragen without title and name. */
   fallbackLabel: number;
   color: string;
+  /** „Photovoltaik, Wärmepumpe“ */
+  services?: string;
   /** Messages the user has not read. */
   unread: number;
   canDelete: boolean;
@@ -126,6 +130,16 @@ export const SubmitCard = ({
               aria-hidden="true"
             />
             <span className="line-clamp-2 min-w-0 break-words">{address}</span>
+          </p>
+        )}
+        {services && (
+          <p className="flex items-start gap-1.5">
+            <Wrench
+              className="mt-0.5 h-3.5 w-3.5 shrink-0"
+              aria-hidden="true"
+            />
+            <span className="sr-only">{t("Leistungen:")} </span>
+            <span className="line-clamp-2 min-w-0 break-words">{services}</span>
           </p>
         )}
         {submit.own?.card.map(

@@ -442,6 +442,18 @@ Jede Anfrage hat ihr eigenes Gespräch, und nur du siehst deines. Unter „Einst
 
 Einschalten: „Einstellungen“ → „Funktionen“ → „Assistent“, getrennt für Büro, Montageteams, Kunden und Subfirmen. Im „Änderungsprotokoll“ steht bei solchen Änderungen „über den Assistenten“.
 
+## 18. Rundgang: das Dashboard ausprobieren
+
+Einschalten: „Einstellungen“ → „Funktionen“ → „Rundgang“. Wer sich das nächste Mal anmeldet, wird einmal gefragt: „Rundgang starten“, „Später“ oder „Überspringen“.
+
+- **Auf den echten Seiten:** Ein Rahmen zeigt, wo es weitergeht. Man klickt selbst, dann kommt der nächste Schritt. Jeder Schritt lässt sich auslassen, und mit dem × hört man auf. Der Stand bleibt, auch auf einem anderen Gerät.
+- **Für jeden das Richtige:** Administrator, Büro, Montageteam, Subfirma und Kunde sehen verschiedene Kapitel, und nur zu dem, was eingeschaltet ist und was sie dürfen. Schaltest du später etwas ein, steht beim Rundgang „Neu: kurzes Kapitel“.
+- **Das Büro übt im Beispielprojekt.** Das ist erfunden, schickt nichts hinaus und zählt nirgends mit. Ist es durcheinander: „Hilfe“ → „Rundgang“ → „Beispielprojekt neu anlegen“. Montageteams, Subfirmen und Kunden sehen ihr eigenes Projekt, und der Rundgang ändert darin nichts.
+- **Mit dem Assistenten:** In fast jedem Kapitel steht ein fertiger Satz bereit. Man schickt ihn ab, sieht sich die Karte an und bestätigt. Karten, die nicht nur das Beispielprojekt betreffen, sind Übungen: Es steht „Geübt“ dabei, und nichts wurde geändert.
+- **Was das kostet:** Im Büro antwortet der Assistent echt, aber nur auf wenige Fragen je Person. Wie viele, steht beim Schalter. Danach, und wenn du „Gespeicherte Beispiele, kostenlos“ wählst, kommen fertige Antworten. Dort steht immer „Beispiel: gespeicherte Antwort“.
+- **Später wieder:** „Hilfe“ → „Rundgang“ zeigt alle Kapitel, einzeln oder von vorn. Auf vielen Seiten gibt es im „?“ neben der Überschrift „Zeig mir diese Seite“. Oder sag dem Assistenten: „Zeig mir, wie das geht.“
+- **Für Administratoren:** Unter „Einstellungen“ → „Rundgang“ schreibst du eine eigene Begrüßung und blendest Kapitel aus. Dort siehst du auch, wer fertig ist, sonst nichts. Das lässt sich beim Schalter ausschalten.
+
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.

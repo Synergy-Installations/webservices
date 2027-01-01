@@ -110,6 +110,17 @@ Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entsch
 
 Neue Seite oder neue Funktion? Dann auch ein Thema oder einen Absatz in `U/daily/help/topics.ts`: höflich, kurz, mit den Wörtern vom Bildschirm und mit der Funktion, die eingeschaltet sein muss. Das Englische kommt dazu (siehe „Zwei Sprachen“). Das „?“ neben der Überschrift bringt `PageShell` mit; Seiten ohne `PageShell` setzen `<HelpLink />` selbst. Mehr in `docs/firmen.md`, „Hilfe und Neuigkeiten“.
 
+## Rundgang
+
+Der Rundgang (`tour`) besteht nur aus Einträgen in `B/tour/chapters.ts`. Die Oberfläche (`U/tour/`) weiß nicht, was ein Kapitel zeigt.
+
+- **Ein neues Kapitel:** ein Eintrag mit Titel, den Versionen (`kinds`), der nötigen Funktion und den Schritten. Jeder Schritt hat eine Seite, eine Stelle und ein Ziel: eine Seite ist offen, etwas wurde gedrückt, etwas wurde gespeichert (Name der Mutation) oder der Assistent hat geantwortet. Erst dann geht es weiter; auslassen lässt es sich immer.
+- **Die Stelle** ist `data-tour="name"` am Element. Fehlt sie auf allen Seiten, schlägt `places.test.ts` an. Ist sie nur gerade nicht zu sehen, sagt es der Rundgang und lässt einen weitergehen.
+- **Die gespeicherte Antwort** steht in `B/tour/answers.ts`, das Englische in `en/pages/tour.json`. Claude wird nur im Gespräch des Beispielprojekts gefragt und nur so oft, wie es der Schalter erlaubt.
+- **Karten sind Übungen:** Im Gespräch des Beispielprojekts führt `assistant/decision` nur aus, was im Beispielprojekt bleibt (`staysInSample`, `B/portal/sampleRules.ts`). Alles andere bekommt den Zustand `practised`.
+- **Das Beispielprojekt** sendet nichts (`mayTryInSample`) und zählt nirgends (`NOT_SAMPLE`). Wer eine neue Auswertung, einen neuen Lauf oder einen neuen Versand baut, lässt es aus und prüft das in einem Test.
+- **Der Stand** gehört der Person (`PersonalSetup.tour`). `tour/people` gibt Administratoren nur fertig oder nicht.
+
 ## Importieren
 
 „Einstellungen“ → „Importieren“ (`dataImport`, `B/dataImport/`). Ein Import (`ImportRun`) geht durch diese Schritte: Dateien da → öffnen → ansehen → übernehmen → fertig, und auf Wunsch zurück. Die Zeilen stehen in Stücken daneben (`ImportPiece`), was angelegt oder geändert wurde in `ImportEntry`.

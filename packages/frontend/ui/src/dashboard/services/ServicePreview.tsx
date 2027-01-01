@@ -68,6 +68,7 @@ export const ServicePreview = ({ service }: { service: Service }) => {
                       </span>
                     )}
                     {path && (
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={path}
                         alt={t(`Beispiel für „${entry.title}“`)}

@@ -35,6 +35,8 @@ export const ServicePicture = ({
       </p>
       <div className="flex flex-wrap items-center gap-3">
         {path && (
+          // Behind the login, so Next cannot make it smaller.
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={path}
             alt={t(`Beispiel für „${title}“`)}

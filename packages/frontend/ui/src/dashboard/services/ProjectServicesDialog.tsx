@@ -4,6 +4,7 @@ import {
   useGetProjectServicesQuery,
   useSaveProjectServicesMutation,
 } from "@com.synergy/frontend-backend-dashboard/api/services";
+import type { MissingStep } from "@com.synergy/frontend-backend-dashboard/services/projectView";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { FormIcon } from "../../ownForms/icons";
@@ -42,10 +43,11 @@ export const ProjectServicesDialog = ({
 
   const view = first.data?.data;
   const missing = keys.length ? (steps.currentData?.data.steps ?? []) : [];
-  const isTicked = (key: string, proposed: boolean) => ticked[key] ?? proposed;
-  const chosen = missing
-    .filter(({ key, proposed }) => isTicked(key, proposed))
-    .map(({ key }) => key);
+  // Somebody may have deleted a step of the services that are already there.
+  const isTicked = ({ key, proposed, services }: MissingStep) =>
+    ticked[key] ??
+    (proposed && services.some((service) => !stored.includes(service)));
+  const chosen = missing.filter(isTicked).map(({ key }) => key);
   const nameOf = (key: string) =>
     view?.choices.find((choice) => choice.key === key)?.name ?? key;
 
@@ -125,7 +127,7 @@ export const ProjectServicesDialog = ({
                       <label className="flex min-h-[44px] cursor-pointer items-center gap-3 py-1 text-sm text-gray-900">
                         <input
                           type="checkbox"
-                          checked={isTicked(step.key, step.proposed)}
+                          checked={isTicked(step)}
                           disabled={saving.isLoading}
                           onChange={({ target }) =>
                             setTicked((before) => ({

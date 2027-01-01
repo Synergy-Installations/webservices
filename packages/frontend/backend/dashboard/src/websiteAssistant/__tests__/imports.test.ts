@@ -26,6 +26,8 @@ const WRAPPERS = resolve(APP, "app/[locale]/api/dashboard/_company.ts");
  * something from a project, so what they need themselves is not followed.
  */
 const BASIS = [
+  // Which products of the Berater fit what the company offers.
+  "adviser/offeredStore.ts",
   "billing/limits.ts",
   "db/utils/defineModel.ts",
   "platform/companyContext.ts",

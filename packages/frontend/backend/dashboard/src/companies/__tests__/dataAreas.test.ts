@@ -99,6 +99,9 @@ describe("what a company has", () => {
     const FINE = [
       "Montagetermine.documentsUrl",
       "Projekte.services.key",
+      "Angebote.content.services.key",
+      "Montagetermine.effort.services.work.key",
+      "Unterlagen.services.key",
       "Schritte.templateKey",
       "Vorlagen.key",
       "Vorlagen.steps.key",

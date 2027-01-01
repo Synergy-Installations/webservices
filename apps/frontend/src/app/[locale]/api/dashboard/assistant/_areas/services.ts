@@ -14,32 +14,8 @@ import { GET as projectServicesRoute } from "../../submits/[id]/services/route";
 import { readRoute, submitOf, type ToolContext } from "../_context";
 import { cardLines, projectLine } from "../_tools/_cards";
 import { anfrage } from "../_tools/_inputs";
+import { chosenFrom, serviceNames as names } from "../_tools/_services";
 import { valid } from "./_area";
-
-/** „Wärmepumpe“ or its key, as Claude heard it. */
-const names = z.array(z.string().max(80)).max(30);
-
-/** The services behind these names, or which ones there are. */
-export function chosenFrom<T extends { key: string; name: string }>(
-  wanted: readonly string[],
-  services: readonly T[]
-): T[] {
-  const plain = (text: string) => text.trim().toLowerCase();
-  return wanted.map((name) => {
-    const found = services.find(
-      (service) =>
-        service.key === name.trim() || plain(service.name) === plain(name)
-    );
-    if (found) return found;
-    throw new ToolError(
-      services.length
-        ? `Die Leistung „${name}“ gibt es nicht. Es gibt: ${services
-            .map((service) => service.name)
-            .join(", ")}.`
-        : "Es ist keine Leistung eingeschaltet."
-    );
-  });
-}
 
 /** What the company offers now; refuses whoever does not choose services. */
 export const offeredServices = async (

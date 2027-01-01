@@ -12,6 +12,7 @@ import {
   paperDefinition,
 } from "@com.synergy/frontend-backend-dashboard/documents/paperKinds";
 import type { PaperOverview } from "@com.synergy/frontend-backend-dashboard/documents/papers";
+import type { MaterialService } from "@com.synergy/frontend-backend-dashboard/material/serviceMaterial";
 import { MATERIAL_STATES } from "@com.synergy/frontend-backend-dashboard/material/materialStatus";
 import {
   OFFER_GROUPS,
@@ -23,6 +24,8 @@ import {
   marginOf,
   type OfferLine,
   offerTotals,
+  type ServicePart,
+  serviceParts,
 } from "@com.synergy/frontend-backend-dashboard/offers/lines";
 import {
   ATTENTION,
@@ -90,8 +93,22 @@ const totalsView = ({ netCents, grossCents }: Totals) => ({
 const amount = (quantity: number, unit: keyof typeof UNITS): string =>
   `${quantity.toLocaleString("de-AT")} ${UNITS[unit]}`;
 
+/** Which service a line belongs to; null in an offer for only one. */
+const partNames =
+  (parts: readonly ServicePart[]) =>
+  (key: string | undefined): string | null =>
+    (parts.find((part) => part.key === key) ?? parts.find(({ key }) => !key))
+      ?.name ?? null;
+const partsView = (parts: readonly ServicePart[]) =>
+  parts.map(({ name, netCents }) => ({
+    leistung: name,
+    netto: formatCents(netCents),
+  }));
+
 function officeOffer(offer: Offer, withLines: boolean) {
   const { content } = offer;
+  const parts = serviceParts(content.lines, content.services);
+  const partOf = partNames(parts);
   const margin = marginOf(content.lines);
   return {
     angebot: offer._id,
@@ -101,6 +118,7 @@ function officeOffer(offer: Offer, withLines: boolean) {
     stand: OFFER_STATUS[offerStatus(offer)],
     gueltigBis: dayLabel(content.validUntil),
     summe: totalsView(offerTotals(content.lines, content.tax)),
+    jeLeistung: partsView(parts),
     deckungsbeitrag: {
       betrag: formatCents(margin.cents),
       prozent: margin.percent,
@@ -129,6 +147,7 @@ function officeOffer(offer: Offer, withLines: boolean) {
           zeilen: content.lines.map((line: OfferLine) => {
             const net = lineNet(line);
             return {
+              leistung: partOf(line.service),
               teil: OFFER_GROUPS[line.group],
               was: [line.description, line.type].filter(Boolean).join(" – "),
               menge: amount(line.quantity, line.unit),
@@ -149,13 +168,15 @@ function officeOffer(offer: Offer, withLines: boolean) {
   };
 }
 
-const customerOffer = (offer: CustomerOffer) => ({
+const customerOffer = ({ parts = [], ...offer }: CustomerOffer) => ({
   nummer: offer.number,
   titel: offer.title,
   stand: OFFER_STATUS[offer.status],
   gueltigBis: dayLabel(offer.validUntil),
   summe: totalsView(offer.totals),
+  jeLeistung: partsView(parts),
   zeilen: offer.lines.map((line) => ({
+    leistung: partNames(parts)(line.service),
     teil: OFFER_GROUPS[line.group],
     was: [line.description, line.type].filter(Boolean).join(" – "),
     menge: amount(line.quantity, line.unit),
@@ -234,17 +255,16 @@ export const readOffers = readTool({
 export const readMaterial = readTool({
   name: "material_lesen",
   description:
-    "Die Materialliste einer Anfrage: was gebraucht wird, Menge und Stand (offen, bestellt, geliefert, im Lager, verbaut), Händler. Ohne Preise.",
+    "Die Materialliste einer Anfrage: was gebraucht wird, Menge und Stand (offen, bestellt, geliefert, im Lager, verbaut), Händler. Ohne Preise. Bei mehreren Leistungen steht dabei, wofür; `ueblich` nennt, was eine Leistung sonst braucht und noch fehlt (mit material_eintragen eintragen, die Menge vorher erfragen).",
   input: z.object({ anfrage }),
   status: "Liest das Material …",
   async run({ anfrage: named }, context: ToolContext) {
     const submitId = submitOf(context, named);
-    const { lines, fromOffer } = await readPart(
-      context,
-      materialRoute,
-      submitId,
-      "material"
-    );
+    const {
+      lines,
+      fromOffer,
+      services = [],
+    } = await readPart(context, materialRoute, submitId, "material");
     const states = Object.entries(MATERIAL_STATES).map(([state, label]) => [
       label,
       lines.filter((line: any) => line.state === state).length || null,
@@ -258,12 +278,26 @@ export const readMaterial = readTool({
           kennung: line._id,
           was: line.name,
           menge: amount(line.quantity, line.unit),
+          leistung: services.find(
+            (service: MaterialService) => service.key === line.service
+          )?.name,
           stand: MATERIAL_STATES[line.state as keyof typeof MATERIAL_STATES],
           haendler: line.dealer,
           notiz: line.note,
           verbaut: line.installed,
         })),
         nochNichtAusDemAngebotUebernommen: fromOffer || null,
+        leistungen: services.map((service: MaterialService) => ({
+          leistung: service.name,
+          // Only who writes the list gets them.
+          ueblich: service.usual
+            ?.filter(
+              ({ name }) => !lines.some((line: any) => line.name === name)
+            )
+            .map(({ name, quantity, unit }) =>
+              quantity === null ? name : `${name}, ${amount(quantity, unit)}`
+            ),
+        })),
         link: linkTo.submit(submitId, "material"),
       }),
     };

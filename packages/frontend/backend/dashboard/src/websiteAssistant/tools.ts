@@ -95,7 +95,9 @@ const fundingTool = defineTool({
   }),
   status: "Sieht bei den Förderungen nach …",
   run: async ({ thema }, { features }: WebsiteContext) => {
-    const entries = features.fundingInfo.active ? await readFunding() : [];
+    const entries = features.fundingInfo.active
+      ? await readFunding(features)
+      : [];
     const found = entries.filter(
       ({ products }) => !thema || products.includes(thema)
     );

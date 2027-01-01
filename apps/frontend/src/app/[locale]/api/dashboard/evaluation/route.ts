@@ -70,7 +70,10 @@ async function handleGet(req: NextRequest) {
         compared ? loadTeamDays(compared) : [],
       ]);
     const services = servicesOfProjects(projects);
-    const service = wanted && services.find(({ key }) => key === wanted)?.key;
+    // The assistant knows the name.
+    const service =
+      wanted &&
+      services.find(({ key, name }) => key === wanted || name === wanted)?.key;
     // Else the numbers of everything would stand there as those of one.
     if (wanted && !service) {
       return badRequest("Zu dieser Leistung gibt es kein Projekt.");

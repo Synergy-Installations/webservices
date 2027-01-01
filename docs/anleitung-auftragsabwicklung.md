@@ -191,7 +191,12 @@ Jede dieser Seiten gibt es erst, wenn du sie bei „Funktionen“ unter „Anpas
 - **Ein Fragebogen für alles:** Unten auf der Seite auf „Fragebogen zusammenstellen“ → Leistungen wählen. Er fragt zuerst „Was brauchen Sie?“ und danach nur, was dazu gehört. Er ist ein Entwurf unter „Fragebögen“.
 - **Im Projekt:** Die Leistung steht oben unter dem Titel. Mit „Mehr“ → „Leistungen ändern“ nimmst du eine dazu. Ihre fehlenden Schritte sind angehakt, vorhandene bleiben, und doppelt wird nichts angelegt. Bei „Neue Anfrage“ wählst du die Leistung ganz oben.
 - **Finden:** Bei „Alle Anfragen“ gibt es den Filter nach Leistung. In Regeln und Vorlagen gibt es die Bedingung „Leistung des Projekts“.
-- Angebote, Montagekalender und Auswertung rechnen vorerst weiter wie bei Photovoltaik.
+- **Preise:** Unter „Partner & Preise“ steht „Typische Positionen je Leistung“. Trag dort ein, was Material kostet und wie viele Stunden eine Position braucht. Mitgeliefert sind nur die Namen. Photovoltaik rechnet weiter nach kWp.
+- **Angebot:** In der Kalkulation hat jede Leistung ihre Größe und ihre Positionen. Hat ein Projekt mehrere, zeigt das Angebot Überschrift und Summe je Leistung. Fehlt ein Preis, steht dort, welcher.
+- **Termin:** Der Montagekalender zählt die Stunden aller Leistungen zusammen und schreibt dazu, wie die Dauer zustande kommt. Wie viele Stunden ein Arbeitstag hat, stellst du bei den Regeln des Montagekalenders ein. Kann kein Team alles, schlägt er vor, wie du aufteilst. Planen lässt sich immer nur ein Teil als Montagetermin; die anderen legst du als Termin am Schritt fest.
+- **Material, Unterlagen und Abnahme:** Die Materialliste ist nach Leistungen geordnet und schlägt Übliches vor. Protokolle haben die Felder und Prüfpunkte jeder Leistung. Die Prüfpunkte sind ein Anfang und ersetzen kein vorgeschriebenes Prüfprotokoll.
+- **Förderungen und Energieberater:** Wärmepumpe und Stromspeicher kommen auf der Website nur vor, wenn die Firma sie anbietet.
+- **Auswertung:** Oben wählst du eine Leistung. Mit „Alle Leistungen“ stehen Anzahl, Umsatz, Zusagen und Dauer nebeneinander. Projekte ohne Auswahl zählen als Photovoltaik.
 
 Bei „Vorlagen für Schritte“ kannst du einen Schritt auch davon abhängig machen, was in einem eigenen Feld steht.
 

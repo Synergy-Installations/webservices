@@ -14,6 +14,10 @@ import {
   type Service,
   SERVICE_LIMITS,
 } from "@com.synergy/frontend-backend-dashboard/services/definition";
+import {
+  durationOf,
+  isPlant,
+} from "@com.synergy/frontend-backend-dashboard/services/ofProject";
 import { serviceStarter } from "@com.synergy/frontend-backend-dashboard/services/starters";
 import { useCapabilityCatalog } from "../../shared/montage/TeamAssignmentList";
 import { checkClasses } from "../builder/formClasses";
@@ -162,6 +166,13 @@ export const SizePart = ({
 
       <section aria-label={t("Dauer")} className="space-y-3">
         <h3 className="text-sm font-semibold text-gray-900">{t("Dauer")}</h3>
+        {isPlant(service) && !durationOf(service, null) && (
+          <p className="text-sm text-gray-600">
+            {t(
+              "Ohne Stunden rechnet der Montagekalender nach der Leistung in kWp und der Zahl der Teams."
+            )}
+          </p>
+        )}
         <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-gray-900">
           <div>
             <p className="mb-1 font-medium">{t("Für jeden Auftrag")}</p>

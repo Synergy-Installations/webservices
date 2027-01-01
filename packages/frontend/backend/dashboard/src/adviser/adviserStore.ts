@@ -3,8 +3,9 @@
  * settings and released funding. Server only.
  */
 import type { FeatureStates } from "../platform/features";
-import { loadFeatures } from "../platform/featureStore";
 import { type FundingInfo, type FundingInput, publicFunding } from "./funding";
+import { fundingFor } from "./offered";
+import { loadVisitorFeatures, offeredWith } from "./offeredStore";
 import { type AdviserRates, ratesFrom } from "./result";
 import { type AdviserGoal, GOAL_FEATURES, openTopics } from "./topics";
 
@@ -29,7 +30,9 @@ export const adviserRates = (features: FeatureStates): AdviserRates =>
  * Released funding, for whoever asked for the switch `fundingInfo`. Everything
  * works without it, so a problem only leaves it out.
  */
-export async function readFunding(): Promise<FundingInfo[]> {
+export async function readFunding(
+  features: FeatureStates
+): Promise<FundingInfo[]> {
   try {
     const { dbConnect } = await import("../db/utils/mongodb");
     await dbConnect();
@@ -37,7 +40,7 @@ export async function readFunding(): Promise<FundingInfo[]> {
     const entries = await Funding.find({ released: true })
       .sort({ agency: 1, measure: 1 })
       .lean<(FundingInput & { _id: unknown })[]>();
-    return publicFunding(entries);
+    return fundingFor(publicFunding(entries), await offeredWith(features));
   } catch (error) {
     console.error("FUNDING_NOT_READ", error);
     return [];
@@ -46,12 +49,12 @@ export async function readFunding(): Promise<FundingInfo[]> {
 
 /** Null if the Berater is switched off or has nothing to offer. */
 export async function loadAdviser(): Promise<AdviserOffer | null> {
-  const features = await loadFeatures();
+  const features = await loadVisitorFeatures();
   const open = openGoals(features);
   if (!openTopics(open).length) return null;
   return {
     open,
     rates: adviserRates(features),
-    funding: features.fundingInfo.active ? await readFunding() : [],
+    funding: features.fundingInfo.active ? await readFunding(features) : [],
   };
 }

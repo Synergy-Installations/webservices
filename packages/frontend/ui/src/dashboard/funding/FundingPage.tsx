@@ -25,9 +25,12 @@ import { FundingForm } from "./FundingForm";
 
 const FundingRow = ({
   funding,
+  isOffered,
   onEdit,
 }: {
   funding: StoredFunding;
+  /** Fits at least one of the „Leistungen“. */
+  isOffered: boolean;
   onEdit: () => void;
 }) => {
   const t = useT();
@@ -52,6 +55,8 @@ const FundingRow = ({
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-600">
         {isExpired(funding) ? (
           <StatusBadge tone="warning">{t("Abgelaufen")}</StatusBadge>
+        ) : !isOffered ? (
+          <StatusBadge>{t("Passt zu keiner Ihrer Leistungen")}</StatusBadge>
         ) : funding.released ? (
           <StatusBadge tone="success">{t("Auf der Website")}</StatusBadge>
         ) : (
@@ -83,6 +88,7 @@ const FundingList = () => {
   const t = useT();
   const query = useGetFundingQuery();
   const entries = query.data?.data;
+  const offered = query.data?.offered;
   /** The id of the entry that is edited, or "new". */
   const [open, setOpen] = useState<string | null>(null);
 
@@ -95,7 +101,13 @@ const FundingList = () => {
     );
   }
   if (open === "new") {
-    return <FundingForm funding={null} onClose={() => setOpen(null)} />;
+    return (
+      <FundingForm
+        funding={null}
+        offered={offered}
+        onClose={() => setOpen(null)}
+      />
+    );
   }
   const add = (
     <ActionButton variant="primary" icon={Plus} onClick={() => setOpen("new")}>
@@ -126,10 +138,18 @@ const FundingList = () => {
         {sorted.map((funding) => (
           <li key={funding._id}>
             {open === funding._id ? (
-              <FundingForm funding={funding} onClose={() => setOpen(null)} />
+              <FundingForm
+                funding={funding}
+                offered={offered}
+                onClose={() => setOpen(null)}
+              />
             ) : (
               <FundingRow
                 funding={funding}
+                isOffered={
+                  !offered ||
+                  funding.products.some((product) => offered.includes(product))
+                }
                 onEdit={() => setOpen(funding._id)}
               />
             )}

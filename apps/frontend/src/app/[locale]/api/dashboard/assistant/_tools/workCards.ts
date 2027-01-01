@@ -6,6 +6,7 @@ import {
   ToolError,
 } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
 import { UNITS } from "@com.synergy/frontend-backend-dashboard/material/groups";
+import { servicesOfMaterial } from "@com.synergy/frontend-backend-dashboard/material/serviceMaterialStore";
 import { parseListedMaterial } from "@com.synergy/frontend-backend-dashboard/material/materialStatus";
 import {
   EXTRA_LIMITS,
@@ -24,6 +25,7 @@ import { NO_ORDER_RIGHT, openOrder } from "../../_order";
 import { allowed, submitOf, type ToolContext } from "../_context";
 import { cardLines, checked, projectLine } from "./_cards";
 import { anfrage, day } from "./_inputs";
+import { chosenInProject } from "./_services";
 
 /** Hours and extra work: the office and the Monteure, like in the routes. */
 const openWork = (context: ToolContext, submitId: string) =>
@@ -173,6 +175,13 @@ export const addMaterial = proposeTool({
               .map(([key, label]) => `${key} = ${label}`)
               .join(", ")
           ),
+          leistung: z
+            .string()
+            .max(80)
+            .optional()
+            .describe(
+              "Wofür, wenn die Anfrage mehrere Leistungen hat (material_lesen)"
+            ),
         })
       )
       .min(1)
@@ -185,17 +194,24 @@ export const addMaterial = proposeTool({
       openOrder(context.req, submitId, "materialList", ["office"])
     );
     if (!gate.mayManage) throw new ToolError(NO_ORDER_RIGHT);
-    const lines = input.zeilen.map(({ bezeichnung, menge, einheit }) =>
-      checked(
-        parseListedMaterial({
-          name: bezeichnung,
-          quantity: menge,
-          unit: einheit,
-          source: "von Hand",
-          assumed: false,
-          asOf: todayInVienna(),
-        })
-      )
+    const services = input.zeilen.some(({ leistung }) => leistung)
+      ? await servicesOfMaterial(submitId)
+      : [];
+    const serviceOf = (name: string | undefined) =>
+      chosenInProject(name ? [name] : [], services)[0];
+    const lines = input.zeilen.map(
+      ({ bezeichnung, menge, einheit, leistung }) =>
+        checked(
+          parseListedMaterial({
+            name: bezeichnung,
+            quantity: menge,
+            unit: einheit,
+            source: "von Hand",
+            assumed: false,
+            asOf: todayInVienna(),
+            service: serviceOf(leistung)?.key,
+          })
+        )
     );
     return {
       title: say(
@@ -205,19 +221,25 @@ export const addMaterial = proposeTool({
       ),
       lines: cardLines(
         await projectLine(context, submitId),
-        lines.map(({ name, quantity, unit }) => ({
+        lines.map(({ name, quantity, unit }, index) => ({
           label: name,
-          value: `${count(quantity)} ${say(UNITS[unit])}`,
+          value: [
+            `${count(quantity)} ${say(UNITS[unit])}`,
+            serviceOf(input.zeilen[index].leistung)?.name,
+          ]
+            .filter(Boolean)
+            .join(", "),
         }))
       ),
       action: proposalAction(
         "materialLines",
         { submitId },
         {
-          lines: lines.map(({ name, quantity, unit }) => ({
+          lines: lines.map(({ name, quantity, unit, service }) => ({
             name,
             quantity,
             unit,
+            ...(service ? { service } : {}),
           })),
         }
       ),

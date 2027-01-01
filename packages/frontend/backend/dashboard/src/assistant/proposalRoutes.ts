@@ -22,6 +22,7 @@ const PLANNING = [
   "reservedUntil",
   "workFactors",
   "fixedDays",
+  "serviceKeys",
   "equipmentIds",
   "informCustomer",
 ] as const;
@@ -599,6 +600,7 @@ export const PROPOSAL_ROUTES = {
       "durationRules",
       "surcharges",
       "twoTeamHalving",
+      "hoursPerDay",
       "bufferDays",
       "leadBaseWeeks",
       "leadHeavyWeeks",

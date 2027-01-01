@@ -207,7 +207,7 @@ export const ServiceFields = ({
                     label={t(`Menge von ${position.name}`)}
                     hideLabel
                     numeric
-                    className="my-1 ml-8 w-36 sm:ml-0"
+                    className="my-1 ml-8 w-52 sm:ml-0 [&_input]:w-28 [&_input]:flex-none"
                     unit={
                       position.unit === "measure"
                         ? unit

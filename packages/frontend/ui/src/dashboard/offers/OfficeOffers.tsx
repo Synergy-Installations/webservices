@@ -195,9 +195,7 @@ export const OfficeOffers = ({
               )
             }
           >
-            {t(
-              "Größe, Dachart und Komponenten sind aus der Anfrage schon eingetragen, soweit sie bekannt sind."
-            )}
+            {t("Was aus der Anfrage schon bekannt ist, steht gleich da.")}
           </EmptyState>
         )}
         {series.map(({ newest, older }) => (

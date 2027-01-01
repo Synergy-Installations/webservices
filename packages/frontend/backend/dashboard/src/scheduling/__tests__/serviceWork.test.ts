@@ -143,6 +143,11 @@ describe("Aufteilung auf mehrere Termine", () => {
     ]);
   });
 
+  it("is no help while nobody can do any part alone", () => {
+    expect(splitAppointments(services, [team("a", "erdung")])).toBeNull();
+    expect(splitAppointments(services, [])).toBeNull();
+  });
+
   it("says when a part needs several teams together", () => {
     const parts = splitAppointments(services, [
       team("a", "dach", "strom"),

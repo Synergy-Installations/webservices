@@ -57,6 +57,7 @@ const LineSchema = new Schema<OfferLine>(
     markupPercent: { type: Number, required: false, default: null },
     price: { type: provenanceSchema, required: false, default: null },
     fromClaude: { type: Boolean, required: true, default: false },
+    service: { type: String, required: false },
   },
   // `id` is ours and means something else than Mongoose's virtual.
   { _id: false, id: false }
@@ -95,6 +96,20 @@ const ContentSchema = new Schema<OfferContent>(
     openQuestions: { type: [String], required: true, default: [] },
     calculation: { type: Schema.Types.Mixed, required: false, default: null },
     textsFromClaude: { type: Boolean, required: true, default: false },
+    services: {
+      type: [
+        new Schema(
+          {
+            key: { type: String, required: true },
+            name: { type: String, required: true },
+          },
+          { _id: false }
+        ),
+      ],
+      required: false,
+      // Missing is not the same as empty for an offer from before.
+      default: undefined,
+    },
   },
   { _id: false, minimize: false }
 );

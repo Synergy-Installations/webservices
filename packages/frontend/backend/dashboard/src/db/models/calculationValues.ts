@@ -25,6 +25,7 @@ const CalculationValuesSchema = new Schema<CalculationValuesInterface>(
     margins: part,
     check: part,
     partner: part,
+    services: part,
     provenance: part,
     updatedAt: { type: Date, required: true },
   },

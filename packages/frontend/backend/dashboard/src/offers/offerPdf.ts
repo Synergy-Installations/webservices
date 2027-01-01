@@ -68,8 +68,20 @@ export function offerDocument(
   const counted = offer.lines.filter((line) => !line.optional);
   const optional = offer.lines.filter((line) => line.optional);
   let position = 0;
-  const groups = (Object.keys(OFFER_GROUPS) as OfferGroup[]).flatMap(
-    (group) => {
+  // With several services: a heading, a list and a sum for each.
+  const parts = offer.parts?.map(
+    ({ key, name, netCents }) =>
+      markup`<h2>${name}</h2>${table({
+        columns: COLUMNS,
+        rows: counted
+          .filter((line) => line.service === key)
+          .map((line) => rowOf(line, ++position)),
+        sums: [[`Summe ${name}`, formatCents(netCents)]],
+      })}`
+  );
+  const groups =
+    parts ??
+    (Object.keys(OFFER_GROUPS) as OfferGroup[]).flatMap((group) => {
       const own = counted.filter((line) => line.group === group);
       const sum = offer.groups.find((entry) => entry.group === group);
       if (!own.length || !sum) return [];
@@ -80,8 +92,7 @@ export function offerDocument(
           sums: [[`Summe ${OFFER_GROUPS[group]}`, formatCents(sum.netCents)]],
         })}`,
       ];
-    }
-  );
+    });
   const note = kindNote(offer);
   const values = {
     "kunde.name": offer.recipient.split("\n")[0],
@@ -108,10 +119,12 @@ ${groups}
         { label: "Zusammenfassung" },
         { label: "", align: "right", width: "36mm" },
       ],
-      rows: offer.groups.map(({ group, netCents }) => [
-        OFFER_GROUPS[group],
-        formatCents(netCents),
-      ]),
+      rows: offer.parts
+        ? offer.parts.map(({ name, netCents }) => [name, formatCents(netCents)])
+        : offer.groups.map(({ group, netCents }) => [
+            OFFER_GROUPS[group],
+            formatCents(netCents),
+          ]),
       sums: [
         ["Netto", formatCents(totals.netCents)],
         [taxLabel(tax), formatCents(totals.taxCents)],

@@ -23,6 +23,7 @@ import {
   CalculationInput,
 } from "@com.synergy/frontend-backend-dashboard/offers/calculation";
 import { loadCalculationValues } from "@com.synergy/frontend-backend-dashboard/offers/calculationValuesStore";
+import { articleIdsOf } from "@com.synergy/frontend-backend-dashboard/offers/serviceCalculation";
 import { offerForCustomer } from "@com.synergy/frontend-backend-dashboard/offers/customerView";
 import {
   Offer,
@@ -151,7 +152,7 @@ export async function calculateNow(
 ): Promise<Calculation> {
   const [values, articles, { priceMaxAgeDays }] = await Promise.all([
     loadCalculationValues(),
-    loadPricedArticles(input.articles.map(({ articleId }) => articleId)),
+    loadPricedArticles(articleIdsOf(input)),
     featureConfig("dealers"),
   ]);
   return calculate(input, {

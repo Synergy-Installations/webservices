@@ -32,6 +32,8 @@ export interface PriceCheckInput {
   partnerScope: PartnerScope | null;
   /** Labels of the extras of the Montagepartner that apply. */
   partnerExtras: string[];
+  /** With other services in it, a price per kWp says nothing. */
+  services?: readonly unknown[];
 }
 
 export const NO_PRICE_CHECK: PriceCheckInput = {
@@ -139,7 +141,8 @@ export function checkPrice(
     light === "good"
       ? workCents - minimumCents
       : (light === "tight" ? minimumCents : costCents) - workCents;
-  const perKwp = (cents: number) => (kwp ? Math.round(cents / kwp) : null);
+  const perKwp = (cents: number) =>
+    kwp && !input.services?.length ? Math.round(cents / kwp) : null;
   return {
     check: {
       ownCents,

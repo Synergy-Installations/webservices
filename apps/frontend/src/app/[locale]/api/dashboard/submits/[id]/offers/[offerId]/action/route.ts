@@ -17,6 +17,7 @@ import {
   withdrawOffer,
 } from "@com.synergy/frontend-backend-dashboard/offers/offerStore";
 import { checkPrice } from "@com.synergy/frontend-backend-dashboard/offers/priceCheck";
+import { servicesOfInput } from "@com.synergy/frontend-backend-dashboard/offers/serviceCalculation";
 import { loadCalculationValues } from "@com.synergy/frontend-backend-dashboard/offers/calculationValuesStore";
 import { workNet } from "@com.synergy/frontend-backend-dashboard/offers/lines";
 import {
@@ -199,6 +200,7 @@ const ACTIONS: Record<
         }
       }
       const { lines } = await calculateNow(input);
+      const services = servicesOfInput(input);
       return {
         offer: await saveDraft(
           key,
@@ -215,6 +217,7 @@ const ACTIONS: Record<
             tax: input.tax,
             lines: mergeCalculated(content.lines, lines),
             calculation: input,
+            services: services.length ? services : undefined,
           },
           personAuthor(gate.ctx)
         ),

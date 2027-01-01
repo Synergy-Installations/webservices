@@ -62,6 +62,11 @@ import {
   workNet,
 } from "./lines";
 import { checkPrice, PriceCheckInput, PriceCheckResult } from "./priceCheck";
+import {
+  addServiceLines,
+  readServicesInput,
+  type ServicesInput,
+} from "./serviceCalculation";
 
 export const OFFER_VARIANTS = {
   complete: "Mit Material",
@@ -88,7 +93,8 @@ export interface ChosenArticle {
   quantity: number | null;
 }
 
-export interface CalculationInput extends PriceCheckInput {
+export interface CalculationInput
+  extends Omit<PriceCheckInput, "services">, ServicesInput {
   customerType: CustomerType;
   variant: OfferVariant;
   /** How far SYNERGIE installs („Schnittstelle“). */
@@ -144,6 +150,37 @@ export const EMPTY_CALCULATION: CalculationInput = {
   partnerExtras: [],
   tax: { rate: 20 },
 };
+
+/** What only makes sense with a plant on the roof. */
+const WITHOUT_PLANT: Partial<CalculationInput> = {
+  handover: null,
+  components: [],
+  kwp: null,
+  modules: null,
+  roofType: null,
+  articles: [],
+  surcharges: [],
+  effort: [],
+  electrical: false,
+  storage: false,
+  management: false,
+  partnerScope: null,
+  partnerExtras: [],
+};
+
+/** With the services to offer; one without a plant has none of its values. */
+export const withServices = (
+  input: CalculationInput,
+  chosen: ServicesInput
+): CalculationInput =>
+  chosen.services?.length
+    ? {
+        ...input,
+        ...(chosen.plant ? {} : WITHOUT_PLANT),
+        services: chosen.services,
+        plant: chosen.plant ?? null,
+      }
+    : input;
 
 /* ------------------------------------------------------------------ */
 /* Reading what was typed                                               */
@@ -235,80 +272,78 @@ export function readCalculationInput(body: unknown): {
   const tax = parseTax(raw.tax ?? { rate: 20 });
   if ("error" in tax) errors.tax = tax.error;
 
-  return {
-    input: {
-      customerType: isKeyOf(CUSTOMER_TYPES, raw.customerType)
-        ? raw.customerType
-        : "private",
-      variant: isKeyOf(OFFER_VARIANTS, raw.variant) ? raw.variant : "complete",
-      handover: HANDOVER_LEVELS.find((level) => level === raw.handover) ?? null,
-      components: COMPONENT_KEYS.filter(
-        (key) =>
-          Array.isArray(raw.components) &&
-          (raw.components as unknown[]).includes(key)
-      ),
-      kwp: number("kwp", raw.kwp, LIMITS.kwp) || null,
-      modules: whole("modules", raw.modules, LIMITS.modules) || null,
-      roofType: isKeyOf(ROOF_TYPES, raw.roofType) ? raw.roofType : null,
-      articles: once(
-        list(raw.articles)
-          .filter((row) => isDocumentId(row.articleId))
-          .slice(0, LIMITS.articles)
-          .map((row) => ({
-            articleId: row.articleId as string,
-            quantity:
-              number(
-                `articles.${row.articleId}`,
-                row.quantity,
-                LIMITS.quantity
-              ) || null,
-          })),
-        (row) => row.articleId
-      ),
-      surcharges: once(
-        list(raw.surcharges)
-          .filter((row) => isKeyOf(SURCHARGES, row.key))
-          .map((row) => ({
-            key: row.key as SurchargeKey,
-            metres: number(`surcharges.${row.key}`, row.metres, LIMITS.metres),
-          })),
-        (row) => row.key
-      ),
-      effort: once(
-        list(raw.effort)
-          .filter((row) => isKeyOf(EFFORT_SURCHARGES, row.key))
-          .map((row) => ({
-            key: row.key as EffortKey,
-            cents: cents(`effort.${row.key}`, row.cents),
-          })),
-        (row) => row.key
-      ),
-      electrical: raw.electrical === true,
-      kmPerDay,
-      days,
-      nights: whole("nights", raw.nights, LIMITS.days),
-      nightPersons: whole("nightPersons", raw.nightPersons, LIMITS.persons),
-      storage: raw.storage === true,
-      management: raw.management === true,
-      margins,
-      lineMargins,
-      hours: number("hours", raw.hours, LIMITS.hours) || null,
-      persons: whole("persons", raw.persons, LIMITS.persons) || null,
-      // Not a field of its own: the trips of the offer.
-      kilometres: Number(((kmPerDay ?? 0) * (days ?? 1)).toFixed(3)),
-      externalCents: cents("externalCents", raw.externalCents) ?? 0,
-      partnerScope: isKeyOf(PARTNER_SCOPES, raw.partnerScope)
-        ? raw.partnerScope
-        : null,
-      partnerExtras: Array.isArray(raw.partnerExtras)
-        ? raw.partnerExtras.filter(
-            (label): label is string => typeof label === "string"
-          )
-        : [],
-      tax: "tax" in tax ? tax.tax : { rate: 20 },
-    },
-    errors,
+  const input: CalculationInput = {
+    customerType: isKeyOf(CUSTOMER_TYPES, raw.customerType)
+      ? raw.customerType
+      : "private",
+    variant: isKeyOf(OFFER_VARIANTS, raw.variant) ? raw.variant : "complete",
+    handover: HANDOVER_LEVELS.find((level) => level === raw.handover) ?? null,
+    components: COMPONENT_KEYS.filter(
+      (key) =>
+        Array.isArray(raw.components) &&
+        (raw.components as unknown[]).includes(key)
+    ),
+    kwp: number("kwp", raw.kwp, LIMITS.kwp) || null,
+    modules: whole("modules", raw.modules, LIMITS.modules) || null,
+    roofType: isKeyOf(ROOF_TYPES, raw.roofType) ? raw.roofType : null,
+    articles: once(
+      list(raw.articles)
+        .filter((row) => isDocumentId(row.articleId))
+        .slice(0, LIMITS.articles)
+        .map((row) => ({
+          articleId: row.articleId as string,
+          quantity:
+            number(
+              `articles.${row.articleId}`,
+              row.quantity,
+              LIMITS.quantity
+            ) || null,
+        })),
+      (row) => row.articleId
+    ),
+    surcharges: once(
+      list(raw.surcharges)
+        .filter((row) => isKeyOf(SURCHARGES, row.key))
+        .map((row) => ({
+          key: row.key as SurchargeKey,
+          metres: number(`surcharges.${row.key}`, row.metres, LIMITS.metres),
+        })),
+      (row) => row.key
+    ),
+    effort: once(
+      list(raw.effort)
+        .filter((row) => isKeyOf(EFFORT_SURCHARGES, row.key))
+        .map((row) => ({
+          key: row.key as EffortKey,
+          cents: cents(`effort.${row.key}`, row.cents),
+        })),
+      (row) => row.key
+    ),
+    electrical: raw.electrical === true,
+    kmPerDay,
+    days,
+    nights: whole("nights", raw.nights, LIMITS.days),
+    nightPersons: whole("nightPersons", raw.nightPersons, LIMITS.persons),
+    storage: raw.storage === true,
+    management: raw.management === true,
+    margins,
+    lineMargins,
+    hours: number("hours", raw.hours, LIMITS.hours) || null,
+    persons: whole("persons", raw.persons, LIMITS.persons) || null,
+    // Not a field of its own: the trips of the offer.
+    kilometres: Number(((kmPerDay ?? 0) * (days ?? 1)).toFixed(3)),
+    externalCents: cents("externalCents", raw.externalCents) ?? 0,
+    partnerScope: isKeyOf(PARTNER_SCOPES, raw.partnerScope)
+      ? raw.partnerScope
+      : null,
+    partnerExtras: Array.isArray(raw.partnerExtras)
+      ? raw.partnerExtras.filter(
+          (label): label is string => typeof label === "string"
+        )
+      : [],
+    tax: "tax" in tax ? tax.tax : { rate: 20 },
   };
+  return { input: withServices(input, readServicesInput(raw, number)), errors };
 }
 
 /* ------------------------------------------------------------------ */
@@ -375,6 +410,8 @@ interface Draft {
   articleId?: string;
   purchaseCents: number | null;
   price: Provenance | null;
+  /** Null: for the whole job; missing: for the plant. */
+  service?: string | null;
 }
 
 export function calculate(
@@ -397,6 +434,9 @@ export function calculate(
   const notes: string[] = [];
   const lines: OfferLine[] = [];
   const { kwp } = input;
+  const plantKey = (input.services && input.plant?.key) || null;
+  /** Only an offer with several services says what a line is for. */
+  const forService = (key: string | null) => (key ? { service: key } : {});
 
   const miss = (what: string, where: MissingValue["where"]) => {
     if (!missing.some((entry) => entry.what === what)) {
@@ -450,11 +490,42 @@ export function calculate(
       }),
       price: draft.purchaseCents === null ? null : draft.price,
       fromClaude: false,
+      ...forService(draft.service === undefined ? plantKey : draft.service),
     });
   };
 
   /* Material --------------------------------------------------------- */
 
+  const addArticle = (
+    article: PricedArticle,
+    quantity: number,
+    place: { id: string; service?: string }
+  ) => {
+    if (!article.price) miss(`Preis für „${article.name}“`, "articles");
+    else if (
+      maxAgeDays !== null &&
+      ageInDays(article.price, today) > maxAgeDays
+    ) {
+      notes.push(
+        `Der Preis für „${article.name}“ ist vom ${formatDay(article.price.asOf)}.`
+      );
+    }
+    add({
+      ...place,
+      group: article.group,
+      description: GOODS_GROUPS[article.goodsGroup],
+      type: article.name,
+      quantity,
+      unit: article.unit,
+      articleId: article._id,
+      purchaseCents: article.price?.cents ?? null,
+      price: article.price && {
+        source: article.price.source,
+        assumed: article.price.assumed,
+        asOf: article.price.asOf,
+      },
+    });
+  };
   const chosen = input.articles.flatMap((choice) => {
     const article = articles.find((entry) => entry._id === choice.articleId);
     return article ? [{ article, quantity: choice.quantity }] : [];
@@ -475,30 +546,7 @@ export function calculate(
       );
       continue;
     }
-    if (!article.price) miss(`Preis für „${article.name}“`, "articles");
-    else if (
-      maxAgeDays !== null &&
-      ageInDays(article.price, today) > maxAgeDays
-    ) {
-      notes.push(
-        `Der Preis für „${article.name}“ ist vom ${formatDay(article.price.asOf)}.`
-      );
-    }
-    add({
-      id: `article:${article._id}`,
-      group: article.group,
-      description: GOODS_GROUPS[article.goodsGroup],
-      type: article.name,
-      quantity,
-      unit: article.unit,
-      articleId: article._id,
-      purchaseCents: article.price?.cents ?? null,
-      price: article.price && {
-        source: article.price.source,
-        assumed: article.price.assumed,
-        asOf: article.price.asOf,
-      },
-    });
+    addArticle(article, quantity, { id: `article:${article._id}` });
   }
   if (groups.includes("material")) {
     for (const component of input.components) {
@@ -610,6 +658,7 @@ export function calculate(
           ? null
           : { source: "Nach Aufwand geschätzt", assumed: true, asOf: today },
       fromClaude: false,
+      ...forService(plantKey),
     });
   }
 
@@ -641,6 +690,7 @@ export function calculate(
     const days = input.days ?? 1;
     add({
       id: "driving",
+      service: null,
       group: "transport",
       description: "Anfahrt",
       type:
@@ -658,6 +708,7 @@ export function calculate(
     } else {
       add({
         id: "nights",
+        service: null,
         group: "organisation",
         description: "Nächtigung",
         type: `${input.nightPersons} × ${input.nights} ${input.nights === 1 ? "Nacht" : "Nächte"}`,
@@ -681,6 +732,20 @@ export function calculate(
       group: "organisation",
       description: "Projektmanagement",
       ...runningPrice("management", "organisation"),
+    });
+  }
+
+  /* Other services ------------------------------------------------------- */
+
+  for (const service of input.services ?? []) {
+    addServiceLines(service, {
+      values,
+      articles,
+      groups,
+      add,
+      addArticle,
+      miss,
+      note: (words) => notes.push(words),
     });
   }
 

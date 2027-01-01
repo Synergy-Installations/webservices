@@ -144,7 +144,7 @@ async function open(
 /** For the conversation: files are loaded anew for every request. */
 const loadFileFor = (context: ToolContext): LoadFile => {
   const loaded = new Map<string, Promise<Uint8Array | null>>();
-  return ({ id }) => {
+  const bytesFor = (id: string) => {
     const known = loaded.get(id);
     if (known) return known;
     const loading = atFile(context, id, async (there) => {
@@ -153,6 +153,12 @@ const loadFileFor = (context: ToolContext): LoadFile => {
     });
     loaded.set(id, loading);
     return loading;
+  };
+  return async ({ id, name, mediaType }) => {
+    const bytes = await bytesFor(id);
+    if (!bytes || mediaType !== LIST_FILE) return bytes;
+    const read = listText(name, bytes);
+    return "text" in read ? new TextEncoder().encode(read.text) : null;
   };
 };
 

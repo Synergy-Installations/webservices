@@ -8,7 +8,7 @@ export const RUN_STATES = {
   uploading: "Dateien fehlen noch",
   opening: "Wird geöffnet",
   draft: "Zum Ansehen bereit",
-  reading: "Claude liest",
+  reading: "Claude liest gerade",
   applying: "Wird übernommen",
   /** In the middle, after several tries: on from there, or back. */
   stopped: "Stehen geblieben",

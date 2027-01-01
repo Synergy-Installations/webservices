@@ -29,10 +29,12 @@ import { emitStepChange } from "../../../app/[locale]/api/dashboard/_currentStep
 const API = "apps/frontend/src/app/[locale]/api/dashboard";
 const PROJECT = `${API}/submits/[id]`;
 const B = "packages/frontend/backend/dashboard/src";
+/** Marked with `viaImport` there: no rule, notice or mail follows. */
+const IMPORTED = `${B}/dataImport/applyRows.ts`;
 
 /** Where each event is sent. A new place belongs in here. */
 const PLACES: Record<EventName, string[]> = {
-  submitCreated: [`${API}/_createSubmit.ts`],
+  submitCreated: [`${API}/_createSubmit.ts`, IMPORTED],
   // By a person, or by a rule.
   stepChanged: [`${API}/_currentStep.ts`, `${B}/builder/ruleActions.ts`],
   taskDone: [`${PROJECT}/steps/[stepId]/tasks/[taskId]/route.ts`],
@@ -50,10 +52,13 @@ const PLACES: Record<EventName, string[]> = {
   ],
   offerAccepted: [`${PROJECT}/offers/[offerId]/answer/route.ts`],
   offerDeclined: [`${PROJECT}/offers/[offerId]/answer/route.ts`],
-  bookingCreated: [`${B}/calendar/bookingEvents.ts`],
+  bookingCreated: [`${B}/calendar/bookingEvents.ts`, IMPORTED],
   bookingMoved: [`${B}/calendar/bookingEvents.ts`],
   bookingCancelled: [`${API}/montage/bookings/[id]/cancel/route.ts`],
-  invoiceReleased: [`${PROJECT}/invoices/[invoiceId]/action/route.ts`],
+  invoiceReleased: [
+    `${PROJECT}/invoices/[invoiceId]/action/route.ts`,
+    IMPORTED,
+  ],
   invoicePaid: [`${API}/_payments.ts`],
   projectClosed: [`${PROJECT}/closing/route.ts`],
   requestCreated: [`${B}/requests/requestStore.ts`],

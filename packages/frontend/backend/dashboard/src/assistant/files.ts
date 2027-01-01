@@ -6,7 +6,6 @@
  */
 import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
-import { listText } from "../dataImport/listText";
 import { withoutContactData } from "./redact";
 
 export interface AssistantFile {
@@ -16,7 +15,7 @@ export interface AssistantFile {
   mediaType: string;
 }
 
-/** Null if it no longer exists or may not be read. */
+/** Null if it no longer exists or may not be read. Of a list: its text. */
 export type LoadFile = (file: AssistantFile) => Promise<Uint8Array | null>;
 
 /** Stands in the history where the file belongs. */
@@ -42,7 +41,11 @@ type ImageType = (typeof IMAGES)[number];
 const isImage = (type: string): type is ImageType =>
   (IMAGES as readonly string[]).includes(type);
 
-/** Excel, CSV and Word: Claude gets the first rows of them as text. */
+/**
+ * Excel, CSV and Word: Claude gets the first rows of them as text. Whoever
+ * loads the file makes it (dataImport/listText.ts): this file also belongs to
+ * the assistant on the website, which reaches nothing of the dashboard.
+ */
 export const LIST_FILE = "text/x-list";
 
 /** Can Claude look at this kind of file? */
@@ -52,11 +55,8 @@ export const isReadableFile = (mediaType: string): boolean =>
 const GONE = "[Diese Datei ist nicht mehr verfügbar.]";
 
 /** What stands in the request for it: base64, or the text of a list. */
-function contentFor({ name, mediaType }: AssistantFile, bytes: Uint8Array) {
-  if (mediaType !== LIST_FILE) return Buffer.from(bytes).toString("base64");
-  const read = listText(name, bytes);
-  return "text" in read ? read.text : GONE;
-}
+const contentFor = ({ mediaType }: AssistantFile, bytes: Uint8Array) =>
+  Buffer.from(bytes).toString(mediaType === LIST_FILE ? "utf8" : "base64");
 
 const hashOf = (bytes: Uint8Array): string =>
   createHash("sha256").update(bytes).digest("hex");
@@ -115,10 +115,6 @@ export function fileShelf(
         allBytes + bytes.byteLength > FILE_LIMITS.allBytes
       ) {
         return { problem: "Die Datei ist zu groß zum Lesen." };
-      }
-      if (file.mediaType === LIST_FILE) {
-        const read = listText(file.name, bytes);
-        if ("problem" in read) return read;
       }
       count += 1;
       allBytes += bytes.byteLength;

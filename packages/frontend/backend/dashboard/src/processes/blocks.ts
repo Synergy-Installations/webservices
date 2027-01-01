@@ -803,7 +803,9 @@ export function processActionWords(
       } catch {
         // Not finished yet.
       }
-      return t(`ein anderes Programm verständigen: ${host}`);
+      return host
+        ? t(`ein anderes Programm verständigen: ${host}`)
+        : t(PROCESS_ACTION_KINDS.webhook);
     }
   }
 }

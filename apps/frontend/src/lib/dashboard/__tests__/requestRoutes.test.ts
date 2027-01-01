@@ -616,6 +616,45 @@ describe("„Warten auf Kunden“", () => {
   });
 });
 
+describe("a closed project", () => {
+  it("is waited for only with what was asked for after closing", async () => {
+    await ask([PHOTO]);
+    await new Promise((done) => setTimeout(done, 5));
+    world.put("ProjectClosing", {
+      submitId: oid(PROJECT),
+      entries: [],
+      closedAt: new Date(),
+    });
+    const titles = async () =>
+      (
+        await world.call("olga", await overview(), {})
+      ).body.data.projects.flatMap(
+        ({ missing }: { missing: { title: string }[] }) =>
+          missing.map(({ title }) => title)
+      );
+    expect(await titles()).toEqual([]);
+    await new Promise((done) => setTimeout(done, 5));
+    await ask([{ ...PHOTO, title: "Foto vom Schaden" }]);
+    expect(await titles()).toEqual(["Foto vom Schaden"]);
+  });
+});
+
+describe("numbers", () => {
+  it("are read the way people write them here", async () => {
+    for (const [typed, kept] of [
+      ["4.350", "4350"],
+      ["12 400,5", "12400.5"],
+      ["4,35", "4.35"],
+      ["0.125", "0.125"],
+      ["63.5", "63.5"],
+    ]) {
+      const [requestId] = await ask([{ kind: "number", title: typed }]);
+      expect((await hand("karl", requestId, { text: typed })).status).toBe(200);
+      expect(stored(requestId).answer.text).toBe(kept);
+    }
+  });
+});
+
 describe("reminders by themselves", () => {
   type Count = Record<"overdue" | "reminded" | "givenUp", number>;
   const run = async (now: Date): Promise<Count> => {

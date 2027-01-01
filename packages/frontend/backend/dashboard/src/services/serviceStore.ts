@@ -39,6 +39,15 @@ export async function chosenServices(
   return (await loadServices()).filter(({ key }) => keys.includes(key));
 }
 
+/** As above; without a choice what the project counts as: Photovoltaik. */
+export async function countedServices(
+  submit: { services?: unknown } | null | undefined
+): Promise<Service[]> {
+  const all = await loadServices();
+  const keys = serviceKeysOf(submit, all);
+  return all.filter(({ key }) => keys.includes(key));
+}
+
 /** „Innengeräte: 3 Stück“, for everything that says what a project is. */
 export interface MeasureLine {
   label: string;

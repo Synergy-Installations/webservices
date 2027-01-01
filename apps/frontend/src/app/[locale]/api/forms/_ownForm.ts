@@ -71,6 +71,7 @@ export async function openVisit(
     rules: {
       words,
       maxFileMb,
+      language: form.definition.language,
       today: todayInVienna(),
       isOwnFile: (path) => isFileOfVisit(path, visit),
     },

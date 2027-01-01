@@ -89,8 +89,8 @@ export const FormRunner = ({
     [language, buttons]
   );
   const rules = useMemo(
-    () => ({ words, today, maxFileMb }),
-    [words, today, maxFileMb]
+    () => ({ words, today, maxFileMb, language: definition.language }),
+    [words, today, maxFileMb, definition.language]
   );
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [pageKey, setPageKey] = useState<string | null>(null);

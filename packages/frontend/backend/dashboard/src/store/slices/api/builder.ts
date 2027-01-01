@@ -15,13 +15,16 @@ type Answer<T> = { success: boolean; data: T };
 const TAGS = {
   standards: "FeatureStandards",
   menu: "MenuSettings",
+  services: "Services",
   customFields: "CustomFields",
   roles: "Roles",
   texts: "MailTexts",
   automations: "Automations",
+  processes: "Processes",
   assistant: "Settings",
   forms: "Settings",
   notices: "Settings",
+  tour: "Settings",
   starter: "FeatureStandards",
 } as const satisfies Record<SetupPart, string>;
 
@@ -37,10 +40,12 @@ const ALL_SETTINGS = [
   "SettingsHistory",
   "FeatureStandards",
   "MenuSettings",
+  "Services",
   "CustomFields",
   "Roles",
   "MailTexts",
   "Automations",
+  "Processes",
   "StepTemplates",
   "MontageUsers",
   "Calendar",
@@ -97,6 +102,10 @@ export const builderApi = api.injectEndpoints({
         "SettingsHistory",
         ...(part === "customFields"
           ? (["CustomFields", { type: "Submits", id: "LIST" }] as const)
+          : []),
+        // A service brings its Vorlage, and projects show it.
+        ...(part === "services"
+          ? (["Services", "StepTemplates"] as const)
           : []),
         // Everybody with a changed role has other rights now.
         ...(part === "roles"

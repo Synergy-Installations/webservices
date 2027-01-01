@@ -185,6 +185,7 @@ beforeAll(async () => {
     import("@com.synergy/frontend-backend-dashboard/models/task"),
     import("@com.synergy/frontend-backend-dashboard/models/notice"),
     import("@com.synergy/frontend-backend-dashboard/models/assistantChat"),
+    import("@com.synergy/frontend-backend-dashboard/models/assistantPastChat"),
     import("@com.synergy/frontend-backend-dashboard/models/assistantUpload"),
     import("@com.synergy/frontend-backend-dashboard/models/fileRemoval"),
   ]);

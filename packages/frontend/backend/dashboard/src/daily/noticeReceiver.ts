@@ -9,6 +9,7 @@ import { messageRecipientIds } from "../auth/participants";
 import BookingModel from "../db/models/booking";
 import InvoiceModel from "../db/models/invoice";
 import OfferModel from "../db/models/offer";
+import ProjectRequestModel from "../db/models/projectRequest";
 import StepModel from "../db/models/step";
 import SubmitModel from "../db/models/submit";
 import VaultModel from "../db/models/vault";
@@ -216,6 +217,23 @@ const NEWS: {
     ),
   bookingCancelled: (event) =>
     bookingNews(event, (day) => `Montagetermin am ${day} abgesagt`),
+  requestAnswered: async ({ submitId, requestId }) => {
+    const request = await ProjectRequestModel.findOne(
+      { _id: requestId, submitId },
+      "title"
+    ).lean<{ title: string }>();
+    return (
+      request && {
+        notice: {
+          occasion: "requestAnswer",
+          text: `Ist da: „${request.title}“`,
+          path: projectPath(submitId, `?anforderung=${requestId}`),
+          key: `requestAnswer:${requestId}`,
+        },
+        to: await officeOf(submitId),
+      }
+    );
+  },
   invoiceReleased: (event) => invoiceNews(event, "freigegeben"),
   invoicePaid: (event) => invoiceNews(event, "bezahlt"),
 };
@@ -223,6 +241,7 @@ const NEWS: {
 export const NOTICE_EVENTS = Object.keys(NEWS) as EventName[];
 
 export async function receiveNotice(event: PlatformEvent): Promise<void> {
+  if (event.viaImport) return;
   const make = NEWS[event.name] as
     | ((event: PlatformEvent) => Promise<News | null>)
     | undefined;

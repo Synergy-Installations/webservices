@@ -93,8 +93,13 @@ Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entsch
 
 - Der Speicher-Schlüssel ist nur im Hintergrundjob, nie im Dashboard. Soll eine Datei weg, dann `await askForRemoval([filePath])` (`B/storage/fileRemoval.ts`), bevor der letzte Eintrag dazu verschwindet.
 - Jede Nacht löscht der Job `remove-files` (`B/trigger/removeFiles.ts`), was nirgends mehr vorkommt. Er braucht `MONGODB_URI`, `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_REGION` und `BUNNY_STORAGE_ACCESS_KEY`. Fehlen sie, warten die Dateien.
-- Wer eine Anfrage löscht, braucht nichts dazuzutun: `B/storage/submitDeletion.ts` merkt ihren ganzen Ordner vor, auch was hochgeladen und nie gespeichert wurde. In der Nacht darauf sieht der Job nach, ob die Anfrage wirklich weg ist, und lässt stehen, was woanders noch verwendet wird. Er fasst nur Ordner von Anfragen der eigenen Firma an, nie die Uploads der Fragebögen oder die Bilder der Website.
+- Wer eine Anfrage löscht, braucht nichts dazuzutun: `B/storage/submitDeletion.ts` merkt ihren ganzen Ordner vor, auch was hochgeladen und nie gespeichert wurde. In der Nacht darauf sieht der Job nach, ob die Anfrage wirklich weg ist, und lässt stehen, was woanders noch verwendet wird. Er fasst nur Ordner von Anfragen der eigenen Firma an und die Dateien, die der Kunde mit dem Fragebogen geschickt hat, nie die Bilder der Website.
 - Merkt sich etwas Neues den Pfad einer Datei, gehört es in die Liste `HOLDERS` derselben Datei. Sonst geht die Datei mit einer Nachricht verloren, an der sie auch hing. `fileHolders.test.ts` findet Felder, die fehlen: entweder in `HOLDERS` eintragen oder dort mit dem Grund, warum keine Datei drinsteht.
+- **Dateien, die Claude im Fragebogen der Website liest** (`funnel-uploads/…`), löscht der Job `funnel-upload-cleanup` nach höchstens 30 Tagen. Ausgenommen ist, was in `keptUploads` einer Anfrage steht. Der Schalter `keepQuestionnaireFiles` entscheidet über drei Dinge zugleich, alle über `uploadNoticeNow` (`B/storage/uploadNoticeStore.ts`): den Hinweis beim Hochladen, den Satz auf der Datenschutzseite und ob eine neue Anfrage ihre Dateien behält.
+  - Die drei Seiten entstehen bei jedem Aufruf neu (`force-dynamic`) und geben dem Fragebogen den Hinweis samt Unterschrift mit. Mit der Einwilligung kommt beides zurück. `uploadsToKeep` behält nur, was unter dem neuen Hinweis hochgeladen wurde, wenn die Unterschrift stimmt und der Schalter beim Absenden noch an ist.
+  - Später ändert sich daran nichts: Ausschalten gilt nur für neue Dateien, Einschalten nicht für alte.
+  - Der Job liest zuerst für alle Firmen, was bleiben muss. Geht das nicht, löscht er in dieser Nacht nichts und schlägt fehl. Er braucht deshalb auch `MONGODB_URI`. Mit `FUNNEL_UPLOAD_CLEANUP=dry-run` zählt er nur: `files` und `directories` würden gehen, `kept` bleibt.
+  - Ändert sich der Wortlaut, dann an beiden Stellen: `UPLOAD_HINTS` (`UI/shared/funnel/DefaultFunnel.tsx`) und 8.7 samt `variants.uploadsKept` in beiden Sprachdateien der Website. Das Datum „Stand“ auf der Datenschutzseite ändert sich nicht von selbst.
 - `pnpm db:count-leftovers` zählt je Firma, was früher gelöschte Anfragen zurückgelassen haben. Es ändert nichts.
 
 ## Suche
@@ -104,6 +109,30 @@ Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entsch
 ## Hilfe
 
 Neue Seite oder neue Funktion? Dann auch ein Thema oder einen Absatz in `U/daily/help/topics.ts`: höflich, kurz, mit den Wörtern vom Bildschirm und mit der Funktion, die eingeschaltet sein muss. Das Englische kommt dazu (siehe „Zwei Sprachen“). Das „?“ neben der Überschrift bringt `PageShell` mit; Seiten ohne `PageShell` setzen `<HelpLink />` selbst. Mehr in `docs/firmen.md`, „Hilfe und Neuigkeiten“.
+
+## Rundgang
+
+Der Rundgang (`tour`) besteht nur aus Einträgen in `B/tour/chapters.ts`. Die Oberfläche (`U/tour/`) weiß nicht, was ein Kapitel zeigt.
+
+- **Ein neues Kapitel:** ein Eintrag mit Titel, den Versionen (`kinds`), der nötigen Funktion und den Schritten. Jeder Schritt hat eine Seite, eine Stelle und ein Ziel: eine Seite ist offen, etwas wurde gedrückt, etwas wurde gespeichert (Name der Mutation) oder der Assistent hat geantwortet. Erst dann geht es weiter; auslassen lässt es sich immer.
+- **Die Stelle** ist `data-tour="name"` am Element. Fehlt sie auf allen Seiten, schlägt `places.test.ts` an. Ist sie nur gerade nicht zu sehen, sagt es der Rundgang und lässt einen weitergehen.
+- **Die gespeicherte Antwort** steht in `B/tour/answers.ts`, das Englische in `en/pages/tour.json`. Claude wird nur im Gespräch des Beispielprojekts gefragt und nur so oft, wie es der Schalter erlaubt.
+- **Karten sind Übungen:** Im Gespräch des Beispielprojekts führt `assistant/decision` nur aus, was im Beispielprojekt bleibt (`staysInSample`, `B/portal/sampleRules.ts`). Alles andere bekommt den Zustand `practised`.
+- **Das Beispielprojekt** sendet nichts (`mayTryInSample`) und zählt nirgends (`NOT_SAMPLE`). Wer eine neue Auswertung, einen neuen Lauf oder einen neuen Versand baut, lässt es aus und prüft das in einem Test.
+- **Der Stand** gehört der Person (`PersonalSetup.tour`). `tour/people` gibt Administratoren nur fertig oder nicht.
+
+## Importieren
+
+„Einstellungen“ → „Importieren“ (`dataImport`, `B/dataImport/`). Ein Import (`ImportRun`) geht durch diese Schritte: Dateien da → öffnen → ansehen → übernehmen → fertig, und auf Wunsch zurück. Die Zeilen stehen in Stücken daneben (`ImportPiece`), was angelegt oder geändert wurde in `ImportEntry`.
+
+- **Ein neues Feld:** eine Zeile in `OWN_FIELDS` (`targets.ts`) mit Namen, Art, Wörtern für die Überschrift und einem erfundenen Beispiel. Damit gibt es das Feld in Vorschau, Vorlage und beim Assistenten. Was daraus wird, steht in `plan.ts` (prüfen, rein) und `applyRows.ts` (speichern).
+- **Ein neues Ziel:** dazu `IMPORT_TARGETS`, das Suchen nach Vorhandenem in `known.ts` und das Zurücknehmen in `undoImport.ts`. Dort steht je Ziel, was jemand inzwischen damit gemacht haben kann; solange etwas davon da ist, bleibt der Eintrag.
+- **Zweimal derselbe Schritt:** Jede Zeile hat eine feste Id (`ids.ts`). Bricht der Server mitten in einem Stück ab, legt der nächste Versuch nichts doppelt an. Wer hier etwas speichert, nimmt diese Id.
+- **Nichts geht hinaus:** Alles läuft in `duringImport` (`B/platform/viaImport.ts`). Ereignisse daraus tragen `viaImport: true`, und kein Empfänger bekommt sie. Nur wer bei `eventReceivers.ts` `alsoImported` angibt, bekommt sie doch. Auch später nicht: `B/builder/pastEvents.ts` findet nichts, was ein Import angelegt hat, und „für jedes offene Projekt“ (Regeln und Abläufe) lässt Projekte mit `importId` aus. Was jemand danach im Dashboard in so einem Projekt tut, zählt wie überall.
+- **Zurücknehmen** löscht nur, was in `ImportEntry` dieses Imports als angelegt steht, und stellt Ergänztes zurück. Womit schon gearbeitet wird, das bleibt immer. Was seither nur geändert wurde, geht nur mit, wenn die Person das ankreuzt (`undoChanged`).
+- **Was Claude bekommt:** beim Zuordnen nur Überschriften und höchstens fünf Beispiele je Spalte, ohne Telefon, E-Mail, IBAN und UID. Beim Lesen von PDF und Fotos den ganzen Inhalt; das sagt die Seite vorher. Jeder gelesene Wert aus einem Text muss dort wirklich stehen, sonst bleibt er leer.
+- **Rechnungen aus einem Import** haben `importId` und `ONLY_AN_ENTRY` (`B/closing/invoice.ts`): kein PDF, kein Verschicken, kein Storno. Sie zählen nicht als Umsatz, und der eigene Nummernkreis überspringt ihre Nummern.
+- **Grenzen:** `limits.ts` (25 MB je Datei, 60 MB zusammen, 25.000 Zeilen). Formeln und Makros werden nie ausgeführt, gelesen wird nur der gespeicherte Wert.
 
 ## Zwei Sprachen
 
@@ -150,6 +179,8 @@ const t = useT(); // U/shared/language/useT.ts, nur in "use client"
 
 Der Assistent benutzt dieselben Routen wie die Seiten, mit der Anmeldung der Person. Er kann darum nie mehr als sie. `assistantRoute` legt die Firma fest; Gespräch, Dateien, Verbrauch und Grenze gehören dieser Firma. Ein Projekt einer anderen Firma beantwortet er als Gast (`API/assistant/_elsewhere.ts`).
 
+**Gespräche.** Das laufende liegt in `assistantChats` (eines je Person und Anfrage), frühere in `assistantPastChats`; „Weiterführen“ tauscht die beiden (`B/assistant/pastChats.ts`). Der Verlauf bleibt dabei Zeichen für Zeichen gleich. Wie lange beides bleibt, steht in `keeping.ts` und `keepingStore.ts`: je Firma, mit einer Ausnahme je Anfrage (`assistantKeep`), gezählt ab der letzten Nachricht. `expiresAt` leer heißt: kein Ablauf. Wird eine Frist kürzer, antwortet die Route mit 409 und der Zahl, die sofort wegfiele; erst mit derselben Zahl als `confirmed` wird gespeichert. Was ein Administrator bei `assistantOfficeReads` lesen darf, schneidet `officeReads.ts` zu: nur Fragen, über denen der Hinweis stand (`noticed`), und nur, was die Person selbst sieht.
+
 **Werkzeuge kosten bei jeder Frage.** Darum sind nur die häufigsten immer dabei. Die übrigen stehen in Bereichen (`ASSISTANT_AREAS`, `B/assistant/dashboard/areas.ts`). Claude sieht davon einen Satz und holt sich die Werkzeuge eines Bereichs mit `bereich_oeffnen`, wenn eine Frage sie braucht.
 
 Neue Seite oder neue Route? Dann:
@@ -185,7 +216,7 @@ if (full) return full;
 | Grenze           | Wird gefragt                                                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------------------- |
 | `users`          | wenn jemand zum ersten Mal Rechte oder ein Team bekommt (`admin/users/[id]`, Antrag eines Montageteams) |
-| `projects`       | „Neue Anfrage“ von Hand                                                                                 |
+| `projects`       | „Neue Anfrage“ von Hand, Import (vorher und bei jedem Stück)                                            |
 | `storage`        | beim Hochladen im Dashboard, `amount` in Bytes                                                          |
 | `assistant`      | vor jedem Aufruf von Claude über `askClaude`                                                            |
 | `questionnaires` | beim Anlegen, Kopieren und Zurückholen eines Fragebogens (`docs/frageboegen.md`)                        |
@@ -198,7 +229,7 @@ Alles Weitere zu Paketen, Zahlungen und Stripe steht in `docs/abos.md`. Eine Sei
 
 ## Baukasten: was eine Firma selbst einstellt
 
-Alles, was eine Firma selbst einrichtet, hat dieselbe Bauart. Ein **Teil** ist ein Eintrag in `SETUP_PARTS` (`B/builder/setupParts.ts`) mit einem toleranten Leser (`read`), einer Prüfung (`parse`) und den Änderungen in Worten (`changes`). Dazu je eine Zeile in `TAGS` (`B/store/slices/api/builder.ts`) und `AREAS` (`API/_setup.ts`). Danach kann der Teil alles, was die anderen können: speichern mit Schutz vor gleichzeitigem Ändern, Änderungsprotokoll, Verlauf mit Zurückholen, und mit `inPackage: true` geht er in der Datei für andere Firmen mit.
+Alles, was eine Firma selbst einrichtet, hat dieselbe Bauart. Ein **Teil** ist ein Eintrag in `SETUP_PARTS` (`B/builder/setupParts.ts`) mit einem toleranten Leser (`read`), einer Prüfung (`parse`) und den Änderungen in Worten (`changes`). Dazu je eine Zeile in `TAGS` (`B/store/slices/api/builder.ts`) und in `API/_settingIds.ts` (die Kennung im Änderungsprotokoll, nie eine zweimal). Danach kann der Teil alles, was die anderen können: speichern mit Schutz vor gleichzeitigem Ändern, Änderungsprotokoll, Verlauf mit Zurückholen, und mit `inPackage: true` geht er in der Datei für andere Firmen mit.
 
 - **Lesen am Server:** `await loadSetup("menu")` (`B/builder/setupStore.ts`), eine halbe Minute im Speicher. Fehlt die Datenbank, gilt der Standard.
 - **Seite:** `useSetupDraft("menu")` liefert `value`, `change`, `errors` und `row` für `<SaveRow {...draft.row} />`. Links ändern, rechts ansehen: `<WithPreview preview={…}>`.
@@ -213,6 +244,7 @@ Alles, was eine Firma selbst einrichtet, hat dieselbe Bauart. Ein **Teil** ist e
 | Rollen          | `B/builder/roles.ts`                | Rollen geben Rechte und ordnen die Ansicht; geprüft werden immer die Rechte, nie die Rolle                                                            |
 | Texte           | `B/builder/texts.ts`                | Eintrag mit Standard und Platzhaltern; `await ownText("key")` als letztes Argument der E-Mail                                                         |
 | Regeln          | `B/builder/rules.ts`                | siehe unten                                                                                                                                           |
+| Abläufe         | `B/processes/`                      | siehe unten                                                                                                                                           |
 | Vorlagen        | `B/templates/templateDefinition.ts` | Bedingungen fragen nach eigenen Feldern und nach Antworten: `answersByKey` (`B/builder/answerValues.ts`) gibt sie nach dem Schlüssel der Frage zurück |
 | Verlauf         | `B/builder/history.ts`              | ältere Einstellungen: `OTHER_AREAS`, beim Speichern `withHistory(…)`                                                                                  |
 | Startpaket      | `B/builder/packages.ts`             | `applyStarter(company)` läuft nach dem Anlegen einer Firma                                                                                            |
@@ -221,6 +253,22 @@ Alles, was eine Firma selbst einrichtet, hat dieselbe Bauart. Ein **Teil** ist e
 Rollen und ausgeblendete Funktionen ändern nur, was man sieht. Wer etwas darf, entscheiden weiter die Rechte in den Routen.
 
 **Vorgaben des Betreibers.** Funktionen gelten in Ebenen: Standard im Programm, Vorgabe des Betreibers je Art der Firma, Abo, Wahl der Firma (`resolveFeatures`). `state.blocked` sagt, warum eine Firma etwas nicht ändern kann. Das Abo kommt aus `companyLimits().features` (`null` heißt alles). `companyLimits()` darf deshalb selbst nie `loadFeatures()` aufrufen.
+
+**Leistungen.** Was eine Firma anbietet, ist der Teil `services` (`B/services/definition.ts`), die mitgelieferten stehen in `B/services/shipped.ts`. Ein Projekt merkt sich `services: [{ key, name }]`; ohne Angabe ist alles wie ohne die Funktion, und gezählt wird es als Photovoltaik (`serviceKeysOf`).
+
+- **Was gehört zu diesem Projekt?** `chosenServices`, `stepsForProject`, `projectStepText`, `measuresOfProject` (`B/services/serviceStore.ts`). Rein: `requirementsFor`, `measureOf`, `durationOf`, `textForServices` (`B/services/ofProject.ts`).
+- **Schritte zusammenführen:** `buildServiceSteps` (`B/services/steps.ts`), gleiche Namen nur einmal. `Step.serviceKeys` sagt, wozu ein Schritt gehört.
+- **Fragebogen für mehrere:** `combineForms`. Die Fragen tragen den Schlüssel der Leistung vorne; `valuesForService` findet die Antworten wieder.
+- **Weitere Fähigkeiten für Teams:** `TRADES` in `B/services/capabilities.ts`.
+
+**Anforderungen.** Was in einem Projekt von Kunde, Team oder einer Person verlangt wird, ist ein `ProjectRequest` (Schalter `customerRequests`). Die Regeln sind rein in `B/requests/request.ts`, gespeichert wird nur über `requestStore.ts`; jeder Schritt setzt den Stand voraus, den er gesehen hat, deshalb zählt ein zweiter Klick nie doppelt.
+
+- **Anfordern von woanders:** `createRequests`, mit `origin` und `originKey`, danach `tellAsked` (`requestNotices.ts`). Aus Regeln geht es mit der Aktion `request`.
+- **Wer sieht was:** nur über `askedView` und `officeView` (`requestView.ts`). Wer gefragt ist, sieht nie, wer gefragt hat oder wie oft erinnert wurde.
+- **Dateien** bleiben beim Hochladen an der Anforderung (`drafts`) und kommen beim Abgeben in den Ordner (`requestFolder.ts`). Wer sie tauscht, lässt die alten löschen.
+- **Ereignisse:** `requestCreated`, `requestAnswered`, `requestAccepted`, `requestOverdue`, `requestsComplete`.
+- **Erinnert** wird in der stündlichen Aufgabe (`reminderRun.ts`), wann steht in `reminders.ts`.
+- **Eine neue Art** von Antwort: `REQUEST_KINDS` und `parseAnswer`, dazu das Feld in `U/requests/AnswerForm.tsx`.
 
 ## Regeln
 
@@ -232,3 +280,28 @@ Rollen und ausgeblendete Funktionen ändern nur, was man sieht. Wer etwas darf, 
 - **Neue Aktion:** Typ, Leser, Prüfung und Worte in `rules.ts`, Ausführung in `ruleActions.ts`, Eingabe in `U/builder/rules/ActionsEditor.tsx`.
 - **Mitteilungen** gehen über `notifyPeople` (`B/builder/notifyPeople.ts`), heute als E-Mail. Andere Wege kommen dort dazu.
 - Im Änderungsprotokoll steht als Person „Automatische Regel“ (`RULE_ACTOR_ID`). Code außerhalb der Routen schreibt über `B/platform/auditStore.ts` hinein.
+
+## Abläufe
+
+Ein Ablauf ist der Teil `processes` des Baukastens (`B/processes/process.ts`), sein Lauf ein `ProcessRun`. Was er tun kann, sind die Aktionen der Regeln und dazu die aus `processActions.ts` und `officeTasks.ts`. Auch hier gilt: nichts freigeben, nichts löschen, keine Rechte.
+
+| Datei in `B/processes/`                                        | Was dort steht                                                                                         |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `blocks.ts`, `tree.ts`, `process.ts`                           | Bausteine, Leser, Prüfung und Worte; rein, auch im Browser. Ein Baum, kein Graph: Im Kreis geht es nie |
+| `engine.ts`, `runStore.ts`, `time.ts`                          | führt einen Lauf weiter, hält ihn fest, rechnet Fristen in Wiener Zeit                                 |
+| `receive.ts`, `hourly.ts`, `work.ts`, `trigger/processWork.ts` | wodurch es weitergeht: ein Ereignis, die stündliche Aufgabe, der Hintergrund                           |
+| `rights.ts`, `assistantBlock.ts`, `assistantTools.ts`          | was der Assistent darf, seine Werkzeuge und sein Auftrag                                               |
+| `performAct.ts`, `undo.ts`                                     | führt eine Handlung aus, gleich oder nach dem Ja des Büros, und nimmt sie zurück                       |
+| `webhookOut.ts`, `receiveHook.ts`, `hookSecret.ts`             | andere Programme, hinaus und herein (`docs/firmen.md`)                                                 |
+| `tryProcess.ts`                                                | der Probelauf; er hat keinen Zugang zu etwas, das speichert oder sendet                                |
+| `fromAssistant.ts`, `diagram.ts`                               | der Entwurf aus dem Gespräch und seine Zeichnung auf der Karte                                         |
+
+- **Genau einmal:** Ein Anlass beginnt einen Ablauf in einem Projekt nur einmal (eindeutiger Schlüssel am `ProcessRun`). Vor jedem Baustein kommt ein Eintrag in `ProcessStep`, eindeutig je Lauf und Baustein. Stürzt etwas mittendrin ab, wird nur wiederholt, was sich ohne Schaden wiederholen lässt; eine E-Mail nicht, dann „hängt“ der Lauf und das Büro sieht nach.
+- **Fassungen:** Der Lauf trägt seine Bausteine bei sich. Eine Änderung gilt für alles, was danach beginnt.
+- **Wiederholt** wird nach 15 Minuten und nach 3 Stunden, danach „hängt“ er.
+- **Kette:** Regeln und Abläufe zählen zusammen (`B/builder/chain.ts`), höchstens `RULE_LIMITS.chain` hintereinander, auch über den Umweg eines anderen Programms.
+- **Ereignisse aus einem Import** tragen `viaImport: true` und beginnen keinen Ablauf.
+- **Langsame Bausteine** (Assistent, andere Programme) laufen in `process-work` bei Trigger.dev. Ohne Trigger.dev stößt die offene Projektseite sie an (`submits/[id]/processes/work`), sonst die stündliche Aufgabe.
+- **Neue Aktion:** Typ, Leser, Prüfung und Worte in `blocks.ts`, Ausführung in `processActions.ts`, was der Probelauf dazu sagt in `tryProcess.ts`, Eingabe in `U/processes/forms/ActionForm.tsx`. Braucht sie eine Funktion, eine Zeile in `needs.ts`.
+- **Neues Recht für den Assistenten:** `PROCESS_RIGHTS` in `rights.ts`. `judge` entscheidet am Server bei jedem Aufruf: angekreuzt und für dieses Projekt erlaubt, sonst wird es ein Vorschlag an das Büro. Was unter `FORBIDDEN` steht, wird auch kein Vorschlag.
+- **Mitgelieferte** stehen in `shipped.ts`, je Leistung einer und drei kleine. Sie erscheinen als Vorlagen und gehören erst nach dem Speichern der Firma.

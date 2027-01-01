@@ -86,3 +86,14 @@ export function advanceTarget<T extends StepLike>({
   const current = indexOfStep(steps, currentStepId);
   return current === -1 ? null : (steps[current + 1] ?? null);
 }
+
+/** What the database writes into a step without a note of its own. */
+const NO_NOTE = /^No status$/;
+
+/** The note under the name of a step; "" if nobody has written one. */
+export const stepNote = (
+  step: { status?: { message?: unknown } | null } | null | undefined
+): string => {
+  const note = String(step?.status?.message ?? "").trim();
+  return NO_NOTE.test(note) ? "" : note;
+};

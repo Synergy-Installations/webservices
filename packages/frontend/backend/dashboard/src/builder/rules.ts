@@ -15,6 +15,8 @@ import {
   readText,
 } from "../platform/inputs";
 import { centsToInput, formatCents } from "../platform/money";
+import { REQUEST_LIMITS, type RequestKind } from "../requests/request";
+import { isServiceKey } from "../services/definition";
 import {
   isSubmitSource,
   SUBMIT_SOURCE_LABELS,
@@ -57,6 +59,9 @@ export const LATER_EVENTS = [
   "invoiceReleased",
   "invoicePaid",
   "projectClosed",
+  "requestCreated",
+  "requestAnswered",
+  "requestAccepted",
 ] as const satisfies readonly EventName[];
 
 export type RuleTrigger =
@@ -76,6 +81,8 @@ export const TRIGGER_KINDS: Record<RuleTrigger["kind"], string> = {
 export type RuleCondition =
   | { kind: "source"; sources: SubmitSource[] }
   | { kind: "step"; is: boolean; title: string }
+  /** One of „Leistungen“, by its key. */
+  | { kind: "service"; is: boolean; service: string }
   /** kWp */
   | { kind: "power"; op: "min" | "max"; value: number }
   /** Of the newest offer, with tax. */
@@ -89,12 +96,22 @@ export type ConditionKind = RuleCondition["kind"];
 export const CONDITION_KINDS: Record<ConditionKind, string> = {
   source: "Woher die Anfrage kommt",
   step: "Aktueller Schritt",
+  service: "Leistung des Projekts",
   power: "Leistung in kWp",
   amount: "Betrag des Angebots",
   offerAnswered: "Antwort auf das Angebot",
   person: "Beteiligte Person",
   field: "Eigenes Feld",
 };
+
+/** What a rule can ask for; a choice or a day needs somebody to think of it. */
+export const RULE_REQUEST_KINDS = [
+  "photo",
+  "document",
+  "text",
+  "number",
+] as const satisfies readonly RequestKind[];
+export type RuleRequestKind = (typeof RULE_REQUEST_KINDS)[number];
 
 export type RuleAction =
   | {
@@ -115,7 +132,19 @@ export type RuleAction =
       fieldId: string;
       value: PlainValue;
     }
-  | { kind: "template"; templateKey: string };
+  | { kind: "template"; templateKey: string }
+  | {
+      kind: "request";
+      to: "customer" | "crew";
+      what: RuleRequestKind;
+      title: string;
+      hint: string;
+      /** Until when; 0: no deadline. */
+      days: number;
+      isRequired: boolean;
+      /** As with a mail: it goes to customers without asking. */
+      confirmed: boolean;
+    };
 export type ActionKind = RuleAction["kind"];
 
 export const ACTION_KINDS: Record<ActionKind, string> = {
@@ -126,6 +155,7 @@ export const ACTION_KINDS: Record<ActionKind, string> = {
   nextStep: "Einen Schritt weiter",
   setField: "Eigenes Feld ausfüllen",
   template: "Schritte aus einer Vorlage anlegen",
+  request: "Etwas anfordern",
 };
 
 /** Without a project these make sense, too. */
@@ -207,7 +237,7 @@ export function readTrigger(value: unknown): RuleTrigger {
   return { kind: "event", event };
 }
 
-function readCondition(value: unknown): RuleCondition | null {
+export function readCondition(value: unknown): RuleCondition | null {
   if (!isObject(value)) return null;
   const is = value.is !== false;
   const op = oneOf(value.op, ["min", "max"]);
@@ -225,6 +255,12 @@ function readCondition(value: unknown): RuleCondition | null {
       };
     case "step":
       return { kind: "step", is, title: readText(value.title).slice(0, 300) };
+    case "service":
+      return {
+        kind: "service",
+        is,
+        service: isServiceKey(value.service) ? value.service : "",
+      };
     case "power":
       return { kind: "power", op, value: readNumber(value.value) ?? 0 };
     case "amount":
@@ -249,7 +285,7 @@ function readCondition(value: unknown): RuleCondition | null {
   }
 }
 
-function readAction(value: unknown): RuleAction | null {
+export function readAction(value: unknown): RuleAction | null {
   if (!isObject(value)) return null;
   const personId = idIn(value.personId);
   const long = (text: unknown) =>
@@ -292,6 +328,20 @@ function readAction(value: unknown): RuleAction | null {
         kind: "template",
         templateKey: readText(value.templateKey).slice(0, 80),
       };
+    case "request":
+      return {
+        kind: "request",
+        to: oneOf(value.to, ["customer", "crew"]),
+        what: oneOf(value.what, RULE_REQUEST_KINDS),
+        title: readText(value.title).replace(/\s+/g, " "),
+        hint: readText(value.hint).slice(0, REQUEST_LIMITS.hint),
+        days: Math.min(
+          Math.max(Math.round(readNumber(value.days) ?? 0), 0),
+          RULE_LIMITS.days
+        ),
+        isRequired: value.isRequired !== false,
+        confirmed: value.confirmed === true,
+      };
     default:
       return null;
   }
@@ -324,10 +374,16 @@ function readRule(value: unknown): Rule | null {
   };
 }
 
-const badText = (text: string, max: number): string | null => {
+/** `also`: placeholders that are there besides those of every rule. */
+export const badText = (
+  text: string,
+  max: number,
+  also: readonly string[] = []
+): string | null => {
   const unknown = [
     ...placeholdersIn(text)
       .filter((name) => !isKeyOf(RULE_PLACEHOLDERS, name))
+      .filter((name) => !also.includes(name))
       .map((name) => `{{${name}}}`),
     ...brokenPlaceholders(text),
   ];
@@ -337,14 +393,18 @@ const badText = (text: string, max: number): string | null => {
   return text.length > max ? `Bitte höchstens ${max} Zeichen.` : null;
 };
 
-const NEEDS_PERSON = "Bitte eine Person wählen.";
+export const NEEDS_PERSON = "Bitte eine Person wählen.";
+export const NOT_CONFIRMED =
+  "Bitte bestätigen, dass die E-Mail ohne Rückfrage an Kunden geht.";
 
-function conditionError(condition: RuleCondition): string | null {
+export function conditionError(condition: RuleCondition): string | null {
   switch (condition.kind) {
     case "source":
       return condition.sources.length ? null : "Bitte mindestens eine wählen.";
     case "step":
       return condition.title ? null : "Bitte einen Schritt eintragen.";
+    case "service":
+      return condition.service ? null : "Bitte eine Leistung wählen.";
     case "power":
       return condition.value > 0 ? null : "Bitte eine Zahl über 0 eintragen.";
     case "amount":
@@ -359,7 +419,12 @@ function conditionError(condition: RuleCondition): string | null {
   }
 }
 
-function actionError(action: RuleAction, trigger: RuleTrigger): string | null {
+/** `also`: see `badText`; never in what customers get. */
+export function actionError(
+  action: RuleAction,
+  trigger: RuleTrigger,
+  also: readonly string[] = []
+): string | null {
   if (
     trigger.kind === "weekly" &&
     trigger.each === "company" &&
@@ -375,25 +440,39 @@ function actionError(action: RuleAction, trigger: RuleTrigger): string | null {
         return "Bitte Betreff und Text eintragen.";
       }
       return (
-        badText(action.subject, RULE_LIMITS.subject) ??
-        badText(action.body, RULE_LIMITS.body) ??
-        (action.to === "customer" && !action.confirmed
-          ? "Bitte bestätigen, dass die E-Mail ohne Rückfrage an Kunden geht."
-          : null)
+        badText(
+          action.subject,
+          RULE_LIMITS.subject,
+          action.to === "customer" ? [] : also
+        ) ??
+        badText(
+          action.body,
+          RULE_LIMITS.body,
+          action.to === "customer" ? [] : also
+        ) ??
+        (action.to === "customer" && !action.confirmed ? NOT_CONFIRMED : null)
       );
     case "notify":
       if (action.to === "person" && !action.personId) return NEEDS_PERSON;
       if (!action.text) return "Bitte einen Text eintragen.";
-      return badText(action.text, RULE_LIMITS.text);
+      return badText(action.text, RULE_LIMITS.text, also);
     case "task":
       if (!action.title) return "Bitte schreiben, was zu tun ist.";
-      return badText(action.title, RULE_LIMITS.text);
+      return badText(action.title, RULE_LIMITS.text, also);
     case "addPerson":
       return action.personId ? null : NEEDS_PERSON;
     case "setField":
       return action.fieldId ? null : "Bitte ein Feld wählen.";
     case "template":
       return action.templateKey ? null : "Bitte eine Vorlage wählen.";
+    case "request":
+      if (!action.title) return "Bitte schreiben, was gebraucht wird.";
+      if (action.title.length > REQUEST_LIMITS.title) {
+        return `Bitte höchstens ${REQUEST_LIMITS.title} Zeichen.`;
+      }
+      return action.to === "customer" && !action.confirmed
+        ? NOT_CONFIRMED
+        : null;
     default:
       return null;
   }
@@ -526,6 +605,8 @@ export const rulesForOthers = ({ rules }: RuleSetup): RuleSetup => ({
 export interface RuleFacts {
   source: SubmitSource;
   stepTitle: string;
+  /** What the project is about (services/ofProject.ts). */
+  serviceKeys: readonly string[];
   /** 0: not known. */
   kWp: number;
   /** Of the newest offer with tax; null without one. */
@@ -543,6 +624,8 @@ export function applies(condition: RuleCondition, facts: RuleFacts): boolean {
       return condition.sources.includes(facts.source);
     case "step":
       return sameWords(facts.stepTitle, condition.title) === condition.is;
+    case "service":
+      return facts.serviceKeys.includes(condition.service) === condition.is;
     case "power":
       return (
         facts.kWp > 0 &&
@@ -578,6 +661,9 @@ export interface RuleNames {
   /** „Ja“, the label of a choice, a number with its unit. */
   fieldValue?: (id: string, value: unknown) => string | undefined;
   template?: (key: string) => string | undefined;
+  service?: (key: string) => string | undefined;
+  /** Placeholders that only exist where this action stands. */
+  placeholder?: (name: string) => string | undefined;
 }
 
 export function triggerWords(
@@ -616,6 +702,10 @@ export function conditionWords(
       return t(
         `der Schritt ist ${condition.is ? "" : "nicht "}„${condition.title}“`
       );
+    case "service": {
+      const name = names.service?.(condition.service) ?? condition.service;
+      return t(`die Leistung ist ${condition.is ? "" : "nicht "}„${name}“`);
+    }
     case "power":
       return t(
         `die Leistung ist ${limitWords(condition.op, `${String(condition.value).replace(".", ",")} kWp`, t)}`
@@ -655,6 +745,22 @@ export function conditionWords(
   }
 }
 
+/**
+ * A text with placeholders inside a sentence for people: „[Projekt]“ instead
+ * of „{{projekt.name}}“. What we do not know stays as it was typed.
+ */
+export const placeholdersInWords = (
+  text: string,
+  t: Translate = asWritten,
+  more: (name: string) => string | undefined = () => undefined
+): string =>
+  text.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (whole, name: string) => {
+    const label = isKeyOf(RULE_PLACEHOLDERS, name)
+      ? t(RULE_PLACEHOLDERS[name].label)
+      : more(name);
+    return label ? `[${label}]` : whole;
+  });
+
 export function actionWords(
   action: RuleAction,
   names: RuleNames = {},
@@ -667,17 +773,19 @@ export function actionWords(
       : to === "office"
         ? t("das Büro")
         : somebody(personId);
+  const words = (text: string) =>
+    placeholdersInWords(text, t, names.placeholder);
   switch (action.kind) {
     case "mail":
       return t(
-        `E-Mail an ${receiver(action.to, action.personId)} senden: „${action.subject}“`
+        `E-Mail an ${receiver(action.to, action.personId)} senden: „${words(action.subject)}“`
       );
     case "notify":
       return t(
-        `${receiver(action.to, action.personId)} verständigen: „${action.text}“`
+        `${receiver(action.to, action.personId)} verständigen: „${words(action.text)}“`
       );
     case "task":
-      return t(`Aufgabe anlegen: „${action.title}“`);
+      return t(`Aufgabe anlegen: „${words(action.title)}“`);
     case "addPerson":
       return t(`${somebody(action.personId)} zum Projekt hinzufügen`);
     case "nextStep":
@@ -693,6 +801,12 @@ export function actionWords(
     case "template":
       return t(
         `Schritte aus „${names.template?.(action.templateKey) ?? t("einer Vorlage")}“ anlegen`
+      );
+    case "request":
+      return t(
+        action.to === "customer"
+          ? `vom Kunden anfordern: „${words(action.title)}“`
+          : `vom Montageteam anfordern: „${words(action.title)}“`
       );
   }
 }
@@ -718,7 +832,9 @@ export const ruleWords = (
 /** Does anything of it reach customers without a person in between? */
 export const mailsCustomers = (rule: Pick<Rule, "actions">): boolean =>
   rule.actions.some(
-    (action) => action.kind === "mail" && action.to === "customer"
+    (action) =>
+      (action.kind === "mail" || action.kind === "request") &&
+      action.to === "customer"
   );
 
 export function ruleChanges(
@@ -768,6 +884,7 @@ export const amountInput = (cents: number): string =>
 export const EMPTY_CONDITIONS: { [K in ConditionKind]: RuleCondition } = {
   source: { kind: "source", sources: [] },
   step: { kind: "step", is: true, title: "" },
+  service: { kind: "service", is: true, service: "" },
   power: { kind: "power", op: "min", value: 0 },
   amount: { kind: "amount", op: "min", cents: 0 },
   offerAnswered: { kind: "offerAnswered", is: false },
@@ -790,6 +907,16 @@ export const EMPTY_ACTIONS: { [K in ActionKind]: RuleAction } = {
   nextStep: { kind: "nextStep" },
   setField: { kind: "setField", fieldId: "", value: null },
   template: { kind: "template", templateKey: "" },
+  request: {
+    kind: "request",
+    to: "customer",
+    what: "photo",
+    title: "",
+    hint: "",
+    days: 7,
+    isRequired: true,
+    confirmed: false,
+  },
 };
 
 type Example = Pick<Rule, "name" | "trigger" | "conditions" | "actions">;

@@ -5,10 +5,14 @@
  */
 export const ASSISTANT_AREAS = {
   auftrag:
-    "Angebote, Material, Stunden und Zusatzleistungen, Unterlagen, Unterschriften und Abnahme, Abschluss: lesen, eintragen, entwerfen, freigeben, verschicken; Anfragen anlegen und ihre Angaben ändern",
+    "Angebote, Material, Stunden und Zusatzleistungen, Unterlagen, Unterschriften und Abnahme, Abschluss: lesen, eintragen, entwerfen, freigeben, verschicken; Anfragen anlegen, ihre Angaben und Leistungen ändern",
   schritte:
     "Schritte und Aufgaben eines Projekts ändern, weiterrücken, Fristen; was der Kunde sehen darf",
   termine: "freie Tage, Montagen reservieren, buchen, verschieben, zusagen",
+  anforderungen:
+    "Fehlendes vom Kunden oder Montageteam anfordern (Fotos, Dokumente, Antworten, Terminwahl), annehmen, nochmal verlangen, erinnern; worauf gerade gewartet wird",
+  ablaeufe:
+    "was von selbst läuft („immer wenn …, dann …, nach drei Tagen …“): Abläufe entwerfen, ändern, ein- und ausschalten; in einem Projekt starten, weiterlassen, anhalten; Protokoll",
   alltag:
     "Seite „Heute“, freie Aufgaben, Mitteilungen, eigene Felder ausfüllen",
   kontakte: "Kunden und andere Kontakte lesen, speichern, zusammenführen",
@@ -20,7 +24,11 @@ export const ASSISTANT_AREAS = {
   frageboegen:
     "Fragebögen und PV-Konfiguratoren entwerfen, ändern, online stellen",
   einrichtung:
-    "Einstellungen: Funktionen, Menü, eigene Felder, Rollen, Regeln, Texte, Vorlagen, Firmendaten, Montagekalender, Verlauf der Einstellungen",
+    "Einstellungen: Funktionen, Menü, Leistungen, die die Firma anbietet, eigene Felder, Rollen, Regeln, Texte, Vorlagen, Firmendaten, Montagekalender, Verlauf der Einstellungen",
+  import:
+    "Listen der Firma übernehmen (Kunden, Projekte, Artikel, Termine, Aufgaben, offene Rechnungen aus Excel, CSV, Word, PDF, Fotos), Spalten zuordnen, Import zurücknehmen",
+  gespraeche:
+    "frühere Gespräche dieser Person mit dir suchen, lesen, umbenennen, löschen; wie lange Gespräche bleiben",
   personen:
     "wer dabei ist und was er darf: Personen, Rechte, Einladungen, Teams, Zugriffsanfragen, wer was geändert hat",
   abo: "Paket, Verbrauch, Paket wechseln",

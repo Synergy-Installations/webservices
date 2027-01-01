@@ -45,10 +45,13 @@ const newFunding = (): FundingInput => ({
 
 export const FundingForm = ({
   funding,
+  offered,
   onClose,
 }: {
   /** null: a new entry. */
   funding: StoredFunding | null;
+  /** What the company offers; undefined: everything. */
+  offered?: readonly AdviserProduct[];
   onClose: () => void;
 }) => {
   const t = useT();
@@ -145,7 +148,12 @@ export const FundingForm = ({
           {t(FUNDING_LABELS.products)}
         </legend>
         <div className="grid sm:grid-cols-2">
-          {ADVISER_PRODUCTS.map((product) => (
+          {ADVISER_PRODUCTS.filter(
+            (product) =>
+              !offered ||
+              offered.includes(product) ||
+              funding?.products.includes(product)
+          ).map((product) => (
             <CheckField
               key={product}
               label={t(FUNDING_PRODUCTS[product])}

@@ -17,6 +17,8 @@ export interface NewFile {
   /** stored: uploaded and not yet sorted. */
   state: "stored" | QueuedFile["state"];
   reason?: string;
+  /** Goes by itself on this day (ISO), if nobody sorts it. */
+  goesAt?: string | null;
 }
 
 export interface NewFiles {
@@ -27,6 +29,8 @@ export interface NewFiles {
   add: (files: readonly File[]) => void;
   discard: (file: NewFile) => void;
   again: (file: NewFile) => void;
+  /** Files that wait for an Anfrage; `leave` once they went elsewhere. */
+  waiting: () => { files: File[]; leave: () => void };
   /** Files that wait go to this Anfrage. */
   assign: (submitId: string) => void;
   /**
@@ -67,9 +71,10 @@ export function useFiles(submitId: string | null, isShown: boolean): NewFiles {
     const isUploading = own.some(({ state }) => state === "uploading");
     return {
       list: [
-        ...stored.map(({ id, name }) => ({
+        ...stored.map(({ id, name, goesAt }) => ({
           id,
           name,
+          goesAt,
           state: "stored" as const,
         })),
         ...own.map(({ key, name, state, reason }) => ({
@@ -88,6 +93,13 @@ export function useFiles(submitId: string | null, isShown: boolean): NewFiles {
         else if (submitId) void discardStored({ submitId, id });
       },
       again: ({ id }) => queue.again(id),
+      waiting: () => {
+        const waiting = queue.waiting();
+        return {
+          files: waiting.map(({ file }) => file),
+          leave: () => waiting.forEach(({ key }) => queue.drop(key)),
+        };
+      },
       assign: queue.assign,
       forget: queue.forget,
       forQuestion: (all = false) => {

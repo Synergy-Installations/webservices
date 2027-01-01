@@ -1,6 +1,10 @@
 "use client";
 
-import { OCCASION_KEYS } from "@com.synergy/frontend-backend-dashboard/daily/notices";
+import {
+  OCCASION_FEATURES,
+  OCCASION_KEYS,
+} from "@com.synergy/frontend-backend-dashboard/daily/notices";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { useSetupDraft } from "../builder/useSetupDraft";
 import { SaveRow } from "../settings/SaveRow";
 import { SettingsLoading } from "../settings/SettingsLoading";
@@ -12,6 +16,7 @@ import { useT } from "../shared/language/useT";
 export const NoticeStandards = () => {
   const t = useT();
   const draft = useSetupDraft("notices");
+  const { isOn } = useFeatures();
   const { value } = draft;
   return (
     <Card title={t("Womit Ihre Leute beginnen")}>
@@ -25,7 +30,11 @@ export const NoticeStandards = () => {
             )}
           </p>
           <OccasionList
-            occasions={OCCASION_KEYS}
+            // Customers choose about their news on their own page.
+            occasions={OCCASION_KEYS.filter((key) => {
+              const feature = OCCASION_FEATURES[key];
+              return key !== "progress" && (!feature || isOn(feature));
+            })}
             choices={value.choices}
             onChange={(choices) => draft.change({ choices })}
           />

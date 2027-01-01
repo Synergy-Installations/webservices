@@ -1,0 +1,207 @@
+{
+ "_id": "111111111111111111111111",
+ "number": "2027-004",
+ "version": 1,
+ "status": "sent",
+ "title": "Photovoltaik-Anlage mit 12,5 kWp",
+ "kind": "detail",
+ "tolerancePercent": null,
+ "recipient": "Maria Muster\nMusterstraße 1\n1000 Musterstadt",
+ "texts": {
+  "intro": "Guten Tag,\nvielen Dank für Ihre Anfrage. Gern bieten wir Ihnen die folgenden Leistungen an:",
+  "service": "Montage der Anlage bis einschließlich AC-Installation\nLieferung: Unterkonstruktion, Paneele, Wechselrichter, Speicher\nElektroinstallation (AC) mit Einreichung beim Netzbetreiber, Prüfbefund und Inbetriebnahme",
+  "excluded": "",
+  "assumptions": "Größe der Anlage: 12,5 kWp mit 30 Modulen\nDachart: Ziegel\nKabelweg: bis 12 m",
+  "payment": "Nach Vereinbarung"
+ },
+ "validUntil": "2027-03-31",
+ "tax": {
+  "rate": 20
+ },
+ "lines": [
+  {
+   "id": "article:aaaaaaaaaaaaaaaaaaaaaaaa",
+   "group": "material",
+   "description": "Module",
+   "type": "Mustermodul 400 W",
+   "quantity": 30,
+   "unit": "piece",
+   "optional": false,
+   "unitCents": 12000,
+   "netCents": 360000
+  },
+  {
+   "id": "article:bbbbbbbbbbbbbbbbbbbbbbbb",
+   "group": "material",
+   "description": "Wechselrichter",
+   "type": "Musterwechselrichter 10",
+   "quantity": 1,
+   "unit": "piece",
+   "optional": true,
+   "unitCents": 144000,
+   "netCents": 144000
+  },
+  {
+   "id": "article:dddddddddddddddddddddddd",
+   "group": "material",
+   "description": "Speicher",
+   "type": "Musterspeicher 10",
+   "quantity": 1,
+   "unit": "piece",
+   "optional": false,
+   "unitCents": 50000,
+   "netCents": 50000
+  },
+  {
+   "id": "component:unterkonstruktion",
+   "group": "material",
+   "description": "Unterkonstruktion",
+   "type": "",
+   "quantity": 1,
+   "unit": "piece",
+   "optional": false,
+   "unitCents": 50000,
+   "netCents": 50000
+  },
+  {
+   "id": "mounting",
+   "group": "labour",
+   "description": "Montage der PV-Module",
+   "type": "Ziegel",
+   "quantity": 12.5,
+   "unit": "kwp",
+   "optional": false,
+   "unitCents": 10000,
+   "netCents": 125000
+  },
+  {
+   "id": "surcharge:cableDown",
+   "group": "labour",
+   "description": "Kabel hinunter, Länge 12 m",
+   "type": "",
+   "quantity": 12.5,
+   "unit": "kwp",
+   "optional": false,
+   "unitCents": 750,
+   "netCents": 9375
+  },
+  {
+   "id": "surcharge:steepRoof",
+   "group": "labour",
+   "description": "Steildach",
+   "type": "",
+   "quantity": 12.5,
+   "unit": "kwp",
+   "optional": false,
+   "unitCents": 625,
+   "netCents": 7813
+  },
+  {
+   "id": "effort:roofReplacement",
+   "group": "labour",
+   "description": "Dachanbindung mit Blechersatz",
+   "type": "",
+   "quantity": 1,
+   "unit": "flat",
+   "optional": false,
+   "unitCents": 25000,
+   "netCents": 25000
+  },
+  {
+   "id": "electrical",
+   "group": "labour",
+   "description": "Elektroinstallation (AC)",
+   "type": "Einreichung beim Netzbetreiber, Anschluss, Prüfbefund, Inbetriebnahme",
+   "quantity": 1,
+   "unit": "flat",
+   "optional": false,
+   "unitCents": 125000,
+   "netCents": 125000
+  },
+  {
+   "id": "driving",
+   "group": "transport",
+   "description": "Anfahrt",
+   "type": "3 Tage, je 60 km",
+   "quantity": 180,
+   "unit": "km",
+   "optional": false,
+   "unitCents": 110,
+   "netCents": 19800
+  },
+  {
+   "id": "nights",
+   "group": "organisation",
+   "description": "Nächtigung",
+   "type": "3 × 2 Nächte",
+   "quantity": 6,
+   "unit": "piece",
+   "optional": false,
+   "unitCents": 5500,
+   "netCents": 33000
+  },
+  {
+   "id": "storage",
+   "group": "organisation",
+   "description": "Lagerhaltung",
+   "type": "",
+   "quantity": 12.5,
+   "unit": "kwp",
+   "optional": false,
+   "unitCents": 220,
+   "netCents": 2750
+  },
+  {
+   "id": "management",
+   "group": "organisation",
+   "description": "Projektmanagement",
+   "type": "",
+   "quantity": 12.5,
+   "unit": "kwp",
+   "optional": false,
+   "unitCents": 1100,
+   "netCents": 13750
+  },
+  {
+   "id": "article:cccccccccccccccccccccccc",
+   "group": "smallParts",
+   "description": "Kabel",
+   "type": "Kabel und Stecker",
+   "quantity": 12.5,
+   "unit": "kwp",
+   "optional": false,
+   "unitCents": 1200,
+   "netCents": 15000
+  }
+ ],
+ "groups": [
+  {
+   "group": "material",
+   "netCents": 460000
+  },
+  {
+   "group": "labour",
+   "netCents": 292188
+  },
+  {
+   "group": "transport",
+   "netCents": 19800
+  },
+  {
+   "group": "organisation",
+   "netCents": 49500
+  },
+  {
+   "group": "smallParts",
+   "netCents": 15000
+  }
+ ],
+ "totals": {
+  "netCents": 836488,
+  "taxCents": 167298,
+  "grossCents": 1003786
+ },
+ "date": "2027-03-01",
+ "answer": null,
+ "canAnswer": true
+}

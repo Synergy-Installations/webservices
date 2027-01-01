@@ -1,8 +1,8 @@
 /**
  * Idempotent setup for the Montagekalender: builds the indexes that enforce
  * scheduling correctness and seeds the default Regelwerk settings document.
- * Also the indexes of the assistant's conversations: one per person and
- * Anfrage, deleted after 30 days. And those of the app: sign-in codes that
+ * Also the indexes of the assistant's conversations: one running per person
+ * and Anfrage, the earlier ones, and when each is deleted. And those of the app: sign-in codes that
  * are gone after two minutes, and the phones that get notifications.
  *
  * Run with the app's env loaded:
@@ -19,6 +19,7 @@ import Booking from "@com.synergy/frontend-backend-dashboard/booking";
 import AppDevice from "@com.synergy/frontend-backend-dashboard/models/appDevice";
 import AppLoginCode from "@com.synergy/frontend-backend-dashboard/models/appLoginCode";
 import AssistantChat from "@com.synergy/frontend-backend-dashboard/models/assistantChat";
+import AssistantPastChat from "@com.synergy/frontend-backend-dashboard/models/assistantPastChat";
 import AssistantUpload from "@com.synergy/frontend-backend-dashboard/models/assistantUpload";
 import AutomationRun from "@com.synergy/frontend-backend-dashboard/models/automationRun";
 import Contact from "@com.synergy/frontend-backend-dashboard/models/contact";
@@ -55,7 +56,16 @@ import MessageRead from "@com.synergy/frontend-backend-dashboard/models/messageR
 import Offer from "@com.synergy/frontend-backend-dashboard/models/offer";
 import OperationNote from "@com.synergy/frontend-backend-dashboard/models/operationNote";
 import PersonalSetup from "@com.synergy/frontend-backend-dashboard/models/personalSetup";
+import ImportEntry from "@com.synergy/frontend-backend-dashboard/models/importEntry";
+import ImportMemory from "@com.synergy/frontend-backend-dashboard/models/importMemory";
+import ImportPiece from "@com.synergy/frontend-backend-dashboard/models/importPiece";
+import ImportRun from "@com.synergy/frontend-backend-dashboard/models/importRun";
+import ProcessHook from "@com.synergy/frontend-backend-dashboard/models/processHook";
+import ProcessRun from "@com.synergy/frontend-backend-dashboard/models/processRun";
+import ProcessStep from "@com.synergy/frontend-backend-dashboard/models/processStep";
+import ProjectRequest from "@com.synergy/frontend-backend-dashboard/models/projectRequest";
 import Qualification from "@com.synergy/frontend-backend-dashboard/models/qualification";
+import ServicePicture from "@com.synergy/frontend-backend-dashboard/models/servicePicture";
 import SettingsVersion from "@com.synergy/frontend-backend-dashboard/models/settingsVersion";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
@@ -88,6 +98,7 @@ async function main() {
     // One conversation per person, Anfrage and company; also the switch to
     // that: before there was only one company.
     AssistantChat,
+    AssistantPastChat,
     AssistantUpload,
     AppLoginCode,
     AppDevice,
@@ -120,6 +131,19 @@ async function main() {
     // Questions of the companies to the operator, and „Was ist neu“.
     HelpRequest,
     NewsItem,
+    // „So sieht ein gutes Foto aus“, for the „Leistungen“.
+    ServicePicture,
+    // What customers and teams are asked for.
+    ProjectRequest,
+    // „Abläufe“: what runs, its steps, and the addresses for other programs.
+    ProcessRun,
+    ProcessStep,
+    ProcessHook,
+    // „Importieren“: lists on their way in, and the way back.
+    ImportRun,
+    ImportPiece,
+    ImportEntry,
+    ImportMemory,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

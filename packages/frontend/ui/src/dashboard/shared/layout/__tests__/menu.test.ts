@@ -44,6 +44,7 @@ describe("dashboardMenu", () => {
         "Alle Anfragen",
         "Aufgaben",
         "Angebote",
+        "Warten auf Kunden",
         "Kontakte",
         "Montagekalender",
         "Teams & Anträge",
@@ -73,7 +74,7 @@ describe("dashboardMenu", () => {
       const { bar, rest, restLabel } = barMenu(dashboardMenu(ADMIN, isOn));
       return [bar.length, restLabel, rest[0].label];
     };
-    expect(names(on)).toEqual([4, "Mehr", "Kontakte"]);
+    expect(names(on)).toEqual([4, "Mehr", "Warten auf Kunden"]);
     expect(names(off)).toEqual([3, "Verwaltung", "Änderungsprotokoll"]);
   });
 

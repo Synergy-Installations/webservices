@@ -1,9 +1,7 @@
 import type { AccessContext } from "@com.synergy/frontend-backend-dashboard/access";
 import type { AuditAction } from "@com.synergy/frontend-backend-dashboard/audit";
 import { recordChanges } from "../_audit";
-
-/** Vorlagen have a name for a key; the Änderungsprotokoll needs an id. */
-const TEMPLATES_ENTITY_ID = "000000000000000000000004";
+import { settingId } from "../_settingIds";
 
 /** Entry in the Änderungsprotokoll for a change of a Vorlage. */
 export const recordTemplate = (
@@ -14,7 +12,7 @@ export const recordTemplate = (
 ): Promise<void> =>
   recordChanges(
     ctx,
-    { entityType: "settings", entityId: TEMPLATES_ENTITY_ID },
+    { entityType: "settings", entityId: settingId("templates") },
     action,
     "setting",
     changes,

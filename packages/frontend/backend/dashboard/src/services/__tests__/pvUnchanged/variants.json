@@ -1,0 +1,421 @@
+{
+ "onlyWork": {
+  "title": "Montage Ihrer Photovoltaik-Anlage mit 12,5 kWp",
+  "kind": "detail",
+  "tolerancePercent": null,
+  "variant": "labourOnly",
+  "customerType": "private",
+  "recipient": "Maria Muster\nMusterstraße 1\n1000 Musterstadt",
+  "tax": {
+   "rate": 20
+  },
+  "lines": [
+   {
+    "id": "mounting",
+    "group": "labour",
+    "description": "Montage der PV-Module",
+    "type": "Ziegel",
+    "quantity": 12.5,
+    "unit": "kwp",
+    "optional": false,
+    "articleId": null,
+    "purchaseCents": 8000,
+    "markupPercent": 25,
+    "unitCents": 10000,
+    "price": {
+     "source": "Beispielliste: Montage unter 30 kWp",
+     "assumed": false,
+     "asOf": "2027-01-15"
+    },
+    "fromClaude": false
+   },
+   {
+    "id": "surcharge:cableDown",
+    "group": "labour",
+    "description": "Kabel hinunter, Länge 12 m",
+    "type": "",
+    "quantity": 12.5,
+    "unit": "kwp",
+    "optional": false,
+    "articleId": null,
+    "purchaseCents": 600,
+    "markupPercent": 25,
+    "unitCents": 750,
+    "price": {
+     "source": "Beispielliste: Kabel hinunter",
+     "assumed": false,
+     "asOf": "2027-01-15"
+    },
+    "fromClaude": false
+   },
+   {
+    "id": "surcharge:steepRoof",
+    "group": "labour",
+    "description": "Steildach",
+    "type": "",
+    "quantity": 12.5,
+    "unit": "kwp",
+    "optional": false,
+    "articleId": null,
+    "purchaseCents": 500,
+    "markupPercent": 25,
+    "unitCents": 625,
+    "price": {
+     "source": "Beispielliste: Steildach",
+     "assumed": false,
+     "asOf": "2027-01-15"
+    },
+    "fromClaude": false
+   },
+   {
+    "id": "effort:roofReplacement",
+    "group": "labour",
+    "description": "Dachanbindung mit Blechersatz",
+    "type": "",
+    "quantity": 1,
+    "unit": "flat",
+    "optional": false,
+    "articleId": null,
+    "purchaseCents": null,
+    "markupPercent": null,
+    "unitCents": 25000,
+    "price": {
+     "source": "Nach Aufwand geschätzt",
+     "assumed": true,
+     "asOf": "2027-03-01"
+    },
+    "fromClaude": false
+   },
+   {
+    "id": "driving",
+    "group": "transport",
+    "description": "Anfahrt",
+    "type": "3 Tage, je 60 km",
+    "quantity": 180,
+    "unit": "km",
+    "optional": false,
+    "articleId": null,
+    "purchaseCents": 100,
+    "markupPercent": 10,
+    "unitCents": 110,
+    "price": {
+     "source": "Beispielliste: Fahrt",
+     "assumed": false,
+     "asOf": "2027-01-15"
+    },
+    "fromClaude": false
+   },
+   {
+    "id": "nights",
+    "group": "organisation",
+    "description": "Nächtigung",
+    "type": "3 × 2 Nächte",
+    "quantity": 6,
+    "unit": "piece",
+    "optional": false,
+    "articleId": null,
+    "purchaseCents": 5000,
+    "markupPercent": 10,
+    "unitCents": 5500,
+    "price": {
+     "source": "Beispielliste: Nächtigung",
+     "assumed": false,
+     "asOf": "2027-01-15"
+    },
+    "fromClaude": false
+   },
+   {
+    "id": "storage",
+    "group": "organisation",
+    "description": "Lagerhaltung",
+    "type": "",
+    "quantity": 12.5,
+    "unit": "kwp",
+    "optional": false,
+    "articleId": null,
+    "purchaseCents": 200,
+    "markupPercent": 10,
+    "unitCents": 220,
+    "price": {
+     "source": "Beispielliste: Lagerhaltung",
+     "assumed": false,
+     "asOf": "2027-01-15"
+    },
+    "fromClaude": false
+   },
+   {
+    "id": "management",
+    "group": "organisation",
+    "description": "Projektmanagement",
+    "type": "",
+    "quantity": 12.5,
+    "unit": "kwp",
+    "optional": false,
+    "articleId": null,
+    "purchaseCents": 1000,
+    "markupPercent": 10,
+    "unitCents": 1100,
+    "price": {
+     "source": "Beispielliste: Projektmanagement",
+     "assumed": false,
+     "asOf": "2027-01-15"
+    },
+    "fromClaude": false
+   }
+  ],
+  "internalNote": "",
+  "openQuestions": [],
+  "calculation": {
+   "customerType": "private",
+   "variant": "labourOnly",
+   "handover": "ac",
+   "components": [
+    "unterkonstruktion",
+    "paneele",
+    "wechselrichter",
+    "speicher"
+   ],
+   "kwp": 12.5,
+   "modules": 30,
+   "roofType": "tile",
+   "articles": [
+    {
+     "articleId": "cccccccccccccccccccccccc",
+     "quantity": null
+    },
+    {
+     "articleId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+     "quantity": null
+    },
+    {
+     "articleId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+     "quantity": null
+    },
+    {
+     "articleId": "dddddddddddddddddddddddd",
+     "quantity": null
+    }
+   ],
+   "surcharges": [
+    {
+     "key": "cableDown",
+     "metres": 12
+    },
+    {
+     "key": "steepRoof",
+     "metres": null
+    }
+   ],
+   "effort": [
+    {
+     "key": "roofReplacement",
+     "cents": 25000
+    }
+   ],
+   "electrical": false,
+   "kmPerDay": 60,
+   "days": 3,
+   "nights": 2,
+   "nightPersons": 3,
+   "storage": true,
+   "management": true,
+   "margins": {},
+   "lineMargins": {},
+   "hours": 24,
+   "persons": 2,
+   "kilometres": 180,
+   "externalCents": 10000,
+   "partnerScope": null,
+   "partnerExtras": [],
+   "tax": {
+    "rate": 20
+   }
+  },
+  "textsFromClaude": false,
+  "validUntil": "2027-03-31",
+  "texts": {
+   "intro": "Guten Tag,\nvielen Dank für Ihre Anfrage. Gern bieten wir Ihnen die folgenden Leistungen an:",
+   "service": "Montage der Anlage bis einschließlich AC-Installation",
+   "excluded": "Elektroinstallation (AC)\nMaterial",
+   "assumptions": "Größe der Anlage: 12,5 kWp mit 30 Modulen\nDachart: Ziegel\nKabelweg: bis 12 m",
+   "payment": "Nach Vereinbarung"
+  }
+ },
+ "onlyMaterial": {
+  "title": "Material für Ihre Photovoltaik-Anlage mit 12,5 kWp",
+  "kind": "detail",
+  "tolerancePercent": null,
+  "variant": "materialOnly",
+  "customerType": "private",
+  "recipient": "Maria Muster\nMusterstraße 1\n1000 Musterstadt",
+  "tax": {
+   "rate": 20
+  },
+  "lines": [
+   {
+    "id": "article:aaaaaaaaaaaaaaaaaaaaaaaa",
+    "group": "material",
+    "description": "Module",
+    "type": "Mustermodul 400 W",
+    "quantity": 30,
+    "unit": "piece",
+    "optional": false,
+    "articleId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+    "purchaseCents": 10000,
+    "markupPercent": 20,
+    "unitCents": 12000,
+    "price": {
+     "source": "Beispielliste",
+     "assumed": false,
+     "asOf": "2027-01-15"
+    },
+    "fromClaude": false
+   },
+   {
+    "id": "article:bbbbbbbbbbbbbbbbbbbbbbbb",
+    "group": "material",
+    "description": "Wechselrichter",
+    "type": "Musterwechselrichter 10",
+    "quantity": 1,
+    "unit": "piece",
+    "optional": false,
+    "articleId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+    "purchaseCents": 120000,
+    "markupPercent": 20,
+    "unitCents": 144000,
+    "price": {
+     "source": "Beispielliste",
+     "assumed": false,
+     "asOf": "2027-01-15"
+    },
+    "fromClaude": false
+   },
+   {
+    "id": "article:dddddddddddddddddddddddd",
+    "group": "material",
+    "description": "Speicher",
+    "type": "Musterspeicher 10",
+    "quantity": 1,
+    "unit": "piece",
+    "optional": false,
+    "articleId": "dddddddddddddddddddddddd",
+    "purchaseCents": null,
+    "markupPercent": null,
+    "unitCents": null,
+    "price": null,
+    "fromClaude": false
+   },
+   {
+    "id": "component:unterkonstruktion",
+    "group": "material",
+    "description": "Unterkonstruktion",
+    "type": "",
+    "quantity": 1,
+    "unit": "piece",
+    "optional": false,
+    "articleId": null,
+    "purchaseCents": null,
+    "markupPercent": null,
+    "unitCents": null,
+    "price": null,
+    "fromClaude": false
+   },
+   {
+    "id": "article:cccccccccccccccccccccccc",
+    "group": "smallParts",
+    "description": "Kabel",
+    "type": "Kabel und Stecker",
+    "quantity": 12.5,
+    "unit": "kwp",
+    "optional": false,
+    "articleId": "cccccccccccccccccccccccc",
+    "purchaseCents": 1000,
+    "markupPercent": 20,
+    "unitCents": 1200,
+    "price": {
+     "source": "Beispielliste",
+     "assumed": false,
+     "asOf": "2027-01-15"
+    },
+    "fromClaude": false
+   }
+  ],
+  "internalNote": "",
+  "openQuestions": [],
+  "calculation": {
+   "customerType": "private",
+   "variant": "materialOnly",
+   "handover": "ac",
+   "components": [
+    "unterkonstruktion",
+    "paneele",
+    "wechselrichter",
+    "speicher"
+   ],
+   "kwp": 12.5,
+   "modules": 30,
+   "roofType": "tile",
+   "articles": [
+    {
+     "articleId": "cccccccccccccccccccccccc",
+     "quantity": null
+    },
+    {
+     "articleId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+     "quantity": null
+    },
+    {
+     "articleId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+     "quantity": null
+    },
+    {
+     "articleId": "dddddddddddddddddddddddd",
+     "quantity": null
+    }
+   ],
+   "surcharges": [
+    {
+     "key": "cableDown",
+     "metres": 12
+    },
+    {
+     "key": "steepRoof",
+     "metres": null
+    }
+   ],
+   "effort": [
+    {
+     "key": "roofReplacement",
+     "cents": 25000
+    }
+   ],
+   "electrical": true,
+   "kmPerDay": 60,
+   "days": 3,
+   "nights": 2,
+   "nightPersons": 3,
+   "storage": true,
+   "management": true,
+   "margins": {},
+   "lineMargins": {},
+   "hours": 24,
+   "persons": 2,
+   "kilometres": 180,
+   "externalCents": 10000,
+   "partnerScope": null,
+   "partnerExtras": [],
+   "tax": {
+    "rate": 20
+   }
+  },
+  "textsFromClaude": false,
+  "validUntil": "2027-03-31",
+  "texts": {
+   "intro": "Guten Tag,\nvielen Dank für Ihre Anfrage. Gern bieten wir Ihnen die folgenden Leistungen an:",
+   "service": "Lieferung: Unterkonstruktion, Paneele, Wechselrichter, Speicher",
+   "excluded": "Montage und Elektroinstallation",
+   "assumptions": "Größe der Anlage: 12,5 kWp mit 30 Modulen\nDachart: Ziegel",
+   "payment": "Nach Vereinbarung"
+  }
+ }
+}

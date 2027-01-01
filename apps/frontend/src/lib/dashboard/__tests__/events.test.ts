@@ -29,16 +29,27 @@ import { emitStepChange } from "../../../app/[locale]/api/dashboard/_currentStep
 const API = "apps/frontend/src/app/[locale]/api/dashboard";
 const PROJECT = `${API}/submits/[id]`;
 const B = "packages/frontend/backend/dashboard/src";
+/** Marked with `viaImport` there: no rule, notice or mail follows. */
+const IMPORTED = `${B}/dataImport/applyRows.ts`;
 
 /** Where each event is sent. A new place belongs in here. */
 const PLACES: Record<EventName, string[]> = {
-  submitCreated: [`${API}/_createSubmit.ts`],
-  // By a person, or by a rule.
-  stepChanged: [`${API}/_currentStep.ts`, `${B}/builder/ruleActions.ts`],
+  submitCreated: [`${API}/_createSubmit.ts`, IMPORTED],
+  // By a person, by a rule, or by an Ablauf that also takes it back.
+  stepChanged: [
+    `${API}/_currentStep.ts`,
+    `${B}/builder/ruleActions.ts`,
+    `${B}/processes/processActions.ts`,
+    `${B}/processes/undo.ts`,
+  ],
   taskDone: [`${PROJECT}/steps/[stepId]/tasks/[taskId]/route.ts`],
   stepOverdue: [`${B}/orders/stepReminderRun.ts`],
   messageCreated: [`${API}/_messages.ts`],
-  fileAdded: [`${PROJECT}/vaults/[vaultId]/assets/route.ts`],
+  // By hand, or with what was asked for.
+  fileAdded: [
+    `${PROJECT}/vaults/[vaultId]/assets/route.ts`,
+    `${B}/requests/requestFolder.ts`,
+  ],
   // By mail, or noted by the office.
   offerSent: [
     `${PROJECT}/offers/[offerId]/action/route.ts`,
@@ -46,12 +57,20 @@ const PLACES: Record<EventName, string[]> = {
   ],
   offerAccepted: [`${PROJECT}/offers/[offerId]/answer/route.ts`],
   offerDeclined: [`${PROJECT}/offers/[offerId]/answer/route.ts`],
-  bookingCreated: [`${B}/calendar/bookingEvents.ts`],
+  bookingCreated: [`${B}/calendar/bookingEvents.ts`, IMPORTED],
   bookingMoved: [`${B}/calendar/bookingEvents.ts`],
   bookingCancelled: [`${API}/montage/bookings/[id]/cancel/route.ts`],
-  invoiceReleased: [`${PROJECT}/invoices/[invoiceId]/action/route.ts`],
+  invoiceReleased: [
+    `${PROJECT}/invoices/[invoiceId]/action/route.ts`,
+    IMPORTED,
+  ],
   invoicePaid: [`${API}/_payments.ts`],
   projectClosed: [`${PROJECT}/closing/route.ts`],
+  requestCreated: [`${B}/requests/requestStore.ts`],
+  requestAnswered: [`${B}/requests/requestStore.ts`],
+  requestAccepted: [`${B}/requests/requestStore.ts`],
+  requestOverdue: [`${B}/requests/reminderRun.ts`],
+  requestsComplete: [`${B}/requests/requestStore.ts`],
 };
 
 describe("the events", () => {

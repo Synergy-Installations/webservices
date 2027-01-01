@@ -45,6 +45,7 @@ vi.mock("../../db/models/message", () => model("message"));
 vi.mock("../../db/models/vault", () => model("vault"));
 vi.mock("../../db/models/asset", () => model("asset"));
 vi.mock("../../db/models/assistantChat", () => model("assistantChat"));
+vi.mock("../../db/models/assistantPastChat", () => model("assistantPastChat"));
 vi.mock("../../db/models/assistantUpload", () => model("assistantUpload"));
 vi.mock("../../db/models/invitation", () => model("invitation"));
 vi.mock("../../db/models/accessRequest", () => model("accessRequest"));
@@ -53,9 +54,12 @@ vi.mock("../../db/models/extraService", () => model("extraService"));
 vi.mock("../../db/models/workTime", () => model("workTime"));
 vi.mock("../../db/models/customValues", () => model("customValues"));
 vi.mock("../../db/models/automationRun", () => model("automationRun"));
+vi.mock("../../db/models/processRun", () => model("processRun"));
+vi.mock("../../db/models/processStep", () => model("processStep"));
 vi.mock("../../db/models/workDocument", () => model("workDocument"));
 vi.mock("../../db/models/handoverFolder", () => model("handoverFolder"));
 vi.mock("../../db/models/materialRequest", () => model("materialRequest"));
+vi.mock("../../db/models/projectRequest", () => model("projectRequest"));
 vi.mock("../../db/models/offer", () => model("offer"));
 vi.mock("../../db/models/fileAccess", () => model("fileAccess"));
 vi.mock("../../db/models/messageRead", () => model("messageRead"));
@@ -114,6 +118,7 @@ describe("deleteSubmitWithBookings", () => {
         "accessRequest",
         "asset",
         "assistantChat",
+        "assistantPastChat",
         "assistantUpload",
         "billOfMaterials",
         "booking",

@@ -63,16 +63,17 @@ export const readEvaluation = readingTool({
   name: "auswertung_lesen",
   text: "Zahlen und Kontrollen der Firma. Die Zahlen sind fertig gerechnet; rechne nichts dazu.",
   status: "Liest die Auswertung …",
-  uses: ["von", "bis"],
+  uses: ["von", "bis", "leistung"],
   readings: {
     auswertung: {
-      text: "Anfragen, Angebote, Umsatz, Zahlungen, Stunden und Auslastung der Teams von `von` bis `bis` (beide nötig)",
+      text: "Anfragen, Angebote, Umsatz, Zahlungen, Stunden und Auslastung der Teams von `von` bis `bis` (beide nötig). Bei mehreren Leistungen auch ihr Vergleich; mit `leistung` zählen nur Projekte mit dieser",
       route: evaluationRoute,
-      at: ({ von, bis }) => ({
+      at: ({ von, bis, leistung }) => ({
         path: "evaluation",
         query: {
           from: needed(von, "Nenn den ersten Tag."),
           to: needed(bis, "Nenn den letzten Tag."),
+          service: leistung,
         },
       }),
     },

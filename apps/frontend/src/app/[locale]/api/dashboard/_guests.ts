@@ -4,7 +4,10 @@ import { findCompanyDetails } from "@com.synergy/frontend-backend-dashboard/plat
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { isOperatorId } from "@com.synergy/frontend-backend-dashboard/platform/tenant";
 import { GuestProblem } from "@com.synergy/frontend-backend-dashboard/portal/assignmentStore";
-import { hasJobs } from "@com.synergy/frontend-backend-dashboard/portal/guestJobs";
+import {
+  hasJobs,
+  isAskedByMail,
+} from "@com.synergy/frontend-backend-dashboard/portal/guestJobs";
 import {
   GUEST_REFUSALS,
   type GuestRefusal,
@@ -53,6 +56,26 @@ export const takesJobs = async (
   // The operator has the function to give jobs away, not to do them.
   ((!isOperatorId(ctx.company.id) && (await isFeatureOn("guestCompanies"))) ||
     (await hasJobs(emailAddresses)));
+
+/** „Aufträge“ in the menu: jobs of other companies, or an offer. */
+export async function hasJobsToShow(
+  ctx: AccessContext,
+  /** How many the person belongs to. */
+  companies: number
+): Promise<boolean> {
+  if (!ctx.isAdmin && companies) return false;
+  try {
+    const emailAddresses = ctx.support
+      ? []
+      : await getClerkEmailAddresses(ctx.userId);
+    return ctx.isAdmin
+      ? await takesJobs(ctx, emailAddresses)
+      : await isAskedByMail(emailAddresses);
+  } catch (error) {
+    console.error("JOBS_NOT_LOADED", error);
+    return false;
+  }
+}
 
 /** Signed up, and the operator has not let the company in yet. */
 export const awaitsRelease = async (ctx: AccessContext): Promise<boolean> =>

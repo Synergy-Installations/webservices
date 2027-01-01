@@ -10,8 +10,10 @@ import {
   useAssistant,
 } from "../../assistant/useAssistant";
 import { useIsApp } from "../billing/inApp";
+import type { Exercise } from "../tour/context";
 import { reloadPage } from "./reload";
 import { resultLink, type ResultLink } from "./resultLink";
+import { importOfCard, useImportHelp } from "./useImportHelp";
 
 const URL = "/api/dashboard/assistant";
 
@@ -39,13 +41,17 @@ export function useTalk({
   submitId,
   page,
   isShown,
+  exercise,
 }: {
   submitId: string | null;
   /** Address of the open page, for Claude. */
   page: string;
   isShown: boolean;
+  /** A step of the „Rundgang“: what was typed before stays as it was. */
+  exercise: Exercise | null;
 }): Talk {
-  const name = submitId ?? "all";
+  const name = exercise?.key ?? submitId ?? "all";
+  const saved = exercise?.saved ?? null;
   const [shown, setShown] = useState<string | null>(null);
   useEffect(() => {
     if (isShown) setShown(name);
@@ -56,24 +62,28 @@ export function useTalk({
   const isApp = useIsApp();
   const transport = useMemo(
     () =>
-      wasShown
-        ? storedTransport({
+      !wasShown
+        ? IDLE
+        : (saved ??
+          storedTransport({
             url: URL,
             submitId,
             always: isApp ? { isApp } : {},
-          })
-        : IDLE,
-    [wasShown, submitId, isApp]
+          })),
+    [wasShown, saved, submitId, isApp]
   );
   const [result, setResult] = useState<(ResultLink & { of: string }) | null>(
     null
   );
+  const helpImport = useImportHelp();
   const controls = useAssistant({
     transport,
     onExecuted: ({ action }, data) => {
       dispatch(reloadPage());
       const link = resultLink(action, data);
       if (link) setResult({ ...link, of: name });
+      const importId = importOfCard(action);
+      if (importId) void helpImport(importId);
     },
   });
 
@@ -82,7 +92,18 @@ export function useTalk({
     ...controls,
     ask: (question: AssistantQuestion) => {
       setResult(null);
-      return controls.ask({ ...question, data: { ...question.data, page } });
+      return controls.ask({
+        ...question,
+        data: {
+          ...question.data,
+          page,
+          // Counted by the server: only a few of them ask Claude.
+          ...(exercise ? { tour: true } : {}),
+          // It stands above the field (Conversation): the server counts only
+          // questions that say so.
+          ...(controls.info?.officeReads ? { officeNotice: true } : {}),
+        },
+      });
     },
     result: result?.of === name ? result : null,
     draft: drafts[name] ?? "",

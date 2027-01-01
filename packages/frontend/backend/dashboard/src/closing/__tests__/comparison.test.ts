@@ -134,6 +134,42 @@ describe("compareWithOffer", () => {
     expect(rows.map(({ state }) => state)).toEqual(["same", "same"]);
   });
 
+  it("keeps the same material of two services apart", () => {
+    const parts = { type: "", description: "Kleinmaterial", quantity: 1 };
+    const rows = compareWithOffer(
+      [
+        line({ ...parts, id: "a", service: "waermepumpe" }),
+        line({ ...parts, id: "b", service: "wallbox" }),
+      ],
+      work({
+        material: [
+          used({
+            _id: "1",
+            name: "Kleinmaterial",
+            quantity: 3,
+            service: "wallbox",
+          }),
+          used({
+            _id: "2",
+            name: "Kleinmaterial",
+            quantity: 1,
+            service: "waermepumpe",
+          }),
+          used({
+            _id: "3",
+            name: "Kleinmaterial",
+            quantity: 2,
+            service: "wallbox",
+          }),
+        ],
+      })
+    );
+    expect(rows.map(({ key, actual }) => [key, actual])).toEqual([
+      ["offer:a", 1],
+      ["offer:b", 5],
+    ]);
+  });
+
   it("shows new material and a chosen „auf Wunsch“", () => {
     const rows = compareWithOffer(
       [line({ id: "box", type: "Wallbox", optional: true, unitCents: 900_00 })],

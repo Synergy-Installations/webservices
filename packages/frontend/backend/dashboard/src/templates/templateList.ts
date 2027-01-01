@@ -55,12 +55,15 @@ export interface TemplateView extends TemplateDefinition {
  */
 export function templatesFrom(
   stored: readonly StoredTemplate[],
-  standardKey?: string | null
+  standardKey?: string | null,
+  /** Those of the services the company has (services/shippedTemplates.ts). */
+  ofServices: readonly TemplateDefinition[] = []
 ): TemplateView[] {
   const byKey = new Map(stored.map((template) => [template.key, template]));
-  const isCode = (key: string) => CODE_TEMPLATES.some((t) => t.key === key);
+  const code = [...CODE_TEMPLATES, ...ofServices];
+  const isCode = (key: string) => code.some((t) => t.key === key);
   const all: TemplateView[] = [
-    ...CODE_TEMPLATES.map((template): TemplateView => {
+    ...code.map((template): TemplateView => {
       const changed = byKey.get(template.key);
       return changed
         ? { ...changed, isStandard: false, origin: "changed" }

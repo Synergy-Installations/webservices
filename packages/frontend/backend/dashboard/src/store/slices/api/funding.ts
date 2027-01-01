@@ -1,4 +1,5 @@
 import type { FundingErrors, FundingInput } from "../../../adviser/funding";
+import type { AdviserProduct } from "../../../adviser/topics";
 import { api } from "./api";
 
 type Answer<T> = { success: boolean; data: T };
@@ -17,7 +18,13 @@ const LIST = [{ type: "Settings", id: "FUNDING" }] as const;
 /** „Förderungen“. For the office only; the routes check that. */
 export const fundingApi = api.injectEndpoints({
   endpoints: (build) => ({
-    getFunding: build.query<Answer<StoredFunding[]>, void>({
+    getFunding: build.query<
+      Answer<StoredFunding[]> & {
+        /** What fits the „Leistungen“; missing while they are off. */
+        offered?: AdviserProduct[];
+      },
+      void
+    >({
       extraOptions: { maxRetries: 1 },
       query: () => ({ url: "dashboard/funding" }),
       providesTags: LIST,

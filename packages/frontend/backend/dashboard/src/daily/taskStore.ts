@@ -473,10 +473,13 @@ const seriesOf = (
 export async function createTask(
   input: TaskInput,
   createdBy: string,
-  more: Partial<Pick<TaskInterface, "photos" | "source">> = {}
+  more: Partial<Pick<TaskInterface, "photos" | "source">> = {},
+  /** The same one when it is made again: then it is there already. */
+  id?: string
 ): Promise<string> {
   await dbConnect();
-  const _id = new Types.ObjectId();
+  const _id = new Types.ObjectId(id);
+  if (id && (await TaskModel.exists({ _id }))) return id;
   await TaskModel.create({
     _id,
     ...storedInput(input),

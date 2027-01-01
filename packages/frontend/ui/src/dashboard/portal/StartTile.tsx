@@ -18,6 +18,8 @@ import { settingsProblem } from "../settings/settingsProblem";
 import { Card } from "../shared/page/Card";
 import { focusRing } from "../shared/page/classes";
 import { useT } from "../shared/language/useT";
+import { useTour } from "../tour/context";
+import { TourRow } from "../tour/TourRow";
 
 const rowClasses = `flex min-h-[44px] items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-gray-50 ${focusRing}`;
 
@@ -34,6 +36,7 @@ export const StartTile = ({ className = "" }: { className?: string }) => {
   const [makeSample, making] = useMakeSampleMutation();
   const [problem, setProblem] = useState<string | null>(null);
   const isApp = useIsApp();
+  const hasTour = !!useTour().tour?.chapters.length;
   // The apps may not lead to anything one can buy.
   const list = data?.data && {
     ...data.data,
@@ -63,6 +66,7 @@ export const StartTile = ({ className = "" }: { className?: string }) => {
       }
     >
       <ul className="-mx-2">
+        <TourRow className={rowClasses} />
         {startSteps(list).map(({ key, name, href, isDone }) => (
           <li key={key}>
             <Link href={href} className={rowClasses}>
@@ -88,7 +92,8 @@ export const StartTile = ({ className = "" }: { className?: string }) => {
           </li>
         ))}
       </ul>
-      {!list.sampleId && !list.done.project && (
+      {/* „Rundgang“ brings it along. */}
+      {!hasTour && !list.sampleId && !list.done.project && (
         <div className="mt-2">
           <ActionButton
             isBusy={making.isLoading}

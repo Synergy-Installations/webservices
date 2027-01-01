@@ -54,6 +54,17 @@ Kopfzeile und Cookie zählen nur, wenn die Person dazugehört. Eine Kopfzeile f�
 
 Die Hülle sagt nur, _wo_ eine Anfrage ist. Ob die Person das darf, prüft weiter die Route: `getCurrentUser` liefert die Rechte in dieser Firma, dazu `ctx.company` und `ctx.isOperator`. Ein Admin der einen Firma ist in der anderen höchstens Gast. `isOperatorAdmin(ctx)` gilt für die Plattform und öffnet keine Inhalte anderer Firmen.
 
+**Öffentlich, für andere Programme:** `POST /at-AT/api/ablauf/<geheime Adresse>` (`withoutCompany`) startet einen Ablauf. Die Adresse sagt, welche Firma und welcher Ablauf es ist; gespeichert ist nur ihr Abdruck. Dazu gehört ein eigener Schlüssel je Ablauf, entweder als Kopfzeile `x-ablauf-schluessel` oder, besser, als Unterschrift:
+
+```
+x-ablauf-signatur: t=<Sekunden seit 1970>,v1=<HMAC-SHA-256 von „<t>.<Inhalt>“ als Hex>
+x-ablauf-kennung: <eigene Kennung der Nachricht; dieselbe noch einmal zählt nicht doppelt>
+```
+
+Eine Unterschrift gilt fünf Minuten. Der Inhalt ist JSON, höchstens 64 KB. Gilt der Ablauf einem Projekt, steht dessen Kennung in `projekt`; sie zählt nur, wenn das Projekt dieser Firma gehört. Antworten: 202 angenommen, 200 Bedingungen passen nicht, 401 Schlüssel falsch, 404 Adresse falsch oder Funktion aus, 409 ausgeschaltet oder angehalten, 422 Projekt fehlt, 429 zu viele. Was mitkommt, steht nie in einem Text an Kunden.
+
+Hinaus gehen Nachrichten mit denselben Kopfzeilen und einem Schlüssel je Firma, nur mit `https` und nie an eine Adresse im eigenen oder in einem internen Netz (`B/platform/publicAddress.ts`, geprüft nach dem Auflösen des Namens). Mit gehen Kennungen und die angekreuzten Felder. Alle Schlüssel hängen an `UPLOAD_TOKEN_SECRET`: Wird es geändert, sind Adressen und Schlüssel neu zu erstellen.
+
 Seiten, die beim Laden aus der Datenbank lesen, nehmen `publicPage` (`apps/frontend/src/lib/company.ts`), Fragebögen `formPage`.
 
 **Zustand der Firma.** `active`: alles geht. `readOnly`: Lesen geht, Ändern wird abgelehnt (`COMPANY_READ_ONLY`). `closed`: nur Admins, nur die Routen für den Export (`COMPANY_CLOSED`). Ausnahmen stehen an der Route: `inReadOnly`, `inClosed`, `always`. Auch ein Abo stellt auf `readOnly`, wenn eine Zahlung lange offen oder das Paket zu Ende ist, und nach dem Bezahlen wieder auf `active` (`docs/abos.md`).
@@ -90,6 +101,7 @@ Eigene Listen („Alle Anfragen“, ungelesene Nachrichten, eigene Schritte, Zug
 ## Dateien, E-Mails, Links
 
 - **Dateien:** Die Pfade des Betreibers bleiben. Andere Firmen liegen unter `user-upload/firma/<id>/…` und `funnel-uploads/firma/<id>/…` (`B/storage/companyFolder.ts`). `signedFileUrl` und `fetchStoredFile` lehnen Dateien einer anderen Firma ab.
+- **Gespräche und Fristen:** Wie lange Gespräche mit dem Assistenten bleiben (`B/assistant/keepingStore.ts`), ob das Büro sie lesen darf (`assistantOfficeReads`) und ob Dateien aus dem Fragebogen bleiben (`keepQuestionnaireFiles`), stellt jede Firma für sich ein.
 - **E-Mails:** Name, Büro-Adresse, Absender und Antwort-Adresse kommen aus `companyIdentity()` (`B/platform/companyIdentity.ts`). Alle gehen über dasselbe Postfach hinaus; Antworten gehen an die Firma. Hat eine Firma keine Adresse, bekommt nie der Betreiber ihre Post.
 - **Links:** `linkOrigin(origin)`, `siteOrigin()` und in Hintergrundaufgaben `backgroundOrigin()`: die eigene Adresse der Firma, sonst wie bisher.
 
@@ -119,7 +131,7 @@ Alle sind am Anfang aus und gehören zur Plattform (`operatorOnly`): Der Betreib
 | `supportAccess`           | „Zugang für Hilfe“                                                    | nichts                                             |
 | `legalDocuments`          | AGB, Auftragsverarbeitung, Datenschutz und Dienste, mit Zustimmung    | die Texte selbst, geprüft                          |
 
-Diese schaltet jede Firma selbst, am Anfang sind auch sie aus: `guestCompanies`, `settlements`, `customerView`, `businessCustomers`, `personalProfile`, `personalCalendar`, `singleSignOn`. `companySignUp` gehört dem Betreiber.
+Diese schaltet jede Firma selbst, am Anfang sind auch sie aus: `guestCompanies`, `settlements`, `customerView`, `customerProgress`, `customerRequests`, `requestPhotoCheck`, `businessCustomers`, `personalProfile`, `personalCalendar`, `singleSignOn`, `processes`, `processAssistant`, `processWebhooks`. `companySignUp` gehört dem Betreiber.
 
 ## Firmen verwalten (Betreiber)
 
@@ -165,6 +177,8 @@ Die Auftraggeberin bietet einer Firma in einem Projekt einen Auftrag an. Gespeic
 ## Kunden
 
 - **Startseite je Projekt (`customerView`):** Stand, nächster Schritt, was der Kunde tun muss, Termin, Ansprechperson, Unterlagen (`B/portal/customerView.ts`). Was gezeigt wird, steht am Schalter. Das Büro sieht sie mit „Ansicht des Kunden“.
+- **Neu geordnet (`customerProgress`):** statt dieser Startseite das Fehlende zuerst, die Stufen mit Datum, „Was zuletzt passiert ist“ (`B/portal/customerProgress.ts`, `API/submits/[id]/progress`). Sie kennt nur, was für Kunden bestimmt ist; ein Schritt zählt dort nur mit seiner Stufe, nie mit seinem Namen. Wie oft sich die Firma meldet, steht am Schalter, und jeder Kunde wählt selbst (`updates` in den Mitteilungen, siehe `updatesFor`).
+- **Fehlendes anfordern (`customerRequests`):** siehe `docs/dashboard-erweitern.md`, „Anforderungen“.
 - **Firmen als Kunde (`businessCustomers`):** Eine Firma verbindet ein Projekt, bei dem ihre bestätigte Adresse als Kunde steht (`GuestAssignment`, `kind: "customer"`), und lässt eigene Leute dazu. Ab einem Betrag, der am Schalter steht, müssen zwei Personen ein Angebot annehmen.
 - Die Adresse, die im Projekt steht, behält immer Zugang. Ändert das Büro sie, endet die Verbindung.
 
@@ -201,6 +215,16 @@ Der Betreiber veröffentlicht unter „Betreiber“ → „Rechtliches“ Fassun
 - Gearbeitet wird in Stücken (`dataPieces.ts`), die in eine Anfrage passen. `DataExport` merkt sich, wo es weitergeht, und wer gerade dran ist. Es arbeiten: der Job `data-export` bei Trigger.dev, die offene Seite und zur Not der tägliche Lauf der Website. Der Job braucht `MONGODB_URI`, `SMTP_*`, `UPLOAD_TOKEN_SECRET`, `BUNNY_UPLOAD_ENDPOINT`, `BUNNY_PRIVATE_HOSTNAME` und `BUNNY_PRIVATE_TOKEN_KEY`; gestartet wird er nur, wenn auf der Website `TRIGGER_SECRET_KEY` steht.
 - Der Link in der E-Mail führt auf die Seite. Geholt wird nur angemeldet und als Administrator dieser Firma, nie von jemandem, der zum Helfen da ist. Nach den Tagen am Schalter löscht der Betreiber die Pakete.
 
+## Daten mitbringen (`dataImport`)
+
+„Einstellungen“ → „Importieren“, nur für Administratoren der Firma, nicht für jemanden, der zum Helfen da ist. Auf der Startliste neuer Firmen steht es als „Vorhandene Listen mitbringen“.
+
+- Gesucht und angelegt wird immer nur in der eigenen Firma. Was in einer Datei als Kennung steht, ist nur ein Name.
+- Die Dateien liegen privat im Ordner der Firma. Nach den Tagen am Schalter (90) gehen Dateien, Zeilen und die Möglichkeit zurückzunehmen; die Zahlen bleiben in der Liste.
+- Hat eine Firma ein Paket mit ausgewählten Funktionen, muss dort „Daten importieren“ angehakt sein, für PDF und Fotos auch das Lesen durch Claude. Die Grenze für Projekte gilt auch beim Import.
+- Kunden bekommen kein Konto und keine E-Mail. Meldet sich jemand später mit der Adresse aus der Liste an, sieht er sein Projekt.
+- Gearbeitet wird in Stücken. Es arbeiten: der Job `data-import` bei Trigger.dev, die offene Seite und zur Not der stündliche Lauf `automations` (`docs/betrieb.md`).
+
 ## Firma schließen (`companyClosing`)
 
 1. Ein Administrator beantragt es bei „Einstellungen“ → „Daten“. Er sieht vorher, was gelöscht wird und was bleibt. Ein laufendes Abo muss gekündigt sein. Alle Administratoren und der Betreiber bekommen eine E-Mail.
@@ -209,7 +233,7 @@ Der Betreiber veröffentlicht unter „Betreiber“ → „Rechtliches“ Fassun
 
 - Was geht und was bleibt, steht je Sammlung in `DATA_AREAS` (`end`). Freigegebene Rechnungen, Zahlungen, Mahnungen und Eingangsrechnungen bleiben bis zum Ende des siebten Jahres; danach lässt sich der Rest löschen. Abo, Rechnungen für das Abo und Zustimmungen gehören zur Buchhaltung des Betreibers.
 - Von der Firma bleiben Name und Adresse, damit niemand die Adresse übernimmt. Ihre Anmeldung bei Clerk und eigene Domains werden dort gelöscht, ihre Aufträge für andere enden.
-- Die Dateien löscht der nächtliche Job `remove-files` in den Ordnern der Firma (`companyFiles.ts`), außer den PDFs der aufbewahrten Rechnungen.
+- Die Dateien löscht der nächtliche Job `remove-files` in den Ordnern der Firma (`companyFiles.ts`), außer den PDFs der aufbewahrten Rechnungen. Auch was aus dem Fragebogen behalten wurde, geht dabei.
 - Das Änderungsprotokoll lässt sich sonst nie löschen. Nur im Rahmen `isBeingDeleted` von `runAsCompany` geht es mit seiner Firma.
 
 ## Eigenes Konto löschen (`accountDeletion`)

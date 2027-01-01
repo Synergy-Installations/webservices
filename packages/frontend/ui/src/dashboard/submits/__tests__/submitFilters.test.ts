@@ -3,6 +3,7 @@ import {
   DEFAULT_SUBMIT_LIST_FILTERS,
   buildServiceFacets,
   filterSubmits,
+  getProjectServices,
   getPeriod,
   getSubmitCreatedAt,
   getSubmitFormInputValueByUid,
@@ -497,5 +498,47 @@ describe("status = current step", () => {
         })
       )
     ).toEqual(["a4", "a5"]);
+  });
+});
+
+describe("„Leistungen“ of the project", () => {
+  const offered = [
+    { key: "pv", name: "Photovoltaik" },
+    { key: "klima", name: "Klima und Lüftung" },
+  ];
+  const old = makeSubmit();
+  const cooling = makeSubmit({
+    services: [{ key: "klima", name: "Klimaanlage" }],
+  });
+  const gone = makeSubmit({ services: [{ key: "pool", name: "Pool" }] });
+  const servicesOf = (submit: any) =>
+    getProjectServices(submit, offered, "Leistung");
+
+  it("are one filter, and a project without any counts as Photovoltaik", () => {
+    expect(buildServiceFacets([old, cooling, gone], servicesOf)).toEqual([
+      {
+        group: "Leistung",
+        options: expect.arrayContaining([
+          expect.objectContaining({ label: "Photovoltaik", count: 1 }),
+          expect.objectContaining({ label: "Klima und Lüftung", count: 1 }),
+          expect.objectContaining({ label: "Pool", count: 1 }),
+        ]),
+      },
+    ]);
+    expect(
+      filterSubmits(
+        [old, cooling, gone],
+        {
+          ...DEFAULT_SUBMIT_LIST_FILTERS,
+          service: servicesOf(cooling)[0].key,
+        },
+        servicesOf
+      )
+    ).toEqual([cooling]);
+  });
+
+  it("are found by the search", () => {
+    expect(matchesSubmitSearch(cooling, "klimaanlage")).toBe(true);
+    expect(matchesSubmitSearch(old, "klimaanlage")).toBe(false);
   });
 });

@@ -12,7 +12,7 @@ import { normalizeLabel, submitScopeOf } from "../templates/templateMatching";
 import { CalculationInput, EMPTY_CALCULATION } from "./calculation";
 
 /** What a Submit has to bring along. */
-export const PREFILL_FIELDS = "title data manual emailAddress source";
+export const PREFILL_FIELDS = "title data manual emailAddress source services";
 
 /** Answers of „Dachtyp“ in the Fragebogen. */
 const ROOF_ANSWERS: Record<string, RoofType> = {

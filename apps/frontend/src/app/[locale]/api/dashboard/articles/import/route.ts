@@ -9,6 +9,7 @@ import { parsePriceImport } from "@com.synergy/frontend-backend-dashboard/materi
 import { isDocumentId } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { recordChanges } from "../../_audit";
 import { json } from "../../_auth";
+import { settingId } from "../../_settingIds";
 import { badRequest, failed, readJsonBody } from "../../_submitWrite";
 import { openPrices } from "../../partners/_prices";
 import { companyRoute } from "../../_company";
@@ -81,7 +82,7 @@ async function handlePost(req: NextRequest) {
     } else {
       await recordChanges(
         gate.ctx,
-        { entityType: "article", entityId: "000000000000000000000022" },
+        { entityType: "article", entityId: settingId("loosePrices") },
         "update",
         "value",
         changes,

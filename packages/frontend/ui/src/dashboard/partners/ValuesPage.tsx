@@ -45,6 +45,7 @@ import { saveBlob } from "../shared/files/useDownload";
 import { Card } from "../shared/page/Card";
 import { StatusBadge } from "../shared/page/StatusBadge";
 import { buttonClasses } from "../shared/page/classes";
+import { ServicePricesCards } from "./ServicePricesCard";
 import { useT } from "../shared/language/useT";
 
 /** Values out of a file, for one part of the page to put into its fields. */
@@ -163,6 +164,7 @@ export const ValuesPage = () => {
           />
         ))}
       </div>
+      <ServicePricesCards values={values} />
     </>
   );
 };

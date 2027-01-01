@@ -86,6 +86,7 @@ const AREAS: Record<string, string> = {
   evaluation: "Auswertung",
   "file-log": "Zugriffe auf Dateien",
   funding: "Förderungen",
+  imports: "Importieren",
   invoices: "Rechnungen",
   messages: "Nachrichten",
   montage: "Montagekalender",

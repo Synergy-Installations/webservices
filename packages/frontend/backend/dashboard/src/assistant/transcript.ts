@@ -2,13 +2,19 @@
  * The conversation as the person sees it, made from the stored history:
  * without tools, thinking and what only Claude is told. Pure.
  */
+import { chapterAsked } from "../tour/chapterCard";
 import type { AssistantCard } from "./events";
 import { type HistoryMessage, isQuestion, NOTES } from "./history";
 import type { AssistantProposal } from "./proposals";
 
 export type AssistantPart =
   | { type: "text"; text: string }
-  | { type: "file"; name: string }
+  | {
+      type: "file";
+      name: string;
+      /** „Datei nicht mehr da“ */
+      isGone?: true;
+    }
   | { type: "proposal"; proposal: AssistantProposal }
   | { type: "card"; card: AssistantCard };
 
@@ -28,14 +34,20 @@ const MARKS: [string, AssistantMessage["note"]][] = [
   [NOTES.unanswered, undefined],
 ];
 
-const PROPOSED = /^Der Person zur Bestätigung vorgelegt: (v\d+(?:, v\d+)*)\./;
+/** What the results of tools say where a card belongs. */
+export const PROPOSED =
+  /^Der Person zur Bestätigung vorgelegt: (v\d+(?:, v\d+)*)\./;
 
 export function transcriptOf(
   history: readonly HistoryMessage[],
-  proposals: readonly AssistantProposal[] = []
+  proposals: readonly AssistantProposal[] = [],
+  /** `id`s of files that are no longer there. */
+  gone: ReadonlySet<string> = new Set()
 ): AssistantMessage[] {
   const messages: AssistantMessage[] = [];
   const byId = new Map(proposals.map((entry) => [entry.id, entry]));
+  /** „Zeigen: Abläufe“, by the call that it belongs to. */
+  const chapters = new Map<string, AssistantCard>();
 
   const answer = (): AssistantMessage => {
     const current = messages[messages.length - 1];
@@ -62,7 +74,13 @@ export function transcriptOf(
             : []),
           ...rest.flatMap((block) =>
             block.type === "assistant_file"
-              ? [{ type: "file" as const, name: block.name }]
+              ? [
+                  {
+                    type: "file" as const,
+                    name: block.name,
+                    ...(gone.has(block.id) ? { isGone: true as const } : {}),
+                  },
+                ]
               : []
           ),
         ],
@@ -71,6 +89,11 @@ export function transcriptOf(
     }
 
     if (message.role === "assistant") {
+      message.content.forEach((block) => {
+        const card =
+          block.type === "tool_use" && chapterAsked(block.name, block.input);
+        if (card) chapters.set(block.id, card);
+      });
       let text = message.content
         .map((block) => (block.type === "text" ? block.text : ""))
         .join("")
@@ -90,6 +113,10 @@ export function transcriptOf(
     // Results of tools: their cards belong to the answer.
     message.content.forEach((block) => {
       if (block.type !== "tool_result") return;
+      const chapter = chapters.get(block.tool_use_id);
+      if (chapter && !block.is_error) {
+        answer().parts.push({ type: "card", card: chapter });
+      }
       block.content.forEach((part) => {
         const ids = part.type === "text" && PROPOSED.exec(part.text)?.[1];
         if (!ids) return;

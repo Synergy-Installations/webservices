@@ -135,12 +135,18 @@ describe("routes", () => {
   it("conversations with the assistant belong to one company", () => {
     const own = [
       "DELETE dashboard/assistant",
+      "DELETE dashboard/assistant/chats/[chatId]",
       "DELETE dashboard/assistant/files",
       "GET dashboard/assistant",
+      "GET dashboard/assistant/chats",
+      "GET dashboard/assistant/chats/[chatId]",
+      "GET dashboard/assistant/chats/download",
       "GET dashboard/assistant/files",
       "GET dashboard/assistant/status",
+      "PATCH dashboard/assistant/chats/[chatId]",
       "PATCH dashboard/assistant/files",
       "POST dashboard/assistant",
+      "POST dashboard/assistant/chats/[chatId]",
       "POST dashboard/assistant/decision",
       "POST dashboard/assistant/files",
       "POST dashboard/assistant/stop",
@@ -210,6 +216,8 @@ describe("routes", () => {
         ["webflow", '"fixedText"'],
         ["dashboard/users/webhooks", '"webhook"'],
         ["dashboard/billing/webhook", '"webhook"'],
+        // Another program starts an „Ablauf“, by its secret address.
+        ["ablauf/[token]", '"webhook"'],
         ["dashboard/billing/daily", '"schedule"'],
         ["montage/ics/[token]", '"calendarFeed"'],
         ["personal-calendar/[token]", '"calendarFeed"'],
@@ -313,6 +321,7 @@ describe("routes", () => {
         "GET dashboard/submits/[id]/offers/[offerId]/pdf",
         "GET dashboard/submits/[id]/order-files",
         "GET dashboard/submits/[id]/papers/[paperId]/pdf",
+        "GET dashboard/submits/[id]/requests",
         "GET dashboard/submits/[id]/signatures",
         "GET dashboard/submits/[id]/signatures/[signedId]/pdf",
         "GET dashboard/settings/data",
@@ -370,6 +379,14 @@ describe("somebody from SYNERGIE who was let in for help", () => {
         // And only the company itself closes the company.
         "DELETE dashboard/settings/data/closing",
         "POST dashboard/settings/data/closing",
+        // What people say to the assistant, and how long it is kept.
+        "GET dashboard/submits/[id]/assistant-chats",
+        "GET dashboard/submits/[id]/assistant-chats/[chatId]",
+        "PUT dashboard/settings/assistant-keeping",
+        "PUT dashboard/submits/[id]/assistant-keeping",
+        // The secret addresses and keys for other programs.
+        "DELETE dashboard/settings/processes/hooks",
+        "POST dashboard/settings/processes/hooks",
       ].sort()
     );
     // Whatever else changes something there needs it as well.
@@ -415,7 +432,10 @@ describe("pages", () => {
     expect(reading.map(short).sort()).toEqual(
       [
         "apps/frontend/src/app/[locale]/(landing-page)/bedingungen/[art]/page.tsx",
+        "apps/frontend/src/app/[locale]/(landing-page)/contact-us-funnel/page.tsx",
+        "apps/frontend/src/app/[locale]/(landing-page)/datenschutz/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/energieberater/page.tsx",
+        "apps/frontend/src/app/[locale]/(landing-page)/funnel/photovoltaik/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/preise/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/pv-konfigurator/page.tsx",
         "apps/frontend/src/app/[locale]/app-anmeldung/page.tsx",

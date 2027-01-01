@@ -11,11 +11,16 @@ import NoticeModel from "../db/models/notice";
 import { featureConfig, isFeatureOn } from "../platform/featureStore";
 import { areMailsOff } from "../platform/withoutMails";
 import { deliver } from "./deliver";
+import { customerIdsOf, loadProject } from "../requests/requestPeople";
 import {
   choiceFor,
+  NEWS_OCCASIONS,
+  type NoticeSettings,
   type NoticeText,
   type Route,
   routeNotice,
+  type Updates,
+  updatesFor,
   type Weekday,
 } from "./notices";
 import { projectNames, settingsOf } from "./noticeStore";
@@ -35,6 +40,46 @@ export async function digestTime() {
   return { hour: digestHour, day: digestDay as Weekday };
 }
 
+type UpdatesOf = (
+  userId: string,
+  notice: NoticeText,
+  own: NoticeSettings
+) => Updates | null;
+
+/**
+ * News for the customers of these projects go by what they chose on their
+ * project page. Null for everybody else, and without that page.
+ */
+async function customerUpdates(
+  notices: readonly NoticeText[]
+): Promise<UpdatesOf> {
+  const submitIds = Array.from(
+    new Set(
+      notices.flatMap(({ occasion, submitId }) =>
+        submitId && NEWS_OCCASIONS.includes(occasion) ? submitId : []
+      )
+    )
+  );
+  if (!submitIds.length || !(await isFeatureOn("customerProgress"))) {
+    return () => null;
+  }
+  const standard = await featureConfig("customerProgress");
+  const customers = new Map(
+    await Promise.all(
+      submitIds.map(async (submitId) => {
+        const project = await loadProject(submitId);
+        const ids = await customerIdsOf(submitId, project?.emailAddress);
+        return [submitId, ids] as const;
+      })
+    )
+  );
+  return (userId, { occasion, submitId }, own) =>
+    NEWS_OCCASIONS.includes(occasion) &&
+    customers.get(submitId ?? "")?.includes(userId)
+      ? updatesFor(own.updates, standard)
+      : null;
+}
+
 /** Newer news of the same thing takes the place of the older one. */
 async function store(
   userId: string,
@@ -43,7 +88,8 @@ async function store(
   now: Date
 ): Promise<void> {
   const mailAt = route.mail instanceof Date ? route.mail : null;
-  if (!route.dashboard && !mailAt) return;
+  const appAt = route.appAt ?? null;
+  if (!route.dashboard && !mailAt && !appAt) return;
   const write = () =>
     NoticeModel.updateOne(
       { userId: new Types.ObjectId(userId), key: notice.key },
@@ -60,6 +106,7 @@ async function store(
           at: now,
           readAt: route.isQuiet ? now : null,
           mailAt,
+          appAt,
         },
       },
       { upsert: true }
@@ -101,18 +148,27 @@ export async function tellPhones({
     if (!(await isFeatureOn("notificationCenter"))) {
       return await toPhones(new Map(people.map((id) => [id, notices])));
     }
-    const [settings, standards, digest] = await Promise.all([
+    const [settings, standards, digest, updatesOf] = await Promise.all([
       settingsOf(people),
       loadSetup("notices"),
       digestTime(),
+      customerUpdates(notices),
     ]);
     const wanted = people.map((id): [string, NoticeText[]] => [
       id,
-      notices.filter(({ occasion, submitId }) => {
+      notices.filter((notice) => {
+        const { occasion, submitId } = notice;
         const own = settings.get(id)!;
         const choice = choiceFor(occasion, standards, own);
-        return routeNotice({ choice, settings: own, submitId, digest, now })
-          .app;
+        const updates = updatesOf(id, notice, own);
+        return routeNotice({
+          choice,
+          settings: own,
+          submitId,
+          digest,
+          updates,
+          now,
+        }).app;
       }),
     ]);
     await toPhones(new Map(wanted.filter(([, own]) => own.length)));
@@ -145,10 +201,11 @@ export async function tell({
       }
       return everybody;
     }
-    const [settings, standards, digest] = await Promise.all([
+    const [settings, standards, digest, updatesOf] = await Promise.all([
       settingsOf(people),
       loadSetup("notices"),
       digestTime(),
+      customerUpdates(notices),
     ]);
     const mailNow = new Set<string>();
     const forPhones = new Map<string, NoticeText[]>();
@@ -161,6 +218,7 @@ export async function tell({
           settings: own,
           submitId: notice.submitId,
           digest,
+          updates: updatesOf(userId, notice, own),
           now,
         });
         if (route.mail === "now") mailNow.add(userId);

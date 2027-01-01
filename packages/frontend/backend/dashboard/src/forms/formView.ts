@@ -37,6 +37,8 @@ export interface FormCompany {
   color: string;
   /** "" as long as none is entered. */
   privacyUrl: string;
+  /** Say that files stay as long as the Anfrage (keepQuestionnaireFiles). */
+  saysFilesStay: boolean;
 }
 
 /** What holds for all questionnaires of the company. */

@@ -1,4 +1,5 @@
 import { Document, Schema, Types } from "mongoose";
+import { KEEP_RULES, type KeepRule } from "../../assistant/keeping";
 import type { ProposalState } from "../../assistant/proposals";
 import { defineModel } from "../utils/defineModel";
 
@@ -13,16 +14,12 @@ export interface StoredProposal {
   changedAt: Date;
 }
 
-/**
- * The conversation of one person with the assistant in the dashboard: one per
- * Anfrage, and one for everything else. Only that person reads it. Mongo
- * deletes it 30 days after the last message.
- */
-export interface AssistantChatInterface extends Document<Types.ObjectId> {
+/** What a running conversation and an earlier one have in common. */
+export interface StoredTalk {
   tenantId: string;
   /** Mongo `User._id`. */
   ownerId: Types.ObjectId;
-  /** Null for the conversation outside of an Anfrage. */
+  /** Null for a conversation outside of an Anfrage. */
   submitId: Types.ObjectId | null;
   /**
    * HistoryMessage as JSON, only ever added to. Text, because Claude has to
@@ -36,9 +33,34 @@ export interface AssistantChatInterface extends Document<Types.ObjectId> {
   toldUntil: Date;
   /** Size of the conversation in tokens. */
   contextTokens: number;
+  /** The first question, or what the person called it. Null: nothing asked. */
+  title: string | null;
+  /** What both have said, for the search (platform/searchText.ts). */
+  words: string[];
+  /**
+   * Places in `messages` of the questions that were asked while „Das Büro
+   * kann dieses Gespräch lesen“ stood above them. Only these and their
+   * answers may the office read (assistant/officeReads.ts).
+   */
+  noticed: number[];
+  /** The last message; how long it is kept counts from here. */
+  lastAt: Date | null;
+  /** The rule `expiresAt` was worked out with (assistant/keepingStore.ts). */
+  keep: KeepRule | null;
+  /** Mongo deletes it then; null: never by itself. */
+  expiresAt: Date | null;
+}
+
+/**
+ * The conversation of one person with the assistant in the dashboard that is
+ * going on: one per Anfrage, and one for everything else. Earlier ones are in
+ * assistantPastChat.ts.
+ */
+export interface AssistantChatInterface
+  extends StoredTalk, Document<Types.ObjectId> {
+  tenantId: string;
   /** The answer that is being written; one at a time. */
   run: { id: string; until: Date; stop: boolean } | null;
-  expiresAt: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -50,7 +72,15 @@ const StoredProposalSchema = new Schema<StoredProposal>(
     state: {
       type: String,
       required: true,
-      enum: ["open", "running", "done", "failed", "rejected"],
+      enum: [
+        "open",
+        "running",
+        "done",
+        "failed",
+        "rejected",
+        "practised",
+        "old",
+      ],
     },
     reason: { type: String, default: null },
     changedAt: { type: Date, required: true },
@@ -67,18 +97,25 @@ const RunSchema = new Schema(
   { _id: false, id: false }
 );
 
+/** Makes them anew for each schema: Mongoose changes what it is given. */
+export const talkFields = () => ({
+  ownerId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
+  submitId: { type: Schema.Types.ObjectId, default: null, ref: "Submit" },
+  messages: { type: [String], default: [] },
+  proposals: { type: [StoredProposalSchema], default: [] },
+  goneFiles: { type: [String], default: [] },
+  toldUntil: { type: Date, default: () => new Date(0) },
+  contextTokens: { type: Number, default: 0, min: 0 },
+  title: { type: String, default: null },
+  words: { type: [String], default: [] },
+  noticed: { type: [Number], default: [] },
+  lastAt: { type: Date, default: null },
+  keep: { type: String, enum: [...KEEP_RULES, null], default: null },
+  expiresAt: { type: Date, default: null },
+});
+
 const AssistantChatSchema = new Schema<AssistantChatInterface>(
-  {
-    ownerId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
-    submitId: { type: Schema.Types.ObjectId, default: null, ref: "Submit" },
-    messages: { type: [String], default: [] },
-    proposals: { type: [StoredProposalSchema], default: [] },
-    goneFiles: { type: [String], default: [] },
-    toldUntil: { type: Date, default: () => new Date(0) },
-    contextTokens: { type: Number, default: 0, min: 0 },
-    run: { type: RunSchema, default: null },
-    expiresAt: { type: Date, required: true },
-  },
+  { ...talkFields(), run: { type: RunSchema, default: null } },
   { timestamps: true, versionKey: false }
 );
 
@@ -87,6 +124,9 @@ AssistantChatSchema.index(
   { unique: true }
 );
 AssistantChatSchema.index({ submitId: 1 });
+// Which ones still follow an older rule.
+AssistantChatSchema.index({ tenantId: 1, keep: 1 });
+// Without a date in it Mongo leaves the document alone.
 AssistantChatSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export default defineModel<AssistantChatInterface>(

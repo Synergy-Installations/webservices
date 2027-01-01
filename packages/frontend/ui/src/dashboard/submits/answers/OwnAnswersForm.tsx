@@ -73,6 +73,7 @@ const Fields = ({
     // A wish for a day was fine when it was sent.
     today: received.toISOString().slice(0, 10),
     maxFileMb: NO_LIMIT_MB,
+    language: "de" as const,
   };
   const sorted = sortAnswers(definition, answers, rules);
   const context: FieldContext = {
@@ -81,6 +82,7 @@ const Fields = ({
     today: rules.today,
     id,
     privacyUrl: "",
+    saysFilesStay: false,
     fileState: () => ({ loading: [], problem: "" }),
     addFiles: () => {},
     loadDates: () => Promise.resolve([]),

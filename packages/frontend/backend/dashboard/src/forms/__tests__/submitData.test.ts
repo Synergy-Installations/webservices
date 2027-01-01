@@ -38,6 +38,7 @@ const sorted = (answers: Record<string, unknown>) =>
     words: formWords("de"),
     today: "2027-01-10",
     maxFileMb: 10,
+    language: "de" as const,
   });
 
 describe("editedData", () => {

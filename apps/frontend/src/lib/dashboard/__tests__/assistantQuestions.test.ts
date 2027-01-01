@@ -15,7 +15,7 @@ import {
   type FakeAnswer,
   fakeClaude,
 } from "@com.synergy/frontend-backend-dashboard/assistant/testing/fakeClaude";
-import { memoryChats } from "@com.synergy/frontend-backend-dashboard/assistant/testing/memoryChats";
+import AssistantChat from "@com.synergy/frontend-backend-dashboard/models/assistantChat";
 import Message from "@com.synergy/frontend-backend-dashboard/message";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import {
@@ -65,14 +65,6 @@ vi.mock(
       clientFromEnv: () => claude.fake?.client ?? real.clientFromEnv(),
     };
   }
-);
-vi.mock(
-  "@com.synergy/frontend-backend-dashboard/models/assistantChat",
-  async () => ({
-    default: (
-      await import("@com.synergy/frontend-backend-dashboard/assistant/testing/memoryChats")
-    ).memoryChats,
-  })
 );
 
 /** One page with these lines. */
@@ -170,7 +162,7 @@ async function ask({ name, question, role, tab = "" }: CheckQuestion) {
     body = { question: null };
   }
   const last = events[events.length - 1];
-  const [chat] = memoryChats.all() as { messages: string[] }[];
+  const [chat] = await AssistantChat.find({}).lean<{ messages: string[] }[]>();
   return recordRun(
     name,
     last?.type === "error"
@@ -191,7 +183,6 @@ async function ask({ name, question, role, tab = "" }: CheckQuestion) {
 
 beforeEach(async () => {
   claude.fake = null;
-  memoryChats.clear();
   await newWorld();
   await prepare();
   const send = globalThis.fetch;

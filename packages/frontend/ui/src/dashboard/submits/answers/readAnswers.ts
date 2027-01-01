@@ -256,6 +256,13 @@ export function keyFacts(submit: any, t: Translate = asWritten): KeyFact[] {
         value: form && isVisibleEntity(form) ? answerText(form) : "",
       };
     }),
+    // What a service measures its jobs by („Innengeräte: 3 Stück“).
+    ...(Array.isArray(submit?.measures) ? submit.measures : []).map(
+      (line: { label: string; text: string }) => ({
+        label: line.label,
+        value: line.text,
+      })
+    ),
     { label: "Notiz", value: note?.value ?? "" },
     {
       label: "Eingegangen am",

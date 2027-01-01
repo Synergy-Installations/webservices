@@ -97,7 +97,13 @@ describe("what a company has", () => {
   it("goes without keys, secret addresses and ids of other services", () => {
     /** Looks like one and is none: text somebody wrote, or our own word. */
     const FINE = [
+      "Angefordertes.originKey",
+      "Dateien in Ordnern.requestId",
       "Montagetermine.documentsUrl",
+      "Projekte.services.key",
+      "Angebote.content.services.key",
+      "Montagetermine.effort.services.work.key",
+      "Unterlagen.services.key",
       "Schritte.templateKey",
       "Vorlagen.key",
       "Vorlagen.steps.key",
@@ -108,6 +114,7 @@ describe("what a company has", () => {
       "Belegte Tage der Teams.dateKey",
       "Belegte Tage der Geräte.dateKey",
       "Abo.terms.url",
+      "Was Abläufe getan haben.deeds.key",
       "Verbrauch der Texterkennung.cacheReadTokens",
       "Verbrauch der Texterkennung.cacheWriteTokens",
       "Verbrauch der Texterkennung.inputTokens",
@@ -143,12 +150,15 @@ describe("what a company has", () => {
     };
     /** Only names of files that are somewhere else. */
     const NO_FILES = ["Geöffnete Dateien"];
+    /** Not handed over yet: only who uploaded it knows of it. */
+    const NOT_THEIRS = ["Angefordertes: drafts"];
     for (const { name, models, export: taken } of DATA_AREAS) {
       if ("not" in taken || taken.records || NO_FILES.includes(name)) continue;
       const places = [
         ...pathsOf(models[0].schema)
           .filter((path) => path.endsWith("filePath"))
-          .map((path) => path.replace(/\.?filePath$/, "")),
+          .map((path) => path.replace(/\.?filePath$/, ""))
+          .filter((path) => !NOT_THEIRS.includes(`${name}: ${path}`)),
         ...(LOOSE[name] ?? []),
       ];
       expect(!!taken.files, name).toBe(places.length > 0);

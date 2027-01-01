@@ -106,6 +106,7 @@ export async function answerWithPaper(
         ...rightsOf(gate),
         _id: paper._id,
         kind: paper.kind,
+        ...(paper.services ? { services: paper.services } : {}),
         values: paper.values,
         photos: paper.photos,
         revision: paper.revision,

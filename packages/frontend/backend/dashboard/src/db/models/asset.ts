@@ -34,6 +34,8 @@ export interface AssetInterface extends Document<string> {
   asset: SingleAssetInterface;
   stepId?: mongoose.Types.ObjectId;
   vaultId: mongoose.Types.ObjectId;
+  /** Came as the answer to this „Anforderung“ and goes if it is replaced. */
+  requestId?: mongoose.Types.ObjectId;
 }
 
 const AssetSchema = new mongoose.Schema<AssetInterface>({
@@ -58,6 +60,11 @@ const AssetSchema = new mongoose.Schema<AssetInterface>({
     type: mongoose.Schema.Types.ObjectId,
     required: true,
     ref: "Chat",
+  },
+  requestId: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: false,
+    ref: "ProjectRequest",
   },
 });
 

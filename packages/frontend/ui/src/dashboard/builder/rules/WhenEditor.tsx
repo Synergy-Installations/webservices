@@ -6,7 +6,6 @@ import {
   LATER_EVENTS,
   readTrigger,
   RULE_EVENTS,
-  type Rule,
   RULE_LIMITS,
   type RuleCondition,
   type RuleTrigger,
@@ -19,6 +18,7 @@ import {
   type EventName,
 } from "@com.synergy/frontend-backend-dashboard/platform/eventNames";
 import { readNumber } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { parseEuro } from "@com.synergy/frontend-backend-dashboard/platform/money";
 import {
   SUBMIT_SOURCE_LABELS,
@@ -45,6 +45,7 @@ export const TriggerEditor = ({
   onChange: (trigger: RuleTrigger) => void;
 }) => {
   const t = useT();
+  const { isOn } = useFeatures();
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm text-gray-900">
       <Pick
@@ -109,13 +110,18 @@ export const TriggerEditor = ({
             ]}
             onChange={(each) => onChange({ ...trigger, each })}
           />
+          {trigger.each === "project" && isOn("dataImport") && (
+            <p className="w-full text-sm text-gray-600">
+              {t("Projekte aus einem Import sind nicht dabei.")}
+            </p>
+          )}
         </>
       )}
     </div>
   );
 };
 
-const ConditionInputs = ({
+export const ConditionInputs = ({
   condition,
   choices,
   listId,
@@ -181,6 +187,26 @@ const ConditionInputs = ({
               <option key={title} value={title} />
             ))}
           </datalist>
+        </>
+      );
+    case "service":
+      return (
+        <>
+          <Pick
+            label={t("Vergleich")}
+            value={condition.is ? "is" : "isNot"}
+            options={t.all(IS)}
+            onChange={(is) => onChange({ ...condition, is: is === "is" })}
+          />
+          <Pick
+            label={t("Leistung des Projekts")}
+            value={condition.service}
+            empty={t("Leistung wählen")}
+            options={choices.services.map(
+              ({ key, name }) => [key, name] as const
+            )}
+            onChange={(service) => onChange({ ...condition, service })}
+          />
         </>
       );
     case "power":
@@ -310,7 +336,7 @@ export const ConditionsEditor = ({
   errors,
   onChange,
 }: {
-  rule: Rule;
+  rule: { id: string; conditions: RuleCondition[] };
   choices: RuleChoices;
   errors: Record<string, string | undefined>;
   onChange: (conditions: RuleCondition[]) => void;
@@ -318,7 +344,9 @@ export const ConditionsEditor = ({
   const t = useT();
   const { conditions, id } = rule;
   const kinds = entries(CONDITION_KINDS).filter(
-    ([kind]) => kind !== "field" || choices.fields.length > 0
+    ([kind]) =>
+      (kind !== "field" || choices.fields.length > 0) &&
+      (kind !== "service" || choices.services.length > 0)
   );
   return (
     <>

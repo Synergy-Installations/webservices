@@ -17,6 +17,7 @@ import {
   withdrawOffer,
 } from "@com.synergy/frontend-backend-dashboard/offers/offerStore";
 import { checkPrice } from "@com.synergy/frontend-backend-dashboard/offers/priceCheck";
+import { servicesOfInput } from "@com.synergy/frontend-backend-dashboard/offers/serviceCalculation";
 import { loadCalculationValues } from "@com.synergy/frontend-backend-dashboard/offers/calculationValuesStore";
 import { workNet } from "@com.synergy/frontend-backend-dashboard/offers/lines";
 import {
@@ -25,6 +26,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { isKeyOf } from "@com.synergy/frontend-backend-dashboard/material/groups";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { calculateNow } from "@com.synergy/frontend-backend-dashboard/offers/newDraft";
 import { personAuthor } from "@com.synergy/frontend-backend-dashboard/platform/release";
 import { json } from "../../../../../_auth";
 import {
@@ -34,7 +36,6 @@ import {
 } from "../../../../../_submitWrite";
 import { refuse } from "../../../../../partners/_prices";
 import {
-  calculateNow,
   emitOfferEvent,
   offerFailed,
   openOffice,
@@ -199,6 +200,7 @@ const ACTIONS: Record<
         }
       }
       const { lines } = await calculateNow(input);
+      const services = servicesOfInput(input);
       return {
         offer: await saveDraft(
           key,
@@ -215,6 +217,7 @@ const ACTIONS: Record<
             tax: input.tax,
             lines: mergeCalculated(content.lines, lines),
             calculation: input,
+            services: services.length ? services : undefined,
           },
           personAuthor(gate.ctx)
         ),

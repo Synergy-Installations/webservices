@@ -86,4 +86,13 @@ export const ASSISTANT_FEATURES = defineFeatures({
     knownTo: "everyone",
     effects: ["claude"],
   },
+  assistantOfficeReads: {
+    name: "Das Büro darf Gespräche zu Projekten lesen",
+    description:
+      "Administratoren lesen, was Mitarbeiter, Kunden und Subfirmen den Assistenten zu einem Projekt fragen. Über dem Eingabefeld steht dann immer „Das Büro kann dieses Gespräch lesen“, und nur was danach geschrieben wird, ist zu sehen. Bei Mitarbeitern kann das als Überwachung gelten: Lassen Sie es vorher prüfen.",
+    startsOn: false,
+    requires: "dashboardAssistant",
+    knownTo: "office",
+    effects: ["customers"],
+  },
 });

@@ -65,6 +65,14 @@ const ASSISTANT_CARDS: HelpPart = {
   ],
 };
 
+const PAST_CHATS: HelpPart = {
+  title: "Frühere Gespräche",
+  text: [
+    "„Neues Gespräch“ legt das jetzige zu den früheren. Mit der Uhr oben im Fenster finden Sie sie wieder: suchen, lesen, umbenennen, weiterführen oder löschen. Nur Sie sehen Ihre Gespräche.",
+    "Wie lange ein Gespräch bleibt, steht unter dem Eingabefeld. Steht darüber „Das Büro kann dieses Gespräch lesen“, können Administratoren lesen, was Sie ab dann schreiben.",
+  ],
+};
+
 export const HELP_TOPICS: readonly HelpTopic[] = [
   // --- For customers
   {
@@ -74,7 +82,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     group: "start",
     allowed: isCustomer,
     pages: ["/dashboard", PROJECT],
-    words: "Stand Anfrage Kunde Fortschritt",
+    words: "Stand Anfrage Kunde Fortschritt Foto hochladen abgeben",
     parts: [
       {
         title: "Wie weit ist alles?",
@@ -82,6 +90,22 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
           "Auf der ersten Seite stehen Ihre Anfragen. Ein Klick auf die Karte öffnet das Projekt.",
           "Oben sehen Sie, in welchem Abschnitt Ihr Projekt ist: Anfrage, Angebot, Planung, Montage oder Abschluss.",
           "Müssen Sie etwas tun, steht es auf der „Übersicht“.",
+        ],
+      },
+      {
+        title: "Wir brauchen etwas von Ihnen",
+        feature: "customerRequests",
+        steps: [
+          "Öffnen Sie das Projekt. Ganz oben steht „Das brauchen wir von Ihnen“.",
+          "Machen Sie das Foto gleich mit dem Handy, wählen Sie eine Datei oder schreiben Sie die Antwort.",
+          "Klicken Sie auf „Abgeben“. Solange niemand „Passt“ gesagt hat, können Sie es noch austauschen.",
+        ],
+      },
+      {
+        title: "Wie oft wir uns melden",
+        feature: "customerProgress",
+        text: [
+          "Unter „Worüber wir Sie informieren“ wählen Sie: bei jeder Neuigkeit, einmal pro Woche oder nur, wenn Sie etwas tun müssen. Für E-Mail und App getrennt.",
         ],
       },
       {
@@ -156,6 +180,37 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   },
 
   // --- For everybody
+  {
+    key: "rundgang",
+    title: "Rundgang",
+    short: "Das Dashboard Schritt für Schritt ausprobieren.",
+    group: "start",
+    allowed: everybody,
+    feature: "tour",
+    pages: ["/dashboard/einstellungen/rundgang"],
+    words: "Tour Anleitung Einführung Kapitel Beispiel üben lernen zeigen",
+    parts: [
+      {
+        title: "Starten und fortsetzen",
+        steps: [
+          "Öffnen Sie „Hilfe“ und dann „Rundgang“.",
+          "Klicken Sie auf „Rundgang starten“, oder bei einem einzelnen Kapitel auf „Zeigen“.",
+          "Ein Rahmen zeigt, wo es weitergeht. Klicken Sie dort selbst; danach kommt der nächste Schritt von allein.",
+        ],
+        text: [
+          "Mit dem × hören Sie auf. Ihr Stand bleibt, auch auf einem anderen Gerät.",
+          "Auf vielen Seiten finden Sie neben der Überschrift das „?“ und darin „Zeig mir diese Seite“.",
+        ],
+      },
+      {
+        title: "Es geht nichts hinaus",
+        text: [
+          "Das Büro übt in einem erfundenen Projekt. Alle anderen sehen ihr eigenes Projekt, und geändert wird darin nichts.",
+          "Karten des Assistenten sind im Rundgang Übungen. Steht „Beispiel: gespeicherte Antwort“ dabei, hat nicht der Assistent selbst geantwortet.",
+        ],
+      },
+    ],
+  },
   {
     key: "zurechtfinden",
     title: "Sich zurechtfinden",
@@ -331,6 +386,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         ],
       },
       ASSISTANT_CARDS,
+      PAST_CHATS,
     ],
   },
   {
@@ -351,6 +407,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         ],
       },
       ASSISTANT_CARDS,
+      PAST_CHATS,
     ],
   },
   {
@@ -370,6 +427,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         ],
       },
       ASSISTANT_CARDS,
+      PAST_CHATS,
       {
         title: "Wichtiges und Verbotenes",
         text: [
@@ -382,6 +440,12 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         feature: "assistantKnowledge",
         text: [
           "Unter „Einstellungen“ → „Claude“ schreiben Administratoren auf, was er über die Firma wissen soll.",
+        ],
+      },
+      {
+        title: "Wie lange Gespräche bleiben",
+        text: [
+          "Administratoren legen das unter „Einstellungen“ → „Claude“ fest. Für ein einzelnes Projekt geht es dort unter „Mehr“ → „Gespräche behalten“. Wird eine Frist kürzer, sehen Sie vorher, wie viele Gespräche sofort wegfallen.",
         ],
       },
     ],
@@ -487,6 +551,55 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         text: [
           "Im Projekt: „Übersicht“ → „Alle Angaben ansehen“ → „Bearbeiten“ → „Speichern“.",
           "Trägt eine Anfrage eine E-Mail-Adresse, sieht der Kunde sie, sobald er sich damit anmeldet. Auch die Notiz.",
+        ],
+      },
+      {
+        title: "Was von selbst läuft",
+        feature: "processes",
+        text: [
+          "Läuft in einem Projekt ein Ablauf, steht auf der „Übersicht“ unter „Abläufe“, worauf er wartet und seit wann.",
+          "Dort stimmen Sie zu, lassen ihn gleich weitergehen, überspringen etwas oder halten ihn an. „Was bisher geschah“ zeigt alles, was er getan hat.",
+        ],
+      },
+      {
+        title: "Dateien aus dem Fragebogen",
+        feature: "keepQuestionnaireFiles",
+        text: [
+          "Sie bleiben, solange es die Anfrage gibt, und werden mit ihr gelöscht. Das gilt für alles, was Kunden hochgeladen haben, seit „Dateien aus dem Fragebogen behalten“ eingeschaltet ist. Früheres und nie Abgeschicktes geht nach 30 Tagen.",
+        ],
+      },
+    ],
+  },
+  {
+    key: "anfordern",
+    title: "Etwas vom Kunden brauchen",
+    short: "Fotos, Dokumente und Antworten anfordern.",
+    group: "projects",
+    allowed: inOffice,
+    feature: "customerRequests",
+    pages: ["/dashboard/warten"],
+    words: "Foto Zählerkasten fehlt Unterlagen erinnern Frist nachfragen",
+    parts: [
+      {
+        title: "Anfordern",
+        steps: [
+          "Öffnen Sie das Projekt und klicken Sie auf der „Übersicht“ auf „Etwas anfordern“.",
+          "Haken Sie an, was fehlt, oder schreiben Sie selbst etwas dazu. Was schon im Fragebogen steht, ist nicht angehakt.",
+          "Lesen Sie unten, was verschickt wird, und klicken Sie auf „Anfordern“.",
+        ],
+      },
+      {
+        title: "Wenn es da ist",
+        text: [
+          "„Passt“ nimmt es an. „Bitte noch einmal“ fragt nach dem Grund; den liest der Kunde.",
+          "Fotos und Dokumente liegen im Ordner „Vom Kunden“. Den sehen nur das Büro und der Kunde, bis Sie ihn für andere freigeben.",
+        ],
+      },
+      {
+        title: "Warten auf Kunden",
+        text: [
+          "Diese Seite zeigt alle Projekte, bei denen noch etwas fehlt, das Älteste zuerst. Haken Sie mehrere an und klicken Sie auf „Jetzt erinnern“.",
+          "Das Dashboard erinnert auch von selbst, nie in der Nacht. Wie oft, steht unter „Einstellungen“ → „Funktionen“ → „Fehlendes anfordern“.",
         ],
       },
     ],
@@ -1079,6 +1192,124 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     ],
   },
   {
+    key: "ablaeufe",
+    title: "Abläufe",
+    short: "Was sich bei jedem Projekt wiederholt, läuft von selbst.",
+    group: "company",
+    allowed: isAdmin,
+    feature: "processes",
+    pages: ["/dashboard/einstellungen/ablaeufe"],
+    words:
+      "Automatik Workflow erinnern nachfassen Zustimmung Probelauf Webhook",
+    parts: [
+      {
+        title: "Einen Ablauf einrichten",
+        steps: [
+          "Wählen Sie unter „Einstellungen“ → „Abläufe“ bei „Neuer Ablauf“ eine Vorlage, zum Beispiel „Kunde meldet sich nicht“.",
+          "Lesen Sie ihn von oben nach unten. Ein Klick auf einen Baustein ändert ihn, das „+“ dazwischen fügt einen ein.",
+          "Spielen Sie ihn bei „Probelauf“ mit einem echten Projekt durch. Dabei wird nichts gesendet und nichts geändert.",
+          "Schalten Sie ihn ein und klicken Sie auf „Speichern“.",
+        ],
+      },
+      {
+        title: "Warten, verzweigen, fragen",
+        text: [
+          "Wartet ein Ablauf auf jemanden, steht dort auch, wann es spätestens ohne weitergeht. So bleibt kein Projekt liegen, weil sich niemand meldet.",
+          "„Je nachdem“ nimmt den ersten Weg, der passt, sonst den letzten.",
+          "Bei „Um Zustimmung fragen“ geht es erst weiter, wenn jemand Ja sagt.",
+        ],
+      },
+      {
+        title: "Wenn er nicht weiterkommt",
+        text: [
+          "Das Büro bekommt eine Mitteilung. Im Projekt steht, woran es liegt, und Sie versuchen es noch einmal oder überspringen den Baustein.",
+          "Unter „Protokoll“ steht, was alle Abläufe getan haben. Manches nehmen Sie dort wieder zurück.",
+        ],
+      },
+      {
+        title: "Anhalten und ändern",
+        text: [
+          "„Alle Abläufe anhalten“ stoppt sofort alles, in allen Projekten.",
+          "Ändern Sie einen Ablauf, gilt das für neue Projekte. Was schon läuft, läuft so zu Ende, wie es begonnen hat.",
+        ],
+      },
+      {
+        title: "Der Assistent als Baustein",
+        feature: "processAssistant",
+        text: [
+          "Sie schreiben in einfachen Worten, was er tun soll, und kreuzen an, was er von selbst darf. Alles andere legt er dem Büro zur Entscheidung vor.",
+          "Freigeben, löschen, Rechte, Geld und Unterschriften gehen dort nie. Jeder Durchgang kostet ein wenig; wie viel, steht im Protokoll.",
+        ],
+      },
+      {
+        title: "Andere Programme",
+        feature: "processWebhooks",
+        text: [
+          "Ein anderes Programm kann einen Ablauf starten, oder ein Ablauf verständigt ein anderes Programm. Adresse und Schlüssel sehen Sie nur ein Mal, gleich nach dem Erstellen.",
+          "Kundendaten gehen nur mit, wenn Sie sie ankreuzen.",
+        ],
+      },
+    ],
+  },
+  {
+    key: "leistungen",
+    title: "Leistungen",
+    short: "Was Ihre Firma anbietet, mit Fragen, Schritten und Fotos.",
+    group: "company",
+    allowed: inOffice,
+    feature: "services",
+    pages: ["/dashboard/einstellungen/leistungen"],
+    words: "Photovoltaik Wärmepumpe Klimaanlage Wallbox Speicher Elektro",
+    parts: [
+      {
+        title: "Worum geht es bei einem Projekt?",
+        text: [
+          "Das steht im Projekt oben unter dem Titel. Ändern können Sie es mit „Mehr“ → „Leistungen ändern“.",
+          "Kommt eine Leistung dazu, schlägt das Dashboard die Schritte vor, die noch fehlen. Was schon da ist, bleibt.",
+          "Bei „Alle Anfragen“ zeigt der Filter „Leistung“ nur, was Sie gerade brauchen.",
+        ],
+      },
+      {
+        title: "Eine Leistung einrichten",
+        steps: [
+          "Wählen Sie unter „Einstellungen“ → „Leistungen“ bei „Neue Leistung“ einen Anfang, zum Beispiel „Mitgeliefert: Klimaanlage“.",
+          "Gehen Sie die Reiter durch und ändern Sie, was bei Ihnen anders ist.",
+          "Schalten Sie die Leistung ein und klicken Sie auf „Speichern“.",
+        ],
+      },
+      {
+        title: "Angebot und Material",
+        text: [
+          "Beginnen Sie mit „Angebot kalkulieren“. Für jede Leistung stehen die typischen Positionen schon da, und das Angebot zeigt die Summe je Leistung.",
+          "Was eine Position kostet, tragen Sie unter „Partner & Preise“ bei „Typische Positionen je Leistung“ ein. Fehlt ein Preis, sagt das die Kalkulation.",
+          "Die Materialliste ist nach Leistungen geordnet und schlägt vor, was üblich ist.",
+        ],
+      },
+      {
+        title: "Termin und Dauer",
+        text: [
+          "Die Stunden aller Leistungen werden zusammengezählt. Beim Planen steht dabei, wie die Dauer zustande kommt.",
+          "Kann kein Team alles, schlägt der Kalender vor, wie Sie die Arbeit aufteilen.",
+        ],
+      },
+      {
+        title: "Auswertung",
+        feature: "evaluation",
+        text: [
+          "Bei „Leistung“ wählen Sie, ob nur Projekte mit einer Leistung zählen. Mit „Alle Leistungen“ stehen sie nebeneinander.",
+        ],
+      },
+      {
+        title: "Ein Fragebogen für mehrere Leistungen",
+        feature: "questionnaires",
+        text: [
+          "Klicken Sie unten auf derselben Seite auf „Fragebogen zusammenstellen“ und wählen Sie die Leistungen. Der Fragebogen fragt zuerst „Was brauchen Sie?“ und danach nur, was dazu gehört.",
+          "Er ist ein Entwurf. Online ist er erst, wenn Sie ihn veröffentlichen.",
+        ],
+      },
+    ],
+  },
+  {
     key: "abo",
     title: "Ihr Abo",
     short: "Paket wählen, zahlen und kündigen.",
@@ -1128,6 +1359,54 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         feature: "companyClosing",
         text: [
           "Das beantragen Sie unter „Einstellungen“ → „Daten“. Vorher sehen Sie, was gelöscht wird und was bleibt. Eine Zeit lang können Sie es zurücknehmen.",
+        ],
+      },
+    ],
+  },
+  {
+    key: "importieren",
+    title: "Listen übernehmen",
+    short: "Kunden, Projekte, Artikel und mehr aus einer Datei holen.",
+    group: "company",
+    allowed: isAdmin,
+    feature: "dataImport",
+    pages: ["/dashboard/einstellungen/importieren"],
+    words: "Import Excel CSV Word ZIP Umzug altes Programm Kundenliste",
+    parts: [
+      {
+        title: "Eine Liste übernehmen",
+        steps: [
+          "„Einstellungen“ → „Importieren“ öffnen und die Datei hineinziehen. Auch mehrere auf einmal oder ein ZIP.",
+          "Nachsehen, ob jede Spalte richtig erkannt ist. Was nicht stimmt, ändern Sie dort.",
+          "In der Vorschau sehen Sie, was neu dazukommt, was schon da ist und wo etwas fehlt. Gespeichert ist bis dahin nichts.",
+          "Auf „Übernehmen“ klicken. Sie können die Seite schließen, es geht von selbst weiter.",
+        ],
+      },
+      {
+        title: "Was dabei nicht geschieht",
+        text: [
+          "Niemand bekommt eine E-Mail, eine Einladung oder eine Mitteilung, und Ihre Regeln laufen nicht. Was schon dasteht, wird ergänzt, aber nie überschrieben.",
+          "Übernommene Rechnungen behalten ihre alte Nummer. Sie lassen sich nicht verschicken, denn das Original liegt in Ihrem früheren Programm. Zahlungen tragen Sie wie immer ein.",
+        ],
+      },
+      {
+        title: "Alles wieder zurücknehmen",
+        text: [
+          "Den Import öffnen und auf „Import zurücknehmen …“ klicken. Weg kommt nur, was er angelegt hat. Womit schon gearbeitet wird, das bleibt, und Sie sehen vorher, was das ist.",
+        ],
+      },
+      {
+        title: "PDF und Fotos",
+        feature: "dataImportReading",
+        text: [
+          "Claude kann auch Listen auf Papier lesen. Vorher sehen Sie, was das etwa kostet, und danach zu jedem Eintrag, wo er stand. Bitte vergleichen Sie, bevor Sie übernehmen.",
+        ],
+      },
+      {
+        title: "Mit dem Assistenten",
+        feature: "dashboardAssistant",
+        text: [
+          "Geben Sie ihm die Datei und schreiben Sie „Übernimm diese Liste“. Er erkennt, was darin steht, und legt Ihnen eine Karte mit den Zahlen vor.",
         ],
       },
     ],

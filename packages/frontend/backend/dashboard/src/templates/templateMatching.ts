@@ -214,6 +214,8 @@ export interface PlannedStep {
   description?: StepDescription;
   /** The tasks to tick, with `asTasks`. */
   tasks?: { title: string; needsPhoto: boolean }[];
+  /** The services it belongs to, if the project has some. */
+  serviceKeys?: string[];
 }
 
 const finiteOr = (value: unknown, fallback: number): number =>
@@ -230,7 +232,9 @@ const finiteOr = (value: unknown, fallback: number): number =>
  */
 export function planTemplateSteps(
   template: readonly (Pick<TemplateStep, "key" | "title" | "tasks"> &
-    Partial<Pick<TemplateStep, "photoTasks">>)[],
+    Partial<Pick<TemplateStep, "photoTasks">> & {
+      services?: readonly string[];
+    })[],
   chosen: readonly string[],
   existing: readonly { title?: unknown; order?: unknown }[],
   { asTasks = false }: { asTasks?: boolean } = {}
@@ -271,6 +275,7 @@ export function planTemplateSteps(
     planned.push({
       title: step.title.trim(),
       order,
+      ...(step.services?.length ? { serviceKeys: [...step.services] } : {}),
       ...(!step.tasks.length
         ? {}
         : asTasks

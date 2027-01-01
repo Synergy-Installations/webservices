@@ -6,11 +6,12 @@ Die Pfade gelten ab `packages/frontend/backend/dashboard/src` (B), `packages/fro
 
 ## Schalter
 
-| Schalter             | Wofür                                                                            |
-| -------------------- | -------------------------------------------------------------------------------- |
-| `questionnaires`     | alles hier. Dazu: Anfragen je Tag, Mindestzeit, Größe der Dateien                |
-| `questionnaireEmbed` | die Fassung für andere Websites. Ohne ihn zeigt dort niemand etwas               |
-| `ownPvConfigurators` | die Frage „PV-Konfigurator“ und eigene Fassungen davon. Aus: Die Frage fällt weg |
+| Schalter                 | Wofür                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------ |
+| `questionnaires`         | alles hier. Dazu: Anfragen je Tag, Mindestzeit, Größe der Dateien                          |
+| `questionnaireEmbed`     | die Fassung für andere Websites. Ohne ihn zeigt dort niemand etwas                         |
+| `ownPvConfigurators`     | die Frage „PV-Konfigurator“ und eigene Fassungen davon. Aus: Die Frage fällt weg           |
+| `keepQuestionnaireFiles` | schreibt unter jede Frage nach Dateien, dass sie mit der Anfrage bleiben und mit ihr gehen |
 
 Neue Umgebungsvariablen gibt es nicht. `UPLOAD_TOKEN_SECRET` unterschreibt auch den Besuch (`B/forms/visit.ts`).
 
@@ -40,6 +41,8 @@ Neue Umgebungsvariablen gibt es nicht. `UPLOAD_TOKEN_SECRET` unterschreibt auch 
 - **Der Code zum Kopieren** zeigt immer auf `https://synergie.cc`, damit das Hochladen von Dateien dort geht. Wird ein Fragebogen mit Dateien auch unter `<slug>.synergie.cc` oder einer eigenen Domain geöffnet, muss diese Adresse in `ALLOWED_ORIGIN` der Edge Script bei Bunny stehen (`B/storage/edge/README.md`).
 
 **Missbrauch:** Grenzen je Anschluss (`own-form-…` in `B/rateLimit/limits.ts`), Obergrenze je Fragebogen und Tag mit einer E-Mail ans Büro, verstecktes Feld, Mindestzeit, Art und Größe der Dateien. Doppeltes Abschicken legt nur eine Anfrage an. In der E-Mail an den Kunden steht nichts, was jemand eingetippt hat: Die Adresse hat niemand geprüft.
+
+**Dateien** aus eigenen Fragebögen liegen unter `user-upload/…/funnel/fragebogen-<Besuch>/`. Sie bleiben immer bei ihrer Anfrage und gehen mit ihr; `keepQuestionnaireFiles` der Firma sagt das auch dem Kunden. Die Frist von 30 Tagen gilt nur für den Fragebogen der Website (siehe „Dateien löschen“ in [dashboard-erweitern.md](dashboard-erweitern.md)).
 
 **Paket:** `refuseWithoutRoom("questionnaires")` beim Anlegen und beim Zurückholen. Stillgelegte zählen nicht. Was Kunden schicken, wird deshalb nie abgelehnt.
 

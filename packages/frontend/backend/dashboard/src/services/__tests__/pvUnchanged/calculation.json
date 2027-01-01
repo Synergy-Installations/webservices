@@ -1,0 +1,2922 @@
+[
+ {
+  "case": "1 complete private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 3 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 1 kwp 10000 25 12500",
+   "labour surcharge:cableDown 1 kwp 600 25 750",
+   "labour surcharge:steepRoof 1 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 1 kwp 200 10 220",
+   "organisation management 1 kwp 1000 10 1100",
+   "smallParts article:cccccccccccccccccccccccc 1 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 399195,
+   "taxCents": 79839,
+   "grossCents": 479034
+  },
+  "margin": {
+   "cents": 62895,
+   "percent": 16.8,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 217995,
+    "minimumPerKwp": 264000,
+    "workPerKwp": 217995,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 20,05 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "1 complete company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 3 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 1 kwp 10000  ",
+   "labour surcharge:cableDown 1 kwp 600  ",
+   "labour surcharge:steepRoof 1 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 1 kwp 200  ",
+   "organisation management 1 kwp 1000  ",
+   "smallParts article:cccccccccccccccccccccccc 1 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“",
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 190000,
+   "taxCents": 38000,
+   "grossCents": 228000
+  },
+  "margin": {
+   "cents": 15000,
+   "percent": 9.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 264000,
+    "workPerKwp": 25000,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "1 materialOnly private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 3 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 1 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 181200,
+   "taxCents": 36240,
+   "grossCents": 217440
+  },
+  "margin": {
+   "cents": 30200,
+   "percent": 16.7,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 264000,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "1 materialOnly company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 3 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 1 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 165000,
+   "taxCents": 33000,
+   "grossCents": 198000
+  },
+  "margin": {
+   "cents": 15000,
+   "percent": 9.1,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 264000,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "1 labourOnly private",
+  "errors": {},
+  "lines": [
+   "labour mounting 1 kwp 10000 25 12500",
+   "labour surcharge:cableDown 1 kwp 600 25 750",
+   "labour surcharge:steepRoof 1 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 1 kwp 200 10 220",
+   "organisation management 1 kwp 1000 10 1100"
+  ],
+  "missing": [],
+  "notes": [],
+  "totals": {
+   "netCents": 217995,
+   "taxCents": 43599,
+   "grossCents": 261594
+  },
+  "margin": {
+   "cents": 32695,
+   "percent": 16.9,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 217995,
+    "minimumPerKwp": 264000,
+    "workPerKwp": 217995,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 20,05 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "1 labourOnly company",
+  "errors": {},
+  "lines": [
+   "labour mounting 1 kwp 10000  ",
+   "labour surcharge:cableDown 1 kwp 600  ",
+   "labour surcharge:steepRoof 1 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 1 kwp 200  ",
+   "organisation management 1 kwp 1000  "
+  ],
+  "missing": [
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [],
+  "totals": {
+   "netCents": 25000,
+   "taxCents": 5000,
+   "grossCents": 30000
+  },
+  "margin": {
+   "cents": 0,
+   "percent": null,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 264000,
+    "workPerKwp": 25000,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "4.44 complete private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 11 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 4.44 kwp 10000 25 12500",
+   "labour surcharge:cableDown 4.44 kwp 600 25 750",
+   "labour surcharge:steepRoof 4.44 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 4.44 kwp 200 10 220",
+   "organisation management 4.44 kwp 1000 10 1100",
+   "smallParts article:cccccccccccccccccccccccc 4.44 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 551594,
+   "taxCents": 110319,
+   "grossCents": 661913
+  },
+  "margin": {
+   "cents": 89542,
+   "percent": 17,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 270266,
+    "minimumPerKwp": 59459,
+    "workPerKwp": 60871,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 62,66 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "4.44 complete company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 11 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 4.44 kwp 10000  ",
+   "labour surcharge:cableDown 4.44 kwp 600  ",
+   "labour surcharge:steepRoof 4.44 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 4.44 kwp 200  ",
+   "organisation management 4.44 kwp 1000  ",
+   "smallParts article:cccccccccccccccccccccccc 4.44 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“",
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 278000,
+   "taxCents": 55600,
+   "grossCents": 333600
+  },
+  "margin": {
+   "cents": 23000,
+   "percent": 9.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 59459,
+    "workPerKwp": 5631,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "4.44 materialOnly private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 11 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 4.44 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 281328,
+   "taxCents": 56266,
+   "grossCents": 337594
+  },
+  "margin": {
+   "cents": 46888,
+   "percent": 16.7,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 59459,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "4.44 materialOnly company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 11 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 4.44 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 253000,
+   "taxCents": 50600,
+   "grossCents": 303600
+  },
+  "margin": {
+   "cents": 23000,
+   "percent": 9.1,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 59459,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "4.44 labourOnly private",
+  "errors": {},
+  "lines": [
+   "labour mounting 4.44 kwp 10000 25 12500",
+   "labour surcharge:cableDown 4.44 kwp 600 25 750",
+   "labour surcharge:steepRoof 4.44 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 4.44 kwp 200 10 220",
+   "organisation management 4.44 kwp 1000 10 1100"
+  ],
+  "missing": [],
+  "notes": [],
+  "totals": {
+   "netCents": 270266,
+   "taxCents": 54053,
+   "grossCents": 324319
+  },
+  "margin": {
+   "cents": 42654,
+   "percent": 17.4,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 270266,
+    "minimumPerKwp": 59459,
+    "workPerKwp": 60871,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 62,66 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "4.44 labourOnly company",
+  "errors": {},
+  "lines": [
+   "labour mounting 4.44 kwp 10000  ",
+   "labour surcharge:cableDown 4.44 kwp 600  ",
+   "labour surcharge:steepRoof 4.44 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 4.44 kwp 200  ",
+   "organisation management 4.44 kwp 1000  "
+  ],
+  "missing": [
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [],
+  "totals": {
+   "netCents": 25000,
+   "taxCents": 5000,
+   "grossCents": 30000
+  },
+  "margin": {
+   "cents": 0,
+   "percent": null,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 59459,
+    "workPerKwp": 5631,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "9.99 complete private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 24 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 9.99 kwp 10000 25 12500",
+   "labour surcharge:cableDown 9.99 kwp 600 25 750",
+   "labour surcharge:steepRoof 9.99 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 9.99 kwp 200 10 220",
+   "organisation management 9.99 kwp 1000 10 1100",
+   "smallParts article:cccccccccccccccccccccccc 9.99 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 798587,
+   "taxCents": 159717,
+   "grossCents": 958304
+  },
+  "margin": {
+   "cents": 132720,
+   "percent": 17.2,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 354599,
+    "minimumPerKwp": 26426,
+    "workPerKwp": 35495,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 905,99 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "9.99 complete company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 24 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 9.99 kwp 10000  ",
+   "labour surcharge:cableDown 9.99 kwp 600  ",
+   "labour surcharge:steepRoof 9.99 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 9.99 kwp 200  ",
+   "organisation management 9.99 kwp 1000  ",
+   "smallParts article:cccccccccccccccccccccccc 9.99 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“",
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 421000,
+   "taxCents": 84200,
+   "grossCents": 505200
+  },
+  "margin": {
+   "cents": 36000,
+   "percent": 9.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 26426,
+    "workPerKwp": 2503,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "9.99 materialOnly private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 24 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 9.99 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 443988,
+   "taxCents": 88798,
+   "grossCents": 532786
+  },
+  "margin": {
+   "cents": 73998,
+   "percent": 16.7,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 26426,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "9.99 materialOnly company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 24 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 9.99 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 396000,
+   "taxCents": 79200,
+   "grossCents": 475200
+  },
+  "margin": {
+   "cents": 36000,
+   "percent": 9.1,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 26426,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "9.99 labourOnly private",
+  "errors": {},
+  "lines": [
+   "labour mounting 9.99 kwp 10000 25 12500",
+   "labour surcharge:cableDown 9.99 kwp 600 25 750",
+   "labour surcharge:steepRoof 9.99 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 9.99 kwp 200 10 220",
+   "organisation management 9.99 kwp 1000 10 1100"
+  ],
+  "missing": [],
+  "notes": [],
+  "totals": {
+   "netCents": 354599,
+   "taxCents": 70920,
+   "grossCents": 425519
+  },
+  "margin": {
+   "cents": 58722,
+   "percent": 17.8,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 354599,
+    "minimumPerKwp": 26426,
+    "workPerKwp": 35495,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 905,99 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "9.99 labourOnly company",
+  "errors": {},
+  "lines": [
+   "labour mounting 9.99 kwp 10000  ",
+   "labour surcharge:cableDown 9.99 kwp 600  ",
+   "labour surcharge:steepRoof 9.99 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 9.99 kwp 200  ",
+   "organisation management 9.99 kwp 1000  "
+  ],
+  "missing": [
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [],
+  "totals": {
+   "netCents": 25000,
+   "taxCents": 5000,
+   "grossCents": 30000
+  },
+  "margin": {
+   "cents": 0,
+   "percent": null,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 26426,
+    "workPerKwp": 2503,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "10 complete private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 24 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 10 kwp 8000 25 10000",
+   "labour surcharge:cableDown 10 kwp 600 25 750",
+   "labour surcharge:steepRoof 10 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 10 kwp 200 10 220",
+   "organisation management 10 kwp 1000 10 1100",
+   "smallParts article:cccccccccccccccccccccccc 10 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 773750,
+   "taxCents": 154750,
+   "grossCents": 928500
+  },
+  "margin": {
+   "cents": 127750,
+   "percent": 17.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 329750,
+    "minimumPerKwp": 26400,
+    "workPerKwp": 32975,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 657,50 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "10 complete company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 24 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 10 kwp 8000  ",
+   "labour surcharge:cableDown 10 kwp 600  ",
+   "labour surcharge:steepRoof 10 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 10 kwp 200  ",
+   "organisation management 10 kwp 1000  ",
+   "smallParts article:cccccccccccccccccccccccc 10 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“",
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 421000,
+   "taxCents": 84200,
+   "grossCents": 505200
+  },
+  "margin": {
+   "cents": 36000,
+   "percent": 9.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 26400,
+    "workPerKwp": 2500,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "10 materialOnly private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 24 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 10 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 444000,
+   "taxCents": 88800,
+   "grossCents": 532800
+  },
+  "margin": {
+   "cents": 74000,
+   "percent": 16.7,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 26400,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "10 materialOnly company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 24 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 10 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 396000,
+   "taxCents": 79200,
+   "grossCents": 475200
+  },
+  "margin": {
+   "cents": 36000,
+   "percent": 9.1,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 26400,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "10 labourOnly private",
+  "errors": {},
+  "lines": [
+   "labour mounting 10 kwp 8000 25 10000",
+   "labour surcharge:cableDown 10 kwp 600 25 750",
+   "labour surcharge:steepRoof 10 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 10 kwp 200 10 220",
+   "organisation management 10 kwp 1000 10 1100"
+  ],
+  "missing": [],
+  "notes": [],
+  "totals": {
+   "netCents": 329750,
+   "taxCents": 65950,
+   "grossCents": 395700
+  },
+  "margin": {
+   "cents": 53750,
+   "percent": 17.6,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 329750,
+    "minimumPerKwp": 26400,
+    "workPerKwp": 32975,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 657,50 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "10 labourOnly company",
+  "errors": {},
+  "lines": [
+   "labour mounting 10 kwp 8000  ",
+   "labour surcharge:cableDown 10 kwp 600  ",
+   "labour surcharge:steepRoof 10 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 10 kwp 200  ",
+   "organisation management 10 kwp 1000  "
+  ],
+  "missing": [
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [],
+  "totals": {
+   "netCents": 25000,
+   "taxCents": 5000,
+   "grossCents": 30000
+  },
+  "margin": {
+   "cents": 0,
+   "percent": null,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 26400,
+    "workPerKwp": 2500,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "12.5 complete private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 30 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 12.5 kwp 8000 25 10000",
+   "labour surcharge:cableDown 12.5 kwp 600 25 750",
+   "labour surcharge:steepRoof 12.5 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 12.5 kwp 200 10 220",
+   "organisation management 12.5 kwp 1000 10 1100",
+   "smallParts article:cccccccccccccccccccccccc 12.5 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 880488,
+   "taxCents": 176098,
+   "grossCents": 1056586
+  },
+  "margin": {
+   "cents": 146238,
+   "percent": 17.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 361488,
+    "minimumPerKwp": 21120,
+    "workPerKwp": 28919,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 974,88 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "12.5 complete company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 30 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 12.5 kwp 8000  ",
+   "labour surcharge:cableDown 12.5 kwp 600  ",
+   "labour surcharge:steepRoof 12.5 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 12.5 kwp 200  ",
+   "organisation management 12.5 kwp 1000  ",
+   "smallParts article:cccccccccccccccccccccccc 12.5 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“",
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 487000,
+   "taxCents": 97400,
+   "grossCents": 584400
+  },
+  "margin": {
+   "cents": 42000,
+   "percent": 9.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 21120,
+    "workPerKwp": 2000,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "12.5 materialOnly private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 30 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 12.5 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 519000,
+   "taxCents": 103800,
+   "grossCents": 622800
+  },
+  "margin": {
+   "cents": 86500,
+   "percent": 16.7,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 21120,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "12.5 materialOnly company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 30 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 12.5 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 462000,
+   "taxCents": 92400,
+   "grossCents": 554400
+  },
+  "margin": {
+   "cents": 42000,
+   "percent": 9.1,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 21120,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "12.5 labourOnly private",
+  "errors": {},
+  "lines": [
+   "labour mounting 12.5 kwp 8000 25 10000",
+   "labour surcharge:cableDown 12.5 kwp 600 25 750",
+   "labour surcharge:steepRoof 12.5 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 12.5 kwp 200 10 220",
+   "organisation management 12.5 kwp 1000 10 1100"
+  ],
+  "missing": [],
+  "notes": [],
+  "totals": {
+   "netCents": 361488,
+   "taxCents": 72298,
+   "grossCents": 433786
+  },
+  "margin": {
+   "cents": 59738,
+   "percent": 17.8,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 361488,
+    "minimumPerKwp": 21120,
+    "workPerKwp": 28919,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 974,88 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "12.5 labourOnly company",
+  "errors": {},
+  "lines": [
+   "labour mounting 12.5 kwp 8000  ",
+   "labour surcharge:cableDown 12.5 kwp 600  ",
+   "labour surcharge:steepRoof 12.5 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 12.5 kwp 200  ",
+   "organisation management 12.5 kwp 1000  "
+  ],
+  "missing": [
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [],
+  "totals": {
+   "netCents": 25000,
+   "taxCents": 5000,
+   "grossCents": 30000
+  },
+  "margin": {
+   "cents": 0,
+   "percent": null,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 21120,
+    "workPerKwp": 2000,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "29.9 complete private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 72 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 29.9 kwp 8000 25 10000",
+   "labour surcharge:cableDown 29.9 kwp 600 25 750",
+   "labour surcharge:steepRoof 29.9 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 29.9 kwp 200 10 220",
+   "organisation management 29.9 kwp 1000 10 1100",
+   "smallParts article:cccccccccccccccccccccccc 29.9 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 1626261,
+   "taxCents": 325252,
+   "grossCents": 1951513
+  },
+  "margin": {
+   "cents": 275391,
+   "percent": 17.2,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 582381,
+    "minimumPerKwp": 8829,
+    "workPerKwp": 19478,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 3.183,81 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "29.9 complete company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 72 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 29.9 kwp 8000  ",
+   "labour surcharge:cableDown 29.9 kwp 600  ",
+   "labour surcharge:steepRoof 29.9 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 29.9 kwp 200  ",
+   "organisation management 29.9 kwp 1000  ",
+   "smallParts article:cccccccccccccccccccccccc 29.9 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“",
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 949000,
+   "taxCents": 189800,
+   "grossCents": 1138800
+  },
+  "margin": {
+   "cents": 84000,
+   "percent": 9.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 8829,
+    "workPerKwp": 836,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "29.9 materialOnly private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 72 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 29.9 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 1043880,
+   "taxCents": 208776,
+   "grossCents": 1252656
+  },
+  "margin": {
+   "cents": 173980,
+   "percent": 16.7,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 8829,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "29.9 materialOnly company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 72 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 29.9 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 924000,
+   "taxCents": 184800,
+   "grossCents": 1108800
+  },
+  "margin": {
+   "cents": 84000,
+   "percent": 9.1,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 8829,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "29.9 labourOnly private",
+  "errors": {},
+  "lines": [
+   "labour mounting 29.9 kwp 8000 25 10000",
+   "labour surcharge:cableDown 29.9 kwp 600 25 750",
+   "labour surcharge:steepRoof 29.9 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 29.9 kwp 200 10 220",
+   "organisation management 29.9 kwp 1000 10 1100"
+  ],
+  "missing": [],
+  "notes": [],
+  "totals": {
+   "netCents": 582381,
+   "taxCents": 116476,
+   "grossCents": 698857
+  },
+  "margin": {
+   "cents": 101411,
+   "percent": 18.2,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 582381,
+    "minimumPerKwp": 8829,
+    "workPerKwp": 19478,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 3.183,81 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "29.9 labourOnly company",
+  "errors": {},
+  "lines": [
+   "labour mounting 29.9 kwp 8000  ",
+   "labour surcharge:cableDown 29.9 kwp 600  ",
+   "labour surcharge:steepRoof 29.9 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 29.9 kwp 200  ",
+   "organisation management 29.9 kwp 1000  "
+  ],
+  "missing": [
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [],
+  "totals": {
+   "netCents": 25000,
+   "taxCents": 5000,
+   "grossCents": 30000
+  },
+  "margin": {
+   "cents": 0,
+   "percent": null,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 8829,
+    "workPerKwp": 836,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "30 complete private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 72 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 30 kwp 6000 25 7500",
+   "labour surcharge:cableDown 30 kwp 600 25 750",
+   "labour surcharge:steepRoof 30 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 30 kwp 200 10 220",
+   "organisation management 30 kwp 1000 10 1100",
+   "smallParts article:cccccccccccccccccccccccc 30 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 1552650,
+   "taxCents": 310530,
+   "grossCents": 1863180
+  },
+  "margin": {
+   "cents": 260650,
+   "percent": 17.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 508650,
+    "minimumPerKwp": 8800,
+    "workPerKwp": 16955,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 2.446,50 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "30 complete company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 72 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 30 kwp 6000  ",
+   "labour surcharge:cableDown 30 kwp 600  ",
+   "labour surcharge:steepRoof 30 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 30 kwp 200  ",
+   "organisation management 30 kwp 1000  ",
+   "smallParts article:cccccccccccccccccccccccc 30 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“",
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 949000,
+   "taxCents": 189800,
+   "grossCents": 1138800
+  },
+  "margin": {
+   "cents": 84000,
+   "percent": 9.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 8800,
+    "workPerKwp": 833,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "30 materialOnly private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 72 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 30 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 1044000,
+   "taxCents": 208800,
+   "grossCents": 1252800
+  },
+  "margin": {
+   "cents": 174000,
+   "percent": 16.7,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 8800,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "30 materialOnly company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 72 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 30 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 924000,
+   "taxCents": 184800,
+   "grossCents": 1108800
+  },
+  "margin": {
+   "cents": 84000,
+   "percent": 9.1,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 8800,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "30 labourOnly private",
+  "errors": {},
+  "lines": [
+   "labour mounting 30 kwp 6000 25 7500",
+   "labour surcharge:cableDown 30 kwp 600 25 750",
+   "labour surcharge:steepRoof 30 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 30 kwp 200 10 220",
+   "organisation management 30 kwp 1000 10 1100"
+  ],
+  "missing": [],
+  "notes": [],
+  "totals": {
+   "netCents": 508650,
+   "taxCents": 101730,
+   "grossCents": 610380
+  },
+  "margin": {
+   "cents": 86650,
+   "percent": 17.9,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 508650,
+    "minimumPerKwp": 8800,
+    "workPerKwp": 16955,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 2.446,50 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "30 labourOnly company",
+  "errors": {},
+  "lines": [
+   "labour mounting 30 kwp 6000  ",
+   "labour surcharge:cableDown 30 kwp 600  ",
+   "labour surcharge:steepRoof 30 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 30 kwp 200  ",
+   "organisation management 30 kwp 1000  "
+  ],
+  "missing": [
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [],
+  "totals": {
+   "netCents": 25000,
+   "taxCents": 5000,
+   "grossCents": 30000
+  },
+  "margin": {
+   "cents": 0,
+   "percent": null,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 8800,
+    "workPerKwp": 833,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "99.99 complete private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 240 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 99.99 kwp 6000 25 7500",
+   "labour surcharge:cableDown 99.99 kwp 600 25 750",
+   "labour surcharge:steepRoof 99.99 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 99.99 kwp 200 10 220",
+   "organisation management 99.99 kwp 1000 10 1100",
+   "smallParts article:cccccccccccccccccccccccc 99.99 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 4366187,
+   "taxCents": 873237,
+   "grossCents": 5239424
+  },
+  "margin": {
+   "cents": 743280,
+   "percent": 17.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 1222199,
+    "minimumPerKwp": 2640,
+    "workPerKwp": 12223,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 9.581,99 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "99.99 complete company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 240 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 99.99 kwp 6000  ",
+   "labour surcharge:cableDown 99.99 kwp 600  ",
+   "labour surcharge:steepRoof 99.99 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 99.99 kwp 200  ",
+   "organisation management 99.99 kwp 1000  ",
+   "smallParts article:cccccccccccccccccccccccc 99.99 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“",
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 2797000,
+   "taxCents": 559400,
+   "grossCents": 3356400
+  },
+  "margin": {
+   "cents": 252000,
+   "percent": 9.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 2640,
+    "workPerKwp": 250,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "99.99 materialOnly private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 240 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 99.99 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 3143988,
+   "taxCents": 628798,
+   "grossCents": 3772786
+  },
+  "margin": {
+   "cents": 523998,
+   "percent": 16.7,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 2640,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "99.99 materialOnly company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 240 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 99.99 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 2772000,
+   "taxCents": 554400,
+   "grossCents": 3326400
+  },
+  "margin": {
+   "cents": 252000,
+   "percent": 9.1,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 2640,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "99.99 labourOnly private",
+  "errors": {},
+  "lines": [
+   "labour mounting 99.99 kwp 6000 25 7500",
+   "labour surcharge:cableDown 99.99 kwp 600 25 750",
+   "labour surcharge:steepRoof 99.99 kwp 500 25 625",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 99.99 kwp 200 10 220",
+   "organisation management 99.99 kwp 1000 10 1100"
+  ],
+  "missing": [],
+  "notes": [],
+  "totals": {
+   "netCents": 1222199,
+   "taxCents": 244440,
+   "grossCents": 1466639
+  },
+  "margin": {
+   "cents": 219282,
+   "percent": 18.3,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 1222199,
+    "minimumPerKwp": 2640,
+    "workPerKwp": 12223,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 9.581,99 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "99.99 labourOnly company",
+  "errors": {},
+  "lines": [
+   "labour mounting 99.99 kwp 6000  ",
+   "labour surcharge:cableDown 99.99 kwp 600  ",
+   "labour surcharge:steepRoof 99.99 kwp 500  ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 99.99 kwp 200  ",
+   "organisation management 99.99 kwp 1000  "
+  ],
+  "missing": [
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [],
+  "totals": {
+   "netCents": 25000,
+   "taxCents": 5000,
+   "grossCents": 30000
+  },
+  "margin": {
+   "cents": 0,
+   "percent": null,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 2640,
+    "workPerKwp": 250,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "100 complete private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 240 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 100 kwp 6000 25 7500",
+   "labour surcharge:cableDown 100 kwp 450 25 563",
+   "labour surcharge:steepRoof 100 kwp   ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 100 kwp 200 10 220",
+   "organisation management 100 kwp 1000 10 1100",
+   "smallParts article:cccccccccccccccccccccccc 100 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“",
+   "values: Aufpreis „Steildach“ für große Anlagen"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 4285100,
+   "taxCents": 857020,
+   "grossCents": 5142120
+  },
+  "margin": {
+   "cents": 727100,
+   "percent": 17.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 1141100,
+    "minimumPerKwp": 2640,
+    "workPerKwp": 11411,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 8.771,00 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "100 complete company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 240 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 100 kwp 6000  ",
+   "labour surcharge:cableDown 100 kwp 450  ",
+   "labour surcharge:steepRoof 100 kwp   ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 100 kwp 200  ",
+   "organisation management 100 kwp 1000  ",
+   "smallParts article:cccccccccccccccccccccccc 100 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“",
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufpreis „Steildach“ für große Anlagen",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 2797000,
+   "taxCents": 559400,
+   "grossCents": 3356400
+  },
+  "margin": {
+   "cents": 252000,
+   "percent": 9.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 2640,
+    "workPerKwp": 250,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "100 materialOnly private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 240 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 100 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 3144000,
+   "taxCents": 628800,
+   "grossCents": 3772800
+  },
+  "margin": {
+   "cents": 524000,
+   "percent": 16.7,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 2640,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "100 materialOnly company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 240 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 100 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 2772000,
+   "taxCents": 554400,
+   "grossCents": 3326400
+  },
+  "margin": {
+   "cents": 252000,
+   "percent": 9.1,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 2640,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "100 labourOnly private",
+  "errors": {},
+  "lines": [
+   "labour mounting 100 kwp 6000 25 7500",
+   "labour surcharge:cableDown 100 kwp 450 25 563",
+   "labour surcharge:steepRoof 100 kwp   ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 100 kwp 200 10 220",
+   "organisation management 100 kwp 1000 10 1100"
+  ],
+  "missing": [
+   "values: Aufpreis „Steildach“ für große Anlagen"
+  ],
+  "notes": [],
+  "totals": {
+   "netCents": 1141100,
+   "taxCents": 228220,
+   "grossCents": 1369320
+  },
+  "margin": {
+   "cents": 203100,
+   "percent": 18.2,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 1141100,
+    "minimumPerKwp": 2640,
+    "workPerKwp": 11411,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 8.771,00 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "100 labourOnly company",
+  "errors": {},
+  "lines": [
+   "labour mounting 100 kwp 6000  ",
+   "labour surcharge:cableDown 100 kwp 450  ",
+   "labour surcharge:steepRoof 100 kwp   ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 100 kwp 200  ",
+   "organisation management 100 kwp 1000  "
+  ],
+  "missing": [
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufpreis „Steildach“ für große Anlagen",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [],
+  "totals": {
+   "netCents": 25000,
+   "taxCents": 5000,
+   "grossCents": 30000
+  },
+  "margin": {
+   "cents": 0,
+   "percent": null,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 2640,
+    "workPerKwp": 250,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "250 complete private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 600 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 250 kwp 6000 25 7500",
+   "labour surcharge:cableDown 250 kwp 450 25 563",
+   "labour surcharge:steepRoof 250 kwp   ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 250 kwp 200 10 220",
+   "organisation management 250 kwp 1000 10 1100",
+   "smallParts article:cccccccccccccccccccccccc 250 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“",
+   "values: Aufpreis „Steildach“ für große Anlagen"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 10192550,
+   "taxCents": 2038510,
+   "grossCents": 12231060
+  },
+  "margin": {
+   "cents": 1737050,
+   "percent": 17.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 2548550,
+    "minimumPerKwp": 1056,
+    "workPerKwp": 10194,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 22.845,50 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "250 complete company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 600 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "labour mounting 250 kwp 6000  ",
+   "labour surcharge:cableDown 250 kwp 450  ",
+   "labour surcharge:steepRoof 250 kwp   ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 250 kwp 200  ",
+   "organisation management 250 kwp 1000  ",
+   "smallParts article:cccccccccccccccccccccccc 250 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“",
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufpreis „Steildach“ für große Anlagen",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 6757000,
+   "taxCents": 1351400,
+   "grossCents": 8108400
+  },
+  "margin": {
+   "cents": 612000,
+   "percent": 9.1,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 1056,
+    "workPerKwp": 100,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "250 materialOnly private",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 600 piece 10000 20 12000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 20 144000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 250 kwp 1000 20 1200"
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 7644000,
+   "taxCents": 1528800,
+   "grossCents": 9172800
+  },
+  "margin": {
+   "cents": 1274000,
+   "percent": 16.7,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 1056,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "250 materialOnly company",
+  "errors": {},
+  "lines": [
+   "material article:aaaaaaaaaaaaaaaaaaaaaaaa 600 piece 10000 10 11000",
+   "material article:bbbbbbbbbbbbbbbbbbbbbbbb 1 piece 120000 10 132000",
+   "material article:dddddddddddddddddddddddd 1 piece   ",
+   "material component:unterkonstruktion 1 piece   ",
+   "smallParts article:cccccccccccccccccccccccc 250 kwp 1000  "
+  ],
+  "missing": [
+   "articles: Preis für „Musterspeicher 10“",
+   "values: Aufschlag für Kleinmaterial (Firma)",
+   "input: Artikel für „Unterkonstruktion“"
+  ],
+  "notes": [
+   "Der Preis für „Mustermodul 400 W“ ist vom 15.01.2027.",
+   "Der Preis für „Musterwechselrichter 10“ ist vom 15.01.2027.",
+   "Der Preis für „Kabel und Stecker“ ist vom 15.01.2027."
+  ],
+  "totals": {
+   "netCents": 6732000,
+   "taxCents": 1346400,
+   "grossCents": 8078400
+  },
+  "margin": {
+   "cents": 612000,
+   "percent": 9.1,
+   "unknownLines": 0
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 0,
+    "minimumPerKwp": 1056,
+    "workPerKwp": 0,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 2.200,00 €."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "250 labourOnly private",
+  "errors": {},
+  "lines": [
+   "labour mounting 250 kwp 6000 25 7500",
+   "labour surcharge:cableDown 250 kwp 450 25 563",
+   "labour surcharge:steepRoof 250 kwp   ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000 25 125000",
+   "transport driving 180 km 100 10 110",
+   "organisation nights 6 piece 5000 10 5500",
+   "organisation storage 250 kwp 200 10 220",
+   "organisation management 250 kwp 1000 10 1100"
+  ],
+  "missing": [
+   "values: Aufpreis „Steildach“ für große Anlagen"
+  ],
+  "notes": [],
+  "totals": {
+   "netCents": 2548550,
+   "taxCents": 509710,
+   "grossCents": 3058260
+  },
+  "margin": {
+   "cents": 463050,
+   "percent": 18.3,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 2548550,
+    "minimumPerKwp": 1056,
+    "workPerKwp": 10194,
+    "light": "good",
+    "words": "Der Preis reicht. Es bleiben 22.845,50 € über dem Mindestpreis."
+   },
+   "missing": []
+  }
+ },
+ {
+  "case": "250 labourOnly company",
+  "errors": {},
+  "lines": [
+   "labour mounting 250 kwp 6000  ",
+   "labour surcharge:cableDown 250 kwp 450  ",
+   "labour surcharge:steepRoof 250 kwp   ",
+   "labour effort:roofReplacement 1 flat   25000",
+   "labour electrical 1 flat 100000  ",
+   "transport driving 180 km 100  ",
+   "organisation nights 6 piece 5000  ",
+   "organisation storage 250 kwp 200  ",
+   "organisation management 250 kwp 1000  "
+  ],
+  "missing": [
+   "values: Aufschlag für Bauleistung (Firma)",
+   "values: Aufpreis „Steildach“ für große Anlagen",
+   "values: Aufschlag für Transport (Firma)",
+   "values: Aufschlag für Organisation (Firma)"
+  ],
+  "notes": [],
+  "totals": {
+   "netCents": 25000,
+   "taxCents": 5000,
+   "grossCents": 30000
+  },
+  "margin": {
+   "cents": 0,
+   "percent": null,
+   "unknownLines": 1
+  },
+  "priceCheck": {
+   "check": {
+    "ownCents": 192000,
+    "drivingCents": 18000,
+    "externalCents": 10000,
+    "costCents": 220000,
+    "minimumCents": 264000,
+    "workCents": 25000,
+    "minimumPerKwp": 1056,
+    "workPerKwp": 100,
+    "light": "bad",
+    "words": "Der Preis reicht nicht. Bis zu den eigenen Kosten fehlen 1.950,00 €."
+   },
+   "missing": []
+  }
+ }
+]

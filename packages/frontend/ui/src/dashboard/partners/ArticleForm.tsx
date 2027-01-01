@@ -13,7 +13,6 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/material/article";
 import type { StoredArticle } from "@com.synergy/frontend-backend-dashboard/material/articleStore";
 import {
-  GOODS_GROUPS,
   OFFER_GROUPS,
   ROOF_TYPES,
   UNITS,
@@ -34,6 +33,7 @@ import {
 } from "../offers/fields";
 import { FIELDS_WRONG, Problem, problemOf } from "../offers/problem";
 import { Card } from "../shared/page/Card";
+import { useGoodsGroups } from "./useGoodsGroups";
 import { useT } from "../shared/language/useT";
 
 const NEW_ARTICLE: ArticleInput = {
@@ -57,6 +57,7 @@ export const ArticleForm = ({
   onClose: () => void;
 }) => {
   const t = useT();
+  const goods = useGoodsGroups([article?.goodsGroup ?? ""]);
   const [draft, setDraft] = useState<ArticleInput>(article ?? NEW_ARTICLE);
   const [amount, setAmount] = useState(
     article?.price ? centsToInput(article.price.cents) : ""
@@ -132,7 +133,7 @@ export const ArticleForm = ({
         />
         <SelectField
           label={t("Warengruppe")}
-          options={t.all(GOODS_GROUPS)}
+          options={goods}
           value={draft.goodsGroup}
           error={t(errors.goodsGroup)}
           onChange={(value) =>

@@ -31,6 +31,16 @@ const toAcceptance = (stored: AcceptanceInterface): Acceptance => ({
     dueDate: defect.dueDate ?? null,
     photos: defect.photos ?? [],
   })),
+  ...(stored.checks?.length
+    ? {
+        checks: stored.checks.map(({ id, service, text, done }) => ({
+          id,
+          service: service ?? "",
+          text,
+          done: done === true,
+        })),
+      }
+    : {}),
   revision: stored.revision ?? 1,
   createdBy: stored.createdBy,
   signedAt: stored.signedAt ?? null,

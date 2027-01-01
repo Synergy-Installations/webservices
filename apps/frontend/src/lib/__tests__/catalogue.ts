@@ -44,7 +44,7 @@ export const germanWords = (): Set<string> => {
 
 /** Addresses, names of files, HTML, classes of CSS, names in the code. */
 const FOR_PROGRAMS =
-  /[<>]|^(\{\})?[/?]|\.(pdf|csv|zip|jpg)$|\b(max|min)-\w|^[a-z]+[A-Z]|^[\w.{}-]+$|^PRODID/;
+  /[<>]|^(\{\})?[/?]|^https?:|\.(pdf|csv|zip|jpg)$|\b(max|min)-\w|^[a-z]+[A-Z]|^[\w.{}-]+$|^PRODID/;
 
 const read = (
   folder: string,

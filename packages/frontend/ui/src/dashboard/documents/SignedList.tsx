@@ -54,7 +54,10 @@ export const SignedList = ({
               >
                 <FileText className="h-4 w-4" aria-hidden="true" />
                 {t("PDF")}
-                <span className="sr-only"> {t(`zu ${row.title}`)}</span>
+                <span className="sr-only">
+                  {" "}
+                  {t("zu")} {row.title}
+                </span>
               </a>
               {maySend && (
                 <MoreMenu

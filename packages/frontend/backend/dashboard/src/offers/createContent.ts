@@ -12,7 +12,8 @@ import {
   OfferVariant,
 } from "./calculation";
 import type { OfferLine } from "./lines";
-import { emptyContent, OfferContent, OfferTexts } from "./offer";
+import { emptyContent, OFFER_LIMITS, OfferContent, OfferTexts } from "./offer";
+import { type ServiceInput, servicesOfInput } from "./serviceCalculation";
 
 const decimal = (value: number) => String(value).replace(".", ",");
 
@@ -27,11 +28,33 @@ const VARIANT_TITLES: Record<OfferVariant, string> = {
   labourOnly: "Montage Ihrer Photovoltaik-Anlage",
 };
 
+const VARIANT_WORDS: Record<OfferVariant, string> = {
+  complete: "",
+  materialOnly: "Material: ",
+  labourOnly: "Montage: ",
+};
+
+/** „Wärmepumpe (10 kW)“ */
+const sizedName = ({ name, units, unit }: ServiceInput): string =>
+  units ? `${name} (${`${decimal(units)} ${unit}`.trim()})` : name;
+
 export const offerTitle = ({
   kwp,
   variant,
-}: Pick<CalculationInput, "kwp" | "variant">): string =>
-  VARIANT_TITLES[variant] + (kwp ? ` mit ${decimal(kwp)} kWp` : "");
+  services = [],
+  plant,
+}: Pick<CalculationInput, "kwp" | "variant" | "services" | "plant">): string =>
+  services.length
+    ? (
+        VARIANT_WORDS[variant] +
+        [
+          ...(plant
+            ? [plant.name + (kwp ? ` (${decimal(kwp)} kWp)` : "")]
+            : []),
+          ...services.map(sizedName),
+        ].join(", ")
+      ).slice(0, OFFER_LIMITS.title)
+    : VARIANT_TITLES[variant] + (kwp ? ` mit ${decimal(kwp)} kWp` : "");
 
 /** What is offered, what is not, and what the price is based on. */
 export function textsFor(
@@ -42,6 +65,8 @@ export function textsFor(
   const assumptions: string[] = [];
   const withWork = input.variant !== "materialOnly";
   const withMaterial = input.variant !== "labourOnly";
+  const services = input.services ?? [];
+  const hasPlant = !services.length || !!input.plant;
 
   if (withWork && input.handover) {
     service.push(
@@ -59,8 +84,13 @@ export function textsFor(
     );
   }
 
+  // What the work of each service is, its lines say.
+  service.push(...services.map(sizedName));
+
   if (!withWork) excluded.push("Montage und Elektroinstallation");
-  else if (!input.electrical) excluded.push("Elektroinstallation (AC)");
+  else if (hasPlant && !input.electrical) {
+    excluded.push("Elektroinstallation (AC)");
+  }
   if (!withMaterial) excluded.push("Material");
 
   if (input.kwp) {
@@ -70,6 +100,12 @@ export function textsFor(
   }
   if (input.roofType) {
     assumptions.push(`Dachart: ${ROOF_TYPES[input.roofType]}`);
+  }
+  for (const { name, label, unit, units } of services) {
+    if (!units) continue;
+    assumptions.push(
+      `${name}: ${label ? `${label} ` : ""}${decimal(units)} ${unit}`.trim()
+    );
   }
   const cables = input.surcharges
     .map(({ metres }) => metres)
@@ -94,8 +130,9 @@ export const contentFromCalculation = (
     /** Written by the company; without: that of the program. */
     intro?: string;
   }
-): OfferContent =>
-  emptyContent({
+): OfferContent => {
+  const services = servicesOfInput(input);
+  return emptyContent({
     title: offerTitle(input),
     variant: input.variant,
     customerType: input.customerType,
@@ -109,7 +146,9 @@ export const contentFromCalculation = (
       ...(start.intro === undefined ? {} : { intro: start.intro }),
       payment: start.payment,
     },
+    ...(services.length ? { services } : {}),
   });
+};
 
 /** Lines of the office start with this; the calculation never makes such. */
 export const HAND_LINE = "hand:";

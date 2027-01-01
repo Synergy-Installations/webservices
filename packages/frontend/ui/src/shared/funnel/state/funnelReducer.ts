@@ -1,4 +1,8 @@
 import type { SetStateAction } from "react";
+import type {
+  ShownNotice,
+  UploadNotice,
+} from "@com.synergy/frontend-backend-dashboard/storage/uploadNotice";
 import { createQuestionElement } from "@com.synergy/frontend-ui/CreateElements";
 import {
   cloneQuestionElements,
@@ -42,6 +46,12 @@ export type LegalConsentState = {
   consent_version: string;
   text_hash: string;
   policy_versions: LegalConsentPolicyVersions;
+  /**
+   * Which notice about the uploaded files was shown, with the signature of
+   * the server (backend storage/uploadNotice.ts). Missing on old Anfragen.
+   */
+  upload_notice?: UploadNotice;
+  upload_notice_proof?: string;
   consents: Record<LegalConsentKey, boolean>;
   checkboxes: Record<LegalConsentKey, LegalConsentCheckboxState>;
 };
@@ -88,6 +98,8 @@ export type FunnelAction =
       consentVersion: string;
       textHash: string;
       policyVersions: LegalConsentPolicyVersions;
+      /** Left out: stays as it was. */
+      uploadNotice?: ShownNotice;
     }
   | {
       type: "ADD_FORMS";
@@ -326,6 +338,7 @@ export function funnelReducer(
         consentVersion,
         textHash,
         policyVersions,
+        uploadNotice,
       } = action;
       const current =
         (state.__legalConsent as LegalConsentState | undefined) ??
@@ -341,6 +354,10 @@ export function funnelReducer(
           consent_version: consentVersion,
           text_hash: textHash,
           policy_versions: policyVersions,
+          ...(uploadNotice && {
+            upload_notice: uploadNotice.notice,
+            upload_notice_proof: uploadNotice.proof,
+          }),
           consents: {
             ...current.consents,
             [consentKey]: checked,

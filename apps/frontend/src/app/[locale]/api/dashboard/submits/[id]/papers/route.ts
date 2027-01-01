@@ -1,7 +1,10 @@
 import { NextRequest } from "next/server";
 import { isPaperKind } from "@com.synergy/frontend-backend-dashboard/documents/paperKinds";
 import { openDraft } from "@com.synergy/frontend-backend-dashboard/documents/paperStore";
-import { prefillPaper } from "@com.synergy/frontend-backend-dashboard/documents/prefill";
+import {
+  paperServices,
+  prefillPaper,
+} from "@com.synergy/frontend-backend-dashboard/documents/prefill";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { personAuthor } from "@com.synergy/frontend-backend-dashboard/platform/release";
 import { NO_ORDER_RIGHT } from "../../../_order";
@@ -47,6 +50,7 @@ async function handlePost(req: NextRequest, { params }: Params) {
       submitId: gate.submitId,
       kind: body.kind,
       values: prefillPaper(body.kind, project.facts),
+      services: paperServices(project.facts),
       by: personAuthor(gate.ctx),
     });
     return await answerWithPaper(gate, paperId, 201);

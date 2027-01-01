@@ -16,6 +16,7 @@ import {
   type Person,
   type World,
 } from "./dailyWorld";
+import { process as flowOf, Processes, taskFor } from "./processWorld";
 
 vi.hoisted(() => {
   process.env.MONGODB_URI = "mongodb://not-used.invalid/test";
@@ -103,6 +104,8 @@ const READINGS: Reading[] = [
   { tool: "abschluss_lesen", gets: "olga otto karl" },
   { tool: "personen_lesen", gets: "olga otto mario karl" },
   { tool: "verlauf_lesen", gets: ADMINS },
+  { tool: "was_noch_fehlt", gets: "olga otto mario karl" },
+  { tool: "warten_auf_kunden", gets: "olga otto petra hanna" },
   ...parts("unterschriften_lesen", { alles: "olga otto mario karl" }),
   ...parts("alltag_lesen", {
     heute: EVERYBODY,
@@ -123,6 +126,18 @@ const READINGS: Reading[] = [
       },
     ],
     doppelte: "olga otto hanna",
+  }),
+  ...parts("importe_lesen", {
+    liste: ADMINS,
+    einer: ["olga", () => ({ kennung: seeds.importRun() })],
+    vorschau: ["olga", () => ({ kennung: seeds.importRun() })],
+  }),
+  { tool: "liste_hochladen", gets: ADMINS },
+  ...parts("gespraeche_lesen", {
+    liste: EVERYBODY,
+    // Each asks for the one of Karl.
+    eines: ["karl", async () => ({ kennung: await seeds.pastChat("karl") })],
+    dieses: EVERYBODY,
   }),
   ...parts("geld_lesen", {
     offene_und_bezahlte: "olga preis hanna",
@@ -172,6 +187,8 @@ const READINGS: Reading[] = [
   }),
   ...parts("einrichtung_lesen", {
     menue: ADMINS,
+    leistungen: ADMINS,
+    eine_leistung: [ADMINS, { suche: "new:klima" }],
     eigene_felder: ADMINS,
     rollen: ADMINS,
     texte: ADMINS,
@@ -183,9 +200,23 @@ const READINGS: Reading[] = [
     funktionen: ADMINS,
     firmendaten: ADMINS,
     montagekalender: ADMINS,
+    rundgang: ADMINS,
     vorlagen: "olga otto petra hanna",
     eine_vorlage: ["olga otto petra hanna", { suche: "standard" }],
     verlauf: ADMINS,
+  }),
+  ...parts("ablaeufe_lesen", {
+    im_projekt: "olga otto",
+    liste: ADMINS,
+    einer: [
+      "olga",
+      async () => {
+        await new Processes(world).set([flowOf([taskFor("eins")])]);
+        return { suche: "ablauf" };
+      },
+    ],
+    protokoll: ADMINS,
+    haengt: ADMINS,
   }),
   ...parts("mitarbeiter_lesen", {
     personen: ADMINS,
@@ -205,6 +236,8 @@ const READINGS: Reading[] = [
     meine_fragen: "hanna",
     neues: "olga mario hanna",
   }),
+  // Each the chapters of their own; for a stranger there are none.
+  { tool: "rundgang_zeigen", gets: EVERYBODY },
   ...parts("betreiber_lesen", {
     firmen: "olga",
     eine_firma: ["olga", { firma: HOLZ }],
@@ -269,6 +302,19 @@ it("the search finds for each only what they may see", async () => {
     if (text.includes(PROJECT)) finds.push([who].flat()[0]);
   }
   expect(finds.join(" ")).toBe("olga otto mario karl");
+});
+
+it("the customer hears of an offer that waits for them", async () => {
+  const before = await askIn(world, "karl", "was_noch_fehlt", {
+    anfrage: PROJECT,
+  });
+  expect(before.text).not.toContain("ansehen und beantworten");
+  seeds.offer("sent");
+  const after = await askIn(world, "karl", "was_noch_fehlt", {
+    anfrage: PROJECT,
+  });
+  expect(after.text).toContain("ansehen und beantworten");
+  expect(after.text).toContain(`/dashboard/submits/${PROJECT}/angebot`);
 });
 
 describe("Hanna, who asks in her own company", () => {

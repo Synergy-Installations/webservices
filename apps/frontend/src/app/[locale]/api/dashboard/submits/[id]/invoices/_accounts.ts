@@ -144,7 +144,8 @@ export async function letterOut(
   const send = async () => {
     if (!to) return;
     const [pdf, words, company] = await Promise.all([
-      invoicePdfBytes(invoice, req.nextUrl.origin),
+      // The original of an imported one lies in another program.
+      invoice.isImported ? null : invoicePdfBytes(invoice, req.nextUrl.origin),
       companyWords(LETTER_TEXTS[kind]),
       invoice.issuer ?? loadCompany(),
     ]);
@@ -160,13 +161,19 @@ export async function letterOut(
       words
     );
     try {
-      await sendDashboardMail(to, content, [
-        {
-          filename: invoiceFilename(invoice),
-          content: pdf,
-          contentType: "application/pdf",
-        },
-      ]);
+      await sendDashboardMail(
+        to,
+        content,
+        pdf
+          ? [
+              {
+                filename: invoiceFilename(invoice),
+                content: pdf,
+                contentType: "application/pdf",
+              },
+            ]
+          : []
+      );
     } catch (error) {
       console.error("INVOICE_MAIL_FAILED", invoice._id, error);
       throw new ClosingError(

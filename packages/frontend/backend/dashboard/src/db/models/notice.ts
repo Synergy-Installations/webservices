@@ -23,6 +23,8 @@ export interface NoticeInterface {
   readAt: Date | null;
   /** When it goes into a collected mail; null: in none (any more). */
   mailAt: Date | null;
+  /** The same for the phone: customers who hear of news once a week. */
+  appAt: Date | null;
 }
 
 const NoticeSchema = new Schema<NoticeInterface>({
@@ -37,6 +39,7 @@ const NoticeSchema = new Schema<NoticeInterface>({
   at: { type: Date, required: true },
   readAt: { type: Date, default: null },
   mailAt: { type: Date, default: null },
+  appAt: { type: Date, default: null },
 });
 
 NoticeSchema.index({ tenantId: 1, userId: 1, key: 1 }, { unique: true });
@@ -44,6 +47,10 @@ NoticeSchema.index({ tenantId: 1, userId: 1, at: -1 });
 NoticeSchema.index(
   { tenantId: 1, mailAt: 1 },
   { partialFilterExpression: { mailAt: { $type: "date" } } }
+);
+NoticeSchema.index(
+  { tenantId: 1, appAt: 1 },
+  { partialFilterExpression: { appAt: { $type: "date" } } }
 );
 NoticeSchema.index({ tenantId: 1, at: 1 });
 NoticeSchema.index({ submitId: 1 });

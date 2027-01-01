@@ -3,7 +3,7 @@ import type {
   ThunkAction,
   ConfigureStoreOptions,
 } from "@reduxjs/toolkit";
-import { configureStore } from "@reduxjs/toolkit";
+import { configureStore, createListenerMiddleware } from "@reduxjs/toolkit";
 import counterReducer from "./slices/counter/counterSlice";
 import { api } from "./slices/api/api";
 
@@ -22,7 +22,10 @@ export const makeStore = (
       counter: counterReducer,
     },
     middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(api.middleware),
+      getDefaultMiddleware()
+        // For whoever waits for something to be saved (tour/useGoal).
+        .prepend(createListenerMiddleware().middleware)
+        .concat(api.middleware),
     ...options,
   });
 };

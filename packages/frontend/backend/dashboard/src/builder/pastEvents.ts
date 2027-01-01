@@ -14,9 +14,11 @@ import InvoiceModel from "../db/models/invoice";
 import Message from "../db/models/message";
 import OfferModel from "../db/models/offer";
 import ProjectClosing from "../db/models/projectClosing";
+import ProjectRequest from "../db/models/projectRequest";
 import Step from "../db/models/step";
 import Submit, { NOT_SAMPLE } from "../db/models/submit";
 import type { EventName } from "../platform/eventNames";
+import type { RequestStep } from "../requests/request";
 
 export interface PastEvent {
   /** Names it for good: „offerSent:<id>“. */
@@ -39,6 +41,9 @@ const within = ({ from, to }: Span) => ({ $gte: from, $lt: to });
 /** „release.sent.at“ of a document. */
 const readPath = (doc: Doc, path: string): any =>
   path.split(".").reduce<any>((value, key) => value?.[key], doc);
+
+/** What an import created is no news (platform/viaImport.ts). */
+const NOT_IMPORTED = { importId: null };
 
 const stored =
   (
@@ -68,7 +73,7 @@ const bookings =
     const found = await stored(
       Booking,
       "createdAt",
-      {},
+      NOT_IMPORTED,
       "inquiryId"
     )(name, span);
     const all: Doc[] = found.length
@@ -87,11 +92,37 @@ const bookings =
     );
   };
 
+/** What is noted in the history of „Anforderungen“, each time it happened. */
+const requests =
+  (...steps: RequestStep[]) =>
+  async (name: EventName, span: Span): Promise<PastEvent[]> => {
+    const docs: Doc[] = await ProjectRequest.find(
+      { "history.at": within(span) },
+      "submitId history"
+    )
+      .limit(MAX_EVENTS)
+      .lean<Doc[]>();
+    return docs.flatMap((doc) =>
+      (doc.history ?? []).flatMap((entry: Doc) => {
+        const at = new Date(entry.at);
+        return steps.includes(entry.what) && at >= span.from && at < span.to
+          ? [
+              {
+                key: `${name}:${String(doc._id)}:${at.getTime()}`,
+                submitId: String(doc.submitId),
+                at,
+              },
+            ]
+          : [];
+      })
+    );
+  };
+
 const FINDERS: Record<
   EventName,
   (name: EventName, span: Span) => Promise<PastEvent[]>
 > = {
-  submitCreated: stored(Submit, "createdAt", {}, "_id"),
+  submitCreated: stored(Submit, "createdAt", NOT_IMPORTED, "_id"),
   stepChanged: async (name, span) => {
     const entries: Doc[] = await AuditLog.find(
       {
@@ -188,9 +219,29 @@ const FINDERS: Record<
   ),
   invoiceReleased: stored(InvoiceModel, "release.released.at", {
     isForJob: { $ne: true },
+    ...NOT_IMPORTED,
   }),
   invoicePaid: stored(InvoiceModel, "paidAt", { isForJob: { $ne: true } }),
   projectClosed: stored(ProjectClosing, "closedAt"),
+  requestCreated: requests("created"),
+  requestAnswered: requests("answered", "replaced"),
+  requestAccepted: requests("accepted"),
+  requestOverdue: async (name, span) => {
+    const dayOf = (at: Date) => at.toISOString().slice(0, 10);
+    const late: Doc[] = await ProjectRequest.find(
+      { overdueFor: { $gte: dayOf(span.from), $lt: dayOf(span.to) } },
+      "submitId overdueFor"
+    )
+      .limit(MAX_EVENTS)
+      .lean<Doc[]>();
+    return late.map((doc) => ({
+      key: `${name}:${String(doc._id)}:${doc.overdueFor}`,
+      submitId: String(doc.submitId),
+      at: new Date(`${doc.overdueFor}T22:00:00Z`),
+    }));
+  },
+  // Whether it was the last one is only known in that moment.
+  requestsComplete: async () => [],
 };
 
 /** In the order it happened. */
@@ -204,14 +255,21 @@ export async function pastEvents(
     .sort((a, b) => a.at.getTime() - b.at.getTime());
 }
 
-/** Projects that are not closed, the newest first. */
+/**
+ * Projects that are not closed, the newest first. Not those from an import:
+ * nobody has said that their customers are to be written to every week.
+ */
 export async function openProjectIds(): Promise<string[]> {
   const closed: Doc[] = await ProjectClosing.find(
     { closedAt: { $ne: null } },
     "submitId"
   ).lean<Doc[]>();
   const submits: Doc[] = await Submit.find(
-    { _id: { $nin: closed.map(({ submitId }) => submitId) }, ...NOT_SAMPLE },
+    {
+      _id: { $nin: closed.map(({ submitId }) => submitId) },
+      ...NOT_SAMPLE,
+      ...NOT_IMPORTED,
+    },
     "_id"
   )
     .sort({ createdAt: -1 })

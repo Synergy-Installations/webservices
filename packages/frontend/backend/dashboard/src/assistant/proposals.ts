@@ -4,6 +4,7 @@
  * server and the browser.
  */
 import { isObject } from "../platform/inputs";
+import type { DiagramRow } from "../processes/diagram";
 import {
   isAllowedAction,
   type ProposalAction,
@@ -62,6 +63,8 @@ export interface ProposalDraft {
   /** „Termin reservieren“ */
   title: string;
   lines: ProposalLine[];
+  /** An „Ablauf“ from top to bottom, below the lines. */
+  diagram?: DiagramRow[];
   action: ProposalAction;
   /** Only with a weight, and then always. */
   meaning?: ProposalMeaning;
@@ -75,9 +78,19 @@ export interface ProposalDraft {
  * - open: waits for the person;
  * - running: the browser is calling the route;
  * - done, failed: what came of it;
- * - rejected: „Verwerfen“.
+ * - rejected: „Verwerfen“;
+ * - practised: confirmed in the sample project, where it changes nothing;
+ * - old: nobody had decided when the conversation was put aside. It stays
+ *   that way, also if the conversation goes on one day.
  */
-export type ProposalState = "open" | "running" | "done" | "failed" | "rejected";
+export type ProposalState =
+  | "open"
+  | "running"
+  | "done"
+  | "failed"
+  | "rejected"
+  | "practised"
+  | "old";
 
 export interface AssistantProposal extends ProposalDraft {
   /** "v1", "v2" … within a conversation. */
@@ -90,7 +103,7 @@ export interface AssistantProposal extends ProposalDraft {
 /** What the browser sends to say what became of a card. */
 export interface ProposalDecision {
   id: string;
-  to: Exclude<ProposalState, "open">;
+  to: Exclude<ProposalState, "open" | "old" | "practised">;
   /** Changed lines by `field`, only with "running". */
   values?: Record<string, string>;
   /** Only with "running": the second click, where a card asks for one. */
@@ -106,6 +119,8 @@ const NEXT: Record<ProposalState, readonly ProposalState[]> = {
   failed: ["running", "rejected"],
   done: [],
   rejected: [],
+  practised: [],
+  old: [],
 };
 
 /** The states a card may have for this decision. */

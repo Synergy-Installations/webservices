@@ -44,6 +44,7 @@ import {
 } from "../_context";
 import { cardLines, projectLine } from "./_cards";
 import { anfrage, day, id } from "./_inputs";
+import { chosenInProject, serviceNames } from "./_services";
 import { type FreeSlot, freeDaysOf, teamName } from "./appointments";
 
 const teams = z
@@ -108,12 +109,13 @@ async function slotOn(
   context: ToolContext,
   submitId: string,
   start: string,
-  teamIds?: readonly string[]
+  teamIds?: readonly string[],
+  services?: readonly string[]
 ): Promise<{
   slot: FreeSlot;
   free: Awaited<ReturnType<typeof freeDaysOf>>;
 }> {
-  const free = await freeDaysOf(context, submitId, teamIds);
+  const free = await freeDaysOf(context, submitId, teamIds, services);
   const slot = free.slots.find(({ startDate }) => startDate === start);
   if (slot) return { slot, free };
   const later = free.slots.filter(({ startDate }) => startDate > start);
@@ -228,6 +230,16 @@ const slotLines = (
   free: Awaited<ReturnType<typeof freeDaysOf>>
 ): ProposalLine[] =>
   cardLines(
+    !!free.services && {
+      label: say("Leistungen"),
+      value: free.services.all
+        .filter(
+          ({ key }) =>
+            !free.services?.chosen.length || free.services.chosen.includes(key)
+        )
+        .map(({ name }) => name)
+        .join(", "),
+    },
     { label: say("Wann"), value: whenOf(slot) },
     { label: say("Dauer"), value: say(formatDays(slot.workingDays.length)) },
     {
@@ -240,6 +252,12 @@ const slotLines = (
       label: say("Achtung"),
       value: say(
         "Die Größe der Anlage (kWp) fehlt, die Dauer ist nur geschätzt."
+      ),
+    },
+    !!free.services?.missing.length && {
+      label: say("Es fehlt"),
+      value: say(
+        `${free.services.missing.join(", ")}. Die Dauer ist nur geschätzt.`
       ),
     },
     !!free.uncoverable.length && {
@@ -286,6 +304,11 @@ export const planBooking = proposeTool({
     reserviert_bis: day(
       "Letzter Tag der Reservierung; ohne Angabe wie eingestellt"
     ).optional(),
+    leistungen: serviceNames
+      .optional()
+      .describe(
+        "Nur wenn der Termin einen Teil der Arbeit betrifft, wie in `aufteilung` von freie_tage"
+      ),
     teams,
     geraete,
     kunde_informieren,
@@ -320,7 +343,17 @@ export const planBooking = proposeTool({
     }
     await checkAddress(submitId);
     const named = ctx.isMontageAdmin ? input.teams : undefined;
-    const { slot, free } = await slotOn(context, submitId, input.beginn, named);
+    const { slot, free } = await slotOn(
+      context,
+      submitId,
+      input.beginn,
+      named,
+      input.leistungen
+    );
+    const serviceKeys = chosenInProject(
+      input.leistungen ?? [],
+      free.services?.all
+    ).map(({ key }) => key);
     const equipmentIds = ctx.isMontageAdmin ? (input.geraete ?? []) : [];
     const equipment = await equipmentFor(
       context,
@@ -347,6 +380,7 @@ export const planBooking = proposeTool({
             ...(ctx.isMontageAdmin ? teamsFor(slot, named) : {}),
             ...(until ? { reservedUntil: until } : {}),
             ...(equipmentIds.length ? { equipmentIds } : {}),
+            ...(serviceKeys.length ? { serviceKeys } : {}),
             informCustomer,
           }
         )

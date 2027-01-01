@@ -1,5 +1,6 @@
 import type { ListedMaterial } from "../../../material/materialListStore";
 import type { MaterialStatus } from "../../../material/materialStatus";
+import type { MaterialService } from "../../../material/serviceMaterial";
 import { api } from "./api";
 
 /** Where a line comes from is only sent to who writes the list. */
@@ -13,6 +14,7 @@ export type MaterialRow = Pick<
   | "installed"
   | "dealer"
   | "note"
+  | "service"
 > &
   Partial<Pick<ListedMaterial, "source" | "assumed" | "asOf">>;
 
@@ -23,13 +25,19 @@ export interface MaterialListView {
   dealers: string[];
   /** Lines the accepted offer has and the list has not. */
   fromOffer: number;
+  /**
+   * Only in a project with other „Leistungen“ than Photovoltaik. `usual` is
+   * only sent to who writes the list.
+   */
+  services?: (Omit<MaterialService, "usual"> &
+    Partial<Pick<MaterialService, "usual">>)[];
 }
 
 type Answer = { success: boolean; data: MaterialListView };
 
 export type MaterialInput = Pick<
   MaterialRow,
-  "name" | "unit" | "dealer" | "note"
+  "name" | "unit" | "dealer" | "note" | "service"
 > & { quantity: number | string };
 
 const extraOptions = { maxRetries: 0 };

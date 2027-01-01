@@ -18,7 +18,7 @@ import { noteFailure } from "@com.synergy/frontend-backend-dashboard/closing/not
 import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { dbConnect } from "@com.synergy/frontend-backend-dashboard/mongodb";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
-import { loadFeatures } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { loadVisitorFeatures } from "@com.synergy/frontend-backend-dashboard/adviser/offeredStore";
 import { parseContact } from "@com.synergy/frontend-backend-dashboard/pvContact";
 import german from "@com.synergy/frontend-shared-internationalization/messages/at-AT.json";
 import english from "@com.synergy/frontend-shared-internationalization/messages/en.json";
@@ -52,7 +52,7 @@ const refuse = (error: string, status = 400) =>
  * PV-Konfigurator. It is stored first; the e-mails never undo it.
  */
 async function handlePost(req: NextRequest) {
-  const features = await loadFeatures();
+  const features = await loadVisitorFeatures();
   const open = openGoals(features);
   if (!open.length) return refuse("Not available", 404);
   const body = await readForm(req, z.record(z.string(), z.unknown()));

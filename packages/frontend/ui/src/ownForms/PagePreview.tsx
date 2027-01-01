@@ -44,6 +44,7 @@ export const PagePreview = ({
     today,
     id,
     privacyUrl: company.privacyUrl,
+    saysFilesStay: company.saysFilesStay,
     fileState: () => ({ loading: [], problem: "" }),
     addFiles: () => {},
     loadDates: () => Promise.resolve(trialDates(today)),

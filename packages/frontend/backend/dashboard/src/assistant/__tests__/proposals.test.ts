@@ -78,6 +78,12 @@ const ONE_CLICK: readonly ProposalRoute[] = [
   "guestAnswer",
   "jobAnswer",
   "jobInvoiceSend",
+  "requestsAsk",
+  "requestOut",
+  "requestsRemind",
+  "processStart",
+  "processGoOn",
+  "processCard",
   "formPublish",
   "formRetire",
   "personInviteAgain",
@@ -90,9 +96,12 @@ const ONE_CLICK: readonly ProposalRoute[] = [
   "contactsTogether",
   "pvChange",
   "setup_menu",
+  "setup_services",
   "setup_customFields",
   "setup_texts",
+  "setup_tour",
   "setup_automations",
+  "setup_processes",
   "setup_assistant",
   "setup_forms",
   "setup_notices",
@@ -104,12 +113,23 @@ const ONE_CLICK: readonly ProposalRoute[] = [
   "teamNew",
   "teamChange",
   "planChange",
+  // Nothing goes earlier than before.
+  "keepingLonger",
+  "submitKeepingLonger",
   // Changes no right.
   "accessRefuse",
+  // Can be taken back as a whole.
+  "importApply",
+  "importRead",
 ];
 /** Changes rights, or cannot be taken back; and every `remove_…`. */
 const TWO_CLICKS: readonly ProposalRoute[] = [
+  "keepingShorter",
+  "submitKeepingShorter",
   "invoiceCancel",
+  "processEnd",
+  "processUndo",
+  "processStop",
   "guestEnd",
   "jobEnd",
   "jobPeople",
@@ -121,6 +141,7 @@ const TWO_CLICKS: readonly ProposalRoute[] = [
   "memberInvite",
   "members",
   "accessGrant",
+  "importUndo",
 ];
 const isRemoval = ({ route }: Entry) => route.startsWith("remove_");
 
@@ -458,11 +479,15 @@ describe("decisions", () => {
     expect(statesBefore("running")).toEqual(["open", "failed"]);
     expect(statesBefore("done")).toEqual(["running"]);
     expect(statesBefore("rejected")).toEqual(["open", "failed"]);
+    // Nobody can ask for that: the server says so instead of „running“.
+    expect(statesBefore("practised")).toEqual([]);
   });
 
   it("are read strictly", () => {
     expect(readDecision({ id: "v1", to: "open" })).toBeNull();
     expect(readDecision(null)).toBeNull();
+    // Whether it is only an exercise, the server knows.
+    expect(readDecision({ id: "v1", to: "practised" })).toBeNull();
     expect(
       readDecision({ id: "v1", to: "running", values: { a: "b", c: 1 } })
     ).toEqual({ id: "v1", to: "running", values: { a: "b" } });

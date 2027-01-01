@@ -159,7 +159,10 @@ const SectionNav = ({
   const router = useRouter();
   return (
     <>
-      <label className="mb-5 block text-sm font-medium text-gray-900 lg:hidden">
+      <label
+        data-tour="settings-list"
+        className="mb-5 block text-sm font-medium text-gray-900 lg:hidden"
+      >
         {t("Bereich")}
         <select
           value={open ?? ""}
@@ -180,6 +183,7 @@ const SectionNav = ({
             <li key={key}>
               <Link
                 href={`${base}/${key}`}
+                data-tour={`settings-${key}`}
                 aria-current={key === open ? "page" : undefined}
                 className={`flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm ${focusRing} ${
                   key === open

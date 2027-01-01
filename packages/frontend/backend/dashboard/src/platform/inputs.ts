@@ -15,6 +15,26 @@ export function readNumber(value: unknown): number | null {
   return /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : null;
 }
 
+/** Thousands in groups of three, as people write them in each language. */
+const GROUPED = {
+  de: { shape: /^-?[1-9]\d{0,2}([.\s'’]\d{3})+(,\d+)?$/, between: /[.\s'’]/g },
+  en: { shape: /^-?[1-9]\d{0,2}([,\s'’]\d{3})+(\.\d+)?$/, between: /[,\s'’]/g },
+} as const;
+
+/**
+ * A number somebody has typed as an answer: „4.350“ is four thousand, in
+ * English "4,350". Not for fields we fill in ourselves, they hold "1.125".
+ */
+export function readTypedNumber(
+  value: unknown,
+  language: keyof typeof GROUPED = "de"
+): number | null {
+  if (typeof value !== "string") return readNumber(value);
+  const text = value.trim();
+  const { shape, between } = GROUPED[language];
+  return readNumber(shape.test(text) ? text.replace(between, "") : text);
+}
+
 /** "YYYY-MM-DD" and a real day, unlike 2027-02-30. */
 export function isDayKey(value: unknown): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {

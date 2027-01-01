@@ -9,7 +9,10 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useState } from "react";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { TeamName } from "../companies/TeamName";
+import { stepServiceNames } from "../services/projectServices";
+import { ProjectServicesDialog } from "../services/ProjectServicesDialog";
 import { buttonClasses, focusRing } from "../shared/page/classes";
 import { EmptyState } from "../shared/page/EmptyState";
 import { StatusBadge } from "../shared/page/StatusBadge";
@@ -24,6 +27,7 @@ import {
   foldedDoneSteps,
   foldLabel,
   STEP_STATE_LABELS,
+  stepNote,
   StepState,
   stepStates,
 } from "./stepStates";
@@ -57,19 +61,25 @@ const StepRow = ({
   step,
   state,
   names,
+  services,
   menu,
 }: {
   href: string;
   step: any;
   state: StepState | null;
   names: string;
+  /** Which service it is for; "" if there is nothing to tell apart. */
+  services: string;
   menu: React.ReactNode;
 }) => {
   const t = useT();
-  const message = String(step.status?.message ?? "").trim();
-  const details = [state && t(STEP_STATE_LABELS[state]), message, names].filter(
-    Boolean
-  );
+  const message = stepNote(step);
+  const details = [
+    state && t(STEP_STATE_LABELS[state]),
+    services,
+    message,
+    names,
+  ].filter(Boolean);
   const due = state === "done" ? null : dueText(step);
   return (
     <div
@@ -111,6 +121,7 @@ const CurrentStepCard = ({
   href,
   step,
   names,
+  services,
   isCustomer,
   menu,
   next,
@@ -120,6 +131,7 @@ const CurrentStepCard = ({
   href: string;
   step: any;
   names: string;
+  services: string;
   isCustomer: boolean;
   menu: React.ReactNode;
   next: any;
@@ -129,9 +141,12 @@ const CurrentStepCard = ({
   const t = useT();
   const { textOf } = useStepTexts();
   const text = textOf(step.title);
-  const message = String(step.status?.message ?? "").trim();
+  const message = stepNote(step);
   return (
-    <div className="relative min-w-0 flex-1 rounded-xl border border-l-4 border-gray-200 border-l-synergy-light-blue bg-white p-4 shadow-sm sm:p-5">
+    <div
+      data-tour="current-step"
+      className="relative min-w-0 flex-1 rounded-xl border border-l-4 border-gray-200 border-l-synergy-light-blue bg-white p-4 shadow-sm sm:p-5"
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <StatusBadge tone="info">{t(STEP_STATE_LABELS.current)}</StatusBadge>
@@ -140,6 +155,7 @@ const CurrentStepCard = ({
               {step.title}
             </Link>
           </h3>
+          {services && <p className="text-sm text-gray-600">{services}</p>}
         </div>
         {menu && <div className="-mr-2 -mt-2">{menu}</div>}
       </div>
@@ -237,6 +253,8 @@ export const StepsList = ({
   const [isFoldOpen, setIsFoldOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
+  const hasServices = useFeatures().isOn("services");
+  const [isChoosing, setIsChoosing] = useState(false);
 
   if (error) {
     return (
@@ -292,6 +310,15 @@ export const StepsList = ({
       )}
     </button>
   );
+  const servicesButton = mayUseTemplates && hasServices && (
+    <button
+      type="button"
+      onClick={() => setIsChoosing(true)}
+      className={buttonClasses("secondary")}
+    >
+      {t("Leistungen wählen")}
+    </button>
+  );
   const addButton = mayAddStep && !isAdding && (
     <button
       type="button"
@@ -343,6 +370,7 @@ export const StepsList = ({
               (templatesButton || addButton) && (
                 <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
                   {templatesButton}
+                  {servicesButton}
                   {addButton}
                 </div>
               )
@@ -434,6 +462,9 @@ export const StepsList = ({
                 : stepParticipants(step.members, people)
                     .map((person) => person.full)
                     .join(", ");
+              const servicesText = hasServices
+                ? stepServiceNames(submit, step)
+                : "";
               const title = String(step.title ?? "");
               const isCurrent = state === "current";
               const mayDelete = mayDeleteStep(step);
@@ -478,6 +509,7 @@ export const StepsList = ({
                         href={href}
                         step={step}
                         names={names}
+                        services={servicesText}
                         isCustomer={isCustomer}
                         menu={menu}
                         next={next}
@@ -490,6 +522,7 @@ export const StepsList = ({
                         step={step}
                         state={state}
                         names={names}
+                        services={servicesText}
                         menu={menu}
                       />
                     )}
@@ -506,6 +539,7 @@ export const StepsList = ({
             <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:pl-11">
               {addButton}
               {templatesButton}
+              {servicesButton}
             </div>
           )}
         </>
@@ -517,6 +551,12 @@ export const StepsList = ({
           t(`Läuft gerade: ${steps[states.indexOf("current")]?.title}`)}
       </p>
 
+      {isChoosing && (
+        <ProjectServicesDialog
+          submitId={submitId}
+          onClose={() => setIsChoosing(false)}
+        />
+      )}
       {mayAddStep && isAdding && (
         <AddStepForm
           submitId={submitId}

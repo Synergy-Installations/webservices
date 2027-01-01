@@ -7,6 +7,7 @@ import {
   labelsForCustomer,
   CapabilityOption,
 } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
+import { tradeTitle } from "@com.synergy/frontend-backend-dashboard/services/capabilities";
 import { useT } from "../../dashboard/shared/language/useT";
 
 export interface TeamLike {
@@ -40,11 +41,13 @@ export function useCapabilityCatalog(): CapabilityOption[] {
  * back to the option uid for options no longer in the funnel.
  */
 export function useCapabilityLabel(): (key: string) => string {
+  const t = useT();
   const catalog = useCapabilityCatalog();
   return useMemo(() => {
     const map = new Map(catalog.map((c) => [c.key, c.label]));
-    return (key: string) => map.get(key) ?? key.split(":").pop() ?? key;
-  }, [catalog]);
+    return (key: string) =>
+      map.get(key) ?? t(tradeTitle(key)) ?? key.split(":").pop() ?? key;
+  }, [catalog, t]);
 }
 
 export function CapabilityChips({

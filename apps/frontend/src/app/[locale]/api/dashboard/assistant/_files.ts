@@ -8,9 +8,15 @@ import { findUpload } from "@com.synergy/frontend-backend-dashboard/assistant/da
 import {
   type AssistantFile,
   FILE_LIMITS,
+  LIST_FILE,
   type LoadFile,
 } from "@com.synergy/frontend-backend-dashboard/assistant/files";
 import { ToolError } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
+import {
+  isListFile,
+  listText,
+} from "@com.synergy/frontend-backend-dashboard/dataImport/listText";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { readStoredFile } from "@com.synergy/frontend-backend-dashboard/storage/storedFiles";
 import { inspectFile } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/inspectFile";
 import { filesForUser } from "../_projectFiles";
@@ -138,7 +144,7 @@ async function open(
 /** For the conversation: files are loaded anew for every request. */
 const loadFileFor = (context: ToolContext): LoadFile => {
   const loaded = new Map<string, Promise<Uint8Array | null>>();
-  return ({ id }) => {
+  const bytesFor = (id: string) => {
     const known = loaded.get(id);
     if (known) return known;
     const loading = atFile(context, id, async (there) => {
@@ -147,6 +153,12 @@ const loadFileFor = (context: ToolContext): LoadFile => {
     });
     loaded.set(id, loading);
     return loading;
+  };
+  return async ({ id, name, mediaType }) => {
+    const bytes = await bytesFor(id);
+    if (!bytes || mediaType !== LIST_FILE) return bytes;
+    const read = listText(name, bytes);
+    return "text" in read ? new TextEncoder().encode(read.text) : null;
   };
 };
 
@@ -195,6 +207,12 @@ export async function readableFile(
     }
     if (bytes.byteLength > FILE_LIMITS.bytes) {
       return { name, problem: "Die Datei ist zu groß zum Lesen." };
+    }
+    if (isListFile(name, bytes) && (await isFeatureOn("dataImport"))) {
+      const read = listText(name, bytes);
+      return "problem" in read
+        ? { name, problem: read.problem }
+        : { file: { id: key, name, mediaType: LIST_FILE } };
     }
     const checked = inspectFile(bytes);
     return "problem" in checked

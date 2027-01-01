@@ -44,11 +44,13 @@ export const partsOf = (tool: { input: unknown }): string[] =>
   (tool.input as { shape?: { was?: { options: string[] } } }).shape?.was
     ?.options ?? [];
 
+const NEWER = ["ueberall_suchen", "liste_hochladen", "rundgang_zeigen"];
+
 /** The older ones stand in assistantRights.test.ts, the others beside it. */
 export const isOlderReading = (tool: {
   name: string;
   input: unknown;
-}): boolean => !partsOf(tool).length && tool.name !== "ueberall_suchen";
+}): boolean => !partsOf(tool).length && !NEWER.includes(tool.name);
 
 const ADDRESS = "https://synergie.cc/at-AT/api/dashboard/assistant";
 

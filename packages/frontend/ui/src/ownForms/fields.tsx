@@ -22,7 +22,7 @@ import type {
   FormLanguage,
   FormWords,
 } from "@com.synergy/frontend-backend-dashboard/forms/texts";
-import { readNumber } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { readTypedNumber } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import type { CalendarSlot } from "../shared/montage/MontageSlotCalendar";
 import { FormIcon } from "./icons";
 import { MontageField } from "./MontageField";
@@ -59,6 +59,8 @@ export interface FieldContext {
   /** Start of every id, so that two on one page do not mix. */
   id: string;
   privacyUrl: string;
+  /** Say below the files that they stay as long as the Anfrage. */
+  saysFilesStay: boolean;
   fileState: (question: string) => FileState;
   addFiles: (question: FormQuestion, files: File[]) => void;
   /** Free days for the answers so far. */
@@ -353,10 +355,19 @@ const TextField = (props: FieldProps) => {
   );
 };
 
+/**
+ * What is typed stays as it is: „1.250“ is not done yet at „1.2“. Only the
+ * slider gives a number.
+ */
+export const numberText = (value: unknown, language: FormLanguage): string =>
+  typeof value === "number" && language === "de"
+    ? `${value}`.replace(".", ",")
+    : written(value);
+
 const NumberField = (props: FieldProps) => {
-  const { question, value, onChange } = props;
+  const { question, value, onChange, context } = props;
   const { min, max, step, unit } = question;
-  const number = readNumber(value);
+  const number = readTypedNumber(value, context.language);
   return (
     <Single {...props}>
       {(attributes) => (
@@ -366,7 +377,7 @@ const NumberField = (props: FieldProps) => {
               {...attributes}
               type="text"
               inputMode="decimal"
-              value={written(value).replace(".", ",")}
+              value={numberText(value, context.language)}
               placeholder={question.placeholder}
               onChange={(event) => onChange(event.target.value)}
               className={input}
@@ -621,6 +632,11 @@ const FilesField = (props: FieldProps) => {
         >
           {context.words("addFiles")}
         </button>
+      )}
+      {context.saysFilesStay && (
+        <p className="mt-1.5 text-sm text-gray-600">
+          {context.words("filesStay")}
+        </p>
       )}
       <p role="status" className="mt-1.5 text-sm font-medium text-red-700">
         {problem}

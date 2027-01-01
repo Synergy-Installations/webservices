@@ -12,6 +12,8 @@ import type { FieldSetup } from "./customFields";
 import type { RoleSetup } from "./roles";
 import { type RuleSetup, rulesForOthers } from "./rules";
 import type { TextSetup } from "./texts";
+import { type ProcessSetup, processesForOthers } from "../processes/process";
+import type { ServiceSetup } from "../services/definition";
 
 interface Exchange {
   /** Without what is only right here. */
@@ -51,6 +53,18 @@ const withoutOwnWords = (key: FeatureKey, config: Record<string, unknown>) =>
   Object.fromEntries(
     Object.entries(config).filter(([field]) => !isOwnWord(key, field))
   );
+
+/** Without what only this company has: its questionnaires and pictures. */
+const servicesForOthers = ({ services }: ServiceSetup): ServiceSetup => ({
+  services: services.map((service) => ({
+    ...service,
+    questionnaire: { ...service.questionnaire, formId: "" },
+    requirements: service.requirements.map((entry) => ({
+      ...entry,
+      picture: "",
+    })),
+  })),
+});
 
 const configHere = (here: unknown, key: string) => {
   const state = isObject(here) ? here[key] : null;
@@ -132,6 +146,36 @@ export const EXCHANGE: Record<string, Exchange> = {
       ],
     }),
   },
+  processes: {
+    out: processesForOthers,
+    into: (here: ProcessSetup, incoming: ProcessSetup): ProcessSetup => ({
+      isPaused: here.isPaused,
+      processes: [
+        ...here.processes,
+        // Again, because anybody can write such a file.
+        ...processesForOthers(incoming).processes.filter(
+          ({ id }) => !here.processes.some((process) => process.id === id)
+        ),
+      ],
+    }),
+  },
+  services: {
+    out: servicesForOthers,
+    into: (here: ServiceSetup, incoming: ServiceSetup): ServiceSetup => ({
+      services: [
+        ...here.services,
+        // Again, because anybody can write such a file.
+        ...servicesForOthers(incoming).services.filter(
+          ({ key, name }) =>
+            !here.services.some(
+              (service) =>
+                service.key === key ||
+                service.name.toLowerCase() === name.toLowerCase()
+            )
+        ),
+      ],
+    }),
+  },
   texts: {
     into: (here: TextSetup, incoming: TextSetup): TextSetup => ({
       texts: { ...here.texts, ...incoming.texts },
@@ -152,5 +196,21 @@ export const restoredFields = (
     ...here.fields
       .filter(({ id }) => !fields.some((field) => field.id === id))
       .map((field) => ({ ...field, isRetired: true })),
+  ],
+});
+
+/**
+ * An older version of the services: those that came later are switched off
+ * instead of deleted, because projects may have them.
+ */
+export const restoredServices = (
+  here: ServiceSetup,
+  { services }: ServiceSetup
+): ServiceSetup => ({
+  services: [
+    ...services,
+    ...here.services
+      .filter(({ key }) => !services.some((service) => service.key === key))
+      .map((service) => ({ ...service, isOn: false })),
   ],
 });

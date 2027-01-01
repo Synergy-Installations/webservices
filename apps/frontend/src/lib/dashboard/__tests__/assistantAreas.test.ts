@@ -6,6 +6,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
 import { runInLanguage } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { FEATURE_KEYS } from "@com.synergy/frontend-backend-dashboard/platform/features";
+import { STEP_TITLES } from "@com.synergy/frontend-backend-dashboard/templates/stepTemplates";
 import { TOOLS } from "../../../app/[locale]/api/dashboard/assistant/_tools";
 import {
   askIn,
@@ -29,6 +30,12 @@ import {
   STEP,
   type World,
 } from "./dailyWorld";
+import {
+  approval,
+  process as flowOf,
+  Processes,
+  taskFor,
+} from "./processWorld";
 
 vi.hoisted(() => {
   process.env.MONGODB_URI = "mongodb://not-used.invalid/test";
@@ -69,9 +76,11 @@ vi.setConfig({ testTimeout: 60_000 });
 
 let world: World;
 let seeds: Seeds;
+let flows: Processes;
 beforeAll(async () => {
   world = await createWorld();
   seeds = seedsOf(world);
+  flows = new Processes(world);
 }, 120_000);
 
 const { releaseSecondPerson: _, ...ON } = Object.fromEntries(
@@ -105,8 +114,12 @@ const cardsOf = async (
 const cardOf = async (...args: Parameters<typeof cardsOf>) =>
   (await cardsOf(...args))[0];
 
-/** Names, and what stands in a questionnaire: for customers, not of ours. */
+/**
+ * Names, the steps of a Vorlage and what stands in a questionnaire: for
+ * customers, not of ours.
+ */
 const THEIR_WORDS = [
+  ...Object.values(STEP_TITLES),
   "SYNERGIE Montagen",
   "Passend zur Anfrage",
   "Ihre Kontaktdaten",
@@ -156,6 +169,13 @@ const stored = () =>
         "Message",
         "Asset",
         "SettingsVersion",
+        "AssistantPastChat",
+        "ProjectRequest",
+        "ProcessRun",
+        "ProcessStep",
+        "ImportRun",
+        "ImportPiece",
+        "ImportEntry",
       ].map((model) => [model, world.list(model)])
     ),
     // Whoever looks at the subscription brings it up to date.
@@ -186,6 +206,7 @@ interface Case {
 }
 
 const OUTSIDE: Person[] = ["karl", "fremd", "mario"];
+const NO_ADMINS: Person[] = ["otto", "petra", "preis", ...OUTSIDE];
 
 const done = (
   who: Asker,
@@ -216,6 +237,32 @@ const contactIds = async (): Promise<string[]> => {
   return world.list("Contact").map(({ _id }) => String(_id));
 };
 const last = (model: string): any => world.list(model).at(-1);
+/** One „Ablauf“ that runs in the project of Olga and waits for the office. */
+const waitingRun = async (more: object = {}): Promise<string> => {
+  await flows.set([flowOf([approval("frage"), taskFor("danach")], more)]);
+  await done("olga", "ablauf_steuern", {
+    anfrage: PROJECT,
+    aktion: "starten",
+    ablauf: "ablauf",
+  });
+  return String(last("ProcessRun")._id);
+};
+const byHand = { trigger: { kind: "manual" } };
+const ownProcesses = (): any[] =>
+  (world.get("CompanySetup", "setup-processes") as any)?.value.processes ?? [];
+const WALLBOX = {
+  name: "Wallbox: Foto anfordern",
+  trigger: { kind: "event", event: "submitCreated" },
+  conditions: [],
+  blocks: [
+    { kind: "action", action: { kind: "requestMissing", to: "customer" } },
+    {
+      kind: "wait",
+      until: { kind: "requests" },
+      late: { days: 3, blocks: [taskFor("anrufen", "Kunden anrufen")] },
+    },
+  ],
+};
 
 const CASES: Case[] = [
   {
@@ -225,6 +272,79 @@ const CASES: Case[] = [
     isOwn: true,
     refused: ["petra", ...OUTSIDE],
     after: () => expect(last("Contact").name).toContain("Neu"),
+  },
+  {
+    tool: "import_anpassen",
+    input: () => ({
+      import: seeds.importRun(),
+      tabelle: "f0r0",
+      spalten: [{ nr: 4, feld: "contact.note" }],
+      doppelte: "add",
+      markierung: "Messe",
+    }),
+    clicks: 0,
+    refused: NO_ADMINS,
+    after: () => {
+      const [table] = last("ImportRun").tables;
+      expect(table.mapping[3]).toBe("contact.note");
+      expect(table.mapping[0]).toBe("contact.firstName");
+      expect(table.options).toMatchObject({ duplicates: "add", tag: "Messe" });
+    },
+  },
+  {
+    tool: "import_ausfuehren",
+    name: "uebernehmen",
+    input: () => ({ import: seeds.importRun(), aktion: "uebernehmen" }),
+    clicks: 1,
+    refused: NO_ADMINS,
+    // The rest goes on in the background: importRoutes.test.ts.
+    after: () => expect(last("ImportRun").state).toBe("applying"),
+  },
+  {
+    tool: "import_ausfuehren",
+    name: "weitermachen",
+    input: () => ({
+      import: seeds.importRun({ state: "stopped", isPlanned: true }),
+      aktion: "weitermachen",
+    }),
+    clicks: 1,
+    refused: NO_ADMINS,
+    after: () => expect(last("ImportRun").state).toBe("applying"),
+  },
+  {
+    tool: "import_ausfuehren",
+    name: "von_claude_lesen",
+    input: () => ({
+      import: seeds.importRun(),
+      aktion: "von_claude_lesen",
+      lesen: [{ datei: "f1r0", ziele: ["contact"] }],
+    }),
+    clicks: 1,
+    refused: NO_ADMINS,
+    after: () =>
+      expect(last("ImportRun").readings[0]).toMatchObject({
+        state: "asked",
+        targets: ["contact"],
+      }),
+  },
+  {
+    tool: "import_ausfuehren",
+    name: "zuruecknehmen",
+    input: () => ({
+      import: seeds.importRun({ state: "done", appliedAt: new Date() }),
+      aktion: "zuruecknehmen",
+    }),
+    clicks: 2,
+    refused: NO_ADMINS,
+    after: () => expect(last("ImportRun").state).toBe("undoing"),
+  },
+  {
+    tool: "import_ausfuehren",
+    name: "verwerfen",
+    input: () => ({ import: seeds.importRun(), aktion: "verwerfen" }),
+    clicks: 2,
+    refused: NO_ADMINS,
+    after: () => expect(world.list("ImportRun")).toEqual([]),
   },
   {
     tool: "freie_aufgabe",
@@ -438,6 +558,158 @@ const CASES: Case[] = [
     clicks: 1,
     isOwn: true,
     refused: ["otto", "petra", "preis", ...OUTSIDE],
+  },
+  {
+    tool: "einrichtung_aendern",
+    name: "neue Leistung",
+    input: {
+      teil: "leistungen",
+      inhalt: { anfang: "new:klima", name: "Klimaanlage am Dach" },
+    },
+    clicks: 1,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(
+        last("CompanySetup").value.services.map(
+          ({ key, isOn, isDraft }: any) => [key, isOn, isDraft]
+        )
+      ).toEqual([
+        ["pv", true, true],
+        ["klimaanlage-am-dach", false, true],
+      ]),
+  },
+  {
+    tool: "leistungen_zuordnen",
+    input: { anfrage: PROJECT, dazu: ["Photovoltaik"] },
+    clicks: 0,
+    refused: ["petra", "preis", ...OUTSIDE],
+    after: () => {
+      expect(world.get("Submit", PROJECT)!.services).toEqual([
+        { key: "pv", name: "Photovoltaik" },
+      ]);
+      // The steps of before, and those that were missing.
+      expect(world.get("Step", STEP)).toBeTruthy();
+      expect(world.list("Step").length).toBeGreaterThan(8);
+    },
+  },
+  {
+    tool: "etwas_anfordern",
+    input: {
+      anfrage: PROJECT,
+      sachen: [
+        {
+          art: "foto",
+          titel: "Dach von der Straße",
+          hinweis: "Bei Tageslicht.",
+        },
+        {
+          art: "auswahl",
+          titel: "Ziegel oder Blech?",
+          auswahl: ["Ziegel", "Blech"],
+          von: "montageteam",
+        },
+      ],
+    },
+    clicks: 1,
+    values: { "requests.0.title": "Dach vom Garten" },
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => {
+      expect(
+        world.list("ProjectRequest").map(({ title, to }) => [title, to])
+      ).toEqual([
+        ["Dach vom Garten", "customer"],
+        ["Ziegel oder Blech?", "crew"],
+      ]);
+      expect(mails.map(({ to }) => to).sort()).toEqual([
+        "karl@example.com",
+        "mario@example.com",
+      ]);
+    },
+  },
+  {
+    tool: "anforderung_beantworten",
+    who: "karl",
+    input: () => ({
+      anfrage: PROJECT,
+      anforderung: seeds.request(),
+      antwort: "Anthrazit",
+    }),
+    clicks: 0,
+    refused: ["olga", "otto", "petra", "preis", "fremd", "mario"],
+    after: () =>
+      expect(last("ProjectRequest")).toMatchObject({
+        state: "answered",
+        answer: { text: "Anthrazit", byUserId: PEOPLE.karl._id },
+      }),
+  },
+  ...(
+    [
+      ["annehmen", 0, {}, "accepted"],
+      ["nochmal", 1, { grund: "Welches Grau genau?" }, "again"],
+    ] as const
+  ).map(
+    ([aktion, clicks, more, state]): Case => ({
+      tool: "anforderung_bearbeiten",
+      name: aktion,
+      input: () => ({
+        anfrage: PROJECT,
+        anforderung: seeds.request({
+          state: "answered",
+          answer: {
+            text: "Grau",
+            files: [],
+            at: new Date(),
+            byUserId: PEOPLE.karl._id,
+          },
+        }),
+        aktion,
+        ...more,
+      }),
+      clicks,
+      refused: ["otto", "petra", "preis", ...OUTSIDE],
+      after: () => expect(last("ProjectRequest").state).toBe(state),
+    })
+  ),
+  ...(
+    [
+      ["frist", 0, { dueDate: "2099-01-31" }],
+      ["erinnern", 1, { remindedOn: expect.any(String) }],
+      ["zurueckziehen", 1, { state: "withdrawn" }],
+    ] as const
+  ).map(
+    ([aktion, clicks, stored]): Case => ({
+      tool: "anforderung_bearbeiten",
+      name: aktion,
+      input: () => ({
+        anfrage: PROJECT,
+        anforderung: seeds.request(),
+        aktion,
+        ...(aktion === "frist" && { bis: "2099-01-31" }),
+      }),
+      clicks,
+      refused: ["otto", "petra", "preis", ...OUTSIDE],
+      after: () => expect(last("ProjectRequest")).toMatchObject(stored),
+    })
+  ),
+  {
+    tool: "kunden_erinnern",
+    input: () => {
+      seeds.request();
+      return { anfragen: [PROJECT] };
+    },
+    clicks: 1,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(mails.map(({ to }) => to)).toEqual(["karl@example.com"]),
+  },
+  {
+    tool: "gemeinsamen_fragebogen_anlegen",
+    input: { name: "Strom", leistungen: ["Photovoltaik"] },
+    clicks: 0,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(last("Questionnaire").name).toBe("Strom"),
   },
   {
     tool: "einrichtung_aendern",
@@ -779,6 +1051,99 @@ const CASES: Case[] = [
     refused: ["otto", "petra", "preis", ...OUTSIDE],
   },
   {
+    tool: "ablauf_aendern",
+    name: "neu, immer als Entwurf",
+    input: { inhalt: { ...WALLBOX, isOn: true, isDraft: false } },
+    clicks: 1,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(ownProcesses()).toEqual([
+        expect.objectContaining({
+          name: WALLBOX.name,
+          isOn: false,
+          isDraft: true,
+        }),
+      ]),
+  },
+  {
+    tool: "ablauf_aendern",
+    name: "einschalten, schreibt Kunden an",
+    input: async () => {
+      await done("olga", "ablauf_aendern", { inhalt: WALLBOX });
+      return { ablauf: ownProcesses()[0].id, an: true };
+    },
+    clicks: 2,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(ownProcesses()[0]).toMatchObject({ isOn: true, isDraft: false }),
+  },
+  {
+    tool: "ablauf_aendern",
+    name: "entfernen",
+    input: async () => {
+      await flows.set([flowOf([taskFor("eins")])]);
+      return { ablauf: "ablauf", entfernen: true };
+    },
+    clicks: 2,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(ownProcesses()).toEqual([]),
+  },
+  {
+    tool: "ablauf_aendern",
+    name: "alle anhalten",
+    input: { alle_anhalten: true },
+    clicks: 1,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+  },
+  {
+    tool: "ablauf_steuern",
+    name: "starten",
+    input: async () => {
+      await flows.set([flowOf([approval("frage")], byHand)]);
+      return { anfrage: PROJECT, aktion: "starten", ablauf: "ablauf" };
+    },
+    clicks: 1,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(flows.runs()).toMatchObject([{ state: "waiting" }]),
+  },
+  {
+    tool: "ablauf_steuern",
+    name: "zustimmen",
+    input: async () => ({
+      anfrage: PROJECT,
+      lauf: await waitingRun(byHand),
+      aktion: "zustimmen",
+    }),
+    clicks: 1,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(flows.tasks()).toContain("Aufgabe danach"),
+  },
+  {
+    tool: "ablauf_steuern",
+    name: "abbrechen",
+    input: async () => ({
+      anfrage: PROJECT,
+      lauf: await waitingRun(byHand),
+      aktion: "abbrechen",
+    }),
+    clicks: 2,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(flows.runs()).toMatchObject([{ state: "stopped" }]),
+  },
+  {
+    tool: "ablauf_steuern",
+    name: "laufende beenden",
+    input: async () => {
+      await waitingRun(byHand);
+      return { aktion: "laufende_beenden", ablauf: "ablauf" };
+    },
+    clicks: 2,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(flows.runs()).toMatchObject([{ state: "stopped" }]),
+  },
+  {
     tool: "paket_wechseln",
     who: HANNA,
     input: async () => {
@@ -970,6 +1335,63 @@ const CASES: Case[] = [
     clicks: 2,
     refused: ["petra", ...OUTSIDE],
     after: () => expect(world.get("Submit", PROJECT)!.members).toHaveLength(1),
+  },
+  {
+    tool: "gespraech_aendern",
+    name: "umbenennen",
+    input: async () => ({
+      kennung: await seeds.pastChat("olga"),
+      name: "Dach von Karl",
+    }),
+    clicks: 0,
+    // Everybody has their own, and nobody those of others.
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(last("AssistantPastChat").title).toBe("Dach von Karl"),
+  },
+  {
+    tool: "gespraech_aendern",
+    name: "löschen",
+    who: "karl",
+    input: async () => ({
+      kennung: await seeds.pastChat("karl"),
+      loeschen: true,
+    }),
+    clicks: 2,
+    refused: ["olga", "otto", "petra", "preis", "fremd", "mario"],
+    after: () => expect(world.list("AssistantPastChat")).toEqual([]),
+  },
+  {
+    tool: "gespraeche_behalten",
+    name: "länger",
+    input: { andere: "7y" },
+    clicks: 1,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+  },
+  {
+    tool: "gespraeche_behalten",
+    name: "kürzer",
+    input: async () => {
+      await seeds.pastChat("karl");
+      last("AssistantPastChat").lastAt = new Date("2020-01-01");
+      return { projekt: "1y" };
+    },
+    clicks: 2,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(last("AssistantPastChat").expiresAt.getTime()).toBeLessThan(
+        Date.now()
+      ),
+  },
+  {
+    tool: "gespraeche_behalten",
+    name: "ein Projekt",
+    input: { anfrage: PROJECT, projekt: "30d" },
+    clicks: 2,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(world.get("Submit", PROJECT)!.assistantKeep).toBe("30d"),
   },
 ];
 

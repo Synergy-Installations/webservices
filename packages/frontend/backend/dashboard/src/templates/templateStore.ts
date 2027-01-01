@@ -4,6 +4,7 @@ import StepTemplate from "../db/models/stepTemplate";
 import StepTemplateSettings, {
   STEP_TEMPLATE_SETTINGS_ID,
 } from "../db/models/stepTemplateSettings";
+import { loadSetup } from "../builder/setupStore";
 import { isFeatureOn } from "../platform/featureStore";
 import { ownDocumentId } from "../platform/perCompany";
 import {
@@ -22,12 +23,14 @@ import {
   TemplateView,
 } from "./templateList";
 import { isObject, readText } from "../platform/inputs";
+import { SHIPPED_TEMPLATES } from "../services/shippedTemplates";
+import type { TemplateDefinition } from "./templateDefinition";
 
 const FIELDS = "key name description steps version";
 
 /** Every Vorlage as stored, for the page where they are changed. */
 export async function readTemplates(): Promise<TemplateView[]> {
-  const [stored, settings] = await Promise.all([
+  const [stored, settings, ofServices] = await Promise.all([
     StepTemplate.find({}, `${FIELDS} -_id`)
       .sort({ createdAt: 1 })
       .lean<StoredTemplate[]>(),
@@ -36,8 +39,19 @@ export async function readTemplates(): Promise<TemplateView[]> {
     ).lean<{
       standardKey?: string | null;
     }>(),
+    templatesOfServices(),
   ]);
-  return templatesFrom(stored, settings?.standardKey);
+  return templatesFrom(stored, settings?.standardKey, ofServices);
+}
+
+/** The shipped Vorlagen of the services this company has. */
+async function templatesOfServices(): Promise<TemplateDefinition[]> {
+  if (!(await isFeatureOn("services"))) return [];
+  const { services } = await loadSetup("services");
+  const used = new Set(
+    services.flatMap(({ templates }) => templates.map(({ key }) => key))
+  );
+  return Object.values(SHIPPED_TEMPLATES).filter(({ key }) => used.has(key));
 }
 
 /**
@@ -48,7 +62,7 @@ export async function readTemplates(): Promise<TemplateView[]> {
 export async function loadTemplates(): Promise<TemplateView[]> {
   return (await isFeatureOn("stepTemplateEditor"))
     ? readTemplates()
-    : templatesFrom([]);
+    : templatesFrom([], null, await templatesOfServices());
 }
 
 /**
@@ -60,7 +74,14 @@ export async function loadStepTexts(): Promise<{
   textOf: (title: unknown) => StepText;
 }> {
   const templates = await loadTemplates();
-  const entries = [...templates, ...CODE_TEMPLATES]
+  const entries = [
+    ...templates,
+    ...CODE_TEMPLATES,
+    // Its steps may still be in projects when a service is gone.
+    ...((await isFeatureOn("services"))
+      ? Object.values(SHIPPED_TEMPLATES)
+      : []),
+  ]
     .flatMap((template) => template.steps)
     .map(textOfTemplateStep);
   return { entries, textOf: stepTextsFrom(entries) };
@@ -186,7 +207,10 @@ export async function saveTemplateSetup(
   }
   for (const old of before.templates) {
     if (next.some(({ key }) => key === old.key)) continue;
-    const original = CODE_TEMPLATES.find(({ key }) => key === old.key);
+    const original = [
+      ...CODE_TEMPLATES,
+      ...Object.values(SHIPPED_TEMPLATES),
+    ].find(({ key }) => key === old.key);
     note(old, original ?? null);
     if (!isTry) await removeTemplate(old.key);
   }

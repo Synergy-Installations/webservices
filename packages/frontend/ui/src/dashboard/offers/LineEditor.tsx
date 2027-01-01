@@ -13,7 +13,14 @@ import {
   UNITS,
 } from "@com.synergy/frontend-backend-dashboard/material/groups";
 import type { CustomerType } from "@com.synergy/frontend-backend-dashboard/offers/calculationValues";
-import { lineNet } from "@com.synergy/frontend-backend-dashboard/offers/lines";
+import {
+  FOR_ALL_SERVICES,
+  isInPart,
+  lineNet,
+  ServicePart,
+  serviceParts,
+} from "@com.synergy/frontend-backend-dashboard/offers/lines";
+import type { SubmitService } from "@com.synergy/frontend-backend-dashboard/services/ofProject";
 import { OFFER_LIMITS } from "@com.synergy/frontend-backend-dashboard/offers/offer";
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import {
@@ -30,6 +37,7 @@ import {
   numberText,
   readLine,
 } from "./calculationDraft";
+import { PartHeading, serviceName } from "./CalculationResult";
 import {
   ActionButton,
   CheckField,
@@ -39,16 +47,40 @@ import {
 } from "./fields";
 import { useT } from "../shared/language/useT";
 
+/** The sums by service as far as they are typed; no error while typing. */
+function partsOf(
+  lines: readonly LineDraft[],
+  services: readonly SubmitService[]
+): ServicePart[] {
+  if (services.length < 2) return [];
+  const read = lines.map(readLine);
+  try {
+    // „Auf Wunsch“ is not in the sum, but its line has to stand somewhere.
+    const all = serviceParts(
+      read.map((line) => ({ ...line, optional: false, unitCents: 0 })),
+      services
+    );
+    const sums = serviceParts(read, services);
+    return all.map((part) => sums.find(({ key }) => key === part.key) ?? part);
+  } catch {
+    // An amount is too large to add up; the editor says so.
+    return [];
+  }
+}
+
 const newId = () => Math.random().toString(36).slice(2, 12);
 
 /** „Positionen“: the lines of an offer, by group; one is open at a time. */
 export const LineEditor = ({
   lines,
+  services,
   customerType,
   errors,
   onChange,
 }: {
   lines: readonly LineDraft[];
+  /** What the offer is about; from two on the lines stand by service. */
+  services: readonly SubmitService[];
   customerType: CustomerType;
   errors: Record<string, string | undefined>;
   onChange: (lines: LineDraft[]) => void;
@@ -57,6 +89,7 @@ export const LineEditor = ({
   const [open, setOpen] = useState<string | null>(null);
   const articles = useGetArticlesQuery().data?.data ?? [];
   const margins = useGetCalculationValuesQuery().data?.data.margins;
+  const only = services.length === 1 ? { service: services[0].key } : {};
   const usable = articles.filter(
     ({ _id, active }) =>
       active && !lines.some(({ articleId }) => articleId === _id)
@@ -74,6 +107,7 @@ export const LineEditor = ({
     if (!article) return;
     add(
       newHandLine(newId(), {
+        ...only,
         group: article.group,
         description: article.name,
         unit: article.unit,
@@ -88,6 +122,55 @@ export const LineEditor = ({
       })
     );
   };
+  const parts = partsOf(lines, services);
+  const groupsOf = (part: readonly LineDraft[]) =>
+    (Object.keys(OFFER_GROUPS) as OfferGroup[]).map((group) => {
+      const own = part.filter((line) => line.group === group);
+      if (!own.length) return null;
+      return (
+        <section key={group} aria-label={t(OFFER_GROUPS[group])}>
+          <h3 className="border-b border-gray-300 pb-1 text-sm font-semibold text-gray-900">
+            {t(OFFER_GROUPS[group])}
+          </h3>
+          <ul className="divide-y divide-gray-100">
+            {own.map((line, position) => {
+              const place = `lines.${lines.indexOf(line)}`;
+              const isWrong = Object.keys(errors).some(
+                (key) => key === place || key.startsWith(`${place}.`)
+              );
+              return (
+                <li key={line.id} className="py-2.5">
+                  <LineHead
+                    line={line}
+                    isWrong={isWrong}
+                    isOpen={open === line.id}
+                    onToggle={() => setOpen(open === line.id ? null : line.id)}
+                    onCheck={() => replace(line.id, { fromClaude: false })}
+                  />
+                  {open === line.id && (
+                    <LineFields
+                      line={line}
+                      services={services}
+                      errors={errors}
+                      place={place}
+                      isFirst={position === 0}
+                      isLast={position === own.length - 1}
+                      onChange={(change) => replace(line.id, change)}
+                      onMove={(step) =>
+                        onChange(moveLine(lines, line.id, step))
+                      }
+                      onRemove={() =>
+                        onChange(lines.filter(({ id }) => id !== line.id))
+                      }
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      );
+    });
   const unchecked = lines.filter(({ fromClaude }) => fromClaude).length;
 
   return (
@@ -109,60 +192,27 @@ export const LineEditor = ({
           </ActionButton>
         </div>
       )}
-      {(Object.keys(OFFER_GROUPS) as OfferGroup[]).map((group) => {
-        const own = lines.filter((line) => line.group === group);
-        if (!own.length) return null;
-        return (
-          <section key={group} aria-label={t(OFFER_GROUPS[group])}>
-            <h3 className="border-b border-gray-300 pb-1 text-sm font-semibold text-gray-900">
-              {t(OFFER_GROUPS[group])}
-            </h3>
-            <ul className="divide-y divide-gray-100">
-              {own.map((line, position) => {
-                const place = `lines.${lines.indexOf(line)}`;
-                const isWrong = Object.keys(errors).some(
-                  (key) => key === place || key.startsWith(`${place}.`)
-                );
-                return (
-                  <li key={line.id} className="py-2.5">
-                    <LineHead
-                      line={line}
-                      isWrong={isWrong}
-                      isOpen={open === line.id}
-                      onToggle={() =>
-                        setOpen(open === line.id ? null : line.id)
-                      }
-                      onCheck={() => replace(line.id, { fromClaude: false })}
-                    />
-                    {open === line.id && (
-                      <LineFields
-                        line={line}
-                        errors={errors}
-                        place={place}
-                        isFirst={position === 0}
-                        isLast={position === own.length - 1}
-                        onChange={(change) => replace(line.id, change)}
-                        onMove={(step) =>
-                          onChange(moveLine(lines, line.id, step))
-                        }
-                        onRemove={() =>
-                          onChange(lines.filter(({ id }) => id !== line.id))
-                        }
-                      />
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
+      {parts.length
+        ? parts.map((part) => (
+            <section
+              key={part.key}
+              aria-label={serviceName(part, t)}
+              className="flex flex-col gap-4"
+            >
+              <PartHeading part={part} />
+              {groupsOf(lines.filter((line) => isInPart(line, part, services)))}
+            </section>
+          ))
+        : groupsOf(lines)}
       {!lines.length && (
         <p className="text-sm text-gray-600">{t("Noch keine Zeilen.")}</p>
       )}
       <ProblemText>{t(errors.lines)}</ProblemText>
       <div className="flex flex-wrap items-end gap-3">
-        <ActionButton icon={Plus} onClick={() => add(newHandLine(newId()))}>
+        <ActionButton
+          icon={Plus}
+          onClick={() => add(newHandLine(newId(), only))}
+        >
           {t("Eigene Zeile")}
         </ActionButton>
         {usable.length > 0 && (
@@ -250,6 +300,7 @@ const LineHead = ({
 
 const LineFields = ({
   line,
+  services,
   errors,
   place,
   isFirst,
@@ -259,6 +310,7 @@ const LineFields = ({
   onRemove,
 }: {
   line: LineDraft;
+  services: readonly SubmitService[];
   errors: Record<string, string | undefined>;
   place: string;
   isFirst: boolean;
@@ -346,6 +398,17 @@ const LineFields = ({
           error={t(error("group"))}
           onChange={(group) => onChange({ group: group as OfferGroup })}
         />
+        {services.length > 1 && (
+          <SelectField
+            label={t("Gehört zu")}
+            empty={t(FOR_ALL_SERVICES)}
+            options={Object.fromEntries(
+              services.map(({ key, name }) => [key, name])
+            )}
+            value={line.service ?? ""}
+            onChange={(service) => onChange({ service: service || undefined })}
+          />
+        )}
         <TextField
           label={t("Woher ist der Preis?")}
           help={t(

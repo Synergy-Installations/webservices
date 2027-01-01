@@ -21,10 +21,13 @@ import {
   isDocumentId,
   isObject,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { isSampleProject } from "@com.synergy/frontend-backend-dashboard/portal/isSample";
+import { NOT_IN_SAMPLE } from "@com.synergy/frontend-backend-dashboard/portal/sampleRules";
 import {
   parseFixedDays,
   parseWorkFactors,
 } from "@com.synergy/frontend-backend-dashboard/scheduling/duration";
+import { isServiceKey } from "@com.synergy/frontend-backend-dashboard/services/definition";
 import { getClerkEmailAddresses, json } from "../_auth";
 import { requireFeature } from "../_features";
 import { badRequest, failed, forbidden, notFound } from "../_submitWrite";
@@ -77,11 +80,27 @@ export const booked = (
 export const informsCustomer = (body: unknown): boolean =>
   !isObject(body) || body.informCustomer !== false;
 
+/**
+ * Services of the project this appointment is for: [] for all of them,
+ * undefined if nobody said anything.
+ */
+export function parseServiceKeys(value: unknown): string[] | undefined {
+  const list =
+    typeof value === "string"
+      ? value.split(",")
+      : Array.isArray(value)
+        ? value
+        : null;
+  return list
+    ? Array.from(new Set(list)).filter(isServiceKey).slice(0, 30)
+    : undefined;
+}
+
 export type PlanRequest = JobWish & { reservedUntil?: string };
 
 /**
  * { submitId, startDate, teamIds, preferredTeamId, reservedUntil,
- *   workFactors, fixedDays, equipmentIds, informCustomer } from the office or
+ *   workFactors, fixedDays, serviceKeys, equipmentIds, informCustomer } from the office or
  * a Montageteam, checked. A Monteur may only reserve, only for the own team
  * and only for an Anfrage they take part in — the customer books elsewhere.
  */
@@ -95,6 +114,9 @@ export async function readPlan(
     !isDayKey(body.startDate)
   ) {
     return { error: badRequest("submitId and startDate required") };
+  }
+  if (await isSampleProject(body.submitId)) {
+    return { error: json({ success: false, error: NOT_IN_SAMPLE }, 409) };
   }
   const reservedUntil =
     typeof body.reservedUntil === "string" ? body.reservedUntil : undefined;
@@ -132,6 +154,7 @@ export async function readPlan(
         body.fixedDays === undefined
           ? undefined
           : parseFixedDays(body.fixedDays),
+      serviceKeys: parseServiceKeys(body.serviceKeys),
       equipmentIds: parseEquipmentIds(body.equipmentIds),
     };
   } catch (error) {

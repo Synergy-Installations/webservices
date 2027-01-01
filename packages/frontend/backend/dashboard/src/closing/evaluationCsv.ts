@@ -7,7 +7,7 @@ import type {
 } from "./evaluationRows";
 import { BOM, csvText } from "./invoiceExport";
 
-const UNITS: Record<EvaluationUnit, string> = {
+const UNITS: Record<Exclude<EvaluationUnit, "measure">, string> = {
   count: "Anzahl",
   percent: "%",
   days: "Tage",
@@ -56,7 +56,11 @@ export function evaluationCsv(
         csvText(row.label),
         csvText(title),
         amount(value, row.unit),
-        value === null || value === undefined ? "" : UNITS[row.unit],
+        value === null || value === undefined
+          ? ""
+          : row.unit === "measure"
+            ? csvText(row.measure ?? "")
+            : UNITS[row.unit],
         ...(compared ? [amount(before, row.unit)] : []),
         csvText(detail),
       ];

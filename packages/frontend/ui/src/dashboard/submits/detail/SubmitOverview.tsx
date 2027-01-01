@@ -16,7 +16,11 @@ import {
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { useState } from "react";
 import { ActionButton } from "../../offers/fields";
+import { CustomerProgressPage } from "../../portal/customer/CustomerProgressPage";
 import { CustomerStart } from "../../portal/customer/CustomerStart";
+import { AskedRequests } from "../../requests/AskedRequests";
+import { OfficeRequests } from "../../requests/OfficeRequests";
+import { ProjectProcesses } from "../../processes/ProjectProcesses";
 import { AssistantSlot } from "../../assistant/AssistantProvider";
 import { Card } from "../../shared/page/Card";
 import { focusRing, linkClasses } from "../../shared/page/classes";
@@ -78,7 +82,10 @@ export const SubmitOverview = ({
   );
   const facts = keyFacts(submit, t);
 
-  if (isOn("customerView") && !isProgressLoading && submit) {
+  const hasProgress = isOn("customerProgress");
+  const hasRequests = isOn("customerRequests");
+  const hasCustomerPage = hasProgress || isOn("customerView");
+  if (hasCustomerPage && !isProgressLoading && submit) {
     if (isCustomer || isPreview) {
       return (
         <SubmitPage submitId={id}>
@@ -90,7 +97,20 @@ export const SubmitOverview = ({
               </ActionButton>
             </div>
           )}
-          <CustomerStart submitId={id} />
+          {hasProgress ? (
+            <CustomerProgressPage submitId={id} isPreview={isPreview} />
+          ) : (
+            <>
+              {hasRequests && (
+                <AskedRequests
+                  submitId={id}
+                  isPreview={isPreview}
+                  className="mb-4 max-w-2xl"
+                />
+              )}
+              <CustomerStart submitId={id} />
+            </>
+          )}
         </SubmitPage>
       );
     }
@@ -103,6 +123,9 @@ export const SubmitOverview = ({
       ) : submit ? (
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:items-start">
           <div className="contents lg:col-span-2 lg:flex lg:flex-col lg:gap-4">
+            {hasRequests && (
+              <AskedRequests submitId={id} className="order-first" />
+            )}
             <NextStepCard
               submitId={id}
               progress={progress}
@@ -123,6 +146,12 @@ export const SubmitOverview = ({
             {isCustomer && (
               <SharedExtraServices submitId={id} className="order-2" />
             )}
+            {hasRequests && role === "office" && (
+              <OfficeRequests submitId={id} className="order-2" />
+            )}
+            {isOn("processes") && role === "office" && (
+              <ProjectProcesses submitId={id} className="order-2" />
+            )}
             <AppointmentCard submitId={id} className="order-3" />
             <Card
               title={t("Das Wichtigste aus der Anfrage")}
@@ -140,7 +169,7 @@ export const SubmitOverview = ({
           </div>
           <div className="contents lg:flex lg:flex-col lg:gap-4">
             <AssistantSlot className="order-2" />
-            {role === "office" && isOn("customerView") && (
+            {role === "office" && hasCustomerPage && (
               <ActionButton
                 className="order-last lg:order-first"
                 onClick={() => setIsPreview(true)}

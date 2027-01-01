@@ -1,9 +1,7 @@
 import type { NextRequest } from "next/server";
-import {
-  readChat,
-  resetChat,
-} from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
 import { runChat } from "@com.synergy/frontend-backend-dashboard/assistant/chatRun";
+import { officeMayRead } from "@com.synergy/frontend-backend-dashboard/assistant/officeReads";
+import { putAside } from "@com.synergy/frontend-backend-dashboard/assistant/pastChats";
 import {
   placeOf,
   situationOf,
@@ -19,13 +17,17 @@ import {
   say,
 } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import {
+  isDocumentId,
   isObject,
   readText,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { json } from "../_auth";
 import { badRequest, failed, readJsonBody } from "../_submitWrite";
+import { takesTourQuestion } from "../_tour";
 import { assistantFor } from "./_assistant";
 import type { ToolContext } from "./_context";
+import { currentConversation } from "./_current";
 import { readableFile, toolContext } from "./_files";
 import { aboutCompany, identify, namesFor, openAssistant } from "./_open";
 import { describeWaiting, waitingKeys } from "./_tools/sortFiles";
@@ -33,23 +35,12 @@ import { assistantRoute } from "../_company";
 
 export const maxDuration = 60;
 
-/** The conversation as it is stored. */
-async function handleGet(req: NextRequest) {
-  const gate = await openAssistant(req);
-  if ("error" in gate) return gate.error;
-  try {
-    return json({ success: true, data: await readChat(gate.place) });
-  } catch (error) {
-    return failed(error);
-  }
-}
-
-/** „Neues Gespräch“ */
+/** „Neues Gespräch“: the old one goes to „Frühere Gespräche“. */
 async function handleDelete(req: NextRequest) {
   const gate = await identify(req);
   if ("error" in gate) return gate.error;
   try {
-    await resetChat(gate.place);
+    await putAside(gate.place);
     return json({ success: true, data: null });
   } catch (error) {
     return failed(error);
@@ -74,6 +65,9 @@ async function handlePost(
   const asked = question as Record<string, unknown> | null;
   const text = readText(asked?.text);
   const { submitId } = gate.place;
+  if (asked?.tour === true && !(await takesTourQuestion(gate.ctx))) {
+    return json({ success: false, error: "TOUR_LIMIT" }, 429);
+  }
   const context = toolContext(gate, {
     req,
     locale: params.locale,
@@ -81,10 +75,12 @@ async function handlePost(
     isApp,
   });
   return eventStream(async (emit) => {
-    const [names, added, background] = await Promise.all([
+    const [names, added, background, noticed] = await Promise.all([
       asked ? namesFor(gate) : "",
       asked ? addedFiles(context, asked) : NO_FILES,
       asked ? aboutCompany(gate) : "",
+      // Only what was asked below the notice, and only while it is on.
+      asked?.officeNotice === true && officeMayRead(submitId),
     ]);
     await runChat({
       place: gate.place,
@@ -99,6 +95,7 @@ async function handlePost(
           ...added.situation,
         ],
         background,
+        noticed,
         material: [names, added.material].filter(Boolean).join("\n\n"),
       },
       assistant: assistantFor({
@@ -134,9 +131,18 @@ const NO_FILES: AddedFiles = { files: [], situation: [], material: "" };
  */
 async function addedFiles(
   context: ToolContext,
-  { files, waiting }: Record<string, unknown>
+  { files, waiting, importId }: Record<string, unknown>
 ): Promise<AddedFiles> {
   const { submitId } = context;
+  if (!submitId && isDocumentId(importId)) {
+    return {
+      ...NO_FILES,
+      // Only a name: the routes of the import ask whether it is theirs.
+      situation: [
+        `Die Person hat gerade Listen hochgeladen, als Import ${importId}. Öffne den Bereich import, lies mit importe_lesen was erkannt wurde und die Vorschau, und leg dann import_ausfuehren vor oder frag nach.`,
+      ],
+    };
+  }
   if (!submitId) {
     const names = texts(waiting).map((name) => `- ${name.slice(0, 200)}`);
     return names.length
@@ -144,6 +150,11 @@ async function addedFiles(
           files: [],
           situation: [
             `Es warten ${names.length} Dateien darauf, einer Anfrage zugeordnet zu werden. Ihren Inhalt siehst du erst dort. Finde die passende Anfrage und biete sie mit anfrage_fuer_dateien an.`,
+            ...((await isFeatureOn("dataImport"))
+              ? [
+                  "Sollen daraus mehrere Kunden, Projekte, Artikel, Termine, Aufgaben oder offene Rechnungen werden, nimm stattdessen liste_hochladen aus dem Bereich import.",
+                ]
+              : []),
           ],
           material: `Namen der wartenden Dateien:\n${names.join("\n")}`,
         }
@@ -188,6 +199,6 @@ const texts = (value: unknown): string[] =>
     .slice(0, FILE_LIMITS.count)
     .filter((entry): entry is string => typeof entry === "string");
 
-export const GET = assistantRoute(handleGet);
+export const GET = assistantRoute(currentConversation);
 export const DELETE = assistantRoute(handleDelete);
 export const POST = assistantRoute(handlePost);

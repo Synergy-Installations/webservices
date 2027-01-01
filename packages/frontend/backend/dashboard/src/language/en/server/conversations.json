@@ -1,0 +1,22 @@
+{
+  "Betroffen sind alle, die den Assistenten gefragt haben, auch Kunden und Subfirmen.": "This concerns everybody who has asked the assistant, including customers and subcontractors.",
+  "Betroffen sind nur Sie.": "This only concerns you.",
+  "Bitte bestätigen: Gespräche werden kürzer behalten.": "Please confirm: conversations are kept for less time.",
+  "Das Gespräch ist weg. Was Sie damit im Projekt gemacht haben, bleibt.": "The conversation is gone. What you did in the project with it stays.",
+  "Es wird nichts früher gelöscht als bisher.": "Nothing is deleted earlier than before.",
+  "Gelöschte Gespräche kommen nicht wieder.": "Deleted conversations do not come back.",
+  "Gespräch": "Conversation",
+  "Gespräch löschen": "Delete conversation",
+  "Gespräch umbenennen": "Rename conversation",
+  "Gespräche zu diesem Projekt behalten": "Keep conversations about this project",
+  "Sieht das Gespräch nach …": "Looking up the conversation …",
+  "Sieht frühere Gespräche durch …": "Looking through earlier conversations …",
+  "Sieht nach, wie lange Gespräche bleiben …": "Checking how long conversations are kept …",
+  "So viele Gespräche werden sofort gelöscht: {}. Weitere folgen, sobald sie alt genug sind.": "Number of conversations deleted at once: {}. Others follow as soon as they are old enough.",
+  "Vorschlag": "Suggestion",
+  "ausgeführt": "done",
+  "nicht ausgeführt": "not done",
+  "nicht mehr ausführbar": "can no longer be carried out",
+  "noch offen": "still open",
+  "wird ausgeführt": "in progress"
+}

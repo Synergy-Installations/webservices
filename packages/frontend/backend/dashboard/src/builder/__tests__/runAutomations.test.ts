@@ -54,6 +54,7 @@ import GuestAssignment from "../../db/models/guestAssignment";
 import CustomValues from "../../db/models/customValues";
 import OfferModel from "../../db/models/offer";
 import ProjectClosing from "../../db/models/projectClosing";
+import ProjectRequest from "../../db/models/projectRequest";
 import Step from "../../db/models/step";
 import Submit from "../../db/models/submit";
 import User from "../../db/models/user";
@@ -71,6 +72,7 @@ const db = useMemoryDb([
   CustomValues,
   OfferModel,
   ProjectClosing,
+  ProjectRequest,
   Step,
   Submit,
   User,
@@ -111,6 +113,9 @@ beforeEach(async () => {
   state.off.clear();
   // Tested with its own routes (noticeRoutes.test.ts).
   state.off.add("notificationCenter");
+  // Another receiver of the same events.
+  state.off.add("customerProgress");
+  state.off.add("processes");
   state.perHour = 50;
   state.rules = [];
   state.fields = [];
@@ -233,6 +238,36 @@ describe("when something happens", () => {
     ).toEqual([[ANNA, ["read", "write"]]]);
     const [entry] = db.all(AuditLog);
     expect(entry.actor.userId).toBe("rule:regel");
+  });
+
+  it("asks for something once, and never a customer without a yes", async () => {
+    const ask = {
+      kind: "request" as const,
+      what: "photo" as const,
+      to: "customer" as const,
+      title: "Foto vom Zählerkasten",
+      hint: "Die Tür offen.",
+      days: 7,
+      isRequired: true,
+      confirmed: true,
+    };
+    state.rules = [rule({ actions: [{ ...ask, confirmed: false }] })];
+    await accepted();
+    expect(db.all(ProjectRequest)).toEqual([]);
+    expect(runs()[0].is).toBe("failed");
+
+    state.rules = [rule({ actions: [ask] })];
+    await accepted("b");
+    await accepted("c");
+    expect(db.all(ProjectRequest)).toMatchObject([
+      { title: ask.title, hint: ask.hint, origin: "rule", state: "open" },
+    ]);
+    expect(mails.map(({ to }) => to)).toEqual(["eva@example.com"]);
+
+    state.off.add("customerRequests");
+    state.rules = [rule({ actions: [{ ...ask, title: "Rechnung" }] })];
+    await accepted("d");
+    expect(db.all(ProjectRequest)).toHaveLength(1);
   });
 
   it("sets an own field to what fits it", async () => {
@@ -396,6 +431,40 @@ describe("rules that wait", () => {
     expect((await runTimedRules(NOW)).ran).toBe(2);
     await runTimedRules(new Date("2027-03-01T10:00:00Z"));
     expect(mails).toHaveLength(2);
+  });
+
+  it("projects from an import only by what somebody does in them later", async () => {
+    const importId = oid(99);
+    await Submit.collection.updateOne(
+      { _id: new Types.ObjectId(PROJECT) },
+      { $set: { importId } }
+    );
+    state.rules = [
+      rule({
+        id: "montag",
+        trigger: { kind: "weekly", weekday: 1, each: "project" },
+      }),
+      rule({
+        id: "neu",
+        trigger: { kind: "after", event: "submitCreated", days: 9 },
+      }),
+      after5({ id: "angebot" }),
+    ];
+    expect((await runTimedRules(NOW)).ran).toBe(0);
+    expect(await tryRule(state.rules[0] as Rule, NOW)).toMatchObject({
+      count: 0,
+    });
+    // As everywhere: this offer was sent from here.
+    await offerSent("2027-02-24T15:00:00Z");
+    await runTimedRules(NOW);
+    expect(runs().map(({ ruleId }) => ruleId)).toEqual(["angebot"]);
+
+    // The same project without the import has all of them.
+    await Submit.collection.updateOne(
+      { _id: new Types.ObjectId(PROJECT) },
+      { $unset: { importId: "" } }
+    );
+    expect((await runTimedRules(NOW)).ran).toBe(2);
   });
 
   it("the cap leaves the rest for the next hour", async () => {

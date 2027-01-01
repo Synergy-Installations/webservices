@@ -1,41 +1,20 @@
 "use client";
 
-import {
-  CalendarDays,
-  Check,
-  ChevronRight,
-  FileText,
-  Footprints,
-  ListTodo,
-  Mail,
-  MessageSquare,
-  Phone,
-} from "lucide-react";
+import { Check, Footprints, ListTodo } from "lucide-react";
 import { useGetCustomerViewQuery } from "@com.synergy/frontend-backend-dashboard/api/customerProjects";
 import type { CustomerView } from "@com.synergy/frontend-backend-dashboard/portal/customerView";
-import { Link } from "@com.synergy/frontend-shared-internationalization/routing";
 import { QueryState } from "../../offers/fields";
 import { SharedExtraServices } from "../../orders/SharedExtraServices";
 import { Card } from "../../shared/page/Card";
-import { focusRing } from "../../shared/page/classes";
-import { StatusBadge } from "../../shared/page/StatusBadge";
-import { periodLabel } from "../../submits/answers/readAnswers";
-import { mailHref, telHref } from "../../submits/detail/contactLinks";
 import { useT } from "../../shared/language/useT";
-
-const rowClasses = `flex min-h-[48px] items-center gap-3 rounded-lg px-2 py-2 text-gray-900 hover:bg-gray-50 ${focusRing}`;
-
-const Row = ({ href, children }: { href: string; children: string }) => (
-  <li>
-    <Link href={href} className={rowClasses}>
-      <span className="min-w-0 flex-1 break-words">{children}</span>
-      <ChevronRight
-        className="h-5 w-5 shrink-0 text-gray-400"
-        aria-hidden="true"
-      />
-    </Link>
-  </li>
-);
+import {
+  AppointmentCard,
+  ContactCard,
+  CustomerColumns,
+  DocumentsCard,
+  MessagesCard,
+  Row,
+} from "./parts";
 
 /** The five parts of the work, and which one it is in. */
 const Phases = ({
@@ -106,11 +85,9 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
   const { state, next, needs, appointment, contact, documents, messages } =
     view;
   const base = `/dashboard/submits/${submitId}`;
-  const phone = contact?.phone ? telHref(contact.phone) : null;
-  const mail = contact?.email ? mailHref(contact.email) : null;
 
-  return (
-    <div className="flex max-w-2xl flex-col gap-4">
+  const first = (
+    <>
       {(state || next) && (
         <Card
           title={t(state ? "Hier stehen wir" : "Als Nächstes")}
@@ -122,6 +99,11 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
               <p className="text-xl font-bold text-gray-900">
                 {t(state.title || "Wir sehen uns Ihre Anfrage an.")}
               </p>
+              {state.services && (
+                <p className="text-sm text-gray-600">
+                  {state.services.join(", ")}
+                </p>
+              )}
               {state.text && (
                 <p className="mt-1 text-gray-700">{t(state.text)}</p>
               )}
@@ -166,83 +148,18 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
       {needs?.some(({ kind }) => kind === "extra") && !view.isPreview && (
         <SharedExtraServices submitId={submitId} />
       )}
+    </>
+  );
+
+  return (
+    <CustomerColumns first={first} isPreview={view.isPreview}>
       {appointment !== undefined && (
-        <Card title={t("Nächster Termin")} icon={CalendarDays}>
-          {appointment ? (
-            <>
-              <p className="text-lg font-semibold text-gray-900">
-                {t(periodLabel(appointment.from, appointment.to))}
-              </p>
-              {appointment.isReserved && (
-                <StatusBadge tone="warning">{t("Vorgemerkt")}</StatusBadge>
-              )}
-            </>
-          ) : (
-            <p className="text-gray-700">{t("Noch kein Termin geplant.")}</p>
-          )}
-        </Card>
+        <AppointmentCard appointment={appointment} />
       )}
-      {contact && (
-        <Card title={t("Ihre Ansprechperson")} icon={Phone}>
-          <p className="font-semibold text-gray-900">
-            {contact.person || contact.company}
-          </p>
-          {contact.person && (
-            <p className="text-sm text-gray-600">{contact.company}</p>
-          )}
-          <div className="-mx-2 mt-1">
-            {phone && (
-              <a href={phone} className={rowClasses}>
-                <Phone
-                  className="h-5 w-5 text-gray-500"
-                  aria-label={t("Anrufen:")}
-                />
-                {contact.phone}
-              </a>
-            )}
-            {mail && (
-              <a href={mail} className={rowClasses}>
-                <Mail
-                  className="h-5 w-5 shrink-0 text-gray-500"
-                  aria-label={t("E-Mail schreiben:")}
-                />
-                <span className="min-w-0 break-words">{contact.email}</span>
-              </a>
-            )}
-          </div>
-        </Card>
-      )}
-      {messages && (
-        <Card title={t("Nachrichten")} icon={MessageSquare}>
-          {messages.length ? (
-            <ul className="-mx-2">
-              {messages.map(({ id, title }) => (
-                <Row key={id} href={`${base}/chat/${id}`}>
-                  {t(title)}
-                </Row>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-gray-700">{t("Noch keine Nachrichten.")}</p>
-          )}
-        </Card>
-      )}
-      {documents && (
-        <Card title={t("Unterlagen")} icon={FileText}>
-          {documents.length ? (
-            <ul className="-mx-2">
-              {documents.map(({ id, title }) => (
-                <Row key={id} href={`${base}/vaults/${id}/assets`}>
-                  {t(title)}
-                </Row>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-gray-700">{t("Noch keine Unterlagen.")}</p>
-          )}
-        </Card>
-      )}
-    </div>
+      {contact && <ContactCard contact={contact} />}
+      {messages && <MessagesCard messages={messages} base={base} />}
+      {documents && <DocumentsCard documents={documents} base={base} />}
+    </CustomerColumns>
   );
 };
 

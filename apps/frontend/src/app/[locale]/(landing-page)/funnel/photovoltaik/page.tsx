@@ -5,7 +5,8 @@ import Funnel from "@com.synergy/frontend-ui/Funnel";
 import FunnelLayout from "@com.synergy/frontend-ui/FunnelLayout";
 import RichText from "@com.synergy/frontend-ui/RichText";
 import { Metadata } from "next";
-import { useTranslations } from "next-intl";
+import { noticeForPage } from "@com.synergy/frontend-backend-dashboard/storage/uploadNoticeStore";
+import { publicPage } from "../../../../../lib/company";
 
 export const metadata: Metadata = {
   title: "Kontakt – Synergie Montagen Riegler GmbH",
@@ -24,12 +25,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Page(): JSX.Element {
-  const t = useTranslations("LandingPage.ContactUs.Header");
+/** The notice about uploaded files is made for every visit, and signed. */
+export const dynamic = "force-dynamic";
+
+export default async function Page(): Promise<JSX.Element> {
+  const uploadNotice = await publicPage(noticeForPage);
 
   return (
     <FunnelLayout>
-      <Funnel />
+      <Funnel uploadNotice={uploadNotice} />
     </FunnelLayout>
   );
 }

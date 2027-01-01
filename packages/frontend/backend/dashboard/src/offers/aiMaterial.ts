@@ -174,11 +174,11 @@ export const MAX_ARTICLES = 300;
  */
 export function articlesForClaude(
   articles: readonly PricedArticle[],
-  { components, roofType }: Pick<CalculationInput, "components" | "roofType">
-): { list: string; byKey: Map<string, PricedArticle> } {
-  const needed = new Set<string>(
+  { components, roofType }: Pick<CalculationInput, "components" | "roofType">,
+  needed: ReadonlySet<string> = new Set<string>(
     components.map((component) => COMPONENT_GOODS[component])
-  );
+  )
+): { list: string; byKey: Map<string, PricedArticle> } {
   const rank = (article: PricedArticle) =>
     needed.has(article.goodsGroup) ? 0 : 1;
   const chosen = articles

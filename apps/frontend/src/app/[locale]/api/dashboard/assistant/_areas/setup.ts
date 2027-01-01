@@ -37,6 +37,10 @@ import {
   type StoredSetup,
 } from "@com.synergy/frontend-backend-dashboard/builder/setupParts";
 import {
+  VALUE_OPS,
+  VALUE_SOURCES,
+} from "@com.synergy/frontend-backend-dashboard/builder/valueConditions";
+import {
   isTextKey,
   placeholdersOf,
   TEXT_KEYS,
@@ -71,10 +75,34 @@ import {
   parseMontageSettings,
 } from "@com.synergy/frontend-backend-dashboard/scheduling/settingsForm";
 import {
+  MEASURE_SOURCES,
+  REQUIRED_FROM,
+  REQUIREMENT_KINDS,
+  type Service,
+} from "@com.synergy/frontend-backend-dashboard/services/definition";
+import {
+  EMPTY,
+  serviceFrom,
+  withKeys,
+} from "@com.synergy/frontend-backend-dashboard/services/newService";
+import { usedServices } from "@com.synergy/frontend-backend-dashboard/services/serviceStore";
+import {
+  isShippedKey,
+  SHIPPED_KEYS,
+  type ShippedKey,
+  shippedService,
+} from "@com.synergy/frontend-backend-dashboard/services/shipped";
+import { STEP_PHASES } from "@com.synergy/frontend-backend-dashboard/templates/stepTexts";
+import {
   parseTemplate,
   templateChanges,
   type TemplateView,
 } from "@com.synergy/frontend-backend-dashboard/templates/templateList";
+import { TOUR_CHAPTERS } from "@com.synergy/frontend-backend-dashboard/tour/chapters";
+import {
+  mayHide,
+  WELCOME_MAX,
+} from "@com.synergy/frontend-backend-dashboard/tour/setup";
 import {
   currentLanguage,
   say,
@@ -102,6 +130,7 @@ const PAGE = "/dashboard/einstellungen";
 /** The parts of the Baukasten, by the words Claude uses. */
 const PARTS = {
   menue: "menu",
+  leistungen: "services",
   eigene_felder: "customFields",
   rollen: "roles",
   texte: "texts",
@@ -109,6 +138,7 @@ const PARTS = {
   wissen_fuer_assistenten: "assistant",
   fragebogen_websites: "forms",
   mitteilungen: "notices",
+  rundgang: "tour",
 } as const;
 type PartWord = keyof typeof PARTS;
 type Part = (typeof PARTS)[PartWord];
@@ -129,10 +159,11 @@ const keysOf = (labels: Record<string, string>): string =>
 /** How an entry of a part looks, told only when the part is read. */
 const SHAPES: Record<PartWord, string> = {
   menue: `eintrag = liste:rolle. Listen: ${keysOf(LISTS)}. Rolle: ${EVERYONE} (alle), eine aus „auswahl“ oder role: und die Kennung einer eigenen Rolle. inhalt: { order: Schlüssel in der gewünschten Reihenfolge, names: { schlüssel: eigener Name }, hidden: Schlüssel, die weg sollen }.`,
+  leistungen: `eintrag = key. inhalt: { name, description, isOn, isDraft (Entwurf, bitte prüfen), requirements (immer alle, mit id): [{ id, kind: ${keysOf(REQUIREMENT_KINDS)}, title, hint (so sieht ein gutes Foto aus), isRequired, from: ${keysOf(REQUIRED_FROM)}, phase: ${STEP_PHASES.map((phase, index) => `${index} (${phase})`).join(", ")}, step (Titel des Schritts oder ""), when }], templates (Vorlagen der Schritte): [{ key ("" = Standard), when }], questionnaire: { formId }, measure (Kennzahl): { label, unit, from: ${keysOf(MEASURE_SOURCES)}, key }, duration: { baseHours, hoursPerUnit, people }, phaseTexts (je Phase, "" = allgemeiner Text): [{ meaning, customer }] }. when: null oder { from: ${keysOf(VALUE_SOURCES)}, key, op: ${VALUE_OPS.join("|")}, value, words (die Bedingung in Worten) }. Neu anlegen ohne eintrag: inhalt mit anfang: "${EMPTY}", "copy:" und key oder ${SHIPPED_KEYS.map((key) => `"new:${key}"`).join(", ")}, dazu was anders sein soll; sie ist zuerst ausgeschaltet. Reihenfolge ändern: nur { reihenfolge: [alle key] }. Genau ansehen mit eine_leistung, auch einen Anfang.`,
   eigene_felder: `inhalt: { target: ${keysOf(FIELD_TARGETS)}, type: ${keysOf(FIELD_TYPES)}, label, help, required, group, unit, options: [{ id, label, isRetired }], seenBy und changedBy: ${keysOf(FIELD_PEOPLE)}, onCard, inFilter, inSearch }. Administratoren sehen alles.`,
   rollen: `inhalt: { name, description, rights: ${keysOf(ACCESS_RIGHT_LABELS)} }.`,
   texte: "eintrag = Schlüssel des Textes. inhalt: { subject, body }.",
-  regeln: `inhalt: { name, isOn, trigger, conditions, actions }. trigger: { kind: "event", event } oder { kind: "after", event, days } oder { kind: "weekly", weekday: 1 bis 7, each: "project" oder "company" }. Ereignisse: ${RULE_EVENTS.join(", ")}. conditions (alle müssen stimmen), kind: ${keysOf(CONDITION_KINDS)}: { kind: "source", sources }, { kind: "step", is, title }, { kind: "power", op: "min"|"max", value }, { kind: "amount", op, cents }, { kind: "offerAnswered", is }, { kind: "person", is, personId }, { kind: "field", fieldId, op, value }. actions, kind: ${keysOf(ACTION_KINDS)}: { kind: "mail", to: "customer"|"office"|"person", personId, subject, body, confirmed }, { kind: "notify", to: "office"|"person", personId, text }, { kind: "task", title, needsPhoto }, { kind: "addPerson", personId }, { kind: "nextStep" }, { kind: "setField", fieldId, value }, { kind: "template", templateKey }. Platzhalter: ${Object.keys(
+  regeln: `inhalt: { name, isOn, trigger, conditions, actions }. trigger: { kind: "event", event } oder { kind: "after", event, days } oder { kind: "weekly", weekday: 1 bis 7, each: "project" oder "company" }. Ereignisse: ${RULE_EVENTS.join(", ")}. conditions (alle müssen stimmen), kind: ${keysOf(CONDITION_KINDS)}: { kind: "source", sources }, { kind: "step", is, title }, { kind: "power", op: "min"|"max", value }, { kind: "service", is, service: key }, { kind: "amount", op, cents }, { kind: "offerAnswered", is }, { kind: "person", is, personId }, { kind: "field", fieldId, op, value }. actions, kind: ${keysOf(ACTION_KINDS)}: { kind: "mail", to: "customer"|"office"|"person", personId, subject, body, confirmed }, { kind: "notify", to: "office"|"person", personId, text }, { kind: "task", title, needsPhoto }, { kind: "addPerson", personId }, { kind: "nextStep" }, { kind: "setField", fieldId, value }, { kind: "template", templateKey }. Platzhalter: ${Object.keys(
     RULE_PLACEHOLDERS
   )
     .map((key) => `{{${key}}}`)
@@ -141,6 +172,14 @@ const SHAPES: Record<PartWord, string> = {
   fragebogen_websites:
     "inhalt: { websites: [„https://…“], privacyUrl }. Adressen, auf denen eigene Fragebögen stehen dürfen.",
   mitteilungen: `eintrag = Anlass. inhalt: { dashboard: ja/nein, app: ja/nein, mail: ${keysOf(MAIL_CHOICES)} }. Gilt für alle, die nichts Eigenes eingestellt haben.`,
+  rundgang: `inhalt: { welcome (Wort zur Begrüßung, höchstens ${WELCOME_MAX} Zeichen, "" = nur unseres), hidden (Kapitel, die niemand sieht): ${keysOf(
+    Object.fromEntries(
+      TOUR_CHAPTERS.filter(({ key }) => mayHide(key)).map(({ key, title }) => [
+        key,
+        title,
+      ])
+    )
+  )} }.`,
 };
 
 /** What there is to choose from, where the value alone does not say it. */
@@ -187,6 +226,36 @@ export const readSetup = readingTool({
         },
       ])
     ) as Record<PartWord, any>),
+    leistungen: {
+      text: "Leistungen, die die Firma anbietet",
+      route: setupRoute,
+      at: () => setupAt("services"),
+      pick: ({ value }: StoredSetup<"services">) => ({
+        so_sieht_ein_eintrag_aus: SHAPES.leistungen,
+        jetzt: value.services.map(
+          ({ key, name, description, isOn, isDraft, requirements }) => ({
+            key,
+            name,
+            description,
+            isOn,
+            isDraft,
+            requirements: requirements.length,
+          })
+        ),
+      }),
+      isRaw: true,
+    },
+    eine_leistung: {
+      text: "eine Leistung mit allem, `suche` ist ihr key oder ein mitgelieferter Anfang („new:klima“)",
+      route: setupRoute,
+      at: () => setupAt("services"),
+      pick: ({ value }: StoredSetup<"services">, { suche = "" }) =>
+        value.services.find(({ key }) => key === suche) ??
+        (suche.startsWith("new:") && isShippedKey(suche.slice(4))
+          ? shippedService(suche.slice(4) as ShippedKey)
+          : needed(null, "Diese Leistung gibt es nicht.")),
+      isRaw: true,
+    },
     ein_text: {
       text: "ein Text mit Wortlaut und Platzhaltern, `suche` ist sein Schlüssel",
       route: setupRoute,
@@ -329,6 +398,55 @@ function withEntry<T extends { id: string }>(
       ];
 }
 
+/** One service new, changed or gone, or all of them in another order. */
+function withService(
+  services: readonly Service[],
+  key: string | undefined,
+  content: Record<string, unknown> | null
+): unknown[] {
+  const old = services.find((service) => service.key === key);
+  if (key && !old) throw new ToolError("Diese Leistung gibt es nicht.");
+  if (!content) {
+    if (!old) throw new ToolError("Nenn die Leistung, die weg soll.");
+    return services.filter((service) => service !== old);
+  }
+  const { anfang, reihenfolge, ...changes } = content;
+  if (Array.isArray(reihenfolge)) {
+    const at = (service: Service) => {
+      const index = reihenfolge.indexOf(service.key);
+      return index < 0 ? services.length : index;
+    };
+    return [...services].sort((a, b) => at(a) - at(b));
+  }
+  const name = typeof changes.name === "string" ? changes.name : "";
+  if (!old && !anfang && !name) {
+    throw new ToolError("Die neue Leistung braucht einen Namen.");
+  }
+  const start =
+    old ??
+    serviceFrom(
+      typeof anfang === "string" ? anfang : EMPTY,
+      services,
+      name || "Neue Leistung"
+    );
+  const inside = (field: "measure" | "duration" | "questionnaire") =>
+    isObject(changes[field])
+      ? { [field]: { ...start[field], ...changes[field] } }
+      : {};
+  const next = {
+    ...start,
+    ...changes,
+    ...inside("measure"),
+    ...inside("duration"),
+    ...inside("questionnaire"),
+    key: start.key,
+    origin: start.origin,
+  } as Service;
+  return old
+    ? services.map((service) => (service === old ? next : service))
+    : withKeys([...services, next], services);
+}
+
 /** The whole part with the one entry changed, as our own check wants it. */
 function nextValue(
   part: Part,
@@ -337,6 +455,8 @@ function nextValue(
   content: Record<string, unknown> | null
 ): unknown {
   switch (part) {
+    case "services":
+      return { services: withService(before.services, key, content) };
     case "customFields":
       return { fields: withEntry(before.fields, key, content, "feld") };
     case "roles":
@@ -411,6 +531,8 @@ function confirmMails(wanted: any, before: RuleSetup): boolean {
 }
 
 const WHO: Record<Part, string> = {
+  services:
+    "Betroffen sind neue Anfragen. Projekte, die es schon gibt, behalten ihre Schritte.",
   menu: "Betroffen sind alle in der Firma, die diese Liste sehen.",
   customFields: "Betroffen sind alle, die das Feld sehen dürfen.",
   roles:
@@ -421,12 +543,13 @@ const WHO: Record<Part, string> = {
   assistant: "Betroffen sind alle in der Firma, die den Assistenten fragen.",
   forms: "Betroffen sind die eigenen Fragebögen der Firma.",
   notices: "Betroffen sind alle, die selbst nichts eingestellt haben.",
+  tour: "Betroffen sind alle, die den Rundgang noch machen.",
 };
 
 export const changeSetup = proposeTool({
   name: "einrichtung_aendern",
   description:
-    "Karte: einen Eintrag der Einrichtung anlegen, ändern oder entfernen: Menü, Startseite, eigene Felder, Rollen, Texte, Regeln, Wissen für den Assistenten, Websites für Fragebögen, Mitteilungen. Vorher den Teil mit einrichtung_lesen lesen; dort steht, wie `inhalt` aussieht. Nur schicken, was sich ändert.",
+    "Karte: einen Eintrag der Einrichtung anlegen, ändern oder entfernen: Menü, Startseite, Leistungen, eigene Felder, Rollen, Texte, Regeln, Wissen für den Assistenten, Websites für Fragebögen, Mitteilungen, Rundgang. Vorher den Teil mit einrichtung_lesen lesen; dort steht, wie `inhalt` aussieht. Nur schicken, was sich ändert.",
   input: z.object({
     teil: z.enum(PART_WORDS),
     eintrag: z
@@ -463,6 +586,13 @@ export const changeSetup = proposeTool({
             (): OwnRole[] => []
           )
         : [];
+    const used =
+      part === "services" &&
+      (await usedServices(
+        before as SetupValues["services"],
+        value as unknown as SetupValues["services"]
+      ));
+    if (used) valid<never>({ error: Object.values(used).join(" ") });
     const changes = differing(
       definition.changes(before as SetupValues["texts"], value, roles, say)
     );

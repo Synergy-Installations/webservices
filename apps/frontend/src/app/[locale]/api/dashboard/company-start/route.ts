@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import {
   findSample,
@@ -15,6 +16,16 @@ import { requireFeature } from "../_features";
 import { failed, readJsonBody } from "../_submitWrite";
 
 const notFound = () => json({ success: false, error: "Not found" }, 404);
+
+/**
+ * The sample project goes again wherever it can be: „Rundgang“ has one too,
+ * also at the operator.
+ */
+async function openSample(req: NextRequest) {
+  const gate = await requireAdmin(req);
+  if ("error" in gate || (await isFeatureOn("tour"))) return gate;
+  return open(req);
+}
 
 /** Admins of a company other than the operator. */
 async function open(req: NextRequest) {
@@ -69,7 +80,7 @@ async function handlePost(req: NextRequest) {
 
 /** Removes the sample project with everything in it. */
 async function handleDelete(req: NextRequest) {
-  const gate = await open(req);
+  const gate = await openSample(req);
   if ("error" in gate) return gate.error;
   try {
     const sampleId = await findSample();

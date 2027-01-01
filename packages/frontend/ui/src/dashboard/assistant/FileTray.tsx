@@ -1,6 +1,12 @@
 import { FileText, Loader2, TriangleAlert } from "lucide-react";
+import {
+  formatDay,
+  todayInVienna,
+} from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { buttonClasses } from "../shared/page/classes";
+import { ProblemText } from "../offers/fields";
 import type { NewFile, NewFiles } from "./useFiles";
+import type { ListUpload } from "./useListUpload";
 import { useT } from "../shared/language/useT";
 
 const STATES: Record<NewFile["state"], string> = {
@@ -16,11 +22,14 @@ const STATES: Record<NewFile["state"], string> = {
  */
 export const FileTray = ({
   files,
+  lists,
   isInSubmit,
   isBlocked,
   onSort,
 }: {
   files: NewFiles;
+  /** Outside of an Anfrage they can also be taken over as lists. */
+  lists: ListUpload;
   isInSubmit: boolean;
   /** An answer is being written. */
   isBlocked: boolean;
@@ -37,22 +46,44 @@ export const FileTray = ({
       aria-label={t("Neue Dateien")}
       className="shrink-0 border-t border-gray-200 bg-gray-50 px-3 py-2"
     >
-      <div className="flex min-h-[44px] items-center justify-between gap-2">
+      <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-gray-900">
           {t(isInSubmit ? "Noch nicht einsortiert" : "Noch ohne Anfrage")} (
           {list.length})
         </h3>
         {isSortable && (
-          <button
-            type="button"
-            disabled={isBlocked || isUploading}
-            onClick={onSort}
-            className={buttonClasses("secondary", "shrink-0")}
-          >
-            {t(isInSubmit ? "Einsortieren" : "Anfrage suchen")}
-          </button>
+          <span className="flex flex-wrap gap-2">
+            {lists.isPossible && (
+              <button
+                type="button"
+                disabled={isBlocked || lists.isBusy}
+                onClick={() => void lists.start()}
+                className={buttonClasses("secondary", "shrink-0")}
+              >
+                {t("Als Liste übernehmen")}
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={isBlocked || isUploading || lists.isBusy}
+              onClick={onSort}
+              className={buttonClasses("secondary", "shrink-0")}
+            >
+              {t(isInSubmit ? "Einsortieren" : "Anfrage suchen")}
+            </button>
+          </span>
         )}
       </div>
+      {lists.isBusy && (
+        <p role="status" className="mb-2 text-sm text-gray-700">
+          {t(
+            lists.percent === null
+              ? "Die Liste wird geöffnet …"
+              : `Wird hochgeladen: ${lists.percent} %`
+          )}
+        </p>
+      )}
+      <ProblemText className="mb-2">{t(lists.problem)}</ProblemText>
       <ul aria-live="polite" className="max-h-32 overflow-y-auto">
         {list.map((file) => (
           <li key={file.id} className="flex items-center gap-2">
@@ -78,6 +109,13 @@ export const FileTray = ({
               </p>
               {STATES[file.state] && (
                 <p className="text-gray-600">{t(STATES[file.state])}</p>
+              )}
+              {file.goesAt && (
+                <p className="text-gray-600">
+                  {t(
+                    `Wird am ${formatDay(todayInVienna(new Date(file.goesAt)))} gelöscht, wenn sie nicht einsortiert ist`
+                  )}
+                </p>
               )}
               {file.reason && <p className="text-red-800">{t(file.reason)}</p>}
             </div>

@@ -12,29 +12,18 @@ import type { SetupPart } from "@com.synergy/frontend-backend-dashboard/builder/
 import { readStoredSetup } from "@com.synergy/frontend-backend-dashboard/builder/setupStore";
 import { recordAudit, recordChanges } from "./_audit";
 import { json } from "./_auth";
+import { settingId } from "./_settingIds";
 import { failed, readJsonBody } from "./_submitWrite";
 import { refuse } from "./settings/_settings";
 
-/**
- * Parts of the settings have a name instead of an id. The Änderungsprotokoll
- * needs an id, so each has a fixed one here (see also settings/_settings.ts).
- */
-const AREAS: Record<HistoryArea, { type: AuditEntityType; id: string }> = {
-  features: { type: "settings", id: "000000000000000000000001" },
-  montage: { type: "settings", id: "000000000000000000000002" },
-  company: { type: "settings", id: "000000000000000000000003" },
-  templates: { type: "settings", id: "000000000000000000000004" },
-  calculation: { type: "settings", id: "000000000000000000000021" },
-  standards: { type: "settings", id: "000000000000000000000031" },
-  menu: { type: "menu", id: "000000000000000000000032" },
-  customFields: { type: "customField", id: "000000000000000000000033" },
-  roles: { type: "role", id: "000000000000000000000034" },
-  texts: { type: "mailText", id: "000000000000000000000035" },
-  automations: { type: "automation", id: "000000000000000000000036" },
-  starter: { type: "settings", id: "000000000000000000000037" },
-  assistant: { type: "settings", id: "000000000000000000000038" },
-  forms: { type: "settings", id: "000000000000000000000039" },
-  notices: { type: "settings", id: "000000000000000000000040" },
+/** What a part of the settings is called in the Änderungsprotokoll. */
+const TYPES: Partial<Record<HistoryArea, AuditEntityType>> = {
+  menu: "menu",
+  customFields: "customField",
+  roles: "role",
+  texts: "mailText",
+  automations: "automation",
+  processes: "process",
 };
 
 /** Entry in the Änderungsprotokoll for a change of a whole part. */
@@ -47,7 +36,7 @@ export const recordArea = (
 ): Promise<void> =>
   recordChanges(
     ctx,
-    { entityType: AREAS[area].type, entityId: AREAS[area].id },
+    { entityType: TYPES[area] ?? "settings", entityId: settingId(area) },
     "update",
     "setting",
     changes,

@@ -35,6 +35,7 @@ export interface Payment {
 export const PAYMENT_SOURCES = {
   hand: "Von Hand eingetragen",
   bank: "Aus dem Kontoauszug",
+  import: "Aus dem Import",
 } as const;
 export type PaymentSource = keyof typeof PAYMENT_SOURCES;
 

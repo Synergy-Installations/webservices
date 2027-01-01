@@ -18,6 +18,24 @@ import {
 import type { Translate } from "../language/translate";
 import type { FeatureKey, NamedChange } from "../platform/features";
 import {
+  parseProcessSetup,
+  processChanges,
+  type ProcessSetup,
+  readProcessSetup,
+} from "../processes/process";
+import {
+  parseServiceSetup,
+  serviceChanges,
+  type ServiceSetup,
+} from "../services/definition";
+import { readServiceSetup } from "../services/shipped";
+import {
+  parseTourSetup,
+  readTourSetup,
+  type TourSetup,
+  tourSetupChanges,
+} from "../tour/setup";
+import {
   type AssistantText,
   assistantTextChanges,
   parseAssistantText,
@@ -71,14 +89,18 @@ export interface SetupValues {
   /** Only of the operator: what other companies start with. */
   standards: FeatureStandards;
   menu: MenuSetup;
+  services: ServiceSetup;
   customFields: FieldSetup;
   roles: RoleSetup;
   texts: TextSetup;
   automations: RuleSetup;
+  processes: ProcessSetup;
   assistant: AssistantText;
   /** Websites and data protection page for own questionnaires. */
   forms: FormSettings;
   notices: NoticeStandards;
+  /** Word of welcome and hidden chapters of the „Rundgang“. */
+  tour: TourSetup;
   /** Only of the operator. */
   starter: StarterSetup;
 }
@@ -133,6 +155,14 @@ export const SETUP_PARTS: {
     parse: parseMenuSetup,
     changes: menuChanges,
   },
+  services: {
+    name: "Leistungen",
+    feature: "services",
+    inPackage: true,
+    read: readServiceSetup,
+    parse: parseServiceSetup,
+    changes: serviceChanges,
+  },
   customFields: {
     name: "Eigene Felder",
     feature: "ownFields",
@@ -165,6 +195,14 @@ export const SETUP_PARTS: {
     parse: parseRuleSetup,
     changes: (before, after, _roles, t) => ruleChanges(before, after, t),
   },
+  processes: {
+    name: "Abläufe",
+    feature: "processes",
+    inPackage: true,
+    read: readProcessSetup,
+    parse: parseProcessSetup,
+    changes: (before, after, _roles, t) => processChanges(before, after, t),
+  },
   assistant: {
     name: "Wissen für den Assistenten",
     feature: "assistantKnowledge",
@@ -191,6 +229,15 @@ export const SETUP_PARTS: {
     parse: (body) => ({ value: readNoticeStandards(body) }),
     changes: (before, after, _roles, t) =>
       noticeStandardChanges(before, after, t),
+  },
+  tour: {
+    name: "Rundgang",
+    feature: "tour",
+    // The word of welcome is about this company only.
+    inPackage: false,
+    read: readTourSetup,
+    parse: parseTourSetup,
+    changes: (before, after, _roles, t) => tourSetupChanges(before, after, t),
   },
   starter: {
     name: "Startpaket für Firmen",

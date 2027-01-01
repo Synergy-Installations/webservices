@@ -22,6 +22,7 @@ const PLANNING = [
   "reservedUntil",
   "workFactors",
   "fixedDays",
+  "serviceKeys",
   "equipmentIds",
   "informCustomer",
 ] as const;
@@ -58,16 +59,54 @@ const setupRoute = <P extends string, W extends "one" | "two">(
   }) as const;
 const SETUP_ROUTES = {
   setup_menu: setupRoute("menu", "one"),
+  setup_services: setupRoute("services", "one"),
   setup_customFields: setupRoute("customFields", "one"),
   setup_roles: setupRoute("roles", "two"),
   setup_texts: setupRoute("texts", "one"),
   setup_automations: setupRoute("automations", "one"),
+  setup_processes: setupRoute("processes", "one"),
   setup_assistant: setupRoute("assistant", "one"),
   setup_forms: setupRoute("forms", "one"),
   setup_notices: setupRoute("notices", "one"),
+  setup_tour: setupRoute("tour", "one"),
+} as const;
+
+/** How long conversations are kept; shorter ones go for good. */
+const KEEPING = {
+  company: {
+    method: "PUT",
+    path: "settings/assistant-keeping",
+    fields: ["projects", "others"],
+  },
+  submit: {
+    method: "PUT",
+    path: "submits/[submitId]/assistant-keeping",
+    fields: ["own"],
+  },
 } as const;
 
 export const PROPOSAL_ROUTES = {
+  /** An earlier conversation of the person. */
+  chatName: {
+    method: "PATCH",
+    path: "assistant/chats/[chatId]",
+    fields: ["title"],
+  },
+  remove_pastChat: removal("assistant/chats/[chatId]"),
+  /** The server refuses it if anything is kept shorter. */
+  keepingLonger: { ...KEEPING.company, weight: "one" },
+  /** `confirmed`: how many go at once; the server counts again. */
+  keepingShorter: {
+    ...KEEPING.company,
+    fields: [...KEEPING.company.fields, "confirmed"],
+    weight: "two",
+  },
+  submitKeepingLonger: { ...KEEPING.submit, weight: "one" },
+  submitKeepingShorter: {
+    ...KEEPING.submit,
+    fields: [...KEEPING.submit.fields, "confirmed"],
+    weight: "two",
+  },
   /** Plan or, with `reservedUntil`, reserve the Montage. */
   bookingPlan: {
     method: "POST",
@@ -189,6 +228,12 @@ export const PROPOSAL_ROUTES = {
       "source",
     ],
   },
+  /** What the project is about; it gets the steps it does not have yet. */
+  submitServices: {
+    method: "PUT",
+    path: "submits/[submitId]/services",
+    fields: ["keys", "stepKeys"],
+  },
   /** Without „Kunden einladen“. */
   newSubmit: {
     method: "POST",
@@ -204,6 +249,7 @@ export const PROPOSAL_ROUTES = {
       "note",
       "source",
       "data",
+      "serviceKeys",
     ],
   },
   /** Claude writes a draft; the office checks and releases it on its page. */
@@ -280,6 +326,83 @@ export const PROPOSAL_ROUTES = {
     fields: ["action", "text", "paidOn"],
     fixed: { action: ["ask", "approve", "pay"] },
     weight: "one",
+  },
+
+  /* What is still needed („Fehlendes anfordern“). --------------------- */
+  /** `add`: one more file, besides what is there already. */
+  requestAnswer: {
+    method: "POST",
+    path: "submits/[submitId]/requests/[requestId]/answer",
+    fields: ["text", "add"],
+  },
+  requestInside: {
+    method: "PATCH",
+    path: "submits/[submitId]/requests/[requestId]",
+    fields: ["action", "dueDate", "revision"],
+    fixed: { action: ["accept", "deadline"] },
+  },
+  /** A mail goes out, or somebody does not see it any more. */
+  requestOut: {
+    method: "PATCH",
+    path: "submits/[submitId]/requests/[requestId]",
+    fields: ["action", "reason", "dueDate", "revision"],
+    fixed: { action: ["again", "remind", "withdraw"] },
+    weight: "one",
+  },
+  requestsAsk: {
+    method: "POST",
+    path: "submits/[submitId]/requests",
+    fields: ["requests"],
+    weight: "one",
+  },
+  requestsRemind: {
+    method: "POST",
+    path: "requests/remind",
+    fields: ["submitIds"],
+    weight: "one",
+  },
+
+  /* „Abläufe“. What they may do stands in them, not here. ------------- */
+  processStart: {
+    method: "POST",
+    path: "submits/[submitId]/processes",
+    fields: ["processId"],
+    weight: "one",
+  },
+  /** The next block may write to the customer. */
+  processGoOn: {
+    method: "POST",
+    path: "submits/[submitId]/processes/[runId]",
+    fields: ["do"],
+    fixed: { do: ["go", "skip", "pause", "resume", "yes", "no"] },
+    weight: "one",
+  },
+  processEnd: {
+    method: "POST",
+    path: "submits/[submitId]/processes/[runId]",
+    fields: ["do"],
+    fixed: { do: ["stop"] },
+    weight: "two",
+  },
+  /** What the assistant inside of an „Ablauf“ proposes. */
+  processCard: {
+    method: "POST",
+    path: "submits/[submitId]/processes/[runId]/cards/[cardId]",
+    fields: ["do"],
+    fixed: { do: ["yes", "no"] },
+    weight: "one",
+  },
+  processUndo: {
+    method: "POST",
+    path: "submits/[submitId]/processes/[runId]/undo",
+    fields: ["blockId", "key"],
+    weight: "two",
+  },
+  processStop: {
+    method: "POST",
+    path: "settings/processes/[processId]/stop",
+    fields: [],
+    weight: "two",
   },
 
   /* Release: what somebody outside gets to see. ----------------------- */
@@ -486,6 +609,12 @@ export const PROPOSAL_ROUTES = {
     path: "questionnaires",
     fields: ["name", "starter", "copyOf", "draft"],
   },
+  /** One for several „Leistungen“; a draft as well. */
+  formForServices: {
+    method: "POST",
+    path: "services/questionnaire",
+    fields: ["name", "keys"],
+  },
   formChange: {
     method: "PUT",
     path: "questionnaires/[formId]",
@@ -550,6 +679,7 @@ export const PROPOSAL_ROUTES = {
       "durationRules",
       "surcharges",
       "twoTeamHalving",
+      "hoursPerDay",
       "bufferDays",
       "leadBaseWeeks",
       "leadHeavyWeeks",
@@ -708,7 +838,36 @@ export const PROPOSAL_ROUTES = {
     weight: "one",
   },
 
+  /* Lists that are taken over. ------------------------------------------ */
+  importTable: {
+    method: "PATCH",
+    path: "imports/[importId]/tables/[tableId]",
+    fields: ["isOn", "targets", "mapping", "options", "words"],
+  },
+  importApply: {
+    method: "POST",
+    path: "imports/[importId]",
+    fields: ["do"],
+    fixed: { do: ["apply", "resume"] },
+    weight: "one",
+  },
+  /** PDF and photos go to Claude, which costs something. */
+  importRead: {
+    method: "POST",
+    path: "imports/[importId]",
+    fields: ["do", "readings"],
+    fixed: { do: ["read"] },
+    weight: "one",
+  },
+  importUndo: {
+    method: "POST",
+    path: "imports/[importId]/undo",
+    fields: ["withChanged"],
+    weight: "two",
+  },
+
   /* Deleting. ---------------------------------------------------------- */
+  remove_import: removal("imports/[importId]"),
   remove_submit: removal("submits/[submitId]"),
   remove_step: removal("submits/[submitId]/steps/[stepId]"),
   remove_task: removal("submits/[submitId]/steps/[stepId]/tasks/[taskId]"),

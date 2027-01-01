@@ -26,6 +26,7 @@ import {
   plusDays,
   share,
 } from "./evaluationRows";
+import { isAbout, serviceComparison } from "./evaluationServices";
 import type { ProjectFacts } from "./projects";
 
 export interface TeamDays {
@@ -129,6 +130,7 @@ interface CountedOffer {
   answeredDay: string | null;
   answer: "accepted" | "declined" | null;
   netCents: number;
+  content: Offer["content"];
 }
 
 /**
@@ -156,6 +158,7 @@ export function countedOffer(
     answeredDay: answer ? dayOf(answer.at) : null,
     answer: answer ? (answer.accepted ? "accepted" : "declined") : null,
     netCents: offerTotals(content.lines, content.tax).netCents,
+    content,
   };
 }
 
@@ -709,24 +712,46 @@ export interface EvaluationInput {
   /** Billed for jobs of other companies; without any there is no section. */
   jobs?: readonly JobMoney[];
   hours: readonly TeamHours[] | null;
+  /** Only projects with this „Leistung“, by its key. */
+  service?: string;
   range: EvaluationRange;
   today: string;
   /** Moment → day in Vienna. */
   dayOf: DayOf;
 }
 
-export function evaluate({
-  projects: facts,
-  teams,
-  stays,
-  invoices,
-  payments,
-  jobs = [],
-  hours,
-  range,
-  today,
-  dayOf,
-}: EvaluationInput): EvaluationSection[] {
+/** The same input, as if only these projects were there. */
+function onlyService(input: EvaluationInput, service: string): EvaluationInput {
+  const projects = input.projects.filter((project) =>
+    isAbout(project, service)
+  );
+  const ids = new Set(projects.map(({ submitId }) => submitId));
+  return {
+    ...input,
+    projects,
+    teams: input.teams.map((team) => ({
+      ...team,
+      booked: team.booked.filter(({ submitId }) => ids.has(submitId)),
+    })),
+    // Nobody can tell which service the work for other companies was.
+    jobs: [],
+  };
+}
+
+export function evaluate(input: EvaluationInput): EvaluationSection[] {
+  const {
+    projects: facts,
+    teams,
+    stays,
+    invoices,
+    payments,
+    jobs = [],
+    hours,
+    service,
+    range,
+    today,
+    dayOf,
+  } = input.service ? onlyService(input, input.service) : input;
   const projects: Counted[] = facts.map((project) => ({
     ...project,
     offer: countedOffer(project.offers, dayOf),
@@ -752,5 +777,6 @@ export function evaluate({
     stepDays(stays, byId, range),
     teamLoad(teams, byId),
     ...(hours ? [teamHours(hours, byId, range)] : []),
+    ...serviceComparison(projects, range, service),
   ];
 }

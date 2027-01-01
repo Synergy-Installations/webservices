@@ -9,6 +9,7 @@ import {
   ACCEPTANCE_RESULTS,
   type AcceptanceInput,
   type AcceptanceResult,
+  checksByService,
   type Defect,
   signingProblems,
 } from "@com.synergy/frontend-backend-dashboard/documents/acceptance";
@@ -17,7 +18,12 @@ import { orderFileUrl } from "@com.synergy/frontend-backend-dashboard/orders/ord
 import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { PenLine, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { ActionButton, ProblemText, TextField } from "../offers/fields";
+import {
+  ActionButton,
+  CheckField,
+  ProblemText,
+  TextField,
+} from "../offers/fields";
 import { type Problem, problemOf } from "../offers/problem";
 import { PhotoStrip } from "../orders/PhotoStrip";
 import { focusRing } from "../shared/page/classes";
@@ -77,6 +83,7 @@ export const AcceptanceForm = ({
         result: input.result,
         remarks: input.remarks,
         defects: input.defects,
+        ...(input.checks ? { checks: input.checks } : {}),
         ...(draft ? { revision: draft.revision } : {}),
       },
     });
@@ -137,6 +144,27 @@ export const AcceptanceForm = ({
         error={t(errors.scope)}
         onChange={(scope) => set({ scope })}
       />
+      {checksByService(input.checks).map(({ service, checks }) => (
+        <fieldset key={service}>
+          <legend className="text-sm text-gray-900">
+            {t(`${service}: gemeinsam angesehen`)}
+          </legend>
+          {checks.map((check) => (
+            <CheckField
+              key={check.id}
+              label={t(check.text)}
+              checked={check.done}
+              onChange={(done) =>
+                set({
+                  checks: input.checks?.map((entry) =>
+                    entry.id === check.id ? { ...entry, done } : entry
+                  ),
+                })
+              }
+            />
+          ))}
+        </fieldset>
+      ))}
       <fieldset>
         <legend className="mb-1 text-sm text-gray-900">{t("Ergebnis")}</legend>
         {(Object.keys(ACCEPTANCE_RESULTS) as AcceptanceResult[]).map((key) => (

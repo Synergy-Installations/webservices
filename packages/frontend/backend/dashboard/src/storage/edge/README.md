@@ -15,6 +15,10 @@ Script env) — no page or component receives it anymore.
 | Contact form, funnel "file-upload" | `POST /api/storage/upload-token` | `user-upload/contact-form/`, `user-upload/funnel/` | 100 MB, any type |
 | Dashboard (steps, chats, project files, vaults) | `POST /api/dashboard/submits/:id/upload-token` (login + "Dokumente" in the step, chat or folder) | `user-upload/dashboard/` | 500 MB, any type |
 
+Files below `funnel-uploads/` go 30 days after the upload at the latest,
+unless the visitor was told that they stay with their request
+(`../uploadNotice.ts`).
+
 The server uploads the same way when it makes a file itself
 (`storeSubmitFile` in `../storedFiles.ts`). Reading: `../storedFiles.ts` and
 `GET /api/dashboard/submits/:id/files`; the browser never gets an open

@@ -14,6 +14,10 @@ einer Überschrift wird groß geschrieben („Outgoing invoices“).
 | --------------------- | ------------------- | ----------------------------------------------------------------------- |
 | Anfrage               | enquiry             | was ein Kunde schickt; die Seite dazu auch, solange kein Auftrag da ist |
 | Projekt               | project             |                                                                         |
+| Leistung              | service             | was die Firma anbietet; bei Anlagen („Leistung in kWp“) „output“        |
+| Anforderung           | requirement         | was für eine Leistung gebraucht wird                                    |
+| Anforderung           | request             | was in einem Projekt von jemandem verlangt wurde, mit Stand und Antwort |
+| Kennzahl              | key figure          | wie groß ein Auftrag ist                                                |
 | Auftrag               | job                 | auch der Auftrag an eine Subfirma                                       |
 | Auftraggeber          | client              | die Firma, die einen Auftrag vergibt                                    |
 | Kunde                 | customer            |                                                                         |
@@ -149,6 +153,10 @@ einer Überschrift wird groß geschrieben („Outgoing invoices“).
 | Antwort                   | answer                    | in einem Fragebogen; auf eine Nachricht „reply“              |
 | Regelwerk                 | rule book                 | Grenzwerte und Vorgaben                                      |
 | Regel                     | rule                      |                                                              |
+| Ablauf                    | workflow                  | was von selbst Schritt für Schritt geschieht                 |
+| Baustein                  | block                     | ein Teil eines Ablaufs                                       |
+| Zustimmung                | approval                  | in einem Ablauf; „release“ bleibt für die Freigabe           |
+| Probelauf                 | trial run                 |                                                              |
 | Eigene Felder             | custom fields             |                                                              |
 | Baukasten                 | builder                   |                                                              |
 | Prüfliste                 | checklist                 | Seite „Prüfliste“; Punkte in einem Schritt „checklist items“ |
@@ -173,6 +181,18 @@ einer Überschrift wird groß geschrieben („Outgoing invoices“).
 | Betroffen ist …   | This affects …  | zweiter Satz auf Karten, die mehr Gewicht haben |
 | Rückgängig geht … | … can be undone | dritter Satz; „This cannot be undone.“          |
 | verschickt        | sent            |                                                 |
+
+## Importieren
+
+| Deutsch            | Englisch       | Anmerkung                                            |
+| ------------------ | -------------- | ---------------------------------------------------- |
+| Import             | import         | eine oder mehrere Listen, die zusammen kommen        |
+| übernehmen         | import         | am Knopf „Apply“; „übernommen“ am Ergebnis: imported |
+| zurücknehmen       | undo           | der ganze Import                                     |
+| verwerfen          | discard        | bevor etwas übernommen ist                           |
+| ergänzt            | completed      | Fehlendes kam dazu, nichts wurde überschrieben       |
+| Spalte zuordnen    | assign columns |                                                      |
+| Zeile, Überschrift | row, heading   |                                                      |
 
 ## Österreichische Namen
 

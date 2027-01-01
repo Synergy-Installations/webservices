@@ -45,6 +45,12 @@ export interface OfferLine {
   price: Provenance | null;
   /** Suggested by Claude, and nobody has looked at it yet. */
   fromClaude: boolean;
+
+  /**
+   * Key of the service it belongs to, in an offer that has services; missing:
+   * for all of them (driving), or an offer for Photovoltaik alone.
+   */
+  service?: string;
 }
 
 /** What the line is called in a list: the product, or else the work. */
@@ -81,6 +87,52 @@ export const offerTotals = (lines: readonly OfferLine[], tax: Tax): Totals =>
     counted(lines).map((line) => lineNet(line) ?? 0),
     tax
   );
+
+/** One service of an offer with several. */
+export interface ServicePart {
+  /** "" = for all of them. */
+  key: string;
+  name: string;
+  netCents: number;
+}
+
+/** The words above what belongs to no single service. */
+export const FOR_ALL_SERVICES = "Für alle Leistungen";
+
+/** Does this line stand in that part? One of a service that is gone is for all. */
+export const isInPart = (
+  line: Pick<OfferLine, "service">,
+  part: Pick<ServicePart, "key">,
+  services: readonly { key: string }[]
+): boolean => {
+  const own = services.some(({ key }) => key === line.service)
+    ? line.service
+    : "";
+  return own === part.key;
+};
+
+/**
+ * Netto per service, in the order of the offer. [] unless there are at least
+ * two: then the offer looks as ever, by groups.
+ */
+export function serviceParts(
+  lines: readonly OfferLine[],
+  services: readonly { key: string; name: string }[] = []
+): ServicePart[] {
+  if (services.length < 2) return [];
+  return [...services, { key: "", name: FOR_ALL_SERVICES }]
+    .map(({ key, name }) => ({
+      key,
+      name,
+      lines: counted(lines).filter((line) => isInPart(line, { key }, services)),
+    }))
+    .filter(({ lines: own }) => own.length > 0)
+    .map(({ key, name, lines: own }) => ({
+      key,
+      name,
+      netCents: sumCents(own.map((line) => lineNet(line) ?? 0)),
+    }));
+}
 
 export interface GroupTotal {
   group: OfferGroup;

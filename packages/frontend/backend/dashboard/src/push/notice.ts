@@ -45,6 +45,22 @@ const TEXTS: Record<PhoneText, { title: string; body: string }> = {
     title: "Sie sind an der Reihe",
     body: "Ein Schritt, um den Sie sich kümmern, ist jetzt dran",
   },
+  process: {
+    title: "Ein Ablauf braucht Sie",
+    body: "In einem Projekt wartet etwas auf Ihre Entscheidung",
+  },
+  request: {
+    title: "Wir brauchen etwas von Ihnen",
+    body: "Für ein Projekt fehlt noch etwas",
+  },
+  progress: {
+    title: "Neues in Ihrem Projekt",
+    body: "In Ihrem Projekt geht es weiter",
+  },
+  requestAnswer: {
+    title: "Angefordertes",
+    body: "Bei etwas, das angefordert wurde, gibt es Neues",
+  },
   due: { title: "Frist", body: "Etwas, um das Sie sich kümmern, ist fällig" },
   taskAssigned: { title: "Neue Aufgabe", body: "Eine Aufgabe ist für Sie" },
   accessRequest: {

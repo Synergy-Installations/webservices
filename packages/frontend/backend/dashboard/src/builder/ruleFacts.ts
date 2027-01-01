@@ -7,6 +7,8 @@ import { offerTotals } from "../offers/lines";
 import { newestVersions } from "../offers/offerSummary";
 import { offersOfSubmit } from "../offers/offerStore";
 import { extractSubmitFields } from "../scheduling/submitFields";
+import { isPlant, serviceKeysOf, servicesOf } from "../services/ofProject";
+import { loadServices } from "../services/serviceStore";
 import { submitSourceOf } from "../submits/submitSources";
 import { loadValues } from "./customValueStore";
 import type { ConditionKind, Rule, RuleFacts } from "./rules";
@@ -37,13 +39,14 @@ export async function loadRuleProject(
 ): Promise<RuleProject | null> {
   const submit = await Submit.findById(
     submitId,
-    "title data manual source emailAddress members currentStepId"
+    "title data manual source services emailAddress members currentStepId"
   ).lean<{
     _id: unknown;
     title?: string;
     data?: unknown;
     manual?: unknown;
     source?: unknown;
+    services?: unknown;
     emailAddress?: string;
     members?: RuleProject["members"];
     currentStepId?: unknown;
@@ -53,7 +56,7 @@ export async function loadRuleProject(
   const currentStepId = submit.currentStepId
     ? String(submit.currentStepId)
     : null;
-  const [step, offers, values] = await Promise.all([
+  const [step, offers, values, services] = await Promise.all([
     currentStepId
       ? Step.findOne({ _id: currentStepId, submitId }, "title").lean<{
           title?: string;
@@ -63,11 +66,22 @@ export async function loadRuleProject(
       ? offersOfSubmit(submitId)
       : [],
     asked.has("field") ? loadValues("project", submitId) : {},
+    asked.has("service") || (asked.has("power") && servicesOf(submit).length)
+      ? loadServices()
+      : [],
   ]);
   const offer = newestVersions(offers)
     .filter(({ release }) => release.state !== "withdrawn")
     .sort((a, b) => String(b._id).localeCompare(String(a._id)))[0];
-  const { kWp } = extractSubmitFields(submit);
+  const serviceKeys = serviceKeysOf(submit, services);
+  // A Wallbox with 11 kW is no plant: then there are no kWp to ask for.
+  const isOther =
+    servicesOf(submit).length > 0 &&
+    services.length > 0 &&
+    !services.some(
+      (service) => isPlant(service) && serviceKeys.includes(service.key)
+    );
+  const kWp = isOther ? 0 : extractSubmitFields(submit).kWp;
   return {
     submitId,
     heading: submitHeading(submit),
@@ -79,6 +93,7 @@ export async function loadRuleProject(
     facts: {
       source: submitSourceOf(submit),
       stepTitle: step?.title ?? "",
+      serviceKeys,
       kWp,
       amountCents: offer
         ? offerTotals(offer.content.lines, offer.content.tax).grossCents

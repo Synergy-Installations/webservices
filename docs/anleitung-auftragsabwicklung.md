@@ -130,7 +130,7 @@ Oben auf „Verwaltung“ → „Einstellungen“. Am Handy auf die drei Striche
 - **Deutsch oder Englisch:** Bei „Firmendaten“ unter „Sprache“ wählst du die Sprache für alle in der Firma. Jeder kann für sich etwas anderes nehmen: rechts oben auf die vier Quadrate neben dem Bild und dann auf „English“ oder „Deutsch“. Danach kommen auch die E-Mails in dieser Sprache. PDFs bleiben auf Deutsch, ebenso alles, was jemand geschrieben hat.
 - **„Personen“:** Wer in deiner Firma mitarbeitet. Hier lädst du jemanden ein, änderst Rechte oder entfernst jemanden. Wer entfernt ist, sieht sofort nichts mehr. Ein Administrator bleibt immer übrig.
 - **„Adressen“:** Die eigene Internet-Adresse der Firma. Was beim Domain-Anbieter einzutragen ist, steht dort zum Kopieren.
-- **„Claude“:** Wie oft Claude in diesem und im letzten Monat gefragt wurde und was das ungefähr gekostet hat, in Dollar und für jede Funktion einzeln. Die Obergrenze für einen Monat stellst du bei „Funktionen“ ein.
+- **„Claude“:** Was der Assistent wissen soll, wie lange Gespräche mit ihm bleiben (siehe „Assistent im Dashboard“), und wie oft Claude in diesem und im letzten Monat gefragt wurde und was das ungefähr gekostet hat, in Dollar und für jede Funktion einzeln. Die Obergrenze für einen Monat stellst du bei „Funktionen“ ein.
 - **Mehrere Firmen:** Mit „Eigene Bereiche für Firmen“ (bei „Funktionen“) bekommen Subfirmen und Geschäftskunden einen eigenen Bereich. Keine Firma sieht etwas von einer anderen, auch ihr nichts von ihnen. Wer zu mehreren Firmen gehört, wechselt oben auf der Seite. Wer nur bei einem Projekt einer anderen Firma mitmacht, findet es wie immer bei „Alle Anfragen“, mit dem Namen der Firma dabei.
 - **Logo und Farben:** Unten bei „Firmendaten“, sobald „Eigene Bereiche für Firmen“ eingeschaltet ist. Sie gelten im Dashboard, in E-Mails und auf PDFs. Wählst du nichts, bleibt alles, wie es ist.
 - **Abos:** Mit „Abos und Abrechnung“ (auch bei „Funktionen“) zahlen andere Firmen für ihren Bereich. Unter „Betreiber“ → „Abos“ legst du Pakete, Preise und Gutscheine an und siehst, welche Firma was hat. Bei „Auf Rechnung“ bekommst du eine E-Mail, wenn eine Rechnung zu schreiben ist, und trägst dort die Zahlung ein. Unter „Umsatz“ steht, was hereinkommt. Die Firmen selbst wählen und kündigen unter „Einstellungen“ → „Abo“. Zahlt eine Firma lange nicht, kann sie nur noch lesen. Gelöscht wird nichts.
@@ -150,6 +150,16 @@ Bei „Funktionen“ gibt es auch die Gruppe „Assistent“: einen für Besuche
 **Rechtliches für Firmen:** Einschalten bei „Funktionen“ → „Rechtliches für Firmen“. Dann stehen unter „Betreiber“ → „Rechtliches“ vier Karten: AGB, Vertrag zur Auftragsverarbeitung, Datenschutz und Dienste. Mit „Neue Fassung“ fügst du einen Text ein oder lädst ein PDF hoch. Lass die Texte vorher prüfen: Nach dem Veröffentlichen ändern sie sich nicht mehr. Die anderen Firmen bekommen eine E-Mail und stimmen im Dashboard zu. Du siehst, wer schon zugestimmt hat. Abos lassen sich erst einschalten, wenn AGB und Vertrag da sind.
 
 **Alle Daten mitnehmen:** Einschalten bei „Funktionen“ → „Daten mitnehmen“. Dann gibt es unter „Einstellungen“ → „Daten“ den Knopf „Daten zusammenstellen“, bei dir und bei jeder anderen Firma. Du bekommst eine E-Mail, wenn alles bereit ist, und holst die Pakete auf derselben Seite. Es sind Tabellen für Excel und alle Dateien der Projekte.
+
+**Listen übernehmen:** Einschalten bei „Funktionen“ → „Daten importieren“. Dann gibt es unter „Einstellungen“ die Seite „Importieren“. Dort holst du Kunden, Projekte, Artikel, Termine, Aufgaben und offene Rechnungen aus deinen alten Listen, ohne sie abzutippen.
+
+- Zieh die Datei hinein: Excel (.xlsx), CSV, Word oder ein ZIP mit mehreren. Hast du keine Liste, lade dir unten eine leere Tabelle herunter.
+- Schau bei „Spalten ansehen“ nach, ob alles richtig erkannt ist. Was nicht stimmt, änderst du dort. Beim nächsten Mal weiß das Dashboard es noch.
+- In der Vorschau steht, was neu ist, was es schon gibt und welche Zeilen einen Fehler haben. Den Fehler besserst du gleich dort aus, oder du lädst die Zeilen herunter.
+- Erst mit „Übernehmen“ wird gespeichert. Die Seite kannst du schließen. Niemand bekommt eine E-Mail, und deine Regeln und Abläufe laufen dabei nicht. Auch was später „für jedes offene Projekt“ läuft, lässt diese Projekte aus. Schickst du in so einem Projekt zum Beispiel ein neues Angebot, zählt das wieder wie bei jedem anderen.
+- War es die falsche Liste, klickst du auf „Import zurücknehmen …“. Weg kommt nur, was dieser Import angelegt hat. Das geht 90 Tage lang; die Zahl stellst du am Schalter ein. Danach sind auch die Dateien gelöscht.
+- Übernommene Rechnungen behalten ihre alte Nummer und haben kein eigenes PDF. Du trägst nur noch die Zahlung ein. Eine Zahlungserinnerung geht nur hinaus, wenn du sie selbst verschickst.
+- Mit „PDF und Fotos von Claude lesen lassen“ liest Claude auch Listen auf Papier. Was das etwa kostet, steht vorher dabei. Dabei sieht Claude den ganzen Inhalt, auch Telefonnummern. Vergleich die Werte, bevor du übernimmst.
 
 **Eine Firma schließt:** Mit „Firma schließen“ (bei „Funktionen“) kann eine Firma beantragen, dass ihre Daten gelöscht werden. Du bekommst eine E-Mail. 30 Tage lang kann sie es zurücknehmen. Danach öffnest du „Betreiber“ → „Firmen“ → die Firma. Ganz unten bei „Firma löschen“ siehst du, was gelöscht wird und was bleibt. Zum Löschen tippst du den Namen der Firma ein. Von selbst wird nie etwas gelöscht. Rechnungen bleiben sieben Jahre.
 
@@ -176,11 +186,44 @@ Bei „Funktionen“ gibt es auch die Gruppe „Assistent“: einen für Besuche
 Jede dieser Seiten gibt es erst, wenn du sie bei „Funktionen“ unter „Anpassen“ einschaltest. Links änderst du, rechts siehst du, wie es aussieht. Nichts gilt vor „Speichern“, und „Auf Standard zurücksetzen“ bringt den Anfang zurück.
 
 - **„Menü und Startseite“:** Punkte verschieben, umbenennen oder für eine Rolle ausblenden. Wer mag, ordnet seine eigene Startseite zusätzlich selbst.
+- **„Leistungen“:** Was die Firma anbietet, zum Beispiel Photovoltaik, Wärmepumpe oder Klimaanlage. Das ist der längste Teil, darum steht er unten noch einmal genau.
 - **„Eigene Felder“:** Angaben, die dir bei Projekten, Schritten oder Aufgaben fehlen. Du bestimmst, wer sie sieht und wer sie ausfüllt.
 - **„Rollen“:** Ein Name für Rechte, die zusammengehören. Änderst du die Rolle, ändern sich die Rechte aller, die sie haben.
 - **„Texte“:** Was in E-Mails, Angeboten, Rechnungen und Protokollen steht. Mit „Testmail an mich“ siehst du es im eigenen Postfach.
 - **„Regeln“:** „Wenn das passiert, mach das.“ Fang mit einem Beispiel an, klick auf „Ausprobieren“ und schau, wie oft die Regel in den letzten 30 Tagen gelaufen wäre. Erst dann einschalten und speichern. Eine Regel gibt nie etwas frei und löscht nie etwas. Geht eine E-Mail an Kunden, fragt das Dashboard vorher nach.
+- **„Abläufe“:** Was sich bei jedem Projekt wiederholt, Schritt für Schritt von selbst, vom Fragebogen bis zur Übergabe. Steht unten genau.
 - **„Verlauf“:** Jede frühere Fassung der Einstellungen. „Wiederherstellen“ zeigt zuerst, was sich ändert. Unten lädst du die Einstellungen als Datei herunter oder übernimmst eine.
+
+**Leistungen:** Einschalten bei „Funktionen“ → „Leistungen“. Solange das aus ist, bleibt alles wie bisher. Danach gibt es unter „Einstellungen“ die Seite „Leistungen“. Photovoltaik steht schon dort und arbeitet wie immer. So kommt eine dazu:
+
+- „Neue Leistung“ → einen Anfang wählen: Stromspeicher, Wärmepumpe, Wallbox, Klimaanlage, Elektroarbeiten, leer oder eine Kopie von einer eigenen. Bei den mitgelieferten steht „Entwurf, bitte prüfen“, bis du sie geprüft hast.
+- In den Reitern stellst du ein: Fragebogen, Schritte, Anforderungen (welche Fotos und Unterlagen von wem und bis wann), Größe und Team, Texte für Kunden. Rechts siehst du, wie es der Kunde sieht.
+- Auswählbar ist sie erst, wenn du sie einschaltest und speicherst. Löschen geht nur, solange kein Projekt sie hat. Sonst schaltest du sie aus.
+- **Ein Fragebogen für alles:** Unten auf der Seite auf „Fragebogen zusammenstellen“ → Leistungen wählen. Er fragt zuerst „Was brauchen Sie?“ und danach nur, was dazu gehört. Er ist ein Entwurf unter „Fragebögen“.
+- **Im Projekt:** Die Leistung steht oben unter dem Titel. Mit „Mehr“ → „Leistungen ändern“ nimmst du eine dazu. Ihre fehlenden Schritte sind angehakt, vorhandene bleiben, und doppelt wird nichts angelegt. Bei „Neue Anfrage“ wählst du die Leistung ganz oben.
+- **Finden:** Bei „Alle Anfragen“ gibt es den Filter nach Leistung. In Regeln und Vorlagen gibt es die Bedingung „Leistung des Projekts“.
+- **Preise:** Unter „Partner & Preise“ steht „Typische Positionen je Leistung“. Trag dort ein, was Material kostet und wie viele Stunden eine Position braucht. Mitgeliefert sind nur die Namen. Photovoltaik rechnet weiter nach kWp.
+- **Angebot:** In der Kalkulation hat jede Leistung ihre Größe und ihre Positionen. Hat ein Projekt mehrere, zeigt das Angebot Überschrift und Summe je Leistung. Fehlt ein Preis, steht dort, welcher.
+- **Termin:** Der Montagekalender zählt die Stunden aller Leistungen zusammen und schreibt dazu, wie die Dauer zustande kommt. Wie viele Stunden ein Arbeitstag hat, stellst du bei den Regeln des Montagekalenders ein. Kann kein Team alles, schlägt er vor, wie du aufteilst. Planen lässt sich immer nur ein Teil als Montagetermin; die anderen legst du als Termin am Schritt fest.
+- **Material, Unterlagen und Abnahme:** Die Materialliste ist nach Leistungen geordnet und schlägt Übliches vor. Protokolle haben die Felder und Prüfpunkte jeder Leistung. Die Prüfpunkte sind ein Anfang und ersetzen kein vorgeschriebenes Prüfprotokoll.
+- **Förderungen und Energieberater:** Wärmepumpe und Stromspeicher kommen auf der Website nur vor, wenn die Firma sie anbietet.
+- **Auswertung:** Oben wählst du eine Leistung. Mit „Alle Leistungen“ stehen Anzahl, Umsatz, Zusagen und Dauer nebeneinander. Projekte ohne Auswahl zählen als Photovoltaik.
+
+**Abläufe:** Einschalten bei „Funktionen“ → „Abläufe“. Eine Regel macht eine Sache, wenn etwas passiert. Ein Ablauf kann danach warten, nachfassen, verschiedene Wege gehen und euch um Zustimmung fragen. So richtest du einen ein:
+
+1. „Einstellungen“ → „Abläufe“ → „Neuer Ablauf“ → eine Vorlage wählen. Es gibt je Leistung einen vom Fragebogen bis zur Übergabe und drei kleine: „Kunde meldet sich nicht“, „Angebot läuft ab“, „Nach der Montage um Bewertung bitten“. Jede ist ein Entwurf und ausgeschaltet.
+2. Lies ihn von oben nach unten. Tipp auf einen Baustein, um ihn zu ändern, und auf „+“ dazwischen, um einen einzufügen. Fehlt etwas, steht es direkt beim Baustein.
+3. „Probelauf“ → ein Projekt wählen → „Durchspielen“. Du siehst, was geschehen würde. Gesendet und geändert wird nichts.
+4. Einschalten und speichern. Schreibt der Ablauf Kunden von selbst an, musst du das beim Baustein einmal bestätigen.
+
+- **Im Projekt:** Auf der „Übersicht“ steht unter „Abläufe“, was gerade läuft und worauf es wartet. Dort stimmst du zu, lässt ihn gleich weitergehen, überspringst etwas, hältst ihn an oder startest einen von Hand.
+- **Er kommt nicht weiter:** Nach drei Versuchen bleibt er stehen und das Büro bekommt eine Mitteilung. Im Projekt steht, warum.
+- **Protokoll:** Zeigt, was alle Abläufe getan haben. Manches kannst du dort zurücknehmen, zum Beispiel eine Aufgabe oder ein ausgefülltes Feld. Eine gesendete E-Mail nicht.
+- **Notbremse:** „Alle Abläufe anhalten“ stoppt sofort alles, in allen Projekten.
+- **Ändern:** Gilt für alles, was ab dann beginnt. Was schon läuft, läuft nach der alten Fassung zu Ende. Wird ein Projekt abgeschlossen oder gelöscht, endet der Ablauf dort.
+- **Der Assistent im Ablauf:** Eigener Schalter „Assistent in Abläufen“. Du schreibst eine Anweisung in einfachen Worten und kreuzt an, was er von selbst darf. Alles andere legt er euch vor. Freigeben, löschen, Rechte, Geld, Bankdaten und Unterschriften gehen nie. Was er getan hat, warum und was es gekostet hat, steht im Protokoll. Die Obergrenzen stehen beim Schalter.
+- **Andere Programme:** Eigener Schalter „Andere Programme in Abläufen“. Kundendaten gehen nur hinaus, wenn du sie ankreuzt. Adresse und Schlüssel siehst du ein einziges Mal, gleich nach dem Erstellen.
+- **Mit dem Assistenten entwerfen:** Sag ihm zum Beispiel: „Wenn eine Anfrage für eine Wallbox kommt, fordere ein Foto vom Zählerkasten an und erinnere nach drei Tagen.“ Er zeigt dir den Ablauf auf einer Karte. Gespeichert wird er erst mit deinem Klick, ausgeschaltet und als Entwurf.
 
 Bei „Vorlagen für Schritte“ kannst du einen Schritt auch davon abhängig machen, was in einem eigenen Feld steht.
 
@@ -317,6 +360,8 @@ Neben dem Fragebogen auf synergie.cc kannst du eigene bauen, zum Beispiel für e
 - **Anfragen:** Kommen wie alle anderen herein. Unter „Zahlen“ siehst du, wie viele geöffnet, begonnen und abgeschickt haben und auf welcher Seite die anderen aufgehört haben.
 - **Eigene PV-Konfiguratoren:** Mit dem gleichnamigen Schalter baust du Fassungen mit deinen Modulen, Preisen und Texten. In den Fragebogen kommt einer mit der Frage „PV-Konfigurator“. Das Luftbild gibt es nur in Österreich, sonst tragen Kunden die Maße ein.
 
+**Dateien aus dem Fragebogen behalten:** Was Kunden auf synergie.cc für die automatische Auswertung hochladen, wird nach höchstens 30 Tagen gelöscht. Mit dem Schalter „Dateien aus dem Fragebogen behalten“ (Einstellungen → „Funktionen“) bleiben diese Dateien, solange es die Anfrage gibt, und gehen mit ihr. Der Hinweis beim Hochladen und der Satz auf der Datenschutzseite ändern sich im selben Moment. Schalte ihn erst ein, wenn Verträge und Datenschutztexte das auch sagen. Er gilt nur für Dateien, die danach hochgeladen werden. Schaltest du ihn wieder aus, bleibt, was den Kunden schon versprochen war. Was niemand abschickt, geht immer nach 30 Tagen.
+
 ## 16. Was du jeden Tag brauchst
 
 Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen“ → „Alltag“).
@@ -357,6 +402,22 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 - „Mehr“ → „Doppelte finden“ zeigt Kontakte, die dieselbe Person sein könnten. Zusammengeführtes lässt sich beim Kontakt wieder trennen.
 - Fragt jemand, was ihr gespeichert habt, oder will gelöscht werden: beim Kontakt „Mehr“ → „Datenschutz“. Dort steht auch, was wegen einer Rechnung bleiben muss.
 
+**Etwas vom Kunden brauchen** (im Projekt auf der „Übersicht“, für das Büro; einschalten: „Funktionen“ → „Fehlendes anfordern“)
+
+- „Etwas anfordern“: Hak an, was fehlt, zum Beispiel „Foto vom Zählerkasten“, oder schreib selbst etwas dazu: Foto, Dokument, Text, Zahl, Auswahl oder ein Tag. Die Vorschläge kommen aus der Leistung des Projekts. Was schon im Fragebogen steht, ist nicht angehakt. Unten siehst du, was verschickt wird.
+- Der Kunde findet es ganz oben in seinem Projekt, macht das Foto mit dem Handy und klickt auf „Abgeben“. Genauso geht es beim Montageteam oder bei einer einzelnen Person.
+- Du siehst „3 von 5 da“. „Passt“ nimmt etwas an, „Bitte noch einmal“ fragt nach dem Grund, den der Kunde liest.
+- Die Dateien liegen im Ordner „Vom Kunden“. Den sehen nur das Büro und der Kunde. Willst du sie anderswo haben, wähl beim Anfordern einen Ordner.
+- **„Warten auf Kunden“** im Menü zeigt alle Projekte, in denen etwas fehlt, das Älteste zuerst. Hak mehrere an und klick auf „Jetzt erinnern“.
+- Das Dashboard erinnert auch selbst, vor und nach der Frist, nie in der Nacht und nicht mehr, sobald alles da ist. Wie oft, steht beim Schalter. Hilft das nicht, bekommst du einen Hinweis.
+- „Fotos gleich ansehen lassen“ ist ein eigener Schalter: Claude sagt dem Kunden freundlich, wenn ein Foto zu dunkel oder unscharf ist. Abgeben geht trotzdem, und entscheiden tust du. Ob Maße oder Werte stimmen, prüft Claude nicht.
+
+**Was der Kunde sieht** (einschalten: „Funktionen“ → „Neue Projektseite für Kunden“)
+
+- Oben, was ihr von ihm braucht, darunter wie weit das Projekt ist, was zuletzt passiert ist, der nächste Termin, wen er anrufen kann und seine Unterlagen. Interne Schritte, Notizen und Aufgaben stehen nie dort.
+- Mit „Ansicht des Kunden“ siehst du sie, wie er sie sieht.
+- Der Kunde wählt selbst, wie oft ihr euch meldet: bei jeder Neuigkeit, einmal pro Woche oder nur, wenn er etwas tun muss. Das Letzte kommt immer.
+
 ## 17. Assistent im Dashboard
 
 Der Assistent sieht für dich nach und bereitet vor, was du sagst. Du findest ihn auf der „Übersicht“ einer Anfrage, auf allen anderen Seiten mit dem Knopf „Assistent“ unten rechts. Er weiß, welche Seite offen ist.
@@ -365,18 +426,39 @@ Der Assistent sieht für dich nach und bereitet vor, was du sagst. Du findest ih
 - **Alle Bereiche:** Projekte, Termine, Aufgaben, Kontakte, Angebote, Rechnungen, Subfirmen, Fragebögen, Personen und Einstellungen. Auch „Wie mache ich …?“ beantwortet er, aus der Hilfe.
 - **Erledigen:** „Reservier nächste Woche einen Termin“, „Leg zwei Aufgaben an“, „Trag ein: heute 7 bis 15:30, zu zweit“, „Schreib der Kundin, dass …“. Er legt dir dafür eine Karte vor. **Erst wenn du auf „Ausführen“ klickst, geschieht etwas.** Vorher kannst du Text, Ort oder Person auf der Karte noch ändern. Bei Terminen steht dabei, wer eine E-Mail bekommt.
 - **Dateien einsortieren:** Zieh Dateien in das Fenster oder tippe auf die Büroklammer, am Handy auch für Fotos. „Einsortieren“ schlägt für jede einen Ort und einen Namen vor. „Alle ausführen“ legt sie ab. Was noch nicht einsortiert ist, bleibt über dem Eingabefeld stehen, bis du es ablegst oder verwirfst.
+- **Was noch fehlt:** „Was brauchen wir bei Huber noch?“, „Fordere ein Foto vom Dach an“, „Worauf warten wir am längsten?“ Auch das gibt es als Karte. Dein Kunde gibt dem Assistenten sein Foto, und der legt es ihm zum Abgeben vor.
+- **Listen übernehmen:** Gib ihm eine Excel-Datei und klick auf „Als Liste übernehmen“, oder schreib „Übernimm diese Kundenliste“. Er sagt, was er erkannt hat, und legt eine Karte mit den Zahlen vor. Auch zurücknehmen kann er einen Import. In einem Projekt liest er Excel, CSV und Word nur, zum Beispiel um etwas darin zu finden.
 - **Neue Anfrage:** Kopier eine Nachricht hinein und schreib „Leg daraus eine Anfrage an“.
 - **Wichtige Karten:** Freigeben, versenden, Einstellungen ändern oder das Paket wechseln steht immer allein auf einer Karte. Darauf steht, was geschieht, wen es betrifft und ob du es zurücknehmen kannst. Beim Löschen, bei Rechten, beim Einladen und beim Entfernen von Personen fragt sie nach dem ersten Klick noch einmal.
 - **Das macht er nie:** Karte oder Bankdaten eintragen, ein Abo abschließen oder kündigen, jemandem Zugang für Hilfe geben, einen Schutz ausschalten, eine Firma schließen, für andere annehmen oder unterschreiben. Er sagt dir aber, wo es geht.
 
-Jede Anfrage hat ihr eigenes Gespräch, und nur du siehst deines. „Neues Gespräch“ fängt von vorne an. Nach 30 Tagen ohne Nachricht wird es gelöscht. Unter „Einstellungen“ → „Claude“ kannst du aufschreiben, wie ihr arbeitet („Montage nie am Freitag“). Daran hält er sich bei deinem Büro und deinen Monteuren. Telefonnummern, E-Mail-Adressen, IBAN und UID bekommt Claude nicht. Was in Dateien und Bildern steht, sieht es so, wie es ist.
+Jede Anfrage hat ihr eigenes Gespräch, und nur du siehst deines. Unter „Einstellungen“ → „Claude“ kannst du aufschreiben, wie ihr arbeitet („Montage nie am Freitag“). Daran hält er sich bei deinem Büro und deinen Monteuren. Telefonnummern, E-Mail-Adressen, IBAN und UID bekommt Claude nicht. Was in Dateien und Bildern steht, sieht es so, wie es ist.
+
+**Frühere Gespräche:** „Neues Gespräch“ fängt von vorne an und legt das alte in die Liste „Frühere Gespräche“ (die Uhr oben im Fenster). Dort kannst du suchen, lesen, umbenennen, löschen und alles herunterladen. „Weiterführen“ holt ein altes zurück, das jetzige kommt dafür in die Liste. Karten aus alten Gesprächen lassen sich nicht mehr ausführen.
+
+**Wie lange sie bleiben:** Gespräche zu einem Projekt bleiben, solange es das Projekt gibt, alle anderen drei Jahre ab der letzten Nachricht. Unter „Einstellungen“ → „Claude“ kannst du das ändern, für ein einzelnes Projekt dort unter „Mehr“ → „Gespräche behalten“. Wird eine Frist kürzer, siehst du zuerst, wie viele Gespräche sofort gelöscht würden. Wird das Projekt oder ein Konto gelöscht, gehen die Gespräche immer mit. Dateien, die du dem Assistenten gibst und nicht einsortierst, werden nach 30 Tagen gelöscht.
+
+**Wer sie liest:** nur die Person selbst. Mit der Funktion „Das Büro darf Gespräche zu Projekten lesen“ können Administratoren in einem Projekt unter „Mehr“ → „Gespräche mit dem Assistenten“ mitlesen, und jedes Öffnen steht im „Änderungsprotokoll“. Über dem Eingabefeld steht dann bei allen „Das Büro kann dieses Gespräch lesen“, und zu lesen ist nur, was danach geschrieben wurde. Bei Mitarbeitern kann das als Überwachung gelten. Lass es prüfen, bevor du es einschaltest.
 
 Einschalten: „Einstellungen“ → „Funktionen“ → „Assistent“, getrennt für Büro, Montageteams, Kunden und Subfirmen. Im „Änderungsprotokoll“ steht bei solchen Änderungen „über den Assistenten“.
+
+## 18. Rundgang: das Dashboard ausprobieren
+
+Einschalten: „Einstellungen“ → „Funktionen“ → „Rundgang“. Wer sich das nächste Mal anmeldet, wird einmal gefragt: „Rundgang starten“, „Später“ oder „Überspringen“.
+
+- **Auf den echten Seiten:** Ein Rahmen zeigt, wo es weitergeht. Man klickt selbst, dann kommt der nächste Schritt. Jeder Schritt lässt sich auslassen, und mit dem × hört man auf. Der Stand bleibt, auch auf einem anderen Gerät.
+- **Für jeden das Richtige:** Administrator, Büro, Montageteam, Subfirma und Kunde sehen verschiedene Kapitel, und nur zu dem, was eingeschaltet ist und was sie dürfen. Schaltest du später etwas ein, steht beim Rundgang „Neu: kurzes Kapitel“.
+- **Das Büro übt im Beispielprojekt.** Das ist erfunden, schickt nichts hinaus und zählt nirgends mit. Ist es durcheinander: „Hilfe“ → „Rundgang“ → „Beispielprojekt neu anlegen“. Montageteams, Subfirmen und Kunden sehen ihr eigenes Projekt, und der Rundgang ändert darin nichts.
+- **Mit dem Assistenten:** In fast jedem Kapitel steht ein fertiger Satz bereit. Man schickt ihn ab, sieht sich die Karte an und bestätigt. Karten, die nicht nur das Beispielprojekt betreffen, sind Übungen: Es steht „Geübt“ dabei, und nichts wurde geändert.
+- **Was das kostet:** Im Büro antwortet der Assistent echt, aber nur auf wenige Fragen je Person. Wie viele, steht beim Schalter. Danach, und wenn du „Gespeicherte Beispiele, kostenlos“ wählst, kommen fertige Antworten. Dort steht immer „Beispiel: gespeicherte Antwort“.
+- **Später wieder:** „Hilfe“ → „Rundgang“ zeigt alle Kapitel, einzeln oder von vorn. Auf vielen Seiten gibt es im „?“ neben der Überschrift „Zeig mir diese Seite“. Oder sag dem Assistenten: „Zeig mir, wie das geht.“
+- **Für Administratoren:** Unter „Einstellungen“ → „Rundgang“ schreibst du eine eigene Begrüßung und blendest Kapitel aus. Dort siehst du auch, wer fertig ist, sonst nichts. Das lässt sich beim Schalter ausschalten.
 
 ## Was noch nicht geht
 
 - Nachrichten aus WhatsApp und E-Mails kommen nicht von selbst ins Dashboard.
 - Gesendete Nachrichten kannst du nicht mehr ändern, nur löschen.
-- Der Assistent verschiebt keine Dateien, die schon in einem Ordner liegen, und liest keine Word- oder Excel-Dateien.
+- Der Assistent verschiebt keine Dateien, die schon in einem Ordner liegen.
+- Alte Excel-Dateien (.xls) lassen sich nicht übernehmen. Speichere sie in Excel zuerst als „.xlsx“.
 - Zahlungen kommen nicht von selbst von der Bank. Du liest den Kontoauszug ein.
 - Antworten der Händler kommen nicht von selbst ins Dashboard. Du trägst die Preise ein.

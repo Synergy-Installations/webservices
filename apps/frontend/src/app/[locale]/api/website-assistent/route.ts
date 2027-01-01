@@ -7,7 +7,7 @@ import {
   readVisitorMessages,
   runVisitorChat,
 } from "@com.synergy/frontend-backend-dashboard/assistant/visitorRun";
-import { loadFeatures } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { loadVisitorFeatures } from "@com.synergy/frontend-backend-dashboard/adviser/offeredStore";
 import type { Translate } from "@com.synergy/frontend-backend-dashboard/pvSummary";
 import { websiteAssistant } from "@com.synergy/frontend-backend-dashboard/websiteAssistant/assistant";
 import {
@@ -38,7 +38,7 @@ async function handlePost(req: NextRequest) {
   if (!body || !messages) {
     return NextResponse.json({ error: "Incomplete" }, { status: 400 });
   }
-  const features = await loadFeatures();
+  const features = await loadVisitorFeatures();
   if (!(await isWebsiteAssistantHere())) {
     return NextResponse.json({ error: "Not available" }, { status: 404 });
   }

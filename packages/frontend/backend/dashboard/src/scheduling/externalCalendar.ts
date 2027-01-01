@@ -9,7 +9,9 @@ import { findCompany } from "../platform/companies";
 import { acrossCompanies, runAsCompany } from "../platform/companyContext";
 import { companyIdentity } from "../platform/companyIdentity";
 import { formatDay } from "../platform/inputs";
+import { isInternalAddress } from "../platform/publicAddress";
 import { OPERATOR_ID } from "../platform/tenant";
+import { withSizes } from "../services/serviceStore";
 import { getConfig } from "./config";
 import { activeBookings } from "./bookingState";
 import { addDays, isWorkingDay, todayKey } from "./dates";
@@ -107,7 +109,7 @@ async function teamFeed(
   const { name } = await companyIdentity();
   return buildIcs(
     `${name} – ${team.name}`,
-    bookingEvents(bookings, dashboardBaseUrl)
+    bookingEvents(await withSizes(bookings), dashboardBaseUrl)
   );
 }
 
@@ -121,7 +123,7 @@ export function bookingEvents(
     const runs = consecutiveRuns(b.workingDays ?? []);
     const description = [
       b.reservedUntil ? `Reserviert bis ${formatDay(b.reservedUntil)}` : null,
-      b.kWp ? `Leistung: ${b.kWp} kWp` : null,
+      b.size ? `Umfang: ${b.size}` : b.kWp ? `Leistung: ${b.kWp} kWp` : null,
       b.components?.length ? `Komponenten: ${b.components.join(", ")}` : null,
       b.phone ? `Telefon: ${b.phone}` : null,
       b.email ? `E-Mail: ${b.email}` : null,
@@ -136,7 +138,7 @@ export function bookingEvents(
         uid: `${b._id}-${i}@montage.synergie.cc`,
         startKey,
         endKey,
-        summary: `${b.status === "reserved" ? "Reserviert" : "Montage"}: ${b.customerName || "Kunde"}${b.kWp ? ` · ${b.kWp} kWp` : ""}`,
+        summary: `${b.status === "reserved" ? "Reserviert" : "Montage"}: ${b.customerName || "Kunde"}${b.size ? ` · ${b.size}` : b.kWp ? ` · ${b.kWp} kWp` : ""}`,
         location: b.address,
         description,
         url: dashboardBaseUrl
@@ -176,38 +178,13 @@ export function normalizeCalendarUrl(raw: string): string {
   return url.toString();
 }
 
-function isPrivateAddress(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const [a, b] = ip.split(".").map(Number);
-    return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      a >= 224
-    );
-  }
-  const v6 = ip.toLowerCase();
-  if (v6.startsWith("::ffff:")) return isPrivateAddress(v6.slice(7));
-  return (
-    v6 === "::" ||
-    v6 === "::1" ||
-    v6.startsWith("fc") ||
-    v6.startsWith("fd") ||
-    v6.startsWith("fe80")
-  );
-}
-
 /** Refuse URLs that resolve to internal networks (SSRF protection). */
 async function assertPublicHost(url: URL) {
   const host = url.hostname.replace(/^\[|\]$/g, "");
   const addresses = net.isIP(host)
     ? [host]
     : (await dns.lookup(host, { all: true })).map((a) => a.address);
-  if (addresses.length === 0 || addresses.some(isPrivateAddress)) {
+  if (addresses.length === 0 || addresses.some(isInternalAddress)) {
     throw new ExternalCalendarError("HOST_NOT_ALLOWED");
   }
 }

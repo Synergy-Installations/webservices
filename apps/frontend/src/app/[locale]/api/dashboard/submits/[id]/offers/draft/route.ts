@@ -18,7 +18,6 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/offers/offerStore";
 import {
   PREFILL_FIELDS,
-  prefillCalculation,
   recipientOf,
 } from "@com.synergy/frontend-backend-dashboard/offers/prefill";
 import { featureConfig } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
@@ -29,6 +28,10 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { CLAUDE } from "@com.synergy/frontend-backend-dashboard/platform/release";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import {
+  calculateNow,
+  ownOfferIntro,
+} from "@com.synergy/frontend-backend-dashboard/offers/newDraft";
 import { json } from "../../../../_auth";
 import { requireFeature } from "../../../../_features";
 import { findCustomerId } from "../../../../_memberAccounts";
@@ -37,14 +40,10 @@ import {
   readJsonBody,
   SubmitWriteGate,
 } from "../../../../_submitWrite";
-import {
-  calculateNow,
-  offerFailed,
-  openOffice,
-  ownOfferIntro,
-  recordOffer,
-} from "../_offers";
+import { offerFailed, openOffice, recordOffer } from "../_offers";
 import { projectRoute } from "../../../../_company";
+import { loadCalculationValues } from "@com.synergy/frontend-backend-dashboard/offers/calculationValuesStore";
+import { startCalculation } from "@com.synergy/frontend-backend-dashboard/offers/startCalculation";
 
 export const maxDuration = 60;
 
@@ -124,21 +123,26 @@ async function handlePost(req: NextRequest, { params }: Params) {
       : [];
   try {
     const submit = await Submit.findById(params.id, PREFILL_FIELDS).lean<{
+      _id: unknown;
       title?: string | null;
       data?: unknown;
       manual?: unknown;
+      services?: unknown;
     }>();
     if (!submit) return notFound();
-    const [messages, articles, payment, { validDays }] = await Promise.all([
-      messageIds.length ? readMessages(gate, messageIds) : [],
-      loadPricedArticles(),
-      lastPaymentText(),
-      featureConfig("offers"),
-    ]);
+    const [messages, articles, payment, { validDays }, values] =
+      await Promise.all([
+        messageIds.length ? readMessages(gate, messageIds) : [],
+        loadPricedArticles(),
+        lastPaymentText(),
+        featureConfig("offers"),
+        loadCalculationValues(),
+      ]);
     const draft = await askForOfferDraft({
       text: materialOfSubmit(submit, messages),
-      start: prefillCalculation(submit),
+      start: await startCalculation(submit),
       articles,
+      prices: values.services,
     });
     const start = {
       validUntil: dayAfter(todayInVienna(), validDays),

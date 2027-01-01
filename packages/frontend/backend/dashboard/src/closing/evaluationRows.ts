@@ -18,7 +18,14 @@ export interface EvaluationItem {
   href?: string;
 }
 
-export type EvaluationUnit = "count" | "percent" | "days" | "hours" | "cents";
+export type EvaluationUnit =
+  | "count"
+  | "percent"
+  | "days"
+  | "hours"
+  | "cents"
+  /** In the unit of a „Leistung“, see `measure`. */
+  | "measure";
 
 export interface EvaluationRow {
   key: string;
@@ -26,6 +33,8 @@ export interface EvaluationRow {
   /** null: there is nothing to say. */
   amount: number | null;
   unit: EvaluationUnit;
+  /** „kWp“, „Stück“: only for „measure“. */
+  measure?: string;
   /** The amount in words. */
   value: string;
   detail: string;
@@ -46,7 +55,12 @@ export interface EvaluationSection {
     | "duration"
     | "stepDays"
     | "teams"
-    | "hours";
+    | "hours"
+    | "serviceCount"
+    | "serviceRevenue"
+    | "serviceQuota"
+    | "serviceDuration"
+    | "serviceSize";
   title: string;
   /** „So gezählt“ */
   counted: string;
@@ -89,7 +103,11 @@ export const inDays = (days: number): string =>
 export const hourWords = (hours: number): string =>
   hours === 1 ? "1 Stunde" : `${number(hours)} Stunden`;
 
-export function amountText(amount: number | null, unit: EvaluationUnit) {
+export function amountText(
+  amount: number | null,
+  unit: EvaluationUnit,
+  measure = ""
+) {
   if (amount === null) return "–";
   switch (unit) {
     case "count":
@@ -102,12 +120,17 @@ export function amountText(amount: number | null, unit: EvaluationUnit) {
       return hourWords(amount);
     case "cents":
       return formatCents(amount);
+    case "measure":
+      return `${number(amount)} ${measure}`.trim();
   }
 }
 
 export const evaluationRow = (
   row: Omit<EvaluationRow, "value" | "before">
-): EvaluationRow => ({ ...row, value: amountText(row.amount, row.unit) });
+): EvaluationRow => ({
+  ...row,
+  value: amountText(row.amount, row.unit, row.measure),
+});
 
 export const evaluationItem = (
   project: { submitId: string; title: string },

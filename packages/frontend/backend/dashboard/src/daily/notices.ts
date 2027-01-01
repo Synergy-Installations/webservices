@@ -5,11 +5,11 @@
  */
 import type { Audience } from "../builder/audiences";
 import { asWritten, type Translate } from "../language/translate";
-import type { NamedChange } from "../platform/features";
+import type { FeatureKey, NamedChange } from "../platform/features";
 import { isDocumentId, isObject } from "../platform/inputs";
 import type { PhoneText } from "../push/notice";
 
-type For = "everyone" | "crew" | "office";
+type For = "everyone" | "customer" | "crew" | "office";
 
 interface OccasionDefinition {
   name: string;
@@ -28,6 +28,12 @@ export type MailChoice = keyof typeof MAIL_CHOICES;
 
 export const OCCASIONS = {
   message: { name: "Neue Nachricht", for: "everyone", mail: "now" },
+  request: {
+    name: "Wir brauchen etwas von Ihnen",
+    help: "Ein Foto, ein Dokument oder eine Antwort für ein Projekt.",
+    for: "everyone",
+    mail: "now",
+  },
   stepAssigned: {
     name: "Sie sind neu bei einem Schritt dabei",
     for: "everyone",
@@ -50,6 +56,12 @@ export const OCCASIONS = {
     for: "crew",
     mail: "now",
   },
+  process: {
+    name: "Ein Ablauf braucht Sie",
+    help: "Er fragt um Ihre Zustimmung oder kommt nicht weiter.",
+    for: "crew",
+    mail: "now",
+  },
   taskAssigned: {
     name: "Eine Aufgabe ist für Sie",
     for: "everyone",
@@ -61,6 +73,11 @@ export const OCCASIONS = {
     mail: "off",
   },
   file: { name: "Neue Datei", for: "everyone", mail: "off" },
+  progress: {
+    name: "Ihr Projekt ist einen Schritt weiter",
+    for: "customer",
+    mail: "off",
+  },
   booking: {
     name: "Montagetermin neu, verschoben oder abgesagt",
     for: "crew",
@@ -75,6 +92,11 @@ export const OCCASIONS = {
   },
   invoice: {
     name: "Rechnung freigegeben oder bezahlt",
+    for: "office",
+    mail: "off",
+  },
+  requestAnswer: {
+    name: "Angefordertes ist da oder bleibt aus",
     for: "office",
     mail: "off",
   },
@@ -109,6 +131,39 @@ export interface NoticeStandards {
   choices: Choices;
 }
 
+/**
+ * „Auf dem Laufenden bleiben“: how much a customer wants to hear. What they
+ * have to do themselves always comes, as with everybody else.
+ */
+export const UPDATE_CHOICES = {
+  all: "Bei jeder Neuigkeit",
+  weekly: "Einmal pro Woche zusammengefasst",
+  needed: "Nur wenn Sie etwas tun müssen",
+} as const;
+export type UpdateChoice = keyof typeof UPDATE_CHOICES;
+export interface Updates {
+  mail: UpdateChoice;
+  app: UpdateChoice;
+}
+/** What is only news: nobody has to do anything about it. */
+export const NEWS_OCCASIONS: readonly Occasion[] = ["file", "progress"];
+
+const isUpdateChoice = (value: unknown): value is UpdateChoice =>
+  typeof value === "string" && Object.keys(UPDATE_CHOICES).includes(value);
+
+/** Of the person, where they chose something, else of the company. */
+export const updatesFor = (
+  own: Partial<Updates>,
+  standard: { mailUpdates: string; appUpdates: string }
+): Updates => ({
+  mail:
+    own.mail ??
+    (isUpdateChoice(standard.mailUpdates) ? standard.mailUpdates : "weekly"),
+  app:
+    own.app ??
+    (isUpdateChoice(standard.appUpdates) ? standard.appUpdates : "all"),
+});
+
 export const RHYTHMS = {
   daily: "Einmal am Tag",
   weekly: "Einmal in der Woche",
@@ -129,6 +184,8 @@ export interface NoticeSettings extends NoticeStandards {
   quiet: QuietHours | null;
   /** Anfragen they do not want to hear about. */
   muted: string[];
+  /** Customers: only what they chose themselves. */
+  updates: Partial<Updates>;
 }
 
 export const STANDARD_NOTICES: NoticeSettings = {
@@ -136,6 +193,7 @@ export const STANDARD_NOTICES: NoticeSettings = {
   rhythm: "daily",
   quiet: null,
   muted: [],
+  updates: {},
 };
 export const MAX_MUTED = 500;
 
@@ -172,6 +230,7 @@ const isHour = (value: unknown): value is number =>
 export function readNoticeSettings(value: unknown): NoticeSettings {
   const stored = isObject(value) ? value : {};
   const { quiet, muted } = stored;
+  const updates = isObject(stored.updates) ? stored.updates : {};
   return {
     ...readNoticeStandards(stored),
     rhythm: stored.rhythm === "weekly" ? "weekly" : "daily",
@@ -186,6 +245,10 @@ export function readNoticeSettings(value: unknown): NoticeSettings {
     muted: Array.isArray(muted)
       ? Array.from(new Set(muted.filter(isDocumentId))).slice(-MAX_MUTED)
       : [],
+    updates: {
+      ...(isUpdateChoice(updates.mail) ? { mail: updates.mail } : {}),
+      ...(isUpdateChoice(updates.app) ? { app: updates.app } : {}),
+    },
   };
 }
 
@@ -219,11 +282,33 @@ export function withChoice(
   return Object.keys(next).length ? { ...rest, [occasion]: next } : rest;
 }
 
+/** They only happen while this function is switched on. */
+export const OCCASION_FEATURES: Partial<Record<Occasion, FeatureKey>> = {
+  request: "customerRequests",
+  requestAnswer: "customerRequests",
+  progress: "customerProgress",
+  process: "processes",
+};
+
 /** What somebody can be told about at all. */
-export const occasionsFor = ({ base }: Pick<Audience, "base">): Occasion[] =>
+export const occasionsFor = (
+  { base }: Pick<Audience, "base">,
+  isOn: (feature: FeatureKey) => boolean = () => true
+): Occasion[] =>
   OCCASION_KEYS.filter((key) => {
+    const feature = OCCASION_FEATURES[key];
+    if (feature && !isOn(feature)) return false;
+    // They choose how much they hear, see `Updates`.
+    if (
+      base === "customer" &&
+      NEWS_OCCASIONS.includes(key) &&
+      isOn("customerProgress")
+    ) {
+      return false;
+    }
     const whom: For = OCCASIONS[key].for;
     if (whom === "everyone") return true;
+    if (whom === "customer") return base === "customer";
     if (whom === "crew") return base !== "customer";
     return base === "admin" || base === "office";
   });
@@ -309,6 +394,8 @@ export interface Route {
   /** A date: together with others, then. */
   mail: "now" | Date | null;
   app: boolean;
+  /** Together with others, then; only for customers. */
+  appAt?: Date;
 }
 
 /** What happens with one notice for one person. */
@@ -317,9 +404,11 @@ export function routeNotice(input: {
   settings: NoticeSettings;
   submitId: string | null;
   digest: DigestTime;
+  /** For news to a customer: counts instead of `choice`. */
+  updates?: Updates | null;
   now: Date;
 }): Route {
-  const { choice, settings, submitId, digest, now } = input;
+  const { choice, settings, submitId, digest, updates, now } = input;
   if (submitId && settings.muted.includes(submitId)) {
     return {
       dashboard: choice.dashboard,
@@ -329,6 +418,32 @@ export function routeNotice(input: {
     };
   }
   const isNight = isQuiet(now, settings.quiet);
+  if (updates) {
+    const once = () =>
+      nextHour(now, (at) => {
+        const { hour, day } = viennaHour(at);
+        return hour === digest.hour && day === digest.day;
+      });
+    const day = isNight
+      ? nextHour(now, (at) => !isQuiet(at, settings.quiet))
+      : null;
+    return {
+      dashboard: true,
+      isQuiet: false,
+      mail:
+        updates.mail === "needed"
+          ? null
+          : updates.mail === "weekly"
+            ? once()
+            : (day ?? "now"),
+      app: updates.app === "all" && !isNight,
+      ...(updates.app === "weekly"
+        ? { appAt: once() }
+        : updates.app === "all" && day
+          ? { appAt: day }
+          : {}),
+    };
+  }
   const mail = (): Route["mail"] => {
     if (choice.mail === "off") return null;
     if (choice.mail === "now") {

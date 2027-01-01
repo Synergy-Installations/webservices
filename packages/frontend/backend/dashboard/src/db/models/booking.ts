@@ -59,6 +59,8 @@ export interface BookingInterface extends Document<string> {
   equipmentIds: mongoose.Types.ObjectId[];
   /** With „Dauer nach Aufwand“: what the days were planned with. */
   effort?: WorkEffort | null;
+  /** Only for these services of the project; none: for all of it. */
+  serviceKeys?: string[];
   // Snapshot for the job card (denormalised):
   customerName: string;
   phone?: string;
@@ -81,6 +83,8 @@ export interface BookingInterface extends Document<string> {
   createdAt: Date;
   updatedAt: Date;
   createdBy?: string; // Clerk user id
+  /** The import that created it (dataImport/); it is no news then. */
+  importId?: mongoose.Types.ObjectId;
 }
 
 export interface GetBookings {
@@ -145,9 +149,27 @@ const BookingSchema = new Schema<BookingInterface>({
         },
       ],
       fixedDays: { type: Number, default: null },
+      services: {
+        type: {
+          _id: false,
+          hasPlant: { type: Boolean, required: true },
+          work: [
+            {
+              _id: false,
+              key: { type: String, required: true },
+              name: { type: String, required: true },
+              size: { type: String, default: "" },
+              hours: { type: Number, required: true },
+              missing: { type: String, required: false },
+            },
+          ],
+        },
+        required: false,
+      },
     },
     required: false,
   },
+  serviceKeys: { type: [String], default: undefined },
   customerName: { type: String, required: true },
   phone: { type: String, required: false },
   email: { type: String, required: false },
@@ -182,6 +204,8 @@ const BookingSchema = new Schema<BookingInterface>({
   createdAt: { type: Date, default: Date.now, required: true },
   updatedAt: { type: Date, default: Date.now, required: true },
   createdBy: { type: String, required: false },
+  // The import that created it (dataImport/); it is no news then.
+  importId: { type: Schema.Types.ObjectId, required: false },
 });
 
 // One active (confirmed) booking per inquiry; cancelled ones don't block a re-book.

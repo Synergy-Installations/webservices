@@ -133,22 +133,30 @@ export const FieldValuePick = ({
 
 /** Puts {{…}} at the end of a text. */
 export const PlaceholderButtons = ({
+  more = [],
   onInsert,
 }: {
+  /** Besides the usual ones: name and what it is called, translated. */
+  more?: readonly (readonly [string, string])[];
   onInsert: (tag: string) => void;
 }) => {
   const t = useT();
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className="text-gray-600">{t("Einfügen:")}</span>
-      {Object.entries(RULE_PLACEHOLDERS).map(([name, { label }]) => (
+      {[
+        ...Object.entries(RULE_PLACEHOLDERS).map(
+          ([name, { label }]) => [name, t(label)] as const
+        ),
+        ...more,
+      ].map(([name, label]) => (
         <button
           key={name}
           type="button"
           onClick={() => onInsert(`{{${name}}}`)}
           className={`min-h-[36px] rounded-full border border-gray-300 bg-white px-3 text-gray-800 hover:border-gray-400 ${focusRing}`}
         >
-          {t(label)}
+          {label}
         </button>
       ))}
     </div>

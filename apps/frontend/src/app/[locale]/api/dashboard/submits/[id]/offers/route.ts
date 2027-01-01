@@ -1,26 +1,18 @@
 import { NextRequest } from "next/server";
 import { readCalculationInput } from "@com.synergy/frontend-backend-dashboard/offers/calculation";
-import {
-  contentFromCalculation,
-  offerTitle,
-} from "@com.synergy/frontend-backend-dashboard/offers/createContent";
 import { offersForCustomer } from "@com.synergy/frontend-backend-dashboard/offers/customerView";
 import {
-  dayAfter,
-  emptyContent,
-  Offer,
-} from "@com.synergy/frontend-backend-dashboard/offers/offer";
+  newOfferContent,
+  submitForOffer,
+} from "@com.synergy/frontend-backend-dashboard/offers/newDraft";
+import type { Offer } from "@com.synergy/frontend-backend-dashboard/offers/offer";
 import {
   copyOffer,
   createOffer,
-  lastPaymentText,
   offersOfSubmit,
 } from "@com.synergy/frontend-backend-dashboard/offers/offerStore";
-import {
-  PREFILL_FIELDS,
-  prefillCalculation,
-  recipientOf,
-} from "@com.synergy/frontend-backend-dashboard/offers/prefill";
+import { recipientOf } from "@com.synergy/frontend-backend-dashboard/offers/prefill";
+import { startCalculation } from "@com.synergy/frontend-backend-dashboard/offers/startCalculation";
 import { loadCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyStore";
 import {
   featureConfig,
@@ -29,32 +21,15 @@ import {
 import {
   isDocumentId,
   isObject,
-  todayInVienna,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { personAuthor } from "@com.synergy/frontend-backend-dashboard/platform/release";
-import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { json } from "../../../_auth";
 import { badRequest, notFound, readJsonBody } from "../../../_submitWrite";
 import { refuse } from "../../../partners/_prices";
-import {
-  calculateNow,
-  offerFailed,
-  openOffers,
-  openOffice,
-  recordOffer,
-  ownOfferIntro,
-} from "./_offers";
+import { offerFailed, openOffers, openOffice, recordOffer } from "./_offers";
 import { projectRoute } from "../../../_company";
 
 type Params = { params: { id: string } };
-
-const loadSubmit = (id: string) =>
-  Submit.findById(id, PREFILL_FIELDS).lean<{
-    title?: string | null;
-    data?: unknown;
-    manual?: unknown;
-    emailAddress?: string | null;
-  }>();
 
 /**
  * The offers of an Anfrage. The office gets everything, with a start for the
@@ -78,7 +53,7 @@ async function handleGet(req: NextRequest, { params }: Params) {
       });
     }
     const [submit, company] = await Promise.all([
-      loadSubmit(params.id),
+      submitForOffer(params.id),
       loadCompany(),
     ]);
     if (!submit) return notFound();
@@ -89,7 +64,7 @@ async function handleGet(req: NextRequest, { params }: Params) {
         offers,
         acceptOnline,
         start: {
-          calculation: prefillCalculation(submit),
+          calculation: await startCalculation(submit),
           recipient: recipientOf(submit),
         },
         customerEmail: submit.emailAddress?.trim() || null,
@@ -113,48 +88,28 @@ async function handlePost(req: NextRequest, { params }: Params) {
   const input = isObject(body) ? body : {};
   const by = personAuthor(ctx);
   try {
-    const { validDays } = await featureConfig("offers");
     let offer: Offer;
     if (input.from === "copy") {
       if (!isDocumentId(input.offerId)) return notFound();
+      const { validDays } = await featureConfig("offers");
       offer = await copyOffer(
         { submitId: params.id, offerId: input.offerId },
         by,
         validDays
       );
     } else if (input.from === "empty" || input.from === "calculation") {
-      const [submit, payment] = await Promise.all([
-        loadSubmit(params.id),
-        lastPaymentText(),
-      ]);
+      const submit = await submitForOffer(params.id);
       if (!submit) return notFound();
-      const start = {
-        validUntil: dayAfter(todayInVienna(), validDays),
-        recipient: recipientOf(submit),
-      };
-      const introFor = (title: string) => ownOfferIntro({ ...start, title });
-      if (input.from === "empty") {
-        offer = await createOffer(
-          params.id,
-          emptyContent({
-            ...start,
-            texts: { payment, intro: (await introFor("")) ?? "" },
-          }),
-          by
-        );
-      } else {
-        const read = readCalculationInput(input.calculation);
-        if (Object.keys(read.errors).length) return refuse(read.errors);
-        offer = await createOffer(
-          params.id,
-          contentFromCalculation(read.input, await calculateNow(read.input), {
-            ...start,
-            payment,
-            intro: await introFor(offerTitle(read.input)),
-          }),
-          by
-        );
-      }
+      const read =
+        input.from === "calculation"
+          ? readCalculationInput(input.calculation)
+          : null;
+      if (read && Object.keys(read.errors).length) return refuse(read.errors);
+      offer = await createOffer(
+        params.id,
+        await newOfferContent(submit, read?.input ?? null),
+        by
+      );
     } else return badRequest();
     await recordOffer(
       ctx,

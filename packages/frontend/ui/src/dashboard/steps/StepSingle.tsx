@@ -10,6 +10,7 @@ import { Editor, generateHTML } from "@tiptap/react";
 import _ from "lodash";
 import DOMPurify from "dompurify";
 import { inputClasses } from "../shared/page/classes";
+import { stepNote } from "./stepStates";
 import type { SaveStep } from "./useStepEditing";
 import { useT } from "../shared/language/useT";
 
@@ -42,7 +43,7 @@ const StepForm = ({
   const t = useT();
   const [updateStep] = useUpdateStepMutation();
   const [title, setTitle] = useState<string>(step?.title ?? "");
-  const [note, setNote] = useState<string>(step?.status?.message ?? "");
+  const [note, setNote] = useState<string>(stepNote(step));
 
   // The text as it was when the editor opened. Saving compares with this and
   // not with the stored text: the editor adds its own details (e.g. the
@@ -57,7 +58,7 @@ const StepForm = ({
       const description = text.current?.editor.getJSON();
       const changes = {
         ...(title !== (step?.title ?? "") ? { title } : {}),
-        ...(note !== (step?.status?.message ?? "")
+        ...(note !== stepNote(step)
           ? {
               status: {
                 message: note,

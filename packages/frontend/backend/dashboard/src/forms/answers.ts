@@ -7,6 +7,7 @@ import {
   isEmail,
   isObject,
   readNumber,
+  readTypedNumber,
   readText,
 } from "../platform/inputs";
 import { evaluatePlan } from "../pvConfigurator/energy";
@@ -20,7 +21,7 @@ import {
 import { fileProblem, readFile, type FormFile } from "./files";
 import { shownPages, type ShownPage } from "./flow";
 import { isOnlyText } from "./kinds";
-import type { FormWords } from "./texts";
+import type { FormLanguage, FormWords } from "./texts";
 
 export interface AddressAnswer {
   street: string;
@@ -57,6 +58,8 @@ export interface AnswerRules {
   /** "YYYY-MM-DD" */
   today: string;
   maxFileMb: number;
+  /** How the person writes numbers. */
+  language: FormLanguage;
   /** Server: did this questionnaire hand out the place of the file? */
   isOwnFile?: (path: string) => boolean;
 }
@@ -151,7 +154,7 @@ export function checkAnswer(
         : { value: text };
     }
     case "number":
-      return checkNumber(question, input, words, nothing, fail);
+      return checkNumber(question, input, rules, nothing, fail);
     case "date":
       if (!isDayKey(input)) return nothing(words("day"));
       return question.onlyFuture && input < rules.today
@@ -223,14 +226,14 @@ export function checkAnswer(
 function checkNumber(
   { min, max, step, hasSlider }: FormQuestion,
   input: unknown,
-  words: FormWords,
+  { words, language }: AnswerRules,
   nothing: (text: string) => Checked,
   fail: (text: string) => Checked
 ): Checked {
   if (input === undefined || input === null || readText(input) === "") {
     if (typeof input !== "number") return nothing(words("required"));
   }
-  const number = readNumber(input);
+  const number = readTypedNumber(input, language);
   if (number === null) return fail(words("number"));
   if (min !== null && number < min) return fail(words("min", { limit: min }));
   if (max !== null && number > max) return fail(words("max", { limit: max }));

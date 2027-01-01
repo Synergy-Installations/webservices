@@ -27,6 +27,7 @@ import { formatCents } from "../platform/money";
 import { deleteSubmitWithBookings } from "../scheduling/booking";
 import { invoiceName, invoiceTotals } from "../closing/invoice";
 import { toInvoice } from "../closing/invoiceStore";
+import { forgetInImports } from "../dataImport/forgetRows";
 import {
   CONTACT_KINDS,
   type ContactData,
@@ -388,5 +389,6 @@ export async function forgetContact(
   // Last, so that a mistake before it can be repeated.
   const ids = await eraseContact(stored._id);
   await deleteValues("contact", ids);
+  await forgetInImports(ids);
   return result;
 }

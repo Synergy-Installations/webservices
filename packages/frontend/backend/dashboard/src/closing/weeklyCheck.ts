@@ -26,6 +26,7 @@ export const CHECK_RULES = {
   expires: "Angebot läuft ab",
   price: "Preis alt oder ohne Quelle",
   power: "Leistung fehlt",
+  size: "Umfang fehlt",
 } as const;
 export type CheckRule = keyof typeof CHECK_RULES;
 
@@ -105,9 +106,17 @@ function projectEntries(
       project.lastChange
     );
   }
-  if (!project.kwp) {
+  const { services } = project;
+  if (!project.kwp && (!services || services.some(({ isPlant }) => isPlant))) {
     add("power", "Die Leistung in kWp ist nicht eingetragen.", "none", {
       page: "/angaben",
+    });
+  }
+  for (const { key, name, isPlant, label, size } of services ?? []) {
+    if (isPlant || !label || size) continue;
+    add("size", `„${name}“: „${label}“ ist nicht eingetragen.`, "none", {
+      page: "/angaben",
+      target: `${submitId}:${key}`,
     });
   }
   if (withOffers) {

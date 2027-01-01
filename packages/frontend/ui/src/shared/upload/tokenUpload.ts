@@ -79,6 +79,42 @@ export async function putFileWithGrant(
   }
 }
 
+/** `fetch` cannot tell how much has been sent. */
+function putOnce(
+  grant: UploadGrant,
+  file: Blob,
+  onProgress: (percent: number) => void
+): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("PUT", buildUploadUrl(grant.uploadUrl, grant.path));
+    request.setRequestHeader("X-Upload-Token", grant.token);
+    request.setRequestHeader("Content-Type", grant.contentType);
+    request.upload.onprogress = ({ loaded, total, lengthComputable }) => {
+      if (lengthComputable && total) {
+        onProgress(Math.round((loaded / total) * 100));
+      }
+    };
+    request.onload = () => resolve(request.status);
+    request.onerror = () => reject(new TypeError("upload connection"));
+    request.ontimeout = request.onerror;
+    request.send(file);
+  });
+}
+
+/** Like `putFileWithGrant`, and says how far it is. */
+export async function putFileWithProgress(
+  grant: UploadGrant,
+  file: Blob,
+  onProgress: (percent: number) => void
+): Promise<void> {
+  const status = await putOnce(grant, file, onProgress).catch(async () => {
+    await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS));
+    return putOnce(grant, file, onProgress);
+  });
+  if (status < 200 || status >= 300) throw new Error(`upload ${status}`);
+}
+
 function buildUploadUrl(uploadUrl: string, path: string): string {
   const endpoint = uploadUrl.trim().replace(/\/+$/, "");
   const absoluteEndpoint = /^https?:\/\//i.test(endpoint)

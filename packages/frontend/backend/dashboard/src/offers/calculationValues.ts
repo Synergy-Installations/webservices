@@ -19,6 +19,11 @@ import { isObject, readNumber, readText } from "../platform/inputs";
 import { formatCents, isCents, parseEuro } from "../platform/money";
 import { parseProvenance, Provenance } from "../platform/provenance";
 
+import {
+  type PricesByService,
+  readPricesByService,
+} from "../services/positions";
+
 /** Who gets the offer; the Aufschlag differs. */
 export const CUSTOMER_TYPES = {
   private: "Privat",
@@ -153,6 +158,8 @@ export const VALUE_SECTIONS: Record<
 export const VALUE_SECTION_KEYS = Object.keys(VALUE_SECTIONS) as ValueSection[];
 
 export type CalculationValues = ValueSections & {
+  /** „Typische Positionen“ of other services than Photovoltaik. */
+  services?: PricesByService;
   /** Where the numbers of a part are from; missing while it is empty. */
   provenance: Partial<Record<ValueSection, Provenance>>;
 };
@@ -505,7 +512,8 @@ export function readValues(stored: unknown): CalculationValues {
       values.provenance[section] = parsed.value.provenance;
     }
   }
-  return values;
+  const services = readPricesByService(input.services);
+  return services ? { ...values, services } : values;
 }
 
 /* ------------------------------------------------------------------ */

@@ -9,6 +9,7 @@ import { extractSubmitFields } from "@com.synergy/frontend-backend-dashboard/mon
 import { dashboardLinks } from "@com.synergy/frontend-backend-dashboard/participants";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { sendDashboardMail } from "@com.synergy/frontend-backend-dashboard/sendDashboardMail";
+import { projectStepText } from "@com.synergy/frontend-backend-dashboard/services/serviceStore";
 import { loadStepTexts } from "@com.synergy/frontend-backend-dashboard/templates/templateStore";
 import { linkLocale } from "./_invitations";
 import { ownText } from "@com.synergy/frontend-backend-dashboard/builder/ownText";
@@ -53,9 +54,12 @@ export async function mailCustomerAboutStep(input: {
     const [step, submit, texts] = await Promise.all([
       Step.findOne(
         { _id: input.stepId, submitId: input.submitId },
-        "title"
-      ).lean<{ title?: string }>(),
-      Submit.findById(input.submitId).lean<{ emailAddress?: string }>(),
+        "title serviceKeys"
+      ).lean<{ title?: string; serviceKeys?: string[] }>(),
+      Submit.findById(input.submitId).lean<{
+        emailAddress?: string;
+        services?: unknown;
+      }>(),
       loadStepTexts(),
     ]);
     const to = submit?.emailAddress?.trim();
@@ -65,7 +69,11 @@ export async function mailCustomerAboutStep(input: {
       stepChangeMail(
         {
           stepTitle: step.title,
-          text: texts.textOf(step.title),
+          text: await projectStepText(
+            submit,
+            texts.textOf(step.title),
+            step.serviceKeys
+          ),
           // Not the title of the Anfrage, which stands in for a missing name.
           customerName: extractSubmitFields({ ...submit, title: "" })
             .customerName,

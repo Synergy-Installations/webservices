@@ -13,6 +13,7 @@ import { withListFields } from "../_customFields";
 import { createSubmit } from "../_createSubmit";
 import { limitReached } from "../../../../../lib/publicForms/responses";
 import { customerFromForm } from "@com.synergy/frontend-backend-dashboard/invitations";
+import { uploadsToKeep } from "@com.synergy/frontend-backend-dashboard/storage/uploadNoticeStore";
 import { companyRoute, publicRoute } from "../_company";
 
 async function handleGet(req: NextRequest) {
@@ -82,6 +83,7 @@ async function handleGet(req: NextRequest) {
  * Never `visibility` either: an Anfrage is never public (see canReadSubmit).
  * Nor the old free-text `status`: the status of an Anfrage is its current
  * step (`currentStepId`), at first the first step of its template.
+ * Which of its files stay with it is decided here, too (`uploadsToKeep`).
  * The e-mail address is required here (the model allows none for Anfragen
  * entered by hand, see submits/manual).
  */
@@ -108,6 +110,7 @@ async function handlePost(
       emailAddress: body.emailAddress,
       title: typeof body?.title === "string" ? body.title : null,
       person: customerFromForm(body?.data),
+      keptUploads: await uploadsToKeep(body?.data),
     });
     // Only the id: the funnel needs nothing else, and the members would
     // tell whether the e-mail address has an account.

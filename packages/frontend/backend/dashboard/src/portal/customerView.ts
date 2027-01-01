@@ -22,6 +22,8 @@ export interface CustomerView {
     phase: number | null;
     phases: readonly string[];
     isDone: boolean;
+    /** What the project is about, by name; missing: not chosen. */
+    services?: string[];
   };
   /** Null: nothing is planned after this. */
   next?: string | null;
@@ -44,6 +46,7 @@ export interface CustomerFacts {
   step: string;
   isDone: boolean;
   text: StepText;
+  services?: string[];
   offers: { title: string; needsSecond: boolean; isMine: boolean }[];
   extras: { needsSecond: boolean; isMine: boolean }[];
   unread: number;
@@ -53,9 +56,10 @@ export interface CustomerFacts {
   messages: { id: string; title: string }[];
 }
 
-/** „Wir melden uns“ is no task. */
-const isTask = (text: string): boolean =>
-  !!text && !/^(nein\b|wir melden uns)/i.test(text.trim());
+/** „Wir melden uns“ and „Sie müssen gerade nichts tun“ are no task. */
+const NO_TASK =
+  /^(nein\b|wir melden uns|sie müssen (gerade |jetzt |derzeit |im moment )?nichts tun)/i;
+const isTask = (text: string): boolean => !!text && !NO_TASK.test(text.trim());
 
 export function needsOf({
   step,
@@ -136,6 +140,7 @@ export function customerView(
         phase: text.phase,
         phases: STEP_PHASES,
         isDone,
+        ...(facts.services?.length ? { services: facts.services } : {}),
       },
     }),
     ...(show.showNext && { next: nextPhase(text.phase, isDone) }),

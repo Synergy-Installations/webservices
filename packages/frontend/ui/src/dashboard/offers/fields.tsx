@@ -228,6 +228,7 @@ export const ActionButton = ({
   isBusy = false,
   disabled = false,
   className = "",
+  tourPlace,
   onClick,
   children,
 }: {
@@ -236,6 +237,8 @@ export const ActionButton = ({
   isBusy?: boolean;
   disabled?: boolean;
   className?: string;
+  /** Its name for the „Rundgang“. */
+  tourPlace?: string;
   onClick: () => void;
   children: React.ReactNode;
 }) => (
@@ -243,6 +246,7 @@ export const ActionButton = ({
     type="button"
     onClick={onClick}
     disabled={disabled || isBusy}
+    data-tour={tourPlace}
     className={buttonClasses(variant, className)}
   >
     {isBusy ? (
@@ -321,7 +325,11 @@ export const MoreMenu = ({
       <MenuButton disabled={disabled} className={buttonClasses("quiet")}>
         <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
         {t("Mehr")}
-        <span className="sr-only"> {t(`zu ${about}`)}</span>
+        {/* A name somebody typed does not go through `t`. */}
+        <span className="sr-only">
+          {" "}
+          {t("zu")} {about}
+        </span>
       </MenuButton>
       <MenuItems
         anchor="bottom end"

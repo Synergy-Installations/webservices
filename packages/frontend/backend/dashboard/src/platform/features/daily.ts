@@ -2,6 +2,41 @@ import { defineFeatures } from "./definition";
 
 /** „Alltag“: what people open every day. */
 export const DAILY_FEATURES = defineFeatures({
+  tour: {
+    name: "Rundgang",
+    description:
+      "Wer zum ersten Mal hier ist, wird durch die echten Seiten geführt und probiert alles an einem Beispiel aus, auch den Assistenten.",
+    startsOn: false,
+    knownTo: "everyone",
+    inEveryPlan: true,
+    effects: ["claude"],
+    fields: {
+      answers: {
+        type: "choice",
+        label: "Antworten des Assistenten im Rundgang",
+        options: [
+          { value: "real", label: "Echt, nur wenige Fragen" },
+          { value: "saved", label: "Gespeicherte Beispiele, kostenlos" },
+        ],
+        standard: "real",
+      },
+      questions: {
+        type: "number",
+        label: "Echte Fragen je Person und Rundgang",
+        unit: "Fragen",
+        min: 1,
+        max: 20,
+        standard: 5,
+        help: "Danach kommen gespeicherte Beispiele.",
+      },
+      showWho: {
+        type: "yesNo",
+        label: "Administratoren sehen, wer den Rundgang gemacht hat",
+        help: "Nur fertig oder nicht, keine Zeiten.",
+        standard: true,
+      },
+    },
+  },
   todayPage: {
     name: "Heute",
     description:
@@ -176,5 +211,31 @@ export const DAILY_FEATURES = defineFeatures({
         standard: 10,
       },
     },
+  },
+  dataImport: {
+    name: "Daten importieren",
+    description:
+      "Kunden, Projekte, Artikel, Termine, Aufgaben und offene Rechnungen aus Excel, CSV und Word übernehmen, mit Vorschau und Zurücknehmen.",
+    startsOn: false,
+    knownTo: "office",
+    fields: {
+      keepDays: {
+        type: "number",
+        label: "Dateien und Zurücknehmen aufheben",
+        unit: "Tage",
+        min: 7,
+        max: 365,
+        standard: 90,
+      },
+    },
+  },
+  dataImportReading: {
+    name: "PDF und Fotos von Claude lesen lassen",
+    description:
+      "Claude liest beim Importieren auch PDF, Fotos und Word-Texte und hilft beim Zuordnen der Spalten.",
+    startsOn: false,
+    knownTo: "office",
+    requires: "dataImport",
+    effects: ["claude"],
   },
 });

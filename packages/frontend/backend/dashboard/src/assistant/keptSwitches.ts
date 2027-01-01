@@ -14,6 +14,8 @@ export const KEPT_SWITCHES: readonly string[] = FEATURE_KEYS.filter((key) => {
     // In every subscription, because nobody should be without them.
     inEveryPlan ||
     key === "singleSignOn" ||
+    // May count as monitoring: the page says so, a card would not.
+    key === "assistantOfficeReads" ||
     key === "settingsHistory"
   );
 });

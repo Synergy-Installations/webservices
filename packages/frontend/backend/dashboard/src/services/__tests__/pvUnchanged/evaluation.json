@@ -1,0 +1,296 @@
+[
+ {
+  "key": "steps",
+  "title": "Offene Anfragen je Schritt",
+  "counted": "Stand heute, egal welcher Zeitraum. Offen ist, was nicht abgeschlossen ist. Die Tage zählen, seit die Anfrage auf diesem Schritt steht. Steht dazu nichts im Protokoll, zählen sie ab dem Eingang.",
+  "rows": [
+   {
+    "key": "Angebot",
+    "label": "Angebot",
+    "amount": 1,
+    "unit": "count",
+    "detail": "im Mittel 49 Tage, am längsten 49 Tage",
+    "share": 1,
+    "items": [
+     {
+      "submitId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "Projekt b",
+      "detail": "seit 49 Tagen",
+      "amount": null
+     }
+    ],
+    "value": "1"
+   },
+   {
+    "key": "Noch ohne Schritt",
+    "label": "Noch ohne Schritt",
+    "amount": 1,
+    "unit": "count",
+    "detail": "im Mittel 29 Tage, am längsten 29 Tage",
+    "share": 1,
+    "items": [
+     {
+      "submitId": "cccccccccccccccccccccccc",
+      "title": "Projekt c",
+      "detail": "seit 29 Tagen",
+      "amount": null
+     }
+    ],
+    "value": "1"
+   }
+  ]
+ },
+ {
+  "key": "revenue",
+  "title": "Umsatz",
+  "counted": "Angeboten: im Zeitraum freigegeben. Angenommen: im Zeitraum zugesagt, auch wenn das Angebot älter ist. Beides ohne Umsatzsteuer und ohne Zeilen „auf Wunsch“. Verrechnet: Rechnungen mit Datum im Zeitraum, ohne Umsatzsteuer. Stornorechnungen sind abgezogen. Eine Schlussrechnung zählt ohne das, was vorher verrechnet wurde. Bezahlt: eingetragene Zahlungen im Zeitraum, mit Umsatzsteuer.",
+  "rows": [
+   {
+    "key": "offered",
+    "label": "Angeboten",
+    "amount": 207340,
+    "unit": "cents",
+    "detail": "2 Angebote",
+    "share": 1,
+    "items": [
+     {
+      "submitId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Projekt a",
+      "detail": "1.036,70 € netto, vom 01.03.2027",
+      "amount": 103670
+     },
+     {
+      "submitId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "Projekt b",
+      "detail": "1.036,70 € netto, vom 01.03.2027",
+      "amount": 103670
+     }
+    ],
+    "value": "2.073,40 €"
+   },
+   {
+    "key": "accepted",
+    "label": "Angenommen",
+    "amount": 103670,
+    "unit": "cents",
+    "detail": "1 Angebot",
+    "share": 0.5,
+    "items": [
+     {
+      "submitId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Projekt a",
+      "detail": "1.036,70 € netto, vom 01.03.2027",
+      "amount": 103670
+     }
+    ],
+    "value": "1.036,70 €"
+   },
+   {
+    "key": "billed",
+    "label": "Verrechnet",
+    "amount": 0,
+    "unit": "cents",
+    "detail": "0 Rechnungen",
+    "share": 0,
+    "items": [],
+    "value": "0,00 €"
+   },
+   {
+    "key": "paid",
+    "label": "Bezahlt, mit Steuer",
+    "amount": 0,
+    "unit": "cents",
+    "detail": "0 Zahlungen",
+    "share": 0,
+    "items": [],
+    "value": "0,00 €"
+   }
+  ]
+ },
+ {
+  "key": "quota",
+  "title": "Trefferquote",
+  "counted": "Alle Angebote, die im Zeitraum freigegeben wurden, und was bis heute daraus wurde. Je Anfrage zählt ein Angebot: das angenommene, sonst das letzte. Zurückgezogene zählen nicht.",
+  "rows": [
+   {
+    "key": "accepted",
+    "label": "Angenommen",
+    "amount": 50,
+    "unit": "percent",
+    "detail": "1 von 2",
+    "share": 0.5,
+    "items": [
+     {
+      "submitId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Projekt a",
+      "detail": "1.036,70 € netto, vom 01.03.2027",
+      "amount": null
+     }
+    ],
+    "value": "50 %"
+   },
+   {
+    "key": "declined",
+    "label": "Abgelehnt",
+    "amount": 0,
+    "unit": "percent",
+    "detail": "0 von 2",
+    "share": 0,
+    "items": [],
+    "value": "0 %"
+   },
+   {
+    "key": "open",
+    "label": "Ohne Antwort",
+    "amount": 50,
+    "unit": "percent",
+    "detail": "1 von 2",
+    "share": 0.5,
+    "items": [
+     {
+      "submitId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "Projekt b",
+      "detail": "1.036,70 € netto, vom 01.03.2027",
+      "amount": null
+     }
+    ],
+    "value": "50 %"
+   }
+  ]
+ },
+ {
+  "key": "sources",
+  "title": "Woher die Anfragen kommen",
+  "counted": "Alle Anfragen, die im Zeitraum eingegangen sind. „Angenommen“ heißt: Daraus wurde bis heute ein angenommenes Angebot.",
+  "rows": [
+   {
+    "key": "funnel",
+    "label": "Fragebogen",
+    "amount": 3,
+    "unit": "count",
+    "detail": "100 %, davon 1 angenommen",
+    "share": 1,
+    "items": [
+     {
+      "submitId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Projekt a",
+      "detail": "vom 01.02.2027",
+      "amount": null
+     },
+     {
+      "submitId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "Projekt b",
+      "detail": "vom 10.02.2027",
+      "amount": null
+     },
+     {
+      "submitId": "cccccccccccccccccccccccc",
+      "title": "Projekt c",
+      "detail": "vom 02.03.2027",
+      "amount": null
+     }
+    ],
+    "value": "3"
+   }
+  ]
+ },
+ {
+  "key": "duration",
+  "title": "Wie lange es dauert",
+  "counted": "Kalendertage. Gezählt wird, was im Zeitraum fertig wurde. Das Mittel ist der mittlere Wert: die Hälfte war schneller, die Hälfte langsamer. Als Angebot zählt das erste freigegebene, als Montage der letzte geplante Montagetag.",
+  "rows": [
+   {
+    "key": "offer",
+    "label": "Anfrage bis Angebot",
+    "amount": 23.5,
+    "unit": "days",
+    "detail": "aus 2 Projekten",
+    "share": 0.4519230769230769,
+    "items": [
+     {
+      "submitId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Projekt a",
+      "detail": "28 Tage (01.02.2027 bis 01.03.2027)",
+      "amount": 28
+     },
+     {
+      "submitId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "Projekt b",
+      "detail": "19 Tage (10.02.2027 bis 01.03.2027)",
+      "amount": 19
+     }
+    ],
+    "value": "23,5 Tage"
+   },
+   {
+    "key": "montage",
+    "label": "Angebot bis Montage",
+    "amount": 19,
+    "unit": "days",
+    "detail": "aus einem Projekt",
+    "share": 0.36538461538461536,
+    "items": [
+     {
+      "submitId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Projekt a",
+      "detail": "19 Tage (01.03.2027 bis 20.03.2027)",
+      "amount": 19
+     }
+    ],
+    "value": "19 Tage"
+   },
+   {
+    "key": "closing",
+    "label": "Montage bis Abschluss",
+    "amount": 5,
+    "unit": "days",
+    "detail": "aus einem Projekt",
+    "share": 0.09615384615384616,
+    "items": [
+     {
+      "submitId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Projekt a",
+      "detail": "5 Tage (20.03.2027 bis 25.03.2027)",
+      "amount": 5
+     }
+    ],
+    "value": "5 Tage"
+   },
+   {
+    "key": "all",
+    "label": "Anfrage bis Abschluss",
+    "amount": 52,
+    "unit": "days",
+    "detail": "aus einem Projekt",
+    "share": 1,
+    "items": [
+     {
+      "submitId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Projekt a",
+      "detail": "52 Tage (01.02.2027 bis 25.03.2027)",
+      "amount": 52
+     }
+    ],
+    "value": "52 Tage"
+   }
+  ]
+ },
+ {
+  "key": "stepDays",
+  "title": "Dauer je Schritt",
+  "counted": "Kalendertage auf einem Schritt, auch wenn es mehrere Male war. Gezählt wird, was den Schritt im Zeitraum verlassen hat. Das Mittel ist der mittlere Wert. Grundlage ist das Protokoll. Der erste Schritt zählt ab dem Eingang.",
+  "rows": []
+ },
+ {
+  "key": "teams",
+  "title": "Auslastung je Team",
+  "counted": "Tage mit einer bestätigten Montage, geteilt durch die Arbeitstage im Zeitraum. Wochenenden, Feiertage und gesperrte Tage wie Urlaub zählen nicht.",
+  "rows": []
+ },
+ {
+  "key": "hours",
+  "title": "Stunden je Team",
+  "counted": "Eingetragene Arbeitszeiten vor Ort, alle Personen zusammen, ohne Pausen. Es zählt das Team, zu dem gehört, wer sie eingetragen hat. Hat das Büro sie eingetragen, zählt das Team, das an diesem Tag dort eingeplant war.",
+  "rows": []
+ }
+]

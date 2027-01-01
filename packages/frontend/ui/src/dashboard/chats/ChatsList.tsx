@@ -131,7 +131,10 @@ export const ChatsList = (props: StepsListProps) => {
             </EmptyState>
           )
         ) : (
-          <ul className="divide-y divide-gray-100 border-y border-gray-100">
+          <ul
+            data-tour="chat-list"
+            className="divide-y divide-gray-100 border-y border-gray-100"
+          >
             {list.map((chat: any) => {
               const isActive = String(chat._id) === activeId;
               return (

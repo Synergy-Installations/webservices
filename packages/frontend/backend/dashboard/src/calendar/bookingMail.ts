@@ -42,6 +42,8 @@ export interface BookingView {
   address: string;
   /** 0: nobody has entered it yet. */
   kWp: number;
+  /** Instead of kWp, if it is not about Photovoltaik: „Wallbox, 2 Stück“. */
+  size?: string | null;
   startDate: string;
   endDate: string;
   workingDays: string[];
@@ -238,7 +240,7 @@ function forCustomer(view: Shown, own: OwnText | null): MailContent {
   const toAppointment = t("Zum Montagetermin");
   const subtitle = [
     dayCount(view),
-    view.kWp ? `${view.kWp.toLocaleString("de-AT")} kWp` : "",
+    view.size || (view.kWp ? `${view.kWp.toLocaleString("de-AT")} kWp` : ""),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -364,9 +366,10 @@ function forTeam(
   const url = inLanguage(`${view.site}/dashboard/montagekalender`);
   const urlLabel = t(asks ? "Termin bestätigen" : "Zum Montagekalender");
   const equipment = (view.equipment ?? []).join(", ");
-  const power = view.kWp
-    ? `${view.kWp.toLocaleString("de-AT")} kWp`
-    : t("fehlt noch");
+  const power =
+    view.size ||
+    (view.kWp ? `${view.kWp.toLocaleString("de-AT")} kWp` : t("fehlt noch"));
+  const powerName = t(view.size ? "Umfang" : "Leistung");
   const notes = isOffice ? (view.notes ?? []).map((note) => t(note)) : [];
   const open = view.uncovered.length
     ? t(`Kein Team für: ${view.uncovered.join(", ")}`)
@@ -385,7 +388,7 @@ function forTeam(
       ${view.phone ? row(t("Telefon"), link(`tel:${view.phone.replace(/\s/g, "")}`, view.phone)) : ""}
       ${view.email ? row(t("E-Mail"), link(`mailto:${view.email}`, view.email)) : ""}
       ${row(t("Adresse"), view.address ? link(mapsUrl(view.address), view.address) : "–")}
-      ${row(t("Leistung"), e(power))}
+      ${row(powerName, e(power))}
       ${equipment ? row(t("Geräte"), e(equipment)) : ""}
     </table>`;
 
@@ -431,7 +434,7 @@ function forTeam(
         [t("Telefon"), view.phone],
         [t("E-Mail"), view.email],
         [t("Adresse"), view.address],
-        [t("Leistung"), power],
+        [powerName, power],
         [t("Geräte"), equipment],
         [t("Ihre Aufgaben"), own?.labels.join(", ") ?? ""],
         [

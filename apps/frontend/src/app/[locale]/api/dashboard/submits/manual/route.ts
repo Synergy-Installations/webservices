@@ -96,6 +96,8 @@ async function handlePost(req: NextRequest, { params }: Params) {
       emailAddress: input.email,
       title: input.title,
       manual,
+      // „Leistungen“; `services` above are the components of the website.
+      ...(input.serviceKeys ? { serviceKeys: input.serviceKeys } : {}),
       creator: { ctx, rights: MANUAL_CREATOR_RIGHTS },
       person: {
         firstName: input.firstName || null,

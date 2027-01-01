@@ -10,6 +10,7 @@ import {
   ToolError,
 } from "@com.synergy/frontend-backend-dashboard/assistant/tool";
 import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
+import { changeChat, changeKeeping, readChats } from "../_areas/chats";
 import { joinContacts, readContacts, saveContact } from "../_areas/contacts";
 import {
   changeNotices,
@@ -41,6 +42,12 @@ import {
   sendSigned,
   settleCheck,
 } from "../_areas/office";
+import {
+  changeImport,
+  readImports,
+  runImport,
+  uploadLists,
+} from "../_areas/imports";
 import { answerCompany, readOperator } from "../_areas/operator";
 import {
   answerJob,
@@ -58,7 +65,20 @@ import {
   releasePapers,
   showPart,
 } from "../_areas/release";
+import {
+  changeProcess,
+  readProcesses,
+  steerProcess,
+} from "../_areas/processes";
 import { remove } from "../_areas/remove";
+import {
+  answerRequest,
+  askFor,
+  changeRequest,
+  readRequests,
+  readWaiting,
+  remindMany,
+} from "../_areas/requests";
 import {
   changeCalendarRules,
   changeCompany,
@@ -68,6 +88,7 @@ import {
   restoreSettings,
   switchFeature,
 } from "../_areas/setup";
+import { chooseServices, combineQuestionnaires } from "../_areas/services";
 import {
   changeMember,
   changeRights,
@@ -77,6 +98,7 @@ import {
   readStaff,
   removePerson,
 } from "../_areas/staff";
+import { showTour } from "../_areas/tour";
 import { NOT_ALLOWED, type ToolContext } from "../_context";
 import { whereItBelongs } from "../_elsewhere";
 import { listAppointments, listFreeDays } from "./appointments";
@@ -155,6 +177,11 @@ export const TOOLS: readonly Entry[] = [
   { tool: sortFiles, roles: EVERYONE },
   { tool: writeMessage, roles: EVERYONE },
   { tool: searchEverywhere, roles: TEAM },
+  // For whom it is the reason to come here.
+  { tool: readRequests, roles: ["customer"] },
+  { tool: readRequests, roles: INSIDE, area: "anforderungen" },
+  { tool: answerRequest, roles: ["customer"] },
+  { tool: answerRequest, roles: INSIDE, area: "anforderungen" },
   // On the building site, every day.
   { tool: addWorkTime, roles: ["crew"] },
   { tool: addWorkTime, roles: OFFICE, area: "auftrag" },
@@ -170,6 +197,7 @@ export const TOOLS: readonly Entry[] = [
     [addMaterial, OFFICE],
     [changeDetails, OFFICE],
     [createProject, OFFICE],
+    [chooseServices, OFFICE],
     [draftOffer, OFFICE],
     [handleOffer, OFFICE],
     [draftPaperCard, OFFICE],
@@ -194,6 +222,17 @@ export const TOOLS: readonly Entry[] = [
     [answerBooking, TEAM],
     [exchangeTeam, OFFICE],
     [chooseDay, ["customer"]],
+  ]),
+  ...inArea("anforderungen", [
+    [readWaiting, OFFICE],
+    [askFor, OFFICE],
+    [changeRequest, OFFICE],
+    [remindMany, OFFICE],
+  ]),
+  ...inArea("ablaeufe", [
+    [readProcesses, OFFICE],
+    [changeProcess, OFFICE],
+    [steerProcess, OFFICE],
   ]),
   ...inArea("alltag", [
     [readDaily, EVERYONE],
@@ -231,6 +270,7 @@ export const TOOLS: readonly Entry[] = [
     [readForms, OFFICE],
     [draftForm, OFFICE],
     [publishForm, OFFICE],
+    [combineQuestionnaires, OFFICE],
     [changeConfigurator, OFFICE],
   ]),
   ...inArea("einrichtung", [
@@ -241,6 +281,17 @@ export const TOOLS: readonly Entry[] = [
     [changeCalendarRules, OFFICE],
     [changeTemplate, OFFICE],
     [restoreSettings, OFFICE],
+  ]),
+  ...inArea("import", [
+    [readImports, OFFICE],
+    [uploadLists, OFFICE],
+    [changeImport, OFFICE],
+    [runImport, OFFICE],
+  ]),
+  ...inArea("gespraeche", [
+    [readChats, EVERYONE],
+    [changeChat, EVERYONE],
+    [changeKeeping, OFFICE],
   ]),
   ...inArea("personen", [
     [listPeople, EVERYONE],
@@ -263,6 +314,7 @@ export const TOOLS: readonly Entry[] = [
   ),
   ...inArea("hilfe", [
     [readHelp, EVERYONE],
+    [showTour, EVERYONE],
     [askOperator, EVERYONE],
   ]),
   ...inArea(

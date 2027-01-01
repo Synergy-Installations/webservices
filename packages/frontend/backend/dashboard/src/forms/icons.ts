@@ -11,6 +11,7 @@ export const FORM_ICONS = {
   stecker: "Stecker",
   flamme: "Heizung",
   waermepumpe: "Wärmepumpe",
+  klima: "Klimaanlage",
   tropfen: "Wasser",
   boden: "Fußboden",
   baum: "Garten",

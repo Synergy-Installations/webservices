@@ -221,12 +221,14 @@ async function sendMails(
       : office
         ? [office]
         : [];
-    const mails = recipients.map((to) => sendOwnFormMail(to, toOffice, email));
     // Everybody can type a foreign address, so these have a lower limit.
-    if (
+    // Asked before the first mail starts: nothing waits between starting them
+    // and looking at how they went, or a failed one ends the whole process.
+    const mayAnswer =
       definition.mail.toCustomer &&
-      (await checkRateLimit("own-form-mail", req.headers)).allowed
-    ) {
+      (await checkRateLimit("own-form-mail", req.headers)).allowed;
+    const mails = recipients.map((to) => sendOwnFormMail(to, toOffice, email));
+    if (mayAnswer) {
       mails.push(
         sendOwnFormMail(
           email,

@@ -602,6 +602,19 @@ export class MemoryDb {
           filter
         );
       },
+      /** Only `updateOne`, one after the other. */
+      bulkWrite: async (operations: Doc[], options: any) => {
+        await tick();
+        for (const operation of operations) {
+          if (!operation.updateOne) {
+            throw new Error("memoryDb: bulkWrite only updates");
+          }
+          const { filter, update: change } = operation.updateOne;
+          const [first] = find(filter, options);
+          if (first) update([first], change, options?.session, [], filter);
+        }
+        return { ok: 1 };
+      },
       findOneAndUpdate: async (filter: Doc, change: Doc, options: any) => {
         await tick();
         const [first] = find(filter, options);

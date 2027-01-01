@@ -33,6 +33,14 @@ export interface EventData {
   invoiceReleased: { invoiceId: string };
   invoicePaid: { invoiceId: string };
   projectClosed: object;
+  /** „Etwas anfordern“: a photo, a paper, an answer or a day. */
+  requestCreated: { requestId: string };
+  requestAnswered: { requestId: string };
+  requestAccepted: { requestId: string };
+  /** Once per deadline, by the hourly run. */
+  requestOverdue: { requestId: string };
+  /** Nothing required is open any more; `requestId`: what was the last one. */
+  requestsComplete: { requestId: string };
 }
 
 export type EventName = keyof EventData;
@@ -42,6 +50,11 @@ export interface EventSubject {
   submitId: string;
   /** Mongo `User._id` of who did it; null for visitors and the clock. */
   byUserId: string | null;
+  /**
+   * Comes from an import (platform/viaImport.ts): no rule, notice, mail or
+   * process starts with it. Set by `emitEvent`.
+   */
+  viaImport?: true;
 }
 
 /** An event as a receiver gets it; `name` tells what else it carries. */
@@ -66,4 +79,9 @@ export const EVENT_LABELS: Readonly<Record<EventName, string>> = {
   invoiceReleased: "Rechnung freigegeben",
   invoicePaid: "Rechnung bezahlt",
   projectClosed: "Projekt abgeschlossen",
+  requestCreated: "Etwas angefordert",
+  requestAnswered: "Angefordertes ist da",
+  requestAccepted: "Angefordertes angenommen",
+  requestOverdue: "Angefordertes fehlt nach der Frist",
+  requestsComplete: "Alles Angeforderte ist da",
 };

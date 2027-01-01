@@ -142,7 +142,11 @@ export const StepTasks = ({
     : 0;
 
   return (
-    <section aria-labelledby="step-tasks" className="mb-6">
+    <section
+      aria-labelledby="step-tasks"
+      data-tour="step-tasks"
+      className="mb-6"
+    >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h3
           id="step-tasks"

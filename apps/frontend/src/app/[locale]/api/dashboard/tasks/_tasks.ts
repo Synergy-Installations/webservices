@@ -12,6 +12,8 @@ import type { TaskViewer } from "@com.synergy/frontend-backend-dashboard/daily/t
 import { personLabel } from "@com.synergy/frontend-backend-dashboard/invitations";
 import { findCompany } from "@com.synergy/frontend-backend-dashboard/platform/companies";
 import { currentCompanyId } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
+import { isSampleProject } from "@com.synergy/frontend-backend-dashboard/portal/isSample";
+import { NOT_IN_SAMPLE } from "@com.synergy/frontend-backend-dashboard/portal/sampleRules";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { getClerkEmailAddresses, requireUser } from "../_auth";
 import { requireFeature } from "../_features";
@@ -125,6 +127,10 @@ export async function refuseTask(
     : null;
   if (input.submitId && !project && input.submitId !== before?.submitId) {
     return { submitId: "Diese Anfrage gibt es nicht." };
+  }
+  // It would stand among the real ones, and remind somebody.
+  if (await isSampleProject(input.submitId)) {
+    return { submitId: NOT_IN_SAMPLE };
   }
   if (
     input.assigneeId &&

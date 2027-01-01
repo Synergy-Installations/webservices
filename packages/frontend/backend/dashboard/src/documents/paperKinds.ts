@@ -2,7 +2,17 @@
  * The papers for the site and their sections — pure. Every value is a text
  * that the office can change; `prefill.ts` fills in what the project already
  * knows. Keys are stored: rename a label, never a key.
+ *
+ * Projects with other „Leistungen“ than Photovoltaik get a section for each
+ * of them (serviceSheets.ts); without these everything is as it stands here.
  */
+import {
+  isWithoutPlant,
+  otherServices,
+  type PaperService,
+  REPORT_CLOSING,
+  serviceSections,
+} from "./serviceSheets";
 
 export interface PaperField {
   key: string;
@@ -13,6 +23,8 @@ export interface PaperField {
   placeholder?: string;
   /** Claude may draft it. Never for fields with contact data. */
   drafted?: true;
+  /** What is filled in is only a start: everybody changes it. */
+  isStart?: true;
 }
 
 export interface PaperSection {
@@ -280,16 +292,59 @@ export const PAPER_KIND_KEYS = Object.keys(PAPER_KINDS) as PaperKind[];
 export const isPaperKind = (value: unknown): value is PaperKind =>
   PAPER_KIND_KEYS.includes(value as PaperKind);
 
-/** The same as in PAPER_KINDS, with the general type. */
-export const paperDefinition = (kind: PaperKind): PaperDefinition =>
-  PAPER_KINDS[kind];
+/** About roof, strings and inverter: left out where there is no plant. */
+const PLANT_SECTIONS: Partial<Record<PaperKind, readonly string[]>> = {
+  siteInfo: ["system"],
+  assemblyOverview: ["building", "system", "layout", "strings", "devices"],
+};
+/** The services stand in front of this section. */
+const AFTER_SERVICES: Record<PaperKind, string> = {
+  workInstruction: "material",
+  siteInfo: "cable",
+  assemblyOverview: "cable",
+  workReport: "extra",
+};
 
-export const paperFields = (kind: PaperKind): PaperField[] =>
-  paperDefinition(kind).sections.flatMap((section) => [...section.fields]);
+/**
+ * The same as in PAPER_KINDS, with the general type, and with the sections of
+ * the services the paper is about.
+ */
+export function paperDefinition(
+  kind: PaperKind,
+  services?: readonly PaperService[]
+): PaperDefinition {
+  const definition: PaperDefinition = PAPER_KINDS[kind];
+  if (!otherServices(services).length) return definition;
+  const hidden = isWithoutPlant(services) ? (PLANT_SECTIONS[kind] ?? []) : [];
+  return {
+    ...definition,
+    sections: definition.sections
+      .filter(({ key }) => !hidden.includes(key))
+      .flatMap((section) =>
+        section.key === AFTER_SERVICES[kind]
+          ? [...serviceSections(kind, services), section]
+          : [section]
+      ),
+    closing:
+      definition.closing ??
+      (kind === "workReport" ? REPORT_CLOSING : undefined),
+  };
+}
+
+export const paperFields = (
+  kind: PaperKind,
+  services?: readonly PaperService[]
+): PaperField[] =>
+  paperDefinition(kind, services).sections.flatMap((section) => [
+    ...section.fields,
+  ]);
 
 /** Sections photos can be put into. */
-export const photoSections = (kind: PaperKind): PaperSection[] =>
-  paperDefinition(kind).sections.filter((section) => section.photos);
+export const photoSections = (
+  kind: PaperKind,
+  services?: readonly PaperService[]
+): PaperSection[] =>
+  paperDefinition(kind, services).sections.filter((section) => section.photos);
 
 /** Names, addresses and numbers: the program fills them in, not Claude. */
 export const CONTACT_FIELDS: readonly string[] = [

@@ -8,6 +8,12 @@ export const SORT_FILES = "Dateien einsortieren";
 /** With files, but outside of an Anfrage. */
 export const FIND_SUBMIT = "Zu welcher Anfrage gehören diese Dateien?";
 
+/** Asked by itself once files have become an import. */
+export const LOOK_AT_LIST = "Die Liste ist hochgeladen. Was wird daraus?";
+
+/** Asked with „Weiter“, once the cards of an answer are decided. */
+export const GO_ON = "Das ist erledigt. Bitte mach weiter.";
+
 type Questions = Partial<
   Record<AssistantPage | "inSubmit" | "outside", string[]>
 >;

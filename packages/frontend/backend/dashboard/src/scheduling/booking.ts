@@ -27,16 +27,10 @@ import {
 } from "./availability";
 import Team from "../db/models/team";
 import { activeBookings, isActiveBooking, stillTaken } from "./bookingState";
-import {
-  durationOptions,
-  durationParts,
-  plannedDays,
-  WorkEffort,
-  WorkFactor,
-} from "./duration";
+import { plannedDays, WorkEffort, WorkFactor } from "./duration";
 import { loadJobFields } from "./jobFields";
-import { extractWorkFacts } from "./submitFields";
-import { extractRequirements, TeamAssignment } from "./capabilities";
+import { effortOf, effortOptions, projectWork } from "./projectWork";
+import type { TeamAssignment } from "./capabilities";
 import { ConflictError, orConflict, withTransaction } from "./transaction";
 
 export { ConflictError, type ConflictCode } from "./transaction";
@@ -224,6 +218,8 @@ export interface BookingSnapshot {
   preferredTeamId?: string | null;
   bookedBy?: "customer" | "admin";
   effort?: WorkEffort | null;
+  /** Only for these services of the project; [] = for all. */
+  serviceKeys?: string[];
   equipmentIds?: string[];
   /** Leave out equipment that is taken instead of refusing the booking. */
   skipTakenEquipment?: boolean;
@@ -325,6 +321,9 @@ async function saveBooking(
           documentsUrl: snapshot.documentsUrl,
           ...assignmentFields(snapshot),
           ...(snapshot.effort ? { effort: snapshot.effort } : {}),
+          ...(snapshot.serviceKeys?.length
+            ? { serviceKeys: snapshot.serviceKeys }
+            : {}),
           equipmentIds: equipmentIds.map((id) => new ObjectId(id)),
           informCustomer: snapshot.informCustomer ?? true,
           teamResponses: snapshot.confirmation
@@ -460,6 +459,11 @@ export interface JobWish {
   workFactors?: WorkFactor[] | null;
   /** Days the office set. Null: by the rules; undefined: as before. */
   fixedDays?: number | null;
+  /**
+   * One of several appointments: only these services of the project.
+   * []: all of them; undefined: as before.
+   */
+  serviceKeys?: string[];
   /** Undefined: as before. */
   equipmentIds?: string[];
   informCustomer?: boolean;
@@ -479,30 +483,29 @@ async function loadJob(wish: JobWish, previous?: any) {
   // Anfragen entered by hand may have no address yet; a clear answer instead
   // of failing on the required fields of the booking.
   if (!fields.address) throw new Error("ADDRESS_MISSING");
-  const requirements = extractRequirements(submit.data);
+  const serviceKeys: string[] =
+    wish.serviceKeys ?? previous?.serviceKeys?.map(String) ?? [];
+  const work = await projectWork(submit, serviceKeys);
+  const { requirements } = work;
   const cfg = await getConfig();
   if (wish.enforceBookingWindow) {
     assertInBookingWindow(wish.startDate, fields.components, cfg);
   }
 
-  const [byEffort, hasEquipment, asksTeams] = await Promise.all([
-    isFeatureOn("complexityDuration"),
+  const [options, hasEquipment, asksTeams] = await Promise.all([
+    effortOptions(work, cfg.surcharges),
     isFeatureOn("equipment"),
     isFeatureOn("teamConfirmation"),
   ]);
-  const effort: WorkEffort | null = byEffort
-    ? {
-        parts: durationParts(
-          durationOptions(extractWorkFacts(submit), cfg.surcharges),
-          wish.workFactors ??
-            previous?.effort?.parts?.map((part: any) => part.factor)
-        ),
-        fixedDays:
-          wish.fixedDays === undefined
-            ? (previous?.effort?.fixedDays ?? null)
-            : wish.fixedDays,
-      }
-    : null;
+  const effort = effortOf(work, options, {
+    factors:
+      wish.workFactors ??
+      previous?.effort?.parts?.map((part: any) => part.factor),
+    fixedDays:
+      wish.fixedDays === undefined
+        ? (previous?.effort?.fixedDays ?? null)
+        : wish.fixedDays,
+  });
   const before = (previous?.equipmentIds ?? []).map(String) as string[];
   const equipmentIds = hasEquipment ? (wish.equipmentIds ?? before) : [];
   if (wish.equipmentIds) await assertUsableEquipment(equipmentIds, before);
@@ -521,6 +524,10 @@ async function loadJob(wish: JobWish, previous?: any) {
     preferredTeamId: wish.preferredTeamId,
     bookedBy: wish.bookedBy ?? "admin",
     effort,
+    // Those the project has no longer are not kept.
+    serviceKeys: serviceKeys.filter((key) =>
+      work.parts.some((part) => part.key === key)
+    ),
     equipmentIds,
     // Customers do not know the equipment: the office sorts it out.
     skipTakenEquipment: wish.bookedBy === "customer",
@@ -575,6 +582,70 @@ export async function scheduleSubmit(
     await releaseHold(String(hold.holdId)).catch(() => undefined);
     throw e;
   }
+}
+
+/**
+ * An appointment that was made elsewhere (dataImport/): exactly these days
+ * for this team, whatever the rules for new ones say. Nobody is written to,
+ * and the team is not asked. Throws ConflictError if the team is busy or the
+ * project has an appointment already.
+ */
+export async function takeOverBooking({
+  bookingId,
+  submitId,
+  teamId,
+  days,
+  createdBy,
+  importId,
+}: {
+  bookingId: string;
+  submitId: string;
+  teamId: string;
+  days: readonly string[];
+  createdBy: string;
+  importId: string;
+}): Promise<void> {
+  const job = await loadJob({
+    submitId,
+    startDate: days[0],
+    createdBy,
+    informCustomer: false,
+  });
+  const now = new Date();
+  await withTransaction(async (session) => {
+    const ids = {
+      bookingId: new ObjectId(bookingId),
+      inquiryId: new ObjectId(submitId),
+    };
+    await occupyTeamDays(
+      session,
+      [{ teamId, endDate: days[days.length - 1], workingDays: [...days] }],
+      { type: "booking", ...ids },
+      now
+    );
+    await saveBooking(
+      session,
+      {
+        ...ids,
+        teamIds: [new ObjectId(teamId)],
+        days: [...days],
+        snapshot: {
+          ...job.snapshot,
+          equipmentIds: [],
+          confirmation: null,
+          teamCount: 1,
+          assignments: [],
+          uncovered: [],
+        },
+      },
+      now
+    );
+    await Booking.updateOne(
+      { _id: bookingId },
+      { $set: { importId: new ObjectId(importId) } },
+      { session }
+    );
+  });
 }
 
 /** Delete the (still unconfirmed) day-docs of a hold. */

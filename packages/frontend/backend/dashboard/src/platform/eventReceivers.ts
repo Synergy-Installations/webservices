@@ -14,6 +14,11 @@ export interface EventReceiver {
   /** Only in companies where this function is switched on. */
   feature?: FeatureKey;
   /**
+   * Also gets what an import created (`viaImport`, platform/viaImport.ts).
+   * Left out: rules, notices and mails are not for a list of old projects.
+   */
+  alsoImported?: boolean;
+  /**
    * Runs in the company it happened in, after it was saved. May be called
    * twice for the same event if a background task is repeated.
    */
@@ -27,6 +32,13 @@ export const EVENT_RECEIVERS: readonly EventReceiver[] = [
     feature: "automations",
     receive: async (event) =>
       (await import("../builder/runAutomations")).runAutomations(event),
+  },
+  {
+    name: "processes",
+    events: "all",
+    feature: "processes",
+    receive: async (event) =>
+      (await import("../processes/receive")).receiveProcesses(event),
   },
   {
     // Every new Anfrage belongs to a contact; without one it makes one.
@@ -51,9 +63,18 @@ export const EVENT_RECEIVERS: readonly EventReceiver[] = [
       "bookingCancelled",
       "invoiceReleased",
       "invoicePaid",
+      "requestAnswered",
     ],
     feature: "notificationCenter",
     receive: async (event) =>
       (await import("../daily/noticeReceiver")).receiveNotice(event),
+  },
+  {
+    // „Auf dem Laufenden bleiben“, for the customer alone.
+    name: "customerNews",
+    events: ["stepChanged", "requestAccepted"],
+    feature: "customerProgress",
+    receive: async (event) =>
+      (await import("../portal/customerNews")).receiveCustomerNews(event),
   },
 ];

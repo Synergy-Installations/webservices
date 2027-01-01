@@ -17,6 +17,8 @@ export type CalendarBooking = Omit<BookingInterface, "teamResponses"> & {
     status: "pending" | "accepted" | "declined";
     reason?: string;
   }[];
+  /** Instead of kWp, if it is not about Photovoltaik: „Wallbox, 2 Stück“. */
+  size?: string;
   /** May open the Anfrage behind it. */
   canOpenSubmit?: boolean;
   /** A Monteur reserved it and may give it up. */

@@ -7,7 +7,8 @@ import { loadCompany } from "../platform/companyStore";
 import { featureConfig, isFeatureOn } from "../platform/featureStore";
 import { timeLimit } from "../platform/timeLimit";
 import { readStoredFile, storeSubmitFile } from "../storage/storedFiles";
-import { Invoice, invoiceFilename, isIssued } from "./invoice";
+import { ClosingError } from "./closingStore";
+import { Invoice, invoiceFilename, isIssued, ONLY_AN_ENTRY } from "./invoice";
 import { INVOICE_BLOCKS, invoiceDocument } from "./invoicePdf";
 import { noteInvoicePdf } from "./invoiceStore";
 
@@ -46,6 +47,7 @@ export async function openInvoicePdf(
   origin: string
 ): Promise<{ filePath: string; name: string } | { bytes: Buffer }> {
   if (invoice.pdf) return invoice.pdf;
+  if (invoice.isImported) throw new ClosingError(ONLY_AN_ENTRY);
   const bytes = await renderInvoice(invoice, origin);
   if (!isIssued(invoice)) return { bytes };
   try {

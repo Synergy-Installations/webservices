@@ -190,6 +190,7 @@ export const OfferEditor = ({
       >
         <LineEditor
           lines={draft.lines}
+          services={draft.services ?? []}
           customerType={draft.customerType}
           errors={errors}
           onChange={(next) => set({ lines: next })}

@@ -32,6 +32,7 @@ import {
   invoiceProblems,
   isLastInvoice,
   isValidInvoice,
+  ONLY_AN_ENTRY,
   seriesProblems,
 } from "./invoice";
 
@@ -59,6 +60,7 @@ export const toInvoice = (doc: InvoiceInterface): Invoice => ({
   issuer: doc.issuer ?? null,
   cancels: doc.cancels ? plain(doc.cancels) : null,
   cancelledBy: doc.cancelledBy ? plain(doc.cancelledBy) : null,
+  ...(doc.importId ? { isImported: true as const } : {}),
   pdf: doc.pdf ? { filePath: doc.pdf.filePath, name: doc.pdf.name } : null,
   revision: doc.revision ?? 0,
   createdAt: doc.createdAt,
@@ -168,18 +170,31 @@ async function nextNumber(
   now: Date,
   session: ClientSession
 ): Promise<string> {
-  const counter = await InvoiceCounter.findOneAndUpdate(
-    { _id: counterIdOf(now) },
-    { $inc: { value: 1 } },
-    { new: true, session }
-  ).lean<{ value: number }>();
-  if (!counter) throw new Error("The invoice counter is gone");
-  return formatInvoiceNumber(
-    prefix,
-    todayInVienna(now).slice(0, 4),
-    counter.value
-  );
+  const year = todayInVienna(now).slice(0, 4);
+  const taken = await importedNumbers(session);
+  // One that came with an import is already somebody's: the next one then.
+  for (;;) {
+    const counter = await InvoiceCounter.findOneAndUpdate(
+      { _id: counterIdOf(now) },
+      { $inc: { value: 1 } },
+      { new: true, session }
+    ).lean<{ value: number }>();
+    if (!counter) throw new Error("The invoice counter is gone");
+    const number = formatInvoiceNumber(prefix, year, counter.value);
+    if (!taken.has(number)) return number;
+  }
 }
+
+const importedNumbers = async (
+  session: ClientSession
+): Promise<ReadonlySet<string | null>> =>
+  new Set(
+    (
+      await InvoiceModel.find({ importId: { $type: "objectId" } }, "number")
+        .session(session)
+        .lean<{ number: string | null }[]>()
+    ).map(({ number }) => number)
+  );
 
 interface ReleaseOptions {
   by: Author;
@@ -283,6 +298,7 @@ export async function cancelInvoice(
     const all = await invoicesOfSubmit(key.submitId, session);
     const before = all.find(({ _id }) => _id === key.invoiceId);
     if (!before) throw GONE();
+    if (before.isImported) throw new ClosingError(ONLY_AN_ENTRY);
     if (!isValidInvoice(before) || !before.number || !before.issuedOn) {
       throw new ClosingError(
         before.cancelledBy

@@ -20,9 +20,22 @@ import type {
 } from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
 import type { StepTask } from "@com.synergy/frontend-backend-dashboard/orders/stepTasks";
 import { readExtraServices } from "@com.synergy/frontend-backend-dashboard/orders/workStore";
+import {
+  isDocumentId,
+  todayInVienna,
+} from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { takesFiles } from "@com.synergy/frontend-backend-dashboard/requests/request";
+import { findRequest } from "@com.synergy/frontend-backend-dashboard/requests/requestStore";
+import {
+  askedView,
+  isAsked,
+  mayHandOver,
+  maySee,
+} from "@com.synergy/frontend-backend-dashboard/requests/requestView";
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import { findFieldFile } from "./_customFields";
+import { json } from "./_auth";
 import { requireFeature } from "./_features";
 import { roleIn } from "./_order";
 import { filesForUser } from "./_projectFiles";
@@ -43,6 +56,7 @@ export const FILE_FEATURE: Record<OrderFileKind, FeatureKey> = {
   field: "ownFields",
   acceptance: "signatures",
   signed: "signatures",
+  request: "customerRequests",
 };
 
 type OpenedStep = ContentAccessShape & { tasks?: StepTask[] };
@@ -82,6 +96,13 @@ export async function findOrderFile(
   };
   if (kind === "field") return findFieldFile(gate, filePath);
   const role = await roleIn(gate);
+  if (kind === "request") {
+    const request = await findRequest(gate.submitId, itemId);
+    const reader = { role, dbUserId: gate.ctx.dbUserId };
+    if (!request || !maySee(request, reader)) return null;
+    const { answer, drafts } = askedView(request, reader, todayInVienna());
+    return find([...(answer?.files ?? []), ...drafts]);
+  }
   if (role === "guest" && kind !== "task") return null;
 
   switch (kind) {
@@ -139,9 +160,18 @@ export async function findOrderFile(
  */
 export async function refusePhotoUpload(
   gate: SubmitWriteGate,
-  purpose: PhotoPurpose,
-  { stepId, contentType }: { stepId?: string; contentType?: string }
+  purpose: PhotoPurpose | "request",
+  {
+    stepId,
+    contentType,
+    requestId,
+  }: { stepId?: string; contentType?: string; requestId?: string }
 ): Promise<Response | null> {
+  if (purpose === "request") {
+    const off = await requireFeature(FILE_FEATURE.request);
+    if (off) return off;
+    return (await openAsked(gate, requestId ?? "", contentType)) ?? null;
+  }
   if (!/^image\//i.test(contentType ?? "")) {
     return badRequest("Hier gehen nur Fotos.");
   }
@@ -161,4 +191,27 @@ export async function refusePhotoUpload(
   if (!isOnTeam || !mayRead) return forbidden();
   const kind = purpose === "defect" ? "acceptance" : "extra";
   return (await requireFeature(FILE_FEATURE[kind])) ?? null;
+}
+
+/** Only who was asked may upload for it, and only as long as it is open. */
+async function openAsked(
+  gate: SubmitWriteGate,
+  requestId: string,
+  contentType = ""
+): Promise<Response | null> {
+  const { ctx, submit, submitId, getEmailAddresses } = gate;
+  if (!isDocumentId(requestId)) return badRequest();
+  const mayRead = await canReadSubmit(ctx, submit, getEmailAddresses);
+  const request = mayRead ? await findRequest(submitId, requestId) : null;
+  const reader = { role: await roleIn(gate), dbUserId: ctx.dbUserId };
+  if (!request || !isAsked(request, reader)) return notFound();
+  if (!takesFiles(request.kind) || !mayHandOver(request, reader)) {
+    return json(
+      { success: false, error: "Das wird nicht mehr gebraucht." },
+      409
+    );
+  }
+  return request.kind === "photo" && !/^image\//i.test(contentType)
+    ? badRequest("Hier gehen nur Fotos.")
+    : null;
 }

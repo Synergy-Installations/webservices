@@ -37,6 +37,7 @@ export const AUDIT_ENTITY_TYPES = [
   "role",
   "mailText",
   "automation",
+  "process",
   "plan",
   "subscription",
   "questionnaire",
@@ -49,6 +50,7 @@ export const AUDIT_ENTITY_TYPES = [
   "dataExport",
   "legalText",
   "news",
+  "import",
 ] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 
@@ -57,6 +59,10 @@ export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
  * the id of a user, because every entry has one; no user has it.
  */
 export const RULE_ACTOR_ID = "0000000000000000000000aa";
+/** The same for the „Abläufe“ of the company. */
+export const PROCESS_ACTOR_ID = "0000000000000000000000ab";
+export const isAutomatic = (dbUserId: unknown): boolean =>
+  [RULE_ACTOR_ID, PROCESS_ACTOR_ID].includes(String(dbUserId));
 
 /**
  * "create" = the entity was new; its starting values count as changes.
@@ -117,6 +123,7 @@ export const AUDITED_FIELDS: Record<
   role: [],
   mailText: [],
   automation: [],
+  process: [],
   plan: [],
   subscription: [],
   questionnaire: [],
@@ -129,6 +136,7 @@ export const AUDITED_FIELDS: Record<
   dataExport: [],
   legalText: [],
   news: [],
+  import: [],
 };
 
 /** Mongo projection with the audited fields of an entity. */

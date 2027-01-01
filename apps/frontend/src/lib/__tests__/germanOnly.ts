@@ -64,7 +64,7 @@ export const STANDARD_TEXTS = TEXT_KEYS.flatMap((key) => [
  * of a tool. That no card forgets it: assistantCards.test.ts, assistantAreas.test.ts.
  */
 export const FOR_CLAUDE =
-  /^assistant\/(?!chatStore|proposals|dashboard\/startQuestions|files\/)/;
+  /^assistant\/(?!chatStore|keeping|talkText|proposals|dashboard\/startQuestions|files\/)/;
 
 /** Below packages/frontend/ui/src/dashboard. */
 export const GERMAN_PAGES: Record<string, string> = {
@@ -75,6 +75,8 @@ export const GERMAN_PAGES: Record<string, string> = {
   "billing/SubscriptionSection.tsx: bezahlt": CODE,
   "daily/help/topics.ts#HELP_TOPICS.key": CODE,
   "builder/TextsEditor.tsx#placeOnPaper": CODE,
+  "imports/texts.ts#FILE_NAMES": FILES,
+  "settings/sections/importieren.ts: importieren": CODE,
   "offers/calculationDraft.ts#questionsAsMessage":
     "the beginning of a message to a customer",
   "forms/FormsPage.tsx: {} (Kopie)": COPIES,
@@ -86,6 +88,7 @@ export const GERMAN_PAGES: Record<string, string> = {
 /** Below apps/frontend/src/app/[locale]/api/dashboard. */
 export const GERMAN_ROUTES: Record<string, string> = {
   "users/webhooks/route.ts": CODE,
+  "imports/[importId]/problems/route.ts": FILES,
   "submits/[id]/handover/zip/route.ts#handleGet.name": FILES,
 };
 
@@ -162,6 +165,23 @@ export const GERMAN_BACKEND: Record<string, string> = {
   "forms/starters.ts#STARTERS.options": CONTENT,
   "forms/starters.ts#STARTERS.means": CONTENT,
   "forms/starters.ts#STARTERS.placeholder": CONTENT,
+  "services/combineForms.ts#WORDS": CONTENT,
+  "services/positions.ts#SMALL_PARTS": CONTENT,
+  "services/positions.ts#START_UP": CONTENT,
+  "services/positions.ts#GRID": CONTENT,
+  "services/positions.ts#SHIPPED": CONTENT,
+  "services/shipped.ts#INSPECTION": CONTENT,
+  "services/shipped.ts#METER_CUPBOARD": CONTENT,
+  "services/shipped.ts#NETWORK_ANSWER": CONTENT,
+  "services/shipped.ts#SHIPPED.hint": CONTENT,
+  "services/shipped.ts#SHIPPED.label": CONTENT,
+  "services/shipped.ts#SHIPPED.phaseTexts": CONTENT,
+  "services/shipped.ts#SHIPPED.requirements": CONTENT,
+  "services/shipped.ts#SHIPPED.step": CONTENT,
+  "services/shipped.ts#SHIPPED.unit": CONTENT,
+  "services/shipped.ts#SHIPPED.words": CONTENT,
+  "services/shippedTemplates.ts": CONTENT,
+  "services/starters.ts": CONTENT,
   "templates/classicTemplate.ts": CONTENT,
   "templates/stepTemplates.ts": CONTENT,
   "templates/stepTexts.ts": CONTENT,
@@ -176,6 +196,7 @@ export const GERMAN_BACKEND: Record<string, string> = {
   "builder/textSamples.ts": "invented data for the preview of a German mail",
   "offers/createContent.ts": CONTENT,
   "offers/calculation.ts#calculate.description": PDF,
+  "offers/serviceCalculation.ts: für {} {}": PDF,
   "offers/offerPdf.ts#COLUMNS": PDF,
   "offers/offerPdf.ts#offerDocument": PDF,
   "offers/offerFiles.ts": PDF,
@@ -200,6 +221,20 @@ export const GERMAN_BACKEND: Record<string, string> = {
   "documents/signedPage.ts": PDF,
   "documents/signedMail.ts": PDF,
   "documents/prefill.ts": PDF,
+  "dataImport/applyRows.ts: Übernommene Rechnung": PDF,
+  "dataImport/applyRows.ts: Die Steuer steht auf der ursprünglichen Rechnung.":
+    PDF,
+  "dataImport/applyRows.ts: Rechnungsbetrag laut {}": PDF,
+  "dataImport/askMapping.ts#SYSTEM": CLAUDE,
+  "dataImport/askMapping.ts#mappingQuestion": CLAUDE,
+  "dataImport/files.ts: {} · Tabelle {}": "the name of a list, like its file",
+  "dataImport/importRuns.ts#problemsFile": FILES,
+  "dataImport/listText.ts": CLAUDE,
+  "dataImport/readFile.ts#SYSTEM": CLAUDE,
+  "dataImport/readFile.ts#readNext": CLAUDE,
+  "dataImport/targets.ts#CONTACT_EXAMPLES": FILES,
+  "dataImport/targets.ts#OWN_FIELDS.example": FILES,
+  "dataImport/templates.ts: Vorlage {}.xlsx": FILES,
   "documents/projectFactStore.ts": CLAUDE,
   "documents/draftPaper.ts": CLAUDE,
   "pdf/layout.ts": PDF,
@@ -209,7 +244,31 @@ export const GERMAN_BACKEND: Record<string, string> = {
   "ai/company.ts": CLAUDE,
   "offers/aiDraft.ts": CLAUDE,
   "offers/aiMaterial.ts": CLAUDE,
+  "offers/aiServices.ts": CLAUDE,
   "submits/readMessageDraft.ts": CLAUDE,
+  "requests/photoCheck.ts#SYSTEM": CLAUDE,
+  "processes/assistantTools.ts": CLAUDE,
+  "processes/brief.ts": CLAUDE,
+  "processes/assistantBlock.ts#systemPrompt": CLAUDE,
+  "processes/assistantBlock.ts#firstMessage": CLAUDE,
+  "processes/assistantBlock.ts#STOPPED": CLAUDE,
+  "processes/assistantBlock.ts#doNow": CLAUDE,
+  "processes/assistantBlock.ts#layBefore": CLAUDE,
+  "processes/assistantBlock.ts#openFile": CLAUDE,
+  "processes/assistantBlock.ts: Das geht in einem Ablauf nicht.": CLAUDE,
+  "processes/assistantBlock.ts: Das ist genug für einmal. Ruf jetzt fertig auf.":
+    CLAUDE,
+  "processes/assistantBlock.ts: Das hast du schon.": CLAUDE,
+  "processes/assistantBlock.ts: Erledigt.": CLAUDE,
+  "processes/assistantBlock.ts: Liegt dem Büro zur Entscheidung vor.": CLAUDE,
+  "processes/shipped.ts": CONTENT,
+  "processes/receiveHook.ts": "answers to another program, not to people",
+  "processes/webhookOut.ts: Ablauf/1": CODE,
+  "processes/runStore.ts": CODE,
+  "platform/publicAddress.ts": CODE,
+  "requests/photoCheck.ts#checkPhoto": CLAUDE,
+  "requests/suggestions.ts#FILLING": CODE,
+  "requests/requestFolder.ts": "names of folders are stored with the project",
   "calendar/bookingIcs.ts": "calendar files stay German, like the PDFs",
   "portal/personalCalendar.ts": "calendar files stay German, like the PDFs",
   "scheduling/externalCalendar.ts": "calendar files stay German, like the PDFs",

@@ -85,6 +85,7 @@ export const SingleSubmitTabs = ({
                 <li key={key} className="shrink-0">
                   <Link
                     href={`/dashboard/submits/${id}${path}`}
+                    data-tour={`tab-${key}`}
                     aria-current={
                       isActive ? (isExact ? "page" : true) : undefined
                     }

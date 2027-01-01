@@ -45,6 +45,7 @@ const COMPANY = {
   logo: "",
   color: "#335577",
   privacyUrl: "https://www.example.com/datenschutz",
+  saysFilesStay: false,
 };
 const TODAY = "2027-03-01";
 
@@ -108,6 +109,25 @@ describe("a questionnaire on the page", () => {
       ([, id]) => id
     );
     ids.forEach((id) => expect(html).toContain(`id="${id}"`));
+  });
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])("files that stay (%s) are announced below the question", (stay, count) => {
+    const definition = everything();
+    const html = renderToStaticMarkup(
+      createElement(PagePreview, {
+        definition: forVisitors(definition),
+        page: definition.pages.at(-1)!.key,
+        marked: null,
+        company: { ...COMPANY, saysFilesStay: stay },
+        today: TODAY,
+        conditionText: () => "",
+      })
+    );
+    const words = formWords(definition.language, definition.buttons);
+    expect(html.split(words("filesStay")).length - 1).toBe(count);
   });
 });
 

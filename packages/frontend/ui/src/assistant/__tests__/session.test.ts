@@ -350,6 +350,28 @@ describe("„Anhalten“", () => {
     expect(shown()).toEqual(["> Zwei", "< Neu."]);
   });
 
+  it("shows another conversation once that is the running one", async () => {
+    const info = { kept: "Wird behalten.", officeReads: true };
+    const views = [
+      view({ messages: [message("user", "Alt")] }),
+      view({ messages: [message("user", "Früher")] }),
+    ];
+    const { session, ready, shown } = open([], {
+      load: async () => ({ ...views.shift()!, ...info }),
+      reset: async () => {},
+    });
+    await session.start();
+    expect(shown()).toEqual(["> Alt"]);
+    expect(session.getSnapshot().info).toEqual(info);
+    void session.reload();
+    expect(session.getSnapshot().phase).toBe("loading");
+    await ready();
+    expect(shown()).toEqual(["> Früher"]);
+    // Empty again, and still with the notice above the field.
+    await session.reset();
+    expect(session.getSnapshot()).toMatchObject({ messages: [], info });
+  });
+
   it("nothing is shown after the component is gone", async () => {
     const { session, shown } = open([() => stream(text("Zu spät"), DONE)]);
     session.ask({ text: "Hallo" });

@@ -13,6 +13,7 @@ import {
   FIELDS_WRONG,
   type SettingsProblem,
   settingsProblem,
+  stillWrong,
 } from "../settings/settingsProblem";
 
 /**
@@ -30,6 +31,8 @@ export function useSetupDraft<P extends SetupPart>(part: P) {
   } | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [problem, setProblem] = useState<SettingsProblem | null>(null);
+  /** It was found here, so it can be looked at again here. */
+  const [isOwnCheck, setIsOwnCheck] = useState(false);
 
   const value = draft?.value ?? stored?.value;
   const change = (next: SetupValues[P]) => {
@@ -38,6 +41,9 @@ export function useSetupDraft<P extends SetupPart>(part: P) {
       version: current?.version ?? stored?.version ?? 0,
     }));
     setIsSaved(false);
+    if (!problem || !isOwnCheck) return;
+    const parsed = SETUP_PARTS[part].parse(next);
+    setProblem(stillWrong(problem, "errors" in parsed ? parsed.errors : {}));
   };
   /** Saves what is there, or `next` instead of it. True if it worked. */
   const submit = async (next: SetupValues[P] | undefined = value) => {
@@ -46,6 +52,7 @@ export function useSetupDraft<P extends SetupPart>(part: P) {
     const parsed = SETUP_PARTS[part].parse(next);
     if ("errors" in parsed) {
       setProblem({ message: FIELDS_WRONG, fields: parsed.errors });
+      setIsOwnCheck(true);
       return false;
     }
     setProblem(null);
@@ -56,6 +63,7 @@ export function useSetupDraft<P extends SetupPart>(part: P) {
     });
     if ("error" in result) {
       setProblem(settingsProblem(result.error));
+      setIsOwnCheck(false);
       return false;
     }
     setDraft(null);

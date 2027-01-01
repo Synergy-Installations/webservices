@@ -10,6 +10,11 @@ import {
   type NewSubmitInput,
 } from "@com.synergy/frontend-backend-dashboard/newSubmit";
 import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
+import {
+  servicesForNewSubmit,
+  titleForNewSubmit,
+} from "@com.synergy/frontend-backend-dashboard/services/ofNewSubmit";
+import { loadServices } from "@com.synergy/frontend-backend-dashboard/services/serviceStore";
 import { recordAudit } from "./_audit";
 import { type CustomerPerson, resolveDefaultMembers } from "./_defaultMembers";
 import { autoApplyStepTemplates } from "./_stepTemplates";
@@ -22,7 +27,7 @@ import { creatorAsMember } from "./_submitWrite";
  *
  * 1. the company it goes to and the customer (by e-mail) as members, and
  *    whoever entered it by hand with `creator.rights`;
- * 2. `source`, so the dashboard knows how to show it;
+ * 2. `source`, so the dashboard knows how to show it, and its „Leistungen“;
  * 3. an entry in the Änderungsprotokoll when a login (`creator`) made it;
  * 4. the steps of the templates that fit, as a proposal (never fails);
  * 5. the event „Neue Anfrage“ (never fails).
@@ -39,10 +44,22 @@ export async function createSubmit(
     template?: string;
     /** People of the company who take part besides the usual ones. */
     participants?: readonly DefaultMemberUser[];
+    /** „Leistungen“ the office chose; missing: what the source is about. */
+    serviceKeys?: readonly string[];
   }
 ): Promise<{ _id: string; document: InstanceType<typeof Submit> }> {
-  const { creator: by, person, template, participants, ...content } = input;
+  const {
+    creator: by,
+    person,
+    template,
+    participants,
+    serviceKeys,
+    ...content
+  } = input;
   const now = new Date();
+  // None while „Leistungen“ is switched off: then it is as it always was.
+  const offered = await loadServices();
+  const services = servicesForNewSubmit({ ...content, serviceKeys }, offered);
   const usual = await resolveDefaultMembers({
     emailAddress: content.emailAddress,
     submit: { data: content.data },
@@ -66,7 +83,13 @@ export async function createSubmit(
           rights: by.rights,
         }
       : null;
-  const record = buildNewSubmit(content, people, creator, now);
+  const title = titleForNewSubmit(content, services);
+  const record = buildNewSubmit(
+    { ...content, title, services },
+    people,
+    creator,
+    now
+  );
 
   const document = await Submit.create(record);
   const submitId = String(document._id);
@@ -97,6 +120,9 @@ export async function createSubmit(
     ],
     actor: by?.ctx ?? null,
     template,
+    services: offered.filter((service) =>
+      services.some(({ key }) => key === service.key)
+    ),
   });
 
   await emitEvent("submitCreated", {

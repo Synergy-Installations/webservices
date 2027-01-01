@@ -16,6 +16,7 @@ import {
   isIssued,
   isLastInvoice,
   isValidInvoice,
+  ONLY_AN_ENTRY,
   seriesProblems,
 } from "@com.synergy/frontend-backend-dashboard/closing/invoice";
 import type { AccountsView } from "@com.synergy/frontend-backend-dashboard/api/payments";
@@ -137,7 +138,7 @@ export const InvoiceDetail = ({
         <span className="flex items-center gap-2">
           <InvoiceBadge invoice={invoice} />
           {((!issued && mayWrite) ||
-            (isValidInvoice(invoice) && mayRelease)) && (
+            (isValidInvoice(invoice) && !invoice.isImported && mayRelease)) && (
             <MoreMenu
               about={t("dieser Rechnung")}
               actions={[
@@ -298,7 +299,10 @@ export const InvoiceDetail = ({
           {issued && accounts && (
             <InvoiceMoney invoice={invoice} view={accounts} />
           )}
-          {issued && (
+          {invoice.isImported && (
+            <p className="text-sm text-gray-600">{t(ONLY_AN_ENTRY)}</p>
+          )}
+          {issued && !invoice.isImported && (
             <div className="flex flex-wrap gap-2">
               <ActionButton
                 variant={accounts ? "secondary" : "primary"}

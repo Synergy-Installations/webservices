@@ -660,7 +660,7 @@ export const DATA_AREAS: readonly DataArea[] = [
         ["createdByUserId", "Angefordert von", "person"],
         CREATED,
       ],
-      // Clicks, counters and what nobody has handed over yet.
+      // What nobody has handed over yet.
       without: ["drafts"],
       files: filesAt("answer.files", "Angefordertes"),
     },

@@ -38,7 +38,11 @@ const PLACES: Record<EventName, string[]> = {
   taskDone: [`${PROJECT}/steps/[stepId]/tasks/[taskId]/route.ts`],
   stepOverdue: [`${B}/orders/stepReminderRun.ts`],
   messageCreated: [`${API}/_messages.ts`],
-  fileAdded: [`${PROJECT}/vaults/[vaultId]/assets/route.ts`],
+  // By hand, or with what was asked for.
+  fileAdded: [
+    `${PROJECT}/vaults/[vaultId]/assets/route.ts`,
+    `${B}/requests/requestFolder.ts`,
+  ],
   // By mail, or noted by the office.
   offerSent: [
     `${PROJECT}/offers/[offerId]/action/route.ts`,
@@ -52,6 +56,11 @@ const PLACES: Record<EventName, string[]> = {
   invoiceReleased: [`${PROJECT}/invoices/[invoiceId]/action/route.ts`],
   invoicePaid: [`${API}/_payments.ts`],
   projectClosed: [`${PROJECT}/closing/route.ts`],
+  requestCreated: [`${B}/requests/requestStore.ts`],
+  requestAnswered: [`${B}/requests/requestStore.ts`],
+  requestAccepted: [`${B}/requests/requestStore.ts`],
+  requestOverdue: [`${B}/requests/reminderRun.ts`],
+  requestsComplete: [`${B}/requests/requestStore.ts`],
 };
 
 describe("the events", () => {

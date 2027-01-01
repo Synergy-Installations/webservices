@@ -57,6 +57,7 @@ vi.mock("../../db/models/automationRun", () => model("automationRun"));
 vi.mock("../../db/models/workDocument", () => model("workDocument"));
 vi.mock("../../db/models/handoverFolder", () => model("handoverFolder"));
 vi.mock("../../db/models/materialRequest", () => model("materialRequest"));
+vi.mock("../../db/models/projectRequest", () => model("projectRequest"));
 vi.mock("../../db/models/offer", () => model("offer"));
 vi.mock("../../db/models/fileAccess", () => model("fileAccess"));
 vi.mock("../../db/models/messageRead", () => model("messageRead"));

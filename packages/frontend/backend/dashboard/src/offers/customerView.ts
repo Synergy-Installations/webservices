@@ -19,6 +19,7 @@ import {
   GroupTotal,
   groupTotals,
   lineNet,
+  type OfferLine,
   offerTotals,
   type ServicePart,
   serviceParts,
@@ -83,8 +84,13 @@ export function offerForCustomer(
   const day = release.released?.at;
   const { services = [] } = content;
   const parts = serviceParts(content.lines, services);
-  const partOf = (key: string | undefined) =>
-    services.find((service) => service.key === key)?.key ?? "";
+  const serviceOf = ({ service: key }: OfferLine) =>
+    services.find((service) => service.key === key);
+  // „Auf Wunsch“ stands below all parts: there it says what it is for.
+  const typeOf = (line: OfferLine) =>
+    line.optional && services.length > 1
+      ? [line.type, serviceOf(line)?.name].filter(Boolean).join(", ")
+      : line.type;
   return {
     _id: offer._id,
     number: offer.number,
@@ -108,13 +114,13 @@ export function offerForCustomer(
       id: line.id,
       group: line.group,
       description: line.description,
-      type: line.type,
+      type: typeOf(line),
       quantity: line.quantity,
       unit: line.unit,
       optional: line.optional,
       unitCents: line.unitCents ?? 0,
       netCents: lineNet(line) ?? 0,
-      ...(parts.length ? { service: partOf(line.service) } : {}),
+      ...(parts.length ? { service: serviceOf(line)?.key ?? "" } : {}),
     })),
     groups: groupTotals(content.lines),
     totals: offerTotals(content.lines, content.tax),

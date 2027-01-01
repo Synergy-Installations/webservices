@@ -446,6 +446,22 @@ describe("the offer", () => {
     expect(html).not.toContain("Summe Bauleistung");
   });
 
+  it("says at „auf Wunsch“ which service it is for", () => {
+    const { content } = offerFor(both);
+    const index = content.lines.findIndex(({ service }) => service);
+    const { service } = content.lines[index];
+    const name = content.services?.find(({ key }) => key === service)?.name;
+    content.lines[index] = {
+      ...content.lines[index],
+      type: "Muster",
+      optional: true,
+    };
+    const { lines } = offerForCustomer(exampleOffer("sent", { content }), {
+      acceptOnline: false,
+    });
+    expect(lines[index].type).toBe(`Muster, ${name}`);
+  });
+
   it("with one service looks as ever: by groups, without its name", () => {
     const { content, offer } = offerFor(
       withServices(EMPTY_CALCULATION, { services: [wallbox()], plant: null })

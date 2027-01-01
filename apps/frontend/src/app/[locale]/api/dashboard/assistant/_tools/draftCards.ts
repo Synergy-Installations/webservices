@@ -24,7 +24,7 @@ import { readPart } from "./order";
 export const draftOffer = proposeTool({
   name: "angebotsentwurf",
   description:
-    "Karte: Claude bereitet aus den Angaben der Anfrage einen Entwurf für ein Angebot vor. Preise und Summen rechnet die Anwendung. Das Büro prüft den Entwurf auf der Seite Angebot und gibt ihn dort frei.",
+    "Karte: Claude bereitet aus den Angaben der Anfrage einen Entwurf für ein Angebot vor, für alle ihre Leistungen. Preise und Summen rechnet die Anwendung. Das Büro prüft den Entwurf auf der Seite Angebot und gibt ihn dort frei.",
   input: z.object({
     anfrage,
     mit_nachrichten: z

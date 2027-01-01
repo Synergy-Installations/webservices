@@ -229,7 +229,7 @@ const Evaluation = () => {
         />
         {(services || service) && (
           <SelectField
-            label={t("Leistung")}
+            label={t("Leistung", "Angebot")}
             empty={t("Alle Leistungen")}
             options={Object.fromEntries(
               (services ?? []).map(({ key: one, name }) => [one, name])

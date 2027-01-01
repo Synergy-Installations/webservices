@@ -15,6 +15,7 @@ import {
   loadStays,
   loadTeamHours,
 } from "@com.synergy/frontend-backend-dashboard/closing/evaluationData";
+import { servicesOfProjects } from "@com.synergy/frontend-backend-dashboard/closing/evaluationServices";
 import type { EvaluationRange } from "@com.synergy/frontend-backend-dashboard/closing/evaluationRows";
 import { loadProjects } from "@com.synergy/frontend-backend-dashboard/closing/projects";
 import { loadTeamDays } from "@com.synergy/frontend-backend-dashboard/closing/teamDays";
@@ -32,7 +33,8 @@ export const maxDuration = 60;
 /**
  * ?from=…&to=…: the numbers of „Auswertung“, only about the Anfragen the
  * user may read. For who manages Angebote und Preise. `compare` adds the
- * same numbers of an earlier time.
+ * same numbers of an earlier time, `service` leaves only the projects with
+ * this „Leistung“.
  */
 async function handleGet(req: NextRequest) {
   const gate = await openPrices(req, "write", ["evaluation"]);
@@ -44,6 +46,7 @@ async function handleGet(req: NextRequest) {
   if (!isComparison(comparison)) {
     return badRequest("Diesen Vergleich gibt es nicht.");
   }
+  const wanted = searchParams.get("service") || undefined;
   const compared = comparedRange(range.value, comparison);
   try {
     const { ctx } = gate;
@@ -66,6 +69,12 @@ async function handleGet(req: NextRequest) {
         loadTeamDays(range.value),
         compared ? loadTeamDays(compared) : [],
       ]);
+    const services = servicesOfProjects(projects);
+    const service = wanted && services.find(({ key }) => key === wanted)?.key;
+    // Else the numbers of everything would stand there as those of one.
+    if (wanted && !service) {
+      return badRequest("Zu dieser Leistung gibt es kein Projekt.");
+    }
     const facts: Omit<EvaluationInput, "teams" | "range"> = {
       projects,
       stays: await loadStays(projects),
@@ -73,6 +82,7 @@ async function handleGet(req: NextRequest) {
       payments,
       jobs,
       hours,
+      service: service || undefined,
       today: todayInVienna(),
       dayOf: (at) => todayInVienna(new Date(at)),
     };
@@ -85,6 +95,7 @@ async function handleGet(req: NextRequest) {
             evaluate({ ...facts, teams: teamsBefore, range: compared })
           )
         : sections,
+      ...(services.length > 1 ? { services } : {}),
     });
   } catch (error) {
     return failed(error);

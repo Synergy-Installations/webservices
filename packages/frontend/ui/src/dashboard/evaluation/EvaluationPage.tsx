@@ -49,13 +49,23 @@ const EMPTY: Record<EvaluationSection["key"], string> = {
   jobs: "In diesem Zeitraum gibt es keine Rechnungen an andere Firmen.",
   teams: "Es gibt noch keine Teams.",
   sources: "In diesem Zeitraum kam keine Anfrage.",
+  serviceCount: "In diesem Zeitraum kam keine Anfrage.",
+  serviceRevenue: "In diesem Zeitraum wurde kein Angebot zugesagt.",
+  serviceQuota: "In diesem Zeitraum wurde kein Angebot freigegeben.",
+  serviceDuration: "Noch nichts abgeschlossen.",
+  serviceSize: "In diesem Zeitraum wurde kein Angebot zugesagt.",
 };
 
-/** Their rows are named after steps and teams, all others by us. */
+/** Their rows are named after steps, teams and Leistungen, all others by us. */
 const NAMED_BY_OTHERS: EvaluationSection["key"][] = [
   "stepDays",
   "teams",
   "hours",
+  "serviceCount",
+  "serviceRevenue",
+  "serviceQuota",
+  "serviceDuration",
+  "serviceSize",
 ];
 
 const Row = ({
@@ -81,13 +91,16 @@ const Row = ({
           {t(row.value)}
         </span>
       </div>
-      {/* Says nothing the number does not say. */}
-      <div aria-hidden="true" className="mt-1 h-2 rounded-full bg-gray-100">
-        <div
-          className="h-2 rounded-full bg-synergy-light-blue"
-          style={{ width: `${Math.round(row.share * 100)}%` }}
-        />
-      </div>
+      {/* Says nothing the number does not say. kWp and Stück have no common
+          scale. */}
+      {row.unit !== "measure" && (
+        <div aria-hidden="true" className="mt-1 h-2 rounded-full bg-gray-100">
+          <div
+            className="h-2 rounded-full bg-synergy-light-blue"
+            style={{ width: `${Math.round(row.share * 100)}%` }}
+          />
+        </div>
+      )}
       <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 text-sm text-gray-600">
         <span>
           {t(row.detail)}
@@ -169,15 +182,17 @@ const Evaluation = () => {
   const [own, setOwn] = useState<EvaluationRange>(() => rangeOf("year", today));
   const chosen = key === "own" ? own : rangeOf(key, today);
   const [compare, setCompare] = useState<EvaluationComparison>("none");
+  const [service, setService] = useState("");
   const range = parseRange(chosen.from, chosen.to);
   const isValid = "value" in range;
   const query = useGetEvaluationQuery(
-    { ...chosen, compare },
+    { ...chosen, compare, ...(service ? { service } : {}) },
     { skip: !isValid }
   );
   const compared = isValid ? comparedRange(chosen, compare) : null;
   // The numbers of the time before stay until the new ones are there.
   const sections = query.data?.data;
+  const services = query.data?.services;
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -212,6 +227,17 @@ const Evaluation = () => {
           value={compare}
           onChange={(next) => setCompare(next as EvaluationComparison)}
         />
+        {(services || service) && (
+          <SelectField
+            label={t("Leistung")}
+            empty={t("Alle Leistungen")}
+            options={Object.fromEntries(
+              (services ?? []).map(({ key: one, name }) => [one, name])
+            )}
+            value={service}
+            onChange={setService}
+          />
+        )}
       </div>
       {isValid ? (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

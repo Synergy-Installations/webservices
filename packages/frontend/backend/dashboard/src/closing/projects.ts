@@ -16,6 +16,13 @@ import { listOffers } from "../offers/offerStore";
 import { todayInVienna } from "../platform/inputs";
 import { extractSubmitFields } from "../scheduling/submitFields";
 import { SubmitSource, submitSourceOf } from "../submits/submitSources";
+import { loadValuesOf } from "../builder/customValueStore";
+import { answersByKey } from "../builder/answerValues";
+import { isFeatureOn } from "../platform/featureStore";
+import type { Service } from "../services/definition";
+import { isPlant, measureOf, serviceKeysOf } from "../services/ofProject";
+import { loadServices } from "../services/serviceStore";
+import type { ServiceFact } from "./evaluationServices";
 import { offerKwp } from "../offers/plantSize";
 import { isDoneStatusLabel } from "./doneLabel";
 
@@ -39,6 +46,11 @@ export interface ProjectFacts {
   montageDay: string | null;
   /** 0: not known. */
   kwp: number;
+  /**
+   * What it is about; missing while „Leistungen“ is off. Without a choice it
+   * counts as Photovoltaik, if the company offers that.
+   */
+  services?: ServiceFact[];
   /** All versions, the last changed first. */
   offers: Offer[];
 }
@@ -57,6 +69,58 @@ const newest = async (
   return new Map(rows.map(({ _id, at }) => [String(_id), at]));
 };
 
+interface StoredProject {
+  _id: unknown;
+  data?: unknown;
+  manual?: unknown;
+  services?: unknown;
+}
+
+/** Null while „Leistungen“ is off. Own fields are read for all at once. */
+async function serviceReader(submits: readonly StoredProject[]) {
+  const all: Service[] = await loadServices();
+  if (!all.length) return null;
+  const inFields = all.some(({ measure }) => measure.from === "field");
+  const fields =
+    inFields && (await isFeatureOn("ownFields"))
+      ? await loadValuesOf(
+          "project",
+          submits.map(({ _id }) => _id)
+        )
+      : new Map<string, Record<string, unknown>>();
+  return (
+    submit: StoredProject,
+    kwp: number,
+    accepted: Offer | undefined
+  ): ServiceFact[] => {
+    const keys = serviceKeysOf(submit, all);
+    return all
+      .filter(({ key }) => keys.includes(key))
+      .map((service) => {
+        const measured = measureOf(service, submit, {
+          answer: answersByKey(submit),
+          field: fields.get(String(submit._id)) ?? {},
+        });
+        // What the customer agreed to counts more than the questionnaire.
+        const promised = accepted?.content.calculation?.services?.find(
+          ({ key }) => key === service.key
+        );
+        const size = isPlant(service)
+          ? kwp || null
+          : (promised?.units ?? measured?.value ?? null);
+        return {
+          key: service.key,
+          name: service.name,
+          isPlant: isPlant(service),
+          // A „Kennzahl“ nobody has set up yet is not missing.
+          label: service.measure.from === "none" ? "" : (measured?.label ?? ""),
+          unit: measured?.unit ?? "",
+          size,
+        };
+      });
+  };
+}
+
 export async function loadProjects(
   /** Mongo filter for the Anfragen the user may read; {}: all. */
   readable: Record<string, unknown> = {}
@@ -64,7 +128,7 @@ export async function loadProjects(
   await dbConnect();
   const submits = await Submit.find(
     { $and: [readable, NOT_SAMPLE] },
-    `${SUBMIT_HEADING_FIELDS} emailAddress source createdAt currentStepId`
+    `${SUBMIT_HEADING_FIELDS} emailAddress source createdAt currentStepId services`
   )
     .sort({ createdAt: -1 })
     .lean<
@@ -75,6 +139,7 @@ export async function loadProjects(
         title?: string | null;
         data?: unknown;
         manual?: unknown;
+        services?: unknown;
       }[]
     >();
   const [steps, changes, moves, messages, closings, bookings, offers] =
@@ -124,6 +189,8 @@ export async function loadProjects(
     ]);
   }
 
+  const servicesIn = await serviceReader(submits);
+
   return submits.map((submit) => {
     const submitId = String(submit._id);
     const createdDay = dayOf(submit.createdAt);
@@ -132,6 +199,10 @@ export async function loadProjects(
     const moved = moves.get(submitId);
     const closedDay = closed.get(submitId) ?? null;
     const accepted = own.find(({ answer }) => answer?.accepted);
+    const kwp =
+      (accepted && offerKwp(accepted.content)) ||
+      extractSubmitFields(submit).kWp;
+    const services = servicesIn?.(submit, kwp, accepted);
     return {
       submitId,
       title: submitHeading(submit),
@@ -149,9 +220,8 @@ export async function loadProjects(
         ...own.map(({ updatedAt }) => dayOf(updatedAt)),
       ].reduce((a, b) => (a > b ? a : b)),
       montageDay: ends.get(submitId) ?? null,
-      kwp:
-        (accepted && offerKwp(accepted.content)) ||
-        extractSubmitFields(submit).kWp,
+      kwp,
+      ...(services ? { services } : {}),
       offers: own,
     };
   });

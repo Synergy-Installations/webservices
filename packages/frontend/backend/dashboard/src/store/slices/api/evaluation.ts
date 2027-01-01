@@ -9,12 +9,19 @@ import { api } from "./api";
 export const evaluationApi = api.injectEndpoints({
   endpoints: (build) => ({
     getEvaluation: build.query<
-      { success: boolean; data: EvaluationSection[] },
-      EvaluationRange & { compare: EvaluationComparison }
+      {
+        success: boolean;
+        data: EvaluationSection[];
+        /** To choose from; missing with fewer than two. */
+        services?: { key: string; name: string }[];
+      },
+      EvaluationRange & { compare: EvaluationComparison; service?: string }
     >({
       extraOptions: { maxRetries: 1 },
-      query: ({ from, to, compare }) => ({
-        url: `dashboard/evaluation?from=${from}&to=${to}&compare=${compare}`,
+      query: ({ from, to, compare, service }) => ({
+        url: `dashboard/evaluation?from=${from}&to=${to}&compare=${compare}${
+          service ? `&service=${encodeURIComponent(service)}` : ""
+        }`,
       }),
       providesTags: ["Evaluation"],
     }),

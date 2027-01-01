@@ -99,7 +99,8 @@ export const AssistantSlot = ({ className = "" }: { className?: string }) => {
 export const AssistantProvider = ({ children }: { children: ReactNode }) => {
   const t = useT();
   const pathname = usePathname();
-  const { exercise, setInWindow, windowWanted } = useTour();
+  const { exercise, setInWindow, windowWanted, chapter, isRunning, step } =
+    useTour();
   // In the „Rundgang“ it is about its project, whatever page is open.
   const about = exercise
     ? exercise.submitId
@@ -202,6 +203,20 @@ export const AssistantProvider = ({ children }: { children: ReactNode }) => {
     else if (hadExercise.current) setIsOpen(false);
     hadExercise.current = !!exerciseKey;
   }, [exerciseKey, windowWanted]);
+  // A chapter can also begin in an answer. On a phone the window covers the
+  // page that it is about.
+  const pageStep =
+    isRunning && step && !step.isInAssistant
+      ? `${chapter?.key}/${step.key}`
+      : null;
+  useEffect(() => {
+    if (
+      pageStep &&
+      !window.matchMedia(`(min-width: ${WINDOW_FROM_PX}px)`).matches
+    ) {
+      setIsOpen(false);
+    }
+  }, [pageStep]);
   useEffect(
     () => setInWindow(!!exerciseKey && isOpen),
     [exerciseKey, isOpen, setInWindow]

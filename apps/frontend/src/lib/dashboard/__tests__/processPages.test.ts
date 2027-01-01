@@ -127,6 +127,7 @@ const run = (more: Partial<ProcessRunView>): ProcessRunView => ({
   _id: "64b0000000000000000000a1",
   processId: "alles",
   name: "Xyz",
+  version: 1,
   submitId: SUBMIT,
   project: "Xyz",
   state: "waiting",

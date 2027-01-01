@@ -7,6 +7,7 @@ const rules: AnswerRules = {
   words: formWords("de"),
   today: "2027-01-10",
   maxFileMb: 10,
+  language: "de" as const,
 };
 const check = (question: Record<string, unknown>, answer: unknown) => {
   const result = checkAnswers(

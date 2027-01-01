@@ -56,9 +56,10 @@ export interface CustomerFacts {
   messages: { id: string; title: string }[];
 }
 
-/** „Wir melden uns“ is no task. */
-const isTask = (text: string): boolean =>
-  !!text && !/^(nein\b|wir melden uns)/i.test(text.trim());
+/** „Wir melden uns“ and „Sie müssen gerade nichts tun“ are no task. */
+const NO_TASK =
+  /^(nein\b|wir melden uns|sie müssen (gerade |jetzt |derzeit |im moment )?nichts tun)/i;
+const isTask = (text: string): boolean => !!text && !NO_TASK.test(text.trim());
 
 export function needsOf({
   step,

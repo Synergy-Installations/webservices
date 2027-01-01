@@ -246,6 +246,18 @@ describe("the calendar", () => {
     expect(data.services.missing).toEqual([]);
   });
 
+  it("offers no surcharges of a plant, and nothing that counts already", async () => {
+    team(41, "Team Alles", electric, ...heating);
+    const { duration } = await look();
+    const factors = duration.options.map(
+      ({ factor }: { factor: string }) => factor
+    );
+    expect(factors).toContain("dismantling");
+    for (const none of ["roof", "steepRoof", "storage", "wallbox"]) {
+      expect(factors).not.toContain(none);
+    }
+  });
+
   it("proposes two appointments when no team can do both", async () => {
     team(41, "Team Heizung", ...heating, electric);
     const half = await look();

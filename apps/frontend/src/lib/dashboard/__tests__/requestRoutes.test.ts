@@ -464,6 +464,28 @@ describe("what the office decides", () => {
   });
 });
 
+it("says what nobody hears about yet", async () => {
+  const told = async (list: object[]) =>
+    (
+      await world.call(
+        "olga",
+        await requests(),
+        { id: PROJECT },
+        { body: { requests: list } }
+      )
+    ).body.data.told;
+  expect(await told([PHOTO])).toMatchObject({ unheard: 0 });
+  const project = world.get("Submit", PROJECT)!;
+  // Nobody on site has been chosen yet.
+  project.members = project.members.filter(
+    ({ userUid }: { userUid: unknown }) => String(userUid) !== PEOPLE.mario._id
+  );
+  project.montage = undefined;
+  const mixed = await told([PHOTO, { ...PHOTO, to: "crew" }]);
+  expect(mixed).toMatchObject({ unheard: 1 });
+  expect(mixed.people).toBeGreaterThan(0);
+});
+
 describe("another company", () => {
   it("sees and does nothing here, and nothing of it is seen there", async () => {
     const [here] = await ask([PHOTO]);
@@ -613,6 +635,45 @@ describe("„Warten auf Kunden“", () => {
     ]);
     expect(await send()).toMatchObject({ projects: 0 });
     expect(mails).toHaveLength(2);
+  });
+});
+
+describe("a closed project", () => {
+  it("is waited for only with what was asked for after closing", async () => {
+    await ask([PHOTO]);
+    await new Promise((done) => setTimeout(done, 5));
+    world.put("ProjectClosing", {
+      submitId: oid(PROJECT),
+      entries: [],
+      closedAt: new Date(),
+    });
+    const titles = async () =>
+      (
+        await world.call("olga", await overview(), {})
+      ).body.data.projects.flatMap(
+        ({ missing }: { missing: { title: string }[] }) =>
+          missing.map(({ title }) => title)
+      );
+    expect(await titles()).toEqual([]);
+    await new Promise((done) => setTimeout(done, 5));
+    await ask([{ ...PHOTO, title: "Foto vom Schaden" }]);
+    expect(await titles()).toEqual(["Foto vom Schaden"]);
+  });
+});
+
+describe("numbers", () => {
+  it("are read the way people write them here", async () => {
+    for (const [typed, kept] of [
+      ["4.350", "4350"],
+      ["12 400,5", "12400.5"],
+      ["4,35", "4.35"],
+      ["0.125", "0.125"],
+      ["63.5", "63.5"],
+    ]) {
+      const [requestId] = await ask([{ kind: "number", title: typed }]);
+      expect((await hand("karl", requestId, { text: typed })).status).toBe(200);
+      expect(stored(requestId).answer.text).toBe(kept);
+    }
   });
 });
 

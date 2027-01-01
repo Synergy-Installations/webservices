@@ -9,9 +9,10 @@ import {
   isDayKey,
   isDocumentId,
   isObject,
-  readNumber,
+  readTypedNumber,
   readText,
 } from "../platform/inputs";
+import type { Language } from "../portal/personal";
 import { normalizeLabel } from "../templates/normalizeLabel";
 
 export const REQUEST_LIMITS = {
@@ -283,8 +284,8 @@ export function parseRequests(
 // --- The answer ----------------------------------------------------------
 
 /** Number as it is kept: „63,5“ becomes "63.5". */
-const plainNumber = (value: unknown): string | null => {
-  const number = readNumber(value);
+const plainNumber = (value: unknown, language: Language): string | null => {
+  const number = readTypedNumber(value, language);
   return number === null ? null : String(number);
 };
 
@@ -297,7 +298,9 @@ export function parseAnswer(
   request: Pick<StoredRequest, "kind" | "options" | "days">,
   body: unknown,
   known: readonly RequestFile[],
-  today: string
+  today: string,
+  /** How the person writes numbers. */
+  language: Language = "de"
 ): { value: Pick<RequestAnswer, "text" | "files"> } | { error: string } {
   const input = isObject(body) ? body : {};
   if (takesFiles(request.kind)) {
@@ -325,7 +328,7 @@ export function parseAnswer(
   const answer = (text: string) => ({ value: { text, files: [] } });
   switch (request.kind) {
     case "number": {
-      const number = plainNumber(input.text);
+      const number = plainNumber(input.text, language);
       return number === null
         ? { error: "Bitte eine Zahl eintragen." }
         : answer(number);
@@ -372,6 +375,21 @@ export function answerWords(
 }
 
 // --- How far it is -------------------------------------------------------
+
+/**
+ * Asked for, or asked for again, since the project was closed: a photo of a
+ * broken panel is waited for, what was left over from the work is not.
+ */
+export const isSinceClosing = (
+  { history }: Pick<StoredRequest, "history">,
+  closedAt: Date | null | undefined
+): boolean =>
+  !closedAt ||
+  history.some(
+    ({ what, at }) =>
+      (what === "created" || what === "again") &&
+      new Date(at) > new Date(closedAt)
+  );
 
 /** „3 von 5 da“ */
 export interface RequestCount {

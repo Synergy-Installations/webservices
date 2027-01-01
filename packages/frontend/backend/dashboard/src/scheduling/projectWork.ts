@@ -43,7 +43,17 @@ export interface ProjectWork {
   parts: SplitService[];
   /** „Heizlast“: what is still missing for the other services. */
   missing: string[];
+  /** Surcharges that mean nothing here, or would count a service twice. */
+  unfit: WorkFactor[];
 }
+
+/** They are about the roof, or about what belongs to a plant. */
+const ONLY_WITH_PLANT: readonly WorkFactor[] = [
+  "roof",
+  "steepRoof",
+  "storage",
+  "wallbox",
+];
 
 const NO_FACTS: WorkFacts = {
   roofTypes: [],
@@ -97,6 +107,7 @@ export async function projectWork(
       hasPlant,
       parts: [],
       missing: [],
+      unfit: [],
     };
   }
 
@@ -146,16 +157,23 @@ export async function projectWork(
         : service.capabilities,
     })),
     missing,
+    unfit: [
+      ...(hasPlant ? [] : ONLY_WITH_PLANT),
+      ...(isIn("speicher") ? (["storage"] as const) : []),
+      ...(isIn("wallbox") ? (["wallbox"] as const) : []),
+    ],
   };
 }
 
 /** The surcharges to choose from; [] while the function is off. */
 export const effortOptions = async (
-  { facts }: Pick<ProjectWork, "facts">,
+  { facts, unfit }: Pick<ProjectWork, "facts" | "unfit">,
   surcharges: DurationSurcharges
 ): Promise<DurationOption[] | null> =>
   (await isFeatureOn("complexityDuration"))
-    ? durationOptions(facts, surcharges)
+    ? durationOptions(facts, surcharges).filter(
+        ({ factor }) => !unfit.includes(factor)
+      )
     : null;
 
 /** Null: only the size of the plant counts. */

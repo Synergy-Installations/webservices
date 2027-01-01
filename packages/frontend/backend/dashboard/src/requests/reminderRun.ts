@@ -3,7 +3,6 @@
  * that a deadline is over, and the office when nobody answers at all. Hangs
  * on the task for the rules (trigger/automations.ts). Server only.
  */
-import ProjectClosing from "../db/models/projectClosing";
 import ProjectRequest, {
   type ProjectRequestInterface,
 } from "../db/models/projectRequest";
@@ -13,9 +12,14 @@ import { emitEvent } from "../platform/events";
 import { featureConfig, isFeatureOn } from "../platform/featureStore";
 import { todayInVienna } from "../platform/inputs";
 import { mayRemindAt, type Reminder, reminderFor } from "./reminders";
-import { isLate, type StoredRequest } from "./request";
+import { isLate, isSinceClosing, type StoredRequest } from "./request";
 import { tellAsked, tellGivenUp } from "./requestNotices";
-import { asRequest, noteOnce, noteReminder } from "./requestStore";
+import {
+  asRequest,
+  closingTimes,
+  noteOnce,
+  noteReminder,
+} from "./requestStore";
 
 /** In one run; the others come an hour later. */
 const MAX_REQUESTS = 2000;
@@ -26,7 +30,7 @@ export interface ReminderRun {
   givenUp: number;
 }
 
-/** Of projects that are still going on. */
+/** Of projects that are going on, and what was asked for after closing. */
 async function waitingRequests(): Promise<StoredRequest[]> {
   const docs = await ProjectRequest.find({ state: { $in: ["open", "again"] } })
     .sort({ dueDate: 1, _id: 1 })
@@ -40,16 +44,16 @@ async function waitingRequests(): Promise<StoredRequest[]> {
     Submit.find({ _id: { $in: submitIds }, ...NOT_SAMPLE }, "_id").lean<
       { _id: unknown }[]
     >(),
-    ProjectClosing.find(
-      { submitId: { $in: submitIds }, closedAt: { $ne: null } },
-      "submitId"
-    ).lean<{ submitId: unknown }[]>(),
+    closingTimes(submitIds),
   ]);
-  const ended = new Set(closed.map(({ submitId }) => String(submitId)));
-  const going = new Set(
-    submits.map(({ _id }) => String(_id)).filter((id) => !ended.has(id))
-  );
-  return docs.map(asRequest).filter(({ submitId }) => going.has(submitId));
+  const known = new Set(submits.map(({ _id }) => String(_id)));
+  return docs
+    .map(asRequest)
+    .filter(
+      (request) =>
+        known.has(request.submitId) &&
+        isSinceClosing(request, closed.get(request.submitId))
+    );
 }
 
 export async function runRequestReminders(

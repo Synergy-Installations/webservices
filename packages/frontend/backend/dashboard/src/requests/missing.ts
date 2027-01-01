@@ -5,7 +5,7 @@
 import Submit from "../db/models/submit";
 import { requirementsFor } from "../services/ofProject";
 import {
-  chosenServices,
+  countedServices,
   type ProjectOfServices,
   SERVICE_FIELDS,
   valuesOfProject,
@@ -27,7 +27,7 @@ export async function missingFor(
     SERVICE_FIELDS
   ).lean<ProjectOfServices>();
   if (!project) return null;
-  const services = await chosenServices(project);
+  const services = await countedServices(project);
   const [requests, values] = await Promise.all([
     requestsOf(submitId),
     services.length ? valuesOfProject(project) : {},

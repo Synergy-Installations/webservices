@@ -4,6 +4,7 @@
  * be told to whom is in requestNotices.ts. Server only.
  */
 import { Types } from "mongoose";
+import ProjectClosing from "../db/models/projectClosing";
 import ProjectRequest, {
   type ProjectRequestInterface,
 } from "../db/models/projectRequest";
@@ -99,6 +100,19 @@ export async function findRequest(
     submitId,
   }).lean<ProjectRequestInterface>();
   return doc && asRequest(doc);
+}
+
+/** When projects were closed; those that are going on are missing here. */
+export async function closingTimes(
+  submitIds: readonly string[]
+): Promise<Map<string, Date>> {
+  const closed = await ProjectClosing.find(
+    { submitId: { $in: submitIds }, closedAt: { $ne: null } },
+    "submitId closedAt"
+  ).lean<{ submitId: unknown; closedAt: Date }[]>();
+  return new Map(
+    closed.map(({ submitId, closedAt }) => [String(submitId), closedAt])
+  );
 }
 
 /** „3 von 5 da“, for a list of projects. */

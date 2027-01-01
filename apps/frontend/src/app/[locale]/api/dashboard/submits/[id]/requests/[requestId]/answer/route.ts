@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { currentLanguage } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import {
   isObject,
   todayInVienna,
@@ -105,7 +106,8 @@ async function handlePost(
           }
         : body,
       [...before, ...drafts, ...added],
-      todayInVienna()
+      todayInVienna(),
+      currentLanguage()
     );
     if ("error" in parsed) return badRequest(parsed.error);
     const isAgain =

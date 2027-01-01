@@ -10,6 +10,7 @@ import { useT } from "../../shared/language/useT";
 import {
   AppointmentCard,
   ContactCard,
+  CustomerColumns,
   DocumentsCard,
   MessagesCard,
   Row,
@@ -85,8 +86,8 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
     view;
   const base = `/dashboard/submits/${submitId}`;
 
-  return (
-    <div className="flex max-w-2xl flex-col gap-4">
+  const first = (
+    <>
       {(state || next) && (
         <Card
           title={t(state ? "Hier stehen wir" : "Als Nächstes")}
@@ -147,13 +148,18 @@ export const CustomerStart = ({ submitId }: { submitId: string }) => {
       {needs?.some(({ kind }) => kind === "extra") && !view.isPreview && (
         <SharedExtraServices submitId={submitId} />
       )}
+    </>
+  );
+
+  return (
+    <CustomerColumns first={first} isPreview={view.isPreview}>
       {appointment !== undefined && (
         <AppointmentCard appointment={appointment} />
       )}
       {contact && <ContactCard contact={contact} />}
       {messages && <MessagesCard messages={messages} base={base} />}
       {documents && <DocumentsCard documents={documents} base={base} />}
-    </div>
+    </CustomerColumns>
   );
 };
 

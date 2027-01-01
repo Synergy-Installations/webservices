@@ -26,7 +26,8 @@ const can = (team: SplitTeam, needed: readonly string[]): boolean =>
 
 /**
  * As few appointments as possible, in the order of the services. Null: one
- * team can do everything, or there is nothing to split.
+ * team can do everything, there is nothing to split, or it would not help:
+ * nobody can do any of the parts alone either.
  */
 export function splitAppointments(
   services: readonly SplitService[],
@@ -52,7 +53,7 @@ export function splitAppointments(
       part.teams = part.teams.filter((team) => own.includes(team));
     } else parts.push({ services: [service], teams: own });
   }
-  return parts.length < 2
+  return parts.length < 2 || !parts.some(({ teams: able }) => able.length)
     ? null
     : parts.map((part) => ({
         services: part.services.map(({ key, name }) => ({ key, name })),

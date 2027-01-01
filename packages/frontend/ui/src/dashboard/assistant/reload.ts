@@ -1,60 +1,8 @@
-import { api } from "@com.synergy/frontend-backend-dashboard/api";
+import { api, API_TAGS } from "@com.synergy/frontend-backend-dashboard/api";
 
 /**
- * After a card was carried out the page shows the new state. Everything a
- * card can change; only what is on the screen is loaded again.
+ * After a card was carried out the page shows the new state. All there is:
+ * only what is on the screen is loaded again, and a list of what cards can
+ * change would miss something sooner or later.
  */
-export const reloadPage = () =>
-  api.util.invalidateTags([
-    "Submits",
-    "Messages",
-    "Steps",
-    "Chats",
-    "Vaults",
-    "Assets",
-    "Bookings",
-    "Calendar",
-    "Offers",
-    "MaterialLists",
-    "Tasks",
-    "ExtraServices",
-    "WorkDocuments",
-    "HandoverFolder",
-    "Equipment",
-    "UnreadMessages",
-    "ProjectClosing",
-    "Signatures",
-    "Invoices",
-    "Payments",
-    "Evaluation",
-    "WeeklyCheck",
-    "Settlements",
-    "MaterialRequests",
-    "Contacts",
-    "Today",
-    "Notifications",
-    "Assignments",
-    "Availability",
-    "Qualifications",
-    "Me",
-    "Users",
-    "Teams",
-    "MontageUsers",
-    "AccessRequests",
-    "Settings",
-    "CompanyPeople",
-    "MenuSettings",
-    "HomeTiles",
-    "CustomFields",
-    "Roles",
-    "MailTexts",
-    "Automations",
-    "SettingsHistory",
-    "StepTemplates",
-    "Questionnaires",
-    "PvConfigurators",
-    "Subscriptions",
-    "HelpRequests",
-    "AssistantChats",
-    "Imports",
-  ]);
+export const reloadPage = () => api.util.invalidateTags([...API_TAGS]);

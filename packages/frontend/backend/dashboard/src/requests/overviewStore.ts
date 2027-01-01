@@ -5,16 +5,15 @@ import {
   type MemberAccessShape,
 } from "../auth/access";
 import { SUBMIT_HEADING_FIELDS, submitHeading } from "../auth/invitations";
-import ProjectClosing from "../db/models/projectClosing";
 import ProjectRequest, {
   type ProjectRequestInterface,
 } from "../db/models/projectRequest";
 import Submit, { NOT_SAMPLE } from "../db/models/submit";
 import { todayInVienna } from "../platform/inputs";
 import { byWaiting, waitingProject, type WaitingProject } from "./overview";
-import { isOpen, type StoredRequest } from "./request";
+import { isOpen, isSinceClosing, type StoredRequest } from "./request";
 import { tellAsked } from "./requestNotices";
-import { asRequest, noteReminder } from "./requestStore";
+import { asRequest, closingTimes, noteReminder } from "./requestStore";
 
 const MAX_PROJECTS = 300;
 
@@ -29,12 +28,8 @@ async function load(
     ...(onlyIds ? { submitId: { $in: onlyIds } } : {}),
   });
   if (!waiting.length) return [];
-  const closed = await ProjectClosing.distinct("submitId", {
-    submitId: { $in: waiting },
-    closedAt: { $ne: null },
-  });
   const projects = await Submit.find(
-    { $and: [{ _id: { $in: waiting, $nin: closed } }, readable, NOT_SAMPLE] },
+    { $and: [{ _id: { $in: waiting } }, readable, NOT_SAMPLE] },
     `${SUBMIT_HEADING_FIELDS} members`
   )
     .sort({ createdAt: -1 })
@@ -48,12 +43,16 @@ async function load(
         members?: MemberAccessShape[];
       }[]
     >();
-  const docs = await ProjectRequest.find({
-    submitId: { $in: projects.map(({ _id }) => _id) },
-  }).lean<ProjectRequestInterface[]>();
+  const [docs, closed] = await Promise.all([
+    ProjectRequest.find({
+      submitId: { $in: projects.map(({ _id }) => _id) },
+    }).lean<ProjectRequestInterface[]>(),
+    closingTimes(projects.map(({ _id }) => String(_id))),
+  ]);
   const bySubmit = new Map<string, StoredRequest[]>();
   for (const request of docs.map(asRequest)) {
     const { submitId } = request;
+    if (!isSinceClosing(request, closed.get(submitId))) continue;
     bySubmit.set(submitId, [...(bySubmit.get(submitId) ?? []), request]);
   }
   return projects.map((project) => ({

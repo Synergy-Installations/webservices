@@ -62,7 +62,12 @@ describe("the answers of the PV questionnaire in an Anfrage", () => {
       },
       datenschutz: true,
     },
-    { words: formWords("de"), today: "2027-01-10", maxFileMb: 10 }
+    {
+      words: formWords("de"),
+      today: "2027-01-10",
+      maxFileMb: 10,
+      language: "de",
+    }
   );
   if ("errors" in checked) throw new Error(JSON.stringify(checked.errors));
   const data = buildSubmitData(definition, checked.value);

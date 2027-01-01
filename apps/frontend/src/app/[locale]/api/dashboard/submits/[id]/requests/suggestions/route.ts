@@ -6,7 +6,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/requests/suggestions";
 import { requirementsFor } from "@com.synergy/frontend-backend-dashboard/services/ofProject";
 import {
-  chosenServices,
+  countedServices,
   type ProjectOfServices,
   SERVICE_FIELDS,
   valuesOfProject,
@@ -30,7 +30,7 @@ async function handleGet(
       SERVICE_FIELDS
     ).lean<ProjectOfServices>();
     if (!project) return notFound();
-    const services = await chosenServices(project);
+    const services = await countedServices(project);
     const [requests, values] = await Promise.all([
       requestsOf(gate.submitId),
       services.length ? valuesOfProject(project) : {},

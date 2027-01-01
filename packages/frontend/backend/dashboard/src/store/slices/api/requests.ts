@@ -1,3 +1,4 @@
+import type { ToldCount } from "../../../requests/requestNotices";
 import type { CustomerProgress } from "../../../portal/customerProgress";
 import type { WaitingProject } from "../../../requests/overview";
 import type { RequestCount, RequestInput } from "../../../requests/request";
@@ -22,7 +23,7 @@ export type RequestsOfProject =
       count: RequestCount;
       requests: OfficeRequest[];
       /** After asking: how many were told. */
-      told?: { people: number; mails: number; failed: number };
+      told?: ToldCount;
     };
 
 export interface RequestPlace {

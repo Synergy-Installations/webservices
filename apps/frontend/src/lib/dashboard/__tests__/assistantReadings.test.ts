@@ -287,6 +287,19 @@ it("the search finds for each only what they may see", async () => {
   expect(finds.join(" ")).toBe("olga otto mario karl");
 });
 
+it("the customer hears of an offer that waits for them", async () => {
+  const before = await askIn(world, "karl", "was_noch_fehlt", {
+    anfrage: PROJECT,
+  });
+  expect(before.text).not.toContain("ansehen und beantworten");
+  seeds.offer("sent");
+  const after = await askIn(world, "karl", "was_noch_fehlt", {
+    anfrage: PROJECT,
+  });
+  expect(after.text).toContain("ansehen und beantworten");
+  expect(after.text).toContain(`/dashboard/submits/${PROJECT}/angebot`);
+});
+
 describe("Hanna, who asks in her own company", () => {
   it("finds nothing of the other one, whatever she reads", async () => {
     const found: string[] = [];

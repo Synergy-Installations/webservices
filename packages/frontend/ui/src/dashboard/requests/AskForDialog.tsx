@@ -13,7 +13,9 @@ import {
   REQUEST_KINDS,
   REQUEST_LIMITS,
   REQUEST_TO,
+  type RequestTo,
 } from "@com.synergy/frontend-backend-dashboard/requests/request";
+import type { ToldCount } from "@com.synergy/frontend-backend-dashboard/requests/requestNotices";
 import { requestWords } from "@com.synergy/frontend-backend-dashboard/requests/requestWords";
 import type { RequestSuggestion } from "@com.synergy/frontend-backend-dashboard/requests/suggestions";
 import { SidePanel } from "../calendar/SidePanel";
@@ -28,6 +30,12 @@ import { answerText } from "../orders/answerText";
 import { useT } from "../shared/language/useT";
 import { emptyRequest, type OwnRequest, requestsToAsk } from "./askDraft";
 import { OwnRequestFields } from "./OwnRequestFields";
+
+/** Who can have what a service needs, in the order it is asked for. */
+const FROM = [
+  { to: "customer", name: "Das fehlt noch vom Kunden" },
+  { to: "crew", name: "Vom Montageteam, meist nach der Montage" },
+] as const;
 
 /**
  * „Etwas anfordern“: what the services still need with one click each, and
@@ -44,7 +52,7 @@ export const AskForDialog = ({
   daysToAnswer: number;
   mayReserve: boolean;
   onClose: () => void;
-  onAsked: (told: { people: number; mails: number; failed: number }) => void;
+  onAsked: (told: ToldCount) => void;
 }) => {
   const t = useT();
   const clientId = useId().replace(/\W/g, "");
@@ -71,16 +79,36 @@ export const AskForDialog = ({
     dueDate,
     clientId: start,
   });
-  const words = requestWords(
-    requests
-      .filter(({ title }) => title?.trim())
-      .map(({ title, hint }) => ({
-        title: title!.trim(),
-        hint: hint?.trim() ?? "",
-        dueDate: dueDate || null,
-      })),
-    "asked"
-  );
+  // Each side gets a mail of its own, with only what is asked of them.
+  const mails = (Object.keys(REQUEST_TO) as RequestTo[]).flatMap((to) => {
+    const asked = requests.filter(
+      (request) => request.to === to && request.title?.trim()
+    );
+    return asked.length
+      ? [
+          {
+            to,
+            ...requestWords(
+              asked.map(({ title, hint }) => ({
+                title: title!.trim(),
+                hint: hint?.trim() ?? "",
+                dueDate: dueDate || null,
+              })),
+              "asked"
+            ),
+          },
+        ]
+      : [];
+  });
+  const pickAll = (group: readonly RequestSuggestion[]) =>
+    setPicked(
+      Array.from(
+        new Set([
+          ...picked,
+          ...group.slice(0, REQUEST_LIMITS.atOnce).map(({ key }) => key),
+        ])
+      )
+    );
   const addOwn = () => {
     setOwn([...own, emptyRequest(`${start}-o${count}`)]);
     setCount(count + 1);
@@ -105,7 +133,12 @@ export const AskForDialog = ({
     }
     const data = result.data?.data;
     onAsked(
-      (data?.isOffice && data.told) || { people: 0, mails: 0, failed: 0 }
+      (data?.isOffice && data.told) || {
+        people: 0,
+        unheard: 0,
+        mails: 0,
+        failed: 0,
+      }
     );
   };
 
@@ -115,7 +148,9 @@ export const AskForDialog = ({
         label={request.title}
         help={[
           t(REQUEST_KINDS[request.kind]),
-          ...(request.to === "customer" ? [] : [t(REQUEST_TO[request.to])]),
+          ...(known && request.to !== "customer"
+            ? [t(REQUEST_TO[request.to])]
+            : []),
           ...(known ? [t(`schon im Fragebogen: ${known}`)] : []),
           ...(services.length > 1 ? [services.join(", ")] : []),
         ].join(" · ")}
@@ -141,36 +176,32 @@ export const AskForDialog = ({
         ) : (
           suggestions.length > 0 && (
             <section>
-              {missing.length > 0 && (
-                <>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-gray-900">
-                      {t("Das fehlt noch")}
-                    </h3>
-                    {missing.length > 1 && (
-                      <ActionButton
-                        variant="quiet"
-                        disabled={isLoading}
-                        onClick={() =>
-                          setPicked(
-                            Array.from(
-                              new Set([
-                                ...picked,
-                                ...missing
-                                  .slice(0, REQUEST_LIMITS.atOnce)
-                                  .map(({ key }) => key),
-                              ])
-                            )
-                          )
-                        }
-                      >
-                        {t("Alle auswählen")}
-                      </ActionButton>
-                    )}
-                  </div>
-                  <ul>{missing.map(choice)}</ul>
-                </>
-              )}
+              {FROM.map(({ to, name }) => {
+                const group = missing.filter(
+                  ({ request }) => request.to === to
+                );
+                return (
+                  group.length > 0 && (
+                    <div key={to} className="mb-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-gray-900">
+                          {t(name)}
+                        </h3>
+                        {group.length > 1 && (
+                          <ActionButton
+                            variant="quiet"
+                            disabled={isLoading}
+                            onClick={() => pickAll(group)}
+                          >
+                            {t("Alle auswählen")}
+                          </ActionButton>
+                        )}
+                      </div>
+                      <ul>{group.map(choice)}</ul>
+                    </div>
+                  )
+                );
+              })}
               {known.length > 0 && (
                 <details className="mt-2">
                   <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-cyan-800">
@@ -214,10 +245,20 @@ export const AskForDialog = ({
               <h3 className="text-sm font-semibold text-gray-900">
                 {t("Das wird verschickt")}
               </h3>
-              <div className="mt-1 whitespace-pre-line break-words rounded-lg bg-gray-50 p-3 text-sm text-gray-900">
-                <p className="font-medium">{words.subject}</p>
-                <p className="mt-2">{words.text}</p>
-              </div>
+              {mails.map(({ to, subject, text }) => (
+                <div
+                  key={to}
+                  className="mt-1 whitespace-pre-line break-words rounded-lg bg-gray-50 p-3 text-sm text-gray-900"
+                >
+                  {(mails.length > 1 || to !== "customer") && (
+                    <p className="text-gray-600">
+                      {t(`An: ${REQUEST_TO[to]}`)}
+                    </p>
+                  )}
+                  <p className="font-medium">{subject}</p>
+                  <p className="mt-2">{text}</p>
+                </div>
+              ))}
             </section>
           </>
         )}

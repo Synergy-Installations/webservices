@@ -10,7 +10,10 @@ import {
   type NewSubmitInput,
 } from "@com.synergy/frontend-backend-dashboard/newSubmit";
 import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
-import { servicesForNewSubmit } from "@com.synergy/frontend-backend-dashboard/services/ofNewSubmit";
+import {
+  servicesForNewSubmit,
+  titleForNewSubmit,
+} from "@com.synergy/frontend-backend-dashboard/services/ofNewSubmit";
 import { loadServices } from "@com.synergy/frontend-backend-dashboard/services/serviceStore";
 import { recordAudit } from "./_audit";
 import { type CustomerPerson, resolveDefaultMembers } from "./_defaultMembers";
@@ -80,7 +83,13 @@ export async function createSubmit(
           rights: by.rights,
         }
       : null;
-  const record = buildNewSubmit({ ...content, services }, people, creator, now);
+  const title = titleForNewSubmit(content, services);
+  const record = buildNewSubmit(
+    { ...content, title, services },
+    people,
+    creator,
+    now
+  );
 
   const document = await Submit.create(record);
   const submitId = String(document._id);

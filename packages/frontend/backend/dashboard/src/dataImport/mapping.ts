@@ -64,7 +64,8 @@ function contradicts(key: FieldKey, samples: readonly string[]): boolean {
   );
 }
 
-const NO_NAME = /nummer|\bnr\b|\bnr\.|\bid\b|seit|gruppe|typ$|art$/;
+/** „Kundennr“, „Kd-Nr.“: a number, however it is shortened. */
+const NO_NAME = /nummer|nr\.?$|\bnr\b|\bnr\.|\bid\b|seit|gruppe|typ$|art$/;
 
 const says = (key: FieldKey, heading: string): boolean => {
   const { words } = IMPORT_FIELDS[key];
@@ -106,6 +107,7 @@ function byHeadings(
 /** Only for what has a form of its own; a text could be anything. */
 function byContent(
   mapping: Mapping,
+  columns: readonly string[],
   samples: readonly string[][],
   fields: readonly FieldKey[]
 ): number[] {
@@ -119,7 +121,13 @@ function byContent(
     if (!free.length || (kind === "day" && free.length > 1)) continue;
     const index = mapping.findIndex(
       (taken, at) =>
-        taken === null && (share(samples[at] ?? [], kind) ?? 0) > 0.8
+        taken === null &&
+        // „Kundennr 1001“ only looks like one.
+        !(
+          kind === "postalCode" &&
+          NO_NAME.test(columns[at].toLowerCase().trim())
+        ) &&
+        (share(samples[at] ?? [], kind) ?? 0) > 0.8
     );
     if (index < 0) continue;
     mapping[index] = free.includes("contact.phone") ? "contact.phone" : free[0];
@@ -247,7 +255,7 @@ export function mapColumns(
   const fields = fieldsFor(targets);
   const mapping = byHeadings(columns, samples, fields);
   const by: GuessedMapping["by"] = mapping.map((key) => key && "heading");
-  for (const index of byContent(mapping, samples, fields)) {
+  for (const index of byContent(mapping, columns, samples, fields)) {
     by[index] = "content";
   }
   return { targets: [...targets], mapping, by };

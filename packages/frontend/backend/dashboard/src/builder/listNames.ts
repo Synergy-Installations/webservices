@@ -11,6 +11,7 @@ export const ENTRY_NAMES: Record<ListKey, Record<string, string>> = {
     submits: "Alle Anfragen",
     tasks: "Aufgaben",
     offers: "Angebote",
+    waiting: "Warten auf Kunden",
     contacts: "Kontakte",
     calendar: "Montagekalender",
     teams: "Teams & Anträge",

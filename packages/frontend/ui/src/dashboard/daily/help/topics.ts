@@ -82,7 +82,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     group: "start",
     allowed: isCustomer,
     pages: ["/dashboard", PROJECT],
-    words: "Stand Anfrage Kunde Fortschritt",
+    words: "Stand Anfrage Kunde Fortschritt Foto hochladen abgeben",
     parts: [
       {
         title: "Wie weit ist alles?",
@@ -90,6 +90,22 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
           "Auf der ersten Seite stehen Ihre Anfragen. Ein Klick auf die Karte öffnet das Projekt.",
           "Oben sehen Sie, in welchem Abschnitt Ihr Projekt ist: Anfrage, Angebot, Planung, Montage oder Abschluss.",
           "Müssen Sie etwas tun, steht es auf der „Übersicht“.",
+        ],
+      },
+      {
+        title: "Wir brauchen etwas von Ihnen",
+        feature: "customerRequests",
+        steps: [
+          "Öffnen Sie das Projekt. Ganz oben steht „Das brauchen wir von Ihnen“.",
+          "Machen Sie das Foto gleich mit dem Handy, wählen Sie eine Datei oder schreiben Sie die Antwort.",
+          "Klicken Sie auf „Abgeben“. Solange niemand „Passt“ gesagt hat, können Sie es noch austauschen.",
+        ],
+      },
+      {
+        title: "Wie oft wir uns melden",
+        feature: "customerProgress",
+        text: [
+          "Unter „Worüber wir Sie informieren“ wählen Sie: bei jeder Neuigkeit, einmal pro Woche oder nur, wenn Sie etwas tun müssen. Für E-Mail und App getrennt.",
         ],
       },
       {
@@ -511,6 +527,40 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         feature: "keepQuestionnaireFiles",
         text: [
           "Sie bleiben, solange es die Anfrage gibt, und werden mit ihr gelöscht. Das gilt für alles, was Kunden hochgeladen haben, seit „Dateien aus dem Fragebogen behalten“ eingeschaltet ist. Früheres und nie Abgeschicktes geht nach 30 Tagen.",
+        ],
+      },
+    ],
+  },
+  {
+    key: "anfordern",
+    title: "Etwas vom Kunden brauchen",
+    short: "Fotos, Dokumente und Antworten anfordern.",
+    group: "projects",
+    allowed: inOffice,
+    feature: "customerRequests",
+    pages: ["/dashboard/warten"],
+    words: "Foto Zählerkasten fehlt Unterlagen erinnern Frist nachfragen",
+    parts: [
+      {
+        title: "Anfordern",
+        steps: [
+          "Öffnen Sie das Projekt und klicken Sie auf der „Übersicht“ auf „Etwas anfordern“.",
+          "Haken Sie an, was fehlt, oder schreiben Sie selbst etwas dazu. Was schon im Fragebogen steht, ist nicht angehakt.",
+          "Lesen Sie unten, was verschickt wird, und klicken Sie auf „Anfordern“.",
+        ],
+      },
+      {
+        title: "Wenn es da ist",
+        text: [
+          "„Passt“ nimmt es an. „Bitte noch einmal“ fragt nach dem Grund; den liest der Kunde.",
+          "Fotos und Dokumente liegen im Ordner „Vom Kunden“. Den sehen nur das Büro und der Kunde, bis Sie ihn für andere freigeben.",
+        ],
+      },
+      {
+        title: "Warten auf Kunden",
+        text: [
+          "Diese Seite zeigt alle Projekte, bei denen noch etwas fehlt, das Älteste zuerst. Haken Sie mehrere an und klicken Sie auf „Jetzt erinnern“.",
+          "Das Dashboard erinnert auch von selbst, nie in der Nacht. Wie oft, steht unter „Einstellungen“ → „Funktionen“ → „Fehlendes anfordern“.",
         ],
       },
     ],

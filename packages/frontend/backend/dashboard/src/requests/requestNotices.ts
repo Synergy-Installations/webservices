@@ -11,8 +11,9 @@ import User from "../db/models/user";
 import { sendDashboardMail } from "../helper/api/email/sendDashboardMail";
 import { backgroundOrigin } from "../platform/companyIdentity";
 import type { StoredRequest } from "./request";
-import { type MailReason, requestMail } from "./requestMail";
+import { requestMail } from "./requestMail";
 import { type Asked, askedPeople, loadProject } from "./requestPeople";
+import type { MailReason } from "./requestWords";
 
 /** Opens the project and, in it, this request. */
 export const requestPath = (submitId: string, requestId: string): string =>
@@ -23,7 +24,7 @@ const addressOf = async (path: string): Promise<string> =>
   `${(await backgroundOrigin()).replace(/\/+$/, "")}/at-AT${path}`;
 
 const named = ([first, ...others]: readonly Pick<StoredRequest, "title">[]) =>
-  `„${first.title}“${others.length ? ` und ${others.length} weitere` : ""}`;
+  others.length ? `${first.title} und ${others.length} weitere` : first.title;
 
 const NOTICES: Record<MailReason, (what: string) => string> = {
   asked: (what) => `Wir brauchen von Ihnen: ${what}`,

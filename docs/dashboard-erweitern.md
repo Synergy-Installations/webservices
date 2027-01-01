@@ -236,6 +236,15 @@ Rollen und ausgeblendete Funktionen ändern nur, was man sieht. Wer etwas darf, 
 - **Fragebogen für mehrere:** `combineForms`. Die Fragen tragen den Schlüssel der Leistung vorne; `valuesForService` findet die Antworten wieder.
 - **Weitere Fähigkeiten für Teams:** `TRADES` in `B/services/capabilities.ts`.
 
+**Anforderungen.** Was in einem Projekt von Kunde, Team oder einer Person verlangt wird, ist ein `ProjectRequest` (Schalter `customerRequests`). Die Regeln sind rein in `B/requests/request.ts`, gespeichert wird nur über `requestStore.ts`; jeder Schritt setzt den Stand voraus, den er gesehen hat, deshalb zählt ein zweiter Klick nie doppelt.
+
+- **Anfordern von woanders:** `createRequests`, mit `origin` und `originKey`, danach `tellAsked` (`requestNotices.ts`). Aus Regeln geht es mit der Aktion `request`.
+- **Wer sieht was:** nur über `askedView` und `officeView` (`requestView.ts`). Wer gefragt ist, sieht nie, wer gefragt hat oder wie oft erinnert wurde.
+- **Dateien** bleiben beim Hochladen an der Anforderung (`drafts`) und kommen beim Abgeben in den Ordner (`requestFolder.ts`). Wer sie tauscht, lässt die alten löschen.
+- **Ereignisse:** `requestCreated`, `requestAnswered`, `requestAccepted`, `requestOverdue`, `requestsComplete`.
+- **Erinnert** wird in der stündlichen Aufgabe (`reminderRun.ts`), wann steht in `reminders.ts`.
+- **Eine neue Art** von Antwort: `REQUEST_KINDS` und `parseAnswer`, dazu das Feld in `U/requests/AnswerForm.tsx`.
+
 ## Regeln
 
 `B/builder/rules.ts` beschreibt sie (rein, auch im Browser), `runAutomations.ts` führt sie aus, `ruleActions.ts` ist die vollständige Liste dessen, was sie tun können. Eine Regel gibt nichts frei, löscht nichts und ändert keine Rechte; so soll es bleiben.

@@ -96,12 +96,15 @@ function phaseDays({ steps, createdDay, moves }: ProgressFacts) {
 export function progressLines(facts: ProgressFacts): ProgressLine[] {
   const { steps, currentStepId, isDone, services, montageDay } = facts;
   const at = steps.findIndex(({ id }) => id === currentStepId);
+  const phases = steps.map(({ id }) => phaseAt(steps, id));
   const phase = phaseAt(steps, currentStepId);
   const begun = phaseDays(facts);
   const lastMove = facts.moves[facts.moves.length - 1]?.day ?? null;
 
   const stageOf = (index: number, own: readonly number[]): StageState => {
     if (isDone) return "done";
+    // Somebody looks at what came in.
+    if (at < 0) return index === 0 ? "now" : "next";
     if (!own.length) {
       return index < phase ? "done" : index === phase ? "now" : "next";
     }
@@ -112,7 +115,7 @@ export function progressLines(facts: ProgressFacts): ProgressLine[] {
     service,
     stages: STEP_PHASES.map((name, index) => {
       const own = steps.flatMap((step, position) =>
-        step.phase === index &&
+        phases[position] === index &&
         (key === null || !step.services.length || step.services.includes(key))
           ? [position]
           : []
@@ -187,18 +190,15 @@ export function newsFrom(facts: NewsFacts): ProgressNews[] {
     }
   }
   for (const { number, sentAt, answer } of facts.offers) {
-    add(
-      sentAt,
-      `Das Angebot ${number ?? ""} ist da.`.replace(/ {2,}/g, " "),
-      "angebot"
-    );
+    // Without one it was never released.
+    if (!number) continue;
+    add(sentAt, `Das Angebot ${number} ist da.`, "angebot");
     if (answer) {
       add(
         answer.at,
-        `Das Angebot ${number ?? ""} ist ${answer.accepted ? "angenommen" : "abgelehnt"}.`.replace(
-          / {2,}/g,
-          " "
-        ),
+        answer.accepted
+          ? `Das Angebot ${number} ist angenommen.`
+          : `Das Angebot ${number} ist abgelehnt.`,
         "angebot"
       );
     }

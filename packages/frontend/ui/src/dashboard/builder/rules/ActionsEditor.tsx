@@ -26,6 +26,7 @@ const RECEIVERS = {
   person: "an eine Person",
   customer: "an den Kunden",
 } as const;
+const FROM_WHOM = { customer: "vom Kunden", crew: "vom Montageteam" } as const;
 
 /** What goes to customers without anybody in between needs a clear yes. */
 const WithoutAsking = ({
@@ -276,10 +277,7 @@ const ActionInputs = ({
             <Pick
               label={t("Von wem?")}
               value={action.to}
-              options={t.all([
-                ["customer", "vom Kunden"],
-                ["crew", "vom Montageteam"],
-              ])}
+              options={t.all(FROM_WHOM)}
               onChange={(to) => onChange({ ...action, to, confirmed: false })}
             />
           </div>

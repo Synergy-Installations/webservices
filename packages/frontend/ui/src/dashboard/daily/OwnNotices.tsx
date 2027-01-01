@@ -30,6 +30,7 @@ const HOURS = Object.fromEntries(
   Array.from({ length: 24 }, (_, hour) => [String(hour), `${hour} Uhr`])
 );
 const USUAL_NIGHT: QuietHours = { from: 19, to: 6, weekend: false };
+const UPDATE_WAYS = { mail: "Als E-Mail", app: "In der App" } as const;
 
 /** „Mitteilungen“ of a person: about what, how, and when not. */
 export const OwnNotices = () => {
@@ -63,15 +64,10 @@ export const OwnNotices = () => {
       {own.updates && (
         <Card title={t("Neues aus Ihrem Projekt")}>
           <div className="grid gap-3 sm:grid-cols-2">
-            {(
-              [
-                ["mail", "Als E-Mail"],
-                ["app", "In der App"],
-              ] as const
-            ).map(([way, label]) => (
+            {(["mail", "app"] as const).map((way) => (
               <SelectField
                 key={way}
-                label={t(label)}
+                label={t(UPDATE_WAYS[way])}
                 options={t.all(UPDATE_CHOICES)}
                 value={settings.updates[way] ?? own.updates?.[way] ?? "weekly"}
                 onChange={(choice) =>

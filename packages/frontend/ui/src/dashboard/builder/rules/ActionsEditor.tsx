@@ -4,9 +4,14 @@ import {
   EMPTY_ACTIONS,
   type Rule,
   RULE_LIMITS,
+  RULE_REQUEST_KINDS,
   type RuleAction,
   WITHOUT_PROJECT,
 } from "@com.synergy/frontend-backend-dashboard/builder/rules";
+import {
+  REQUEST_KINDS,
+  REQUEST_LIMITS,
+} from "@com.synergy/frontend-backend-dashboard/requests/request";
 import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { TriangleAlert } from "lucide-react";
 import { inputClasses } from "../../shared/page/classes";
@@ -21,6 +26,38 @@ const RECEIVERS = {
   person: "an eine Person",
   customer: "an den Kunden",
 } as const;
+
+/** What goes to customers without anybody in between needs a clear yes. */
+const WithoutAsking = ({
+  isConfirmed,
+  onConfirm,
+}: {
+  isConfirmed: boolean;
+  onConfirm: (isConfirmed: boolean) => void;
+}) => {
+  const t = useT();
+  return (
+    <div className="rounded-lg bg-amber-50 p-3 text-amber-900">
+      <p className="flex gap-2">
+        <TriangleAlert className="mt-0.5 h-4 w-4 flex-none" aria-hidden />
+        <span>
+          {t(
+            "Diese E-Mail geht ohne Rückfrage an Kunden, jedes Mal, wenn die Regel läuft. Bitte vorher ausprobieren, wie oft das wäre."
+          )}
+        </span>
+      </p>
+      <label className="mt-1 flex min-h-[44px] cursor-pointer items-center gap-2 font-medium">
+        <input
+          type="checkbox"
+          checked={isConfirmed}
+          onChange={(event) => onConfirm(event.target.checked)}
+          className={checkClasses}
+        />
+        {t("Ja, das soll so sein")}
+      </label>
+    </div>
+  );
+};
 
 const ActionInputs = ({
   action,
@@ -91,30 +128,10 @@ const ActionInputs = ({
             onInsert={(tag) => onChange({ ...action, body: action.body + tag })}
           />
           {action.to === "customer" && (
-            <div className="rounded-lg bg-amber-50 p-3 text-amber-900">
-              <p className="flex gap-2">
-                <TriangleAlert
-                  className="mt-0.5 h-4 w-4 flex-none"
-                  aria-hidden
-                />
-                <span>
-                  {t(
-                    "Diese E-Mail geht ohne Rückfrage an Kunden, jedes Mal, wenn die Regel läuft. Bitte vorher ausprobieren, wie oft das wäre."
-                  )}
-                </span>
-              </p>
-              <label className="mt-1 flex min-h-[44px] cursor-pointer items-center gap-2 font-medium">
-                <input
-                  type="checkbox"
-                  checked={action.confirmed}
-                  onChange={(event) =>
-                    onChange({ ...action, confirmed: event.target.checked })
-                  }
-                  className={checkClasses}
-                />
-                {t("Ja, das soll so sein")}
-              </label>
-            </div>
+            <WithoutAsking
+              isConfirmed={action.confirmed}
+              onConfirm={(confirmed) => onChange({ ...action, confirmed })}
+            />
           )}
         </div>
       );
@@ -242,6 +259,91 @@ const ActionInputs = ({
           onChange={(templateKey) => onChange({ ...action, templateKey })}
         />
       );
+    case "request":
+      return (
+        <div className="w-full space-y-2">
+          <div className="flex flex-wrap gap-2">
+            <Pick
+              label={t("Was?")}
+              value={action.what}
+              options={t.all(
+                RULE_REQUEST_KINDS.map(
+                  (kind) => [kind, REQUEST_KINDS[kind]] as const
+                )
+              )}
+              onChange={(what) => onChange({ ...action, what })}
+            />
+            <Pick
+              label={t("Von wem?")}
+              value={action.to}
+              options={t.all([
+                ["customer", "vom Kunden"],
+                ["crew", "vom Montageteam"],
+              ])}
+              onChange={(to) => onChange({ ...action, to, confirmed: false })}
+            />
+          </div>
+          <input
+            type="text"
+            aria-label={t("Was wird gebraucht?")}
+            placeholder={t("z. B. Foto vom Zählerkasten")}
+            value={action.title}
+            maxLength={REQUEST_LIMITS.title}
+            onChange={(event) =>
+              onChange({ ...action, title: event.target.value })
+            }
+            className={inputClasses}
+          />
+          <textarea
+            aria-label={t("Hinweis (freiwillig)")}
+            placeholder={t("Hinweis (freiwillig)")}
+            rows={2}
+            value={action.hint}
+            maxLength={REQUEST_LIMITS.hint}
+            onChange={(event) =>
+              onChange({ ...action, hint: event.target.value })
+            }
+            className={inputClasses}
+          />
+          <label className="flex min-h-[44px] flex-wrap items-center gap-2">
+            {t("Zeit zum Abgeben")}
+            <input
+              type="number"
+              min={0}
+              max={RULE_LIMITS.days}
+              value={action.days}
+              onChange={(event) =>
+                onChange({
+                  ...action,
+                  days: Math.max(
+                    0,
+                    Math.round(Number(event.target.value) || 0)
+                  ),
+                })
+              }
+              className={`${inputClasses} !w-24`}
+            />
+            {t("Tage (0: ohne Frist)")}
+          </label>
+          <label className="flex min-h-[44px] cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              checked={action.isRequired}
+              onChange={(event) =>
+                onChange({ ...action, isRequired: event.target.checked })
+              }
+              className={checkClasses}
+            />
+            {t("Muss da sein")}
+          </label>
+          {action.to === "customer" && (
+            <WithoutAsking
+              isConfirmed={action.confirmed}
+              onConfirm={(confirmed) => onChange({ ...action, confirmed })}
+            />
+          )}
+        </div>
+      );
   }
 };
 
@@ -265,7 +367,8 @@ export const ActionsEditor = ({
     ([kind]) =>
       (!isForCompany || WITHOUT_PROJECT.includes(kind)) &&
       (kind !== "setField" || choices.fields.length > 0) &&
-      (kind !== "task" || isOn("stepTasks"))
+      (kind !== "task" || isOn("stepTasks")) &&
+      (kind !== "request" || isOn("customerRequests"))
   );
   return (
     <>

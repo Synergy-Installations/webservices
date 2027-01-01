@@ -9,6 +9,8 @@ import {
   type QuietHours,
   type Rhythm,
   RHYTHMS,
+  UPDATE_CHOICES,
+  type UpdateChoice,
   WEEKDAYS,
 } from "@com.synergy/frontend-backend-dashboard/daily/notices";
 import { useState } from "react";
@@ -58,6 +60,36 @@ export const OwnNotices = () => {
 
   return (
     <div className="space-y-6">
+      {own.updates && (
+        <Card title={t("Neues aus Ihrem Projekt")}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(
+              [
+                ["mail", "Als E-Mail"],
+                ["app", "In der App"],
+              ] as const
+            ).map(([way, label]) => (
+              <SelectField
+                key={way}
+                label={t(label)}
+                options={t.all(UPDATE_CHOICES)}
+                value={settings.updates[way] ?? own.updates?.[way] ?? "weekly"}
+                onChange={(choice) =>
+                  set({
+                    updates: {
+                      ...settings.updates,
+                      [way]: choice as UpdateChoice,
+                    },
+                  })
+                }
+              />
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-gray-600">
+            {t("Was wir von Ihnen brauchen, erfahren Sie immer sofort.")}
+          </p>
+        </Card>
+      )}
       <Card title={t("Worüber und wie")}>
         <OccasionList
           occasions={own.occasions}

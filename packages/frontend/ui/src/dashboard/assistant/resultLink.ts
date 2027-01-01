@@ -5,6 +5,8 @@ import {
   isObject,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 
+import { IMPORT_PAGE } from "../imports/texts";
+
 export interface ResultLink {
   label: string;
   href: string;
@@ -42,6 +44,11 @@ export function resultLink(
     return typeof url === "string" && url.startsWith("https://")
       ? { label: "Jetzt bezahlen", href: url }
       : null;
+  }
+  const [, importId] =
+    /^\/api\/dashboard\/imports\/([0-9a-f]{24})(?:\/undo)?$/i.exec(path) ?? [];
+  if (importId) {
+    return { label: "Import ansehen", href: `${IMPORT_PAGE}/${importId}` };
   }
   const [, id, rest] =
     /^\/api\/dashboard\/submits\/([0-9a-f]{24})\/(.+)$/i.exec(path) ?? [];

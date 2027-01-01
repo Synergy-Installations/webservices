@@ -173,6 +173,9 @@ const stored = () =>
         "ProjectRequest",
         "ProcessRun",
         "ProcessStep",
+        "ImportRun",
+        "ImportPiece",
+        "ImportEntry",
       ].map((model) => [model, world.list(model)])
     ),
     // Whoever looks at the subscription brings it up to date.
@@ -203,6 +206,7 @@ interface Case {
 }
 
 const OUTSIDE: Person[] = ["karl", "fremd", "mario"];
+const NO_ADMINS: Person[] = ["otto", "petra", "preis", ...OUTSIDE];
 
 const done = (
   who: Asker,
@@ -268,6 +272,79 @@ const CASES: Case[] = [
     isOwn: true,
     refused: ["petra", ...OUTSIDE],
     after: () => expect(last("Contact").name).toContain("Neu"),
+  },
+  {
+    tool: "import_anpassen",
+    input: () => ({
+      import: seeds.importRun(),
+      tabelle: "f0r0",
+      spalten: [{ nr: 4, feld: "contact.note" }],
+      doppelte: "add",
+      markierung: "Messe",
+    }),
+    clicks: 0,
+    refused: NO_ADMINS,
+    after: () => {
+      const [table] = last("ImportRun").tables;
+      expect(table.mapping[3]).toBe("contact.note");
+      expect(table.mapping[0]).toBe("contact.firstName");
+      expect(table.options).toMatchObject({ duplicates: "add", tag: "Messe" });
+    },
+  },
+  {
+    tool: "import_ausfuehren",
+    name: "uebernehmen",
+    input: () => ({ import: seeds.importRun(), aktion: "uebernehmen" }),
+    clicks: 1,
+    refused: NO_ADMINS,
+    // The rest goes on in the background: importRoutes.test.ts.
+    after: () => expect(last("ImportRun").state).toBe("applying"),
+  },
+  {
+    tool: "import_ausfuehren",
+    name: "weitermachen",
+    input: () => ({
+      import: seeds.importRun({ state: "stopped", isPlanned: true }),
+      aktion: "weitermachen",
+    }),
+    clicks: 1,
+    refused: NO_ADMINS,
+    after: () => expect(last("ImportRun").state).toBe("applying"),
+  },
+  {
+    tool: "import_ausfuehren",
+    name: "von_claude_lesen",
+    input: () => ({
+      import: seeds.importRun(),
+      aktion: "von_claude_lesen",
+      lesen: [{ datei: "f1r0", ziele: ["contact"] }],
+    }),
+    clicks: 1,
+    refused: NO_ADMINS,
+    after: () =>
+      expect(last("ImportRun").readings[0]).toMatchObject({
+        state: "asked",
+        targets: ["contact"],
+      }),
+  },
+  {
+    tool: "import_ausfuehren",
+    name: "zuruecknehmen",
+    input: () => ({
+      import: seeds.importRun({ state: "done", appliedAt: new Date() }),
+      aktion: "zuruecknehmen",
+    }),
+    clicks: 2,
+    refused: NO_ADMINS,
+    after: () => expect(last("ImportRun").state).toBe("undoing"),
+  },
+  {
+    tool: "import_ausfuehren",
+    name: "verwerfen",
+    input: () => ({ import: seeds.importRun(), aktion: "verwerfen" }),
+    clicks: 2,
+    refused: NO_ADMINS,
+    after: () => expect(world.list("ImportRun")).toEqual([]),
   },
   {
     tool: "freie_aufgabe",

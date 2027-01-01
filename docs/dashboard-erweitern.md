@@ -110,6 +110,19 @@ Alles, was Personen erfahren sollen, geht durch `B/daily/notify.ts`. Dort entsch
 
 Neue Seite oder neue Funktion? Dann auch ein Thema oder einen Absatz in `U/daily/help/topics.ts`: höflich, kurz, mit den Wörtern vom Bildschirm und mit der Funktion, die eingeschaltet sein muss. Das Englische kommt dazu (siehe „Zwei Sprachen“). Das „?“ neben der Überschrift bringt `PageShell` mit; Seiten ohne `PageShell` setzen `<HelpLink />` selbst. Mehr in `docs/firmen.md`, „Hilfe und Neuigkeiten“.
 
+## Importieren
+
+„Einstellungen“ → „Importieren“ (`dataImport`, `B/dataImport/`). Ein Import (`ImportRun`) geht durch diese Schritte: Dateien da → öffnen → ansehen → übernehmen → fertig, und auf Wunsch zurück. Die Zeilen stehen in Stücken daneben (`ImportPiece`), was angelegt oder geändert wurde in `ImportEntry`.
+
+- **Ein neues Feld:** eine Zeile in `OWN_FIELDS` (`targets.ts`) mit Namen, Art, Wörtern für die Überschrift und einem erfundenen Beispiel. Damit gibt es das Feld in Vorschau, Vorlage und beim Assistenten. Was daraus wird, steht in `plan.ts` (prüfen, rein) und `applyRows.ts` (speichern).
+- **Ein neues Ziel:** dazu `IMPORT_TARGETS`, das Suchen nach Vorhandenem in `known.ts` und das Zurücknehmen in `undoImport.ts`. Dort steht je Ziel, was jemand inzwischen damit gemacht haben kann; solange etwas davon da ist, bleibt der Eintrag.
+- **Zweimal derselbe Schritt:** Jede Zeile hat eine feste Id (`ids.ts`). Bricht der Server mitten in einem Stück ab, legt der nächste Versuch nichts doppelt an. Wer hier etwas speichert, nimmt diese Id.
+- **Nichts geht hinaus:** Alles läuft in `duringImport` (`B/platform/viaImport.ts`). Ereignisse daraus tragen `viaImport: true`, und kein Empfänger bekommt sie. Nur wer bei `eventReceivers.ts` `alsoImported` angibt, bekommt sie doch.
+- **Zurücknehmen** löscht nur, was in `ImportEntry` dieses Imports als angelegt steht, und stellt Ergänztes zurück. Womit schon gearbeitet wird, das bleibt immer. Was seither nur geändert wurde, geht nur mit, wenn die Person das ankreuzt (`undoChanged`).
+- **Was Claude bekommt:** beim Zuordnen nur Überschriften und höchstens fünf Beispiele je Spalte, ohne Telefon, E-Mail, IBAN und UID. Beim Lesen von PDF und Fotos den ganzen Inhalt; das sagt die Seite vorher. Jeder gelesene Wert aus einem Text muss dort wirklich stehen, sonst bleibt er leer.
+- **Rechnungen aus einem Import** haben `importId` und `ONLY_AN_ENTRY` (`B/closing/invoice.ts`): kein PDF, kein Verschicken, kein Storno. Sie zählen nicht als Umsatz, und der eigene Nummernkreis überspringt ihre Nummern.
+- **Grenzen:** `limits.ts` (25 MB je Datei, 60 MB zusammen, 25.000 Zeilen). Formeln und Makros werden nie ausgeführt, gelesen wird nur der gespeicherte Wert.
+
 ## Zwei Sprachen
 
 Das Dashboard gibt es auf Deutsch (`/at-AT/…`) und Englisch (`/en/…`). Der deutsche Text steht im Code und ist zugleich der Schlüssel; das Englische dazu steht in `B/language/en/`. Auf deutschen Seiten wird nichts nachgeschlagen und nichts geladen.
@@ -192,7 +205,7 @@ if (full) return full;
 | Grenze           | Wird gefragt                                                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------------------- |
 | `users`          | wenn jemand zum ersten Mal Rechte oder ein Team bekommt (`admin/users/[id]`, Antrag eines Montageteams) |
-| `projects`       | „Neue Anfrage“ von Hand                                                                                 |
+| `projects`       | „Neue Anfrage“ von Hand, Import (vorher und bei jedem Stück)                                            |
 | `storage`        | beim Hochladen im Dashboard, `amount` in Bytes                                                          |
 | `assistant`      | vor jedem Aufruf von Claude über `askClaude`                                                            |
 | `questionnaires` | beim Anlegen, Kopieren und Zurückholen eines Fragebogens (`docs/frageboegen.md`)                        |

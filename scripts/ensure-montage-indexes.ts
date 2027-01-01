@@ -56,6 +56,10 @@ import MessageRead from "@com.synergy/frontend-backend-dashboard/models/messageR
 import Offer from "@com.synergy/frontend-backend-dashboard/models/offer";
 import OperationNote from "@com.synergy/frontend-backend-dashboard/models/operationNote";
 import PersonalSetup from "@com.synergy/frontend-backend-dashboard/models/personalSetup";
+import ImportEntry from "@com.synergy/frontend-backend-dashboard/models/importEntry";
+import ImportMemory from "@com.synergy/frontend-backend-dashboard/models/importMemory";
+import ImportPiece from "@com.synergy/frontend-backend-dashboard/models/importPiece";
+import ImportRun from "@com.synergy/frontend-backend-dashboard/models/importRun";
 import ProcessHook from "@com.synergy/frontend-backend-dashboard/models/processHook";
 import ProcessRun from "@com.synergy/frontend-backend-dashboard/models/processRun";
 import ProcessStep from "@com.synergy/frontend-backend-dashboard/models/processStep";
@@ -130,10 +134,16 @@ async function main() {
     // „So sieht ein gutes Foto aus“, for the „Leistungen“.
     ServicePicture,
     // What customers and teams are asked for.
-    ProcessHook,
+    ProjectRequest,
+    // „Abläufe“: what runs, its steps, and the addresses for other programs.
     ProcessRun,
     ProcessStep,
-    ProjectRequest,
+    ProcessHook,
+    // „Importieren“: lists on their way in, and the way back.
+    ImportRun,
+    ImportPiece,
+    ImportEntry,
+    ImportMemory,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

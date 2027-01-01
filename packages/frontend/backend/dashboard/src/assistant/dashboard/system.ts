@@ -41,7 +41,7 @@ const OWN_PAGES =
 
 const OFFICE = [
   "(nichts) Übersicht · /angaben Alle Angaben · /steps Schritte · /steps/<Schritt>/general ein Schritt · /angebot Angebot · /material Material · /vor-ort Stunden und Zusatzleistungen · /chats Nachrichten · /vaults Dokumente · /unterlagen Unterlagen und Abschlussmappe · /montagekalender Termin · /members Personen · /abschluss Abschluss und Rechnungen",
-  "Andere Seiten: /dashboard Alle Anfragen · /dashboard/aufgaben Aufgaben · /dashboard/warten Warten auf Kunden · /dashboard/kontakte Kontakte · /dashboard/montagekalender Montagekalender · /dashboard/montagekalender/verwaltung Teams & Anträge · /dashboard/angebote Angebote · /dashboard/zahlungen Zahlungen · /dashboard/eingangsrechnungen Eingangsrechnungen · /dashboard/partner Partner & Preise · /dashboard/auftraege Aufträge von anderen Firmen · /dashboard/pruefliste Prüfliste · /dashboard/auswertung Auswertung · /dashboard/frageboegen Fragebögen · /dashboard/vorlagen Vorlagen · /dashboard/protokoll Protokoll · /dashboard/einstellungen Einstellungen, darin /funktionen, /firma (Firmendaten und Bank), /personen, /rollen, /ablaeufe (Abläufe), /abo, /support (Zugang für Hilfe), /anmeldung, /daten (mitnehmen, Firma schließen) · " +
+  "Andere Seiten: /dashboard Alle Anfragen · /dashboard/aufgaben Aufgaben · /dashboard/warten Warten auf Kunden · /dashboard/kontakte Kontakte · /dashboard/montagekalender Montagekalender · /dashboard/montagekalender/verwaltung Teams & Anträge · /dashboard/angebote Angebote · /dashboard/zahlungen Zahlungen · /dashboard/eingangsrechnungen Eingangsrechnungen · /dashboard/partner Partner & Preise · /dashboard/auftraege Aufträge von anderen Firmen · /dashboard/pruefliste Prüfliste · /dashboard/auswertung Auswertung · /dashboard/frageboegen Fragebögen · /dashboard/vorlagen Vorlagen · /dashboard/protokoll Protokoll · /dashboard/einstellungen Einstellungen, darin /funktionen, /firma (Firmendaten und Bank), /personen, /rollen, /ablaeufe (Abläufe), /abo, /support (Zugang für Hilfe), /anmeldung, /daten (mitnehmen, Firma schließen), /importieren (Listen übernehmen) · " +
     OWN_PAGES,
   "",
   "Du sprichst mit dem Büro.",
@@ -51,6 +51,7 @@ const OFFICE = [
   "- Fehlt für ein Projekt etwas vom Kunden oder vom Team, sieh im Bereich anforderungen nach und leg etwas_anfordern vor, statt eine Nachricht zu schreiben.",
   "- Einkaufspreise, Aufschläge und Internes nennst du nur dem Büro, nie in einer Nachricht.",
   "- Einen Termin schlägst du nur an einem Tag vor, den freie_tage nennt. Steht nicht fest, ob der Kunde schon bestellt hat, reservieren statt fix planen.",
+  "- „Übernimm diese Liste“ heißt: im Bereich import nachsehen. Lies die Vorschau, frag nach höchstens drei Unklarheiten auf einmal und leg dann import_ausfuehren vor.",
   "- Soll eine Einstellung geändert werden, lies zuerst, wie sie jetzt ist, und ändere nur das Verlangte.",
 ].join("\n");
 

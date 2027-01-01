@@ -1332,6 +1332,54 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     ],
   },
   {
+    key: "importieren",
+    title: "Listen übernehmen",
+    short: "Kunden, Projekte, Artikel und mehr aus einer Datei holen.",
+    group: "company",
+    allowed: isAdmin,
+    feature: "dataImport",
+    pages: ["/dashboard/einstellungen/importieren"],
+    words: "Import Excel CSV Word ZIP Umzug altes Programm Kundenliste",
+    parts: [
+      {
+        title: "Eine Liste übernehmen",
+        steps: [
+          "„Einstellungen“ → „Importieren“ öffnen und die Datei hineinziehen. Auch mehrere auf einmal oder ein ZIP.",
+          "Nachsehen, ob jede Spalte richtig erkannt ist. Was nicht stimmt, ändern Sie dort.",
+          "In der Vorschau sehen Sie, was neu dazukommt, was schon da ist und wo etwas fehlt. Gespeichert ist bis dahin nichts.",
+          "Auf „Übernehmen“ klicken. Sie können die Seite schließen, es geht von selbst weiter.",
+        ],
+      },
+      {
+        title: "Was dabei nicht geschieht",
+        text: [
+          "Niemand bekommt eine E-Mail, eine Einladung oder eine Mitteilung, und Ihre Regeln laufen nicht. Was schon dasteht, wird ergänzt, aber nie überschrieben.",
+          "Übernommene Rechnungen behalten ihre alte Nummer. Sie lassen sich nicht verschicken, denn das Original liegt in Ihrem früheren Programm. Zahlungen tragen Sie wie immer ein.",
+        ],
+      },
+      {
+        title: "Alles wieder zurücknehmen",
+        text: [
+          "Den Import öffnen und auf „Import zurücknehmen …“ klicken. Weg kommt nur, was er angelegt hat. Womit schon gearbeitet wird, das bleibt, und Sie sehen vorher, was das ist.",
+        ],
+      },
+      {
+        title: "PDF und Fotos",
+        feature: "dataImportReading",
+        text: [
+          "Claude kann auch Listen auf Papier lesen. Vorher sehen Sie, was das etwa kostet, und danach zu jedem Eintrag, wo er stand. Bitte vergleichen Sie, bevor Sie übernehmen.",
+        ],
+      },
+      {
+        title: "Mit dem Assistenten",
+        feature: "dashboardAssistant",
+        text: [
+          "Geben Sie ihm die Datei und schreiben Sie „Übernimm diese Liste“. Er erkennt, was darin steht, und legt Ihnen eine Karte mit den Zahlen vor.",
+        ],
+      },
+    ],
+  },
+  {
     key: "website",
     title: "Energieberater und PV-Konfigurator",
     short: "Was Besucher auf der Website ausrechnen können.",

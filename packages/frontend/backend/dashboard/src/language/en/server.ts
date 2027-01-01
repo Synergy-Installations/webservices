@@ -11,6 +11,7 @@ import companies from "./server/companies.json";
 import conversations from "./server/conversations.json";
 import daily from "./server/daily.json";
 import enquiries from "./server/enquiries.json";
+import imports from "./server/imports.json";
 import invoices from "./server/invoices.json";
 import material from "./server/material.json";
 import offers from "./server/offers.json";
@@ -34,6 +35,7 @@ export const serverTexts: Catalogue = {
   ...conversations,
   ...daily,
   ...enquiries,
+  ...imports,
   ...invoices,
   ...material,
   ...offers,

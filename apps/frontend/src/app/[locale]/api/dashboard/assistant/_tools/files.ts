@@ -66,7 +66,7 @@ export const listFiles = readTool({
 export const readFiles = readTool({
   name: "datei_lesen",
   description:
-    "Öffnet PDFs und Bilder, damit du sie ansehen kannst: Pläne, Fotos, Datenblätter, Zusagen. Die Kennungen kommen aus dokumente_auflisten, schritte_lesen, nachrichten_lesen oder aus der Frage. Höchstens fünf auf einmal. Word, Excel und Videos gehen nicht.",
+    "Öffnet PDFs, Bilder und Listen (Excel, CSV, Word), damit du sie ansehen kannst: Pläne, Fotos, Datenblätter, Zusagen. Von Listen bekommst du nur den Anfang, und Excel, CSV und Word nur, wenn „Daten importieren“ eingeschaltet ist. Die Kennungen kommen aus dokumente_auflisten, schritte_lesen, nachrichten_lesen oder aus der Frage. Höchstens fünf auf einmal. Videos gehen nicht.",
   input: z.object({
     dateien: z.array(z.string().max(120)).min(1).max(5),
   }),

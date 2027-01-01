@@ -10,6 +10,7 @@ import type {
 import { EVENT_RECEIVERS } from "./eventReceivers";
 import { isFeatureOn } from "./featureStore";
 import { timeLimit } from "./timeLimit";
+import { isDuringImport } from "./viaImport";
 import { areMailsOff } from "./withoutMails";
 
 /** Nobody waits longer than that for all receivers together. */
@@ -24,10 +25,13 @@ export async function emitEvent<N extends EventName>(
   name: N,
   data: EventSubject & EventData[N]
 ): Promise<void> {
+  const viaImport = isDuringImport();
   // In the sample project nothing sets off anything else.
-  if (areMailsOff()) return;
+  if (areMailsOff() && !viaImport) return;
   const receivers = EVENT_RECEIVERS.filter(
-    ({ events }) => events === "all" || events.includes(name)
+    ({ events, alsoImported }) =>
+      (events === "all" || events.includes(name)) &&
+      (!viaImport || alsoImported)
   );
   if (!receivers.length) return;
   const within = timeLimit(MAX_WAIT_MS);
@@ -37,6 +41,7 @@ export async function emitEvent<N extends EventName>(
         if (feature && !(await isFeatureOn(feature))) return;
         const event = {
           ...data,
+          ...(viaImport ? { viaImport } : {}),
           name,
           companyId: currentCompanyId(),
           at: new Date(),

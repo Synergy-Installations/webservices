@@ -17,9 +17,11 @@ import {
   say,
 } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import {
+  isDocumentId,
   isObject,
   readText,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { json } from "../_auth";
 import { badRequest, failed, readJsonBody } from "../_submitWrite";
 import { assistantFor } from "./_assistant";
@@ -125,9 +127,18 @@ const NO_FILES: AddedFiles = { files: [], situation: [], material: "" };
  */
 async function addedFiles(
   context: ToolContext,
-  { files, waiting }: Record<string, unknown>
+  { files, waiting, importId }: Record<string, unknown>
 ): Promise<AddedFiles> {
   const { submitId } = context;
+  if (!submitId && isDocumentId(importId)) {
+    return {
+      ...NO_FILES,
+      // Only a name: the routes of the import ask whether it is theirs.
+      situation: [
+        `Die Person hat gerade Listen hochgeladen, als Import ${importId}. Öffne den Bereich import, lies mit importe_lesen was erkannt wurde und die Vorschau, und leg dann import_ausfuehren vor oder frag nach.`,
+      ],
+    };
+  }
   if (!submitId) {
     const names = texts(waiting).map((name) => `- ${name.slice(0, 200)}`);
     return names.length
@@ -135,6 +146,11 @@ async function addedFiles(
           files: [],
           situation: [
             `Es warten ${names.length} Dateien darauf, einer Anfrage zugeordnet zu werden. Ihren Inhalt siehst du erst dort. Finde die passende Anfrage und biete sie mit anfrage_fuer_dateien an.`,
+            ...((await isFeatureOn("dataImport"))
+              ? [
+                  "Sollen daraus mehrere Kunden, Projekte, Artikel, Termine, Aufgaben oder offene Rechnungen werden, nimm stattdessen liste_hochladen aus dem Bereich import.",
+                ]
+              : []),
           ],
           material: `Namen der wartenden Dateien:\n${names.join("\n")}`,
         }

@@ -67,6 +67,7 @@ const LABELS: Record<AuditEntityType, string> = {
   offer: "Angebot",
   document: "Unterlage",
   invoice: "Rechnung",
+  import: "Import",
   equipment: "Gerät",
   company: "Firma",
   companyAddress: "Adresse der Firma",

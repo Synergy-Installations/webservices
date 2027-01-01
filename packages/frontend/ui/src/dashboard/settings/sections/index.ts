@@ -9,6 +9,7 @@ import { felder } from "./felder";
 import { firma } from "./firma";
 import { fragebogen } from "./fragebogen";
 import { funktionen } from "./funktionen";
+import { importieren } from "./importieren";
 import { leistungen } from "./leistungen";
 import { menue } from "./menue";
 import { mitteilungen } from "./mitteilungen";
@@ -46,6 +47,7 @@ export const SETTINGS_SECTIONS: readonly Section[] = [
   abo,
   support,
   verlauf,
+  importieren,
   daten,
   rechtliches,
 ];

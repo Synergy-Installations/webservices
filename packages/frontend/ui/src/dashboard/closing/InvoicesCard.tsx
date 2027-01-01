@@ -32,6 +32,8 @@ export const InvoiceBadge = ({ invoice }: { invoice: Invoice }) => {
   const t = useT();
   return invoice.cancelledBy ? (
     <StatusBadge tone="warning">{t("Storniert")}</StatusBadge>
+  ) : invoice.isImported ? (
+    <StatusBadge>{t("Übernommen")}</StatusBadge>
   ) : isIssued(invoice) ? (
     <StatusBadge tone="success">{t("Freigegeben")}</StatusBadge>
   ) : (

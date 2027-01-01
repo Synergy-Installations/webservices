@@ -29,6 +29,8 @@ describe("where a card leads to", () => {
       { url: "https://pay.example.com/1" },
       "https://pay.example.com/1",
     ],
+    [`imports/${ID}`, null, `/dashboard/einstellungen/importieren/${ID}`],
+    [`imports/${ID}/undo`, null, `/dashboard/einstellungen/importieren/${ID}`],
   ])("%s", (path, data, href) => {
     expect(after(path, data)?.href).toBe(href);
   });

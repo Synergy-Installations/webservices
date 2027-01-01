@@ -14,6 +14,11 @@ export interface EventReceiver {
   /** Only in companies where this function is switched on. */
   feature?: FeatureKey;
   /**
+   * Also gets what an import created (`viaImport`, platform/viaImport.ts).
+   * Left out: rules, notices and mails are not for a list of old projects.
+   */
+  alsoImported?: boolean;
+  /**
    * Runs in the company it happened in, after it was saved. May be called
    * twice for the same event if a background task is repeated.
    */

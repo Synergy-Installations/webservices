@@ -169,6 +169,7 @@ describe("one questionnaire for all of them", () => {
       words: formWords("de", {}),
       today: "2030-01-01",
       maxFileMb: 10,
+      language: "de",
     });
     if ("errors" in checked) throw new Error(JSON.stringify(checked.errors));
     return checked.value;

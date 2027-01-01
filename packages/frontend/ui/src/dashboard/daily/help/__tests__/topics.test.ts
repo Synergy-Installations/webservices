@@ -139,6 +139,7 @@ describe("„?“ leads to the right topic", () => {
     [`${PROJECT}/vor-ort`, TEAM, "baustelle"],
     ["/dashboard/montagekalender/verwaltung", OPERATOR, "teams"],
     ["/dashboard/einstellungen/firma", OPERATOR, "einstellungen"],
+    ["/dashboard/einstellungen/importieren", COMPANY, "importieren"],
     ["/dashboard/einstellungen/abo", COMPANY, "abo"],
     ["/dashboard/einstellungen/ablaeufe", COMPANY, "ablaeufe"],
     ["/dashboard/betreiber/firmen/x", OPERATOR, "betreiber"],

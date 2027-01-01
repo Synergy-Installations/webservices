@@ -8,7 +8,8 @@ import { logger, schedules } from "@trigger.dev/sdk/v3";
  * Along with it: conversations with the assistant follow the rule that
  * counts for them, files nobody has sorted go (assistant/upkeep.ts), and
  * customers and teams are reminded of what is still missing
- * (requests/reminderRun.ts).
+ * (requests/reminderRun.ts). Imports that nobody is at go on or are tidied
+ * away (dataImport/importWork.ts).
  *
  * And „Abläufe“ go on whose waiting is over, and those with a day of their
  * own begin (processes/hourly.ts).
@@ -28,9 +29,10 @@ export const automations = schedules.task({
     const { forEachCompany } = await import("../platform/eachCompany");
     const { assistantUpkeep } = await import("../assistant/upkeep");
     const { runRequestReminders } = await import("../requests/reminderRun");
+    const { importEverywhere } = await import("../dataImport/importWork");
     const { COMPANY_STATES } = await import("../platform/companyRules");
     // One after the other, and neither keeps the other from its turn.
-    const [rules, upkeep, reminders, processes] = [
+    const [rules, upkeep, reminders, imports, processes] = [
       await settled(forEachCompany("automations", () => runTimedRules())),
       await settled(
         forEachCompany("assistantUpkeep", () => assistantUpkeep(), [
@@ -40,13 +42,14 @@ export const automations = schedules.task({
       await settled(
         forEachCompany("requestReminders", () => runRequestReminders())
       ),
+      await settled(importEverywhere(60_000)),
       // Last: the assistant takes its time, and what is left follows later.
       await settled(processesEverywhere()),
     ];
     if (rules.status === "fulfilled") {
       logger.info("Rules", { runs: rules.value });
     }
-    for (const part of [rules, upkeep, reminders, processes]) {
+    for (const part of [rules, upkeep, reminders, imports, processes]) {
       if (part.status === "rejected") throw part.reason;
     }
     return rules.status === "fulfilled" ? rules.value : [];

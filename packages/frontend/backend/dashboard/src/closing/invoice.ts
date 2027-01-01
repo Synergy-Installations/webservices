@@ -134,10 +134,16 @@ export interface Invoice {
   /** The Stornorechnung that took this one back. */
   cancelledBy: InvoiceRef | null;
   pdf: { filePath: string; name: string } | null;
+  /** Taken over from another program; missing for an own one. */
+  isImported?: true;
   revision: number;
   createdAt: Date | string;
   updatedAt: Date | string;
 }
+
+/** Why there is no PDF and no Stornorechnung for it here. */
+export const ONLY_AN_ENTRY =
+  "Diese Rechnung ist aus einer Liste übernommen. Das Original liegt in Ihrem früheren Programm.";
 
 /* ------------------------------------------------------------------ */
 /* Sums                                                                 */
@@ -217,7 +223,10 @@ export const openDeductions = (
   invoices
     .filter(
       (invoice) =>
-        isValidInvoice(invoice) && !isLastInvoice(invoice.content.kind)
+        isValidInvoice(invoice) &&
+        !isLastInvoice(invoice.content.kind) &&
+        // Its tax stands only on the original: typed in by hand.
+        !invoice.isImported
     )
     .sort((a, b) => (a.number ?? "").localeCompare(b.number ?? ""))
     .map(deductionOf);
@@ -527,7 +536,10 @@ export function seriesProblems(
   const others = invoices.filter((invoice) => invoice._id !== _id);
   const problems: string[] = [];
   const last = others.find(
-    (invoice) => isValidInvoice(invoice) && isLastInvoice(invoice.content.kind)
+    (invoice) =>
+      isValidInvoice(invoice) &&
+      isLastInvoice(invoice.content.kind) &&
+      !invoice.isImported
   );
   if (last) {
     problems.push(

@@ -173,6 +173,94 @@ export const seedsOf = (world: World) => ({
       content: { ...doc.content, openQuestions: [] },
     });
   },
+  /** A list with two customers, opened and not yet taken over. */
+  importRun(more: Record<string, unknown> = {}): string {
+    const _id = world.put("ImportRun", {
+      state: "draft",
+      createdBy: oid(PEOPLE.olga._id),
+      files: [
+        { name: "Kunden.xlsx", filePath: "", bytes: 9_000, isOpened: true },
+      ],
+      tables: [
+        {
+          id: "f0r0",
+          name: "Kunden.xlsx",
+          columns: ["Vorname", "Nachname", "Ort", "Kürzel"],
+          rows: 2,
+          samples: [["Ida"], ["Beispiel"], ["Graz"], ["IB"]],
+          isOn: true,
+          targets: ["contact"],
+          mapping: [
+            "contact.firstName",
+            "contact.lastName",
+            "contact.city",
+            null,
+          ],
+          by: ["heading", "heading", "heading", null],
+          options: {
+            duplicates: "suggest",
+            tag: "",
+            partnerId: null,
+            goodsGroup: "other",
+            group: "main",
+            unit: "piece",
+            priceDay: "2026-12-01",
+            teamId: null,
+          },
+          words: {},
+        },
+      ],
+      readings: [
+        {
+          id: "f1r0",
+          name: "Visitenkarte.jpg",
+          file: 0,
+          entry: "Visitenkarte.jpg",
+          type: "image/jpeg",
+          bytes: 200_000,
+          pages: 1,
+          state: "waiting",
+          targets: [],
+          found: 0,
+          rounds: 0,
+          problem: null,
+        },
+      ],
+      problems: [],
+      rows: null,
+      counts: {},
+      failed: 0,
+      progress: null,
+      isPlanned: false,
+      undoChanged: false,
+      kept: 0,
+      appliedAt: null,
+      undoneAt: null,
+      undoneBy: null,
+      keptUntil: new Date(Date.now() + 30 * 86_400_000),
+      isTidied: false,
+      problem: null,
+      busyUntil: null,
+      tries: 0,
+      revision: 0,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...more,
+    });
+    world.put("ImportPiece", {
+      runId: oid(_id),
+      table: "f0r0",
+      index: 0,
+      rows: [
+        { n: 2, cells: ["Ida", "Beispiel", "Graz", "IB"] },
+        { n: 3, cells: ["Udo", "Beispiel", "Linz", "UB"] },
+      ],
+      plan: null,
+      order: null,
+      isDone: false,
+    });
+    return _id;
+  },
   /** A draft for the building site. */
   paper: (): string =>
     world.put("WorkDocument", {

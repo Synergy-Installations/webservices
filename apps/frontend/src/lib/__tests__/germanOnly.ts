@@ -75,6 +75,8 @@ export const GERMAN_PAGES: Record<string, string> = {
   "billing/SubscriptionSection.tsx: bezahlt": CODE,
   "daily/help/topics.ts#HELP_TOPICS.key": CODE,
   "builder/TextsEditor.tsx#placeOnPaper": CODE,
+  "imports/texts.ts#FILE_NAMES": FILES,
+  "settings/sections/importieren.ts: importieren": CODE,
   "offers/calculationDraft.ts#questionsAsMessage":
     "the beginning of a message to a customer",
   "forms/FormsPage.tsx: {} (Kopie)": COPIES,
@@ -86,6 +88,7 @@ export const GERMAN_PAGES: Record<string, string> = {
 /** Below apps/frontend/src/app/[locale]/api/dashboard. */
 export const GERMAN_ROUTES: Record<string, string> = {
   "users/webhooks/route.ts": CODE,
+  "imports/[importId]/problems/route.ts": FILES,
   "submits/[id]/handover/zip/route.ts#handleGet.name": FILES,
 };
 
@@ -218,6 +221,20 @@ export const GERMAN_BACKEND: Record<string, string> = {
   "documents/signedPage.ts": PDF,
   "documents/signedMail.ts": PDF,
   "documents/prefill.ts": PDF,
+  "dataImport/applyRows.ts: Übernommene Rechnung": PDF,
+  "dataImport/applyRows.ts: Die Steuer steht auf der ursprünglichen Rechnung.":
+    PDF,
+  "dataImport/applyRows.ts: Rechnungsbetrag laut {}": PDF,
+  "dataImport/askMapping.ts#SYSTEM": CLAUDE,
+  "dataImport/askMapping.ts#mappingQuestion": CLAUDE,
+  "dataImport/files.ts: {} · Tabelle {}": "the name of a list, like its file",
+  "dataImport/importRuns.ts#problemsFile": FILES,
+  "dataImport/listText.ts": CLAUDE,
+  "dataImport/readFile.ts#SYSTEM": CLAUDE,
+  "dataImport/readFile.ts#readNext": CLAUDE,
+  "dataImport/targets.ts#CONTACT_EXAMPLES": FILES,
+  "dataImport/targets.ts#OWN_FIELDS.example": FILES,
+  "dataImport/templates.ts: Vorlage {}.xlsx": FILES,
   "documents/projectFactStore.ts": CLAUDE,
   "documents/draftPaper.ts": CLAUDE,
   "pdf/layout.ts": PDF,

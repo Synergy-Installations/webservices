@@ -83,6 +83,8 @@ export interface BookingInterface extends Document<string> {
   createdAt: Date;
   updatedAt: Date;
   createdBy?: string; // Clerk user id
+  /** The import that created it (dataImport/); it is no news then. */
+  importId?: mongoose.Types.ObjectId;
 }
 
 export interface GetBookings {
@@ -202,6 +204,8 @@ const BookingSchema = new Schema<BookingInterface>({
   createdAt: { type: Date, default: Date.now, required: true },
   updatedAt: { type: Date, default: Date.now, required: true },
   createdBy: { type: String, required: false },
+  // The import that created it (dataImport/); it is no news then.
+  importId: { type: Schema.Types.ObjectId, required: false },
 });
 
 // One active (confirmed) booking per inquiry; cancelled ones don't block a re-book.

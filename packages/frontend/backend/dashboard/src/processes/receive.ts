@@ -12,18 +12,12 @@ import { processSettings } from "./settings";
 const WORK_MS = 6_000;
 const MAX_WOKEN = 20;
 
-/**
- * Old projects that are taken over from a file did not just happen: nothing
- * begins because of them. The import marks its events with `viaImport`.
- */
-export const isImported = (event: object): boolean =>
-  (event as { viaImport?: unknown }).viaImport === true;
-
 export async function receiveProcesses(
   event: PlatformEvent,
   now: Date = new Date()
 ): Promise<void> {
-  if (!event.submitId || isImported(event)) return;
+  // Old projects from a list did not just happen (platform/viaImport.ts).
+  if (!event.submitId || event.viaImport) return;
   const until = Date.now() + WORK_MS;
   const woken = await wake(event, now);
   const started = await start(event, now);

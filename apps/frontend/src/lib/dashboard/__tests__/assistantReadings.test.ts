@@ -127,6 +127,12 @@ const READINGS: Reading[] = [
     ],
     doppelte: "olga otto hanna",
   }),
+  ...parts("importe_lesen", {
+    liste: ADMINS,
+    einer: ["olga", () => ({ kennung: seeds.importRun() })],
+    vorschau: ["olga", () => ({ kennung: seeds.importRun() })],
+  }),
+  { tool: "liste_hochladen", gets: ADMINS },
   ...parts("gespraeche_lesen", {
     liste: EVERYBODY,
     // Each asks for the one of Karl.

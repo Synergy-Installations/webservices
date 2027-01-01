@@ -33,6 +33,7 @@
     "./requests/*": "./src/requests/*.ts",
     "./portal/*": "./src/portal/*.ts",
     "./daily/*": "./src/daily/*.ts",
+    "./dataImport/*": "./src/dataImport/*.ts",
     "./language/*": "./src/language/*.ts",
     "./operations/*": "./src/operations/*.ts",
     "./pdf/*": "./src/pdf/*.ts",

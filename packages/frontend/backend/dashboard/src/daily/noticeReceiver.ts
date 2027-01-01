@@ -241,6 +241,7 @@ const NEWS: {
 export const NOTICE_EVENTS = Object.keys(NEWS) as EventName[];
 
 export async function receiveNotice(event: PlatformEvent): Promise<void> {
+  if (event.viaImport) return;
   const make = NEWS[event.name] as
     | ((event: PlatformEvent) => Promise<News | null>)
     | undefined;

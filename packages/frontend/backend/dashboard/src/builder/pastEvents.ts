@@ -42,6 +42,9 @@ const within = ({ from, to }: Span) => ({ $gte: from, $lt: to });
 const readPath = (doc: Doc, path: string): any =>
   path.split(".").reduce<any>((value, key) => value?.[key], doc);
 
+/** What an import created is no news (platform/viaImport.ts). */
+const NOT_IMPORTED = { importId: null };
+
 const stored =
   (
     model: { find: (...args: any[]) => any },
@@ -70,7 +73,7 @@ const bookings =
     const found = await stored(
       Booking,
       "createdAt",
-      {},
+      NOT_IMPORTED,
       "inquiryId"
     )(name, span);
     const all: Doc[] = found.length
@@ -119,7 +122,7 @@ const FINDERS: Record<
   EventName,
   (name: EventName, span: Span) => Promise<PastEvent[]>
 > = {
-  submitCreated: stored(Submit, "createdAt", {}, "_id"),
+  submitCreated: stored(Submit, "createdAt", NOT_IMPORTED, "_id"),
   stepChanged: async (name, span) => {
     const entries: Doc[] = await AuditLog.find(
       {
@@ -216,6 +219,7 @@ const FINDERS: Record<
   ),
   invoiceReleased: stored(InvoiceModel, "release.released.at", {
     isForJob: { $ne: true },
+    ...NOT_IMPORTED,
   }),
   invoicePaid: stored(InvoiceModel, "paidAt", { isForJob: { $ne: true } }),
   projectClosed: stored(ProjectClosing, "closedAt"),

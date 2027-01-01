@@ -89,7 +89,10 @@ describe("when something happens", () => {
   });
 
   it("nothing begins or goes on because of an import", async () => {
+    const { duringImport } =
+      await import("@com.synergy/frontend-backend-dashboard/platform/viaImport");
     await p.set([ablauf([taskFor("a")])]);
+    await duringImport(() => p.happens("offerAccepted", { offerId: "a" }));
     await p.happens("offerAccepted", { offerId: "a", viaImport: true });
     expect(p.runs()).toEqual([]);
     await p.set([
@@ -98,6 +101,7 @@ describe("when something happens", () => {
       }),
     ]);
     await accepted();
+    await duringImport(() => p.happens("offerDeclined", { offerId: "a" }));
     await p.happens("offerDeclined", { offerId: "a", viaImport: true });
     expect(p.runs()).toMatchObject([{ state: "waiting" }]);
   });

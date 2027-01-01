@@ -112,6 +112,46 @@ function findHead(rows: string[][]): number {
   return -1;
 }
 
+/** What does not fit becomes a sentence. */
+export interface TableSize {
+  rows: number;
+  columns: number;
+}
+
+/**
+ * Rows with their number in the file as a table. `headAt` chooses the row
+ * with the names of the columns (-1: there is none).
+ */
+export function tableOfRows(
+  rows: readonly { number: number; cells: string[] }[],
+  size: TableSize,
+  headAt: (rows: string[][]) => number = findHead
+): PriceTableResult {
+  const width = rows.reduce(
+    (most, { cells }) => Math.max(most, cells.length),
+    0
+  );
+  if (width > size.columns) return { error: "Die Liste hat zu viele Spalten." };
+  const head = headAt(rows.map(({ cells }) => cells));
+  const names = head >= 0 ? rows[head].cells : [];
+  const seen = new Set<string>();
+  const columns = Array.from({ length: width }, (_, index) => {
+    const base = names[index] || `Spalte ${columnLetter(index)}`;
+    // Two columns with one name must stay apart.
+    const name = seen.has(base) ? `${base} (${columnLetter(index)})` : base;
+    seen.add(name);
+    return name;
+  });
+  const body = rows.slice(head + 1).filter(({ cells }) => cells.some(Boolean));
+  if (!body.length) return { error: "In der Liste sind keine Zeilen." };
+  if (body.length > size.rows) {
+    return {
+      error: `Es sind höchstens ${size.rows} Zeilen auf einmal möglich.`,
+    };
+  }
+  return { table: { columns, rows: body } };
+}
+
 export function readTable(
   content: string,
   delimiter: string = detectDelimiter(content)
@@ -121,40 +161,25 @@ export function readTable(
   if (text.length > TABLE_LIMITS.content) {
     return { error: "Die Liste ist zu lang. Bitte in Teilen einlesen." };
   }
-  // Excel writes this line for itself.
-  const rows = splitCells(text.replace(/^sep=.\r?\n/i, ""), delimiter);
-  const width = Math.max(0, ...rows.map((cells) => cells.length));
-  if (width < 2) {
+  const rows = cellsOfText(text, delimiter);
+  if (!rows.some(({ cells }) => cells.length > 1)) {
     return {
       error:
         "In der Liste sind keine Spalten zu erkennen. Bitte die Datei als CSV speichern oder die Zellen aus Excel kopieren.",
     };
   }
-  if (width > TABLE_LIMITS.columns) {
-    return { error: "Die Liste hat zu viele Spalten." };
-  }
-  const head = findHead(rows);
-  const names = head >= 0 ? rows[head] : [];
-  const seen = new Set<string>();
-  const columns = Array.from({ length: width }, (_, index) => {
-    const base = names[index] || `Spalte ${columnLetter(index)}`;
-    // Two columns with one name must stay apart.
-    const name = seen.has(base) ? `${base} (${columnLetter(index)})` : base;
-    seen.add(name);
-    return name;
-  });
-  const body = rows
-    .map((cells, index) => ({ number: index + 1, cells }))
-    .slice(head + 1)
-    .filter(({ cells }) => cells.some(Boolean));
-  if (!body.length) return { error: "In der Liste sind keine Zeilen." };
-  if (body.length > TABLE_LIMITS.rows) {
-    return {
-      error: `Es sind höchstens ${TABLE_LIMITS.rows} Zeilen auf einmal möglich.`,
-    };
-  }
-  return { table: { columns, rows: body } };
+  return tableOfRows(rows, TABLE_LIMITS);
 }
+
+/** The rows of a CSV file, each with its number. */
+export const cellsOfText = (
+  text: string,
+  delimiter: string
+): { number: number; cells: string[] }[] =>
+  // Excel writes this line for itself.
+  splitCells(text.replace(/^sep=.\r?\n/i, ""), delimiter).map(
+    (cells, index) => ({ number: index + 1, cells })
+  );
 
 export const PRICE_SOURCES = {
   file: {
@@ -172,9 +197,16 @@ export type PriceSourceKey = keyof typeof PRICE_SOURCES;
 
 /**
  * The text of a file. Excel on Windows still writes the old encoding, in
- * which „ä“ is no valid UTF-8.
+ * which „ä“ is no valid UTF-8, and „Unicode Text“ with two bytes per letter.
  */
-export function decodeFile(bytes: ArrayBuffer): string {
+export function decodeFile(bytes: ArrayBuffer | Uint8Array): string {
+  const [first, second] = Array.from(new Uint8Array(bytes.slice(0, 2)));
+  if (first === 0xff && second === 0xfe) {
+    return new TextDecoder("utf-16le").decode(bytes);
+  }
+  if (first === 0xfe && second === 0xff) {
+    return new TextDecoder("utf-16be").decode(bytes);
+  }
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {

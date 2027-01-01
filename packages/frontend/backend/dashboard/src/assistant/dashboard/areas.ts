@@ -25,6 +25,8 @@ export const ASSISTANT_AREAS = {
     "Fragebögen und PV-Konfiguratoren entwerfen, ändern, online stellen",
   einrichtung:
     "Einstellungen: Funktionen, Menü, Leistungen, die die Firma anbietet, eigene Felder, Rollen, Regeln, Texte, Vorlagen, Firmendaten, Montagekalender, Verlauf der Einstellungen",
+  import:
+    "Listen der Firma übernehmen (Kunden, Projekte, Artikel, Termine, Aufgaben, offene Rechnungen aus Excel, CSV, Word, PDF, Fotos), Spalten zuordnen, Import zurücknehmen",
   gespraeche:
     "frühere Gespräche dieser Person mit dir suchen, lesen, umbenennen, löschen; wie lange Gespräche bleiben",
   personen:

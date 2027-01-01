@@ -662,6 +662,8 @@ export interface RuleNames {
   fieldValue?: (id: string, value: unknown) => string | undefined;
   template?: (key: string) => string | undefined;
   service?: (key: string) => string | undefined;
+  /** Placeholders that only exist where this action stands. */
+  placeholder?: (name: string) => string | undefined;
 }
 
 export function triggerWords(
@@ -743,6 +745,22 @@ export function conditionWords(
   }
 }
 
+/**
+ * A text with placeholders inside a sentence for people: „[Projekt]“ instead
+ * of „{{projekt.name}}“. What we do not know stays as it was typed.
+ */
+export const placeholdersInWords = (
+  text: string,
+  t: Translate = asWritten,
+  more: (name: string) => string | undefined = () => undefined
+): string =>
+  text.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (whole, name: string) => {
+    const label = isKeyOf(RULE_PLACEHOLDERS, name)
+      ? t(RULE_PLACEHOLDERS[name].label)
+      : more(name);
+    return label ? `[${label}]` : whole;
+  });
+
 export function actionWords(
   action: RuleAction,
   names: RuleNames = {},
@@ -755,17 +773,19 @@ export function actionWords(
       : to === "office"
         ? t("das Büro")
         : somebody(personId);
+  const words = (text: string) =>
+    placeholdersInWords(text, t, names.placeholder);
   switch (action.kind) {
     case "mail":
       return t(
-        `E-Mail an ${receiver(action.to, action.personId)} senden: „${action.subject}“`
+        `E-Mail an ${receiver(action.to, action.personId)} senden: „${words(action.subject)}“`
       );
     case "notify":
       return t(
-        `${receiver(action.to, action.personId)} verständigen: „${action.text}“`
+        `${receiver(action.to, action.personId)} verständigen: „${words(action.text)}“`
       );
     case "task":
-      return t(`Aufgabe anlegen: „${action.title}“`);
+      return t(`Aufgabe anlegen: „${words(action.title)}“`);
     case "addPerson":
       return t(`${somebody(action.personId)} zum Projekt hinzufügen`);
     case "nextStep":
@@ -785,8 +805,8 @@ export function actionWords(
     case "request":
       return t(
         action.to === "customer"
-          ? `vom Kunden anfordern: „${action.title}“`
-          : `vom Montageteam anfordern: „${action.title}“`
+          ? `vom Kunden anfordern: „${words(action.title)}“`
+          : `vom Montageteam anfordern: „${words(action.title)}“`
       );
   }
 }

@@ -129,10 +129,16 @@ const Add = ({
   </div>
 );
 
-const detailOf = (block: Block, t: ReturnType<typeof useT>): string =>
+const detailOf = (
+  block: Block,
+  names: ProcessNames,
+  t: ReturnType<typeof useT>
+): string =>
   block.kind === "assistant"
-    ? [blockDetail(block, t), allowedWords(block, t)].filter(Boolean).join("\n")
-    : blockDetail(block, t);
+    ? [blockDetail(block, t, names), allowedWords(block, t)]
+        .filter(Boolean)
+        .join("\n")
+    : blockDetail(block, t, names);
 
 const BlockList = ({
   blocks,
@@ -170,7 +176,7 @@ const BlockList = ({
           <Card
             kind={block.kind}
             text={blockWords(block, names, t)}
-            detail={detailOf(block, t)}
+            detail={detailOf(block, names, t)}
             error={errors[block.id]}
             needed={switchedOff(blockNeeds(block), isOn)}
             onOpen={() => onOpen(block.id)}

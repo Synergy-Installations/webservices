@@ -24,10 +24,10 @@ export interface DiagramRow {
   detail: string;
 }
 
-const detailOf = (block: Block, t: Translate): string =>
+const detailOf = (block: Block, names: ProcessNames, t: Translate): string =>
   block.kind === "assistant"
-    ? `${blockDetail(block, t)}\n${allowedWords(block, t)}`
-    : blockDetail(block, t);
+    ? `${blockDetail(block, t, names)}\n${allowedWords(block, t)}`
+    : blockDetail(block, t, names);
 
 const rowsOf = (
   blocks: readonly Block[],
@@ -40,7 +40,7 @@ const rowsOf = (
       depth,
       kind: block.kind,
       text: blockWords(block, names, t),
-      detail: detailOf(block, t),
+      detail: detailOf(block, names, t),
     },
     ...listsOf(block)
       // What „Sonst“ or „zu spät“ does not do needs no row.

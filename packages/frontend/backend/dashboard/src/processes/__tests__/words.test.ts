@@ -29,3 +29,41 @@ describe("days in the sentences of an Ablauf", () => {
     expect(blockWords(task)).toContain("fällig nach 3 Tagen");
   });
 });
+
+describe("placeholders in the sentences of an Ablauf", () => {
+  const task = (title: string): Block => ({
+    id: "aufgabe",
+    kind: "action",
+    action: { kind: "taskFor", title, note: "", personId: "", days: 0 },
+  });
+  const names = {
+    input: (key: string) => (key === "nummer" ? "Nummer" : undefined),
+  };
+
+  it("say what will stand there", () => {
+    expect(blockWords(task("Anrufen: {{projekt.name}}"))).toContain(
+      "„Anrufen: [Projekt]“"
+    );
+    expect(
+      blockWords(task("{{angabe.nummer}}: {{ergebnis}}"), names)
+    ).toContain("„[Nummer]: [Ergebnis des Assistenten]“");
+    expect(
+      blockDetail({
+        id: "fragen",
+        kind: "approval",
+        to: "office",
+        personId: "",
+        text: "Passt {{kunde.name}}?",
+        days: 3,
+        yes: [],
+        no: [],
+      } as unknown as Block)
+    ).toBe("Passt [Name des Kunden]?");
+  });
+
+  it("leave alone what is none", () => {
+    expect(blockWords(task("{{unbekannt}} {x}"))).toContain(
+      "{{unbekannt}} {x}"
+    );
+  });
+});

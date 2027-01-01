@@ -7,6 +7,7 @@ import {
   ACTION_KINDS,
   actionError,
   actionWords,
+  placeholdersInWords,
   badText,
   conditionError,
   conditionWords,
@@ -765,12 +766,25 @@ const dayCount = (days: number) => `${days} ${days === 1 ? "Tag" : "Tage"}`;
 export const inDays = (days: number) =>
   `${days} ${days === 1 ? "Tag" : "Tagen"}`;
 
+/** What only a process has: details from outside and the assistant’s result. */
+const placeholderWords =
+  (names: ProcessNames, t: Translate) =>
+  (name: string): string | undefined => {
+    if (name === RESULT_PLACEHOLDER) return t("Ergebnis des Assistenten");
+    if (!name.startsWith(INPUT_PREFIX)) return undefined;
+    const key = name.slice(INPUT_PREFIX.length);
+    return names.input?.(key) || key;
+  };
+
 export function processActionWords(
   action: ProcessAction,
   names: ProcessNames = {},
   t: Translate = asWritten
 ): string {
-  if (!isExtraAction(action)) return actionWords(action, names, t);
+  const placeholder = placeholderWords(names, t);
+  if (!isExtraAction(action)) {
+    return actionWords(action, { ...names, placeholder }, t);
+  }
   switch (action.kind) {
     case "requestMissing":
       return t(
@@ -788,11 +802,12 @@ export function processActionWords(
       const who = action.personId
         ? (names.person?.(action.personId) ?? t("eine Person"))
         : t("das Büro");
+      const title = placeholdersInWords(action.title, t, placeholder);
       return action.days
         ? t(
-            `Aufgabe für ${who}, fällig nach ${inDays(action.days)}: „${action.title}“`
+            `Aufgabe für ${who}, fällig nach ${inDays(action.days)}: „${title}“`
           )
-        : t(`Aufgabe für ${who}: „${action.title}“`);
+        : t(`Aufgabe für ${who}: „${title}“`);
     }
     case "setStep":
       return t(`das Projekt auf den Schritt „${action.title}“ setzen`);
@@ -915,16 +930,22 @@ export function blockWords(
 }
 
 /** What stands below the sentence; "" = nothing. */
-export function blockDetail(block: Block, t: Translate = asWritten): string {
+export function blockDetail(
+  block: Block,
+  t: Translate = asWritten,
+  names: ProcessNames = {}
+): string {
+  const words = (text: string) =>
+    placeholdersInWords(text, t, placeholderWords(names, t));
   switch (block.kind) {
     case "approval":
-      return block.text;
+      return words(block.text);
     case "assistant":
       return block.instruction;
     case "end":
       return block.note;
     case "action":
-      return block.action.kind === "mail" ? block.action.body : "";
+      return block.action.kind === "mail" ? words(block.action.body) : "";
     case "wait":
       return block.late
         ? t(`Spätestens nach ${inDays(block.late.days)} geht es weiter.`)

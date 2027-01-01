@@ -75,6 +75,11 @@ const TOUCHED = [
   "Vaults",
   "Assets",
   "Today",
+  "Tasks",
+  "Messages",
+  "UnreadMessages",
+  "Bookings",
+  "Calendar",
 ] as const;
 
 const project = (submitId: string) => `dashboard/submits/${submitId}/processes`;

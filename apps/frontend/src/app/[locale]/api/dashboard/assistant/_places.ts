@@ -10,6 +10,9 @@ import {
   TASK_LIMITS,
 } from "@com.synergy/frontend-backend-dashboard/orders/stepTasks";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { takesFiles } from "@com.synergy/frontend-backend-dashboard/requests/request";
+import { requestsOf } from "@com.synergy/frontend-backend-dashboard/requests/requestStore";
+import { mayHandOver } from "@com.synergy/frontend-backend-dashboard/requests/requestView";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Vault from "@com.synergy/frontend-backend-dashboard/vault";
 import { findCustomerId } from "../_memberAccounts";
@@ -19,7 +22,10 @@ import type { ProjectGate } from "./_open";
 
 /** Where this person may put a file. */
 export type FilePlace = {
-  /** How Claude names it: "ordner:…", "schritt:…", "aufgabe:…". */
+  /**
+   * How Claude names it: "ordner:…", "schritt:…", "aufgabe:…",
+   * "anforderung:…".
+   */
   key: string;
   title: string;
   /** Only told to the office and the Montageteam. */
@@ -29,12 +35,44 @@ export type FilePlace = {
   | { kind: "step"; stepId: string }
   /** Still open, and asks for a photo. */
   | { kind: "task"; stepId: string; taskId: string }
+  /** Was asked for, and nobody has accepted it yet. */
+  | { kind: "request"; requestId: string; photosOnly: boolean }
 );
 
 type Holder = ContentAccessShape & { _id: unknown; title?: string };
 
 const needsPhoto = ({ done, needsPhoto: isNeeded, photos }: StepTask) =>
   isNeeded && !done && (photos?.length ?? 0) < TASK_LIMITS.photos;
+
+/** What this person was asked for and can hand over with a file. */
+async function askedPlaces({
+  submitId,
+  role,
+  ctx,
+}: ProjectGate): Promise<FilePlace[]> {
+  if (!(await isFeatureOn(FILE_FEATURE.request))) return [];
+  const reader = { role, dbUserId: ctx.dbUserId };
+  const isInside = role === "office" || role === "crew";
+  return (await requestsOf(submitId))
+    .filter(
+      (request) => takesFiles(request.kind) && mayHandOver(request, reader)
+    )
+    .map(
+      (request): FilePlace => ({
+        kind: "request",
+        key: `anforderung:${request._id}`,
+        title: request.title,
+        requestId: request._id,
+        photosOnly: request.kind === "photo",
+        ...(isInside ? { customerSees: false } : {}),
+      })
+    )
+    .sort((a, b) => Number(isPhotoPlace(a)) - Number(isPhotoPlace(b)));
+}
+
+/** There is only room for a photo. */
+export const isPhotoPlace = (place: FilePlace): boolean =>
+  place.kind === "task" || (place.kind === "request" && place.photosOnly);
 
 /**
  * Folders, steps and tasks that take a file of this person, by the same
@@ -43,7 +81,7 @@ const needsPhoto = ({ done, needsPhoto: isNeeded, photos }: StepTask) =>
  */
 export async function placesFor(gate: ProjectGate): Promise<FilePlace[]> {
   const { submitId, submit, role } = gate;
-  const [vaults, steps, customerId, hasTasks] = await Promise.all([
+  const [vaults, steps, customerId, hasTasks, asked] = await Promise.all([
     Vault.find({ submitId }, "title visibility members")
       .sort({ order: 1, _id: 1 })
       .lean<Holder[]>(),
@@ -52,6 +90,7 @@ export async function placesFor(gate: ProjectGate): Promise<FilePlace[]> {
       .lean<Holder[]>(),
     findCustomerId(submit.emailAddress),
     isFeatureOn(FILE_FEATURE.task),
+    askedPlaces(gate),
   ]);
   const isInside = role === "office" || role === "crew";
   const seenBy = (content: ContentAccessShape) =>
@@ -121,6 +160,8 @@ export async function placesFor(gate: ProjectGate): Promise<FilePlace[]> {
   return [
     ...folders.flat(),
     ...steppy.filter(({ kind }) => kind === "step"),
+    // The first one decides what may be uploaded: photos only comes last.
+    ...asked,
     ...steppy.filter(({ kind }) => kind === "task"),
   ];
 }
@@ -134,5 +175,7 @@ export const uploadBodyFor = (place: FilePlace): Record<string, string> => {
       return { stepId: place.stepId };
     case "task":
       return { stepId: place.stepId, purpose: "task" };
+    case "request":
+      return { requestId: place.requestId, purpose: "request" };
   }
 };

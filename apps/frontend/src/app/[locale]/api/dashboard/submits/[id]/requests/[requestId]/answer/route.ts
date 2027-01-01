@@ -6,6 +6,8 @@ import {
 import {
   isSameAnswer,
   parseAnswer,
+  type RequestFile,
+  type StoredRequest,
 } from "@com.synergy/frontend-backend-dashboard/requests/request";
 import { reserveDay } from "@com.synergy/frontend-backend-dashboard/requests/pickDay";
 import {
@@ -16,10 +18,12 @@ import {
   isAsked,
   mayHandOver,
 } from "@com.synergy/frontend-backend-dashboard/requests/requestView";
+import { sanitizeStoredFile } from "@com.synergy/frontend-backend-dashboard/submitInput";
 import { projectRoute } from "../../../../../_company";
 import {
   answerWithRequests,
   customersIn,
+  fitsInto,
   openRequest,
   requestFailed,
 } from "../../../../../_requests";
@@ -29,9 +33,31 @@ import {
   readJsonBody,
 } from "../../../../../_submitWrite";
 
+/** A file that lies in the project, and was not uploaded for this. */
+function readAdded(
+  request: StoredRequest,
+  submitId: string,
+  { add }: Record<string, unknown>
+): RequestFile[] | null {
+  if (add === undefined) return [];
+  const file = sanitizeStoredFile(add);
+  return file && fitsInto(request, submitId, file)
+    ? [
+        {
+          name: file.name,
+          filePath: file.filePath,
+          size: file.size,
+          type: file.type,
+          createdAt: new Date(),
+        },
+      ]
+    : null;
+}
+
 /**
  * { text } or { files: [filePath, …] }: hands it over. Only files this
- * person has uploaded for it count, and those of the answer before.
+ * person has uploaded for it count, and those of the answer before. Or
+ * { add: file }, from the assistant: one more, besides what is there.
  */
 async function handlePost(
   req: NextRequest,
@@ -53,15 +79,25 @@ async function handlePost(
             : "Das wird nicht mehr gebraucht."
       );
     }
+    const drafts = request.drafts
+      .filter(({ byUserId }) => byUserId === reader.dbUserId)
+      .map(({ byUserId: _byUserId, ...file }) => file);
+    const before = request.answer?.files ?? [];
+    const added = isObject(body) ? readAdded(request, gate.submitId, body) : [];
+    if (!added) return badRequest();
+    // „Noch ein Foto“: what is there already stays, unless it was refused.
+    const extended = added.length
+      ? [...(request.state === "answered" ? before : []), ...drafts, ...added]
+      : null;
     const parsed = parseAnswer(
       request,
-      isObject(body) ? body : {},
-      [
-        ...(request.answer?.files ?? []),
-        ...request.drafts
-          .filter(({ byUserId }) => byUserId === reader.dbUserId)
-          .map(({ byUserId: _byUserId, ...file }) => file),
-      ],
+      extended
+        ? {
+            text: request.answer?.text,
+            files: extended.map(({ filePath }) => filePath),
+          }
+        : body,
+      [...before, ...drafts, ...added],
       todayInVienna()
     );
     if ("error" in parsed) return badRequest(parsed.error);

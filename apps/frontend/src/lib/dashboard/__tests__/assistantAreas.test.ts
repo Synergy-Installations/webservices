@@ -162,6 +162,7 @@ const stored = () =>
         "Asset",
         "SettingsVersion",
         "AssistantPastChat",
+        "ProjectRequest",
       ].map((model) => [model, world.list(model)])
     ),
     // Whoever looks at the subscription brings it up to date.
@@ -478,6 +479,116 @@ const CASES: Case[] = [
       expect(world.get("Step", STEP)).toBeTruthy();
       expect(world.list("Step").length).toBeGreaterThan(8);
     },
+  },
+  {
+    tool: "etwas_anfordern",
+    input: {
+      anfrage: PROJECT,
+      sachen: [
+        {
+          art: "foto",
+          titel: "Dach von der Straße",
+          hinweis: "Bei Tageslicht.",
+        },
+        {
+          art: "auswahl",
+          titel: "Ziegel oder Blech?",
+          auswahl: ["Ziegel", "Blech"],
+          von: "montageteam",
+        },
+      ],
+    },
+    clicks: 1,
+    values: { "requests.0.title": "Dach vom Garten" },
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => {
+      expect(
+        world.list("ProjectRequest").map(({ title, to }) => [title, to])
+      ).toEqual([
+        ["Dach vom Garten", "customer"],
+        ["Ziegel oder Blech?", "crew"],
+      ]);
+      expect(mails.map(({ to }) => to).sort()).toEqual([
+        "karl@example.com",
+        "mario@example.com",
+      ]);
+    },
+  },
+  {
+    tool: "anforderung_beantworten",
+    who: "karl",
+    input: () => ({
+      anfrage: PROJECT,
+      anforderung: seeds.request(),
+      antwort: "Anthrazit",
+    }),
+    clicks: 0,
+    refused: ["olga", "otto", "petra", "preis", "fremd", "mario"],
+    after: () =>
+      expect(last("ProjectRequest")).toMatchObject({
+        state: "answered",
+        answer: { text: "Anthrazit", byUserId: PEOPLE.karl._id },
+      }),
+  },
+  ...(
+    [
+      ["annehmen", 0, {}, "accepted"],
+      ["nochmal", 1, { grund: "Welches Grau genau?" }, "again"],
+    ] as const
+  ).map(
+    ([aktion, clicks, more, state]): Case => ({
+      tool: "anforderung_bearbeiten",
+      name: aktion,
+      input: () => ({
+        anfrage: PROJECT,
+        anforderung: seeds.request({
+          state: "answered",
+          answer: {
+            text: "Grau",
+            files: [],
+            at: new Date(),
+            byUserId: PEOPLE.karl._id,
+          },
+        }),
+        aktion,
+        ...more,
+      }),
+      clicks,
+      refused: ["otto", "petra", "preis", ...OUTSIDE],
+      after: () => expect(last("ProjectRequest").state).toBe(state),
+    })
+  ),
+  ...(
+    [
+      ["frist", 0, { dueDate: "2099-01-31" }],
+      ["erinnern", 1, { remindedOn: expect.any(String) }],
+      ["zurueckziehen", 1, { state: "withdrawn" }],
+    ] as const
+  ).map(
+    ([aktion, clicks, stored]): Case => ({
+      tool: "anforderung_bearbeiten",
+      name: aktion,
+      input: () => ({
+        anfrage: PROJECT,
+        anforderung: seeds.request(),
+        aktion,
+        ...(aktion === "frist" && { bis: "2099-01-31" }),
+      }),
+      clicks,
+      refused: ["otto", "petra", "preis", ...OUTSIDE],
+      after: () => expect(last("ProjectRequest")).toMatchObject(stored),
+    })
+  ),
+  {
+    tool: "kunden_erinnern",
+    input: () => {
+      seeds.request();
+      return { anfragen: [PROJECT] };
+    },
+    clicks: 1,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(mails.map(({ to }) => to)).toEqual(["karl@example.com"]),
   },
   {
     tool: "gemeinsamen_fragebogen_anlegen",

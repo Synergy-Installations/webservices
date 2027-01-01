@@ -24,14 +24,12 @@ import {
   isDocumentId,
   todayInVienna,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
-import {
-  mayAnswer,
-  takesFiles,
-} from "@com.synergy/frontend-backend-dashboard/requests/request";
+import { takesFiles } from "@com.synergy/frontend-backend-dashboard/requests/request";
 import { findRequest } from "@com.synergy/frontend-backend-dashboard/requests/requestStore";
 import {
   askedView,
   isAsked,
+  mayHandOver,
   maySee,
 } from "@com.synergy/frontend-backend-dashboard/requests/requestView";
 import type { FeatureKey } from "@com.synergy/frontend-backend-dashboard/platform/features";
@@ -207,7 +205,7 @@ async function openAsked(
   const request = mayRead ? await findRequest(submitId, requestId) : null;
   const reader = { role: await roleIn(gate), dbUserId: ctx.dbUserId };
   if (!request || !isAsked(request, reader)) return notFound();
-  if (!takesFiles(request.kind) || !mayAnswer(request.state)) {
+  if (!takesFiles(request.kind) || !mayHandOver(request, reader)) {
     return json(
       { success: false, error: "Das wird nicht mehr gebraucht." },
       409

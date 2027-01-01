@@ -2,6 +2,10 @@ import { NextRequest } from "next/server";
 import { isValidObjectId } from "mongoose";
 import { personLabel } from "@com.synergy/frontend-backend-dashboard/invitations";
 import {
+  isImageFile,
+  isUploadOfSubmit,
+} from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
+import {
   featureConfig,
   isFeatureOn,
 } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
@@ -9,6 +13,7 @@ import { todayInVienna } from "@com.synergy/frontend-backend-dashboard/platform/
 import {
   countRequests,
   type StoredRequest,
+  takesFiles,
 } from "@com.synergy/frontend-backend-dashboard/requests/request";
 import { customerIdsOf } from "@com.synergy/frontend-backend-dashboard/requests/requestPeople";
 import {
@@ -88,6 +93,16 @@ export const requestFailed = (error: unknown): Response =>
   error instanceof RequestProblem
     ? json({ success: false, error: error.message }, error.status)
     : failed(error);
+
+/** Uploaded to this very project, and a picture where one was asked for. */
+export const fitsInto = (
+  request: Pick<StoredRequest, "kind">,
+  submitId: string,
+  file: { name: string; filePath: string; type?: string | null }
+): boolean =>
+  takesFiles(request.kind) &&
+  isUploadOfSubmit(file.filePath, submitId) &&
+  (request.kind !== "photo" || isImageFile(file));
 
 export const customersIn = ({ submitId, submit }: OrderGate) =>
   customerIdsOf(submitId, submit.emailAddress);

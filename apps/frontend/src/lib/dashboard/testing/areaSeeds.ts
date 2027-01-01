@@ -8,6 +8,7 @@ import { openChat } from "@com.synergy/frontend-backend-dashboard/assistant/chat
 import { putAside } from "@com.synergy/frontend-backend-dashboard/assistant/pastChats";
 import { fileKey } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/fileRef";
 import { newDraft } from "@com.synergy/frontend-backend-dashboard/platform/release";
+import { readRequest } from "@com.synergy/frontend-backend-dashboard/requests/request";
 import {
   HOLZ,
   id,
@@ -92,6 +93,26 @@ export const seedsOf = (world: World) => ({
       words: ["leiter", "holen"],
       revision: 0,
       createdAt: new Date(),
+      ...more,
+    }),
+  /** Asked of the customer, unless it says otherwise. */
+  request: (more: object = {}): string =>
+    world.put("ProjectRequest", {
+      ...readRequest({ kind: "text", title: "Welche Farbe?" }),
+      submitId: oid(PROJECT),
+      state: "open",
+      reason: "",
+      answer: null,
+      drafts: [],
+      history: [],
+      createdByUserId: PEOPLE.olga._id,
+      createdAt: new Date(),
+      askedOn: dayBefore(4),
+      reminders: 0,
+      remindedOn: null,
+      gaveUpOn: null,
+      overdueFor: null,
+      revision: 0,
       ...more,
     }),
   /** Holz Muster works for the operator. */

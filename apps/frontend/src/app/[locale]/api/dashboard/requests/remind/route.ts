@@ -6,7 +6,7 @@ import {
 import { remindProjects } from "@com.synergy/frontend-backend-dashboard/requests/overviewStore";
 import { json } from "../../_auth";
 import { companyRoute } from "../../_company";
-import { badRequest, failed, readJsonBody } from "../../_submitWrite";
+import { badRequest, failed, notFound, readJsonBody } from "../../_submitWrite";
 import { openOverview } from "../_overview";
 
 export const maxDuration = 60;
@@ -29,7 +29,7 @@ async function handlePost(req: NextRequest) {
   }
   try {
     const told = await remindProjects(gate.ctx, gate.readable, submitIds);
-    return json({ success: true, data: told });
+    return told ? json({ success: true, data: told }) : notFound();
   } catch (error) {
     return failed(error);
   }

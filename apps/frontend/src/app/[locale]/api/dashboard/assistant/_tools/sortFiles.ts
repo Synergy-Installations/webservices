@@ -36,7 +36,7 @@ import {
   type ToolContext,
 } from "../_context";
 import { findFile } from "../_files";
-import { type FilePlace, placesFor } from "../_places";
+import { type FilePlace, isPhotoPlace, placesFor } from "../_places";
 import { cardLines, projectLine } from "./_cards";
 import { anfrage, id } from "./_inputs";
 
@@ -47,6 +47,7 @@ const KINDS: Record<FilePlace["kind"], string> = {
   folder: "Ordner",
   step: "Schritt",
   task: "Foto zur Aufgabe",
+  request: "Abgeben als",
 };
 
 const uploadsOf = (context: ToolContext, submitId: string) =>
@@ -160,6 +161,12 @@ function placing(
         { submitId, stepId: place.stepId, taskId: place.taskId },
         { photo: file }
       );
+    case "request":
+      return proposalAction(
+        "requestAnswer",
+        { submitId, requestId: place.requestId },
+        { add: file }
+      );
   }
 }
 
@@ -167,7 +174,7 @@ const labelOf = ({ kind, title, customerSees }: FilePlace): string =>
   [
     `${say(KINDS[kind])}: ${title}`,
     customerSees && say("(Kunde sieht es)"),
-    customerSees === false && say("(nur intern)"),
+    customerSees === false && kind !== "request" && say("(nur intern)"),
   ]
     .filter(Boolean)
     .join(" ");
@@ -187,7 +194,7 @@ const sortCard = (
       field: "asset.name",
       type: "text" as const,
       maxLength: MAX_NAME,
-      orField: ["addAssets.0.name", "photo.name"],
+      orField: ["addAssets.0.name", "photo.name", "add.name"],
     },
   };
   return {
@@ -201,7 +208,7 @@ const sortCard = (
           field: "place",
           type: "choice",
           options: places
-            .filter(({ kind }) => kind !== "task" || isImageFile(file))
+            .filter((place) => !isPhotoPlace(place) || isImageFile(file))
             .map((place) => ({
               value: place.key,
               label: labelOf(place),
@@ -285,6 +292,7 @@ export const sortFiles = proposeTool({
   description: [
     "Karten: neue Dateien ablegen, eine Karte je Datei. Gib alle Dateien in einem Aufruf an. Ort und Name lassen sich auf der Karte noch ändern.",
     "- Sieh dir den Inhalt an und wähl den Ort, an dem jemand die Datei suchen würde. Internes, etwa Einkaufspreise und Rechnungen von Lieferanten, kommt nie an einen Ort, den der Kunde sieht.",
+    "- Was angefordert ist (`anforderung:…`), geht vor: Zeigt die Datei genau das, gib sie dort ab. Ist etwas unscharf oder nicht zu sehen, sag es freundlich dazu; abgeben darf die Person trotzdem.",
     "- `name`: kurz und verständlich, was darauf zu sehen ist, zum Beispiel „Zählerkasten vor dem Umbau“. Steht auf mehreren dasselbe, unterscheide sie. Ohne `name` bleibt der alte.",
     "- `abschlussmappe`: nur für Dateien, die der Kunde am Ende bekommen soll, und nur wenn die Person das will. Das geht auch mit Dateien, die schon in der Anfrage liegen; dann ohne `ort`.",
   ].join("\n"),
@@ -298,7 +306,9 @@ export const sortFiles = proposeTool({
             .string()
             .max(120)
             .optional()
-            .describe("Kennung aus `orte`: ordner:…, schritt:… oder aufgabe:…"),
+            .describe(
+              "Kennung aus `orte`: ordner:…, schritt:…, aufgabe:… oder anforderung:…"
+            ),
           name: z.string().max(MAX_NAME).optional(),
           abschlussmappe: z
             .enum(HANDOVER_GROUP_KEYS as [HandoverGroup, ...HandoverGroup[]])
@@ -346,14 +356,17 @@ export const sortFiles = proposeTool({
         continue;
       }
       const target = places.find(({ key }) => key === wanted.ort);
-      if (!target || (target.kind === "task" && !isImageFile(file))) {
+      if (!target || (isPhotoPlace(target) && !isImageFile(file))) {
         throw new ToolError(
           `Für „${file.name}“ passt dieser Ort nicht. Nimm einen aus \`orte\`.`
         );
       }
       const name = withExtension(wanted.name || file.name, file.name);
       cards.push({
-        title: say("Datei ablegen"),
+        title:
+          target.kind === "request"
+            ? say(`Als „${target.title}“ abgeben`)
+            : say("Datei ablegen"),
         ...sortCard(submitId, file, name, target, places),
       });
       const card = cards[cards.length - 1];

@@ -77,16 +77,22 @@ export async function waitingProjects(
     .sort(byWaiting);
 }
 
-/** Reminds of everything that is open in these projects, each once a day. */
+/**
+ * Reminds of everything that is open in these projects, each once a day.
+ * Null: none of them is theirs to look after.
+ */
 export async function remindProjects(
   ctx: AccessContext,
   readable: Record<string, unknown>,
   submitIds: readonly string[]
-): Promise<{ projects: number; people: number; failed: number }> {
+): Promise<{ projects: number; people: number; failed: number } | null> {
   const today = todayInVienna();
   const done = { projects: 0, people: 0, failed: 0 };
-  for (const { mayManage, requests } of await load(ctx, readable, submitIds)) {
-    if (!mayManage) continue;
+  const projects = (await load(ctx, readable, submitIds)).filter(
+    ({ mayManage }) => mayManage
+  );
+  if (!projects.length) return null;
+  for (const { requests } of projects) {
     const due: StoredRequest[] = [];
     for (const request of requests) {
       // Whoever was asked today has the mail of today.

@@ -1,13 +1,8 @@
 import { NextRequest } from "next/server";
 import {
-  isImageFile,
-  isUploadOfSubmit,
-} from "@com.synergy/frontend-backend-dashboard/orders/orderFiles";
-import {
   isObject,
   readText,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
-import { takesFiles } from "@com.synergy/frontend-backend-dashboard/requests/request";
 import {
   addDraft,
   dropDraft,
@@ -17,6 +12,7 @@ import { sanitizeStoredFile } from "@com.synergy/frontend-backend-dashboard/subm
 import { projectRoute } from "../../../../../_company";
 import {
   answerWithRequests,
+  fitsInto,
   openRequest,
   requestFailed,
 } from "../../../../../_requests";
@@ -39,12 +35,7 @@ async function handlePost(req: NextRequest, { params }: Params) {
   if (!isAsked(request, reader)) return forbidden();
   const body = await readJsonBody(req);
   const file = sanitizeStoredFile(isObject(body) ? body.file : null);
-  if (
-    !takesFiles(request.kind) ||
-    !file ||
-    !isUploadOfSubmit(file.filePath, gate.submitId) ||
-    (request.kind === "photo" && !isImageFile(file))
-  ) {
+  if (!file || !fitsInto(request, gate.submitId, file)) {
     return badRequest();
   }
   try {

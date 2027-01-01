@@ -53,6 +53,7 @@ export const REQUEST_ORIGINS = {
   office: "Büro",
   service: "Leistung",
   rule: "Regel",
+  process: "Ablauf",
   assistant: "Assistent",
 } as const;
 export type RequestOrigin = keyof typeof REQUEST_ORIGINS;

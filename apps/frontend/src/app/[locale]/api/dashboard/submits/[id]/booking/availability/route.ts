@@ -2,9 +2,7 @@ import { NextRequest } from "next/server";
 import { isValidObjectId } from "mongoose";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
 import { canBookSubmit } from "@com.synergy/frontend-backend-dashboard/access";
-import { extractWorkFacts } from "@com.synergy/frontend-backend-dashboard/montageSubmitFields";
 import {
-  extractRequirements,
   teamsForRequirements,
   uncoverableRequirements,
 } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
@@ -15,13 +13,14 @@ import {
   parseTeamId,
 } from "@com.synergy/frontend-backend-dashboard/montageAvailability";
 import { leadTimeWeeks } from "@com.synergy/frontend-backend-dashboard/montageRules";
+import { getSubmitBooking } from "@com.synergy/frontend-backend-dashboard/montageBooking";
 import { getConfig } from "@com.synergy/frontend-backend-dashboard/montageConfig";
-import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { loadJobFields } from "@com.synergy/frontend-backend-dashboard/scheduling/jobFields";
 import {
-  durationOptions,
-  durationParts,
-} from "@com.synergy/frontend-backend-dashboard/scheduling/duration";
+  effortOf,
+  effortOptions,
+  projectWork,
+} from "@com.synergy/frontend-backend-dashboard/scheduling/projectWork";
 import { requireUser, getClerkEmailAddresses, json } from "../../../../_auth";
 import { requireFeature } from "../../../../_features";
 import { projectRoute } from "../../../../_company";
@@ -57,8 +56,12 @@ async function handleGet(
   const preferredTeamId = parseTeamId(
     new URL(req.url).searchParams.get("teamId")
   );
-  const fields = await loadJobFields(submit);
-  const requirements = extractRequirements(submit.data);
+  const [fields, existing] = await Promise.all([
+    loadJobFields(submit),
+    getSubmitBooking(params.id),
+  ]);
+  const work = await projectWork(submit, existing?.serviceKeys);
+  const { requirements } = work;
   const cfg = await getConfig();
 
   const [slots, capableTeams] = await Promise.all([
@@ -68,14 +71,7 @@ async function handleGet(
       requirements: requirements.keys,
       preferredTeamId,
       movingSubmitId: params.id,
-      effort: (await isFeatureOn("complexityDuration"))
-        ? {
-            parts: durationParts(
-              durationOptions(extractWorkFacts(submit), cfg.surcharges)
-            ),
-            fixedDays: null,
-          }
-        : null,
+      effort: effortOf(work, await effortOptions(work, cfg.surcharges)),
     }),
     loadCandidateTeams(undefined, undefined, "capability"),
   ]);

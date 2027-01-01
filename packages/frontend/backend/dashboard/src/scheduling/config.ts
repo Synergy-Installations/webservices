@@ -3,7 +3,11 @@ import MontageSettings, {
   MONTAGE_SETTINGS_ID,
 } from "@com.synergy/frontend-backend-dashboard/settings";
 import { ownDocumentId, PerCompany } from "../platform/perCompany";
-import { DurationSurcharges, STANDARD_SURCHARGES } from "./duration";
+import {
+  DurationSurcharges,
+  STANDARD_HOURS_PER_DAY,
+  STANDARD_SURCHARGES,
+} from "./duration";
 
 /**
  * The scheduling Regelwerk as a plain object (no Mongoose document methods),
@@ -15,6 +19,8 @@ export interface MontageConfig {
   /** Days that difficult work adds; count with „Dauer nach Aufwand“. */
   surcharges: DurationSurcharges;
   twoTeamHalving: boolean;
+  /** Turns the hours of „Leistungen“ into working days. */
+  hoursPerDay: number;
   bufferDays: number;
   leadBaseWeeks: number;
   leadHeavyWeeks: number;
@@ -41,6 +47,7 @@ export const DEFAULT_MONTAGE_CONFIG: MontageConfig = {
   ],
   surcharges: STANDARD_SURCHARGES,
   twoTeamHalving: true,
+  hoursPerDay: STANDARD_HOURS_PER_DAY,
   bufferDays: 0,
   leadBaseWeeks: 2,
   leadHeavyWeeks: 3,
@@ -81,6 +88,7 @@ function toConfig(doc: Partial<MontageConfig>): MontageConfig {
       ),
     },
     twoTeamHalving: doc.twoTeamHalving ?? standard.twoTeamHalving,
+    hoursPerDay: doc.hoursPerDay ?? standard.hoursPerDay,
     bufferDays: doc.bufferDays ?? standard.bufferDays,
     leadBaseWeeks: doc.leadBaseWeeks ?? standard.leadBaseWeeks,
     leadHeavyWeeks: doc.leadHeavyWeeks ?? standard.leadHeavyWeeks,

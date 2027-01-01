@@ -10,6 +10,7 @@ import type {
 import type { EquipmentEntry } from "../../../calendar/equipmentList";
 import type { SubstituteTeam } from "../../../calendar/teamResponse";
 import type { DurationOption, WorkFactor } from "../../../scheduling/duration";
+import type { AppointmentPart } from "../../../scheduling/splitAppointments";
 
 export type { PublicTeam, Requirements, TeamAssignment };
 
@@ -23,6 +24,8 @@ export interface PlanInput {
   reservedUntil?: string;
   workFactors?: WorkFactor[];
   fixedDays?: number | null;
+  /** Only these services of the project; [] for all. */
+  serviceKeys?: string[];
   equipmentIds?: string[];
   informCustomer?: boolean;
 }
@@ -42,6 +45,17 @@ export interface PlannedDuration {
   options: DurationOption[] | null;
   factors: WorkFactor[];
   fixedDays: number | null;
+}
+
+/** What the appointment is about; null: nobody chose any services. */
+export interface PlannedServices {
+  all: { key: string; name: string }[];
+  /** [] = all of them. */
+  chosen: string[];
+  /** „Heizlast“: without it the duration is only a guess. */
+  missing: string[];
+  /** No team can do everything: how it could be split. */
+  split: (AppointmentPart & { days: number })[] | null;
 }
 
 const PLANNED = [
@@ -106,6 +120,7 @@ type AvailabilityResponse = {
     existingBooking: ExistingBooking | null;
     isPowerMissing: boolean;
     duration: PlannedDuration;
+    services: PlannedServices | null;
     /** Standard length of a reservation, in days. */
     holdDays: number;
     earliestStart: string;
@@ -185,6 +200,8 @@ export const bookingApi = api.injectEndpoints({
         workFactors?: WorkFactor[];
         /** "" for: by the rules; undefined for: as booked. */
         fixedDays?: number | "";
+        /** [] for all services; undefined for: as booked. */
+        serviceKeys?: string[];
       }
     >({
       extraOptions: { maxRetries: 1 },
@@ -194,6 +211,7 @@ export const bookingApi = api.injectEndpoints({
         preferredTeamId,
         workFactors,
         fixedDays,
+        serviceKeys,
       }) => ({
         url: "dashboard/montage/availability",
         params: {
@@ -203,6 +221,7 @@ export const bookingApi = api.injectEndpoints({
           ...(teamIds?.length ? { teamIds: teamIds.join(",") } : {}),
           ...(workFactors ? { workFactors: workFactors.join(",") } : {}),
           ...(fixedDays !== undefined ? { fixedDays } : {}),
+          ...(serviceKeys ? { services: serviceKeys.join(",") } : {}),
         },
       }),
     }),

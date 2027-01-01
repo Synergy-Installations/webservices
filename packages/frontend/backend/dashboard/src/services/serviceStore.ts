@@ -11,6 +11,7 @@ import { loadTemplates } from "../templates/templateStore";
 import type { Service, ServiceSetup } from "./definition";
 import type { StepText } from "../templates/stepTexts";
 import {
+  isPlant,
   measureOf,
   measureText,
   serviceKeysOf,
@@ -65,30 +66,51 @@ export async function measuresOfProject(
   });
 }
 
+/** An appointment; `serviceKeys`: only for these services of the project. */
+export interface SizedBooking {
+  inquiryId: unknown;
+  serviceKeys?: readonly string[] | null;
+}
+
 /**
- * „Wallbox, Anzahl: 2 Stück“ for the appointments of these projects, which
- * otherwise say how many kWp it is. Null where that is right: Photovoltaik is
- * part of it, or nobody has chosen anything.
+ * „Wallbox, Anzahl: 2 Stück“ for these appointments, which otherwise say how
+ * many kWp it is. Null where that is right: Photovoltaik is part of it, or
+ * nobody has chosen anything.
  */
-export async function sizesOfProjects(
-  ids: readonly unknown[]
-): Promise<(id: unknown) => string | null> {
+export async function sizesOfBookings(
+  bookings: readonly SizedBooking[]
+): Promise<(booking: SizedBooking) => string | null> {
+  const keyOf = ({ inquiryId, serviceKeys }: SizedBooking) =>
+    [String(inquiryId), ...(serviceKeys ?? [])].join(" ");
   const sizes = new Map<string, string>();
-  const services = ids.length ? await loadServices() : [];
+  const services = bookings.length ? await loadServices() : [];
   if (services.length) {
-    const plants = services
-      .filter(({ key, origin }) => key === "pv" || origin === "pv")
-      .map(({ key }) => key);
+    const plants = services.filter(isPlant).map(({ key }) => key);
     const projects = await SubmitModel.find(
-      { _id: { $in: ids }, "services.0": { $exists: true } },
+      {
+        _id: { $in: bookings.map(({ inquiryId }) => inquiryId) },
+        "services.0": { $exists: true },
+      },
       SERVICE_FIELDS
     ).lean<ProjectOfServices[]>();
-    for (const project of projects) {
-      const chosen = servicesOf(project);
-      if (chosen.some(({ key }) => plants.includes(key))) continue;
-      const measures = await measuresOfProject(project);
+    for (const booking of bookings) {
+      const project = projects.find(
+        ({ _id }) => String(_id) === String(booking.inquiryId)
+      );
+      if (!project || sizes.has(keyOf(booking))) continue;
+      const { serviceKeys } = booking;
+      const chosen = servicesOf(project).filter(
+        ({ key }) => !serviceKeys?.length || serviceKeys.includes(key)
+      );
+      if (!chosen.length || chosen.some(({ key }) => plants.includes(key))) {
+        continue;
+      }
+      const measures = await measuresOfProject({
+        ...project,
+        services: chosen,
+      });
       sizes.set(
-        String(project._id),
+        keyOf(booking),
         [
           ...chosen.map(({ name }) => name),
           ...measures.map(({ label, text }) => `${label}: ${text}`),
@@ -96,7 +118,15 @@ export async function sizesOfProjects(
       );
     }
   }
-  return (id) => sizes.get(String(id)) ?? null;
+  return (booking) => sizes.get(keyOf(booking)) ?? null;
+}
+
+/** The appointments with `size`, where it is not about Photovoltaik. */
+export async function withSizes<T extends SizedBooking>(
+  bookings: readonly T[]
+): Promise<(T & { size: string | null })[]> {
+  const sizeOf = await sizesOfBookings(bookings);
+  return bookings.map((booking) => ({ ...booking, size: sizeOf(booking) }));
 }
 
 /**
@@ -127,7 +157,8 @@ export async function valuesOfProject(
 ): Promise<ProjectValues> {
   const [fields, services] = await Promise.all([
     isFeatureOn("ownFields").then((isOn) =>
-      isOn ? loadValues("project", String(submit._id)) : {}
+      // A visitor asks for free days before there is a project.
+      isOn && submit._id ? loadValues("project", String(submit._id)) : {}
     ),
     loadSetup("services"),
   ]);

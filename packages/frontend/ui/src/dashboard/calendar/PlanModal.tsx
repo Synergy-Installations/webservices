@@ -34,6 +34,7 @@ import { bookingProblem, powerLabel, workingDaysLabel } from "./bookingTexts";
 import { DurationChoice, DurationEditor } from "./DurationEditor";
 import { EquipmentPicker, takenOf, useEquipmentFor } from "./EquipmentPicker";
 import { InformCustomer, MAILS_FAILED } from "./InformCustomer";
+import { ServicesOfPlan } from "./ServicesOfPlan";
 import { SidePanel } from "./SidePanel";
 import { useT } from "../shared/language/useT";
 
@@ -123,6 +124,8 @@ const PlanSteps = ({
   const [teamA, setTeamA] = useState(currentTeamId);
   const [teamB, setTeamB] = useState("");
   const [duration, setDuration] = useState<DurationChoice>({});
+  // One of several appointments: only these services; undefined = as booked.
+  const [serviceKeys, setServiceKeys] = useState<string[]>();
   const [visibleCount, setVisibleCount] = useState(FIRST_SLOTS);
   const [isChanging, setIsChanging] = useState(isMove);
   const [chosen, setChosen] = useState<AvailableSlot | null>(null);
@@ -154,6 +157,7 @@ const PlanSteps = ({
       ...teamChoice,
       workFactors: duration.factors,
       fixedDays: duration.fixedDays,
+      serviceKeys,
     },
     { skip: isTeamMissing, refetchOnMountOrArgChange: true }
   );
@@ -257,8 +261,22 @@ const PlanSteps = ({
         )
       ) : (
         <>
+          {answer.services && (
+            <ServicesOfPlan
+              services={answer.services}
+              onChoose={(keys, team) =>
+                changeTeams(() => {
+                  setServiceKeys(keys);
+                  setDuration({});
+                  setMode("auto");
+                  setTeamA(team ?? "");
+                  setTeamB("");
+                })
+              }
+            />
+          )}
           <div className="mb-3 text-sm text-gray-700">
-            <p>
+            <p hidden={!answer.isPowerMissing && !answer.fields.kWp}>
               {answer.isPowerMissing ? (
                 <strong className="font-medium text-amber-800">
                   {t("Leistung fehlt")}
@@ -383,6 +401,7 @@ const PlanSteps = ({
                         isPowerMissing={answer.isPowerMissing}
                         choice={{
                           ...teamChoice,
+                          ...(serviceKeys ? { serviceKeys } : {}),
                           ...(answer.duration.options
                             ? {
                                 workFactors: duration.factors,

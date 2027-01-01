@@ -34,6 +34,8 @@ import {
   labelsForCustomer,
 } from "../scheduling/capabilities";
 import { extractSubmitFields } from "../scheduling/submitFields";
+import { tradeTitle } from "../services/capabilities";
+import { sizesOfBookings } from "../services/serviceStore";
 import {
   BookingMailKind,
   BookingView,
@@ -223,17 +225,19 @@ async function prepare(
     ? [exchangedTeam.from]
     : (previous?.teamIds ?? []).map(String);
   const allTeamIds = Array.from(new Set([...teamIds, ...oldTeamIds]));
-  const [submit, teams, addresses, equipment, asksTeams] = await Promise.all([
-    Submit.findById(booking.inquiryId)
-      .select({ emailAddress: 1, members: 1, data: 1, manual: 1 })
-      .lean<any>(),
-    Team.find({ _id: { $in: allTeamIds } })
-      .select({ name: 1, color: 1 })
-      .lean<any[]>(),
-    teamAddresses(allTeamIds, company),
-    loadEquipmentNames(booking, previous),
-    isFeatureOn("teamConfirmation"),
-  ]);
+  const [submit, teams, addresses, equipment, asksTeams, sizeOf] =
+    await Promise.all([
+      Submit.findById(booking.inquiryId)
+        .select({ emailAddress: 1, members: 1, data: 1, manual: 1 })
+        .lean<any>(),
+      Team.find({ _id: { $in: allTeamIds } })
+        .select({ name: 1, color: 1 })
+        .lean<any[]>(),
+      teamAddresses(allTeamIds, company),
+      loadEquipmentNames(booking, previous),
+      isFeatureOn("teamConfirmation"),
+      sizesOfBookings(previous ? [booking, previous] : [booking]),
+    ]);
   const teamName = (id: string) =>
     teams.find((team) => String(team._id) === id)?.name ?? "Montageteam";
 
@@ -257,6 +261,7 @@ async function prepare(
     email: source.email ?? "",
     address: source.address ?? "",
     kWp: Number(source.kWp) || 0,
+    size: sizeOf(source),
     startDate: source.startDate,
     endDate: source.endDate,
     workingDays: source.workingDays ?? [],
@@ -272,7 +277,7 @@ async function prepare(
       };
     }),
     uncovered: (source.uncovered ?? []).map(
-      (key: string) => labels[key] ?? key
+      (key: string) => labels[key] ?? tradeTitle(key) ?? key
     ),
     isReservation: !!source.reservedUntil,
     reservedUntil: source.reservedUntil,

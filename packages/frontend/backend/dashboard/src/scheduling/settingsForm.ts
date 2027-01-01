@@ -6,7 +6,12 @@
 import { asWritten, type Translate } from "../language/translate";
 import { formatDay, isDayKey, isObject, readNumber } from "../platform/inputs";
 import type { MontageConfig } from "./config";
-import { DurationSurcharges, formatDays, ROOF_TYPES } from "./duration";
+import {
+  DurationSurcharges,
+  formatDays,
+  ROOF_TYPES,
+  STANDARD_HOURS_PER_DAY,
+} from "./duration";
 
 export type MontageSettingsErrors = Partial<
   Record<keyof MontageConfig, string>
@@ -34,6 +39,14 @@ export const MONTAGE_NUMBERS = {
     min: 5,
     max: 120,
   },
+} as const;
+
+/** Hours of a working day; only the services of a company count in hours. */
+export const HOURS_PER_DAY = {
+  label: "Ein Arbeitstag hat",
+  unit: "Stunden",
+  min: 1,
+  max: 24,
 } as const;
 
 export type MontageNumber = keyof typeof MONTAGE_NUMBERS;
@@ -225,6 +238,19 @@ export function parseMontageSettings(
       "So bliebe nach dem Vorlauf kein Tag zum Buchen. Bitte mehr Tage eintragen.";
   }
 
+  // Forms from before „Leistungen“ do not have it: then the standard counts.
+  const hoursPerDay =
+    input.hoursPerDay === undefined
+      ? STANDARD_HOURS_PER_DAY
+      : readNumber(input.hoursPerDay);
+  if (
+    hoursPerDay === null ||
+    hoursPerDay < HOURS_PER_DAY.min ||
+    hoursPerDay > HOURS_PER_DAY.max
+  ) {
+    errors.hoursPerDay = `Bitte eine Zahl von ${HOURS_PER_DAY.min} bis ${HOURS_PER_DAY.max} eintragen.`;
+  }
+
   const closed = Array.isArray(input.additionalNonWorkingDays)
     ? input.additionalNonWorkingDays
     : [];
@@ -238,7 +264,12 @@ export function parseMontageSettings(
     errors.twoTeamHalving = "Bitte ein- oder ausschalten.";
   }
 
-  if (Object.keys(errors).length || "error" in durations || "error" in effort) {
+  if (
+    Object.keys(errors).length ||
+    "error" in durations ||
+    "error" in effort ||
+    hoursPerDay === null
+  ) {
     return { errors };
   }
   return {
@@ -247,6 +278,7 @@ export function parseMontageSettings(
       durationRules: durations.rules,
       surcharges: effort.surcharges,
       twoTeamHalving: input.twoTeamHalving as boolean,
+      hoursPerDay,
       ...numbers,
       additionalNonWorkingDays: Array.from(new Set(closed as string[])).sort(),
     },
@@ -357,6 +389,11 @@ export function montageSettingsChanges(
       key: "Zwei Teams brauchen halb so lang",
       before: before.twoTeamHalving,
       after: after.twoTeamHalving,
+    },
+    {
+      key: `${t(HOURS_PER_DAY.label)} (${t(HOURS_PER_DAY.unit)})`,
+      before: before.hoursPerDay,
+      after: after.hoursPerDay,
     },
     ...(Object.keys(MONTAGE_NUMBERS) as MontageNumber[]).map((name) => ({
       key: `${t(MONTAGE_NUMBERS[name].label)} (${t(MONTAGE_NUMBERS[name].unit)})`,

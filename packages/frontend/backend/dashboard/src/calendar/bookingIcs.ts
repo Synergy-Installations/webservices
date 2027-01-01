@@ -28,7 +28,11 @@ export function bookingCalendarFile(
       ]
     : [
         `Arbeitstage: ${view.workingDays.map(day).join(", ")}`,
-        view.kWp ? `Leistung: ${view.kWp} kWp` : "",
+        view.size
+          ? `Umfang: ${view.size}`
+          : view.kWp
+            ? `Leistung: ${view.kWp} kWp`
+            : "",
         view.phone ? `Telefon: ${view.phone}` : "",
         view.equipment?.length ? `Geräte: ${view.equipment.join(", ")}` : "",
       ];

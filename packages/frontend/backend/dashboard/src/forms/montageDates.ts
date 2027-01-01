@@ -1,13 +1,15 @@
 /** Free days for the question „Montagetermin“. Server only. */
 import { isFeatureOn } from "../platform/featureStore";
 import { findAvailableStartDates } from "../scheduling/availability";
-import { extractRequirements } from "../scheduling/capabilities";
 import { getConfig } from "../scheduling/config";
-import { durationOptions, durationParts } from "../scheduling/duration";
 import {
-  extractSubmitFields,
-  extractWorkFacts,
-} from "../scheduling/submitFields";
+  effortOf,
+  effortOptions,
+  projectWork,
+} from "../scheduling/projectWork";
+import { extractSubmitFields } from "../scheduling/submitFields";
+import { servicesForNewSubmit } from "../services/ofNewSubmit";
+import { loadServices } from "../services/serviceStore";
 import type { StoredAnswers } from "./submitData";
 
 export interface FreeDate {
@@ -17,27 +19,27 @@ export interface FreeDate {
 }
 
 /** By the answers so far, the way the booking counts them afterwards. */
-export async function freeDates(data: StoredAnswers): Promise<FreeDate[]> {
+export async function freeDates(
+  data: StoredAnswers,
+  questionnaire?: { id: string }
+): Promise<FreeDate[]> {
   if (!(await isFeatureOn("customerSelfBooking"))) return [];
-  const submit = { data };
-  const { kWp, components } = extractSubmitFields(submit);
-  const [cfg, byEffort] = await Promise.all([
-    getConfig(),
-    isFeatureOn("complexityDuration"),
-  ]);
+  const { kWp, components } = extractSubmitFields({ data });
+  const [cfg, services] = await Promise.all([getConfig(), loadServices()]);
+  const work = await projectWork({
+    _id: null,
+    data,
+    services: servicesForNewSubmit(
+      { source: "questionnaire", data, questionnaire },
+      services
+    ),
+  });
   const slots = await findAvailableStartDates({
     kWp,
     components,
-    requirements: extractRequirements(data).keys,
+    requirements: work.requirements.keys,
     preferredTeamId: null,
-    effort: byEffort
-      ? {
-          parts: durationParts(
-            durationOptions(extractWorkFacts(submit), cfg.surcharges)
-          ),
-          fixedDays: null,
-        }
-      : null,
+    effort: effortOf(work, await effortOptions(work, cfg.surcharges)),
   });
   // Who does the work is nobody's business here.
   return slots.map(({ startDate, endDate, workingDays }) => ({

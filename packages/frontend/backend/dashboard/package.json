@@ -28,6 +28,7 @@
     "./builder/*": "./src/builder/*.ts",
     "./billing/*": "./src/billing/*.ts",
     "./forms/*": "./src/forms/*.ts",
+    "./services/*": "./src/services/*.ts",
     "./portal/*": "./src/portal/*.ts",
     "./daily/*": "./src/daily/*.ts",
     "./language/*": "./src/language/*.ts",

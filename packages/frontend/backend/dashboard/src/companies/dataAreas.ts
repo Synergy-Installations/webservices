@@ -79,6 +79,7 @@ import QuestionnaireVersion from "../db/models/questionnaireVersion";
 import RateLimitCounter from "../db/models/rateLimitCounter";
 import SearchEntry from "../db/models/searchEntry";
 import MontageSettings from "../db/models/settings";
+import ServicePicture from "../db/models/servicePicture";
 import SettingsVersion from "../db/models/settingsVersion";
 import SignedDocument from "../db/models/signedDocument";
 import SimulatedAccount from "../db/models/simulatedAccount";
@@ -273,6 +274,7 @@ export const DATA_AREAS: readonly DataArea[] = [
         ["emailAddress", "E-Mail"],
         ["manual.phone", "Telefon"],
         ["manual.address", "Adresse"],
+        ["services.name", "Leistung (Projekt)"],
         ["manual.services", "Leistungen"],
         ["manual.note", "Notiz"],
         ["source", "Woher", SUBMIT_SOURCE_LABELS],
@@ -960,6 +962,15 @@ export const DATA_AREAS: readonly DataArea[] = [
     ],
     name: "Einstellungen",
     export: { columns: [["_id", "Welche"]] },
+    end: "delete",
+  },
+  {
+    models: [ServicePicture],
+    name: "Beispielbilder",
+    export: {
+      columns: [["file.name", "Datei"], CREATED],
+      bytes: { path: "file.bytes", name: "file.name" },
+    },
     end: "delete",
   },
   {

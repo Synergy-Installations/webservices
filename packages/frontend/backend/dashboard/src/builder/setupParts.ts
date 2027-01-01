@@ -18,6 +18,12 @@ import {
 import type { Translate } from "../language/translate";
 import type { FeatureKey, NamedChange } from "../platform/features";
 import {
+  parseServiceSetup,
+  serviceChanges,
+  type ServiceSetup,
+} from "../services/definition";
+import { readServiceSetup } from "../services/shipped";
+import {
   type AssistantText,
   assistantTextChanges,
   parseAssistantText,
@@ -71,6 +77,7 @@ export interface SetupValues {
   /** Only of the operator: what other companies start with. */
   standards: FeatureStandards;
   menu: MenuSetup;
+  services: ServiceSetup;
   customFields: FieldSetup;
   roles: RoleSetup;
   texts: TextSetup;
@@ -132,6 +139,14 @@ export const SETUP_PARTS: {
     read: readMenuSetup,
     parse: parseMenuSetup,
     changes: menuChanges,
+  },
+  services: {
+    name: "Leistungen",
+    feature: "services",
+    inPackage: true,
+    read: readServiceSetup,
+    parse: parseServiceSetup,
+    changes: serviceChanges,
   },
   customFields: {
     name: "Eigene Felder",

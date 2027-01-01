@@ -10,6 +10,7 @@
  * the funnel answers are missing (manualContactValue, manualServices).
  */
 import { MAX_EMAIL_LENGTH, normalizeEmailAddress } from "../auth/emailAddress";
+import { isServiceKey } from "../services/definition";
 
 /** How the Anfrage reached the office; the most common first. */
 export const MANUAL_SUBMIT_SOURCES = [
@@ -90,6 +91,11 @@ export interface ManualSubmitInput {
   source: ManualSubmitSource;
   /** Send the customer an invitation (needs an e-mail address). */
   inviteCustomer: boolean;
+  /**
+   * „Leistungen“ the office chose (services/definition.ts); missing: none
+   * were asked for. Those the company does not offer are left out later.
+   */
+  serviceKeys?: string[];
   /**
    * The empty questionnaire of the funnel, as the dashboard builds it, so
    * the office can fill it in later („Alle Angaben“); {} without one.
@@ -268,6 +274,9 @@ export function parseManualSubmitInput(
       note,
       source,
       inviteCustomer,
+      ...(Array.isArray(input.serviceKeys)
+        ? { serviceKeys: input.serviceKeys.filter(isServiceKey).slice(0, 30) }
+        : {}),
       data,
     },
   };

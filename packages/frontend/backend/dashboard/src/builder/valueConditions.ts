@@ -89,6 +89,8 @@ export function valueApplies(
 export const VALUE_SOURCES = {
   field: "Eigenes Feld",
   answer: "Antwort im Fragebogen",
+  /** The project has this service; the key is always „service“. */
+  service: "Leistung",
 } as const;
 export type ValueSource = keyof typeof VALUE_SOURCES;
 
@@ -108,7 +110,7 @@ export interface ValueCondition extends ValueTest {
 export function readValueCondition(value: unknown): ValueCondition | null {
   if (!isObject(value)) return null;
   const { from } = value;
-  if (from !== "field" && from !== "answer") return null;
+  if (from !== "field" && from !== "answer" && from !== "service") return null;
   const condition: ValueCondition = {
     from,
     key: readText(value.key).slice(0, 80),

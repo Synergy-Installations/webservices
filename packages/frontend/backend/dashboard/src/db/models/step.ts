@@ -65,6 +65,8 @@ export interface StepInterface extends Document<string> {
   assigneeId?: mongoose.Types.ObjectId | null;
   /** Set for steps from a Vorlage (`templateStepKey`). */
   templateKey?: string;
+  /** „Leistungen“ it belongs to, by their key (services/definition.ts). */
+  serviceKeys?: string[];
 }
 
 const StepTaskSchema = new mongoose.Schema<StepTask>(
@@ -116,6 +118,7 @@ const StepSchema = new mongoose.Schema<StepInterface>({
     default: null,
   },
   templateKey: { type: String, required: false },
+  serviceKeys: { type: [String], required: false, default: undefined },
 });
 
 // Creating the steps of a Vorlage twice at the same moment makes them once.

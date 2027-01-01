@@ -368,7 +368,7 @@ async function discard(
 ): Promise<void> {
   const kept = new Set(now?.answer?.files.map(({ filePath }) => filePath));
   await takeFilesBack(
-    request.submitId,
+    request,
     files.map(({ filePath }) => filePath).filter((path) => !kept.has(path))
   );
 }

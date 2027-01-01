@@ -12,7 +12,9 @@ import { sanitizeStoredFile } from "@com.synergy/frontend-backend-dashboard/subm
 import { projectRoute } from "../../../../../_company";
 import {
   answerWithRequests,
+  FILE_TAKEN,
   fitsInto,
+  isFreeFor,
   openRequest,
   requestFailed,
 } from "../../../../../_requests";
@@ -39,6 +41,9 @@ async function handlePost(req: NextRequest, { params }: Params) {
     return badRequest();
   }
   try {
+    if (!(await isFreeFor(request, reader, file.filePath))) {
+      return badRequest(FILE_TAKEN);
+    }
     await addDraft(request, {
       name: file.name,
       filePath: file.filePath,

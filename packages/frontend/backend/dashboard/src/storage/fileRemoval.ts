@@ -117,6 +117,10 @@ async function isStillUsed(filePath: string): Promise<boolean> {
   return isInOwnField(filePath);
 }
 
+/** Does this file hang somewhere already? For whoever only names a path. */
+export const isFileUsed = (filePath: string): Promise<boolean> =>
+  isStillUsed(plain(filePath));
+
 /** Every file that something of the company of the frame still needs. */
 export async function filesInUse(): Promise<Set<string>> {
   const found = new Set<string>();

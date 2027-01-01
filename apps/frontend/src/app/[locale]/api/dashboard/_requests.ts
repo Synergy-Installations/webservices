@@ -28,6 +28,7 @@ import {
   type RequestReader,
   visibleRequests,
 } from "@com.synergy/frontend-backend-dashboard/requests/requestView";
+import { isFileUsed } from "@com.synergy/frontend-backend-dashboard/storage/fileRemoval";
 import User from "@com.synergy/frontend-backend-dashboard/user";
 import { json } from "./_auth";
 import { NO_ORDER_RIGHT, openOrder, type OrderGate } from "./_order";
@@ -103,6 +104,27 @@ export const fitsInto = (
   takesFiles(request.kind) &&
   isUploadOfSubmit(file.filePath, submitId) &&
   (request.kind !== "photo" || isImageFile(file));
+
+/**
+ * A file that hangs somewhere in the project already is not for naming here:
+ * it would be theirs to open, and to take away again.
+ */
+export async function isFreeFor(
+  { answer, drafts }: StoredRequest,
+  { dbUserId }: RequestReader,
+  filePath: string
+): Promise<boolean> {
+  const own = [
+    ...(answer?.files ?? []),
+    ...drafts.filter(({ byUserId }) => byUserId === dbUserId),
+  ];
+  return (
+    own.some((file) => file.filePath === filePath) ||
+    !(await isFileUsed(filePath))
+  );
+}
+export const FILE_TAKEN =
+  "Diese Datei liegt schon im Projekt. Bitte noch einmal vom Gerät auswählen.";
 
 export const customersIn = ({ submitId, submit }: OrderGate) =>
   customerIdsOf(submitId, submit.emailAddress);

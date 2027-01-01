@@ -299,6 +299,41 @@ describe("handing over", () => {
     expect(unknown.status).toBe(400);
   });
 
+  it("never takes or removes a file that is in the project already", async () => {
+    const contract = file("synergy-upload-1-vertrag.jpg");
+    const vault = world.put("Vault", {
+      submitId: oid(PROJECT),
+      title: "Verträge",
+      visibility: "public",
+    });
+    const theirs = world.put("Asset", {
+      submitId: oid(PROJECT),
+      vaultId: oid(vault),
+      createdByUserId: oid(PEOPLE.olga._id),
+      asset: contract,
+    });
+    const [requestId] = await ask([PHOTO]);
+    const named = await upload("karl", requestId, contract.name);
+    expect(named.status).toBe(400);
+    expect((await hand("karl", requestId, { add: contract })).status).toBe(400);
+    expect(stored(requestId)).toMatchObject({ state: "open", drafts: [] });
+
+    // Even if the office hangs it up elsewhere after it was handed over.
+    await upload("karl", requestId, "a.jpg");
+    await hand("karl", requestId, { files: [file("a.jpg").filePath] });
+    const copy = world.put("Asset", {
+      submitId: oid(PROJECT),
+      vaultId: oid(vault),
+      createdByUserId: oid(PEOPLE.olga._id),
+      asset: file("a.jpg"),
+    });
+    await upload("karl", requestId, "b.jpg");
+    await hand("karl", requestId, { files: [file("b.jpg").filePath] });
+    const left = world.list("Asset").map(({ _id }) => String(_id));
+    expect(left).toEqual(expect.arrayContaining([theirs, copy]));
+    expect(left).toHaveLength(3);
+  });
+
   it("says so if it was withdrawn while the photo was on its way", async () => {
     const [requestId] = await ask([PHOTO]);
     const revision = stored(requestId).revision ?? 0;

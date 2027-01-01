@@ -114,6 +114,7 @@ export async function placeFiles(
       vaultId: folder._id,
       ...(folder.stepId ? { stepId: folder.stepId } : {}),
       createdByUserId: answer.byUserId,
+      requestId: request._id,
       description: request.title,
       asset: { name, filePath, size, type, createdAt, status: "uploaded" },
     });
@@ -128,16 +129,18 @@ export async function placeFiles(
 
 /**
  * Files somebody has replaced or taken back: out of the folder and, if
- * nothing else uses them, out of the storage.
+ * nothing else uses them, out of the storage. Only what this request has put
+ * there; the same file of somebody else stays.
  */
 export async function takeFilesBack(
-  submitId: string,
+  { _id, submitId }: Pick<StoredRequest, "_id" | "submitId">,
   filePaths: readonly string[]
 ): Promise<void> {
   if (!filePaths.length) return;
   await askForRemoval(filePaths);
   await Asset.deleteMany({
     submitId,
+    requestId: _id,
     "asset.filePath": { $in: [...filePaths] },
   });
 }

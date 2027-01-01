@@ -23,7 +23,9 @@ import { projectRoute } from "../../../../../_company";
 import {
   answerWithRequests,
   customersIn,
+  FILE_TAKEN,
   fitsInto,
+  isFreeFor,
   openRequest,
   requestFailed,
 } from "../../../../../_requests";
@@ -85,6 +87,11 @@ async function handlePost(
     const before = request.answer?.files ?? [];
     const added = isObject(body) ? readAdded(request, gate.submitId, body) : [];
     if (!added) return badRequest();
+    for (const { filePath } of added) {
+      if (!(await isFreeFor(request, reader, filePath))) {
+        return badRequest(FILE_TAKEN);
+      }
+    }
     // „Noch ein Foto“: what is there already stays, unless it was refused.
     const extended = added.length
       ? [...(request.state === "answered" ? before : []), ...drafts, ...added]

@@ -46,6 +46,10 @@ import type { RuleProject } from "./ruleFacts";
 import type { Rule, RuleAction } from "./rules";
 import { loadSetup } from "./setupStore";
 import { officeOf } from "../daily/noticeReceiver";
+import { todayInVienna } from "../platform/inputs";
+import { proposedDeadline, readRequest } from "../requests/request";
+import { tellAsked } from "../requests/requestNotices";
+import { createRequests } from "../requests/requestStore";
 import { tell } from "../daily/notify";
 import { fillLine, type TextValues } from "./textFormat";
 
@@ -385,6 +389,35 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
           ? `${created.length} Schritte angelegt.`
           : "Alle Schritte gab es schon."
     );
+  },
+
+  request: async (action, { project, rule }) => {
+    if (!project) return NO_PROJECT;
+    if (!(await isFeatureOn("customerRequests"))) {
+      return failed("„Fehlendes anfordern“ ist ausgeschaltet.");
+    }
+    if (action.to === "customer" && !action.confirmed) {
+      return failed("Nicht bestätigt.");
+    }
+    const made = await createRequests(
+      project.submitId,
+      [
+        readRequest({
+          ...action,
+          kind: action.what,
+          dueDate: proposedDeadline(todayInVienna(), action.days),
+          origin: "rule",
+          // The same rule does not ask twice for the same thing.
+          originKey: `rule:${rule.id}:${action.title}`.slice(0, 120),
+        }),
+      ],
+      null
+    );
+    if (!made.length) return done("Das war schon angefordert.");
+    const { people } = await tellAsked(made, "asked");
+    return people
+      ? done("Etwas angefordert.")
+      : done("Angefordert. Es gibt aber niemanden, der es gleich erfährt.");
   },
 };
 

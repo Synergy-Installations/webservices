@@ -61,6 +61,14 @@ import {
 } from "../_areas/release";
 import { remove } from "../_areas/remove";
 import {
+  answerRequest,
+  askFor,
+  changeRequest,
+  readRequests,
+  readWaiting,
+  remindMany,
+} from "../_areas/requests";
+import {
   changeCalendarRules,
   changeCompany,
   changeSetup,
@@ -157,6 +165,11 @@ export const TOOLS: readonly Entry[] = [
   { tool: sortFiles, roles: EVERYONE },
   { tool: writeMessage, roles: EVERYONE },
   { tool: searchEverywhere, roles: TEAM },
+  // For whom it is the reason to come here.
+  { tool: readRequests, roles: ["customer"] },
+  { tool: readRequests, roles: INSIDE, area: "anforderungen" },
+  { tool: answerRequest, roles: ["customer"] },
+  { tool: answerRequest, roles: INSIDE, area: "anforderungen" },
   // On the building site, every day.
   { tool: addWorkTime, roles: ["crew"] },
   { tool: addWorkTime, roles: OFFICE, area: "auftrag" },
@@ -197,6 +210,12 @@ export const TOOLS: readonly Entry[] = [
     [answerBooking, TEAM],
     [exchangeTeam, OFFICE],
     [chooseDay, ["customer"]],
+  ]),
+  ...inArea("anforderungen", [
+    [readWaiting, OFFICE],
+    [askFor, OFFICE],
+    [changeRequest, OFFICE],
+    [remindMany, OFFICE],
   ]),
   ...inArea("alltag", [
     [readDaily, EVERYONE],

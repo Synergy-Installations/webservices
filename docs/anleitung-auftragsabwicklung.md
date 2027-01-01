@@ -375,6 +375,22 @@ Alle Teile sind am Anfang ausgeschaltet („Einstellungen“ → „Funktionen�
 - „Mehr“ → „Doppelte finden“ zeigt Kontakte, die dieselbe Person sein könnten. Zusammengeführtes lässt sich beim Kontakt wieder trennen.
 - Fragt jemand, was ihr gespeichert habt, oder will gelöscht werden: beim Kontakt „Mehr“ → „Datenschutz“. Dort steht auch, was wegen einer Rechnung bleiben muss.
 
+**Etwas vom Kunden brauchen** (im Projekt auf der „Übersicht“, für das Büro; einschalten: „Funktionen“ → „Fehlendes anfordern“)
+
+- „Etwas anfordern“: Hak an, was fehlt, zum Beispiel „Foto vom Zählerkasten“, oder schreib selbst etwas dazu: Foto, Dokument, Text, Zahl, Auswahl oder ein Tag. Die Vorschläge kommen aus der Leistung des Projekts. Was schon im Fragebogen steht, ist nicht angehakt. Unten siehst du, was verschickt wird.
+- Der Kunde findet es ganz oben in seinem Projekt, macht das Foto mit dem Handy und klickt auf „Abgeben“. Genauso geht es beim Montageteam oder bei einer einzelnen Person.
+- Du siehst „3 von 5 da“. „Passt“ nimmt etwas an, „Bitte noch einmal“ fragt nach dem Grund, den der Kunde liest.
+- Die Dateien liegen im Ordner „Vom Kunden“. Den sehen nur das Büro und der Kunde. Willst du sie anderswo haben, wähl beim Anfordern einen Ordner.
+- **„Warten auf Kunden“** im Menü zeigt alle Projekte, in denen etwas fehlt, das Älteste zuerst. Hak mehrere an und klick auf „Jetzt erinnern“.
+- Das Dashboard erinnert auch selbst, vor und nach der Frist, nie in der Nacht und nicht mehr, sobald alles da ist. Wie oft, steht beim Schalter. Hilft das nicht, bekommst du einen Hinweis.
+- „Fotos gleich ansehen lassen“ ist ein eigener Schalter: Claude sagt dem Kunden freundlich, wenn ein Foto zu dunkel oder unscharf ist. Abgeben geht trotzdem, und entscheiden tust du. Ob Maße oder Werte stimmen, prüft Claude nicht.
+
+**Was der Kunde sieht** (einschalten: „Funktionen“ → „Neue Projektseite für Kunden“)
+
+- Oben, was ihr von ihm braucht, darunter wie weit das Projekt ist, was zuletzt passiert ist, der nächste Termin, wen er anrufen kann und seine Unterlagen. Interne Schritte, Notizen und Aufgaben stehen nie dort.
+- Mit „Ansicht des Kunden“ siehst du sie, wie er sie sieht.
+- Der Kunde wählt selbst, wie oft ihr euch meldet: bei jeder Neuigkeit, einmal pro Woche oder nur, wenn er etwas tun muss. Das Letzte kommt immer.
+
 ## 17. Assistent im Dashboard
 
 Der Assistent sieht für dich nach und bereitet vor, was du sagst. Du findest ihn auf der „Übersicht“ einer Anfrage, auf allen anderen Seiten mit dem Knopf „Assistent“ unten rechts. Er weiß, welche Seite offen ist.
@@ -383,6 +399,7 @@ Der Assistent sieht für dich nach und bereitet vor, was du sagst. Du findest ih
 - **Alle Bereiche:** Projekte, Termine, Aufgaben, Kontakte, Angebote, Rechnungen, Subfirmen, Fragebögen, Personen und Einstellungen. Auch „Wie mache ich …?“ beantwortet er, aus der Hilfe.
 - **Erledigen:** „Reservier nächste Woche einen Termin“, „Leg zwei Aufgaben an“, „Trag ein: heute 7 bis 15:30, zu zweit“, „Schreib der Kundin, dass …“. Er legt dir dafür eine Karte vor. **Erst wenn du auf „Ausführen“ klickst, geschieht etwas.** Vorher kannst du Text, Ort oder Person auf der Karte noch ändern. Bei Terminen steht dabei, wer eine E-Mail bekommt.
 - **Dateien einsortieren:** Zieh Dateien in das Fenster oder tippe auf die Büroklammer, am Handy auch für Fotos. „Einsortieren“ schlägt für jede einen Ort und einen Namen vor. „Alle ausführen“ legt sie ab. Was noch nicht einsortiert ist, bleibt über dem Eingabefeld stehen, bis du es ablegst oder verwirfst.
+- **Was noch fehlt:** „Was brauchen wir bei Huber noch?“, „Fordere ein Foto vom Dach an“, „Worauf warten wir am längsten?“ Auch das gibt es als Karte. Dein Kunde gibt dem Assistenten sein Foto, und der legt es ihm zum Abgeben vor.
 - **Neue Anfrage:** Kopier eine Nachricht hinein und schreib „Leg daraus eine Anfrage an“.
 - **Wichtige Karten:** Freigeben, versenden, Einstellungen ändern oder das Paket wechseln steht immer allein auf einer Karte. Darauf steht, was geschieht, wen es betrifft und ob du es zurücknehmen kannst. Beim Löschen, bei Rechten, beim Einladen und beim Entfernen von Personen fragt sie nach dem ersten Klick noch einmal.
 - **Das macht er nie:** Karte oder Bankdaten eintragen, ein Abo abschließen oder kündigen, jemandem Zugang für Hilfe geben, einen Schutz ausschalten, eine Firma schließen, für andere annehmen oder unterschreiben. Er sagt dir aber, wo es geht.

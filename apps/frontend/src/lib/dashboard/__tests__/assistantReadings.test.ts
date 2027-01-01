@@ -103,6 +103,8 @@ const READINGS: Reading[] = [
   { tool: "abschluss_lesen", gets: "olga otto karl" },
   { tool: "personen_lesen", gets: "olga otto mario karl" },
   { tool: "verlauf_lesen", gets: ADMINS },
+  { tool: "was_noch_fehlt", gets: "olga otto mario karl" },
+  { tool: "warten_auf_kunden", gets: "olga otto petra hanna" },
   ...parts("unterschriften_lesen", { alles: "olga otto mario karl" }),
   ...parts("alltag_lesen", {
     heute: EVERYBODY,

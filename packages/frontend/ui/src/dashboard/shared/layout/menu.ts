@@ -16,6 +16,7 @@ import {
   HandCoins,
   Handshake,
   History,
+  Hourglass,
   LayoutGrid,
   ListChecks,
   ListTodo,
@@ -85,6 +86,14 @@ const MAIN: readonly MenuEntry[] = [
     icon: ReceiptText,
     feature: "offers",
     allowed: (viewer) => viewer.canSeePrices,
+  },
+  {
+    key: "waiting",
+    label: "Warten auf Kunden",
+    href: "/dashboard/warten",
+    icon: Hourglass,
+    feature: "customerRequests",
+    allowed: (viewer) => viewer.canSearchUsers,
   },
   {
     key: "contacts",

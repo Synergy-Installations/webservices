@@ -4,6 +4,7 @@ import type {
   NoticeSettings,
   NoticeStandards,
   Occasion,
+  Updates,
 } from "../../../daily/notices";
 import { api } from "./api";
 
@@ -15,6 +16,8 @@ export interface OwnNotices {
   standards: NoticeStandards;
   digest: DigestTime;
   occasions: Occasion[];
+  /** Customers: how much they hear of their project; null: nobody asks. */
+  updates: Updates | null;
   muted: { id: string; name: string }[];
 }
 

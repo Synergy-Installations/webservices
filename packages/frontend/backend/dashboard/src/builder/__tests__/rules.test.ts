@@ -48,6 +48,7 @@ describe("what a rule can be", () => {
       "mail",
       "nextStep",
       "notify",
+      "request",
       "setField",
       "task",
       "template",

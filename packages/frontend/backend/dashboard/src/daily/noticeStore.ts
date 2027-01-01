@@ -132,7 +132,7 @@ export async function readNotices(
   if ("_id" in filter && !isDocumentId(filter._id)) return;
   await NoticeModel.updateMany(
     { userId: toObjectId(userId), readAt: null, ...filter },
-    { $set: { readAt: new Date(), mailAt: null } }
+    { $set: { readAt: new Date(), mailAt: null, appAt: null } }
   );
 }
 

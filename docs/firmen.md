@@ -120,7 +120,7 @@ Alle sind am Anfang aus und gehören zur Plattform (`operatorOnly`): Der Betreib
 | `supportAccess`           | „Zugang für Hilfe“                                                    | nichts                                             |
 | `legalDocuments`          | AGB, Auftragsverarbeitung, Datenschutz und Dienste, mit Zustimmung    | die Texte selbst, geprüft                          |
 
-Diese schaltet jede Firma selbst, am Anfang sind auch sie aus: `guestCompanies`, `settlements`, `customerView`, `businessCustomers`, `personalProfile`, `personalCalendar`, `singleSignOn`. `companySignUp` gehört dem Betreiber.
+Diese schaltet jede Firma selbst, am Anfang sind auch sie aus: `guestCompanies`, `settlements`, `customerView`, `customerProgress`, `customerRequests`, `requestPhotoCheck`, `businessCustomers`, `personalProfile`, `personalCalendar`, `singleSignOn`. `companySignUp` gehört dem Betreiber.
 
 ## Firmen verwalten (Betreiber)
 
@@ -166,6 +166,8 @@ Die Auftraggeberin bietet einer Firma in einem Projekt einen Auftrag an. Gespeic
 ## Kunden
 
 - **Startseite je Projekt (`customerView`):** Stand, nächster Schritt, was der Kunde tun muss, Termin, Ansprechperson, Unterlagen (`B/portal/customerView.ts`). Was gezeigt wird, steht am Schalter. Das Büro sieht sie mit „Ansicht des Kunden“.
+- **Neu geordnet (`customerProgress`):** statt dieser Startseite das Fehlende zuerst, die Stufen mit Datum, „Was zuletzt passiert ist“ (`B/portal/customerProgress.ts`, `API/submits/[id]/progress`). Sie kennt nur, was für Kunden bestimmt ist; ein Schritt zählt dort nur mit seiner Stufe, nie mit seinem Namen. Wie oft sich die Firma meldet, steht am Schalter, und jeder Kunde wählt selbst (`updates` in den Mitteilungen, siehe `updatesFor`).
+- **Fehlendes anfordern (`customerRequests`):** siehe `docs/dashboard-erweitern.md`, „Anforderungen“.
 - **Firmen als Kunde (`businessCustomers`):** Eine Firma verbindet ein Projekt, bei dem ihre bestätigte Adresse als Kunde steht (`GuestAssignment`, `kind: "customer"`), und lässt eigene Leute dazu. Ab einem Betrag, der am Schalter steht, müssen zwei Personen ein Angebot annehmen.
 - Die Adresse, die im Projekt steht, behält immer Zugang. Ändert das Büro sie, endet die Verbindung.
 

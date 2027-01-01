@@ -28,7 +28,10 @@ import { toObjectIdString } from "@com.synergy/frontend-backend-dashboard/submit
 import CompanyMember from "@com.synergy/frontend-backend-dashboard/models/companyMember";
 import { acrossCompanies } from "@com.synergy/frontend-backend-dashboard/platform/companyContext";
 import { membersById } from "@com.synergy/frontend-backend-dashboard/platform/companyMembers";
+import { findCustomerId } from "@com.synergy/frontend-backend-dashboard/portal/customerAccount";
 import { setWithAudit } from "./_audit";
+
+export { findCustomerId };
 
 /** Mongo user ids may be stored as string or ObjectId in member lists. */
 export function toObjectId(id: string): unknown {
@@ -107,26 +110,6 @@ async function moveMemberships(from: string[], to: string): Promise<void> {
       if ((error as { code?: unknown } | null)?.code !== 11000) throw error;
     }
   }
-}
-
-/**
- * The customer's user: an account with this e-mail address, else the user
- * the form created for it (the newest). Null without address or user.
- */
-export async function findCustomerId(
-  emailAddress: string | null | undefined
-): Promise<string | null> {
-  const address = normalizeEmailAddress(emailAddress ?? "");
-  if (!address) return null;
-  const users = await User.find(
-    { emailAddress: emailAddressRegex(address) },
-    "_id createdUserAuthId"
-  )
-    .sort({ _id: -1 })
-    .limit(10)
-    .lean<{ _id: unknown; createdUserAuthId?: string | null }[]>();
-  const user = users.find((entry) => !!entry.createdUserAuthId) ?? users[0];
-  return user ? String(user._id) : null;
 }
 
 /**

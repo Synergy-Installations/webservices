@@ -40,12 +40,13 @@ import { projectRoute } from "../../../_company";
  * conversation or folder the file is meant for; without one of them the right
  * to write in the Anfrage. A photo with a `purpose` needs the right to tick
  * the task or to write down extra work instead, a file for an own field the
- * right to fill it in. The browser PUTs the file to the Bunny Edge Script
+ * right to fill it in, something that was asked for only the person who was
+ * asked. The browser PUTs the file to the Bunny Edge Script
  * with this token; the Bunny storage key stays there and is never sent to the
  * browser.
  *
  * Request:  { filename, contentType, size, stepId? | chatId? | vaultId?,
- *             purpose?, fieldId? }
+ *             purpose?, fieldId?, requestId? }
  * Response: { token, uploadUrl, path, contentType, expiresAt }
  *           (`path` has no leading slash; assets store it as `/${path}`)
  */
@@ -63,7 +64,9 @@ const Body = z.object({
    * A photo for a task (with stepId) or for work on site; a file for an own
    * field of the project or the step.
    */
-  purpose: z.enum([...PHOTO_PURPOSES, "field"]).optional(),
+  purpose: z.enum([...PHOTO_PURPOSES, "field", "request"]).optional(),
+  /** With the purpose "request": what it is handed over for. */
+  requestId: id.optional(),
   /** With the purpose "field". */
   fieldId: z.string().max(40).optional(),
 });

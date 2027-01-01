@@ -4,6 +4,7 @@ import {
   canManageOrder,
   canRelease,
   canSeePrices,
+  isOfficeStaff,
   type MemberAccessShape,
 } from "../auth/access";
 import { SUBMIT_HEADING_FIELDS, submitHeading } from "../auth/invitations";
@@ -17,6 +18,9 @@ import ExtraServiceModel, {
 } from "../db/models/extraService";
 import InvoiceModel, { type InvoiceInterface } from "../db/models/invoice";
 import OfferModel, { type OfferInterface } from "../db/models/offer";
+import ProjectRequestModel, {
+  type ProjectRequestInterface,
+} from "../db/models/projectRequest";
 import SubmitModel, { NOT_SAMPLE } from "../db/models/submit";
 import { dbConnect } from "../db/utils/mongodb";
 import { offerName } from "../offers/offer";
@@ -66,63 +70,75 @@ export async function waitingFor(
     read: () => Promise<T[]>
   ): Promise<T[]> => (allowed && (await isFeatureOn(feature)) ? read() : []);
 
-  const [bookings, extras, offers, invoices, payments] = await Promise.all([
-    when(
-      ctx.isMontageAdmin || !!ctx.montageTeamId,
-      "teamConfirmation",
-      async () =>
-        BookingModel.find({
-          ...activeBookings(),
-          endDate: { $gte: todayInVienna() },
-          teamResponses: {
-            $elemMatch: ctx.isMontageAdmin
-              ? { status: "declined" }
-              : { status: "pending", teamId: ctx.montageTeamId },
-          },
+  const [bookings, extras, offers, invoices, payments, answered] =
+    await Promise.all([
+      when(
+        ctx.isMontageAdmin || !!ctx.montageTeamId,
+        "teamConfirmation",
+        async () =>
+          BookingModel.find({
+            ...activeBookings(),
+            endDate: { $gte: todayInVienna() },
+            teamResponses: {
+              $elemMatch: ctx.isMontageAdmin
+                ? { status: "declined" }
+                : { status: "pending", teamId: ctx.montageTeamId },
+            },
+          })
+            .sort({ startDate: 1 })
+            .limit(WAITING_LIMIT)
+            .lean<BookingInterface[]>()
+      ),
+      when(true, "extraServices", async () =>
+        ExtraServiceModel.find({
+          ...inReadable,
+          $or: [
+            { state: "open", sharedAt: null },
+            { state: "returned", createdBy: ctx.dbUserId },
+          ],
         })
-          .sort({ startDate: 1 })
+          .sort({ createdAt: 1 })
+          .limit(200)
+          .lean<ExtraServiceInterface[]>()
+      ),
+      when(releases, "offers", async () =>
+        OfferModel.find({ ...inReadable, "release.state": "draft" })
+          .sort({ updatedAt: -1 })
           .limit(WAITING_LIMIT)
-          .lean<BookingInterface[]>()
-    ),
-    when(true, "extraServices", async () =>
-      ExtraServiceModel.find({
-        ...inReadable,
-        $or: [
-          { state: "open", sharedAt: null },
-          { state: "returned", createdBy: ctx.dbUserId },
-        ],
-      })
-        .sort({ createdAt: 1 })
-        .limit(200)
-        .lean<ExtraServiceInterface[]>()
-    ),
-    when(releases, "offers", async () =>
-      OfferModel.find({ ...inReadable, "release.state": "draft" })
-        .sort({ updatedAt: -1 })
-        .limit(WAITING_LIMIT)
-        .lean<OfferInterface[]>()
-    ),
-    when(releases, "invoiceDrafts", async () =>
-      InvoiceModel.find({
-        ...inReadable,
-        "release.state": "draft",
-        // Those are at „Aufträge“.
-        isForJob: { $ne: true },
-      })
-        .sort({ updatedAt: -1 })
-        .limit(WAITING_LIMIT)
-        .lean<InvoiceInterface[]>()
-    ),
-    when(releases, "paymentTracking", async () =>
-      (await paymentRows(ctx, readable, { onlyOpen: true })).filter(
-        ({ balance, next }) => balance.state === "overdue" && next?.isDue
-      )
-    ),
-  ]);
+          .lean<OfferInterface[]>()
+      ),
+      when(releases, "invoiceDrafts", async () =>
+        InvoiceModel.find({
+          ...inReadable,
+          "release.state": "draft",
+          // Those are at „Aufträge“.
+          isForJob: { $ne: true },
+        })
+          .sort({ updatedAt: -1 })
+          .limit(WAITING_LIMIT)
+          .lean<InvoiceInterface[]>()
+      ),
+      when(releases, "paymentTracking", async () =>
+        (await paymentRows(ctx, readable, { onlyOpen: true })).filter(
+          ({ balance, next }) => balance.state === "overdue" && next?.isDue
+        )
+      ),
+      when(isOfficeStaff(ctx), "customerRequests", async () =>
+        ProjectRequestModel.find(
+          { ...inReadable, state: "answered" },
+          "submitId title updatedAt"
+        )
+          .sort({ updatedAt: 1 })
+          .limit(200)
+          .lean<ProjectRequestInterface[]>()
+      ),
+    ]);
 
   const ids = [
     ...bookings.map(({ inquiryId }) => inquiryId),
-    ...[...extras, ...offers, ...invoices].map(({ submitId }) => submitId),
+    ...[...extras, ...offers, ...invoices, ...answered].map(
+      ({ submitId }) => submitId
+    ),
   ];
   const projects = ids.length
     ? await SubmitModel.find(
@@ -187,6 +203,22 @@ export async function waitingFor(
         detail: oneLine(isMine ? extra.reason || extra.what : extra.what),
         path: `/dashboard/submits/${extra.submitId}/vor-ort`,
         since: iso(extra.updatedAt),
+      }
+    );
+  }
+  for (const request of answered) {
+    const project = byId.get(String(request.submitId));
+    if (!project || !canManageOrder(ctx, project)) continue;
+    add(
+      {
+        kind: "requestCheck",
+        id: request._id,
+        submitId: request.submitId,
+      },
+      {
+        detail: oneLine(request.title),
+        path: `/dashboard/submits/${request.submitId}?anforderung=${request._id}`,
+        since: iso(request.updatedAt),
       }
     );
   }

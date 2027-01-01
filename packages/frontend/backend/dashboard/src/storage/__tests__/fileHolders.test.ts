@@ -34,6 +34,7 @@ const WITHOUT_FILES: Record<string, readonly string[]> = {
     "LegalText.pdf.bytes",
     "Qualification.file.bytes",
     "ServicePicture.file.bytes",
+    "ProjectRequest.picture",
   ],
   "An address on the web or a page, no file of the storage.": [
     "Booking.documentsUrl",

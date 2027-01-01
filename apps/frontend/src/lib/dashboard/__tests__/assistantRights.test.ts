@@ -154,6 +154,19 @@ const READING: Record<
     customer: ["Max Monteur"],
     partner: ["Max Monteur"],
   },
+  was_noch_fehlt: {
+    office: ["Foto vom Zählerkasten", "Foto vom Gerüst", "0 von 2"],
+    crew: ["Foto vom Gerüst"],
+    customer: ["Foto vom Zählerkasten", "läuft"],
+    // Nobody has asked them for anything.
+    partner: ["angefordert"],
+  },
+  warten_auf_kunden: {
+    office: ["PV-Anlage", "Foto vom Zählerkasten"],
+    crew: null,
+    customer: null,
+    partner: null,
+  },
   verlauf_lesen: {
     office: ["Aktueller Schritt", "Olga Büro"],
     crew: null,
@@ -193,6 +206,7 @@ const HIDDEN: Record<Side, string[]> = {
     "Entwurf Wallbox",
     // Tasks are for the inside.
     "Dach fotografieren",
+    "Foto vom Gerüst",
     IDS.foreign,
     IDS.offerDraft,
   ],
@@ -207,6 +221,8 @@ const HIDDEN: Record<Side, string[]> = {
     SECRETS.otherTeam,
     "Kabel 4 mm²",
     "2027-001",
+    "Foto vom Gerüst",
+    "Foto vom Zählerkasten",
     IDS.foreign,
     IDS.offer,
     IDS.offerDraft,
@@ -229,7 +245,8 @@ const readingTools = TOOLS.filter(
 describe("reading tools", () => {
   it("all have a line in this test, or in assistantReadings.test.ts", () => {
     expect([...Object.keys(READING), "datei_lesen"].sort()).toEqual(
-      [...readingTools].sort()
+      // In two places if it is always there for one side.
+      Array.from(new Set(readingTools)).sort()
     );
   });
 
@@ -281,6 +298,7 @@ describe("reading tools", () => {
   it("and cards are a small set for customers and partners", () => {
     const COMMON = [
       "alltag_lesen",
+      "anforderung_beantworten",
       "anfrage_fuer_dateien",
       "anfragen_suchen",
       "bereich_oeffnen",
@@ -301,6 +319,7 @@ describe("reading tools", () => {
       "projekt_ueberblick",
       "schritte_lesen",
       "termine_lesen",
+      "was_noch_fehlt",
     ];
     const names = (role: OrderRole) =>
       toolsFor({ role })

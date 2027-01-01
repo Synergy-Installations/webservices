@@ -4,6 +4,7 @@ import { loadSetup } from "@com.synergy/frontend-backend-dashboard/builder/setup
 import {
   occasionsFor,
   readNoticeSettings,
+  updatesFor,
 } from "@com.synergy/frontend-backend-dashboard/daily/notices";
 import {
   ownSettings,
@@ -11,6 +12,10 @@ import {
   saveOwnSettings,
 } from "@com.synergy/frontend-backend-dashboard/daily/noticeStore";
 import { digestTime } from "@com.synergy/frontend-backend-dashboard/daily/notify";
+import {
+  featureConfig,
+  isFeatureOn,
+} from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { json } from "../../_auth";
 import { companyRoute } from "../../_company";
@@ -29,13 +34,26 @@ async function answer({ ctx, readable }: Gate): Promise<Response> {
     digestTime(),
   ]);
   const names = await projectNames(settings.muted, await readable());
+  const [hasRequests, hasProgress, progress] = await Promise.all([
+    isFeatureOn("customerRequests"),
+    isFeatureOn("customerProgress"),
+    featureConfig("customerProgress"),
+  ]);
+  const audience = audienceOf(ctx);
   return json({
     success: true,
     data: {
       settings,
       standards,
       digest,
-      occasions: occasionsFor(audienceOf(ctx)),
+      occasions: occasionsFor(audience, (feature) =>
+        feature === "customerProgress" ? hasProgress : hasRequests
+      ),
+      // How much customers hear of their project; null: the list above says it.
+      updates:
+        hasProgress && audience.base === "customer"
+          ? updatesFor(settings.updates, progress)
+          : null,
       muted: settings.muted
         .filter((id) => names.has(id))
         .map((id) => ({ id, name: names.get(id) })),

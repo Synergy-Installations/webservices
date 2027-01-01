@@ -321,7 +321,11 @@ export const MoreMenu = ({
       <MenuButton disabled={disabled} className={buttonClasses("quiet")}>
         <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
         {t("Mehr")}
-        <span className="sr-only"> {t(`zu ${about}`)}</span>
+        {/* A name somebody typed does not go through `t`. */}
+        <span className="sr-only">
+          {" "}
+          {t("zu")} {about}
+        </span>
       </MenuButton>
       <MenuItems
         anchor="bottom end"

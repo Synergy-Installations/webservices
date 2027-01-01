@@ -98,6 +98,11 @@ import {
   templateChanges,
   type TemplateView,
 } from "@com.synergy/frontend-backend-dashboard/templates/templateList";
+import { TOUR_CHAPTERS } from "@com.synergy/frontend-backend-dashboard/tour/chapters";
+import {
+  mayHide,
+  WELCOME_MAX,
+} from "@com.synergy/frontend-backend-dashboard/tour/setup";
 import {
   currentLanguage,
   say,
@@ -133,6 +138,7 @@ const PARTS = {
   wissen_fuer_assistenten: "assistant",
   fragebogen_websites: "forms",
   mitteilungen: "notices",
+  rundgang: "tour",
 } as const;
 type PartWord = keyof typeof PARTS;
 type Part = (typeof PARTS)[PartWord];
@@ -166,6 +172,14 @@ const SHAPES: Record<PartWord, string> = {
   fragebogen_websites:
     "inhalt: { websites: [„https://…“], privacyUrl }. Adressen, auf denen eigene Fragebögen stehen dürfen.",
   mitteilungen: `eintrag = Anlass. inhalt: { dashboard: ja/nein, app: ja/nein, mail: ${keysOf(MAIL_CHOICES)} }. Gilt für alle, die nichts Eigenes eingestellt haben.`,
+  rundgang: `inhalt: { welcome (Wort zur Begrüßung, höchstens ${WELCOME_MAX} Zeichen, "" = nur unseres), hidden (Kapitel, die niemand sieht): ${keysOf(
+    Object.fromEntries(
+      TOUR_CHAPTERS.filter(({ key }) => mayHide(key)).map(({ key, title }) => [
+        key,
+        title,
+      ])
+    )
+  )} }.`,
 };
 
 /** What there is to choose from, where the value alone does not say it. */
@@ -529,12 +543,13 @@ const WHO: Record<Part, string> = {
   assistant: "Betroffen sind alle in der Firma, die den Assistenten fragen.",
   forms: "Betroffen sind die eigenen Fragebögen der Firma.",
   notices: "Betroffen sind alle, die selbst nichts eingestellt haben.",
+  tour: "Betroffen sind alle, die den Rundgang noch machen.",
 };
 
 export const changeSetup = proposeTool({
   name: "einrichtung_aendern",
   description:
-    "Karte: einen Eintrag der Einrichtung anlegen, ändern oder entfernen: Menü, Startseite, Leistungen, eigene Felder, Rollen, Texte, Regeln, Wissen für den Assistenten, Websites für Fragebögen, Mitteilungen. Vorher den Teil mit einrichtung_lesen lesen; dort steht, wie `inhalt` aussieht. Nur schicken, was sich ändert.",
+    "Karte: einen Eintrag der Einrichtung anlegen, ändern oder entfernen: Menü, Startseite, Leistungen, eigene Felder, Rollen, Texte, Regeln, Wissen für den Assistenten, Websites für Fragebögen, Mitteilungen, Rundgang. Vorher den Teil mit einrichtung_lesen lesen; dort steht, wie `inhalt` aussieht. Nur schicken, was sich ändert.",
   input: z.object({
     teil: z.enum(PART_WORDS),
     eintrag: z

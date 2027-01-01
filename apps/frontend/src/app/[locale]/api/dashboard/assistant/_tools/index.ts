@@ -98,6 +98,7 @@ import {
   readStaff,
   removePerson,
 } from "../_areas/staff";
+import { showTour } from "../_areas/tour";
 import { NOT_ALLOWED, type ToolContext } from "../_context";
 import { whereItBelongs } from "../_elsewhere";
 import { listAppointments, listFreeDays } from "./appointments";
@@ -313,6 +314,7 @@ export const TOOLS: readonly Entry[] = [
   ),
   ...inArea("hilfe", [
     [readHelp, EVERYONE],
+    [showTour, EVERYONE],
     [askOperator, EVERYONE],
   ]),
   ...inArea(

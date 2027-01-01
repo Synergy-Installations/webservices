@@ -14,6 +14,10 @@ export interface PersonalSetupInterface {
   home: unknown;
   /** `NoticeSettings`, see daily/notices.ts. */
   notices: unknown;
+  /** `TourState`, see tour/state.ts. Nobody else gets to see it. */
+  tour?: unknown;
+  /** Questions to Claude in the tour since it began. */
+  tourAsked?: number;
   updatedAt: Date;
 }
 
@@ -22,6 +26,8 @@ const PersonalSetupSchema = new Schema<PersonalSetupInterface>(
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     home: { type: Schema.Types.Mixed, required: false, default: null },
     notices: { type: Schema.Types.Mixed, required: false, default: null },
+    tour: { type: Schema.Types.Mixed, required: false, default: null },
+    tourAsked: { type: Number, required: false, default: 0, min: 0 },
     updatedAt: { type: Date, required: true },
   },
   { minimize: false }

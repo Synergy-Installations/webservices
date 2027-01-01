@@ -30,6 +30,12 @@ import {
 } from "../services/definition";
 import { readServiceSetup } from "../services/shipped";
 import {
+  parseTourSetup,
+  readTourSetup,
+  type TourSetup,
+  tourSetupChanges,
+} from "../tour/setup";
+import {
   type AssistantText,
   assistantTextChanges,
   parseAssistantText,
@@ -93,6 +99,8 @@ export interface SetupValues {
   /** Websites and data protection page for own questionnaires. */
   forms: FormSettings;
   notices: NoticeStandards;
+  /** Word of welcome and hidden chapters of the „Rundgang“. */
+  tour: TourSetup;
   /** Only of the operator. */
   starter: StarterSetup;
 }
@@ -221,6 +229,15 @@ export const SETUP_PARTS: {
     parse: (body) => ({ value: readNoticeStandards(body) }),
     changes: (before, after, _roles, t) =>
       noticeStandardChanges(before, after, t),
+  },
+  tour: {
+    name: "Rundgang",
+    feature: "tour",
+    // The word of welcome is about this company only.
+    inPackage: false,
+    read: readTourSetup,
+    parse: parseTourSetup,
+    changes: (before, after, _roles, t) => tourSetupChanges(before, after, t),
   },
   starter: {
     name: "Startpaket für Firmen",

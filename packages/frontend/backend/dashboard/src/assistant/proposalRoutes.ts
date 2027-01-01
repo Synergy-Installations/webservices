@@ -68,6 +68,7 @@ const SETUP_ROUTES = {
   setup_assistant: setupRoute("assistant", "one"),
   setup_forms: setupRoute("forms", "one"),
   setup_notices: setupRoute("notices", "one"),
+  setup_tour: setupRoute("tour", "one"),
 } as const;
 
 /** How long conversations are kept; shorter ones go for good. */

@@ -24,6 +24,7 @@ const TAGS = {
   assistant: "Settings",
   forms: "Settings",
   notices: "Settings",
+  tour: "Settings",
   starter: "FeatureStandards",
 } as const satisfies Record<SetupPart, string>;
 

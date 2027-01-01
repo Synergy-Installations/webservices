@@ -49,7 +49,7 @@ export async function openProject(
 }
 
 /** Outside of an Anfrage: who has sent one is a customer. */
-async function roleOutside(ctx: AccessContext): Promise<OrderRole> {
+export async function roleOutside(ctx: AccessContext): Promise<OrderRole> {
   const role = orderRole(ctx, false);
   if (role !== "guest") return role;
   const own = await Submit.exists({

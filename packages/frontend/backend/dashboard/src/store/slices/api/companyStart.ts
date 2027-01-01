@@ -5,6 +5,8 @@ import { api } from "./api";
 
 type Answer<T> = { success: boolean; data: T };
 
+/** See tour.ts: without the sample project it has to be made anew. */
+const TOUR = { type: "Companies", id: "TOUR" } as const;
 const START = { type: "Companies", id: "START" } as const;
 const once = { maxRetries: 0 };
 
@@ -57,7 +59,7 @@ export const companyStartApi = api.injectEndpoints({
     removeSample: build.mutation<Answer<StartList | null>, void>({
       extraOptions: once,
       query: () => ({ url: "dashboard/company-start", method: "DELETE" }),
-      invalidatesTags: [START, "Submits", "Steps", "Messages"],
+      invalidatesTags: [START, TOUR, "Submits", "Steps", "Messages"],
     }),
   }),
 });

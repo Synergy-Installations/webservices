@@ -171,6 +171,12 @@ export interface SubmitInterface extends Document<string> {
    * the company says (assistant/keeping.ts).
    */
   assistantKeep?: KeepRule | null;
+  /**
+   * Files of the questionnaire that stay as long as the Anfrage does, because
+   * the visitor was told so (storage/uploadNotice.ts). Only the server writes
+   * it, when the Anfrage arrives.
+   */
+  keptUploads?: string[];
 }
 
 const OptionSchema = new Schema<Option>({
@@ -304,6 +310,8 @@ const SubmitSchema = new Schema<SubmitInterface>({
     enum: [...KEEP_RULES, null],
     required: false,
   },
+  // Only for the nightly clean-up; no page needs it.
+  keptUploads: { type: [String], default: undefined, select: false },
 });
 
 // The list of a company, and what a person takes part in anywhere.

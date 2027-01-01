@@ -27,6 +27,11 @@ import {
 } from "@headlessui/react";
 import { AlertTriangle, Info, ShieldCheck } from "lucide-react";
 import {
+  SAFE_NOTICE,
+  type ShownNotice,
+  type UploadNotice,
+} from "@com.synergy/frontend-backend-dashboard/storage/uploadNotice";
+import {
   funnelReducer,
   initFunnelState,
   type LegalConsentKey,
@@ -93,8 +98,13 @@ const LEGAL_VISIBLE_CONSENT_KEYS = LEGAL_CONSENT_KEYS.filter(
   (consentKey) =>
     consentKey !== "third_party_data" || LEGAL_REQUIRE_UPLOAD_AUTH_TICK
 );
-const LEGAL_CONSENT_STATIC_HINT =
-  "Die hochgeladenen Dateien werden in unserem Auftrag in der EU (Bunny.net, Slowenien) gespeichert und nach spätestens 30 Tagen automatisch gelöscht. Details: Datenschutzerklärung. Es gelten unsere Nutzungsbedingungen.";
+/** One per notice; which one holds is up to the server (uploadNotice.ts). */
+export const UPLOAD_HINTS: Record<UploadNotice, string> = {
+  "30-days":
+    "Die hochgeladenen Dateien werden in unserem Auftrag in der EU (Bunny.net, Slowenien) gespeichert und nach spätestens 30 Tagen automatisch gelöscht. Details: Datenschutzerklärung. Es gelten unsere Nutzungsbedingungen.",
+  project:
+    "Die hochgeladenen Dateien werden in unserem Auftrag in der EU (Bunny.net, Slowenien) gespeichert. Wenn Sie die Anfrage absenden, bleiben sie, solange Ihre Anfrage bei uns besteht, und werden mit ihr gelöscht. Ohne Anfrage werden sie nach spätestens 30 Tagen automatisch gelöscht. Details: Datenschutzerklärung. Es gelten unsere Nutzungsbedingungen.",
+};
 
 const LEGAL_AI_TRANSPARENCY_NOTICE = {
   title: "Hinweis: KI-gestützte Funktion",
@@ -139,14 +149,15 @@ const LEGAL_CONSENT_TEXTS: Record<
   },
 };
 
-const LEGAL_CONSENT_HASH_TEXT = [
-  `consent_version: ${LEGAL_CONSENT_VERSION}`,
-  ...LEGAL_VISIBLE_CONSENT_KEYS.flatMap((consentKey) => {
-    const text = LEGAL_CONSENT_TEXTS[consentKey];
-    return [text.title, text.visible, text.details];
-  }),
-  LEGAL_CONSENT_STATIC_HINT,
-].join("\n\n");
+const legalConsentHashText = (notice: UploadNotice): string =>
+  [
+    `consent_version: ${LEGAL_CONSENT_VERSION}`,
+    ...LEGAL_VISIBLE_CONSENT_KEYS.flatMap((consentKey) => {
+      const text = LEGAL_CONSENT_TEXTS[consentKey];
+      return [text.title, text.visible, text.details];
+    }),
+    UPLOAD_HINTS[notice],
+  ].join("\n\n");
 
 /* eslint-disable-next-line */
 export type VerificationError = "incorrectCode" | "expiredCode" | "generic";
@@ -192,6 +203,12 @@ export interface DefaultFunnelProps {
     sectionContainerClassNames?: string;
   };
   questionPresentation?: "scroll" | "window";
+  /**
+   * What the page tells visitors about their files (`noticeForPage`). Left out
+   * where a sent questionnaire is read again: then it is the one from back
+   * then.
+   */
+  uploadNotice?: ShownNotice;
   children?(questionElements: any): void;
 }
 
@@ -199,6 +216,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
   const {
     questionElementsRaw,
     questionPresentation = "window",
+    uploadNotice,
     children,
   } = props;
   const {
@@ -271,10 +289,15 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
   const questionElementsRef = useRef<FunnelElements>(questionElements);
   questionElementsRef.current = questionElements;
 
+  const shownNotice: UploadNotice =
+    uploadNotice?.notice ??
+    questionElements.__legalConsent?.upload_notice ??
+    SAFE_NOTICE.notice;
+
   useEffect(() => {
     let isMounted = true;
 
-    void sha256Hex(LEGAL_CONSENT_HASH_TEXT).then((hash) => {
+    void sha256Hex(legalConsentHashText(shownNotice)).then((hash) => {
       if (isMounted) {
         setLegalConsentTextHash(hash);
       }
@@ -283,7 +306,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [shownNotice]);
 
   const legalConsentTextHashReady = legalConsentTextHash.length > 0;
   const legalConsentValues = useMemo(
@@ -318,9 +341,10 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
         consentVersion: LEGAL_CONSENT_VERSION,
         textHash: legalConsentTextHash,
         policyVersions: LEGAL_POLICY_VERSIONS,
+        uploadNotice,
       });
     },
-    [legalConsentTextHash, legalConsentTextHashReady]
+    [legalConsentTextHash, legalConsentTextHashReady, uploadNotice]
   );
 
   const { applyOptionSideEffects, removeOptionSideEffects } = useFunnelElements(
@@ -1774,6 +1798,7 @@ export const DefaultFunnel = (props: DefaultFunnelProps) => {
                                 consentGate={
                                   <LegalConsentGate
                                     consents={legalConsentValues}
+                                    notice={shownNotice}
                                     disabled={!legalConsentTextHashReady}
                                     onChange={handleLegalConsentChange}
                                   />
@@ -2087,10 +2112,12 @@ function LegalAccuracyNotice({ compact = false }: { compact?: boolean }) {
 
 function LegalConsentGate({
   consents,
+  notice,
   disabled,
   onChange,
 }: {
   consents: Record<LegalConsentKey, boolean>;
+  notice: UploadNotice;
   disabled: boolean;
   onChange: (consentKey: LegalConsentKey, checked: boolean) => void;
 }) {
@@ -2163,7 +2190,7 @@ function LegalConsentGate({
       </div>
 
       <p className="mt-3 text-xs leading-5 text-gray-600 dark:text-gray-300">
-        {LEGAL_CONSENT_STATIC_HINT}
+        {UPLOAD_HINTS[notice] ?? UPLOAD_HINTS["30-days"]}
       </p>
     </section>
   );

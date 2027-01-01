@@ -6,7 +6,8 @@ import { Form } from "@com.synergy/frontend-ui/Form";
 import Funnel from "@com.synergy/frontend-ui/Funnel";
 import FunnelLayout from "@com.synergy/frontend-ui/FunnelLayout";
 import RichText from "@com.synergy/frontend-ui/RichText";
-import { useTranslations } from "next-intl";
+import { noticeForPage } from "@com.synergy/frontend-backend-dashboard/storage/uploadNoticeStore";
+import { publicPage } from "../../../../lib/company";
 
 export async function generateMetadata({
   params: { locale },
@@ -16,12 +17,15 @@ export async function generateMetadata({
   return pageMetadata("montageBuchen", locale, "https://synergie.cc/contact-us-funnel");
 }
 
-export default function Page(): JSX.Element {
-  const t = useTranslations("LandingPage.ContactUs.Header");
+/** The notice about uploaded files is made for every visit, and signed. */
+export const dynamic = "force-dynamic";
+
+export default async function Page(): Promise<JSX.Element> {
+  const uploadNotice = await publicPage(noticeForPage);
 
   return (
     <FunnelLayout>
-      <Funnel />
+      <Funnel uploadNotice={uploadNotice} />
     </FunnelLayout>
   );
 }

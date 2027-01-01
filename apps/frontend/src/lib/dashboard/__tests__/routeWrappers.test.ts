@@ -426,7 +426,10 @@ describe("pages", () => {
     expect(reading.map(short).sort()).toEqual(
       [
         "apps/frontend/src/app/[locale]/(landing-page)/bedingungen/[art]/page.tsx",
+        "apps/frontend/src/app/[locale]/(landing-page)/contact-us-funnel/page.tsx",
+        "apps/frontend/src/app/[locale]/(landing-page)/datenschutz/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/energieberater/page.tsx",
+        "apps/frontend/src/app/[locale]/(landing-page)/funnel/photovoltaik/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/preise/page.tsx",
         "apps/frontend/src/app/[locale]/(landing-page)/pv-konfigurator/page.tsx",
         "apps/frontend/src/app/[locale]/app-anmeldung/page.tsx",

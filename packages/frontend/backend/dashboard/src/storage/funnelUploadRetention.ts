@@ -2,9 +2,11 @@
  * Retention for the files the AI reads in the funnel
  * (`funnel-uploads/<session>/<stamp>-<name>`, see `buildUploadPath`).
  *
- * The AVV promises that these uploads are deleted at most 30 days after the
- * upload. Documents in the dashboard (`user-upload/…`) are kept as long as
- * the project needs them and are never touched here.
+ * They go 30 days after the upload at the latest, except for those whose
+ * visitors were told that they stay with their Anfrage (uploadNotice.ts); the
+ * caller has the list of these from the database. Documents in the dashboard
+ * (`user-upload/…`) are kept as long as the project needs them and are never
+ * touched here.
  *
  * Other companies than the operator have their own folder below it
  * (companyFolder.ts) and their own run.
@@ -77,17 +79,20 @@ export type CleanupAction =
 /**
  * What to delete in one session folder: the whole folder if every file in
  * it is older than the cutoff (and it has no subfolders), else only the
- * expired files. Entries without a readable date are kept.
+ * expired files. Entries without a readable date are kept, and the files in
+ * `keep`; `promised` counts how many of these would be gone otherwise.
  */
 export function planSessionCleanup(
   sessionPath: string,
   folder: StorageEntry,
   entries: StorageEntry[],
-  cutoff: Date
-): { actions: CleanupAction[]; undated: number } {
+  cutoff: Date,
+  keep: ReadonlySet<string> = new Set()
+): { actions: CleanupAction[]; undated: number; promised: number } {
   const expired: string[] = [];
   let kept = 0;
   let undated = 0;
+  let promised = 0;
   let subfolders = 0;
   for (const entry of entries) {
     if (!isSafeName(entry.ObjectName)) {
@@ -102,10 +107,13 @@ export function planSessionCleanup(
     if (!touched) {
       undated++;
       kept++;
-    } else if (touched < cutoff) {
-      expired.push(`${sessionPath}${entry.ObjectName}`);
-    } else {
+    } else if (touched >= cutoff) {
       kept++;
+    } else if (keep.has(`${sessionPath}${entry.ObjectName}`)) {
+      promised++;
+      kept++;
+    } else {
+      expired.push(`${sessionPath}${entry.ObjectName}`);
     }
   }
 
@@ -113,12 +121,17 @@ export function planSessionCleanup(
     const folderTouched = lastTouched(folder);
     // An empty folder only goes once the folder itself is old enough.
     if (expired.length > 0 || (folderTouched && folderTouched < cutoff)) {
-      return { actions: [{ kind: "directory", path: sessionPath }], undated };
+      return {
+        actions: [{ kind: "directory", path: sessionPath }],
+        undated,
+        promised,
+      };
     }
   }
   return {
     actions: expired.map((path) => ({ kind: "file", path })),
     undated,
+    promised,
   };
 }
 
@@ -189,6 +202,8 @@ export interface CleanupResult {
   directories: number;
   files: number;
   undated: number;
+  /** Old enough, but they stay with their Anfrage. */
+  kept: number;
   skippedUnsafe: number;
   failed: number;
   /** Stopped at maxActions; the rest follows on the next run. */
@@ -197,7 +212,7 @@ export interface CleanupResult {
 
 /**
  * Deletes (or, in dry-run, counts) everything under `funnel-uploads/` that is
- * older than `days`. Folders created after the cutoff are not even listed:
+ * older than `days` and not in `keep`. Folders created after the cutoff are not even listed:
  * files cannot be older than their folder.
  */
 export async function cleanupFunnelUploads(opts: {
@@ -207,10 +222,12 @@ export async function cleanupFunnelUploads(opts: {
   mode: Exclude<CleanupMode, "off">;
   now: Date;
   days: number;
+  /** Paths as in the storage, from `keptUploads` (uploadNoticeStore.ts). */
+  keep: ReadonlySet<string>;
   maxActions?: number;
   log?: (message: string, data: Record<string, unknown>) => void;
 }): Promise<CleanupResult> {
-  const { storage, mode, now, days, maxActions = 2000, log } = opts;
+  const { storage, mode, now, days, keep, maxActions = 2000, log } = opts;
   const prefix = opts.prefix ?? FUNNEL_UPLOAD_PREFIX;
   const cutoff = new Date(now.getTime() - days * DAY_MS);
   const result: CleanupResult = {
@@ -220,6 +237,7 @@ export async function cleanupFunnelUploads(opts: {
     directories: 0,
     files: 0,
     undated: 0,
+    kept: 0,
     skippedUnsafe: 0,
     failed: 0,
     truncated: false,
@@ -265,13 +283,15 @@ export async function cleanupFunnelUploads(opts: {
 
     result.sessionsChecked++;
     const sessionPath = `${prefix}${entry.ObjectName}/`;
-    const { actions, undated } = planSessionCleanup(
+    const { actions, undated, promised } = planSessionCleanup(
       sessionPath,
       entry,
       await storage.list(sessionPath),
-      cutoff
+      cutoff,
+      keep
     );
     result.undated += undated;
+    result.kept += promised;
     for (const action of actions) await run(action, entry.ObjectName);
     if (actions.length) {
       log?.(mode === "on" ? "deleted" : "would delete", {

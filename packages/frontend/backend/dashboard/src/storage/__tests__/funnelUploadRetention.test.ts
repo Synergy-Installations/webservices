@@ -12,6 +12,7 @@ import {
 } from "../funnelUploadRetention";
 
 const NOW = new Date("2026-12-08T12:00:00Z");
+const NONE: ReadonlySet<string> = new Set();
 const CUTOFF = new Date("2026-11-08T12:00:00Z"); // 30 days before NOW
 
 const dir = (name: string, created: string): StorageEntry => ({
@@ -145,6 +146,7 @@ describe("cleanupFunnelUploads", () => {
       mode: "dry-run",
       now: NOW,
       days: 30,
+      keep: NONE,
     });
     expect(removed).toEqual([]);
     expect(result).toMatchObject({
@@ -157,7 +159,13 @@ describe("cleanupFunnelUploads", () => {
 
   it("on: deletes expired uploads and never lists fresh folders", async () => {
     const { storage, removed, listed } = fakeStorage(tree);
-    await cleanupFunnelUploads({ storage, mode: "on", now: NOW, days: 30 });
+    await cleanupFunnelUploads({
+      storage,
+      mode: "on",
+      now: NOW,
+      days: 30,
+      keep: NONE,
+    });
     expect(removed.sort()).toEqual([
       "funnel-uploads/mixed/a.pdf",
       "funnel-uploads/old/",
@@ -184,7 +192,13 @@ describe("cleanupFunnelUploads", () => {
       "funnel-uploads/firma/holz/": [folder("session-2")],
       "funnel-uploads/firma/holz/session-2/": [file],
     });
-    const run = { storage, mode: "on", now: NOW, days: 30 } as const;
+    const run = {
+      storage,
+      mode: "on",
+      now: NOW,
+      days: 30,
+      keep: NONE,
+    } as const;
     await cleanupFunnelUploads(run);
     expect(removed).toEqual(["funnel-uploads/session-1/"]);
     await cleanupFunnelUploads({
@@ -192,6 +206,47 @@ describe("cleanupFunnelUploads", () => {
       prefix: "funnel-uploads/firma/holz/",
     });
     expect(removed[1]).toBe("funnel-uploads/firma/holz/session-2/");
+  });
+
+  const kept = "funnel-uploads/old/a.pdf";
+
+  it.each(["on", "dry-run"] as const)(
+    "%s: leaves what has to stay, and counts it",
+    async (mode) => {
+      const { storage, removed } = fakeStorage({
+        ...tree,
+        "funnel-uploads/old/": [file("a.pdf", OLD), file("b.pdf", OLD)],
+      });
+      const result = await cleanupFunnelUploads({
+        storage,
+        mode,
+        now: NOW,
+        days: 30,
+        // The fresh one would stay anyway and does not count.
+        keep: new Set([kept, "funnel-uploads/mixed/b.pdf"]),
+      });
+      expect(result).toMatchObject({ kept: 1, directories: 0, files: 3 });
+      expect(removed.sort()).toEqual(
+        mode === "on"
+          ? [
+              "funnel-uploads/mixed/a.pdf",
+              "funnel-uploads/old/b.pdf",
+              "funnel-uploads/stray.pdf",
+            ]
+          : []
+      );
+    }
+  );
+
+  it("never takes a whole folder in which something has to stay", () => {
+    const plan = planSessionCleanup(
+      "funnel-uploads/old/",
+      dir("old", OLD),
+      [file("a.pdf", OLD)],
+      CUTOFF,
+      new Set([kept])
+    );
+    expect(plan).toEqual({ actions: [], undated: 0, promised: 1 });
   });
 
   it("stops at maxActions and counts failures", async () => {
@@ -207,6 +262,7 @@ describe("cleanupFunnelUploads", () => {
       mode: "on",
       now: NOW,
       days: 30,
+      keep: NONE,
       maxActions: 2,
     });
     expect(result.failed).toBe(2);

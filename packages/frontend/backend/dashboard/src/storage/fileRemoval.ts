@@ -79,19 +79,25 @@ async function isInOwnField(filePath: string): Promise<boolean> {
 const ANSWERS_PAGE = 200;
 
 /**
- * Every file the answers of an Anfrage of the company name. They have no
- * fixed names, so the database cannot be asked for a path.
+ * Every file the answers of an Anfrage of the company name, and what was
+ * promised to stay with it. They have no fixed names, so the database cannot
+ * be asked for a path.
  */
 async function filesInAnswers(): Promise<Set<string>> {
   const found = new Set<string>();
   let last: unknown = null;
   for (;;) {
-    const page = await Submit.find(last ? { _id: { $gt: last } } : {}, "data")
+    const page = await Submit.find(
+      last ? { _id: { $gt: last } } : {},
+      "data keptUploads"
+    )
       .sort({ _id: 1 })
       .limit(ANSWERS_PAGE)
-      .lean<{ _id: unknown; data?: unknown }[]>();
-    for (const { data } of page) {
-      for (const { filePath } of answerFiles(data)) found.add(plain(filePath));
+      .lean<{ _id: unknown; data?: unknown; keptUploads?: string[] }[]>();
+    for (const { data, keptUploads = [] } of page) {
+      for (const path of [...pathsOf(answerFiles(data)), ...keptUploads]) {
+        found.add(plain(path));
+      }
     }
     if (page.length < ANSWERS_PAGE) return found;
     last = page[page.length - 1]._id;
@@ -167,16 +173,20 @@ export async function askForProjectRemoval(
 
 /**
  * What the visitor sent with the questionnaire is not in the folder of the
- * Anfrage. Call it while the Anfrage is still there.
+ * Anfrage: what its answers name, and what was kept for it even if somebody
+ * took it out of the answers since. Call it while the Anfrage is still there.
  */
 export async function askForAnswerRemoval(
   submitId: string,
   session: ClientSession
 ): Promise<void> {
-  const submit = await Submit.findById(submitId, "data", { session }).lean<{
-    data?: unknown;
-  }>();
-  await askForRemoval(pathsOf(answerFiles(submit?.data)), session);
+  const submit = await Submit.findById(submitId, "data keptUploads", {
+    session,
+  }).lean<{ data?: unknown; keptUploads?: string[] }>();
+  await askForRemoval(
+    [...pathsOf(answerFiles(submit?.data)), ...(submit?.keptUploads ?? [])],
+    session
+  );
 }
 
 /** The Anfrage of an entry for a whole Anfrage of this company, or null. */

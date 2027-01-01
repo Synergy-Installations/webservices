@@ -4,16 +4,19 @@ import RichText from "../internationalization/text/RichText";
 /* eslint-disable-next-line */
 export interface LegalDocumentProps {
   documentKey: "Impressum" | "Datenschutz" | "Nutzungsbedingungen";
+  /** Entries of lists whose text stands somewhere else, both by their key. */
+  instead?: Readonly<Record<string, string>>;
 }
 
 export const LegalDocument = (props: LegalDocumentProps) => {
-  const { documentKey } = props;
+  const { documentKey, instead = {} } = props;
 
   const t = useTranslations(`LandingPage.Legal.${documentKey}`);
   const messages: any = useMessages();
   const documentMessages = messages?.LandingPage?.Legal?.[documentKey] ?? {};
   const sectionKeys = Object.keys(documentMessages.sections || {});
   const introBlockKeys = Object.keys(documentMessages.intro || {});
+  const textOf = (key: string) => instead[key] ?? key;
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-20 pt-24 xs:pt-28 sm:px-6 lg:pt-32">
@@ -109,7 +112,9 @@ export const LegalDocument = (props: LegalDocumentProps) => {
                             {itemKeys.map((itemKey) => (
                               <li key={itemKey} className="leading-7">
                                 {t.rich(
-                                  `sections.${sectionKey}.blocks.${blockKey}.items.${itemKey}`,
+                                  textOf(
+                                    `sections.${sectionKey}.blocks.${blockKey}.items.${itemKey}`,
+                                  ),
                                   {
                                     b: (chunks) => (
                                       <b className="font-semibold">{chunks}</b>

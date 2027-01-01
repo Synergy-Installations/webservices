@@ -12171,6 +12171,9 @@
       "Datenschutz": {
         "title": "Datenschutzerklärung",
         "updatedAt": "Stand: 15.12.2026",
+        "variants": {
+          "uploadsKept": "Hochgeladene Dateien speichern wir auf unserer EU-Infrastruktur (Bunny.net Storage, EU-Region). Senden Sie Ihre Anfrage ab, bleiben sie gespeichert, solange Ihre Anfrage bei uns besteht, und werden mit ihr gelöscht. Dateien, zu denen keine Anfrage abgesendet wird, löschen wir spätestens 30 Tage nach dem Upload automatisiert; ebenso Dateien, bei deren Upload noch diese Frist angegeben war. Auf Ihren Wunsch löschen wir sie früher."
+        },
         "intro": {
           "block01": {
             "type": "paragraph",

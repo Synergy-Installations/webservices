@@ -34,6 +34,8 @@ export interface NewSubmitInput {
   manual?: ManualSubmitEntry | null;
   /** Only for Anfragen from an own questionnaire. */
   questionnaire?: QuestionnaireRef | null;
+  /** From `uploadsToKeep` (storage/uploadNoticeStore.ts), never as sent. */
+  keptUploads?: readonly string[];
 }
 
 /** Whoever entered the Anfrage, with the rights they get in it. */
@@ -84,6 +86,9 @@ export function buildNewSubmit(
       : {}),
     ...(input.source === "questionnaire" && input.questionnaire
       ? { questionnaire: input.questionnaire }
+      : {}),
+    ...(input.keptUploads?.length
+      ? { keptUploads: [...input.keptUploads] }
       : {}),
     members: withDefaultMembers(members, people, now),
   };

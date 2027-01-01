@@ -48,12 +48,15 @@ import {
   createQuestionElement,
   createFormElement,
 } from "@com.synergy/frontend-ui/CreateElements";
+import type { ShownNotice } from "@com.synergy/frontend-backend-dashboard/storage/uploadNotice";
 import { isEmailTakenError, signUpOrSignIn } from "./signUpOrSignIn";
 import { settleWithin } from "./settleWithin";
 import { accessAfterSending } from "./accessAfterSending";
 
-/* eslint-disable-next-line */
-export interface FunnelProps {}
+export interface FunnelProps {
+  /** What the page says about uploaded files; only the server knows it. */
+  uploadNotice: ShownNotice;
+}
 
 type SubmitProgressStage =
   | "idle"
@@ -138,7 +141,7 @@ function describeMontageAssignments(selected: any): string {
     .join("; ");
 }
 
-export const Funnel = (props: FunnelProps) => {
+export const Funnel = ({ uploadNotice }: FunnelProps) => {
   const messages: any = useMessages();
   const planText = usePlanText();
   const submitProgressT = useTranslations(
@@ -852,6 +855,7 @@ export const Funnel = (props: FunnelProps) => {
     <>
       <DefaultFunnel
         questionElementsRaw={messages.LandingPage.ContactUs.Funnel.questions}
+        uploadNotice={uploadNotice}
         config={{
           submitFunnel: submitFunnel,
           auth: {

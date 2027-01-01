@@ -4,10 +4,26 @@ import type {
   ServiceRequirement,
 } from "@com.synergy/frontend-backend-dashboard/services/definition";
 import { EMPTY } from "@com.synergy/frontend-backend-dashboard/services/newService";
+import type { FormIcon } from "@com.synergy/frontend-backend-dashboard/forms/icons";
 import {
   SHIPPED_KEYS,
+  type ShippedKey,
   shippedName,
+  shippedService,
 } from "@com.synergy/frontend-backend-dashboard/services/shipped";
+
+/** The shipped ones the company does not have yet, to start with one click. */
+export const shippedChoices = (
+  services: readonly Service[]
+): { key: ShippedKey; choice: string; name: string; icon: FormIcon }[] =>
+  SHIPPED_KEYS.filter(
+    (key) => !services.some(({ origin }) => origin === key)
+  ).map((key) => ({
+    key,
+    choice: `new:${key}`,
+    name: shippedName(key),
+    icon: shippedService(key).icon,
+  }));
 
 /** „Neue Leistung …“: empty, one that comes along, a copy of an own one. */
 export const newServiceChoices = (

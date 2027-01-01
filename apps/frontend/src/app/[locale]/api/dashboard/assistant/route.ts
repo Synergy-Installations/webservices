@@ -1,11 +1,5 @@
 import type { NextRequest } from "next/server";
-import {
-  readChat,
-  type StoredConversation,
-} from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
 import { runChat } from "@com.synergy/frontend-backend-dashboard/assistant/chatRun";
-import { KEPT_SENTENCES } from "@com.synergy/frontend-backend-dashboard/assistant/keeping";
-import { ruleFor } from "@com.synergy/frontend-backend-dashboard/assistant/keepingStore";
 import { officeMayRead } from "@com.synergy/frontend-backend-dashboard/assistant/officeReads";
 import { putAside } from "@com.synergy/frontend-backend-dashboard/assistant/pastChats";
 import {
@@ -30,34 +24,13 @@ import { json } from "../_auth";
 import { badRequest, failed, readJsonBody } from "../_submitWrite";
 import { assistantFor } from "./_assistant";
 import type { ToolContext } from "./_context";
+import { currentConversation } from "./_current";
 import { readableFile, toolContext } from "./_files";
 import { aboutCompany, identify, namesFor, openAssistant } from "./_open";
 import { describeWaiting, waitingKeys } from "./_tools/sortFiles";
 import { assistantRoute } from "../_company";
 
 export const maxDuration = 60;
-
-/** The conversation as it is stored. */
-async function handleGet(req: NextRequest) {
-  const gate = await openAssistant(req);
-  if ("error" in gate) return gate.error;
-  const { submitId } = gate.place;
-  try {
-    const [chat, rule, officeReads] = await Promise.all([
-      readChat(gate.place),
-      ruleFor(submitId),
-      officeMayRead(submitId),
-    ]);
-    const data: StoredConversation = {
-      ...chat,
-      kept: KEPT_SENTENCES[rule],
-      officeReads,
-    };
-    return json({ success: true, data });
-  } catch (error) {
-    return failed(error);
-  }
-}
 
 /** „Neues Gespräch“: the old one goes to „Frühere Gespräche“. */
 async function handleDelete(req: NextRequest) {
@@ -206,6 +179,6 @@ const texts = (value: unknown): string[] =>
     .slice(0, FILE_LIMITS.count)
     .filter((entry): entry is string => typeof entry === "string");
 
-export const GET = assistantRoute(handleGet);
+export const GET = assistantRoute(currentConversation);
 export const DELETE = assistantRoute(handleDelete);
 export const POST = assistantRoute(handlePost);

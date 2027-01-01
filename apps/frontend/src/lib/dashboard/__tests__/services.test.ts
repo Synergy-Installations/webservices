@@ -10,6 +10,8 @@ import {
   createWorld,
   HOLZ,
   HOLZ_PROJECT,
+  id,
+  oid,
   OTHER_PROJECT,
   type Person,
   PROJECT,
@@ -323,6 +325,45 @@ describe("the services of a project", () => {
     });
     expect(body.data.services).toEqual([{ key: "wallbox", name: "Wallbox" }]);
     expect(body.data.measures).toEqual([{ label: "Anzahl", text: "2 Stück" }]);
+  });
+});
+
+describe("an appointment", () => {
+  const sizesSeen = async () => {
+    const calendar = await world.call(
+      "olga",
+      await import(`${API}/montage/calendar/route`),
+      {},
+      { query: "?from=2027-03-01&to=2027-03-31" }
+    );
+    const own = await world.call(
+      "olga",
+      await import(`${API}/submits/[id]/booking/route`),
+      { id: PROJECT }
+    );
+    return [calendar.body.data.bookings[0].size, own.body.data.size];
+  };
+
+  it("says what it is about, unless it is Photovoltaik", async () => {
+    await offer("wallbox");
+    world.put("Booking", {
+      inquiryId: oid(PROJECT),
+      teamIds: [oid(id(40))],
+      startDate: "2027-03-02",
+      endDate: "2027-03-02",
+      workingDays: ["2027-03-02"],
+      status: "confirmed",
+      kWp: 0,
+      components: [],
+    });
+    expect(await sizesSeen()).toEqual([undefined, undefined]);
+    await choose("olga", ["wallbox"]);
+    expect(await sizesSeen()).toEqual(["Wallbox", "Wallbox"]);
+    await choose("olga", ["pv", "wallbox"]);
+    expect(await sizesSeen()).toEqual([undefined, undefined]);
+    await choose("olga", ["wallbox"]);
+    await world.setSwitches(OFF);
+    expect(await sizesSeen()).toEqual([undefined, undefined]);
   });
 });
 

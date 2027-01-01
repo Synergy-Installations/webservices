@@ -51,6 +51,12 @@ export const powerLabel = (kWp: number | null | undefined): string =>
     ? "Leistung fehlt"
     : `${(kWp as number).toLocaleString("de-AT")} kWp`;
 
+/** How big the job is, in the words of what it is about. */
+export const sizeLabel = (booking: {
+  kWp?: number | null;
+  size?: string;
+}): string => booking.size || powerLabel(booking.kWp);
+
 export const workingDaysLabel = (count: number): string =>
   `${count} ${count === 1 ? "Arbeitstag" : "Arbeitstage"}`;
 

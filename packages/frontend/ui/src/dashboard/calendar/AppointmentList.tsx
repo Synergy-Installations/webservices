@@ -8,7 +8,7 @@ import { buttonClasses } from "../shared/page/classes";
 import { EmptyState } from "../shared/page/EmptyState";
 import {
   groupAppointments,
-  powerLabel,
+  sizeLabel,
   responseOf,
   workingDaysLabel,
 } from "./bookingTexts";
@@ -109,7 +109,7 @@ export const AppointmentList = ({
                     <p className="text-sm text-gray-700">
                       {[
                         t(workingDaysLabel(booking.workingDays.length)),
-                        t(powerLabel(booking.kWp)),
+                        t(sizeLabel(booking)),
                         ...(scope ?? []),
                       ].join(" · ")}
                     </p>

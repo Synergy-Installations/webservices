@@ -66,6 +66,40 @@ export async function measuresOfProject(
 }
 
 /**
+ * „Wallbox, Anzahl: 2 Stück“ for the appointments of these projects, which
+ * otherwise say how many kWp it is. Null where that is right: Photovoltaik is
+ * part of it, or nobody has chosen anything.
+ */
+export async function sizesOfProjects(
+  ids: readonly unknown[]
+): Promise<(id: unknown) => string | null> {
+  const sizes = new Map<string, string>();
+  const services = ids.length ? await loadServices() : [];
+  if (services.length) {
+    const plants = services
+      .filter(({ key, origin }) => key === "pv" || origin === "pv")
+      .map(({ key }) => key);
+    const projects = await SubmitModel.find(
+      { _id: { $in: ids }, "services.0": { $exists: true } },
+      SERVICE_FIELDS
+    ).lean<ProjectOfServices[]>();
+    for (const project of projects) {
+      const chosen = servicesOf(project);
+      if (chosen.some(({ key }) => plants.includes(key))) continue;
+      const measures = await measuresOfProject(project);
+      sizes.set(
+        String(project._id),
+        [
+          ...chosen.map(({ name }) => name),
+          ...measures.map(({ label, text }) => `${label}: ${text}`),
+        ].join(", ")
+      );
+    }
+  }
+  return (id) => sizes.get(String(id)) ?? null;
+}
+
+/**
  * The text of a step as the customer of this project reads it: with the
  * words of its services, where somebody wrote some.
  */

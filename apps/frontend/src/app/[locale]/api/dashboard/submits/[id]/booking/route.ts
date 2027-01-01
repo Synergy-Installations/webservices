@@ -14,6 +14,7 @@ import {
 import { parseTeamId } from "@com.synergy/frontend-backend-dashboard/montageAvailability";
 import { emitPlaced } from "@com.synergy/frontend-backend-dashboard/calendar/bookingEvents";
 import { sendPlacedMails } from "@com.synergy/frontend-backend-dashboard/calendar/sendBookingMails";
+import { sizesOfProjects } from "@com.synergy/frontend-backend-dashboard/services/serviceStore";
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { activeBookings } from "@com.synergy/frontend-backend-dashboard/scheduling/bookingState";
 import { requireUser, getClerkEmailAddresses, json } from "../../../_auth";
@@ -96,9 +97,11 @@ async function handleGet(
     (await isFeatureOn("bookingHold")) &&
     (await mayReserveFor(ctx, params.id));
 
+  const size = booking ? (await sizesOfProjects([params.id]))(params.id) : null;
+
   return json({
     success: true,
-    data: booking ? { ...booking, teams } : null,
+    data: booking ? { ...booking, ...(size ? { size } : {}), teams } : null,
     canBook,
     canReserve,
   });

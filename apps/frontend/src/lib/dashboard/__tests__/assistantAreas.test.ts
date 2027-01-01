@@ -6,6 +6,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
 import { runInLanguage } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { FEATURE_KEYS } from "@com.synergy/frontend-backend-dashboard/platform/features";
+import { STEP_TITLES } from "@com.synergy/frontend-backend-dashboard/templates/stepTemplates";
 import { TOOLS } from "../../../app/[locale]/api/dashboard/assistant/_tools";
 import {
   askIn,
@@ -105,8 +106,12 @@ const cardsOf = async (
 const cardOf = async (...args: Parameters<typeof cardsOf>) =>
   (await cardsOf(...args))[0];
 
-/** Names, and what stands in a questionnaire: for customers, not of ours. */
+/**
+ * Names, the steps of a Vorlage and what stands in a questionnaire: for
+ * customers, not of ours.
+ */
 const THEIR_WORDS = [
+  ...Object.values(STEP_TITLES),
   "SYNERGIE Montagen",
   "Passend zur Anfrage",
   "Ihre Kontaktdaten",

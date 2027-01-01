@@ -35,7 +35,6 @@ export type FieldKind =
   | "postalCode"
   | "day"
   | "money"
-  | "number"
   /** A word of the company: a step, a team, a person. */
   | "choice";
 
@@ -263,13 +262,6 @@ const OWN_FIELDS = {
     kind: "money",
     words: /brutto|rechnungsbetrag|gesamtbetrag|endbetrag|^betrag|^summe/,
     example: "1.200,00",
-  },
-  "invoice.tax": {
-    label: "Umsatzsteuer in Prozent",
-    target: "invoice",
-    kind: "number",
-    words: /ust|mwst|umsatzsteuer|mehrwertsteuer|steuersatz/,
-    example: "20",
   },
 } as const satisfies Record<string, ImportField>;
 

@@ -17,7 +17,7 @@ import {
   MUST_HAVE,
   TARGET_KEYS,
 } from "./targets";
-import { readDay, readMoney, readPercent, wordKey } from "./values";
+import { readDay, readMoney, wordKey } from "./values";
 
 /** For each column its field; null: stays away. */
 export type Mapping = (FieldKey | null)[];
@@ -41,7 +41,6 @@ const KIND_CHECKS: Partial<Record<FieldKind, (text: string) => boolean>> = {
   postalCode: (text) => /^((a|d)-?)?\d{4,5}$/i.test(text.trim()),
   day: (text) => !!readDay(text),
   money: (text) => readMoney(text) !== null,
-  number: (text) => readPercent(text) !== null,
 };
 
 /** How many of the filled cells look like this; null: nothing is filled. */
@@ -52,12 +51,17 @@ function share(samples: readonly string[], kind: FieldKind): number | null {
   return filled.filter(check).length / filled.length;
 }
 
-/** A heading counts less than cells that say something else. */
+/** A heading counts less than cells that are clearly something else. */
 function contradicts(key: FieldKey, samples: readonly string[]): boolean {
   const { kind } = IMPORT_FIELDS[key];
-  const own = share(samples, kind);
-  if (own !== null) return own < 0.3;
-  return kind === "text" && (share(samples, "email") ?? 0) > 0.8;
+  if ((share(samples, kind) ?? 0) >= 0.3) return false;
+  // A person can be named by an e-mail address.
+  if (kind === "choice") return false;
+  const others: FieldKind[] =
+    kind === "text" ? ["email"] : ["email", "phone", "day"];
+  return others.some(
+    (other) => other !== kind && (share(samples, other) ?? 0) > 0.8
+  );
 }
 
 const NO_NAME = /nummer|\bnr\b|\bnr\.|\bid\b|seit|gruppe|typ$|art$/;

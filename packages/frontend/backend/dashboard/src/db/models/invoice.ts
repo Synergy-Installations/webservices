@@ -36,6 +36,12 @@ export interface InvoiceInterface
    * `submitId` is the job there, no project of this company.
    */
   isForJob?: boolean;
+  /**
+   * Taken over from another program (dataImport/): with the number it got
+   * there, outside of the own series, and no revenue of its own
+   * (closing/evaluationData.ts). Nothing goes out unless somebody sends it.
+   */
+  importId?: Types.ObjectId;
   /** When it was noted as completely paid (closing/paymentStore.ts). */
   paidAt: Date | null;
   createdAt: Date;
@@ -116,6 +122,7 @@ const InvoiceSchema = new Schema<InvoiceInterface>(
   {
     submitId: { type: Schema.Types.ObjectId, ref: "Submit", required: true },
     isForJob: { type: Boolean, required: false },
+    importId: { type: Schema.Types.ObjectId, required: false },
     number: { type: String, required: false, default: null },
     issuedOn: day,
     release: { type: releaseSchema, required: true },

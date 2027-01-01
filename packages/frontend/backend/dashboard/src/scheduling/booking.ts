@@ -584,6 +584,70 @@ export async function scheduleSubmit(
   }
 }
 
+/**
+ * An appointment that was made elsewhere (dataImport/): exactly these days
+ * for this team, whatever the rules for new ones say. Nobody is written to,
+ * and the team is not asked. Throws ConflictError if the team is busy or the
+ * project has an appointment already.
+ */
+export async function takeOverBooking({
+  bookingId,
+  submitId,
+  teamId,
+  days,
+  createdBy,
+  importId,
+}: {
+  bookingId: string;
+  submitId: string;
+  teamId: string;
+  days: readonly string[];
+  createdBy: string;
+  importId: string;
+}): Promise<void> {
+  const job = await loadJob({
+    submitId,
+    startDate: days[0],
+    createdBy,
+    informCustomer: false,
+  });
+  const now = new Date();
+  await withTransaction(async (session) => {
+    const ids = {
+      bookingId: new ObjectId(bookingId),
+      inquiryId: new ObjectId(submitId),
+    };
+    await occupyTeamDays(
+      session,
+      [{ teamId, endDate: days[days.length - 1], workingDays: [...days] }],
+      { type: "booking", ...ids },
+      now
+    );
+    await saveBooking(
+      session,
+      {
+        ...ids,
+        teamIds: [new ObjectId(teamId)],
+        days: [...days],
+        snapshot: {
+          ...job.snapshot,
+          equipmentIds: [],
+          confirmation: null,
+          teamCount: 1,
+          assignments: [],
+          uncovered: [],
+        },
+      },
+      now
+    );
+    await Booking.updateOne(
+      { _id: bookingId },
+      { $set: { importId: new ObjectId(importId) } },
+      { session }
+    );
+  });
+}
+
 /** Delete the (still unconfirmed) day-docs of a hold. */
 export async function releaseHold(holdId: string): Promise<void> {
   await TeamDayOccupancy.deleteMany({

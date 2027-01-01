@@ -94,6 +94,8 @@ export async function loadBilled({
   await dbConnect();
   const invoices = await InvoiceModel.find({
     issuedOn: { $gte: from, $lte: to },
+    // Taken over from another program: it counted there.
+    importId: null,
   })
     .sort({ issuedOn: 1 })
     .lean<InvoiceInterface[]>();

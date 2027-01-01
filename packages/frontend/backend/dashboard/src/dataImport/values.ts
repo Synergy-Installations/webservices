@@ -43,12 +43,6 @@ export function readDay(text: string): string | null {
 export const readMoney = (text: string): number | null =>
   readBankAmount(text.replace(/^(EUR|€)\s*/i, "").replace(/,\s*[-–]+$/, ""));
 
-/** „20“, „20 %“, „20,0“ */
-export function readPercent(text: string): number | null {
-  const match = /^(\d{1,3})(?:[.,](\d{1,2}))?\s*%?$/.exec(text.trim());
-  return match ? Number(`${match[1]}.${match[2] ?? 0}`) : null;
-}
-
 export const readYes = (text: string): boolean | null => {
   const word = foldText(text.trim());
   if (/^(ja|j|x|yes|y|1|wahr|true|ok|erledigt|fertig|done)$/.test(word)) {

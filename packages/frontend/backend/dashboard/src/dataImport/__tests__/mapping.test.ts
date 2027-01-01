@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { guessMapping, mapColumns, parseMapping, toRemember } from "../mapping";
 import { type FieldKey, IMPORT_FIELDS, TARGET_KEYS } from "../targets";
-import { readDay, readMoney, readPercent, readYes, wordKey } from "../values";
+import { readDay, readMoney, readYes, wordKey } from "../values";
 
 const guess = (
   columns: string[],
@@ -45,9 +45,7 @@ describe("Werte aus Listen", () => {
     ["auf Anfrage", null],
   ])("Betrag „%s“", (text, cents) => expect(readMoney(text)).toBe(cents));
 
-  it("liest Prozent und Ja", () => {
-    expect(readPercent("20 %")).toBe(20);
-    expect(readPercent("viel")).toBeNull();
+  it("liest Ja und Nein", () => {
     expect(readYes("x")).toBe(true);
     expect(readYes("")).toBe(false);
     expect(readYes("vielleicht")).toBeNull();

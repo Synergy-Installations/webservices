@@ -139,6 +139,13 @@ export const StartForm = ({
           />
         )}
       </div>
+      {trigger.kind === "schedule" &&
+        trigger.each === "project" &&
+        isOn("dataImport") && (
+          <p className="text-sm text-gray-600">
+            {t("Projekte aus einem Import sind nicht dabei.")}
+          </p>
+        )}
       {hasProject(trigger) && (
         <Part title={t("Nur wenn (freiwillig, alles muss stimmen)")}>
           <ConditionsEditor

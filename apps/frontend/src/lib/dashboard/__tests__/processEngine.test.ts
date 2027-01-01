@@ -569,6 +569,25 @@ describe("by the clock", () => {
       started: 2,
     });
   });
+
+  it("not in projects from an import", async () => {
+    const one = ablauf([mailTo("a")], {
+      trigger: { kind: "schedule", every: "day", weekday: 1, each: "project" },
+    });
+    await p.set([one]);
+    const submits = world.db.of("Submit");
+    submits.set(PROJECT, {
+      ...submits.get(PROJECT)!,
+      importId: "9".repeat(24),
+    });
+    expect(await p.hourly(new Date("2027-06-01T07:00:00Z"))).toMatchObject({
+      started: 1,
+    });
+    expect(
+      world.list("ProcessRun").map(({ submitId }) => String(submitId))
+    ).toEqual([OTHER_PROJECT]);
+    expect(mails.map(({ to }) => to)).not.toContain("karl@example.com");
+  });
 });
 
 describe("approvals", () => {

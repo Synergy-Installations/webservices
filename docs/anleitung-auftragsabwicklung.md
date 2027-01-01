@@ -156,7 +156,7 @@ Bei „Funktionen“ gibt es auch die Gruppe „Assistent“: einen für Besuche
 - Zieh die Datei hinein: Excel (.xlsx), CSV, Word oder ein ZIP mit mehreren. Hast du keine Liste, lade dir unten eine leere Tabelle herunter.
 - Schau bei „Spalten ansehen“ nach, ob alles richtig erkannt ist. Was nicht stimmt, änderst du dort. Beim nächsten Mal weiß das Dashboard es noch.
 - In der Vorschau steht, was neu ist, was es schon gibt und welche Zeilen einen Fehler haben. Den Fehler besserst du gleich dort aus, oder du lädst die Zeilen herunter.
-- Erst mit „Übernehmen“ wird gespeichert. Die Seite kannst du schließen. Niemand bekommt eine E-Mail, und deine Regeln laufen dabei nicht.
+- Erst mit „Übernehmen“ wird gespeichert. Die Seite kannst du schließen. Niemand bekommt eine E-Mail, und deine Regeln und Abläufe laufen dabei nicht. Auch was später „für jedes offene Projekt“ läuft, lässt diese Projekte aus. Schickst du in so einem Projekt zum Beispiel ein neues Angebot, zählt das wieder wie bei jedem anderen.
 - War es die falsche Liste, klickst du auf „Import zurücknehmen …“. Weg kommt nur, was dieser Import angelegt hat. Das geht 90 Tage lang; die Zahl stellst du am Schalter ein. Danach sind auch die Dateien gelöscht.
 - Übernommene Rechnungen behalten ihre alte Nummer und haben kein eigenes PDF. Du trägst nur noch die Zahlung ein. Eine Zahlungserinnerung geht nur hinaus, wenn du sie selbst verschickst.
 - Mit „PDF und Fotos von Claude lesen lassen“ liest Claude auch Listen auf Papier. Was das etwa kostet, steht vorher dabei. Dabei sieht Claude den ganzen Inhalt, auch Telefonnummern. Vergleich die Werte, bevor du übernimmst.

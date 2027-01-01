@@ -433,6 +433,40 @@ describe("rules that wait", () => {
     expect(mails).toHaveLength(2);
   });
 
+  it("projects from an import only by what somebody does in them later", async () => {
+    const importId = oid(99);
+    await Submit.collection.updateOne(
+      { _id: new Types.ObjectId(PROJECT) },
+      { $set: { importId } }
+    );
+    state.rules = [
+      rule({
+        id: "montag",
+        trigger: { kind: "weekly", weekday: 1, each: "project" },
+      }),
+      rule({
+        id: "neu",
+        trigger: { kind: "after", event: "submitCreated", days: 9 },
+      }),
+      after5({ id: "angebot" }),
+    ];
+    expect((await runTimedRules(NOW)).ran).toBe(0);
+    expect(await tryRule(state.rules[0] as Rule, NOW)).toMatchObject({
+      count: 0,
+    });
+    // As everywhere: this offer was sent from here.
+    await offerSent("2027-02-24T15:00:00Z");
+    await runTimedRules(NOW);
+    expect(runs().map(({ ruleId }) => ruleId)).toEqual(["angebot"]);
+
+    // The same project without the import has all of them.
+    await Submit.collection.updateOne(
+      { _id: new Types.ObjectId(PROJECT) },
+      { $unset: { importId: "" } }
+    );
+    expect((await runTimedRules(NOW)).ran).toBe(2);
+  });
+
   it("the cap leaves the rest for the next hour", async () => {
     await offerSent("2027-02-24T15:00:00Z", 31);
     await offerSent("2027-02-24T16:00:00Z", 32);

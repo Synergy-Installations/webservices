@@ -18,6 +18,7 @@ import {
   type EventName,
 } from "@com.synergy/frontend-backend-dashboard/platform/eventNames";
 import { readNumber } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
 import { parseEuro } from "@com.synergy/frontend-backend-dashboard/platform/money";
 import {
   SUBMIT_SOURCE_LABELS,
@@ -44,6 +45,7 @@ export const TriggerEditor = ({
   onChange: (trigger: RuleTrigger) => void;
 }) => {
   const t = useT();
+  const { isOn } = useFeatures();
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm text-gray-900">
       <Pick
@@ -108,6 +110,11 @@ export const TriggerEditor = ({
             ]}
             onChange={(each) => onChange({ ...trigger, each })}
           />
+          {trigger.each === "project" && isOn("dataImport") && (
+            <p className="w-full text-sm text-gray-600">
+              {t("Projekte aus einem Import sind nicht dabei.")}
+            </p>
+          )}
         </>
       )}
     </div>

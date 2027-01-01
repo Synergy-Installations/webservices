@@ -26,9 +26,9 @@ import { badRequest, failed, readJsonBody } from "../../_submitWrite";
 import { refuse } from "../../settings/_settings";
 
 /**
- * { name, keys }: a new questionnaire that first asks „Was brauchen Sie?“
- * and then only for what was chosen. It is a copy of the questionnaires of
- * these services, nothing is online before somebody puts it there.
+ * { name, keys }: a new questionnaire for these services, a copy of theirs or
+ * of what comes along. For several it first asks „Was brauchen Sie?“ and then
+ * only for what was chosen. Nothing is online before somebody puts it there.
  */
 async function handlePost(req: NextRequest) {
   const gate = await openForms(req);
@@ -59,7 +59,10 @@ async function handlePost(req: NextRequest) {
         };
       })
     );
-    const combined = combineForms(parts);
+    const combined =
+      parts.length === 1
+        ? { definition: readDefinition(parts[0].definition) }
+        : combineForms(parts);
     if ("error" in combined) return badRequest(combined.error);
     const full = await refuseWithoutRoom("questionnaires");
     if (full) return full;

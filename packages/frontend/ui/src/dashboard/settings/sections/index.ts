@@ -8,6 +8,7 @@ import { felder } from "./felder";
 import { firma } from "./firma";
 import { fragebogen } from "./fragebogen";
 import { funktionen } from "./funktionen";
+import { leistungen } from "./leistungen";
 import { menue } from "./menue";
 import { mitteilungen } from "./mitteilungen";
 import { montagekalender } from "./montagekalender";
@@ -25,6 +26,7 @@ import { zahlungen } from "./zahlungen";
 export const SETTINGS_SECTIONS: readonly Section[] = [
   funktionen,
   firma,
+  leistungen,
   personen,
   rollen,
   anmeldung,

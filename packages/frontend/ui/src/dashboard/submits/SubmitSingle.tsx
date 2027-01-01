@@ -65,7 +65,12 @@ export const SubmitSingle = ({
   const mayClose = role === "office" && isOn("projectClosing");
   const hasServices = isOn("services");
   const services = hasServices ? serviceNames(submit) : "";
-  const mayChoose = useAccess().hasRight("all:*", "submit:*") && hasServices;
+  const access = useAccess();
+  // As on the server: like using a Vorlage.
+  const mayChoose =
+    hasServices &&
+    access.hasRight("all:*", "submit:*") &&
+    access.canCreateSteps(submit, role === "customer");
   const [isChoosing, setIsChoosing] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
   // On a phone the content needs the room: only the overview shows it all.

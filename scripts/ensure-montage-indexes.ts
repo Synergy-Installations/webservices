@@ -56,6 +56,7 @@ import Offer from "@com.synergy/frontend-backend-dashboard/models/offer";
 import OperationNote from "@com.synergy/frontend-backend-dashboard/models/operationNote";
 import PersonalSetup from "@com.synergy/frontend-backend-dashboard/models/personalSetup";
 import Qualification from "@com.synergy/frontend-backend-dashboard/models/qualification";
+import ServicePicture from "@com.synergy/frontend-backend-dashboard/models/servicePicture";
 import SettingsVersion from "@com.synergy/frontend-backend-dashboard/models/settingsVersion";
 import Step from "@com.synergy/frontend-backend-dashboard/step";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
@@ -120,6 +121,8 @@ async function main() {
     // Questions of the companies to the operator, and „Was ist neu“.
     HelpRequest,
     NewsItem,
+    // „So sieht ein gutes Foto aus“, for the „Leistungen“.
+    ServicePicture,
   ]) {
     const result = await model.syncIndexes();
     console.log(`  ${model.modelName}: ${JSON.stringify(result)}`);

@@ -1,0 +1,15 @@
+{
+  "Beispielbild": "Example picture",
+  "Betroffen sind neue Anfragen. Projekte, die es schon gibt, behalten ihre Schritte.": "It affects new enquiries. Projects that already exist keep their steps.",
+  "Bitte mindestens eine Leistung wählen.": "Please choose at least one service.",
+  "Das wird zu lang: höchstens {} Seiten und {} Fragen. Bitte weniger Leistungen wählen.": "That is too long: at most {} pages and {} questions. Please choose fewer services.",
+  "Diese Leistung gibt es nicht mehr.": "This service no longer exists.",
+  "Hinweise und Beispielbilder": "Notes and example pictures",
+  "Höchstens {} Beispielbilder.": "At most {} example pictures.",
+  "Leistungen der Anfrage": "Services of the enquiry",
+  "Leistungen ändern dürfen nur Admins und wer Projekte anlegen darf.": "Only admins and people who may create projects can change services.",
+  "Neue Schritte": "New steps",
+  "Sieht bei den Leistungen nach …": "Looks at the services …",
+  "Stellt den Fragebogen zusammen …": "Puts the questionnaire together …",
+  "vorhanden": "there"
+}

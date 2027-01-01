@@ -172,8 +172,8 @@ export const NewSubmitForm = ({
         servicesTitle={
           asksForParts
             ? services.length
-              ? "Teile der PV-Anlage"
-              : "Leistungen"
+              ? t("Teile der PV-Anlage")
+              : undefined
             : null
         }
         servicesHint={

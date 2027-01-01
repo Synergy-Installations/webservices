@@ -222,6 +222,13 @@ Rollen und ausgeblendete Funktionen ändern nur, was man sieht. Wer etwas darf, 
 
 **Vorgaben des Betreibers.** Funktionen gelten in Ebenen: Standard im Programm, Vorgabe des Betreibers je Art der Firma, Abo, Wahl der Firma (`resolveFeatures`). `state.blocked` sagt, warum eine Firma etwas nicht ändern kann. Das Abo kommt aus `companyLimits().features` (`null` heißt alles). `companyLimits()` darf deshalb selbst nie `loadFeatures()` aufrufen.
 
+**Leistungen.** Was eine Firma anbietet, ist der Teil `services` (`B/services/definition.ts`), die mitgelieferten stehen in `B/services/shipped.ts`. Ein Projekt merkt sich `services: [{ key, name }]`; ohne Angabe ist alles wie ohne die Funktion, und gezählt wird es als Photovoltaik (`serviceKeysOf`).
+
+- **Was gehört zu diesem Projekt?** `chosenServices`, `stepsForProject`, `projectStepText`, `measuresOfProject` (`B/services/serviceStore.ts`). Rein: `requirementsFor`, `measureOf`, `durationOf`, `textForServices` (`B/services/ofProject.ts`).
+- **Schritte zusammenführen:** `buildServiceSteps` (`B/services/steps.ts`), gleiche Namen nur einmal. `Step.serviceKeys` sagt, wozu ein Schritt gehört.
+- **Fragebogen für mehrere:** `combineForms`. Die Fragen tragen den Schlüssel der Leistung vorne; `valuesForService` findet die Antworten wieder.
+- **Weitere Fähigkeiten für Teams:** `TRADES` in `B/services/capabilities.ts`.
+
 ## Regeln
 
 `B/builder/rules.ts` beschreibt sie (rein, auch im Browser), `runAutomations.ts` führt sie aus, `ruleActions.ts` ist die vollständige Liste dessen, was sie tun können. Eine Regel gibt nichts frei, löscht nichts und ändert keine Rechte; so soll es bleiben.

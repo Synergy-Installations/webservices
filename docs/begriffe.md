@@ -14,6 +14,9 @@ einer Überschrift wird groß geschrieben („Outgoing invoices“).
 | --------------------- | ------------------- | ----------------------------------------------------------------------- |
 | Anfrage               | enquiry             | was ein Kunde schickt; die Seite dazu auch, solange kein Auftrag da ist |
 | Projekt               | project             |                                                                         |
+| Leistung              | service             | was die Firma anbietet; bei Anlagen („Leistung in kWp“) „output“        |
+| Anforderung           | requirement         | was für eine Leistung gebraucht wird                                    |
+| Kennzahl              | key figure          | wie groß ein Auftrag ist                                                |
 | Auftrag               | job                 | auch der Auftrag an eine Subfirma                                       |
 | Auftraggeber          | client              | die Firma, die einen Auftrag vergibt                                    |
 | Kunde                 | customer            |                                                                         |

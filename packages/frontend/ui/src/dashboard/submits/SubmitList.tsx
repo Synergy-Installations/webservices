@@ -194,7 +194,7 @@ export const SubmitList = (props: SubmitListProps) => {
   const servicesOfSubmit = useCallback(
     (submit: any) => [
       ...(hasServices
-        ? getProjectServices(submit, offered, t("Leistung"))
+        ? getProjectServices(submit, offered, t("Leistung", "Angebot"))
         : []),
       ...getSubmitServices(submit),
     ],

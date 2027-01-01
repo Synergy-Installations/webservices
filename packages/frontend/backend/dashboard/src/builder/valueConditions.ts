@@ -90,7 +90,7 @@ export const VALUE_SOURCES = {
   field: "Eigenes Feld",
   answer: "Antwort im Fragebogen",
   /** The project has this service; the key is always „service“. */
-  service: "Leistung",
+  service: "Leistung des Projekts",
 } as const;
 export type ValueSource = keyof typeof VALUE_SOURCES;
 

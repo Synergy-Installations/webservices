@@ -599,6 +599,27 @@ describe("invoices, appointments and tasks", () => {
 });
 
 describe("taking it back", () => {
+  it("takes a customer back that two rows of the list are about", async () => {
+    const before = world.list("Contact").length;
+    const id = await bring(
+      customers([
+        ["Vorname", "Nachname", "E-Mail", "Projekt", "Notiz"],
+        ["Ines", "Straß", "ines@example.org", "PV Straß", ""],
+        ["Ines", "Straß", "ines@example.org", "Speicher Straß", "ruft an"],
+      ])
+    );
+    await tell(id, { do: "apply" });
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 60_000 });
+    const shown = await ok("olga", "undo", { importId: id });
+    expect(shown.removes).toEqual({
+      contact: { created: 1, changed: 0 },
+      project: { created: 2, changed: 0 },
+    });
+    await ok("olga", "undo", { importId: id }, { body: {} });
+    expect(await work(id)).toMatchObject({ state: "undone", kept: 0 });
+    expect(world.list("Contact")).toHaveLength(before);
+  });
+
   it("leaves what was changed or is in use by now", async () => {
     const mine = world.put("Contact", {
       kind: "private",

@@ -425,16 +425,20 @@ export async function previewUndo(
     used: [],
     usedCount: 0,
   };
+  // Counted as when it was taken over: what was added to something new, or
+  // twice to the same, is no second one.
+  const ids = new Map<ImportTarget, Record<Entry["does"], Set<string>>>();
   let below: number | null = null;
   for (;;) {
     const entries: Entry[] = await nextEntries(run, below);
-    if (!entries.length) return preview;
+    if (!entries.length) break;
     below = entries[entries.length - 1].order;
     const verdicts = await judge.verdicts(entries);
-    verdicts.forEach((verdict, { target, does, name }) => {
+    verdicts.forEach((verdict, { target, does, docId, name }) => {
       if (verdict.does === "remove") {
-        const counts = (removes[target] ??= { created: 0, changed: 0 });
-        counts[does === "create" ? "created" : "changed"] += 1;
+        const own = ids.get(target) ?? { create: new Set(), change: new Set() };
+        own[does].add(keyOf(docId));
+        ids.set(target, own);
       } else if (verdict.does === "changed") {
         preview.changedCount += 1;
         if (preview.changed.length < MAX_NAMED) {
@@ -448,6 +452,11 @@ export async function previewUndo(
       }
     });
   }
+  ids.forEach(({ create, change }, target) => {
+    create.forEach((id) => change.delete(id));
+    removes[target] = { created: create.size, changed: change.size };
+  });
+  return preview;
 }
 
 const CHANGED_SINCE = "Wurde inzwischen geändert.";
@@ -488,6 +497,12 @@ export async function undoNext(
   return entries.length;
 }
 
+/**
+ * Else it would look as if somebody had changed it just now, and what the
+ * same import made and then added to would stay.
+ */
+const AS_BEFORE = { timestamps: false } as const;
+
 /** Null: done; else why it stays. */
 async function remove(entry: Entry): Promise<string | null> {
   const _id = entry.docId;
@@ -505,7 +520,8 @@ async function remove(entry: Entry): Promise<string | null> {
       );
       await Contact.updateOne(
         { _id },
-        { $set: { ...contact, ...contactKeys(contact) } }
+        { $set: { ...contact, ...contactKeys(contact) } },
+        AS_BEFORE
       );
       return null;
     }
@@ -522,7 +538,7 @@ async function remove(entry: Entry): Promise<string | null> {
     case "article":
       if (entry.does === "create") await Article.deleteOne({ _id });
       else if (entry.before) {
-        await Article.updateOne({ _id }, { $set: entry.before });
+        await Article.updateOne({ _id }, { $set: entry.before }, AS_BEFORE);
       }
       return null;
     case "booking":

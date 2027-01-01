@@ -189,7 +189,7 @@ Jede dieser Seiten gibt es erst, wenn du sie bei „Funktionen“ unter „Anpas
 - In den Reitern stellst du ein: Fragebogen, Schritte, Anforderungen (welche Fotos und Unterlagen von wem und bis wann), Größe und Team, Texte für Kunden. Rechts siehst du, wie es der Kunde sieht.
 - Auswählbar ist sie erst, wenn du sie einschaltest und speicherst. Löschen geht nur, solange kein Projekt sie hat. Sonst schaltest du sie aus.
 - **Ein Fragebogen für alles:** Unten auf der Seite auf „Fragebogen zusammenstellen“ → Leistungen wählen. Er fragt zuerst „Was brauchen Sie?“ und danach nur, was dazu gehört. Er ist ein Entwurf unter „Fragebögen“.
-- **Im Projekt:** Die Leistung steht oben unter dem Titel. Mit „Mehr“ → „Leistungen ändern“ nimmst du eine dazu. Fehlende Schritte sind angehakt, vorhandene bleiben, und doppelt wird nichts angelegt. Bei „Neue Anfrage“ wählst du die Leistung ganz oben.
+- **Im Projekt:** Die Leistung steht oben unter dem Titel. Mit „Mehr“ → „Leistungen ändern“ nimmst du eine dazu. Ihre fehlenden Schritte sind angehakt, vorhandene bleiben, und doppelt wird nichts angelegt. Bei „Neue Anfrage“ wählst du die Leistung ganz oben.
 - **Finden:** Bei „Alle Anfragen“ gibt es den Filter nach Leistung. In Regeln und Vorlagen gibt es die Bedingung „Leistung des Projekts“.
 - Angebote, Montagekalender und Auswertung rechnen vorerst weiter wie bei Photovoltaik.
 

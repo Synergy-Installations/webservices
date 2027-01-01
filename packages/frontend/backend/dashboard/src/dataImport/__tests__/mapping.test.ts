@@ -213,3 +213,25 @@ describe("Gewählte Zuordnung", () => {
     expect(new Set(labels).size).toBe(labels.length);
   });
 });
+
+describe("a number of the customer", () => {
+  it("is no name, however it is shortened", () => {
+    for (const heading of [
+      "Kundennr",
+      "Kundennr.",
+      "Kunden-Nr.",
+      "Kundennummer",
+    ]) {
+      const { mapping } = guessMapping(
+        {
+          name: "Kunden",
+          columns: [heading, "Vorname", "Nachname"],
+          samples: [["1001"], ["Herta"], ["Hofer"]],
+        },
+        ["contact"],
+        []
+      );
+      expect(mapping[0]).toBeNull();
+    }
+  });
+});

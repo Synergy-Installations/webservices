@@ -64,7 +64,8 @@ function contradicts(key: FieldKey, samples: readonly string[]): boolean {
   );
 }
 
-const NO_NAME = /nummer|\bnr\b|\bnr\.|\bid\b|seit|gruppe|typ$|art$/;
+/** „Kundennr“, „Kd-Nr.“: a number, however it is shortened. */
+const NO_NAME = /nummer|nr\.?$|\bnr\b|\bnr\.|\bid\b|seit|gruppe|typ$|art$/;
 
 const says = (key: FieldKey, heading: string): boolean => {
   const { words } = IMPORT_FIELDS[key];

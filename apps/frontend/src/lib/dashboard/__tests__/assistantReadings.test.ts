@@ -200,6 +200,7 @@ const READINGS: Reading[] = [
     funktionen: ADMINS,
     firmendaten: ADMINS,
     montagekalender: ADMINS,
+    rundgang: ADMINS,
     vorlagen: "olga otto petra hanna",
     eine_vorlage: ["olga otto petra hanna", { suche: "standard" }],
     verlauf: ADMINS,
@@ -235,6 +236,8 @@ const READINGS: Reading[] = [
     meine_fragen: "hanna",
     neues: "olga mario hanna",
   }),
+  // Each the chapters of their own; for a stranger there are none.
+  { tool: "rundgang_zeigen", gets: EVERYBODY },
   ...parts("betreiber_lesen", {
     firmen: "olga",
     eine_firma: ["olga", { firma: HOLZ }],

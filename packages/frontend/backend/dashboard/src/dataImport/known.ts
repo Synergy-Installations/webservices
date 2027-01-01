@@ -11,9 +11,10 @@ import TeamDayOccupancy from "../db/models/teamDayOccupancy";
 import User from "../db/models/user";
 import { personLabel } from "../auth/invitations";
 import { readContact } from "../daily/contacts";
+import { say } from "../language/serverLanguage";
 import { listMembers } from "../platform/companyMembers";
 import { isFeatureOn } from "../platform/featureStore";
-import { todayInVienna } from "../platform/inputs";
+import { formatDay, todayInVienna } from "../platform/inputs";
 import { loadServices } from "../services/serviceStore";
 import { activeBookings } from "../scheduling/bookingState";
 import { getConfig } from "../scheduling/config";
@@ -170,6 +171,13 @@ export async function loadKnown(
     projects: projects.map((doc) => ({
       _id: String(doc._id),
       title: text(doc.title),
+      ...(!text(doc.title) && doc.createdAt
+        ? {
+            label: say(
+              `Anfrage vom ${formatDay(todayInVienna(new Date(doc.createdAt)))}`
+            ),
+          }
+        : {}),
       contactId: doc.contactId ? String(doc.contactId) : null,
       services: (doc.services ?? []).map(({ key }) => key),
       // Else it is the day it was entered here, not that of the Anfrage.

@@ -67,6 +67,8 @@ const ACROSS = [
   // The operator: what do the companies ask, and which one asked this?
   [`${SRC}/companies/helpStore.ts`, "helpRequests"],
   [`${SRC}/companies/helpStore.ts`, "helpRequests"],
+  // The secret address of an „Ablauf“ for other programs names only itself.
+  [`${SRC}/processes/hookStore.ts`, "processHooks"],
 ];
 
 /** Decides for which company something runs. */
@@ -123,6 +125,10 @@ const ENTERS = [
   // was a job with.
   `${API}/guest-companies/[companyId]/availability/route.ts`,
   `${SRC}/portal/guestJobs.ts`,
+  // „Abläufe“: another program starts one of the company its secret address
+  // belongs to; the background goes on with a run of the company named in it.
+  `${SRC}/processes/receiveHook.ts`,
+  `${SRC}/trigger/processWork.ts`,
   `${SRC}/portal/guestMails.ts`,
   // The same for the company that is the customer: a stored link, or the
   // confirmed address of the person who asks.

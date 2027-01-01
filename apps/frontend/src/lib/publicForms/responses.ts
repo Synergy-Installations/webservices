@@ -41,8 +41,8 @@ const TOO_MANY_FILES: Texts = {
 };
 
 /**
- * Without the limits of the dashboard and of own questionnaires, which have
- * their own sentences.
+ * Without the limits of the dashboard, of own questionnaires and of other
+ * programs, which have their own sentences.
  */
 type FormRoute = Exclude<
   RateLimitedRoute,
@@ -51,6 +51,7 @@ type FormRoute = Exclude<
   | "company-sign-up"
   | "content-policy"
   | "help-request"
+  | "process-hook"
   | `own-form-${string}`
 >;
 

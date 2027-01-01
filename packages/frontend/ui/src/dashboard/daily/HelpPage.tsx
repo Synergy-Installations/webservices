@@ -11,6 +11,7 @@ import { buttonClasses, focusRing } from "../shared/page/classes";
 import { EmptyState } from "../shared/page/EmptyState";
 import { PageShell } from "../shared/page/PageShell";
 import { useViewer } from "../shared/viewer";
+import { TourLink } from "../tour/TourLink";
 import { HELP_GROUPS, helpTopics, type HelpTopic, textOf } from "./help/topics";
 import { useHelp } from "./help/useHelp";
 import { useT } from "../shared/language/useT";
@@ -20,7 +21,7 @@ const HELP = "/dashboard/hilfe";
 /** /dashboard/hilfe: every topic of the person, with a search. */
 export const HelpPage = () => {
   const t = useT();
-  const { hasTopics, canAsk, hasNews, isLoading } = useHelp();
+  const { hasTopics, canAsk, hasNews, hasTour, isLoading } = useHelp();
   if (isLoading) {
     return (
       <PageShell title={t("Hilfe")}>
@@ -53,11 +54,13 @@ export const HelpPage = () => {
         </div>
       }
     >
+      {hasTour && <TourLink className="mb-4" />}
       {hasTopics ? (
         <Topics canAsk={canAsk} />
       ) : (
         !canAsk &&
-        !hasNews && <EmptyState title={t("Hier gibt es noch keine Hilfe.")} />
+        !hasNews &&
+        !hasTour && <EmptyState title={t("Hier gibt es noch keine Hilfe.")} />
       )}
     </PageShell>
   );

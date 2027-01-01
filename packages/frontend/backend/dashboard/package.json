@@ -32,6 +32,7 @@
     "./processes/*": "./src/processes/*.ts",
     "./requests/*": "./src/requests/*.ts",
     "./portal/*": "./src/portal/*.ts",
+    "./tour/*": "./src/tour/*.ts",
     "./daily/*": "./src/daily/*.ts",
     "./dataImport/*": "./src/dataImport/*.ts",
     "./language/*": "./src/language/*.ts",

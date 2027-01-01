@@ -76,6 +76,7 @@ const WITHOUT_FILES: Record<string, readonly string[]> = {
     "ImportRun.rows",
     "PersonalSetup.home",
     "PersonalSetup.notices",
+    "PersonalSetup.tour",
     "PriceMapping.mapping",
     "PriceMapping.defaults",
     "PvConfigurator.options",

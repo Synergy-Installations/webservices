@@ -103,6 +103,12 @@ vi.mock("@com.synergy/frontend-backend-dashboard/message", () => ({
     },
   },
 }));
+vi.mock("@com.synergy/frontend-backend-dashboard/portal/sampleProject", () => ({
+  findSample: async () => {
+    queries("sample");
+    return null;
+  },
+}));
 vi.mock("@com.synergy/frontend-backend-dashboard/models/messageRead", () => ({
   default: {
     find: () => {

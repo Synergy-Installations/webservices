@@ -18,6 +18,7 @@ import { personen } from "./personen";
 import { rechtliches } from "./rechtliches";
 import { regeln } from "./regeln";
 import { rollen } from "./rollen";
+import { rundgang } from "./rundgang";
 import { support } from "./support";
 import { texte } from "./texte";
 import { verfuegbarkeit } from "./verfuegbarkeit";
@@ -42,6 +43,7 @@ export const SETTINGS_SECTIONS: readonly Section[] = [
   ablaeufe,
   fragebogen,
   mitteilungen,
+  rundgang,
   zahlungen,
   claude,
   abo,

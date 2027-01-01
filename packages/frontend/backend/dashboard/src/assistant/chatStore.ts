@@ -181,7 +181,9 @@ export async function stopChat(place: ChatPlace): Promise<void> {
 export async function decideProposal(
   place: ChatPlace,
   decision: ProposalDecision,
-  now: number = Date.now()
+  now: number = Date.now(),
+  /** In the sample project: this card is confirmed, but changes nothing. */
+  isPractice: (action: ProposalDraft["action"]) => boolean = () => false
 ): Promise<{ proposal: AssistantProposal } | { problem: string }> {
   const chat = await read(place);
   const stored = chat?.proposals.find(({ id }) => id === decision.id);
@@ -208,7 +210,10 @@ export async function decideProposal(
   const next: StoredProposal = {
     id: stored.id,
     card: JSON.stringify(card),
-    state: decision.to,
+    state:
+      decision.to === "running" && isPractice(card.action)
+        ? "practised"
+        : decision.to,
     reason: decision.reason ?? null,
     changedAt: new Date(now),
   };

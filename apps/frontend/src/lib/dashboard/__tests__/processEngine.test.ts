@@ -106,6 +106,28 @@ describe("when something happens", () => {
     expect(p.runs()).toMatchObject([{ state: "waiting" }]);
   });
 
+  it("nothing ever begins in the sample project, nor by the clock", async () => {
+    const submits = world.db.of("Submit");
+    submits.set(PROJECT, { ...submits.get(PROJECT)!, isSample: true });
+    await p.set([ablauf([taskFor("a"), mailTo("b")])]);
+    await accepted();
+    await p.set([
+      ablauf([mailTo("a")], {
+        trigger: {
+          kind: "schedule",
+          every: "day",
+          weekday: 1,
+          each: "project",
+        },
+      }),
+    ]);
+    await p.hourly(new Date("2027-06-01T07:00:00Z"));
+    expect(
+      world.list("ProcessRun").map(({ submitId }) => String(submitId))
+    ).toEqual([OTHER_PROJECT]);
+    expect(mails.map(({ to }) => to)).not.toContain("karl@example.com");
+  });
+
   it("the same process runs once in a project at a time", async () => {
     await p.set([ablauf([pauseOf("w", 2), taskFor("a")])]);
     await accepted("1");

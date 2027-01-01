@@ -21,6 +21,8 @@ import {
   isDocumentId,
   isObject,
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { isSampleProject } from "@com.synergy/frontend-backend-dashboard/portal/isSample";
+import { NOT_IN_SAMPLE } from "@com.synergy/frontend-backend-dashboard/portal/sampleRules";
 import {
   parseFixedDays,
   parseWorkFactors,
@@ -112,6 +114,9 @@ export async function readPlan(
     !isDayKey(body.startDate)
   ) {
     return { error: badRequest("submitId and startDate required") };
+  }
+  if (await isSampleProject(body.submitId)) {
+    return { error: json({ success: false, error: NOT_IN_SAMPLE }, 409) };
   }
   const reservedUntil =
     typeof body.reservedUntil === "string" ? body.reservedUntil : undefined;

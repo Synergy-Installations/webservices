@@ -124,6 +124,7 @@ const windowFor = (
         role,
         place: placeOf(page),
         layout: "window",
+        exercise: null,
         talk: {
           messages: [],
           phase: "ready",

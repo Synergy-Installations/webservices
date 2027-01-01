@@ -35,6 +35,7 @@ import { useHasUnseenNews } from "../../daily/help/unseenNews";
 import { useHelp } from "../../daily/help/useHelp";
 import { NoticeBell } from "../../daily/NoticeBell";
 import { SearchButton } from "../../daily/SearchButton";
+import { TourProvider } from "../../tour/TourProvider";
 import { MenuBar, MenuList } from "./MainMenu";
 import { buttonClasses, focusRing } from "../page/classes";
 import { PERSONAL_SECTIONS } from "../../personal/sections";
@@ -80,7 +81,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
   const { viewer } = useViewer();
   const hasOwnSettings =
     visibleSections(PERSONAL_SECTIONS, viewer, isOn).length > 0;
-  const { hasTopics, canAsk, hasNews } = useHelp();
+  const { hasTopics, canAsk, hasNews, hasTour } = useHelp();
   const hasUnseenNews = useHasUnseenNews();
   // For „Hilfe“: where the person was before they ask.
   const path = usePathname();
@@ -184,6 +185,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                 type="button"
                 className={`group -ml-2 inline-flex h-11 w-11 items-center justify-center rounded-lg lg:hidden bg-transparent text-center text-gray-800 transition ${focusRing}`}
                 aria-controls="logo-sidebar"
+                data-tour="menu-open"
                 aria-expanded={mobileNavOpen}
                 onClick={() => setMobileNavOpen(!mobileNavOpen)}
               >
@@ -242,6 +244,7 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                     className={`relative flex h-11 w-9 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
                     aria-expanded={userNavOpen}
                     aria-controls="dropdown-user"
+                    data-tour="user-menu"
                     onClick={() => setUserNavOpen(!userNavOpen)}
                   >
                     <span className="sr-only">{t("Mein Menü")}</span>
@@ -326,10 +329,11 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
                         </Link>
                       </li>
                     )}
-                    {(hasTopics || canAsk) && (
+                    {(hasTopics || canAsk || hasTour) && (
                       <li>
                         <Link
                           href="/dashboard/hilfe"
+                          data-tour="user-help"
                           onClick={() => setUserNavOpen(false)}
                           className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
                           role="menuitem"
@@ -393,14 +397,16 @@ export const DefaultLayout = (props: DefaultLayoutProps) => {
         </div>
       </aside>
 
-      <AssistantProvider>
-        <div
-          ref={content}
-          className={isHelping ? "pt-[var(--notice-height)]" : "contents"}
-        >
-          {props.children}
-        </div>
-      </AssistantProvider>
+      <TourProvider>
+        <AssistantProvider>
+          <div
+            ref={content}
+            className={isHelping ? "pt-[var(--notice-height)]" : "contents"}
+          >
+            {props.children}
+          </div>
+        </AssistantProvider>
+      </TourProvider>
       <AppBridge />
       <LinkedCompany />
       <CompanyStateNotice />

@@ -99,6 +99,7 @@ const ONE_CLICK: readonly ProposalRoute[] = [
   "setup_services",
   "setup_customFields",
   "setup_texts",
+  "setup_tour",
   "setup_automations",
   "setup_processes",
   "setup_assistant",
@@ -478,11 +479,15 @@ describe("decisions", () => {
     expect(statesBefore("running")).toEqual(["open", "failed"]);
     expect(statesBefore("done")).toEqual(["running"]);
     expect(statesBefore("rejected")).toEqual(["open", "failed"]);
+    // Nobody can ask for that: the server says so instead of „running“.
+    expect(statesBefore("practised")).toEqual([]);
   });
 
   it("are read strictly", () => {
     expect(readDecision({ id: "v1", to: "open" })).toBeNull();
     expect(readDecision(null)).toBeNull();
+    // Whether it is only an exercise, the server knows.
+    expect(readDecision({ id: "v1", to: "practised" })).toBeNull();
     expect(
       readDecision({ id: "v1", to: "running", values: { a: "b", c: 1 } })
     ).toEqual({ id: "v1", to: "running", values: { a: "b" } });

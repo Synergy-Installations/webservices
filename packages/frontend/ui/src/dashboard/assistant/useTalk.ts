@@ -10,6 +10,7 @@ import {
   useAssistant,
 } from "../../assistant/useAssistant";
 import { useIsApp } from "../billing/inApp";
+import type { Exercise } from "../tour/context";
 import { reloadPage } from "./reload";
 import { resultLink, type ResultLink } from "./resultLink";
 import { importOfCard, useImportHelp } from "./useImportHelp";
@@ -40,13 +41,17 @@ export function useTalk({
   submitId,
   page,
   isShown,
+  exercise,
 }: {
   submitId: string | null;
   /** Address of the open page, for Claude. */
   page: string;
   isShown: boolean;
+  /** A step of the „Rundgang“: what was typed before stays as it was. */
+  exercise: Exercise | null;
 }): Talk {
-  const name = submitId ?? "all";
+  const name = exercise?.key ?? submitId ?? "all";
+  const saved = exercise?.saved ?? null;
   const [shown, setShown] = useState<string | null>(null);
   useEffect(() => {
     if (isShown) setShown(name);
@@ -57,14 +62,15 @@ export function useTalk({
   const isApp = useIsApp();
   const transport = useMemo(
     () =>
-      wasShown
-        ? storedTransport({
+      !wasShown
+        ? IDLE
+        : (saved ??
+          storedTransport({
             url: URL,
             submitId,
             always: isApp ? { isApp } : {},
-          })
-        : IDLE,
-    [wasShown, submitId, isApp]
+          })),
+    [wasShown, saved, submitId, isApp]
   );
   const [result, setResult] = useState<(ResultLink & { of: string }) | null>(
     null
@@ -91,6 +97,8 @@ export function useTalk({
         data: {
           ...question.data,
           page,
+          // Counted by the server: only a few of them ask Claude.
+          ...(exercise ? { tour: true } : {}),
           // It stands above the field (Conversation): the server counts only
           // questions that say so.
           ...(controls.info?.officeReads ? { officeNotice: true } : {}),

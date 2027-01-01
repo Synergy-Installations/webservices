@@ -41,6 +41,7 @@ export const SampleNote = ({
         {isLinked ? (
           <Link
             href={`/dashboard/submits/${submit._id}`}
+            data-tour="sample-project"
             className={linkClasses}
           >
             {submit.title || t("Beispielprojekt")}

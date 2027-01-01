@@ -44,7 +44,7 @@ export const partsOf = (tool: { input: unknown }): string[] =>
   (tool.input as { shape?: { was?: { options: string[] } } }).shape?.was
     ?.options ?? [];
 
-const NEWER = ["ueberall_suchen", "liste_hochladen"];
+const NEWER = ["ueberall_suchen", "liste_hochladen", "rundgang_zeigen"];
 
 /** The older ones stand in assistantRights.test.ts, the others beside it. */
 export const isOlderReading = (tool: {

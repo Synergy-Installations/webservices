@@ -40,6 +40,9 @@ const Badge = ({ entry, count }: { entry: MenuEntry; count: number }) => {
   ) : null;
 };
 
+/** Its name for the „Rundgang“ (tour/chapters.ts). */
+const tourPlace = ({ key }: MenuEntry) => `menu-${key}`;
+
 const barClasses = (isActive: boolean) =>
   `inline-flex w-full items-center whitespace-nowrap rounded-lg px-3 py-2 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 dark:hover:bg-gray-700 dark:hover:text-white ${
     isActive
@@ -61,6 +64,7 @@ export const MenuBar = () => {
           <Link
             href={entry.href}
             aria-current={entry.key === active ? "page" : undefined}
+            data-tour={tourPlace(entry)}
             className={barClasses(entry.key === active)}
           >
             <entry.icon className={barIconClasses} aria-hidden="true" />
@@ -72,7 +76,10 @@ export const MenuBar = () => {
       {rest.length > 0 && (
         <li>
           <Menu>
-            <MenuButton className={barClasses(isRestActive)}>
+            <MenuButton
+              data-tour="menu-more"
+              className={barClasses(isRestActive)}
+            >
               <FolderCog className={barIconClasses} aria-hidden="true" />
               {t(restLabel)}
               {rest.map((entry) => (
@@ -116,6 +123,7 @@ const RestItem = ({
       <Link
         href={entry.href}
         aria-current={isActive ? "page" : undefined}
+        data-tour={tourPlace(entry)}
         className={`flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-sm data-[focus]:bg-gray-100 ${
           isActive ? "font-semibold text-cyan-800" : "text-gray-800"
         }`}
@@ -141,6 +149,7 @@ export const MenuList = ({ onSelect }: { onSelect: () => void }) => {
         href={entry.href}
         onClick={onSelect}
         aria-current={entry.key === active ? "page" : undefined}
+        data-tour={tourPlace(entry)}
         className={`group flex min-h-[44px] items-center rounded-lg p-2 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700 ${
           entry.key === active ? "bg-gray-100 text-cyan-800" : "text-gray-900"
         }`}

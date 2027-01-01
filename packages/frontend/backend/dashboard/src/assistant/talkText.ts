@@ -54,6 +54,7 @@ const STATE_WORDS: Record<ProposalState, string> = {
   done: "ausgeführt",
   failed: "nicht ausgeführt",
   rejected: "verworfen",
+  practised: "nur geübt, nichts geändert",
   old: "nicht mehr ausführbar",
 };
 

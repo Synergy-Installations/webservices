@@ -57,8 +57,7 @@ export interface StoredTalk {
  * assistantPastChat.ts.
  */
 export interface AssistantChatInterface
-  extends StoredTalk,
-    Document<Types.ObjectId> {
+  extends StoredTalk, Document<Types.ObjectId> {
   tenantId: string;
   /** The answer that is being written; one at a time. */
   run: { id: string; until: Date; stop: boolean } | null;
@@ -73,7 +72,15 @@ const StoredProposalSchema = new Schema<StoredProposal>(
     state: {
       type: String,
       required: true,
-      enum: ["open", "running", "done", "failed", "rejected", "old"],
+      enum: [
+        "open",
+        "running",
+        "done",
+        "failed",
+        "rejected",
+        "practised",
+        "old",
+      ],
     },
     reason: { type: String, default: null },
     changedAt: { type: Date, required: true },

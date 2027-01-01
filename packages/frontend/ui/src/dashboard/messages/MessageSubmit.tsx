@@ -271,6 +271,7 @@ export const MessageSubmit = (props: MessageSubmitProps) => {
         </p>
       )}
       <form
+        data-tour="message-field"
         className={`w-full shrink-0 border-t border-gray-200 bg-white px-3 py-3 sm:px-4 ${style?.addMessageFormClassName ?? ""} ${mayWrite ? "" : "hidden"}`}
         onSubmit={(e) => {
           e.preventDefault();

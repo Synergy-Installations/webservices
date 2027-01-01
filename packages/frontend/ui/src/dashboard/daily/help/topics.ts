@@ -181,6 +181,37 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
 
   // --- For everybody
   {
+    key: "rundgang",
+    title: "Rundgang",
+    short: "Das Dashboard Schritt für Schritt ausprobieren.",
+    group: "start",
+    allowed: everybody,
+    feature: "tour",
+    pages: ["/dashboard/einstellungen/rundgang"],
+    words: "Tour Anleitung Einführung Kapitel Beispiel üben lernen zeigen",
+    parts: [
+      {
+        title: "Starten und fortsetzen",
+        steps: [
+          "Öffnen Sie „Hilfe“ und dann „Rundgang“.",
+          "Klicken Sie auf „Rundgang starten“, oder bei einem einzelnen Kapitel auf „Zeigen“.",
+          "Ein Rahmen zeigt, wo es weitergeht. Klicken Sie dort selbst; danach kommt der nächste Schritt von allein.",
+        ],
+        text: [
+          "Mit dem × hören Sie auf. Ihr Stand bleibt, auch auf einem anderen Gerät.",
+          "Auf vielen Seiten finden Sie neben der Überschrift das „?“ und darin „Zeig mir diese Seite“.",
+        ],
+      },
+      {
+        title: "Es geht nichts hinaus",
+        text: [
+          "Das Büro übt in einem erfundenen Projekt. Alle anderen sehen ihr eigenes Projekt, und geändert wird darin nichts.",
+          "Karten des Assistenten sind im Rundgang Übungen. Steht „Beispiel: gespeicherte Antwort“ dabei, hat nicht der Assistent selbst geantwortet.",
+        ],
+      },
+    ],
+  },
+  {
     key: "zurechtfinden",
     title: "Sich zurechtfinden",
     short: "Menü, Suche und Mitteilungen.",
@@ -1168,7 +1199,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     allowed: isAdmin,
     feature: "processes",
     pages: ["/dashboard/einstellungen/ablaeufe"],
-    words: "Automatik Workflow erinnern nachfassen Zustimmung Probelauf Webhook",
+    words:
+      "Automatik Workflow erinnern nachfassen Zustimmung Probelauf Webhook",
     parts: [
       {
         title: "Einen Ablauf einrichten",

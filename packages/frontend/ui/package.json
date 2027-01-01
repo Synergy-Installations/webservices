@@ -30,6 +30,7 @@
     "./forms/*": "./src/dashboard/forms/*.tsx",
     "./ownForms/*": "./src/ownForms/*.tsx",
     "./portal/*": "./src/dashboard/portal/*.tsx",
+    "./tour/*": "./src/dashboard/tour/*.tsx",
     "./daily/*": "./src/dashboard/daily/*.tsx",
     "./imports/*": "./src/dashboard/imports/*.tsx",
     "./requests/*": "./src/dashboard/requests/*.tsx",

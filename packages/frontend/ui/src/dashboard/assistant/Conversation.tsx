@@ -21,6 +21,7 @@ import {
   SORT_FILES,
   startQuestions,
 } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/startQuestions";
+import { isChapterCard } from "@com.synergy/frontend-backend-dashboard/tour/chapterCard";
 import { isImportCard } from "@com.synergy/frontend-backend-dashboard/assistant/dashboard/importChoice";
 import {
   type SubmitOption,
@@ -41,6 +42,9 @@ import type { NewFiles } from "./useFiles";
 import { useListUpload } from "./useListUpload";
 import type { Talk } from "./useTalk";
 import { useLanguage, useT } from "../shared/language/useT";
+import { ChapterButton } from "../tour/ChapterButton";
+import type { Exercise } from "../tour/context";
+import { ExerciseStrip } from "../tour/ExerciseStrip";
 
 const WELCOME: Record<OrderRole, string> = {
   office:
@@ -55,11 +59,14 @@ const WELCOME: Record<OrderRole, string> = {
 const HeaderButton = ({
   label,
   isPressed,
+  place,
   onClick,
   children,
 }: {
   label: string;
   isPressed?: boolean;
+  /** Its name for the „Rundgang“. */
+  place?: string;
   onClick: () => void;
   children: ReactNode;
 }) => (
@@ -67,6 +74,7 @@ const HeaderButton = ({
     type="button"
     onClick={onClick}
     aria-pressed={isPressed}
+    data-tour={place}
     aria-label={label}
     title={label}
     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 ${focusRing}`}
@@ -143,6 +151,8 @@ interface ConversationProps {
   place: AssistantPlace;
   role: OrderRole;
   layout: AssistantLayout;
+  /** A step of the „Rundgang“ that happens here. */
+  exercise: Exercise | null;
   talk: Talk;
   files: NewFiles;
   /** A question was asked. */
@@ -165,6 +175,7 @@ export const Conversation = ({
   place,
   role,
   layout,
+  exercise,
   talk,
   files,
   onAsk,
@@ -228,7 +239,9 @@ export const Conversation = ({
     chooseFiles();
   };
   const { messages, phase, failure, info } = talk;
-  const mayGoOn = phase === "ready" && !failure && goesOn(messages);
+  // The „Rundgang“ has its own „Weiter“, to the next step.
+  const mayGoOn =
+    !exercise && phase === "ready" && !failure && goesOn(messages);
   const [isPast, setIsPast] = useState(false);
   const isCard = layout === "card";
   const isWindow = layout === "window";
@@ -276,6 +289,7 @@ export const Conversation = ({
         <HeaderButton
           label={t("Frühere Gespräche")}
           isPressed={isPast}
+          place="assistant-past"
           onClick={() => setIsPast(!isPast)}
         >
           <History className="h-5 w-5" aria-hidden="true" />
@@ -297,6 +311,13 @@ export const Conversation = ({
         )}
       </div>
 
+      {exercise && (
+        <ExerciseStrip
+          exercise={exercise}
+          talk={talk}
+          onDraft={talk.setDraft}
+        />
+      )}
       {isPast ? (
         <PastChats
           submitId={place.submitId}
@@ -335,11 +356,20 @@ export const Conversation = ({
                 )}
               </div>
             }
-            startQuestions={startQuestions(role, place)
-              .filter((question) => question !== SORT_FILES || files.mayAdd)
-              .map((question) => t(question))}
+            startQuestions={
+              // There the sentence is in the field already.
+              exercise
+                ? []
+                : startQuestions(role, place)
+                    .filter(
+                      (question) => question !== SORT_FILES || files.mayAdd
+                    )
+                    .map((question) => t(question))
+            }
             renderCard={(card) =>
-              isImportCard(card) ? (
+              isChapterCard(card) ? (
+                <ChapterButton card={card} />
+              ) : isImportCard(card) ? (
                 lists.isPossible && (
                   <button
                     type="button"

@@ -77,6 +77,7 @@ export const GERMAN: AssistantTexts = {
     done: "Ausgeführt",
     failed: "Nicht ausgeführt",
     rejected: "Verworfen",
+    practised: "Geübt. Im Beispiel wurde nichts geändert.",
     old: "Nicht mehr ausführbar",
   },
   failures: {
@@ -122,6 +123,7 @@ export const ENGLISH: AssistantTexts = {
     done: "Done",
     failed: "Not done",
     rejected: "Discarded",
+    practised: "Practised. Nothing was changed in the example.",
     old: "Can no longer be carried out",
   },
   failures: {

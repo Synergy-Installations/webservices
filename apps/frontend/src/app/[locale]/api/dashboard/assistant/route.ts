@@ -24,6 +24,7 @@ import {
 import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { json } from "../_auth";
 import { badRequest, failed, readJsonBody } from "../_submitWrite";
+import { takesTourQuestion } from "../_tour";
 import { assistantFor } from "./_assistant";
 import type { ToolContext } from "./_context";
 import { currentConversation } from "./_current";
@@ -64,6 +65,9 @@ async function handlePost(
   const asked = question as Record<string, unknown> | null;
   const text = readText(asked?.text);
   const { submitId } = gate.place;
+  if (asked?.tour === true && !(await takesTourQuestion(gate.ctx))) {
+    return json({ success: false, error: "TOUR_LIMIT" }, 429);
+  }
   const context = toolContext(gate, {
     req,
     locale: params.locale,

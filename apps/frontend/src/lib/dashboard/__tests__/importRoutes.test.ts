@@ -278,6 +278,29 @@ describe("taking a list over", () => {
     ).toHaveLength(1);
   });
 
+  it("neither offers nor touches the sample project", async () => {
+    const sample = {
+      _id: "5".repeat(24),
+      title: "Dach Übermüller",
+      emailAddress: "joerg@example.org",
+      data: {},
+      members: [],
+      isSample: true,
+      createdAt: new Date(),
+    };
+    world.put("Submit", sample);
+    const id = await bring(customers());
+    const shown = await preview(id);
+    expect(shown.targets.project).toEqual({ created: 3, changed: 0 });
+    expect(JSON.stringify(shown)).not.toContain(sample._id);
+    await tell(id, { do: "apply" });
+    expect(imported("Submit")).toHaveLength(3);
+    const after = world.get("Submit", sample._id)!;
+    expect(after).toMatchObject({ isSample: true, title: sample.title });
+    expect(after.contactId ?? null).toBeNull();
+    expect(after.importId ?? null).toBeNull();
+  });
+
   it("gives every project its steps, and the one the list says it is at", async () => {
     const id = await bring(
       customers([

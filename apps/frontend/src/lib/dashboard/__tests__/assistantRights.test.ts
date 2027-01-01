@@ -317,6 +317,7 @@ describe("reading tools", () => {
       "personen_lesen",
       "projekt_beteiligte",
       "projekt_ueberblick",
+      "rundgang_zeigen",
       "schritte_lesen",
       "termine_lesen",
       "was_noch_fehlt",

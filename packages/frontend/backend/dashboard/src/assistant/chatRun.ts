@@ -64,6 +64,8 @@ export interface ChatRequest<Context> {
 const OUTCOMES: Partial<Record<AssistantProposal["state"], string>> = {
   done: "ausgeführt",
   rejected: "von der Person verworfen",
+  practised:
+    "von der Person bestätigt, aber nur geübt: Im Beispielprojekt ändert so eine Karte nichts",
   failed: "fehlgeschlagen",
   old: "nie entschieden und nicht mehr ausführbar, weil das Gespräch beiseitegelegt war. Schlag es neu vor, falls es noch gebraucht wird",
 };

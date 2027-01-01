@@ -353,6 +353,8 @@ export function createSession({
     }
     const { proposal } = decided;
     changeProposal(id, () => proposal);
+    // In the „Rundgang“: confirmed, but there is nothing to call.
+    if (proposal.state === "practised") return;
     const result = await execute(proposal);
     const { reason: _, ...rest } = proposal;
     const final: AssistantProposal = result.ok

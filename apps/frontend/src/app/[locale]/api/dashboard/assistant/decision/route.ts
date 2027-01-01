@@ -1,6 +1,9 @@
 import type { NextRequest } from "next/server";
 import { decideProposal } from "@com.synergy/frontend-backend-dashboard/assistant/chatStore";
 import { readDecision } from "@com.synergy/frontend-backend-dashboard/assistant/proposals";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { isSampleProject } from "@com.synergy/frontend-backend-dashboard/portal/isSample";
+import { staysInSample } from "@com.synergy/frontend-backend-dashboard/portal/sampleRules";
 import { say } from "@com.synergy/frontend-backend-dashboard/language/serverLanguage";
 import { json } from "../../_auth";
 import { badRequest, failed, readJsonBody } from "../../_submitWrite";
@@ -17,7 +20,17 @@ async function handlePost(req: NextRequest) {
   const decision = readDecision(await readJsonBody(req));
   if (!decision) return badRequest();
   try {
-    const data = await decideProposal(gate.place, decision);
+    const { submitId } = gate.place;
+    const isExercise =
+      !!submitId &&
+      (await isFeatureOn("tour")) &&
+      (await isSampleProject(submitId));
+    const data = await decideProposal(
+      gate.place,
+      decision,
+      Date.now(),
+      (action) => isExercise && !staysInSample(action, String(submitId))
+    );
     return json({
       success: true,
       data: "problem" in data ? { problem: say(data.problem) } : data,

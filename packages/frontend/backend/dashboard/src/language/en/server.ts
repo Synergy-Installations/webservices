@@ -25,6 +25,7 @@ import services from "./server/services.json";
 import settings from "./server/settings.json";
 import shared from "./server/shared.json";
 import steps from "./server/steps.json";
+import tour from "./server/tour.json";
 
 export const serverTexts: Catalogue = {
   ...assistant,
@@ -49,4 +50,5 @@ export const serverTexts: Catalogue = {
   ...settings,
   ...shared,
   ...steps,
+  ...tour,
 };

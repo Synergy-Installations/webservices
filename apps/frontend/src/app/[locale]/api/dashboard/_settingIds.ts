@@ -26,6 +26,7 @@ const LAST_TWO = {
   processes: "44",
   services: "45",
   look: "46",
+  tour: "47",
 } as const;
 
 export type SettingName = keyof typeof LAST_TWO;

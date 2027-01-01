@@ -51,7 +51,7 @@ const AGREED_KEYS = [
   ...["customerView", "customerProgress", "businessCustomers"],
   ...["customerRequests", "requestPhotoCheck"],
   ...["personalProfile", "personalCalendar"],
-  ...["contacts", "todayPage", "globalSearch", "allTasks", "fileLog"],
+  ...["contacts", "todayPage", "tour", "globalSearch", "allTasks", "fileLog"],
   ...["notificationCenter", "signatures", "invoiceMails", "paymentTracking"],
   ...["dataImport", "dataImportReading"],
   "operations",

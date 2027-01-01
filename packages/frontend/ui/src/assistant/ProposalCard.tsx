@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Ban, Check, History, Loader2, TriangleAlert } from "lucide-react";
+import {
+  Ban,
+  Check,
+  FlaskConical,
+  History,
+  Loader2,
+  TriangleAlert,
+} from "lucide-react";
 import {
   asksTwice,
   type AssistantProposal,
@@ -21,6 +28,7 @@ const STATE_ICONS = {
   done: Check,
   failed: TriangleAlert,
   rejected: Ban,
+  practised: FlaskConical,
   old: History,
 } as const;
 

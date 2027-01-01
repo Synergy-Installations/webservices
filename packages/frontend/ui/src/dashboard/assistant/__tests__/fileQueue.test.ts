@@ -70,6 +70,18 @@ describe("files on their way to the assistant", () => {
     expect(running.map(({ submitId }) => submitId)).toEqual([SUBMIT, SUBMIT]);
   });
 
+  it("can go elsewhere while they wait, and only then", () => {
+    const { queue } = slowQueue();
+    queue.add(SUBMIT, [file("plan.pdf")]);
+    queue.add(null, [file("Kunden.xlsx")]);
+    const waiting = queue.waiting();
+    expect(waiting.map(({ file: { name } }) => name)).toEqual(["Kunden.xlsx"]);
+    // Nothing is lost until it has arrived there.
+    expect(queue.getSnapshot()).toHaveLength(2);
+    waiting.forEach(({ key }) => queue.drop(key));
+    expect(queue.getSnapshot().map(({ name }) => name)).toEqual(["plan.pdf"]);
+  });
+
   it("are told to Claude once, and again in a new conversation", async () => {
     const { queue, running } = slowQueue();
     queue.add(SUBMIT, [file("a.jpg")]);

@@ -146,6 +146,7 @@ export const API_TAGS = [
   "Requests",
   // for the end
   "DataExports",
+  "Imports",
   "HelpRequests",
   "News",
   "LegalTexts",

@@ -91,6 +91,7 @@ export async function runAutomations(
   event: PlatformEvent,
   now: Date = new Date()
 ): Promise<void> {
+  if (event.viaImport) return;
   const { rules } = await loadSetup("automations");
   const waiting = rules.filter(
     ({ isOn, trigger }) =>

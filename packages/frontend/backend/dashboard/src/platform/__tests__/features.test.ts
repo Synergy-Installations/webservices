@@ -50,6 +50,7 @@ const AGREED_KEYS = [
   ...["personalProfile", "personalCalendar"],
   ...["contacts", "todayPage", "globalSearch", "allTasks", "fileLog"],
   ...["notificationCenter", "signatures", "invoiceMails", "paymentTracking"],
+  ...["dataImport", "dataImportReading"],
   "operations",
   ...["legalDocuments"],
   ...[

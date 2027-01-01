@@ -42,7 +42,8 @@ export const CONTACT_COLUMNS = {
 export type ContactColumn = keyof typeof CONTACT_COLUMNS;
 export type ContactMapping = Partial<Record<ContactColumn, string>>;
 
-const WORDS: [ContactColumn, RegExp][] = [
+/** What lists call these columns, in the order they are looked for. */
+export const CONTACT_WORDS: [ContactColumn, RegExp][] = [
   ["email", /mail/],
   ["mobile", /mobil|handy|telefon ?2/],
   ["phone", /telefon|^tel\b|phone|nummer.*tel/],
@@ -63,7 +64,7 @@ export function suggestContactMapping(
 ): ContactMapping {
   const mapping: ContactMapping = {};
   const taken = new Set<string>();
-  for (const [field, word] of WORDS) {
+  for (const [field, word] of CONTACT_WORDS) {
     const column = columns.find(
       (name) =>
         !taken.has(name) &&
@@ -131,10 +132,27 @@ function rowContact(
   cells: readonly string[],
   { table, mapping, tag }: ContactImportInput
 ): { contact: ContactData; problem: string | null } {
-  const cell = (field: ContactColumn) =>
-    mapping[field]
-      ? (cells[table.columns.indexOf(mapping[field]!)] ?? "").trim()
-      : "";
+  const { contact, wrong } = contactFromCells(
+    (field) =>
+      mapping[field]
+        ? (cells[table.columns.indexOf(mapping[field]!)] ?? "").trim()
+        : "",
+    tag
+  );
+  return {
+    contact,
+    problem: wrong ? `„${wrong.text}“ passt nicht und bleibt weg.` : null,
+  };
+}
+
+/** A contact out of the cells of a row, and the first that does not fit. */
+export function contactFromCells(
+  cell: (field: ContactColumn) => string,
+  tag: string
+): {
+  contact: ContactData;
+  wrong: { field: "email" | "phone"; text: string } | null;
+} {
   const whole = splitName(cell("name"));
   const firstName = cell("firstName") || (whole.firstName ?? "");
   const lastName = cell("lastName") || (whole.lastName ?? "");
@@ -148,9 +166,8 @@ function rowContact(
     .flatMap((text) => text.split(/[;,]/))
     .map((text) => text.trim())
     .filter(Boolean);
-  const wrong =
-    emails.find((email) => !normalizeEmailAddress(email)) ??
-    phones.find((phone) => !isPhoneNumber(phone));
+  const wrongEmail = emails.find((email) => !normalizeEmailAddress(email));
+  const wrongPhone = phones.find((phone) => !isPhoneNumber(phone));
   const companyName = cell("companyName");
   const contact = readContact({
     ...EMPTY_CONTACT,
@@ -171,7 +188,11 @@ function rowContact(
   });
   return {
     contact,
-    problem: wrong ? `„${wrong}“ passt nicht und bleibt weg.` : null,
+    wrong: wrongEmail
+      ? { field: "email", text: wrongEmail }
+      : wrongPhone
+        ? { field: "phone", text: wrongPhone }
+        : null,
   };
 }
 

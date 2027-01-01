@@ -48,6 +48,7 @@ async function wordsOf(event: PlatformEvent): Promise<string | null> {
 }
 
 export async function receiveCustomerNews(event: PlatformEvent): Promise<void> {
+  if (event.viaImport) return;
   const text = await wordsOf(event);
   if (!text) return;
   const { submitId, byUserId } = event;

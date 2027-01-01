@@ -20,6 +20,8 @@ export interface FileQueue {
   add(submitId: string | null, files: readonly File[]): void;
   /** Those that wait go to this Anfrage. */
   assign(submitId: string): void;
+  /** Those that wait for an Anfrage, to be used for something else. */
+  waiting(): { key: string; file: File }[];
   /** Takes out one that waits or has failed. */
   drop(key: string): void;
   again(key: string): void;
@@ -132,6 +134,12 @@ export function createFileQueue({
       );
       next();
     },
+
+    waiting: () =>
+      entries.flatMap(({ key, state }) => {
+        const file = contents.get(key);
+        return state === "waiting" && file ? [{ key, file }] : [];
+      }),
 
     drop(key) {
       if (!active.has(key)) remove(key);

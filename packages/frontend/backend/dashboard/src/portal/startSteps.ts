@@ -10,6 +10,10 @@ export const START_STEPS = {
     href: "/dashboard/einstellungen/personen",
   },
   project: { name: "Erstes Projekt anlegen", href: "/dashboard?neu=1" },
+  import: {
+    name: "Vorhandene Listen mitbringen",
+    href: "/dashboard/einstellungen/importieren",
+  },
   plan: { name: "Paket wählen", href: "/dashboard/einstellungen/abo" },
 } as const;
 export type StartStep = keyof typeof START_STEPS;

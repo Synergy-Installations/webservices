@@ -170,6 +170,8 @@ export interface SubmitInterface extends Document<string> {
   isSample?: boolean;
   /** „Kontakte“: whose Anfrage it is (daily/contactStore.ts). */
   contactId?: mongoose.Types.ObjectId | null;
+  /** The import that created it (dataImport/); it is no news then. */
+  importId?: mongoose.Types.ObjectId;
   /** „Suche“: missing while something in it is not found yet. */
   searchIndexedAt?: Date | null;
   /**
@@ -323,6 +325,7 @@ const SubmitSchema = new Schema<SubmitInterface>({
   members: { type: Array<MembersRights>, required: false },
   isSample: { type: Boolean, required: false },
   contactId: { type: Schema.Types.ObjectId, required: false },
+  importId: { type: Schema.Types.ObjectId, required: false },
   searchIndexedAt: { type: Date, required: false },
   assistantKeep: {
     type: String,

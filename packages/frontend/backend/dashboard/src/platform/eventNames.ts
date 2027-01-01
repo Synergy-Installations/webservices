@@ -50,6 +50,11 @@ export interface EventSubject {
   submitId: string;
   /** Mongo `User._id` of who did it; null for visitors and the clock. */
   byUserId: string | null;
+  /**
+   * Comes from an import (platform/viaImport.ts): no rule, notice, mail or
+   * process starts with it. Set by `emitEvent`.
+   */
+  viaImport?: true;
 }
 
 /** An event as a receiver gets it; `name` tells what else it carries. */

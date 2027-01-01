@@ -3,6 +3,7 @@
  * off the company, so the list ticks itself off. Server only; for admins.
  */
 import CompanyStart, { COMPANY_START_ID } from "../db/models/companyStart";
+import ImportRun from "../db/models/importRun";
 import Submit, { NOT_SAMPLE } from "../db/models/submit";
 import { dbConnect } from "../db/utils/mongodb";
 import { findCompanyDetails } from "../platform/companies";
@@ -30,10 +31,15 @@ export async function loadStart(): Promise<StartList | null> {
       isFeatureOn("subscriptions"),
     ]);
   const plan = hasPlans ? await hasPlan() : null;
+  const isImported = (await isFeatureOn("dataImport"))
+    ? !!(await ImportRun.exists({ state: "done" }))
+    : undefined;
   const done = {
     look: !!company?.look.logo || !!company?.look.color,
     people: members.length > 1,
     project: !!project,
+    // Left out of the list while „Importieren“ is off.
+    import: isImported,
     ...(plan === null ? {} : { plan }),
   };
   return {

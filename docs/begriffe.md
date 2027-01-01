@@ -178,6 +178,18 @@ einer Überschrift wird groß geschrieben („Outgoing invoices“).
 | Rückgängig geht … | … can be undone | dritter Satz; „This cannot be undone.“          |
 | verschickt        | sent            |                                                 |
 
+## Importieren
+
+| Deutsch            | Englisch       | Anmerkung                                            |
+| ------------------ | -------------- | ---------------------------------------------------- |
+| Import             | import         | eine oder mehrere Listen, die zusammen kommen        |
+| übernehmen         | import         | am Knopf „Apply“; „übernommen“ am Ergebnis: imported |
+| zurücknehmen       | undo           | der ganze Import                                     |
+| verwerfen          | discard        | bevor etwas übernommen ist                           |
+| ergänzt            | completed      | Fehlendes kam dazu, nichts wurde überschrieben       |
+| Spalte zuordnen    | assign columns |                                                      |
+| Zeile, Überschrift | row, heading   |                                                      |
+
 ## Österreichische Namen
 
 Sie bleiben, weil sie so auf Papieren und bei Behörden stehen. Beim ersten Mal

@@ -124,3 +124,38 @@ export function contactDataOf(text: string): {
   );
   return { emails, phones };
 }
+
+/**
+ * The same with a number for each: „[Telefon 2]“. So Claude can say where
+ * one belongs without knowing it, and `back` puts it in again.
+ */
+export function withContactMarks(text: string): {
+  text: string;
+  back: (answer: string) => string;
+} {
+  const values = new Map<string, string>();
+  const mark = (name: string) => {
+    let count = 0;
+    return (found: string) => {
+      const key = `[${name} ${++count}]`;
+      values.set(key, found.trim());
+      return key;
+    };
+  };
+  const phone = mark("Telefon");
+  const marked = replacePhones(
+    text
+      .replace(EMAIL, mark("E-Mail"))
+      .replace(IBAN, (found) => (isIban(found) ? "[IBAN]" : found))
+      .replace(UID, "[UID]"),
+    phone
+  );
+  return {
+    text: marked,
+    back: (answer) =>
+      answer.replace(
+        /\[(?:E-Mail|Telefon) \d+\]/g,
+        (key) => values.get(key) ?? ""
+      ),
+  };
+}

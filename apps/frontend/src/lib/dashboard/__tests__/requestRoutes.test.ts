@@ -464,6 +464,28 @@ describe("what the office decides", () => {
   });
 });
 
+it("says what nobody hears about yet", async () => {
+  const told = async (list: object[]) =>
+    (
+      await world.call(
+        "olga",
+        await requests(),
+        { id: PROJECT },
+        { body: { requests: list } }
+      )
+    ).body.data.told;
+  expect(await told([PHOTO])).toMatchObject({ unheard: 0 });
+  const project = world.get("Submit", PROJECT)!;
+  // Nobody on site has been chosen yet.
+  project.members = project.members.filter(
+    ({ userUid }: { userUid: unknown }) => String(userUid) !== PEOPLE.mario._id
+  );
+  project.montage = undefined;
+  const mixed = await told([PHOTO, { ...PHOTO, to: "crew" }]);
+  expect(mixed).toMatchObject({ unheard: 1 });
+  expect(mixed.people).toBeGreaterThan(0);
+});
+
 describe("another company", () => {
   it("sees and does nothing here, and nothing of it is seen there", async () => {
     const [here] = await ask([PHOTO]);

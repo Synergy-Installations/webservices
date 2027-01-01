@@ -101,7 +101,7 @@ export const SubmitProgressBar = ({
                   className={`mb-1 block h-2 rounded-full ${segment(state)}`}
                   aria-hidden="true"
                 />
-                {name}
+                {t(name)}
                 {state === "done" && (
                   <span className="sr-only">{t(", erledigt")}</span>
                 )}

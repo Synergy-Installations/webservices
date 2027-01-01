@@ -15,6 +15,7 @@ import {
   REQUEST_TO,
   type RequestTo,
 } from "@com.synergy/frontend-backend-dashboard/requests/request";
+import type { ToldCount } from "@com.synergy/frontend-backend-dashboard/requests/requestNotices";
 import { requestWords } from "@com.synergy/frontend-backend-dashboard/requests/requestWords";
 import type { RequestSuggestion } from "@com.synergy/frontend-backend-dashboard/requests/suggestions";
 import { SidePanel } from "../calendar/SidePanel";
@@ -51,7 +52,7 @@ export const AskForDialog = ({
   daysToAnswer: number;
   mayReserve: boolean;
   onClose: () => void;
-  onAsked: (told: { people: number; mails: number; failed: number }) => void;
+  onAsked: (told: ToldCount) => void;
 }) => {
   const t = useT();
   const clientId = useId().replace(/\W/g, "");
@@ -132,7 +133,12 @@ export const AskForDialog = ({
     }
     const data = result.data?.data;
     onAsked(
-      (data?.isOffice && data.told) || { people: 0, mails: 0, failed: 0 }
+      (data?.isOffice && data.told) || {
+        people: 0,
+        unheard: 0,
+        mails: 0,
+        failed: 0,
+      }
     );
   };
 

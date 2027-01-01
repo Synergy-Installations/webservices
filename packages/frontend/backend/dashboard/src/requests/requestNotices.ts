@@ -36,12 +36,15 @@ const NOTICES: Record<MailReason, (what: string) => string> = {
 export interface ToldCount {
   /** People with a login, and an address without one. */
   people: number;
+  /** Asked of somebody who is not there yet, like a crew nobody has chosen. */
+  unheard: number;
   mails: number;
   failed: number;
 }
-const NOBODY: ToldCount = { people: 0, mails: 0, failed: 0 };
+const NOBODY: ToldCount = { people: 0, unheard: 0, mails: 0, failed: 0 };
 const sum = (a: ToldCount, b: ToldCount): ToldCount => ({
   people: a.people + b.people,
+  unheard: a.unheard + b.unheard,
   mails: a.mails + b.mails,
   failed: a.failed + b.failed,
 });
@@ -104,8 +107,10 @@ async function tellGroup(
     { to: asked.emailAddress ?? "", hasAccount: false },
   ].filter(({ to }) => to);
   const url = await addressOf(path);
+  const people = asked.userIds.length + (asked.emailAddress ? 1 : 0);
   const told = {
-    people: asked.userIds.length + (asked.emailAddress ? 1 : 0),
+    people,
+    unheard: people ? 0 : requests.length,
     mails: 0,
     failed: 0,
   };

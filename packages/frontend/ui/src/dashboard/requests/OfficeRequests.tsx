@@ -417,14 +417,16 @@ export const OfficeRequests = ({
           daysToAnswer={data.daysToAnswer}
           mayReserve={data.mayReserve}
           onClose={() => setIsAsking(false)}
-          onAsked={({ people, failed }) => {
+          onAsked={({ people, unheard, failed }) => {
             setIsAsking(false);
             setTold(
               !people
                 ? "Angefordert. Es gibt noch niemanden, dem wir es mitteilen können."
                 : failed
                   ? "Angefordert. Eine E-Mail kam nicht an, bitte selbst Bescheid geben."
-                  : "Angefordert und mitgeteilt."
+                  : unheard
+                    ? "Angefordert und mitgeteilt. Für einen Teil gibt es noch niemanden, zum Beispiel noch kein Montageteam."
+                    : "Angefordert und mitgeteilt."
             );
           }}
         />

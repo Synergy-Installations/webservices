@@ -173,6 +173,13 @@ const NewRequests = ({
   const [problem, setProblem] = useState<string | null>(null);
   const [create, { isLoading }] = useCreateMaterialRequestsMutation();
   const chosen = lines.filter(({ id }) => !left.includes(id));
+  /** In an offer with several services the same name can stand there twice. */
+  const serviceOf = (lineId: string): string | undefined => {
+    const key = offer?.content.lines.find(({ id }) => id === lineId)?.service;
+    return (offer?.content.services ?? []).find(
+      (service) => service.key === key
+    )?.name;
+  };
 
   const submit = async () => {
     setProblem(null);
@@ -219,7 +226,12 @@ const NewRequests = ({
           <CheckField
             key={line.id}
             label={line.name}
-            help={`${numberText(line.quantity)} ${t(UNITS[line.unit])}`}
+            help={[
+              `${numberText(line.quantity)} ${t(UNITS[line.unit])}`,
+              serviceOf(line.id),
+            ]
+              .filter(Boolean)
+              .join(", ")}
             checked={!left.includes(line.id)}
             onChange={(on) =>
               setLeft((before) =>

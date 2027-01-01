@@ -179,7 +179,7 @@ const UNIT_WORDS: [RegExp, Unit][] = [
   [/^kwp$/i, "kwp"],
   [/^km$/i, "km"],
 ];
-const unitOfMeasure = (words: string): Unit | null =>
+export const unitOfMeasure = (words: string): Unit | null =>
   isHourUnit("measure", words)
     ? "hour"
     : (UNIT_WORDS.find(([pattern]) => pattern.test(words.trim()))?.[1] ?? null);

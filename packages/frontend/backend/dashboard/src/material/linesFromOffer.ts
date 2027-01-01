@@ -30,6 +30,7 @@ export function linesFromOffer(
       name: (line.type || line.description).slice(0, MATERIAL_LIMITS.name),
       quantity: line.quantity,
       unit: line.unit,
+      ...(line.service ? { service: line.service } : {}),
       source,
       // A line without an article was not chosen from the list yet.
       assumed: line.articleId === null,

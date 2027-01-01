@@ -583,7 +583,7 @@ export const steerProcess = proposeTool({
     const lines = cardLines(
       project,
       { label: say("Ablauf"), value: run.name },
-      run.current && { label: say("Gerade"), value: run.current.words },
+      run.current && { label: say("Gerade"), value: say(run.current.words) },
       run.current?.question
         ? { label: say("Frage"), value: run.current.question }
         : null
@@ -670,8 +670,8 @@ export const steerProcess = proposeTool({
       lines: cardLines(
         project,
         { label: say("Ablauf"), value: run.name },
-        { label: say("Vorschlag"), value: card.words },
-        card.lines.map(({ label, value }) => ({ label, value }))
+        { label: say("Vorschlag"), value: say(card.words) },
+        card.lines.map(({ label, value }) => ({ label: say(label), value }))
       ),
       meaning: {
         what: say(

@@ -30,6 +30,12 @@ import {
   STEP,
   type World,
 } from "./dailyWorld";
+import {
+  approval,
+  process as flowOf,
+  Processes,
+  taskFor,
+} from "./processWorld";
 
 vi.hoisted(() => {
   process.env.MONGODB_URI = "mongodb://not-used.invalid/test";
@@ -70,9 +76,11 @@ vi.setConfig({ testTimeout: 60_000 });
 
 let world: World;
 let seeds: Seeds;
+let flows: Processes;
 beforeAll(async () => {
   world = await createWorld();
   seeds = seedsOf(world);
+  flows = new Processes(world);
 }, 120_000);
 
 const { releaseSecondPerson: _, ...ON } = Object.fromEntries(
@@ -163,6 +171,8 @@ const stored = () =>
         "SettingsVersion",
         "AssistantPastChat",
         "ProjectRequest",
+        "ProcessRun",
+        "ProcessStep",
       ].map((model) => [model, world.list(model)])
     ),
     // Whoever looks at the subscription brings it up to date.
@@ -223,6 +233,32 @@ const contactIds = async (): Promise<string[]> => {
   return world.list("Contact").map(({ _id }) => String(_id));
 };
 const last = (model: string): any => world.list(model).at(-1);
+/** One „Ablauf“ that runs in the project of Olga and waits for the office. */
+const waitingRun = async (more: object = {}): Promise<string> => {
+  await flows.set([flowOf([approval("frage"), taskFor("danach")], more)]);
+  await done("olga", "ablauf_steuern", {
+    anfrage: PROJECT,
+    aktion: "starten",
+    ablauf: "ablauf",
+  });
+  return String(last("ProcessRun")._id);
+};
+const byHand = { trigger: { kind: "manual" } };
+const ownProcesses = (): any[] =>
+  (world.get("CompanySetup", "setup-processes") as any)?.value.processes ?? [];
+const WALLBOX = {
+  name: "Wallbox: Foto anfordern",
+  trigger: { kind: "event", event: "submitCreated" },
+  conditions: [],
+  blocks: [
+    { kind: "action", action: { kind: "requestMissing", to: "customer" } },
+    {
+      kind: "wait",
+      until: { kind: "requests" },
+      late: { days: 3, blocks: [taskFor("anrufen", "Kunden anrufen")] },
+    },
+  ],
+};
 
 const CASES: Case[] = [
   {
@@ -936,6 +972,99 @@ const CASES: Case[] = [
     clicks: 2,
     isOwn: true,
     refused: ["otto", "petra", "preis", ...OUTSIDE],
+  },
+  {
+    tool: "ablauf_aendern",
+    name: "neu, immer als Entwurf",
+    input: { inhalt: { ...WALLBOX, isOn: true, isDraft: false } },
+    clicks: 1,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(ownProcesses()).toEqual([
+        expect.objectContaining({
+          name: WALLBOX.name,
+          isOn: false,
+          isDraft: true,
+        }),
+      ]),
+  },
+  {
+    tool: "ablauf_aendern",
+    name: "einschalten, schreibt Kunden an",
+    input: async () => {
+      await done("olga", "ablauf_aendern", { inhalt: WALLBOX });
+      return { ablauf: ownProcesses()[0].id, an: true };
+    },
+    clicks: 2,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () =>
+      expect(ownProcesses()[0]).toMatchObject({ isOn: true, isDraft: false }),
+  },
+  {
+    tool: "ablauf_aendern",
+    name: "entfernen",
+    input: async () => {
+      await flows.set([flowOf([taskFor("eins")])]);
+      return { ablauf: "ablauf", entfernen: true };
+    },
+    clicks: 2,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(ownProcesses()).toEqual([]),
+  },
+  {
+    tool: "ablauf_aendern",
+    name: "alle anhalten",
+    input: { alle_anhalten: true },
+    clicks: 1,
+    isOwn: true,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+  },
+  {
+    tool: "ablauf_steuern",
+    name: "starten",
+    input: async () => {
+      await flows.set([flowOf([approval("frage")], byHand)]);
+      return { anfrage: PROJECT, aktion: "starten", ablauf: "ablauf" };
+    },
+    clicks: 1,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(flows.runs()).toMatchObject([{ state: "waiting" }]),
+  },
+  {
+    tool: "ablauf_steuern",
+    name: "zustimmen",
+    input: async () => ({
+      anfrage: PROJECT,
+      lauf: await waitingRun(byHand),
+      aktion: "zustimmen",
+    }),
+    clicks: 1,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(flows.tasks()).toContain("Aufgabe danach"),
+  },
+  {
+    tool: "ablauf_steuern",
+    name: "abbrechen",
+    input: async () => ({
+      anfrage: PROJECT,
+      lauf: await waitingRun(byHand),
+      aktion: "abbrechen",
+    }),
+    clicks: 2,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(flows.runs()).toMatchObject([{ state: "stopped" }]),
+  },
+  {
+    tool: "ablauf_steuern",
+    name: "laufende beenden",
+    input: async () => {
+      await waitingRun(byHand);
+      return { aktion: "laufende_beenden", ablauf: "ablauf" };
+    },
+    clicks: 2,
+    refused: ["otto", "petra", "preis", ...OUTSIDE],
+    after: () => expect(flows.runs()).toMatchObject([{ state: "stopped" }]),
   },
   {
     tool: "paket_wechseln",

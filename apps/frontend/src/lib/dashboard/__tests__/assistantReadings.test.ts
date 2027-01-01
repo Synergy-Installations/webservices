@@ -16,6 +16,7 @@ import {
   type Person,
   type World,
 } from "./dailyWorld";
+import { process as flowOf, Processes, taskFor } from "./processWorld";
 
 vi.hoisted(() => {
   process.env.MONGODB_URI = "mongodb://not-used.invalid/test";
@@ -196,6 +197,19 @@ const READINGS: Reading[] = [
     vorlagen: "olga otto petra hanna",
     eine_vorlage: ["olga otto petra hanna", { suche: "standard" }],
     verlauf: ADMINS,
+  }),
+  ...parts("ablaeufe_lesen", {
+    im_projekt: "olga otto",
+    liste: ADMINS,
+    einer: [
+      "olga",
+      async () => {
+        await new Processes(world).set([flowOf([taskFor("eins")])]);
+        return { suche: "ablauf" };
+      },
+    ],
+    protokoll: ADMINS,
+    haengt: ADMINS,
   }),
   ...parts("mitarbeiter_lesen", {
     personen: ADMINS,

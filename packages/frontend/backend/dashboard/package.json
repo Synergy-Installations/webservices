@@ -29,6 +29,7 @@
     "./billing/*": "./src/billing/*.ts",
     "./forms/*": "./src/forms/*.ts",
     "./services/*": "./src/services/*.ts",
+    "./processes/*": "./src/processes/*.ts",
     "./requests/*": "./src/requests/*.ts",
     "./portal/*": "./src/portal/*.ts",
     "./daily/*": "./src/daily/*.ts",

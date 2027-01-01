@@ -255,14 +255,21 @@ export async function pastEvents(
     .sort((a, b) => a.at.getTime() - b.at.getTime());
 }
 
-/** Projects that are not closed, the newest first. */
+/**
+ * Projects that are not closed, the newest first. Not those from an import:
+ * nobody has said that their customers are to be written to every week.
+ */
 export async function openProjectIds(): Promise<string[]> {
   const closed: Doc[] = await ProjectClosing.find(
     { closedAt: { $ne: null } },
     "submitId"
   ).lean<Doc[]>();
   const submits: Doc[] = await Submit.find(
-    { _id: { $nin: closed.map(({ submitId }) => submitId) }, ...NOT_SAMPLE },
+    {
+      _id: { $nin: closed.map(({ submitId }) => submitId) },
+      ...NOT_SAMPLE,
+      ...NOT_IMPORTED,
+    },
     "_id"
   )
     .sort({ createdAt: -1 })

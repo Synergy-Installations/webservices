@@ -35,8 +35,13 @@ const IMPORTED = `${B}/dataImport/applyRows.ts`;
 /** Where each event is sent. A new place belongs in here. */
 const PLACES: Record<EventName, string[]> = {
   submitCreated: [`${API}/_createSubmit.ts`, IMPORTED],
-  // By a person, or by a rule.
-  stepChanged: [`${API}/_currentStep.ts`, `${B}/builder/ruleActions.ts`],
+  // By a person, by a rule, or by an Ablauf that also takes it back.
+  stepChanged: [
+    `${API}/_currentStep.ts`,
+    `${B}/builder/ruleActions.ts`,
+    `${B}/processes/processActions.ts`,
+    `${B}/processes/undo.ts`,
+  ],
   taskDone: [`${PROJECT}/steps/[stepId]/tasks/[taskId]/route.ts`],
   stepOverdue: [`${B}/orders/stepReminderRun.ts`],
   messageCreated: [`${API}/_messages.ts`],

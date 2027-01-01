@@ -13,7 +13,7 @@ import {
   namedChanges,
   type NamedAuditField,
   parseAuditRetention,
-  RULE_ACTOR_ID,
+  isAutomatic,
 } from "../auth/audit";
 import { noteFailure } from "../closing/noteFailure";
 import { isViaAssistant } from "./viaAssistant";
@@ -114,7 +114,7 @@ async function writeEntry(
     action,
     ...(label ? { label } : {}),
     // A rule that follows from the click is still a rule.
-    ...(isViaAssistant() && actor.dbUserId !== RULE_ACTOR_ID
+    ...(isViaAssistant() && !isAutomatic(actor.dbUserId)
       ? { via: "assistant" }
       : {}),
     changes,

@@ -16,14 +16,6 @@ import {
   SUBMIT_HEADING_FIELDS,
   submitHeading,
 } from "@com.synergy/frontend-backend-dashboard/invitations";
-import { loadPricedArticles } from "@com.synergy/frontend-backend-dashboard/material/articleStore";
-import {
-  calculate,
-  Calculation,
-  CalculationInput,
-} from "@com.synergy/frontend-backend-dashboard/offers/calculation";
-import { loadCalculationValues } from "@com.synergy/frontend-backend-dashboard/offers/calculationValuesStore";
-import { articleIdsOf } from "@com.synergy/frontend-backend-dashboard/offers/serviceCalculation";
 import { offerForCustomer } from "@com.synergy/frontend-backend-dashboard/offers/customerView";
 import {
   Offer,
@@ -44,15 +36,8 @@ import {
 import { dashboardLinks } from "@com.synergy/frontend-backend-dashboard/participants";
 import { PdfError } from "@com.synergy/frontend-backend-dashboard/pdf/htmlToPdf";
 import { loadCompany } from "@com.synergy/frontend-backend-dashboard/platform/companyStore";
-import {
-  featureConfig,
-  isFeatureOn,
-} from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
+import { isFeatureOn } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { emitEvent } from "@com.synergy/frontend-backend-dashboard/platform/events";
-import {
-  formatDay,
-  todayInVienna,
-} from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import {
   personAuthor,
   Release,
@@ -72,10 +57,7 @@ import {
   openSubmitForWrite,
   SubmitWriteGate,
 } from "../../../_submitWrite";
-import {
-  ownStart,
-  ownText,
-} from "@com.synergy/frontend-backend-dashboard/builder/ownText";
+import { ownText } from "@com.synergy/frontend-backend-dashboard/builder/ownText";
 
 type OfferRight = "read" | "write" | "release";
 
@@ -144,23 +126,6 @@ export function offerFailed(error: unknown): Response {
     return json({ success: false, error: error.message }, error.status);
   }
   return failed(error);
-}
-
-/** Calculates with the values and prices of now. */
-export async function calculateNow(
-  input: CalculationInput
-): Promise<Calculation> {
-  const [values, articles, { priceMaxAgeDays }] = await Promise.all([
-    loadCalculationValues(),
-    loadPricedArticles(articleIdsOf(input)),
-    featureConfig("dealers"),
-  ]);
-  return calculate(input, {
-    values,
-    articles,
-    today: todayInVienna(),
-    maxAgeDays: priceMaxAgeDays,
-  });
 }
 
 /** Release, sending and withdrawal in the Änderungsprotokoll. */
@@ -281,24 +246,6 @@ export async function sendOffer(
     };
   }
 }
-
-/** What a new offer begins with, if the company wrote it itself. */
-export const ownOfferIntro = async ({
-  recipient,
-  title,
-  validUntil,
-}: {
-  recipient: string;
-  title: string;
-  validUntil: string;
-}): Promise<string | undefined> =>
-  (
-    await ownStart("offerIntro", {
-      "kunde.name": recipient.split("\n")[0],
-      "angebot.titel": title,
-      "angebot.gueltig": formatDay(validUntil),
-    })
-  )?.body;
 
 export const emitOfferEvent = (
   name: "offerSent" | "offerAccepted" | "offerDeclined",

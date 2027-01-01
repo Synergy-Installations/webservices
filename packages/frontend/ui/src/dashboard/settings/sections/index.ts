@@ -1,4 +1,5 @@
 import type { Section } from "../../shared/sections/section";
+import { ablaeufe } from "./ablaeufe";
 import { abo } from "./abo";
 import { adressen } from "./adressen";
 import { anmeldung } from "./anmeldung";
@@ -38,6 +39,7 @@ export const SETTINGS_SECTIONS: readonly Section[] = [
   felder,
   texte,
   regeln,
+  ablaeufe,
   fragebogen,
   mitteilungen,
   zahlungen,

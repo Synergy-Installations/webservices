@@ -237,7 +237,7 @@ export function readTrigger(value: unknown): RuleTrigger {
   return { kind: "event", event };
 }
 
-function readCondition(value: unknown): RuleCondition | null {
+export function readCondition(value: unknown): RuleCondition | null {
   if (!isObject(value)) return null;
   const is = value.is !== false;
   const op = oneOf(value.op, ["min", "max"]);
@@ -285,7 +285,7 @@ function readCondition(value: unknown): RuleCondition | null {
   }
 }
 
-function readAction(value: unknown): RuleAction | null {
+export function readAction(value: unknown): RuleAction | null {
   if (!isObject(value)) return null;
   const personId = idIn(value.personId);
   const long = (text: unknown) =>
@@ -374,10 +374,16 @@ function readRule(value: unknown): Rule | null {
   };
 }
 
-const badText = (text: string, max: number): string | null => {
+/** `also`: placeholders that are there besides those of every rule. */
+export const badText = (
+  text: string,
+  max: number,
+  also: readonly string[] = []
+): string | null => {
   const unknown = [
     ...placeholdersIn(text)
       .filter((name) => !isKeyOf(RULE_PLACEHOLDERS, name))
+      .filter((name) => !also.includes(name))
       .map((name) => `{{${name}}}`),
     ...brokenPlaceholders(text),
   ];
@@ -387,9 +393,11 @@ const badText = (text: string, max: number): string | null => {
   return text.length > max ? `Bitte höchstens ${max} Zeichen.` : null;
 };
 
-const NEEDS_PERSON = "Bitte eine Person wählen.";
+export const NEEDS_PERSON = "Bitte eine Person wählen.";
+export const NOT_CONFIRMED =
+  "Bitte bestätigen, dass die E-Mail ohne Rückfrage an Kunden geht.";
 
-function conditionError(condition: RuleCondition): string | null {
+export function conditionError(condition: RuleCondition): string | null {
   switch (condition.kind) {
     case "source":
       return condition.sources.length ? null : "Bitte mindestens eine wählen.";
@@ -411,7 +419,12 @@ function conditionError(condition: RuleCondition): string | null {
   }
 }
 
-function actionError(action: RuleAction, trigger: RuleTrigger): string | null {
+/** `also`: see `badText`; never in what customers get. */
+export function actionError(
+  action: RuleAction,
+  trigger: RuleTrigger,
+  also: readonly string[] = []
+): string | null {
   if (
     trigger.kind === "weekly" &&
     trigger.each === "company" &&
@@ -427,19 +440,25 @@ function actionError(action: RuleAction, trigger: RuleTrigger): string | null {
         return "Bitte Betreff und Text eintragen.";
       }
       return (
-        badText(action.subject, RULE_LIMITS.subject) ??
-        badText(action.body, RULE_LIMITS.body) ??
-        (action.to === "customer" && !action.confirmed
-          ? "Bitte bestätigen, dass die E-Mail ohne Rückfrage an Kunden geht."
-          : null)
+        badText(
+          action.subject,
+          RULE_LIMITS.subject,
+          action.to === "customer" ? [] : also
+        ) ??
+        badText(
+          action.body,
+          RULE_LIMITS.body,
+          action.to === "customer" ? [] : also
+        ) ??
+        (action.to === "customer" && !action.confirmed ? NOT_CONFIRMED : null)
       );
     case "notify":
       if (action.to === "person" && !action.personId) return NEEDS_PERSON;
       if (!action.text) return "Bitte einen Text eintragen.";
-      return badText(action.text, RULE_LIMITS.text);
+      return badText(action.text, RULE_LIMITS.text, also);
     case "task":
       if (!action.title) return "Bitte schreiben, was zu tun ist.";
-      return badText(action.title, RULE_LIMITS.text);
+      return badText(action.title, RULE_LIMITS.text, also);
     case "addPerson":
       return action.personId ? null : NEEDS_PERSON;
     case "setField":
@@ -452,7 +471,7 @@ function actionError(action: RuleAction, trigger: RuleTrigger): string | null {
         return `Bitte höchstens ${REQUEST_LIMITS.title} Zeichen.`;
       }
       return action.to === "customer" && !action.confirmed
-        ? "Bitte bestätigen, dass die E-Mail ohne Rückfrage an Kunden geht."
+        ? NOT_CONFIRMED
         : null;
     default:
       return null;

@@ -52,7 +52,7 @@ async function handlePut(req: NextRequest) {
     const count = await countWithKeeping(next);
     if (count !== null && body.confirmed !== count) return askFirst(count);
     await saveKeeping(next);
-    await recordSettings(gate.ctx, "assistant", [
+    await recordSettings(gate.ctx, "assistantKeeping", [
       {
         key: "Gespräche zu einem Projekt behalten",
         before: KEEP_NAMES[before.projects],

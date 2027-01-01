@@ -18,6 +18,7 @@ import {
   PROJECT,
   type World,
 } from "./dailyWorld";
+import { process as ablauf, Processes } from "./processWorld";
 import {
   type TestCell,
   workbook,
@@ -317,6 +318,86 @@ describe("taking a list over", () => {
       })
     );
     expect(world.list("AutomationRun")).toHaveLength(1);
+  });
+
+  it("nothing that waits for a day takes up these projects later", async () => {
+    await world.setSwitches({ ...ON, processes: true });
+    const { LATER_EVENTS } = await import(`${BACKEND}/builder/rules`);
+    const { runTimedRules } = await import(`${BACKEND}/builder/runAutomations`);
+    const today = new Date().toISOString().slice(0, 10);
+    const day = today.split("-").reverse().join(".");
+    await tell(await bring(customers()), { do: "apply" });
+    await tell(
+      await bring({
+        "Offen.csv":
+          "Kunde;Rechnungsnummer;Rechnungsdatum;Zahlbar bis;Rechnungsbetrag\r\n" +
+          `Huber;ALT-17;${day};${day};1.000,00\r\n`,
+      }),
+      { do: "apply" }
+    );
+    const ids = imported("Submit").map(({ _id }) => String(_id));
+    expect(ids).toHaveLength(4);
+    expect(imported("Invoice")).toHaveLength(1);
+
+    const mail = {
+      kind: "mail",
+      to: "customer",
+      personId: "",
+      subject: "Wie geht es weiter?",
+      body: "Guten Tag",
+      confirmed: true,
+    };
+    const rule = (id: string, trigger: object) => ({
+      id,
+      name: id,
+      isOn: true,
+      since: "2020-01-01T00:00:00Z",
+      trigger,
+      conditions: [],
+      actions: [mail],
+    });
+    const processes = new Processes(world);
+    await processes.set([
+      ablauf([{ id: "a", kind: "action", action: mail }], {
+        trigger: {
+          kind: "schedule",
+          every: "day",
+          weekday: 1,
+          each: "project",
+        },
+      }),
+    ]);
+    world.put("CompanySetup", {
+      _id: "setup-automations",
+      version: 1,
+      updatedAt: new Date(),
+      value: {
+        rules: [
+          ...LATER_EVENTS.map((event: string) =>
+            rule(event, { kind: "after", event, days: 1 })
+          ),
+          ...[1, 2, 3, 4, 5, 6, 7].map((weekday) =>
+            rule(`tag-${weekday}`, { kind: "weekly", weekday, each: "project" })
+          ),
+        ],
+      },
+    });
+    await world.forgetCaches();
+    for (let later = 1; later <= 8; later++) {
+      const now = new Date(
+        Date.parse(`${today}T10:00:00Z`) + later * 86_400_000
+      );
+      await world.in("synergie", () => runTimedRules(now));
+      await processes.hourly(now);
+    }
+    for (const model of ["AutomationRun", "ProcessRun"]) {
+      const taken = world.list(model).map(({ submitId }) => String(submitId));
+      // The other projects had their turn, so it is not just quiet.
+      expect(taken).toContain(PROJECT);
+      expect(taken.filter((id) => ids.includes(id))).toEqual([]);
+    }
+    expect(mails.length).toBeGreaterThan(0);
+    expect(mails.filter(({ to }) => to.endsWith("@example.org"))).toEqual([]);
   });
 
   it("finds everything again when the same file comes twice", async () => {

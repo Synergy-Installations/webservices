@@ -11,6 +11,8 @@ export const ASSISTANT_AREAS = {
   termine: "freie Tage, Montagen reservieren, buchen, verschieben, zusagen",
   anforderungen:
     "Fehlendes vom Kunden oder Montageteam anfordern (Fotos, Dokumente, Antworten, Terminwahl), annehmen, nochmal verlangen, erinnern; worauf gerade gewartet wird",
+  ablaeufe:
+    "was von selbst läuft („immer wenn …, dann …, nach drei Tagen …“): Abläufe entwerfen, ändern, ein- und ausschalten; in einem Projekt starten, weiterlassen, anhalten; Protokoll",
   alltag:
     "Seite „Heute“, freie Aufgaben, Mitteilungen, eigene Felder ausfüllen",
   kontakte: "Kunden und andere Kontakte lesen, speichern, zusammenführen",

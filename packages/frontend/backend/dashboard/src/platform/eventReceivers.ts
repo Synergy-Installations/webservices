@@ -34,6 +34,13 @@ export const EVENT_RECEIVERS: readonly EventReceiver[] = [
       (await import("../builder/runAutomations")).runAutomations(event),
   },
   {
+    name: "processes",
+    events: "all",
+    feature: "processes",
+    receive: async (event) =>
+      (await import("../processes/receive")).receiveProcesses(event),
+  },
+  {
     // Every new Anfrage belongs to a contact; without one it makes one.
     name: "contacts",
     events: ["submitCreated"],

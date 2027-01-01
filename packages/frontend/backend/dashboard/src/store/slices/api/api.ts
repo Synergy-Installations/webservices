@@ -121,6 +121,7 @@ export const API_TAGS = [
   "Roles",
   "MailTexts",
   "Automations",
+  "Processes",
   "SettingsHistory",
   // billing
   "Plans",

@@ -153,6 +153,10 @@ einer Überschrift wird groß geschrieben („Outgoing invoices“).
 | Antwort                   | answer                    | in einem Fragebogen; auf eine Nachricht „reply“              |
 | Regelwerk                 | rule book                 | Grenzwerte und Vorgaben                                      |
 | Regel                     | rule                      |                                                              |
+| Ablauf                    | workflow                  | was von selbst Schritt für Schritt geschieht                 |
+| Baustein                  | block                     | ein Teil eines Ablaufs                                       |
+| Zustimmung                | approval                  | in einem Ablauf; „release“ bleibt für die Freigabe           |
+| Probelauf                 | trial run                 |                                                              |
 | Eigene Felder             | custom fields             |                                                              |
 | Baukasten                 | builder                   |                                                              |
 | Prüfliste                 | checklist                 | Seite „Prüfliste“; Punkte in einem Schritt „checklist items“ |

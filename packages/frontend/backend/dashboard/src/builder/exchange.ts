@@ -12,6 +12,7 @@ import type { FieldSetup } from "./customFields";
 import type { RoleSetup } from "./roles";
 import { type RuleSetup, rulesForOthers } from "./rules";
 import type { TextSetup } from "./texts";
+import { type ProcessSetup, processesForOthers } from "../processes/process";
 import type { ServiceSetup } from "../services/definition";
 
 interface Exchange {
@@ -141,6 +142,19 @@ export const EXCHANGE: Record<string, Exchange> = {
         // Again, because anybody can write such a file.
         ...rulesForOthers(incoming).rules.filter(
           ({ id }) => !here.rules.some((rule) => rule.id === id)
+        ),
+      ],
+    }),
+  },
+  processes: {
+    out: processesForOthers,
+    into: (here: ProcessSetup, incoming: ProcessSetup): ProcessSetup => ({
+      isPaused: here.isPaused,
+      processes: [
+        ...here.processes,
+        // Again, because anybody can write such a file.
+        ...processesForOthers(incoming).processes.filter(
+          ({ id }) => !here.processes.some((process) => process.id === id)
         ),
       ],
     }),

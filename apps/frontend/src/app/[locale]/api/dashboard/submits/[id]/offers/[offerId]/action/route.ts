@@ -26,6 +26,7 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/featureStore";
 import { isKeyOf } from "@com.synergy/frontend-backend-dashboard/material/groups";
 import { isObject } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
+import { calculateNow } from "@com.synergy/frontend-backend-dashboard/offers/newDraft";
 import { personAuthor } from "@com.synergy/frontend-backend-dashboard/platform/release";
 import { json } from "../../../../../_auth";
 import {
@@ -35,7 +36,6 @@ import {
 } from "../../../../../_submitWrite";
 import { refuse } from "../../../../../partners/_prices";
 import {
-  calculateNow,
   emitOfferEvent,
   offerFailed,
   openOffice,

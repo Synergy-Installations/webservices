@@ -67,10 +67,11 @@ export const textOfParts = (
       if (part.type === "text") return part.text;
       if (part.type === "file") return `[${t("Datei")}: ${part.name}]`;
       if (part.type !== "proposal") return "";
-      const { title, lines, state } = part.proposal;
+      const { title, lines, diagram = [], state } = part.proposal;
       return [
         `[${t("Vorschlag")}: ${title} (${t(STATE_WORDS[state])})]`,
         ...lines.map((line) => `${line.label}: ${shownValue(line)}`),
+        ...diagram.map(({ depth, text }) => "– ".repeat(depth) + text),
       ].join("\n");
     })
     .filter(Boolean)

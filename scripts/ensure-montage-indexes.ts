@@ -60,6 +60,9 @@ import ImportEntry from "@com.synergy/frontend-backend-dashboard/models/importEn
 import ImportMemory from "@com.synergy/frontend-backend-dashboard/models/importMemory";
 import ImportPiece from "@com.synergy/frontend-backend-dashboard/models/importPiece";
 import ImportRun from "@com.synergy/frontend-backend-dashboard/models/importRun";
+import ProcessHook from "@com.synergy/frontend-backend-dashboard/models/processHook";
+import ProcessRun from "@com.synergy/frontend-backend-dashboard/models/processRun";
+import ProcessStep from "@com.synergy/frontend-backend-dashboard/models/processStep";
 import ProjectRequest from "@com.synergy/frontend-backend-dashboard/models/projectRequest";
 import Qualification from "@com.synergy/frontend-backend-dashboard/models/qualification";
 import ServicePicture from "@com.synergy/frontend-backend-dashboard/models/servicePicture";
@@ -132,6 +135,10 @@ async function main() {
     ServicePicture,
     // What customers and teams are asked for.
     ProjectRequest,
+    // „Abläufe“: what runs, its steps, and the addresses for other programs.
+    ProcessRun,
+    ProcessStep,
+    ProcessHook,
     // „Importieren“: lists on their way in, and the way back.
     ImportRun,
     ImportPiece,

@@ -7,66 +7,21 @@
  * occasion (the index of AutomationRun), rules that set each other off stop
  * after the third, and there is a cap per hour for the whole company.
  */
-import { AsyncLocalStorage } from "node:async_hooks";
 import { addDays } from "../orders/stepDue";
 import type { PlatformEvent } from "../platform/eventNames";
 import { featureConfig, readFeatures } from "../platform/featureStore";
 import { todayInVienna } from "../platform/inputs";
+import { chain, occasionOf } from "./chain";
 import { openProjectIds, pastEvents } from "./pastEvents";
-import { runAction, type ActionResult } from "./ruleActions";
+import { type ActionResult, ruleOrigin, runAction } from "./ruleActions";
 import { loadRuleProject, type RuleProject } from "./ruleFacts";
 import { claimRun, finishRun, runsLastHour } from "./ruleRuns";
 import { allApply, type Rule, RULE_LIMITS } from "./rules";
 import { loadSetup } from "./setupStore";
 
-/** The rules that led to what happens right now, the first one first. */
-const chain = new AsyncLocalStorage<readonly string[]>();
-
 const TOO_LONG = `Nicht ausgeführt: Regeln lösen einander höchstens ${RULE_LIMITS.chain}-mal aus.`;
 const ITSELF = "Nicht ausgeführt: Die Regel hat sich selbst ausgelöst.";
 const TOO_MANY = "Nicht ausgeführt: Die Obergrenze pro Stunde war erreicht.";
-
-/** The same event twice is one occasion. */
-function occasionOf(event: PlatformEvent): string {
-  const about = (() => {
-    switch (event.name) {
-      case "submitCreated":
-        return event.submitId;
-      case "projectClosed":
-      case "stepChanged":
-        // A project may be closed, or come to a step, more than once.
-        return `${event.submitId}:${event.at.getTime()}`;
-      case "taskDone":
-        return `${event.taskId}:${event.at.getTime()}`;
-      case "stepOverdue":
-        return `${event.stepId}:${event.dueDate}`;
-      case "messageCreated":
-        return event.messageId;
-      case "fileAdded":
-        return event.assetId;
-      case "offerSent":
-      case "offerAccepted":
-      case "offerDeclined":
-        return event.offerId;
-      case "bookingCreated":
-      case "bookingMoved":
-      case "bookingCancelled":
-        return event.bookingId;
-      case "invoiceReleased":
-      case "invoicePaid":
-        return event.invoiceId;
-      case "requestCreated":
-        return event.requestId;
-      case "requestAnswered":
-      case "requestAccepted":
-      case "requestOverdue":
-      case "requestsComplete":
-        // Needed again, it can happen again.
-        return `${event.requestId}:${event.at.getTime()}`;
-    }
-  })();
-  return `${event.name}:${about}`;
-}
 
 /** One action after the other, each with the project as it is by then. */
 async function perform(
@@ -81,7 +36,9 @@ async function perform(
       const project: RuleProject | null = submitId
         ? await loadRuleProject(submitId, [])
         : null;
-      results.push(await runAction(action, { rule, project }));
+      results.push(
+        await runAction(action, { origin: ruleOrigin(rule), project })
+      );
     }
   });
   await finishRun(runId, results);
@@ -127,7 +84,7 @@ export async function runAutomations(
 }
 
 /** Hour in Austria. */
-const hourInVienna = (now: Date): number =>
+export const hourInVienna = (now: Date): number =>
   Number(
     new Intl.DateTimeFormat("en-GB", {
       timeZone: "Europe/Vienna",

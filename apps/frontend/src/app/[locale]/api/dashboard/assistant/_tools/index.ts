@@ -65,6 +65,11 @@ import {
   releasePapers,
   showPart,
 } from "../_areas/release";
+import {
+  changeProcess,
+  readProcesses,
+  steerProcess,
+} from "../_areas/processes";
 import { remove } from "../_areas/remove";
 import {
   answerRequest,
@@ -222,6 +227,11 @@ export const TOOLS: readonly Entry[] = [
     [askFor, OFFICE],
     [changeRequest, OFFICE],
     [remindMany, OFFICE],
+  ]),
+  ...inArea("ablaeufe", [
+    [readProcesses, OFFICE],
+    [changeProcess, OFFICE],
+    [steerProcess, OFFICE],
   ]),
   ...inArea("alltag", [
     [readDaily, EVERYONE],

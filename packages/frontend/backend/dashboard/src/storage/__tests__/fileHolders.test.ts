@@ -110,6 +110,14 @@ const WITHOUT_FILES: Record<string, readonly string[]> = {
     "Step.description",
     "WorkDocument.values",
   ],
+  // Own fields for a file are filled in by nobody there (isFillable).
+  "„Abläufe“: they know files by the id of their Asset only.": [
+    "ProcessRun.blocks",
+    "ProcessRun.wait",
+    "ProcessRun.facts",
+    "ProcessRun.cards.act",
+    "ProcessStep.deeds.undo",
+  ],
   "Only for trying out subscriptions.": ["SimulatedAccount.data"],
 };
 

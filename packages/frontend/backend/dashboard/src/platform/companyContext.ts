@@ -44,6 +44,8 @@ export const ACROSS_REASONS = {
   imports: { mayWrite: false },
   /** What do the companies ask the operator? */
   helpRequests: { mayWrite: false },
+  /** The secret address another program calls names the process only. */
+  processHooks: { mayWrite: false },
 } as const satisfies Record<string, { mayWrite: boolean }>;
 
 export type AcrossReason = keyof typeof ACROSS_REASONS;

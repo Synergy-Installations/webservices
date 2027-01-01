@@ -28,6 +28,10 @@ import {
 } from "@com.synergy/frontend-backend-dashboard/platform/inputs";
 import { CLAUDE } from "@com.synergy/frontend-backend-dashboard/platform/release";
 import Submit from "@com.synergy/frontend-backend-dashboard/submit";
+import {
+  calculateNow,
+  ownOfferIntro,
+} from "@com.synergy/frontend-backend-dashboard/offers/newDraft";
 import { json } from "../../../../_auth";
 import { requireFeature } from "../../../../_features";
 import { findCustomerId } from "../../../../_memberAccounts";
@@ -36,13 +40,7 @@ import {
   readJsonBody,
   SubmitWriteGate,
 } from "../../../../_submitWrite";
-import {
-  calculateNow,
-  offerFailed,
-  openOffice,
-  ownOfferIntro,
-  recordOffer,
-} from "../_offers";
+import { offerFailed, openOffice, recordOffer } from "../_offers";
 import { projectRoute } from "../../../../_company";
 import { loadCalculationValues } from "@com.synergy/frontend-backend-dashboard/offers/calculationValuesStore";
 import { startCalculation } from "@com.synergy/frontend-backend-dashboard/offers/startCalculation";

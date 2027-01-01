@@ -216,6 +216,8 @@ describe("routes", () => {
         ["webflow", '"fixedText"'],
         ["dashboard/users/webhooks", '"webhook"'],
         ["dashboard/billing/webhook", '"webhook"'],
+        // Another program starts an „Ablauf“, by its secret address.
+        ["ablauf/[token]", '"webhook"'],
         ["dashboard/billing/daily", '"schedule"'],
         ["montage/ics/[token]", '"calendarFeed"'],
         ["personal-calendar/[token]", '"calendarFeed"'],
@@ -382,6 +384,9 @@ describe("somebody from SYNERGIE who was let in for help", () => {
         "GET dashboard/submits/[id]/assistant-chats/[chatId]",
         "PUT dashboard/settings/assistant-keeping",
         "PUT dashboard/submits/[id]/assistant-keeping",
+        // The secret addresses and keys for other programs.
+        "DELETE dashboard/settings/processes/hooks",
+        "POST dashboard/settings/processes/hooks",
       ].sort()
     );
     // Whatever else changes something there needs it as well.

@@ -20,6 +20,7 @@ import { CustomerProgressPage } from "../../portal/customer/CustomerProgressPage
 import { CustomerStart } from "../../portal/customer/CustomerStart";
 import { AskedRequests } from "../../requests/AskedRequests";
 import { OfficeRequests } from "../../requests/OfficeRequests";
+import { ProjectProcesses } from "../../processes/ProjectProcesses";
 import { AssistantSlot } from "../../assistant/AssistantProvider";
 import { Card } from "../../shared/page/Card";
 import { focusRing, linkClasses } from "../../shared/page/classes";
@@ -147,6 +148,9 @@ export const SubmitOverview = ({
             )}
             {hasRequests && role === "office" && (
               <OfficeRequests submitId={id} className="order-2" />
+            )}
+            {isOn("processes") && role === "office" && (
+              <ProjectProcesses submitId={id} className="order-2" />
             )}
             <AppointmentCard submitId={id} className="order-3" />
             <Card

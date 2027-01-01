@@ -24,6 +24,12 @@ export const GET = companyRoute(handleGet, { costs: "export" });
 
 Neue Suche, neues PDF, neuer Export oder Import, neuer Aufruf von Claude: bitte `costs` dazuschreiben.
 
+## Abläufe im Hintergrund
+
+Die stündliche Aufgabe `automations` führt auch Abläufe weiter, deren Wartezeit vorbei ist. Bausteine, die länger dauern (Assistent, andere Programme), laufen in der Aufgabe `process-work`. Sie hat keinen eigenen Zeitplan und wird vom Ablauf selbst gestartet; ohne sie geht es mit der stündlichen Aufgabe weiter, nur später. Beide brauchen bei Trigger.dev `MONGODB_URI` und `SMTP_*`, für den Assistenten `ANTHROPIC_API_KEY`, für Dateien und andere Programme `UPLOAD_TOKEN_SECRET` und `BUNNY_PRIVATE_*`.
+
+Steht etwas still: „Einstellungen“ → „Abläufe“ → „Protokoll“, dort „Hängt“. Im Notfall hält „Alle Abläufe anhalten“ alles in der Firma an.
+
 ## Importe
 
 Der Job `data-import` öffnet Dateien, übernimmt und nimmt zurück. Die Website startet ihn, sobald es etwas zu tun gibt; einen Zeitplan hat er nicht. Er braucht `MONGODB_URI`, `BUNNY_PRIVATE_HOSTNAME` und `BUNNY_PRIVATE_TOKEN_KEY`, und `ANTHROPIC_API_KEY` nur, wenn Claude lesen oder zuordnen soll. Gestartet wird er nur, wenn auf der Website `TRIGGER_SECRET_KEY` steht.

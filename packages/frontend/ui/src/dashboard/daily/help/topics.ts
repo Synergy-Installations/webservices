@@ -523,6 +523,14 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         ],
       },
       {
+        title: "Was von selbst läuft",
+        feature: "processes",
+        text: [
+          "Läuft in einem Projekt ein Ablauf, steht auf der „Übersicht“ unter „Abläufe“, worauf er wartet und seit wann.",
+          "Dort stimmen Sie zu, lassen ihn gleich weitergehen, überspringen etwas oder halten ihn an. „Was bisher geschah“ zeigt alles, was er getan hat.",
+        ],
+      },
+      {
         title: "Dateien aus dem Fragebogen",
         feature: "keepQuestionnaireFiles",
         text: [
@@ -1148,6 +1156,65 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
         feature: "automations",
         text: [
           "„Wenn das passiert, mach das.“ Klicken Sie zuerst auf „Ausprobieren“ und schalten Sie die Regel erst dann ein.",
+        ],
+      },
+    ],
+  },
+  {
+    key: "ablaeufe",
+    title: "Abläufe",
+    short: "Was sich bei jedem Projekt wiederholt, läuft von selbst.",
+    group: "company",
+    allowed: isAdmin,
+    feature: "processes",
+    pages: ["/dashboard/einstellungen/ablaeufe"],
+    words: "Automatik Workflow erinnern nachfassen Zustimmung Probelauf Webhook",
+    parts: [
+      {
+        title: "Einen Ablauf einrichten",
+        steps: [
+          "Wählen Sie unter „Einstellungen“ → „Abläufe“ bei „Neuer Ablauf“ eine Vorlage, zum Beispiel „Kunde meldet sich nicht“.",
+          "Lesen Sie ihn von oben nach unten. Ein Klick auf einen Baustein ändert ihn, das „+“ dazwischen fügt einen ein.",
+          "Spielen Sie ihn bei „Probelauf“ mit einem echten Projekt durch. Dabei wird nichts gesendet und nichts geändert.",
+          "Schalten Sie ihn ein und klicken Sie auf „Speichern“.",
+        ],
+      },
+      {
+        title: "Warten, verzweigen, fragen",
+        text: [
+          "Wartet ein Ablauf auf jemanden, steht dort auch, wann es spätestens ohne weitergeht. So bleibt kein Projekt liegen, weil sich niemand meldet.",
+          "„Je nachdem“ nimmt den ersten Weg, der passt, sonst den letzten.",
+          "Bei „Um Zustimmung fragen“ geht es erst weiter, wenn jemand Ja sagt.",
+        ],
+      },
+      {
+        title: "Wenn er nicht weiterkommt",
+        text: [
+          "Das Büro bekommt eine Mitteilung. Im Projekt steht, woran es liegt, und Sie versuchen es noch einmal oder überspringen den Baustein.",
+          "Unter „Protokoll“ steht, was alle Abläufe getan haben. Manches nehmen Sie dort wieder zurück.",
+        ],
+      },
+      {
+        title: "Anhalten und ändern",
+        text: [
+          "„Alle Abläufe anhalten“ stoppt sofort alles, in allen Projekten.",
+          "Ändern Sie einen Ablauf, gilt das für neue Projekte. Was schon läuft, läuft so zu Ende, wie es begonnen hat.",
+        ],
+      },
+      {
+        title: "Der Assistent als Baustein",
+        feature: "processAssistant",
+        text: [
+          "Sie schreiben in einfachen Worten, was er tun soll, und kreuzen an, was er von selbst darf. Alles andere legt er dem Büro zur Entscheidung vor.",
+          "Freigeben, löschen, Rechte, Geld und Unterschriften gehen dort nie. Jeder Durchgang kostet ein wenig; wie viel, steht im Protokoll.",
+        ],
+      },
+      {
+        title: "Andere Programme",
+        feature: "processWebhooks",
+        text: [
+          "Ein anderes Programm kann einen Ablauf starten, oder ein Ablauf verständigt ein anderes Programm. Adresse und Schlüssel sehen Sie nur ein Mal, gleich nach dem Erstellen.",
+          "Kundendaten gehen nur mit, wenn Sie sie ankreuzen.",
         ],
       },
     ],

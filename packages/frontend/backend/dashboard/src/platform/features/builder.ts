@@ -64,6 +64,80 @@ export const BUILDER_FEATURES = defineFeatures({
       },
     },
   },
+  processes: {
+    name: "Abläufe",
+    description:
+      "Was sich immer wiederholt, läuft Schritt für Schritt von selbst: Fehlendes anfordern, warten, nachfassen, um Zustimmung fragen. Zum Beispiel vom Fragebogen bis zur Übergabe.",
+    startsOn: false,
+    knownTo: "office",
+    effects: ["customers", "mails"],
+    fields: {
+      hour: {
+        type: "number",
+        label: "Nach einer Wartezeit geht es weiter um",
+        unit: "Uhr",
+        min: 0,
+        max: 20,
+        standard: 8,
+      },
+      running: {
+        type: "number",
+        label: "Zugleich höchstens",
+        unit: "laufende Abläufe",
+        help: "Weitere warten, bis ein Platz frei ist.",
+        min: 1,
+        max: 2_000,
+        standard: 300,
+      },
+      perDay: {
+        type: "number",
+        label: "Zusammen höchstens",
+        unit: "Handlungen am Tag",
+        help: "Schützt davor, dass ein falscher Ablauf sehr viele E-Mails schickt. Was übrig bleibt, folgt am nächsten Tag.",
+        min: 1,
+        max: 5_000,
+        standard: 300,
+      },
+    },
+  },
+  processAssistant: {
+    name: "Assistent in Abläufen",
+    description:
+      "In einem Ablauf führt Claude eine Anweisung in einfachen Worten aus. Von selbst darf er nur, was Sie dort ankreuzen. Alles andere legt er dem Büro vor.",
+    startsOn: false,
+    requires: "processes",
+    knownTo: "office",
+    effects: ["customers", "claude"],
+    fields: {
+      dollarsPerRun: {
+        type: "number",
+        label: "Je Ablauf und Projekt höchstens",
+        unit: "Dollar",
+        help: "Ungefähr gerechnet. Ist der Betrag erreicht, hält dieser Ablauf an und meldet sich beim Büro.",
+        min: 0.1,
+        max: 50,
+        decimals: 1,
+        standard: 1,
+      },
+      dollarsPerMonth: {
+        type: "number",
+        label: "Zusammen höchstens",
+        unit: "Dollar im Monat",
+        help: "Zusätzlich gilt die Grenze Ihrer Firma für Claude.",
+        min: 1,
+        max: 1_000,
+        standard: 20,
+      },
+    },
+  },
+  processWebhooks: {
+    name: "Andere Programme in Abläufen",
+    description:
+      "Ein Ablauf verständigt ein anderes Programm über das Internet, oder ein anderes Programm startet einen Ablauf. Angaben zu Kunden gehen nur hinaus, wenn Sie sie ankreuzen.",
+    startsOn: false,
+    requires: "processes",
+    knownTo: "office",
+  },
   assistantKnowledge: {
     name: "Wissen für den Assistenten",
     description:

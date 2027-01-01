@@ -25,6 +25,8 @@ import {
 } from "./setupParts";
 import { type ChangedPerson, checkRoles, followRoles } from "./rolePeople";
 import { withSince } from "./rules";
+import { dropHooksExcept } from "../processes/hookStore";
+import { restoredProcesses, withVersions } from "../processes/process";
 import { usedServices } from "../services/serviceStore";
 import { loadSetup, readStoredSetup, writeSetup } from "./setupStore";
 
@@ -80,6 +82,14 @@ const FOLLOWS: { [P in SetupPart]?: Follow<SetupValues[P]> } = {
     after: followRoles,
   },
   automations: { complete: withSince },
+  processes: {
+    complete: withVersions,
+    restore: restoredProcesses,
+    // Nobody can call the address of one that is gone.
+    after: async (_before, after) => {
+      await dropHooksExcept(after.processes.map(({ id }) => id));
+    },
+  },
   services: {
     check: usedServices,
     // An old version: what projects have since then is switched off.

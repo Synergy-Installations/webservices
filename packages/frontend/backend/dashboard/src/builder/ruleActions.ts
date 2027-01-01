@@ -43,11 +43,16 @@ import { valuesForTemplate } from "./templateValues";
 import { notifyPeople } from "./notifyPeople";
 import { companyValues } from "./ownText";
 import type { RuleProject } from "./ruleFacts";
+import type { Undo } from "../processes/run";
 import type { Rule, RuleAction } from "./rules";
 import { loadSetup } from "./setupStore";
 import { officeOf } from "../daily/noticeReceiver";
 import { todayInVienna } from "../platform/inputs";
-import { proposedDeadline, readRequest } from "../requests/request";
+import {
+  proposedDeadline,
+  readRequest,
+  type RequestOrigin,
+} from "../requests/request";
 import { tellAsked } from "../requests/requestNotices";
 import { createRequests } from "../requests/requestStore";
 import { tell } from "../daily/notify";
@@ -57,33 +62,68 @@ export interface ActionResult {
   ok: boolean;
   /** For the list of the runs: no names, no addresses. */
   text: string;
+  /** It may work in a while: the mail server did not answer. */
+  mayRetry?: true;
+  /** How to take it back; for „Abläufe“ (processes/undo.ts). */
+  undo?: Undo;
 }
 
-const done = (text: string): ActionResult => ({ ok: true, text });
-const failed = (text: string): ActionResult => ({ ok: false, text });
-
-const NO_PROJECT = failed("Dafür braucht es ein Projekt.");
-const NOT_A_MEMBER = failed("Die Person gehört nicht mehr zur Firma.");
-
-interface Context {
-  rule: Pick<Rule, "id" | "name">;
-  /** As it is now: an action before this one may have changed it. */
-  project: RuleProject | null;
-}
-
-const actorOf = ({ rule }: Context): AuditActor => ({
-  userId: `rule:${rule.id}`,
-  dbUserId: RULE_ACTOR_ID,
+export const done = (text: string, undo?: Undo): ActionResult => ({
+  ok: true,
+  text,
+  ...(undo ? { undo } : {}),
+});
+export const failed = (text: string): ActionResult => ({ ok: false, text });
+const failedForNow = (text: string): ActionResult => ({
+  ok: false,
+  text,
+  mayRetry: true,
 });
 
-const valuesOf = (project: RuleProject | null): TextValues => ({
+export const NO_PROJECT = failed("Dafür braucht es ein Projekt.");
+export const NOT_A_MEMBER = failed("Die Person gehört nicht mehr zur Firma.");
+
+/** What does it: a rule, or an „Ablauf“ (processes/processActions.ts). */
+export interface ActionOrigin {
+  /** Never twice for the same thing: „rule:<id>“. */
+  key: string;
+  /** „Regel „Neue Anfrage durchsehen““, for people of the company. */
+  words: string;
+  actor: AuditActor;
+  /** How it is noted at what was asked for; „rule“ if missing. */
+  asks?: RequestOrigin;
+  /** Ids that stay the same when it is tried again; else a new one. */
+  newId?: () => string;
+}
+
+export const ruleOrigin = ({
+  id,
+  name,
+}: Pick<Rule, "id" | "name">): ActionOrigin => ({
+  key: `rule:${id}`,
+  words: `Regel „${name}“`,
+  actor: { userId: `rule:${id}`, dbUserId: RULE_ACTOR_ID },
+});
+
+export interface ActionContext {
+  origin: ActionOrigin;
+  /** As it is now: an action before this one may have changed it. */
+  project: RuleProject | null;
+  /** More placeholders, for what stays in the company. */
+  values?: TextValues;
+}
+type Context = ActionContext;
+
+const actorOf = ({ origin }: Context): AuditActor => origin.actor;
+
+export const valuesOf = (project: RuleProject | null): TextValues => ({
   "kunde.name": project?.customerName,
   "projekt.name": project?.heading,
   "schritt.name": project?.facts.stepTitle,
 });
 
 /** Only somebody who belongs to the company right now. */
-async function memberAddress(personId: string): Promise<string | null> {
+export async function memberAddress(personId: string): Promise<string | null> {
   if (!(await membersById([personId])).has(personId)) return null;
   const user = await User.findById(personId, "emailAddress").lean<{
     emailAddress?: string;
@@ -91,12 +131,72 @@ async function memberAddress(personId: string): Promise<string | null> {
   return user?.emailAddress?.trim() || null;
 }
 
-async function linkOf(project: RuleProject | null): Promise<string> {
+export async function linkOf(project: RuleProject | null): Promise<string> {
   const origin = await backgroundOrigin();
   return project
     ? dashboardLinks({ origin, locale: "at-AT", submitId: project.submitId })
         .projectUrl
     : `${origin.replace(/\/+$/, "")}/at-AT/dashboard`;
+}
+
+/** An own field of a project, checked like on the page. */
+export async function writeProjectField(
+  submitId: string,
+  fieldId: string,
+  value: unknown,
+  actor: AuditActor,
+  /** Leaves what somebody has written there. */
+  onlyIfEmpty = false
+): Promise<ActionResult> {
+  if (!(await isFeatureOn("ownFields"))) {
+    return failed("Eigene Felder sind ausgeschaltet.");
+  }
+  const { fields } = await loadSetup("customFields");
+  const field = fields.find(
+    ({ id, target, isRetired }) =>
+      id === fieldId && target === "project" && !isRetired
+  );
+  if (!field || field.type === "file") {
+    return failed("Das Feld gibt es nicht mehr.");
+  }
+  const parsed = parseValues([field], "admin", {
+    [field.id]:
+      field.type === "choices" && value !== null && !Array.isArray(value)
+        ? [value]
+        : value,
+  });
+  if ("errors" in parsed) {
+    return failed("Der Wert passt nicht mehr zum Feld.");
+  }
+  const stored = await loadValues("project", submitId);
+  const before = stored[field.id] ?? null;
+  const after = parsed.values[field.id] ?? null;
+  if (onlyIfEmpty && valueText(field, before)) {
+    return failed("Das Feld ist schon ausgefüllt.");
+  }
+  await saveValues(
+    { target: "project", targetId: submitId, submitId },
+    parsed.values
+  );
+  await recordChanges(
+    actor,
+    { entityType: "submit", entityId: submitId, submitId },
+    "update",
+    "value",
+    [
+      {
+        key: field.label,
+        before: valueText(field, readValue(field, before)) || null,
+        after: valueText(field, after) || null,
+      },
+    ]
+  );
+  return done("Eigenes Feld gesetzt.", {
+    kind: "field",
+    fieldId: field.id,
+    before,
+    after,
+  });
 }
 
 type Runner<K extends RuleAction["kind"]> = (
@@ -105,7 +205,7 @@ type Runner<K extends RuleAction["kind"]> = (
 ) => Promise<ActionResult>;
 
 const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
-  mail: async (action, { project, rule }) => {
+  mail: async (action, { project, origin, values }) => {
     const toCustomer = action.to === "customer";
     if (toCustomer && !project) return NO_PROJECT;
     if (toCustomer && !action.confirmed) return failed("Nicht bestätigt.");
@@ -127,7 +227,7 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
           body: action.body,
           common: await companyValues(),
         },
-        valuesOf(project),
+        { ...(toCustomer ? {} : values), ...valuesOf(project) },
         {
           button: {
             label: project ? "Zum Projekt" : "Zum Dashboard",
@@ -135,7 +235,7 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
           },
           footer: toCustomer
             ? "Melden Sie sich mit dieser E-Mail-Adresse an, dann sehen Sie Ihr Projekt. Fragen? Antworten Sie einfach auf diese E-Mail."
-            : `Diese E-Mail kommt von selbst: Regel „${rule.name}“.`,
+            : `Diese E-Mail kommt von selbst: ${origin.words}.`,
         }
       )
     );
@@ -148,13 +248,14 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
     );
   },
 
-  notify: async (action, { project, rule }) => {
+  notify: async (action, { project, origin, values }) => {
     const address =
       action.to === "office"
         ? await officeAddress()
         : await memberAddress(action.personId);
     if (!address) return NOT_A_MEMBER;
     const text = fillLine(action.text, {
+      ...values,
       ...(await companyValues()),
       ...valuesOf(project),
     });
@@ -169,7 +270,7 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
           text,
           path: submitId ? `/dashboard/submits/${submitId}` : "/dashboard",
           submitId,
-          key: `rule:${rule.id}:${submitId ?? ""}`,
+          key: `${origin.key}:${submitId ?? ""}`,
         },
       ],
     });
@@ -181,14 +282,14 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
       addresses: [address],
       text,
       url: await linkOf(project),
-      from: `Regel „${rule.name}“`,
+      from: origin.words,
     });
     return sent
       ? done("Mitteilung gesendet.")
-      : failed("Die Mitteilung ließ sich nicht senden.");
+      : failedForNow("Die Mitteilung ließ sich nicht senden.");
   },
 
-  task: async (action, { project }) => {
+  task: async (action, { project, origin, values }) => {
     if (!project) return NO_PROJECT;
     if (!(await isFeatureOn("stepTasks"))) {
       return failed("Aufgaben sind ausgeschaltet.");
@@ -202,9 +303,15 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
     }>();
     const tasks = sortTasks(step?.tasks);
     const title = fillLine(action.title, {
+      ...values,
       ...(await companyValues()),
       ...valuesOf(project),
     });
+    const taskId = origin.newId?.() ?? randomUUID();
+    const isThere = (step?.tasks as { id?: string }[] | undefined)?.some(
+      ({ id }) => id === taskId
+    );
+    if (isThere) return done("Aufgabe angelegt.");
     const { matchedCount } = await Step.updateOne(
       {
         ...filter,
@@ -215,13 +322,17 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
           tasks: newTask(
             { title, needsPhoto: action.needsPhoto },
             (tasks[tasks.length - 1]?.order ?? 0) + 1,
-            randomUUID()
+            taskId
           ),
         },
       }
     );
     return matchedCount
-      ? done("Aufgabe angelegt.")
+      ? done("Aufgabe angelegt.", {
+          kind: "stepTask",
+          stepId: project.currentStepId,
+          taskId,
+        })
       : failed("Der Schritt hat schon zu viele Aufgaben.");
   },
 
@@ -287,53 +398,22 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
       stepId: next,
       previousStepId: currentStepId,
     });
-    return done("Einen Schritt weiter gesetzt.");
+    return done("Einen Schritt weiter gesetzt.", {
+      kind: "step",
+      from: currentStepId,
+      to: next,
+    });
   },
 
-  setField: async (action, context) => {
-    const { project } = context;
-    if (!project) return NO_PROJECT;
-    if (!(await isFeatureOn("ownFields"))) {
-      return failed("Eigene Felder sind ausgeschaltet.");
-    }
-    const { fields } = await loadSetup("customFields");
-    const field = fields.find(
-      ({ id, target, isRetired }) =>
-        id === action.fieldId && target === "project" && !isRetired
-    );
-    if (!field || field.type === "file") {
-      return failed("Das Feld gibt es nicht mehr.");
-    }
-    const parsed = parseValues([field], "admin", {
-      [field.id]:
-        field.type === "choices" && action.value !== null
-          ? [action.value]
-          : action.value,
-    });
-    if ("errors" in parsed) {
-      return failed("Der Wert passt nicht mehr zum Feld.");
-    }
-    const { submitId } = project;
-    const stored = await loadValues("project", submitId);
-    await saveValues(
-      { target: "project", targetId: submitId, submitId },
-      parsed.values
-    );
-    await recordChanges(
-      actorOf(context),
-      { entityType: "submit", entityId: submitId, submitId },
-      "update",
-      "value",
-      [
-        {
-          key: field.label,
-          before: valueText(field, readValue(field, stored[field.id])) || null,
-          after: valueText(field, parsed.values[field.id]) || null,
-        },
-      ]
-    );
-    return done("Eigenes Feld gesetzt.");
-  },
+  setField: (action, { project, origin }) =>
+    project
+      ? writeProjectField(
+          project.submitId,
+          action.fieldId,
+          action.value,
+          origin.actor
+        )
+      : Promise.resolve(NO_PROJECT),
 
   template: async ({ templateKey }, context) => {
     const { project } = context;
@@ -391,7 +471,7 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
     );
   },
 
-  request: async (action, { project, rule }) => {
+  request: async (action, { project, origin }) => {
     if (!project) return NO_PROJECT;
     if (!(await isFeatureOn("customerRequests"))) {
       return failed("„Fehlendes anfordern“ ist ausgeschaltet.");
@@ -406,18 +486,21 @@ const RUNNERS: { [K in RuleAction["kind"]]: Runner<K> } = {
           ...action,
           kind: action.what,
           dueDate: proposedDeadline(todayInVienna(), action.days),
-          origin: "rule",
+          origin: origin.asks ?? "rule",
           // The same rule does not ask twice for the same thing.
-          originKey: `rule:${rule.id}:${action.title}`.slice(0, 120),
+          originKey: `${origin.key}:${action.title}`.slice(0, 120),
         }),
       ],
       null
     );
     if (!made.length) return done("Das war schon angefordert.");
     const { people } = await tellAsked(made, "asked");
-    return people
-      ? done("Etwas angefordert.")
-      : done("Angefordert. Es gibt aber niemanden, der es gleich erfährt.");
+    return done(
+      people
+        ? "Etwas angefordert."
+        : "Angefordert. Es gibt aber niemanden, der es gleich erfährt.",
+      { kind: "requests", ids: made.map(({ _id }) => _id) }
+    );
   },
 };
 
@@ -432,8 +515,8 @@ export async function runAction(
       context
     );
   } catch (error) {
-    console.error("RULE_ACTION_FAILED", context.rule.id, action.kind, error);
-    return failed(
+    console.error("RULE_ACTION_FAILED", context.origin.key, action.kind, error);
+    return failedForNow(
       action.kind === "mail" || action.kind === "notify"
         ? "Die E-Mail ließ sich nicht senden."
         : "Das hat nicht geklappt."

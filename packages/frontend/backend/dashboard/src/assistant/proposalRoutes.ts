@@ -64,6 +64,7 @@ const SETUP_ROUTES = {
   setup_roles: setupRoute("roles", "two"),
   setup_texts: setupRoute("texts", "one"),
   setup_automations: setupRoute("automations", "one"),
+  setup_processes: setupRoute("processes", "one"),
   setup_assistant: setupRoute("assistant", "one"),
   setup_forms: setupRoute("forms", "one"),
   setup_notices: setupRoute("notices", "one"),
@@ -358,6 +359,49 @@ export const PROPOSAL_ROUTES = {
     path: "requests/remind",
     fields: ["submitIds"],
     weight: "one",
+  },
+
+  /* „Abläufe“. What they may do stands in them, not here. ------------- */
+  processStart: {
+    method: "POST",
+    path: "submits/[submitId]/processes",
+    fields: ["processId"],
+    weight: "one",
+  },
+  /** The next block may write to the customer. */
+  processGoOn: {
+    method: "POST",
+    path: "submits/[submitId]/processes/[runId]",
+    fields: ["do"],
+    fixed: { do: ["go", "skip", "pause", "resume", "yes", "no"] },
+    weight: "one",
+  },
+  processEnd: {
+    method: "POST",
+    path: "submits/[submitId]/processes/[runId]",
+    fields: ["do"],
+    fixed: { do: ["stop"] },
+    weight: "two",
+  },
+  /** What the assistant inside of an „Ablauf“ proposes. */
+  processCard: {
+    method: "POST",
+    path: "submits/[submitId]/processes/[runId]/cards/[cardId]",
+    fields: ["do"],
+    fixed: { do: ["yes", "no"] },
+    weight: "one",
+  },
+  processUndo: {
+    method: "POST",
+    path: "submits/[submitId]/processes/[runId]/undo",
+    fields: ["blockId", "key"],
+    weight: "two",
+  },
+  processStop: {
+    method: "POST",
+    path: "settings/processes/[processId]/stop",
+    fields: [],
+    weight: "two",
   },
 
   /* Release: what somebody outside gets to see. ----------------------- */

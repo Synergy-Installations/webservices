@@ -156,7 +156,7 @@ Bei „Funktionen“ gibt es auch die Gruppe „Assistent“: einen für Besuche
 - Zieh die Datei hinein: Excel (.xlsx), CSV, Word oder ein ZIP mit mehreren. Hast du keine Liste, lade dir unten eine leere Tabelle herunter.
 - Schau bei „Spalten ansehen“ nach, ob alles richtig erkannt ist. Was nicht stimmt, änderst du dort. Beim nächsten Mal weiß das Dashboard es noch.
 - In der Vorschau steht, was neu ist, was es schon gibt und welche Zeilen einen Fehler haben. Den Fehler besserst du gleich dort aus, oder du lädst die Zeilen herunter.
-- Erst mit „Übernehmen“ wird gespeichert. Die Seite kannst du schließen. Niemand bekommt eine E-Mail, und deine Regeln laufen dabei nicht.
+- Erst mit „Übernehmen“ wird gespeichert. Die Seite kannst du schließen. Niemand bekommt eine E-Mail, und deine Regeln und Abläufe laufen dabei nicht. Auch was später „für jedes offene Projekt“ läuft, lässt diese Projekte aus. Schickst du in so einem Projekt zum Beispiel ein neues Angebot, zählt das wieder wie bei jedem anderen.
 - War es die falsche Liste, klickst du auf „Import zurücknehmen …“. Weg kommt nur, was dieser Import angelegt hat. Das geht 90 Tage lang; die Zahl stellst du am Schalter ein. Danach sind auch die Dateien gelöscht.
 - Übernommene Rechnungen behalten ihre alte Nummer und haben kein eigenes PDF. Du trägst nur noch die Zahlung ein. Eine Zahlungserinnerung geht nur hinaus, wenn du sie selbst verschickst.
 - Mit „PDF und Fotos von Claude lesen lassen“ liest Claude auch Listen auf Papier. Was das etwa kostet, steht vorher dabei. Dabei sieht Claude den ganzen Inhalt, auch Telefonnummern. Vergleich die Werte, bevor du übernimmst.
@@ -191,6 +191,7 @@ Jede dieser Seiten gibt es erst, wenn du sie bei „Funktionen“ unter „Anpas
 - **„Rollen“:** Ein Name für Rechte, die zusammengehören. Änderst du die Rolle, ändern sich die Rechte aller, die sie haben.
 - **„Texte“:** Was in E-Mails, Angeboten, Rechnungen und Protokollen steht. Mit „Testmail an mich“ siehst du es im eigenen Postfach.
 - **„Regeln“:** „Wenn das passiert, mach das.“ Fang mit einem Beispiel an, klick auf „Ausprobieren“ und schau, wie oft die Regel in den letzten 30 Tagen gelaufen wäre. Erst dann einschalten und speichern. Eine Regel gibt nie etwas frei und löscht nie etwas. Geht eine E-Mail an Kunden, fragt das Dashboard vorher nach.
+- **„Abläufe“:** Was sich bei jedem Projekt wiederholt, Schritt für Schritt von selbst, vom Fragebogen bis zur Übergabe. Steht unten genau.
 - **„Verlauf“:** Jede frühere Fassung der Einstellungen. „Wiederherstellen“ zeigt zuerst, was sich ändert. Unten lädst du die Einstellungen als Datei herunter oder übernimmst eine.
 
 **Leistungen:** Einschalten bei „Funktionen“ → „Leistungen“. Solange das aus ist, bleibt alles wie bisher. Danach gibt es unter „Einstellungen“ die Seite „Leistungen“. Photovoltaik steht schon dort und arbeitet wie immer. So kommt eine dazu:
@@ -207,6 +208,22 @@ Jede dieser Seiten gibt es erst, wenn du sie bei „Funktionen“ unter „Anpas
 - **Material, Unterlagen und Abnahme:** Die Materialliste ist nach Leistungen geordnet und schlägt Übliches vor. Protokolle haben die Felder und Prüfpunkte jeder Leistung. Die Prüfpunkte sind ein Anfang und ersetzen kein vorgeschriebenes Prüfprotokoll.
 - **Förderungen und Energieberater:** Wärmepumpe und Stromspeicher kommen auf der Website nur vor, wenn die Firma sie anbietet.
 - **Auswertung:** Oben wählst du eine Leistung. Mit „Alle Leistungen“ stehen Anzahl, Umsatz, Zusagen und Dauer nebeneinander. Projekte ohne Auswahl zählen als Photovoltaik.
+
+**Abläufe:** Einschalten bei „Funktionen“ → „Abläufe“. Eine Regel macht eine Sache, wenn etwas passiert. Ein Ablauf kann danach warten, nachfassen, verschiedene Wege gehen und euch um Zustimmung fragen. So richtest du einen ein:
+
+1. „Einstellungen“ → „Abläufe“ → „Neuer Ablauf“ → eine Vorlage wählen. Es gibt je Leistung einen vom Fragebogen bis zur Übergabe und drei kleine: „Kunde meldet sich nicht“, „Angebot läuft ab“, „Nach der Montage um Bewertung bitten“. Jede ist ein Entwurf und ausgeschaltet.
+2. Lies ihn von oben nach unten. Tipp auf einen Baustein, um ihn zu ändern, und auf „+“ dazwischen, um einen einzufügen. Fehlt etwas, steht es direkt beim Baustein.
+3. „Probelauf“ → ein Projekt wählen → „Durchspielen“. Du siehst, was geschehen würde. Gesendet und geändert wird nichts.
+4. Einschalten und speichern. Schreibt der Ablauf Kunden von selbst an, musst du das beim Baustein einmal bestätigen.
+
+- **Im Projekt:** Auf der „Übersicht“ steht unter „Abläufe“, was gerade läuft und worauf es wartet. Dort stimmst du zu, lässt ihn gleich weitergehen, überspringst etwas, hältst ihn an oder startest einen von Hand.
+- **Er kommt nicht weiter:** Nach drei Versuchen bleibt er stehen und das Büro bekommt eine Mitteilung. Im Projekt steht, warum.
+- **Protokoll:** Zeigt, was alle Abläufe getan haben. Manches kannst du dort zurücknehmen, zum Beispiel eine Aufgabe oder ein ausgefülltes Feld. Eine gesendete E-Mail nicht.
+- **Notbremse:** „Alle Abläufe anhalten“ stoppt sofort alles, in allen Projekten.
+- **Ändern:** Gilt für alles, was ab dann beginnt. Was schon läuft, läuft nach der alten Fassung zu Ende. Wird ein Projekt abgeschlossen oder gelöscht, endet der Ablauf dort.
+- **Der Assistent im Ablauf:** Eigener Schalter „Assistent in Abläufen“. Du schreibst eine Anweisung in einfachen Worten und kreuzt an, was er von selbst darf. Alles andere legt er euch vor. Freigeben, löschen, Rechte, Geld, Bankdaten und Unterschriften gehen nie. Was er getan hat, warum und was es gekostet hat, steht im Protokoll. Die Obergrenzen stehen beim Schalter.
+- **Andere Programme:** Eigener Schalter „Andere Programme in Abläufen“. Kundendaten gehen nur hinaus, wenn du sie ankreuzt. Adresse und Schlüssel siehst du ein einziges Mal, gleich nach dem Erstellen.
+- **Mit dem Assistenten entwerfen:** Sag ihm zum Beispiel: „Wenn eine Anfrage für eine Wallbox kommt, fordere ein Foto vom Zählerkasten an und erinnere nach drei Tagen.“ Er zeigt dir den Ablauf auf einer Karte. Gespeichert wird er erst mit deinem Klick, ausgeschaltet und als Entwurf.
 
 Bei „Vorlagen für Schritte“ kannst du einen Schritt auch davon abhängig machen, was in einem eigenen Feld steht.
 

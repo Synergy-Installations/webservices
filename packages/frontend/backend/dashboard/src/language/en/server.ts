@@ -17,6 +17,7 @@ import material from "./server/material.json";
 import offers from "./server/offers.json";
 import partners from "./server/partners.json";
 import people from "./server/people.json";
+import processes from "./server/processes.json";
 import questionnaires from "./server/questionnaires.json";
 import serviceWork from "./server/serviceWork.json";
 import requests from "./server/requests.json";
@@ -40,6 +41,7 @@ export const serverTexts: Catalogue = {
   ...offers,
   ...partners,
   ...people,
+  ...processes,
   ...questionnaires,
   ...requests,
   ...services,

@@ -10,6 +10,11 @@ import { useApplyAsTeamMutation } from "@com.synergy/frontend-backend-dashboard/
 import { extractRequirements } from "@com.synergy/frontend-backend-dashboard/montageCapabilities";
 import { DefaultFunnel } from "@com.synergy/frontend-ui/DefaultFunnel";
 import { usePageTitle } from "../shared/page/usePageTitle";
+import { useFeatures } from "@com.synergy/frontend-backend-dashboard/platform/useFeatures";
+import {
+  TRADE_GROUP_TITLE,
+  TRADE_OPTIONS,
+} from "@com.synergy/frontend-backend-dashboard/services/capabilities";
 import { buildCapabilityFunnel } from "../../shared/montage/capabilityFunnel";
 import { companyLabel } from "../companies/useCompanyName";
 import {
@@ -37,7 +42,10 @@ export const MontageteamAntrag = () => {
   const [apply, { isLoading: sending }] = useApplyAsTeamMutation();
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [capabilities, setCapabilities] = useState<string[]>([]);
+  const [answers, setCapabilities] = useState<string[]>([]);
+  const [trades, setTrades] = useState<string[]>([]);
+  const capabilities = [...answers, ...trades];
+  const { isOn } = useFeatures();
   const [form, setForm] = useState({
     companyName: "",
     contactName: "",
@@ -249,6 +257,35 @@ export const MontageteamAntrag = () => {
                 {onFunnelChange}
               </DefaultFunnel>
             </div>
+          )}
+          {isOn("services") && (
+            <fieldset>
+              <legend className="text-sm font-medium text-gray-900">
+                {t(TRADE_GROUP_TITLE)}
+              </legend>
+              <div className="grid gap-x-4 sm:grid-cols-2">
+                {TRADE_OPTIONS.map(({ key, title }) => (
+                  <label
+                    key={key}
+                    className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-gray-900"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={trades.includes(key)}
+                      onChange={({ target }) =>
+                        setTrades(
+                          target.checked
+                            ? [...trades, key]
+                            : trades.filter((other) => other !== key)
+                        )
+                      }
+                      className="h-5 w-5 shrink-0 rounded border-gray-400 text-cyan-700 focus:ring-2 focus:ring-cyan-700"
+                    />
+                    {t(title)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           )}
           {capabilities.length > 0 && (
             <div className="text-sm">
